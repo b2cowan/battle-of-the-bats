@@ -328,7 +328,7 @@ export async function buildClubStory(orgId: string, opts: { money?: boolean; lea
     if (r.action === 'photo_takedown_told' || r.action === 'photo_takedown_taken_off' || r.action === 'photo_takedown_put_back') {
       const v = obj(r.new_value);
       const team = str(v?.team);
-      const photo = placedPhotoName(str(v?.place) === 'banner' ? 'banner' : 'team_page', team);
+      const photo = placedPhotoName(str(v?.place) === 'banner' ? 'banner' : str(v?.place) === 'news' ? 'news' : 'team_page', team);
       const title = r.action === 'photo_takedown_told' ? 'Photo take-down: club told'
         : r.action === 'photo_takedown_taken_off' ? 'Photo taken off the club’s site'
         : 'Photo put back on the club’s site';

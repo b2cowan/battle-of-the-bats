@@ -71,13 +71,42 @@ const REQUEST_COLUMNS = 'id, photo_id, placement_id, told_at, told_by_email, urg
 
 type PlacementRow = {
   id: string; photo_id: string; place: PhotoPlace; team_id: string | null; chosen_at: string;
-  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | 'replaced' | null; taken_off_at: string | null;
+  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | 'replaced' | 'post' | null; taken_off_at: string | null;
 };
 const PLACEMENT_COLUMNS = 'id, photo_id, place, team_id, chosen_at, taken_down_at, taken_down_source, taken_off_at';
 
 type PhotoRow = { id: string; team_id: string | null; state: 'waiting' | 'kept' | 'passed' | 'removed'; removed_at: string | null };
 
 const isLive = (p: Pick<PlacementRow, 'taken_down_at' | 'taken_off_at'>): boolean => !p.taken_down_at && !p.taken_off_at;
+
+/**
+ * A photo our staff take off comes out of every place at once (mig 585); our put-back returns it to the posts that take-off
+ * took it out of (the same instant, 'platform'), through the post door with our staff's pass. How many posts it went back to.
+ */
+async function staffPutBackIntoPosts(orgId: string, photoId: string, takenOffAt: string, userId: string): Promise<number> {
+  const { data, error } = await supabaseAdmin.from('photo_placements').select('post_id, position')
+    .eq('org_id', orgId).eq('photo_id', photoId).eq('place', 'news')
+    .eq('taken_down_source', 'platform').eq('taken_down_at', takenOffAt);
+  if (error) throw error;
+  let n = 0;
+  for (const row of (data ?? []) as Array<{ post_id: string; position: number }>) {
+    const { data: placed, error: placeError } = await supabaseAdmin.rpc('news_photo_place', {
+      p_post_id: row.post_id, p_photo_id: photoId, p_user_id: userId, p_position: row.position, p_staff: true,
+    });
+    if (placeError) throw placeError;
+    if (placed === 'placed') n += 1;
+  }
+  return n;
+}
+
+/** The team each photo is filed under (a News place carries none of its own, mig 585). */
+async function photoTeamsOf(orgId: string, photoIds: readonly string[]): Promise<Map<string, string | null>> {
+  const ids = [...new Set(photoIds)];
+  if (ids.length === 0) return new Map();
+  const { data, error } = await supabaseAdmin.from('photos').select('id, team_id').eq('org_id', orgId).in('id', ids);
+  if (error) throw error;
+  return new Map((data ?? []).map(p => [p.id as string, (p.team_id as string | null) ?? null]));
+}
 
 // ── The door's state ────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -115,9 +144,21 @@ export async function staffPhotoDoor(orgId: string): Promise<StaffDoorState | nu
   const placements = new Map<string, PlacementRow>([...live, ...((moreRes.data ?? []) as PlacementRow[])].map(p => [p.id, p]));
   const photos = new Map(((photosRes.data ?? []) as PhotoRow[]).map(p => [p.id, p]));
 
-  const showingIds = await photosShowingNow(orgId, live.map(p => ({ photoId: p.photo_id, place: p.place })));
+  // A photo may sit in several places at once — its team page or the banner, and News posts (mig 585). Staff name a PHOTO,
+  // so it is listed once, by its page place when it has one; a photo with an open request is a request, not a choice.
+  const newsTeams = await photoTeamsOf(orgId, live.filter(p => p.place === 'news').map(p => p.photo_id));
+  const showingIds = await photosShowingNow(orgId, live.map(p => ({
+    photoId: p.photo_id, place: p.place, teamPhoto: p.place === 'news' ? !!newsTeams.get(p.photo_id) : undefined,
+  })));
   const hasRequest = new Set(requests.map(r => r.placement_id));
-  const showingRows = live.filter(p => showingIds.has(p.photo_id) && !hasRequest.has(p.id));
+  const openRequestPhotos = new Set(wanted.map(r => r.photo_id));
+  const byPhoto = new Map<string, PlacementRow>();
+  for (const p of live) {
+    if (!showingIds.has(p.photo_id) || hasRequest.has(p.id) || openRequestPhotos.has(p.photo_id)) continue;
+    const had = byPhoto.get(p.photo_id);
+    if (!had || (had.place === 'news' && p.place !== 'news')) byPhoto.set(p.photo_id, p);
+  }
+  const showingRows = [...byPhoto.values()].map(p => (p.place === 'news' ? { ...p, team_id: newsTeams.get(p.photo_id) ?? null } : p));
 
   const teams = await photoTeamNames(orgId, [...showingRows.map(p => p.team_id), ...wanted.map(r => placements.get(r.placement_id)?.team_id ?? null)]);
   const today = tournamentToday();
@@ -173,15 +214,18 @@ export async function staffPhotoDoor(orgId: string): Promise<StaffDoorState | nu
 export async function staffPhotoToView(orgId: string, photoId: string): Promise<{ storagePath: string } | null> {
   if (!clubPhotosOn() || !isUuid(orgId) || !isUuid(photoId)) return null;
   const [photoRes, requestRes, liveRes] = await Promise.all([
-    supabaseAdmin.from('photos').select('storage_path, state').eq('org_id', orgId).eq('id', photoId).maybeSingle(),
+    supabaseAdmin.from('photos').select('storage_path, state, team_id').eq('org_id', orgId).eq('id', photoId).maybeSingle(),
     supabaseAdmin.from('photo_staff_requests').select('id').eq('org_id', orgId).eq('photo_id', photoId).limit(1),
+    // Every live place (a team page or the banner, and News posts since mig 585): showing in any one is showing.
     supabaseAdmin.from('photo_placements').select('id, place').eq('org_id', orgId).eq('photo_id', photoId)
-      .is('taken_down_at', null).is('taken_off_at', null).limit(1),
+      .is('taken_down_at', null).is('taken_off_at', null),
   ]);
   if (photoRes.error || requestRes.error || liveRes.error || !photoRes.data || photoRes.data.state !== 'kept') return null;
   const hasRequest = (requestRes.data?.length ?? 0) > 0;
-  const livePlace = liveRes.data?.[0]?.place as PhotoPlace | undefined;
-  if (!hasRequest && !(livePlace && (await photosShowingNow(orgId, [{ photoId, place: livePlace }])).has(photoId))) return null;
+  const livePlaces = [...new Set((liveRes.data ?? []).map(p => p.place as PhotoPlace))];
+  const teamPhoto = !!photoRes.data.team_id;
+  if (!hasRequest && !(livePlaces.length > 0
+      && (await photosShowingNow(orgId, livePlaces.map(place => ({ photoId, place, teamPhoto })))).has(photoId))) return null;
   return { storagePath: photoRes.data.storage_path as string };
 }
 
@@ -209,9 +253,12 @@ export async function tellClub(orgId: string, actor: StaffActor, input: {
   const photo = door?.showing.find(p => p.photoId === input.photoId);
   if (!door || !photo) return refuse(409, 'That photo isn’t on the club’s site now. Close this window and open it again.');
 
-  const { data: placement, error: placementError } = await supabaseAdmin.from('photo_placements').select('id')
-    .eq('org_id', orgId).eq('photo_id', photo.photoId).is('taken_down_at', null).is('taken_off_at', null).maybeSingle();
+  const { data: places, error: placementError } = await supabaseAdmin.from('photo_placements').select('id, place')
+    .eq('org_id', orgId).eq('photo_id', photo.photoId).is('taken_down_at', null).is('taken_off_at', null);
   if (placementError) throw placementError;
+  // A photo may be in several places (mig 585); the take-off clears them all. The request is pinned to its team page or
+  // banner place when it has one: a post can be deleted, and a place pinned in it would go with it.
+  const placement = (places ?? []).find(p => p.place !== 'news') ?? (places ?? [])[0];
   if (!placement) return refuse(409, 'That photo isn’t on the club’s site now. Close this window and open it again.');
 
   // `urgent` stays false at the insert (the table requires a take-off for an urgent one); the take-off below sets it.
@@ -303,22 +350,30 @@ export async function putBack(orgId: string, actor: StaffActor, input: { request
   const placement = placementRes.data;
   if (!photo || photo.state !== 'kept' || !placement) return refuse(409, 'The club deleted this photo, so it can’t go back on the site.');
 
-  // The slot's holder: another live placement on the same place (the banner, or this team and season).
-  let holder = supabaseAdmin.from('photo_placements').select('id').eq('org_id', orgId).eq('place', placement.place)
-    .neq('photo_id', request.photo_id).is('taken_down_at', null).is('taken_off_at', null);
-  if (placement.place === 'team_page') holder = holder.eq('team_id', placement.team_id as string).eq('program_year_id', placement.program_year_id as string);
-  const { data: held, error: heldError } = await holder.limit(1);
-  if (heldError) throw heldError;
-  if ((held?.length ?? 0) > 0) return refuse(409, 'Another photo is in that place now. The club has to choose between them, so this one can’t be put back.');
+  if (placement.place !== 'news') {
+    // The slot's holder: another live placement on the same place (the banner, or this team and season).
+    let holder = supabaseAdmin.from('photo_placements').select('id').eq('org_id', orgId).eq('place', placement.place)
+      .neq('photo_id', request.photo_id).is('taken_down_at', null).is('taken_off_at', null);
+    if (placement.place === 'team_page') holder = holder.eq('team_id', placement.team_id as string).eq('program_year_id', placement.program_year_id as string);
+    const { data: held, error: heldError } = await holder.limit(1);
+    if (heldError) throw heldError;
+    if ((held?.length ?? 0) > 0) return refuse(409, 'Another photo is in that place now. The club has to choose between them, so this one can’t be put back.');
 
-  const { data: placed, error: placeError } = await supabaseAdmin.rpc('photo_place', {
-    p_org_id: orgId, p_photo_id: request.photo_id, p_user_id: actor.userId, p_staff: true,
-  });
-  if (placeError) throw placeError;
-  // No answer or name reaches this door: only that the photo is held.
-  if (placed === 'held') return refuse(409, 'This photo is held right now, so it can’t go back on the site. Nothing was changed.');
-  if (placed === 'past') return refuse(409, 'No page shows this photo’s team and season now, so it can’t go back on the site. Nothing was changed.');
-  if (placed !== 'placed') return refuse(409, 'The photo is no longer kept by the club, so it can’t go back on the site.');
+    const { data: placed, error: placeError } = await supabaseAdmin.rpc('photo_place', {
+      p_org_id: orgId, p_photo_id: request.photo_id, p_user_id: actor.userId, p_staff: true,
+    });
+    if (placeError) throw placeError;
+    // No answer or name reaches this door: only that the photo is held.
+    if (placed === 'held') return refuse(409, 'This photo is held right now, so it can’t go back on the site. Nothing was changed.');
+    if (placed === 'past') return refuse(409, 'No page shows this photo’s team and season now, so it can’t go back on the site. Nothing was changed.');
+    if (placed !== 'placed') return refuse(409, 'The photo is no longer kept by the club, so it can’t go back on the site.');
+  }
+  // Our take-off took it out of every News post too (mig 585): it goes back into each post still up or a draft, through the
+  // one door. A photo that was only in posts must go back into at least one of them.
+  const intoPosts = await staffPutBackIntoPosts(orgId, request.photo_id, request.taken_off_at, actor.userId);
+  if (placement.place === 'news' && intoPosts === 0) {
+    return refuse(409, 'The News post this photo was in is down, deleted, or full, or the photo is held, so it can’t go back. Nothing was changed.');
+  }
 
   const { error: writeError } = await supabaseAdmin.from('photo_staff_requests')
     .update({ put_back_at: new Date().toISOString(), put_back_by_email: actor.email.trim(), put_back_reason: reason })

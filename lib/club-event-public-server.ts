@@ -9,7 +9,8 @@ import 'server-only';
 import { cache } from 'react';
 import { getClubBySlug } from './club-page-meta';
 import { publicClubRefusal } from './public-club-access';
-import { readEventPagePaths, readListedEvents, readPublicEvent, readSignupEvents } from './club-events-server';
+import { readClubEvents, readEventPagePaths, readListedEvents, readPublicEvent, readSignupEvents } from './club-events-server';
+import { eventReaches } from './club-event-team-row';
 import { eventPagePath } from './club-event-public';
 import type { OpenNowEvent } from './club-open-now';
 import type { ClubEvent } from './club-events';
@@ -48,6 +49,25 @@ export async function readOpenNowEvents(org: Organization, today: string): Promi
     const box = boxes[i];
     return box.kind === 'open' ? [{ id: event.id, name: event.name, path: eventPagePath(slug), byDay: box.byDay }] : [];
   });
+}
+
+/** A Coming up row (club website Stage 4, E2/N19): an Everyone event not yet over, with its page (null without one). */
+export type ComingUpEvent = { id: string; name: string; startsOn: string; endsOn: string; cancelled: boolean; pagePath: string | null };
+
+/**
+ * Coming up on the club's News page and the home's News part (club website Stage 4; E2: every public event is there): the
+ * club's Everyone events that have not ended, soonest first. A cancelled one stays, marked, until its day has passed (N19).
+ * A club whose page rule shuts its events (no Events, the hold) lists none. Read by lib/club-news-server.ts only.
+ */
+export async function readComingUpEvents(org: Organization, today: string): Promise<ComingUpEvent[]> {
+  if (publicClubRefusal(org, 'events')) return [];
+  const events = (await readClubEvents(org.id))
+    .filter(e => eventReaches({ shownTo: e.shownTo }, 'public') && e.endsOn >= today)
+    .sort((a, b) => (a.startsOn === b.startsOn ? a.id.localeCompare(b.id) : a.startsOn.localeCompare(b.startsOn)));
+  const pages = await readEventPagePaths(org.id, events.map(e => e.id));
+  return events.map(e => ({
+    id: e.id, name: e.name, startsOn: e.startsOn, endsOn: e.endsOn, cancelled: e.cancelledAt !== null, pagePath: pages.get(e.id) ?? null,
+  }));
 }
 
 /** A season schedule's event row: the event as a team schedule lists it, and its page inside the club's site (null without one). */

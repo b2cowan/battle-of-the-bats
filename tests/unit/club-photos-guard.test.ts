@@ -854,7 +854,8 @@ describe('the fixes ruled on walks §601 and §602 (2026-11-30)', () => {
   });
   it('a photo the No takes down is dated 90 days out, showing or not (§601 2A)', () => {
     const body = functionBody(club(), 'clubWrittenNoPlayer');
-    assert.match(body, /return comesDown && pl && isLive\(pl\) \? ninetyDays : clearsOn\(kept\.get\(id\)!\.clear_after\);/);
+    // Stage 4 (mig 585): a photo in a News post comes down with the No too.
+    assert.match(body, /return comesDown && \(\(pl && isLive\(pl\)\) \|\| inPosts\.has\(id\)\) \? ninetyDays : clearsOn\(kept\.get\(id\)!\.clear_after\);/);
     assert.match(body, /clearsLast: lastClear\(off, true\)/);
     assert.match(body, /clearsLast: lastClear\(off, place\.answer !== 'no'\)/);
   });

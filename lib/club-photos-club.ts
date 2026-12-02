@@ -11,6 +11,7 @@ import {
   type RosterPhotoAnswer, type WrittenNoPlace, type WrittenNoRemoved,
 } from './club-photo-answers';
 import { resolveFrom } from './club-photos-coach';
+import { newsPostsHolding } from './club-photos-news';
 import { staffDeadline } from './club-photo-staff-clock';
 import {
   PHOTO_NO_ONE_RECOGNIZABLE_VERSION, PHOTO_SENDER_TICK_VERSION, type ClubPhotoChip, type CoachPhotoEventKind, type PhotoLabel,
@@ -48,7 +49,7 @@ const PHOTO_COLUMNS = 'id, team_id, program_year_id, rep_team_event_id, tourname
 
 type PlacementRow = {
   id: string; photo_id: string; place: PhotoPlace; team_id: string | null; program_year_id: string | null; chosen_at: string;
-  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | 'replaced' | null; taken_down_answer_id: string | null;
+  taken_down_at: string | null; taken_down_source: 'club' | 'platform' | 'answer' | 'season' | 'replaced' | 'post' | null; taken_down_answer_id: string | null;
   taken_off_at: string | null; taken_off_by: string | null;
 };
 const PLACEMENT_COLUMNS = 'id, photo_id, place, team_id, program_year_id, chosen_at, taken_down_at, taken_down_source, taken_down_answer_id, taken_off_at, taken_off_by';
@@ -163,8 +164,15 @@ async function openDecisions(orgId: string): Promise<{
   ]);
   const photoOf = new Map(photoRows.map(p => [p.id, p]));
   const placementOf = new Map(requestPlacements.map(p => [p.id, p]));
+  // A coach's take-off reaches the photo's team page AND its News post places (mig 585): one decision per photo, read from its
+  // team page or banner place when it has one.
+  const coachOffByPhoto = new Map<string, PlacementRow>();
+  for (const p of coachOffRows) {
+    const had = coachOffByPhoto.get(p.photo_id);
+    if (!had || (had.place === 'news' && p.place !== 'news')) coachOffByPhoto.set(p.photo_id, p);
+  }
   return {
-    coachOff: coachOffRows.flatMap(placement => {
+    coachOff: [...coachOffByPhoto.values()].flatMap(placement => {
       const photo = photoOf.get(placement.photo_id);
       return photo?.state === 'kept' ? [{ placement, photo }] : [];
     }),
@@ -367,9 +375,12 @@ function latestPlacements(rows: readonly PlacementRow[]): Map<string, PlacementR
   return out;
 }
 
+/** The photos' team-page and banner places: the ONE place a photo's row, window and Choose it again speak of. A photo may
+ *  also sit in News posts (Stage 4, mig 585): those are counted apart (lib/club-photos-news.ts `newsPostsHolding`), never
+ *  read as "the photo's latest place". */
 async function placementsOf(orgId: string, photoIds: readonly string[]): Promise<PlacementRow[]> {
   return fetchAllIn<PlacementRow>(photoIds, (ids, from, to) => supabaseAdmin.from('photo_placements').select(PLACEMENT_COLUMNS)
-    .eq('org_id', orgId).in('photo_id', ids).order('id').range(from, to));
+    .eq('org_id', orgId).in('photo_id', ids).in('place', ['team_page', 'banner']).order('id').range(from, to));
 }
 
 const clearsOn = (clearAfter: string) => orgDayKey(clearAfter);
@@ -644,10 +655,16 @@ export async function clubWrittenNoPlayer(orgId: string, childId: string): Promi
       supabaseAdmin.from('photos').select('id, state, clear_after').eq('org_id', orgId).in('id', ids).neq('state', 'removed').order('id').range(from, to))
     : [];
   const kept = new Map(photos.map(p => [p.id, p]));
-  const placements = latestPlacements(await placementsOf(orgId, [...kept.keys()]));
+  const [placementRows, inPosts] = await Promise.all([placementsOf(orgId, [...kept.keys()]), newsPostsHolding(orgId, [...kept.keys()])]);
+  const placements = latestPlacements(placementRows);
+  // A photo in a News post (mig 585) is on the site there too, and the No takes it out of every post as well.
   const live = [...kept.values()].flatMap(p => {
+    if (p.state !== 'kept') return [];
     const pl = placements.get(p.id);
-    return p.state === 'kept' && pl && isLive(pl) ? [{ photoId: p.id, place: pl.place }] : [];
+    return [
+      ...(pl && isLive(pl) ? [{ photoId: p.id, place: pl.place as PhotoPlace }] : []),
+      ...(inPosts.has(p.id) ? [{ photoId: p.id, place: 'news' as const, teamPhoto: true }] : []),
+    ];
   });
   const showing = await photosShowingNow(orgId, live);
   // A placed photo the No takes down clears 90 days from the day it's recorded (photo_placements_clock, mig 573), showing
@@ -655,7 +672,7 @@ export async function clubWrittenNoPlayer(orgId: string, childId: string): Promi
   const ninetyDays = clearsOn(new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString());
   const lastClear = (ids: readonly string[], comesDown: boolean): string | null => ids.map(id => {
     const pl = placements.get(id);
-    return comesDown && pl && isLive(pl) ? ninetyDays : clearsOn(kept.get(id)!.clear_after);
+    return comesDown && ((pl && isLive(pl)) || inPosts.has(id)) ? ninetyDays : clearsOn(kept.get(id)!.clear_after);
   }).sort().pop() ?? null;
   return {
     name: child.name, first: child.first,

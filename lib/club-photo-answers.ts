@@ -748,11 +748,12 @@ export async function recordClubPhotoAnswer(input: {
   });
   if (!saved.ok) return { ok: false, reason: 'failed' };
   if (input.answer === 'yes') return { ok: true, tookOff: 0 };
-  const { count, error } = await supabaseAdmin
-    .from('photo_placements').select('id', { count: 'exact', head: true })
-    .eq('org_id', input.orgId).eq('taken_down_answer_id', saved.id);
+  // Photos, not places: a photo on its team page and in a News post (mig 585) is two rows and one photo.
+  const { data, error } = await supabaseAdmin
+    .from('photo_placements').select('photo_id')
+    .eq('org_id', input.orgId).eq('taken_down_answer_id', saved.id).limit(5000);
   if (error) console.error('[club-photo-answers] the take-down count could not be read:', error.message);
-  return { ok: true, tookOff: count ?? 0 };
+  return { ok: true, tookOff: new Set((data ?? []).map(p => p.photo_id as string)).size };
 }
 
 /**

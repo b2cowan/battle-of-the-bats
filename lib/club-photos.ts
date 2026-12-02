@@ -38,7 +38,8 @@ export const PHOTO_BOX = { maxWidth: PHOTO_EDGE, maxHeight: PHOTO_EDGE } as cons
 /** S3: photos a club may keep, on every plan. Full refuses new photos and never removes one (S4). */
 export const PHOTOS_PER_CLUB = 2000;
 
-export type PhotoPlace = 'team_page' | 'banner';
+/** Where a photo shows: its team's page, the home's banner, or (Stage 4, mig 585) a News post — team and no-team photos alike. */
+export type PhotoPlace = 'team_page' | 'banner' | 'news';
 
 export const photoStoragePath = (orgId: string, photoId: string): string => `${orgId}/${photoId}.jpg`;
 
@@ -64,11 +65,14 @@ const clubSide = cache(async (orgId: string): Promise<{ publicSite: boolean; rep
   return { publicSite, repTeams: publicSite && hasModuleEntitlement(facts, 'module_rep_teams') };
 });
 
-/** The server half of the rule, for one club and one kind of place. */
-export async function orgMayShowPhotos(orgId: string, place: PhotoPlace): Promise<boolean> {
+/**
+ * The server half of the rule, for one club and one kind of place. A News post rides the public site (N20); a TEAM photo in a
+ * post needs `module_rep_teams` too, as it does on its team page (S2), so `teamPhoto` says which a post's photo is.
+ */
+export async function orgMayShowPhotos(orgId: string, place: PhotoPlace, teamPhoto: boolean = place === 'team_page'): Promise<boolean> {
   if (!clubPhotosOn()) return false;
   const side = await clubSide(orgId);
-  return place === 'team_page' ? side.repTeams : side.publicSite;
+  return place === 'team_page' || (place === 'news' && teamPhoto) ? side.repTeams : side.publicSite;
 }
 
 /**
@@ -97,7 +101,8 @@ async function photoMayShowData(photoId: string, place: PhotoPlace): Promise<boo
 
 /**
  * The photo route's question: may this photo be served now? The storage path when it may, else null. The place is the
- * photo's own shape (a team photo shows on a team page, a no-team photo is the banner; the database holds that shape).
+ * photo's own shape (a team photo shows on a team page, a no-team photo is the banner; the database holds that shape), and
+ * then (Stage 4) a News post when it has no such place showing — a post on the site, never a draft's.
  */
 export async function photoToServe(photoId: string): Promise<{ storagePath: string } | null> {
   if (!isUuid(photoId) || !clubPhotosOn()) return null;
@@ -107,10 +112,14 @@ export async function photoToServe(photoId: string): Promise<{ storagePath: stri
     .eq('id', photoId)
     .maybeSingle();
   if (error || !photo) return null;
-  const place: PhotoPlace = photo.team_id ? 'team_page' : 'banner';
-  // The two halves need nothing from each other: ask them side by side.
+  const teamPhoto = !!photo.team_id;
+  const place: PhotoPlace = teamPhoto ? 'team_page' : 'banner';
+  // The two halves need nothing from each other: ask them side by side. The club's half is the same for the photo's own place
+  // and a post (a team photo needs rep teams either way, a no-team photo the public site), so it is asked once.
   const [clubOk, dataOk] = await Promise.all([orgMayShowPhotos(photo.org_id as string, place), photoMayShowData(photoId, place)]);
-  return clubOk && dataOk ? { storagePath: photo.storage_path as string } : null;
+  if (!clubOk) return null;
+  if (dataOk || (await photoMayShowData(photoId, 'news'))) return { storagePath: photo.storage_path as string };
+  return null;
 }
 
 /**
@@ -142,12 +151,18 @@ export async function photoShowingOn(
  * coach's one cause-free "Held" is every placed photo NOT in the answer, whatever the reason (Q5; the /ux review: on a
  * two-player photo any cause names the family).
  */
-export async function photosShowingNow(orgId: string, placed: ReadonlyArray<{ photoId: string; place: PhotoPlace }>): Promise<Set<string>> {
+export async function photosShowingNow(
+  orgId: string,
+  placed: ReadonlyArray<{ photoId: string; place: PhotoPlace; /** A News place: is it a team photo (S2)? */ teamPhoto?: boolean }>,
+): Promise<Set<string>> {
   const showing = new Set<string>();
   if (placed.length === 0) return showing;
-  const places = [...new Set(placed.map(p => p.place))];
-  const clubOk = new Map(await Promise.all(places.map(async place => [place, await orgMayShowPhotos(orgId, place)] as const)));
-  const answers = await Promise.all(placed.map(async p => (clubOk.get(p.place) && (await photoMayShowData(p.photoId, p.place)) ? p.photoId : null)));
+  // The club's half depends only on whether the photo is a team photo where it shows (team page, or a team photo in a post).
+  const isTeam = (p: (typeof placed)[number]) => p.place === 'team_page' || (p.place === 'news' && p.teamPhoto === true);
+  const kinds = [...new Set(placed.map(isTeam))];
+  const clubOk = new Map(await Promise.all(kinds.map(async team =>
+    [team, await orgMayShowPhotos(orgId, team ? 'team_page' : 'banner')] as const)));
+  const answers = await Promise.all(placed.map(async p => (clubOk.get(isTeam(p)) && (await photoMayShowData(p.photoId, p.place)) ? p.photoId : null)));
   for (const id of answers) if (id) showing.add(id);
   return showing;
 }

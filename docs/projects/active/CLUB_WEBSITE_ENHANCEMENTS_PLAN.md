@@ -356,7 +356,10 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   *(Drawn 2026-12-01: [CLUB_WEBSITE_STAGE4_DRAWINGS.html](CLUB_WEBSITE_STAGE4_DRAWINGS.html),
   https://claude.ai/artifact/L2aPxJHZhooWHgRHTeccj2 (tab 12, paste-back); `/legal` and `/strategy` heard first; `/ux`, `/db`,
   `/legal`, `/marketing` and `/design` read the page and were applied before publish. 24 asks N1–N24 **ruled 2026-12-01,
-  all as recommended** (§7). Next: the build prompt. Two
+  all as recommended** (§7). Build prompt written 2026-12-01:
+  [CLUB_WEBSITE_STAGE4_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE4_BUILD_PROMPT.md), five sessions: 4A the database and the
+  reads (with `/db`'s four placement traps), 4B the club's side (Pass 1, nothing new in public), 4B close, 4C the public
+  places (Pass 2), 4C close. **4A built 2026-12-01** (mig 585 on dev; Progress). Next: 4B.)* Two
   passes as Stage 3 (Pass 1 nothing new in public). Milton's answers were not in when drawn.)*
 - [ ] **Stage 5 — Sponsors that prove themselves (idea 5; F5).** Club surfaces and the report. Sponsors on tournament
   pages stay with the Public tournament pages project; the two drawings are read side by side. *(Club events, E8: an
@@ -2697,6 +2700,53 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   - Also fixed while drawing: Dec 6 and Dec 13, 2026 are Sundays (dates moved). **Cleanup offer:** the queue's first
     five are all still linked from live notes (design decisions log, a memory note, the coach portal ledger); keep
     recommended.
+- 2026-12-01 — **Stage 4 Session 4A built (the database and the reads; nothing anyone sees).** Mig **585**
+  (`585_a_club_posts_its_news.sql`) applied to **dev** at the owner's word in the session; production is a release step
+  (`MANUAL_PROD_STEPS.json`, pending, before Pass 1's code). Proved on dev: `tests/sql/club-news-fixture.sql` 15/15, Stage 3's
+  `club-photos-fixture.sql` 33/33 with 585; `/db` read it before apply (apply after fixes; its four fixes are in).
+  - **The record:** `news_settings` (three switches, `wins_auto_on_at`) and `news_posts` (kinds club/win/tryouts/spots;
+    one source per automatic kind, one post per fact; no stored sentence). A post's photos are `photo_placements` with
+    place `news` (post, position 1–6, six at most), so Stage 3's rule and every take-down decide them; a draft's photos are
+    never served. A win follows its game in the database (score, result, scrimmage, copy, cancel, schedule visibility,
+    archiving): down with its photos, back by itself when it is a win again.
+  - **Said out loud, where the build differs from the prompt:** (1) the prompt's separate `hidden` state is folded into
+    `taken_down` with a reason (`skipped`, `club`, `not_a_win`, `not_public`); (2) the per-source unique indexes are PLAIN,
+    not partial (the read path's latch needs an index the API can name; NULLs never collide); (3) more readers assumed one
+    place per photo than the prompt named — our staff's door would have failed outright on a photo both on a team page and
+    in a post (`tellClub`'s single read), and the staff put-back, the club's written-No preview and a coach's take-off
+    also changed (a coach's take-off now reaches the photo's post places, as the drawing's "every take-down" says);
+    (4) `position` is updated in place, never a take-down plus a new row; (5) deleting a post is refused while any staff
+    request is pinned in it, and any post that goes takes its photos down first so each keeps its 12 months.
+  - **Owner ruling 2026-12-01 (in the session, asked): the nightly clear-out ignores drafts** — only a photo on the site
+    (team page, banner or a post that is up) is safe from its clock; a draft's photo may leave the draft. Its own commit.
+  - **The app half:** `lib/club-news-rules.ts` (link check, name check over rep AND house league rosters, the win rule's
+    twin of `news_win_fails`, the 14- and 60-day windows, Spots at 5 or fewer, the home/News page/team cuts),
+    `lib/club-news-words.ts` (every Stage 4 sentence; new ones marked for `/marketing`: "1 spot left", the reasons a win
+    came down other than the score, "A photo in a News post" in our staff's door, the alt text "Photo: {headline}"),
+    `lib/club-news-server.ts` (the one list, first-seen latched from the read, no nightly job), `lib/club-photos-news.ts`
+    (post photos and doors), `readComingUpEvents` added to the events door (named in its listing guard). Tests:
+    `club-news-rules.test.ts`, `club-news-guard.test.ts`.
+  - **For Session 4B:** a Tryouts open post's door is the club's Tryouts page and a Spots left post's is the season's
+    sign-up page; a win with no typed opponent is never offered (unworded). Next: Session 4B, the club's side.
+  - **/review at close (2026-12-01, high tier; 3 lenses; fixes applied, fixtures 15/15 and 33/33 re-proved on dev):**
+    fixed — a rostered child's full name written as a possessive ("Maya Patel's goal") slipped the name check (`nameWords`
+    joined the apostrophe); the check now also sees through zero-width characters, "Last, First" and one word of a long last
+    name; a news place could have a NULL position (CHECK hole) and `post` could be a banner's take-down source; a plain
+    UPDATE could put a loss back up as a win (now refused in the update trigger); the read path wrote every open
+    tryout/division on every public read (now only a fact with no row yet); a News read could pass the request-size limit
+    with many posts (photo read sliced at 150); a coach's take-off showed twice in the club's To look at and a written No
+    counted a photo twice (counted by photo); `?shown=abc` emptied the page; "1 of 1 photos", "A and B and C", and a false
+    "score was changed" reason; our staff's door and Story worded a News place as a team page; one guard test read none of a
+    builder's parameters. **Carried to Session 4B (found real, reachable only once a club can put a photo in a post):** the
+    club's photo window and inbox for a photo whose only place is a post (no Keep/Take-down, shelf line, withdrawn-answer
+    callout); a staff request pinned to a photo's team-page place while its post copy stays public after that place goes down
+    (decide liveness by any live place); the coach's own list and Take it off for a photo that is only in a post; the club's
+    Take-down and staff Take-off copy saying where it came down from; `news_photo_place` letting a no-team photo without its
+    "no one recognizable" tick take one of six slots; `homeNewsCut` offering a cancelled or already-begun event as the
+    "soonest"; the News read loads whole rosters and all of a club's posts each request, so cache it before the public pages
+    ship. **Owner questions (not decided):** (1) a win from a team whose season is closed — it still posts; does the News
+    follow the schedule's live-season rule? (2) a team photo in a post stays public after its team is archived or its season
+    closes — by design or not?
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

@@ -192,6 +192,8 @@ const STAYS: Record<string, string> = {
   photo_storage_removals: 'club photo files still to delete; a path, never moved (Club Website Stage 3 mig 559)',
   photo_send_refusals: 'a club’s record that a coach’s send met its full photo shelf (Club Website Stage 3 mig 563); a Coaches Portal has no photo shelf, so it holds none',
   photo_staff_requests: 'our staff’s photo take-down on a club’s public site (Club Website Stage 3 mig 566); a Coaches Portal has no public site, so it holds none',
+  news_posts: 'a club’s News on its public site (Club Website Stage 4 mig 585); a Coaches Portal has no public site, so it holds none',
+  news_settings: 'a club’s News switches (Club Website Stage 4 mig 585); a Coaches Portal has no public site, so it holds none',
   // ── Org-level setup a Coaches Portal does not use ────────────────────────────────────────────
   org_budget_lines: 'the club-side org budget (a Coaches Portal has none); moved rows that pointed at one are cleared',
   org_fiscal_years: 'the club’s fiscal years (mig 318) — the years its own plan and books are closed by; a team’s money runs on seasons, never fiscal years, so a Coaches Portal has none to move',

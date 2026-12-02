@@ -421,14 +421,19 @@ export async function sendTeamPhoto(input: {
  * live placement of this team's photo (already off, never placed, another team's).
  */
 export async function takeTeamPhotoOff(orgId: string, teamId: string, photoId: string, userId: string): Promise<boolean> {
-  if (!isUuid(photoId)) return false;
+  if (!isUuid(photoId) || !isUuid(teamId)) return false;
+  // The photo is this team's (a News place carries no team of its own, mig 585).
+  const { data: photo, error: photoError } = await supabaseAdmin.from('photos').select('id')
+    .eq('org_id', orgId).eq('id', photoId).eq('team_id', teamId).maybeSingle();
+  if (photoError) throw photoError;
+  if (!photo) return false;
+  // Off its team page AND out of every News post at once (Stage 4: every take-down Stage 3 has decides a post photo).
   const { data, error } = await supabaseAdmin
     .from('photo_placements')
     .update({ taken_off_by: userId, taken_off_at: new Date().toISOString() })
     .eq('org_id', orgId)
     .eq('photo_id', photoId)
-    .eq('team_id', teamId)
-    .eq('place', 'team_page')
+    .in('place', ['team_page', 'news'])
     .is('taken_down_at', null)
     .is('taken_off_at', null)
     .select('id');

@@ -87,6 +87,15 @@ async function clubPublicTeams(org: Pick<Organization, 'id' | 'accountKind' | 'p
   return { teams, shown: publicTeams.filter(t => layered.has(t.id)) };
 }
 
+/** The ids of the rep teams whose schedule anyone may read now (the batch's definitions): club News (Stage 4) offers and
+ *  shows a rep win only from these, the same rule the schedule itself reads. */
+export async function publicRepTeamIds(
+  org: Pick<Organization, 'id' | 'accountKind' | 'planId' | 'subscriptionStatus'>,
+): Promise<Set<string>> {
+  const { shown } = await clubPublicTeams(org);
+  return new Set(shown.map(t => t.id));
+}
+
 /**
  * HOW MANY REP TEAMS SHOW THEIR GAMES ON THE CLUB'S SITE (Club Website Stage 1, G10): for the site editor's one line
  * ("3 of 20 rep teams show their games on your site."), server-side only — the public answer never says how many teams do

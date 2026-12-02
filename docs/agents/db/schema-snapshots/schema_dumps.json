@@ -59683,7 +59683,7 @@
         "kind": "CHECK",
         "table_name": "photo_placements",
         "detail": "photo_placements_place_shape",
-        "check_clause": "(((place = 'team_page'::text) AND (team_id IS NOT NULL) AND (program_year_id IS NOT NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'banner'::text) AND (team_id IS NULL) AND (program_year_id IS NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'news'::text) AND (post_id IS NOT NULL) AND ((\"position\" >= 1) AND (\"position\" <= 6)) AND (team_id IS NULL) AND (program_year_id IS NULL)))"
+        "check_clause": "(((place = 'team_page'::text) AND (team_id IS NOT NULL) AND (program_year_id IS NOT NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'banner'::text) AND (team_id IS NULL) AND (program_year_id IS NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'news'::text) AND (post_id IS NOT NULL) AND (\"position\" IS NOT NULL) AND ((\"position\" >= 1) AND (\"position\" <= 6)) AND (team_id IS NULL) AND (program_year_id IS NULL)))"
       },
       {
         "kind": "CHECK",
@@ -59695,7 +59695,7 @@
         "kind": "CHECK",
         "table_name": "photo_placements",
         "detail": "photo_placements_taken_down_source_check",
-        "check_clause": "((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text, 'season'::text, 'replaced'::text, 'post'::text])))"
+        "check_clause": "((taken_down_source IS NULL) OR ((taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text, 'season'::text, 'replaced'::text, 'post'::text])) AND ((taken_down_source <> 'post'::text) OR (place = 'news'::text))))"
       },
       {
         "kind": "CHECK",

@@ -27,11 +27,11 @@
     },
     {
       "key": "check:changed:photo_placements.photo_placements_place_shape",
-      "sig": "(((place = 'team_page'::text) AND (team_id IS NOT NULL) AND (program_year_id IS NOT NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'banner'::text) AND (team_id IS NULL) AND (program_year_id IS NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'news'::text) AND (post_id IS NOT NULL) AND ((\"position\" >= 1) AND (\"position\" <= 6)) AND (team_id IS NULL) AND (program_year_id IS NULL))) :: (((place = 'team_page'::text) AND (team_id IS NOT NULL) AND (program_year_id IS NOT NULL)) OR ((place = 'banner'::text) AND (team_id IS NULL) AND (program_year_id IS NULL)))"
+      "sig": "(((place = 'team_page'::text) AND (team_id IS NOT NULL) AND (program_year_id IS NOT NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'banner'::text) AND (team_id IS NULL) AND (program_year_id IS NULL) AND (post_id IS NULL) AND (\"position\" IS NULL)) OR ((place = 'news'::text) AND (post_id IS NOT NULL) AND (\"position\" IS NOT NULL) AND ((\"position\" >= 1) AND (\"position\" <= 6)) AND (team_id IS NULL) AND (program_year_id IS NULL))) :: (((place = 'team_page'::text) AND (team_id IS NOT NULL) AND (program_year_id IS NOT NULL)) OR ((place = 'banner'::text) AND (team_id IS NULL) AND (program_year_id IS NULL)))"
     },
     {
       "key": "check:changed:photo_placements.photo_placements_taken_down_source_check",
-      "sig": "((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text, 'season'::text, 'replaced'::text, 'post'::text]))) :: ((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text, 'season'::text, 'replaced'::text])))"
+      "sig": "((taken_down_source IS NULL) OR ((taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text, 'season'::text, 'replaced'::text, 'post'::text])) AND ((taken_down_source <> 'post'::text) OR (place = 'news'::text)))) :: ((taken_down_source IS NULL) OR (taken_down_source = ANY (ARRAY['club'::text, 'platform'::text, 'answer'::text, 'season'::text, 'replaced'::text])))"
     },
     {
       "key": "check:only-dev:club_event_credit_notes.club_event_credit_notes_amount_cents_check",

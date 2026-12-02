@@ -50,8 +50,10 @@ export function usePhotoDoor(orgId: string, enabled: boolean, version = 0): { re
 // ── Words ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const nameOf = (f: StaffPhotoFacts): string => placedPhotoName(f.place, f.team);
 /** "the U13 Ospreys’ team photo" / "the banner", for the middle of a sentence. */
-const offWords = (f: StaffPhotoFacts): string => (f.place === 'banner' ? 'the banner' : `the ${possessive(f.team ?? 'Team')} team photo`);
-const pageWords = (f: StaffPhotoFacts): string => (f.place === 'banner' ? 'the home page' : 'the team page');
+const offWords = (f: StaffPhotoFacts): string => (f.place === 'banner' ? 'the banner'
+  : f.place === 'news' ? 'the photo in its News posts'
+  : `the ${possessive(f.team ?? 'Team')} team photo`);
+const pageWords = (f: StaffPhotoFacts): string => (f.place === 'banner' ? 'the home page' : f.place === 'news' ? 'the News page' : 'the team page');
 /** A day key ("2026-12-08") as "Dec 8"; the year only when it is not this one. */
 const dayWords = (key: string): string => formatStoredDate(key, { withYear: key.slice(0, 4) !== tournamentToday().slice(0, 4) });
 const ACTED_WORDS: Record<NonNullable<StaffRequest['actedHow']>, string> = {
@@ -150,7 +152,7 @@ function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
   const ready = !!photoId && !!wrote && wrote <= today && reason.trim().length > 0;
   const items = state.showing.map((p: StaffShowingPhoto) => ({
     id: p.photoId, facts: p,
-    sub: `On ${p.place === 'banner' ? 'the home page' : 'the team page'} since ${consoleDay(p.since)}`,
+    sub: `On ${pageWords(p)} since ${consoleDay(p.since)}`,
   }));
 
   async function confirm() {

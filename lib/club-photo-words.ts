@@ -233,8 +233,11 @@ export function fromLine(o: PhotoFromOption): string {
 
 /** A photo on the site, named by its place: "The banner" or "U13 Ospreys team photo" (the club's screens, our staff's door
  *  and the club's Story say it one way). */
-export const placedPhotoName = (place: 'team_page' | 'banner', team: string | null): string =>
-  (place === 'banner' ? 'The banner' : `${team ?? 'Team'} team photo`);
+export const placedPhotoName = (place: 'team_page' | 'banner' | 'news', team: string | null): string =>
+  (place === 'banner' ? 'The banner'
+    // Stage 4 (mig 585): a photo that shows only in News posts (our staff's door names it this way; new, /marketing).
+    : place === 'news' ? (team ? `${team} photo in a News post` : 'A photo in a News post')
+    : `${team ?? 'Team'} team photo`);
 
 const photos = (n: number) => pluralize(n, 'photo');
 
