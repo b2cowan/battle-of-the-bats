@@ -1,6 +1,7 @@
 # Shrink the deployed build — Implementation Plan
 
-> **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended); Stage 0 + 1 next — prompt
+> **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended). Stage 0 + 1 built 2026-12-02 and passed the local ladder
+> (§8: 192.6 MB, 38.0 MB to spare); staging, §609 and the staging sweep next — prompt
 > [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md)
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
 > **PM brief:** [DEPLOY_SIZE_PM_BRIEF.md](DEPLOY_SIZE_PM_BRIEF.md)
@@ -109,6 +110,16 @@ was changed:
 
 Turbopack does not have this defect: the same repro produces per-screen lists there.
 
+**Built 2026-12-02 (Stage 1):** `lib/build/client-list-fix.js`, applied from `next.config.ts`'s `webpack()` hook. Two
+findings from building it:
+
+- **Which compiler:** Next adds `ClientReferenceManifestPlugin` to the **client** compiler only (`webpack-config.js`,
+  `isClient ? new ClientReferenceManifestPlugin(…) : new FlightClientEntryPlugin(…)`). The correction wraps that one
+  instance; the server compilers are untouched.
+- **`app-pages-internals` does not exist in a production build.** Neither the repro nor the full app has that
+  entrypoint (it is a client entry `next dev` adds). The simulation skipped it silently; the correction overrides it
+  when present, and only a missing `main-app` fails the build. The ">50% of components" assertion is the backstop.
+
 ### 3.4 How fast it grows
 
 Measured the same way on `dev` as of 1 November (41c29334d, Next 16.3.0): **173.9 MB**, against 228.7 MB today.
@@ -197,26 +208,31 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
 
 ### Stage 0 — The size reading (needs A2)
 
-- [ ] `scripts/check-deploy-size.mjs`, the one home for the method in §3.1.
+- [x] `scripts/check-deploy-size.mjs`, the one home for the method in §3.1 (2026-12-02).
   - Reads a finished `.next` and prints total, the cap, MB to spare and the top pieces.
-  - Exits non-zero only with `--fail-under=<MB>`.
+  - Exits non-zero only with `--fail-under=<MB>`; a reading it cannot take never fails a report-only build.
   - Symlink-aware, so it works on both Turbopack and webpack output.
-  - Unit test on a fixture tree.
-- [ ] `npm run check:deploy-size` (reads the last local production build; it never builds).
-- [ ] `amplify.yml`, after the `rm` lines (A2):
+  - Unit test on a fixture tree (`tests/unit/check-deploy-size.test.ts`).
+  - Agrees with the planning session's trace measure on the same build (192.6 MB both ways, §8).
+- [x] `npm run check:deploy-size` (reads the last local production build; it never builds). `--root=<dir>` reads
+  another checkout's build.
+- [ ] `amplify.yml`, after the `rm` lines (A2). Written 2026-12-02; ticked once the staging log shows the line:
   - prints the reading on every build;
   - **on `dev`**, fails the build when less than **10 MB** would be left, the "hotfix reserve" that keeps `master`
     from ever arriving at the limit;
   - **on `master`**, report-only, since Amplify enforces the cap there itself.
   - Own commit; the message says what behaviour changes.
-- [ ] `.claude/commands/release.md` §1d: the summary quotes the staging build's reading. The release gate gains no
-  build step (§9).
-- [ ] Signed-in crawl promoted from a probe to `scripts/smoke-signed-in.mjs` (dev DB only, host guard), reused by §5.
+- [x] `.claude/commands/release.md` §1d-0 step 7: the summary quotes the staging build's reading. The release gate
+  gains no build step (§9).
+- [x] Signed-in crawl promoted from a probe to `scripts/smoke-signed-in.mjs` (`npm run smoke:signed-in`; dev DB only,
+  host guard; the three standard logins by default, `--base=` for staging), reused by §5.
 
 ### Stage 1 — Correct the client-list defect (needs A1)
 
-- [ ] Implement the correction as recommended in A1: a small webpack plugin in our config, scoped to the moment
-  Next writes the client lists, with build-time assertions.
+- [x] Implement the correction as recommended in A1: a small webpack plugin in our config, scoped to the moment
+  Next writes the client lists, with build-time assertions (2026-12-02, `lib/build/client-list-fix.js`; it wraps the
+  client compiler's plugin instance's `createAsset` rather than tapping `processAssets` around it, which is the same
+  window; see §3.3 for the two findings).
   - **Scope:** it takes effect only while Next's `ClientReferenceManifestPlugin` writes its asset, from
     `processAssets` at the same stage just before that plugin until just after. During that window `main-app` and
     `app-pages-internals` skip children that are entrypoints. Chunking is not affected.
@@ -224,12 +240,16 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
     internals stops the build instead of silently regrowing.
   - **Assertion 2:** the build **fails** if any screen's list holds more than 50% of all components, a sign the
     correction did not take.
-- [ ] Unit test: the two-screen repro's expected lists, run against a fixture build. If that is too heavy for
-  `npm test`, it becomes a named check the Next upgrade ladder runs.
-- [ ] `NEXTJS_UPGRADE_PLAN.md` ladder gains a rung: "client lists per screen, still corrected?"
-- [ ] §5 ladder in full, owner walks §609, and the staging sweep.
+- [x] Unit test: the two-screen repro's expected lists, run against a fixture build. Too heavy for `npm test`, so it
+  is `npm run check:client-lists` (fixture `tests/fixtures/client-lists-repro/`; builds with and without the
+  correction, and says when Next has fixed the defect itself). `tests/unit/client-list-fix.test.ts` pins the
+  plugin's rules and every failure path on stand-in webpack objects.
+- [x] `NEXTJS_UPGRADE_PLAN.md` ladder gains a rung: V6b, "client lists per screen, still corrected?"
+- [ ] §5 ladder in full, owner walks §609, and the staging sweep. Local rungs 1–3 passed 2026-12-02 (§8); staging,
+  §609 and the sweep remain.
 - [ ] **Upstream:** if A4 is yes, file the two-screen repro on the Next.js tracker with no customer data, then
-  remove our correction when a fixed Next ships.
+  remove our correction when a fixed Next ships. Draft for the owner to read:
+  [DEPLOY_SIZE_NEXTJS_ISSUE_DRAFT.md](DEPLOY_SIZE_NEXTJS_ISSUE_DRAFT.md) (not posted).
 - Expected: **~192 MB, ~38 MB to spare.**
 
 ### Stage 2 — Share small server helpers (needs A3)
@@ -325,6 +345,27 @@ hosting. *No recommendation until the readings exist.*
 | dev dc346595b, Turbopack | ~1,750 MB | — | `.next` 1,432 (cache 996, server chunks 271, traces 67.5, lists 54.0); sharp native 0.4 of 20 MB traced |
 | Two-screen repro (16.4.6), webpack | — | — | every screen lists all 4 own components; with C1, each lists only its own |
 | Two-screen repro, Turbopack | — | — | per-screen lists already |
+
+**2026-12-02, Stage 1 + 0 built (the plugin, not the simulation):**
+
+| Build | Deployed | Spare | Notes |
+|---|---:|---:|---|
+| dev 754f0fb6f + Stage 1, local (`C:\tmp\deploy-size`) | **192.6 MB** (192,637,080 bytes) | **38.0** | `check:deploy-size --root`; lists 24.0 · traces 29.7 · routes 24.7 · server chunks 22.1 · pages 14.1 · browser 28.2 · traced pkgs 36.6 (sharp's Windows binary 20.0); the planning trace measure gives the same 192.6; largest screen list 80 of the app's 435 own components (18.4%), far under the 50% stop; 0 casing warnings |
+| same, staging (Amplify dev job) | _pending_ | | the in-build `Deployed size:` line; must be within 2 MB of the local figure |
+
+**Local §5 ladder on that build (`next start` :3100, dev env):**
+
+- **Public smoke:** 16 URLs, 0 render failures (the same list and statuses as the simulation).
+- **Signed-in crawl** (`npm run smoke:signed-in`): `uat-coach` 37 screens, `uat-club-owner` 97, `uat-admin` 35, 0
+  failures; server log has no "Could not find the module". The log's only error is the OG renderer failing to
+  download a dynamic font for the ★ glyph (a Google Fonts fetch, unrelated to the lists).
+- **V6 list:** three share images (`/share-card.png`, `/milton-bats`, `/milton-bats/battle-of-the-bats`)
+  **byte-identical** to the uncorrected build serving staging (job 432); the rules PDF of
+  `stage1-metro-sports/stage6-register-open` (tournament logo, has rules) 200 `application/pdf` with an embedded
+  image; SVG through `/_next/image` 400; the registrations Excel template opens as a workbook; the coach calendar feed
+  200 `text/calendar` (15 events); signed out, the coach portal 307 to sign-in. Probe: `.probe/deploy-size/ds-v6.mjs`.
+- **Repro:** `npm run check:client-lists` passes (`a: CA, CLA · b: CB · c/d: CD`); without the correction every screen
+  still lists all four, so Next 16.4.6 still has the defect.
 
 **Uncalled API routes** (census 2026-12-02, helper; each to be confirmed by hand in Stage 3):
 

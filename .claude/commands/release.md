@@ -149,6 +149,10 @@ sweep, or the build and the sweep it reads are of an older commit.
      and in gate.json, and it is never a pass. **Use one only on the owner's explicit word in this conversation, and quote their word in the reason.**
      Waiving a step is the owner's call, never the agent's. The owner's own acceptance of an advisory goes in the accepted file, not in a waiver.
 7. **The summary (§1e or the Promote Summary)** shows the gate table and every waiver, then waits for "push".
+   It also quotes the staging build's **`Deployed size:`** line (the reading amplify.yml prints after the `rm` lines; the BUILD
+   step's `logUrl` from `aws amplify get-job --app-id d3ld0l2bgmmlga --branch-name dev --job-id <N> --region us-east-2`), so the
+   owner sees how much room this release leaves under Amplify's cap. Under 10 MB the dev build has already failed; the method and
+   the trend are in `docs/projects/active/DEPLOY_SIZE_PLAN.md`. A reading, not a gate step.
 
 The sections that follow explain each check and how to repair a red one. For `master` and `promote` the gate runs them; run one by
 hand only to repair or re-check it.
