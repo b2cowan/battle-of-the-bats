@@ -2315,7 +2315,7 @@ https://claude.ai/artifact/WaP46iNY1CMRSPVQMW1S81, source `BOARD_READY_STAGE5_P4
     on Refund by hand, and the family is told the club will return the money another way.
 13. **The Cancel and refund button** is red (danger), as Refund and take off the list.
 
-**Part 4 Session 4A BUILT on dev 2026-12-01** (build prompt "Session 4"; rulings above). Migration **584**
+**Part 4 Session 4A BUILT on dev 2026-12-01, committed `c638da81d`** (build prompt "Session 4"; rulings above). Migration **584**
 (`584_money_goes_back_on_a_club_event.sql`), applied to dev at the owner's yes ("Go ahead"); production step pending in
 `MANUAL_PROD_STEPS.json` (prod had 0 event payment records and 0 duplicate references when checked).
 **What it does:** `club_event_refunds` takes the club's refunds (`cancel`, `take_off`, `stripe_dashboard`; statuses `waiting`,

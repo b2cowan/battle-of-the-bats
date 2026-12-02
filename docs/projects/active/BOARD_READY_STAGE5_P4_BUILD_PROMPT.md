@@ -300,7 +300,7 @@ its own application fee and the club carries only Stripe's cost (ruling 13, logg
 
 ## Session 4: money going back, and the receipt
 
-**4A BUILT on dev 2026-12-01** (migration 584 on dev; walk §610 https://claude.ai/artifact/NthnaYmpTHP1PqBWX64Unf; drawing
+**4A BUILT on dev 2026-12-01, committed `c638da81d`** (migration 584 on dev; walk §610 https://claude.ai/artifact/NthnaYmpTHP1PqBWX64Unf; drawing
 https://claude.ai/artifact/WaP46iNY1CMRSPVQMW1S81, 13 asks ruled). What was built, the reviews and what is left are in `BOARD_READY_PLAN.md`
 Stage 5 under "Part 4 Session 4A BUILT". **4B starts from there** (its "Left, said out loud" list included).
 
