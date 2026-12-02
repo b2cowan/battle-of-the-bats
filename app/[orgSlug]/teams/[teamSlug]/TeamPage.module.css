@@ -101,9 +101,10 @@
    column. */
 @media (min-width: 1024px) {
   .withSchedule {
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas:
       'schedule tryouts'
+      'schedule news'
       'schedule coaches'
       'schedule about'
       'schedule .';
@@ -112,10 +113,11 @@
   .withSchedule .schedule { grid-area: schedule; min-width: 0; }
   /* With a team photo it tops the side column (F1); a separate template, because an empty row would still take a row gap. */
   .withSchedule.withPhoto {
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto auto 1fr;
     grid-template-areas:
       'schedule photo'
       'schedule tryouts'
+      'schedule news'
       'schedule coaches'
       'schedule about'
       'schedule .';
@@ -124,10 +126,12 @@
   .withSchedule .tryouts { grid-area: tryouts; }
   .withSchedule .about { grid-area: about; }
   .withSchedule .coaches { grid-area: coaches; }
+  /* Club Website Stage 4 (tab 10): the team's News card, under the tryout part in the side column. */
+  .withSchedule .news { grid-area: news; }
 
   /* No schedule: the side's parts fill the second column in reading order, so a part that is absent leaves no empty row
-     (and no doubled gap) between the others. Four rows: up to three parts, then the one that takes the photo's extra. */
-  .photoLead { grid-template-rows: auto auto auto 1fr; }
+     (and no doubled gap) between the others. Five rows: up to four parts (the tryout part, News, Coaches, About), then the one that takes the photo's extra. */
+  .photoLead { grid-template-rows: auto auto auto auto 1fr; }
   .photoLead > * { grid-column: 2; min-width: 0; }
   .photoLead > .photo { grid-column: 1; grid-row: 1 / -1; }
 }

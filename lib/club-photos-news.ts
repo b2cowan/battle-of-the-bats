@@ -173,6 +173,14 @@ export async function putPostBack(orgId: string, postId: string, userId: string)
   return data === 'put_back' || data === 'ready' || data === 'not_a_win' ? data : 'gone';
 }
 
+/** Reopen a club post the club took down as a draft, with the photos that came off with it (mig 587, owner 2026-12-02 Q-C). */
+export async function reopenPost(orgId: string, postId: string, userId: string): Promise<'draft' | 'gone'> {
+  if (!(await postIsTheClubs(orgId, postId))) return 'gone';
+  const { data, error } = await supabaseAdmin.rpc('news_post_reopen', { p_post_id: postId, p_user_id: userId });
+  if (error) throw error;
+  return data === 'draft' ? 'draft' : 'gone';
+}
+
 /** Delete a club post that is a draft or down (w19): never its photos; refused while our staff act on a photo in it. */
 export async function deletePost(orgId: string, postId: string): Promise<'deleted' | 'told' | 'gone'> {
   if (!(await postIsTheClubs(orgId, postId))) return 'gone';

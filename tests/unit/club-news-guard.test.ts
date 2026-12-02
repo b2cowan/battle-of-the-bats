@@ -179,6 +179,9 @@ describe('the club’s side of News (Session 4B)', () => {
     assert.doesNotMatch(desk, /recheckUpPosts|nameRefusal|postHasPhotosToReturn|takePostDown\([^)]*null\)/);
     assert.doesNotMatch(functionBody(desk, 'putDeskPostBack'), /takePostDown/);
     assert.match(functionBody(desk, 'readNewsDesk'), /const core = await readNewsCore\(org, today\);\n  const up = /);
+    // What OUR code writes beside a photo stays name-free: the alt text is fixed, never the club's headline (/review 2026-12-02).
+    assert.match(readCode('app/[orgSlug]/news/[postId]/page.tsx'), /alt=\{NEWS_PHOTO_ALT\}/);
+    assert.doesNotMatch(readCode('app/[orgSlug]/news/[postId]/page.tsx'), /alt=\{[^}]*headline/);
     const core = functionBody(readCode('lib/club-news-server.ts'), 'readNewsCore');
     assert.doesNotMatch(core, /findRosteredName\(\[r\./);
     assert.match(core, /!findRosteredName\(\[g\.opponent, g\.location\], roster\)/);

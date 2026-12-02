@@ -2,6 +2,8 @@ import 'server-only';
 import { notFound, redirect } from 'next/navigation';
 import { getOrganizationBySlug, getActiveTournamentByOrg } from './db';
 import { orgLinks } from './org-links';
+import { tournamentToday } from './timezone';
+import { shortcutEnded } from './club-site-home';
 
 /**
  * THE SHORTCUT ADDRESSES (Club Tier Stage 4a; Ask 9 ruled 2026-10-19) — `/{org}/teams`, `/news`, `/results`, `/rules`,
@@ -9,6 +11,8 @@ import { orgLinks } from './org-links';
  * links and QR codes still rely on them, so they keep forwarding there. With no tournament running they used to go
  * SILENTLY to the club home (and `/teams` showed a tournament's visiting teams as "the club's teams", S4-07); now they
  * are the club's "not found" — the refusal when its site is closed, "not found" inside the club when it is open.
+ * Since Club Website Stage 4C `/news` is the club's News page wherever the plan carries the public site (N4), and the
+ * forward stops once the tournament's last day has passed (`shortcutEnded`, owner 2026-12-02).
  *
  * Tournament pages are not gated by the site switch (BUSINESS_DECISIONS 2026-07-22), so the forward does not ask the
  * club rule; the "not found" face reads the club's site state itself (`app/[orgSlug]/not-found.tsx`). `/teams` follows
@@ -29,10 +33,16 @@ export async function forwardClubShortcut(orgSlug: string, shortcut: ClubShortcu
   notFound();
 }
 
-/** Redirect to `path` inside the club's running tournament, if one runs; otherwise return and let the caller decide. */
+/**
+ * Redirect to `path` inside the club's running tournament, if one runs; otherwise return and let the caller decide.
+ * ⚖ "Running" is the organizer's mark AND not past its last day (owner 2026-12-02, Club Website Stage 4C): a printed schedule
+ * QR code still works before day one and during the event, but a tournament left marked running after it ended no longer
+ * catches the club's short addresses. (`/news` is the club's own page and reads dates only, N4.)
+ */
 export async function forwardToRunningTournament(orgSlug: string, path: string): Promise<void> {
   const org = await getOrganizationBySlug(orgSlug);
   const active = org ? await getActiveTournamentByOrg(org.id) : null;
+  if (!active?.slug || shortcutEnded(active, tournamentToday())) return;
   // Spelled for the address the visitor is on (a club's own address has no club name in its paths).
-  if (active?.slug) redirect((await orgLinks(orgSlug))(`/${active.slug}/${path}`));
+  redirect((await orgLinks(orgSlug))(`/${active.slug}/${path}`));
 }

@@ -1,0 +1,178 @@
+/* THE CLUB'S NEWS, PUBLIC (Club Website Stage 4, Session 4C; drawing tabs 3–5, 9, 10). The rows are the club kit's own list;
+   this sheet holds what News adds: the tournament door's green live edge, the post card, a post's page and the parent's
+   line. Every colour is a --club-* token, so a club's palette carries it. */
+
+/* The tournament door (N4): the green live edge (/design 2026-12-01: green, not gold, "playing now"). */
+.liveEdge {
+  border-left: 3px solid var(--club-ok);
+  border-radius: 0 8px 8px 0;
+}
+
+/* A Coming up row with no page of its own: a row, not a door (no chevron, no hover). */
+.still::after { display: none; }
+.struck { text-decoration: line-through; color: var(--club-soft); }
+
+/* The parent's line: quiet, a hairline above it. */
+.ask {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--club-line);
+  font: 400 0.78rem/1.45 var(--club-text-face);
+  color: var(--club-soft);
+  overflow-wrap: anywhere;
+}
+.ask b { font-weight: 600; color: var(--club-text); }
+.ask a { color: inherit; }
+
+/* ── The News page (tab 4) ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* The page is the shared split (PublicParts `.cols`); this sheet only orders the side on a phone. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+/* At a desk the shared split (PublicParts `.cols`, from 1,024 px): Latest news down the main column, the tournament door and
+   Coming up beside it. On a phone the door and Coming up come FIRST (the drawing's order), so the side reads before. */
+@media (max-width: 1023px) {
+  .side { order: -1; }
+}
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.more {
+  align-self: center;
+}
+
+/* A post card: one door; the date, the headline in the title face, the first photo, the count, the first lines. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--club-line);
+  border-radius: 8px;
+  background: var(--club-card);
+  color: var(--club-text);
+  text-decoration: none;
+}
+.card:hover { border-color: var(--club-line-2); }
+.card:focus-visible {
+  outline: 2px solid var(--club-ink);
+  outline-offset: 2px;
+}
+.cardDay {
+  font: 400 0.75rem/1.4 var(--club-text-face);
+  color: var(--club-dim);
+  font-variant-numeric: tabular-nums;
+}
+.cardTitle {
+  margin: 0;
+  font-family: var(--club-title-face);
+  font-weight: var(--club-title-weight);
+  font-size: 1.25rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.cardPhoto {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--club-ground);
+}
+.cardCount {
+  font: 400 0.75rem/1.4 var(--club-text-face);
+  color: var(--club-dim);
+}
+.cardWords {
+  margin: 0;
+  font: 400 0.9rem/1.5 var(--club-text-face);
+  color: var(--club-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── A post's page (tab 5) ────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* The reading column is the house prose measure (PublicParts `.prose`, 720; standard R1), not a width of the page's own. */
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 600 0.875rem var(--club-text-face);
+  color: var(--club-ink);
+  text-decoration: none;
+}
+.postDay {
+  margin: 0;
+  font: 400 0.875rem/1.4 var(--club-text-face);
+  color: var(--club-dim);
+  font-variant-numeric: tabular-nums;
+}
+.postTitle {
+  margin: 0;
+  font-family: var(--club-title-face);
+  font-weight: var(--club-title-weight);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: var(--club-text);
+  overflow-wrap: anywhere;
+}
+.photos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.photo {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  background: var(--club-ground);
+}
+.words {
+  margin: 0;
+  font: 400 1rem/1.55 var(--club-text-face);
+  color: var(--club-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* The club's own Instagram or Facebook post: a plain link in the club's colour, never an embed. */
+.out {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 650 0.95rem var(--club-text-face);
+  color: var(--club-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.filed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 400 0.875rem/1.4 var(--club-text-face);
+  color: var(--club-soft);
+}
+.team {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--club-ground);
+  font: 650 0.75rem/1.2 var(--club-text-face);
+  color: var(--club-text);
+}

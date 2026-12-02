@@ -263,6 +263,8 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
   const postId = opened.kind === 'post' ? opened.postId : null;
   const [post, setPost] = useState<DeskPost | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  /** Bumped by Edit it (Q-C): the window reads the post again, now a draft. */
+  const [loadKey, setLoadKey] = useState(0);
   const [headline, setHeadline] = useState('');
   const [details, setDetails] = useState('');
   const [link, setLink] = useState('');
@@ -295,7 +297,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
       })
       .catch(() => { if (live) setLoadFailed(true); });
     return () => { live = false; };
-  }, [orgSlug, postId]);
+  }, [orgSlug, postId, loadKey]);
 
   const photos: Photo[] = photoIds.map(id => post?.photos.find(p => p.id === id) ?? stateOf(id));
   const linkCheck = link.trim() ? cleanNewsLink(link) : null;
@@ -345,6 +347,17 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 
+  /** Edit it (owner 2026-12-02, Q-C; mig 587): a club post the club took down reopens as a draft, with the photos that came off
+   *  with it, and this window reads it again to edit. Nothing shows in public until Post. */
+  async function reopen() {
+    setBusy(true); setError(null);
+    try {
+      const r = await postJson(newsApi(orgSlug), { action: 'reopen', postId });
+      if (r.ok) { onChanged(W.reopenedToast); setLoadKey(k => k + 1); return; }
+      setError((r.data as Refusal).code === 'gone' ? W.gone : W.failed);
+    } catch { setError(W.failed); } finally { setBusy(false); }
+  }
+
   /** Closing with typing in it asks "Keep this as a draft?" (w17); a post that is up just closes (its changes aren't saved). */
   const close = () => { if (dirty && isDraft && headline.trim()) setAsk('keep'); else onClose(); };
 
@@ -370,7 +383,12 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
     ) : editable && isUp ? (
       <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad} onClick={() => void send('save')}>{W.saveChanges}</button>
     ) : isDown && post?.canPutBack ? (
-      <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act('put_back')}>{W.putBack}</button>
+      <>
+        {post.canReopen && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void reopen()}>{W.editIt}</button>}
+        <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act('put_back')}>{W.putBack}</button>
+      </>
+    ) : isDown && post?.canReopen ? (
+      <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void reopen()}>{W.editIt}</button>
     ) : (
       <>{!phone && <DialogCancel>{W.done}</DialogCancel>}</>
     );

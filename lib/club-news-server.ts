@@ -13,13 +13,14 @@ import { isPublicLeagueSeason } from './league-game-changes-server';
 import { takesSignups } from './league-registration-state';
 import { postPhotosShowing, type PostPhoto } from './club-photos-news';
 import {
-  NEWS_READY_DAYS, cleanNewsLink, findRosteredName, inReadyWindow, newsWinFails, spotsFact, winPostsItself,
+  NEWS_READY_DAYS, cleanNewsLink, comingUpShows, findRosteredName, inReadyWindow, newsWinFails, spotsFact, winPostsItself,
   type NewsCut, type NewsGameFacts, type NewsLinkNetwork, type NewsRosterName,
 } from './club-news-rules';
 import {
   NEWS_LINK_TEXT, TRYOUTS_LINK, spotsFullHeadline, spotsLeftHeadline, spotsLine, spotsLink, tryoutsDaysLine, tryoutsHeadline,
   winHeadline, winPlaceLine,
 } from './club-news-words';
+import { isUuid } from './utils';
 import type { Organization } from './types';
 
 /**
@@ -281,7 +282,7 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
       if (!t) continue; // closed, the switch off, or the team gone: the post is not up
       keep(r, {
         key: r.id, id: r.id, kind: 'tryouts', day: orgDayKey(r.first_seen_at), teamIds: t.teamId ? [t.teamId] : [],
-        tryoutTeamId: t.teamId, headline: tryoutsHeadline(t.team), line: tryoutsDaysLine(t.days), details: null, ownLine: null,
+        tryoutSeasonId: t.seasonId, headline: tryoutsHeadline(t.team), line: tryoutsDaysLine(t.days), details: null, ownLine: null,
         link: null, door: { path: '/tryouts', text: TRYOUTS_LINK },
       });
     } else if (r.kind === 'spots' && r.source_division_id) {
@@ -344,6 +345,27 @@ export async function readClubNews(org: Organization, today: string, href: (path
 }
 
 /**
+ * A post's own page (Session 4C, tab 5): the post as the News page shows it, with the names of the teams it is filed under;
+ * `{ gone: true }` for a post that once went up and is not up now (taken down by the club or by itself, a win no longer one,
+ * a hidden automatic post: "This post is no longer on the site.", never "not found", tab 9 x1); null for an address that never
+ * held a public post (a draft, a skipped win, an unknown id). Through the same cached core and the same fresh photo rule as
+ * `readClubNews`, so a post page can never show what the News page would not.
+ */
+export async function readClubNewsPost(org: Organization, today: string, href: (path: string) => string, postId: string):
+  Promise<{ post: NewsPost; teams: string[] } | { gone: true } | null> {
+  if (!isUuid(postId)) return null;
+  const core = await cachedNewsCore(org, today);
+  const up = core.posts.find(p => p.id === postId);
+  if (!up) return core.rows.some(r => r.id === postId && r.posted_at !== null) ? { gone: true } : null;
+  const shown = up.kind === 'club' || up.kind === 'win' ? (await postPhotosShowing(org.id, [up.id])).get(up.id) ?? [] : [];
+  const teamIds = [...new Set([...up.teamIds, ...shown.map(ph => ph.teamId).filter((t): t is string => !!t)])];
+  return {
+    post: { ...up, teamIds, photos: shown, door: up.door ? { href: href(up.door.path), text: up.door.text } : null },
+    teams: teamIds.map(id => core.teamNames[id]).filter((n): n is string => !!n),
+  };
+}
+
+/**
  * A few posts' names for the club's photo window ("In 2 News posts", w21): a club post's headline, a win's headline from its
  * game now; `up` = on the site. A post whose game is gone is left out.
  */
@@ -371,6 +393,13 @@ export async function newsPostTitles(orgId: string, postIds: readonly string[]):
     if (title) out.set(p.id, { title, up: p.state === 'on_site' });
   }
   return out;
+}
+
+/** Does the club's News have something to list (the public News tab, N3/E2): a post up, or a Coming up event. The cached
+ *  core only: no photo is asked (the tab runs on every club page). */
+export async function newsHasSomething(org: Organization, today: string): Promise<boolean> {
+  const core = await cachedNewsCore(org, today);
+  return core.posts.length > 0 || core.comingUp.some(e => comingUpShows(e, today));
 }
 
 /** The sidebar's and the News tab's count: wins waiting in Ready to post (cached, as the brief reads it on every page). */

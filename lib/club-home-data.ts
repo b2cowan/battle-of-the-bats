@@ -15,7 +15,10 @@ import { clubTeamsAddress, isPublicClubSiteOpen } from '@/lib/public-club-access
 import { clubHomeTournaments, tournamentHomeStatus } from '@/lib/club-site-home';
 import { liveLeagueSeasons } from '@/lib/house-league-season';
 import { withEarlyBird } from '@/lib/league-early-bird';
-import { clubOpenNowRows, type ClubOpenNowRow, type OpenNowEvent } from '@/lib/club-open-now';
+import { clubOpenNowRows, openNowTryoutSeasonIds, type ClubOpenNowRow, type OpenNowEvent } from '@/lib/club-open-now';
+import { readClubNews } from '@/lib/club-news-server';
+import { homeNewsCut } from '@/lib/club-news-rules';
+import { newsRowCaption } from '@/lib/club-news-words';
 import { readOpenNowEvents } from '@/lib/club-event-public-server';
 import { isSectionShown } from '@/lib/club-site-sections';
 import { siteSectionCarries } from '@/lib/public-site-editor-facts';
@@ -85,6 +88,11 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
   // none; an old banner uploaded before photos keeps showing until the club chooses one from Photos or removes it (owner
   // 2026-11-30), and both show on phones too (A9 B). With the switch off, exactly as today: the old banner, computers only.
   const photosOn = clubPhotosOn();
+  // The News part (Club Website Stage 4): the one checked read. A failure costs the home its part, never the page.
+  const newsRead = readClubNews(org, today, href).catch(error => {
+    console.error('[club-home] news read failed', { orgSlug, error });
+    return null;
+  });
   const shelfBannerRead = photosOn ? photoShowingOn(org.id, { place: 'banner' }).catch(() => null) : Promise.resolve(null);
   const [allTournaments, siteContent, leagueSeasons, clubTeams, clubTryouts, shelfBanner] = await Promise.all([
     getTournamentsByOrg(org.id),
@@ -116,7 +124,19 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
   // Open now: every open house-league registration, the events taking sign-ups (Board Ready Stage 5 Part 3 Session 3B,
   // through the events' one public door) and the tryouts, nearest deadline first — the one list the tournament Overview's
   // host card shows too (lib/club-open-now.ts). A failed events read costs Open now its event rows, never the page.
-  const openNow = clubOpenNowRows(publicLeagueSeasons, clubTryouts, today, href, await eventsRead);
+  const openEvents = await eventsRead;
+  const openNow = clubOpenNowRows(publicLeagueSeasons, clubTryouts, today, href, openEvents);
+
+  // News (N1, N2, N23, N24): never both with Open now — its open events and the tryout seasons it shows are left out here.
+  const newsList = await newsRead;
+  const newsRows = newsList ? homeNewsCut({
+    posts: newsList.posts, comingUp: newsList.comingUp, today,
+    openNowTryoutSeasonIds: openNowTryoutSeasonIds(clubTryouts.teams),
+    openNowEventIds: new Set(openEvents.map(e => e.id)),
+  }).map(r => r.kind === 'event'
+    ? { key: `event-${r.event.id}`, href: r.event.pagePath ? href(r.event.pagePath) : href('/news'), title: r.event.name, sub: r.event.when }
+    : { key: r.post.id, href: href(`/news/${r.post.id}`), title: r.post.headline, sub: newsRowCaption(r.post.day, today, r.post.photos.length) })
+    : [];
 
   // The club's order and show/hide from its editor (Stage 4c-1, mig 343); a section the plan does not carry never shows.
   const sectionPrefs = { order: siteContent?.homeSectionOrder, hidden: siteContent?.homeSectionsHidden };
@@ -145,6 +165,7 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
     league,
     tournaments,
     // Absent when the read found nothing to show (G1); a failed read is drawn as its line (G11).
+    news: newsRows.length ? { rows: newsRows, allHref: href('/news') } : null,
     games: games === null || homeGamesView(games, Date.parse(games.asOf))
       ? { initial: games, leagueHref, ownHost: !!base?.ownHost }
       : null,

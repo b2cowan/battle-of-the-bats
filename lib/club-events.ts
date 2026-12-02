@@ -297,6 +297,15 @@ export function eventRowWhen(e: ClubEvent): string {
   return `${day} · ${eventTime(e)}`;
 }
 
+/** A Coming up row's caption on the club's News (Club Website Stage 4, drawing tabs 3–4): "Sun, Dec 13, 6:00 p.m., Harbourview
+ *  Hall" · "Jun 12–13, 9:00 a.m., Field 2" (several days: no weekday) · an All day event names no time. */
+export function comingUpWhen(e: Pick<ClubEvent, 'startsOn' | 'endsOn' | 'allDay' | 'startTime' | 'location'>): string {
+  const day = e.endsOn === e.startsOn
+    ? formatShortWeekdayDate(e.startsOn)
+    : (formatEventDateRange(e.startsOn, e.endsOn, false) ?? e.startsOn);
+  return [day, e.allDay || !e.startTime ? null : formatTime(e.startTime), e.location.trim() || null].filter(Boolean).join(', ');
+}
+
 const yearOf = (day: string) => day.slice(0, 4);
 
 /** The page's When, first line (ask 2): "Sat, Jun 26, 2027" · "Sat, Jun 12 – Sun, Jun 13, 2027". */

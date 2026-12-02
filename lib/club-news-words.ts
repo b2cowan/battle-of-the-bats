@@ -10,6 +10,7 @@
  * ⚠ Sentences marked "(new, /marketing)" were not worded on the drawing; they go to /marketing in one pass before the walk.
  */
 import { joinWithAnd, pluralize, possessive } from './utils';
+import { formatShortWeekdayDate } from './timezone';
 
 // ── The automatic kinds (N6–N9; tab 7) ────────────────────────────────────────────────────────────────────────────
 
@@ -60,10 +61,31 @@ export const NEWS_PUBLIC_WORDS = {
   cancelled: 'Cancelled',
   gone: 'This post is no longer on the site.',
   seeLatest: 'See the latest news',
+  /** The post page's label before its team chips (tab 5). */
+  filedUnder: 'Filed under',
+  /** The post page's way back (tab 9's down state draws "‹ News"). */
+  back: 'News',
 } as const;
 
 /** "4 photos": only photos showing now; a held photo is never counted anywhere public (/legal). */
 export const newsPhotoCount = (n: number): string => pluralize(n, 'photo');
+/** A post's date everywhere public (tabs 3–5, 10): "Sat, Nov 28"; the year only when it is not this year's. */
+export function newsDay(day: string, today: string): string {
+  const d = formatShortWeekdayDate(day);
+  return day.slice(0, 4) === today.slice(0, 4) ? d : `${d}, ${day.slice(0, 4)}`;
+}
+/** "4 photos" shows only when more than one photo is showing (tab 4's n4); one photo is the picture itself. */
+export const NEWS_COUNT_FROM = 2;
+/** A home or team row's caption (tabs 3, 10): the day, then "4 photos" when two or more show (never a held one). */
+export function newsRowCaption(day: string, today: string, showing: number): string {
+  // dot-join-ok: the row's quiet caption, two items at most (drawn: "Nov 28 · 4 photos", tabs 3 and 10).
+  return showing >= NEWS_COUNT_FROM ? `${newsDay(day, today)} · ${newsPhotoCount(showing)}` : newsDay(day, today);
+}
+/** The parent's email opens with this subject (Stage 3's team-photo one names the team; a post may hold several). (new, /marketing) */
+export const NEWS_TAKE_DOWN_SUBJECT = 'A photo in a News post';
+/** A post page's link preview description: FIXED words, never the post's own (a club's words may name a player since the
+ *  2026-12-02 ruling; /legal: og:description carries no name). (new, /marketing) */
+export const newsShareDescription = (club: string): string => `News from ${club}.`;
 export const newsFiledUnder = (teams: readonly string[]): string => `Filed under ${joinWithAnd(teams)}`;
 /** The link's fixed words: never the address, never a fetched title. */
 export const NEWS_LINK_TEXT = { instagram: 'See this post on Instagram', facebook: 'See this post on Facebook' } as const;
@@ -90,6 +112,8 @@ export const NEWS_CLUB_WORDS = {
   skipped: 'Skipped',
   takeDown: 'Take it down',
   putBack: 'Put it back',
+  /** A club post the club took down reopens as a draft (owner 2026-12-02, Q-C). (new, /marketing) */
+  editIt: 'Edit it',
   delete: 'Delete it',
   details: 'Details',
   addFromPhotos: 'Add from Photos',
@@ -148,6 +172,13 @@ export const NEWS_CLUB_WORDS = {
   // (new, /marketing) — named on the drawing, not drawn:
   noTeam: 'No team',
   pickEmpty: 'No photos kept yet. Upload photos, or choose some in Photos first.',
+  // The picker as one searchable grid (owner 2026-12-02, asks A1–A6; new, /marketing).
+  pickSearch: 'Search photos',
+  pickTeam: 'Team',
+  pickAllTeams: 'All teams',
+  pickNone: 'No photos match. Try a different search or another team.',
+  pickClear: 'Clear search and teams',
+  pickMoreFailed: 'The next photos didn’t load. Try Show more again.',
   removePhoto: 'Remove this photo',
   loading: 'Loading News…',
   takenDownByClub: 'Taken down',
@@ -172,14 +203,9 @@ export const NEWS_CLUB_WORDS = {
   savedDraftToast: 'Saved as a draft.',
   savedToast: 'Changes saved.',
   takenDownToast: 'Taken down. You’ll find it under Drafts and taken down.',
-  // The picker as one searchable grid (owner 2026-12-02, asks A1–A6; new, /marketing).
-  pickSearch: 'Search photos',
-  pickTeam: 'Team',
-  pickAllTeams: 'All teams',
-  pickNone: 'No photos match. Try a different search or another team.',
-  pickClear: 'Clear search and teams',
-  pickMoreFailed: 'The next photos didn’t load. Try Show more again.',
   putBackToast: 'Back on the site.',
+  /** (new, /marketing) */
+  reopenedToast: 'Back in Drafts. It isn’t on the site until you post it.',
   backToReadyToast: 'Back in Ready to post.',
   skippedToast: 'Skipped. You can put it back from Drafts and taken down until the game is 14 days old.',
   deletedToast: 'Deleted.',
@@ -192,6 +218,11 @@ export const NEWS_CLUB_WORDS = {
 export const addPhotosButton = (n: number): string => (n === 0 ? NEWS_CLUB_WORDS.addPhotos : `Add ${pluralize(n, 'photo')}`);
 /** "30 of 80". */
 export const headlineCount = (n: number, max: number): string => `${n} of ${max}`;
+/** The picker's foot, left: what is chosen out of what the post has room for. */
+export const pickChosen = (n: number, room: number): string => (n === 0 ? `Choose up to ${room}` : n >= room ? `${n} of ${room} chosen, the most this post can hold` : `${n} of ${room} chosen`);
+/** Under the grid: "Show more · 40 of 1,386 shown" (the same button and words as Families). */
+// dot-join-ok: the button's own words, the same as Families' Show more (owner-ruled drawing 2026-12-02, A3); two items, one quiet caption
+export const pickShowMore = (shown: number, of: number): string => `Show more · ${shown.toLocaleString('en-CA')} of ${of.toLocaleString('en-CA')} shown`;
 /** A held photo's caption in Add from Photos: "Held: 3 haven't said yes". */
 export const pickWaits = (n: number): string => `Held: ${n} ${n === 1 ? 'hasn’t' : 'haven’t'} said yes`;
 /** (new, /marketing) Post this win: the photos from the game still to be looked at in Photos. */
@@ -218,11 +249,6 @@ export const autoTakeDownHint = (kind: 'tryouts' | 'spots'): string =>
 /** The name question without naming anyone (/legal, Session 4B carry-in 6): a seat that can't read that roster. */
 export const NAME_ASK_ANON = 'This post names a player on your roster. A name on the open web can’t be taken back.';
 /** "next to a photo" / "next to 3 photos" (/legal's words, 2026-12-02 MUST 2). */
-/** The picker's foot, left: what is chosen out of what the post has room for. */
-export const pickChosen = (n: number, room: number): string => (n === 0 ? `Choose up to ${room}` : n >= room ? `${n} of ${room} chosen, the most this post can hold` : `${n} of ${room} chosen`);
-/** Under the grid: "Show more · 40 of 1,386 shown" (the same button and words as Families). */
-// dot-join-ok: the button's own words, the same as Families' Show more (owner-ruled drawing 2026-12-02, A3); two items, one quiet caption
-export const pickShowMore = (shown: number, of: number): string => `Show more · ${shown.toLocaleString('en-CA')} of ${of.toLocaleString('en-CA')} shown`;
 const nextToPhotos = (n: number): string => (n === 1 ? 'next to a photo' : `next to ${n} photos`);
 export const nameAskAnonPhotos = (photos: number): string =>
   `This post names a player on your roster ${nextToPhotos(photos)}. Anyone can see it, and a name with a photo can’t be taken back.`;

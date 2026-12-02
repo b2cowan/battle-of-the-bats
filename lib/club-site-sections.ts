@@ -72,21 +72,23 @@ export function isSectionShown(key: SiteSectionKey, prefs: SectionPrefs, carries
   return carried(key, carries) && shownByClub(key, prefs.hidden);
 }
 
-export type ClubHomeSection = 'openNow' | 'games' | 'teams' | 'league' | 'tournaments' | 'about';
+export type ClubHomeSection = 'openNow' | 'games' | 'news' | 'teams' | 'league' | 'tournaments' | 'about';
 
 /**
  * The home's sections, in the club's order: Open now first while something is open, then the games part while it has
  * something to say (Club Website Stage 1; fixed under Open now by Stage 0 A1, never in the club's order or the editor's
- * list), then each section the plan carries, the club shows, and that has something to show. Past tournaments is a tab,
+ * list), then the News part while it has a row (Club Website Stage 4, A1/A2: third, so it never pushes a game off screen
+ * one; fixed like the games part), then each section the plan carries, the club shows, and that has something to show. Past tournaments is a tab,
  * not a home section.
  */
 export function clubHomeSectionsFor(
-  has: { openNow: number; games?: boolean; teams: number; league: boolean; tournaments: number; about: boolean },
+  has: { openNow: number; games?: boolean; news?: boolean; teams: number; league: boolean; tournaments: number; about: boolean },
   prefs: SectionPrefs,
   carries: SectionCarries,
 ): ClubHomeSection[] {
   const out: ClubHomeSection[] = has.openNow > 0 ? ['openNow'] : [];
   if (has.games) out.push('games');
+  if (has.news) out.push('news');
   for (const k of normalizeSectionOrder(prefs.order)) {
     if (isSubOption(k) || !isSectionShown(k, prefs, carries)) continue;
     const present = k === 'teams' ? has.teams > 0 : k === 'tournaments' ? has.tournaments > 0 : has[k];

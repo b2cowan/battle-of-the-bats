@@ -28,6 +28,8 @@ const ORDERED_WITH: Record<string, string> = { tryouts: 'teams' };
  */
 const ORG_SECTIONS: OrgSection[] = [
   { key: '',         label: 'Home' },
+  // Club Website Stage 4 (N3): News sits second, after Home, wherever the club orders the rest (a phone shows it unscrolled).
+  { key: 'news',     label: 'News' },
   { key: 'teams',    label: 'Teams' },
   { key: 'tryouts',  label: 'Tryouts' },
   { key: 'league',   label: 'House league' },
@@ -65,7 +67,7 @@ export function activeOrgSectionKey(pathname: string, orgSlug: string, sections?
  * that as "render no tab row" rather than showing a row with a single Home tab in it.
  */
 export function orgSectionsFor(
-  available: { league: boolean; tournaments: boolean; teams: boolean; tryouts?: boolean },
+  available: { league: boolean; tournaments: boolean; teams: boolean; tryouts?: boolean; news?: boolean },
   /** The club's section order from its editor (Stage 4c-1): it SORTS the tabs after Home and never hides one (a hidden
    *  section arrives here as not available). A tab it does not rank keeps its table place after the ranked ones. */
   order?: readonly string[],
@@ -75,12 +77,14 @@ export function orgSectionsFor(
     if (s.key === 'tryouts') return !!available.tryouts;
     if (s.key === 'league') return available.league;
     if (s.key === 'tournaments') return available.tournaments;
+    if (s.key === 'news') return !!available.news;
     return true; // Home is always present
   });
   if (!order) return present;
   const rank = (s: OrgSection) => {
     const i = order.indexOf(ORDERED_WITH[s.key] ?? s.key);
-    return s.key === '' ? -1 : i < 0 ? order.length : i;
+    // Home first, News second (N3): neither is in the club's order.
+    return s.key === '' ? -2 : s.key === 'news' ? -1 : i < 0 ? order.length : i;
   };
   return [...present].sort((a, b) => rank(a) - rank(b)); // stable: Teams before Tryouts, unranked in table order
 }

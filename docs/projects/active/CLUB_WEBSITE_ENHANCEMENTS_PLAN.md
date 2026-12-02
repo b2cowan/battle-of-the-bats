@@ -956,6 +956,24 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     the photo and Events policy dates moved to it. No notice email (owner: no families or paying customers on
     production). Production counts 2026-12-02: 0 photo answers, 0 photos, 0 notices ever sent. News, this version and
     migration 586 ship in one release. Record: `docs/agents/legal/CLUB_WEBSITE_STAGE4_NEWS_REVIEW.md` last section.
+- [x] **Stage 4 — the two questions from Session 4B's close, RULED 2026-12-02** (owner, "Both as recommended", after walk
+  §612 passed 49 of 49):
+  - *Q-C, may a taken-down post be edited:* **yes: a down club post reopens as a draft.** Editing a club post that is
+    down saves it as a draft (it does not go back up by itself; the club presses Post). An automatic post stays never
+    edited (N9); a skipped or taken-down win keeps Put it back only. Built in Session 4C (it ships in the same promote).
+    **Needs a database change, owner yes 2026-12-02** (4A's `news_posts_allow_list` refused "a post that went up never
+    becomes a draft again", and a down post's photos are parked with `taken_down_source 'post'`): a down club post the club
+    took down reopens as a draft with the photos that left with it back in it (a draft's photos are never served), the day
+    it first went up kept.
+  - *The other shortcut addresses* (`/schedule`, `/results`, `/rules`, `/register`, `/standings`, `/teams` while it forwards;
+    asked by the build prompt before 4C): **they keep forwarding while the tournament is marked running, but stop once its
+    last day has passed** (owner 2026-12-02, as recommended). A printed schedule QR code still works before day one; a
+    finished tournament left marked running no longer catches them. `/news` is the club's page (N4) and reads dates only.
+  - *The clarifying sentence:* **it rides a minor policy version, live BEFORE News goes public.** This replaces N22's
+    "rides the next version made for another reason". The same new version carries the 2026-12-02 name ruling's rewritten
+    sentences, so it is one version, not two. **That version already exists** (Terms, Privacy Policy and Data Terms
+    2026-12-02, frozen in `13dfbc2d1`): `/legal` in Session 4C close only checks the public pages against it, and the
+    release order puts it on production before the promote that opens News.
 
 ## Progress
 
@@ -2880,6 +2898,49 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   is read for its state up front, no duplicate adds, a deleted team is one "No team", the unused email lookup dropped). Left as known,
   Low: ticked photos a filter hides still count toward the limit; "no photos" shows when the post already holds every photo.
   Committed `3cb53fcca` (2026-12-02), only the picker's hunks of `NewsWindows.tsx`, `lib/club-news-words.ts` and the News route.
+
+- 2026-12-02 — **Stage 4 Session 4C built on dev (Pass 2, the public places); 4C close next.** Walk §612 (4B) passed
+  49/49 first; the owner ruled 4B's two questions as recommended and the shortcut question (§7 "the two questions from Session
+  4B's close"). Built to the drawing's tabs 3–5, 9, 10:
+  - **The home's News part** (third, fixed under Open now and the games part; `clubHomeSectionsFor` 'news'): `homeNewsCut` over
+    `readClubNews`, never both with Open now (its open events and the tryout SEASONS it shows; the cut's `tryoutTeamId` became
+    `tryoutSeasonId`, because Open now names a tryout by its season and `ClubTryoutTeam` carries no team id); rows have no picture,
+    the caption "Sat, Nov 28 · 4 photos" only when two or more show (`newsRowCaption`).
+  - **The News tab** second after Home (`orgSectionsFor` ranks it -1), shown while there is a post, a Coming up event or a tournament
+    door (`newsTabShows`, the cached core only, then the tournament read only if the core is empty).
+  - **`/{club}/news`** is the club's page wherever the plan carries the public site (`clubNewsAddress`, like `/teams`; any other org
+    keeps the forward): the tournament door by DATES (`newsDoorOf`: status active and `tournamentHomeStatus` 'live'; its News page,
+    or its Overview when the organizer hid News), Coming up (every Everyone event not over; "Cancelled · …" until its day; the row's
+    caption `comingUpWhen`, so `ComingUpEvent` gained `when`), Latest news ten at a time (`?shown=`), the parent's line once under the
+    list; "No news yet." with a way home, "No club news yet." beside a door. Desk: the shared `.cols` split; phone: door and Coming
+    up first.
+  - **A post's page** `/{club}/news/{post}` (`readClubNewsPost`: the cached core and the fresh photo rule, like `readClubNews`): date,
+    headline, the showing photos stacked (plain `<img>` through `photoSrc`), the words, the automatic post's door or the club's link
+    (plain, `rel="noopener noreferrer"`), "Filed under" chips, the parent's line; `noindex`; the club's share card with a FIXED
+    description (`newsShareDescription`, never the club's words, which may name a player since 12-02). A post that went up and is
+    not up reads "This post is no longer on the site." (only `posted_at` set: a draft or a skipped win is "not found").
+  - **`/{club}/events`** forwards to the News page. **A rep team's page**: a News card (newest three, "All news", the parent's line),
+    after the schedule on a phone and under the tryout part at a desk (new grid area `news`).
+  - **The short addresses** stop forwarding once the tournament's last day has passed (`shortcutEnded`, owner 12-02).
+  - **Q-C, a down club post reopens as a draft:** migration **587** (applied to dev 2026-12-02 after a rolled-back dry run;
+    `MANUAL_PROD_STEPS.json` entry; dictionary updated): `news_posts_allow_list` lets a club post the CLUB took down back to a draft,
+    `news_post_reopen` restores the photos that left with it (put back's own test). The window's down club post gains **Edit it**; a
+    re-posted draft keeps its first day (`saveClubPost` sets `posted_at` only when empty). Fixtures: `tests/sql/club-news-reopen-fixture.sql`
+    3/3, `club-news-fixture.sql` 15/15, `club-photos-fixture.sql` 33/33 after 587.
+  - **Deviation from the drawing, for /design at close:** the post page's reading column is the house prose measure (720, PublicParts
+    `.prose`; the layout guard refuses a page's own 640 cap), not the drawing's 640.
+  - **Tests:** new `tests/unit/club-news-public.test.ts` (23: the door by dates, the short-address end, the words, where News stands,
+    and the public guards: one checked read, photos only through the checked address, no photo or name in a preview, `noindex`, no
+    feed or card route, nothing from Meta, a card is one door, the reopen wiring); `club-stage4a-guard` (`/news` pinned like `/teams`),
+    `public-page-layout-guard` (the two pages registered; `/events` a redirect), `public-tournament-stage2-guard` (News parts inside the
+    club frame; the home's events read held once). Typecheck clean; the 11 touched guard files 548/548 and the full suite green except
+    3 failures in other sessions' uncommitted files (two seed scripts, `KitDialog.module.css`).
+  - **New words for /marketing at close:** "News from {club}." (the preview description), "A photo in a News post" (the parent's email
+    subject), "Edit it", "Back in Drafts. It isn't on the site until you post it."; plus N21's line and the Tournament card's "Public news
+    posts" (both already owed). **For /legal at close:** the preview's fixed description, the post page's `noindex`, `photosStay` (12-02
+    carry), and the public pages read against the 2026-12-02 policy version (already frozen, `13dfbc2d1`; do not draft another). **For /docs:** the shortcut article
+    (`lib/help-content/org.tsx` ~3574) is now untrue on both counts (`/news`, and the last day).
+  - **Not run:** a browser (the dev server needs a restart for the new files before any walk); `check:layout`.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

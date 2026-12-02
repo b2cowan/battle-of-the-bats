@@ -7,19 +7,23 @@
  * absent when none has. Pure, so the absences are unit-tested.
  */
 
-export type TeamPagePart = 'photo' | 'concluded' | 'tryoutDoor' | 'tryoutQuiet' | 'schedule' | 'about' | 'coaches';
+export type TeamPagePart = 'photo' | 'concluded' | 'tryoutDoor' | 'tryoutQuiet' | 'schedule' | 'news' | 'about' | 'coaches';
 
 /** The page's parts in phone order. An archived team's page still opens for old links, says it has concluded, and offers
  *  no tryout part at all (a "not taking sign-ups right now" would promise a later). The team photo (Stage 3 Pass 2, F1) comes
  *  first, under the name, and only when the one photo rule says it shows; an archived team shows none. */
 export function teamPageParts(has: {
   photo?: boolean; archived: boolean; tryoutOpen: boolean; schedule: boolean; about: boolean; coaches?: boolean;
+  /** The team's News card (Club Website Stage 4, N18): its newest posts. After the schedule on a phone; under the tryout
+   *  part in the side column at a desk. An archived team's page keeps it: a post filed under it is still up. */
+  news?: boolean;
 }): TeamPagePart[] {
   const out: TeamPagePart[] = [];
   if (has.photo && !has.archived) out.push('photo');
   if (has.archived) out.push('concluded');
   else out.push(has.tryoutOpen ? 'tryoutDoor' : 'tryoutQuiet');
   if (has.schedule && !has.archived) out.push('schedule');
+  if (has.news) out.push('news');
   // Coaches before About, as End state › 3 draws it. An archived team's page names no coaches: the program has
   // concluded, and a seat on it is not a current one.
   if (has.coaches && !has.archived) out.push('coaches');

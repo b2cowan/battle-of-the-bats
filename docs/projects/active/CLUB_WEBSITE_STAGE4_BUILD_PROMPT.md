@@ -286,8 +286,13 @@ afterwards, never as a build step.
    4B: Pass 1 alone would show clubs "On the site", "Posted" and a coach's "In a News post" for posts no family can see),
    with `/marketing`'s N21 line and the Tournament card's words in the same promote.
 3. (Folded into 2.)
-   No new policy version and no notice email (N22); no new switch (N20): photos in posts already sit behind
-   `CLUB_PHOTOS_ENABLED`.
+   **A minor Privacy Policy and Data Terms version goes live on production BEFORE this promote** (owner 2026-12-02,
+   replacing N22's "no new version": it carries `/legal`'s clarifying sentence and the 2026-12-02 name ruling's rewritten
+   sentences, one version). No notice email; no new switch (N20): photos in posts already sit behind
+   `CLUB_PHOTOS_ENABLED`. **⚠ DONE 2026-12-02 (`13dfbc2d1`): that version exists — Terms, Privacy Policy and Data Terms
+   2026-12-02, owner-approved, frozen and registered, also carrying the event page's migration 586 sentences. Do NOT draft
+   another; `/legal` in 4C close only checks the public pages against it.** Dated its own day, so it is in force from
+   any later promote day (the release may rename it to that day).
 
 ## Done means
 

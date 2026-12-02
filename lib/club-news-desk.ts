@@ -7,7 +7,7 @@ import {
   type NewsCore, type NewsPostRow, type NewsSettings,
 } from './club-news-server';
 import {
-  deletePost, orderPostPhotos, photoGameOf, photosSentFromGames, placePhotoInPost, postPhotos, postPhotosToReturn, postPhotosShowing, putPostBack,
+  deletePost, orderPostPhotos, photoGameOf, photosSentFromGames, placePhotoInPost, postPhotos, postPhotosToReturn, postPhotosShowing, putPostBack, reopenPost,
   takePhotoOutOfPost, takePostDown, type NewsPhotoPlaced,
 } from './club-photos-news';
 import { names, newsPickStates, type NewsPickState } from './club-photos-club';
@@ -139,6 +139,8 @@ export interface DeskPost {
   /** A post that came down: why (null when the club took it down or skipped it). */
   why: string | null;
   canPutBack: boolean;
+  /** A club post the club took down: Edit it reopens it as a draft (owner 2026-12-02, Q-C; mig 587). */
+  canReopen: boolean;
   canDelete: boolean;
 }
 
@@ -173,6 +175,7 @@ export async function readDeskPost(org: Organization, today: string, postId: str
     canPutBack: row.state === 'taken_down' && (row.taken_down_reason === 'skipped'
       ? !!game && inReadyWindow(orgDayKey(game.starts_at), today)
       : row.taken_down_reason === 'club'),
+    canReopen: row.kind === 'club' && row.state === 'taken_down' && row.taken_down_reason === 'club',
     canDelete: row.kind === 'club' && row.state !== 'on_site',
   };
 }
@@ -327,7 +330,9 @@ export async function saveClubPost(org: Organization, userId: string, input: {
   const photos = await syncPhotos(org.id, postId, userId, photoIds);
   let state: NewsPostRow['state'] = existing?.state ?? 'draft';
   if (input.action === 'post') {
-    const { error } = await supabaseAdmin.from('news_posts').update({ state: 'on_site', posted_by: userId, posted_at: now })
+    // A draft reopened from a take-down (Q-C) keeps the day it first went up and who put it up (mig 585's rule).
+    const up = existing?.posted_at ? { state: 'on_site' } : { state: 'on_site', posted_by: userId, posted_at: now };
+    const { error } = await supabaseAdmin.from('news_posts').update(up)
       .eq('org_id', org.id).eq('id', postId).eq('state', 'draft');
     if (error) throw error;
     state = 'on_site';
@@ -435,6 +440,16 @@ export async function putDeskPostBack(
   if (r === 'gone') return { ok: false, code: 'gone' };
   forgetClubNews(org.id);
   return { ok: true, to: r === 'ready' ? 'ready' : 'site' };
+}
+
+/**
+ * Edit it, on a club post the club took down (owner 2026-12-02, Q-C): it reopens as a draft with the photos that came off with it
+ * (mig 587). Nothing shows in public until the club presses Post; the day it first went up is kept.
+ */
+export async function reopenDeskPost(org: Organization, userId: string, postId: unknown): Promise<{ ok: true } | DeskRefusal> {
+  if (!isUuid(postId)) return { ok: false, code: 'gone' };
+  if ((await reopenPost(org.id, postId, userId)) !== 'draft') return { ok: false, code: 'gone' };
+  return { ok: true };
 }
 
 /** Delete it (w19): a club post that is a draft or down, never its photos; refused while our staff act on a photo in it. */

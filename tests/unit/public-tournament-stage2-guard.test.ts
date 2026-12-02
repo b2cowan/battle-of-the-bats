@@ -44,7 +44,9 @@ const FRAME_ONLY_USERS = ['components/public/TournamentOverview.tsx', 'component
   'components/public/ClubGamesPart.tsx',
   // Board Ready Stage 5 Part 3 (E11): a club event's row on the house league Schedule wears the games' Cancelled pill; it is
   // drawn only by that Schedule, inside the club frame.
-  'components/public/ClubEventScheduleRow.tsx'];
+  'components/public/ClubEventScheduleRow.tsx',
+  // Club Website Stage 4C: the club's News page and its parts (Coming up's heading row), drawn only inside the club frame.
+  'app/[orgSlug]/news/page.tsx', 'components/public/ClubNewsParts.tsx'];
 
 describe('the shared parts render only inside the new frame', () => {
   it('no page or component outside the guarded frame bodies imports them', () => {
@@ -114,7 +116,8 @@ describe('the host card\'s Open now list (Ask 4 / Ask B)', () => {
   it('is the club home\'s own list, and its read asks the access question itself', () => {
     const data = readCode('lib/club-home-data.ts');
     // Board Ready Stage 5 Part 3 Session 3B (E5): both readers pass the same events read, so the card still shows the home's list.
-    assert.match(data, /const openNow = clubOpenNowRows\(publicLeagueSeasons, clubTryouts, today, href, await eventsRead\);/);
+    // Club Website Stage 4C: the home holds the events read once, for Open now and for News's "never both" (N2).
+    assert.match(data, /const openEvents = await eventsRead;\s*const openNow = clubOpenNowRows\(publicLeagueSeasons, clubTryouts, today, href, openEvents\);/);
     assert.match(data, /const eventsRead = openNowEvents\(org, today\);/);
     const body = data.slice(data.indexOf('export async function loadHostClubOpenNow'));
     assert.match(body, /if \(!isPublicClubSiteOpen\(org\) \|\| !hasModuleEntitlement\(org, 'module_public_site'\)\) return null;/);

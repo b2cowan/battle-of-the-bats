@@ -65,6 +65,13 @@ export function tournamentHomeStatus(
   return registrationOpen ? 'registrationOpen' : null;
 }
 
+/** A tournament's last day (its end, else its start) is behind the club's today: the club's short addresses (`/schedule`,
+ *  `/results`, …) stop forwarding into it, even while it is still marked running (owner 2026-12-02, Club Website 4C). */
+export function shortcutEnded(t: { startDate?: string | null; endDate?: string | null }, today: string): boolean {
+  const last = t.endDate ?? t.startDate ?? null;
+  return !!last && today > last;
+}
+
 /** How long a finished tournament stays on the home: families look for its results that week. Every finished one is
  *  on the Tournaments page's Past tournaments (Stage 4f). */
 export const RECENTLY_FINISHED_DAYS = 30;

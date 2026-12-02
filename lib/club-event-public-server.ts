@@ -13,7 +13,7 @@ import { readClubEvents, readEventPagePaths, readListedEvents, readPublicEvent, 
 import { eventReaches } from './club-event-team-row';
 import { eventPagePath } from './club-event-public';
 import type { OpenNowEvent } from './club-open-now';
-import type { ClubEvent } from './club-events';
+import { comingUpWhen, type ClubEvent } from './club-events';
 import { openEventSignup, readEventSignupForm, readSignupBox, type OpenedSignup } from './club-event-signup-server';
 import type { SignupBox } from './club-event-signup';
 import type { SignupFormView } from './club-form-signup';
@@ -52,7 +52,11 @@ export async function readOpenNowEvents(org: Organization, today: string): Promi
 }
 
 /** A Coming up row (club website Stage 4, E2/N19): an Everyone event not yet over, with its page (null without one). */
-export type ComingUpEvent = { id: string; name: string; startsOn: string; endsOn: string; cancelled: boolean; pagePath: string | null };
+export type ComingUpEvent = {
+  id: string; name: string; startsOn: string; endsOn: string; cancelled: boolean; pagePath: string | null;
+  /** The row's caption: its day, time and place (`comingUpWhen`). */
+  when: string;
+};
 
 /**
  * Coming up on the club's News page and the home's News part (club website Stage 4; E2: every public event is there): the
@@ -67,6 +71,7 @@ export async function readComingUpEvents(org: Organization, today: string): Prom
   const pages = await readEventPagePaths(org.id, events.map(e => e.id));
   return events.map(e => ({
     id: e.id, name: e.name, startsOn: e.startsOn, endsOn: e.endsOn, cancelled: e.cancelledAt !== null, pagePath: pages.get(e.id) ?? null,
+    when: comingUpWhen(e),
   }));
 }
 

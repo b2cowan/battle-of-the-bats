@@ -23,6 +23,8 @@ import ClubOpenNowList from './ClubOpenNowList';
 import ClubGamesPart from './ClubGamesPart';
 import { GAMES_HOME_WORDS } from '@/lib/club-games-home';
 import type { ClubGamesRead } from '@/lib/club-games-read';
+import { NewsRows, type NewsRow } from './ClubNewsParts';
+import { NEWS_PUBLIC_WORDS } from '@/lib/club-news-words';
 
 /**
  * A CLUB'S HOME (Club Tier Stage 4b-2a; End state 1, Ask 3A, ruled 2026-10-19) — the home of an org whose plan carries
@@ -83,6 +85,10 @@ export interface ClubSiteHomeProps {
   /** The games part (Club Website Stage 1), right under Open now: the one games read as first rendered (null = it failed,
    *  G11), or null for no part at all (nothing today and no result in two days, G1). */
   games: { initial: ClubGamesRead | null; leagueHref: string | null; ownHost: boolean } | null;
+  /** The News part (Club Website Stage 4, N1, N2, N23, N24): up to three rows, the soonest coming event first, then the newest
+   *  posts from the last 60 days, never one Open now already shows; no pictures. Null = no part (nothing to say, or the read
+   *  failed: a failed News read costs the home its part, never the page). */
+  news?: { rows: NewsRow[]; allHref: string } | null;
   about: string | null;
   /** The About page, when it says more than the about text (a contact, a document or a question). */
   aboutPageHref: string | null;
@@ -101,6 +107,7 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
   const sections = clubHomeSectionsFor({
     openNow: p.openNow.length,
     games: !!p.games,
+    news: !!p.news?.rows.length,
     teams: teamCount,
     league: !!p.league,
     tournaments: p.tournaments.length,
@@ -120,6 +127,14 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
     <div {...siteEdit('home')}>
       <ClubGamesPart orgSlug={p.orgSlug} ownHost={p.games.ownHost} initial={p.games.initial} leagueHref={p.games.leagueHref} />
     </div>
+  );
+
+  // The News part: third, right under the games part (A1, A2), fixed like it; absent with nothing to say (N1).
+  const news = sections.includes('news') && p.news && (
+    <section className={kit.section} aria-labelledby="news" {...siteEdit('home')}>
+      <PublicSectionHead id="news" title={NEWS_PUBLIC_WORDS.tab} link={{ href: p.news.allHref, label: NEWS_PUBLIC_WORDS.allNews }} />
+      <NewsRows rows={p.news.rows} label={NEWS_PUBLIC_WORDS.tab} />
+    </section>
   );
 
   const teams = sections.includes('teams') && (
@@ -205,7 +220,7 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
   );
 
   const drawn: Record<ClubHomeSection, ReactNode> = {
-    openNow, games, teams, league, tournaments, about,
+    openNow, games, news, teams, league, tournaments, about,
   };
   const besideAbout = sections.filter(k => k !== 'about').length;
   const twoColumns = !!about && besideAbout > 0; // About alone takes the whole width

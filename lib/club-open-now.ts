@@ -29,6 +29,13 @@ export interface ClubOpenNowRow {
   deadline: string | null;
 }
 
+/** The tryout seasons Open now shows (its one team row, or every team its Tryouts row covers): the home's News part leaves
+ *  their Tryouts open posts out (Club Website Stage 4, N2: never both). */
+export function openNowTryoutSeasonIds(teams: readonly ClubTryoutTeam[]): Set<string> {
+  const pick = openNowTryouts(teams);
+  return new Set(pick.kind === 'team' ? [pick.team.season.id] : pick.kind === 'season' ? pick.teams.map(t => t.season.id) : []);
+}
+
 /**
  * Every open house-league registration, then the tryouts, nearest deadline first. `leagueSeasons` are the PUBLIC ones (a
  * draft season is never public); `tryouts` is `readClubTryouts`'s answer; `href` spells a club path for the address the

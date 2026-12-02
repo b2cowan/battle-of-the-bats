@@ -6,6 +6,7 @@ import type { Organization, OrgPublicSiteContent } from '@/lib/types';
 import { clubTeamsAddress, isPublicClubSiteOpen } from './public-club-access';
 import { anyListedTryout } from './club-tryouts';
 import { tournamentToday } from './timezone';
+import { newsTabShows } from './club-news-door';
 import { normalizeHiddenSections, normalizeSectionOrder, shownByClub } from './club-site-sections';
 
 /**
@@ -153,7 +154,7 @@ export async function resolveOrgSections(
   if (!hasModuleEntitlement(org, 'module_public_site')) return [];
 
   const withTeams = clubTeamsAddress(org) === 'teams-page';
-  const [league, teams, tryouts, tournaments, siteContent] = await Promise.all([
+  const [league, teams, tryouts, tournaments, news, siteContent] = await Promise.all([
     hasModuleEntitlement(org, 'module_house_league')
       ? anyLeagueSeasonPublished(org.id)
       : Promise.resolve(false),
@@ -167,6 +168,9 @@ export async function resolveOrgSections(
     hasModuleEntitlement(org, 'module_tournaments')
       ? siteContentRead.then(c => tournamentsTabShows(org.id, tournamentToday(), c?.homeSectionsHidden))
       : Promise.resolve(false),
+    // The News tab (Club Website Stage 4, N3, E2): a post up, a coming event, or a tournament playing today (its door is on
+    // the page). The page itself always answers; only the tab leaves. A failed read costs the tab, never the bar.
+    newsTabShows(org, tournamentToday()).catch(() => false),
     siteContentRead,
   ]);
 
@@ -180,6 +184,7 @@ export async function resolveOrgSections(
       teams: teams && !hidden.includes('teams'),
       tryouts,
       tournaments,
+      news,
     },
     normalizeSectionOrder(siteContent?.homeSectionOrder),
   );

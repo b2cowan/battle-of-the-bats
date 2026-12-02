@@ -4,7 +4,7 @@ import { clubPhotoRoute } from '@/lib/club-photos-route';
 import { houseLeagueAccess } from '@/lib/house-league-access';
 import { clubNewsPickShelf } from '@/lib/club-photos-club';
 import {
-  deleteDeskPost, postWin, putDeskPostBack, readDeskPost, readNewsDesk, readReadyWin, saveClubPost, saveDeskSettings, saveWin,
+  deleteDeskPost, reopenDeskPost, postWin, putDeskPostBack, readDeskPost, readNewsDesk, readReadyWin, saveClubPost, saveDeskSettings, saveWin,
   skipWin, startWithPhoto, takeDeskPostDown,
 } from '@/lib/club-news-desk';
 import { tournamentToday } from '@/lib/timezone';
@@ -20,7 +20,7 @@ import { tournamentToday } from '@/lib/timezone';
  *      ?pick=1[&event=&q=&team=&skip=&offset=] Add from Photos: one page of the kept photos, newest first (a game's first), found by
  *                       Search and narrowed by team, each with whether it can show; `skip` is what the post already holds.
  *      ?photo={id}      the photo window's "In a News post": Post this win or Write a post.
- * POST { action, … }    save (draft | post | save), post_win, save_win, skip_win, take_down, put_back, delete, settings.
+ * POST { action, … }    save (draft | post | save), post_win, save_win, skip_win, take_down, put_back, reopen, delete, settings.
  */
 export const dynamic = 'force-dynamic';
 
@@ -74,6 +74,7 @@ export const POST = withObservability(async (req: Request) => {
     case 'take_down': result = await takeDeskPostDown(ctx.org, userId, body.postId); break;
     case 'put_back': result = await putDeskPostBack(ctx.org, today, userId, body.postId, body.allowName, seesLeague); break;
     case 'delete': result = await deleteDeskPost(ctx.org, body.postId); break;
+    case 'reopen': result = await reopenDeskPost(ctx.org, userId, body.postId); break;
     case 'settings':
       // N16: only owners and admins turn a kind on or off; a holder reads them.
       if (!records) return NextResponse.json({ error: 'Not found' }, { status: 404 });

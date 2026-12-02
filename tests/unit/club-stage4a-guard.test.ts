@@ -44,7 +44,8 @@ const CLUB_APIS = [
 const ASKS = /\b(requirePublicClubPage|resolvePublicClub|publicClubRefusal|resolvePublicTryout|resolvePublicLeagueContext|readEventSignupMine)\(/;
 
 /** Six since Stage 4b-2a: `/teams` became the club's Teams page (Ask 9A) — pinned in §4 below. */
-const SHORTCUTS = ['news', 'rules', 'schedule', 'standings', 'register', 'results'];
+// Five since Club Website Stage 4C: `/news` became the club's News page (N4), pinned in §4 below like `/teams`.
+const SHORTCUTS = ['rules', 'schedule', 'standings', 'register', 'results'];
 const SHORTCUT_PAGES = new Set(SHORTCUTS.map(d => `${ORG}/${d}/page.tsx`));
 /** A forward to another club page, which asks the question itself: the old Past tournaments address (Stage 4f, Ask 6). */
 const FORWARD_PAGES = new Set([`${ORG}/archives/page.tsx`]);
@@ -164,6 +165,18 @@ describe('4 · the shortcut addresses (Ask 9)', () => {
     assert.match(code, /forwardClubShortcut\(orgSlug, 'teams'\)/, 'an org without rep teams still forwards (printed QR codes)');
     assert.match(code, /requirePublicClubPage\(orgSlug, 'teams'\)/, 'the Teams page asks the one question');
     assert.ok(decide < code.indexOf("requirePublicClubPage(orgSlug, 'teams')"));
+  });
+  it('/news is the club\'s News page for a club whose plan carries the public site; any other org keeps the forward (Club Website 4C, N4)', () => {
+    const code = readCode(`${ORG}/news/page.tsx`);
+    const decide = code.indexOf('clubNewsAddress(');
+    assert.ok(decide > 0, 'decides through the one rule (lib/public-club-access.ts)');
+    assert.match(code, /forwardClubShortcut\(orgSlug, 'news'\)/, 'an org without a public site still forwards (printed QR codes)');
+    assert.match(code, /requirePublicClubPage\(orgSlug, 'news'\)/, 'the News page asks the one question');
+    assert.ok(decide < code.indexOf("requirePublicClubPage(orgSlug, 'news')"));
+    assert.doesNotMatch(code, /getActiveTournamentByOrg|forwardToRunningTournament/, 'the News page never reads the running mark (N4)');
+  });
+  it('a tournament past its last day no longer catches the short addresses (owner 2026-12-02)', () => {
+    assert.match(readCode('lib/club-shortcut.ts'), /shortcutEnded\(active, tournamentToday\(\)\)/);
   });
   it('the helper forwards to a running tournament, otherwise not found — never home', () => {
     const code = readCode('lib/club-shortcut.ts');

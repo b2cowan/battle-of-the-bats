@@ -133,16 +133,16 @@ describe('the cuts (N1, N2, N18, N23)', () => {
     const rows = homeNewsCut({
       posts: [post('a', '2026-11-30'), post('b', '2026-12-01'), post('c', '2026-11-29'), post('old', '2026-10-01')],
       comingUp: [ev('e2', '2026-12-20'), ev('e1', '2026-12-05')], today: '2026-12-01',
-      openNowTryoutTeamIds: new Set(), openNowEventIds: new Set(),
+      openNowTryoutSeasonIds: new Set(), openNowEventIds: new Set(),
     });
     assert.equal(rows.length, NEWS_HOME_ROWS);
     assert.deepEqual(rows.map(r => (r.kind === 'event' ? r.event.id : r.post.key)), ['e1', 'b', 'a']);
   });
   it('never a post or event Open now already shows; Spots left stays', () => {
     const rows = homeNewsCut({
-      posts: [post('t', '2026-12-01', { kind: 'tryouts', tryoutTeamId: 'team1' }), post('s', '2026-11-30', { kind: 'spots' })],
+      posts: [post('t', '2026-12-01', { kind: 'tryouts', tryoutSeasonId: 'season1' }), post('s', '2026-11-30', { kind: 'spots' })],
       comingUp: [{ id: 'e1', startsOn: '2026-12-05', cancelled: false }], today: '2026-12-01',
-      openNowTryoutTeamIds: new Set(['team1']), openNowEventIds: new Set(['e1']),
+      openNowTryoutSeasonIds: new Set(['season1']), openNowEventIds: new Set(['e1']),
     });
     assert.deepEqual(rows.map(r => (r.kind === 'event' ? r.event.id : r.post.key)), ['s']);
   });
@@ -153,12 +153,12 @@ describe('the cuts (N1, N2, N18, N23)', () => {
         { id: 'begun', startsOn: '2026-11-29', cancelled: false }, { id: 'off', startsOn: '2026-12-02', cancelled: true },
         { id: 'today', startsOn: '2026-12-01', cancelled: false }, { id: 'later', startsOn: '2026-12-09', cancelled: false },
       ],
-      today: '2026-12-01', openNowTryoutTeamIds: new Set(), openNowEventIds: new Set(),
+      today: '2026-12-01', openNowTryoutSeasonIds: new Set(), openNowEventIds: new Set(),
     });
     assert.deepEqual(rows.map(r => (r.kind === 'event' ? r.event.id : r.post.key)), ['today']);
   });
   it('nothing to say: the home has no News part', () => {
-    assert.deepEqual(homeNewsCut({ posts: [], comingUp: [], today: '2026-12-01', openNowTryoutTeamIds: new Set(), openNowEventIds: new Set() }), []);
+    assert.deepEqual(homeNewsCut({ posts: [], comingUp: [], today: '2026-12-01', openNowTryoutSeasonIds: new Set(), openNowEventIds: new Set() }), []);
   });
   it('the News page: ten at a time, newest first', () => {
     const many = Array.from({ length: 23 }, (_, i) => post(`p${i}`, `2026-11-${String(i + 1).padStart(2, '0')}`));

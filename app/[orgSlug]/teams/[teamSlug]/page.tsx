@@ -28,6 +28,11 @@ import { getPublicTeamCoaches } from '@/lib/club-team-coaches';
 import PublicSectionHead from '@/components/public/PublicSectionHead';
 import { photoShowingOn, photoSrc } from '@/lib/club-photos';
 import { PUBLIC_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
+import { readClubNews } from '@/lib/club-news-server';
+import { teamNewsCut } from '@/lib/club-news-rules';
+import { NEWS_PUBLIC_WORDS as NW, NEWS_TAKE_DOWN_SUBJECT, newsRowCaption } from '@/lib/club-news-words';
+import { NewsRows, NewsTakeDownLine } from '@/components/public/ClubNewsParts';
+import { hasModuleEntitlement } from '@/lib/module-entitlements';
 
 /** Where the club's pages live, for the team's description to search engines (the sitemap's own base). */
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.fieldlogichq.ca';
@@ -87,12 +92,13 @@ export default async function TeamPublicPage({
   // pays no extra query on a page that gets public traffic.
   // The season under the name is the team's live one; an archived team has none.
   const liveYear = team.isArchived ? null : liveSeasonOf(programYears);
-  const [publicSchedule, siteContent, tryout, coaches, teamPhotoId] = await Promise.all([
+  const today = tournamentToday();
+  const [publicSchedule, siteContent, tryout, coaches, teamPhotoId, news] = await Promise.all([
     getPublicTeamSchedule({ org, team }),
     // The club's public contact (the Public Site editor's), for the quiet tryout sentence — never the org row (F09).
     getClubSiteContent(org.id),
     // The door's days line (Stage 4b-2b): the tryout days still ahead — read only when the door shows.
-    openYear ? readTeamTryout(team, programYears, tournamentToday()) : Promise.resolve(null),
+    openYear ? readTeamTryout(team, programYears, today) : Promise.resolve(null),
     // Coaches (Club Tier 4c-2 Part B): only coaches who switched their own name on, name and role only. Never an email,
     // a phone or a player — and never the head coach's tryout address, which belongs to the tryout page alone.
     // An optional section: a failed read leaves it out rather than taking the page down. Only while the team has a live
@@ -102,7 +108,11 @@ export default async function TeamPublicPage({
     // The team photo (Stage 3 Pass 2, F1/F3): the live season's one, only while THE ONE PHOTO RULE says yes (lib/club-photos.ts);
     // otherwise absent, never a grey box. A failed read is no photo.
     liveYear ? photoShowingOn(org.id, { place: 'team_page', teamId: team.id, programYearId: liveYear.id }).catch(() => null) : Promise.resolve(null),
+    // The team's News (Club Website Stage 4, N18): the one checked read, only where the plan carries the public site (N20).
+    // A failed read costs the card, never the page.
+    hasModuleEntitlement(org, 'module_public_site') ? readClubNews(org, today, href).catch(() => null) : Promise.resolve(null),
   ]);
+  const teamNews = news ? teamNewsCut(news.posts, team.id) : [];
   // The club's own tournament's games open this team's tournament page (club round C6): entry id → its address here.
   const tournamentLinks = publicSchedule
     ? Object.fromEntries([...(await tournamentTeamPathsForSchedule(org.id, team.id, publicSchedule.entries))]
@@ -119,6 +129,7 @@ export default async function TeamPublicPage({
   const teamParts = teamPageParts({
     photo: !!photoId,
     archived: team.isArchived, tryoutOpen: !!openYear, schedule: teamScheduleShows(publicSchedule), about: !!about, coaches: coaches.length > 0,
+    news: teamNews.length > 0,
   });
 
   // The parts in the phone's order, which is also the reading order; at a desk the schedule takes the left column and
@@ -181,6 +192,17 @@ export default async function TeamPublicPage({
           />
         )}
       </div>
+    );
+    if (part === 'news') return (
+      // N18, tab 10: the newest three posts filed under this team (its wins, posts holding its photos), no pictures (N24),
+      // "All news" to the club's page; the parent's line under it while one of them shows a photo.
+      <section key={part} className={`${kit.section} ${styles.news}`} aria-labelledby="team-news">
+        <PublicSectionHead id="team-news" title={NW.tab} link={{ href: href('/news'), label: NW.allNews }} />
+        <NewsRows label={NW.tab} rows={teamNews.map(p => ({
+          key: p.id, href: href(`/news/${p.id}`), title: p.headline, sub: newsRowCaption(p.day, today, p.photos.length),
+        }))} />
+        {teamNews.some(p => p.photos.length > 0) && <NewsTakeDownLine club={org.name} email={email} subject={NEWS_TAKE_DOWN_SUBJECT} />}
+      </section>
     );
     if (part === 'about') return (
       <section key={part} className={`${kit.section} ${styles.about}`} aria-labelledby="about-team">

@@ -99,6 +99,17 @@ of the site editor. House league coaches send with News (Stage 4), because their
 looks like: a rep coach sends from the field in a few taps, the club picks in a minute, and no child shows on the site
 unless their family said yes.
 
+**News (Stage 4, ruled 2026-12-01; the club's side built and walked 2026-12-02; the public side built on dev 2026-12-02).**
+The club writes short posts (a headline, a few lines, up to six photos, a link to its own Instagram or Facebook post), posts
+a rep team's win in two taps, and the site writes "Tryouts open" and "3 spots left" by itself. Families see a News part on
+the club home (three rows at most, no pictures), a News tab second in the bar, a News page with the next events and a door
+into a tournament playing today, a page for each post the club can share, and the newest three on a rep team's page. A
+post that comes down says so at its old address, never "not found". Added 2026-12-02 by the owner: a post the club took
+down can be edited again (it goes back to Drafts), and the old short links into a tournament stop once its last day has
+passed. Nothing is public until both halves and a small privacy-wording update go live together. Success looks like: a
+club posts a win from the field the same evening, a parent finds the season's news in one tab, and no post or photo shows
+that the club or a family has taken down.
+
 **Added from Milton Bats' meeting (2026-11-24, proposed, not drawn or ruled): the club's own feed.** The club wants to
 promote wins and tournament trips on its site and already posts to Instagram. Proposed: a coach sends photos from a
 phone after a game or a trip; they reach the club already sorted by team, event and date because the schedule knows

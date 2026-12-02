@@ -227,19 +227,23 @@ const CLUB_PAGES: { route: string; component: string; branches: number; form?: t
   { route: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, component: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, branches: 2, form: true },
   // Part 4 Session 3 added two paid branches (back from Stripe too late; left Stripe's page), each in the same form wrapper.
   { route: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, component: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, branches: 4, form: true },
+  // The club's News page (Club Website Stage 4C, N4): before it, a shortcut to the running tournament; an org without a public
+  // site still forwards before it draws.
+  { route: `${CLUB}/news/page.tsx`, component: `${CLUB}/news/page.tsx`, branches: 1 },
+  // A post's own page (tab 5) and the address of a post that came down (tab 9: "This post is no longer on the site.").
+  { route: `${CLUB}/news/[postId]/page.tsx`, component: `${CLUB}/news/[postId]/page.tsx`, branches: 2 },
 ];
 
 /** Routes under the club's address that are not a club public page, each with its reason. (The admin, the coaches
  *  portal and the tournament pages are other surfaces and are not walked.) */
 const CLUB_ROUTE_EXCEPTIONS: Record<string, string> = {
   [`${CLUB}/archives/page.tsx`]: 'a redirect to Tournaments (#past) — it draws nothing',
-  [`${CLUB}/news/page.tsx`]: 'a shortcut to the club\'s running tournament (lib/club-shortcut.ts) — it draws nothing of its own',
   [`${CLUB}/register/page.tsx`]: 'a shortcut to the club\'s running tournament',
   [`${CLUB}/results/page.tsx`]: 'a shortcut to the club\'s running tournament',
   [`${CLUB}/rules/page.tsx`]: 'a shortcut to the club\'s running tournament',
   [`${CLUB}/schedule/page.tsx`]: 'a shortcut to the club\'s running tournament',
   [`${CLUB}/standings/page.tsx`]: 'a shortcut to the club\'s running tournament',
-  [`${CLUB}/events/page.tsx`]: 'no list of events until News (Board Ready Stage 5 Part 3): the club site’s page-not-found, it draws nothing',
+  [`${CLUB}/events/page.tsx`]: 'a redirect to the club’s News page, where Coming up lists every public event (Club Website Stage 4C, E2) — it draws nothing',
   [`${CLUB}/official/page.tsx`]: 'a redirect to the scorekeeper',
   [`${CLUB}/official/score/page.tsx`]: 'a redirect to the scorekeeper',
   [`${CLUB}/scorekeeper/page.tsx`]: 'the scorekeeper\'s tool, not a page a family reads',
@@ -250,6 +254,7 @@ const CLUB_ROUTE_EXCEPTIONS: Record<string, string> = {
 /** The club pages' own stylesheets: none may set a page's padding, width, centring or two-column grid. */
 const CLUB_SHEETS = [
   'components/public/ClubSiteHome.module.css',
+  'components/public/ClubNews.module.css',
   'components/public/ClubSponsors.module.css',
   `${CLUB}/teams/ClubTeams.module.css`,
   `${CLUB}/teams/[teamSlug]/TeamPage.module.css`,

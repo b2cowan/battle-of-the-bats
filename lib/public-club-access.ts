@@ -20,7 +20,7 @@ import type { Organization } from './types';
  */
 
 /** Which kind of club page is asking. `teams` covers the team page, its calendar and every tryout address. */
-export type PublicClubPage = 'home' | 'teams' | 'league' | 'tournaments' | 'archives' | 'about' | 'sponsorship' | 'events';
+export type PublicClubPage = 'home' | 'teams' | 'league' | 'tournaments' | 'archives' | 'about' | 'sponsorship' | 'events' | 'news';
 
 /**
  * What each page needs the plan to carry. The home needs nothing beyond the switch: a tournament-only org without the
@@ -41,6 +41,8 @@ const PAGE_MODULE: Record<PublicClubPage, Capability | null> = {
   // A club event's own page (Board Ready Stage 5 Part 3): the plan's Events, which carries the release hold
   // (planCarriesModule, lib/events-open.ts), so a held or unbought Events is the club's page-not-found.
   events: 'module_events',
+  // The club's News page and a post's page (Club Website Stage 4, N20): News rides the public site, no key of its own.
+  news: 'module_public_site',
 };
 
 export type PublicClubAccessOrg = Pick<Organization,
@@ -73,6 +75,16 @@ export function clubTeamsAddress(org: PublicClubAccessOrg): 'teams-page' | 'shor
   return hasModuleEntitlement(org, 'module_public_site') && hasModuleEntitlement(org, 'module_rep_teams')
     ? 'teams-page'
     : 'shortcut';
+}
+
+/**
+ * What `/{org}/news` is (Club Website Stage 4, N4 and N20). For an org whose plan carries a public site it is the club's
+ * News page, always (never a forward to a tournament by its "running" mark). For any other org (a tournament-only org, a
+ * standalone coaches-portal team) it stays the shortcut it was, because printed tournament links and QR codes carry it.
+ */
+export function clubNewsAddress(org: PublicClubAccessOrg): 'news-page' | 'shortcut' {
+  if (isTeamWorkspaceOrg(org)) return 'shortcut';
+  return hasModuleEntitlement(org, 'module_public_site') ? 'news-page' : 'shortcut';
 }
 
 export function publicClubRefusal(org: PublicClubAccessOrg | null, page: PublicClubPage): PublicClubRefusal | null {

@@ -11,6 +11,9 @@
  *  · the cuts the home (N1, N2), the News page and a team's page (N18) take from the one list.
  */
 import { addCalendarDays } from './timezone';
+import { tournamentHomeStatus } from './club-site-home';
+import { isPublicPageEnabled } from './public-pages';
+import type { Tournament } from './types';
 
 export const NEWS_PHOTOS_MAX = 6;
 export const NEWS_HEADLINE_MAX = 80;
@@ -178,8 +181,9 @@ export interface NewsCut {
   day: string;
   /** The rep teams it lists under (N18): a win's team, the teams whose photos it holds, a tryout's team. */
   teamIds: readonly string[];
-  /** For a tryouts post: the team, so the home can leave it out while Open now shows that team's tryouts (N2). */
-  tryoutTeamId?: string | null;
+  /** For a tryouts post: its season, so the home can leave it out while Open now shows that season's tryouts (N2; Open now
+   *  names a tryout by its season, `openNowTryoutSeasonIds`). */
+  tryoutSeasonId?: string | null;
 }
 
 /** Newest first; a tie by key, so two renders never swap rows. */
@@ -198,13 +202,13 @@ export interface ComingUpCut { id: string; startsOn: string; cancelled: boolean 
  */
 export function homeNewsCut<P extends NewsCut, E extends ComingUpCut>(input: {
   posts: readonly P[]; comingUp: readonly E[]; today: string;
-  openNowTryoutTeamIds: ReadonlySet<string>; openNowEventIds: ReadonlySet<string>;
+  openNowTryoutSeasonIds: ReadonlySet<string>; openNowEventIds: ReadonlySet<string>;
 }): Array<{ kind: 'event'; event: E } | { kind: 'post'; post: P }> {
   const from = addCalendarDays(input.today, -(NEWS_HOME_DAYS - 1));
   const soonest = [...input.comingUp].filter(e => !e.cancelled && e.startsOn >= input.today && !input.openNowEventIds.has(e.id))
     .sort((a, b) => (a.startsOn === b.startsOn ? a.id.localeCompare(b.id) : a.startsOn.localeCompare(b.startsOn)))[0];
   const posts = newestFirst(input.posts.filter(p => p.day >= from && p.day <= input.today
-    && !(p.kind === 'tryouts' && p.tryoutTeamId && input.openNowTryoutTeamIds.has(p.tryoutTeamId))));
+    && !(p.kind === 'tryouts' && p.tryoutSeasonId && input.openNowTryoutSeasonIds.has(p.tryoutSeasonId))));
   const rows: Array<{ kind: 'event'; event: E } | { kind: 'post'; post: P }> = soonest ? [{ kind: 'event', event: soonest }] : [];
   for (const post of posts) {
     if (rows.length >= NEWS_HOME_ROWS) break;
@@ -231,3 +235,20 @@ export function teamNewsCut<P extends NewsCut>(posts: readonly P[], teamId: stri
  * `endsOn` is the event's last day.
  */
 export const comingUpShows = (e: { endsOn: string }, today: string): boolean => e.endsOn >= today;
+
+// ── The News page's tournament door (N4, N5) ──────────────────────────────────────────────────────────────────────
+
+export interface NewsTournamentDoor { name: string; path: string }
+
+/** The tournament playing today, or null (a draft, a finished or a coming one has no door). Two at once: the one that
+ *  started first, then by name, so the door never swaps between renders. */
+export function newsDoorOf(
+  tournaments: readonly Pick<Tournament, 'name' | 'slug' | 'status' | 'startDate' | 'endDate' | 'championsCrownedAt' | 'playLeftAfterCrown' | 'publicHiddenPages' | 'settings'>[],
+  today: string,
+): NewsTournamentDoor | null {
+  const live = tournaments
+    .filter(t => t.status === 'active' && tournamentHomeStatus(t, today, false) === 'live')
+    .sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? '') || a.name.localeCompare(b.name))[0];
+  if (!live) return null;
+  return { name: live.name, path: isPublicPageEnabled(live, 'news') ? `/${live.slug}/news` : `/${live.slug}` };
+}
