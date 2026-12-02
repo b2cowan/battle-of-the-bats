@@ -159,7 +159,164 @@ caption (worked out from the games, not stored) will explain them too.
 > champion correction notice, and the suspended-contact fix.
 > **After:** `/review`; `/docs` for the Results help (a new step a customer follows); a QA walk only when the owner asks.
 > Update this project's board line in the same commit as the work.
-- [ ] A2 · A cancelled pool game holds playoff seeding forever (Medium; `lib/db.ts:1201-1203`).
+- [ ] **A2 · A cancelled pool game holds playoff seeding forever** (Medium, confirmed 2026-12-01; the gate is now
+      `lib/db.ts:1211`). **Ruled 2026-12-01: C, all five asks as recommended — see "A2 · plan" below. Not yet a go
+      to build.**
+
+### A2 · plan (RULED by the owner 2026-12-01)
+
+**Ruling (owner, 2026-12-01, "go ahead with your recommendations"):** option **C · Counts as done, said at the
+button**, and Asks 1–5 as recommended below: one rule for "the round robin is over" (final, forfeited or cancelled; a
+pending score still waits), which also fixes the public Overview's forfeit gap; a reinstated game's playoff teams stay
+until it is scored; ranking stays on points (no "points per game" in this fix; nothing sent to the ideas backlog); a
+quiet line, not a confirm step. Not yet a go to build: the build session starts from the prompt below when the owner
+sends it.
+
+Drawings: https://claude.ai/artifact/MvFJsYLMguGxAZEBNY55Yp (source `TOURNAMENT_CANCELLED_POOL_GAME_DRAWINGS.html`, this folder). Every fact below was
+re-opened in the code on 2026-12-01, after A1 (`fba771867`, `f73d22593`) moved the lines around it.
+
+**What it fixes, plainly.** A division's playoff slots that read the standings ("1st Pool A", "Seed #1") fill in only
+when every pool game is final or forfeited. A cancelled pool game (rained out, dropped) is neither, so the slots read
+"Not decided yet" forever. The organizer's way out today is to reinstate the game and enter a score nobody played, or
+type the teams into each playoff game by hand.
+
+**Who sees it today:** the organizer (bracket slots empty; the dashboard says "Semifinals to play"; a coin toss is asked
+for and then says "Coin toss saved · U11 is reseeded" while nothing is reseeded); the public (bracket shows "1st Pool A
+vs 2nd Pool B"; the "How seeding works" panel names the teams from live standings beside it; every team in the division
+reads "next game to be confirmed"); followers (their app home says "Playoffs are set", the alert of that name never
+goes).
+
+**The gate.** `resolveAndFillPlayoffSeeds` (`lib/db.ts:1201`): `allPoolDone = poolGames.every(completed || forfeit)`
+(`:1211`). It runs only from `advancePlayoffs` (`:1184`, a game becoming completed/forfeit) and
+`fillPlayoffTeams(ThenAnnounce)` (`lib/playoffs-set.ts:120,132`: bulk-save with playoff rows, save-bracket,
+replace-division-playoffs, record-coin-toss). **Nothing that cancels, reinstates or deletes a game runs it**, so even a
+fixed rule would not fill on the cancel itself.
+
+**How a pool game becomes cancelled** (`GameStatus`, `lib/types.ts:688`: scheduled · submitted · completed · cancelled
+· forfeit; no "postponed" for tournament games):
+
+| Path | Who | Runs the fill? |
+|---|---|---|
+| Game window **Cancel game** → `games` PATCH `cancel` (`app/api/admin/games/route.ts:1424-1430`), any non-final game | `update_schedule` | No |
+| **Rain delay** → PATCH `bulk-reschedule` (`:1050-1227`) → RPC `bulk_reschedule_games` (mig 178:54-58), scheduled games only; the modal warns only for playoff games (`cancellingPlayoff`) | `update_schedule` + plan `bulk_reschedule` | No |
+| **Generate the round robin again** in a published division: a pairing the new draft drops is inserted as a cancelled pool game so its teams are told (`tellTheReplace`, `:255-280`, called at `:791`) | `manage_schedule_structure` | No |
+| **Schedule import** with Status = cancelled (`lib/import/tournament-schedule.ts:35,125-127`) | import capabilities | No |
+
+Not a cancel: changing a team's status (games untouched; teams have no "withdrawn"), deleting a team (FK
+`ON DELETE SET NULL`, mig 200: its games stay with an empty side and keep their status, so a scheduled one keeps
+blocking), coin toss, sealing.
+
+**How it comes back:** game window **Reinstate game** and the cancel's Undo (`revert-to-scheduled`, `:1435-1445`, with
+the game-order check); the rain delay's Undo (`bulk-restore`, `:1235-1309`); `revert-score` (API only); an import. All
+go to scheduled; none runs the fill. **Delete game** (`delete-game`, `:554-578`) removes it; no fill either. A completed
+tournament refuses all of them (`isTournamentLocked`, `:134-141`) until reopened.
+
+**Everything that asks "is the round robin over?" — and they disagree:**
+
+| Reader | Cancelled pool game counts as | Today, with one cancelled game |
+|---|---|---|
+| Seed fill `lib/db.ts:1211` | not done | slots never fill |
+| "Playoffs are set" alert `lib/playoffs-set.ts:34` (staff + followers) | waits on the fill | never sent |
+| Playoff generator's line `PlayoffGenerator.tsx:400-402` | not done | its "saving puts the teams in" line is hidden |
+| Ready to finalize `lib/tournament-phase.ts:117-128` | done, but the unfilled playoff games hold it | never shows |
+| Standings `lib/tie-breakers.ts:196-200` | **not played: counts nothing** | correct standings |
+| Coin toss `lib/tie-breakers.ts:210` | done | asks for a toss; "is reseeded" is false |
+| Dashboard division line `tournament-dashboard/route.ts:303,340` | done (left out) | "Semifinals to play" |
+| Followers' status `lib/entity-follow-status.ts:88,124` | done (left out) | "Playoffs are set" |
+| Public Overview `lib/tournament-moment.ts:81` | done — but a **forfeited** pool game counts as NOT done here | bracket door open |
+| Playoff picture `lib/playoff-picture.ts`, schedule metrics | never asks (live standings) | names the seeds |
+| Public bracket, public Teams `lib/public-teams.ts:68-72` | waits on the fill | "1st Pool A"; "next game to be confirmed" |
+
+**Does a cancelled game count in standings and tie-breakers today? No, and that decides it.** Standings count only
+completed, submitted and forfeit pool games (`lib/tie-breakers.ts:196-200`): a cancelled game adds no win, loss, tie,
+run or game played, and head-to-head reads only counted games (an unplayed meeting falls through to the next breaker,
+`:331-333`). The coin toss already treats it as settled (`:210`). So the standings the seeds would be filled from are
+already final; only the fill refuses to read them. Ranking is by points (2 a win, 1 a tie, `:373-383`), so a team that
+lost a game to cancellation has one fewer chance at points (Ask 4).
+
+**The choice (owner):**
+- **A · Counts as done.** One rule: a pool game is settled when final, forfeited or cancelled. Cancelling (or deleting)
+  the last open game fills the seeds and the "Playoffs are set" alert goes. No new words. *Reinstated after the fill:*
+  the playoff teams stay until the game is scored, then are worked out again (as a corrected pool score does today); a
+  played playoff game keeps its teams; no second alert. *Running:* the bracket fills at the cancel, unannounced to the
+  organizer, and every follower is alerted. *Finished:* locked; after reopening the same rules apply and the fill never
+  touches a played game.
+- **B · Warn and decide.** Seeding keeps waiting; a card says what it waits on: reinstate it, or "fill in the playoffs
+  without it". *Costs:* every cancelled game needs an answer, including pairings dropped on purpose by regenerating the
+  round robin; "without it" must be stored (a schema change); the four places that already say "done" would need
+  changing back. *Reinstated after "without it":* as A. *Running:* one more chore on a rained-out evening, bracket empty
+  until done. *Finished:* the card appears after reopening.
+- **C · Counts as done, said at the button (recommended).** A, plus: a quiet line under the game window's Cancel game
+  / Delete game row on the one game that would end the round robin while playoff slots wait on the standings (*"Last
+  round-robin game still to play. Cancelling or deleting it puts U11's playoff teams in from the standings, and your
+  staff and the teams' followers are told the playoffs are set."*); a callout in the rain delay when one of its cancels
+  ends a round robin (*"This cancels U11's last round-robin game, so U11's playoff teams are put in from the
+  standings."*); a line under Reinstate game on the cancelled game (*"U11's playoff teams were put in when this game was
+  cancelled. If you reinstate it, they're worked out again once it's scored."*). The corner notice keeps "Game
+  cancelled" (the Reinstate line, visible straight after the cancel, says it once). Reinstated / running / finished: as
+  A, except the organizer knows before pressing.
+
+**/design review (2026-12-01), applied to the drawings:** the rain delay was redrawn as shipped (one lime button whose
+label is the summary, per-row Cancel game / Move instead; the new sentence is a Callout under the rows, where the
+playoff-cancel warning sits, and drops "followers are told" since the button says it); the notice change was dropped
+(the shipped pill sits bottom-right of the body, capped at half the window, and the longer words would wrap); the
+quiet line is the shipped `WhereLine` quiet face, whose marks are a map pin or a clock, so it needs a third mark (an
+"i") on that shared component, and the window grows by the line (~40px) since the doors row is no longer alone at the
+foot; the line names Delete too, because it sits in that row and deleting the game ends the round robin as well; facts
+drawn label-left / value-right, identity "U11 · Round robin" with the Cancelled chip, Delete as red text with its icon;
+copy reuses the generator's "puts the teams in"; a phone sheet specimen added.
+
+**Recommendation: C.** Five places already treat a cancelled pool game as done, and the standings already leave it
+out, so A and C only bring the seed fill into line with the product. C exists because that press now sends an alert
+that Undo cannot take back. B asks a question the product has already answered in five places, and asks it about games
+the organizer dropped on purpose.
+
+**Asks (drawn on the artifact's Asks tab):**
+1. A, B or C — recommend **C**.
+2. One rule for "the round robin is over" (final, forfeited or cancelled; a pending score still waits for approval),
+   read by every place in the table — recommend **yes**. It also fixes the public Overview, which today keeps the
+   bracket door shut on a **forfeited** pool game.
+3. Reinstated after the fill: the playoff teams stay until it is scored — recommend **yes** (the alternative empties a
+   bracket families were told about, and keeps it empty if the game is rained out again).
+4. Teams with fewer games keep being ranked on points — recommend **no change in this fix**; "rank by points per game"
+   is a rule change for every tournament, so it goes to the ideas backlog if wanted.
+5. Said by a line, not a confirm step — recommend **the line** (Cancel stays one press with Undo, like every game).
+
+**Seen while tracing, NOT in this fix:** the coin toss counts a *pending* pool score as settled (`tie-breakers.ts:210`)
+while the fill waits for approval, so a toss can be asked for before it can take effect; the followers' status reads
+the whole tournament, not one division (`entity-follow-status.ts:124`); the dashboard's `poolGamesTotal` /
+`poolGamesCompleted` (`tournament-dashboard/route.ts:483-484`) count completed only and nothing shows them; deleting a
+team with `force` leaves its scheduled games with an empty side, still blocking (cancel or delete them and the new rule
+ends it).
+
+**Build prompt (C as ruled 2026-12-01):**
+
+> Build Tournament follow-up A2 as ruled (plan `docs/projects/active/TOURNAMENT_FOLLOW_UPS_PLAN.md`, "A2 · plan";
+> drawings https://claude.ai/artifact/MvFJsYLMguGxAZEBNY55Yp). Re-open every line cited in "A2 · plan" before relying on it.
+> **Gate (blocking):** (1) the drawings are the approved specimens — build to them; anything that must differ is
+> redrawn on the same artifact and gets a yes first. (2) Present the PM UX summary in the chat before code.
+> **One rule (server and screens):** a pure `isSettledPoolGame(status)` (completed · forfeit · cancelled) beside
+> `isPlayedStatus` in `lib/playoff-feeds.ts`, read by the seed fill (`lib/db.ts:1211`), `lib/tournament-moment.ts:81`
+> (adds forfeit), `lib/entity-follow-status.ts:124`, the dashboard division line, `PlayoffGenerator.tsx:400-402` and
+> `isReadyToFinalize`. Standings and the coin toss stay as they are (Ask 2: a pending score still waits).
+> **Fill where the round robin can end:** after `cancel`, `delete-game`, `bulk-reschedule` (when it cancelled
+> anything), `replace-division-round-robin` and the schedule import commit, run `fillPlayoffTeamsThenAnnounce` for the
+> divisions touched. `revert-to-scheduled` and `bulk-restore` run nothing new (the fill already declines while a pool
+> game is open, which is Ask 3).
+> **Screen:** the quiet line under the game window's doors row (shipped `WhereLine` quiet, with a new `mark="info"` —
+> a shared-component extension, check its other callers are untouched), shown on a scheduled pool game whose division
+> has an unstarted playoff game on a standings slot (`parseStandingsSlot`) with no team, and every other pool game
+> settled — worked out in a pure function with unit tests; its second half follows "Who sees it" (drops out unpublished
+> or without alerts; "…once the coin toss is recorded" when one is owed). The rain delay's olive Callout under the rows
+> (`ShiftDayModal.tsx`, beside the `cancellingPlayoff` callout), from the same pure function over its planned cancels.
+> The line under Reinstate game (shown while a playoff game the cancel filled is still to play). The corner notice is
+> unchanged. Words in `lib/schedule-words.ts`.
+> **Before merging:** count on prod (counts only, never rows) unfinished tournaments with a division that is stuck
+> this way today; report the number to the owner. Filling those sends the alert, so it is the owner's call.
+> **Not in this build:** A3–A7, the A1 siblings, the "seen while tracing" items above, ranking by points per game, the
+> suspended-contact fix.
+> **After:** `/review`; `/docs` for the Schedule help (cancelling the last pool game, rain delay); a QA walk only when
+> the owner asks. Update this project's board line in the same commit as the work.
 - [ ] A3 · The bracket editor's save is not all-or-nothing (Medium; `app/api/admin/games/route.ts:636-695`).
 - [ ] A4 · The advancer matches "Winner X" exactly, the other checks loosely, so a mistyped slot never advances (Low;
       `lib/db.ts:1145-1148`).

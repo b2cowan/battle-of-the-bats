@@ -10,11 +10,6 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
-- re-queued 2026-12-01 [Chunk A — Money on a Phone · Visual Spec](https://claude.ai/artifact/UBy3y2U75zr1Lx8gUtppqS): cited by `memory/design_decisions.md` and `PROGRAM_COACH_PORTAL.md`; check the entry reads on its own
-- re-queued 2026-12-01 [Chunk G — Budget Starter — Mockups rev 1](https://claude.ai/artifact/Fp9Risp5bRimkYStY9Yi2t): cited by `memory/design_decisions.md` and `PROGRAM_COACH_PORTAL.md`; check the entry reads on its own
-- re-queued 2026-12-01 [Desktop UX — Three Options, Visualized](https://claude.ai/artifact/8aYxPi1wsj6755snxKGa2M): a memory note links it as the approved visual spec; check the note reads on its own
-- 2026-07-31 [Desktop UX Phase 2 — four proposals, three verdicts](https://claude.ai/artifact/WyEtWFP4JAYZvB53pHKP1D)
-- 2026-07-31 [One frame, four hats — a navigation model for FieldLogicHQ](https://claude.ai/artifact/Lju1SQBe4oymxRYvevEm2h)
 - 2026-07-31 [Two axes — navigation across personas, desktop and phone](https://claude.ai/artifact/QaGKQnpGhuQxa8X2agqQQ3)
 - 2026-07-31 [Desktop Phase 2 — Account & Chat mockups](https://claude.ai/artifact/8R3xGY9MGpzXpCHM4szbXZ)
 - 2026-07-31 [Free coach Overview — coherence review](https://claude.ai/artifact/Jf4NqSxCAU1sCFxAoZn4gM)

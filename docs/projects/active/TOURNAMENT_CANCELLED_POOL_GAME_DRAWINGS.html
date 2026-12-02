@@ -1,0 +1,494 @@
+<title>Cancelled Pool Game Seeding</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a document page (sticky decision tabs, a View row) holding fixed-width product specimens on their own ground. */
+:root {
+  --doc-bg: #EEF0E8; --doc-fg: #1F2418; --doc-soft: #4B5240; --doc-line: rgba(40, 50, 20, 0.16);
+  --doc-card: #FAFBF6; --doc-accent: #57651E; --doc-mark: #B4561C; --doc-mark-ink: #FFFFFF;
+  --font-doc: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  /* the product (warm admin portal, light), its real token values */
+  --p-paper: #F8F4ED; --p-card: #FFFFFF; --p-ink: #241E15; --p-ink-soft: #4A4235; --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12); --p-line-strong: rgba(70, 55, 30, 0.20);
+  --p-olive: #57651E; --p-olive-rgb: 87, 101, 30; --p-lime: #D9F99D; --p-lime-ink: #241E15;
+  --p-win: #34662A; --p-live: #B03A22; --p-amber-ink: #6B4105; --p-amber-rgb: 131, 80, 6;
+  --p-side: #2B2519; --p-side-ink: rgba(255, 255, 255, 0.78); --p-scrim: rgba(36, 30, 21, 0.38);
+  --font-p: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-p-head: 'Space Grotesk', system-ui, sans-serif;
+  --font-p-data: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --doc-bg: #15180F; --doc-fg: #E9ECDF; --doc-soft: #B3B9A4; --doc-line: rgba(220, 230, 200, 0.16);
+    --doc-card: #1D2116; --doc-accent: #B9CF6A; --doc-mark: #E08A4E; --doc-mark-ink: #15180F; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --doc-bg: #15180F; --doc-fg: #E9ECDF; --doc-soft: #B3B9A4; --doc-line: rgba(220, 230, 200, 0.16);
+  --doc-card: #1D2116; --doc-accent: #B9CF6A; --doc-mark: #E08A4E; --doc-mark-ink: #15180F; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--doc-bg); color: var(--doc-fg); font-family: var(--font-doc); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-bg); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 4rem; max-width: 1360px; margin: 0 auto; }
+header.top { padding-block: 1.6rem 0.6rem; }
+header.top h1 { font-family: var(--font-head); font-size: 1.7rem; line-height: 1.15; margin: 0 0 0.35rem; text-wrap: balance; }
+header.top p { margin: 0; color: var(--doc-soft); max-width: 80ch; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--doc-bg); border-bottom: 1px solid var(--doc-line); display: flex; gap: 0.25rem; overflow-x: auto; padding-block: 0.6rem 0; }
+nav.tabs button { font: 600 0.9rem/1 var(--font-doc); color: var(--doc-soft); background: none; border: 0; border-bottom: 3px solid transparent; padding: 0.7rem 0.85rem 0.75rem; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--doc-fg); border-bottom-color: var(--doc-accent); }
+nav.tabs button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: -2px; }
+.rec-tag { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--doc-accent); margin-left: 0.35rem; }
+.viewrow { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.9rem; flex-wrap: wrap; }
+.viewrow .lbl { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+.viewrow .hint { font-size: 0.8rem; color: var(--doc-soft); }
+.track { display: inline-flex; background: #FFFFFF; border: 1px solid var(--doc-line); border-radius: 999px; padding: 3px; }
+.track button { font: 600 0.85rem/1 var(--font-doc); border: 0; background: none; color: #4A4235; padding: 0.5rem 0.85rem; border-radius: 999px; cursor: pointer; }
+.track button[aria-pressed="true"] { background: var(--p-olive); color: #FFFFFF; }
+.track button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+section.panel { display: grid; gap: 1.1rem; }
+.intro { display: grid; gap: 0.6rem; max-width: 82ch; }
+.intro h2 { font-family: var(--font-head); font-size: 1.3rem; margin: 0; text-wrap: balance; }
+.intro p { margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; }
+.fact { background: var(--doc-card); border: 1px solid var(--doc-line); border-radius: 10px; padding: 0.8rem 0.95rem; min-width: 0; }
+.fact h3 { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; margin: 0 0 0.35rem; color: var(--doc-soft); }
+.fact p { margin: 0; font-size: 0.92rem; }
+.spec { display: grid; gap: 0.45rem; }
+.spec-row { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: start; }
+.spec-row > .spec { min-width: 0; }
+.spec-label { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; font-size: 0.8rem; color: var(--doc-soft); }
+.spec-label b { color: var(--doc-fg); font-size: 0.9rem; }
+.tag { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; padding: 0.15rem 0.45rem; border-radius: 4px; border: 1px solid var(--doc-line); color: var(--doc-soft); }
+.tag.new { color: var(--doc-mark); border-color: var(--doc-mark); }
+.scroller { overflow-x: auto; border-radius: 12px; border: 1px solid var(--doc-line); max-width: 100%; }
+.notes { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; max-width: 92ch; }
+.notes li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.6rem; align-items: start; padding: 0.35rem 0.5rem; border-radius: 8px; }
+.notes li:target { background: var(--doc-card); outline: 1px solid var(--doc-mark); }
+.mk { display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--doc-mark); color: var(--doc-mark-ink); font: 700 0.72rem/1 var(--font-doc); text-decoration: none; flex: none; vertical-align: middle; }
+a.mk:focus-visible { outline: 2px solid var(--doc-fg); outline-offset: 2px; }
+table.cmp { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.9rem; }
+table.cmp th, table.cmp td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--doc-line); }
+table.cmp th { font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--doc-soft); }
+table.cmp td:first-child { font-weight: 600; }
+.cmpwrap { overflow-x: auto; background: var(--doc-card); border: 1px solid var(--doc-line); border-radius: 12px; }
+.asks { display: grid; gap: 0.9rem; max-width: 92ch; }
+.askc { background: var(--doc-card); border: 1px solid var(--doc-line); border-radius: 12px; padding: 1rem 1.1rem; display: grid; gap: 0.45rem; }
+.askc h3 { margin: 0; font-family: var(--font-head); font-size: 1.05rem; }
+.askc p { margin: 0; }
+.rec { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--doc-accent); margin-right: 0.4rem; }
+
+/* ── the product specimen: the Schedule page with the game window open ── */
+.app { width: 1280px; position: relative; display: grid; grid-template-columns: 232px 1fr; background: var(--p-paper); color: var(--p-ink); font-family: var(--font-p); font-size: 14px; line-height: 1.35; }
+.side { background: var(--p-side); color: var(--p-side-ink); padding: 1rem 0.75rem; min-height: 860px; display: grid; align-content: start; gap: 0.15rem; }
+.side .org { color: #FFFFFF; font-weight: 700; padding: 0.2rem 0.6rem 0.9rem; font-size: 0.95rem; }
+.side .ev { color: rgba(255,255,255,0.6); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 0.6rem 0.4rem; }
+.side span { padding: 0.55rem 0.6rem; border-radius: 8px; font-size: 0.88rem; }
+.side span.on { background: rgba(217, 249, 157, 0.16); color: #FFFFFF; font-weight: 600; }
+.main { padding: 1.4rem 1.75rem 2rem; min-width: 0; }
+.ph { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.ph h1 { font-size: 1.5rem; font-weight: 750; margin: 0; flex: 1; letter-spacing: -0.01em; }
+.pbtn { display: inline-flex; align-items: center; gap: 0.35rem; height: 38px; padding: 0 0.85rem; border-radius: 8px; border: 1px solid var(--p-line-strong); background: var(--p-card); color: var(--p-ink); font: 600 0.84rem/1 var(--font-p); white-space: nowrap; }
+.pbtn.lime { background: var(--p-lime); color: var(--p-lime-ink); border-color: transparent; }
+.pbtn.amber { color: var(--p-amber-ink); }
+.del { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--p-live); font-weight: 600; font-size: 0.86rem; }
+.tb { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.pills { display: inline-flex; background: var(--p-card); border: 1px solid var(--p-line-strong); border-radius: 999px; padding: 3px; }
+.pills span { padding: 0.45rem 0.8rem; border-radius: 999px; font-weight: 600; font-size: 0.84rem; color: var(--p-ink-soft); }
+.pills span.on { background: var(--p-olive); color: #FFFFFF; }
+.day { font-weight: 650; padding: 0 0.4rem; }
+.list { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 12px; overflow: hidden; }
+.list .r { display: grid; grid-template-columns: 96px 1fr 200px 140px 110px; gap: 0.85rem; align-items: center; padding: 0.65rem 1.1rem; border-bottom: 1px solid var(--p-line); }
+.list .hd { padding-block: 0.45rem; font-family: var(--font-p-head); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink-soft); }
+.list .r.sel { box-shadow: inset 3px 0 0 var(--p-olive); background: rgba(var(--p-olive-rgb), 0.05); }
+.chip { display: inline-flex; align-items: center; padding: 0.15rem 0.45rem; border-radius: 999px; border: 1px solid var(--p-line-strong); font-family: var(--font-p-data); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink-soft); width: max-content; }
+.chip.win { color: var(--p-win); border-color: rgba(52, 102, 42, 0.3); background: rgba(52, 102, 42, 0.07); }
+
+/* the window (KitDialog, form, medium) over a scrim */
+.scrim { position: absolute; inset: 0; background: var(--p-scrim); display: flex; justify-content: center; align-items: flex-start; padding-top: 64px; }
+.win { width: 600px; background: var(--p-card); border-radius: 14px; box-shadow: 0 18px 48px rgba(36, 30, 21, 0.28); overflow: hidden; color: var(--p-ink); font-family: var(--font-p); font-size: 14px; line-height: 1.35; }
+.wh { display: flex; align-items: flex-start; gap: 0.6rem; padding: 1rem 1.2rem 0.85rem; border-bottom: 1px solid var(--p-line); }
+.wh .t { flex: 1; min-width: 0; }
+.wh h2 { margin: 0; font-size: 1.15rem; font-weight: 750; }
+.wh .id { font-size: 0.8rem; color: var(--p-dim); display: flex; gap: 0.4rem; align-items: center; margin-top: 0.15rem; }
+.wh .ic { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--p-line-strong); display: inline-flex; align-items: center; justify-content: center; color: var(--p-ink-soft); font-size: 0.95rem; flex: none; }
+.wb { padding: 0.2rem 1.2rem 0.4rem; position: relative; }
+.rs { padding: 0.8rem 0; border-bottom: 1px solid var(--p-line); display: grid; gap: 0.4rem; }
+.rs:last-child { border-bottom: 0; }
+.rs h3 { margin: 0; font-family: var(--font-p-head); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink-soft); }
+dl.f { margin: 0; display: grid; gap: 0.1rem; }
+dl.f > div { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.35rem 0; }
+dl.f dt { font-size: 0.8rem; color: var(--p-dim); }
+dl.f dd { margin: 0; font-weight: 600; text-align: right; }
+.who { margin: 0; font-size: 0.88rem; line-height: 1.45; color: var(--p-ink-soft); max-width: 62ch; }
+.door { font-weight: 650; color: var(--p-olive); font-size: 0.88rem; }
+.chk { display: flex; gap: 0.55rem; align-items: flex-start; }
+.chk i { width: 16px; height: 16px; border: 1.5px solid var(--p-line-strong); border-radius: 4px; flex: none; margin-top: 2px; }
+.chk b { font-weight: 600; display: block; }
+.chk small { color: var(--p-dim); font-size: 0.78rem; }
+.acts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; }
+/* the shipped quiet line's shape: 15px mark, dim ink, 13px; the mark drawn here is the NEW one (an "i") */
+.line { display: flex; gap: 0.4rem; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--p-dim); max-width: 64ch; margin: 0.15rem 0 0; }
+.line .dot { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--p-dim); font: 700 9px/12px var(--font-p); text-align: center; flex: none; margin-top: 2px; }
+.line b { font-weight: 650; }
+.notice { position: absolute; right: 1.2rem; bottom: 0.55rem; display: inline-flex; align-items: center; gap: 0.5rem; background: var(--p-card); border: 1px solid var(--p-line-strong); border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.8rem; font-weight: 600; color: var(--p-dim); }
+.notice .ok { color: var(--p-win); }
+.notice u { text-decoration: none; color: var(--p-olive); font-weight: 700; }
+.wf { display: flex; justify-content: space-between; padding: 0.6rem 1.2rem; border-top: 1px solid var(--p-line); font-size: 0.8rem; color: var(--p-dim); }
+.hl { outline: 2px dashed var(--doc-mark); outline-offset: 3px; border-radius: 4px; }
+.pin { position: relative; }
+.pin { padding-right: 1.9rem; }
+.pin > .mk { position: absolute; right: 0.1rem; top: 0.1rem; }
+
+/* window-only specimens */
+.solo { width: 640px; background: var(--p-scrim); padding: 20px; }
+.nudge { width: 640px; background: var(--p-paper); padding: 20px; font-family: var(--font-p); color: var(--p-ink); font-size: 14px; }
+.ncard { background: var(--p-card); border: 1px solid rgba(var(--p-amber-rgb), 0.3); border-radius: 12px; padding: 0.9rem 1rem; display: grid; gap: 0.45rem; }
+.ncard h4 { margin: 0; font-size: 0.95rem; }
+.ncard p { margin: 0; font-size: 0.86rem; color: var(--p-ink-soft); }
+.sel3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6rem; }
+.fld { display: grid; gap: 0.25rem; }
+.fld span { font-size: 0.75rem; font-weight: 600; color: var(--p-ink-soft); }
+.fld i { font-style: normal; height: 38px; border: 1px solid var(--p-line-strong); border-radius: 8px; display: flex; align-items: center; padding: 0 0.7rem; font-size: 0.86rem; }
+.rows { border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; }
+.rows .rr { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--p-line); }
+.rows .rr:last-child { border-bottom: 0; }
+.rows b { display: block; font-weight: 600; }
+.rows small { color: var(--p-dim); font-size: 0.78rem; }
+.ra { color: var(--p-olive); font-weight: 650; font-size: 0.84rem; white-space: nowrap; }
+.callout { border-radius: 10px; padding: 0.65rem 0.8rem; font-size: 0.86rem; line-height: 1.45; background: rgba(var(--p-olive-rgb), 0.09); border: 1px solid rgba(var(--p-olive-rgb), 0.25); color: var(--p-ink); }
+.foot { display: flex; justify-content: flex-end; padding: 0.75rem 1.2rem; border-top: 1px solid var(--p-line); }
+
+/* the phone sheet */
+.phone { width: 390px; background: var(--p-scrim); padding-top: 120px; }
+.phone .win { width: 390px; border-radius: 16px 16px 0 0; }
+.phone .wb { padding: 0.2rem 1rem 0.6rem; }
+.phone .pbtn { height: 44px; }
+
+/* View: show only what differs */
+.dimmable { transition: opacity 0.15s ease; }
+body.diff .same { opacity: 0.22; }
+@media (prefers-reduced-motion: reduce) { .dimmable { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>A cancelled pool game holds the playoff seeds</h1>
+    <p>Tournament follow-up A2 · Schedule, tournament admin. The example: U11, Spring Classic. Saturday's last Pool A game, Halton Storm vs Oakville Hawks at 6:30 p.m., is rained out. Sunday's Semifinal 1 reads "2nd Pool B vs 1st Pool A" (the window names the away side first). Every other U11 pool game is final.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="t-today" aria-controls="p-today" aria-selected="true">1 · Today</button>
+    <button role="tab" id="t-a" aria-controls="p-a" aria-selected="false">2 · A · Counts as done</button>
+    <button role="tab" id="t-b" aria-controls="p-b" aria-selected="false">3 · B · Warn and decide</button>
+    <button role="tab" id="t-c" aria-controls="p-c" aria-selected="false">4 · C · Counts as done, said at the button<span class="rec-tag">Recommended</span></button>
+    <button role="tab" id="t-back" aria-controls="p-back" aria-selected="false">5 · After the cancel</button>
+    <button role="tab" id="t-asks" aria-controls="p-asks" aria-selected="false">6 · Asks</button>
+  </nav>
+
+  <div class="viewrow" id="viewrow">
+    <span class="lbl">View</span>
+    <span class="track" role="group" aria-label="View">
+      <button type="button" id="v-all" aria-pressed="true">Everything</button>
+      <button type="button" id="v-diff" aria-pressed="false">Show only what differs</button>
+    </span>
+    <span class="hint">Dims what tab 1 and tab 4 share, so the one new line stands out.</span>
+  </div>
+
+  <!-- 1 · TODAY -->
+  <section class="panel" id="p-today" role="tabpanel" aria-labelledby="t-today">
+    <div class="intro">
+      <h2>Today: the game is cancelled and U11's bracket never fills in</h2>
+      <p>The organizer opens the rained-out game from Schedule and presses Cancel game. The window's corner says "Game cancelled" with Undo. Nothing else changes, and nothing ever will. The seeds fill only when every pool game is final or forfeited, and a cancelled game is neither.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>1a · The game window on the last Pool A game</b> Tournament admin · desktop 1280 · Schedule, Day view <span class="tag">UNCHANGED</span></div>
+      <div class="scroller"><div data-spec="screen-today"></div></div>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>1b · Semifinal 1, opened the next morning</b> the same window, after the cancel <span class="tag">TODAY</span></div>
+      <div class="scroller"><div data-spec="semi-today"></div></div>
+    </div>
+    <ol class="notes">
+      <li id="today-1"><span class="mk">1</span><span><b>"Not decided yet", forever.</b> Every U11 playoff slot that reads the standings stays empty, though Pool A's other games and all of Pool B are final.</span></li>
+    </ol>
+    <div class="intro"><h2>The rest of the product already treats the cancelled game as done</h2></div>
+    <div class="cmpwrap">
+      <table class="cmp">
+        <thead><tr><th>Where</th><th>Treats the cancelled game as</th><th>What it shows that evening</th></tr></thead>
+        <tbody>
+          <tr><td>Standings and tie-breakers</td><td>Not played: no win, loss, tie, runs or game played</td><td>Burlington Bolts 1st and Milton Thunder 2nd in Pool A, final</td></tr>
+          <tr><td>Coin toss</td><td>Done</td><td>Asks for a toss if two teams are tied. After the toss: "Coin toss saved · U11 is reseeded". <b>Nothing is reseeded.</b></td></tr>
+          <tr><td>Dashboard division line</td><td>Done (left out of the count)</td><td>"Semifinals to play", while both semifinals read "Not decided yet"</td></tr>
+          <tr><td>Followers' status (app home)</td><td>Done</td><td>"Playoffs are set". The alert of that name never goes.</td></tr>
+          <tr><td>Public Overview</td><td>Done</td><td>The "See who plays who" door to the bracket</td></tr>
+          <tr><td>Public Playoffs, "How seeding works"</td><td>Never asks</td><td>"Burlington Bolts enter as the #1 seed…" from live standings</td></tr>
+          <tr><td>Public bracket</td><td>Waits on the seeds</td><td>"2nd Pool B vs 1st Pool A"</td></tr>
+          <tr><td>Public Teams</td><td>Waits on the seeds</td><td>Every U11 team: "next game to be confirmed"</td></tr>
+          <tr><td>"Playoffs are set" alert (staff and followers)</td><td>Waits on the seeds</td><td>Never sent</td></tr>
+          <tr><td>"Ready to finalize" card</td><td>Done, but the unplayed semifinals hold it</td><td>Never shows</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="facts">
+      <div class="fact"><h3>How a pool game becomes cancelled</h3><p>Cancel game in the game window. A rain delay with a game set to Cancel game. Generating a published division's round robin again: a pairing the new draft drops is kept as a cancelled game, so its teams are told. A schedule import can also set it.</p></div>
+      <div class="fact"><h3>How the organizer gets out today</h3><p>Reinstate the game and enter a score nobody played, or type the teams into each semifinal by hand. Deleting the cancelled game does nothing until another score, toss or bracket save runs the fill.</p></div>
+      <div class="fact"><h3>A finished tournament</h3><p>Marking it complete locks cancel and reinstate. One that finished stuck had its semifinals filled by hand. Nothing in this fix changes a played game.</p></div>
+    </div>
+  </section>
+
+  <!-- 2 · A -->
+  <section class="panel" id="p-a" role="tabpanel" aria-labelledby="t-a" hidden>
+    <div class="intro">
+      <h2>A · A cancelled pool game counts as done</h2>
+      <p>One rule everywhere: a pool game is settled when it is final, forfeited or cancelled. Cancelling or deleting the last open game puts the playoff teams in from the standings at that moment, and the "Playoffs are set" alert goes to staff and followers (on a plan with alerts, once any coin toss is recorded). Standings do not change, because they already leave a cancelled game out. No new words on any screen.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>2a · Semifinal 1, a moment after the cancel</b> the same window <span class="tag">FILLED</span></div>
+      <div class="scroller"><div data-spec="semi-filled"></div></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><h3>Reinstated after the seeds filled</h3><p>The game goes back to "to play". The semifinals keep the teams they were given until the game is scored. Then they are worked out again, as a corrected pool score does today. A playoff game already played keeps its teams. No second "Playoffs are set".</p></div>
+      <div class="fact"><h3>Running tournament</h3><p>The bracket fills the moment the last game is cancelled. The organizer is not told it will, so an alert to every follower can be a surprise.</p></div>
+      <div class="fact"><h3>Finished tournament</h3><p>Locked, so nothing happens until it is reopened. Then the same rules apply, and the fill never touches a played game.</p></div>
+    </div>
+  </section>
+
+  <!-- 3 · B -->
+  <section class="panel" id="p-b" role="tabpanel" aria-labelledby="t-b" hidden>
+    <div class="intro">
+      <h2>B · Warn the organizer and let them decide</h2>
+      <p>Seeding keeps waiting. A card on the dashboard and Results says what it waits on, with two answers: reinstate the game, or fill in the playoffs without it.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>3a · The waiting card</b> a sketch in the coin-toss card's place, not checked against it <span class="tag new">NEW CARD</span></div>
+      <div class="scroller"><div class="nudge"><div class="ncard">
+        <h4>U11's playoff teams are waiting on a cancelled game</h4>
+        <p>Halton Storm vs Oakville Hawks (Round robin, Sat 6:30 p.m.) was cancelled, so the semifinals can't be filled in.</p>
+        <div class="acts"><span class="pbtn">Reinstate the game</span><span class="pbtn lime">Fill in the playoffs without it</span></div>
+      </div></div></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><h3>What it costs</h3><p>Every cancelled pool game needs an answer, including the ones the organizer dropped on purpose by generating the round robin again. "Without it" has to be stored, so the database changes. The places that already treat a cancelled game as done would need changing back to stay consistent.</p></div>
+      <div class="fact"><h3>Reinstated after "without it"</h3><p>The same as A.</p></div>
+      <div class="fact"><h3>Running tournament</h3><p>One more chore on a rained-out evening, and the bracket stays empty until someone does it.</p></div>
+      <div class="fact"><h3>Finished tournament</h3><p>Locked. A tournament that finished stuck shows the card after it is reopened.</p></div>
+    </div>
+  </section>
+
+  <!-- 4 · C -->
+  <section class="panel" id="p-c" role="tabpanel" aria-labelledby="t-c" hidden>
+    <div class="intro">
+      <h2>C · Counts as done, and the window says so before Cancel is pressed</h2>
+      <p>A, plus one quiet line under Cancel game and Delete game. It shows only on the game that would end the round robin, in a division whose playoffs are waiting on the standings. Cancel stays one press with Undo. The rain delay gets the same sentence when one of its cancels ends a round robin.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>4a · The game window on the last Pool A game</b> Tournament admin · desktop 1280 · Schedule, Day view <span class="tag new">NEW LINE</span></div>
+      <div class="scroller"><div data-spec="screen-c"></div></div>
+    </div>
+    <ol class="notes">
+      <li id="c-1"><span class="mk">2</span><span><b>The new line.</b> <i>"Last round-robin game still to play. Cancelling or deleting it puts U11's playoff teams in from the standings, and your staff and the teams' followers are told the playoffs are set."</i> The second half follows the window's "Who sees it" rules: it drops out in an unpublished division or on a plan without alerts, and ends "…once the coin toss is recorded" when a toss is still owed. It names Delete too, because deleting this game ends the round robin as well.</span></li>
+      <li id="c-2"><span class="mk">3</span><span><b>Its look.</b> The shipped quiet line (dim ink, 13px) that the window already uses for a permit note. That line's marks are a map pin or a clock, which mean a place and a time. This needs a third mark, an "i", added to that shared line. The row of buttons is no longer alone at the window's foot, so the window grows by the line's height, about 40px.</span></li>
+    </ol>
+    <div class="spec-row">
+      <div class="spec">
+        <div class="spec-label"><b>4b · Rain delay</b> Schedule › Tools › Rain delay · the last row set to Cancel game <span class="tag new">NEW CALLOUT</span></div>
+        <div class="scroller"><div data-spec="rain-c"></div></div>
+      </div>
+      <div class="spec">
+        <div class="spec-label"><b>4c · The same line on a phone</b> the window as a sheet, its foot <span class="tag new">NEW LINE</span></div>
+        <div class="scroller"><div data-spec="phone-c"></div></div>
+      </div>
+    </div>
+    <ol class="notes">
+      <li id="c-3"><span class="mk">4</span><span><b>The rain delay's callout.</b> <i>"This cancels U11's last round-robin game, so U11's playoff teams are put in from the standings."</i> It sits where the shipped warning for a cancelled playoff game sits, under the rows. The button already says it tells the teams, so the callout doesn't. The announce step after it is unchanged.</span></li>
+    </ol>
+    <div class="facts">
+      <div class="fact"><h3>Reinstated after the seeds filled</h3><p>Tab 5. The semifinals keep their teams until the game is scored, then they are worked out again. A played playoff game keeps its teams.</p></div>
+      <div class="fact"><h3>Running tournament</h3><p>The organizer knows before pressing that the bracket fills and families are told. The rain-out ends the round robin, as it does on the field.</p></div>
+      <div class="fact"><h3>Finished tournament</h3><p>Locked, as in A. After reopening, the line shows only if a playoff slot is still waiting on the standings.</p></div>
+    </div>
+  </section>
+
+  <!-- 5 · AFTER THE CANCEL -->
+  <section class="panel" id="p-back" role="tabpanel" aria-labelledby="t-back" hidden>
+    <div class="intro">
+      <h2>After the cancel, and reinstating it (A and C)</h2>
+      <p>The window stays open on the cancelled game. The corner notice keeps its shipped words, "Game cancelled" with Undo. The line under Reinstate game says what happened to the bracket, so the news is said once, in the body.</p>
+    </div>
+    <div class="spec">
+      <div class="spec-label"><b>5a · The cancelled game, straight after Cancel</b> the game window <span class="tag new">NEW LINE</span></div>
+      <div class="scroller"><div data-spec="back-c"></div></div>
+    </div>
+    <ol class="notes">
+      <li id="back-1"><span class="mk">5</span><span><b>The line under Reinstate.</b> <i>"U11's playoff teams were put in when this game was cancelled. If you reinstate it, they're worked out again once it's scored."</i> It shows while a playoff game it filled is still to play. Undo is Reinstate, so it does the same.</span></li>
+    </ol>
+    <div class="facts">
+      <div class="fact"><h3>Why the teams stay until the score</h3><p>A reinstated game might never be played. Putting "Not decided yet" back would empty a bracket families were told about, and it would stay empty if the game is rained out again. This matches what a corrected pool score does today: the teams change when the result changes.</p></div>
+      <div class="fact"><h3>Once a playoff game is played</h3><p>Its teams never change. If the reinstated game is scored after Semifinal 1 is played, only the unplayed semifinal can move. That is the same as a pool score corrected late today.</p></div>
+      <div class="fact"><h3>Alerts</h3><p>"Playoffs are set" goes once per division. Reinstating, rescoring and the teams being worked out again send nothing more about the bracket. Reinstating still alerts both teams' followers that the game is back on, as today.</p></div>
+    </div>
+  </section>
+
+  <!-- 6 · ASKS -->
+  <section class="panel" id="p-asks" role="tabpanel" aria-labelledby="t-asks" hidden>
+    <div class="intro"><h2>Asks</h2></div>
+    <div class="asks">
+      <div class="askc"><h3>1 · A, B or C</h3><p><span class="rec">Recommend C</span>Standings, the coin toss, the dashboard, the followers' status and the public Overview already treat a cancelled pool game as done. Only the seed fill disagrees. A and C bring it in line. C adds one sentence where Cancel is pressed, because that press now sends an alert that Undo cannot take back. B waits for an answer the product has already given in five places, and it would ask about games the organizer dropped on purpose.</p></div>
+      <div class="askc"><h3>2 · One rule for "the round robin is over"</h3><p><span class="rec">Recommend yes</span>Every place that asks reads one rule: final, forfeited or cancelled. A pending score still waits for approval before the seeds fill, as today. This also fixes the public Overview, which today treats a <b>forfeited</b> pool game as not done and keeps the bracket door shut.</p></div>
+      <div class="askc"><h3>3 · Reinstated after the fill: the teams stay until it's scored</h3><p><span class="rec">Recommend yes</span>Tab 5. The alternative empties the semifinals the moment it is reinstated. No second "Playoffs are set" alert either way.</p></div>
+      <div class="askc"><h3>4 · Teams with fewer games keep being ranked on points</h3><p><span class="rec">Recommend no change here</span>Standings rank on points (2 for a win, 1 for a tie), and they already leave the cancelled game out. In the example, Halton Storm (1–1) loses the chance to finish level on points with Burlington Bolts and Milton Thunder (both 2–1). Ranking by points per game is a rule change for every tournament, so it is its own decision. It goes to the ideas backlog if you want it.</p></div>
+      <div class="askc"><h3>5 · Said by a line, not a confirm step</h3><p><span class="rec">Recommend the line</span>Cancel stays one press with Undo, as it is for every other game. The line shows only on the one game that ends the round robin. A confirm step would make that one game behave differently from the rest.</p></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var SIDE = '<aside class="side"><div class="org">Lakeshore Baseball Club</div><div class="ev">Spring Classic</div>' +
+    ['Dashboard','Teams','Divisions','Schedule','Results &amp; scoring','Announcements','Rules','Settings'].map(function (n) {
+      return '<span' + (n === 'Schedule' ? ' class="on"' : '') + '>' + n + '</span>';
+    }).join('') + '</aside>';
+  var ROWS = [
+    ['9:00 a.m.', 'Burlington Bolts 7, Oakville Hawks 2', 'U11 · Round robin', 'Maple Park · Diamond 1', 'final'],
+    ['10:45 a.m.', 'Milton Thunder 5, Halton Storm 4', 'U11 · Round robin', 'Maple Park · Diamond 2', 'final'],
+    ['12:30 p.m.', 'Georgetown Jays 6, Acton Owls 3', 'U11 · Round robin', 'Maple Park · Diamond 1', 'final'],
+    ['2:15 p.m.', 'Burlington Bolts 8, Milton Thunder 6', 'U11 · Round robin', 'Maple Park · Diamond 2', 'final'],
+    ['4:00 p.m.', 'Campbellville Rays 4, Georgetown Jays 4', 'U11 · Round robin', 'Maple Park · Diamond 1', 'final'],
+    ['6:30 p.m.', 'Halton Storm vs Oakville Hawks', 'U11 · Round robin', 'Maple Park · Diamond 2', 'sel']
+  ];
+  function list() {
+    return '<div class="list"><div class="r hd"><span>Time</span><span>Game</span><span>Where</span><span>Division</span><span>State</span></div>' +
+      ROWS.map(function (r) {
+        var sel = r[4] === 'sel';
+        return '<div class="r' + (sel ? ' sel' : '') + '"><span>' + r[0] + '</span><span>' + r[1] + '</span><span>' + r[3] + '</span><span>' + r[2] + '</span>' +
+          (sel ? '<span class="chip">Scheduled</span>' : '<span class="chip win">Final</span>') + '</div>';
+      }).join('') + '</div>';
+  }
+  function page(windowHtml) {
+    return '<div class="app">' + SIDE + '<main class="main">' +
+      '<div class="ph"><h1>Schedule</h1><span class="pbtn">Tools</span><span class="pbtn lime">Add game</span></div>' +
+      '<div class="tb"><span class="pills"><span class="on">Day</span><span>Timeline</span><span>Bracket</span></span>' +
+      '<span class="pbtn">‹</span><span class="day">Sat, Jun 13</span><span class="pbtn">›</span></div>' +
+      list() + '</main><div class="scrim">' + windowHtml + '</div></div>';
+  }
+  function head(title, id, chip, same) {
+    return '<div class="wh' + (same ? ' dimmable same' : '') + '"><div class="t"><h2>' + title + '</h2><div class="id"><span>' + id + '</span>' +
+      (chip ? '<span class="chip">' + chip + '</span>' : '') + '</div></div>' +
+      '<span class="ic" title="Edit game">✎</span><span class="ic" title="Close">×</span></div>';
+  }
+  function facts(pairs) {
+    return '<dl class="f">' + pairs.map(function (p) { return '<div><dt>' + p[0] + '</dt><dd>' + p[1] + '</dd></div>'; }).join('') + '</dl>';
+  }
+  var WHEN = '<div class="rs"><h3>When and where</h3>' + facts([['When', 'Sat, Jun 13 · 6:30 p.m.'], ['Length', '90 minutes'], ['Where', 'Maple Park · Diamond 2']]) + '</div>';
+  var WHO_PUB = '<div class="rs"><h3>Who sees it</h3><p class="who">U11 is published. Moving this game alerts both teams\' followers, and a team linked to a Coaches Portal sees it on its own schedule.</p></div>';
+  var DEL = '<span class="del"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Delete game</span>';
+  var LINE_C = '<p class="line pin hl"><span class="dot">i</span><span><b>Last round-robin game still to play.</b> Cancelling or deleting it puts U11\'s playoff teams in from the standings, and your staff and the teams\' followers are told the playoffs are set.</span><a class="mk" href="#c-1">2</a></p>';
+  function lastPoolGame(withLine) {
+    var same = withLine ? ' dimmable same' : '';
+    return '<div class="win">' + head('Halton Storm vs Oakville Hawks', 'U11 · Round robin', null, withLine) +
+      '<div class="wb">' +
+        '<div class="' + same + '">' + WHEN +
+        '<div class="rs"><h3>Score</h3>' + facts([['Starts at 6:30 p.m.', 'Not played yet']]) + '<span class="door">Enter the score ›</span></div>' +
+        '<div class="rs"><h3>In the round robin</h3><div class="chk"><i></i><span><b>Keep this game if you generate the round robin again</b><small>A new draft leaves a kept game where it is.</small></span></div></div>' +
+        WHO_PUB + '</div>' +
+        '<div class="rs"><div class="acts' + same + '"><span class="pbtn amber">Cancel game</span>' + DEL + '</div>' +
+        (withLine ? LINE_C : '') + '</div>' +
+      '</div>' +
+      '<div class="wf' + same + '"><span>‹ Burlington Bolts vs Milton Thunder</span><span>6 of 6</span></div>' +
+    '</div>';
+  }
+  function semi(filled) {
+    var slot = function (label, team) { return '<div><dt>' + label + '</dt><dd>' + (filled ? team : 'Not decided yet') + '</dd></div>'; };
+    return '<div class="solo"><div class="win">' + head(filled ? 'Georgetown Jays vs Burlington Bolts' : '2nd Pool B vs 1st Pool A', 'U11 · Semifinal 1') +
+      '<div class="wb"><div class="rs"><h3>When and where</h3>' + facts([['When', 'Sun, Jun 14 · 9:00 a.m.'], ['Length', '90 minutes'], ['Where', 'Maple Park · Diamond 1']]) + '</div>' +
+      '<div class="rs"><h3>Score</h3>' + facts([['Starts at 9:00 a.m.', 'Not played yet']]) + '<span class="door">Enter the score ›</span></div>' +
+      '<div class="rs"><h3>In the bracket</h3><dl class="f pin hl">' + slot('2nd Pool B', 'Georgetown Jays') + slot('1st Pool A', 'Burlington Bolts') +
+        (filled ? '' : '<a class="mk" href="#today-1">1</a>') + '</dl><span class="door">Edit the bracket ›</span></div>' +
+      WHO_PUB.replace('Moving this game', 'Moving this game') +
+      '<div class="rs"><div class="acts"><span class="pbtn amber">Cancel game</span>' + DEL + '</div></div>' +
+      '</div></div></div>';
+  }
+  function cancelledWindow() {
+    return '<div class="win">' + head('Halton Storm vs Oakville Hawks', 'U11 · Round robin', 'Cancelled') +
+      '<div class="wb">' + WHEN +
+      '<div class="rs"><h3>Score</h3><p class="who">Cancelled</p></div>' +
+      '<div class="rs"><h3>Who sees it</h3><p class="who">U11 is published. Reinstating this game alerts both teams\' followers.</p></div>' +
+      '<div class="rs" style="padding-bottom:2.6rem"><div class="acts"><span class="pbtn">Reinstate game</span>' + DEL + '</div>' +
+      '<p class="line pin hl"><span class="dot">i</span><span>U11\'s playoff teams were put in when this game was cancelled. If you reinstate it, they\'re worked out again once it\'s scored.</span><a class="mk" href="#back-1">5</a></p></div>' +
+      '<span class="notice"><span class="ok">✓</span>Game cancelled <u>Undo</u></span>' +
+      '</div>' +
+      '<div class="wf"><span>‹ Burlington Bolts vs Milton Thunder</span><span>6 of 6</span></div></div>';
+  }
+  function rain() {
+    return '<div class="solo"><div class="win">' +
+      '<div class="wh"><div class="t"><h2>Rain delay</h2><div class="id"><span>Today · Sat, Jun 13 · 2 games still to play</span></div></div><span class="ic" title="Close">×</span></div>' +
+      '<div class="wb" style="display:grid;gap:0.75rem;padding-block:0.9rem">' +
+        '<div class="sel3"><label class="fld"><span>Day</span><i>Today · Sat, Jun 13 · 2 games</i></label><label class="fld"><span>Division</span><i>All divisions</i></label><label class="fld"><span>Push the games later by</span><i>1 hour</i></label></div>' +
+        '<div class="rows">' +
+          '<div class="rr"><span><b>Halton Storm vs Oakville Hawks</b><small>U11 · Cancelled · Maple Park · Diamond 2</small></span><span class="ra">Move instead</span></div>' +
+          '<div class="rr"><span><b>Acton Owls vs Campbellville Rays</b><small>U13 · 8:15 → 9:15 p.m. · Maple Park · Diamond 1</small></span><span class="ra">Cancel game</span></div>' +
+        '</div>' +
+        '<div class="callout pin hl">This cancels U11\'s last round-robin game, so U11\'s playoff teams are put in from the standings.<a class="mk" href="#c-3">4</a></div>' +
+      '</div>' +
+      '<div class="foot"><span class="pbtn lime">Move 1 game, cancel 1 · tells their teams</span></div>' +
+    '</div></div>';
+  }
+  function phone() {
+    return '<div class="phone"><div class="win"><div class="wb">' + WHO_PUB +
+      '<div class="rs"><div class="acts"><span class="pbtn amber">Cancel game</span>' + DEL + '</div>' + LINE_C.replace('<a class="mk" href="#c-1">2</a>', '') + '</div>' +
+      '</div></div></div>';
+  }
+  var SPECS = {
+    'screen-today': function () { return page(lastPoolGame(false)); },
+    'screen-c': function () { return page(lastPoolGame(true)); },
+    'semi-today': function () { return semi(false); },
+    'semi-filled': function () { return semi(true); },
+    'rain-c': rain,
+    'phone-c': phone,
+    'back-c': function () { return '<div class="solo">' + cancelledWindow() + '</div>'; }
+  };
+  document.querySelectorAll('[data-spec]').forEach(function (el) {
+    var f = SPECS[el.getAttribute('data-spec')];
+    if (f) el.innerHTML = f();
+  });
+  // The "today" semifinal carries no highlight; only the filled one marks what changed.
+  document.querySelectorAll('[data-spec="semi-today"] .hl').forEach(function (el) { el.classList.remove('hl'); });
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('nav.tabs [role="tab"]'));
+  var viewrow = document.getElementById('viewrow');
+  function show(id) {
+    if (!tabs.some(function (t) { return t.getAttribute('aria-controls') === id; })) id = 'p-today';
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    viewrow.hidden = !(id === 'p-today' || id === 'p-c');
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { var id = t.getAttribute('aria-controls'); history.replaceState(null, '', '#' + id); show(id); });
+  });
+  function route() {
+    var h = (location.hash || '').slice(1);
+    if (!h) return show('p-today');
+    var el = document.getElementById(h);
+    var panel = el && el.closest('section.panel');
+    show(panel ? panel.id : h);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  var all = document.getElementById('v-all'), diff = document.getElementById('v-diff');
+  function setView(d) {
+    document.body.classList.toggle('diff', d);
+    all.setAttribute('aria-pressed', d ? 'false' : 'true');
+    diff.setAttribute('aria-pressed', d ? 'true' : 'false');
+  }
+  all.addEventListener('click', function () { setView(false); });
+  diff.addEventListener('click', function () { setView(true); });
+})();
+</script>
