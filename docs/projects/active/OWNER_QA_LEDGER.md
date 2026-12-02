@@ -29569,6 +29569,10 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **✅ PASSED 2026-12-01, 45 of 45** (owner paste-back; A 15/15, B 9/9, C 10/10, D 4/4, E 7/7; no notes came back with it). Walk E ran against staging (step E1 confirmed the push). The “Left out” items above stay unwalked.
 
 **Owner calls ruled 2026-12-01:** **Call 1 → A:** every sponsor card payment sends a receipt carrying the kept refund words, as **its own item** (not part of this work; not yet scheduled). **Call 2 → A:** the event check step keeps “press Hold my spots again” as built.
+
+**Walk F added 2026-12-01 (6 steps, same page, 51 in all; A–E stay passed): a sponsor with no email on their link.** Built the same day (call 1, case 2): the “Paid in full” receipt also goes to the address typed on Stripe’s card page when the link has none. Setup: `node scripts/seed-sponsor-receipt-walk.mjs` (dev only; takes the email off the Probe 542 Bakery deal and its sponsor, `--restore` puts it back). It pays that invoice for good. Left out: a club with no mailing address or sponsor contact (sends none, on `/legal`’s advice); the refund email for a sponsor with no email on their link (not built).
+
+**✅ Walk F PASSED 2026-12-01, 6 of 6** (owner paste-back; no notes came back with it). The sponsor paid on Stripe’s card page with their own typed email, the “Paid in full” receipt arrived at it, the button in the email worked, and the setup was put back with `--restore` (step F6 ticked). With A–E, the whole page is 51 of 51.
 <!-- /§607 -->
 
 ## §608 · Board Ready · Paid events by card or bank debit (Part 4 Session 3) — **at a club whose payouts are connected, a family pays when it signs up, one button per way to pay with its own total; the spots are held while it pays; a payment that arrives too late is refunded by us; the club sees Card, Bank debit, Clearing and "paying now"**
