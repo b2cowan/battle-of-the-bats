@@ -45,4 +45,12 @@ pdffiles=$(git diff --cached --name-only --diff-filter=ACM)
 # package.json made it into the commit. Runs in milliseconds, offline, on every commit.
 node scripts/check-lockfile-sync.mjs --staged || exit 1
 
+# Secret scan — block a commit that ADDS a key (owner ruling A5, 2026-12-01; Release process hardening, Stage 1B).
+# A secret is exposed the moment it is in a commit, whatever later happens to the commit, so the place to stop it is
+# before the commit exists. Looks ONLY at the lines this commit adds: a Supabase service-role key, a live Stripe secret
+# or webhook secret, an AWS access key, a GitHub/Slack/Supabase/Anthropic access token, a private-key header. It never
+# prints the matched text. The release gate runs the same scan over everything a release adds (npm run release:gate).
+# A deliberate fixture line carries `secret-scan-ok` and its reason in a comment on that same line. Fast (one git diff).
+node scripts/check-secrets.mjs --staged || exit 1
+
 exit 0
