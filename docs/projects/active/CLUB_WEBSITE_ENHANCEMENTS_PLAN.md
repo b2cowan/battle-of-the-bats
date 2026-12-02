@@ -2869,6 +2869,18 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   - **Next:** the owner's word to commit 4B, the two answers above, the club-side walk (a holder and an owner; a win posted from
     Ready to post; the name check both ways; a held photo; take down, put back, delete; "In N News posts"), then Session 4C.
 
+- 2026-12-02 — **Add photos picker rebuilt as one searchable grid** (owner, from a screenshot: "very empty… 750 games"; drawing https://claude.ai/artifact/H8xxLvGQpp7qfi85KLYR9i; asks A1–A6 all as recommended). Was one block per game; now one grid newest
+  first, each tile naming its team and game, Search + a Team pill (counts), 40 at a time with Show more, chosen photos kept across
+  every change, the server finding and paging (pick states read for the page only). New `lib/club-news-pick.ts`, route params
+  `q`, `team`, `skip`, `offset`, the shelf query rewritten; unit tests `tests/unit/club-news-pick.test.ts`. Typecheck clean (needs an
+  8 GB heap: the default 4 GB runs out), spelling, dot-join and CSS-purity guards green. **Not run:** the shelf query against data (no
+  TypeScript runner here); the owner's browser walk is the first run. Decision logged in `memory/design_decisions.md` (2026-12-02).
+  Closed through /simplify (the page logic moved into the pure, tested `pickPage`; the ledgers' search rule reused) and /review (four
+  lenses; applied: Show more can no longer land on a different search, the picker never shows a stale grid, a photo carried into a post
+  is read for its state up front, no duplicate adds, a deleted team is one "No team", the unused email lookup dropped). Left as known,
+  Low: ticked photos a filter hides still count toward the limit; "no photos" shows when the post already holds every photo.
+  Committed `3cb53fcca` (2026-12-02), only the picker's hunks of `NewsWindows.tsx`, `lib/club-news-words.ts` and the News route.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
