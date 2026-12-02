@@ -192,6 +192,58 @@ which case Route B costs nothing extra. Either way, the promote and every produc
 
 ## 8. Measurements
 
-*(Filled by the execution session: V0 baseline, V1 audit after, V5 memory, V6 `.next` size, V7 and V9 job numbers.)*
-
 Planning measurement 2026-12-02: `pnpm audit --prod` = 5 critical, 22 high, 22 moderate, 10 low.
+
+**How V0–V6 were run (owner 2026-12-02: "Separate copy").** A dev server and another session's checks were using the
+shared tree, so the ladder ran in a temporary detached worktree at `C:\tmp\next-upgrade` (checkout of `8218673f8` with
+`core.autocrlf=false`, its own `pnpm install`, `.env.local` and `pnpm-workspace.yaml` copied in, **no**
+`.env.production.local`). Memory was measured on port 3200 with a throwaway copy of `scripts/measure-dev-memory.mjs`
+whose only edits were the port and resolving `ws` through `@supabase/realtime-js` (pnpm does not hoist it there);
+method otherwise identical. V6 checks are one script run against both builds (`.probe/nu-checks.mjs` in the worktree).
+
+| Rung | 16.3.0 (V0) | 16.4.6 | Verdict |
+|---|---|---|---|
+| V1 `pnpm audit --prod` | 5 critical · 22 high · 22 moderate · 10 low | **0 critical · 0 high** · 8 moderate · 9 low | PASS, nothing accepted |
+| V1 `npm audit --omit=dev` | — | 0 critical · 0 high · 3 moderate | PASS |
+| V1 copies | sharp 0.35.3 | sharp 0.35.6 (only copy, both lockfiles); brace-expansion 1.1.22 / 2.1.8 / 5.1.2; ws 8.23.1; nanoid 3.3.20; tmp 0.2.7; browserslist 4.29.6; source-map-js 1.3.0 | PASS; no package added or removed in pnpm; no new native build (`.npmrc` unchanged); `lockfileVersion '9.0'`; `check:lockfile` green |
+| V2 typecheck (`next typegen` first; 8 GB heap) | 0 errors, 128 s | 0 errors, 151 s | PASS |
+| V2 full lint (excluding `scripts/lib/server-only-stub.cjs`, see findings) | 88 errors · 926 warnings · 4,962 files | identical; 0 new findings | PASS |
+| V3 `npm test` | 20,985 · 20,978 pass · 1 fail · 6 skipped | identical, same one failure | PASS (failure pre-existing, below) |
+| V3 rest of `verify:changed` | 7 checks red | the same 7, byte-identical output | PASS (all pre-existing, below) |
+| V4 dev boot (port 3200) | — | Ready 384 ms; login URL 200; no `EACCES`; **no upgrade-reminder stop**; 11/11 smoke incl. coach roster + schedule loaded directly | PASS after the AGENTS.md fix (below) |
+| V5 per-request slope | 3.00 MB/req (last third 2.95), no plateau | 2.96 MB/req (last third 3.01), no plateau | no worse; supervisor stays |
+| V5 compile | target 166.9 MB · mean 10.5 MB/route · walk ends 1,014.9 MB · idle 1,010.4 | target 148.4 · mean 10.3 · walk ends 1,008.0 · idle 1,003.0 | no worse |
+| V6 build (`--webpack`, `C:\`, dev env) | exit 0, 298 s, 0 casing warnings | exit 0, 299 s, 0 casing warnings, **no strict-route-matching warning**, same 1,201 route lines | PASS |
+| V6 deployable `.next` (excl. `trace`) | 193.25 MB (84% of the 230.69 MB cap) | 195.78 MB (85%) | PASS (+2.5 MB) |
+| V6 pass list on `next start` | 11/11 | 11/11 | PASS |
+| V6 share images | `/share-card.png`, club, tournament | **byte-identical** to V0 | PASS |
+
+V6 pass list (both builds): three share images 200 `image/png`; rules PDF of a tournament with a logo carries the
+sharp-converted image; `/_next/image` with an SVG → 400; signed-out coach portal → 307 to login; coach roster and schedule
+loaded directly → 200; coach API route 200; registrations Excel template opens as a workbook; coach calendar feed 200
+`text/calendar` with 43 events. Only difference: the calendar feed is now sent gzip-compressed (16.4.6 PR 101280), as
+§2 predicted.
+
+**Corrections found while executing (the plan was wrong on these):**
+1. **`agentRules: false` changed meaning in 16.4.0.** §2 lists it under "no change found". Since 16.4.0 it makes every
+   `next dev` start *remove* the block between `<!-- BEGIN/END:nextjs-agent-rules -->` in `AGENTS.md`, and our
+   hand-written "This is NOT the Next.js you know" and `proxy.ts` rules sat inside those markers. The first V4 boot
+   deleted them. Owner 2026-12-02 ("Keep text, drop markers"): the two marker lines are removed, the words stay as
+   ordinary text, in a commit that lands before the bump. Re-checked: a 16.4.6 dev start then leaves the file untouched.
+2. **The app-icon probe no longer exists.** V6, V7 and V9 (and `/release` §1d-2) name "the app-icon route
+   `200 image/png`", but per-tournament icons were removed 2026-11-03 (Public tournament pages Stage 8 Part 1). The
+   probe that runs sharp per request is now **a rules PDF of a tournament with a logo, which must contain an image**
+   (a failed conversion prints no logo and no error, so the status code alone proves nothing).
+3. **`package-lock.json` had drifted.** It lacked `heic-decode`, `react-markdown` and `remark-gfm` and their 96
+   sub-packages (added since October with only the pnpm lockfile updated; `check:lockfile` reads pnpm only). V1's
+   regeneration brings it level; that is most of its +2,000 lines.
+
+**Dev launcher warning re-aimed (owner 2026-12-02, "Re-aim it"):** the `scripts/dev.mjs` notice now fires for Next newer than 16.4.x, quoting 2.96 MB/req; the numbers above are recorded in its header.
+
+**Pre-existing defects on committed `dev`, not caused by and not fixed in the upgrade** (reported, owners elsewhere):
+the full `npm run lint` crashes before linting since `a6e6442ba` (2026-11-26) because the repo's only `.cjs` file gets
+the project-wide `react-hooks/*` rules without the plugin; the unit test `stripe-mode` fails on
+`scripts/seed-event-refund-walk.mjs` (its own live/test prefix test); `verify:changed` stops on
+`check-admin-type`, and `check-public-type`, `check-schema-parity` (dev-only refund migration), `check-index-coverage`,
+`check-css-selectors`, `check-dot-joins` also fail; `scripts/measure-dev-memory.mjs` prints a 6,144 MB ceiling while
+`scripts/dev.mjs` runs 8,192, and imports `ws`, which resolves only in a flat (hoisted) install.

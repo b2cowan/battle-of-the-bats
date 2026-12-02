@@ -98,6 +98,11 @@ if (alreadyCapped) {
  *   exhausting the ceiling takes thousands of repeat views instead of ~21 fresh pages — the
  *   supervisor should act rarely, but its reason to exist is measured, not gone.
  *
+ * ⚠ The 16.4.6 upgrade did NOT cure it either. Re-measured 2026-12-02, same instrument, both versions on the same
+ *   day and tree (docs/projects/active/NEXTJS_UPGRADE_PLAN.md §8): 16.3.0 = 3.00 MB/request, 16.4.6 = 2.96, both
+ *   linear, no plateau (the rise from August's 2.00 is the app's growth, not the framework). Compile cost unchanged:
+ *   mean 10.5 → 10.3 MB/route, 15-route walk ends 1,015 → 1,008 MB, 180 s idle returns ~5 MB. Supervisor kept.
+ *
  * So: keep bringing the server back automatically. This is recovery, not a cure — the log line
  * is deliberately loud so the frequency stays visible rather than becoming invisible background
  * noise that hides how bad it is.
@@ -112,18 +117,19 @@ const OOM_EXIT_CODE = 134; // SIGABRT — how a V8 "heap out of memory" abort su
 
 const nextBin = require.resolve('next/dist/bin/next');
 
-// ⚠ Self-retirement notice, re-aimed after the 16.3.0 re-measure answered its original question
-// (2026-08-12: drip NOT fixed → supervisor KEPT — see the Supervisor comment above). The mechanism
-// survives for the NEXT bump: any version beyond 16.3.x is again an unmeasured world, and a
+// ⚠ Self-retirement notice, re-aimed after the 16.3.0 re-measure answered its original question,
+// and again after the 16.4.6 one (2026-08-12 and 2026-12-02: drip NOT fixed → supervisor KEPT — see the
+// Supervisor comment above; re-aimed 2026-12-02 on the owner's word). The mechanism
+// survives for the NEXT bump: any version beyond 16.4.x is again an unmeasured world, and a
 // comment is not a mechanism — bumping the pinned version does not touch this file, so without
 // this prompt the workaround would quietly outlive its reason (or its reason would quietly
 // outlive the measurement).
 const nextVersion = require('next/package.json').version;
 const [major, minor] = nextVersion.split('.').map(Number);
-if (major > 16 || (major === 16 && minor > 3)) {
+if (major > 16 || (major === 16 && minor > 4)) {
   console.warn(
-    `\ndev · ⚠ Next is ${nextVersion} — newer than 16.3.x, the last line where the per-request dev\n` +
-      `dev ·   leak was re-measured (2.00 MB/req, open vercel/next.js#85666; supervisor kept).\n` +
+    `\ndev · ⚠ Next is ${nextVersion} — newer than 16.4.x, the last line where the per-request dev\n` +
+      `dev ·   leak was re-measured (2.96 MB/req on 16.4.6, open vercel/next.js#85666; supervisor kept).\n` +
       `dev ·   Re-measure with npm run measure:memory; if the drip is finally dead, delete the\n` +
       `dev ·   Supervisor section and this notice.\n`,
   );
