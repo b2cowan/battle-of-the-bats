@@ -20,6 +20,14 @@ import { isUuid } from './utils';
 /** One live photo of a post, in the post's order. `teamId` (null for a no-team photo) decides the club's half of the rule (S2). */
 export interface PostPhoto { photoId: string; position: number; teamId: string | null }
 
+/** Which of these posts are on the site now (a draft's or a taken-down post's place never counts): the one reading of "up". */
+export async function postsUp(orgId: string, postIds: readonly string[]): Promise<Set<string>> {
+  if (postIds.length === 0) return new Set();
+  const rows = await fetchAllIn<{ id: string }>(postIds, (ids, from, to) => supabaseAdmin.from('news_posts').select('id')
+    .eq('org_id', orgId).in('id', ids).eq('state', 'on_site').order('id').range(from, to));
+  return new Set(rows.map(p => p.id));
+}
+
 /** Every post's live photos (any post state: a draft's too, which the rule never serves), in order. */
 export async function postPhotos(orgId: string, postIds: readonly string[]): Promise<Map<string, PostPhoto[]>> {
   const out = new Map<string, PostPhoto[]>();
@@ -72,6 +80,25 @@ export async function newsPostsHolding(orgId: string, photoIds: readonly string[
   return out;
 }
 
+/** Ready to post's "3 photos sent from this game" (w2): each game's photos the club holds or still has to look at. */
+export async function photosSentFromGames(orgId: string, eventIds: readonly string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  const ids = [...new Set(eventIds)].filter(isUuid);
+  if (ids.length === 0) return out;
+  const rows = await fetchAllIn<{ rep_team_event_id: string }>(ids, (chunk, from, to) => supabaseAdmin.from('photos')
+    .select('rep_team_event_id').eq('org_id', orgId).in('rep_team_event_id', chunk).in('state', ['waiting', 'kept']).order('id').range(from, to));
+  for (const r of rows) out.set(r.rep_team_event_id, (out.get(r.rep_team_event_id) ?? 0) + 1);
+  return out;
+}
+
+/** The game a photo was sent from, if any (the photo window's "In a News post" opens Post this win for a win's photo). */
+export async function photoGameOf(orgId: string, photoId: string): Promise<string | null> {
+  if (!isUuid(photoId)) return null;
+  const { data, error } = await supabaseAdmin.from('photos').select('rep_team_event_id').eq('org_id', orgId).eq('id', photoId).maybeSingle();
+  if (error) throw error;
+  return (data?.rep_team_event_id as string | null) ?? null;
+}
+
 // ── The doors (mig 585). Each first checks the post is this club's: the database functions take a post id alone. ──────
 
 async function postIsTheClubs(orgId: string, postId: string): Promise<boolean> {
@@ -79,6 +106,16 @@ async function postIsTheClubs(orgId: string, postId: string): Promise<boolean> {
   const { data, error } = await supabaseAdmin.from('news_posts').select('id').eq('id', postId).eq('org_id', orgId).maybeSingle();
   if (error) throw error;
   return !!data;
+}
+
+/** Did photos come down WITH this post (so Put it back would bring them up again)? Asked before the put-back, so a post that
+ *  must not go up with photos is refused while it is still down. */
+export async function postHasPhotosToReturn(orgId: string, postId: string): Promise<boolean> {
+  if (!(await postIsTheClubs(orgId, postId))) return false;
+  const { count, error } = await supabaseAdmin.from('photo_placements').select('id', { count: 'exact', head: true })
+    .eq('org_id', orgId).eq('post_id', postId).eq('place', 'news').eq('taken_down_source', 'post');
+  if (error) throw error;
+  return (count ?? 0) > 0;
 }
 
 export type NewsPhotoPlaced = 'placed' | 'gone' | 'already' | 'told' | 'held' | 'full';
@@ -120,8 +157,9 @@ export async function orderPostPhotos(orgId: string, postId: string, photoIds: r
   }
 }
 
-/** The club's Take it down (N10, one press): the post and its photos come down together. */
-export async function takePostDown(orgId: string, postId: string, userId: string): Promise<'taken_down' | 'gone'> {
+/** The club's Take it down (N10, one press): the post and its photos come down together. `userId` null: the name re-check at
+ *  read took it down (no person did; the club's row says so). */
+export async function takePostDown(orgId: string, postId: string, userId: string | null): Promise<'taken_down' | 'gone'> {
   if (!(await postIsTheClubs(orgId, postId))) return 'gone';
   const { data, error } = await supabaseAdmin.rpc('news_post_take_down', { p_post_id: postId, p_reason: 'club', p_user_id: userId });
   if (error) throw error;

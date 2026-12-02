@@ -11,7 +11,11 @@
  * its foot. Never on a photo our staff took off (the server refuses it too). The same people as the pick (C4 A).
  */
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
+import { NEWS_CLUB_WORDS as N, inNewsPosts } from '@/lib/club-news-words';
+import { newsPostPath, newsWithPhoto } from '../news/news-client';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, ClubRow, ClubRowBand, ClubRowList, NoticePill, RecordDelete } from '../RepKit';
 import { PhotoFromList, PhotoFromRow, usePhotoFrom, type PhotoFromKit } from '@/components/shared/photos/PhotoFrom';
@@ -59,7 +63,8 @@ export function LookAtThese({ orgSlug, group, records, teams, club, onClose, onC
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [label, setLabel] = useState<PhotoLabel | null>(null);
   /** k5: where the pick puts it. The team's photo is offered only while nobody ticked holds it back. */
-  const [where, setWhere] = useState<'team_page' | 'later'>('later');
+  const [where, setWhere] = useState<'team_page' | 'later' | 'news'>('later');
+  const router = useRouter();
   const [teamPhotoNow, setTeamPhotoNow] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -124,6 +129,8 @@ export function LookAtThese({ orgSlug, group, records, teams, club, onClose, onC
   const placing = where === 'team_page' && teamPhotoOpen && working;
   const choose = () => act({ action: 'choose', label, unticked: [...unticked], where: placing ? 'team_page' : 'later' }, photosApi(orgSlug, `/${photo.id}`),
     data => {
+      // "In a News post" (w16): kept, then the News page opens Write a post with it (or Post this win, for a win's photo).
+      if (where === 'news') { router.push(newsWithPhoto(orgSlug, photo.id)); return; }
       if (data.placed === true) setTeamPhotoNow(true); // the next photo in this group would replace this one
       next(photo.id, data.placed === true ? W.chosenPlacedToast : data.held === true ? W.chosenHeldToast : W.chosenToast);
     });
@@ -213,8 +220,8 @@ export function LookAtThese({ orgSlug, group, records, teams, club, onClose, onC
           ) : <p className={ck.hint}>{W.noTeamLine}</p>}
 
           <span className={ck.label}>{W.whereLabel}</span>
-          {/* k5: the team's photo (F3, a team photo only) or Keep it for later. A no-team photo becomes the banner from the site
-              editor's chooser (F2), so its pick keeps it. Stage 4 adds News. */}
+          {/* k5: the team's photo (F3, a team photo only), In a News post (Stage 4, w16), or Keep it for later. A no-team photo
+              becomes the banner from the site editor's chooser (F2), so its pick keeps it. */}
           {group.teamId && group.team && working && (
             <label className={css.tickRow}>
               <input type="radio" name="where" checked={placing} disabled={busy || !teamPhotoOpen} onChange={() => setWhere('team_page')} />
@@ -226,7 +233,14 @@ export function LookAtThese({ orgSlug, group, records, teams, club, onClose, onC
             </label>
           )}
           <label className={css.tickRow}>
-            <input type="radio" name="where" checked={!placing} disabled={busy} onChange={() => setWhere('later')} /> <span>{W.keepForLater}</span>
+            <input type="radio" name="where" checked={where === 'news'} disabled={busy} onChange={() => setWhere('news')} />
+            <span>
+              <span>{N.inAPost}</span>
+              <span className={ck.hint}>{N.newsChoiceHint}</span>
+            </span>
+          </label>
+          <label className={css.tickRow}>
+            <input type="radio" name="where" checked={!placing && where !== 'news'} disabled={busy} onChange={() => setWhere('later')} /> <span>{W.keepForLater}</span>
           </label>
 
           <span className={ck.label}>{W.labelLabel}</span>
@@ -294,7 +308,8 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
   const title = detail
     ? (detail.photoLabel === 'team_photo' && detail.team ? W.teamPhotoOf(detail.team) : W.photoTitle(shelfTitle(detail)))
     : W.photoTitleBare;
-  const banner = detail?.teamId === null;
+  // Where Take down takes it from: its live page place, and every News post it is in (Session 4B carry-in 4).
+  const downFrom = detail ? { page: detail.livePage, team: detail.team, posts: detail.posts.length } : null;
   const s = detail?.status;
   // The photo's own acts stand in the foot, where they can't scroll away under a tall picture (owner, 2026-11-29). Delete,
   // the rare door, ends the body. With two acts Close drops out (the × closes), so a phone never holds three buttons; with
@@ -324,7 +339,7 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
           <div className={css.photoBody}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a club photo never goes through the image optimizer */}
             <img src={photoImg(orgSlug, detail.id, false)} alt="" width={detail.width} height={detail.height} className={css.bigPhoto} />
-            {s.kind === 'on_site' && <p className={ck.hint}>{s.place === 'banner' ? W.bannerSince(day(s.since)) : W.onTeamPageSince(day(s.since))}</p>}
+            {s.kind === 'on_site' && <p className={ck.hint}>{s.place === 'banner' ? W.bannerSince(day(s.since)) : s.place === 'news' ? W.inPostSince(day(s.since)) : W.onTeamPageSince(day(s.since))}</p>}
             {s.kind === 'held' && (
               <Callout tone="warn">{detail.holds.length ? W.heldListed(detail.holds.length) : detail.nobody ? W.holdNobody : W.heldNoReason}</Callout>
             )}
@@ -347,6 +362,22 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
             {s.kind === 'kept' && <p className={ck.hint}>{W.keptLine(dayWithYear(detail.clears))}</p>}
             {s.kind === 'passed' && <p className={ck.hint}>{W.passedLine(dayWithYear(detail.clears))}</p>}
             {s.kind === 'waiting' && <p className={ck.hint}>{W.lookSize(detail.width, detail.height, dayWithYear(detail.clears))}</p>}
+
+            {/* w21: every post the photo is in, a door to each, so a club acting on a parent's email finds them all. */}
+            {detail.posts.length > 0 && (
+              <div>
+                <span className={ck.label}>{inNewsPosts(detail.posts.length)}</span>
+                <ClubRowList label={inNewsPosts(detail.posts.length)}>
+                  {detail.posts.map(p => (
+                    <ClubRow key={p.id} as="link" href={newsPostPath(orgSlug, p.id)} title={p.title} caption={p.up ? N.onSite : N.draft} chevron />
+                  ))}
+                </ClubRowList>
+              </div>
+            )}
+            {/* Put a kept photo into a post from here too (w16's door): never one our staff told the club about. */}
+            {s.kind !== 'waiting' && s.kind !== 'passed' && !detail.told && (
+              <Link className={css.textButton} href={newsWithPhoto(orgSlug, detail.id)}>{N.putInPost}</Link>
+            )}
 
             {detail.holds.length > 0 && (
               <div>
@@ -374,15 +405,15 @@ export function PhotoWindow({ orgSlug, photoId, onClose, onChanged }: {
           </div>
         )}
       </KitDialog>
-      {asking === 'take_down' && detail && (
-        <KitDialog kind="question" raised title={banner ? W.takeDownBannerTitle : W.takeDownTitle} onClose={() => setAsking(null)} busy={busy}
+      {asking === 'take_down' && detail && downFrom && (
+        <KitDialog kind="question" raised title={W.takeDownTitle(downFrom)} onClose={() => setAsking(null)} busy={busy}
           footer={(
             <>
               <DialogCancel>{W.cancel}</DialogCancel>
               <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act('take_down', W.takenDownToast)}>{W.takeDown}</button>
             </>
           )}>
-          <p>{detail.told ? W.takeDownToldBody(banner ? null : detail.team) : banner ? W.takeDownBannerBody : W.takeDownBody(detail.team ?? '')}</p>
+          <p>{detail.told ? W.takeDownToldBody(downFrom) : W.takeDownBody(downFrom)}</p>
         </KitDialog>
       )}
       {asking === 'untick' && detail && (
@@ -484,9 +515,11 @@ function UntickWindow({ orgSlug, photoId, title, holds, onClose, onDone }: {
 
 const ROWS: PhotoFromKit = { List: ClubRowList, Row: ClubRow, Band: ClubRowBand };
 
-export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged }: {
+export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged, raised = false }: {
   orgSlug: string; teams: readonly ClubPhotoTeam[]; full: boolean; limit: number;
   onClose: () => void; onChanged: (message?: string) => void;
+  /** Opened from inside another window (News's Add from Photos, Stage 4): one layer above it. */
+  raised?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<PickedPhoto[]>([]);
@@ -547,7 +580,7 @@ export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged }
   const teamFiled = team !== 'none';
   const { listing } = from;
   return (
-    <KitDialog kind="form" title={listing ? F.listTitle : W.uploadTitle} onClose={onClose} busy={busy} dirty={items.length > 0}
+    <KitDialog kind="form" raised={raised} title={listing ? F.listTitle : W.uploadTitle} onClose={onClose} busy={busy} dirty={items.length > 0}
       identity={listing ? teams.find(t => t.id === team)?.name : undefined}
       levelKey={listing ? 'list' : 'form'}
       back={listing ? { label: W.uploadTitle, onBack: from.closeList } : undefined}

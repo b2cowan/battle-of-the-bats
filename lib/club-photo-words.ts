@@ -270,6 +270,9 @@ export const COACH_PHOTO_WORDS = {
   lineKept: (clears: string) => `Kept by the club, not on the site yet. Clears ${clears}.`,
   lineOnTeamPage: 'On the team page',
   lineOnBanner: 'The club’s banner',
+  // Stage 4 (r2): a photo in a News post that is up (new, /marketing).
+  lineInPost: 'In a News post',
+  lineOnTeamPageAndPost: 'On the team page and in a News post',
   lineHeld: PHOTO_HELD_LINE,
   lineTakenOff: (who: string) => `Taken off by ${who}. Waiting for the club to decide.`,
   linePassed: (date: string) => `Passed on ${date}`,
@@ -323,7 +326,10 @@ export const COACH_PHOTO_WORDS = {
   onTeamPageSince: (team: string, date: string) => `On the ${possessive(team)} page since ${date}.`,
   takeOff: 'Take it off the site',
   takeOffTitle: 'Take this photo off the site?',
-  takeOffBody: (club: string) => `It comes off the team page now. ${club} decides what happens next; only the club can put it back.`,
+  /** A coach's take-off reaches the team page and every News post (mig 585): said where true (Session 4B carry-in 4). */
+  takeOffBody: (club: string, where: { page: boolean; post: boolean }) =>
+    `${where.page && where.post ? 'It comes off the team page and out of every News post now.'
+      : where.post ? 'It comes out of every News post now.' : 'It comes off the team page now.'} ${club} decides what happens next; only the club can put it back.`,
   takeOffConfirm: 'Take it off',
   takenOffToast: 'Taken off the site. The club decides what happens next.',
   // The staff sheet's row (W2)
@@ -367,6 +373,15 @@ export const isPhotoLabel = (v: unknown): v is PhotoLabel => typeof v === 'strin
 
 const players = (n: number) => pluralize(n, 'player');
 const count = (n: number) => n.toLocaleString('en-CA');
+
+/** Where a club's take-down takes a photo from: its live page place (or none) and how many News posts it is live in. */
+export interface PhotoDownFrom { page: 'team_page' | 'banner' | null; team: string | null; posts: number }
+/** "It comes off the U13 Ospreys’ page and out of every News post" — said where true (Session 4B carry-in 4). */
+const downFrom = (w: PhotoDownFrom): string => {
+  const page = w.page === 'banner' ? 'your home page' : w.page === 'team_page' ? `the ${possessive(w.team ?? 'team')} page` : null;
+  if (page && w.posts) return `It comes off ${page} and out of every News post`;
+  return page ? `It comes off ${page}` : 'It comes out of every News post';
+};
 
 export const CLUB_PHOTO_WORDS = {
   // The view switch (the page's own tabs are named in lib/admin-kit-nav.ts)
@@ -413,6 +428,8 @@ export const CLUB_PHOTO_WORDS = {
   staffNoticeMistake: 'If you think this is a mistake, contact FieldLogicHQ support.',
   noticeTeamPhoto: (team: string) => `the ${possessive(team)} team photo`,
   noticeBanner: 'your banner',
+  // Stage 4 (Session 4B carry-in 4): a photo up only in News posts (new, /marketing).
+  noticeNewsPhoto: (team: string | null) => (team ? `the ${team} photo in your News posts` : 'a photo in your News posts'),
   chooseAgainLeft: 'It can’t go back on the site, because a player counted in it is no longer on the roster. You can delete it.',
 
   // Look at these
@@ -607,6 +624,8 @@ export const CLUB_PHOTO_WORDS = {
   rowHintOnSite: 'A row opens the photo.',
   onTeamPageSince: (date: string) => `On the team page since ${date}`,
   bannerSince: (date: string) => `Your banner since ${date}`,
+  // Stage 4 (Session 4B carry-in 1): a photo whose only place on the site is a News post (new, /marketing).
+  inPostSince: (date: string) => `In a News post since ${date}`,
   keptLine: (clears: string) => `Kept, not on the site. Clears ${clears}.`,
   passedLine: (clears: string) => `Passed on. Clears ${clears}.`,
   heldAnswerLine: (name: string, clears: string) => `${possessive(name)} answer changed. Clears ${clears}.`,
@@ -647,8 +666,8 @@ export const CLUB_PHOTO_WORDS = {
     `Off the site since ${date}: ${why}. It can’t go back on the site, because a parent or guardian asked for it to come down. If you posted it on your own social media pages, that post is yours to take down.`,
   coachOffTold: (who: string, date: string) =>
     `Taken off by ${who} on ${date}. It isn’t on the site, and it can’t go back because a parent or guardian asked for it to come down. Keep it in Photos or delete it.`,
-  takeDownToldBody: (team: string | null) =>
-    `It comes off ${team ? `the ${possessive(team)} page` : 'your home page'} at once and stays in Photos. It can’t go back on the site, because a parent or guardian asked for it to come down. It clears 12 months later.`,
+  takeDownToldBody: (w: PhotoDownFrom) =>
+    `${downFrom(w)} at once and stays in Photos. It can’t go back on the site, because a parent or guardian asked for it to come down. It clears 12 months later.`,
   coachOffWindow: (who: string, date: string) =>
     `Taken off by ${who} on ${date}. It isn’t on the site. Choose it again to put it back, keep it in Photos, or delete it.`,
   staffOffWindow: (date: string, urgent: boolean, canKeep: boolean) =>
@@ -696,11 +715,10 @@ export const CLUB_PHOTO_WORDS = {
     `It’s deleted for good, from your site and from Photos. We keep no backup copy.${fromCoach ? ' The coach who sent it sees “Removed”.' : ''}`,
   deleteConfirm: 'Delete it',
   deletedToast: 'Deleted.',
-  takeDownTitle: 'Take this photo down?',
-  takeDownBody: (team: string) =>
-    `It comes off the ${possessive(team)} page at once and stays in Photos, where you can choose it again. It clears 12 months later if it isn’t used.`,
-  takeDownBannerTitle: 'Take the banner down?',
-  takeDownBannerBody: 'Your home page goes back to no banner. It stays in Photos, where you can choose it again. It clears 12 months later if it isn’t used.',
+  takeDownTitle: (w: PhotoDownFrom) => (w.page === 'banner' && w.posts === 0 ? 'Take the banner down?' : 'Take this photo down?'),
+  takeDownBody: (w: PhotoDownFrom) => (w.page === 'banner'
+    ? `Your home page goes back to no banner${w.posts ? ', and it comes out of every News post' : ''}. It stays in Photos, where you can choose it again. It clears 12 months later if it isn’t used.`
+    : `${downFrom(w)} at once and stays in Photos${w.page ? ', where you can choose it again' : ''}. It clears 12 months later if it isn’t used.`),
   takenDownToast: 'Taken down. It stays in Photos.',
   chosenAgainToast: 'Back in its place.',
   keptToast: 'Kept in Photos.',

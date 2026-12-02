@@ -32,7 +32,7 @@ import { hasCapability } from '@/lib/roles';
 import { isClubPlan, hasModuleEntitlement } from '@/lib/module-entitlements';
 import { TabPageHeader } from '@/components/admin/kit/club/PlaceFrame';
 import { markTabs, useClubPlaceAt, useHandNamedPlace } from '@/components/admin/AdminBarPlace';
-import { WaitingCount } from '@/components/admin/kit/club/money/MoneyKit';
+import { siteTabMarks } from '@/components/admin/kit/club/site-tab-marks';
 import { ClubRow, ClubRowList, EmptyCard, LoadFailed, NoticePill, RepChip, SavePill, repKit } from '@/components/admin/kit/club/RepKit';
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
@@ -420,9 +420,12 @@ export default function PublicSitePage() {
   // The header's chip, and the Photos tab's waiting count while the editor is on screen.
   const place = useClubPlaceAt();
   const photosWaiting = brief?.counts.clubPhotos ?? 0;
+  const newsWaiting = brief?.counts.clubNews ?? 0; // Stage 4: wins in Ready to post (w1)
   useHandNamedPlace(siteChip ? {
     title: W.title, chip: siteChip,
-    ...(place?.tabs && photosWaiting > 0 ? { tabs: markTabs(place.tabs, id => (id === 'photos' ? <WaitingCount n={photosWaiting} /> : null)) } : {}),
+    ...(place?.tabs && photosWaiting + newsWaiting > 0 ? {
+      tabs: markTabs(place.tabs, siteTabMarks(brief)),
+    } : {}),
   } : null);
   const sitePhotosOnly = !loading && !!userRole && !hasCapability(userRole, userCapabilities, 'module_public_site') && photosOpen;
   const router = useRouter();

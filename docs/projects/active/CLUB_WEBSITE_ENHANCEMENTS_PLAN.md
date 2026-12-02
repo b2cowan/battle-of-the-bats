@@ -911,6 +911,17 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     post adds nothing to the 2,000 photos · **N21** ratify "FieldLogicHQ doesn't put ads or its own news on your site"
     (narrowed by /legal from BD 2026-10-19's proposed line) · **N22** /legal's clarifying sentence rides the next version
     made for another reason.
+- [x] **Stage 4 Session 4B — two owner questions from 4A's close, and the release order, RULED 2026-12-01** (owner, in the
+  4B session):
+  - *A win from a team whose season is closed:* **it still posts** (NOT /legal's recommendation to follow the schedule's
+    live-season rule). Why: the turn from a finished season to next season's tryouts can be a week, and a club may want to
+    post the recently finished season's championship. No change to `news_win_fails` or `newsWinFails`.
+  - *A team photo in a post after its team is archived or its season closes:* **kept while the post stands** (/legal's
+    recommendation), and the post window says so: "Photos in a post stay while the post is up."
+  - *Release order:* **Pass 1 (the club's side) and Pass 2 (the public places) go to production together** — Pass 1 alone
+    would show clubs an "On the site" list, a "Posted" window and a coach's "In a News post" for posts no family can see.
+  - Still open, asked before Session 4C: whether /legal's clarifying sentence (Data Terms :38 / Privacy :244) ships before
+    the "Post it anyway" door goes public (the 2026-12-01 legal read's item 4).
 
 ## Progress
 
@@ -2746,7 +2757,83 @@ the demos follow the product and are curated with `/demos`, never as a build ste
     "soonest"; the News read loads whole rosters and all of a club's posts each request, so cache it before the public pages
     ship. **Owner questions (not decided):** (1) a win from a team whose season is closed — it still posts; does the News
     follow the schedule's live-season rule? (2) a team photo in a post stays public after its team is archived or its season
-    closes — by design or not?
+    closes — by design or not? **Both RULED 2026-12-01 in Session 4B (§7): (1) it still posts; (2) kept while the post stands.**
+- 2026-12-01 — **Stage 4 Session 4B built (the club's side; nothing new in public).** Its commit hash is added here when
+  the owner says commit. No
+  database change (585 untouched; its fixtures stand as proved). Typecheck clean; the News, photo, brief and share-census unit
+  tests 313/313 + 9/9; spelling clean; lint 0 errors on the touched files. Probed on dev as uat-rep-club's owner: the page, Add
+  from Photos and the brief's count read 200; one club post's whole life (draft → post with a pasted Instagram link, its
+  tracking part stripped → a page link refused → save → take down → put back → delete) and the name check over a real rep
+  and house league name (asked once without photos, any case; "Post it anyway"; a draft with a name saves) — every probe post
+  deleted. Probes: `.probe/news-4b-*.mjs`. Dev server restarted (new files, shared modules).
+  - **Built:** Public site › News (`app/[orgSlug]/admin/public-site/news`, `components/admin/kit/club/news/`), the middle tab,
+    for the Photos tab's own people behind its own door; its count is the wins in Ready to post, and the sidebar's Public site
+    count is Photos' plus News' (the brief's new `clubNews`, read through the cached News). Ready to post · On the site (one
+    column grid at a desk, rows on a phone) · Drafts and taken down (Draft, Skipped while under 14 days, Taken down, why a win
+    came down) · Posts the site writes. The post window (new / draft / up / down / automatic), Add from Photos as a second
+    level in the same window (team and event bands, "Can show" / "Held: 3 haven't said yes" / can't go in), Upload photos over
+    it (Stage 3's upload, now `raised`), the link check live, the own-post tick once a link is pasted, "1 of 3 photos can't show
+    yet.", "Keep this as a draft?" on close, Posted (Copy its link / View it on the club's own address), Post this win (the
+    game's photos ticked on the window, "N more photos from this game wait in Photos"), Skip, Take it down (one press), Put
+    it back, Delete (asks once). The club's side's reads and writes: `lib/club-news-desk.ts`; the route `app/api/admin/news`.
+  - **The carry-ins, each answered:** (1) the club's photo window, shelf line and withdrawn callout read a photo's post
+    places (`rowPlaces`: a live page place, else a place in a post that is up, else the latest way it came off); Keep and
+    Take down are offered for a photo only in a post; Choose it again and Put it on the team page read the page place only;
+    the window lists "In N News posts" with a door to each. (2) a staff request lasts while ANY place of its photo is live, in
+    the club's inbox and our staff's door, and says where it is up now. (3) the coach's list, glance count and Take it off see
+    a photo that is only in a post that is up ("In a News post"). (4) the club's Take down, our staff's Take-off and a coach's
+    take-off say "and out of every News post" where true; the staff notice names a post photo as one, never "the banner".
+    (5) **said out loud: nothing to fix** — `photos_no_team_is_unrecognizable` (559:196) refuses a no-team photo without its
+    tick, so none can take a slot; a guard test now holds it. (6) the refusal names the player only to a seat that can read
+    that roster — **said out loud: every News writer can already read every rep roster by name through Photos' pick (the member
+    window says so), so a rep match is named; a house league match only to a seat that opens house league; anyone else reads
+    "This post names a player on your roster."** The check runs at every save over every typed field, a win's own line
+    included; a post up with photos is re-checked at read (the public read never shows it; the club's read takes it down,
+    "Taken down automatically: it has photos, and its words name a player on your roster."). (7) `homeNewsCut`'s soonest
+    event skips a cancelled one and one already under way; `ComingUpCut` is now `{id, startsOn, cancelled}`, the events
+    door's own shape. (8) the public News read is cached per club and day for 60 s (`unstable_cache`, tag
+    `club-news:{org}`; `cache components` is off in this repo, so not `'use cache'`), every club write forgets it at once
+    (`revalidateTag(…, { expire: 0 })`), photos are never cached; the club's screens read uncached. (9) one helper,
+    `onePlacePerPhoto` (lib/club-photos.ts), replaces the three copies.
+  - **Said out loud, where the build differs from the drawing:** the kit's form window is 520 at a desk (no 560); the switch
+    reads "Spots left" (the drawing's "Spots filled" disagreed with N8); the pick's "In a News post" hint is generic (the pick
+    doesn't know whether a game was won until News reads it); News follows the photo switch (the same door as Photos) rather
+    than standing without it. Words the drawing names but doesn't draw are written and marked "(new, /marketing)" in
+    `lib/club-news-words.ts` and `lib/club-photo-words.ts`.
+  - **Not verified:** the screens in a browser (the owner's), `check:layout --changed`. `verify:changed` stops on two other
+    sessions' untracked seed scripts (the Stripe-prefix and schedule-parts guards), not this work.
+  - **Next:** Session 4B close (/simplify, /review, /legal on the windows' words and the name check, /marketing on every new
+    word), then the commit at the owner's word.
+- 2026-12-02 — **Stage 4 Session 4B closed** (/simplify, /review, /legal, /marketing run and applied; not committed). Typecheck
+  clean; the five News and photo unit files 300/300; spelling clean; lint 0 errors. `verify:changed` is red only on two other
+  sessions' untracked seed scripts (Stripe-prefix and schedule-parts guards). Not run: `check:layout`, any browser.
+  - **/simplify, applied:** dead words and aliases out; one `nameGate` for the three saves' name rule; one `postsUp` reading of
+    "this post is on the site" (club and coach readers); one `siteTabMarks` for the Public site tabs' counts; the roster read once
+    per News read; Copy link uses the shared hook. **Skipped on purpose:** merging the two post windows' photo-picking machinery
+    (large, not checkable without a browser); a database verdict for the picker's "may this show" (needs a migration); a "name"
+    take-down reason (migration); opening one post without the full News read.
+  - **/review, applied:** the post window no longer reloads (and wipes typing) on every parent render; Choose it again / Put it on
+    the team page now settle a coach's take-off of the photo's post places (it stayed in To look at with nothing to press);
+    Put it back refuses a post that would return with photos naming a player BEFORE it goes up (backstop kept); a skipped win's
+    14-day put-back is held by the server, not only the button; an edit keeps the "own post" tick's time and version; a staff
+    put-back into an up post forgets the cached News; the staff door pages its live places and chunks its team lookup.
+    **Carried, not fixed:** a down club post or win with a name can't be edited (owner question Q-C below); a failed first save can
+    leave an orphan draft, and the window has no Delete for a draft; photos refused at save are dropped without a word to the
+    writer; opening a window runs the whole News read; the brief waits on a possibly cold News read once a minute per club; the
+    recheck that takes a post down is inferred from a null taker (a deleted account would mislabel it).
+  - **/legal** (`CLUB_WEBSITE_STAGE4_NEWS_REVIEW.md`, "Session 4B close"): no MUST-FIX. Applied: a refusal names only a player who
+    is on a roster now (a released or past place still holds the post back, unnamed); the name match folds ø/æ/ł/ß and reads an
+    apostrophe name either way; Put it back's refusal no longer says "take the name out". The photo route need not consult the
+    name state (**4C rule:** every public place reads posts only through the one checked read; a post hidden by the check reads
+    as gone). **Owner questions:** Q-C may a taken-down post be edited (recommend: reopens as a draft)? And, from 4A, does the
+    clarifying sentence ride a minor policy version before News goes public (recommend yes)?
+  - **/marketing**, applied: Ready to post reads true while "Post every win by itself" is on (new lines, picked by the switch);
+    the home-page, Posted, delete-refusal, link-refusal, toast and switch lines made true; "social media pages" one spelling.
+    Left for 4C close: N21's line and the Tournament card's "Public news posts". `photosStay` ("Photos in a post stay while the post
+    is up") is /legal's ruled line and is not literally true once a take-down happens: ask /legal at 4C whether it ends "…unless
+    the photo is taken down."
+  - **Next:** the owner's word to commit 4B, the two answers above, the club-side walk (a holder and an owner; a win posted from
+    Ready to post; the name check both ways; a held photo; take down, put back, delete; "In N News posts"), then Session 4C.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

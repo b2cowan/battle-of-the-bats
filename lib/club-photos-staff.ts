@@ -1,9 +1,11 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
-import { photoTeamNames, photosShowingNow, type PhotoPlace } from './club-photos';
+import { onePlacePerPhoto, photoTeamNames, photosShowingNow, type PhotoPlace } from './club-photos';
 import { clubPhotosOn } from './club-photos-switch';
 import { staffDeadline, staffTakeOffOpen } from './club-photo-staff-clock';
 import { addCalendarDays, formatStoredDate, isCalendarDate, orgDayKey, tournamentToday } from './timezone';
+import { fetchAll, fetchAllIn } from './supabase-paging';
+import { forgetClubNews } from './club-news-server';
 import { isUuid } from './utils';
 
 /**
@@ -30,7 +32,8 @@ export const ACTED_SHOWN_DAYS = 30;
 
 const REASON_MAX = 1000;
 
-export interface StaffPhotoFacts { photoId: string; place: PhotoPlace; team: string | null }
+/** `inPosts`: the photo is live in a News post too (as well as `place`, when that is a page): our take-off clears it from all. */
+export interface StaffPhotoFacts { photoId: string; place: PhotoPlace; team: string | null; inPosts: boolean }
 
 /** A photo on the club's site now that staff may name in step 1. `since` is an ISO time: the console formats it. */
 export interface StaffShowingPhoto extends StaffPhotoFacts { since: string }
@@ -77,8 +80,6 @@ const PLACEMENT_COLUMNS = 'id, photo_id, place, team_id, chosen_at, taken_down_a
 
 type PhotoRow = { id: string; team_id: string | null; state: 'waiting' | 'kept' | 'passed' | 'removed'; removed_at: string | null };
 
-const isLive = (p: Pick<PlacementRow, 'taken_down_at' | 'taken_off_at'>): boolean => !p.taken_down_at && !p.taken_off_at;
-
 /**
  * A photo our staff take off comes out of every place at once (mig 585); our put-back returns it to the posts that take-off
  * took it out of (the same instant, 'platform'), through the post door with our staff's pass. How many posts it went back to.
@@ -103,9 +104,9 @@ async function staffPutBackIntoPosts(orgId: string, photoId: string, takenOffAt:
 async function photoTeamsOf(orgId: string, photoIds: readonly string[]): Promise<Map<string, string | null>> {
   const ids = [...new Set(photoIds)];
   if (ids.length === 0) return new Map();
-  const { data, error } = await supabaseAdmin.from('photos').select('id, team_id').eq('org_id', orgId).in('id', ids);
-  if (error) throw error;
-  return new Map((data ?? []).map(p => [p.id as string, (p.team_id as string | null) ?? null]));
+  const rows = await fetchAllIn<{ id: string; team_id: string | null }>(ids, (chunk, from, to) => supabaseAdmin.from('photos')
+    .select('id, team_id').eq('org_id', orgId).in('id', chunk).order('id').range(from, to));
+  return new Map(rows.map(p => [p.id, p.team_id ?? null]));
 }
 
 // ── The door's state ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -116,16 +117,16 @@ async function photoTeamsOf(orgId: string, photoIds: readonly string[]): Promise
  */
 export async function staffPhotoDoor(orgId: string): Promise<StaffDoorState | null> {
   if (!clubPhotosOn() || !isUuid(orgId)) return null;
-  const [requestsRes, liveRes] = await Promise.all([
+  // Every live place, paged: a club's News posts hold up to six each, so a flat read would stop at 1,000 and a request whose
+  // place fell past it would read as "off the site without us".
+  const [requestsRes, live] = await Promise.all([
     supabaseAdmin.from('photo_staff_requests').select(REQUEST_COLUMNS).eq('org_id', orgId)
       .order('told_at', { ascending: false }).limit(200),
-    supabaseAdmin.from('photo_placements').select(PLACEMENT_COLUMNS).eq('org_id', orgId)
-      .is('taken_down_at', null).is('taken_off_at', null).limit(2000),
+    fetchAll<PlacementRow>((from, to) => supabaseAdmin.from('photo_placements').select(PLACEMENT_COLUMNS).eq('org_id', orgId)
+      .is('taken_down_at', null).is('taken_off_at', null).order('id').range(from, to)),
   ]);
   if (requestsRes.error) throw requestsRes.error;
-  if (liveRes.error) throw liveRes.error;
   const requests = (requestsRes.data ?? []) as RequestRow[];
-  const live = (liveRes.data ?? []) as PlacementRow[];
 
   // The placements and photos the requests are about (a request's placement may no longer be live).
   const wanted = requests.filter(r => !r.put_back_at);
@@ -145,41 +146,50 @@ export async function staffPhotoDoor(orgId: string): Promise<StaffDoorState | nu
   const photos = new Map(((photosRes.data ?? []) as PhotoRow[]).map(p => [p.id, p]));
 
   // A photo may sit in several places at once — its team page or the banner, and News posts (mig 585). Staff name a PHOTO,
-  // so it is listed once, by its page place when it has one; a photo with an open request is a request, not a choice.
-  const newsTeams = await photoTeamsOf(orgId, live.filter(p => p.place === 'news').map(p => p.photo_id));
-  const showingIds = await photosShowingNow(orgId, live.map(p => ({
-    photoId: p.photo_id, place: p.place, teamPhoto: p.place === 'news' ? !!newsTeams.get(p.photo_id) : undefined,
-  })));
+  // so it is listed once, by its page place when that place is showing, else by a post it shows in; a photo with an open
+  // request is a request, not a choice.
+  const teamOfPhoto = await photoTeamsOf(orgId, [...live.map(p => p.photo_id), ...wanted.map(r => r.photo_id)]);
+  const askOf = (p: PlacementRow) => ({ photoId: p.photo_id, place: p.place, teamPhoto: !!teamOfPhoto.get(p.photo_id) });
+  // Asked per kind of place: a held team page must not stand for a post that shows (the door would say "on the team page").
+  const [pageShowing, newsShowing] = await Promise.all([
+    photosShowingNow(orgId, live.filter(p => p.place !== 'news').map(askOf)),
+    photosShowingNow(orgId, live.filter(p => p.place === 'news').map(askOf)),
+  ]);
   const hasRequest = new Set(requests.map(r => r.placement_id));
   const openRequestPhotos = new Set(wanted.map(r => r.photo_id));
-  const byPhoto = new Map<string, PlacementRow>();
-  for (const p of live) {
-    if (!showingIds.has(p.photo_id) || hasRequest.has(p.id) || openRequestPhotos.has(p.photo_id)) continue;
-    const had = byPhoto.get(p.photo_id);
-    if (!had || (had.place === 'news' && p.place !== 'news')) byPhoto.set(p.photo_id, p);
-  }
-  const showingRows = [...byPhoto.values()].map(p => (p.place === 'news' ? { ...p, team_id: newsTeams.get(p.photo_id) ?? null } : p));
+  const byPhoto = onePlacePerPhoto(live.filter(p => (p.place === 'news' ? newsShowing : pageShowing).has(p.photo_id)
+    && !hasRequest.has(p.id) && !openRequestPhotos.has(p.photo_id)));
+  // A News place carries no team of its own: the photo's team names it.
+  const withTeam = (p: PlacementRow): PlacementRow => (p.place === 'news' ? { ...p, team_id: teamOfPhoto.get(p.photo_id) ?? null } : p);
+  const showingRows = [...byPhoto.values()].map(withTeam);
+  // Every live place of a requested photo: a request lasts while ANY of them is live (Session 4B carry-in 2), and the door says
+  // where it is up now, and whether it is in a post too.
+  const liveOfPhoto = onePlacePerPhoto(live);
+  const inPosts = new Set(live.filter(p => p.place === 'news').map(p => p.photo_id));
 
-  const teams = await photoTeamNames(orgId, [...showingRows.map(p => p.team_id), ...wanted.map(r => placements.get(r.placement_id)?.team_id ?? null)]);
+  const teams = await photoTeamNames(orgId, [...teamOfPhoto.values()]);
   const today = tournamentToday();
+  const teamName = (photoId: string) => { const t = teamOfPhoto.get(photoId); return t ? teams.get(t) ?? null : null; };
 
   const out: StaffRequest[] = [];
   for (const r of wanted) {
-    const pl = placements.get(r.placement_id);
+    const pinned = placements.get(r.placement_id);
     const photo = photos.get(r.photo_id);
-    if (!pl || !photo) continue;
+    if (!pinned || !photo) continue;
+    const upNow = photo.state === 'removed' ? undefined : liveOfPhoto.get(r.photo_id);
+    const pl = upNow ?? pinned;
     const base = {
-      id: r.id, photoId: r.photo_id, place: pl.place, team: pl.team_id ? teams.get(pl.team_id) ?? null : null,
+      id: r.id, photoId: r.photo_id, place: pl.place, team: teamName(r.photo_id), inPosts: inPosts.has(r.photo_id),
       toldAt: r.told_at, toldBy: r.told_by_email, deadline: staffDeadline(r.told_at), urgent: r.urgent,
       actedAt: null, actedHow: null, takenOffAt: null, takenOffBy: null,
     };
     if (r.taken_off_at) {
       // Ours, and not yet put back. A photo the club deleted, or one no longer kept, cannot go back: nothing to offer.
       if (photo.state !== 'kept') continue;
-      out.push({ ...base, state: 'taken_off', takenOffAt: r.taken_off_at, takenOffBy: r.taken_off_by_email });
+      out.push({ ...base, place: pinned.place, state: 'taken_off', takenOffAt: r.taken_off_at, takenOffBy: r.taken_off_by_email });
       continue;
     }
-    if (photo.state !== 'removed' && isLive(pl)) {
+    if (upNow) {
       out.push({ ...base, state: staffTakeOffOpen(base.deadline, today) ? 'ready' : 'waiting' });
       continue;
     }
@@ -199,7 +209,7 @@ export async function staffPhotoDoor(orgId: string): Promise<StaffDoorState | nu
   out.sort((a, b) => rank[a.state] - rank[b.state] || a.toldAt.localeCompare(b.toldAt));
 
   const showing: StaffShowingPhoto[] = showingRows.map(p => ({
-    photoId: p.photo_id, place: p.place, team: p.team_id ? teams.get(p.team_id) ?? null : null, since: p.chosen_at,
+    photoId: p.photo_id, place: p.place, team: teamName(p.photo_id), inPosts: inPosts.has(p.photo_id), since: p.chosen_at,
   }));
   showing.sort((a, b) => (a.place === b.place ? (a.team ?? '').localeCompare(b.team ?? '', 'en-CA', { numeric: true, sensitivity: 'base' }) : a.place === 'team_page' ? -1 : 1));
   return { showing, requests: out };
@@ -257,9 +267,10 @@ export async function tellClub(orgId: string, actor: StaffActor, input: {
     .eq('org_id', orgId).eq('photo_id', photo.photoId).is('taken_down_at', null).is('taken_off_at', null);
   if (placementError) throw placementError;
   // A photo may be in several places (mig 585); the take-off clears them all. The request is pinned to its team page or
-  // banner place when it has one: a post can be deleted, and a place pinned in it would go with it.
-  const live = places ?? [];
-  const placement = live.find(p => p.place !== 'news') ?? live[0];
+  // banner place when it has one: a post can be deleted, and a place pinned in it would go with it. (The request lasts while
+  // any place of the photo is live, whichever it is pinned to: staffPhotoDoor.)
+  const placement = onePlacePerPhoto(((places ?? []) as Array<{ id: string; place: PhotoPlace }>).map(p => ({ ...p, photo_id: photo.photoId })))
+    .get(photo.photoId);
   if (!placement) return refuse(409, 'That photo isn’t on the club’s site now. Close this window and open it again.');
 
   // `urgent` stays false at the insert (the table requires a take-off for an urgent one); the take-off below sets it.
@@ -272,7 +283,7 @@ export async function tellClub(orgId: string, actor: StaffActor, input: {
     throw error;
   }
   const requestId = inserted.id as string;
-  const facts: StaffPhotoFacts = { photoId: photo.photoId, place: photo.place, team: photo.team };
+  const facts: StaffPhotoFacts = { photoId: photo.photoId, place: photo.place, team: photo.team, inPosts: photo.inPosts };
   const deadline = staffDeadline(inserted.told_at as string);
 
   if (!urgent) return { ok: true, requestId, facts, takenOff: false, deadline };
@@ -318,7 +329,7 @@ export async function takeOff(orgId: string, actor: StaffActor, input: { request
   if (error) throw error;
   if (data === 'already_off') return refuse(409, 'The photo is already off the site. Nothing to take off.');
   if (data !== 'taken_off') return refuse(404, 'That request is gone. Close this window and open it again.');
-  return { ok: true, facts: { photoId: request.photoId, place: request.place, team: request.team } };
+  return { ok: true, facts: { photoId: request.photoId, place: request.place, team: request.team, inPosts: request.inPosts } };
 }
 
 // ── Put it back ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -372,6 +383,9 @@ export async function putBack(orgId: string, actor: StaffActor, input: { request
   // Our take-off took it out of every News post too (mig 585): it goes back into each post still up or a draft, through the
   // one door. A photo that was only in posts must go back into at least one of them.
   const intoPosts = await staffPutBackIntoPosts(orgId, request.photo_id, request.taken_off_at, actor.userId);
+  // A photo back in an up post changes what the public News shows: the cached read must not hold the post's old (photo-less)
+  // name check for its minute.
+  if (intoPosts > 0) forgetClubNews(orgId);
   if (placement.place === 'news' && intoPosts === 0) {
     return refuse(409, 'The News post this photo was in is down, deleted, or full, or the photo is held, so it can’t go back. Nothing was changed.');
   }
@@ -380,6 +394,8 @@ export async function putBack(orgId: string, actor: StaffActor, input: { request
     .update({ put_back_at: new Date().toISOString(), put_back_by_email: actor.email.trim(), put_back_reason: reason })
     .eq('id', request.id).is('put_back_at', null);
   if (writeError) console.error('[club-photos-staff] a put-back could not be recorded on its request:', writeError.message);
-  const teams = await photoTeamNames(orgId, [placement.team_id as string | null]);
-  return { ok: true, facts: { photoId: request.photo_id, place: placement.place as PhotoPlace, team: placement.team_id ? teams.get(placement.team_id as string) ?? null : null } };
+  // The photo's own team names it (a News place carries none).
+  const teamId = (photo.team_id as string | null) ?? null;
+  const teams = await photoTeamNames(orgId, [teamId]);
+  return { ok: true, facts: { photoId: request.photo_id, place: placement.place as PhotoPlace, team: teamId ? teams.get(teamId) ?? null : null, inPosts: intoPosts > 0 } };
 }

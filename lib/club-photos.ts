@@ -44,6 +44,20 @@ export type PhotoPlace = 'team_page' | 'banner' | 'news';
 export const photoStoragePath = (orgId: string, photoId: string): string => `${orgId}/${photoId}.jpg`;
 
 /**
+ * A photo may sit in several places at once: its team page or the banner, and any number of News posts (mig 585). A screen
+ * that names a PHOTO (our staff's door, the club's To look at, a staff request) wants one row per photo: its team page or
+ * banner place when it has one among `rows`, else a News place. The ONE home of that preference (Session 4B carry-in 9).
+ */
+export function onePlacePerPhoto<P extends { photo_id: string; place: PhotoPlace }>(rows: Iterable<P>): Map<string, P> {
+  const out = new Map<string, P>();
+  for (const p of rows) {
+    const had = out.get(p.photo_id);
+    if (!had || (had.place === 'news' && p.place !== 'news')) out.set(p.photo_id, p);
+  }
+  return out;
+}
+
+/**
  * The club's side of the rule, read once per club per render (React `cache`: a page showing several photos pays for it
  * once; a route handler has no render, so each request reads afresh). Three independent reads, side by side: the plan and
  * billing state the door sees (grants included), the test and preview marks with the site's switch, the public contact email.

@@ -46,7 +46,8 @@ function photoLine(p: Photo): string {
   switch (p.chip) {
     case 'awaiting': return W.lineSent(ago(p.sentAt));
     case 'kept': return W.lineKept(formatStoredDate(p.clearAfter));
-    case 'on_site': return p.place === 'banner' ? W.lineOnBanner : W.lineOnTeamPage;
+    case 'on_site': return p.place === 'banner' ? W.lineOnBanner : p.place === 'news' ? W.lineInPost
+      : p.inPost ? W.lineOnTeamPageAndPost : W.lineOnTeamPage;
     case 'held': return W.lineHeld;
     case 'taken_off': return W.lineTakenOff(p.takenOffBy ?? W.someone);
     case 'passed': return W.linePassed(day(p.decidedAt));
@@ -212,8 +213,9 @@ export default function CoachTeamPhotos({ orgSlug, teamId, teamName, teamBase }:
                   ? W.onTeamPageSince(teamName, day(photo.placedAt))
                   : photoLine(photo)}
               </p>
+              {photo.chip === 'on_site' && photo.place === 'team_page' && photo.inPost && <p className={coach.formHint}>{W.lineInPost}</p>}
             </div>
-            {photo.chip === 'on_site' && photo.place === 'team_page' && (
+            {photo.chip === 'on_site' && (photo.place === 'team_page' || photo.place === 'news') && (
               <button type="button" className={`${coach.btnSecondary} ${css.takeOff}`} onClick={() => setAsking(true)}>{W.takeOff}</button>
             )}
           </div>
@@ -249,7 +251,7 @@ export default function CoachTeamPhotos({ orgSlug, teamId, teamName, teamBase }:
           </>
         )}
       >
-        <p>{W.takeOffBody(club)}</p>
+        <p>{W.takeOffBody(club, { page: photo?.place === 'team_page', post: photo?.place === 'news' || !!photo?.inPost })}</p>
       </QuestionShell>
 
       {sender.element}

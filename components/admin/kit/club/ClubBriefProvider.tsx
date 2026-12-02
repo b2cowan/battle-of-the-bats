@@ -26,7 +26,7 @@ import type { ClubTaken } from '@/lib/permit-dates-off-view';
 import { isAdminProgramKey, repTeamsTabs, type AdminProgramKey, type ClubShape } from '@/lib/admin-kit-nav';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
 
-export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations' | 'clubPhotos';
+export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews';
 
 export type ClubBrief = {
   asOf: string;
@@ -192,6 +192,8 @@ export function briefProgramCount(brief: ClubBrief | null, programKey: AdminProg
   if (programKey === 'rep-teams') return REP_TEAMS_TAB_IDS.reduce((n, id) => n + briefPageCount(brief, id), 0);
   // Families' Duplicates tab is two halves (parents, children — Stage 14 S6): the row wears their sum.
   if (programKey === 'families') return familyDuplicatesTotal(brief);
+  // Public site: its Photos tab's count plus its News tab's (wins in Ready to post; Stage 4, w1) — the sum of its tabs.
+  if (programKey === 'public-site') return (brief?.counts.clubPhotos ?? 0) + (brief?.counts.clubNews ?? 0);
   const key = PROGRAM_COUNT[programKey];
   return key ? brief?.counts[key] ?? 0 : 0;
 }
@@ -211,8 +213,6 @@ export function briefPlaceCount(brief: ClubBrief | null, placeKey: string): numb
 const PROGRAM_COUNT: Partial<Record<AdminProgramKey, BriefKey>> = {
   accounting: 'paymentRequests',
   'house-league': 'leagueRegistrations',
-  // The Public site's Photos tab (Club Website Stage 3, 3E): photos waiting to be looked at (k1, W4).
-  'public-site': 'clubPhotos',
 };
 
 /** Everything waiting on Families › Duplicates: the parents' proposals plus the children's. */

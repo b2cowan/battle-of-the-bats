@@ -20,6 +20,8 @@ import type { TimeAsksCard } from '@/lib/league-time-handoff';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { opensClubPhotos } from '@/lib/club-photos-access';
 import { clubPhotoInboxCount } from '@/lib/club-photos-club';
+import { readyWinCount } from '@/lib/club-news-server';
+import type { Organization } from '@/lib/types';
 
 /**
  * GET /api/admin/club-brief — "this morning": the president's brief on the club hub (Stage 1,
@@ -74,7 +76,7 @@ const ACTING_ROLES = {
   assistantCoaches: ['owner', 'admin'],
 } as const satisfies Record<string, readonly OrgRole[]>;
 
-type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations' | 'clubPhotos', number>>;
+type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews', number>>;
 type ClubBriefDetail = {
   tryoutApplications?: { teams: number; oldest: { teamId: string; programYearId: string } | null };
   /** `holdingPayout`: waiting requests the club's answer is the one thing between a team and its
@@ -233,6 +235,11 @@ export const GET = withObservability(async (req: Request) => {
   if (sitePhotos) {
     reads.push((async () => {
       try { counts.clubPhotos = await clubPhotoInboxCount(org.id); } catch (e) { console.error('[club-brief] the Photos count failed:', e); }
+    })());
+    // News (Club Website Stage 4, Session 4B; w1): the same people open it; its count is the wins waiting in Ready to post,
+    // read through the cached News (every page asks the brief).
+    reads.push((async () => {
+      try { counts.clubNews = await readyWinCount(org as Organization, today); } catch (e) { console.error('[club-brief] the News count failed:', e); }
     })());
   }
 

@@ -53,6 +53,8 @@ const nameOf = (f: StaffPhotoFacts): string => placedPhotoName(f.place, f.team);
 const offWords = (f: StaffPhotoFacts): string => (f.place === 'banner' ? 'the banner'
   : f.place === 'news' ? 'the photo in its News posts'
   : `the ${possessive(f.team ?? 'Team')} team photo`);
+/** Our take-off clears every place at once (mig 585): a page photo that is in a post too says so (Session 4B carry-in 4). */
+const andPosts = (f: StaffPhotoFacts): string => (f.place !== 'news' && f.inPosts ? ' and out of every News post' : '');
 const pageWords = (f: StaffPhotoFacts): string => (f.place === 'banner' ? 'the home page' : f.place === 'news' ? 'the News page' : 'the team page');
 /** A day key ("2026-12-08") as "Dec 8"; the year only when it is not this one. */
 const dayWords = (key: string): string => formatStoredDate(key, { withYear: key.slice(0, 4) !== tournamentToday().slice(0, 4) });
@@ -250,7 +252,7 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
       ) : <DialogCancel className="btn btn-secondary">Close</DialogCancel>}
     >
       <div className={styles.sentence}>
-        Takes {offWords(request)} off {possessive(orgName)} site. The club can keep it or delete it, but can’t put it back on the site.
+        Takes {offWords(request)} off {possessive(orgName)} site{andPosts(request)}. The club can keep it or delete it, but can’t put it back on the site.
       </div>
       <PhotoChoices orgId={orgId} items={items} selectedId={request.id} onPick={onPick} />
       {ready && <WhyField value={reason} onChange={setReason} placeholder="Why is it coming off?" />}

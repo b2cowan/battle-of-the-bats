@@ -11,7 +11,7 @@ const sqlFn = (name: string): string => {
   assert.ok(at >= 0, `585 defines ${name}`);
   return MIG.slice(at, MIG.indexOf('$$;', MIG.indexOf('$$', at) + 2));
 };
-const NEWS_LIBS = ['lib/club-news-rules.ts', 'lib/club-news-words.ts', 'lib/club-news-server.ts', 'lib/club-photos-news.ts'];
+const NEWS_LIBS = ['lib/club-news-rules.ts', 'lib/club-news-words.ts', 'lib/club-news-server.ts', 'lib/club-photos-news.ts', 'lib/club-news-desk.ts'];
 
 describe('a post photo goes through Stage 3’s one rule', () => {
   it('a draft’s (or a taken-down post’s) photo is never served: a news place counts only while its post is on the site', () => {
@@ -41,12 +41,41 @@ describe('the four traps (/db, fixed in 585)', () => {
   it('3. our staff’s take-off takes the photo out of every place at once', () => {
     assert.match(sqlFn('photo_staff_take_off'), /UPDATE photo_placements SET taken_down_at = now\(\), taken_down_source = 'platform', taken_down_by = p_user_id\s+WHERE photo_id = r\.photo_id AND/);
   });
-  it('4. the club’s one-place readers read team page and banner places only; the staff door lists a photo once; a coach’s take-off reaches posts', () => {
-    assert.match(readCode('lib/club-photos-club.ts'), /async function placementsOf[^]*?\.in\('place', \['team_page', 'banner'\]\)/);
+  it('4. one place per photo has ONE home; the club’s window speaks of a post place when that is the photo’s only one (4B carry-ins 1, 9)', () => {
+    const club = readCode('lib/club-photos-club.ts');
+    // The row's place: a live page place first, then a News place in a post that is up, then the latest way it came off.
+    const rows = functionBody(club, 'rowPlaces');
+    assert.ok(rows.indexOf('page && isLive(page)') < rows.indexOf('isLive(p) && p.postUp'), 'a live page place speaks first');
+    assert.match(rows, /taken_down_source === 'answer' \|\| p\.taken_down_source === 'platform'/, 'a No or our take-off from a post speaks');
+    // Choose it again and Put it on the team page act on the PAGE place only.
+    assert.match(club, /const pagePlaces = \(rows: readonly PlaceRow\[\]\)[^\n]*p\.place !== 'news'/);
+    assert.match(functionBody(club, 'placeIfOpen'), /pagePlaces\(placements\)/);
+    // The one helper, used by every reader that names a photo once.
+    assert.match(readCode('lib/club-photos.ts'), /export function onePlacePerPhoto/);
     const staff = readCode('lib/club-photos-staff.ts');
     assert.doesNotMatch(staff, /\.is\('taken_off_at', null\)\.maybeSingle\(\)/, 'no read assumes one live place per photo');
-    assert.match(staff, /find\(p => p\.place !== 'news'\)/, 'a request is pinned to the page place when there is one');
+    assert.doesNotMatch(staff + club, /had\.place === 'news' && p\.place !== 'news'/, 'the preference is copied nowhere');
+    for (const fn of ['staffPhotoDoor', 'tellClub']) assert.match(functionBody(staff, fn), /onePlacePerPhoto\(/, fn);
+    assert.match(functionBody(club, 'openDecisions'), /onePlacePerPhoto\(/);
     assert.match(functionBody(readCode('lib/club-photos-coach.ts'), 'takeTeamPhotoOff'), /\.in\('place', \['team_page', 'news'\]\)/);
+  });
+  it('a staff request lasts while ANY place of its photo is live, not only the place it is pinned to (4B carry-in 2)', () => {
+    const door = functionBody(readCode('lib/club-photos-staff.ts'), 'staffPhotoDoor');
+    assert.match(door, /const upNow = photo\.state === 'removed' \? undefined : liveOfPhoto\.get\(r\.photo_id\)/);
+    assert.match(door, /if \(upNow\) \{/);
+    assert.match(functionBody(readCode('lib/club-photos-club.ts'), 'openDecisions'), /\.in\('photo_id', ids\)\.is\('taken_down_at', null\)\.is\('taken_off_at', null\)/);
+  });
+  it('a coach sees a photo that is only in a post that is up (4B carry-in 3)', () => {
+    const coach = readCode('lib/club-photos-coach.ts');
+    assert.match(functionBody(coach, 'teamPhotoList'), /teamPhotosInPostsUp\(/);
+    assert.match(functionBody(coach, 'teamPhotosOnSite'), /teamPhotosInPostsUp\(/);
+    assert.match(functionBody(coach, 'teamPhotosInPostsUp'), /postsUp\(orgId, postIds\)/);
+    assert.match(functionBody(readCode('lib/club-photos-news.ts'), 'postsUp'), /\.eq\('state', 'on_site'\)/, 'a draft’s place is never read as on the site');
+  });
+  it('a no-team photo in a post always carries its "no one recognizable" tick: the table refuses one without (4B carry-in 5)', () => {
+    // So news_photo_place needs no check of its own: no such photo can exist to take a slot.
+    const MIG559 = readCode('supabase/migrations/559_a_club_keeps_its_photos_privately.sql');
+    assert.match(MIG559, /CONSTRAINT photos_no_team_is_unrecognizable CHECK \(\s*team_id IS NOT NULL OR \(no_one_recognizable_at IS NOT NULL AND no_one_recognizable_version IS NOT NULL\)\)/);
   });
 });
 
@@ -122,5 +151,46 @@ describe('the house posture', () => {
   it('the dev fixture proves each rule (and ends by raising, so it writes nothing)', () => {
     const fx = readSource('tests/sql/club-news-fixture.sql');
     assert.match(fx, /raise exception 'CLUB NEWS FIXTURE OK: %\/15', v_ok;/);
+  });
+});
+
+// ── Session 4B: the club's side ──────────────────────────────────────────────────────────────────────────────────────
+describe('the club’s side of News (Session 4B)', () => {
+  const desk = readCode('lib/club-news-desk.ts');
+  it('the name check runs at every save over every typed field, and counts every photo (held ones too)', () => {
+    // One gate for all three saves: every typed field, every photo counted (held ones too), refused with photos, asked once without.
+    assert.match(functionBody(desk, 'saveClubPost'), /nameGate\(org\.id, \{ headline, details \}, photoIds\.length, input\.allowName, seesLeague\)/);
+    assert.match(functionBody(desk, 'postWin'), /nameGate\(org\.id, \{ own_line: ownLine \}, photoIds\.length, input\.allowName, seesLeague\)/);
+    assert.match(functionBody(desk, 'saveWin'), /nameGate\(org\.id, \{ own_line: ownLine \}, photoIds\.length, input\.allowName, seesLeague\)/);
+    const gate = functionBody(desk, 'nameGate');
+    assert.match(gate, /nameCheck\(orgId, fields, seesLeague\)/);
+    assert.match(gate, /if \(photoCount > 0\) return \{ ok: false, code: 'name_refused', hit \}/);
+    assert.match(gate, /return allowName === true \? null : \{ ok: false, code: 'name_ask', hit \}/);
+  });
+  it('the refusal is never a roster look-up: a house league player is named only to a seat that opens house league (/legal)', () => {
+    assert.match(desk, /if \(\(hit\.source === 'league' && !seesLeague\) \|\| hit\.readable === false\) return \{ name: null, team: null \}/);
+    // A released or past rep place still holds a post back, but a refusal does not name it (Photos' pick shows active and call-up only).
+    assert.match(readCode('lib/club-news-server.ts'), /readable: p\.status === 'active' \|\| p\.status === 'callup'/);
+    assert.match(readCode('app/api/admin/news/route.ts'), /const seesLeague = houseLeagueAccess\(ctx, ctx\.org, null\)\.read;/);
+    assert.match(readCode('lib/club-news-server.ts'), /source: 'league' as const/);
+  });
+  it('a post up with photos is re-checked at read: never shown publicly, and taken down on the club’s side (/legal)', () => {
+    const server = readCode('lib/club-news-server.ts');
+    assert.match(functionBody(server, 'readNewsCore'), /namesAPlayer = \(r: NewsPostRow\): boolean => \(withPhotos\.get\(r\.id\)\?\.length \?\? 0\) > 0/);
+    assert.match(functionBody(desk, 'readNewsDesk'), /recheckUpPosts\(org, core\)/);
+  });
+  it('the public read is cached per club (tagged), its photos never are, and every club write forgets it (carry-in 8)', () => {
+    const server = readCode('lib/club-news-server.ts');
+    assert.match(functionBody(server, 'cachedNewsCore'), /unstable_cache\([^]*tags: \[clubNewsTag\(org\.id\)\]/);
+    assert.match(functionBody(server, 'readClubNews'), /cachedNewsCore\(org, today\)[^]*postPhotosShowing\(/);
+    assert.match(functionBody(server, 'forgetClubNews'), /revalidateTag\(clubNewsTag\(orgId\), \{ expire: 0 \}\)/);
+    for (const fn of ['saveClubPost', 'postWin', 'saveWin', 'skipWin', 'takeDeskPostDown', 'putDeskPostBack', 'deleteDeskPost', 'saveDeskSettings']) {
+      assert.match(functionBody(desk, fn), /forgetClubNews\(org\.id\)/, fn);
+    }
+    // The club's own screens read uncached: a write shows at once.
+    assert.doesNotMatch(desk, /cachedNewsCore|readClubNews\(/);
+  });
+  it('only an owner or admin saves the switches (N16)', () => {
+    assert.match(readCode('app/api/admin/news/route.ts'), /case 'settings':\s*if \(!records\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/);
   });
 });

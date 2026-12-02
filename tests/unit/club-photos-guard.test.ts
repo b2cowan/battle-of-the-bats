@@ -452,7 +452,8 @@ describe('the club’s side (Session 3E)', () => {
     const club = readCode('lib/club-photos-club.ts');
     assert.match(club, /const chooseAgainOpen = [\s\S]{0,200}state === 'kept' && !!pl && !isLive\(pl\) && !\(pl\.taken_down_at && pl\.taken_down_source === 'platform'\);/);
     // The window offers it and the action refuses it by the one answer.
-    assert.match(club, /const chooseAgain = !told && chooseAgainOpen\(photo\.state, pl\);/);
+    // Stage 4 (4B): offered only while the window speaks of the photo's PAGE place, never a post's.
+    assert.match(club, /const chooseAgain = !told && pl\?\.place !== 'news' && chooseAgainOpen\(photo\.state, pl\);/);
     assert.match(functionBody(club, 'chooseClubPhotoAgain'), /return placeIfOpen\([\s\S]*?chooseAgainOpen\(photo\.state, pl\)\)/);
     assert.match(functionBody(club, 'placeIfOpen'), /if \(!open\([\s\S]*?\)\) return 'refused';[\s\S]*placeKeptPhoto\([\s\S]*placed === 'told' \|\| placed === 'past' \? 'refused'/);
     // A past season's team photo has no page: the one door refuses it (mig 573), and the window never offers it.
@@ -465,7 +466,8 @@ describe('the club’s side (Session 3E)', () => {
     assert.doesNotMatch(functionBody(club, 'placeKeptPhoto'), /p_staff/);
     assert.equal((club.match(/rpc\('photo_place'/g) ?? []).length, 1, 'one call of the one door in the club module');
     assert.match(functionBody(club, 'placeClubPhoto'), /return placeIfOpen\(orgId, photoId, userId, placeOpen\);/);
-    assert.match(club, /const place = !told && placeOpen\(photo, pl\);/);
+    // Stage 4 (4B): read from the photo's PAGE place, so a photo that is only in a post may still go on its team page.
+    assert.match(club, /const place = !told && placeOpen\(photo, page\);/);
   });
   it('3F: the pick puts a photo on the team page only once nobody ticked holds it back', () => {
     const win = readCode('components/admin/kit/club/photos/ClubPhotoWindows.tsx');

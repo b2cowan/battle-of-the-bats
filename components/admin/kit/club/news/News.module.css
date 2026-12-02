@@ -1,0 +1,63 @@
+/* Public site › News, the club's side (Club Website Stage 4, Session 4B; the Stage 4 drawing's tabs 6–8). The kit's own faces
+   (ClubKit, RepKit) carry the rest: this file holds only the post grid's columns, the photo tiles and the window's parts. */
+
+.intro { margin: 0 0 1rem; }
+.stack { display: flex; flex-direction: column; gap: 1.25rem; }
+
+/* The two tables' one column grid (Post · Posted 110 · By 160 · the door 44). */
+.grid { table-layout: fixed; width: 100%; }
+.colPosted { width: 110px; }
+.colBy { width: 160px; }
+.colGo { width: 44px; }
+.sub { display: block; font-size: var(--type-support); color: var(--text-tertiary); margin-top: 0.15rem; }
+.nowrap { white-space: nowrap; }
+.by { font-size: var(--type-support); color: var(--text-secondary); }
+
+/* The window */
+.form { display: flex; flex-direction: column; gap: 0.25rem; }
+.optional { font-weight: 400; color: var(--text-tertiary); }
+.error { font-size: var(--type-support); color: var(--danger-strong, var(--danger)); }
+.small { display: block; font-size: var(--type-support); color: var(--text-secondary); margin-top: 0.2rem; }
+.locked {
+  background: var(--home-paper, var(--surface-muted));
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  font-weight: 700;
+  margin: 0.3rem 0 0.25rem;
+}
+.addButton { align-self: flex-start; min-height: 44px; }
+.tickRow { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0.4rem 0 0.9rem; }
+.tickRow input { margin-top: 0.2rem; width: 18px; height: 18px; flex: none; }
+.rareDoor { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
+.danger { color: var(--danger-strong, var(--danger)); }
+
+/* Photos */
+.thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block; background: var(--surface-muted); }
+.strip { list-style: none; margin: 0.3rem 0 0.6rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 0.6rem; }
+.stripItem { position: relative; }
+.cap { display: block; font-size: var(--type-support); color: var(--text-secondary); margin-top: 0.25rem; }
+.remove {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px;
+  display: flex; align-items: flex-start; justify-content: flex-end; padding: 4px;
+  background: none; border: 0; cursor: pointer;
+}
+.remove svg { background: var(--surface); border-radius: 50%; padding: 2px; box-shadow: 0 0 0 1px var(--border-subtle); width: 20px; height: 20px; }
+
+/* Add from Photos */
+.pick { display: flex; flex-direction: column; gap: 1rem; }
+.pick > button { align-self: flex-start; min-height: 44px; }
+.band { display: flex; flex-direction: column; gap: 0.5rem; }
+.bandHead { display: flex; justify-content: space-between; gap: 1rem; margin: 0; font-size: var(--type-support); font-weight: 700; }
+.bandWhat { font-weight: 400; color: var(--text-secondary); }
+.pickGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0.6rem; }
+.pickTile { position: relative; display: block; cursor: pointer; }
+.pickTileOff { cursor: default; opacity: 0.6; }
+.pickTick { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; accent-color: var(--home-lime, var(--home-olive)); }
+
+/* Posts the site writes */
+.switches { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem; }
+.winRow { padding-bottom: 0.25rem; }
+.readOnly { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; margin: 0.75rem 0; }
+.readOnly dt { font-weight: 700; }
+.readOnly dd { margin: 0; color: var(--text-secondary); }

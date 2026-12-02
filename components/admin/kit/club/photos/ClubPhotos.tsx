@@ -146,7 +146,7 @@ function ToLookAt({ inbox, orgSlug, onLook, onPhoto, onUpload }: {
       {!empty && <p className={css.lede}>{W.lede}</p>}
       {inbox.notices.map(n => (
         <Callout key={n.requestId} tone="warn" role="status">
-          <b>{W.staffNoticeLead(n.place === 'banner' || !n.team ? W.noticeBanner : W.noticeTeamPhoto(n.team))}</b>
+          <b>{W.staffNoticeLead(n.place === 'news' ? W.noticeNewsPhoto(n.team) : n.place === 'banner' || !n.team ? W.noticeBanner : W.noticeTeamPhoto(n.team))}</b>
           {W.staffNoticeBody(day(n.deadline))}
           <span className={css.calloutSmall}>{W.staffNoticeMistake}</span>
         </Callout>
@@ -195,7 +195,7 @@ function ToLookAt({ inbox, orgSlug, onLook, onPhoto, onUpload }: {
 
 function shelfLineText(line: ClubShelfLine): string {
   switch (line.kind) {
-    case 'on_site': return line.place === 'banner' ? W.bannerSince(day(line.since)) : W.onTeamPageSince(day(line.since));
+    case 'on_site': return line.place === 'banner' ? W.bannerSince(day(line.since)) : line.place === 'news' ? W.inPostSince(day(line.since)) : W.onTeamPageSince(day(line.since));
     case 'held': return W.heldRowLine;
     case 'held_answer': return W.heldAnswerLine(line.name, dayWithYear(line.clears));
     case 'held_coach': return W.heldCoachLine(line.who ?? 'a coach', dayWithYear(line.clears));

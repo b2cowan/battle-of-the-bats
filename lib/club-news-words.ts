@@ -75,13 +75,14 @@ export const newsPhotoAlt = (headline: string): string => `Photo: ${headline}`;
 export const NEWS_CLUB_WORDS = {
   ready: 'Ready to post',
   readySub: 'Wins from your rep teams’ results in the last 14 days. Nothing shows until you post one.',
+  readySubAuto: 'Wins from the last 14 days that were played before you turned on “Post every win by itself”. Later wins post themselves.',
   onSite: 'On the site',
-  onSiteSub: 'Newest first. The newest three from the last 60 days also show on your home page.',
+  onSiteSub: 'Newest first. Your home page shows up to three rows from the last 60 days: the next coming event, if there is one, then your newest posts.',
   downAndDrafts: 'Drafts and taken down',
   writesItself: 'Posts the site writes',
-  writesItselfSub: 'Written from your results, tryouts and sign-ups in fixed words. They never name a player.',
+  writesItselfSub: 'The site writes each of these from your results, tryouts and sign-ups. The sentences are the same every time and never include a player’s name, number or stats.',
   holderReadOnly: 'An owner or admin turns these on or off. You can take down one post from its own window.',
-  intro: 'Posts families read on your site’s News page and home page. Don’t name players or point at one in a post.',
+  intro: 'Posts families read on your site’s News page and home page. Don’t name a player, or point at one, in a post.',
   write: 'Write a post',
   postWin: 'Post this win',
   skipWin: 'Skip this win',
@@ -108,7 +109,116 @@ export const NEWS_CLUB_WORDS = {
   spotsSub: 'Changes with every sign-up',
   tryoutsSub: 'Comes off when tryouts close',
   winLocked: 'From the game’s result. If the score changes, this changes with it; if it stops being a win, the post comes down.',
+  // The photo window's third place (w16) and its door (Session 4B; the hint is new, /marketing: the drawn hint names the game,
+  // which the pick does not know until the News page reads it).
+  newsChoiceHint: 'Opens Write a post with this photo. If it was sent from a win that’s waiting in Ready to post, it opens Post this win instead.',
+  putInPost: 'Put it in a News post',
+
+  // ── Session 4B: the windows' fields and states. Words the drawing names but does not draw are marked (new, /marketing).
+  headline: 'Headline',
+  optional: 'optional',
+  detailsPlaceholder: 'Anything families should know',
+  photos: 'Photos',
+  linkLabel: 'Link to your Instagram or Facebook post',
+  linkPlaceholder: 'Paste the post’s link',
+  winHeadlineLabel: 'Headline, written by the site',
+  addLine: 'Add a line',
+  ownLinePlaceholder: 'A line of your own, under the headline',
+  sentFromGameLabel: 'Photos sent from this game',
+  whatFamiliesSee: 'What families see',
+  canShow: 'Can show',
+  held: 'Held',
+  postedHint: 'To share it on your own social media pages, copy its link.',
+  linkCopied: 'Link copied.', // (new, /marketing)
+  close: 'Close',
+  cancel: 'Cancel',
+  save: 'Save',
+  on: 'On',
+  off: 'Off', // (new, /marketing: the drawing shows only "On")
+  winRowName: 'A rep team’s win',
+  winRowSub: 'Unless you tick the box below, a win waits in Ready to post for 14 days until someone posts it.',
+  winRowSubHolder: 'Waits in Ready to post.',
+  winRowSubOn: 'Wins from the day it was turned on post by themselves.', // (new, /marketing)
+  tryoutsRowName: 'Tryouts open',
+  tryoutsRowSub: 'A post while a rep team’s tryouts are open.',
+  spotsRowName: 'Spots left', // the drawing's switch says "Spots filled"; N8 and the notes say "Spots left" (said out loud, 4B)
+  spotsRowSub: 'A post when a house league division with a sign-up limit has 5 or fewer spots left, until sign-ups close.',
+  deleteHint: 'Delete asks once more, then removes the post for good. Its photos stay in Photos.',
+  // (new, /marketing) — named on the drawing, not drawn:
+  noTeam: 'No team',
+  pickEmpty: 'No photos kept yet. Upload photos, or choose some in Photos first.',
+  removePhoto: 'Remove this photo',
+  loading: 'Loading News…',
+  namesAPlayer: 'This post names a player.',
+  takenDownByClub: 'Taken down',
+  nameTakenDown: 'Taken down automatically: it has photos, and its words name a player on your roster.',
+  readyEmpty: 'No wins waiting. A rep team’s win waits here for 14 days.',
+  readyEmptyAuto: 'No wins waiting. Wins from the day you turned on “Post every win by itself” post themselves.',
+  onSiteEmpty: 'No posts on your site yet. Write one, or post a win when one is waiting in Ready to post.',
+  keepDraftBody: 'Nothing has been posted. A draft waits under Drafts and taken down until you post it.',
+  keepDraftYes: 'Keep it as a draft',
+  keepDraftNo: 'Don’t keep it',
+  deleteTitle: 'Delete this post?',
+  deleteBody: 'It’s removed for good. Its photos stay in Photos.',
+  deleteTold: 'A photo in this post is part of a parent’s request to FieldLogicHQ, so the post can’t be deleted yet. Nothing about the post has changed.',
+  photosWaitBody: 'The post goes up with the photos that can show. The others join it when everyone in them has said yes.',
+  photosStay: 'Photos in a post stay while the post is up.', // owner ruling 2026-12-01 (b), /legal's words
+  pickRefused: 'Can’t go in a post',
+  pickTold: 'A parent asked for it to come down',
+  nameInField: 'A player’s name is in here.',
+  notAWin: 'This game is no longer a win, so it can’t be posted.',
+  gone: 'This post changed since you opened it. Close this window and open it again.',
+  failed: 'That didn’t go through. Try again.',
+  loadFailed: 'News couldn’t load. Try again in a moment.',
+  photosFailed: 'Your photos couldn’t load. Try again in a moment.',
+  savedDraftToast: 'Saved as a draft.',
+  savedToast: 'Changes saved.',
+  takenDownToast: 'Taken down. You’ll find it under Drafts and taken down.',
+  putBackToast: 'Back on the site.',
+  backToReadyToast: 'Back in Ready to post.',
+  skippedToast: 'Skipped. You can put it back from Drafts and taken down until the game is 14 days old.',
+  deletedToast: 'Deleted.',
+  settingsSavedToast: 'Saved.',
+  winPostedToast: 'Posted. It’s on your site now.',
+  stillNotAWin: 'This game still isn’t a win, so the post can’t go back up.',
 } as const;
+
+/** "Add 2 photos" (w7's foot follows the selection). */
+export const addPhotosButton = (n: number): string => (n === 0 ? NEWS_CLUB_WORDS.addPhotos : `Add ${pluralize(n, 'photo')}`);
+/** "30 of 80". */
+export const headlineCount = (n: number, max: number): string => `${n} of ${max}`;
+/** A held photo's caption in Add from Photos: "Held: 3 haven't said yes". */
+export const pickWaits = (n: number): string => `Held: ${n} ${n === 1 ? 'hasn’t' : 'haven’t'} said yes`;
+/** (new, /marketing) Post this win: the photos from the game still to be looked at in Photos. */
+export const pickWaitingFromGame = (n: number): string =>
+  `${pluralize(n, 'more photo')} from this game ${n === 1 ? 'waits' : 'wait'} in Photos, under To look at.`;
+/** A post that is up: "On the site since Nov 28. Posted by Dana Whitfield. Changes show at once." */
+export const upSince = (date: string, by: string | null): string =>
+  `On the site since ${date}.${by ? ` Posted by ${by}.` : ''} Changes show at once.`;
+/** A post that is down (6i). */
+export const downSince = (date: string, by: string | null): string =>
+  `Taken down ${date}${by ? ` by ${by}` : ''}. Families can’t see it; its address says it is no longer on the site.`;
+/** (new, /marketing) A draft's window. */
+export const draftSince = (date: string, by: string | null): string =>
+  `A draft, last saved ${date}${by ? ` by ${by}` : ''}. Nothing shows until you post it.`;
+/** "Posted" (w17): the drawn body. */
+export const postedBody = (headline: string): string => `“${headline}” is on your site now, in News and on your home page.`;
+/** An automatic post's window (6j; the tryouts sentence is new, /marketing). */
+export const autoHint = (kind: 'tryouts' | 'spots'): string => (kind === 'spots'
+  ? 'Automatic. Written from this division’s sign-ups; the count changes with each one. It comes down by itself when sign-ups close.'
+  : 'Automatic. Written from this team’s tryouts. It comes down by itself when tryouts close.');
+export const autoTakeDownHint = (kind: 'tryouts' | 'spots'): string =>
+  `Takes down this post only. ${kind === 'spots' ? 'Other divisions keep theirs.' : 'Other teams keep theirs.'} To stop this kind of post, an owner or admin turns it off under Posts the site writes.`;
+
+/** The name check's refusal without naming anyone (/legal, Session 4B carry-in 6): a seat that can't read that roster. */
+export const NAME_REFUSED_ANON_REST =
+  'It names a player on your roster. A player’s name can’t go with a photo on your site, so a post with photos can’t carry one. Take the name out to post it.';
+/** Put it back, refused: the post is down and can't be edited, so the club is not told to "take the name out". */
+export const NAME_REFUSED_PUT_BACK =
+  'This post names a player on your roster, and it has photos. A player’s name can’t go with a photo on your site, so it can’t go back up.';
+export const NAME_REFUSED_ANON =
+  'This post names a player on your roster. A player’s name can’t go with a photo on your site, so a post with photos can’t carry one. Take the name out to post it.';
+export const NAME_ASK_ANON = 'This post names a player on your roster. A name on the open web can’t be taken back.';
 
 /** "In 2 News posts". */
 export const inNewsPosts = (n: number): string => `In ${pluralize(n, 'News post')}`;
@@ -131,9 +241,10 @@ export const NEWS_NAME_HINT =
 /** The win's own line hint. */
 export const NEWS_WIN_LINE_HINT = 'Don’t name a player or point at one (a number, “our goalie”).';
 
-/** N13, with photos: refused (/legal's words). */
-export const nameRefused = (name: string, team: string): string =>
-  `This post names a player. ${name} is on your ${team} roster. A player’s name can’t go with a photo on your site, so a post with photos can’t carry one. Take ${possessive(name)} name out to post it.`;
+/** N13, with photos: refused (/legal's words). The callout's bold first line is `NEWS_CLUB_WORDS.namesAPlayer`; this is the
+ *  rest, naming the player (only to a seat that can read that roster, Session 4B carry-in 6). */
+export const nameRefusedRest = (name: string, team: string): string =>
+  `${name} is on your ${team} roster. A player’s name can’t go with a photo on your site, so a post with photos can’t carry one. Take ${possessive(name)} name out to post it.`;
 /** N13, without photos: asked once. */
 export const NAME_ASK_TITLE = 'Post it with a player’s name?';
 export const nameAskBody = (name: string, team: string): string =>
@@ -142,7 +253,7 @@ export const NAME_ASK_BACK = 'Go back';
 export const NAME_ASK_POST = 'Post it anyway';
 
 /** N14: the plain refusal while a pasted link is wrong. */
-export const LINK_REFUSED = 'That link goes to a whole page, not one post. Open the post, tap Share, tap Copy link, then paste it here.';
+export const LINK_REFUSED = 'That doesn’t look like a link to one Instagram or Facebook post. Open the post, tap Share, tap Copy link, then paste it here.';
 /** The "our own post" tick: its words and their version (kept with the tick, the sender-tick pattern). */
 export const NEWS_OWN_POST_VERSION = 'own-post 2026-12-01';
 export const ownPostTick = (club: string): string => `This is ${possessive(club)} own post`;

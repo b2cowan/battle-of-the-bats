@@ -272,8 +272,10 @@ afterwards, never as a build step.
 ## Release order (for `/release`; no dates)
 
 1. The migration on production (4A), after Stage 3's migrations, before any code that reads it.
-2. Pass 1's code (the club's side). Clubs can write and keep posts; nothing public changes.
-3. Pass 2's code (the public places), with `/marketing`'s N21 line and the Tournament card's words in the same promote.
+2. **Pass 1's code (the club's side) and Pass 2's code (the public places) in ONE promote** (owner ruling 2026-12-01, Session
+   4B: Pass 1 alone would show clubs "On the site", "Posted" and a coach's "In a News post" for posts no family can see),
+   with `/marketing`'s N21 line and the Tournament card's words in the same promote.
+3. (Folded into 2.)
    No new policy version and no notice email (N22); no new switch (N20): photos in posts already sit behind
    `CLUB_PHOTOS_ENABLED`.
 

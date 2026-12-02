@@ -132,3 +132,46 @@ Read `docs/projects/active/CLUB_WEBSITE_STAGE4_DRAWINGS.html` (tabs 1 to 12 and 
 **Owner questions:**
 - Q-A: for a post with no photo that names a rostered player, warn-and-confirm (recommended) or nothing beyond the hint (as drawn)?
 - Q-B (N21): "No ads, no vendor news, ever, on your club's site" collides with the sponsor logos the club shows (Privacy `:245`) and the "Built on FieldLogicHQ" footer. Recommend /marketing scope it to FieldLogicHQ itself ("FieldLogicHQ doesn't put ads or its own news on your site") and drop "ever" until it is a Terms promise.
+
+## § Session 4A built, read against the MUSTs (2026-12-01, /legal; not legal advice)
+Read the built name check, words, photo reads and sweep change (commit `5bb75b149`, nothing public yet). **No MUST-FIX in what 4A built; five things 4B and 4C must carry.**
+
+**Fine as built.**
+- MUST 2 (the name check) is built and was widened in the 4A review: a possessive full name ("Maya Patel's goal") was missed and is now caught, with invisible characters, "Last, First" and one word of a long last name. A win's coach-typed opponent and place are re-checked at every read, so a roster that changes later still holds a win back (fails closed).
+- The hint is honest ("we can't catch a nickname or a first name alone"). The "own post" tick and "Players in it may have said no to photos here; check before you post it" are a note, not the attestation item 1 told us to drop. The link is https only, exact hosts, no call to Meta.
+- A post's photos ride Stage 3's one rule: a draft's photos are never served, our staff's take-off and a family's recorded No reach every post, a coach's take-off reaches the posts too. The nightly clear-out ignoring a draft keeps Privacy `:374-376` true (a draft is not a page) and only ever deletes sooner.
+
+**Carry to 4B (the club's screens).**
+1. **The refusal must not be a roster look-up.** "{Name} is on your {team} roster" (`nameRefused`, `nameAskBody`) tells whoever writes a post which names are on which roster. News writers are not necessarily roster readers. Name the player only to a seat that can already read that roster; otherwise say only "This post names a player on your roster."
+2. **Re-check at save for every typed field**, the win's own line included (the read re-checks only the coach's opponent and place), and name each typed field in the editor's hint.
+3. A post with photos is **re-checked at read** too, so a player added to the roster after posting is caught (cheap; fails closed).
+
+**Carry to 4C (before News is public).**
+4. **The "Post it anyway" door makes Data Terms `:38` and Privacy `:244` ("never show a player's name on a public page") reachable by a club's own words.** The ruled answer (Q4 A: the clarifying sentence waits for the next version made for another reason) was given before the door was built. It still holds legally (the words are the club's own, Terms `:75-77`), but it is the one published sentence a post can contradict word for word, so **the owner should decide before 4C whether the clarifying sentence rides a minor version first (no lead time, no fresh acceptance) or the door waits for it.** My recommendation: ship the sentence first; it costs a version and tells families more.
+5. The 4C build rules stand and are not yet built: no player photo in `og:image`, `twitter:image`, structured data, a feed, an email, a push or a calendar; no `next/image` or CDN copy; `noindex` and `no-store` on every post page and its photo route (add the post pages to the guard test); the take-down line under every post that shows a player; a one-step Unpublish; the editor note "A post is public. Search engines may keep a copy of the words."
+
+**The two owner questions (recommendations; neither is a legal gate).**
+- **A win from a team whose season is closed:** a win post holds a team, an opponent, a score and a day, the same facts the schedule shows, so the exposure is no different. **Recommend: follow the schedule's live-season rule.** The club's yes was to *show this team's games*; once the schedule stops showing them, the post is the only place the game still shows. It fails closed, and the window is small (the win must be within 14 days).
+- **A team photo in a post after its team is archived or its season closes:** the family's yes was recorded for that photo and still stands, the post is the record of its day, and the club, a family's No and our staff can each take it down. **Recommend: keep it while the post stands** (the 2026-12-01 reading, item 6). One honest consequence: a post on the site keeps its photos from the 12-month clock for as long as the post stands, so the club's own take-down or a family's No are the only exits. Say so in the post's window ("Photos in a post stay while the post is up") and leave an age-out to the owner.
+
+**Not opened:** Québec statute text, Ontario CPA s. 14 (unchanged from above). Lawyer's eye: unchanged from above; item 2 (whether a best-effort name check keeps a "never show" promise) is now sharper because of finding 4.
+
+## § Session 4B close, read against the MUSTs (2026-12-02, /legal; not legal advice)
+Read the club's side as built (the name check, `nameGate`, the read-time re-check, Put it back, the windows' words) against the MUSTs above and the 2026-12-01 policies. **No MUST-FIX left open; five answers, four small applied changes, two things carried to 4C, two owner questions.**
+
+**The five questions.**
+1. **Inactive and past-season rep players.** The match stays broad (a released child's name beside a photo is still a child's name: Privacy `:227`; fail closed). The refusal's *naming* is narrowed to what Photos' own roster pick shows (active and call-up, `photoRoster` in `lib/club-photo-answers.ts`): a released or past place now reads "This post names a player on your roster." to every seat. **Applied.**
+2. **House league existence for a seat that can't open house league.** Acceptable. The refusal confirms only a name the writer typed, shows no name or team, and the writer is an insider of the club. The guess-a-name probe tells them a child is on a sign-up list; the same seat can already see every rep roster by name through Photos. Recorded, not changed.
+3. **Matching gaps.** Two were gaps in a *full name*, which the hint says we check: letters Unicode leaves whole (ø, æ, ł, ß …) and an apostrophe name typed the other way ("O Brien" for "O'Brien"). **Both applied** (with tests). The rest are the hint's own admitted class and stay: a nickname, a first name alone, a name run together ("MaryJane"), a sign-up with no last name. The hint ("we can't catch a nickname or a first name alone") covers them honestly; do not widen it to promise full coverage.
+4. **Photo route and the name state.** Acceptable to ship. The harm the promise guards is a name *beside* a photo on a page; the page read hides such a post at once (within the minute at worst), and a photo's address is an unguessable id that nothing public links to once the post is hidden. Privacy `:412-414` ("no longer opens, even for someone who saved its address") is about the photo rule (a No, a take-down), which the route does consult. **Carried to 4C:** every public place (home, News page, post page, team card) must read posts only through the one read that applies the check, never straight from the table; a post hidden by the check must read as gone, not as a card with no photo.
+5. **"Take the name out to post it" on a down post.** It promised what the club can't do (a down post isn't editable; a win's line can't be deleted). **Applied:** Put it back's refusal now reads "…so it stays down." The root (a down post can't be edited) is an owner question below.
+
+**Also applied.** Put it back now checks the words **before** the post goes up (it used to bring the post and its photos up and take them down after); the old check stays as a backstop. A staff put-back of a photo into an up post now forgets the cached News at once (the cached name check had counted that post as photo-less). "They never name a player" (the automatic posts' line) now says what the design does: fixed words that carry no player's name, number or stats.
+
+**Still open from 4A (unchanged).** The "Post it anyway" door makes Data Terms `:38` and Privacy `:244` reachable by a club's own words. Recommendation stands: the clarifying sentence rides a minor version made before News goes public (no lead time, no fresh acceptance); the owner decides before 4C.
+
+**Owner questions.**
+- **Q-C. Should a post that is taken down be editable?** Today a down club post can only be put back, deleted or left; a down win's line can't be changed. When the name check is why it came down, the club has no way to fix it. Recommend: a down club post opens as a draft for editing (a small 4C or follow-up change). Not a legal gate.
+- **Q-D. The sentence on Ready to post** ("Nothing shows until you post one") and the empty line ("A rep team's win waits here for 14 days") read as false while "Post every win by itself" is on. `/marketing` this pass.
+
+**Not opened:** unchanged from above (Québec statute text, Ontario CPA s. 14, Meta's current terms). Lawyer's eye: item 2 above stays the sharpest (whether a best-effort name check keeps a "never show" promise).

@@ -792,12 +792,13 @@ export function familiesTabFor(pathname: string, base: string): FamiliesTabId | 
  * own only. A News and Photos holder without the editor has Photos alone (p2: "the banner, colours and home page stay with
  * owners and admins").
  */
-export type PublicSiteTabId = 'editor' | 'photos';
+export type PublicSiteTabId = 'editor' | 'news' | 'photos';
+/** ⚖ Stage 4 (Session 4B; w1, N16): News is the middle tab, for the same people as Photos (the "News and Photos" setting). */
 export function publicSiteTabs(base: string, opens: { editor: boolean; photos: boolean }): PlaceTab[] {
   const p = `${base}/public-site`;
   return [
     ...(opens.editor ? [{ id: 'editor', label: 'Site editor', href: p }] : []),
-    ...(opens.photos ? [{ id: 'photos', label: 'Photos', href: `${p}/photos` }] : []),
+    ...(opens.photos ? [{ id: 'news', label: 'News', href: `${p}/news` }, { id: 'photos', label: 'Photos', href: `${p}/photos` }] : []),
   ];
 }
 
@@ -1005,7 +1006,7 @@ export function clubPlaceAt(pathname: string, base: string, {
   if (pathname === `${base}/calendar`) return opensCalendar ? namedScreen('calendar', 'Calendar') : null;
   if (pathname === `${base}/notifications`) return namedScreen('notifications', 'Notifications');
   const site = `${base}/public-site`;
-  if (pathname === site || pathname === `${site}/photos`) {
+  if (pathname === site || pathname === `${site}/photos` || pathname === `${site}/news`) {
     // ⚖ Club Website Stage 3, Session 3E: Public site · Photos, a second tab the way Families has Duplicates. While photos are
     // off (or not this person's), the editor stays the named screen it was; a News and Photos holder without the editor gets
     // the Photos tab alone (one tab draws no row).

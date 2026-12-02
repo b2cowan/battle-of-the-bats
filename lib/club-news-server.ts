@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import { revalidateTag, unstable_cache } from 'next/cache';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { addCalendarDays, formatStoredDate, orgDayKey } from './timezone';
@@ -10,7 +11,7 @@ import { readComingUpEvents, type ComingUpEvent } from './club-event-public-serv
 import { getDivisionsForSeason, getLeagueSeasons } from './db';
 import { isPublicLeagueSeason } from './league-game-changes-server';
 import { takesSignups } from './league-registration-state';
-import { postPhotosShowing, type PostPhoto } from './club-photos-news';
+import { postPhotos, postPhotosShowing, type PostPhoto } from './club-photos-news';
 import {
   NEWS_READY_DAYS, cleanNewsLink, findRosteredName, inReadyWindow, newsWinFails, spotsFact, winPostsItself,
   type NewsCut, type NewsGameFacts, type NewsLinkNetwork, type NewsRosterName,
@@ -73,11 +74,13 @@ export async function saveNewsSettings(orgId: string, userId: string, next: Omit
 
 // ── The roster names the name check reads (rep AND house league; /legal MUST) ───────────────────────────────────────
 
-/** Every player the club has rostered: rep roster places (any season, any status) and house league sign-ups. Once per request. */
+/** Every player the club has rostered: rep roster places (any season, any status) and house league sign-ups, rep first (a
+ *  name on both is a rep match: any News writer can read a rep roster through Photos). Once per request. Never cached across
+ *  requests and never returned from a cached read: the names stay in this request. */
 export const newsRosterNames = cache(async (orgId: string): Promise<NewsRosterName[]> => {
   const [rep, league] = await Promise.all([
-    fetchAll<{ player_first_name: string; player_last_name: string | null; rep_teams: { name: string } | null }>((from, to) =>
-      supabaseAdmin.from('rep_roster_players').select('player_first_name, player_last_name, rep_teams(name)')
+    fetchAll<{ player_first_name: string; player_last_name: string | null; status: string | null; rep_teams: { name: string } | null }>((from, to) =>
+      supabaseAdmin.from('rep_roster_players').select('player_first_name, player_last_name, status, rep_teams(name)')
         .eq('org_id', orgId).order('id').range(from, to)),
     fetchAll<{ player_first_name: string; player_last_name: string | null; league_seasons: { name: string } | null }>((from, to) =>
       supabaseAdmin.from('league_registrations').select('player_first_name, player_last_name, league_seasons(name)')
@@ -86,8 +89,11 @@ export const newsRosterNames = cache(async (orgId: string): Promise<NewsRosterNa
   const seen = new Set<string>();
   const out: NewsRosterName[] = [];
   for (const r of [
-    ...rep.map(p => ({ first: p.player_first_name, last: p.player_last_name, team: p.rep_teams?.name ?? null })),
-    ...league.map(p => ({ first: p.player_first_name, last: p.player_last_name, team: p.league_seasons?.name ?? null })),
+    // A place Photos' pick shows (active or call-up) first, so a player who is on a roster now is the one a refusal can name.
+    ...rep.map(p => ({ first: p.player_first_name, last: p.player_last_name, team: p.rep_teams?.name ?? null, source: 'rep' as const,
+      readable: p.status === 'active' || p.status === 'callup' }))
+      .sort((a, b) => Number(b.readable) - Number(a.readable)),
+    ...league.map(p => ({ first: p.player_first_name, last: p.player_last_name, team: p.league_seasons?.name ?? null, source: 'league' as const })),
   ]) {
     const key = `${r.first}|${r.last ?? ''}`.toLowerCase();
     if (!r.first || seen.has(key)) continue;
@@ -122,22 +128,25 @@ export interface ReadyWin { eventId: string; teamId: string; day: string; headli
 
 export interface ClubNews { settings: NewsSettings; posts: NewsPost[]; comingUp: ComingUpEvent[]; ready: ReadyWin[] }
 
-type PostRow = {
+/** A news_posts row as the reads take it (the club's side reads who and when too). */
+export type NewsPostRow = {
   id: string; kind: 'club' | 'win' | 'tryouts' | 'spots'; state: 'draft' | 'on_site' | 'taken_down';
-  headline: string | null; details: string | null; own_line: string | null; link_url: string | null;
+  taken_down_reason: 'club' | 'skipped' | 'not_a_win' | 'not_public' | null;
+  headline: string | null; details: string | null; own_line: string | null; link_url: string | null; link_own_post_at: string | null;
   source_event_id: string | null; source_program_year_id: string | null; source_division_id: string | null;
-  first_seen_at: string; posted_at: string | null;
+  first_seen_at: string; created_by: string | null; created_at: string; posted_by: string | null; posted_at: string | null;
+  edited_by: string | null; edited_at: string | null; taken_down_by: string | null; taken_down_at: string | null;
 };
-const POST_COLUMNS = 'id, kind, state, headline, details, own_line, link_url, source_event_id, source_program_year_id, source_division_id, first_seen_at, posted_at';
+const POST_COLUMNS = 'id, kind, state, taken_down_reason, headline, details, own_line, link_url, link_own_post_at, source_event_id, source_program_year_id, source_division_id, first_seen_at, created_by, created_at, posted_by, posted_at, edited_by, edited_at, taken_down_by, taken_down_at';
 
-type GameRow = {
+export type NewsGameRow = {
   id: string; team_id: string; event_type: string; starts_at: string; opponent: string | null; location: string | null;
   team_score: number | null; opponent_score: number | null; result: string | null; status: string | null;
   is_scrimmage: boolean | null; source_tournament_game_id: string | null;
 };
 const GAME_COLUMNS = 'id, team_id, event_type, starts_at, opponent, location, team_score, opponent_score, result, status, is_scrimmage, source_tournament_game_id';
 
-const gameFacts = (g: GameRow): NewsGameFacts => ({
+const gameFacts = (g: NewsGameRow): NewsGameFacts => ({
   eventType: g.event_type, result: g.result, status: g.status, isScrimmage: g.is_scrimmage,
   sourceTournamentGameId: g.source_tournament_game_id, teamScore: g.team_score, opponentScore: g.opponent_score,
 });
@@ -149,15 +158,29 @@ async function latch(rows: Record<string, unknown>[], onConflict: string): Promi
   if (error) console.error('[club-news] a first-seen latch failed (the next read tries again):', error.message);
 }
 
+/** A post up now, composed, before its photos are asked (they are asked on every request, never cached) and with its door's
+ *  path inside the club's site (made an address by the caller). */
+export type NewsCorePost = Omit<NewsPost, 'photos' | 'door'> & { door: { path: string; text: string } | null };
+
 /**
- * The club's News now. `href` builds an address inside the club's site (its own host or /{slug}); `today` is the club's day.
- * Latches first-seen rows as it reads (an automatic post that posts itself, a tryout or a division filling seen for the first time).
+ * Everything the News reads share, as plain data (it may be cached): the switches, the posts up now, Coming up, Ready to post,
+ * every row of the club's posts (any state; the club's side lists drafts and taken-down ones), the games behind its wins and
+ * the team names. ⚠ No player's name is in it: the roster is read inside and used only to decide what may be said.
  */
-export async function readClubNews(
-  org: Organization,
-  today: string,
-  href: (path: string) => string,
-): Promise<ClubNews> {
+export interface NewsCore {
+  settings: NewsSettings; posts: NewsCorePost[]; comingUp: ComingUpEvent[]; ready: ReadyWin[];
+  rows: NewsPostRow[];
+  /** Each row's headline and line as composed now (any state); a row missing here can't be named (its fact is gone). */
+  titles: Record<string, { headline: string; line: string | null }>;
+  games: NewsGameRow[]; teamNames: Record<string, string>;
+}
+
+/**
+ * The club's News now, UNCACHED: the club's own screens read this (Session 4B: a write must show at once). `today` is the
+ * club's day. Latches first-seen rows as it reads (an automatic post that posts itself, a tryout or a division filling seen
+ * for the first time).
+ */
+export async function readNewsCore(org: Organization, today: string): Promise<NewsCore> {
   const settings = await readNewsSettings(org.id);
   // The earliest game day a win can still matter: Ready's 14 days, or the day "Post every win by itself" was turned on.
   const readyFrom = addCalendarDays(today, -(NEWS_READY_DAYS - 1));
@@ -167,7 +190,7 @@ export async function readClubNews(
   const [publicTeams, teams, recentWins, tryouts, spots, comingUp] = await Promise.all([
     publicRepTeamIds(org),
     fetchAll<{ id: string; name: string }>((from, to) => supabaseAdmin.from('rep_teams').select('id, name').eq('org_id', org.id).order('id').range(from, to)),
-    fetchAll<GameRow>((from, to) => supabaseAdmin.from('rep_team_events').select(GAME_COLUMNS)
+    fetchAll<NewsGameRow>((from, to) => supabaseAdmin.from('rep_team_events').select(GAME_COLUMNS)
       .eq('org_id', org.id).eq('result', 'win').in('event_type', ['league_game', 'tournament_game'])
       // A day's margin on the UTC instant; the club's day is decided below.
       .gte('starts_at', `${addCalendarDays(fromDay, -1)}T00:00:00Z`).order('id').range(from, to)),
@@ -178,19 +201,22 @@ export async function readClubNews(
   const teamName = new Map(teams.map(t => [t.id, t.name]));
 
   // Wins: which posted ones are true now, which post themselves, which wait in Ready.
-  const rowsBefore = await fetchAll<PostRow>((from, to) => supabaseAdmin.from('news_posts').select(POST_COLUMNS)
+  const rowsBefore = await fetchAll<NewsPostRow>((from, to) => supabaseAdmin.from('news_posts').select(POST_COLUMNS)
     .eq('org_id', org.id).order('id').range(from, to));
   const winRows = new Map(rowsBefore.filter(r => r.kind === 'win' && r.source_event_id).map(r => [r.source_event_id!, r]));
   const recentIds = new Set(recentWins.map(g => g.id));
   const postedGameIds = [...winRows.keys()].filter(id => !recentIds.has(id));
   const olderGames = postedGameIds.length
-    ? await fetchAllIn<GameRow>(postedGameIds, (ids, from, to) => supabaseAdmin.from('rep_team_events').select(GAME_COLUMNS)
+    ? await fetchAllIn<NewsGameRow>(postedGameIds, (ids, from, to) => supabaseAdmin.from('rep_team_events').select(GAME_COLUMNS)
       .eq('org_id', org.id).in('id', ids).order('id').range(from, to))
     : [];
   const games = new Map([...recentWins, ...olderGames].map(g => [g.id, g]));
-  const roster = games.size ? await newsRosterNames(org.id) : [];
+  // The roster is read at most once per read, however many of the checks below need it.
+  let rosterRead: ReturnType<typeof newsRosterNames> | null = null;
+  const rosterOnce = () => (rosterRead ??= newsRosterNames(org.id));
+  const roster = games.size ? await rosterOnce() : [];
   /** A win the site may say now: true, a typed opponent, and no rostered name in what the coach typed. */
-  const sayable = (g: GameRow): boolean => !newsWinFails(gameFacts(g), publicTeams.has(g.team_id))
+  const sayable = (g: NewsGameRow): boolean => !newsWinFails(gameFacts(g), publicTeams.has(g.team_id))
     && !!g.opponent?.trim() && !findRosteredName([g.opponent, g.location], roster);
 
   const ready: ReadyWin[] = [];
@@ -219,62 +245,153 @@ export async function readClubNews(
     latch(newTryouts.map(t => ({ org_id: org.id, kind: 'tryouts', state: 'on_site', source_program_year_id: t.seasonId, posted_at: new Date().toISOString() })), 'source_program_year_id'),
     latch(newSpots.map(s => ({ org_id: org.id, kind: 'spots', state: 'on_site', source_division_id: s.divisionId, posted_at: new Date().toISOString() })), 'source_division_id'),
   ]);
-  const rows = autoWins.length || newTryouts.length || newSpots.length
-    ? await fetchAll<PostRow>((from, to) => supabaseAdmin.from('news_posts').select(POST_COLUMNS)
-      .eq('org_id', org.id).eq('state', 'on_site').order('id').range(from, to))
-    : rowsBefore.filter(r => r.state === 'on_site');
+  const allRows = autoWins.length || newTryouts.length || newSpots.length
+    ? await fetchAll<NewsPostRow>((from, to) => supabaseAdmin.from('news_posts').select(POST_COLUMNS)
+      .eq('org_id', org.id).order('id').range(from, to))
+    : rowsBefore;
 
   // What is up now, composed.
   const tryoutBySeason = new Map(tryouts.map(t => [t.seasonId, t]));
   const spotsByDivision = new Map(spots.map(s => [s.divisionId, s]));
-  const draft: Array<Omit<NewsPost, 'photos'>> = [];
-  for (const r of rows) {
+  const draft: NewsCorePost[] = [];
+  // /legal (Session 4B carry-in 3): a post up WITH photos whose words name a rostered player never shows, read now (a player
+  // added to a roster after posting is caught). Fails closed; the club's side takes it down and says why.
+  const worded = allRows.filter(r => r.state === 'on_site' && (r.kind === 'club' || r.kind === 'win') && (r.headline || r.details || r.own_line));
+  const withPhotos = worded.length ? await postPhotos(org.id, worded.map(r => r.id)) : new Map<string, PostPhoto[]>();
+  const wordsRoster = withPhotos.size ? await rosterOnce() : [];
+  const namesAPlayer = (r: NewsPostRow): boolean => (withPhotos.get(r.id)?.length ?? 0) > 0
+    && !!findRosteredName([r.headline, r.details, r.own_line], wordsRoster);
+  // Every row's words the club's side names it by (a draft, a taken-down post): composed from the same facts.
+  const titles: Record<string, { headline: string; line: string | null }> = {};
+  const keep = (r: NewsPostRow, p: NewsCorePost, shows = true) => {
+    titles[r.id] = { headline: p.headline, line: p.line };
+    if (shows && r.state === 'on_site') draft.push(p);
+  };
+  for (const r of allRows) {
     if (r.kind === 'club' && r.headline) {
       const link = r.link_url ? cleanNewsLink(r.link_url) : null;
-      draft.push({
+      keep(r, {
         key: r.id, id: r.id, kind: 'club', day: orgDayKey(r.posted_at ?? r.first_seen_at), teamIds: [], headline: r.headline,
         line: null, details: r.details, ownLine: null, door: null,
         link: link?.ok ? { url: link.url, network: link.network, text: NEWS_LINK_TEXT[link.network] } : null,
-      });
+      }, !namesAPlayer(r));
     } else if (r.kind === 'win' && r.source_event_id) {
       const g = games.get(r.source_event_id);
-      if (!g || !sayable(g)) continue;
-      draft.push({
-        key: r.id, id: r.id, kind: 'win', day: orgDayKey(g.starts_at), teamIds: [g.team_id], ...winWords(g, teamName),
+      if (!g || !g.opponent?.trim()) continue;
+      // A game that is no longer a win is named without its score on the club's side ("… beat Cedar Bluff"; the row says why).
+      const words = winWords(g, teamName, newsWinFails(gameFacts(g), true) !== 'not_a_win');
+      keep(r, {
+        key: r.id, id: r.id, kind: 'win', day: orgDayKey(g.starts_at), teamIds: [g.team_id], ...words,
         details: null, ownLine: r.own_line, link: null, door: null,
-      });
+      }, sayable(g) && !namesAPlayer(r));
     } else if (r.kind === 'tryouts' && r.source_program_year_id) {
       const t = tryoutBySeason.get(r.source_program_year_id);
       if (!t) continue; // closed, the switch off, or the team gone: the post is not up
-      draft.push({
+      keep(r, {
         key: r.id, id: r.id, kind: 'tryouts', day: orgDayKey(r.first_seen_at), teamIds: t.teamId ? [t.teamId] : [],
         tryoutTeamId: t.teamId, headline: tryoutsHeadline(t.team), line: tryoutsDaysLine(t.days), details: null, ownLine: null,
-        link: null, door: { href: href('/tryouts'), text: TRYOUTS_LINK },
+        link: null, door: { path: '/tryouts', text: TRYOUTS_LINK },
       });
     } else if (r.kind === 'spots' && r.source_division_id) {
       const s = spotsByDivision.get(r.source_division_id);
       if (!s) continue;
-      draft.push({
+      keep(r, {
         key: r.id, id: r.id, kind: 'spots', day: orgDayKey(r.first_seen_at), teamIds: [],
         headline: s.fact.kind === 'full' ? spotsFullHeadline(s.division) : spotsLeftHeadline(s.fact.left, s.division),
         line: spotsLine(s.season, s.closes), details: null, ownLine: null, link: null,
-        door: { href: href(`/league/${s.seasonSlug}/register`), text: spotsLink(s.division) },
+        door: { path: `/league/${s.seasonSlug}/register`, text: spotsLink(s.division) },
       });
     }
   }
-  const photos = await postPhotosShowing(org.id, draft.filter(p => p.kind === 'club' || p.kind === 'win').map(p => p.id));
-  const posts: NewsPost[] = draft.map(p => {
+  return { settings, posts: draft, comingUp, ready, rows: allRows, titles, games: [...games.values()], teamNames: Object.fromEntries(teamName) };
+}
+
+// ── The cache (Session 4B carry-in 8: before any public page reads News) ──────────────────────────────────────────────
+
+/** The one tag a club's cached News carries: every News write forgets it (`forgetClubNews`). */
+export const clubNewsTag = (orgId: string): string => `club-news:${orgId}`;
+/** How long a cached News read lives: a change made elsewhere (a corrected score, a roster) shows within this. */
+const NEWS_CACHE_SECONDS = 60;
+
+/**
+ * The same core, cached per club and day for a minute. Every News write from the club's side forgets it at once; what the
+ * database changes by itself (a score corrected, a schedule made private) shows within the minute. Photos are never cached:
+ * `readClubNews` asks the one photo rule on every request, so a No, a take-down or a post coming down hides its photos at once.
+ */
+async function cachedNewsCore(org: Organization, today: string): Promise<NewsCore> {
+  return unstable_cache(() => readNewsCore(org, today), ['club-news-core', org.id, today], {
+    tags: [clubNewsTag(org.id)], revalidate: NEWS_CACHE_SECONDS,
+  })();
+}
+
+/** Forget a club's cached News at once (a route handler's write: never stale-while-revalidate, a taken-down post must go). */
+export function forgetClubNews(orgId: string): void {
+  try {
+    revalidateTag(clubNewsTag(orgId), { expire: 0 });
+  } catch (err) {
+    // Outside a request (a script) there is no cache to forget; the minute's life still bounds it.
+    console.error('[club-news] the cached News could not be forgotten:', err instanceof Error ? err.message : err);
+  }
+}
+
+/**
+ * THE PUBLIC READ: the club's News now, for the home's part, the News page and a team page (Session 4C). The core is cached; a
+ * post's photos are asked fresh on every request (both halves of the one rule). `href` builds an address inside the club's
+ * site (its own host or /{slug}).
+ */
+export async function readClubNews(org: Organization, today: string, href: (path: string) => string): Promise<ClubNews> {
+  const core = await cachedNewsCore(org, today);
+  const photos = await postPhotosShowing(org.id, core.posts.filter(p => p.kind === 'club' || p.kind === 'win').map(p => p.id));
+  const posts: NewsPost[] = core.posts.map(p => {
     const shown = photos.get(p.id) ?? [];
     // N18: a post lists on a rep team's page for that team's win and for each team whose photo it SHOWS.
     const teamIds = [...new Set([...p.teamIds, ...shown.map(ph => ph.teamId).filter((t): t is string => !!t)])];
-    return { ...p, teamIds, photos: shown };
+    return { ...p, teamIds, photos: shown, door: p.door ? { href: href(p.door.path), text: p.door.text } : null };
   });
-  return { settings, posts, comingUp, ready };
+  return { settings: core.settings, posts, comingUp: core.comingUp, ready: core.ready };
 }
 
-function winWords(g: GameRow, teamName: ReadonlyMap<string, string>): { headline: string; line: string | null } {
+/**
+ * A few posts' names for the club's photo window ("In 2 News posts", w21): a club post's headline, a win's headline from its
+ * game now; `up` = on the site. A post whose game is gone is left out.
+ */
+export async function newsPostTitles(orgId: string, postIds: readonly string[]): Promise<Map<string, { title: string; up: boolean }>> {
+  const out = new Map<string, { title: string; up: boolean }>();
+  if (postIds.length === 0) return out;
+  const posts = await fetchAllIn<{ id: string; kind: NewsPostRow['kind']; state: NewsPostRow['state']; headline: string | null; source_event_id: string | null }>(
+    postIds, (ids, from, to) => supabaseAdmin.from('news_posts').select('id, kind, state, headline, source_event_id')
+      .eq('org_id', orgId).in('id', ids).order('id').range(from, to));
+  const gameIds = posts.flatMap(p => (p.kind === 'win' && p.source_event_id ? [p.source_event_id] : []));
+  const games = gameIds.length ? await fetchAllIn<NewsGameRow>(gameIds, (ids, from, to) => supabaseAdmin.from('rep_team_events')
+    .select(GAME_COLUMNS).eq('org_id', orgId).in('id', ids).order('id').range(from, to)) : [];
+  const teams = new Map<string, string>();
+  const teamIds = [...new Set(games.map(g => g.team_id))];
+  if (teamIds.length) {
+    const { data, error } = await supabaseAdmin.from('rep_teams').select('id, name').eq('org_id', orgId).in('id', teamIds);
+    if (error) throw error;
+    for (const t of data ?? []) teams.set(t.id as string, t.name as string);
+  }
+  const gameOf = new Map(games.map(g => [g.id, g]));
+  for (const p of posts) {
+    const g = p.source_event_id ? gameOf.get(p.source_event_id) : undefined;
+    const title = p.kind === 'club' ? p.headline
+      : g?.opponent?.trim() ? winWords(g, teams, newsWinFails(gameFacts(g), true) !== 'not_a_win').headline : null;
+    if (title) out.set(p.id, { title, up: p.state === 'on_site' });
+  }
+  return out;
+}
+
+/** The sidebar's and the News tab's count: wins waiting in Ready to post (cached, as the brief reads it on every page). */
+export async function readyWinCount(org: Organization, today: string): Promise<number> {
+  return (await cachedNewsCore(org, today)).ready.length;
+}
+
+function winWords(g: NewsGameRow, teamName: ReadonlyMap<string, string>, withScore = true): { headline: string; line: string | null } {
   return {
-    headline: winHeadline({ team: teamName.get(g.team_id) ?? 'Our team', opponent: g.opponent!.trim(), teamScore: g.team_score, opponentScore: g.opponent_score }),
+    headline: winHeadline({
+      team: teamName.get(g.team_id) ?? 'Our team', opponent: g.opponent!.trim(),
+      teamScore: withScore ? g.team_score : null, opponentScore: withScore ? g.opponent_score : null,
+    }),
     line: g.location?.trim() ? winPlaceLine(g.location.trim()) : null,
   };
 }

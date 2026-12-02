@@ -24,6 +24,7 @@ const ORIGIN_READ = /window\.location\.(origin|host)\b/;
 /** Files that hand out a link to a club's PUBLIC page. Each must contain `useClubPublicOrigin` (it may or may not still read the origin). */
 const CONVERTED: Record<string, string> = {
   'lib/use-club-public-origin.ts': 'the hook itself: falls back to the address the person is on',
+  'components/admin/kit/club/news/NewsWindows.tsx': 'Public site > News > Posted: Copy its link / View it, the post\'s own page (Stage 4)',
   'app/[orgSlug]/admin/rep-teams/teams/[teamId]/tryouts/page.tsx': 'Admin > Rep teams > a team > Tryouts: Copy link of the team\'s tryout page',
   'app/[orgSlug]/admin/tournaments/dashboard/DraftBoard.tsx': 'Admin > Tournaments > a draft > Activate: the Public link',
   'components/admin/tournament/AfterEventParts.tsx': 'Summary and the finished board: Copy champions link / Copy standings link',

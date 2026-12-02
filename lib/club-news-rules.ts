@@ -63,18 +63,28 @@ export function cleanNewsLink(raw: string): NewsLinkCheck {
 
 // ── The name check (N13; /legal MUST) ─────────────────────────────────────────────────────────────────────────────
 
-/** A rostered player as the check reads them: a rep roster place or a house league sign-up. */
-export interface NewsRosterName { first: string; last: string | null; team: string | null }
+/** A rostered player as the check reads them: a rep roster place or a house league sign-up (`source`: which, so a refusal
+ *  names the player only to a seat that can already read that roster — /legal, Session 4B carry-in 6). */
+export interface NewsRosterName {
+  first: string; last: string | null; team: string | null; source?: 'rep' | 'league';
+  /** A rep place that Photos' own roster pick shows (active or call-up). False for a released or past place: it still HOLDS a
+   *  post back, but a refusal does not name it (/legal, Session 4B close). */
+  readable?: boolean;
+}
 
 /** Lower case, accents and invisible characters off (a zero-width space inside a name must not hide it), a possessive "'s"
  *  at the end of a word dropped ("Maya Patel's goal" still holds "maya patel"; "Maya's" is never "Maya S."), any other
  *  apostrophe joins ("O'Brien" → "obrien"), every other run of anything but a letter or a digit splits:
  *  "Zoë O'Brien-Lee" → ["zoe", "obrien", "lee"]. */
-export function nameWords(text: string): string[] {
-  return text.normalize('NFD').replace(/[\p{M}\p{Cf}]+/gu, '').toLowerCase()
-    .replace(/['’ʼ]s(?![\p{L}\p{N}])/gu, '').replace(/['’ʼ]/g, '')
+export function nameWords(text: string, joinApostrophe = true): string[] {
+  return foldLetters(text.normalize('NFD').replace(/[\p{M}\p{Cf}]+/gu, '').toLowerCase())
+    .replace(/['’ʼ]s(?![\p{L}\p{N}])/gu, '').replace(/['’ʼ]/g, joinApostrophe ? '' : ' ')
     .split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }
+
+/** Letters that Unicode decomposition leaves whole (ø, æ, ł, ß …) folded to what a keyboard types, so "Soren" holds "Søren". */
+const LETTER_FOLDS: Record<string, string> = { 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ß': 'ss', 'ı': 'i' };
+const foldLetters = (s: string): string => s.replace(/[øæœłđðþßı]/g, ch => LETTER_FOLDS[ch] ?? ch);
 
 /** Does `words` hold `seq` as a run, word for word? */
 function holdsRun(words: readonly string[], seq: readonly string[]): boolean {
@@ -93,18 +103,22 @@ function holdsRun(words: readonly string[], seq: readonly string[]): boolean {
  * not matched — the hint says "we can't catch a nickname or a first name alone".
  */
 export function findRosteredName(texts: readonly (string | null | undefined)[], roster: readonly NewsRosterName[]): NewsRosterName | null {
-  const words = texts.filter((t): t is string => !!t && t.trim() !== '').map(nameWords);
-  if (words.length === 0) return null;
-  const present = new Set(words.flat());
-  for (const player of roster) {
-    const first = nameWords(player.first);
-    const last = nameWords(player.last ?? '');
-    if (first.length === 0 || last.length === 0 || !present.has(first[0])) continue;
-    // First and last name; first name and last initial; and for a last name of several words ("van der Berg", "Patel-Smith")
-    // the first name with any one of its words, and "Last, First". A false hit only holds a post back, so each is worth it.
-    const runs = [[...first, ...last], [...first, last[0][0]], [...last, ...first],
-      ...(last.length > 1 ? last.map(word => [...first, word]) : [])];
-    if (words.some(w => runs.some(run => holdsRun(w, run)))) return player;
+  const typed = texts.filter((t): t is string => !!t && t.trim() !== '');
+  if (typed.length === 0) return null;
+  // An apostrophe is read both ways ("O'Brien" is one word, "O Brien" is two): a name typed either way holds a name filed the other.
+  for (const join of [true, false]) {
+    const words = typed.map(t => nameWords(t, join));
+    const present = new Set(words.flat());
+    for (const player of roster) {
+      const first = nameWords(player.first, join);
+      const last = nameWords(player.last ?? '', join);
+      if (first.length === 0 || last.length === 0 || !present.has(first[0])) continue;
+      // First and last name; first name and last initial; and for a last name of several words ("van der Berg", "Patel-Smith")
+      // the first name with any one of its words, and "Last, First". A false hit only holds a post back, so each is worth it.
+      const runs = [[...first, ...last], [...first, last[0][0]], [...last, ...first],
+        ...(last.length > 1 ? last.map(word => [...first, word]) : [])];
+      if (words.some(w => runs.some(run => holdsRun(w, run)))) return player;
+    }
   }
   return null;
 }
@@ -173,21 +187,22 @@ export function newestFirst<T extends Pick<NewsCut, 'day' | 'key'>>(items: reado
   return [...items].sort((a, b) => (a.day === b.day ? a.key.localeCompare(b.key) : b.day.localeCompare(a.day)));
 }
 
-/** A coming event as the home's first row reads it. */
-export interface ComingUpCut { key: string; day: string }
+/** A coming event as the home's first row reads it: the events door's own `ComingUpEvent` fits it as it is. */
+export interface ComingUpCut { id: string; startsOn: string; cancelled: boolean }
 
 /**
- * N1, N2, N23: the home's News part. The soonest coming event first when there is one (and Open now does not already show it),
- * then the newest posts from the last 60 days, never a tryouts post for a team Open now shows; three rows at most. Empty =
- * the part is absent.
+ * N1, N2, N23: the home's News part. The soonest coming event first when there is one — never a cancelled one, one already
+ * under way (its first day before today), or one Open now already shows — then the newest posts from the last 60 days, never a
+ * tryouts post for a team Open now shows; three rows at most. Empty = the part is absent. (Coming up on the News page still
+ * lists a cancelled event until its day, N19; the home's one event row is "what's next", so it never offers one.)
  */
 export function homeNewsCut<P extends NewsCut, E extends ComingUpCut>(input: {
   posts: readonly P[]; comingUp: readonly E[]; today: string;
-  openNowTryoutTeamIds: ReadonlySet<string>; openNowEventKeys: ReadonlySet<string>;
+  openNowTryoutTeamIds: ReadonlySet<string>; openNowEventIds: ReadonlySet<string>;
 }): Array<{ kind: 'event'; event: E } | { kind: 'post'; post: P }> {
   const from = addCalendarDays(input.today, -(NEWS_HOME_DAYS - 1));
-  const soonest = [...input.comingUp].filter(e => !input.openNowEventKeys.has(e.key))
-    .sort((a, b) => (a.day === b.day ? a.key.localeCompare(b.key) : a.day.localeCompare(b.day)))[0];
+  const soonest = [...input.comingUp].filter(e => !e.cancelled && e.startsOn >= input.today && !input.openNowEventIds.has(e.id))
+    .sort((a, b) => (a.startsOn === b.startsOn ? a.id.localeCompare(b.id) : a.startsOn.localeCompare(b.startsOn)))[0];
   const posts = newestFirst(input.posts.filter(p => p.day >= from && p.day <= input.today
     && !(p.kind === 'tryouts' && p.tryoutTeamId && input.openNowTryoutTeamIds.has(p.tryoutTeamId))));
   const rows: Array<{ kind: 'event'; event: E } | { kind: 'post'; post: P }> = soonest ? [{ kind: 'event', event: soonest }] : [];

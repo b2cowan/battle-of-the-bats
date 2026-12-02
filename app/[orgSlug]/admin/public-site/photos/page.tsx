@@ -12,7 +12,7 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import LoadingState from '@/components/shared/LoadingState';
 import { markTabs, useClubPlaceAt } from '@/components/admin/AdminBarPlace';
 import { useClubBrief, useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
-import { WaitingCount } from '@/components/admin/kit/club/money/MoneyKit';
+import { siteTabMarks } from '@/components/admin/kit/club/site-tab-marks';
 import PlaceFrame from '@/components/admin/kit/club/PlaceFrame';
 import ClubPhotos from '@/components/admin/kit/club/photos/ClubPhotos';
 import { LoadFailed } from '@/components/admin/kit/club/RepKit';
@@ -24,7 +24,6 @@ export default function PublicSitePhotosPage() {
   const { brief, status, reload } = useClubBrief();
   const place = useClubPlaceAt();
   const opens = useSitePhotos();
-  const count = brief?.counts.clubPhotos ?? 0;
   // dot-join-ok: the browser tab's title, tab then place, as Families names its own
   usePageTitle(opens ? `${W.photosTab} · Public site` : null);
 
@@ -35,7 +34,7 @@ export default function PublicSitePhotosPage() {
 
   if (status === 'error' && !opens) return <LoadFailed title={W.loadFailed} onRetry={reload} />;
   if (!currentOrg || !opens || !place || place.key !== 'public-site') return <LoadingState label={W.photosLoading} />;
-  const tabs = markTabs(place.tabs, id => (id === 'photos' && count > 0 ? <WaitingCount n={count} /> : null));
+  const tabs = markTabs(place.tabs, siteTabMarks(brief));
   return (
     <PlaceFrame place={{ ...place, tabs }}>
       <ClubPhotos orgSlug={currentOrg.slug} />

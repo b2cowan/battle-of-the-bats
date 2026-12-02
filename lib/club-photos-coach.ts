@@ -15,6 +15,8 @@ import { tournamentReachesSeason } from './tournament-game-mirror';
 import { coachChipFor } from './club-photos-coach-chip';
 import { getActiveTeamMembership } from './coach-membership';
 import { addCalendarDays, orgDayKey, tournamentToday } from './timezone';
+import { postsUp } from './club-photos-news';
+import { fetchAllIn } from './supabase-paging';
 import { isUuid } from './utils';
 
 /**
@@ -57,6 +59,8 @@ export interface CoachPhoto {
   takenOffBy: string | null;
   /** False once the file is gone (removed). */
   hasFile: boolean;
+  /** In a News post that is up, as well as (or instead of) its team page (Stage 4, r2: "In a News post" under the chip). */
+  inPost: boolean;
 }
 
 export interface CoachPhotoGroup {
@@ -116,13 +120,19 @@ export async function teamPhotoList(orgId: string, teamId: string, programYearId
   // The photo's latest placement the club has not taken down: live, or taken off by a coach and waiting on the club.
   const placementOf = new Map<string, PlacementRow>();
   for (const p of (placeRows ?? []) as PlacementRow[]) if (!placementOf.has(p.photo_id)) placementOf.set(p.photo_id, p);
+  // A photo in a News post that is up (Session 4B carry-in 3): a post place carries no team, so it is read by the photos.
+  // A photo with no team-page place speaks of its post place (on the site, held, or taken off by a coach).
+  const posts = await teamPhotosInPostsUp(orgId, photos.filter(p => p.state === 'kept').map(p => p.id));
+  for (const [photoId, p] of posts) if (!placementOf.has(photoId)) placementOf.set(photoId, p);
 
   const live = photos
     .filter(p => p.state === 'kept' && placementOf.get(p.id) && !placementOf.get(p.id)!.taken_off_at)
-    .map(p => ({ photoId: p.id, place: placementOf.get(p.id)!.place }));
+    .map(p => ({ photoId: p.id, place: placementOf.get(p.id)!.place, teamPhoto: true }));
+  const inPostIds = [...posts.values()].filter(p => !p.taken_off_at).map(p => ({ photoId: p.photo_id, place: 'news' as const, teamPhoto: true }));
   const takenOffBy = [...new Set([...placementOf.values()].map(p => p.taken_off_by).filter((u): u is string => !!u))];
-  const [showing, names, tripDates] = await Promise.all([
+  const [showing, showingInPost, names, tripDates] = await Promise.all([
     photosShowingNow(orgId, live),
+    photosShowingNow(orgId, inPostIds),
     takenOffBy.length ? getOrgMemberDisplayNames(orgId, takenOffBy) : Promise.resolve({} as Record<string, string>),
     tournamentDates([...new Set(photos.map(p => p.tournament_registration_id).filter((r): r is string => !!r))]),
   ]);
@@ -155,6 +165,7 @@ export async function teamPhotoList(orgId: string, teamId: string, programYearId
       place: placement?.place ?? null,
       takenOffBy: placement?.taken_off_by ? (names[placement.taken_off_by] ?? null) : null,
       hasFile: p.state !== 'removed',
+      inPost: showingInPost.has(p.id),
     });
   }
   return { groups: [...groups.values()], onSite };
@@ -172,7 +183,34 @@ export async function teamPhotosOnSite(orgId: string, teamId: string, programYea
     .is('taken_off_at', null);
   if (error) throw error;
   const placed = (placeRows ?? []).map(r => ({ photoId: r.photo_id as string, place: r.place as PhotoPlace }));
-  return (await photosShowingNow(orgId, placed)).size;
+  // And the season's photos showing only in a News post (a post place carries no team: read by the photos).
+  const { data: kept, error: keptError } = await supabaseAdmin.from('photos').select('id').eq('org_id', orgId)
+    .eq('team_id', teamId).eq('program_year_id', programYearId).eq('state', 'kept').limit(PHOTOS_PER_CLUB);
+  if (keptError) throw keptError;
+  const posts = [...(await teamPhotosInPostsUp(orgId, (kept ?? []).map(p => p.id as string))).values()]
+    .filter(p => !p.taken_off_at).map(p => ({ photoId: p.photo_id, place: 'news' as const, teamPhoto: true }));
+  const [onPage, inPost] = await Promise.all([photosShowingNow(orgId, placed), photosShowingNow(orgId, posts)]);
+  return new Set([...onPage, ...inPost]).size;
+}
+
+/**
+ * Each photo's place in a News post that is up (mig 585): live, or taken off by a coach and waiting on the club; the latest
+ * per photo, preferring a live one. A draft's place is never read here (a draft shows nothing). Says nothing of why.
+ */
+async function teamPhotosInPostsUp(orgId: string, photoIds: readonly string[]): Promise<Map<string, PlacementRow>> {
+  const out = new Map<string, PlacementRow>();
+  if (photoIds.length === 0) return out;
+  const rows = await fetchAllIn<PlacementRow & { post_id: string }>(photoIds, (ids, from, to) => supabaseAdmin.from('photo_placements')
+    .select('photo_id, place, chosen_at, taken_off_at, taken_off_by, post_id').eq('org_id', orgId).eq('place', 'news')
+    .in('photo_id', ids).is('taken_down_at', null).order('id').range(from, to));
+  const postIds = [...new Set(rows.map(r => r.post_id))];
+  if (postIds.length === 0) return out;
+  const up = await postsUp(orgId, postIds);
+  for (const r of rows.filter(p => up.has(p.post_id)).sort((a, b) => b.chosen_at.localeCompare(a.chosen_at))) {
+    const had = out.get(r.photo_id);
+    if (!had || (had.taken_off_at && !r.taken_off_at)) out.set(r.photo_id, r);
+  }
+  return out;
 }
 
 // ── Where a send is filed ("From") ──────────────────────────────────────────────────────────────────────────────────
