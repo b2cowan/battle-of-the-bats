@@ -29587,7 +29587,9 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** a payment that arrives after its spots were gone (the database test); a refund the club makes in its own Stripe dashboard on an event payment, a reversed bank debit's notices, a card dispute (Session 4); the layout check (not run).
 
-**Calls RULED 2026-12-01 as recommended** (owner, opening Session 4): call 1 A (a failed bank debit's names and answers stay until the event's 90-day clean-up, as built); call 2 A (no club phone on the family's copy for now). The walk itself is not yet walked; Session 4 builds ahead of it at the owner's word.
+**Calls RULED 2026-12-01 as recommended** (owner, opening Session 4): call 1 A (a failed bank debit's names and answers stay until the event's 90-day clean-up, as built); call 2 A (no club phone on the family's copy for now). Session 4 built ahead of the walk at the owner's word.
+
+**✅ PASSED 2026-12-02, 36 of 36** (owner paste-back; A 4/4, B 10/10, C 4/4, D 7/7, E 5/5, F 6/6; no notes came back with it). Walk F (bank debit) ran on staging and cleared in test mode. The paste-back repeated both calls as **A, as recommended**, the same as ruled above. The "Left out" items stay unwalked.
 <!-- /§608 -->
 
 ## §609 · Club website · Stage 3 · An iPhone photo goes through on staging — **a coach sends a real iPhone (.heic) photo to the club from the team's Photos page on staging and it arrives, upright, in the club's To look at list; a file that only claims to be a photo is refused with words, never a crash**

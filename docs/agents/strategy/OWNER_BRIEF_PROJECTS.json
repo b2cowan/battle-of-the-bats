@@ -155,7 +155,7 @@
       "files": ["BOARD_READY_PLAN.md","BOARD_READY_PROMPTS_INDEX.md","BOARD_READY_PM_BRIEF.md","BOARD_READY_STAGE6_P3B_COMMIT_PLAN.md","BOARD_READY_STAGE6_P3B_PAYOUTS_BANK_CHECK_PLAN.md","BOARD_READY_STAGE6_P3B_PAYOUTS_BANK_CHECK_PM_BRIEF.md","BOARD_READY_STAGE6_FIXES_BUILD_PROMPT.md","BOARD_READY_STAGE5_P1_BUILD_PROMPT.md","BOARD_READY_STAGE5_P2_BUILD_PROMPT.md"], "ledger": ["Board Ready"],
       "goals": ["board"], "lane": "next", "order": 11, "phase": "Building",
       "stage": "Now: sign-up forms and sponsorships are live; free club events are on production since 1 Dec (job 298; walked §600); paid events steps 2 and 3 of 5 (held spots; card and bank debit) are built behind their own switch; refund wording per source is built → Next: refunds and receipts, opening paid events, team sign-ups, then people and documents, then camps and clinics.",
-      "next": "Your move: walk §610 (paid events 4A, committed c638da81d: refunds, cancel, Refund by hand) and its three calls; §608 still owed. Then 4B: withdraw, move, the receipt.",
+      "next": "§608 (paid events, card and bank debit) passed 36 of 36 on 2 Dec; §610 (4A: refunds, cancel, Refund by hand) passed 40 of 40. Next: 4B: withdraw, move, the receipt.",
       "remains": "Shipped 1 Dec (job 298): database changes, policy versions dated that day, team photos on. Owed: you press Send the notice (Records › Policy notice). Our fee record before any club connects payouts live; new payments terms before paid events open. Left: rest of paid events, team sign-ups, people and documents, camps, security questionnaire, roadmap republish, smaller held items.",
       "waitsOn": [], "finishesAfter": ["gst-hst","club-communications","roadmap"],
       "youOwe": [] },

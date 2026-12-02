@@ -2281,6 +2281,7 @@ phone on the family's copy.
 free events release included; (b) the four shared money functions and the two Stripe helpers above change on production with it, safe for
 every other flow; (c) the paid events switch stays closed; (d) Session 5 publishes the policy lines /legal listed (Privacy §5, §6, §9 after a
 clean production run of the hold release, §11; Payments Terms §2/§9, §4, §6 incl. the late refund and our returned fee).
+**Walk §608 PASSED 2026-12-02, 36 of 36** (owner paste-back; walks A–F, bank debit included; calls 1 and 2 both A, as ruled below).
 
 **Part 4 Session 4 opened 2026-12-01; three owner rulings** (owner: "build now, split into 4A and 4B, calls as recommended"):
 1. **Build now**, before walk §608 is walked; the rework risk is accepted (pre-customer).
