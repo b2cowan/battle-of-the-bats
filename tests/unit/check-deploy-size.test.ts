@@ -67,6 +67,9 @@ describe('measureDeploySize', () => {
     assert.equal(pieces['client lists (page_client-reference-manifest.js)'], 70);
     assert.equal(pieces['traced packages (node_modules)'], 200);
     assert.equal(pieces['traced repo files'], 30);
+    const folders = Object.fromEntries(r.folders);
+    assert.equal(folders['cache/'], 10, 'a file directly in cache/ counts under cache/');
+    assert.equal(folders['server/'], 100 + 70 + 50 + size('.next/server/app/a/page.js.nft.json') + size('.next/server/app/b/page.js.nft.json'));
   });
 
   it('refuses when there is no build to read (it never builds)', () => {

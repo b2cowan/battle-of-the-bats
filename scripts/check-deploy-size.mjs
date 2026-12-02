@@ -80,7 +80,7 @@ function tracedPackage(rel) {
 /**
  * Measures the deployed size of the build in `root`.
  * @returns {{ total: number, cap: number, spare: number, dotNext: number, traced: number, tracedMissing: number,
- *   publicBytes: number, pieces: [string, number][], packages: [string, number][] }}
+ *   publicBytes: number, pieces: [string, number][], packages: [string, number][], folders: [string, number][] }}
  */
 export function measureDeploySize(root) {
   const nextDir = path.join(root, '.next');
@@ -91,10 +91,14 @@ export function measureDeploySize(root) {
   const add = (map, k, n) => map.set(k, (map.get(k) || 0) + n);
   let dotNext = 0;
   const traceLists = [];
+  // By top-level entry, and one level into cache/: what is actually on the machine (calibration, plan §8).
+  const folders = new Map();
   for (const [file, size] of filesUnder(nextDir, EXCLUDED_TOP)) {
     dotNext += size;
     const rel = path.relative(nextDir, file).split(path.sep).join('/');
     add(pieces, nextPiece(rel), size);
+    const parts = rel.split('/');
+    add(folders, parts[0] === 'cache' && parts.length > 2 ? `cache/${parts[1]}` : parts.length > 1 ? `${parts[0]}/` : parts[0], size);
     if (rel.endsWith('.nft.json')) traceLists.push(file);
   }
 
@@ -134,7 +138,7 @@ export function measureDeploySize(root) {
   const byBytes = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]);
   return {
     total, cap: AMPLIFY_CAP_BYTES, spare: AMPLIFY_CAP_BYTES - total, dotNext, traced, tracedMissing, publicBytes,
-    pieces: byBytes(pieces), packages: byBytes(packages),
+    pieces: byBytes(pieces), packages: byBytes(packages), folders: byBytes(folders),
   };
 }
 
@@ -150,6 +154,9 @@ export function formatReading(r, { top = 8 } = {}) {
   ];
   if (r.packages.length) {
     lines.push(`  Top traced packages (MB): ${r.packages.slice(0, 5).map(([k, n]) => `${k} ${mb(n)}`).join(' · ')}`);
+  }
+  if (r.folders?.length) {
+    lines.push(`  .next by folder (MB): ${r.folders.slice(0, 12).map(([k, n]) => `${k} ${mb(n)}`).join(' · ')}`);
   }
   return lines.join('\n');
 }

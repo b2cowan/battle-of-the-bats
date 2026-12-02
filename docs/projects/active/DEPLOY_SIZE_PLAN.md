@@ -216,12 +216,19 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
   - Agrees with the planning session's trace measure on the same build (192.6 MB both ways, §8).
 - [x] `npm run check:deploy-size` (reads the last local production build; it never builds). `--root=<dir>` reads
   another checkout's build.
-- [ ] `amplify.yml`, after the `rm` lines (A2). Written 2026-12-02; ticked once the staging log shows the line:
+- [ ] `amplify.yml`, after the `rm` lines (A2). Committed 18873839f 2026-12-02; **its dev stop failed dev job 433**
+  (§8 "Calibration") and is held back: report-only on every branch since the next commit (owner 2026-12-02). Ticked
+  when the stop is back:
   - prints the reading on every build;
   - **on `dev`**, fails the build when less than **10 MB** would be left, the "hotfix reserve" that keeps `master`
-    from ever arriving at the limit;
+    from ever arriving at the limit. **Returns only after the method matches Amplify's own figures, in its own commit,
+    with the owner's yes;**
   - **on `master`**, report-only, since Amplify enforces the cap there itself.
   - Own commit; the message says what behaviour changes.
+- [ ] **Calibration (added 2026-12-02 after job 433):** read the per-folder breakdown in the next staging logs, decide
+  what Amplify actually packages (`.next/cache` evidently not; the ~148 MB of "other .next files" unknown), make the
+  script count exactly that, and check it against a figure Amplify itself reports (a refused build's byte count, or
+  a known margin).
 - [x] `.claude/commands/release.md` §1d-0 step 7: the summary quotes the staging build's reading. The release gate
   gains no build step (§9).
 - [x] Signed-in crawl promoted from a probe to `scripts/smoke-signed-in.mjs` (`npm run smoke:signed-in`; dev DB only,
@@ -351,7 +358,15 @@ hosting. *No recommendation until the readings exist.*
 | Build | Deployed | Spare | Notes |
 |---|---:|---:|---|
 | dev 754f0fb6f + Stage 1, local (`C:\tmp\deploy-size`) | **192.6 MB** (192,637,080 bytes) | **38.0** | `check:deploy-size --root`; lists 24.0 · traces 29.7 · routes 24.7 · server chunks 22.1 · pages 14.1 · browser 28.2 · traced pkgs 36.6 (sharp's Windows binary 20.0); the planning trace measure gives the same 192.6; largest screen list 80 of the app's 435 own components (18.4%), far under the 50% stop; 0 casing warnings |
-| same, staging (Amplify dev job) | _pending_ | | the in-build `Deployed size:` line; must be within 2 MB of the local figure |
+| 18873839f, staging (Amplify dev job 433) | **3,055.1 MB as read (wrong)** | — | build and the correction's assertions passed (client lists 25.5 MB on Linux); the reading counted `.next/cache` 2,652.5 MB, "other .next files" 147.6, trace lists 74.6 (vs 29.7 local: Amplify's longer folder path), traced packages 54.2 (`next` 27.9, sharp's Linux libvips 18.9); the dev stop failed the job |
+
+**Calibration (job 433, 2026-12-02).** The local method (§3.1) matched job 430's refused figure within 0.1%, and on
+Amplify's own machine it is off by ~2.8 GB, so that match was the offsetting errors §3.1's caveat warned about.
+What is known: Amplify restores `.next/cache` between builds (`cache.paths`), it reached 2.65 GB, and job 432 deployed
+with it present, so Amplify does not package it whole. What is not known: the 147.6 MB of top-level `.next` files that
+do not exist locally, and whether Amplify counts trace lists and traced packages as the method does. The reading now
+prints `.next` by folder; the next staging logs supply the facts, and the stop returns only when the method agrees with
+a figure Amplify itself reports.
 
 **Local §5 ladder on that build (`next start` :3100, dev env):**
 
