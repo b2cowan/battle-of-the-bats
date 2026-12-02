@@ -2,10 +2,13 @@
 
 > **Status:** In flight (trued up 2026-11-16). Every owner question in §7 is ruled. **Built, walked and in release
 > `release/2026-11-15`:** the third access sweep's fixes A–E, two-step sign-in (four parts), friend requests (three
-> parts). **Committed, not yet in a release tag:** deleting a club removes its files (`45c134bea` 2026-11-15).
+> parts). Deleting a club removes its files (`45c134bea` 2026-11-15, on prod 2026-11-27, job 296).
 > **Done since:** the legal pages, published as version 2026-11-17 (GST/HST 6.7); backups written down and a restore
 > rehearsed (2026-11-18). **Not started:** the board pack (0c) and Stages 2–7 (none drawn). Where each step stands: the State column in §7b. Deployment state has one home, the release-history
 > record; this plan cites commits and release tags only.
+> **Production:** Stage 5 club Events (Parts 1 to 3, opening by date; paid events, Part 4, stay off behind their own switch),
+> refund wording per source and the Stage 6 sponsorships work with migrations 556 to 583 on prod 2026-12-01 (`15eee28dc`,
+> job 298); dated entries below that say "before the promote" or "held" were written before it.
 > **Created:** 2026-11-10
 > **Branch:** dev
 > **PM brief:** `BOARD_READY_PM_BRIEF.md`

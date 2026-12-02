@@ -1,6 +1,6 @@
 # Installed app: no copies of private pages or files — Implementation Plan
 
-> **Status:** Built and reviewed on dev 2026-11-30 (owner: "A, build it now").
+> **Status:** Built and reviewed on dev 2026-11-30 (owner: "A, build it now"); on prod 2026-12-01 (`2b23de380`, in job 298), before club photos were switched on.
 > **Branch:** dev
 > **Origin:** `docs/agents/legal/BOARD_READY_STAGE5_P3_S3B_BUILD_RECHECK.md`, owner question 2.
 > **PM brief:** [INSTALLED_APP_PRIVATE_COPIES_PM_BRIEF.md](INSTALLED_APP_PRIVATE_COPIES_PM_BRIEF.md)
@@ -59,7 +59,7 @@ Row 5 is the same gap, found by the review during the build, and is fixed with i
 
 ## Dependencies
 
-- Must be on production **before club photos are switched on** for real clubs.
+- Was to be on production **before club photos are switched on** for real clubs: both went live 2026-12-01 in job 298.
 - No migration, no wording change, no help-doc change.
 
 ## What changes for people using it

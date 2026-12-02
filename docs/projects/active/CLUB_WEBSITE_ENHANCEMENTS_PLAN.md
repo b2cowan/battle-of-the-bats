@@ -5,7 +5,7 @@
 > **Branch:** dev
 > **Production:** Stages 1 and 2 and Track P on prod 2026-11-27 (`fd6d17f7e`, job 296), with their migrations; dated
 > entries below that say production waits for the release were written before it. The location fix (`9e751cbcb`) and
-> Stage 3 are not in that release.
+> Stage 3 (club photos, switched on) on prod 2026-12-01 (`15eee28dc`, job 298), with migrations up to 583.
 > **PM brief:** [CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md](CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md)
 > **Nothing is built. Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25, and A12 the middle path after `/legal`;
 > C8 softened).

@@ -1,13 +1,23 @@
 # Owner QA Ledger — unverified LIVE behaviour, ordered by what it costs if it's wrong
 
+> # 2026-12-01 PROMOTE — §582 TO §608 WALK LIVE BEHAVIOUR
+>
+> Production HEAD `15eee28dc`, Amplify job 298 (SUCCEED 2026-12-01 19:26 Toronto), 166 commits since `fd6d17f7e`. Every
+> migration up to 583 is on production (556–583 applied 2026-12-01, 571 the nightly club photo clear-out included).
+> Where §582–§608 say "built on dev", "dev only", "on dev", "held on production" or that a database change goes to
+> production "before the promote", read **on production 2026-12-01** (club events open by date; paid events stay off
+> behind their own switch; club photos are switched on; policy versions dated 2026-12-01). Fixtures, sign-ins and probes
+> named there are still dev ones. **Still owed:** the owner presses Records › Policy notice "Send the notice"; §609
+> (iPhone photo on staging); the first nightly photo clear-out checked after 09:13 UTC 2026-12-02.
+
 > # 2026-11-27 PROMOTE — §564 to §581 WALK LIVE BEHAVIOUR
 >
 > Production HEAD `fd6d17f7e`, job 296, tag `release/2026-11-27`. Where §564–§581 say "built on dev", "not committed",
 > "dev only", "not on staging yet" or that a database change is on dev only, read **on production 2026-11-27**
 > (migrations 530–555 as listed in `MANUAL_PROD_STEPS.json`, and 538). Fixtures, sign-ins and probes named there are
-> still dev ones. **Not in that release:** club events (migration 556), the club picture location fix (`9e751cbcb`),
-> the public tournament sponsors, club schedules Stage 3, the regenerate keep (`b8c632860`) and scheduling end to end
-> (§582 on), and anything committed after the release.
+> still dev ones. **Not in that release** (all shipped 2026-12-01, see the banner above): club events (migration 556), the club picture
+> location fix (`9e751cbcb`), the public tournament sponsors, club schedules Stage 3, the regenerate keep (`b8c632860`)
+> and scheduling end to end (§582 on).
 
 > # ✅ 2026-10-19 — EVERY WALK WRITTEN BEFORE SEPTEMBER IS CLOSED, NOT WALKED
 >
@@ -29146,7 +29156,7 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 ## §583 · Board Ready Stage 5 · Part 1 · The club's Events place — **Events sits in Programs after House league (a More sheet row on a phone, never a bar tab); Add an event asks before it saves, offers Banquet, AGM and Other, and lands on the event's page with "Event added."; a start time or All day is required and an end before the start is refused in the ruled words; several days are a first and a later last day with one time; the registrar adds a venue from the Where list; the pencil opens the event already editing and each change saves; past events fold into a Past events shelf; Delete asks and the list says "Event deleted."; the treasurer is refused until given Events, and a Tournament plan has no Events**
 <!-- §583 -->
-**Walk published 2026-11-27.** [Interactive walk](https://claude.ai/artifact/WM3HxTd9xb7BKz3CtLjyfq) (walks A–G, 42 steps; one owner call) · [repository HTML](BOARD_READY_STAGE5_P1_WALK.html). Migration 556 (`club_events`) applied to dev 2026-11-27; production step in `MANUAL_PROD_STEPS.json` (before the promote that carries this code). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 1 BUILT on dev 2026-11-27". Drawing: `BOARD_READY_STAGE5_P1_DRAWINGS.html` (asks 1–14 ruled 2026-11-27, all A). **Held on production and staging** (`lib/events-open.ts`) until Part 3.
+**Walk published 2026-11-27.** [Interactive walk](https://claude.ai/artifact/WM3HxTd9xb7BKz3CtLjyfq) (walks A–G, 42 steps; one owner call) · [repository HTML](BOARD_READY_STAGE5_P1_WALK.html). Migration 556 (`club_events`) applied to dev 2026-11-27; applied to production 2026-12-01 (job 298 release). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 1 BUILT on dev 2026-11-27". Drawing: `BOARD_READY_STAGE5_P1_DRAWINGS.html` (asks 1–14 ruled 2026-11-27, all A). **Opens by date** (`lib/events-open.ts`), on production since 2026-12-01 (job 298).
 
 **Where:** this computer, `http://localhost:3000` (dev data). **Sign in** (all `UATPassword2026!`): `uat-club-owner@uat-rep-club.local`, `uat-club-registrar@uat-rep-club.local`, `uat-club-league-admin@uat-rep-club.local`, `uat-club-treasurer@uat-rep-club.local` (UAT Rep Club, Club plan); `uat-owner@uat-test-org.local` (UAT Test Org, Tournament plan).
 
@@ -29223,7 +29233,7 @@ Committed 2026-11-26, ahead of the walk (owner: "simplify and commit"): `d3d1bcc
 
 ## §588 · Scheduling end to end · Stage 3 · Generate games asks the real questions — **Generate games asks how many games each team plays (only the numbers the time holds, even ones with an odd number of teams, Another number), the first week and at most how many a week, says what a bigger choice would need and why; it shows three drafts that differ, each scored out of 100 with ticked and amber lines and read By team, By week or Who plays whom, with Three more drafts; Save writes the draft chosen into the division's draft and sets its plan; Generate the rest moves postponed games, makes up cancelled ones and adds new match-ups into open game slots, and on a published division its games wait in Changes to send; Start over removes a draft division's games (saying how many have scores), never its practices, teams or game time, and is absent once published; a reader sees none of the three**
 <!-- §588 -->
-**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/GwBrSfYpFb6Rv1M86ThHHR) (walks A–E, 31 steps; no owner calls) · [repository HTML](SCHEDULING_END_TO_END_STAGE3_WALK.html). Database: mig 561 (two service-role functions, Start over and Generate the rest), applied to dev 2026-11-27 and re-applied 2026-11-28 after `/dba`; production before the promote that ships Stage 3 (`MANUAL_PROD_STEPS.json`). Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 3 (asks S3·1–S3·10, ruled 2026-11-27, all A). Drawing: `SCHEDULING_STAGE3_DRAWINGS.html`.
+**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/GwBrSfYpFb6Rv1M86ThHHR) (walks A–E, 31 steps; no owner calls) · [repository HTML](SCHEDULING_END_TO_END_STAGE3_WALK.html). Database: mig 561 (two service-role functions, Start over and Generate the rest), applied to dev 2026-11-27 and re-applied 2026-11-28 after `/dba`; applied to production 2026-12-01 (job 298). Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 3 (asks S3·1–S3·10, ruled 2026-11-27, all A). Drawing: `SCHEDULING_STAGE3_DRAWINGS.html`.
 
 **Where:** this computer, `http://localhost:3000` (dev data). **Sign in** (all `UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (runs the season) and `uat-club-registrar@uat-rep-club.local` (reads it), UAT Rep Club.
 
@@ -29239,7 +29249,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §589 · Board Ready Stage 5 · Part 2 · Session 2 · An event's field time, Cancel, and the calendar — **adding an event at a venue a schedule holds that day lists the day's slots: open ones can be ticked, House league's and a team's say who has them and can't be; the footer says what the event takes and the page lists its field time; while editing a tick saves at once and a new day lets the time go and says so; the schedule names the event as the slot's holder with no team colour, Give it to has Club events, and a slot an event let go reads "Open · was held by …"; Cancel asks, keeps the event listed and struck through and opens its time, Put it back brings the event without it; the calendar shows Club events with a white Add an event (a ＋ on a phone) and a read window that opens Events; the permit tags the time "Club events"; a Tournament plan sees none of it**
 <!-- §589 -->
-**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/YXNZM9Ce9DroBYPihnXz4e) (walks A–G, 45 boxes; 4 owner calls) · [repository HTML](BOARD_READY_STAGE5_P2_S2_WALK.html). Database change 562 is on dev (production: 556 then 562, before the promote). Committed 2026-11-28 (`8aa7cfc34`, `2b694590c`).
+**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/YXNZM9Ce9DroBYPihnXz4e) (walks A–G, 45 boxes; 4 owner calls) · [repository HTML](BOARD_READY_STAGE5_P2_S2_WALK.html). Database change 562 is applied to production 2026-12-01 (job 298 release). Committed 2026-11-28 (`8aa7cfc34`, `2b694590c`).
 
 **Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner) for walks A–E and G; `uat-club-registrar@uat-rep-club.local`, `uat-club-league-admin@uat-rep-club.local` and `uat-owner@uat-test-org.local` (no Events) in walk F.
 
@@ -29275,7 +29285,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §591 · Board Ready Stage 5 · Part 2 · Session 3 · Also on these schedules, and the club event on a team’s schedule — **the event window lists the event on house league seasons running that day and on rep teams (each pick greyed until its row is ticked, ticking sets All), the footer and the event page say where it is listed; a named rep team’s coaches read it as a read-only row in List, Week and Month with a sheet that changes nothing; a team it doesn’t name reads nothing; a house league coach whose division it names reads it on the team page; Cancel strikes the coach’s row; Close a place lists the event in Not changed here; a Tournament plan sees none of it**
 <!-- §591 -->
-**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/G15y2yxeuxCeRnoazQ7xqC) (walks A–G, 33 boxes; 3 owner calls) · [repository HTML](BOARD_READY_STAGE5_P2_S3_WALK.html). Database change 565 is on dev (production: 556, then 562, then 565, before the promote). Committed 2026-11-28 (`55c70436f`, `e18e77c47`).
+**Walk published 2026-11-28.** [Interactive walk](https://claude.ai/artifact/G15y2yxeuxCeRnoazQ7xqC) (walks A–G, 33 boxes; 3 owner calls) · [repository HTML](BOARD_READY_STAGE5_P2_S3_WALK.html). Database change 565 is applied to production 2026-12-01 (job 298 release). Committed 2026-11-28 (`55c70436f`, `e18e77c47`).
 
 **Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner), `uat-club-coach-13aaa@uat-rep-club.local` (13U AAA), `uat-club-coach-15aaa@uat-rep-club.local` (15U AAA), `uat-hl-coach-reds@uat-rep-club.local` (Reds, U9 Rookie, 2026 Fall House League), `uat-club-registrar@uat-rep-club.local`, `uat-owner@uat-test-org.local` (no Events).
 
@@ -29307,7 +29317,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §593 · Board Ready Stage 5 · Part 3 · Session 2 · The event's own page and the Club event row on the season's schedule — **every event shown to Everyone has a public page at /{club}/events/{name}-{year}, an address that never changes (a rename keeps it; Club staff, deleted or unknown addresses are the club site's page-not-found, identical); Events shows it as Public page with Copy link; Add an event asks who it's shown to and says the name is public; a cancelled event keeps its page under its notice; the link preview is the club's card with the event's name; the sitemap lists coming events; an Everyone event listed on a house league season is a "Club event" row on that season's public schedule, in published divisions only**
 <!-- §593 -->
-**Walk published 2026-11-29.** [Interactive walk](https://claude.ai/artifact/517fRdHMe1WaecTCTgRs2d) (walks A–F, 27 boxes; 2 owner calls) · [repository HTML](BOARD_READY_STAGE5_P3_S2_WALK.html). Database change 568 is on dev (production: 556, 562, 565, then 568, before the promote). Committed 2026-11-29 (`4b8d22c3c`). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 3 Session 2 built".
+**Walk published 2026-11-29.** [Interactive walk](https://claude.ai/artifact/517fRdHMe1WaecTCTgRs2d) (walks A–F, 27 boxes; 2 owner calls) · [repository HTML](BOARD_READY_STAGE5_P3_S2_WALK.html). Database change 568 is applied to production 2026-12-01 (job 298 release). Committed 2026-11-29 (`4b8d22c3c`). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 3 Session 2 built".
 
 **Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data), plus a private window for the signed-out visitor. **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (club owner), `uat-club-registrar@uat-rep-club.local` (registrar).
 
@@ -29387,7 +29397,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §598 · Scheduling end to end · Stage 5 · Moving a game — **a game's window lists its division's open game times under Where: straight away in Give it a new date, behind "See U10's open times" in the pencil's form and Add game, and by itself when a save is refused; times when both teams are free come first, a picked row fills the date, times and place, Put it back on and Schedule health's door land on the form with the list, and a booking made by hand no longer counts as open time**
 <!-- §598 -->
-**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/XpNyLDQ1ZAqG1jHwwTTsZd) (walks A–F, 35 steps; no owner calls in the walk) · [repository HTML](SCHEDULING_END_TO_END_STAGE5_WALK.html). **Database:** mig 570 (applied to dev 2026-11-29; production before the promote that ships Stage 5). Drawing: https://claude.ai/artifact/NoB2UkRFFmxuGJn5EuqTnA (asks S5·1–S5·5 ruled A 2026-11-29). Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 5.
+**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/XpNyLDQ1ZAqG1jHwwTTsZd) (walks A–F, 35 steps; no owner calls in the walk) · [repository HTML](SCHEDULING_END_TO_END_STAGE5_WALK.html). **Database:** mig 570 (applied to dev 2026-11-29; applied to production 2026-12-01, job 298). Drawing: https://claude.ai/artifact/NoB2UkRFFmxuGJn5EuqTnA (asks S5·1–S5·5 ruled A 2026-11-29). Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 5.
 
 **Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-league-admin@uat-rep-club.local` (league admin: held to game time, so meets the refusal), `uat-club-owner@uat-rep-club.local` (club owner, walk E).
 
@@ -29493,7 +29503,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §604 · Scheduling end to end · Stage 6 · Time of its own — **a season adds its own time at a place the club holds no permit for (a school field), a permitted place stays the club’s, a league admin places by hand by the same rule, and completing a season ends its own time**
 <!-- §604 -->
-**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/5LqfaHDA77wgB3skWhtfeq) (walks A–I, 50 steps; no owner calls in the walk) · [repository HTML](SCHEDULING_END_TO_END_STAGE6_WALK.html). **Database:** migs 575 and 577 (applied to dev 2026-11-30; production before the promote that ships Stage 6). Drawing: https://claude.ai/artifact/KSpdVGo2yvorHoCa3XsnjU (asks S6·1–S6·9 ruled A 2026-11-30; S6·10 at the build, S6·11 and S6·12 at `/review`, all A). Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 6.
+**Walk published 2026-11-30.** [Interactive walk](https://claude.ai/artifact/5LqfaHDA77wgB3skWhtfeq) (walks A–I, 50 steps; no owner calls in the walk) · [repository HTML](SCHEDULING_END_TO_END_STAGE6_WALK.html). **Database:** migs 575 and 577 (applied to dev 2026-11-30; applied to production 2026-12-01, job 298). Drawing: https://claude.ai/artifact/KSpdVGo2yvorHoCa3XsnjU (asks S6·1–S6·9 ruled A 2026-11-30; S6·10 at the build, S6·11 and S6·12 at `/review`, all A). Plan: `SCHEDULING_END_TO_END_PLAN.md` §5 Stage 6.
 
 **Where:** this computer, `http://localhost:3000/uat-rep-club` (dev data). **Sign in** (`UATPassword2026!`): `uat-club-league-admin@uat-rep-club.local` (league admin: walks A–F and I), `uat-club-owner@uat-rep-club.local` (club owner: walks G and H).
 
@@ -29542,7 +29552,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §607 · Board Ready · Refund wording per source — **a club keeps one refund policy and may write different words for tournaments, house league, sponsorships and club events; payers read the words for what they pay, open above the pay buttons; each online payment keeps them for its receipt and its dispute facts**
 <!-- §607 -->
-**Walk published 2026-12-01.** [Interactive walk](https://claude.ai/artifact/JNtFCLM87jt59hZ9HXoJmA) (walks A–E, 45 steps; two owner calls) · [repository HTML](BOARD_READY_REFUND_WORDING_WALK.html). Database change 580 is on dev (production before the release that carries the code, after 578). Drawing: https://claude.ai/artifact/Unshcw9wzmshfnRjcWpMgu (seven asks ruled as recommended 2026-11-30). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Refund wording per source BUILT".
+**Walk published 2026-12-01.** [Interactive walk](https://claude.ai/artifact/JNtFCLM87jt59hZ9HXoJmA) (walks A–E, 45 steps; two owner calls) · [repository HTML](BOARD_READY_REFUND_WORDING_WALK.html). Database change 580 is applied to production 2026-12-01 (job 298 release). Drawing: https://claude.ai/artifact/Unshcw9wzmshfnRjcWpMgu (seven asks ruled as recommended 2026-11-30). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Refund wording per source BUILT".
 
 **Where:** this computer, `http://localhost:3000` (dev data, Stripe test mode). **Sign in:** `owner@dev.local` and `j10-club-admin@dev.local` (`devpass123`, Dev Club Org: walks A, B, E); `uat-club-owner@uat-rep-club.local` (walks C, D) and `uat-owner@uat-test-org.local` (walk D), `UATPassword2026!`.
 
@@ -29559,7 +29569,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 ## §608 · Board Ready · Paid events by card or bank debit (Part 4 Session 3) — **at a club whose payouts are connected, a family pays when it signs up, one button per way to pay with its own total; the spots are held while it pays; a payment that arrives too late is refunded by us; the club sees Card, Bank debit, Clearing and "paying now"**
 <!-- §608 -->
-**Walk published 2026-12-01.** [Interactive walk](https://claude.ai/artifact/Tz8nPUiifrpGB6cFWaUuxv) (36 boxes) · [repository HTML](BOARD_READY_STAGE5_P4_S3_WALK.html) (walks A–F; two owner calls). Database change 581 is on dev (production before the release that carries the code, after 578 and 580). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 4 Session 3 BUILT".
+**Walk published 2026-12-01.** [Interactive walk](https://claude.ai/artifact/Tz8nPUiifrpGB6cFWaUuxv) (36 boxes) · [repository HTML](BOARD_READY_STAGE5_P4_S3_WALK.html) (walks A–F; two owner calls). Database change 581 is applied to production 2026-12-01 (job 298 release). Plan: `BOARD_READY_PLAN.md` §5 Stage 5, "Part 4 Session 3 BUILT".
 
 **Where:** this computer, `http://localhost:3000` (dev data, Stripe test mode). **Sign in:** `owner@dev.local` and `p3-treasurer@dev.local` (`devpass123`, Dev Club Org); `uat-club-owner@uat-rep-club.local` (`UATPassword2026!`, a club with no payouts connected); a signed-out family in a private window.
 

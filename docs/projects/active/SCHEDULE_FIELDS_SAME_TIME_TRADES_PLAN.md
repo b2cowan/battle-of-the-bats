@@ -4,7 +4,8 @@
 > **Created:** 2026-11-25 · **Branch:** dev · **PM brief:** [SCHEDULE_FIELDS_SAME_TIME_TRADES_PM_BRIEF.md](SCHEDULE_FIELDS_SAME_TIME_TRADES_PM_BRIEF.md)
 > **Production:** Stages 1 and 2, with migrations 541, 544, 545, 546, 552 and 553, on prod 2026-11-27 (`fd6d17f7e`, job 296);
 > notes below that say production is pending or waits for the promote were written before it. The regenerate keep
-> (`b8c632860`) and Stage 3 are not in that release.
+> (`b8c632860`), Stages 3 to 5 (teams at the same time, coach trades, gives) and their two money limits, with migrations up to
+> 583, on prod 2026-12-01 (`15eee28dc`, job 298).
 > **Build go given for Stage 1 only** (owner 2026-11-25, with its six rulings: "go ahead and build"). Every later stage is
 > drawn and ruled before it is built.
 

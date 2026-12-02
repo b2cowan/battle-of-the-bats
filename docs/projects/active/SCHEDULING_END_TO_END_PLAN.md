@@ -4,6 +4,8 @@
 [SCHEDULING_END_TO_END_WALK.html](SCHEDULING_END_TO_END_WALK.html), artifact
 https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G (round 2, after the /design check). PM brief:
 [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md). Status lives on the board (`scheduling-end-to-end`).
+**Production:** Stages 1 to 6 on prod 2026-12-01 (`15eee28dc`, job 298), with their migrations (570, 575, 577 among them);
+dated notes below that say production waits for the promote were written before it.
 
 ## 0. Why this exists
 
