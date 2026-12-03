@@ -64,7 +64,7 @@ const PLANS: Plan[] = [
       'Standings',
       'A public event site with live scores families can follow',
       'Venue management',
-      'Public news posts',
+      'Event announcements',
       'Basic team/contact email',
       'Default FieldLogicHQ styling',
       '3 staff / admin seats',

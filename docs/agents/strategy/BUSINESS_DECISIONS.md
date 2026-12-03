@@ -8,6 +8,39 @@
 
 ---
 
+### 2026-12-02 — The free Tournament plan's "Public news posts" line is renamed "Event announcements", so it is not read as club News (Decided; Club website Stage 4, walk §615 call 3)
+**Status:** **Decided** (owner, 2026-12-02, walk §615 call 3, "Send 'Event announcements' to /strategy"). A name change only.
+**Decision:**
+1. **The inclusion the free Tournament plan lists as "Public news posts" is named "Event announcements".** It is the same
+   thing as before: the tournament's own public news page on its event site. **Nothing is added or taken away, and no gate,
+   key, price, band, limit or SKU moves.** `lib/plan-config.ts` and `lib/plan-features.ts` do not change.
+2. **Club News (2026-12-01, N20) is a different inclusion** on League Plus and both Club bands. Once club News is public,
+   "news posts" on the free card reads as if the Tournament plan carries it; this ends that.
+3. **The combined line in the billing profile ("Public news posts and basic team email") takes the same word**, leaving the
+   rest of the line as it is.
+**Rationale:** the 2026-12-01 entry routed this name collision to `/marketing` "before News ships"; the owner has now chosen the
+word, so `/marketing` executes rather than chooses. **Watch, not a block:** "announcements" also names the free plan's
+email feature on the same card (the all-team announcement, capped 100 recipients a send; "Basic team/contact email"), so a
+reader could take "Event announcements" for email. `/marketing` should check the card reads cleanly with both and, if it does
+not, say so back to the owner; the choice of word stays the owner's.
+**Affects:** the free Tournament card (`components/PricingSection.tsx:67`), the billing page's plan profile
+(`lib/plan-billing-profile.ts:161`), the copy canon (`docs/agents/brand/PRICING_PAGE_COPY.md:778`), and the Facts doc's Club
+News bullet and checklist (updated today). Archived plans, drawings and the old review hub that quote the old words are history,
+not edited.
+**Handoff:**
+```
+HANDOFF → /marketing
+- Rename the free Tournament card's "Public news posts" to "Event announcements" in all three places above (the card's list, the
+  billing profile's combined line, the copy canon), and note the change in the canon's amendment log. Read the card once with
+  "Basic team/contact email" under it; flag back if the two "announcements"/email words blur.
+HANDOFF → /billing
+- Nothing: no gate, key, price or limit. Only confirm lib/plan-billing-profile.ts is a display list (it is read by the billing
+  page, not by a gate) and run tests/unit/plan-pricing-facts-agreement.test.ts after the edit.
+HANDOFF → /plan
+- Nothing.
+```
+**Supersedes:** nothing. Settles the name collision left open by "2026-12-01 — Club News rides the public site's plans…".
+
 ### 2026-12-01 — Club News rides the public site's plans with no new key and no limit on posts; the positioning line is ratified in a narrowed form: "FieldLogicHQ doesn't put ads or its own news on your site" (Decided; Club website Stage 4, asks N20 and N21)
 **Status:** **Decided** (owner, 2026-12-01, "Stage 4 asks: all as recommended": N20 and N21, each option A, within the 24 Stage 4
 rulings N1–N24). N21 ratifies the **Proposed** positioning line in "2026-10-19 — Marketing claims only what ships…" point 3, in

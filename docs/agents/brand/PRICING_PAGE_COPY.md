@@ -14,6 +14,14 @@
 > through {date}` and the `founding_*` emails are gone with the code. The three accounts that held the comp now carry ordinary
 > staff-given free time through September 30, 2027, and read as any free-time account does (the free-time words, not the Founding canon).
 
+> ### ⚠ AMENDMENT 2026-12-02 — the free Tournament card's "Public news posts" is now "Event announcements" (owner, `BUSINESS_DECISIONS.md` 2026-12-02, Decided)
+> A name only: the same public news page on the event's site, nothing added or removed. It ends the clash with club News
+> (League Plus and both Club plans). Live in the Tournament card's list and the billing page's plan list ("Event announcements and basic team email").
+> ⚠ **Watch (flagged to the owner, word kept as ruled):** the Tournament Plus card says "targeted announcements" (the email tool) and the free
+> card's next line is "Basic team/contact email", so "announcements" now names two different things within a few lines. The pricing page's compact list is
+> the same list (`PricingSection.tsx`), so no other surface repeats the old words (searched 2026-12-02: home page, `/for-tournament-organizers`,
+> `/pricing`, README: none).
+
 > ### ⚠ AMENDMENT 2026-11-19 — "free" comes off the coach MARKETING doors (`BUSINESS_DECISIONS.md` 2026-11-19, "'Coach a team' opens the PAID Premium Coaches Portal sign-up…", owner, Decided)
 > "Coach a team" opens the **paid Premium** sign-up (chooser card, Get started menu, coach demo button), and a coach gets the
 > free Basic Coaches Portal **by registering a team for a tournament**. So **no coach marketing surface says "free"**
@@ -775,7 +783,7 @@ Layout: four equal-width cards in a horizontal row. Club card is visually elevat
 - Score entry and results
 - Standings
 - Venue management
-- Public news posts
+- Event announcements *(was "Public news posts" — owner 2026-12-02, `BUSINESS_DECISIONS.md` "The free Tournament plan's 'Public news posts' line is renamed 'Event announcements'"; same inclusion. Club News is a different inclusion on League Plus and both Club plans.)*
 - Basic team/contact email
 - Default FieldLogicHQ styling
 - 3 staff / admin seats

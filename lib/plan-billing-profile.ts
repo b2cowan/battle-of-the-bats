@@ -158,7 +158,7 @@ const TOURNAMENT_BILLING = [
   'A public event site with live scores families can follow',
   'Venue management',
   'Default FieldLogicHQ public styling',
-  'Public news posts and basic team email',
+  'Event announcements and basic team email',
   `${PLAN_CONFIG.tournament.seatLimit} staff / admin seats · ${PLAN_CONFIG.tournament.tournamentLimit} tournament at a time`,
 ];
 

@@ -2982,6 +2982,14 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   - **Owner calls, all with a recommendation, none a gate:** the preview title; the News card's repeat of the parent's line; the Tournament card's words
     (`/strategy`); "until its day" for a cancelled multi-day event; whether a returning win is asked about a new roster name.
 
+- 2026-12-02 — **Stage 4 Session 4C close: walk §615 PASSED 49/49, the five calls ruled.** (1) Keep the headline as the post
+  page's title, tab and shared link (the owner's own pick over the recommended fixed title; `/legal` read it as lawful, so no
+  change). (2) The News card on a rep team's page drops its "Want a photo taken down?" line while the team photo's is on the page
+  (one condition in `app/[orgSlug]/teams/[teamSlug]/page.tsx`; a team with no photo, or no families' email, keeps the card's
+  line). (3) "Event announcements" for the free Tournament card's "Public news posts" goes to `/strategy` (three places, not
+  edited). (4) A cancelled multi-day event reads "Cancelled" until its last day, as built. (5) A returning automatic win is not
+  asked about a newly joined name, as built. Left to do: the `/strategy` word change; promote Pass 1 and 2 together.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.

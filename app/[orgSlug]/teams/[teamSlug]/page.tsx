@@ -195,13 +195,14 @@ export default async function TeamPublicPage({
     );
     if (part === 'news') return (
       // N18, tab 10: the newest three posts filed under this team (its wins, posts holding its photos), no pictures (N24),
-      // "All news" to the club's page; the parent's line under it while one of them shows a photo.
+      // "All news" to the club's page; the parent's line under it while one of them shows a photo, and only when the team
+      // photo's own line is not already on the page (owner 2026-12-02, walk §615 call 2: shown once, under the photo).
       <section key={part} className={`${kit.section} ${styles.news}`} aria-labelledby="team-news">
         <PublicSectionHead id="team-news" title={NW.tab} link={{ href: href('/news'), label: NW.allNews }} />
         <NewsRows label={NW.tab} rows={teamNews.map(p => ({
           key: p.id, href: href(`/news/${p.id}`), title: p.headline, sub: newsRowCaption(p.day, today, p.photos.length),
         }))} />
-        {teamNews.some(p => p.photos.length > 0) && <NewsTakeDownLine club={org.name} email={email} subject={NEWS_TAKE_DOWN_SUBJECT} />}
+        {!photoId && teamNews.some(p => p.photos.length > 0) && <NewsTakeDownLine club={org.name} email={email} subject={NEWS_TAKE_DOWN_SUBJECT} />}
       </section>
     );
     if (part === 'about') return (
