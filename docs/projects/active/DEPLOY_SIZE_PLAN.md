@@ -1,10 +1,10 @@
 # Shrink the deployed build — Implementation Plan
 
-> **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended). Stage 1 on staging 2026-12-02 (job 434, every check
-> passed). Stage 2 built and through the local ladder 2026-12-02 (not yet pushed): under the rule Amplify most likely
-> uses it takes the build from 209.3 to 189.9 MB, about 19.4 MB less (§8). The size reading is report-only and now
-> counts that rule, unconfirmed by a figure Amplify printed (owner chose not to force a refusal). Next: staging for
-> Stage 2 with its cold-start readings, §609 and the staging sweep. Prompt
+> **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended). Stage 1 on staging 2026-12-02 (job 434). Stage 2 on staging
+> 2026-12-03 (job 438): by the rule Amplify most likely uses, Amplify's own log reads **217.9 → 198.2 MB, 32.5 MB to
+> spare**; every check passed, the cold start is unchanged (§8). The reading counts that rule, unconfirmed by a figure
+> Amplify printed (owner chose not to force a refusal). Next: the owner's §609 and the staging sweep (one pass covers
+> both stages), then Stage 3. Prompt
 > [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md) (Stages 0–1 were
 > [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md))
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
@@ -234,15 +234,14 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
   - Agrees with the planning session's trace measure on the same build (192.6 MB both ways, §8).
 - [x] `npm run check:deploy-size` (reads the last local production build; it never builds). `--root=<dir>` reads
   another checkout's build.
-- [ ] `amplify.yml`, after the `rm` lines (A2). Committed 18873839f 2026-12-02; **its dev stop failed dev job 433**
-  (§8 "Calibration") and is held back: report-only on every branch since the next commit (owner 2026-12-02). Ticked
-  when the stop is back:
+- [x] `amplify.yml`, after the `rm` lines (A2). Committed 18873839f 2026-12-02; its dev stop failed dev job 433 and was
+  report-only on every branch until the reading counted what Amplify ships and Stage 2 had made room; **the stop returned
+  d23b9ac9b 2026-12-03 (owner yes)**, in its own commit:
   - prints the reading on every build;
   - **on `dev`**, fails the build when less than **10 MB** would be left, the "hotfix reserve" that keeps `master`
-    from ever arriving at the limit. **Returns only after the method matches Amplify's own figures, in its own commit,
-    with the owner's yes;**
+    from ever arriving at the limit (dev job 438 read 32.5 MB to spare, ~22 MB from firing);
   - **on `master`**, report-only, since Amplify enforces the cap there itself.
-  - Own commit; the message says what behaviour changes.
+  - The stale `.next/cache/webpack` clear went in db3223716 (owner yes 2026-12-02), also its own commit.
 - [ ] **Calibration (added 2026-12-02 after job 433; the rule was chosen from the docs and job 434, §3.1, but the refused-figure proof was not run, so this stays open):** read the per-folder breakdown in the next staging logs, decide
   what Amplify actually packages (`.next/cache` evidently not; the ~148 MB of "other .next files" unknown), make the
   script count exactly that, and check it against a figure Amplify itself reports (a refused build's byte count, or
@@ -290,9 +289,10 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
   - **Fails the build** if the server compiler has no `splitChunks` object to adjust.
   - **Setting:** `minSize: 0` (the simulated one) gave 1,606 server chunk files, the same as the simulation. That is not
     extreme, so the 2–5 KB fallback was not tried; the cold-start timing decides.
-- [ ] Cold-start timing on staging, before and after, for three screens and two API routes (first request after
-  deploy). Probe: `.probe/deploy-size/ds-cold.mjs`. The "before" is the Stage 1 deploy; "after" is Stage 2's own deploy.
-- [ ] §5 ladder: local rungs 1–3 passed 2026-12-02 (§8); staging rung 4, §609 and the sweep remain.
+- [x] Cold-start timing on staging, before and after, for three screens and two API routes (first request after
+  deploy), 2026-12-03: **no difference** (§8; a new instance takes ~10 s under both stages).
+- [ ] §5 ladder: local rungs 1–3 and staging rung 4 (job 438: size 198.2 MB, 32.5 MB to spare; every check; clean logs for
+  the hour) passed; §609 and the sweep remain.
 - Expected: **~173 MB, ~58 MB to spare.** The simulated setting was `minSize: 0` with both request caps unlimited,
   giving 1,606 server chunk files. A higher `minSize` (say 2–5 KB) trades a little size for fewer files if the
   cold-start timing asks for it.
@@ -458,10 +458,36 @@ module`, 0 `sharp`, 0 `heic`, 0 `ERROR` , and the same five at 0 for the full ho
   - **V6 list:** all PASS; the three share images **byte-identical** to the Stage 1 build's; rules PDF carries the logo;
     SVG through `/_next/image` 400; Excel template opens; calendar feed `text/calendar` (15 events); signed-out coach portal
     307.
-- **Cold start, "before" (staging, Stage 1 / job 434 code, 2026-12-03 03:24 UTC, `ds-cold.mjs`; first request, then the
-  same request again; ms):** coach screen 1,753 / 1,698 · club-admin screen 2,063 / 898 · public page 979 / 859 · Excel
-  template API 1,096 / 923 · calendar-link API 1,149 / 1,269. Single readings are noisy; the "after" and the repeats are
-  recorded below once Stage 2 is on staging.
+- **On Amplify's own machine (the reading in the build log):**
+
+  | Job | Commit | Rule reading | Spare | Notes |
+  |---|---|---:|---:|---|
+  | 437 | b7cdb3eb1 (Stage 1, new reading, stale cache cleared) | **217.9 MB** | **12.8** | standalone 184.2 · static 31.3 · public 2.4; **no links leave `standalone/`** on Linux, so the Windows quirk above is local only; the local rule had predicted 217.8 |
+  | 438 | 0e81e8aff (Stage 2) | **198.2 MB** | **32.5** | standalone 164.5; **−19.7 MB** on Amplify's own machine, the local figure was −19.4 |
+
+  The `rm -rf .next/cache/webpack` step ran in job 437 (the stale 2.65 GB cache is no longer saved). The refused-build proof
+  of the rule was not run (owner, 2026-12-02), so these are readings of the likeliest rule, not Amplify's own byte count.
+- **Staging §5 on job 438 (`dev.fieldlogichq.ca`):** 16 public URLs (200, 307 or 404 as before); signed-in crawl 37 + 97 +
+  35 screens, 0 failures; V6 list all PASS, share images byte-identical; compute logs 04:08–05:10 UTC: 0 `Cannot find
+  module`, 0 `Could not find the module`, 0 `sharp`, 0 `heic`, 0 `ERROR`.
+- **Cold start.** Probe `.probe/deploy-size/ds-cold.mjs` (five requests: coach screen, club-admin screen, public page, Excel
+  template API, calendar-link API; each timed first and again, ms) and `ds-burst.mjs` (concurrent requests; Amplify starts
+  a new instance for the surplus, which shows as ~9 s requests).
+  - **Locally (Windows, a fresh `next start` each round, 5 rounds each, first request, medians):** Stage 1 vs Stage 2:
+    coach 466 vs 450 · club-admin 398 vs 392 · public 359 vs 373 · Excel API 450 vs 459 · calendar API 573 vs 582. **No
+    difference**, at 1,606 files against 474.
+  - **Staging, Stage 1 (job 437):** first request after the deploy 2,384 / 2,002 / 941 / 1,123 / 1,000; after 14 minutes
+    idle 1,117 / 759 / 1,222 / 965 / 1,530 (an instance stays warm that long).
+  - **Staging, Stage 2 (job 438):** first request after the deploy **10,300** / 1,504 / 740 / 1,044 / 1,162; after 40 minutes
+    idle 1,424 / 1,583 / 1,247 / 755 / 914. Bursts of 8 to 24 concurrent requests: the surplus request each time takes
+    **8.8–10.4 s** (a new instance starting), the rest ~1 s.
+  - **Staging, Stage 1 again (job 439, a RETRY of job 437, owner yes 2026-12-03):** first request after the deploy
+    **10,660** / 2,371 / 1,153 / 1,306 / 1,257; bursts of 8 and 24 on a fresh deploy: the surplus requests **8.5–11.2 s**,
+    the rest ~0.7–0.9 s.
+  - **Read: Stage 2 does not slow a cold start.** A warm instance is the same under both (second-request columns), a new
+    instance takes about 10 s under both (the 2.4 s first reading under job 437 was an instance that was already running),
+    and locally a fresh start is identical. The ~10 s itself is Amplify starting an instance, not our chunk count. Stage 2
+    was put back with a RETRY of job 438 (job 440).
 
 **Uncalled API routes** (census 2026-12-02, helper; each to be confirmed by hand in Stage 3):
 
