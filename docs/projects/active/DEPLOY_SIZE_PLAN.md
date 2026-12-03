@@ -1,9 +1,12 @@
 # Shrink the deployed build — Implementation Plan
 
 > **Status:** Ruled 2026-12-02 (A1–A4 yes, as recommended). Stage 1 on staging 2026-12-02 (job 434, every check
-> passed); the in-build size reading is report-only until calibrated: on Amplify the room is likely ~13 MB, not the
-> local 38 (§8). Next: §609, the staging sweep, the calibration, and Stage 2 sooner — prompt
-> [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md)
+> passed). Stage 2 built and through the local ladder 2026-12-02 (not yet pushed): under the rule Amplify most likely
+> uses it takes the build from 209.3 to 189.9 MB, about 19.4 MB less (§8). The size reading is report-only and now
+> counts that rule, unconfirmed by a figure Amplify printed (owner chose not to force a refusal). Next: staging for
+> Stage 2 with its cold-start readings, §609 and the staging sweep. Prompt
+> [DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md](DEPLOY_SIZE_CALIBRATE_STAGE2_BUILD_PROMPT.md) (Stages 0–1 were
+> [DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md](DEPLOY_SIZE_STAGE01_BUILD_PROMPT.md))
 > **Created:** 2026-12-02 · **Branch:** dev · **Board:** "Shrink the deployed build" (`deploy-size`)
 > **PM brief:** [DEPLOY_SIZE_PM_BRIEF.md](DEPLOY_SIZE_PM_BRIEF.md)
 > **Came from:** [NEXTJS_UPGRADE_PLAN.md](NEXTJS_UPGRADE_PLAN.md) §8 (V7: staging job 430 refused at 237,404,909 bytes)
@@ -57,6 +60,20 @@ trace lists pull in from `node_modules` and the repo **plus** `public/`.
 - **Caveat:** Amplify builds under a longer folder path than the local `C:\tmp\…` copy, and the client lists contain
   absolute paths. The close match may therefore hide offsetting errors of a few MB. Stage 0's in-build reading
   settles this on Amplify's own machine.
+- **⚠ Superseded 2026-12-02 (jobs 433/434, calibration).** That method matched job 430 within 0.1% by accident: on
+  Amplify's machine it reads ~2.8 GB, because Amplify builds with `.next/standalone` and restores a 2.6 GB cache. The
+  reading now counts **`.next/standalone` + `.next/static` + `public/`**, each real file once, links inside
+  `standalone/` followed. Links that leave `standalone/` are reported, not counted (Windows links its top-level packages
+  to the build's full copies, `next` alone 220 MB; Linux keeps them inside, and job 434's 184.1 MB says so).
+  - **Local reading of the same rule:** build with `NEXT_PRIVATE_STANDALONE=true` (the switch Next honours and the
+    Amplify build log names), then `node scripts/check-deploy-size.mjs --root=<checkout>`. Locally the rule reads about
+    8 MB under Amplify's (209.3 against 217.8 on the Stage 1 code): Linux's native sharp and the longer paths.
+  - **Evidence for the rule, and its limit:** Amplify's docs say the uncompressed compute bundle
+    (`.amplify-hosting/compute/default`) cannot exceed 220 MB and give no limit for static files; the troubleshooting page
+    shows the standalone layout; one outside write-up says Amplify rebuilds `node_modules` for the bundle from Next's trace
+    lists. **No figure Amplify itself printed confirms the rule.** Only a refused build prints one, and the owner chose not
+    to force one (2026-12-02: "focus on what we can do to lower the size"), so the rule rests on the docs and job 434's
+    folder sizes. If static files do not count, the true room is ~31 MB larger than the reading says.
 
 **How it was measured:**
 
@@ -167,7 +184,7 @@ Stages 1–2 land.**
 | # | Cut | Saves (measured) | Risk | Customer notices | Checked by | Verdict |
 |---|---|---:|---|---|---|---|
 | C1 | **Correct the client-list defect** (§3.3) | **36.3 MB** now; lists then grow ~3.6 instead of ~16 MB a month | A screen missing a component would error loudly at render; the correction depends on Next internals | Nothing | §5 ladder; build-time assertion that the correction ran | **Do: Stage 1** (owner ask A1) |
-| C2 | **Share small server helpers instead of copying them** (lower webpack's server `minSize`, lift the per-entry cap) | **19.7 MB** on top of C1: route and screen code 38.8 → 17.4 MB, shared chunks 22.1 → 17.9; trace lists +5.9 because routes list more shared files; 0 repeat copies left | More, smaller server files (474 → 1,606); slightly more file reads on a cold start | Nothing (a cold start may differ by milliseconds; measured in Stage 2) | §5 ladder plus a cold-start timing | **Do: Stage 2** (owner ask A3) |
+| C2 | **Share small server helpers instead of copying them** (lower webpack's server `minSize`, lift the per-entry cap) | **19.7 MB** on top of C1: route and screen code 38.8 → 17.4 MB, shared chunks 22.1 → 17.9; trace lists +5.9 because routes list more shared files; 0 repeat copies left | More, smaller server files (474 → 1,606); slightly more file reads on a cold start | Nothing (a cold start may differ by milliseconds; measured in Stage 2) | §5 ladder plus a cold-start timing | **Built 2026-12-02 (Stage 2)**: −19.4 MB under the Amplify rule, §8 |
 | C3 | Remove API routes nothing calls | ~1 MB (15–20 routes of ~54 KB; census 2026-12-02) | An outside caller (an old email link, a webhook) breaks | Nothing, if the census is right | Per-route confirmation; the endpoint guard tests | **Do, low priority** (Stage 3, housekeeping) |
 | C4 | Flat (`hoisted`) package layout, which shortens every path in the trace lists | 12.4 MB (simulated) | Changes how every package is installed: phantom dependencies, sharp, Amplify's own bundling (pnpm symlinks have broken Amplify builds before) | Nothing | Full ladder | **Reserve**, revisit if room falls under 25 MB after Stage 2 |
 | C5 | Shorter package-store folder names | 3.8 MB (simulated) | Install layout change, small gain | Nothing | Full ladder | Reserve (weaker C4) |
@@ -226,7 +243,7 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
     with the owner's yes;**
   - **on `master`**, report-only, since Amplify enforces the cap there itself.
   - Own commit; the message says what behaviour changes.
-- [ ] **Calibration (added 2026-12-02 after job 433):** read the per-folder breakdown in the next staging logs, decide
+- [ ] **Calibration (added 2026-12-02 after job 433; the rule was chosen from the docs and job 434, §3.1, but the refused-figure proof was not run, so this stays open):** read the per-folder breakdown in the next staging logs, decide
   what Amplify actually packages (`.next/cache` evidently not; the ~148 MB of "other .next files" unknown), make the
   script count exactly that, and check it against a figure Amplify itself reports (a refused build's byte count, or
   a known margin).
@@ -263,12 +280,19 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
 
 ### Stage 2 — Share small server helpers (needs A3)
 
-- [ ] In the config's `webpack()` hook, for the production Node server build only: `splitChunks.minSize` down from
-  20 KB, and the per-entry request caps lifted. Start at the setting measured in §8 and tune if the file count is
-  extreme.
+- [x] In the config's `webpack()` hook, for the production Node server build only: `splitChunks.minSize` down from
+  20 KB, and the per-entry request caps lifted (2026-12-02, `lib/build/server-chunking.js`, applied from
+  `next.config.ts`; `tests/unit/server-chunking.test.ts`).
+  - **What Next does:** for the Node server it returns only `{ filename, chunks: 'all', minChunks: 2 }`
+    (`node_modules/next/dist/build/webpack-config.js`), so webpack's own defaults decide: 20 KB `minSize` and 30 chunks
+    per entry. The change sets `minSize: 0` and both caps to `Infinity` and touches nothing else.
+  - **Scope:** `!dev && isServer && nextRuntime === 'nodejs'`. Dev, the client and the edge runtime keep Next's setting.
+  - **Fails the build** if the server compiler has no `splitChunks` object to adjust.
+  - **Setting:** `minSize: 0` (the simulated one) gave 1,606 server chunk files, the same as the simulation. That is not
+    extreme, so the 2–5 KB fallback was not tried; the cold-start timing decides.
 - [ ] Cold-start timing on staging, before and after, for three screens and two API routes (first request after
-  deploy).
-- [ ] §5 ladder in full, plus §609 and the sweep.
+  deploy). Probe: `.probe/deploy-size/ds-cold.mjs`. The "before" is the Stage 1 deploy; "after" is Stage 2's own deploy.
+- [ ] §5 ladder: local rungs 1–3 passed 2026-12-02 (§8); staging rung 4, §609 and the sweep remain.
 - Expected: **~173 MB, ~58 MB to spare.** The simulated setting was `minSize: 0` with both request caps unlimited,
   giving 1,606 server chunk files. A higher `minSize` (say 2–5 KB) trades a little size for fewer files if the
   cold-start timing asks for it.
@@ -404,6 +428,40 @@ module`, 0 `sharp`, 0 `heic`, 0 `ERROR` , and the same five at 0 for the full ho
   200 `text/calendar` (15 events); signed out, the coach portal 307 to sign-in. Probe: `.probe/deploy-size/ds-v6.mjs`.
 - **Repro:** `npm run check:client-lists` passes (`a: CA, CLA · b: CB · c/d: CD`); without the correction every screen
   still lists all four, so Next 16.4.6 still has the defect.
+
+**2026-12-02, the calibrated reading and Stage 2 (local, Amplify's layout).** Both builds: `next build --webpack` in
+`C:\tmp\deploy-size` with `NEXT_PRIVATE_STANDALONE=true`, dev env, read with the new rule (`standalone/` + `static/` +
+`public/`). Stage 1 code is 4ea486635; Stage 2 adds `lib/build/server-chunking.js` and its call.
+
+| Build | Rule reading | Spare | Notes |
+|---|---:|---:|---|
+| Stage 1 (4ea486635), local standalone | **209.3 MB** | 21.3 | standalone 175.6 · static 31.3 · public 2.4. On Amplify the same rule reads 217.8 (job 434), 13 MB spare |
+| Stage 1 + Stage 2, local standalone | **189.9 MB** | **40.8** | standalone 155.9 · static 31.6 · public 2.4; **−19.4 MB** |
+
+- **What moved (plain `.next/server`):** route bundles 24.7 → 9.7 MB, screen bundles 14.1 → 7.7, shared server chunks
+  22.1 → 18.0 (1,606 files), trace lists 29.7 → 35.5 (+5.8, the simulation said +5.9). The trace lists are counted by
+  the rule, so the gain is the −19.4 above, not the −19.7 of the simulation. Applied to Amplify's 217.8 MB the room would
+  be about 32 MB.
+- **Inside `standalone/` after Stage 2, local:** `next` 27.7 · sharp's native library 20.0 · shared server chunks 18.0 ·
+  `[orgSlug]/admin` screens 17.6 · `api/admin` 12.3 · `[orgSlug]/coaches` 9.7 · `api/coaches` 8.4 · `api/platform-admin` 4.3 ·
+  `public/` 2.4 · libheif 2.0. **No cheaper or safer cut than C2 is hiding in there.** `next` and sharp are needed. The one
+  large "maybe" is the 29.6 MB of trace lists copied into `standalone/.next/server`: the server does not read them at run
+  time, but Amplify's own packager may, and nothing proves either way (C8 stands). To be raised separately if room is
+  needed.
+- **Windows links:** on Windows `standalone/node_modules/next` (and sharp, heic-decode) link to the build's full copies
+  (221 MB through links). The reading does not count them and prints the number. Linux Amplify should print none; the next
+  staging log shows it.
+- **Local §5 ladder on the Stage 2 build (`next start` :3100, dev env):**
+  - **Public smoke:** 16 URLs, same statuses as Stage 1.
+  - **Signed-in crawl:** `uat-coach` 37, `uat-club-owner` 97, `uat-admin` 35, 0 failures; 0 "could not find the module" /
+    "cannot find module" in the server log (its one error is the OG renderer's Google Fonts download, as before).
+  - **V6 list:** all PASS; the three share images **byte-identical** to the Stage 1 build's; rules PDF carries the logo;
+    SVG through `/_next/image` 400; Excel template opens; calendar feed `text/calendar` (15 events); signed-out coach portal
+    307.
+- **Cold start, "before" (staging, Stage 1 / job 434 code, 2026-12-03 03:24 UTC, `ds-cold.mjs`; first request, then the
+  same request again; ms):** coach screen 1,753 / 1,698 · club-admin screen 2,063 / 898 · public page 979 / 859 · Excel
+  template API 1,096 / 923 · calendar-link API 1,149 / 1,269. Single readings are noisy; the "after" and the repeats are
+  recorded below once Stage 2 is on staging.
 
 **Uncalled API routes** (census 2026-12-02, helper; each to be confirmed by hand in Stage 3):
 

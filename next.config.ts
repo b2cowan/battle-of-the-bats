@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { networkInterfaces } from "node:os";
 import { OWN_HOST_PATTERN } from "./lib/own-hosts";
 import { applyClientListFix } from "./lib/build/client-list-fix.js";
+import { applyServerChunking } from "./lib/build/server-chunking.js";
 
 // This PC's own LAN addresses (e.g. 192.168.2.200), read at startup so a new DHCP lease needs only
 // a dev-server restart, never an edit here.
@@ -75,8 +76,18 @@ const nextConfig: NextConfig = {
   // upgrade that moves the internals stops loudly. Remove it (and lib/build/client-list-fix.js) when Next fixes the
   // defect upstream; `npm run check:client-lists` says whether a build still needs it.
   // Plan: docs/projects/active/DEPLOY_SIZE_PLAN.md §3.3 and Stage 1.
-  webpack(config, { dev, isServer }) {
+  //
+  // ⚠ SHARED SERVER HELPERS (owner ruling A3, 2026-12-02). For the production Node server build only (not dev, the client or
+  // the edge runtime), webpack is told to share SMALL helpers between route and screen bundles. Next 16.4.6 gives the server
+  // only `chunks: 'all', minChunks: 2`, so webpack's defaults apply: a shared piece under 20 KB, or beyond 30 chunks per
+  // entry, is copied into every bundle instead of shared. The error-reporting wrapper (1–2 KB) was copied into 349 bundles,
+  // and every new API route copies it again. Lowering `minSize` and lifting both request caps emits each once: about 20 MB
+  // less, at the price of more, smaller server files (a cold start reads more files; measured on staging before and after).
+  // The build FAILS if Next stops giving the server a `splitChunks` object to adjust. Nothing a customer sees changes.
+  // Plan: docs/projects/active/DEPLOY_SIZE_PLAN.md §4 row C2 and Stage 2; the change itself: lib/build/server-chunking.js.
+  webpack(config, { dev, isServer, nextRuntime }) {
     if (!dev) config.cache = false;
+    applyServerChunking(config, { dev, isServer, nextRuntime });
     return applyClientListFix(config, { dev, isServer });
   },
   // Security headers on every response (owner, 2026-10-19, found while answering "can a club mask our address?").
