@@ -113,7 +113,7 @@ on a post that names a player, the post's window now keeps who pressed it and th
 public, never the player's name); a shared link to a post carries the club's headline in its title (the owner's call,
 with a fixed-title option); the News article is in the help.
 
-**Sponsors that prove themselves (Stage 5, drawn 2026-12-02; all 18 asks ruled 2026-12-03 as recommended, build prompt written, nothing built).** A sponsor asks one question
+**Sponsors that prove themselves (Stage 5, drawn 2026-12-02; all 18 asks ruled 2026-12-03 as recommended, build prompt written; the counting itself built on dev 2026-12-03, Session 5A, with nothing a family or admin sees yet).** A sponsor asks one question
 at renewal, "what did my name earn?", and today nobody can answer. The drawing counts how many times a page naming the sponsor
 is opened and how many times the sponsor's link is pressed, as a plain daily total with nothing kept about any visitor, and
 gives the treasurer one page per sponsor to print or save and send. The recommendation is to start counting first and build the

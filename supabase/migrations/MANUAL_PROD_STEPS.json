@@ -1166,6 +1166,10 @@
     "590_a_withdraw_request_waits_in_needs_attention.sql": {
       "prod": "pending",
       "note": "Board Ready Stage 5 Part 4 Session 4B, Session 1 (2026-12-02): the new Needs-attention kind 'event_withdraw_request' joins notifications_user_needs_attention_idx and notifications_org_needs_attention_idx (mig 574's lists + the one kind). Index only, no data. Apply AFTER 589, with or before the promote carrying the 4B Session 1 code (the code works without it; the indexes only speed the bell). Verify after: pg_get_indexdef of both indexes contains 'event_withdraw_request'. Unit test: tests/unit/needs-attention-clears-itself.test.ts reads this file."
+    },
+    "591_a_sponsor_is_counted.sql": {
+      "prod": "pending",
+      "note": "Club Website Enhancements Stage 5, Session 5A (rulings S1-S18 2026-12-03; no ceiling, owner 2026-12-03): ADDS tables club_sponsor_counts (sponsor, surface, target, Toronto day, kind open|seen|click, n; NO visitor column) and club_sponsor_counting (org_id, began_on), both select-only to service_role, and the SECURITY DEFINER function club_sponsor_count(uuid,text,uuid,text,uuid,boolean). Apply BEFORE the promote that carries Session 5B's page sends and its privacy version (Pass 1 ships as one release: the route answers 204 with or without the table, but counting begins only once both are live). Verify after: to_regclass('public.club_sponsor_counts') and ('public.club_sponsor_counting') not null; to_regprocedure('public.club_sponsor_count(uuid,text,uuid,text,uuid,boolean)') not null; has_function_privilege('anon', 'public.club_sponsor_count(uuid,text,uuid,text,uuid,boolean)', 'execute') = false and ('service_role', same, 'execute') = true; relrowsecurity true on both tables; has_table_privilege('service_role', 'public.club_sponsor_counts', 'insert') = false and ('service_role', 'public.club_sponsor_counts', 'select') = true; the constraint club_sponsor_counts_one_row exists. Dev test: tests/sql/club-sponsor-count-fixture.sql."
     }
   }
 }

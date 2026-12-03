@@ -3360,6 +3360,96 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_sponsor_counting",
+    "constraint_name": "club_sponsor_counting_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_sponsor_counting",
+    "constraint_name": "club_sponsor_counting_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "org_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_sponsor_counts",
+    "constraint_name": "club_sponsor_counts_one_row",
+    "constraint_type": "UNIQUE",
+    "column_name": "sponsor_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_sponsor_counts",
+    "constraint_name": "club_sponsor_counts_one_row",
+    "constraint_type": "UNIQUE",
+    "column_name": "surface",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_sponsor_counts",
+    "constraint_name": "club_sponsor_counts_one_row",
+    "constraint_type": "UNIQUE",
+    "column_name": "target_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_sponsor_counts",
+    "constraint_name": "club_sponsor_counts_one_row",
+    "constraint_type": "UNIQUE",
+    "column_name": "day",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_sponsor_counts",
+    "constraint_name": "club_sponsor_counts_one_row",
+    "constraint_type": "UNIQUE",
+    "column_name": "kind",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_sponsor_counts",
+    "constraint_name": "club_sponsor_counts_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_sponsor_counts",
+    "constraint_name": "club_sponsor_counts_sponsor_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "sponsor_id",
+    "foreign_table": "club_sponsors",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_sponsor_deal_items",
     "constraint_name": "club_sponsor_deal_items_deal_id_fkey",
     "constraint_type": "FOREIGN KEY",

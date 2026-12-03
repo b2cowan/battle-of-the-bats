@@ -1550,6 +1550,21 @@
     "indexdef": "CREATE INDEX club_schedules_updated_by_idx ON public.club_schedules USING btree (updated_by) WHERE (updated_by IS NOT NULL)"
   },
   {
+    "tablename": "club_sponsor_counting",
+    "indexname": "club_sponsor_counting_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_sponsor_counting_pkey ON public.club_sponsor_counting USING btree (org_id)"
+  },
+  {
+    "tablename": "club_sponsor_counts",
+    "indexname": "club_sponsor_counts_one_row",
+    "indexdef": "CREATE UNIQUE INDEX club_sponsor_counts_one_row ON public.club_sponsor_counts USING btree (sponsor_id, surface, target_id, day, kind) NULLS NOT DISTINCT"
+  },
+  {
+    "tablename": "club_sponsor_counts",
+    "indexname": "club_sponsor_counts_org_idx",
+    "indexdef": "CREATE INDEX club_sponsor_counts_org_idx ON public.club_sponsor_counts USING btree (org_id, day)"
+  },
+  {
     "tablename": "club_sponsor_deal_items",
     "indexname": "club_sponsor_deal_items_org_idx",
     "indexdef": "CREATE INDEX club_sponsor_deal_items_org_idx ON public.club_sponsor_deal_items USING btree (org_id)"

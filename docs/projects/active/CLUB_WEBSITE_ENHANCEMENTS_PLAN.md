@@ -9,7 +9,8 @@
 > **PM brief:** [CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md](CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md)
 > **Where the stages stand (trued 2026-12-02):** Stages 0 to 3 and Track P are done (Stages 1 and 2, Track P and Stage 3 are on
 > production); Stage 4 (News) is built and walked on dev and waits for its promote (migrations 587 and 588 first, Pass 1 and
-> Pass 2 together); Stages 5 to 9 are not started. §6's ticks follow this. **Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25,
+> Pass 2 together); Stage 5 is under way (Session 5A, the counting tally and route, built on dev 2026-12-03; 5B next);
+> Stages 6 to 9 are not started. §6's ticks follow this. **Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25,
 > and A12 the middle path after `/legal`; C8 softened).
 > The end state is drawn ([CLUB_WEBSITE_STAGE0_DRAWINGS.html](CLUB_WEBSITE_STAGE0_DRAWINGS.html)). The stage ladder in
 > §6 is ACCEPTED as drawn (C4 = A).
@@ -372,7 +373,8 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   `/design`, `/db`, `/marketing` and `/legal` read on it and `/strategy` heard: [CLUB_WEBSITE_STAGE5_DRAWINGS.html](CLUB_WEBSITE_STAGE5_DRAWINGS.html),
   published https://claude.ai/artifact/DdBrezb7KNaB8pvXMD1mK2. Recommended: two passes, counting first (Pass 1 shows nothing
   new in public), report after. **Asks S1–S18 ruled 2026-12-03, all as recommended (§7); build prompt written
-  ([CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md)); nothing built.** Progress block, 2026-12-02 "Part 2".)*
+  ([CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md)); Session 5A built on dev 2026-12-03 (migration 591,
+  the counting route; nothing anyone sees), 5B next.** Progress block, 2026-12-02 "Part 2" and 2026-12-03 "Session 5A".)*
 - [ ] **Stage 6 — Scores that land faster (idea 9; F6).** *(Corrected by Stage 0 Part 1: NOT a wait on `/db` — the
   old fast path was deleted. It is a choice: a faster check while a game is live, recommended because it adds no
   exposure, or instant updates over the open games read, only after `/db` says what that read exposes. It can run any
@@ -3156,6 +3158,31 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   ends here**; 5C the Report tab and the one-page report; 5D the event place (three place-kind CHECKs and the `targetsBelong`
   hole), the event page line, the failed-logo fallback. **Not done:** nothing built, no migration, no policy file, no commit;
   the privacy version waits on the promote day and a `/marketing` read; migration numbering starts after 590.
+
+- 2026-12-03 — **Stage 5 Session 5A built: the tally and the counting route (nothing anyone sees).** Mig
+  `591_a_sponsor_is_counted.sql` (`club_sponsor_counts`, seven columns, no visitor column; `club_sponsor_counting`; the
+  SECURITY DEFINER `club_sponsor_count`, fan-out for open/seen, one sponsor for a click, Toronto day, silent 0 otherwise),
+  **applied to dev 2026-12-03 at the owner's yes**; production step `pending` in `MANUAL_PROD_STEPS.json` (before 5B's promote).
+  `/db` read it first: verdict apply, rolled-back dry run 48/48; kept as `tests/sql/club-sponsor-count-fixture.sql` (12/12 on dev).
+  Route `app/api/public/sponsor-count` (POST, always 204, OPTIONS 405; reads only the browser type, for the robot test; no
+  cookie, address or log line). Helpers `lib/club-sponsor-counting.ts` (note body and parser, once-per-load gate, robot test);
+  guard `tests/unit/club-sponsor-counting-guard.test.ts` (27). **Owner ruling (Session 5A ask): no ceiling** on counts —
+  without an address a ceiling cannot tell a busy day from a forged one, and the footnote says the counts are not audited.
+  **Said out loud, code over plan:** the public pages carry no Sponsorships plan check (a sponsor shows wherever a place is
+  live; the only plan rule is the tournament gate), so "a page the club does not have" = each page's own door
+  (`resolvePublicClub` for home/About/league; club not cancelled + tournament active or completed for the strip); the
+  tournament gate is asked in the app (`tournamentSponsorsShow`) and passed to the function, so the plan table keeps one
+  home; a 21st club sponsor is not on the home strip and is not credited there (it is on About). **`/review` 2026-12-03**
+  (four lenses, nothing Critical/High/Medium survived) applied: a body declared over 2,048 bytes is refused unread (the
+  route's one other header read); the robot test no longer drops a Cubot phone (`(?<!cu)bot\b`); the function waits at
+  most 2 s for a row lock and turns a lock wait or a sponsor deleted mid-note into a silent 0 (re-applied to dev, fixture
+  12/12 again); the production verify now also checks the service role's execute, RLS, select-only and the unique key.
+  **Carried forward:** 5B — the "seen" gate must survive React strict mode and a client navigation (a `useRef`-style gate,
+  keyed by surface and target, not a closure made in an effect); 5B's privacy sentence must be scoped to what the product
+  keeps, since the host's and the database provider's access logs see an address (→ `/legal`); 5C — a count row's
+  `target_id` has no foreign key, so a deleted division or tournament leaves rows the report must handle as unnamed (or
+  drop). Accepted as known: any site can send a note (counts are not audited), Opera Mini and agents without "Mozilla/"
+  are not counted. **Not done:** no page sends (5B), no commit (owner's word).
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

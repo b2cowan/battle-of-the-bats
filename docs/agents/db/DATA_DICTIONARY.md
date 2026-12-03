@@ -8347,6 +8347,37 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_sponsor_places.updated_at -->
 **`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`sponsor_id`** (FK → `club_sponsors` CASCADE) / **`kind`** (CHECK `club | division | team | tournament`) / **`target_id`** (uuid, see gotcha 1) / **`ends_on`** (date, nullable) / **`source`** (CHECK `typed | deal`, default `typed`) / **`deal_id`** (uuid, nullable; FK → `club_sponsor_deals` CASCADE, mig 526) / **`created_at` / `updated_at`**.
 
+## `club_sponsor_counts`
+<!-- dict:table:club_sponsor_counts -->
+
+**Purpose:** **How many times a sponsor was counted on one public page on one day** (Club Website Enhancements Stage 5, **mig 591**; plan `docs/projects/active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §7 "Stage 5 asks S1–S18, RULED 2026-12-03"; /legal `docs/agents/legal/SPONSOR_VISIT_COUNTING.md`). A public page that shows a sponsor sends a note to `POST /api/public/sponsor-count` (the page's sender is Session 5B), and `club_sponsor_count` adds one. The report (Session 5C) reads it by fiscal year.
+
+**Gotchas (read first):**
+1. **NOTHING ABOUT A VISITOR, EVER.** No address, cookie, device, browser, referrer, time of day or account: the privacy policy's sentence rests on it, and `tests/unit/club-sponsor-counting-guard.test.ts` holds the seven columns. **Never add a column here without `/legal`.**
+2. **Opens belong to the PAGE.** An `open` or `seen` is written for EVERY sponsor showing on that page at that moment (a fan-out), so the sponsors on one page share its opens. **Never add opens across sponsors** (that counts each open several times); a report row says when its opens are shared. A `click` credits the one sponsor pressed.
+3. **`kind`** (S2, cannot change once counting starts): `open` = the page opened · `seen` = the sponsor area scrolled into view, once per page load · `click` = the sponsor's link pressed. Never a fourth kind, never a "unique visitors" figure. `n` is never a count of people.
+4. **Written only by `club_sponsor_count`** (SECURITY DEFINER; select-only to `service_role`, nothing to `anon`/`authenticated`). It credits a sponsor only while it shows on that page under the shipped rule (`placeShowing`; home = the first 20 club places by position; about = any showing place, a tournament place only under the plan's tournament gate; division = that division's places, in a season that is not a draft; tournament = that tournament's places, the first 20, the tournament active or completed and under the gate). Anything else is a silent 0. **No ceiling** (owner 2026-12-03, Session 5A).
+5. **`day` is the club's (America/Toronto) day**, stamped by the function, never by the browser.
+6. **Deleted with the sponsor and with the organization** (CASCADE) — the privacy policy's retention line promises it. Counts are per SPONSOR, not per place, so a deal's place being deleted and remade keeps its counts.
+
+<!-- dict:col:club_sponsor_counts.org_id -->
+<!-- dict:col:club_sponsor_counts.sponsor_id -->
+<!-- dict:col:club_sponsor_counts.surface -->
+<!-- dict:col:club_sponsor_counts.target_id -->
+<!-- dict:col:club_sponsor_counts.day -->
+<!-- dict:col:club_sponsor_counts.kind -->
+<!-- dict:col:club_sponsor_counts.n -->
+**`org_id`** (FK → `organizations` CASCADE; index `(org_id, day)`) / **`sponsor_id`** (FK → `club_sponsors` CASCADE) / **`surface`** (CHECK `home | about | division | tournament`; `event` joins in Session 5D) / **`target_id`** (uuid, the division or tournament; null for `home` and `about`, CHECK `club_sponsor_counts_target`) / **`day`** (date, Toronto) / **`kind`** (CHECK `open | seen | click`) / **`n`** (integer ≥ 0, default 0). One row per `(sponsor_id, surface, target_id, day, kind)`: UNIQUE NULLS NOT DISTINCT `club_sponsor_counts_one_row`. No primary key (the unique key is the row's identity).
+
+## `club_sponsor_counting`
+<!-- dict:table:club_sponsor_counting -->
+
+**Purpose:** **The day a club's sponsor counting really began** (Club Website Stage 5, **mig 591**, ruling S7). Written by `club_sponsor_count` the first time a note credits anyone (`on conflict do nothing`), so it is never a guess made in a migration. **"Counting since" for a place = max(the place's `created_at` as a Toronto day, `began_on`)** — no start-date field of its own; known limit: a moved or reopened place restarts. Select-only to `service_role`; deleted with the organization.
+
+<!-- dict:col:club_sponsor_counting.org_id -->
+<!-- dict:col:club_sponsor_counting.began_on -->
+**`org_id`** (uuid PK, FK → `organizations` CASCADE) / **`began_on`** (date, the Toronto day of the first counted note).
+
 ## `club_sponsorship_packages`
 <!-- dict:table:club_sponsorship_packages -->
 

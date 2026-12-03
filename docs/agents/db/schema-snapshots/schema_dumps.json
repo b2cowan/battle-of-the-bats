@@ -8003,6 +8003,87 @@
         "column_default": null
       },
       {
+        "table_name": "club_sponsor_counting",
+        "pos": 1,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_counting",
+        "pos": 2,
+        "column_name": "began_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_counts",
+        "pos": 1,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_counts",
+        "pos": 2,
+        "column_name": "sponsor_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_counts",
+        "pos": 3,
+        "column_name": "surface",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_counts",
+        "pos": 4,
+        "column_name": "target_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_counts",
+        "pos": 5,
+        "column_name": "day",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_counts",
+        "pos": 6,
+        "column_name": "kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_counts",
+        "pos": 7,
+        "column_name": "n",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
         "table_name": "club_sponsor_deal_items",
         "pos": 1,
         "column_name": "deal_id",
@@ -40912,6 +40993,27 @@
         "constraint_name": "club_schedules_updated_by_fkey"
       },
       {
+        "table_name": "club_sponsor_counting",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_sponsor_counting_org_id_fkey"
+      },
+      {
+        "table_name": "club_sponsor_counts",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_sponsor_counts_org_id_fkey"
+      },
+      {
+        "table_name": "club_sponsor_counts",
+        "column_name": "sponsor_id",
+        "foreign_table": "club_sponsors",
+        "foreign_column": "id",
+        "constraint_name": "club_sponsor_counts_sponsor_id_fkey"
+      },
+      {
         "table_name": "club_sponsor_deal_items",
         "column_name": "deal_id",
         "foreign_table": "club_sponsor_deals",
@@ -48706,6 +48808,21 @@
         "tablename": "club_schedules",
         "indexname": "club_schedules_updated_by_idx",
         "indexdef": "CREATE INDEX club_schedules_updated_by_idx ON public.club_schedules USING btree (updated_by) WHERE (updated_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_sponsor_counting",
+        "indexname": "club_sponsor_counting_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_sponsor_counting_pkey ON public.club_sponsor_counting USING btree (org_id)"
+      },
+      {
+        "tablename": "club_sponsor_counts",
+        "indexname": "club_sponsor_counts_one_row",
+        "indexdef": "CREATE UNIQUE INDEX club_sponsor_counts_one_row ON public.club_sponsor_counts USING btree (sponsor_id, surface, target_id, day, kind) NULLS NOT DISTINCT"
+      },
+      {
+        "tablename": "club_sponsor_counts",
+        "indexname": "club_sponsor_counts_org_idx",
+        "indexdef": "CREATE INDEX club_sponsor_counts_org_idx ON public.club_sponsor_counts USING btree (org_id, day)"
       },
       {
         "tablename": "club_sponsor_deal_items",
@@ -56914,6 +57031,42 @@
       {
         "kind": "RLS",
         "table_name": "club_schedules",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_sponsor_counting",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsor_counts",
+        "detail": "club_sponsor_counts_kind_check",
+        "check_clause": "(kind = ANY (ARRAY['open'::text, 'seen'::text, 'click'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsor_counts",
+        "detail": "club_sponsor_counts_n_check",
+        "check_clause": "(n >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsor_counts",
+        "detail": "club_sponsor_counts_surface_check",
+        "check_clause": "(surface = ANY (ARRAY['home'::text, 'about'::text, 'division'::text, 'tournament'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsor_counts",
+        "detail": "club_sponsor_counts_target",
+        "check_clause": "((surface = ANY (ARRAY['home'::text, 'about'::text])) = (target_id IS NULL))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_sponsor_counts",
         "detail": "ENABLED",
         "check_clause": null
       },

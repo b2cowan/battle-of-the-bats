@@ -162,6 +162,8 @@ const STAYS: Record<string, string> = {
   // Portal's books (2026-11-06), and rep teams are never a place (F8). Nothing here belongs to a team.
   club_sponsors: 'the club’s sponsors, kept once (Board Ready Stage 6 mig 525); a team’s own sponsors are the portal’s',
   club_sponsor_places: 'where a club sponsor shows: the club, a division, a team or a tournament, never a rep team (Board Ready Stage 6 mig 525)',
+  club_sponsor_counts: 'how many times a club sponsor was counted on the club’s public pages, kept with the sponsor (Club Website Stage 5 mig 591)',
+  club_sponsor_counting: 'the day the club’s sponsor counting began (Club Website Stage 5 mig 591)',
   club_sponsorship_packages: 'the club’s sponsorship packages (Board Ready Stage 6 mig 525)',
   club_sponsorship_settings: 'the club’s invoice details for sponsorships (Board Ready Stage 6 mig 525)',
   club_events: 'the club’s own events — a banquet, an AGM — the club’s, never a team’s (Board Ready Stage 5 mig 556)',
