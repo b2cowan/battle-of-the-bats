@@ -10,6 +10,9 @@
  *     and counted once (pnpm's node_modules is symlinks; Amplify ships the real files);
  *   - `public/`.
  *
+ * It also prints the candidate rule Amplify most likely uses (standalone/ + static/ + public/; plan §8 job 434) beside this one,
+ * report-only, until a figure Amplify itself printed proves which rule is the true one (plan §3.1, "Calibration").
+ *
  * It reads a finished build and NEVER builds. Run it after a local `next build --webpack`, or as amplify.yml does,
  * after `pnpm prune --prod` and the `rm` lines, so it reads what Amplify is about to package.
  *
@@ -139,14 +142,99 @@ export function measureDeploySize(root) {
   return {
     total, cap: AMPLIFY_CAP_BYTES, spare: AMPLIFY_CAP_BYTES - total, dotNext, traced, tracedMissing, publicBytes,
     pieces: byBytes(pieces), packages: byBytes(packages), folders: byBytes(folders),
+    standaloneRule: measureStandaloneRule(root),
   };
 }
 
+/**
+ * The piece of `.next/standalone` a file belongs to, for the "inside standalone/" lines: a package in its node_modules,
+ * a sub-folder of its `.next/server`, or the top-level entry.
+ */
+function standalonePiece(rel) {
+  if (rel.includes('node_modules/')) return `node_modules: ${tracedPackage(rel)}`;
+  const dirs = rel.split('/').slice(0, -1);
+  if (!dirs.length) return rel; // a file at the top, such as server.js
+  // Two levels into the screens and API routes (`.next/server/app/api/admin/`), one into the rest of `.next`.
+  const depth = rel.startsWith('.next/server/app/') ? 5 : rel.startsWith('.next/') ? 3 : 1;
+  return `${dirs.slice(0, depth).join('/')}/`;
+}
+
+/**
+ * THE CANDIDATE AMPLIFY RULE (plan §8, job 434): Amplify's Next.js support builds with `.next/standalone` (Next's
+ * `NEXT_PRIVATE_STANDALONE` switch), which holds the server, its copy of the traced packages and the trace-listed files.
+ * What it packages is most likely `standalone/` + `static/` + `public/`. Counted with links inside standalone/ followed and
+ * each real file once, across all three; links that leave standalone/ are reported, not counted (see `walk`). Null when there is no `.next/standalone` (a plain local build does not write one: build with
+ * `NEXT_PRIVATE_STANDALONE=true` to read the same rule here).
+ */
+export function measureStandaloneRule(root) {
+  const nextDir = path.join(root, '.next');
+  const standaloneDir = path.join(nextDir, 'standalone');
+  if (!fs.existsSync(standaloneDir)) return null;
+  const realStandalone = fs.realpathSync(standaloneDir);
+  const visited = new Set();
+  const inside = new Map();
+  let standalone = 0, staticBytes = 0, publicBytes = 0, outsideLinked = 0;
+  // Links inside standalone/ (pnpm's layout) are followed, each real file once. A link that leaves standalone/ is NOT
+  // counted: what is shipped is the folder's own contents. Next on Windows links its top-level packages to the build's
+  // full copies (`next` alone is 220 MB there) where Linux keeps them inside; it is reported below so a build that does it
+  // is visible instead of silently adding or hiding megabytes.
+  const walk = (dir) => {
+    let real;
+    try { real = fs.realpathSync(dir); } catch { return; }
+    if (visited.has(real)) return;
+    visited.add(real);
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = path.join(dir, e.name);
+      let st;
+      try { st = e.isSymbolicLink() ? fs.statSync(p) : e; } catch { continue; }
+      if (e.isSymbolicLink()) {
+        let target;
+        try { target = fs.realpathSync(p); } catch { continue; }
+        if (target !== realStandalone && !target.startsWith(realStandalone + path.sep)) {
+          if (st.isDirectory()) { for (const [, n] of filesUnder(p, null, visited)) outsideLinked += n; } else outsideLinked += st.size;
+          continue;
+        }
+      }
+      if (st.isDirectory()) walk(p);
+      else if (st.isFile()) {
+        const size = e.isSymbolicLink() ? st.size : fs.statSync(p).size;
+        standalone += size;
+        const k = standalonePiece(path.relative(standaloneDir, p).split(path.sep).join('/'));
+        inside.set(k, (inside.get(k) || 0) + size);
+      }
+    }
+  };
+  walk(standaloneDir);
+  for (const [, size] of filesUnder(path.join(nextDir, 'static'), null, visited)) staticBytes += size;
+  for (const [, size] of filesUnder(path.join(root, 'public'), null, visited)) publicBytes += size;
+  const total = standalone + staticBytes + publicBytes;
+  return {
+    total, cap: AMPLIFY_CAP_BYTES, spare: AMPLIFY_CAP_BYTES - total, standalone, staticBytes, publicBytes, outsideLinked,
+    inside: [...inside.entries()].sort((a, b) => b[1] - a[1]),
+  };
+}
+
+/**
+ * The figure the first line (and `--fail-under`) uses. Where a `.next/standalone` exists (Amplify's build always has one) it is
+ * the candidate Amplify rule; otherwise the older method. NOT yet proven against a figure Amplify itself printed (plan §3.1),
+ * which is why the first line names its rule.
+ */
+export function headline(r) {
+  const s = r.standaloneRule;
+  return s
+    ? { total: s.total, spare: s.spare, rule: 'standalone + static + public; from the Amplify docs and job 434, not yet confirmed by a refused figure' }
+    : { total: r.total, spare: r.spare, rule: '.next + traced files + public; a plain local build, not the layout Amplify packages' };
+}
+
 /** The printed reading. The first line is the one the release summary quotes. */
-export function formatReading(r, { top = 8 } = {}) {
+export function formatReading(r, { top = 8, insideTop = 15 } = {}) {
+  const h = headline(r);
   const lines = [
-    `Deployed size: ${mb(r.total)} MB of Amplify's ${mb(r.cap)} MB cap, ${mb(r.spare)} MB to spare `
-      + `(${r.total.toLocaleString('en-CA')} of ${r.cap.toLocaleString('en-CA')} bytes)`,
+    `Deployed size: ${mb(h.total)} MB of Amplify's ${mb(r.cap)} MB cap, ${mb(h.spare)} MB to spare `
+      + `(${h.total.toLocaleString('en-CA')} of ${r.cap.toLocaleString('en-CA')} bytes) [${h.rule}]`,
+    `  Older method (.next + traced files + public): ${mb(r.total)} MB, ${mb(r.spare)} MB to spare`,
     `  .next ${mb(r.dotNext)} · traced files ${mb(r.traced)} · public ${mb(r.publicBytes)} MB`
       + (r.tracedMissing ? ` · ${r.tracedMissing} traced path(s) not on disk, not counted` : ''),
     '  Top pieces (MB):',
@@ -157,6 +245,22 @@ export function formatReading(r, { top = 8 } = {}) {
   }
   if (r.folders?.length) {
     lines.push(`  .next by folder (MB): ${r.folders.slice(0, 12).map(([k, n]) => `${k} ${mb(n)}`).join(' · ')}`);
+  }
+  const s = r.standaloneRule;
+  if (s) {
+    lines.push(
+      `Candidate Amplify rule (standalone/ + static/ + public/, each file once): ${mb(s.total)} MB, `
+        + `${mb(s.spare)} MB to spare (${s.total.toLocaleString('en-CA')} bytes)`,
+      `  standalone ${mb(s.standalone)} · static ${mb(s.staticBytes)} · public ${mb(s.publicBytes)} MB`
+        + (s.outsideLinked ? ` · NOT counted: ${mb(s.outsideLinked)} MB reached through links that leave standalone/` : ''),
+      '  Top pieces inside standalone/ (MB):',
+      ...s.inside.slice(0, insideTop).map(([k, n]) => `    ${mb(n).padStart(6)}  ${k}`),
+    );
+  } else {
+    lines.push(
+      'Candidate Amplify rule: no .next/standalone here. Amplify builds with it; a plain local build does not '
+        + '(build with NEXT_PRIVATE_STANDALONE=true to read the same rule locally).',
+    );
   }
   return lines.join('\n');
 }
@@ -195,9 +299,9 @@ function main() {
     process.exit(args.failUnderMb === null ? 0 : 2);
   }
   console.log(formatReading(reading));
-  if (args.failUnderMb !== null && reading.spare < args.failUnderMb * 1e6) {
+  if (args.failUnderMb !== null && headline(reading).spare < args.failUnderMb * 1e6) {
     console.error(
-      `✗ Less than ${args.failUnderMb} MB would be left under Amplify's cap (${mb(reading.spare)} MB). This is the hotfix `
+      `✗ Less than ${args.failUnderMb} MB would be left under Amplify's cap (${mb(headline(reading).spare)} MB). This is the hotfix `
       + 'reserve: a dev build this full would hand master a release with no room for a hotfix. Shrink the build first '
       + '(docs/projects/active/DEPLOY_SIZE_PLAN.md §4 lists the cuts).',
     );
