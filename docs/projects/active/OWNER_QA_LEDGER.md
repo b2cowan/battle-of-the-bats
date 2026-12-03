@@ -29748,5 +29748,5 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Reviews:** `/legal` (`BOARD_READY_STAGE5_P4_S4B_SESSION2_BUILD_RECHECK.md` and Session 1's), `/accounting` (appended to the 4B review), `/marketing`, `/simplify`, `/review` (five lenses, no Critical or High; every confirmed finding fixed or recorded in the plan).
 
-**Not yet walked.**
+**✅ Owner walk 2026-12-03: PASSED 46 of 46** (A a family's request is waiting 6/6 · B a family asks, and reads its receipt 5/5 · C the club says no, and says yes by card 8/8 · D a request on a payment the club was paid directly 5/5 · E moving a paid event 7/7 · F after the move: the club refunds, the family sees it 3/3 · G what the families read after a move 5/5 · H the Venue library, and a free event 3/3 · I on a phone 4/4). Nothing failed, no note was raised, and there were no owner calls. The Session 4B work (Sessions 1 and 2) was committed `be9ce917e` (2026-12-03) before the walk and needed no change after it; Session 5, opening paid events, is next.
 <!-- /§618 -->
