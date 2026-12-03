@@ -12,6 +12,8 @@ import type { ClubEvent, ClubEventDraft, EventFieldErrors } from '@/lib/club-eve
 import type { HeldLine } from '@/lib/club-event-field-time';
 import type { EventListing, ListingOptions } from '@/lib/club-event-listing';
 import type { ClubVenueOption } from '@/lib/types';
+import type { MoveDraft } from '@/lib/club-event-move';
+import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
 
 export type EventVenue = ClubVenueOption;
 
@@ -53,6 +55,8 @@ export type EventRead = {
   publicPath?: string | null;
   /** Part 3 Session 3: the Sign-up card's question names (never an answer). */
   signupQuestions?: { label: string; asked: 'per_subject' | 'once'; health: boolean }[];
+  /** Session 4B Session 2 (ruling 1): the sign-ups a move would tell (paid events open, a live Everyone event), or null. */
+  standing?: { signups: number; priced: number; familyFee: boolean } | null;
 };
 
 /** One event's read. `missing` = not this club's, or deleted. */
@@ -110,6 +114,19 @@ export async function sendCancel(slug: string, eventId: string, cancelled: boole
     return r.ok ? { ok: true, notices: r.data.notices ?? null, noticesFailed: !!r.data.noticesFailed, money } : { ok: false, error: refusalText(r.data, W.say.failed) };
   } catch {
     return { ok: false, error: W.say.failed };
+  }
+}
+
+/** Session 4B Session 2 (ruling 1): Move this event — the event as it now is and the page's notice, or the refusal (its field
+ *  words when it names a field). */
+export async function sendMove(slug: string, eventId: string, draft: MoveDraft):
+  Promise<{ ok: true; event: ClubEvent; notice: { tone: 'good' | 'bad'; text: string } } | { ok: false; error: string; fieldErrors: EventFieldErrors }> {
+  try {
+    const r = await moneyFetch<{ event: ClubEvent; notice: { tone: 'good' | 'bad'; text: string }; fieldErrors?: EventFieldErrors }>(
+      eventsApi(slug, `/${eventId}/move`), jsonInit('POST', draft));
+    return r.ok ? { ok: true, event: r.data.event, notice: r.data.notice } : { ok: false, error: refusalText(r.data, MV.window.refuse.failed), fieldErrors: r.data.fieldErrors ?? {} };
+  } catch {
+    return { ok: false, error: MV.window.refuse.failed, fieldErrors: {} };
   }
 }
 

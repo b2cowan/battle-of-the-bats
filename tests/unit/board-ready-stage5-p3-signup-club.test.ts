@@ -126,8 +126,9 @@ describe('ruling 11: the cancel and put-back notices', () => {
     assert.match(notices, /const mine = own \? \{ \.\.\.words, \.\.\.own \} : held \? \{ \.\.\.words, body: PW\.cancelHeld\(org\.name, event\.name, emailWhen\(event\)\) \} : words;/);
     assert.match(notices, /await sendFamilyServiceBatch\(\{/, 'the batch door: one request per sign-up would be throttled partway');
     assert.doesNotMatch(notices, /first_?[nN]ame|last_?[nN]ame|contact_name/);
-    // Two builders, one button each: the free sign-up's (every notice rides it) and Part 4's paid copy, Spots held.
-    assert.equal(server.match(/warmEmailButton\(/g)?.length, 2);
+    // Two builders, one button each: the free sign-up's (every notice rides it) and Part 4's paid copy, Spots held. Session 4B
+    // Session 2: Email me my link's, one button per sign-up the address holds, each the SAME link (ruling 6; /legal 4B M9).
+    assert.equal(server.match(/warmEmailButton\(/g)?.length, 3);
     assert.equal(SW.notice.cancelled.subject('Year-end banquet'), 'Cancelled: Year-end banquet');
     assert.ok(EMAIL_KINDS.club_event_cancelled && EMAIL_KINDS.club_event_back_on);
   });

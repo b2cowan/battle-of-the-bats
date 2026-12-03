@@ -226,7 +226,7 @@ const CLUB_PAGES: { route: string; component: string; branches: number; form?: t
   // Its free sign-up (Session 3): the form (and its closed sentence), and a family's own Your sign-up (and the dead link).
   { route: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, component: `${CLUB}/events/[eventSlug]/sign-up/page.tsx`, branches: 2, form: true },
   // Part 4 Session 3 added two paid branches (back from Stripe too late; left Stripe's page), each in the same form wrapper.
-  { route: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, component: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, branches: 4, form: true },
+  { route: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, component: `${CLUB}/events/[eventSlug]/your-sign-up/[token]/page.tsx`, branches: 5, form: true },
   // The club's News page (Club Website Stage 4C, N4): before it, a shortcut to the running tournament; an org without a public
   // site still forwards before it draws.
   { route: `${CLUB}/news/page.tsx`, component: `${CLUB}/news/page.tsx`, branches: 1 },

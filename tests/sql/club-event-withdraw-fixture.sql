@@ -394,7 +394,8 @@ begin
   -- ── 12 · counts only ──
   v_total := v_total + 1;
   if exists (select 1 from club_event_receipts r join club_event_payments m on m.id = r.payment_id
-              where m.event_id in (v_ev, v_ex) and (r.body::text ~* '(Daniel|Kemi|Ngozi|Maya|Priya|Fixture)')) then
+              -- mig 592: the body's `event` carries the venue's words (a place, never a person), here "Fixture hall"
+              where m.event_id in (v_ev, v_ex) and ((r.body - 'event')::text ~* '(Daniel|Kemi|Ngozi|Maya|Priya|Fixture)')) then
     raise exception 'CLUB EVENT WITHDRAW FIXTURE FAIL 12: a receipt version names a person';
   end if;
   v_ok := v_ok + 1;

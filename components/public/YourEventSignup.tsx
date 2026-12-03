@@ -15,7 +15,8 @@ import { YOUR_SIGNUP_FORM_WORDS as YS } from '@/lib/club-form-family-words';
 import { onceQuestions, perChildQuestions, type SignupQuestion } from '@/lib/club-form-signup';
 import type { MySignup } from '@/lib/club-event-signup-server';
 import css from './ClubEventSignup.module.css';
-import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import { PAID_WORDS as PW, fixedRefundLine } from '@/lib/club-event-paid-words';
+import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
 import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, questionsOnPage } from '@/lib/club-event-refund-words';
 import reg from '@/components/league/register.module.css';
 import {
@@ -68,12 +69,17 @@ export default function YourEventSignup(p: {
   // An answer naming a choice the club has since removed still reads, marked (walk §599's call, ruled A).
   const answerShown = (q: SignupQuestion, key: string) => m.removedChoices[key]?.words ?? answerDisplay(q, m.answers[key]);
   const back = <Link href={p.eventHref} className={css.back}>← {SW.form.back(p.eventName)}</Link>;
+  // Session 4B Session 2 (tab 2; /legal 4B S9): a paid sign-up's page says the event moved, and that its end time changed.
+  const moveShown = p.withdrawOpen && !!m.money;
   const head = (
     <>
       {back}
       <div className={kit.nameBlock}>
         <h1 className={kit.pageName}>{SW.mine.title}</h1>
-        <p className={css.meta}>{p.eventName}<br />{p.whenShort}</p>
+        <p className={css.meta}>{p.eventName}<br />{p.whenShort}
+          {moveShown && m.movedFrom && <> <strong>{MV.mine.movedFrom(formatShortWeekdayDate(m.movedFrom))}</strong></>}
+          {moveShown && m.endTimeChanged && <><br />{MV.mine.endTimeChanged}</>}
+        </p>
       </div>
     </>
   );
@@ -109,7 +115,9 @@ export default function YourEventSignup(p: {
   });
   const lines = m.money ? partLines(m.money.parts, m.money.chargeCents, m.money.leftCents) : [];
   const paidCardShown = coming && !refund && m.money?.state === 'paid';
-  const saidNo = request?.state === 'declined' && request.answeredAt
+  // Session 2 (/legal 4B M2): the club moved the event since this was paid — the club refunds, and a no from before is behind it.
+  const movedAt = m.money?.movedAt ?? null;
+  const saidNo = request?.state === 'declined' && request.answeredAt && !(movedAt && request.answeredAt < movedAt)
     ? WD.mine.saidNo(p.clubName, formatShortWeekdayDate(orgDayKey(request.answeredAt)), p.contactEmail) : null;
   // After the event starts the door is gone, and the money card says whom to write to (/legal S2).
   const afterStart = p.withdrawOpen && paidCardShown && !takenBack && !p.canEnd && !p.cancelled;
@@ -276,14 +284,17 @@ export default function YourEventSignup(p: {
               {x.firstName}
             </label>
           ))}
-          {p.refundPolicy != null && (
+          {/* After a move (/legal 4B M2.1): the fixed line every payer agreed to stands in for the policy, and the club refunds. */}
+          {movedAt ? (
+            <p className={css.policyText}>{p.refundFixedLine ?? fixedRefundLine(p.clubName)}</p>
+          ) : p.refundPolicy != null && (
             <div>
               <p className={css.personName}>{WD.mine.policy}</p>
               <p className={css.policyText}>{p.refundPolicy}</p>
               {p.refundFixedLine && <p className={css.policyText}>{p.refundFixedLine}</p>}
             </div>
           )}
-          <p className={css.small}>{WD.mine.decides(p.clubName, tickedNames(ticks, ticked), p.eventName)}</p>
+          <p className={css.small}>{movedAt ? WD.mine.moved(p.clubName, p.eventName) : WD.mine.decides(p.clubName, tickedNames(ticks, ticked), p.eventName)}</p>
           {error && <p className={css.boxLine} role="alert">{error}</p>}
           <div className={css.doors}>
             <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${kit.btnPhoneFull}`} disabled={busy} onClick={() => { setMode('view'); setTicked([]); setError(''); }}>{WD.mine.keep}</button>

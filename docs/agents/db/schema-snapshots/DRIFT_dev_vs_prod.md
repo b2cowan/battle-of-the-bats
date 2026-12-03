@@ -1,22 +1,25 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-02 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-03 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 244 divergence(s)** across dev/prod.
+**⚠️ 304 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 5 | 0 | — |
-| Columns | 108 | 0 | 1 |
-| Indexes | 33 | 0 | 2 |
-| Constraints | 37 | 0 | — |
-| RLS / CHECK | 51 | 0 | 0 (RLS state) |
+| Tables | 8 | 0 | — |
+| Columns | 145 | 0 | 1 |
+| Indexes | 39 | 0 | 2 |
+| Constraints | 46 | 0 | — |
+| RLS / CHECK | 56 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (5)
+### Only in DEV (8)
 - `club_event_credit_notes`
+- `club_event_moves`
 - `club_event_receipts`
 - `club_event_withdraw_requests`
+- `club_sponsor_counting`
+- `club_sponsor_counts`
 - `news_posts`
 - `news_settings`
 
@@ -24,11 +27,12 @@
 _none_
 
 ## Columns
-### Only in DEV (108)
+### Only in DEV (145)
 - `club_event_credit_notes.amount_cents`
 - `club_event_credit_notes.cancelled_at`
 - `club_event_credit_notes.created_at`
 - `club_event_credit_notes.emailed_at`
+- `club_event_credit_notes.event_moved_from`
 - `club_event_credit_notes.event_name`
 - `club_event_credit_notes.event_starts_on`
 - `club_event_credit_notes.fee_cents`
@@ -49,6 +53,31 @@ _none_
 - `club_event_credit_notes.tax_name`
 - `club_event_credit_notes.tax_number`
 - `club_event_credit_notes.tax_rate_bp`
+- `club_event_moves.created_at`
+- `club_event_moves.event_id`
+- `club_event_moves.from_all_day`
+- `club_event_moves.from_end_time`
+- `club_event_moves.from_ends_on`
+- `club_event_moves.from_location`
+- `club_event_moves.from_location_address`
+- `club_event_moves.from_start_time`
+- `club_event_moves.from_starts_on`
+- `club_event_moves.from_venue_id`
+- `club_event_moves.id`
+- `club_event_moves.moved_at`
+- `club_event_moves.moved_by`
+- `club_event_moves.moved_by_name`
+- `club_event_moves.org_id`
+- `club_event_moves.to_all_day`
+- `club_event_moves.to_end_time`
+- `club_event_moves.to_ends_on`
+- `club_event_moves.to_location`
+- `club_event_moves.to_location_address`
+- `club_event_moves.to_start_time`
+- `club_event_moves.to_starts_on`
+- `club_event_moves.to_venue_id`
+- `club_event_payments.moved_at`
+- `club_event_payments.paid_at`
 - `club_event_payments.received_again_at`
 - `club_event_receipts.body`
 - `club_event_receipts.created_at`
@@ -97,8 +126,19 @@ _none_
 - `club_event_withdraw_requests.org_id`
 - `club_event_withdraw_requests.payment_id`
 - `club_event_withdraw_requests.refund_id`
+- `club_event_withdraw_requests.reminded_at`
 - `club_event_withdraw_requests.signup_id`
 - `club_event_withdraw_requests.state`
+- `club_events.end_time_changed_at`
+- `club_sponsor_counting.began_on`
+- `club_sponsor_counting.org_id`
+- `club_sponsor_counts.day`
+- `club_sponsor_counts.kind`
+- `club_sponsor_counts.n`
+- `club_sponsor_counts.org_id`
+- `club_sponsor_counts.sponsor_id`
+- `club_sponsor_counts.surface`
+- `club_sponsor_counts.target_id`
 - `news_posts.created_at`
 - `news_posts.created_by`
 - `news_posts.details`
@@ -141,12 +181,15 @@ _none_
 - `club_event_refunds.online_payment_id` — dev: `uuid|uuid|YES|` | prod: `uuid|uuid|NO|`
 
 ## Indexes
-### Only in DEV (33)
+### Only in DEV (39)
 - `club_event_credit_notes_live_uniq`
 - `club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes_org_idx`
 - `club_event_credit_notes_payment_id_seq_key`
 - `club_event_credit_notes_pkey`
+- `club_event_moves_event_idx`
+- `club_event_moves_org_idx`
+- `club_event_moves_pkey`
 - `club_event_payments_org_ref_uniq`
 - `club_event_receipts_org_idx`
 - `club_event_receipts_payment_id_version_key`
@@ -161,6 +204,9 @@ _none_
 - `club_event_withdraw_requests_pkey`
 - `club_event_withdraw_requests_refund_idx`
 - `club_event_withdraw_requests_signup_idx`
+- `club_sponsor_counting_pkey`
+- `club_sponsor_counts_one_row`
+- `club_sponsor_counts_org_idx`
 - `news_posts_created_by_idx`
 - `news_posts_edited_by_idx`
 - `news_posts_names_player_confirmed_by_idx`
@@ -188,13 +234,17 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (37)
+### Only in DEV (46)
 - `club_event_credit_notes.club_event_credit_notes_org_id_fkey`
 - `club_event_credit_notes.club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes.club_event_credit_notes_payment_id_fkey`
 - `club_event_credit_notes.club_event_credit_notes_payment_id_seq_key`
 - `club_event_credit_notes.club_event_credit_notes_pkey`
 - `club_event_credit_notes.club_event_credit_notes_refund_id_fkey`
+- `club_event_moves.club_event_moves_event_id_fkey`
+- `club_event_moves.club_event_moves_moved_by_fkey`
+- `club_event_moves.club_event_moves_org_id_fkey`
+- `club_event_moves.club_event_moves_pkey`
 - `club_event_receipts.club_event_receipts_org_id_fkey`
 - `club_event_receipts.club_event_receipts_payment_id_fkey`
 - `club_event_receipts.club_event_receipts_payment_id_version_key`
@@ -212,6 +262,11 @@ _none_
 - `club_event_withdraw_requests.club_event_withdraw_requests_pkey`
 - `club_event_withdraw_requests.club_event_withdraw_requests_refund_id_fkey`
 - `club_event_withdraw_requests.club_event_withdraw_requests_signup_id_fkey`
+- `club_sponsor_counting.club_sponsor_counting_org_id_fkey`
+- `club_sponsor_counting.club_sponsor_counting_pkey`
+- `club_sponsor_counts.club_sponsor_counts_one_row`
+- `club_sponsor_counts.club_sponsor_counts_org_id_fkey`
+- `club_sponsor_counts.club_sponsor_counts_sponsor_id_fkey`
 - `news_posts.news_posts_created_by_fkey`
 - `news_posts.news_posts_edited_by_fkey`
 - `news_posts.news_posts_names_player_confirmed_by_fkey`
@@ -234,7 +289,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (51)
+### CHECK only in DEV (56)
 - `club_event_credit_notes.club_event_credit_notes_amount_cents_check`
 - `club_event_credit_notes.club_event_credit_notes_check`
 - `club_event_credit_notes.club_event_credit_notes_check1`
@@ -245,6 +300,7 @@ _none_
 - `club_event_credit_notes.club_event_credit_notes_tax_name_check`
 - `club_event_credit_notes.club_event_credit_notes_tax_number_check`
 - `club_event_credit_notes.club_event_credit_notes_tax_rate_bp_check`
+- `club_event_moves.club_event_moves_moved_by_name_check`
 - `club_event_receipts.club_event_receipts_body_check`
 - `club_event_receipts.club_event_receipts_total_cents_check`
 - `club_event_receipts.club_event_receipts_version_check`
@@ -267,6 +323,10 @@ _none_
 - `club_event_withdraw_requests.club_event_withdraw_requests_kind_check`
 - `club_event_withdraw_requests.club_event_withdraw_requests_shape`
 - `club_event_withdraw_requests.club_event_withdraw_requests_state_check`
+- `club_sponsor_counts.club_sponsor_counts_kind_check`
+- `club_sponsor_counts.club_sponsor_counts_n_check`
+- `club_sponsor_counts.club_sponsor_counts_surface_check`
+- `club_sponsor_counts.club_sponsor_counts_target`
 - `news_posts.news_posts_confirmed_has_when`
 - `news_posts.news_posts_details_check`
 - `news_posts.news_posts_down_has_why_and_when`

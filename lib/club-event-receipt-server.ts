@@ -45,8 +45,10 @@ type PaymentRow = {
   tax_rate_bp: number | null; tax_cents: number; tax_number: string | null; seller_name: string; paid_on: string | null;
   paid_method: 'etransfer' | 'cash' | 'cheque' | 'other' | null; rail: 'card' | 'bank_debit' | null; fee_payer: 'family' | 'club' | null;
   fee_cents: number; fee_tax_cents: number; reversed_at: string | null; received_again_at: string | null;
+  created_at: string;
+  paid_at: string | null;
 };
-const PAYMENT_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_class, tax_name, tax_rate_bp, tax_cents, tax_number, seller_name, paid_on, paid_method, rail, fee_payer, fee_cents, fee_tax_cents, reversed_at, received_again_at';
+const PAYMENT_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_class, tax_name, tax_rate_bp, tax_cents, tax_number, seller_name, paid_on, paid_method, rail, fee_payer, fee_cents, fee_tax_cents, reversed_at, received_again_at, created_at, paid_at';
 
 async function paymentOf(orgId: string, paymentId: string): Promise<PaymentRow | null> {
   const { data, error } = await supabaseAdmin.from('club_event_payments').select(PAYMENT_COLUMNS).eq('id', paymentId).eq('org_id', orgId).maybeSingle();
@@ -106,7 +108,32 @@ const printNote = (n: NoteRow): ReceiptNote => ({
   number: n.number, issuedOn: n.issued_on, sellerName: n.seller_name, taxNumber: formatGstNumber(n.tax_number), payerName: n.payer_name,
   ref: n.ref, eventName: n.event_name, eventDay: n.event_starts_on, paidOn: n.paid_on, amountCents: n.amount_cents, taxCents: n.tax_cents,
   feeCents: n.fee_cents, feeTaxCents: n.fee_tax_cents, taxName: n.tax_name, taxRateBp: n.tax_rate_bp, standsPaidCents: n.stands_paid_cents,
+  eventMovedFrom: n.event_moved_from ?? null,
 });
+
+type EventFacts = { day: string; allDay: boolean; startTime: string | null; venue: string | null; movedFrom: string | null };
+
+/**
+ * The event a version prints (the Session 1 re-check's decision 1; mig 592). Version 1 is the record as paid: the day it froze, and
+ * the time and venue the event had then (the first move after the payment STOOD paid or clearing says what they were; with none, they never changed).
+ * A stored version prints what it stored at its issue. A version written before 592 stored none and prints the live event.
+ */
+async function versionEvent(m: PaymentRow, version: number, body: ReceiptBody): Promise<EventFacts | null> {
+  if (version > 1 && body.event) {
+    return body.event;
+  }
+  if (version === 1 && m.event_id) {
+    const { data, error } = await supabaseAdmin.from('club_event_moves').select('from_all_day, from_start_time, from_location')
+      .eq('event_id', m.event_id).gt('moved_at', m.paid_at ?? m.created_at).order('moved_at').limit(1);
+    if (error) throw error;
+    const first = (data?.[0] as { from_all_day: boolean; from_start_time: string | null; from_location: string } | undefined) ?? null;
+    if (first) return { day: m.event_starts_on, allDay: first.from_all_day, startTime: first.from_start_time, venue: first.from_location, movedFrom: null };
+    const live = await readClubEvent(m.org_id, m.event_id).catch(() => null);
+    return { day: m.event_starts_on, allDay: live?.allDay ?? true, startTime: live?.startTime ?? null, venue: live?.location ?? null, movedFrom: null };
+  }
+  const event = m.event_id ? await readClubEvent(m.org_id, m.event_id).catch(() => null) : null;
+  return event ? { day: event.startsOn, allDay: event.allDay, startTime: event.startTime, venue: event.location, movedFrom: null } : null;
+}
 
 /**
  * Everything a version of a record's receipt prints, or null (no such record, never paid, or no such version). `version` left
@@ -138,15 +165,15 @@ export async function readEventReceipt(orgId: string, paymentId: string, version
   const noteRows = m.tax_class === 'taxable' && listed.size ? (await listLiveCreditNotes(orgId, paymentId)).filter(n => listed.has(n.id)) : [];
 
   const [event, address, contact] = await Promise.all([
-    m.event_id ? readClubEvent(orgId, m.event_id).catch(() => null) : Promise.resolve(null),
+    versionEvent(m, want, body),
     readClubMailingAddress(orgId).catch(() => null),
     contactOf(orgId),
   ]);
   const layout = buildReceipt({
     ref: m.ref, version: want, issuedOn, replacesIssuedOn, payerName: m.contact_name,
-    eventName: m.event_name, eventDay: event?.startsOn ?? m.event_starts_on,
+    eventName: m.event_name, eventDay: event?.day ?? m.event_starts_on, eventMovedFrom: event?.movedFrom ?? null,
     eventTime: event && !event.allDay && event.startTime ? formatTime(event.startTime) : null,
-    venue: event?.location?.trim() || null,
+    venue: event?.venue?.trim() || null,
     taxClass: m.tax_class, taxName: m.tax_name, taxRateBp: m.tax_rate_bp,
     rail: m.rail, paidMethod: m.paid_method, paidOn: m.paid_on,
     reversedOn: m.reversed_at && !m.received_again_at ? orgDayKey(m.reversed_at) : null,

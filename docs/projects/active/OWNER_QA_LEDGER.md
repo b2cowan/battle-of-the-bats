@@ -29733,3 +29733,20 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **✅ Owner walk 2026-12-03: PASSED 50 of 50** (A a Premium team's own settings 14/14 · B asking to delete, and the old addresses 10/10 · C the same coach on a phone 4/4 · D Tournament plans: name, address and asking to delete 12/12 · E a club's Settings page 3/3 · F the two small navigation fixes 4/4 · G put it back 3/3). Nothing failed and no note was raised. The three deletion requests this walk recorded on dev were withdrawn in G, and the team name, birthday date and print look were put back in A. The owner's word to close either project (Navigation across the three portals; The Tournament plan's missing settings) has NOT been given; the doubled "Coaches Portal" name (C5) is still the owner's call.
 <!-- /§617 -->
+
+## §618 · Board Ready · Paid events, moving an event, asking to withdraw, the receipt (Part 4 Session 4B, Sessions 1 and 2, one combined walk) — **a family asks to withdraw from its own page and the club answers; a club moves a paid event in one window and every family is told; each family gets one receipt with every credit note under it; a family that lost its link can have it sent again**
+<!-- §618 -->
+**Walk published 2026-12-03.** [Interactive walk](https://claude.ai/artifact/G5QjXShJPPwYpMf76ATcob) (46 boxes, walks A–I, no calls) · [repository HTML](BOARD_READY_STAGE5_P4_S4B_WALK.html). Database changes 589 and 590 (Session 1) and 592 (Session 2, amended twice at the close) are on dev; production steps in `MANUAL_PROD_STEPS.json` in order 586, 589, 590, 592.
+
+**Where:** this computer, `http://localhost:3000` (dev data, Stripe test mode). **Sign in:** `owner@dev.local` (`devpass123`, Dev Club Org); a signed-out family in a private window.
+
+**Data:** `node scripts/seed-event-refund-walk.mjs` (dev only, Dev Club Org: one new "Refund walk banquet" each run with six sign-ups — card paid twice, e-transfer, held, bank debit clearing, and a card payment with an open request to withdraw one person; real Stripe test payments; it prints the admin address, the public page and the six family links). `--free` makes the free event for walk H.
+
+**Checked before writing:** the database's own tests (move 14, withdraw 14, refund 10, taken-off-kept 6, paid 18, card 15), the unit suites, the type check, a probe 29/29 on the running server (a real Stripe test refund through Ask to withdraw, a dashboard part refund delivered as a signed event, Mark refunded on a recorded part, the move, the moved kind with no Say no, Email me my link, the receipt PDFs), and a phone render at 390 and a desk render (no sideways scroll; no tap target under 44 after one fix).
+
+**Left out:** the email bodies (no inbox on dev; unit tests hold the words and the probe saw the sends); the page for a sign-up whose event ended more than 30 days ago; the 7-day reminder (a database test); a refund Stripe refuses; a family with the sign-up or pay page already open at a move, and holds that run past a move (recorded for Session 5).
+
+**Reviews:** `/legal` (`BOARD_READY_STAGE5_P4_S4B_SESSION2_BUILD_RECHECK.md` and Session 1's), `/accounting` (appended to the 4B review), `/marketing`, `/simplify`, `/review` (five lenses, no Critical or High; every confirmed finding fixed or recorded in the plan).
+
+**Not yet walked.**
+<!-- /§618 -->

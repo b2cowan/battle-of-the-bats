@@ -23,6 +23,9 @@ export type ReceiptBody = {
   /** A refund that took nobody off (made in the club's own Stripe account): its own dated row. */
   rows: { on: string; amountCents: number; taxCents: number; noteSeq: number | null }[];
   notes: string[];
+  /** Mig 592: the event as at this version's issue (a later move never shifts it), and the day paid for when a move changed it.
+   *  Absent on versions written before 592 (they print the live event). */
+  event?: { day: string; allDay: boolean; startTime: string | null; venue: string; movedFrom: string | null } | null;
 };
 
 /** A live credit note, ready to print (the tax number already formatted). */
@@ -30,6 +33,8 @@ export type ReceiptNote = {
   number: string; issuedOn: string; sellerName: string; taxNumber: string; payerName: string | null; ref: string;
   eventName: string; eventDay: string; paidOn: string | null; amountCents: number; taxCents: number; feeCents: number;
   feeTaxCents: number; taxName: string; taxRateBp: number; standsPaidCents: number;
+  /** Issued after a move changed the day (mig 592): the day paid for. */
+  eventMovedFrom?: string | null;
 };
 
 export type ReceiptInput = {
@@ -42,6 +47,8 @@ export type ReceiptInput = {
   replacesIssuedOn: string | null;
   payerName: string | null;
   eventName: string; eventDay: string; eventTime: string | null; venue: string | null;
+  /** The day paid for, when a move changed the day before this version (mig 592). */
+  eventMovedFrom?: string | null;
   taxClass: 'taxable' | 'exempt' | 'none'; taxName: 'GST' | 'HST' | null; taxRateBp: number | null;
   rail: Rail | null; paidMethod: 'etransfer' | 'cash' | 'cheque' | 'other' | null; paidOn: string;
   /** The day a payment was taken back, when it stands taken back (not paid again). */
@@ -149,7 +156,7 @@ export function receiptNoteLines(n: ReceiptNote, day: (iso: string) => string): 
     C.issued(day(n.issuedOn)),
     C.credited(n.amountCents, n.taxCents, n.taxName, ratePct(n.taxRateBp)),
     ...(n.feeCents > 0 ? [C.fee(n.feeCents, n.feeTaxCents, n.taxName)] : []),
-    C.appliesTo(n.ref, n.eventName, day(n.eventDay), n.paidOn ? day(n.paidOn) : null),
+    C.appliesTo(n.ref, n.eventName, C.eventDay(day(n.eventDay), n.eventMovedFrom ? day(n.eventMovedFrom) : null), n.paidOn ? day(n.paidOn) : null),
     C.stands(n.standsPaidCents),
   ];
 }
@@ -190,7 +197,8 @@ export function buildReceipt(i: ReceiptInput, day: (iso: string) => string): Rec
 
   const issued = i.version > 1 ? W.reissued(day(i.issuedOn)) : W.issued(day(i.issuedOn));
   const subtitle = [...(!took && !reversed ? [W.paidInFull] : []), W.reference(i.ref), issued];
-  const when = [i.eventName, day(i.eventDay), ...(i.eventTime ? [i.eventTime] : []), ...(i.venue ? [i.venue] : [])].join(', ');
+  const eventDay = RW.email.creditNote.eventDay(day(i.eventDay), i.eventMovedFrom ? day(i.eventMovedFrom) : null);
+  const when = [i.eventName, eventDay, ...(i.eventTime ? [i.eventTime] : []), ...(i.venue ? [i.venue] : [])].join(', ');
   const paidDay = day(i.paidOn);
   const paidLine = took || reversed
     ? W.paid.later(i.rail, i.paidMethod, paidDay, b.chargeCents, b.refunds.map(r => ({ day: day(r.on), amount: r.amountCents })))

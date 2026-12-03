@@ -8,7 +8,7 @@
  *   node scripts/seed-event-refund-walk.mjs --json     (the same, plus one final line "JSON: {...}" for a probe)
  *
  * Each run makes ONE new Everyone event, "Refund walk banquet {time}" — taxable, Adult $40.00 / Child $15.00, 60 spots,
- * sign-ups on, starting 30 days out at 6:00 p.m. — with five sign-ups, so every refund door has something to act on:
+ * sign-ups on, starting 30 days out at 6:00 p.m. — with six sign-ups (the sixth has an open Ask to withdraw), so every refund door has something to act on:
  *   1 · Walk Family One   CARD PAID, the family paid the fee (the full set of book lines: Refunded, Processing fee refunded, HST back)
  *   2 · Walk Family Two   CARD PAID, the club pays the fee (the club's own setting) — for Cancel
  *   3 · Walk Family Three PAID TO THE CLUB (recorded e-transfer) — Cancel makes it a Refund by hand
@@ -239,6 +239,27 @@ out.families.held = { ...f4, name: 'Walk Family Four', email: 'walk.refund+4@exa
   await rpc('club_event_online_clearing', { p_online_payment: opId });
   out.families.clearing = { signupId, paymentId: rec.id, onlinePaymentId: opId, name: 'Walk Family Five', email: 'walk.refund+5@example.com',
     link: link(signupId), what: 'BANK DEBIT CLEARING' };
+}
+
+{ // CARD PAID with an OPEN "Ask to withdraw" for one adult (Session 4B): for Answer the request, and for Move this event afterwards
+  const f6 = await placeCard(6, 'Six', [adult('Mae', 'Six'), adult('Ned', 'Six'), kid('Ola', 'Six')], 'family');
+  const sixPeople = must(await db.from('club_event_signup_people').select('id, first_name').eq('signup_id', f6.signupId).order('created_at'), 'its people');
+  const ned = sixPeople.find(p => p.first_name === 'Ned');
+  const sixRow = must(await db.from('club_event_signups').select('link_version').eq('id', f6.signupId).single(), 'its link version');
+  // Through the family's own route when the dev server is up (it also puts the request on the club's bell); else straight in.
+  let asked = false;
+  try {
+    const slug = addr?.slug;
+    const r = slug ? await fetch(`${ORIGIN}/api/public/events/${ORG_SLUG}/${slug}/your-sign-up/${encodeURIComponent(token(f6.signupId))}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Origin: ORIGIN }, body: JSON.stringify({ action: 'withdraw', people: [ned.id] }) }) : null;
+    asked = !!r?.ok;
+  } catch { /* the server is not up */ }
+  if (!asked) {
+    await rpc('club_event_withdraw_ask', { p_org: org.id, p_signup: f6.signupId, p_version: sixRow.link_version, p_people: [ned.id] });
+    if (!AS_JSON) console.log('(Walk Family Six’s request was made without the server, so it has no bell notice. Start npm run dev first for the full walk.)');
+  }
+  out.families.openRequest = { ...f6, name: 'Walk Family Six', email: 'walk.refund+6@example.com', link: link(f6.signupId),
+    what: 'CARD PAID, family paid the fee, an OPEN request for Ned (Answer the request; Say no before a move, no Say no after)' };
 }
 
 if (AS_JSON) {

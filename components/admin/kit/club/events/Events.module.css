@@ -75,6 +75,14 @@
 .editButton:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
 .askMeta { margin: 0 0 0.35rem; font-size: var(--type-support); color: var(--text-tertiary); }
 .askBody { margin: 0; color: var(--text-secondary); }
+/* The refund window's body: each block (figures, fee tick, policy, what happens next) is one stack with one even gap, instead of
+   each carrying its own margin — the tick sat on the policy label and the sentence under the tick was cramped. The doubled class
+   beats the dialog body's own paragraph margin. */
+.askStack { display: flex; flex-direction: column; gap: 1.1rem; }
+.askStack.askStack > p { margin: 0; }
+.askStack .tick { margin-top: 0; }
+.askStack > div { margin: 0; }
+.askStack .policyText + .policyText { margin-top: 0.4rem; }
 .gone { margin: 0 0 0.5rem; color: var(--text-secondary); }
 .goneLink { color: var(--home-olive); font-weight: 700; }
 
@@ -97,6 +105,8 @@
 .recordDoors { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
 .factLine { display: block; }
 .factLine + .factLine { margin-top: 0.35rem; }
+/* A link on its own line in a window is a tap target: the 44px floor on a phone (the receipt versions). */
+@media (max-width: 640px) { .factLine > a { display: inline-flex; align-items: center; min-height: 44px; } }
 /* The list's cancelled row: its name struck (the row's dimming is the kit's `muted`). */
 .struck { text-decoration: line-through; }
 /* Part 2 Session 3 (drawing tab 5, ruling 13): Also on these schedules — one column of tick rows, each a tick and a name with

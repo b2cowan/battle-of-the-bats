@@ -142,6 +142,8 @@ export const REFUND_WORDS = {
         (feeTax > 0 ? `Of this, processing fee ${money(fee)}, which includes ${money(feeTax)} ${taxName}.` : `Of this, processing fee ${money(fee)}.`),
       appliesTo: (ref: string, event: string, eventDay: string, paidOn: string | null) =>
         `Applies to: reference ${ref}, ${event}, ${eventDay}${paidOn ? `, paid ${paidOn}` : ''}.`,
+      /** Session 4B Session 2 (tab 6; /accounting 4B SHOULD 3): a note issued after a move names the day it is now held. */
+      eventDay: (day: string, movedFrom: string | null) => (movedFrom ? `${day} (moved from ${movedFrom})` : day),
       stands: (amount: number) => `Still paid after this credit: ${money(amount)}.`,
     },
   },
@@ -358,7 +360,7 @@ export const WITHDRAW_WORDS = {
     answer: 'Answer the request',
     title: (contact: string, names: readonly string[], everyone: boolean) => `${contact} asked to withdraw ${everyone ? 'everyone' : namesOrCount(names)}`,
     askedOn: (day: string) => `Asked on ${day}`,
-    askedAfterMove: (day: string) => `Asked on ${day}, after you moved the event`,
+    askedAfterMove: (day: string) => `Asked on ${day}. You moved this event, so you refund what they paid.`,
     person: (first: string, child: boolean) => `${first}, ${child ? 'child' : 'adult'}`,
     includesTax: (tax: number, taxName: string) => `Includes ${money(tax)} ${taxName}`,
     /** While the answer window reads its figures from the database. */
@@ -420,6 +422,8 @@ export const WITHDRAW_WORDS = {
     say: {
       underWay: 'A refund is already on its way for this sign-up. Answer once it’s done.',
       answered: 'This request was already answered.',
+      /** /accounting 4B SHOULD A: the press carries the amount the window showed; a different amount now is refused, never sent. */
+      figuresChanged: 'The refund figures changed. Close this and open it again.', // (not drawn)
       noMoved: 'You moved this event, so this request can’t be refused.',
       // The family asked while the payment stood; since then it was taken back, or the sign-up came off the list (review 2026-12-02).
       paymentGone: 'This payment was taken back, or this sign-up is off the list, so there is nothing to refund. Say no to close this request.',

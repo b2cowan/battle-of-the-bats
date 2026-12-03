@@ -214,6 +214,8 @@ describe('E12 — who it reaches', () => {
       'app/[orgSlug]/events/[eventSlug]/sign-up/page.tsx',
       'app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx',
       'app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx',
+      // Part 4 Session 4B Session 2 (ruling 6): Email me my link, the event's own read through the door (behind the switch).
+      'app/api/public/events/[orgSlug]/[eventSlug]/email-my-link/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/sign-up/route.ts',
       // Part 4 Session 4B (ruling 4): the family's Receipt for event tickets, through the same link door as Your sign-up.
       'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/receipt/route.ts',

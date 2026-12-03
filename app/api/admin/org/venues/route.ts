@@ -13,6 +13,8 @@ import { sectionsOf, type FieldSections } from '@/lib/field-parts';
 import { readVenuePermits } from '@/lib/permit-server';
 import { bookingsEmailProblem } from '@/lib/venue-library';
 import { tournamentToday } from '@/lib/timezone';
+import { pricedEventsAtVenue } from '@/lib/club-event-move-server';
+import { MOVE_WORDS } from '@/lib/club-event-move-words';
 
 // ---------------------------------------------------------------------------
 // The club's Venue library (Club Tier Stage 6b, Ask 9 — hub K4MPu4ni53Ct7yrDcmWJd9 v64, specimen 6)
@@ -275,6 +277,14 @@ export const POST = withObservability(async (req: Request) => {
           remove,
         };
         renamedFacilityIds = plan.keep.filter(k => stored.get(k.id)!.name !== k.name).map(k => k.id);
+      }
+
+      // Board Ready Stage 5 Part 4 Session 4B Session 2 (owner call 1, 2026-12-03; /legal 4B M5, S8): new words for this venue
+      // would move an upcoming club event held here with sign-ups paid or held, silently. Refused before anything is written,
+      // naming the events; Move this event is their one door (mig 592's guard refuses the carry too, as the race's backstop).
+      if (existing.name !== name || (existing.address ?? null) !== address) {
+        const paidHere = await pricedEventsAtVenue(orgId, id);
+        if (paidHere.length) return venueRefusal(409, 'paid_event_here', MOVE_WORDS.refuse.venue(paidHere));
       }
 
       // FIRST the rename reaches the upcoming bookings that link the venue — with the names this save writes — and only then

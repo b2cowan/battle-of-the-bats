@@ -932,6 +932,8 @@ function AnswerWindow({ slug, event: e, signup: s, money: m, request: q, onClose
   const names = people.map(p => p.firstName);
   const contact = s.contactName;
   const moved = q.kind === 'moved';
+  // A moved request can't be refused, unless the payment was taken back since: nothing is left to refund, and the no is how it closes.
+  const paymentGone = refundStanding(m) === 'taken_back';
   const everyone = q.everyone;
   const taxable = m.taxClass === 'taxable';
   const online = !!m.rail && !m.receivedAgainAt;
@@ -950,7 +952,7 @@ function AnswerWindow({ slug, event: e, signup: s, money: m, request: q, onClose
     if (busy || !q1) return;
     setBusy(true); setError(null);
     try {
-      const r = await moneyFetch<{ ok?: true; error?: string; amountCents?: number }>(url, jsonInit('POST', { yes, fee: yes && tick && fee }));
+      const r = await moneyFetch<{ ok?: true; error?: string; amountCents?: number }>(url, jsonInit('POST', { yes, fee: yes && tick && fee, ...(yes ? { expectCents: amount } : {}) }));
       if (r.ok) onDone(yes ? A.said.yes(r.data.amountCents ?? amount, names, everyone) : A.said.no(contact));
       else setError(refusalText(r.data, EVENTS_WORDS.say.failed));
     } catch {
@@ -983,7 +985,7 @@ function AnswerWindow({ slug, event: e, signup: s, money: m, request: q, onClose
       footerStart={error ? <p className={css.fieldError} role="alert">{error}</p> : undefined}
       footer={(
         <>
-          {!moved && <button type="button" className="btn btn-ghost" disabled={busy || !q1} onClick={() => setSaying(true)}>{A.sayNo}</button>}
+          {(!moved || paymentGone) && <button type="button" className="btn btn-ghost" disabled={busy || !q1} onClick={() => setSaying(true)}>{A.sayNo}</button>}
           <DialogCancel>{A.close}</DialogCancel>
           <button type="button" className="btn btn-danger" disabled={busy || !q1} onClick={() => void answer(true)}>{A.go(amount, names, everyone)}</button>
         </>
@@ -991,7 +993,7 @@ function AnswerWindow({ slug, event: e, signup: s, money: m, request: q, onClose
       {loadFailed && <p className={css.fieldError} role="alert">{A.quoteFailed}</p>}
       {!q1 && !loadFailed && <p className={css.askBody} role="status">{A.loading}</p>}
       {q1 && (
-        <>
+        <div className={css.askStack}>
           <dl className={css.facts}>
             {people.map(p => (
               <div key={p.id} style={{ display: 'contents' }}>
@@ -1041,7 +1043,7 @@ function AnswerWindow({ slug, event: e, signup: s, money: m, request: q, onClose
             {A.line({ amount, rail: online ? m.rail : null, names, contact, taxable, everyone, spots: people.length })}
             {!online && amount > 0 ? ` ${A.byHandNote(taxable)}` : ''}
           </p>
-        </>
+        </div>
       )}
     </KitDialog>
   );

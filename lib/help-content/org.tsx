@@ -3252,6 +3252,109 @@ const orgHelp: HelpPageContent = {
       ],
     },
     {
+      // HELD with paid events (lib/help-content/held.ts, `paidEventsOpen()`): the section, its menu entry, its search hits and the "?" drawer
+      // all go together while paid events are closed. Board Ready Stage 5 Part 4 Session 4B.
+      id: 'club-events-paid',
+      heading: 'Paid events — withdrawals, moving an event and the receipt',
+      summary: 'What a family can do after it has paid for an event (ask to withdraw, get one receipt with every credit note, have its link sent again) and what you do about it: answer a request, move the event, and what each family is told.',
+      keywords: [
+        'paid event', 'paid events', 'ask to withdraw', 'withdraw', 'withdrawal', 'withdrawing', 'answer the request', 'say no', 'asked to withdraw',
+        'part refund', 'refund one person', 'processing fee', 'fee share', 'share of the processing fee', 'stripe balance',
+        'credit note', 'credit notes', 'receipt', 'receipt for event tickets', 'receipt version', 'reissued receipt', 'email the receipt',
+        'move this event', 'move an event', 'change the day', 'change the time', 'change the venue', 'new day', 'event moved', 'moved event',
+        'moved from', 'the end time changed', 'end time', 'who is told', 'move email', 'venue library refuses', 'rename a venue',
+        'email me my link', 'lost my link', 'lost link', 'send my link again', 'link no longer works', 'this sign-up has ended',
+        'needs attention', 'reminder', 'seven days', 'refund by hand', 'mark refunded', 'refund policy',
+      ],
+      searchText: 'paid event family ask to withdraw one person or everyone no box to write in the club decides under its refund policy and emails its answer people stay on the list until then you can ask until the event starts needs attention asked to withdraw who’s coming payment column answer the request ticket price tick also refund their share of the processing fee what it costs you stripe and fieldlogichq don’t return that fee say no close refund and take off the list a yes sends the money back the way it came card bank by hand mark refunded their answers are deleted at once the receipt is reissued a no the person can’t ask again everyone request fee returned in full refunded view credit note taxable move this event beside cancel this event the event window shows the day start time and venue as plain values end time still changes with no email each sign-up gets one email paid clearing taken back held after a move the club refunds no say no a request open when you move becomes this kind reminder after seven days venue library will not rename a venue that holds a paid event receipt for event tickets one document counts not names version credit notes printed under it email me my link already signed up the same answer for every address the link stops working 30 days after the event',
+      content: (
+        <p>
+          These are the parts of a <strong>paid event</strong> that start after a family has signed up. A family can ask to withdraw, the club answers, and each family gets one receipt with every credit note under it. You can also move a paid event to a new day, time or venue, and every family is told. A family that lost its link can have it sent again.
+        </p>
+      ),
+      subtopics: [
+        {
+          id: 'club-events-paid-t-withdraw',
+          title: 'When a family asks to withdraw',
+          content: (
+            <>
+              <p>On <strong>Your sign-up</strong>, a family that has paid sees <strong>Ask to withdraw</strong>. It ticks the people who can&rsquo;t come, or <strong>Everyone</strong>. There is no box to write in. Once it asks, the page says the club decides under its refund policy and emails its answer, and the people it named stay on the list until you answer.</p>
+              <ul>
+                <li>A family can ask until the event starts.</li>
+                <li>You see the request in <strong>Needs attention</strong> (the bell), reading <strong>Asked to withdraw</strong> with the contact&rsquo;s name and how many people. It never names the people. In <strong>Who&rsquo;s coming</strong>, the sign-up stays under <strong>Coming</strong> and its <strong>Payment</strong> column reads <strong>Asked to withdraw</strong>.</li>
+                <li>A family can have one open request at a time.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-answer',
+          title: 'Answering a request',
+          content: (
+            <>
+              <p>Open the sign-up and press <strong>Answer the request</strong>. The window lists the people asked about with their ticket prices, and your club&rsquo;s refund policy.</p>
+              <HelpDefs>
+                <HelpDef term="Refund and take them off">A yes. A card or bank payment goes back the way it came, through Stripe. A payment you were paid directly lands on <strong>Refund by hand</strong>, and you press <strong>Mark refunded</strong> once you have sent it. The people come off the list, their answers are deleted at once, and the family gets one email with your answer and the new receipt.</HelpDef>
+                <HelpDef term="The fee tick">Appears only when the family paid a processing fee. Tick <strong>Also refund their share of the processing fee</strong> to give back their part of it. Stripe and FieldLogicHQ don&rsquo;t return that fee to you, so it comes out of your Stripe balance. The window shows what it costs you.</HelpDef>
+                <HelpDef term="Say no">Closes the request for the people it named. The family gets one email with your refund policy, and those people can&rsquo;t ask again.</HelpDef>
+                <HelpDef term="Everyone">A request that names everyone has no fee tick: the fee comes back in full, and the sign-up ends the way <strong>Refund and take off the list</strong> does. It appears under <strong>Refunded</strong> with its names kept until the clean-up.</HelpDef>
+              </HelpDefs>
+              <HelpNote variant="info" title="A credit note for every refund on a taxable event">If your club charges GST/HST on the event, each refund gets its own credit note, including a refund of the fee alone, and the family is emailed it. The refunded person is listed under <strong>People</strong> as <strong>Withdrawn</strong> with the day and the amount, and a search for their name finds the sign-up.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-move',
+          title: 'Moving a paid event',
+          content: (
+            <>
+              <p>Once anyone is paid or held, the event&rsquo;s day, start time and venue can change only through <strong>Move this event</strong>. It sits beside <strong>Cancel this event</strong> at the foot of the event&rsquo;s page (in the <strong>About</strong> window on a phone), and in the event window, where the day, start time and venue read as plain values.</p>
+              <ol>
+                <li>Press <strong>Move this event</strong>.</li>
+                <li>Set the new day (or several days), the time (or <strong>All day</strong>) and the venue. A day or start time that has already passed is refused.</li>
+                <li>Read who is told: each sign-up that is paid, clearing, held or taken back gets one email in wording that fits it.</li>
+                <li>Press <strong>Move it and tell them</strong>. A notice across the top says how many were emailed.</li>
+              </ol>
+              <ul>
+                <li><strong>The end time</strong> still changes in the event window with no email. Your sign-up tells a family who signed up before that it changed.</li>
+                <li><strong>After a move</strong>, anyone who paid can ask to withdraw until the event starts, and you refund what they paid, including the processing fee. You can&rsquo;t say no. A request already open when you moved becomes this kind.</li>
+                <li>A request nobody has answered for seven days puts one reminder in <strong>Needs attention</strong>.</li>
+                <li>The <strong>Venue library</strong> won&rsquo;t rename a venue, or change its address, while a paid event is held there. It names the event and points you to <strong>Move this event</strong>.</li>
+              </ul>
+              <HelpNote variant="info" title="If the emails don’t go">A move can&rsquo;t send its emails a second time. If the notice says they didn&rsquo;t go, write to the families yourself.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-receipt',
+          title: 'The receipt and credit notes',
+          content: (
+            <>
+              <p>A family that has paid opens <strong>Receipt for event tickets</strong> from <strong>Your sign-up</strong>: one document in your club&rsquo;s colour, with the number of adults and children (never names), the tax included, your reference and who to write to.</p>
+              <ul>
+                <li><strong>Versions:</strong> the receipt starts as version 1. A refund or a correction makes a new version; older versions stay openable. Every credit note is printed in full under the receipt.</li>
+                <li><strong>You can open and resend every version.</strong> In the sign-up&rsquo;s window the receipt row lists each version; <strong>Email the receipt to the family</strong> sends the current one.</li>
+                <li>The family&rsquo;s link stops working 30 days after the event, like the sign-up link.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-link',
+          title: 'A family that lost its link',
+          content: (
+            <>
+              <p>Under the sign-up box on the event&rsquo;s public page, <strong>Already signed up?</strong> offers <strong>Email me my link</strong>. A link that no longer works offers it too.</p>
+              <ul>
+                <li>The page gives the same answer whether or not the address has a sign-up, so nobody can use it to find out who signed up. The link goes only to the address on the sign-up.</li>
+                <li>Thirty days after the event the page says the sign-up has ended and names who to write to, instead of offering a new link.</li>
+              </ul>
+            </>
+          ),
+        },
+      ],
+    },
+    {
       id: 'club-sponsorships',
       heading: 'Sponsorships — packages and the businesses that back your club',
       summary: 'The Sponsorships place keeps your packages, your sponsors and where each one shows on your public site, and the invoice details and form you will sell with. It also covers how a business pays, by card or by cheque, and how to refund a card payment. Four tabs: Deals, Packages, Sponsors and Setup.',

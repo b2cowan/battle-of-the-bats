@@ -31,7 +31,7 @@ import {
 } from './club-event-signup';
 import { emailWhen } from './club-events';
 import { formatGstNumber } from './club-sponsorships';
-import { readClubEvent } from './club-events-server';
+import { readClubEvent, readEndTimeChangedAt } from './club-events-server';
 import { EVENTS_WORDS } from './club-events-words';
 import type { ClubEvent } from './club-events';
 import { formatShortWeekdayDate, tournamentToday } from './timezone';
@@ -42,6 +42,8 @@ import { readRefundWords } from './refund-words-server';
 import type { EntitlementOrg } from './module-entitlements';
 import { heldUntilDay, isPriced, taxInside } from './club-event-price';
 import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
+import { EVENT_LINK_WORDS, MOVE_WORDS } from './club-event-move-words';
+import { questionsLine } from './club-event-refund-words';
 import { markReleaseEmailed, readClubMailingAddress, releaseRunOutHolds, paidPlaceArgs, readBoxPricing, readPayingNow, readPublicPaidTerms, readSignupMoney, type PublicPaidTerms, type SignupMoney } from './club-event-money-server';
 import { eventCharge, type EventCharge, type PayRail } from './club-event-card';
 import { openEventPage, readEventCardClub } from './club-event-card-server';
@@ -399,7 +401,7 @@ export type MySignup = {
   people: MySignupPerson[];
   /** Part 4: a paid sign-up's money as the family reads it (its own record; no staff names), or null for a free one. A hold
    *  past its time reads released at once (ruling 7). */
-  money: (Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt' | 'receivedAgainAt' | 'refundPolicy' | 'refundFixedLine'> & {
+  money: (Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt' | 'receivedAgainAt' | 'refundPolicy' | 'refundFixedLine' | 'movedAt'> & {
     /** Session 4A: the club's refund on it, without a staff name or Stripe's words (the page is a bearer link). */
     refund: Pick<NonNullable<SignupMoney['refund']>, 'status' | 'rail' | 'amountCents' | 'whole' | 'refundedOn'> | null;
     /** Session 4B: each part refund (a withdrawal, a part refund the club made in Stripe) and the latest request, with no staff
@@ -415,11 +417,66 @@ export type MySignup = {
    *  the whole answer in the club's own words, and each removed choice on its own ("Pasta (no longer offered)"). For
    *  reading only: the form is never given a removed choice. */
   removedChoices: Record<string, { words: string; gone: string[] }>;
+  /** Session 2 (mig 592): the day this event was on before the club last moved it after this sign-up was made ("Moved from Sat,
+   *  Jun 26."), or null; and whether its end time changed since (/legal 4B S9: "The end time changed."). */
+  movedFrom: string | null;
+  endTimeChanged: boolean;
 };
 /** `form` rides beside the sign-up so the page doesn't read the club's questions twice. */
 export type OpenedSignup = { ok: true; signup: MySignup; form: SignupFormView } | { ok: false };
 
-type SignupRow = { id: string; org_id: string; event_id: string; submission_id: string | null; ref: string; link_version: number; state: MySignup['state'] };
+/** `priced`: sign-ups still coming whose payment is held, clearing or paid: the DB's own rule for locking the day, start time and venue
+ *  and for Move this event's door. `signups`: how many the move emails (priced ones, and a $0.00 sign-up on a priced event too). */
+export type MoveStanding = { signups: number; priced: number; familyFee: boolean };
+
+/** Move this event (Session 4B Session 2, mig 592): how many sign-ups a move would tell (each still coming with spots held,
+ *  clearing or paid), and whether any family paid a processing fee (the window's /legal M3 line names the fee only then). */
+export async function readMoveStanding(eventId: string): Promise<MoveStanding> {
+  // Every payment record, whatever its state: a sign-up with NO record (a $0.00 one) is told too (the database's told list, /legal M1).
+  const [{ data, error }, { data: all, error: e0 }] = await Promise.all([
+    supabaseAdmin.from('club_event_payments').select('signup_id, rail, fee_payer, state').eq('event_id', eventId),
+    supabaseAdmin.from('club_event_signups').select('id').eq('event_id', eventId).eq('state', 'coming'),
+  ]);
+  if (error) throw error;
+  if (e0) throw e0;
+  const every = (data ?? []) as { signup_id: string | null; rail: string | null; fee_payer: string | null; state: string }[];
+  const rows = every.filter(r => ['held', 'clearing', 'paid'].includes(r.state));
+  const withRecord = new Set(every.map(r => r.signup_id).filter((x): x is string => !!x));
+  const noRecord = ((all ?? []) as { id: string }[]).filter(x => !withRecord.has(x.id)).length;
+  // A family still on the card page made no sign-up (Session 3): the guard counts it, the move tells it nothing.
+  const ids = rows.filter(r => r.signup_id && !(r.rail && r.state === 'held')).map(r => r.signup_id as string);
+  // `all` is every sign-up still coming, so it already says which of the payment records' sign-ups are.
+  const comingIds = new Set(((all ?? []) as { id: string }[]).map(x => x.id));
+  const coming = new Set(ids.filter(id => comingIds.has(id)));
+  // The database's own rule (club_event_priced_standing) also counts a family still on the card page: it locks the window, it is just not told.
+  const priced = new Set(rows.filter(r => r.signup_id && comingIds.has(r.signup_id)).map(r => r.signup_id)).size;
+  return {
+    signups: coming.size + noRecord,
+    priced,
+    familyFee: rows.some(r => r.signup_id && coming.has(r.signup_id) && r.rail && r.fee_payer === 'family' && r.state !== 'held'),
+  };
+}
+
+/** What changed about the event after a sign-up was made (mig 592): the day before the club's latest move, and the end time. */
+async function readMovedSince(eventId: string, signedUpAt: string): Promise<{ movedFrom: string | null; endTimeChanged: boolean }> {
+  const [moves, ended] = await Promise.all([
+    supabaseAdmin.from('club_event_moves').select('from_starts_on, to_starts_on').eq('event_id', eventId).gt('moved_at', signedUpAt)
+      .order('moved_at', { ascending: true }),
+    readEndTimeChangedAt(eventId),
+  ]);
+  if (moves.error) throw moves.error;
+  const since = (moves.data ?? []) as { from_starts_on: string; to_starts_on: string }[];
+  const first = since[0] ?? null;
+  const last = since[since.length - 1] ?? null;
+  return {
+    // The day the family signed up for (the first move's "from") against where the event stands now (the last move's "to"). A move
+    // that kept the day (a new time or venue) adds nothing here: When already reads the new time and place.
+    movedFrom: first && last && first.from_starts_on !== last.to_starts_on ? first.from_starts_on : null,
+    endTimeChanged: !!ended && ended > signedUpAt,
+  };
+}
+
+type SignupRow = { id: string; org_id: string; event_id: string; submission_id: string | null; ref: string; link_version: number; state: MySignup['state']; created_at: string };
 
 /**
  * THE ONE DOOR A FAMILY'S LINK GOES THROUGH: the signature, the sign-up of THIS club's THIS event, the link's version, and the
@@ -432,16 +489,17 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
   if (!read) return { ok: false };
   if (!signupLinkWorks(at.event, today)) return { ok: false };
   const { data, error } = await supabaseAdmin.from('club_event_signups')
-    .select('id, org_id, event_id, submission_id, ref, link_version, state').eq('id', read.signupId).maybeSingle();
+    .select('id, org_id, event_id, submission_id, ref, link_version, state, created_at').eq('id', read.signupId).maybeSingle();
   if (error) throw error;
   const row = data as SignupRow | null;
   if (!row || row.org_id !== at.orgId || row.event_id !== at.event.id || row.link_version !== read.version) return { ok: false };
-  const [people, answers, form, moneyOf] = await Promise.all([
+  const [people, answers, form, moneyOf, since] = await Promise.all([
     fetchAll<{ id: string; position: number; first_name: string; is_child: boolean; coming: boolean; withdrawn_at: string | null; withdraw_request_id: string | null }>((a, b) => supabaseAdmin
       .from('club_event_signup_people').select('id, position, first_name, is_child, coming, withdrawn_at, withdraw_request_id').eq('signup_id', row.id).order('position').range(a, b)),
     row.submission_id ? readAnswerRows(row.submission_id) : Promise.resolve([] as AnswerRow[]),
     readEventSignupForm(at.event.id),
     readSignupMoney(at.orgId, [row.id]),
+    readMovedSince(at.event.id, row.created_at),
   ]);
   let m = moneyOf.get(row.id) ?? null;
   // A bank debit still clearing past Stripe's window is asked about once the page is read (Session 4A; house league's rule).
@@ -492,7 +550,7 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
         howToPay: m.howToPay, sellerName: m.sellerName,
         // Session 3: paid at the press — how, what was charged, when it started; never a card's last four (a bearer link).
         rail: m.rail, chargeCents: m.chargeCents, startedAt: m.startedAt, reversedAt: m.reversedAt, releasedAt: m.releasedAt,
-        receivedAgainAt: m.receivedAgainAt,
+        receivedAgainAt: m.receivedAgainAt, movedAt: m.movedAt,
         // Session 4B: the record's own refund words, frozen at payment (Ask to withdraw shows them).
         refundPolicy: m.refundPolicy, refundFixedLine: m.refundFixedLine,
         // A refund the club marked by hand went another way, whatever the payment's rail: never "back to the card" (/review).
@@ -511,6 +569,7 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
       })),
       answers: byKey,
       removedChoices,
+      ...since,
     },
   };
 }
@@ -847,6 +906,56 @@ export async function sendLinkAgain(org: Org, event: ClubEvent, signupId: string
   return sent ? { ok: true } : { ok: false, status: 503, error: CW.notSent };
 }
 
+/**
+ * EMAIL ME MY LINK (Board Ready Stage 5 Part 4 Session 4B, Session 2; 4B ruling 6; drawing tab 5; /legal 4B M9). Every sign-up for
+ * THIS event under the address typed (a family the club took off is never sent anything, mig 586) gets its SAME link — never a new
+ * one — in ONE email to that address only; a family with two sign-ups gets both in it. Once the links have stopped (30 days after
+ * the event) the email says the event is over, with no button. Nothing comes back: the route answers the same either way.
+ */
+export async function sendEventLinks(org: Org, event: ClubEvent, email: string, today = tournamentToday()): Promise<void> {
+  const pattern = email.replace(/[\\%_]/g, c => `\\${c}`);
+  const { data, error } = await supabaseAdmin.from('club_event_signups').select('id, ref, link_version, state, contact_email')
+    .eq('org_id', org.id).eq('event_id', event.id).ilike('contact_email', pattern).neq('state', 'taken_off').order('created_at');
+  if (error) throw error;
+  const rows = ((data ?? []) as { id: string; ref: string; link_version: number; state: string; contact_email: string | null }[])
+    .filter(r => r.contact_email && r.contact_email.trim().toLowerCase() === email);
+  if (!rows.length) return;
+  const to = rows[0].contact_email!;
+  const L = EVENT_LINK_WORDS.mail;
+  const [slug, face] = await Promise.all([eventAddress(org.id, event.id), readClubEmailOrg(org.id).then(systemMailFace)]);
+  const footnote = accountNoticeFootnoteHtml({ clubName: org.name, reason: SW.email.because, replyLine: face?.replyLine ?? null });
+  let parts: string[];
+  if (!signupLinkWorks(event, today) || !slug) {
+    parts = [warmEmailHeading(escapeHtml(L.overHeading)), warmEmailParagraph(escapeHtml(L.over(event.name, org.name))),
+      warmEmailParagraph(escapeHtml(questionsLine(face?.replyTo ?? null)))];
+  } else {
+    const origin = canonicalAppOrigin().replace(/\/$/, '');
+    const links = rows.flatMap(r => {
+      const token = eventSignupToken(r.id, r.link_version);
+      return token ? [{ ref: r.ref, href: `${origin}${eventSignupPath(org.slug, slug, token)}` }] : [];
+    });
+    if (!links.length) return;
+    parts = [
+      warmEmailHeading(escapeHtml(L.heading)),
+      warmEmailParagraph(escapeHtml(links.length === 1 ? L.body(event.name, emailWhen(event)) : L.bodyMany(event.name, emailWhen(event)))),
+      ...links.flatMap(l => [
+        ...(links.length > 1 ? [warmEmailParagraph(escapeHtml(L.reference(l.ref)))] : []),
+        warmEmailButton(L.button, l.href),
+      ]),
+      warmEmailSmall(escapeHtml(L.notYou)),
+      warmEmailSmall(escapeHtml(L.small)),
+      ...(links.length === 1 ? [warmEmailSmall(escapeHtml(SW.email.reference(links[0].ref)))] : []),
+    ];
+  }
+  await sendTransactionalEmail({
+    key: 'club_event_signup_link', orgId: org.id, to, vars: { eventName: event.name },
+    defaultSubject: L.subject(event.name),
+    defaultHtml: warmEmailDocument([...parts, footnote].join('\n'), face?.club ?? null),
+    family: face ? { face, reason: SW.email.because } : undefined,
+    builtInOnly: true,
+  });
+}
+
 async function eventAddress(orgId: string, eventId: string): Promise<string | null> {
   const { data, error } = await supabaseAdmin.from('club_event_addresses').select('slug').eq('org_id', orgId).eq('event_id', eventId).maybeSingle();
   if (error) throw error;
@@ -861,7 +970,7 @@ export type NoticeResult = { sent: number; failed: number };
  * what went and what couldn't ("Sent to 84. 2 couldn't be sent."). Never for an event that has ended (/legal): tidying up
  * last month's banquet emails no one.
  */
-export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancelled' | 'back_on', today = tournamentToday(),
+export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancelled' | 'back_on' | 'moved', today = tournamentToday(),
   /** Session 4A (ruling 9): a paid event's own body per sign-up, by what its money did — a refunded or ended one is told too,
    *  and a paid cancel always emails, whatever the day. A sign-up not in it (free, or held on Put it back) keeps the shipped words. */
   paid?: ReadonlyMap<string, { body: string; extraHtml?: string }>,
@@ -880,11 +989,14 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
   const rows = coming.filter(r => { const m = moneyOf.get(r.id); return !(m?.rail && m.state === 'held'); });
   if (!rows.length) return { sent: 0, failed: 0 };
   const [slug, face] = await Promise.all([eventAddress(org.id, event.id), readClubEmailOrg(org.id).then(systemMailFace)]);
-  const N = SW.notice[kind];
+  // Session 4B Session 2 (mig 592; /legal 4B M1): a move's notice carries its own body for every sign-up told (`paid`).
+  const N = kind === 'moved' ? null : SW.notice[kind];
   // Once "Can't come anymore" has gone, the put-back notice offers only a look.
-  const small = kind === 'back_on' && new Date().toISOString() >= familyActsUntil(event) ? SW.email.smallStarted : N.small;
-  const words = { heading: N.heading(event.name), body: N.body(org.name, event.name, emailWhen(event)), small };
-  const subject = N.subject(event.name);
+  const small = !N ? MOVE_WORDS.email.small : kind === 'back_on' && new Date().toISOString() >= familyActsUntil(event) ? SW.email.smallStarted : N.small;
+  const words = N
+    ? { heading: N.heading(event.name), body: N.body(org.name, event.name, emailWhen(event)), small }
+    : { heading: MOVE_WORDS.email.heading(event.name), body: MOVE_WORDS.email.opening(org.name, event.name), small };
+  const subject = N ? N.subject(event.name) : MOVE_WORDS.email.subject(event.name);
   const messages = rows.flatMap(r => {
     const token = slug ? eventSignupToken(r.id, r.link_version) : null;
     const held = kind === 'cancelled' && moneyOf.has(r.id) && moneyOf.get(r.id)!.state !== 'paid';
@@ -897,7 +1009,7 @@ export async function sendEventNotices(org: Org, event: ClubEvent, kind: 'cancel
   // The provider's batch door (a hundred to a request): one request each would meet its per-second limit partway through a
   // real list, and a cancelled event has no second press to reach the rest.
   const done = await sendFamilyServiceBatch({
-    kind: kind === 'cancelled' ? 'club_event_cancelled' : 'club_event_back_on', orgId: org.id, messages,
+    kind: kind === 'cancelled' ? 'club_event_cancelled' : kind === 'moved' ? 'club_event_moved' : 'club_event_back_on', orgId: org.id, messages,
     fromName: face ? familySenderName(face.club.name) : null, replyTo: face?.replyTo ?? null,
   });
   const sent = done.filter(d => d.status !== 'provider_error').length;

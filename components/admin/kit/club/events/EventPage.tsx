@@ -28,7 +28,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Ban, Check, Copy, Pencil } from 'lucide-react';
+import { ArrowLeftRight, Ban, Check, Copy, Pencil } from 'lucide-react';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
 import { publicHref, useClubPublicOrigin } from '@/lib/use-club-public-origin';
@@ -52,12 +52,15 @@ import RefundByHandCard from './RefundByHand';
 import wc from './WhosComing.module.css';
 import { eventsApi, sendCancel, sendEvent, useClubEvent, withVenue, type CancelMoney, type EventRead } from './api';
 import EventWindow from './EventWindow';
+import MoveEventWindow from './MoveEventWindow';
+import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
 import css from './Events.module.css';
 
 export default function EventPage({ eventId }: { eventId: string }) {
   const { slug, data, missing, error, setData, reload } = useClubEvent(eventId);
   const router = useRouter();
   const [editing, setEditing] = useState(false);
+  const [moving, setMoving] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -208,9 +211,13 @@ export default function EventPage({ eventId }: { eventId: string }) {
       )}
     </>
   );
-  /** Cancel and Delete, ending the event's card (or its window, which closes first so the question opens alone). */
+  // Session 4B Session 2 (ruling 1; drawing tab 1): Move this event, beside Cancel, only while anyone with a price is standing
+  // (paid events open; never on a cancelled event). Otherwise the event's window changes its day, time and venue as before.
+  const standing = !e.cancelledAt && data?.standing && data.standing.priced > 0 ? data.standing : null;
+  /** Move, Cancel and Delete, ending the event's card (or its window, which closes first so the question opens alone). */
   const doors = (closeFirst: () => void) => (
     <div className={`${css.bodyEnd} ${css.recordDoors}`}>
+      {standing && <RecordAction icon={<ArrowLeftRight size={13} aria-hidden />} onClick={() => { closeFirst(); setMoving(true); }}>{MV.door}</RecordAction>}
       {!e.cancelledAt && <RecordAction icon={<Ban size={13} aria-hidden />} onClick={() => { closeFirst(); void who.reload(); setCancelAsking(true); }}>{W.page.cancel}</RecordAction>}
       <RecordDelete onClick={() => { closeFirst(); setAsking(true); }}>{W.page.delete}</RecordDelete>
     </div>
@@ -289,10 +296,21 @@ export default function EventPage({ eventId }: { eventId: string }) {
       )}
 
       {editing && (
-        <EventWindow slug={slug} event={e} venues={data?.venues ?? []}
+        <EventWindow slug={slug} event={e} venues={data?.venues ?? []} standing={standing?.priced ?? 0}
+          onMove={() => { setEditing(false); void reload(); setMoving(true); }}
           onVenueAdded={v => setData(d => (d ? { ...d, venues: withVenue(d.venues, v) } : d))}
           onSaved={saved => setData(d => (d ? { ...d, event: saved } : d))}
           onClose={() => { setEditing(false); void reload(); }} />
+      )}
+      {moving && standing && (
+        <MoveEventWindow slug={slug} event={e} venues={data?.venues ?? []} standing={standing} holdsFieldTime={fieldTime.length > 0}
+          onClose={() => setMoving(false)}
+          onMoved={(moved, said) => {
+            setMoving(false);
+            setData(d => (d ? { ...d, event: moved } : d));
+            setNotice(said);
+            void Promise.all([reload(), who.reload()]);
+          }} />
       )}
       {cancelAsking && moneyCancel && preview && (
         <KitDialog kind="form" size="medium" busy={busy} onClose={() => { setCancelAsking(false); setCancelError(null); }} title={RW.club.cancel.title(e.name)}

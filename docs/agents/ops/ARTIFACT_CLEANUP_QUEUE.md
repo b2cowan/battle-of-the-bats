@@ -8,33 +8,10 @@ Dates are last activity, not creation. Filled 2026-11-30, when the account held 
 (Emptied 2026-12-01: the owner made "the written decision is the record" the standing rule, so a link from a decision
 entry that reads on its own no longer keeps a drawing. The three kept that morning went back to the top of the queue.)
 
+- 2026-08-03 [A1 — Retiring the roster switch](https://claude.ai/artifact/4tWPYWssZZavtuZxDSst3T) — kept 2026-12-02 (owner): the decisions log entry says "ruled from mockups… as recommended", so it leans on the picture.
+
 ## Queue
 
-- 2026-07-31 [The org page on a tier with no public site — three states, and a brand break](https://claude.ai/artifact/USknhXqRSe3jTQMBMsp1eE)
-- 2026-07-31 [One-App Navigation — Before / After](https://claude.ai/artifact/V4kfnfy3aCv7fEMGQHVmLA)
-- 2026-07-31 [More menu — scroll affordance](https://claude.ai/artifact/SX5WCfqQRtuM1qadnNeckJ)
-- 2026-07-31 [Coaching staff — layout study](https://claude.ai/artifact/UfZU7zVoD7rhrMZDK7TL7w)
-- 2026-07-31 [Lineup game cards — mobile](https://claude.ai/artifact/JHyuEE4zFjrztBpNnpPKt7)
-- 2026-07-31 [Development page — layout & legibility mockups](https://claude.ai/artifact/Xf5LDzpkXnY2qsR9LLheu5)
-- 2026-07-31 [Coach Portal — Chunk B mockups](https://claude.ai/artifact/KdiAMEyXWDapwoLf4XnSvU)
-- 2026-07-31 [Practice Plans — the decisions, drawn](https://claude.ai/artifact/7YJXJnGPMo9Tb3YB5fU1im)
-- 2026-07-31 [Practice Plans — round 2: the anatomy, the libraries, the seam](https://claude.ai/artifact/4GY6kkRQo1uxZes1XdK5qc)
-- 2026-07-31 [Practice Plans — round 3: drills and stations, close up](https://claude.ai/artifact/3jRRD8TS6GCRH95tEd6yCy)
-- 2026-07-31 [Practice Plans — round 4: groups, and the rotation](https://claude.ai/artifact/Fx52r2JVJaWxNzEqyUnpps)
-- 2026-07-31 [Practice Plans — round 5: my station, and who else can see this](https://claude.ai/artifact/BtejnjriXtesvkdYJkH7VY)
-- 2026-07-31 [Stage E — the org page's breadcrumb](https://claude.ai/artifact/SNE5PXFtdh9UL3pLtEy27V)
-- 2026-08-01 [Chunk F — The frozen past season · Mockups](https://claude.ai/artifact/3qhjtVWALbVZiFo6G9psQi)
-- 2026-08-01 [D1 — should a club's public pages carry the app frame?](https://claude.ai/artifact/WWSkqpS5kkCF4LEjQyGcem)
-- 2026-08-03 [The muted text colour — what's wrong and what to do](https://claude.ai/artifact/N1rmAbfCwm9wmAhEcvU8pN)
-- 2026-08-03 [Warm palette — the accent ruling](https://claude.ai/artifact/AtfzvEnFHQoLm5QATcdQoq)
-- 2026-08-03 [A1 — Retiring the roster switch](https://claude.ai/artifact/4tWPYWssZZavtuZxDSst3T)
-- 2026-08-04 [Availability & RSVP — who do I have Saturday?](https://claude.ai/artifact/Fjofc4jEyNT2j42kPbMMAo)
-- 2026-08-04 [Tournament Sandbox — the door decision & three Phase 3 calls](https://claude.ai/artifact/WP3WvQtvztQheP1QgKxLrK)
-- 2026-08-05 [Opponent Scouting Book — the coach's loop](https://claude.ai/artifact/UXuFvupkZQZB7jDD2RJuUg)
-- 2026-08-05 [Game-Day Mode — bench console](https://claude.ai/artifact/9kCBCGDrJtMPe4zbwQch8Z)
-- 2026-08-07 [The demo hat on a phone — four proposals](https://claude.ai/artifact/C11gp8bC5iiCrDsgq7rCUE)
-- 2026-08-08 [Scorekeeper — what goes at the bottom](https://claude.ai/artifact/6RtsEjar2CF1Msf2yZfJGz)
-- 2026-08-08 [Scorekeeper score entry — mobile options](https://claude.ai/artifact/XDta8TnSDsMtTw7XwgQikc)
 - 2026-08-09 [Marketing pages — availability & hierarchy review](https://claude.ai/artifact/PJnauhkZtjxavyt6eEtkR8)
 - 2026-08-09 [Phase 2 — Field Picking Mockups](https://claude.ai/artifact/QgfAP1Tq83kVjH8p4u4Rsp)
 - 2026-08-10 [Demo doors on the marketing pages — proposal](https://claude.ai/artifact/6c71ekBgcWuTHyCrWsqerV)

@@ -407,8 +407,18 @@ export async function carryWordsForward(orgId: string, venueId: string, final: {
   if (changed.venueName) eventPatch.location = final.name.slice(0, 200);
   if (changed.address) eventPatch.location_address = final.address ? final.address.slice(0, 300) : null;
   if (Object.keys(eventPatch).length) {
-    writes.push(supabaseAdmin.from('club_events').update({ ...eventPatch, ...stamp })
-      .eq('org_id', orgId).eq('org_venue_id', venueId).gte('ends_on', tournamentToday(now)).select('id'));
+    // A CANCELLED event with money still to go back keeps the words it was held under: nobody is coming and Move this event refuses it,
+    // so the paid-event guard (mig 592) would refuse this write, after the library's own check (which skips cancelled events) passed.
+    // A cancelled event with nothing outstanding takes the new words like any other, so "Put it back" later shows the right place.
+    const { data: cancelled, error: ce } = await supabaseAdmin.from('club_events').select('id')
+      .eq('org_id', orgId).eq('org_venue_id', venueId).not('cancelled_at', 'is', null).gte('ends_on', tournamentToday(now));
+    if (ce) throw ce;
+    const owing = await Promise.all((cancelled ?? []).map(c => supabaseAdmin.rpc('club_event_priced_standing', { p_event: c.id as string })));
+    const skip = (cancelled ?? []).filter((_, i) => Number(owing[i].data) > 0).map(c => c.id as string);
+    let q = supabaseAdmin.from('club_events').update({ ...eventPatch, ...stamp })
+      .eq('org_id', orgId).eq('org_venue_id', venueId).gte('ends_on', tournamentToday(now));
+    if (skip.length) q = q.not('id', 'in', `(${skip.join(',')})`);
+    writes.push(q.select('id'));
   }
 
   // The rows each write touches are disjoint (a table, a venue, a facility), so the writes run together.

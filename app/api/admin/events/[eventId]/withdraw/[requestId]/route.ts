@@ -40,13 +40,13 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   const { ctx } = gate;
   const { eventId, requestId } = await params;
   if (!isUuid(eventId) || !isUuid(requestId)) return NextResponse.json({ error: W.say.notFound, code: 'not_found' }, { status: 404 });
-  const body = await req.json().catch(() => null) as { yes?: unknown; fee?: unknown } | null;
+  const body = await req.json().catch(() => null) as { yes?: unknown; fee?: unknown; expectCents?: unknown } | null;
   if (typeof body?.yes !== 'boolean') return NextResponse.json({ error: W.say.failed, code: 'bad_request' }, { status: 400 });
   try {
     // Every money act records who and when (/legal AMEND 3): the member's name as it is now.
     const who = await actorOf(ctx);
     const done = await answerWithdraw({ id: ctx.org.id, name: ctx.org.name, slug: ctx.org.slug }, eventId, requestId,
-      { yes: body.yes, fee: body.fee === true }, { id: who.userId, name: who.name });
+      { yes: body.yes, fee: body.fee === true, expectCents: body.expectCents }, { id: who.userId, name: who.name });
     return done.ok ? NextResponse.json({ ok: true, status: done.status ?? null, amountCents: done.amountCents }) : NextResponse.json({ error: done.error }, { status: done.status });
   } catch (err) {
     return captureAndJson(err, { error: W.say.failed, code: 'failed' }, 500);

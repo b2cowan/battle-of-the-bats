@@ -18,7 +18,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSaveQueue } from '@/components/admin/tournament/useSaveQueue';
 import KitDialog, { DialogCancel } from '../KitDialog';
-import { SavePill } from '../RepKit';
+import { Callout, SavePill } from '../RepKit';
+import { formatTime } from '@/lib/utils';
+import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
 import { FormError } from '../money/MoneyKit';
 import { AddVenueWindow } from '../VenueLibraryWindows';
 import ck from '../ClubKit.module.css';
@@ -39,7 +41,7 @@ import { FIELD_TIME_WORDS as F, type FieldRow } from '@/lib/club-event-field-tim
 import { NO_LISTING, listingFootLine, listingWithin, type EventListing } from '@/lib/club-event-listing';
 import ListingBlock, { useListingOptions } from './ListingBlock';
 import PriceBlock, { draftPrices, paidNotReady, usePaidSetup } from './PriceBlock';
-import { FREE_PRICE_DRAFT } from '@/lib/club-events';
+import { FREE_PRICE_DRAFT, eventDayLine } from '@/lib/club-events';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
 import css from './Events.module.css';
@@ -55,10 +57,14 @@ const BLANK: ClubEventDraft = {
   ...FREE_PRICE_DRAFT,
 };
 
-export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded, onSaved, onClose }: {
+export default function EventWindow({ slug, event, venues, standing = 0, onMove, onVenueAdded, onAdded, onSaved, onClose }: {
   slug: string;
   event: ClubEvent | null;
   venues: readonly EventVenue[];
+  /** Session 4B Session 2 (ruling 1; drawing tab 1): the sign-ups paid or held. Above 0, the day, start time and venue read as
+   *  plain values with the notice and its Move this event button; the end time still changes here, silently (/legal S9). */
+  standing?: number;
+  onMove?: () => void;
   /** A venue added from "＋ Add a venue": the host keeps it in its list. */
   onVenueAdded: (venue: EventVenue) => void;
   /** Create: the new event (the host opens its page). */
@@ -131,17 +137,19 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
 
   /* The record: a refused save holds the window ONCE with the reason in its pill; leaving again leaves it unsaved (the
      autosave-close rule, as the venue window). */
-  const leave = async () => {
+  // `then` is where the window goes once what was typed has landed: closing, or on to Move this event (an edit made a moment ago is
+  // saved first, never dropped by the page behind reloading).
+  const leave = async (then: () => void = onClose) => {
     // A tick still saving lands first, so the page behind reads what was saved; one refused meanwhile holds the window.
     if (tickSaves.saving || listingSaves.saving) {
       const before = refusals.current;
       await Promise.all([lastSaves.current.ticks, lastSaves.current.listing]);
       if (refusals.current !== before) return;
     }
-    if (creating || !dirty || refusedOnce) { settle(); onClose(); return; }
+    if (creating || !dirty || refusedOnce) { settle(); then(); return; }
     if (blocked || !(await handleSave())) { setRefusedOnce(true); return; }
     settle();
-    onClose();
+    then();
   };
 
   // The section's ask: adding, the draft's place and days as typed; editing, the event as saved.
@@ -268,6 +276,34 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
   const typed = JSON.stringify(draft) !== JSON.stringify(BLANK);
   const several = draft.severalDays;
   const current = event?.venueId ? { id: event.venueId, name: event.location } : null;
+  const locked = !creating && standing > 0 && !!saved && !saved.cancelledAt;
+
+  /* Once anyone is paid or held (ruling 1): When and Where as plain values, the notice with its door, and the end time alone. */
+  const lockedWhen = locked && saved ? (
+    <>
+      <Callout role="note" action={onMove ? <button type="button" className="btn btn-outline" onClick={() => void leave(onMove)}>{MV.door}</button> : undefined}>
+        {MV.locked.notice(standing)}
+      </Callout>
+      <dl className={css.facts}>
+        <dt>{W.page.when}</dt>
+        <dd>{eventDayLine(saved)}{!saved.allDay && saved.startTime && <span className={css.factSub}>{formatTime(saved.startTime)}</span>}</dd>
+        <dt>{W.page.where}</dt>
+        <dd>{saved.location}{saved.locationAddress && <span className={css.factSub}>{saved.locationAddress}</span>}</dd>
+      </dl>
+      {!saved.allDay && (
+        <div className={ck.field}>
+          <label className={ck.label} htmlFor="ev-end">{`${W.window.time} ${W.window.to}`}</label>
+          <TimeInput id="ev-end" className={ck.input} value={draft.endTime} {...aria('endTime')}
+            min={endMinFor(draft.startTime) || undefined} onChange={v => change({ endTime: v })} />
+          <p className={ck.hint}>{MV.locked.endHint}</p>
+          {errLine('endTime')}
+        </div>
+      )}
+      {/* The guard's refusal (ES051), should another tab have changed them meanwhile. */}
+      {errLine('startsOn')}
+      {errLine('venueId')}
+    </>
+  ) : null;
 
   const fields = (
     <div className={css.form}>
@@ -292,6 +328,8 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         </div>
       </div>
 
+      {lockedWhen}
+      {!locked && (<>
       <div className={css.twoCol}>
         <div className={ck.field}>
           <label className={ck.label} htmlFor="ev-day">{several ? W.window.firstDay : W.window.day} <span className={ck.required} aria-hidden>*</span></label>
@@ -323,6 +361,7 @@ export default function EventWindow({ slug, event, venues, onVenueAdded, onAdded
         <p className={`${ck.hint} ${css.deskOnly}`}>{W.window.whereHint}</p>
         {errLine('venueId')}
       </div>
+      </>)}
 
       <FieldTimeBlock read={fieldRead} failed={fieldFailed} picked={ticked} notice={creating ? null : letGo}
         error={tickError} onToggle={toggle} />

@@ -266,3 +266,90 @@ extend `scripts/seed-event-refund-walk.mjs` with a priced sign-up that has an op
 `verify:changed` + `typecheck` → restart the dev server → commit at the owner's yes (explicit paths, partial-commit shared files)
 with the plan, prompts index row and board line → offer `/docs` → hand `/release` (589 then 590 after 586; the live payment code
 re-created; the switch stays closed; Session 5's Privacy §5 sentence).
+
+## Session 2 BUILT 2026-12-03 (the close is owed: run it as a new `/clear` chat)
+
+> *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P4_S4B_BUILD_PROMPT.md`, the Session 2 close."* The build stopped at its
+> chunk boundary (context deep), as Session 1's did. Owner rulings at the opening (2026-12-03, "go, all three as recommended, one
+> combined walk at the close"): no round-2 drawing; (1) a Venue library rename or new address that would move a paid event is
+> refused with one sentence naming the event(s) and pointing to Move this event; (2) /legal S7 built: one Needs-attention reminder
+> for an after-move request unanswered 7 days; (3) Session 1's `/ux` at 390, probe and walk fold into THIS close as ONE combined
+> walk. Shape of the migration ruled "yes, apply 591 to dev, as recommended" — it became **592** (another session took 591 for
+> sponsor counting, uncommitted when this ran). Also ruled with the shape: a family that pays AFTER a move asks the ordinary kind.
+
+**On dev (owner's yes 2026-12-03):** migration **592** `a_paid_event_moves_through_one_door` (club_event_moves; moved_at on the
+payment; reminded_at on the request; event_moved_from on the credit note; end_time_changed_at on the event; the guard trigger
+ES051; club_event_move ES052; the reminder claim; re-creates 589's club_event_withdraw_ask, club_event_refund_done and
+club_event_receipt_body). In `MANUAL_PROD_STEPS.json` after 591; dictionary and snapshots refreshed. SQL tests on dev:
+**`club-event-move-fixture.sql` 12/12** (every door refused, a free event unchanged, every Move refusal, the told list and its
+kinds, the open request converted, refuse → move → ask again with no Say no, the note "(moved from …)", paid-after-move ordinary,
+the reminder once, the clean-up and the payer kept on a record with a note, counts only); withdraw 14/14 (check 12 amended: a
+body's `event` holds the venue's words), refund 10/10, taken-off-kept 6/6, paid 18/18, card 15/15 (check 12's clock now passes
+as a move), refund-words 9/9.
+
+**What it does:** Move this event beside Cancel (desk card foot; phone About window) while anyone priced stands, its own window
+(day/Several days, time/All day, venue; who is told; the M3 limit), the page notice and its variants; the event window locks day,
+start and venue as plain values with the notice and its Move button, the end time free and stamped; four move emails (paid,
+clearing, taken back, held; $0.00 sign-ups take the held words) through the shared notice door; the after-move request (kind from
+the payment's move mark; a no from before the move no longer closes the door; the desk line says the club refunds even once it
+starts); the 7-day reminder in the daily job; receipt v1 prints the day as paid (time and venue from the first move after the
+payment), stored versions their own; a note after a move "(moved from …)"; the Venue library refuses a rename/new address over a
+paid event; Email me my link (route, form under the sign-up box and on the dead-link page, the link email with one button per
+sign-up, the "This event is over" email), all behind `paidEventsOpen()`.
+
+**The build's files (this session's alone unless marked SHARED; partial-commit the shared ones):**
+`supabase/migrations/592_a_paid_event_moves_through_one_door.sql`, `MANUAL_PROD_STEPS.json` (SHARED: 591's entry is another
+session's), `docs/agents/db/DATA_DICTIONARY.md` + the refreshed snapshot files (SHARED: they also carry 591) · NEW
+`lib/club-event-move.ts`, `lib/club-event-move-words.ts`, `lib/club-event-move-server.ts`; `lib/club-event-signup-server.ts`,
+`-money-server.ts`, `-refund-server.ts`, `-refund-words.ts`, `-receipt-server.ts`, `-receipt-words.ts`, `club-events-server.ts`,
+`email-kinds.ts` · NEW `app/api/admin/events/[eventId]/move/route.ts`, `app/api/public/events/[orgSlug]/[eventSlug]/email-my-link/route.ts`;
+`app/api/admin/events/[eventId]/route.ts`, `app/api/admin/org/venues/route.ts`, `app/api/platform-admin/stripe-fees-daily/route.ts`,
+`app/[orgSlug]/events/[eventSlug]/page.tsx`, `.../your-sign-up/[token]/page.tsx` · NEW `components/admin/kit/club/events/MoveEventWindow.tsx`,
+`components/public/EventEmailMyLinkForm.tsx`; `EventPage.tsx`, `EventWindow.tsx`, `events/api.ts`, `components/public/YourEventSignup.tsx`,
+`ClubEventPageView.tsx` · tests: NEW `tests/sql/club-event-move-fixture.sql`, `tests/unit/board-ready-stage5-p4b-move.test.ts`;
+amended `tests/sql/club-event-withdraw-fixture.sql`, `club-event-card-fixture.sql`, unit `paid-events-switch-guard`,
+`board-ready-stage5-p4-refund`, `-p2-listing`, `-p3-signup-club`, `team-move-coverage` · docs: this prompt, `BOARD_READY_PLAN.md`
+(SHARED: other sessions' lines are in it).
+
+**Checked at the build's end:** `tsc --noEmit` clean (whole project); eslint clean on every file above (warnings only, older code);
+`check:spelling` clean; `check:dictionary` clean; the full unit run 21,250 / 21,259 — its 3 remaining failures are other sessions'
+(admin-record-delete-guard, club-schedule-parts-guard, stripe-mode key prefix). **Not checked:** any screen in a browser (desk or
+390), the emails' rendering, a move pressed through the UI, the receipt PDF after a move, `verify:changed`.
+
+**For the close's /legal and /marketing passes — words the build wrote (not drawn):** `MOVE_WORDS.locked.endHint`, every
+`window.refuse.*`, `done.sendFailed`, `refuse.window` (the event window's ES051 line), `refuse.venue` (the library's sentence),
+`notice.movedBody` (M3's desk line), `notice.reminderTitle` / `reminderBody` (S7), `window.told(1)`, `window.fieldTime` (the
+drawing's "…is let go, as today." lost "as today"), `EVENT_LINK_WORDS.mail.bodyMany` and `reference`. **Owner/legal calls to put:**
+/legal S1 (the ended link as a PAGE rather than the drawn "This event is over" email — the email is built); the Privacy §5 sentence
+(M7) must ship with Session 5 before Email me my link opens.
+
+**Decisions to put to /review and /accounting:**
+1. A $0.00 sign-up on a priced event is told, in the held wording ("Nothing is charged for it.") — /legal M1 says every sign-up
+   holding spots.
+2. Receipt v1's time and venue come from the first move after the payment record was made (with none, the live event's).
+3. The Venue library refuses on a name or address change only (notes, facilities and e-mail stay free).
+4. The reminder reuses the request's own Needs-attention kind (answering clears both); a request converted to the moved kind at
+   the press keeps its first notice's ordinary words (only new asks get M3's line) — small gap.
+5. A move whose emails failed says so in the page notice and is not retried (as the cancel's notices).
+6. Email me my link shares house league's durable rail budget (`signup_link_email`, 10 an hour per device).
+
+**The close, in order:** `/legal` re-check (every new email and screen) → `/accounting` (the note's day, the receipt versions, the
+re-created refund_done) → one `/marketing` pass → `/simplify` → `/review` → `/ux` at 390 (BOTH sessions' screens) → a probe in
+Stripe test mode (Session 1's list, plus: move a paid event, the four emails, ask after the move, the reminder via the daily job,
+Email me my link matched and not, the dead-link page) → ONE combined walk Artifact (20–50 boxes, logins with UATPassword2026!;
+extend `scripts/seed-event-refund-walk.mjs` with an open request and a moved event) and a QA ledger section → `verify:changed` +
+`typecheck` → restart the dev server → commit at the owner's yes (explicit paths, partial-commit the SHARED files) with the plan,
+the prompts index row and the board line → offer `/docs` → hand `/release` (586, 589, 590, then 592; the re-created live payment
+code; the switch stays closed; Session 5's Privacy §5 sentences).
+
+## Session 2 CLOSED 2026-12-03 (Session 1's /ux, probe and walk folded in; one combined walk)
+
+> The close ran in a new `/clear` chat as "the Session 2 close". **Nothing in 4B is owed to a build now except the walk and the commit.** Record in `BOARD_READY_PLAN.md`, Stage 5, "Part 4 Session 4B, Session 2 opened … BUILT and CLOSED".
+
+**On dev (owner's yes 2026-12-03):** migration 592, amended twice at the close: `club_event_payments.paid_at` (a BEFORE INSERT/UPDATE OF state trigger; backfilled with `created_at` for payments that stand paid or clearing; an undone Mark received clears it and `moved_at`), a held payment takes the new day at the press, and `club_event_withdraw_answer` re-created from 589 so a moved request whose payment was taken back closes with a no. `MANUAL_PROD_STEPS.json` (the 592 entry) and the dictionary say so. Order for `/release`: 586, 589, 590, 592.
+
+**Closing checks, all done:** /legal (`docs/agents/legal/BOARD_READY_STAGE5_P4_S4B_SESSION2_BUILD_RECHECK.md`), /accounting (appended to the 4B review), /marketing, /simplify, /review (five lenses), /ux at 390 and desk, a probe (`.probe/s4b-close-probe.mjs`, 29/29), the SQL fixtures, typecheck. **The walk:** https://claude.ai/artifact/G5QjXShJPPwYpMf76ATcob (§618, 46 boxes). `scripts/seed-event-refund-walk.mjs` now makes a sixth family with an open request, raised through the family's own route when the dev server is up (so the club's bell shows it).
+
+**Owner rulings at the close (2026-12-03):** amend 592 for the held-then-paid receipt day (yes); keep a clearing bank debit at a move as built (counts as paid for the old day); the ended link is a page with no form, the email stays a backstop (yes); Email me my link stays tied to the one paid-events flip and Session 5's Privacy version (yes); fix the stuck moved request now (yes); record the open-page and hold-timing items for Session 5 (yes); update the 592 production-steps entry (yes).
+
+**Not committed (owner's yes needed; explicit paths; partial-commit the SHARED files):** see the close's hand-off. **For `/release`:** (a) 586, 589, 590, 592 in order, each a COUNT-only check on production; (b) the live payment code re-created by 589 and 592 (`club_event_refund_done`, `club_event_receipt_body`, `club_event_withdraw_ask`, `club_event_withdraw_answer`); (c) the paid-events switch stays closed; (d) for Session 5: the Privacy §5 sentences, the items "Recorded for Session 5" in the plan, and `/docs` (Events article: withdrawing, moving, the receipt; paid paragraphs stay hidden until Session 5).

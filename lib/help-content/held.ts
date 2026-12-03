@@ -2,6 +2,7 @@ import type { HelpPageContent } from './index';
 import { resolveSectionId } from './index';
 import { sponsorshipsOpen } from '../sponsorships-open';
 import { eventsOpen } from '../events-open';
+import { paidEventsOpen } from '../paid-events-open';
 
 /**
  * HELP FOR A HELD PLACE (owner 2026-11-22, lib/sponsorships-open.ts). The guide reads the same for everyone, so an article
@@ -14,6 +15,8 @@ export const heldHelpSectionIds = (): readonly string[] => [
   ...(sponsorshipsOpen() ? [] : ['club-sponsorships']),
   // Board Ready Stage 5 (owner 2026-11-27, ask 7A): the Events article, held with the place until Part 3 (lib/events-open.ts).
   ...(eventsOpen() ? [] : ['club-events']),
+  // Board Ready Stage 5 Part 4 Session 4B (owner 2026-12-03): the paid-events paragraphs, held with the paid-events switch until Session 5.
+  ...(paidEventsOpen() ? [] : ['club-events-paid']),
 ];
 
 export function withoutHeldHelp(content: HelpPageContent): HelpPageContent {

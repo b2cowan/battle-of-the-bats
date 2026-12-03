@@ -5,6 +5,7 @@ import { requirePublicClubPage } from '@/lib/public-club-page';
 import { clubPageMetadata, getClubSiteContent } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
 import { tournamentToday } from '@/lib/timezone';
+import { paidEventsOpen } from '@/lib/paid-events-open';
 import { readClubEventPage, readEventPageBox } from '@/lib/club-event-public-server';
 import { PUBLIC_EVENT_WORDS, eventIsSearchable, eventPagePath, eventPreviewLine, publicEventState } from '@/lib/club-event-public';
 import { eventCard, shareCardPath } from '@/lib/club-share';
@@ -57,8 +58,10 @@ export default async function ClubEventPage({ params }: Params) {
   // The club's public-site contact (Admin › Public site, "Families' questions go to"), as every club page reads it; the
   // sign-up box counted now (Session 3B).
   const [site, box] = await Promise.all([getClubSiteContent(org.id), readEventPageBox(event, org.id)]);
+  // Session 4B Session 2 (ruling 6): "Already signed up? Email me my link", closed until Session 5's Privacy version covers it.
+  const linkApiUrl = paidEventsOpen() ? `/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/email-my-link` : null;
   return (
     <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null}
-      box={box} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} />
+      box={box} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} />
   );
 }

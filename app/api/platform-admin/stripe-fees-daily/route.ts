@@ -13,6 +13,7 @@ import { sendRenewalReminders } from '@/lib/renewal-reminder-server';
 import { retryEventCopies } from '@/lib/club-event-card-server';
 import { settleOverdueDebits } from '@/lib/bank-debit-overdue';
 import { sweepClubRefunds } from '@/lib/club-event-refund-server';
+import { remindMovedRequests } from '@/lib/club-event-move-server';
 
 /**
  * THE ONLINE-PAYMENTS DAILY JOB (Club Tier Stage 12d-1 Part 4; owner 2026-10-27, the build's ask 2: one new daily job).
@@ -96,6 +97,9 @@ export const POST = withObservability(async (req: Request) => {
   // Session 4A: club event refunds Stripe was never asked are asked; ones it hasn't finished a day on are read (and the club told
   // once); FieldLogicHQ's late refund still unfinished a day on tells the owners to look (/legal h).
   await run('event_refunds', () => sweepClubRefunds(now));
+  // Session 4B Session 2 (/legal 4B S7; owner call 2, 2026-12-03): an after-move request to withdraw unanswered 7 days puts ONE
+  // reminder in the club's Needs attention (claimed once by the database; never a family email).
+  await run('event_withdraw_reminders', () => remindMovedRequests(now));
   // Stripe-owned pricing Stage 3: Stripe's own fee on a payment it wasn't ready for at the landing (and a dispute fee whose
   // event came before the landing), and Stripe's stand-alone fees (a failed debit's $5, an answered dispute's $15) matched
   // to their payment and booked (owner ruling (d), 2026-11-18). LAST (hardening, owner 2026-11-18): they read Stripe per

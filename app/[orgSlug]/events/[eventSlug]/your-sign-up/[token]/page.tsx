@@ -4,16 +4,19 @@ import { clubPageMetadata, getClubSiteContent } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
 import { getOrgPrivacyPolicyHref } from '@/lib/privacy-policy';
 import { readClubEventPage, readEventSignupMine } from '@/lib/club-event-public-server';
-import { EVENT_SIGNUP_WORDS as SW, familyCanEnd, signupTakesChanges, signupWhenLine } from '@/lib/club-event-signup';
+import { EVENT_SIGNUP_WORDS as SW, familyCanEnd, signupLinkWorks, signupTakesChanges, signupWhenLine } from '@/lib/club-event-signup';
 import { eventPagePath } from '@/lib/club-event-public';
 import PublicPage from '@/components/public/PublicPage';
 import kit from '@/components/public/ClubKit.module.css';
 import parts from '@/components/public/PublicParts.module.css';
 import YourEventSignup from '@/components/public/YourEventSignup';
 import LeftPage from '@/components/public/ClubEventLeftPage';
+import EventEmailMyLinkForm from '@/components/public/EventEmailMyLinkForm';
+import { EVENT_LINK_WORDS as LW } from '@/lib/club-event-move-words';
 import { PAID_WORDS as PW, fixedRefundLine } from '@/lib/club-event-paid-words';
 import { lateBecauseCancelled } from '@/lib/club-event-card';
 import { paidEventsOpen } from '@/lib/paid-events-open';
+import { tournamentToday } from '@/lib/timezone';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { landCheckoutSession } from '@/lib/online-payment-landing';
@@ -103,13 +106,31 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
     );
   }
   if (!found || !found.mine.ok) {
-    // The words never say why.
+    // The words never say why. Session 4B Session 2 (ruling 6; drawing tab 5): while paid events are open, the family can have
+    // its link sent again from here (the same answer whether or not the address has a sign-up).
+    const linkAgain = paidEventsOpen() && !!found;
+    // /legal 4B S1: once the links have stopped (30 days after the event) there is nothing to send, so no form: who to ask instead.
+    if (linkAgain && found && !signupLinkWorks(found.event, tournamentToday())) {
+      const site = await getClubSiteContent(found.org.id);
+      return (
+        <PublicPage frame="club" width="form">
+          <div className={kit.nameBlock}>
+            <h1 className={kit.pageName}>{LW.endedTitle}</h1>
+            <p className={`${kit.body} ${parts.prose}`} style={{ margin: 0 }}>{site?.contactEmail ? `${LW.endedBody(found.org.name)} Questions? Write to ${site.contactEmail}.` : LW.endedBody(found.org.name)}</p>
+          </div>
+        </PublicPage>
+      );
+    }
     return (
       <PublicPage frame="club" width="form">
         <div className={kit.nameBlock}>
           <h1 className={kit.pageName}>{SW.mine.noLongerTitle}</h1>
-          <p className={`${kit.body} ${parts.prose}`} style={{ margin: 0 }}>{SW.mine.noLongerBody}</p>
+          <p className={`${kit.body} ${parts.prose}`} style={{ margin: 0 }}>{linkAgain ? LW.deadLine : SW.mine.noLongerBody}</p>
         </div>
+        {linkAgain && found && (
+          <EventEmailMyLinkForm variant="dead" eventName={found.event.name} clubName={found.org.name}
+            apiUrl={`/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/email-my-link`} />
+        )}
       </PublicPage>
     );
   }

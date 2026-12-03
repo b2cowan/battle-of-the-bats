@@ -640,6 +640,21 @@
     "indexdef": "CREATE UNIQUE INDEX club_event_money_words_pkey ON public.club_event_money_words USING btree (org_id)"
   },
   {
+    "tablename": "club_event_moves",
+    "indexname": "club_event_moves_event_idx",
+    "indexdef": "CREATE INDEX club_event_moves_event_idx ON public.club_event_moves USING btree (event_id, moved_at)"
+  },
+  {
+    "tablename": "club_event_moves",
+    "indexname": "club_event_moves_org_idx",
+    "indexdef": "CREATE INDEX club_event_moves_org_idx ON public.club_event_moves USING btree (org_id)"
+  },
+  {
+    "tablename": "club_event_moves",
+    "indexname": "club_event_moves_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_event_moves_pkey ON public.club_event_moves USING btree (id)"
+  },
+  {
     "tablename": "club_event_payment_marks",
     "indexname": "club_event_payment_marks_org_id_idx",
     "indexdef": "CREATE INDEX club_event_payment_marks_org_id_idx ON public.club_event_payment_marks USING btree (org_id)"

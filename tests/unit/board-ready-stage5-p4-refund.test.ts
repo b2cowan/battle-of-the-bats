@@ -94,7 +94,7 @@ const money = (over: Partial<SignupMoney>): SignupMoney => ({
   totalCents: 12500, taxCents: 1438, taxName: 'HST', taxNumber: '812345678RT0001', taxClass: 'taxable', heldUntil: '2026-12-01T00:00:00Z', paidOn: '2026-12-01',
   paidMethod: 'card', releasedAt: null, rail: 'card', chargeCents: 13088, startedAt: '2026-12-01T00:00:00Z', reversedAt: null,
   refundPolicy: 'p', refundFixedLine: null, howToPay: '', sellerName: 'C', marks: [], feeCents: 588, receivedAgainAt: null, refund: null,
-  parts: [], inStripeCents: 0, leftCents: 13088, request: null, refusedPeople: [],
+  parts: [], inStripeCents: 0, leftCents: 13088, request: null, refusedPeople: [], movedAt: null,
   ...over,
 });
 

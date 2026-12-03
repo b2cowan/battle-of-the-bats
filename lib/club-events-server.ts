@@ -14,6 +14,7 @@ import { isUuid } from './utils';
 import { checkEventDraft, clockOf, type CheckedEventDraft, type ClubEvent, type ClubEventDraft, type ClubEventKind, type EventFieldErrors } from './club-events';
 import { EVENTS_WORDS as W } from './club-events-words';
 import { PAID_WORDS as PW } from './club-event-paid-words';
+import { MOVE_WORDS as MV } from './club-event-move-words';
 import type { EventPriceKind, EventTaxClass } from './club-event-price';
 import { paidEventsOpen } from './paid-events-open';
 import { NO_LISTING, listingFactLines, listingWithin, type EventListing, type ListingOptions } from './club-event-listing';
@@ -81,7 +82,27 @@ function signupRefusal(error: { code?: string; details?: string | null }): Event
   if (error.code === 'ES011') return { signupSpots: W.check.spotsBelow(Number(error.details) || 0) };
   // Part 4 (ruling 5, mig 578 club_events_money_guard): paid to free while anyone with a price is coming.
   if (error.code === 'ES020') return { priceKind: PW.check.paidToFree(Number(error.details) || 0) };
+  // Session 4B Session 2 (mig 592 club_events_move_guard; /legal 4B M5): a new day, start time or venue while anyone is paid or
+  // held goes through Move this event, never the window's autosave or any other door.
+  if (error.code === 'ES051') return { startsOn: MV.refuse.window };
   return null;
+}
+
+/** Session 4B Session 2 (owner call 1, 2026-12-03): the club's live events still to come at one venue — the Venue library asks
+ *  which hold paid or held sign-ups before a rename or a new address. */
+export async function readUpcomingEventsAtVenue(orgId: string, venueId: string, today: string): Promise<{ id: string; name: string }[]> {
+  if (!isUuid(venueId)) return [];
+  const { data, error } = await supabaseAdmin.from('club_events').select('id, name')
+    .eq('org_id', orgId).eq('org_venue_id', venueId).is('cancelled_at', null).gte('ends_on', today);
+  if (error) throw error;
+  return (data ?? []) as { id: string; name: string }[];
+}
+
+/** Session 4B Session 2 (mig 592; /legal 4B S9): when the event's end time last changed outside Move this event, or null. */
+export async function readEndTimeChangedAt(eventId: string): Promise<string | null> {
+  const { data, error } = await supabaseAdmin.from('club_events').select('end_time_changed_at').eq('id', eventId).maybeSingle();
+  if (error) throw error;
+  return (data as { end_time_changed_at: string | null } | null)?.end_time_changed_at ?? null;
 }
 
 /** Every one of the club's events (the list groups them; a club keeps tens, not thousands). */

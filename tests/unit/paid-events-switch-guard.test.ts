@@ -88,6 +88,9 @@ describe('every paid door asks the one question (source holds)', () => {
       'app/api/admin/events/[eventId]/withdraw/[requestId]/route.ts',
       'app/api/admin/events/[eventId]/signups/[signupId]/receipt/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/receipt/route.ts',
+      // Session 4B Session 2 (mig 592): Move this event, and Email me my link (every sign-up, free included; ruling 6).
+      'app/api/admin/events/[eventId]/move/route.ts',
+      'app/api/public/events/[orgSlug]/[eventSlug]/email-my-link/route.ts',
     ]) {
       const src = code(r);
       const handlers = src.match(/export (?:async function|const) (?:GET|POST|PATCH|DELETE)\b/g) ?? [];
@@ -97,6 +100,12 @@ describe('every paid door asks the one question (source holds)', () => {
     // The family's Ask to withdraw rides the shipped Your sign-up route, behind the same question.
     assert.match(code('app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts'), /'withdraw'[\s\S]*?if \(!paidEventsOpen\(\)\) return /);
     assert.match(code('app/api/admin/events/[eventId]/signups/[signupId]/route.ts'), /if \(money && !paidEventsOpen\(\)\) return /);
+    // Session 4B Session 2: the Move door reads who it would tell only while open (null otherwise: no door, the window unlocked);
+    // "Already signed up?" and the dead-link page's form ride the same question.
+    assert.match(code('app/api/admin/events/[eventId]/route.ts'), /paidEventsOpen\(\) && event\.shownTo === 'everyone' && !event\.cancelledAt \? readMoveStanding/);
+    assert.match(code('app/[orgSlug]/events/[eventSlug]/page.tsx'), /const linkApiUrl = paidEventsOpen\(\) \?/);
+    assert.match(code('app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx'), /const linkAgain = paidEventsOpen\(\) && !!found;/);
+    assert.match(code('components/public/YourEventSignup.tsx'), /const moveShown = p\.withdrawOpen && !!m\.money;/);
   });
   it('the Club events refund row and words stay closed: not shown, not saved, not used', () => {
     for (const planId of ['league', 'club', 'club_large'] as const) {

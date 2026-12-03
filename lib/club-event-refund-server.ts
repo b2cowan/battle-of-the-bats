@@ -23,7 +23,8 @@ import { isUuid } from './utils';
 import { emailWhen, type ClubEvent } from './club-events';
 import { readClubEvent } from './club-events-server';
 import { sendEventNotices } from './club-event-signup-server';
-import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, questionsLine, type Rail } from './club-event-refund-words';
+import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, peopleCount, questionsLine, type Rail } from './club-event-refund-words';
+import { MOVE_WORDS as MV } from './club-event-move-words';
 import { clearSettled } from './needs-attention';
 import type { RefundListRow } from './club-event-refund';
 import {
@@ -243,6 +244,8 @@ type Note = {
   id: string; number: string; issued_on: string; seller_name: string; tax_number: string; payer_name: string | null; ref: string;
   event_name: string; event_starts_on: string; paid_on: string | null; amount_cents: number; tax_cents: number; fee_cents: number;
   fee_tax_cents: number; tax_name: string; tax_rate_bp: number; stands_paid_cents: number; emailed_at: string | null;
+  /** Mig 592 (/accounting 4B SHOULD 3): issued after a move changed the day — the day paid for. */
+  event_moved_from?: string | null;
 };
 async function liveNote(refundId: string): Promise<Note | null> {
   const { data } = await supabaseAdmin.from('club_event_credit_notes').select('*').eq('refund_id', refundId).is('cancelled_at', null).maybeSingle();
@@ -261,7 +264,8 @@ export function creditNoteHtml(n: Note): string {
       C.issued(formatShortWeekdayDate(n.issued_on)),
       C.credited(n.amount_cents, n.tax_cents, n.tax_name, rate),
       ...(n.fee_cents > 0 ? [C.fee(n.fee_cents, n.fee_tax_cents, n.tax_name)] : []),
-      C.appliesTo(n.ref, n.event_name, formatShortWeekdayDate(n.event_starts_on), n.paid_on ? formatShortWeekdayDate(n.paid_on) : null),
+      C.appliesTo(n.ref, n.event_name, C.eventDay(formatShortWeekdayDate(n.event_starts_on), n.event_moved_from ? formatShortWeekdayDate(n.event_moved_from) : null),
+        n.paid_on ? formatShortWeekdayDate(n.paid_on) : null),
       C.stands(n.stands_paid_cents),
     ].map(escapeHtml).join('<br>')}`),
     warmEmailSmall(escapeHtml(C.keep)),
@@ -741,16 +745,22 @@ export async function askToWithdraw(org: Org, event: { id: string; name: string 
   const { data, error } = await supabaseAdmin.rpc('club_event_withdraw_ask', { p_org: org.id, p_signup: signup.id, p_version: signup.version, p_people: ids });
   if (error) return askRefusal(error);
   const requestId = data as string;
-  const [{ data: s }, userIds] = await Promise.all([
+  const [{ data: s }, { data: q }, userIds] = await Promise.all([
     // The payer on the record (ruling 1), never a read of the sign-up's contact (the taken-off readers guard).
     supabaseAdmin.from('club_event_payments').select('contact_name').eq('org_id', org.id).eq('signup_id', signup.id).maybeSingle(),
+    supabaseAdmin.from('club_event_withdraw_requests').select('kind').eq('id', requestId).maybeSingle(),
     eventOwnerIds(org.id),
   ]);
   if (userIds.length) {
+    const contact = ((s?.contact_name as string | null) ?? '').trim() || 'The contact';
+    // Session 2 (/legal 4B M3): after a move the desk line says the club refunds, even once the event has started.
+    const body = (q?.kind as string | undefined) === 'moved'
+      ? MV.notice.movedBody(contact, peopleCount(ids.length), today())
+      : WD.notice.body(contact, ids.length, today());
     // A notice that didn't go never fails the ask (house league's rule); the request shows on Who's coming either way.
     await notify({
       orgId: org.id, userIds, eventType: 'event_withdraw_request',
-      title: WD.notice.title(event.name), body: WD.notice.body(((s?.contact_name as string | null) ?? '').trim() || 'The contact', ids.length, today()),
+      title: WD.notice.title(event.name), body,
       link: `/${org.slug}/admin/events/${event.id}`, metadata: { requestId },
     }).catch(e => console.error('[club-event-refund] the request notice did not go:', e instanceof Error ? e.message : String(e)));
   }
@@ -778,11 +788,20 @@ export async function readWithdrawQuote(orgId: string, eventId: string, requestI
  * the door stays closed for the people it named. The family gets one email, picked by what the refund DID (/legal M6); a refund
  * Stripe hasn't answered yet is told by that answer (the sweep's emailIfOwed). The club's notice clears.
  */
-export async function answerWithdraw(org: Org, eventId: string, requestId: string, body: { yes?: unknown; fee?: unknown }, actor: Actor):
+export async function answerWithdraw(org: Org, eventId: string, requestId: string, body: { yes?: unknown; fee?: unknown; expectCents?: unknown }, actor: Actor):
   Promise<{ ok: true; status?: string; amountCents: number } | { ok: false; status: number; error: string }> {
   const q = await requestOf(org.id, eventId, requestId);
   if (!q) return { ok: false, status: 404, error: WD.club.say.answered };
   const yes = body.yes === true;
+  // /accounting 4B SHOULD A: a yes is sent with the amount the window showed. If the figures moved since (the club moved the event while
+  // the window was open, an earlier refund landed), nothing is sent: the club opens the window again and reads the new figures.
+  if (yes) {
+    if (typeof body.expectCents !== 'number' || !Number.isInteger(body.expectCents)) return { ok: false, status: 409, error: WD.club.say.figuresChanged };
+    const { data: qd, error: qe } = await supabaseAdmin.rpc('club_event_withdraw_quote', { p_request: requestId, p_fee: body.fee === true });
+    if (qe) throw qe;
+    const now = (Array.isArray(qd) ? qd[0] : qd) as { tickets: number; fee: number } | null;
+    if (!now || now.tickets + now.fee !== body.expectCents) return { ok: false, status: 409, error: WD.club.say.figuresChanged };
+  }
   const { data, error } = await supabaseAdmin.rpc('club_event_withdraw_answer', {
     p_org: org.id, p_request: requestId, p_yes: yes, p_fee: body.fee === true, p_actor: actor.id, p_actor_name: actor.name,
   });

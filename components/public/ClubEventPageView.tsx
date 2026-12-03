@@ -11,6 +11,7 @@ import { PUBLIC_EVENT_WORDS as W, type PublicEventState } from '@/lib/club-event
 import { directionsHref } from '@/lib/family-schedule-format';
 import { EVENT_SIGNUP_WORDS as SW, type SignupBox } from '@/lib/club-event-signup';
 import { PAID_WORDS } from '@/lib/club-event-paid-words';
+import EventEmailMyLinkForm from './EventEmailMyLinkForm';
 
 /**
  * A CLUB EVENT'S PUBLIC PAGE (Board Ready Stage 5 Part 3 Session 2; Session 1 ruling 3; drawing tabs 2 and 3, built to the club
@@ -28,7 +29,7 @@ import { PAID_WORDS } from '@/lib/club-event-paid-words';
  * Every address that shows nothing (a Club staff event, a deleted one, an unknown one, no Events, the hold) never reaches
  * this: the page answers it with the club site's shipped page-not-found.
  */
-export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, signUpHref }: {
+export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, signUpHref, linkApiUrl = null }: {
   event: ClubEvent;
   state: Exclude<PublicEventState, 'ended'>;
   clubName: string;
@@ -36,6 +37,9 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
   /** The sign-up box, counted now (a cancelled event's is always none). */
   box: SignupBox;
   signUpHref: string;
+  /** Session 4B Session 2 (ruling 6; drawing tab 5): "Already signed up? Email me my link" under the box, while paid events are
+   *  open (every sign-up, free ones included); null leaves the page as shipped. */
+  linkApiUrl?: string | null;
 }) {
   const directions = directionsHref(e.locationAddress);
   const questions = <TryoutQuestionsLine email={contactEmail} lead="Questions? Email the club at" copyLabel={COPY_CLUB_EMAIL} />;
@@ -73,6 +77,7 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
           {questions}
         </div>
       )}
+      {linkApiUrl && box.kind !== 'none' && <EventEmailMyLinkForm variant="box" apiUrl={linkApiUrl} eventName={e.name} clubName={clubName} />}
       {!shut && questions}
     </PublicPage>
   );

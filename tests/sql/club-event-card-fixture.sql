@@ -256,7 +256,10 @@ begin
 
   -- 12
   v_total := v_total + 1;
+  -- the clock run forward (mig 592's guard refuses a day change while priced sign-ups stand; the fixture passes as a move)
+  perform set_config('flhq.club_event_move', 'on', true);
   update club_events set starts_on = v_today - 100, ends_on = v_today - 100 where id = v_ex;
+  perform set_config('flhq.club_event_move', 'off', true);
   perform club_event_signup_sweep();
   if (select contact_email from club_event_payments where id = v_m.id) is null then
     raise exception 'CLUB EVENT CARD FIXTURE FAIL 12: the clean-up forgot a card payer';

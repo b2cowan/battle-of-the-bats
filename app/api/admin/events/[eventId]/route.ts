@@ -8,6 +8,8 @@ import { eventSideFacts, letGoLine } from '@/lib/club-event-field-time-server';
 import { readEventSignupForm } from '@/lib/club-event-signup-server';
 import type { ClubEventDraft } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import { paidEventsOpen } from '@/lib/paid-events-open';
+import { readMoveStanding } from '@/lib/club-event-move-server';
 
 /**
  * ONE EVENT (Board Ready Stage 5, Part 1). Anyone who opens Events.
@@ -34,12 +36,15 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     const orgId = gate.ctx.org.id;
     const [event, venues] = await Promise.all([readClubEvent(orgId, eventId), readEventVenues(orgId)]);
     if (!event) return notFound();
-    const [facts, listedOn, pages, form] = await Promise.all([
+    const [facts, listedOn, pages, form, standing] = await Promise.all([
       eventSideFacts(orgId, event), eventListedOnLines(orgId, event), readEventPagePaths(orgId, [event.id]),
       event.shownTo === 'everyone' ? readEventSignupForm(event.id) : Promise.resolve(null),
+      // Session 4B Session 2 (ruling 1): who a move would tell — once anyone is paid or held, the window's day, start time and
+      // venue read as plain values and Move this event is the door. Only while paid events are open.
+      paidEventsOpen() && event.shownTo === 'everyone' && !event.cancelledAt ? readMoveStanding(event.id) : Promise.resolve(null),
     ]);
     const signupQuestions = (form?.questions ?? []).map(q => ({ label: q.label, asked: q.asked, health: q.health }));
-    return NextResponse.json({ event, venues, ...facts, listedOn, publicPath: pages.get(event.id) ?? null, signupQuestions });
+    return NextResponse.json({ event, venues, ...facts, listedOn, publicPath: pages.get(event.id) ?? null, signupQuestions, standing });
   } catch (err) {
     return captureAndJson(err, { error: W.list.loadFailed, code: 'load_failed' }, 500);
   }
