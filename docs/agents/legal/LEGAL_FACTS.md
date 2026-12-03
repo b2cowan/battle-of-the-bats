@@ -116,6 +116,11 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
   local-storage flag (`flhq.clubStaff.<slug>`), never sent, so its visits to that club's public pages send nothing. Kept
   with the sponsor and deleted with it or the organization. Said in Privacy Policy version 2026-12-02 §4, §5, §9 (re-frozen
   2026-12-03). Topic: `SPONSOR_VISIT_COUNTING.md`.
+- **Sponsor report** (Club Website Stage 5, Session 5C, migration 593, built on dev 2026-12-03): a club admin with Sponsorships
+  sees per-sponsor totals for a fiscal year and prints or saves a one-page paper. The product emails nothing, offers no link
+  and puts nothing on the deal page (S12 A). The paper carries only that sponsor's own page opens and clicks per page, the
+  club's name, the club's counting start day, and a byline contact (Setup's contact for sponsors, else the club's public
+  contact). Topic: `SPONSOR_VISIT_COUNTING.md` § Session 5C.
 - **Sign-up form clean-up is running on production** (`club_form_files_sweep` last ran `ok` 2026-11-25): health answers
   and file answers removed 90 days after the season is finished or 120 days after its last day (a reopened season waits);
   never-attached uploads older than 12 hours removed. Said in Privacy Policy §9 and Data Terms §11, version 2026-11-28.

@@ -394,7 +394,7 @@ export function kitCommunicationsLink({ base, opens, isCanceled, tournamentTier 
 export const SPONSORSHIPS_SEGMENT = 'sponsorships';
 
 /**
- * ⚖ SPONSORSHIPS IS A CLUB PLACE (Board Ready Stage 6, ask 12, owner 2026-11-22): its own place with four tabs, Deals ·
+ * ⚖ SPONSORSHIPS IS A CLUB PLACE (Board Ready Stage 6, ask 12, owner 2026-11-22): its own place with four tabs (five since Club Website Stage 5C added Report), Deals ·
  * Packages · Sponsors · Setup, in the Club group between Communications and Public site (the site editor's Sponsors line is
  * its door), the handshake (N5). Not a program, so it never joins the bar's and tiles' fill order; on a phone it is a row in
  * the More sheet's Club group. `opens` is `opensSponsorships` (`lib/club-sponsorships-place.ts`), the one answer the layout
@@ -407,8 +407,8 @@ export function kitSponsorshipsLink({ base, opens, isCanceled, tournamentTier }:
   return { key: SPONSORSHIPS_SEGMENT, label: 'Sponsorships', href: `${base}/${SPONSORSHIPS_SEGMENT}`, icon: Handshake };
 }
 
-export type SponsorshipsTabId = 'deals' | 'packages' | 'sponsors' | 'setup';
-/** The place's four tabs (ask 12). Setup holds the sponsorship form one level down, so it lights there too (`views`). One
+export type SponsorshipsTabId = 'deals' | 'packages' | 'sponsors' | 'report' | 'setup';
+/** The place's tabs (ask 12; Report joined in Club Website Stage 5C, S11). Setup holds the sponsorship form one level down, so it lights there too (`views`). One
  *  deal (`/sponsorships/{dealId}`, Part 2) is no tab's view: it is a RECORD page, "← Deals │ business" in the bar with no
  *  tab row (A8, the schedule's and the child's shape; owner 2026-11-23) — `sponsorshipsDealId`. */
 export function sponsorshipsTabs(base: string): (PlaceTab & { id: SponsorshipsTabId; views?: true })[] {
@@ -417,6 +417,9 @@ export function sponsorshipsTabs(base: string): (PlaceTab & { id: SponsorshipsTa
     { id: 'deals', label: 'Deals', href: s },
     { id: 'packages', label: 'Packages', href: `${s}/packages` },
     { id: 'sponsors', label: 'Sponsors', href: `${s}/sponsors` },
+    // Club Website Stage 5 (5C, S11): the fifth tab, between Sponsors and Setup. One sponsor's page under it is a record
+    // page (`sponsorshipsReportSponsorId`, "← Report │ business"), like a deal.
+    { id: 'report', label: 'Report', href: `${s}/report` },
     { id: 'setup', label: 'Setup', href: `${s}/setup`, views: true },
   ];
 }
@@ -426,7 +429,15 @@ export function sponsorshipsDealId(pathname: string, base: string): string | nul
   const s = `${base}/${SPONSORSHIPS_SEGMENT}/`;
   if (!pathname.startsWith(s)) return null;
   const rest = pathname.slice(s.length);
-  return rest && !rest.includes('/') && !['packages', 'sponsors', 'setup'].includes(rest) ? rest : null;
+  return rest && !rest.includes('/') && !['packages', 'sponsors', 'report', 'setup'].includes(rest) ? rest : null;
+}
+
+/** One sponsor's report page (`/sponsorships/report/{sponsorId}`, Club Website Stage 5, 5C): its id, or null. */
+export function sponsorshipsReportSponsorId(pathname: string, base: string): string | null {
+  const s = `${base}/${SPONSORSHIPS_SEGMENT}/report/`;
+  if (!pathname.startsWith(s)) return null;
+  const rest = pathname.slice(s.length);
+  return rest && !rest.includes('/') ? rest : null;
 }
 
 /** Events' address segment (Board Ready Stage 5). */
@@ -977,7 +988,7 @@ export function clubPlaceAt(pathname: string, base: string, {
       ? flatPlace(COMMUNICATIONS_SEGMENT, 'Communications', [{ id: COMMUNICATIONS_SEGMENT, label: 'Communications', href: comms }], COMMUNICATIONS_SEGMENT)
       : null;
   }
-  // Sponsorships (Board Ready Stage 6, ask 12): four tabs. Not its place = the club's name.
+  // Sponsorships (Board Ready Stage 6, ask 12): five tabs (Report since Club Website Stage 5C). Not its place = the club's name.
   const sp = `${base}/${SPONSORSHIPS_SEGMENT}`;
   if (isAtOrUnder(pathname, sp)) {
     if (!opensSponsorships) return null;
@@ -986,6 +997,9 @@ export function clubPlaceAt(pathname: string, base: string, {
     if (dealId) return namedScreen(`deal:${dealId}`, 'Deal', { back: { href: sp, label: 'Deals' }, facts: ['Sponsorships'] });
     // The sponsorship form is a page one level under Setup, named as the season's sign-up form is: "← Setup │ Sponsorship
     // form" in the bar, no tab row, and no title or back link repeated in the page (owner 2026-11-23).
+    // One sponsor's report page (Club Website Stage 5, 5C; drawing tab 7): a record under the Report tab, "← Report │ business".
+    const reportOf = sponsorshipsReportSponsorId(pathname, base);
+    if (reportOf) return namedScreen(`sponsor-report:${reportOf}`, 'Sponsor report', { back: { href: `${sp}/report`, label: 'Report' }, facts: ['Sponsorships'] });
     if (pathname === `${sp}/setup/form`) return namedScreen('sponsorship-form', 'Sponsorship form', { back: { href: `${sp}/setup`, label: 'Setup' }, facts: ['Sponsorships'] });
     const tabs = sponsorshipsTabs(base);
     return flatPlace(SPONSORSHIPS_SEGMENT, 'Sponsorships', tabs, placeTabFor(tabs, pathname));

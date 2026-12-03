@@ -45,6 +45,8 @@ export interface SponsorPlace {
   endsOn: string | null;
   source: 'typed' | 'deal';
   dealId: string | null;
+  /** When it was made (an instant) — the sponsor report's "Counting since" (Club Website Stage 5C, S7). Read only. */
+  createdAt?: string;
 }
 
 /** What a public page shows of a sponsor: the name, the logo, the link. Nothing else ever leaves the server. */
@@ -112,8 +114,25 @@ type Ok<T> = { ok: true; value: T } | { ok: false; error: string };
  */
 export const placeShowing = (p: Pick<SponsorPlace, 'endsOn'>, today: string): boolean => !p.endsOn || today <= p.endsOn;
 
+/**
+ * A place's KIND can show on a public page at all: a tournament place only on a plan that shows sponsors on tournament
+ * pages (`tournamentSponsorsShow` — every plan with Sponsorships carries it today, so this is a safeguard against a plan
+ * change). The counting function (mig 591) and the About filter ask the same.
+ */
+export const placeKindShows = (p: Pick<SponsorPlace, 'kind'>, tournamentsShow: boolean): boolean =>
+  p.kind !== 'tournament' || tournamentsShow;
+
+/** A place shows today: up through its last day, on a page that can show it (Club Website Stage 5C). */
+export const placeShowsNow = (p: Pick<SponsorPlace, 'kind' | 'endsOn'>, today: string, tournamentsShow: boolean): boolean =>
+  placeShowing(p, today) && placeKindShows(p, tournamentsShow);
+
 /** A sponsor is "Showing" when one of its places shows; with no place at all it shows nowhere. */
-export const sponsorShowing = (s: Pick<ClubSponsor, 'places'>, today: string): boolean => s.places.some(p => placeShowing(p, today));
+export const sponsorShowing = (s: Pick<ClubSponsor, 'places'>, today: string, tournamentsShow: boolean): boolean =>
+  s.places.some(p => placeShowsNow(p, today, tournamentsShow));
+
+/** Up today, but only on tournament pages the plan does not show: "Not showing" with its own reason, never "Ended". */
+export const showsOnlyWhereHidden = (s: Pick<ClubSponsor, 'places'>, today: string, tournamentsShow: boolean): boolean =>
+  !tournamentsShow && s.places.some(p => placeShowing(p, today)) && !sponsorShowing(s, today, tournamentsShow);
 
 /** A sponsor that came from a deal can't be removed here (round 1 tab 8). */
 export const sponsorHasDeal = (s: Pick<ClubSponsor, 'places'>): boolean => s.places.some(p => p.source === 'deal');

@@ -1,13 +1,9 @@
 'use client';
 /**
  * SPONSORSHIPS › DEALS — the screens' reads (Board Ready Stage 6, Part 2). One read for the Deals tab and its Offer window
- * (`useDeals`, a fiscal year at a time), one for a deal's page (`useDeal`); every press goes through `send` (api.ts), so a
+ * (`useDeals`, a fiscal year at a time), one for a deal's page (`useDeal`), both on api.ts's `useRead`; every press goes through `send` (api.ts), so a
  * refusal is always the server's sentence.
  */
-import { useCallback, useEffect, useState } from 'react';
-import { useOrg } from '@/lib/org-context';
-import { moneyFetch, refusalText } from '@/lib/money-fetch';
-import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
 import { holdersOf, type ClubDeal, type DealBand, type DealState, type EmailBar, type OfferReason } from '@/lib/club-sponsorship-deals';
 import type { PackageTaken, PlaceTargets, SponsorPlaceKind, SponsorshipPackage } from '@/lib/club-sponsorships';
@@ -15,7 +11,7 @@ import type { FiscalYearOption } from '@/lib/club-fiscal-year';
 import type { GstHstRate } from '@/lib/gst-hst-rates';
 import type { DealPayment, DealRefund } from '@/lib/club-sponsor-invoice';
 import type { AgainRow, OfferPrefill } from '@/lib/club-sponsorship-offer-again';
-import { sponsorshipsApi } from './api';
+import { sponsorshipsApi, useRead, withYear } from './api';
 
 export type { OfferPrefill };
 export type ListedDeal = ClubDeal & { band: DealBand };
@@ -91,26 +87,9 @@ export interface DealRead {
   today: string;
 }
 
-function useRead<T>(path: (slug: string) => string | null) {
-  const { currentOrg } = useOrg();
-  const slug = currentOrg?.slug ?? '';
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const url = slug ? path(slug) : null;
-  const reload = useCallback(async () => {
-    if (!url) return;
-    const r = await moneyFetch<T>(url);
-    if (!r.ok) { setError(refusalText(r.data, W.say.failed)); return; }
-    setError(null);
-    setData(r.data);
-  }, [url]);
-  useEffect(() => { void reload(); }, [reload]);
-  return { slug, data, error, reload };
-}
-
 /** The Deals tab, for one fiscal year (its key; null = the year today falls in). */
 export function useDeals(year: string | null) {
-  return useRead<DealsRead>(slug => `${sponsorshipsApi(slug, '/deals')}${year ? `&year=${encodeURIComponent(year)}` : ''}`);
+  return useRead<DealsRead>(slug => withYear(sponsorshipsApi(slug, '/deals'), year));
 }
 
 /** The Offer again window's rows, read when it opens. */

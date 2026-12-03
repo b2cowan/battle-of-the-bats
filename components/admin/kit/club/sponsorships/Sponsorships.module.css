@@ -286,3 +286,24 @@ textarea.noteBox { resize: none; } /* element + class: outranks the kit's `.text
   .againMore { padding-top: 0; padding-bottom: 0; }
   .againMore .linkButton { min-height: 44px; }
 }
+
+/* ── Report (Club Website Stage 5, Session 5C; drawing tabs 6 and 7) ── */
+/* An ended placement stays for its year, dimmed (the list rows' own 0.62). */
+.rowDim > td { opacity: 0.62; }
+/* The line under the figures: counting began for the whole club, and opens belong to the page. */
+.reportLine { margin: 0.6rem 0 0.75rem; font-size: var(--type-support); color: var(--text-tertiary); }
+/* A phone row's figures at the right: page opens, with clicks (or a dash's reason) small beneath. */
+/* /design 5C MUST 2: the figure column may wrap its reason and is a fixed 7.5rem (the row's trail never shrinks), so a long reason
+   ("No website address to click") wraps to two lines and never crushes the business's name into one letter per line. */
+.reportFigure { display: grid; justify-items: end; width: 7.5rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.reportFigure small { font-size: var(--type-support); color: var(--text-tertiary); white-space: normal; }
+/* /design 5C SHOULD 3: a day and a place name never break inside their cell ("Shows on" names one place or counts them). */
+.oneLine { white-space: nowrap; }
+
+/* The sponsor's page. The note stands clear of the page beneath it; Print is full width and a thumb's height on a phone. */
+.paperCallout { margin-bottom: 1rem; max-width: 8.5in; }
+.printButton { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+.printRow { margin: 0.75rem 0 1rem; }
+@media (max-width: 640px) {
+  .printRow .printButton { width: 100%; min-height: var(--tap-min, 44px); }
+}

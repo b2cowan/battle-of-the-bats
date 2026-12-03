@@ -23,7 +23,7 @@ import type { OrgPlan } from './types';
 type PlaceRow = { id: string; sponsor_id: string; kind: SponsorPlaceKind; target_id: string | null; ends_on: string | null; source: 'typed' | 'deal'; deal_id: string | null; created_at: string };
 type SponsorRow = { id: string; name: string; logo_url: string | null; link: string | null; position: number };
 
-const placeOf = (r: PlaceRow): SponsorPlace => ({ id: r.id, kind: r.kind, targetId: r.target_id, endsOn: r.ends_on, source: r.source, dealId: r.deal_id });
+const placeOf = (r: PlaceRow): SponsorPlace => ({ id: r.id, kind: r.kind, targetId: r.target_id, endsOn: r.ends_on, source: r.source, dealId: r.deal_id, createdAt: r.created_at });
 const sponsorOf = (r: SponsorRow, places: SponsorPlace[]): ClubSponsor => ({ id: r.id, name: r.name, logoUrl: r.logo_url, link: r.link, position: r.position, places });
 
 /** Every sponsor of the club, in the club's order, each with its places (oldest first). */

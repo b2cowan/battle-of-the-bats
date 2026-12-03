@@ -13,7 +13,7 @@ import { pluralize } from './utils';
 export const SPONSORSHIPS_WORDS = {
   place: 'Sponsorships',
   loading: 'Loading sponsorships…',
-  tabs: { deals: 'Deals', packages: 'Packages', sponsors: 'Sponsors', setup: 'Setup' },
+  tabs: { deals: 'Deals', packages: 'Packages', sponsors: 'Sponsors', report: 'Report', setup: 'Setup' },
 
   // ── Deals, before any package exists (round 1 tab 1) ──
   ready: {
@@ -143,12 +143,93 @@ export const SPONSORSHIPS_WORDS = {
     shownNowhere: 'Not showing anywhere yet', // /marketing 2026-11-22
     homeCount: (n: number) => `Showing ${n} of 20 places on your home page.`,
     // Stage 5 (5B): the one quiet counting line under homeCount. DRAFT until /marketing reads it.
-    countingStarts: 'Counting starts with the next visit to your site.',
+    // /marketing 5C: "next visit" made a page open a visit; a page open is not a visit or a person.
+    countingStarts: 'Counting starts the next time one of your pages is opened.',
     countingSince: (day: string, clicks: number, thisYear: boolean) =>
       `Counting started ${day}. ${clicks === 0 ? 'No clicks yet' : `${pluralize(clicks, 'click')} so far`}${thisYear ? ' this fiscal year' : ''}.`,
     empty: 'No sponsors yet. A business you add here shows where you choose, until its last day.', // DRAFT
     noMatch: 'No sponsor matches that search.', // DRAFT
     atCap: 'Your list holds 100 sponsors. Remove one to add another.', // DRAFT
+    // Stage 5 (5C, drawing tab 8): a sponsor whose only live places are tournaments, on a plan without sponsors on
+    // tournament pages, shows nowhere. The drawing's "The tournament’s plan…" named the wrong plan (it is the club's);
+    // /marketing 5C: no plan named, no upgrade pitch. (Every plan with Sponsorships shows them today: a safeguard.)
+    notShowingGated: 'Tournament pages don’t show sponsors on your plan',
+  },
+
+  // ── Report (Club Website Stage 5, Session 5C; drawing tab 6, words tab 10 and plan §10, S6, S9) ──
+  // Never "people", "views", "reach" or "impressions"; never a rate; never a bare zero (a dash carries its reason).
+  report: {
+    figClicked: 'Clicked',
+    figClickedCaption: 'Clicks are the number that tells sponsors apart',
+    figClickedCaptionPhone: 'Clicks tell sponsors apart',
+    figCounted: 'Sponsors counted',
+    ofShowing: (n: number) => `of ${n} showing`,
+    noClicksYet: 'No clicks yet',
+    // /legal 5C SHOULD 5: a sponsor with no web address has nothing to click — its dash says so, never "yet".
+    noLinkToClick: 'No website address to click',
+    began: (day: string) => `Counting began ${day} for the whole club. Page opens belong to the page, not to a sponsor, so don’t add the column up. Open a sponsor for a page you can print or send.`,
+    beganPhone: (day: string) => `Counting began ${day} for the whole club. Page opens belong to the page, not to a sponsor, so don’t add them up. Open a sponsor for a page you can print or send.`,
+    colBusiness: 'Business',
+    colShowsOn: 'Shows on',
+    colOpens: 'Page opens',
+    colClicked: 'Clicked',
+    colSince: 'Counting since',
+    counted: 'Counted',
+    notCounted: 'Not counted',
+    shared: 'shared with other sponsors',
+    noOpensYet: 'No page opens yet',
+    // /review 5C: "yet" only while more can come (an ended placement, a finished year, a row with clicks but no open).
+    noOpens: 'No page opens', // DRAFT
+    noClicks: 'No clicks', // DRAFT
+    endedBefore: 'Ended before counting began',
+    countingSince: (day: string) => `Counting since ${day}`,
+    pageOpens: (n: string, one: boolean) => `${n} page ${one ? 'open' : 'opens'}`,
+    clicked: (n: string) => `${n} clicked`,
+    open: (name: string) => `Open ${name}’s report`,
+    // The 5B carry: anyone can send a note and there is no ceiling, so the numbers can go UP as well as down ("raise or
+    // lower", never "runs low"). /legal 5C SHOULD 3: the club makes the representation, so it is told what the browser
+    // mark does not reach and that nothing caps a count.
+    footnote: (day: string) => `A page open is counted each time a page that names the sponsor is opened. It is not a count of people: the same person opening a page twice counts twice, and it does not say the page was scrolled to the sponsor. Each sponsor on a page gets that page’s full count of page opens. Counted from ${day}; nothing earlier was counted. Search-engine robots, ad blockers and repeat visits can raise or lower the numbers. A browser where you have opened your admin is left out. Other devices, a cleared browser and your club’s own web address are counted, and anyone can add to a count, since nothing caps it. The counts are not audited and are provided as counted.`,
+    nothingCounted: 'Nothing was counted in this fiscal year',
+    nothingCountedSub: (day: string) => `Counting began ${day}. Every sponsor is on the Sponsors tab.`,
+    noSponsors: 'No sponsors showing yet',
+    noSponsorsSub: 'A sponsor shows where you choose, until its last day. Add one on the Sponsors tab and counting starts the day it shows.',
+    goToSponsors: 'Go to Sponsors',
+    notStarted: 'Nothing counted yet', // DRAFT
+  },
+
+  // ── The sponsor's one page (Stage 5, 5C; drawing tab 7, S12 A, S18 A: no "What the club delivered") ──
+  sponsorPage: {
+    sentNowhere: 'Nothing here is sent anywhere',
+    sentNowhereSub: 'This is the page that prints, always at letter width. Print it or save it as a PDF, then send it yourself.',
+    sentNowhereSubPhone: 'Print it or save it as a PDF, then send it yourself. The printed page is always letter width, whatever the screen.',
+    print: 'Print or save as PDF',
+    nothingYet: 'Nothing to report yet',
+    nothingYetSub: (name: string, day: string) => `Counting began for ${name} on ${day}, and no page has been opened since. A page with no numbers is not worth sending.`,
+    nothingInYear: (name: string) => `Nothing was counted for ${name} in this fiscal year. A page with no numbers is not worth sending.`, // DRAFT
+    subtitle: (year: string) => `Sponsor report, fiscal year ${year}`,
+    range: (from: string, to: string) => (from === to ? `Counted on ${from}` : `Counted from ${from} to ${to}`), // /design 5C: one day reads as one
+    colPages: 'Pages that named you',
+    colOpens: 'Page opens',
+    colClicked: 'Clicked',
+    total: 'Total',
+    clickedSmall: 'clicked',
+    home: 'The club’s home page',
+    about: 'The club’s About page',
+    division: (name: string) => `${name} division page`, // DRAFT
+    tournament: (name: string) => `${name} tournament page`,
+    divisionGone: 'A division page since removed', // DRAFT
+    tournamentGone: 'A tournament page since removed', // DRAFT
+    notesTitle: 'What these numbers are',
+    notes: (day: string) => [
+      'A page open is counted each time a page that names you is opened. It is not a count of people: the same person opening a page twice counts twice, and it does not say the page was scrolled to your name.',
+      'A click is counted each time someone clicks or taps your name or logo, even if your own page does not load.',
+      'Each sponsor on a page gets that page’s full count of page opens.',
+      // /legal 5C MUST 1: the CLUB's start day (a later year's first day would make "nothing earlier" false); SHOULD 4:
+      // the club's website counted it (FieldLogicHQ is the tool, never a third party vouching for the number).
+      `Counting for this club began on ${day}; nothing earlier was counted. Counted by the club’s website, which runs on FieldLogicHQ. Search-engine robots, ad blockers, browsers with scripts turned off and repeat visits can raise or lower the numbers. Visits by the club’s own members can be included. The counts are not audited. They are provided as counted, with no promise that they are complete or exact.`,
+    ],
+    byline: (club: string, day: string, contact: string | null) => `Prepared by ${club} on ${day}.${contact ? ` Questions: ${contact}` : ''}`,
   },
   // ── A place said in a list (Public tournament pages §7a rulings 7–8; /marketing 2026-11-27): the Sponsors tab's caption,
   // its window and "Shows on" picker, and a tournament's Sponsors section all say a place, and a place's last day, these ways.
@@ -234,7 +315,7 @@ export const SPONSORSHIPS_WORDS = {
     notSet: 'Not set yet', // DRAFT
     taxHint: 'Whether GST/HST applies to a sponsorship depends on what the business gets and on your club. Ask your accountant.',
     numberHint: 'The number is checked for its form (9 digits, RT, 4 digits). Until a mailing address is set, offers can’t be sent.',
-    lockLine: 'The owner, admins and the treasurer change these. They’re on every invoice and offer email. Use an address the club is happy to publish; a PO box works.',
+    lockLine: 'The owner, admins and the treasurer change these. They’re on every invoice and offer email, and the contact prints on each sponsor report. Use an address the club is happy to publish; a PO box works.',
     errNumber: 'A GST/HST number is 9 digits, RT and 4 digits, like 81234 5678 RT0001.',
     errNumberNeeded: 'Add your GST/HST number to say you’re registered.',
     errEmail: 'Enter an email address, like treasurer@yourclub.ca.',

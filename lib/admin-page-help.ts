@@ -112,10 +112,11 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'permits/permits': org(['permits'], 'Permits'),
   // Communications (Club Communications Stage 1, N12): the place has its own guide since the Close.
   'club-emails/club-emails': comms(['comms-new-email', 'comms-list'], 'Communications'),
-  // Sponsorships (Board Ready Stage 6, Part 1): four tabs, all covered. The Setup tab also holds its sponsorship form.
+  // Sponsorships (Board Ready Stage 6, Part 1): five tabs (Report added at Club Website Stage 5C), all covered. The Setup tab also holds its sponsorship form.
   'sponsorships/deals': org(['club-sponsorships'], 'Deals', 'club-sponsorships-t-start'),
   'sponsorships/packages': org(['club-sponsorships'], 'Packages', 'club-sponsorships-t-packages'),
   'sponsorships/sponsors': org(['club-sponsorships'], 'Sponsors', 'club-sponsorships-t-sponsors'),
+  'sponsorships/report': org(['club-sponsorships'], 'Report', 'club-sponsorships-t-report'),
   'sponsorships/setup': org(['club-sponsorships'], 'Setup', 'club-sponsorships-t-setup'),
   // Events (Board Ready Stage 5, Part 1): one page and an event's own page, both covered by the one article.
   'events/events': org(['club-events'], 'Events', 'club-events-t-add'),

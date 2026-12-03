@@ -54,3 +54,49 @@
   font-size: 11px;
   color: #7A7266; /* token-exempt: print ink, independent of the screen's theme */
 }
+
+/* ── On screen, as its own preview (`PaperSheet preview`, the sponsor report — Club Website Stage 5C): a hairline, no
+   full-page height, letter width at a desk and the screen's width on a phone. After `.paper` in this one sheet, so it
+   always wins. ── */
+.preview { margin: 0; border: 1px solid var(--home-line); min-height: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  .preview { width: 100%; padding: 20px 16px; }
+}
+
+/* ── A paper's own table, heading and notes (first for the sponsor report; the tournament Summary keeps its copy). ── */
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th,
+.table td {
+  padding: 7px 4px;
+  border-bottom: 1px solid #E1DBD0; /* token-exempt: print rule, independent of the screen's theme */
+  text-align: left;
+  vertical-align: top;
+  color: #1F1B14; /* token-exempt: print ink, independent of the screen's theme (a global td colour otherwise wins) */
+}
+.table th {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase; /* type-ok: column heading on paper */
+  color: #5A5348; /* token-exempt: print ink, independent of the screen's theme */
+}
+.table tr { break-inside: avoid; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total > td {
+  font-weight: 700;
+  border-top: 1.5px solid #1F1B14; /* token-exempt: print ink, independent of the screen's theme */
+  border-bottom: 0;
+}
+.heading {
+  margin: 22px 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #BDB5A6; /* token-exempt: print rule, independent of the screen's theme */
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase; /* type-ok: section heading on paper */
+  color: #5A5348; /* token-exempt: print ink, independent of the screen's theme */
+}
+.notes { margin: 0; padding-left: 1.1rem; list-style: disc; display: grid; gap: 0.35rem; font-size: 12.5px; color: #3A352D; /* token-exempt: print ink, independent of the screen's theme */ }

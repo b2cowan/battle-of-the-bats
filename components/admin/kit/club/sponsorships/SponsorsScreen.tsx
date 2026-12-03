@@ -15,7 +15,7 @@ import { TabActions } from '../PlaceFrame';
 import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
 import { formatStoredDate } from '@/lib/timezone';
-import { homePlacesShowing, lastDayOf, placesNamed, placeShowing, SPONSOR_LIST_MAX, sponsorHasDeal, sponsorShowing, type ClubSponsor } from '@/lib/club-sponsorships';
+import { homePlacesShowing, lastDayOf, placesNamed, placeShowsNow, showsOnlyWhereHidden, SPONSOR_LIST_MAX, sponsorHasDeal, sponsorShowing, type ClubSponsor } from '@/lib/club-sponsorships';
 import type { CountingLine } from '@/lib/club-sponsor-counting';
 import { useSponsorships, type PlaceTargets, type SponsorListRead } from './api';
 import SponsorWindow from './SponsorWindow';
@@ -26,14 +26,20 @@ import css from './Sponsorships.module.css';
 
 const day = (d: string) => formatStoredDate(d, { withYear: true });
 
-function caption(s: ClubSponsor, t: PlaceTargets, today: string, showing: boolean) {
+/**
+ * Stage 5 (5C, drawing tab 8): a place shows when it is up today AND its page can show it — a tournament place only on a
+ * plan that shows sponsors on tournament pages (`placeShowsNow`). Up only where its plan hides it, a sponsor is "Not
+ * showing" with its own reason, never "Ended" (`showsOnlyWhereHidden`).
+ */
+function caption(s: ClubSponsor, t: PlaceTargets, today: string, showing: boolean, tournamentsShow: boolean) {
   if (s.places.length === 0) return W.sponsors.shownNowhere;
+  if (showsOnlyWhereHidden(s, today, tournamentsShow)) return W.sponsors.notShowingGated;
   if (!showing) {
     const last = lastDayOf(s);
     return last ? W.sponsors.lastDayWas(day(last)) : W.sponsors.shownNowhere;
   }
   // §7a ruling 8: one or two places by name, three or more as "N places", then the last day — two items, one dot at most.
-  const live = s.places.filter(p => placeShowing(p, today));
+  const live = s.places.filter(p => placeShowsNow(p, today, tournamentsShow));
   const names = placesNamed(live, t);
   const last = lastDayOf({ places: live });
   return <><span className={css.dot} aria-hidden />{names} · {last ? W.sponsors.until(day(last)) : W.sponsors.noLastDay}</>;
@@ -59,21 +65,26 @@ export function SponsorsList({ slug, data, error, reload, tournamentsOnly = fals
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<string | 'new' | null>(null);
   const today = data?.today ?? '';
+  // A tournament-only organization's page has the gate by its own door; a read from before 5C says nothing: show it.
+  const tournamentsShow = data?.tournamentsShow ?? true;
   const { showing, notShowing } = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = (data?.sponsors ?? []).filter(s => !q || s.name.toLowerCase().includes(q));
-    return { showing: list.filter(s => sponsorShowing(s, today)), notShowing: list.filter(s => !sponsorShowing(s, today)) };
-  }, [data, query, today]);
+    return { showing: list.filter(s => sponsorShowing(s, today, tournamentsShow)), notShowing: list.filter(s => !sponsorShowing(s, today, tournamentsShow)) };
+  }, [data, query, today, tournamentsShow]);
   if (error) return <p className={css.error} role="alert">{error}</p>;
   if (!data) return <LoadingState label={W.loading} />;
 
   const atCap = data.sponsors.length >= SPONSOR_LIST_MAX;
-  const row = (s: ClubSponsor, isShowing: boolean) => (
-    <ClubRow key={s.id} as="button" aria-haspopup="dialog" onClick={() => setOpen(s.id)} chevron muted={!isShowing && s.places.length > 0}
-      mark={<SponsorThumb logoUrl={s.logoUrl} />} markWide title={s.name} caption={caption(s, data.targets, today, isShowing)}
-      trail={!isShowing && s.places.length > 0 ? <span className={ck.chip}>{W.sponsors.endedChip}</span>
+  const row = (s: ClubSponsor, isShowing: boolean) => {
+    const ended = !isShowing && s.places.length > 0 && !showsOnlyWhereHidden(s, today, tournamentsShow);
+    return (
+    <ClubRow key={s.id} as="button" aria-haspopup="dialog" onClick={() => setOpen(s.id)} chevron muted={ended}
+      mark={<SponsorThumb logoUrl={s.logoUrl} />} markWide title={s.name} caption={caption(s, data.targets, today, isShowing, tournamentsShow)}
+      trail={ended ? <span className={ck.chip}>{W.sponsors.endedChip}</span>
         : sponsorHasDeal(s) ? <span className={`${ck.chip} ${css.dealChip}`}>{W.sponsors.dealChip}</span> : undefined} />
-  );
+    );
+  };
   const openSponsor = open && open !== 'new' ? data.sponsors.find(s => s.id === open) ?? null : null;
 
   return (

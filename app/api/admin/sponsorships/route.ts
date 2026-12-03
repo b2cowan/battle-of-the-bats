@@ -11,6 +11,7 @@ import { fiscalYearOf } from '@/lib/club-fiscal-year';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
 import { tournamentToday } from '@/lib/timezone';
 import { readCountingLine } from '@/lib/club-sponsor-counting-server';
+import { tournamentSponsorsShow } from '@/lib/club-sponsorships';
 
 /**
  * THE SPONSORSHIPS PLACE'S ONE READ (Board Ready Stage 6, Parts 1 and 2): the packages with what has taken them, the
@@ -55,6 +56,8 @@ export const GET = withObservability(async (req: Request) => {
     formQuestions,
     changesInvoice: gate.changesInvoice,
     counting,
+    // Stage 5 (5C, drawing tab 8): a tournament place shows only on a plan that shows sponsors on tournament pages.
+    tournamentsShow: tournamentSponsorsShow(gate.ctx.org.planId),
     today,
   });
 }, { route: '/api/admin/sponsorships' });

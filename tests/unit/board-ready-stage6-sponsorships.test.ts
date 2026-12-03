@@ -67,8 +67,8 @@ describe('who opens Sponsorships (ask 12 + note; round 2 tab 3)', () => {
     assert.ok(whatTheyCanOpen({ role: 'league_registrar', capabilities: null }, CLUB).some(r => r.module === 'module_sponsorships' && !r.roleDefault));
     assert.ok(!whatTheyCanOpen({ role: 'admin', capabilities: null }, org('tournament_plus')).some(r => r.module === 'module_sponsorships'));
   });
-  it('the place has four tabs, Deals · Packages · Sponsors · Setup', () => {
-    assert.deepEqual(sponsorshipsTabs('/c/admin').map(t => t.label), ['Deals', 'Packages', 'Sponsors', 'Setup']);
+  it('the place has five tabs, Deals · Packages · Sponsors · Report · Setup (Report: Club Website Stage 5C, S11)', () => {
+    assert.deepEqual(sponsorshipsTabs('/c/admin').map(t => t.label), ['Deals', 'Packages', 'Sponsors', 'Report', 'Setup']);
   });
 });
 

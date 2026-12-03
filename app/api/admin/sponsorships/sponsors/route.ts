@@ -3,7 +3,7 @@ import { withObservability } from '@/lib/observability';
 import { refused, requireSponsorList } from '@/lib/club-sponsorships-auth';
 import { arrivesOnFinishedTournament, createSponsor, readPlaceTargets, readSponsors, SponsorCapReached, targetsBelong, tournamentFullFor } from '@/lib/club-sponsorships-server';
 import { isOwnSponsorLogo } from '@/lib/sponsor-logo';
-import { HOME_STRIP_MAX, homePlacesShowing, parseSponsorInput, placesFitTournamentList, placeShowing, SPONSOR_LIST_MAX } from '@/lib/club-sponsorships';
+import { HOME_STRIP_MAX, homePlacesShowing, parseSponsorInput, placesFitTournamentList, placeShowing, SPONSOR_LIST_MAX, tournamentSponsorsShow } from '@/lib/club-sponsorships';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
 import { TOURNAMENT_SPONSORS_WORDS as TW } from '@/lib/tournament-sponsors-words';
 import { tournamentToday } from '@/lib/timezone';
@@ -28,7 +28,9 @@ export const GET = withObservability(async (req: Request) => {
   const targets = gate.tournamentsOnly
     ? { ...all, divisions: all.divisions.filter(d => kept.has(`division:${d.id}`)), teams: all.teams.filter(t => kept.has(`team:${t.id}`)) }
     : all;
-  return NextResponse.json({ sponsors, targets, today: tournamentToday(new Date()) });
+  // `tournamentsShow` (Club Website Stage 5C): the list puts a sponsor whose only places are tournaments in Not showing
+  // when the plan does not show sponsors on tournament pages (true for a tournament-only organization by its own gate).
+  return NextResponse.json({ sponsors, targets, tournamentsShow: tournamentSponsorsShow(org.planId), today: tournamentToday(new Date()) });
 }, { route: '/api/admin/sponsorships/sponsors' });
 
 export const POST = withObservability(async (req: Request) => {

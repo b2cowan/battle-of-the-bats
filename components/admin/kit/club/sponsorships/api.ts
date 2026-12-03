@@ -28,6 +28,8 @@ export interface SponsorshipsRead {
   changesInvoice: boolean;
   /** Stage 5 (5B): the Sponsors tab's counting line; null when it could not be read (the line is then absent). */
   counting: CountingLine | null;
+  /** Stage 5 (5C): the plan shows sponsors on tournament pages; without it a tournament place shows nowhere. */
+  tournamentsShow: boolean;
   today: string;
 }
 
@@ -35,29 +37,34 @@ export const sponsorshipsApi = (slug: string, path = '') => `/api/admin/sponsors
 
 /** The sponsor list alone: what the Sponsors list and its window read. The club's tab gets it inside the place's whole read;
  *  a tournament-only organization's Sponsors page (Public tournament pages Part 3) reads only this (`/sponsors`). */
-export type SponsorListRead = Pick<SponsorshipsRead, 'sponsors' | 'targets' | 'today'> & {
+export type SponsorListRead = Pick<SponsorshipsRead, 'sponsors' | 'targets' | 'tournamentsShow' | 'today'> & {
   sponsorDeals?: SponsorshipsRead['sponsorDeals'];
   counting?: SponsorshipsRead['counting'];
 };
 
-function useSponsorRead<T>(path: string) {
+/** A read of one Sponsorships address (built from the club's slug; null = nothing to read yet): every screen's one hook. */
+export function useRead<T>(path: (slug: string) => string | null) {
   const { currentOrg } = useOrg();
   const slug = currentOrg?.slug ?? '';
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const url = slug ? path(slug) : null;
   const reload = useCallback(async () => {
-    if (!slug) return;
-    const r = await moneyFetch<T>(sponsorshipsApi(slug, path));
+    if (!url) return;
+    const r = await moneyFetch<T>(url);
     if (!r.ok) { setError(refusalText(r.data, W.say.failed)); return; }
     setError(null);
     setData(r.data);
-  }, [slug, path]);
+  }, [url]);
   useEffect(() => { void reload(); }, [reload]);
   return { slug, data, error, reload };
 }
 
-export const useSponsorships = () => useSponsorRead<SponsorshipsRead>('');
-export const useSponsorList = () => useSponsorRead<SponsorListRead>('/sponsors');
+/** A read for one fiscal year (its key; null = the year today falls in), as Deals and Report ask. */
+export const withYear = (url: string, year: string | null) => `${url}${year ? `&year=${encodeURIComponent(year)}` : ''}`;
+
+export const useSponsorships = () => useRead<SponsorshipsRead>(slug => sponsorshipsApi(slug));
+export const useSponsorList = () => useRead<SponsorListRead>(slug => sponsorshipsApi(slug, '/sponsors'));
 
 export type Sent<T = Record<string, unknown>> = { ok: true; data: T } | { ok: false; status: number; error: string; code: string | null };
 

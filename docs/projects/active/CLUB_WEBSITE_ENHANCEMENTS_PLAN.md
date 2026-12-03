@@ -3220,6 +3220,42 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   in the same release as the 2026-12-02 version (renamed to the promote day); confirm production has not served 2026-12-02
   first; counting begins with the first visit after it.
 
+- 2026-12-03 — **Stage 5 Session 5C built: the Report tab and the sponsor's one page (Pass 2, first half).** Owner "go ahead"
+  to the plan and to applying mig 593 on dev. **Built:** mig `593_a_sponsor_report_sums_its_counts.sql` (function only:
+  `club_sponsor_count_totals(org, first, last)`, read-only SQL, SECURITY INVOKER, EXECUTE to service_role; per sponsor and
+  page: opens, clicks, first/last day, `shared` by a window count per page and day — /db's rewrite of a join), **applied to dev
+  2026-12-03** (rolled-back dry run 6/6, then fixture `tests/sql/club-sponsor-count-totals-fixture.sql` 6/6 and 591's 12/12),
+  production step `pending` in `MANUAL_PROD_STEPS.json` (after 591, before 5C's promote). The 5B carry closed: the Sponsors-tab
+  click total and the report read ONE database sum, paged (PostgREST's 1,000-row cap, /review). Rules `lib/club-sponsor-report.ts`
+  (groups Counted/Not counted, S7 "Counting since" never later than the first counted day, shared flag, the dash's reasons,
+  states, the Year pill's years, the sponsor page's lines and range), read `lib/club-sponsor-counting-server.ts`, routes
+  `app/api/admin/sponsorships/report` and `report/[sponsorId]` (GET only, `requireSponsorships`), screens `ReportScreen`,
+  `SponsorReportScreen` (record page "← Report │ business", `sponsorshipsReportSponsorId`), the Report tab between Sponsors
+  and Setup (S11). The printed page is the shipped `PrintedPage` frame, split into an exported `PaperSheet` so the on-screen
+  preview IS the printed frame (+ paper table styles in `PrintedPage.module.css`). Sponsors tab: a sponsor up only on tournament
+  pages its plan does not show reads "Tournament pages don’t show sponsors on your plan" (shared rule `placeShowsNow` /
+  `showsOnlyWhereHidden` in `lib/club-sponsorships.ts`). **Said out loud:** (1) every plan with Sponsorships shows sponsors on
+  tournament pages today (League Plus and up pass the Tournament Plus gate), so that reason and the report's "Not showing
+  anywhere yet" can't fire on a plan sold today — kept as a one-rule safeguard; (2) the phone shows the same letter page that
+  prints, not the drawing's shorter phone preview; (3) no club logo/tagline header on the paper (the shipped frame has none);
+  (4) the byline contact is Setup's contact for sponsors, else the club's public contact (the offer email's address);
+  (5) counts on a since-deleted division or tournament stay on the report as "a … page since removed". **Reviews:** `/legal`
+  (MUST applied: the paper's "nothing earlier was counted" names the CLUB's start day — false in a later fiscal year before;
+  "Counted by the club’s website, which runs on FieldLogicHQ"; "no promise that they are complete or exact"; club-side footnote
+  says what the staff browser mark does not reach and that nothing caps a count; "No website address to click"), `/marketing`
+  (words; "Counting starts the next time one of your pages is opened" replaces "…next visit to your site"), `/simplify` (four
+  lenses applied: one showing rule, `PaperSheet`, shared callout, `useRead` in api.ts, readSponsors reused), `/review`
+  (high-risk, four lenses; applied: a remade place no longer moves "Counting since" past its first counted day, a future year
+  and a finished year with nothing counted say so, "yet" only while more can come, an ended placement's page is counted to its
+  last day, the rpc read paged, line keys, the dead `?year=` dropped from row links). Guards `club-sponsor-report.test.ts`,
+  `club-sponsor-report-guard.test.ts`. **Close:** `/docs` (a "Sponsor report" article, the Report tab's help link, "five tabs",
+  the new counting-starts words; Setup's lock line says the contact prints on each sponsor report); `/design` at 390 and 1280 on
+  dev counts (50 notes through the real route): MUST fixed — the printed cells were white on white (a global `td` colour beat the
+  paper's ink; `.table td` carries it), phone rows crushed the name (the figure column is a fixed 7.5rem and wraps its reason);
+  SHOULD fixed — no mid-cell breaks in Shows on / Counting since, bullets on the notes, the note above the paper capped at letter
+  width; "Counted on {day}" when the range is one day. Dev server restarted 2026-12-03 (200, no EACCES). **Walk:** §619 (5B and 5C, 44 boxes),
+  https://claude.ai/artifact/3q8H8avg913QtW3FraRE1P. The commit waits on the owner's word. **Promote:** 591 then 593 to production before the promote that carries 5B and 5C.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
