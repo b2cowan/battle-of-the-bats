@@ -2400,6 +2400,75 @@ re-creates shared payment code live today (`online_payment_reverse`, `online_pay
 reversal handling changed for the event flow only — house league, tournament teams and sponsorships read as before (their suites pass);
 (c) the paid events switch stays closed.
 
+**Part 4 Session 4B opened 2026-12-01** (owner: "yes, draw now; build straight after the ruling"): walk §610 is not a gate for 4B's
+code; the code starts as soon as the 4B drawing's asks are ruled. **Drawn 2026-12-01, all eight asks RULED 2026-12-02 (below):** https://claude.ai/artifact/FtW4FovinYoJmA2sMeBek2,
+source `BOARD_READY_STAGE5_P4_S4B_DRAWINGS.html` (Move this event, Ask to withdraw and the club's answer, the receipt with its credit
+notes, Email me my link, the clean-up table; eight asks), after `/legal` (`docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION4B_REVIEW.md`,
+M1–M9 applied), `/accounting` (`docs/agents/accounting/BOARD_READY_STAGE5_P4_SESSION4B_REVIEW.md`, its figures and MUSTs applied; its
+ask became ask 8), `/design` and one `/marketing` pass. Not on the drawing, for the build: 4A's refund engine can't yet do a part
+refund (accounting MUST 3: fee share price-weighted, tax split stored once); 4A's refund doors must stop a second refund after a part
+refund made in Stripe (accounting MUST 5, 4A SHOULD 6); every door that can change an event's day, start time or venue refuses it while
+priced sign-ups stand (legal M5). Ideas for later, not 4B: a recorded-payment part-refund door (accounting owner question 2).
+
+**Part 4 Session 4B RULED 2026-12-02** (owner: "all as recommended"; every ask A). The rulings, as ruled (the drawing's option A
+words):
+1. **Moving a paid event:** a door, Move this event, beside Cancel this event on the event page (and as a line in the window). Its
+   own window takes the new day, time and place, says who is told, and saves only on Move it and tell them. Once anyone is paid or
+   held, those three fields in the event window read as plain values.
+2. **Ask to withdraw after a move:** the club still presses, in the same window, but with no Say no, and the family's share of the
+   processing fee is included and can't be unticked. The request is open from the move until the event's new day. The page and the
+   email say the club refunds.
+3. **How much a request refunds:** yes or no for the people asked: a yes refunds their ticket prices (plus the fee share if ticked).
+   A club that wants to give part back says no and arranges it itself.
+4. **Receipt and credit notes:** one document: the current receipt, net of refunds, with its version, and every credit note
+   printed in full under it. A reissue never alters a stored note, a cancelled note isn't printed, and the club can resend every
+   version and note.
+5. **Mark refunded on a taxable sign-up:** sends one email: what the club recorded (/legal 4A's drafted words) and the credit note.
+   No email on a sign-up with no tax, as ruled. **This amends 4A ruling 7 for that one case.**
+6. **Email me my link:** built for every sign-up, free ones included, on the dead-link page and as "Already signed up?" under the
+   sign-up box, and kept behind the paid events switch so it opens in Session 5 with the Privacy version that covers it.
+7. **A part refund made in the club's own Stripe dashboard:** the credit note is written at once from the amount Stripe refunded,
+   carried in the part-refund email, and the receipt is reissued with the refund as its own dated row. Nobody comes off.
+   Afterwards every refund door on that sign-up shows what was already refunded in Stripe and never refunds more than what is left.
+8. **A request that names everyone still on the sign-up:** the take-off rule applies: the processing fee comes back in full, no
+   tick. The tick stays for a request that leaves someone on the list. **This settles ruling 6's tick for that one case.**
+
+**Part 4 Session 4B, Session 1 BUILT on dev 2026-12-02 and closed** (build prompt `BOARD_READY_STAGE5_P4_S4B_BUILD_PROMPT.md`, Session 1; the owner
+went ahead without waiting for walk §614). The event page layout is done, so 4B ran. **What shipped:** a family's **Ask to withdraw** on Your
+sign-up (some people or everyone, no box to write in; counts only on the club's side); the club's **Answer the request** window (what a yes
+refunds, the fee share as a tick, Say no; a refund asked of Stripe at the press); **part refunds** with the tickets and the fee stored once
+when a refund opens; a **credit note for every taxable refund**; **receipt versions** (version 1 from the frozen payment record, 2 and later
+stored whole), with both doors (the club's, the family's); Mark refunded's email; a part refund made in the club's own Stripe dashboard.
+Migrations **589** and **590** are on dev only (production steps in `MANUAL_PROD_STEPS.json`, order 586, 589, 590; 589's backfill touches
+no row on production). Owner calls taken in the build: a person a yes takes off is listed under People as "Withdrawn {day}, refunded
+$15.00", the People count drops, and search finds the name with the Status "Withdrawn".
+**Reviews at the close.** `/legal` re-check (`docs/agents/legal/BOARD_READY_STAGE5_P4_S4B_SESSION1_BUILD_RECHECK.md`): no must-fix; its two
+SHOULDs fixed. `/accounting` re-check (appended to `docs/agents/accounting/BOARD_READY_STAGE5_P4_SESSION4B_REVIEW.md`): no must-fix; its
+SHOULD A (the answer press carries the amount shown and refuses a mismatch), SHOULD D (the "no goodwill part refund on a recorded payment"
+sentence) and the "Already refunded" row in the answer window are **not built**; **owner question 3 is open** (a "Take {name} off, no
+refund" button after a Stripe-dashboard refund). `/marketing`: eleven wording changes applied. `/simplify` applied. `/review` (a high-risk
+funnel, four lenses) found and fixed: the Who's coming "Paid" tile ignored part refunds; the family's receipt link had a weaker rate limit
+than its sibling links (now its own, per link); "Undo Mark received" stayed open after a part refund; a withdraw notice never cleared when
+its request was cleaned up; **two defects in migration 589, amended in place before it reached production:** Mark received can no longer be
+undone once a withdrawal or a Stripe-dashboard refund has begun (ES045), and a yes for part of a sign-up is refused (ES050) when its payment
+was taken back, or the sign-up came off the list, since the family asked (the no still closes the request). One new sentence came with it
+(`WITHDRAW_WORDS.club.say.paymentGone`), not yet through `/marketing`. Checks: dev SQL fixtures withdraw 14/14 (two new checks), refund 10/10,
+taken-off-kept 6/6, paid 18/18, card 15/15; focused unit tests 394/394; `tsc` on the whole project and `eslint` on the touched files clean;
+the full unit run's only failures are other sessions' (admin-record-delete-guard, club-schedule-parts-guard, the key-prefix test).
+**Left open from the review, not fixed (owner calls or later):** a lost card dispute after a withdrawal reverses the books by the full
+original amount (`online_payment_reverse` does not subtract part refunds; part refunds from the dashboard already had this gap in 584);
+a cancelled event's "owed" figure leaves out a by-hand withdrawal not yet marked; the family's refund email is claimed before it is sent, so
+a failure between the two means no email and no retry; a person withdrawn under an earlier request shows no refund line; a quick second tap on
+Ask shows an error the page does not render; a request left open on a swept sign-up can still be answered for everyone; an everyone-yes can
+run while a withdrawal refund is still on its way; the family card's "Still paid after this refund" can read $0.00 after a later whole
+refund; 589's backfill is not safe to run twice.
+**Owed, not done:** `/ux` at 390; the probe (Stripe test mode: ask, yes by card, no, Mark refunded on a recorded part, a dashboard part
+refund, the receipt PDF, versions); the walk Artifact (extend `scripts/seed-event-refund-walk.mjs` with a priced sign-up that has an open
+request) and its QA ledger section; a browser look at any screen; the real Stripe test refund. **For `/release`:** 586, then 589, then 590
+to production in that order (a row COUNT only to confirm 589's backfill is a no-op); the live payment code 589 re-creates; the paid-events
+switch stays closed; Session 5's Privacy §5 sentences (four more email triggers: the club's answer, Mark refunded, a dashboard refund, the
+receipt resend) and migration 586's Privacy and Data Terms "deleted at once" version. **Next:** this session's walk, then Session 2 (Move this event).
+
 **Cleanup, review and commit 2026-12-01** (`BOARD_READY_REFUND_WORDING_CLEANUP_PROMPT.md`).
 - `/simplify`: the tournament and house-league pay facts no longer read the source words. Only the pay pages and pay
   buttons do, so a failed read can't take a receipt or a pay-link email with it (the hand-off's open question). The

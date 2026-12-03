@@ -386,7 +386,12 @@ function signupMailHtml(org: Org, face: Awaited<ReturnType<typeof systemMailFace
 
 // ─── Your sign-up ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type MySignupPerson = { position: number; firstName: string; child: boolean; coming: boolean };
+export type MySignupPerson = {
+  position: number; firstName: string; child: boolean; coming: boolean;
+  /** Session 4B (mig 589): the id Ask to withdraw ticks (no name in it); the club's yes took this person off; the club said no
+   *  for this person, so the door stays closed for them (/legal 4B S2). */
+  id: string; withdrawn: boolean; refused: boolean;
+};
 export type MySignup = {
   id: string; version: number; ref: string;
   /** `ended` (Session 4A, mig 584): its money went back on a cancel or a whole refund in Stripe, or the cancel ended its hold. */
@@ -394,9 +399,14 @@ export type MySignup = {
   people: MySignupPerson[];
   /** Part 4: a paid sign-up's money as the family reads it (its own record; no staff names), or null for a free one. A hold
    *  past its time reads released at once (ruling 7). */
-  money: (Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt' | 'receivedAgainAt'> & {
+  money: (Pick<SignupMoney, 'state' | 'totalCents' | 'taxCents' | 'taxName' | 'heldUntil' | 'paidOn' | 'howToPay' | 'sellerName' | 'rail' | 'chargeCents' | 'startedAt' | 'reversedAt' | 'releasedAt' | 'receivedAgainAt' | 'refundPolicy' | 'refundFixedLine'> & {
     /** Session 4A: the club's refund on it, without a staff name or Stripe's words (the page is a bearer link). */
     refund: Pick<NonNullable<SignupMoney['refund']>, 'status' | 'rail' | 'amountCents' | 'whole' | 'refundedOn'> | null;
+    /** Session 4B: each part refund (a withdrawal, a part refund the club made in Stripe) and the latest request, with no staff
+     *  name; what is left of the payment. */
+    parts: Pick<NonNullable<SignupMoney['refund']>, 'status' | 'rail' | 'amountCents' | 'refundedOn'>[];
+    request: Pick<NonNullable<SignupMoney['request']>, 'id' | 'kind' | 'state' | 'everyone' | 'askedAt' | 'answeredAt' | 'people'> | null;
+    leftCents: number;
   }) | null;
   /** The answers, keyed as the form keys them (`answerKey`). A health answer's words never reach this page, which needs no
    *  sign-in (/legal, as house league): it is only `hidden` ("Answered"), kept unless the family replaces or clears it. */
@@ -427,8 +437,8 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
   const row = data as SignupRow | null;
   if (!row || row.org_id !== at.orgId || row.event_id !== at.event.id || row.link_version !== read.version) return { ok: false };
   const [people, answers, form, moneyOf] = await Promise.all([
-    fetchAll<{ id: string; position: number; first_name: string; is_child: boolean; coming: boolean }>((a, b) => supabaseAdmin
-      .from('club_event_signup_people').select('id, position, first_name, is_child, coming').eq('signup_id', row.id).order('position').range(a, b)),
+    fetchAll<{ id: string; position: number; first_name: string; is_child: boolean; coming: boolean; withdrawn_at: string | null; withdraw_request_id: string | null }>((a, b) => supabaseAdmin
+      .from('club_event_signup_people').select('id, position, first_name, is_child, coming, withdrawn_at, withdraw_request_id').eq('signup_id', row.id).order('position').range(a, b)),
     row.submission_id ? readAnswerRows(row.submission_id) : Promise.resolve([] as AnswerRow[]),
     readEventSignupForm(at.event.id),
     readSignupMoney(at.orgId, [row.id]),
@@ -483,12 +493,22 @@ export async function openEventSignup(token: string, at: { orgId: string; event:
         // Session 3: paid at the press — how, what was charged, when it started; never a card's last four (a bearer link).
         rail: m.rail, chargeCents: m.chargeCents, startedAt: m.startedAt, reversedAt: m.reversedAt, releasedAt: m.releasedAt,
         receivedAgainAt: m.receivedAgainAt,
+        // Session 4B: the record's own refund words, frozen at payment (Ask to withdraw shows them).
+        refundPolicy: m.refundPolicy, refundFixedLine: m.refundFixedLine,
         // A refund the club marked by hand went another way, whatever the payment's rail: never "back to the card" (/review).
         refund: m.refund ? { status: m.refund.status, rail: m.refund.marked ? null : m.refund.rail, amountCents: m.refund.amountCents, whole: m.refund.whole, refundedOn: m.refund.refundedOn } : null,
+        parts: m.parts.map(p => ({ status: p.status, rail: p.marked ? null : p.rail, amountCents: p.amountCents, refundedOn: p.refundedOn })),
+        request: m.request ? { id: m.request.id, kind: m.request.kind, state: m.request.state, everyone: m.request.everyone,
+          askedAt: m.request.askedAt, answeredAt: m.request.answeredAt, people: m.request.people } : null,
+        leftCents: m.leftCents,
       } : null,
       // First names only, ever (ruling 5, /legal): the last name never leaves the server on the family's page. A sign-up the
       // club took off keeps its names for the club only (mig 586): the page says it was taken off and carries no one.
-      people: row.state === 'taken_off' ? [] : people.map(p => ({ position: p.position, firstName: p.first_name, child: p.is_child, coming: p.coming })),
+      people: row.state === 'taken_off' ? [] : people.map(p => ({
+        position: p.position, firstName: p.first_name, child: p.is_child, coming: p.coming,
+        id: p.id, withdrawn: !!p.withdrawn_at,
+        refused: !!m?.refusedPeople.includes(p.id),
+      })),
       answers: byKey,
       removedChoices,
     },
@@ -598,7 +618,11 @@ export async function runEventSignupSweep(): Promise<number> {
 // someone who also opens Registrations (the published Data Terms §12), read apart (`readSignupHealth`), and an export of
 // them is logged first and refused when it can't be (the route).
 
-export type ClubSignupPerson = { position: number; firstName: string; lastName: string; child: boolean; coming: boolean };
+export type ClubSignupPerson = {
+  id: string; position: number; firstName: string; lastName: string; child: boolean; coming: boolean;
+  /** Session 4B (mig 589): the club's yes to a withdraw request took this person off (their answers gone), and the request. */
+  withdrawnAt: string | null; withdrawRequestId: string | null;
+};
 export type ClubSignup = {
   id: string; ref: string;
   /** released (Part 4 ruling 7): its hold ran out unpaid — read at once, before the job releases it. ended (Session 4A): its money
@@ -639,9 +663,12 @@ type ClubSignupRow = {
   id: string; ref: string; state: 'coming' | 'not_coming' | 'taken_off' | 'released' | 'ended'; contact_name: string | null; contact_email: string | null;
   submission_id: string | null; created_at: string; ended_at: string | null; link_version: number; taken_off_by_name: string | null;
 };
-type PersonRow = { id: string; signup_id: string; position: number; first_name: string; last_name: string; is_child: boolean; coming: boolean };
+type PersonRow = {
+  id: string; signup_id: string; position: number; first_name: string; last_name: string; is_child: boolean; coming: boolean;
+  withdrawn_at: string | null; withdraw_request_id: string | null;
+};
 const SIGNUP_COLUMNS = 'id, ref, state, contact_name, contact_email, submission_id, created_at, ended_at, link_version, taken_off_by_name';
-const PERSON_COLUMNS = 'id, signup_id, position, first_name, last_name, is_child, coming';
+const PERSON_COLUMNS = 'id, signup_id, position, first_name, last_name, is_child, coming, withdrawn_at, withdraw_request_id';
 
 const readEventSignupRows = (eventId: string, signupId: string | null = null) => fetchAll<ClubSignupRow>((a, b) => {
   const all = supabaseAdmin.from('club_event_signups').select(SIGNUP_COLUMNS).eq('event_id', eventId);
@@ -717,12 +744,15 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
     const m = moneyOf.get(r.id);
     // Session 4A: money a club refund has begun on, or that the bank or card company took back, isn't the club's to count.
     if (!m || m.refund || (m.reversedAt && !m.receivedAgainAt)) return n;
-    return n + (m.state === s || (s === 'held' && m.state === 'clearing') ? m.totalCents : 0);
+    // Session 4B: what a part refund sent back of the tickets is no longer the club's.
+    const back = m.parts.reduce((t, p) => t + p.ticketsCents, 0);
+    return n + (m.state === s || (s === 'held' && m.state === 'clearing') ? Math.max(0, m.totalCents - back) : 0);
   }, 0);
   const peopleOf = new Map<string, ClubSignupPerson[]>();
   for (const p of people) {
     const mine = peopleOf.get(p.signup_id) ?? [];
-    mine.push({ position: p.position, firstName: p.first_name, lastName: p.last_name, child: p.is_child, coming: p.coming });
+    mine.push({ id: p.id, position: p.position, firstName: p.first_name, lastName: p.last_name, child: p.is_child, coming: p.coming,
+      withdrawnAt: p.withdrawn_at, withdrawRequestId: p.withdraw_request_id });
     peopleOf.set(p.signup_id, mine);
   }
   // A sign-up off the list has no answers to read: they went when it came off (its submission with them).
@@ -742,9 +772,11 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
   });
   // Ruling 5 of 2026-12-02: a cancelled event's figures, read here once (the band never sums money itself on a cancel).
   const owedOf = (s: ClubSignup) => (s.money?.refund ? s.money.refund.amountCents : s.money ? refundAmountCents(s.money) : 0);
+  // Session 4B: a part refund that went back before the cancel counts as refunded too.
+  const partsBack = (s: ClubSignup) => (s.money?.parts ?? []).reduce((n, p) => n + (p.status === 'succeeded' ? p.amountCents : 0), 0);
   const cancel = at.cancelled ? {
     signedUp: signups.reduce((n, s) => n + s.people.length, 0),
-    refundedCents: signups.reduce((n, s) => n + (s.status === 'refunded' && s.money?.refund ? s.money.refund.amountCents : 0), 0),
+    refundedCents: signups.reduce((n, s) => n + (s.status === 'refunded' && s.money?.refund ? s.money.refund.amountCents : 0) + partsBack(s), 0),
     owedCents: signups.reduce((n, s) => n + (s.view === 'owed' ? owedOf(s) : 0), 0),
   } : null;
   return {

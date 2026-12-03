@@ -109,7 +109,8 @@ describe('ruling 5: what a family sends', () => {
     assert.equal(SW.done.onList('Priya and Maya', 'Sat, Jun 26 at 6:00 p.m.'), 'Priya and Maya are on the list for Sat, Jun 26 at 6:00 p.m.');
     assert.equal(SW.done.onList('Marc', 'Sat, Jun 26'), 'Marc is on the list for Sat, Jun 26.');
     const mine = strip(code('lib/club-event-signup-server.ts'));
-    assert.match(mine, /select\('id, position, first_name, is_child, coming'\)/, 'Your sign-up never reads a last name');
+    // Session 4B (mig 589) adds whether each person was withdrawn and which request named them — still no last name.
+    assert.match(mine, /select\('id, position, first_name, is_child, coming, withdrawn_at, withdraw_request_id'\)/, 'Your sign-up never reads a last name');
     assert.doesNotMatch(code('components/public/YourEventSignup.tsx'), /lastName\b(?!: '')/);
   });
   it('answers read back as the family gave them', () => {

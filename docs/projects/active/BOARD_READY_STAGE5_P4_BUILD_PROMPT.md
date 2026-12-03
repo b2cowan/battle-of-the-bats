@@ -303,6 +303,11 @@ its own application fee and the club carries only Stripe's cost (ruling 13, logg
 **4A BUILT on dev 2026-12-01, committed `c638da81d`** (migration 584 on dev; walk §610 https://claude.ai/artifact/NthnaYmpTHP1PqBWX64Unf; drawing
 https://claude.ai/artifact/WaP46iNY1CMRSPVQMW1S81, 13 asks ruled). What was built, the reviews and what is left are in `BOARD_READY_PLAN.md`
 Stage 5 under "Part 4 Session 4A BUILT". **4B starts from there** (its "Left, said out loud" list included).
+**4B opened and drawn 2026-12-01** (drawing https://claude.ai/artifact/FtW4FovinYoJmA2sMeBek2, eight asks; plan Stage 5 "Part 4 Session 4B
+opened"). The owner ruled: build straight after the asks are ruled, walk §610 not a gate. **All eight asks RULED A 2026-12-02**
+(plan "Part 4 Session 4B RULED"). **4B now has its own prompt, `BOARD_READY_STAGE5_P4_S4B_BUILD_PROMPT.md` (two sessions), and
+waits for `EVENT_PAGE_LAYOUT_BUILD_PROMPT.md` Sessions 1 and 2 to be committed** (owner 2026-12-02). Run 4B from that file, not
+from this section.
 
 **SPLIT 2026-12-01 into 4A and 4B** (owner, opening Session 4: "build now, split into 4A and 4B, calls as recommended"; the
 three rulings are in `BOARD_READY_PLAN.md` Stage 5 under "Part 4 Session 4 opened"). **4A:** Session 3's leftovers, the refund

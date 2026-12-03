@@ -83,6 +83,19 @@ describe('every paid door asks the one question (source holds)', () => {
     for (const r of ['app/api/admin/events/paid-setup/route.ts', 'app/api/admin/org-settings/gst-hst/route.ts']) {
       assert.match(code(r), /if \(!paidEventsOpen\(\)\) return /, r);
     }
+    // Session 4B (mig 589): the answer to Ask to withdraw, and the receipt (the club's and the family's). Every handler asks.
+    for (const r of [
+      'app/api/admin/events/[eventId]/withdraw/[requestId]/route.ts',
+      'app/api/admin/events/[eventId]/signups/[signupId]/receipt/route.ts',
+      'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/receipt/route.ts',
+    ]) {
+      const src = code(r);
+      const handlers = src.match(/export (?:async function|const) (?:GET|POST|PATCH|DELETE)\b/g) ?? [];
+      assert.ok(handlers.length > 0, r);
+      assert.equal((src.match(/if \(!paidEventsOpen\(\)\) return /g) ?? []).length >= handlers.length, true, `${r}: every handler asks`);
+    }
+    // The family's Ask to withdraw rides the shipped Your sign-up route, behind the same question.
+    assert.match(code('app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts'), /'withdraw'[\s\S]*?if \(!paidEventsOpen\(\)\) return /);
     assert.match(code('app/api/admin/events/[eventId]/signups/[signupId]/route.ts'), /if \(money && !paidEventsOpen\(\)\) return /);
   });
   it('the Club events refund row and words stay closed: not shown, not saved, not used', () => {

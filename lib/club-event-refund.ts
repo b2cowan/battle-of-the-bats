@@ -10,6 +10,8 @@ import type { Rail } from './club-event-refund-words';
 export type RefundListRow = {
   refundId: string; signupId: string | null; ref: string; name: string; amountCents: number; status: 'by_hand' | 'pending';
   rail: Rail | null; paidMethod: string | null; failureReason: string | null; paidOn: string | null;
+  /** Session 4B: a taxable sign-up (Mark refunded emails its credit note: /legal M8), and a refund of only part of what was paid (a withdrawal's). */
+  taxable: boolean; part: boolean;
 };
 
 /** What a paid sign-up's money is, for the club's doors (the sign-up window, the cancel window). */
@@ -29,10 +31,10 @@ export function refundStanding(m: (Pick<SignupMoney, 'state' | 'reversedAt' | 'r
   return 'refundable';
 }
 
-/** The amount a club refund sends back: the whole charge on card or bank (the family's fee line in, ruling 4A-5); what the club
- *  was paid on a recorded payment (or one received again by hand). */
-export const refundAmountCents = (m: Pick<SignupMoney, 'rail' | 'receivedAgainAt' | 'chargeCents' | 'totalCents'>): number =>
-  (m.rail && !m.receivedAgainAt ? m.chargeCents : m.totalCents);
+/** The amount a club refund sends back: everything left — the whole charge on card or bank (the family's fee line in, ruling
+ *  4A-5), what the club was paid on a recorded payment (or one received again by hand) — less every refund before it, of any kind
+ *  (Session 4B, ruling 7, /accounting 4B MUST 5: never the same money twice). The server's `leftCents` (mig 589). */
+export const refundAmountCents = (m: Pick<SignupMoney, 'leftCents'>): number => m.leftCents;
 
 /** The cancel window's rows and figures (/legal l, /accounting §6): over the sign-ups still coming. */
 export type CancelPreview = {
@@ -54,8 +56,9 @@ export function cancelPreview(signups: readonly { state: string; money: SignupMo
     const st = refundStanding(m);
     if (m.state === 'held' && !m.rail) p.held++;
     else if (st === 'clearing') { p.clearing.n++; p.clearing.cents += m.chargeCents; }
-    else if (st === 'refundable' && m.rail && !m.receivedAgainAt) { p.online.n++; p.online.cents += m.chargeCents; p.feesCents += m.feeCents; }
-    else if (st === 'refundable') { p.direct.n++; p.direct.cents += m.totalCents; }
+    else if (st === 'refundable' && m.leftCents <= 0) continue; // everything already went back (Session 4B): it ends, nothing moves
+    else if (st === 'refundable' && m.rail && !m.receivedAgainAt) { p.online.n++; p.online.cents += m.leftCents; p.feesCents += m.feeCents; }
+    else if (st === 'refundable') { p.direct.n++; p.direct.cents += m.leftCents; }
   }
   return p;
 }

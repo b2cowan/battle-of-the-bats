@@ -215,6 +215,8 @@ describe('E12 — who it reaches', () => {
       'app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx',
       'app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx',
       'app/api/public/events/[orgSlug]/[eventSlug]/sign-up/route.ts',
+      // Part 4 Session 4B (ruling 4): the family's Receipt for event tickets, through the same link door as Your sign-up.
+      'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/receipt/route.ts',
       'app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts',
     ]);
     // Part 3 Session 3B (E5): the club home's Open now and the tournament host card read the events through the door too, from

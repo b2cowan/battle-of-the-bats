@@ -11,7 +11,7 @@ import kit from '@/components/public/ClubKit.module.css';
 import parts from '@/components/public/PublicParts.module.css';
 import YourEventSignup from '@/components/public/YourEventSignup';
 import LeftPage from '@/components/public/ClubEventLeftPage';
-import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
+import { PAID_WORDS as PW, fixedRefundLine } from '@/lib/club-event-paid-words';
 import { lateBecauseCancelled } from '@/lib/club-event-card';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
@@ -117,6 +117,9 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
   const href = await orgLinks(orgSlug);
   const site = await getClubSiteContent(org.id);
   const m = mine.signup.money;
+  // Session 4B: Ask to withdraw shows the sign-up's own refund policy and its fixed line (the payment record's words, frozen).
+  const withdrawOpen = paidEventsOpen();
+  const paidRecord = withdrawOpen && m?.state === 'paid' ? m : null;
   // The return's one line (/legal 5): what went through, where the copy went, or that it is being confirmed.
   // Only this link's own sign-up's return is said (a session id from another sign-up says nothing here).
   const backLine = back?.kind === 'mine' && back.signupId === mine.signup.id && m?.rail
@@ -141,6 +144,9 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
         signUpHref={box.kind === 'open' ? href(`${eventPagePath(eventSlug)}/sign-up`) : null}
         eventHref={href(eventPagePath(eventSlug))}
         privacyHref={getOrgPrivacyPolicyHref(org)}
+        withdrawOpen={withdrawOpen}
+        refundPolicy={paidRecord?.refundPolicy ?? null}
+        refundFixedLine={paidRecord ? paidRecord.refundFixedLine ?? fixedRefundLine(paidRecord.sellerName) : null}
         apiUrl={`/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/your-sign-up/${encodeURIComponent(token)}`}
       />
     </PublicPage>

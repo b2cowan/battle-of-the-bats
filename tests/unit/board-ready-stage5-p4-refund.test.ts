@@ -91,9 +91,10 @@ describe('the family’s words (/legal 4A MUST 2, 5; /marketing’s pass as /leg
 
 const money = (over: Partial<SignupMoney>): SignupMoney => ({
   id: 'm', signupId: 's', state: 'paid', priceKind: 'adult_child', adults: 2, children: 3, adultCents: 4000, childCents: 1500,
-  totalCents: 12500, taxCents: 1438, taxName: 'HST', taxNumber: '812345678RT0001', heldUntil: '2026-12-01T00:00:00Z', paidOn: '2026-12-01',
+  totalCents: 12500, taxCents: 1438, taxName: 'HST', taxNumber: '812345678RT0001', taxClass: 'taxable', heldUntil: '2026-12-01T00:00:00Z', paidOn: '2026-12-01',
   paidMethod: 'card', releasedAt: null, rail: 'card', chargeCents: 13088, startedAt: '2026-12-01T00:00:00Z', reversedAt: null,
   refundPolicy: 'p', refundFixedLine: null, howToPay: '', sellerName: 'C', marks: [], feeCents: 588, receivedAgainAt: null, refund: null,
+  parts: [], inStripeCents: 0, leftCents: 13088, request: null, refusedPeople: [],
   ...over,
 });
 
@@ -108,13 +109,13 @@ describe('who stands where, and the cancel window’s figures (/accounting 4A §
   });
   it('a card refund sends back the whole charge, the fee line in (ruling 4A-5); a payment received again by hand, what was received', () => {
     assert.equal(refundAmountCents(money({})), 13088);
-    assert.equal(refundAmountCents(money({ rail: null, chargeCents: 12500 })), 12500);
-    assert.equal(refundAmountCents(money({ receivedAgainAt: '2026-12-02T00:00:00Z' })), 12500);
+    assert.equal(refundAmountCents(money({ rail: null, chargeCents: 12500, leftCents: 12500 })), 12500);
+    assert.equal(refundAmountCents(money({ receivedAgainAt: '2026-12-02T00:00:00Z', leftCents: 12500 })), 12500);
   });
   it('the preview counts each sign-up still coming once, and the fees only on card and bank', () => {
     const p = cancelPreview([
       { state: 'coming', money: money({}) },
-      { state: 'coming', money: money({ rail: null, chargeCents: 12500, feeCents: 0 }) },
+      { state: 'coming', money: money({ rail: null, chargeCents: 12500, leftCents: 12500, feeCents: 0 }) },
       { state: 'coming', money: money({ state: 'held', rail: null, feeCents: 0 }) },
       { state: 'coming', money: money({ state: 'clearing', rail: 'bank_debit', chargeCents: 4000 }) },
       { state: 'coming', money: null },

@@ -5,6 +5,7 @@ import { tournamentToday } from '../timezone';
 import { CALL_UP_LABEL } from '../coach-roster-name';
 import { FAMILY_FILE_WORDS as FAMILY_FILE_DOC_WORDS } from '../families-words';
 import { familyFileLines } from '../family-file';
+import type { ReceiptLayout } from '../club-event-receipt-words';
 /**
  * lib/export/pdf.ts
  * PDF report builder — jsPDF + jspdf-autotable, lazy-loaded client-side.
@@ -3113,6 +3114,214 @@ export async function downloadSponsorInvoice(filename: string, opts: SponsorInvo
   ]);
   const doc = buildSponsorInvoiceDoc(jsPDF, autoTable, opts);
   doc.save(filename);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Receipt for event tickets (Board Ready Stage 5 Part 4 Session 4B, ruling 4; drawing tab 4)
+//  The sponsorship invoice's page (band, accent bar, table, footer) in the club's own colour: ONE document per paid sign-up,
+//  drawn from the payment record (counts, never an attendee's name) — the current version net of refunds, and every live
+//  credit note printed in full underneath. Its words and rows come from lib/club-event-receipt-words.ts (`buildReceipt`);
+//  this only draws them. A SEPARATE builder: the sponsor invoice is untouched.
+// ════════════════════════════════════════════════════════════════════════════
+
+export interface EventReceiptPdfOptions {
+  clubName: string;
+  layout: ReceiptLayout;
+  settings: OrgPdfSettings;
+}
+
+/** Exported for the contract tests — the server wrapper injects real jsPDF/autoTable. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function buildEventReceiptDoc(jsPDFClass: any, autoTable: any, opts: EventReceiptPdfOptions): any {
+  const { settings, layout: L } = opts;
+  const accentRgb = hexToRgb(settings.accentColor);
+  const headerTextColor = isDark(settings.accentColor) ? [255, 255, 255] : [15, 15, 20];
+  const doc = new jsPDFClass({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const contentWidth = pageWidth - MARGIN * 2;
+  const maxY = pageHeight - 18;
+  const line1 = settings.headerLine1 || opts.clubName;
+  const p = <T,>(s: T): T => printable(s);
+
+  let y = 0;
+  const accentBar = () => {
+    doc.setFillColor(accentRgb.r, accentRgb.g, accentRgb.b);
+    doc.rect(0, 0, pageWidth, 8, 'F');
+  };
+  const continuationHeader = () => {
+    accentBar();
+    const cy = MARGIN + 4;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(20, 20, 35);
+    doc.text(p(line1), MARGIN, cy);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(110, 110, 125);
+    doc.text(p(`${L.title} (continued)`), pageWidth - MARGIN, cy, { align: 'right' });
+  };
+  const headered = new Set<number>([1]);
+  const ensureRoom = (needed: number) => {
+    if (y + needed <= maxY) return;
+    doc.addPage();
+    headered.add(doc.internal.getNumberOfPages());
+    continuationHeader();
+    y = MARGIN + 11;
+  };
+  /** Wrapped text at x, in width; returns the y it ended at. */
+  const paragraph = (text: string, x: number, at: number, width: number, step: number): number => {
+    const wrapped: string[] = doc.splitTextToSize(p(text), width);
+    doc.text(wrapped, x, at);
+    return at + wrapped.length * step;
+  };
+
+  // ── The club's band, then the seller (left) and the title (right) ──────────
+  accentBar();
+  y = drawIdentityBand(doc, settings, line1, MARGIN) + 7;
+  const top = y;
+  let left = top;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.setTextColor(20, 20, 35);
+  left = paragraph(L.seller.name, MARGIN, left + 3, 92, 4.4);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(60, 60, 80);
+  if (L.seller.address) left = paragraph(L.seller.address, MARGIN, left, 92, 4.4);
+  if (L.seller.taxLine) left = paragraph(L.seller.taxLine, MARGIN, left, 92, 4.4);
+
+  let right = top + 3;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(20, 20, 35);
+  doc.text(p(L.title), pageWidth - MARGIN, right, { align: 'right' });
+  right += 5.5;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(90, 90, 110);
+  for (const s of L.subtitle) { doc.text(p(s), pageWidth - MARGIN, right, { align: 'right' }); right += 4.4; }
+  if (L.stamp) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(20, 20, 35);
+    const w = doc.getTextWidth(L.stamp) + 6;
+    doc.setDrawColor(accentRgb.r, accentRgb.g, accentRgb.b);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(pageWidth - MARGIN - w, right - 3, w, 6.4, 1.2, 1.2, 'S');
+    doc.text(p(L.stamp), pageWidth - MARGIN - w / 2, right + 1.3, { align: 'center' });
+    right += 8;
+  }
+  y = Math.max(left, right) + 5;
+
+  // ── Taken back: the receipt no longer counts ───────────────────────────────
+  if (L.reversed) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(150, 30, 30);
+    y = paragraph(L.reversed, MARGIN, y, contentWidth, 4.8) + 2;
+  }
+
+  // ── The key list: paid by, the event, how and when it was paid ─────────────
+  doc.setDrawColor(210, 210, 220);
+  doc.setLineWidth(0.3);
+  doc.line(MARGIN, y, pageWidth - MARGIN, y);
+  y += 5.5;
+  const valueX = MARGIN + 24;
+  for (const k of L.keys) {
+    const wrapped: string[] = doc.splitTextToSize(p(k.value), contentWidth - 24);
+    ensureRoom(wrapped.length * 4.6 + 1);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(110, 110, 125);
+    doc.text(p(k.label), MARGIN, y);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(20, 20, 35);
+    doc.text(wrapped, valueX, y);
+    y += wrapped.length * 4.6 + 1;
+  }
+  y += 3;
+
+  // ── Tickets · Price · Amount, the total, then the tax it includes ──────────
+  const kinds: ('line' | 'refund' | 'total' | 'tax')[] = [];
+  const body: string[][] = [];
+  for (const r of L.rows) { body.push([r.sub ? `${r.label}\n${r.sub}` : r.label, r.price, r.amount]); kinds.push(r.kind); }
+  body.push([L.total.label, '', L.total.amount]); kinds.push('total');
+  for (const t of L.taxRows) { body.push([t.label, '', t.amount]); kinds.push('tax'); }
+  autoTable(doc, {
+    theme: 'plain',
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: { top: 2, right: 4, bottom: 2, left: 4 }, overflow: 'linebreak', textColor: [20, 20, 35] },
+    headStyles: { fillColor: [accentRgb.r, accentRgb.g, accentRgb.b], textColor: headerTextColor, fontStyle: 'bold', fontSize: 8.5 },
+    tableLineColor: [220, 220, 230],
+    tableLineWidth: 0.2,
+    margin: { left: MARGIN, right: MARGIN, top: MARGIN + 11, bottom: 18 },
+    rowPageBreak: 'avoid',
+    head: [L.head],
+    body: body.map(row => row.map(printable)),
+    columnStyles: { 1: { halign: 'right', cellWidth: 30 }, 2: { halign: 'right', cellWidth: 34 } },
+    startY: y,
+    didDrawPage: () => {
+      const page = doc.internal.getNumberOfPages();
+      if (!headered.has(page)) { headered.add(page); continuationHeader(); }
+    },
+    didParseCell: (data: { section: string; row: { index: number }; column: { index: number }; cell: { styles: { halign: string; fontStyle: string; fontSize: number; textColor: number[]; fillColor: number[] } } }) => {
+      if (data.section === 'head' && data.column.index > 0) data.cell.styles.halign = 'right';
+      if (data.section !== 'body') return;
+      const kind = kinds[data.row.index];
+      if (kind === 'total') { data.cell.styles.fontStyle = 'bold'; data.cell.styles.fillColor = [244, 244, 248]; }
+      if (kind === 'tax') { data.cell.styles.fontSize = 8; data.cell.styles.textColor = [90, 90, 110]; }
+    },
+  });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  y = (doc as any).lastAutoTable.finalY + 6;
+
+  // ── Every live credit note, whole, underneath (a cancelled one is never here) ─
+  if (L.notesHeading) {
+    ensureRoom(14);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(20, 20, 35);
+    doc.text(p(L.notesHeading), MARGIN, y);
+    y += 5;
+    for (const note of L.notes) {
+      const wrapped = note.map(t => doc.splitTextToSize(p(t), contentWidth - 8) as string[]);
+      const height = wrapped.reduce((n, w) => n + w.length * 4.5, 0) + 6;
+      ensureRoom(height + 3);
+      doc.setDrawColor(210, 210, 220);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(MARGIN, y, contentWidth, height, 1.5, 1.5, 'S');
+      let ny = y + 5.5;
+      wrapped.forEach((w, idx) => {
+        doc.setFont('helvetica', idx === 0 ? 'bold' : 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(20, 20, 35);
+        doc.text(w, MARGIN + 4, ny);
+        ny += w.length * 4.5;
+      });
+      y += height + 3;
+    }
+    y += 3;
+  }
+
+  // ── The foot ───────────────────────────────────────────────────────────────
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(8.5);
+  doc.setTextColor(110, 110, 125);
+  for (const f of L.foot) {
+    const wrapped: string[] = doc.splitTextToSize(p(f), contentWidth);
+    ensureRoom(wrapped.length * 4 + 1);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8.5);
+    doc.setTextColor(110, 110, 125);
+    doc.text(wrapped, MARGIN, y);
+    y += wrapped.length * 4 + 1;
+  }
+
+  // A receipt names the club as its issuer and carries one date, the day it was issued (/legal 4B close): no "Generated by" brand
+  // line and no "Exported" stamp, whatever the club's plan or export settings say. The club's own footer text and page numbers stay.
+  stampFooters(doc, { ...settings, showBranding: false, showDateStamp: false });
+  return doc;
 }
 
 // ════════════════════════════════════════════════════════════════════════════

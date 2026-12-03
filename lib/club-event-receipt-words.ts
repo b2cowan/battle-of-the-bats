@@ -1,0 +1,237 @@
+/**
+ * "RECEIPT FOR EVENT TICKETS" — every word, and the layout both its PDF and its email are drawn from (Board Ready Stage 5 Part 4
+ * Session 4B, ruling 4; drawing tab 4; /accounting 4B MUST 1, 2, 7 and SHOULD 1 to 4; /legal 4B S5).
+ *
+ * One document per paid sign-up, drawn from the PAYMENT RECORD: the counts and prices by kind, the fee and the tax as they stand,
+ * never an attendee's name (the builder takes counts only, so a name cannot reach it). Version 1 is the record as it was paid;
+ * a later version is written whole when money goes back (`club_event_receipts.body`). Every live credit note of the record is
+ * printed in full under it. A cancelled note is never printed.
+ *
+ * Pure: no server imports. Days arrive already formatted ("Mon, Apr 12, 2027") through `day`, so the words and the layout are
+ * testable without a clock or a database.
+ */
+import { money } from './club-event-price';
+import { REFUND_WORDS as RW, questionsOnPage, type Rail } from './club-event-refund-words';
+
+/** What `club_event_receipt_body` (mig 589) gives, and what a stored version holds. Counts only. */
+export type ReceiptBody = {
+  adults: number; children: number; priceKind: 'one' | 'adult_child'; adultCents: number; childCents: number;
+  /** The processing fee the family paid and that still stands (0 when the club pays it, or a recorded payment). */
+  feeCents: number; feeTaxCents: number; ticketsTaxCents: number;
+  chargeCents: number; totalCents: number;
+  refunds: { on: string; amountCents: number }[];
+  /** A refund that took nobody off (made in the club's own Stripe account): its own dated row. */
+  rows: { on: string; amountCents: number; taxCents: number; noteSeq: number | null }[];
+  notes: string[];
+};
+
+/** A live credit note, ready to print (the tax number already formatted). */
+export type ReceiptNote = {
+  number: string; issuedOn: string; sellerName: string; taxNumber: string; payerName: string | null; ref: string;
+  eventName: string; eventDay: string; paidOn: string | null; amountCents: number; taxCents: number; feeCents: number;
+  feeTaxCents: number; taxName: string; taxRateBp: number; standsPaidCents: number;
+};
+
+export type ReceiptInput = {
+  ref: string;
+  /** 1 is the record as paid; 2 and later are the reissues. */
+  version: number;
+  /** YYYY-MM-DD this version was issued. */
+  issuedOn: string;
+  /** The issue day of the version this one replaces (version 2 and later). */
+  replacesIssuedOn: string | null;
+  payerName: string | null;
+  eventName: string; eventDay: string; eventTime: string | null; venue: string | null;
+  taxClass: 'taxable' | 'exempt' | 'none'; taxName: 'GST' | 'HST' | null; taxRateBp: number | null;
+  rail: Rail | null; paidMethod: 'etransfer' | 'cash' | 'cheque' | 'other' | null; paidOn: string;
+  /** The day a payment was taken back, when it stands taken back (not paid again). */
+  reversedOn: string | null;
+  seller: { name: string; address: string | null; taxNumber: string | null };
+  contact: string | null;
+  body: ReceiptBody;
+  /** The live notes of this record that this version lists, oldest first. */
+  notes: ReceiptNote[];
+};
+
+export type ReceiptRow = { kind: 'line' | 'refund'; label: string; price: string; amount: string; sub?: string };
+
+export type ReceiptLayout = {
+  seller: { name: string; address: string | null; taxLine: string | null };
+  title: string;
+  /** "Paid in full", "Reference RB-4821", "Issued Mon, Apr 12, 2027". */
+  subtitle: string[];
+  /** "Version 2" on a reissue. */
+  stamp: string | null;
+  keys: { label: string; value: string }[];
+  head: [string, string, string];
+  rows: ReceiptRow[];
+  total: { label: string; amount: string };
+  /** The tax rows under the total; none on an exempt or unregistered sign-up. */
+  taxRows: { label: string; amount: string }[];
+  reversed: string | null;
+  notesHeading: string | null;
+  notes: string[][];
+  foot: string[];
+};
+
+const ratePct = (bp: number) => (bp / 100).toFixed(bp % 100 ? 2 : 0);
+const methodPhrase = (m: ReceiptInput['paidMethod']) =>
+  (m === 'etransfer' ? 'by e-transfer' : m === 'cash' ? 'by cash' : m === 'cheque' ? 'by cheque' : 'another way');
+const MINUS = '−';
+
+export const RECEIPT_WORDS = {
+  title: 'Receipt for event tickets',
+  paidInFull: 'Paid in full',
+  reference: (ref: string) => `Reference ${ref}`,
+  issued: (day: string) => `Issued ${day}`,
+  reissued: (day: string) => `Reissued ${day}`,
+  version: (n: number) => `Version ${n}`,
+  keys: { paidBy: 'Paid by', event: 'Event', paid: 'Paid' },
+  head: ['Tickets', 'Price', 'Amount'] as [string, string, string],
+  /** The Paid line. Version 1: "By card, Mon, Apr 12, 2027. Paid in full." A reissue that took money back: "Paid by card, Mon, Apr 12, 2027: $130.88. Refunded Wed, Apr 21, 2027: $15.00." */
+  paid: {
+    first: (rail: Rail | null, method: ReceiptInput['paidMethod'], day: string) =>
+      (rail === 'card' ? `By card, ${day}. Paid in full.`
+        : rail === 'bank_debit' ? `By bank debit, ${day}. Paid in full.`
+        : method === 'other' || !method ? `Paid another way, ${day}. Paid in full.` : `Paid ${methodPhrase(method)}, ${day}. Paid in full.`),
+    later: (rail: Rail | null, method: ReceiptInput['paidMethod'], day: string, charge: number, refunds: { day: string; amount: number }[]) =>
+      `${rail === 'card' ? 'Paid by card' : rail === 'bank_debit' ? 'Paid by bank debit' : method === 'other' || !method ? 'Paid another way' : `Paid ${methodPhrase(method)}`}, ${day}: ${money(charge)}.${
+        refunds.map(r => ` Refunded ${r.day}: ${money(r.amount)}.`).join('')}`,
+  },
+  counts: {
+    adults: (n: number) => `${n} ${n === 1 ? 'adult' : 'adults'}`,
+    children: (n: number) => `${n} ${n === 1 ? 'child' : 'children'}`,
+    people: (n: number) => (n === 1 ? '1 person' : `${n} people`),
+  },
+  fee: 'Processing fee',
+  total: { paid: 'Total paid', afterRefunds: 'Total paid, after refunds' },
+  tax: {
+    tickets: (name: string, ratePct: string) => `Tickets include ${name} (${ratePct}%)`,
+    fee: (name: string, ratePct: string) => `Processing fee includes ${name} (${ratePct}%)`,
+    total: (name: string) => `Total ${name} included`,
+    number: (n: string) => `GST/HST ${n}`,
+  },
+  /** A refund that took nobody off: "Refunded Wed, Apr 21, 2027 (credit note C1)" with "Includes $5.75 HST (13%)" beneath. */
+  dated: {
+    label: (day: string, noteSeq: number | null) => `Refunded ${day}${noteSeq ? ` (credit note C${noteSeq})` : ''}`,
+    includes: (tax: number, name: string, ratePct: string) => `Includes ${money(tax)} ${name} (${ratePct}%)`,
+  },
+  notesHeading: 'Credit notes on this sign-up',
+  reversed: (day: string) => `Reversed ${day}. This receipt no longer counts.`,
+  foot: {
+    currency: 'All amounts are in Canadian dollars.',
+    notReceipt: 'This is a receipt for tickets you bought. It is not a donation receipt and it is not an income tax receipt.',
+    replaces: (previous: number, day: string) => `This replaces version ${previous} of this receipt, issued ${day}.`,
+    issuedBy: (club: string) => `Issued by ${club}.`,
+  },
+  email: {
+    subject: (event: string) => `Receipt for event tickets: ${event}`,
+    /** One line above the receipt's text in the email (a version after the first says which). */
+    heading: (version: number) => (version > 1 ? `Receipt for event tickets, version ${version}` : 'Receipt for event tickets'),
+    row: (label: string, price: string, amount: string) => (price ? `${label}, ${price} each: ${amount}` : `${label}: ${amount}`),
+    line: (label: string, value: string) => `${label}: ${value}`,
+  },
+  say: {
+    noEmail: 'This sign-up has no email address to send the receipt to.',
+    noReceipt: 'This sign-up has no receipt yet.',
+    notSent: 'The email didn’t send. Try again.',
+  },
+  filename: (ref: string, version: number) => `receipt-${ref}${version > 1 ? `-v${version}` : ''}.pdf`,
+} as const;
+
+/** A credit note's lines, whole, as the receipt prints them (the same lines as the refund email's note). */
+export function receiptNoteLines(n: ReceiptNote, day: (iso: string) => string): string[] {
+  const C = RW.email.creditNote;
+  return [
+    C.heading(n.number),
+    C.seller(n.sellerName, n.taxNumber),
+    ...(n.payerName ? [C.to(n.payerName)] : []),
+    C.issued(day(n.issuedOn)),
+    C.credited(n.amountCents, n.taxCents, n.taxName, ratePct(n.taxRateBp)),
+    ...(n.feeCents > 0 ? [C.fee(n.feeCents, n.feeTaxCents, n.taxName)] : []),
+    C.appliesTo(n.ref, n.eventName, day(n.eventDay), n.paidOn ? day(n.paidOn) : null),
+    C.stands(n.standsPaidCents),
+  ];
+}
+
+/** The receipt, as rows: what both the PDF and the email are drawn from. Counts only: no attendee can reach it. */
+export function buildReceipt(i: ReceiptInput, day: (iso: string) => string): ReceiptLayout {
+  const W = RECEIPT_WORDS;
+  const b = i.body;
+  const taxable = i.taxClass === 'taxable' && !!i.taxName && i.taxRateBp != null;
+  const pct = taxable ? ratePct(i.taxRateBp as number) : '';
+  const took = b.refunds.length > 0;
+  const reversed = i.reversedOn ? W.reversed(day(i.reversedOn)) : null;
+
+  const rows: ReceiptRow[] = [];
+  const line = (label: string, price: string, amount: string) => rows.push({ kind: 'line', label, price, amount });
+  if (b.priceKind === 'one') {
+    const n = b.adults + b.children;
+    if (n > 0) line(W.counts.people(n), money(b.adultCents), money(n * b.adultCents));
+  } else {
+    if (b.adults > 0) line(W.counts.adults(b.adults), money(b.adultCents), money(b.adults * b.adultCents));
+    if (b.children > 0) line(W.counts.children(b.children), money(b.childCents), money(b.children * b.childCents));
+  }
+  if (b.feeCents > 0) line(W.fee, '', money(b.feeCents));
+  for (const r of b.rows) {
+    rows.push({
+      kind: 'refund', label: W.dated.label(day(r.on), taxable ? r.noteSeq : null), price: '', amount: `${MINUS}${money(r.amountCents)}`,
+      ...(taxable && r.taxCents > 0 ? { sub: W.dated.includes(r.taxCents, i.taxName as string, pct) } : {}),
+    });
+  }
+
+  const taxRows: ReceiptLayout['taxRows'] = [];
+  if (taxable) {
+    const name = i.taxName as string;
+    if (b.adults + b.children > 0 || b.ticketsTaxCents > 0) taxRows.push({ label: W.tax.tickets(name, pct), amount: money(b.ticketsTaxCents) });
+    if (b.feeCents > 0 && b.feeTaxCents > 0) taxRows.push({ label: W.tax.fee(name, pct), amount: money(b.feeTaxCents) });
+    taxRows.push({ label: W.tax.total(name), amount: money(b.ticketsTaxCents + b.feeTaxCents) });
+  }
+
+  const issued = i.version > 1 ? W.reissued(day(i.issuedOn)) : W.issued(day(i.issuedOn));
+  const subtitle = [...(!took && !reversed ? [W.paidInFull] : []), W.reference(i.ref), issued];
+  const when = [i.eventName, day(i.eventDay), ...(i.eventTime ? [i.eventTime] : []), ...(i.venue ? [i.venue] : [])].join(', ');
+  const paidDay = day(i.paidOn);
+  const paidLine = took || reversed
+    ? W.paid.later(i.rail, i.paidMethod, paidDay, b.chargeCents, b.refunds.map(r => ({ day: day(r.on), amount: r.amountCents })))
+    : W.paid.first(i.rail, i.paidMethod, paidDay);
+
+  const notes = taxable ? i.notes.map(n => receiptNoteLines(n, day)) : [];
+  const foot = [
+    W.foot.currency, W.foot.notReceipt,
+    ...(i.version > 1 && i.replacesIssuedOn ? [W.foot.replaces(i.version - 1, day(i.replacesIssuedOn))] : []),
+    W.foot.issuedBy(i.seller.name),
+    ...(i.contact ? [questionsOnPage(i.contact)] : []),
+  ];
+
+  return {
+    seller: {
+      name: i.seller.name, address: i.seller.address,
+      taxLine: taxable && i.seller.taxNumber ? W.tax.number(i.seller.taxNumber) : null,
+    },
+    title: W.title, subtitle, stamp: i.version > 1 ? W.version(i.version) : null,
+    keys: [
+      ...(i.payerName ? [{ label: W.keys.paidBy, value: i.payerName }] : []),
+      { label: W.keys.event, value: when },
+      { label: W.keys.paid, value: paidLine },
+    ],
+    head: W.head, rows,
+    total: { label: took ? W.total.afterRefunds : W.total.paid, amount: money(b.totalCents) },
+    taxRows, reversed,
+    notesHeading: notes.length ? W.notesHeading : null, notes, foot,
+  };
+}
+
+/** The receipt as an email's paragraphs (each a block of lines): the same words, in text, for the club's resend. */
+export function receiptTextBlocks(l: ReceiptLayout, version: number): string[][] {
+  const E = RECEIPT_WORDS.email;
+  const head = [E.heading(version), l.subtitle.join('. ') + '.'];
+  const seller = [l.seller.name, ...(l.seller.address ? [l.seller.address] : []), ...(l.seller.taxLine ? [l.seller.taxLine] : [])];
+  const keys = l.keys.map(k => E.line(k.label, k.value));
+  const figures = [
+    ...l.rows.flatMap(r => [E.row(r.label, r.price, r.amount), ...(r.sub ? [r.sub] : [])]),
+    E.line(l.total.label, l.total.amount),
+    ...l.taxRows.map(t => E.line(t.label, t.amount)),
+  ];
+  return [head, seller, keys, figures, ...(l.reversed ? [[l.reversed]] : []), l.foot];
+}

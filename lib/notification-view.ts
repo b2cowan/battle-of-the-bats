@@ -28,6 +28,7 @@ export const EVENT_ICONS: Record<string, string> = {
   coach_access_requested:            '🔑',
   house_league_registration_new:     '📋',
   house_league_withdraw_request:     '↩️',
+  event_withdraw_request:            '↩️',
   club_schedule_league_changes:      '🔁',
   house_league_time_given:           '🕒',
   house_league_time_asked:           '🙋',

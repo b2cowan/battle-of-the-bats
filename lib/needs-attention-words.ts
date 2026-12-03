@@ -137,6 +137,10 @@ export const SETTLED_WORDS = {
   withdrawDone: 'The registration has ended.',
   withdrawGone: 'The registration is no longer on the season.',
 
+  // A family's ask to withdraw from a paid club event (event_withdraw_request, Board Ready 4B, mig 589)
+  eventWithdrawAnswered: 'The request was answered.',
+  eventWithdrawClosed: 'The sign-up was refunded and taken off the list.',
+
   // A free coach's payment reminder (team_coach_payment_reminder)
   paidInFull: 'Paid in full.',
   noLongerEntered: 'The team is no longer in the tournament.',

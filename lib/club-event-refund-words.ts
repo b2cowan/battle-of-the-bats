@@ -5,8 +5,8 @@
  * /accounting's credit note (docs/agents/accounting/BOARD_READY_STAGE5_P4_SESSION4A_REVIEW.md §3, items 1–7).
  *
  * Rules held here (tests/unit/board-ready-stage5-p4-refund.test.ts):
- *   · a family email never names Stripe and never says "receipt" (/legal MUST 5); "credit note" only in the credit note itself
- *     (ruling 4A-2);
+ *   · a family email never names Stripe and never says "receipt" (/legal MUST 5) — except the receipt's OWN resend email, which lives
+ *     in club-event-receipt-words.ts and is allowed to (/legal 4B); "credit note" only in the credit note itself (ruling 4A-2);
  *   · "back the way you paid" only of a card or a bank refund Stripe accepted; a hand payment is returned by the club (MUST 2);
  *   · a card: "Your card company decides when it shows"; a bank: "It takes about 3 business days, and your bank decides when it
  *     shows";
@@ -31,6 +31,8 @@ const backTo = (rail: Rail) => (rail === 'card'
 export const askLine = (contact: string | null) => (contact ? `write to ${contact}` : 'reply to this email');
 /** {Q}: the shipped questions line. */
 export const questionsLine = (contact: string | null) => (contact ? `Questions? Write to ${contact}.` : 'Questions? Reply to this email.');
+/** {Q} for a page or a document, where there is no email to reply to (/legal 4B close): nothing when the club has no contact. */
+export const questionsOnPage = (contact: string | null) => (contact ? `Questions? Write to ${contact}.` : '');
 
 const methodWord = (m: 'etransfer' | 'cash' | 'cheque' | 'other') =>
   (m === 'etransfer' ? 'E-transfer' : m === 'cash' ? 'Cash' : m === 'cheque' ? 'Cheque' : 'Another way');
@@ -75,6 +77,9 @@ export const REFUND_WORDS = {
       /** A payment the bank or card company took back before the cancel: nothing for the club to refund (ask 11's words). */
       takenBack: (club: string, event: string, when: string, rail: Rail) =>
         `${club} has cancelled ${event} (${when}). Your ${railCompany(rail)} took back your payment, so there’s nothing for ${club} to refund.`,
+      /** Session 4B: everything it paid had already gone back (part refunds), so nothing moves now. */
+      refundedBefore: (club: string, event: string, when: string) =>
+        `${club} has cancelled ${event} (${when}). Everything you paid has already been refunded, so there’s nothing more to send back.`,
     },
     takenOff: {
       refundedSubject: (event: string) => `Refunded and taken off the list: ${event}`,
@@ -89,6 +94,9 @@ export const REFUND_WORDS = {
       /** Ruling 4A-11: a sign-up whose payment was taken back, taken off with nothing to refund. */
       takenBack: (club: string, event: string, amount: number, day: string, rail: Rail) =>
         `${club} has taken your sign-up for ${event} off the list. Your ${railCompany(rail)} took back your payment of ${money(amount)} on ${day}, so there’s nothing for ${club} to refund.`,
+      /** Session 4B (/accounting MUST 5): everything it paid had already gone back, so the take-off moves no money. */
+      nothing: (club: string, event: string) =>
+        `${club} has taken your sign-up for ${event} off the list. Everything you paid has already been refunded, so there’s nothing more to send back.`,
     },
     backOn: {
       subject: (event: string) => `Back on: ${event}`,
@@ -130,7 +138,8 @@ export const REFUND_WORDS = {
       credited: (amount: number, tax: number, taxName: string, ratePct: string) =>
         `Amount refunded ${money(amount)}, which includes ${money(tax)} ${taxName} (${ratePct}%).`,
       fee: (fee: number, feeTax: number, taxName: string) =>
-        (feeTax > 0 ? `Processing fee ${money(fee)}, which includes ${money(feeTax)} ${taxName}.` : `Processing fee ${money(fee)}.`),
+        // /accounting 4B SHOULD 1: the fee is part of the amount above, said so.
+        (feeTax > 0 ? `Of this, processing fee ${money(fee)}, which includes ${money(feeTax)} ${taxName}.` : `Of this, processing fee ${money(fee)}.`),
       appliesTo: (ref: string, event: string, eventDay: string, paidOn: string | null) =>
         `Applies to: reference ${ref}, ${event}, ${eventDay}${paidOn ? `, paid ${paidOn}` : ''}.`,
       stands: (amount: number) => `Still paid after this credit: ${money(amount)}.`,
@@ -197,6 +206,9 @@ export const REFUND_WORDS = {
       keep: 'Keep it',
       go: 'Refund and take off the list',
       goDirect: 'Take off the list',
+      /** Session 4B (/accounting MUST 5): everything it paid already went back, so the take-off moves no money. */
+      nothingTitle: (name: string) => `Take ${possessive(name)} sign-up off the list?`,
+      nothingBody: 'Everything they paid was already refunded, so no money moves. They get one email saying the sign-up came off the list.',
     },
     /** Refund by hand (ruling 4A-10), the Mark refunded window (ruling 9), and the rows' lines (/legal re-check 8). */
     byHand: {
@@ -210,10 +222,15 @@ export const REFUND_WORDS = {
         : 'Refund on its way. Stripe hasn’t finished it. Check your Stripe dashboard before you send the money another way.'),
       mark: 'Mark refunded',
       markDone: 'Marked refunded.',
+      /** /legal 4B Session 1 close: the credit note's email didn't go; the receipt's resend carries it whole. */
+      markDoneNotEmailed: (name: string) =>
+        `Marked refunded. ${name} wasn’t emailed the credit note. Open the receipt on this sign-up and press Email the receipt to the family.`,
       markTitle: (name: string, amount: number) => `Mark ${possessive(name)} ${money(amount)} refunded`,
       day: 'Date refunded',
       how: 'How',
       amountHint: 'The whole amount for this sign-up.',
+      /** Session 4B: a withdrawal's refund, or a part refund, is only a part of what the sign-up paid. */
+      amountHintPart: 'Just this refund, not the whole payment.',
       marked: (by: string, on: string, method: 'etransfer' | 'cash' | 'cheque' | 'other') => `Marked refunded by ${by} on ${on}, ${methodWord(method).toLowerCase()}.`,
       close: 'Close',
     },
@@ -254,8 +271,10 @@ export const REFUND_WORDS = {
     disputeLostBody: (amount: string, day: string, name: string | null, ref: string) =>
       `The bank took back ${amount} on ${day} (reference ${ref}). The payment is reversed in your books. ${name ? `${possessive(name)} sign-up` : 'The sign-up'} is still on the list and is no longer marked paid. Take it off the list, or leave it and press Mark received if the family pays you another way. Don’t refund this payment: the bank has already taken the money back. The processing fee isn’t returned, and Stripe’s dispute fee comes out of your Stripe balance.`,
     fromStripeTitle: (event: string) => `A refund made in Stripe was added to ${event}`,
-    fromStripeBody: (amount: number, name: string, day: string, note: boolean, ended: boolean) =>
-      `${money(amount)} was refunded in Stripe on ${possessive(name)} payment on ${day}. We added it to your books under Club events${note ? ', with a credit note' : ''}. ${ended ? 'The sign-up ended and its spots went back.' : 'The sign-up stays on the list.'} The family was emailed.`,
+    // /legal 4B Session 1 close: "was emailed" only when it was; otherwise the club is told where the credit note can be sent from.
+    fromStripeBody: (amount: number, name: string, day: string, note: boolean, ended: boolean, emailed: boolean) =>
+      `A refund of ${money(amount)} was made in Stripe on ${day} for ${possessive(name)} payment. We added it to your books under Club events${note ? ', with a credit note' : ''}. ${ended ? 'The sign-up ended and its spots went back.' : 'The sign-up stays on the list.'} ${
+        emailed ? 'The family was emailed.' : `The family wasn’t emailed${note ? ' the credit note' : ''}. Open the receipt on this sign-up and press Email the receipt to the family.`}`,
     fromStripeUnbookedTitle: 'A refund made in Stripe wasn’t added to your books',
     /** Why a refund made in Stripe wasn't booked (/legal after-build N4: "no record of" only when there is none). */
     fromStripeUnbooked: (amount: number, why: string) => `${money(amount)} was refunded in Stripe ${
@@ -284,3 +303,180 @@ export const REFUND_WORDS = {
 } as const;
 
 export { methodWord };
+
+// ─── Session 4B: Ask to withdraw, the club's answer, Mark refunded's email (mig 589) ─────────────────────────────────────
+// Drawing https://claude.ai/artifact/FtW4FovinYoJmA2sMeBek2 tabs 2, 3, 4 and 6, with /legal 4B's must-fix words where they differ
+// (docs/agents/legal/BOARD_READY_STAGE5_P4_SESSION4B_REVIEW.md M2, M3, M4, M6, M8, S2, S3) and /accounting 4B's (MUST 4, SHOULD
+// 1, 6, 7, 8). No attendee is named in a family email, its subject or heading, or the club's notice (/legal M4): counts there.
+// The family's page and the club's windows show first names. Exempt and unregistered: never "credit note" or "HST" (MUST 4).
+
+/** "1 person" / "3 people": how an email and the notice count who a request named. */
+export const peopleCount = (n: number) => (n === 1 ? '1 person' : `${n} people`);
+/** "Kemi" / "Kemi and Ada" / "3 people": how a button and a window name who a request named (first names, never more than two). */
+export const namesOrCount = (names: readonly string[]) =>
+  (names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : `${names.length} people`);
+
+export const WITHDRAW_WORDS = {
+  /** The family's Your sign-up (tab 2; /legal M2.1, M3, S2; /accounting SHOULD 8). */
+  mine: {
+    door: 'Ask to withdraw',
+    receipt: 'Receipt for event tickets',
+    who: 'Who is withdrawing?',
+    everyone: 'Everyone',
+    policy: 'Refund policy',
+    decides: (club: string, names: readonly string[], event: string) =>
+      `${club} decides under its refund policy and emails you its answer. ${names.length === 1 ? `${names[0]} stays` : 'They stay'} on the list until then. You can ask until ${event} starts.`,
+    /** After a move (/legal M2.1): the fixed line stands in for the policy. */
+    moved: (club: string, event: string) =>
+      `${club} moved this event, so it refunds what you paid for the people you tick. It emails you when it does. They stay on the list until then. You can ask until ${event} starts.`,
+    keep: 'Keep the sign-up',
+    go: (names: readonly string[], everyone: boolean) => (everyone ? 'Ask to withdraw everyone' : `Ask to withdraw ${namesOrCount(names)}`),
+    askedTitle: (names: readonly string[], everyone: boolean) => (everyone ? 'You asked to withdraw everyone' : `You asked to withdraw ${namesOrCount(names)}`),
+    asked: (day: string, club: string) => `Asked on ${day}. ${club} decides under its refund policy and emails you its answer.`,
+    askedMoved: (day: string, club: string) => `Asked on ${day}. ${club} moved this event, so it refunds what you paid for the people you asked about. It emails you when it does.`,
+    /** /legal S2: a no is not a wall — the line names who to write to. */
+    saidNo: (club: string, day: string, contact: string | null) => `${club} couldn’t approve your request on ${day}. Your sign-up stays as it is.${contact ? ` ${questionsOnPage(contact)}` : ''}`,
+    withdrawn: 'Withdrawn',
+    /** /accounting SHOULD 8: the money card shows each refund and what stands. */
+    refunded: (amount: number, day: string, stands: number) => `Refunded ${money(amount)} on ${day}. Still paid after this refund: ${money(stands)}.`,
+    refundOnItsWay: (amount: number) => `A refund of ${money(amount)} is on its way.`,
+    refundByHand: (amount: number, club: string) => `${club} will return ${money(amount)}.`,
+    pick: 'Tick at least one person.',
+    say: {
+      refused: 'This sign-up can’t ask to withdraw now.',
+      open: 'You already asked. The club will email you its answer.',
+      started: 'This event has started, so you can’t ask to withdraw now.',
+      gone: 'This link no longer works.',
+    },
+  },
+
+  /** The club's side (tab 3; /accounting SHOULD 6, 7; /legal M4). */
+  club: {
+    chip: 'Asked to withdraw',
+    withdrawnStatus: 'Withdrawn',
+    paymentLine: (names: readonly string[], day: string) => `Asked to withdraw ${namesOrCount(names)} on ${day}.`,
+    answer: 'Answer the request',
+    title: (contact: string, names: readonly string[], everyone: boolean) => `${contact} asked to withdraw ${everyone ? 'everyone' : namesOrCount(names)}`,
+    askedOn: (day: string) => `Asked on ${day}`,
+    askedAfterMove: (day: string) => `Asked on ${day}, after you moved the event`,
+    person: (first: string, child: boolean) => `${first}, ${child ? 'child' : 'adult'}`,
+    includesTax: (tax: number, taxName: string) => `Includes ${money(tax)} ${taxName}`,
+    /** While the answer window reads its figures from the database. */
+    loading: 'Working out the refund…',
+    quoteFailed: 'The refund figures didn’t load. Close this and try again.',
+    /** The sign-up window's receipt row (ruling 4; /accounting SHOULD 4): every version, each with its credit notes printed in it. */
+    receipt: 'Receipt for event tickets',
+    receiptVersion: (n: number, day: string) => `Version ${n}, issued ${day}`,
+    receiptEmail: 'Email the receipt to the family',
+    receiptSent: (email: string) => `Sent to ${email}.`,
+    receiptLoading: 'Reading the receipt…',
+    receiptFailed: 'The receipt didn’t load. Close this and try again.',
+    feeRow: 'Their share of the processing fee',
+    refundRow: 'Refund',
+    feeTick: (share: number) => `Also refund their share of the processing fee: ${money(share)}`,
+    feeHint: (contact: string, feeTotal: number, share: number) =>
+      `${contact} paid a ${money(feeTotal)} processing fee. Refunding their share costs you ${money(share)}. Stripe and FieldLogicHQ don’t return that fee to you, so this comes out of your Stripe balance.`,
+    policy: 'Refund policy on this sign-up',
+    already: (amount: number) => `${money(amount)} already refunded in Stripe on this sign-up.`,
+    moved: 'You moved this event, and your refund policy promises a refund when you do. They get back what they paid.',
+    /** The line above the buttons: where the money goes, who comes off, and what the family is sent (by rail and tax class). */
+    line: (o: { amount: number; rail: Rail | null; names: readonly string[]; contact: string; taxable: boolean; everyone: boolean; spots: number }) => {
+      const where = o.amount <= 0 ? 'No money comes back for them, so no money moves.'
+        : o.rail === 'card' ? `${money(o.amount)} goes back to the card they paid with.`
+          : o.rail === 'bank_debit' ? `${money(o.amount)} goes back to the bank account they paid from, in about 3 business days.`
+            : `${money(o.amount)} goes on your Refund by hand list.`;
+      const off = o.everyone ? 'The sign-up comes off the list and its spots open up.'
+        : `${namesOrCount(o.names)} ${o.names.length === 1 ? 'comes' : 'come'} off the list and ${o.spots === 1 ? 'the spot opens' : 'the spots open'} up.`;
+      // A pending refund sends two emails, never "one" (/accounting SHOULD 6): the answer now, the note when the money leaves. A card
+      // refund Stripe has not finished yet does the same, so the card says it too (/legal 4B close).
+      const told = !o.taxable || o.amount <= 0 || !o.rail ? `${o.contact} gets one email with your answer.`
+        : o.rail === 'bank_debit' ? `${o.contact} gets an email with your answer now, and the credit note when the refund is done.`
+          : `${o.contact} gets an email with your answer. The credit note is in it, or in a second email if the refund is still on its way.`;
+      return `${where} ${off} ${told}`;
+    },
+    /** A recorded payment (/accounting SHOULD 5): the credit note and the reissued receipt follow at Mark refunded. */
+    byHandNote: (taxable: boolean) => `Press Mark refunded on your Refund by hand list once you have sent it.${taxable ? ' The family gets the credit note then.' : ''}`,
+    go: (amount: number, names: readonly string[], everyone: boolean) =>
+      (amount > 0 ? `Refund ${money(amount)} and take ${everyone ? 'the sign-up' : namesOrCount(names)} off the list` : `Take ${everyone ? 'the sign-up' : namesOrCount(names)} off the list`),
+    sayNo: 'Say no',
+    noTitle: (contact: string) => `Say no to ${possessive(contact)} request?`,
+    noBody: (names: readonly string[], contact: string) =>
+      `${namesOrCount(names)} ${names.length === 1 ? 'stays' : 'stay'} on the list and the payment stays as it is. ${contact} gets one email saying no, with your refund policy.`,
+    notYet: 'Not yet',
+    close: 'Close',
+    /** The people a yes took off, in the sign-up's window (owner 2026-12-02: "Withdrawn {day}, refunded $15.00"). */
+    /** The refund's own amount and where it stands (/legal 4B close): "refunded" only once it is, never the person's price. The amount rides only a request that named one person. */
+    withdrawnLine: (day: string, refund: { amount: number | null; status: 'waiting' | 'pending' | 'succeeded' | 'by_hand' } | null) => {
+      if (!refund) return `Withdrawn ${day}`;
+      if (refund.status === 'succeeded') return refund.amount && refund.amount > 0 ? `Withdrawn ${day}, refunded ${money(refund.amount)}` : `Withdrawn ${day}, refunded`;
+      if (refund.status === 'by_hand') return `Withdrawn ${day}, refund to send by hand`;
+      return `Withdrawn ${day}, refund on its way`;
+    },
+    said: {
+      yes: (amount: number, names: readonly string[], everyone: boolean) =>
+        (amount > 0 ? `Refunded ${money(amount)}. ${everyone ? 'The sign-up' : namesOrCount(names)} came off the list.` : `${everyone ? 'The sign-up' : namesOrCount(names)} came off the list.`),
+      no: (contact: string) => `Said no to ${possessive(contact)} request.`,
+    },
+    say: {
+      underWay: 'A refund is already on its way for this sign-up. Answer once it’s done.',
+      answered: 'This request was already answered.',
+      noMoved: 'You moved this event, so this request can’t be refused.',
+      // The family asked while the payment stood; since then it was taken back, or the sign-up came off the list (review 2026-12-02).
+      paymentGone: 'This payment was taken back, or this sign-up is off the list, so there is nothing to refund. Say no to close this request.',
+    },
+  },
+
+  /** The club's notice in Needs attention (/legal M4: no attendee; the contact's name and a count). */
+  notice: {
+    title: (event: string) => `Asked to withdraw: ${event}`,
+    // A sentence, not a dotted line (owner's rule); still no attendee, a count only (/legal 4B M4).
+    body: (contact: string, n: number, day: string) => `${contact} asked to withdraw ${peopleCount(n)} on ${day}.`,
+  },
+
+  /** The family's emails (tab 6 group 2, with /legal M4, M6; S3). The button is Your sign-up. */
+  email: {
+    subject: (event: string) => `Your request to withdraw from ${event}`,
+    yesHeading: 'Your request was approved',
+    everyoneHeading: 'Your sign-up is withdrawn',
+    noHeading: 'Your sign-up stays as it is',
+    yes: (club: string, event: string, n: number, amount: number, rail: Rail, fee: number, contact: string | null, feeKept = 0) =>
+      `${club} has taken ${peopleCount(n)} off your sign-up for ${event} and refunded ${money(amount)}, ${backTo(rail)}${fee > 0 ? ` ${WITHDRAW_FEE(fee)}` : feeKept > 0 ? ` ${WITHDRAW_FEE_KEPT(feeKept)}` : ''} The rest of your sign-up stays as it is. ${questionsLine(contact)}`,
+    yesDirect: (club: string, event: string, n: number, amount: number, contact: string | null) =>
+      `${club} has taken ${peopleCount(n)} off your sign-up for ${event}. You paid ${club} directly, so ${club} will return the ${money(amount)}. To arrange it, ${askLine(contact)}. The rest of your sign-up stays as it is.`,
+    /** /legal M6: Stripe refused it at the press. */
+    yesRefused: (club: string, event: string, n: number, amount: number, rail: Rail, contact: string | null) =>
+      `${club} has taken ${peopleCount(n)} off your sign-up for ${event}. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact)}. The rest of your sign-up stays as it is.`,
+    yesNothing: (club: string, event: string, n: number, contact: string | null) =>
+      `${club} has taken ${peopleCount(n)} off your sign-up for ${event}. No money comes back for ${peopleCount(n)}. The rest of your sign-up stays as it is. ${questionsLine(contact)}`,
+    everyone: (club: string, event: string, amount: number, rail: Rail, contact: string | null, fee = 0) =>
+      `${club} has taken your sign-up for ${event} off the list, as you asked, and refunded ${money(amount)}${fee > 0 ? ', including the processing fee you paid' : ''}, ${backTo(rail)} ${questionsLine(contact)}`,
+    everyoneDirect: (club: string, event: string, amount: number, contact: string | null) =>
+      `${club} has taken your sign-up for ${event} off the list, as you asked. You paid ${club} directly, so ${club} will return the ${money(amount)}. To arrange it, ${askLine(contact)}.`,
+    everyoneRefused: (club: string, event: string, amount: number, rail: Rail, contact: string | null) =>
+      `${club} has taken your sign-up for ${event} off the list, as you asked. ${club} couldn’t send your refund of ${money(amount)} back to your ${railPlace(rail)}, so ${club} will return the money another way. To arrange it, ${askLine(contact)}.`,
+    everyoneNothing: (club: string, event: string, contact: string | null) =>
+      `${club} has taken your sign-up for ${event} off the list, as you asked. No money comes back. ${questionsLine(contact)}`,
+    no: (club: string, event: string, n: number) =>
+      `${club} has looked at your request to withdraw ${peopleCount(n)} from ${event} and can’t approve it. Your sign-up and your payment stay as they are, and you keep the same spots.`,
+    policy: (policy: string) => `Its refund policy: ${policy}`,
+    button: 'Your sign-up',
+    small: 'Anyone with this link can open your sign-up, so keep it to yourself.',
+  },
+
+  /** Mark refunded on a taxable sign-up (ruling 5; tab 4 frame 4c; /legal M8). */
+  recorded: {
+    subject: (club: string, event: string) => `${club} recorded your refund: ${event}`,
+    heading: (club: string) => `${club} recorded your refund`,
+    body: (club: string, amount: number, day: string, method: 'etransfer' | 'cash' | 'cheque' | 'other', contact: string | null) =>
+      `${club} has recorded that it returned ${money(amount)} to you on ${day}, ${method === 'other' ? 'another way' : `by ${methodWord(method).toLowerCase()}`}. If you haven’t received it, ${askLine(contact)}.`,
+    /** The window's line above its buttons (/legal M8). */
+    windowTaxable: (name: string, amount: number, day: string, method: 'etransfer' | 'cash' | 'cheque' | 'other' | null) =>
+      `${name} gets an email with your credit note saying you returned ${money(amount)} on ${day}${method ? ` ${method === 'other' ? 'another way' : `by ${methodWord(method).toLowerCase()}`}` : ''}. It can’t be taken back, so press Mark refunded only once you have sent the money.`,
+    windowUntaxed: (name: string) => `${name} isn’t emailed.`,
+  },
+} as const;
+
+/** /legal 4B M4: the fee share a refund carried, said before "The rest". */
+/** /legal 4B S3: the fee the family paid that the club left out of this refund. */
+function WITHDRAW_FEE_KEPT(fee: number): string { return `The ${money(fee)} processing fee isn’t part of this refund.`; }
+function WITHDRAW_FEE(fee: number): string { return `That includes ${money(fee)} of the processing fee you paid.`; }

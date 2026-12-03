@@ -11,8 +11,9 @@ import { markRefunded } from '@/lib/club-event-refund-server';
  * MARK REFUNDED — a row on the event's Refund by hand list (Board Ready Stage 5 Part 4 Session 4A; ruling 9, 4A-1, 4A-7, 4A-10).
  * Anyone who opens Events (event money follows Events, ruling 2). Only while paid events are open.
  * POST { on, method } — the day the club sent the money and how (e-transfer, cash, cheque, another way): the books' reversal and
- *                       the credit note are written, who and when are kept; no family email (ruling 4A-7). Refused while Stripe has
- *                       a refund of the payment under way (ruling 4A-1).
+ *                       the credit note are written, who and when are kept; no family email on a sign-up with no tax (ruling 4A-7),
+ *                       one email with the credit note on a taxable one (4B ruling 5; { ok, emailed: false } when it didn't go).
+ *                       Refused while Stripe has a refund of the payment under way (ruling 4A-1).
  */
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,8 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   try {
     const who = await actorOf(ctx);
     const done = await markRefunded(ctx.org.id, eventId, refundId, body ?? {}, { id: who.userId, name: who.name });
-    return done.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: done.error }, { status: done.status });
+    // `emailed: false` only when a credit note was owed to the family and didn't go (the window says where to resend it).
+    return done.ok ? NextResponse.json(done.emailed === false ? { ok: true, emailed: false } : { ok: true }) : NextResponse.json({ error: done.error }, { status: done.status });
   } catch (err) {
     return captureAndJson(err, { error: W.say.failed, code: 'failed' }, 500);
   }

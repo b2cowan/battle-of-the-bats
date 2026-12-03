@@ -84,6 +84,7 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   sponsor_refund_twice:              'A sponsor was paid back twice',
   event_late_refund:                 'A late event payment was refunded',
   event_refund:                      'An event refund needs a look',
+  event_withdraw_request:            'Event withdrawal request',
   // 12d-2 words §5.2 `terms.item.title`, §4.2 `ending.notice.title` (its own title carries the date).
   payments_terms_changed:            'New payments terms to agree to',
   payments_ending:                   'Online payments are about to stop',
@@ -187,6 +188,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   sponsor_refund_twice:              'A refund made in Stripe went to a sponsor whose bank had already taken the payment back. Ask them to send it back.',
   event_late_refund:                 'A card or bank payment for a club event arrived after its spots were released, so FieldLogicHQ refunded it in full. No sign-up was made.',
   event_refund:                      'Money going back on a club event: a refund that didn’t reach the family, one Stripe hasn’t finished, one made in Stripe, or a payment the bank took back.',
+  event_withdraw_request:            'A family that paid for a club event asks to withdraw one person or everyone.',
   payments_terms_changed:            'FieldLogicHQ’s payments terms changed. The owner reads and agrees on the Payouts card; online payments stay on.',
   payments_ending:                   'Online payments stop through an ending the owner didn’t choose: a comp running out, or a subscription payment that failed.',
   debit_returned:                    'A bank debit was returned while it was clearing. Nothing was taken. The family was emailed a way to pay.',
@@ -515,6 +517,7 @@ export const NOTIFICATION_CATEGORY = {
   event_late_refund:                  'know',
   // The event's Refund by hand list is where the club acts; the notice says what happened.
   event_refund:                       'know',
+  event_withdraw_request:             'act',
   // 12d-2: the owner agrees (clears itself), or the ending passes or stops coming (clears itself).
   payments_terms_changed:             'act',
   payments_ending:                    'act',

@@ -124,6 +124,20 @@ export function throttleSponsorPay(req: Request, token: string): NextResponse | 
   return null;
 }
 
+// A family's receipt PDF (Board Ready Stage 5 Part 4 Session 4B review): a file is drawn on every request, so it has its own
+// budget — per address as a courtesy, per LINK as the bucket a forwarded address cannot spoil. No global bucket (review 2026-12-02):
+// a caller rotating forwarded addresses on made-up links could drain it and refuse the sign-up page's real file uploads.
+const receiptIpLimiter = new FixedWindowRateLimiter(60 * MINUTE, 30);
+const receiptLinkLimiter = new FixedWindowRateLimiter(10 * MINUTE, 20);
+
+/** First thing in the family's receipt PDF download. The token is a stranger's text until read: bounded to 64 characters. */
+export function throttleReceiptFile(req: Request, token: string): NextResponse | null {
+  if (!receiptIpLimiter.take(clientIpFrom(req)) || !receiptLinkLimiter.take(token.slice(0, 64))) {
+    return NextResponse.json({ error: TOO_MANY }, { status: 429 });
+  }
+  return null;
+}
+
 /** First thing in the sponsor link's "Confirming your payment" poll. */
 export function throttleSponsorPoll(req: Request, token: string): NextResponse | null {
   if (!sponsorPollIpLimiter.take(clientIpFrom(req)) || !sponsorPollLinkLimiter.take(token.slice(0, 64))) {

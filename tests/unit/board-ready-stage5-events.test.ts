@@ -189,6 +189,8 @@ describe('the walls the rulings put round Events (asks 4, 9, 10, 14; /legal)', (
     const named = new Map([
       ['app/api/admin/events/[eventId]/cancel/route.ts', /sendEventNotices\(/],
       ['app/api/admin/events/[eventId]/signups/[signupId]/route.ts', /sendLinkAgain\(/],
+      // Session 4B (ruling 4): the club sends a family its receipt again, at its press.
+      ['app/api/admin/events/[eventId]/signups/[signupId]/receipt/route.ts', /resendEventReceipt\(/],
       ['app/api/admin/events/[eventId]/signups/health/route.ts', /writeOrgAuditFirst\(ctx\.org\.id, ctx\.user\.id, null, HEALTH_EXPORT_ACTION, \{ eventId: event\.id \}\)/],
     ]);
     for (const f of files) {

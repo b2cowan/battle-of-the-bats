@@ -95,6 +95,8 @@
 .linkDoor:hover { text-decoration: underline; }
 .small { margin: 0; font: 400 0.875rem/1.5 var(--club-text-face); color: var(--club-soft); }
 .ask { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+/* Session 4B: "You asked to withdraw …" — the club notice's amber rule on a person-sized card. */
+.asked { border-left: 3px solid var(--club-warn); border-radius: 0 8px 8px 0; }
 .askTitle { margin: 0; font: 700 1.0625rem/1.3 var(--club-text-face); color: var(--club-text); }
 
 /* Part 4 Session 2 (drawing tab 3): "Check your sign-up" — the lines and the total in the sign-up's own fact rows, the hold and

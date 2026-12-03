@@ -3,9 +3,11 @@ import { withObservability } from '@/lib/observability';
 import { throttlePublicForm } from '@/lib/public-form-throttle';
 import { readClubEventPage } from '@/lib/club-event-public-server';
 import { changeEventSignup, endEventSignupByFamily, openEventSignup, type MySignup } from '@/lib/club-event-signup-server';
-import { EVENT_SIGNUP_WORDS as SW, signupTakesChanges } from '@/lib/club-event-signup';
+import { EVENT_SIGNUP_WORDS as SW, familyCanEnd, signupTakesChanges } from '@/lib/club-event-signup';
 import { leaveEventPage } from '@/lib/club-event-card-server';
 import { paidEventsOpen } from '@/lib/paid-events-open';
+import { askToWithdraw } from '@/lib/club-event-refund-server';
+import { WITHDRAW_WORDS as WD } from '@/lib/club-event-refund-words';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +20,8 @@ type Params = { params: Promise<{ orgSlug: string; eventSlug: string; token: str
  *         never the last one: that is Can't come anymore). Only while the sign-up is open.
  *   POST  { action: 'cant_come' } — Can't come anymore: the whole sign-up ends at once and the club sees it. Until the event
  *         starts.
+ *   POST  { action: 'withdraw', people: [ids] } — Ask to withdraw (Board Ready Stage 5 Part 4 Session 4B): a paid sign-up asks the
+ *         club to take the ticked people off; the club decides. Behind the paid events switch; until the event starts.
  * A link that no longer opens a sign-up is 410 "This link no longer works." — the family can't tell why, by design.
  */
 type Opened = { failure: Response } | { found: NonNullable<Awaited<ReturnType<typeof readClubEventPage>>>; mine: MySignup };
@@ -52,6 +56,16 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   if (body?.action === 'left') {
     if (!paidEventsOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
     return NextResponse.json({ ok: true, left: await leaveEventPage(at.found.org.id, at.mine.id) });
+  }
+  if (body?.action === 'withdraw') {
+    if (!paidEventsOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    if (at.mine.state !== 'coming') return NextResponse.json({ error: SW.mine.noLonger }, { status: 410 });
+    const { org, event } = at.found;
+    // Until the event starts (the database asks the same inside its lock); a cancelled event has no door.
+    if (!familyCanEnd(event)) return NextResponse.json({ error: event.cancelledAt ? WD.mine.say.refused : WD.mine.say.started }, { status: 409 });
+    const r = await askToWithdraw({ id: org.id, name: org.name, slug: org.slug }, { id: event.id, name: event.name },
+      { id: at.mine.id, version: at.mine.version }, body.people);
+    return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: r.error }, { status: r.status });
   }
   if (body?.action !== 'cant_come') return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   if (at.mine.state !== 'coming') return NextResponse.json({ error: SW.mine.noLonger }, { status: 410 });

@@ -15,31 +15,34 @@ import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { listRefunds, refundToCard, retrieveRefund } from './stripe-connect';
 import { escapeHtml } from './email';
-import { warmEmailHeading, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
+import { warmEmailButton, warmEmailHeading, warmEmailParagraph, warmEmailSmall } from './email-envelope-warm';
 import { formatGstNumber } from './club-sponsorships';
 import { formatShortWeekdayDate, orgDayKey, tournamentToday } from './timezone';
 import { notify } from './notify';
+import { isUuid } from './utils';
 import { emailWhen, type ClubEvent } from './club-events';
 import { readClubEvent } from './club-events-server';
 import { sendEventNotices } from './club-event-signup-server';
-import { REFUND_WORDS as RW, questionsLine, type Rail } from './club-event-refund-words';
+import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, questionsLine, type Rail } from './club-event-refund-words';
+import { clearSettled } from './needs-attention';
 import type { RefundListRow } from './club-event-refund';
 import {
-  chargeOf, contactOf, eventOwnerIds, orgOf, refundLatePayment, sendEventMail, settleEventRefundEvent, stripeRefused,
+  chargeOf, contactOf, eventOwnerIds, orgOf, refundLatePayment, sendEventMail, settleEventRefundEvent, signupHref, stripeRefused,
   type EventMailKey, type MailOrg,
 } from './club-event-card-server';
 
 type Org = MailOrg;
 export type Actor = { id: string | null; name: string };
-export type RefundAct = { ok: true; status?: string } | { ok: false; status: number; error: string };
+/** `emailed: false` is only ever said when a family email was owed and didn't go (Mark refunded's credit note; the club is told). */
+export type RefundAct = { ok: true; status?: string; emailed?: boolean } | { ok: false; status: number; error: string };
 
 const S = RW.club.say;
 
 // ─── Reading ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 type RefundRow = {
-  id: string; org_id: string; payment_id: string; online_payment_id: string | null; reason: 'late_payment' | 'cancel' | 'take_off' | 'stripe_dashboard';
-  rail: Rail | null; amount_cents: number; status: string; stripe_refund_id: string | null; whole: boolean;
+  id: string; org_id: string; payment_id: string; online_payment_id: string | null; reason: 'late_payment' | 'cancel' | 'take_off' | 'stripe_dashboard' | 'withdraw';
+  rail: Rail | null; amount_cents: number; status: string; stripe_refund_id: string | null; whole: boolean; fee_back_cents: number;
   failure_reason: string | null; emailed_at: string | null; failure_told_at: string | null; owners_told_at: string | null; created_at: string;
 };
 type PaymentRecord = {
@@ -86,12 +89,13 @@ export async function readRefundList(orgId: string, eventId: string): Promise<Re
   const byId = new Map(records.map(r => [r.id, r]));
   if (!byId.size) return [];
   const data = await fetchAllIn<RefundRow>([...byId.keys()], (chunk, a, b) => supabaseAdmin.from('club_event_refunds').select('*')
-    .in('payment_id', chunk).in('reason', ['cancel', 'take_off']).in('status', ['by_hand', 'pending']).order('created_at').range(a, b));
+    .in('payment_id', chunk).in('reason', ['cancel', 'take_off', 'withdraw']).in('status', ['by_hand', 'pending']).order('created_at').range(a, b));
   return data.map(r => {
     const m = byId.get(r.payment_id)!;
     return {
       refundId: r.id, signupId: m.signup_id, ref: m.ref, name: m.contact_name ?? '', amountCents: r.amount_cents,
       status: r.status as 'by_hand' | 'pending', rail: r.rail, paidMethod: m.paid_method, failureReason: r.failure_reason, paidOn: m.paid_on,
+      taxable: m.tax_class === 'taxable', part: !r.whole,
     };
   });
 }
@@ -324,14 +328,19 @@ async function tellFromStripe(refundId: string, booked: boolean): Promise<void> 
   const m = r ? await recordOf(r.payment_id) : null;
   const org = m ? await orgOf(m.org_id) : null;
   if (!r || !m || !org || !r.rail) return;
+  // /legal 4B Session 1 close: the owners are told "the family was emailed" only when it was (a claim another send already took
+  // counts: that send told them).
+  let emailed = !!m.contact_email && !!r.emailed_at;
   if (m.contact_email && await claimEmailed(r.id)) {
     const F = RW.email.fromStripe;
     const charge = chargeOf(m);
-    const block = r.whole ? await noteBlock(r, m) : {};
+    // 4B ruling 7: a part refund made in Stripe carries its credit note too (written when the money left).
+    const block = await noteBlock(r, m);
     const ok = await sendOne('club_event_refunded_in_stripe', org, m.contact_email, F.subject(org.name, m.event_name), [
       warmEmailParagraph(escapeHtml(`${r.whole ? F.whole(org.name, m.event_name, r.amount_cents, r.rail) : F.part(org.name, m.event_name, r.amount_cents, charge, r.rail)} ${questionsLine(await contactOf(org.id))}`)),
       ...(block.html ? [block.html] : []),
     ], m.event_name);
+    emailed = ok;
     if (ok) await stampNote(block.noteId);
     else await supabaseAdmin.from('club_event_refunds').update({ emailed_at: null }).eq('id', r.id);
   }
@@ -341,7 +350,7 @@ async function tellFromStripe(refundId: string, booked: boolean): Promise<void> 
   if (!claimed?.length) return;
   const note = !!(await liveNote(r.id));
   await notifyEventPeople(org, m.event_id, RW.notice.fromStripeTitle(m.event_name),
-    RW.notice.fromStripeBody(r.amount_cents, m.contact_name ?? '', today(), note, r.whole), `stripe:${r.id}`);
+    RW.notice.fromStripeBody(r.amount_cents, m.contact_name ?? '', today(), note, r.whole, emailed), `stripe:${r.id}`);
 }
 
 // ─── Refund and take off the list (ruling 8; 4A-5, 4A-6, 4A-12) ───────────────────────────────────────────────────────
@@ -357,6 +366,11 @@ const refusal = (error: { code?: string; message?: string }): RefundAct => {
     case 'ES043': return { ok: false, status: 409, error: S.already };
     case 'ES044': return { ok: false, status: 409, error: S.notCancelled };
     case 'ES045': return { ok: false, status: 409, error: S.begun };
+    // Session 4B (mig 589)
+    case 'ES046': return { ok: false, status: 409, error: WD.club.say.noMoved };
+    case 'ES048': return { ok: false, status: 409, error: WD.club.say.answered };
+    case 'ES049': return { ok: false, status: 409, error: WD.club.say.underWay };
+    case 'ES050': return { ok: false, status: 409, error: WD.club.say.paymentGone };
     default: throw error;
   }
 };
@@ -385,7 +399,19 @@ export async function refundAndTakeOff(org: Org, eventId: string, signupId: stri
   if (!rec) return { ok: false, status: 404, error: S.nothing };
   const { data, error } = await supabaseAdmin.rpc('club_event_refund_take_off', { p_org: org.id, p_signup: signupId, p_actor: actor.id, p_actor_name: actor.name });
   if (error) return refusal(error);
-  const opened = data as { refundId: string; status: string };
+  const opened = data as { refundId: string | null; status: string };
+  if (!opened.refundId) {
+    // Session 4B (/accounting MUST 5): everything already went back; off the list, no money moving, one email.
+    const m0 = await recordOf(rec.id as string);
+    if (m0?.contact_email) {
+      const T = RW.email.takenOff;
+      await sendOne('club_event_taken_off', org, m0.contact_email, T.subject(m0.event_name), [
+        warmEmailHeading(escapeHtml(T.heading)),
+        warmEmailParagraph(escapeHtml(`${T.nothing(org.name, m0.event_name)} ${questionsLine(await contactOf(org.id))}`)),
+      ], m0.event_name);
+    }
+    return { ok: true, status: 'nothing' };
+  }
   let a: Answer | null = null;
   if (opened.status === 'pending') {
     // Stripe asked now; a connection that broke leaves it pending for the sweep (the names stay until Stripe answers).
@@ -431,7 +457,37 @@ export async function markRefunded(orgId: string, eventId: string, refundId: str
     if ((error.message ?? '').startsWith('year_closed:')) return { ok: false, status: 409, error: S.refused };
     return refusal(error);
   }
-  return { ok: true };
+  const emailed = await tellRecorded(refundId, on, method as 'etransfer' | 'cash' | 'cheque' | 'other');
+  // Said only when an email was owed and didn't go (/legal 4B Session 1 close): the window then names where the note can be resent.
+  return emailed ? { ok: true } : { ok: true, emailed: false };
+}
+
+/**
+ * 4B ruling 5 (amends 4A-7 for this one case): Mark refunded on a TAXABLE sign-up sends the family one email — what the club
+ * recorded, and the credit note it wrote. No email on a sign-up with no tax (the window says so, /legal M8). Once: the note's own
+ * stamp is the claim.
+ */
+async function tellRecorded(refundId: string, on: string, method: 'etransfer' | 'cash' | 'cheque' | 'other'): Promise<boolean> {
+  const r = await refundOf(refundId);
+  const m = r ? await recordOf(r.payment_id) : null;
+  const org = m ? await orgOf(m.org_id) : null;
+  // Returns false only when a credit note was owed to the family and could not be sent (the caller tells the club); true when it
+  // went, was already sent, or no email is owed (no tax on the sign-up).
+  if (!r || !m || !org || m.tax_class !== 'taxable') return true;
+  if (!m.contact_email) return false;
+  const n = await liveNote(r.id);
+  if (!n || n.emailed_at) return true;
+  const { data: claimed } = await supabaseAdmin.from('club_event_credit_notes').update({ emailed_at: new Date().toISOString() })
+    .eq('id', n.id).is('emailed_at', null).select('id');
+  if (!claimed?.length) return true;
+  const R = WD.recorded;
+  const sent = await sendOne('club_event_refund_recorded', org, m.contact_email, R.subject(org.name, m.event_name), [
+    warmEmailHeading(escapeHtml(R.heading(org.name))),
+    warmEmailParagraph(escapeHtml(R.body(org.name, r.amount_cents, formatShortWeekdayDate(on), method, await contactOf(org.id)))),
+    creditNoteHtml(n),
+  ], m.event_name);
+  if (!sent) await supabaseAdmin.from('club_event_credit_notes').update({ emailed_at: null }).eq('id', n.id);
+  return sent;
 }
 
 // ─── Cancel and Put it back (ruling 9; 4A-1, 4A-4, 4A-8) ──────────────────────────────────────────────────────────────
@@ -451,7 +507,7 @@ export type CancelResult = {
   notices: { sent: number; failed: number } | null; noticesFailed: boolean;
 };
 
-type Outcome = { signupId: string; paymentId: string; kind: 'online' | 'by_hand' | 'clearing' | 'held' | 'taken_back'; refundId: string | null; amountCents: number };
+type Outcome = { signupId: string; paymentId: string; kind: 'online' | 'by_hand' | 'clearing' | 'held' | 'taken_back' | 'refunded_before'; refundId: string | null; amountCents: number };
 
 export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor): Promise<CancelResult | RefundAct> {
   const { data, error } = await supabaseAdmin.rpc('club_event_paid_cancel', { p_org: org.id, p_event: event.id, p_actor: actor.id, p_actor_name: actor.name });
@@ -485,6 +541,7 @@ export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor):
     if (o.kind === 'held') { result.held++; bodies.set(o.signupId, { body: C.held(org.name, event.name, when, contact) }); continue; }
     const q = questionsLine(contact);
     if (o.kind === 'taken_back') { bodies.set(o.signupId, { body: `${C.takenBack(org.name, event.name, when, m.rail ?? 'card')} ${q}` }); continue; }
+    if (o.kind === 'refunded_before') { bodies.set(o.signupId, { body: `${C.refundedBefore(org.name, event.name, when)} ${q}` }); continue; }
     if (!r) continue;
     if (r.status === 'waiting') {
       result.clearing.n++; result.clearing.cents += r.amount_cents;
@@ -613,11 +670,14 @@ export async function sweepClubRefunds(now = new Date()): Promise<{ asked: numbe
  *  did — the cancel's through the same notice as the rest of its sign-ups, to this one alone (/legal after-build N1). */
 async function emailIfOwed(refundId: string): Promise<void> {
   const r = await refundOf(refundId);
-  if (!r || r.emailed_at || (r.reason !== 'take_off' && r.reason !== 'cancel')) return;
+  if (!r || r.emailed_at || (r.reason !== 'take_off' && r.reason !== 'cancel' && r.reason !== 'withdraw')) return;
   if (r.status === 'pending' && !r.stripe_refund_id) return; // still unanswered
   const m = await recordOf(r.payment_id);
   const org = m ? await orgOf(m.org_id) : null;
   if (!m || !org) return;
+  // Session 4B: a refund that answered a family's request is told in the request's words.
+  const asked = r.reason === 'cancel' ? null : await requestOfRefund(r.id);
+  if (asked) { await tellAnswer(org, m, asked, r); return; }
   if (r.reason === 'take_off') { await tellTakenOff(org, r, m); return; }
   const event = m.event_id ? await readClubEvent(org.id, m.event_id) : null;
   if (!event || !m.signup_id || !event.cancelledAt) return;
@@ -634,4 +694,167 @@ async function emailIfOwed(refundId: string): Promise<void> {
     .catch(() => null);
   if (sent?.sentTo?.length) await stampNote(block.noteId);
   else await supabaseAdmin.from('club_event_refunds').update({ emailed_at: null }).eq('id', r.id);
+}
+
+// ─── Ask to withdraw (Session 4B, mig 589; Part 4 ruling 6; 4B rulings 3 and 8; /legal 4B M4, M6, S2, S4) ─────────────────
+
+type RequestRow = {
+  id: string; org_id: string; payment_id: string; signup_id: string | null; kind: 'ordinary' | 'moved';
+  state: 'open' | 'approved' | 'declined' | 'closed'; everyone: boolean; adult_count: number; child_count: number;
+  fee_ticked: boolean | null; refund_id: string | null; asked_at: string;
+};
+const REQUEST = 'id, org_id, payment_id, signup_id, kind, state, everyone, adult_count, child_count, fee_ticked, refund_id, asked_at';
+
+async function requestOfRefund(refundId: string): Promise<RequestRow | null> {
+  const { data } = await supabaseAdmin.from('club_event_withdraw_requests').select(REQUEST).eq('refund_id', refundId).maybeSingle();
+  return (data as RequestRow | null) ?? null;
+}
+/** A request of this club's this event, or null. */
+async function requestOf(orgId: string, eventId: string, requestId: string): Promise<RequestRow | null> {
+  if (!isUuid(requestId)) return null;
+  const { data } = await supabaseAdmin.from('club_event_withdraw_requests').select(REQUEST).eq('id', requestId).eq('org_id', orgId).maybeSingle();
+  const q = (data as RequestRow | null) ?? null;
+  if (!q) return null;
+  const m = await recordOf(q.payment_id);
+  return m && m.event_id === eventId ? q : null;
+}
+
+const askRefusal = (error: { code?: string }): RefundAct => {
+  const M = WD.mine.say;
+  switch (error.code) {
+    case 'ES003': return { ok: false, status: 404, error: M.gone };
+    case 'ES004': return { ok: false, status: 409, error: M.started };
+    case 'ES046': return { ok: false, status: 409, error: M.refused };
+    case 'ES047': return { ok: false, status: 409, error: M.open };
+    default: throw error;
+  }
+};
+
+/**
+ * The family's Ask to withdraw, through its link (the caller opened it): the request, and the club's notice in Needs attention —
+ * the contact's name and a count, never an attendee (/legal M4). The family is not emailed when it asks (tab 6).
+ */
+export async function askToWithdraw(org: Org, event: { id: string; name: string }, signup: { id: string; version: number },
+  people: unknown): Promise<RefundAct> {
+  const ids = Array.isArray(people) ? [...new Set(people.filter(isUuid))] : [];
+  if (!ids.length || ids.length > 50) return { ok: false, status: 400, error: WD.mine.pick };
+  const { data, error } = await supabaseAdmin.rpc('club_event_withdraw_ask', { p_org: org.id, p_signup: signup.id, p_version: signup.version, p_people: ids });
+  if (error) return askRefusal(error);
+  const requestId = data as string;
+  const [{ data: s }, userIds] = await Promise.all([
+    // The payer on the record (ruling 1), never a read of the sign-up's contact (the taken-off readers guard).
+    supabaseAdmin.from('club_event_payments').select('contact_name').eq('org_id', org.id).eq('signup_id', signup.id).maybeSingle(),
+    eventOwnerIds(org.id),
+  ]);
+  if (userIds.length) {
+    // A notice that didn't go never fails the ask (house league's rule); the request shows on Who's coming either way.
+    await notify({
+      orgId: org.id, userIds, eventType: 'event_withdraw_request',
+      title: WD.notice.title(event.name), body: WD.notice.body(((s?.contact_name as string | null) ?? '').trim() || 'The contact', ids.length, today()),
+      link: `/${org.slug}/admin/events/${event.id}`, metadata: { requestId },
+    }).catch(e => console.error('[club-event-refund] the request notice did not go:', e instanceof Error ? e.message : String(e)));
+  }
+  return { ok: true };
+}
+
+/** What a yes would refund, worked by the database the way the yes works it (the answer window's figures, with and without the
+ *  fee share): ticket prices, the fee share, the tax inside each, and what the club already refunded in Stripe. */
+export type WithdrawQuote = { ticketsCents: number; feeCents: number; ticketsTaxCents: number; feeTaxCents: number; feeShareCents: number; alreadyCents: number };
+export async function readWithdrawQuote(orgId: string, eventId: string, requestId: string): Promise<{ without: WithdrawQuote; with: WithdrawQuote } | null> {
+  if (!(await requestOf(orgId, eventId, requestId))) return null;
+  const one = async (fee: boolean): Promise<WithdrawQuote> => {
+    const { data, error } = await supabaseAdmin.rpc('club_event_withdraw_quote', { p_request: requestId, p_fee: fee });
+    if (error) throw error;
+    const r = (Array.isArray(data) ? data[0] : data) as { tickets: number; fee: number; tickets_tax: number; fee_tax: number; fee_share: number; already: number };
+    return { ticketsCents: r.tickets, feeCents: r.fee, ticketsTaxCents: r.tickets_tax, feeTaxCents: r.fee_tax, feeShareCents: r.fee_share, alreadyCents: r.already };
+  };
+  const [without, withFee] = await Promise.all([one(false), one(true)]);
+  return { without, with: withFee };
+}
+
+/**
+ * The club's answer (whoever opens Events). Yes: the database takes the ticked people off (their answers deleted at once) and opens
+ * the refund by its rail; card and bank are asked of Stripe now; a whole request is Refund and take off the list (ruling 8). No:
+ * the door stays closed for the people it named. The family gets one email, picked by what the refund DID (/legal M6); a refund
+ * Stripe hasn't answered yet is told by that answer (the sweep's emailIfOwed). The club's notice clears.
+ */
+export async function answerWithdraw(org: Org, eventId: string, requestId: string, body: { yes?: unknown; fee?: unknown }, actor: Actor):
+  Promise<{ ok: true; status?: string; amountCents: number } | { ok: false; status: number; error: string }> {
+  const q = await requestOf(org.id, eventId, requestId);
+  if (!q) return { ok: false, status: 404, error: WD.club.say.answered };
+  const yes = body.yes === true;
+  const { data, error } = await supabaseAdmin.rpc('club_event_withdraw_answer', {
+    p_org: org.id, p_request: requestId, p_yes: yes, p_fee: body.fee === true, p_actor: actor.id, p_actor_name: actor.name,
+  });
+  if (error) {
+    const r = refusal(error);
+    return r.ok ? { ok: false, status: 409, error: WD.club.say.answered } : r;
+  }
+  const res = data as { answer: 'yes' | 'no'; everyone: boolean; refundId: string | null; status: string | null; amountCents: number };
+  let status = res.status ?? undefined;
+  if (yes && res.refundId && res.status === 'pending') {
+    // Stripe asked now; a connection that broke leaves it pending for the sweep, which tells the family by Stripe's answer.
+    const a = await makeClubRefund(res.refundId).catch(e => {
+      console.error('[club-event-refund] Stripe did not answer the withdrawal refund:', e instanceof Error ? e.message : String(e));
+      return null;
+    });
+    if (a) status = a.status;
+  }
+  const [m, after, r] = await Promise.all([
+    recordOf(q.payment_id),
+    supabaseAdmin.from('club_event_withdraw_requests').select(REQUEST).eq('id', requestId).maybeSingle().then(x => x.data as RequestRow | null),
+    res.refundId ? refundOf(res.refundId) : Promise.resolve(null),
+  ]);
+  if (m && after && (!r || r.status !== 'pending' || r.stripe_refund_id)) await tellAnswer(org, m, after, r);
+  await clearSettled({ orgIds: [org.id], kinds: ['event_withdraw_request'] })
+    .catch(e => console.error('[club-event-refund] the request notice did not clear:', e instanceof Error ? e.message : String(e)));
+  return { ok: true, status, amountCents: res.amountCents ?? 0 };
+}
+
+/** The family's one email answering its request (tab 6 group 2, /legal M4 and M6): no attendee named anywhere in it; the credit note
+ *  whole once the money left, or the line that it follows (a taxable sign-up); Your sign-up's button unless the sign-up came off. */
+async function tellAnswer(org: Org, m: PaymentRecord, q: RequestRow, r: RefundRow | null): Promise<void> {
+  if (!m.contact_email) return;
+  if (r && !(await claimEmailed(r.id))) return;
+  const E = WD.email;
+  const contact = await contactOf(org.id);
+  const n = q.adult_count + q.child_count;
+  const parts: string[] = [];
+  let heading: string = E.yesHeading;
+  let block: { html?: string; noteId?: string } = {};
+  if (q.state === 'declined') {
+    heading = E.noHeading;
+    const { data: pol } = await supabaseAdmin.from('club_event_payments').select('refund_policy').eq('id', m.id).maybeSingle();
+    parts.push(E.no(org.name, m.event_name, n));
+    if (pol?.refund_policy) parts.push(E.policy(pol.refund_policy as string));
+    parts.push(questionsLine(contact));
+  } else {
+    const accepted = !!r?.rail && (r.status === 'pending' || r.status === 'succeeded');
+    const fee = r?.fee_back_cents ?? 0;
+    // /legal 4B S3: the processing fee the family paid and this refund left out (a yes with the fee unticked), read from what is left of it.
+    let feeKept = 0;
+    if (accepted && !q.everyone && fee === 0 && m.fee_payer === 'family' && m.fee_cents > 0) {
+      const { data: before } = await supabaseAdmin.from('club_event_refunds').select('fee_back_cents')
+        .eq('payment_id', m.id).neq('reason', 'late_payment').not('status', 'in', '(void,failed)');
+      feeKept = Math.max(0, m.fee_cents - ((before ?? []) as { fee_back_cents: number }[]).reduce((t, x) => t + (x.fee_back_cents ?? 0), 0));
+    }
+    if (q.everyone) heading = E.everyoneHeading;
+    if (!r) parts.push(q.everyone ? E.everyoneNothing(org.name, m.event_name, contact) : E.yesNothing(org.name, m.event_name, n, contact));
+    else if (accepted) {
+      parts.push(q.everyone ? E.everyone(org.name, m.event_name, r.amount_cents, r.rail!, contact, fee)
+        : E.yes(org.name, m.event_name, n, r.amount_cents, r.rail!, fee, contact, feeKept));
+      block = await noteBlock(r, m);
+    } else if (r.rail) parts.push(q.everyone ? E.everyoneRefused(org.name, m.event_name, r.amount_cents, r.rail, contact) : E.yesRefused(org.name, m.event_name, n, r.amount_cents, r.rail, contact));
+    else parts.push(q.everyone ? E.everyoneDirect(org.name, m.event_name, r.amount_cents, contact) : E.yesDirect(org.name, m.event_name, n, r.amount_cents, contact));
+  }
+  // A sign-up the yes ended has no page left to open (drawn: no button).
+  const href = q.everyone && q.state === 'approved' ? null : await signupHref(org, m).catch(() => null);
+  const ok = await sendOne('club_event_withdraw_answer', org, m.contact_email, E.subject(m.event_name), [
+    warmEmailHeading(escapeHtml(heading)),
+    ...parts.map(p => warmEmailParagraph(escapeHtml(p))),
+    ...(block.html ? [block.html] : []),
+    ...(href ? [warmEmailButton(E.button, href), warmEmailSmall(escapeHtml(E.small))] : []),
+  ], m.event_name);
+  if (ok) await stampNote(block.noteId);
+  else if (r) await supabaseAdmin.from('club_event_refunds').update({ emailed_at: null }).eq('id', r.id);
 }

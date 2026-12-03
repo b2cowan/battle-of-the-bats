@@ -168,6 +168,8 @@ export type SignupMoney = {
   adults: number; children: number; adultCents: number; childCents: number;
   totalCents: number;
   taxCents: number; taxName: 'GST' | 'HST' | null; taxNumber: string | null;
+  /** Only a Taxable sign-up writes a credit note and emails one. An Exempt one has a GST/HST number too, so never read "taxable" off the number. */
+  taxClass: 'taxable' | 'exempt' | 'none';
   heldUntil: string;
   paidOn: string | null; paidMethod: PaidHow | null;
   releasedAt: string | null;
@@ -184,14 +186,33 @@ export type SignupMoney = {
   /** Session 4A: the processing fee in cents (whoever paid it), and a payment taken back then received again by hand (4A-9). */
   feeCents: number;
   receivedAgainAt: string | null;
-  /** Session 4A: the club's refund on this record (its latest that isn't void), or null. */
+  /** Session 4A: the club's refund that ENDS this record's sign-up (a cancel, a take-off, a whole refund in Stripe; its latest
+   *  that isn't void), or null. Session 4B: part refunds are `parts`, never here. */
   refund: SignupRefund | null;
+  /** Session 4B (mig 589): the part refunds that left the sign-up standing — a withdrawal's, a part refund made in Stripe — oldest
+   *  first, none void. */
+  parts: SignupRefund[];
+  /** What the club's own Stripe dashboard already sent back (ruling 7: "$50.00 already refunded in Stripe on this sign-up"). */
+  inStripeCents: number;
+  /** What is left to refund (tickets and the family's fee, less every refund before): what Refund and take off the list sends. */
+  leftCents: number;
+  /** Session 4B: the latest Ask to withdraw on this record (open, or how it was answered), or null. */
+  request: WithdrawRequest | null;
+  /** The people a request the club said no to named (their door stays closed, /legal 4B S2). */
+  refusedPeople: string[];
+};
+
+/** A family's request to withdraw (mig 589). `people` are the ids of the people it named (empty once the sign-up was removed). */
+export type WithdrawRequest = {
+  id: string; kind: 'ordinary' | 'moved'; state: 'open' | 'approved' | 'declined' | 'closed'; everyone: boolean;
+  adults: number; children: number; askedAt: string; answeredAt: string | null; answeredBy: string | null;
+  feeTicked: boolean | null; refundId: string | null; people: string[];
 };
 
 /** A club refund as the screens read it (mig 584). `status`: on its way (Stripe has it), refunded, Refund by hand, or waiting
  *  on a bank debit still clearing. */
 export type SignupRefund = {
-  id: string; reason: 'cancel' | 'take_off' | 'stripe_dashboard'; whole: boolean;
+  id: string; reason: 'cancel' | 'take_off' | 'stripe_dashboard' | 'withdraw'; whole: boolean;
   status: 'waiting' | 'pending' | 'succeeded' | 'by_hand';
   rail: 'card' | 'bank_debit' | null; amountCents: number;
   /** Stripe's own failure code when a card or bank refund moved to Refund by hand (mapped to words on screen; never shown raw). */
@@ -199,44 +220,90 @@ export type SignupRefund = {
   startedBy: string | null; createdAt: string; refundedOn: string | null;
   marked: { by: string; at: string; method: PayMethod } | null;
   creditNote: string | null;
+  /** Session 4B: its parts, stored when it opened (mig 589): tickets, the family's processing fee, and the tax inside them. */
+  ticketsCents: number; feeCents: number; taxCents: number;
 };
 
 type PaymentRow = {
   id: string; signup_id: string | null; state: PaymentState; price_kind: 'one' | 'adult_child';
   adult_count: number; child_count: number; adult_cents: number; child_cents: number; total_cents: number;
-  tax_cents: number; tax_name: 'GST' | 'HST' | null; tax_number: string | null; held_until: string;
+  tax_cents: number; tax_name: 'GST' | 'HST' | null; tax_number: string | null; tax_class: 'taxable' | 'exempt' | 'none'; held_until: string;
   paid_on: string | null; paid_method: PaidHow | null; released_at: string | null;
   rail: 'card' | 'bank_debit' | null; fee_payer: 'family' | 'club' | null; fee_cents: number; created_at: string; reversed_at: string | null;
   refund_policy: string; refund_fixed_line: string | null; how_to_pay: string | null; seller_name: string; received_again_at: string | null;
 };
-const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, held_until, paid_on, paid_method, released_at, refund_policy, refund_fixed_line, how_to_pay, seller_name, rail, fee_payer, fee_cents, created_at, reversed_at, received_again_at';
+const PAYMENT_COLUMNS = 'id, signup_id, state, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_number, tax_class, held_until, paid_on, paid_method, released_at, refund_policy, refund_fixed_line, how_to_pay, seller_name, rail, fee_payer, fee_cents, created_at, reversed_at, received_again_at';
 
 type RefundRow = {
   id: string; payment_id: string; reason: SignupRefund['reason']; whole: boolean; status: SignupRefund['status'] | 'failed' | 'void';
   rail: SignupRefund['rail']; amount_cents: number; failure_reason: string | null; started_by_name: string | null; created_at: string;
   refunded_on: string | null; marked_by_name: string | null; marked_at: string | null; by_hand_method: PayMethod | null;
+  tickets_cents: number; fee_back_cents: number; tax_back_cents: number;
 };
 
-/** The club refunds (not void) on these records, the latest per record, with its live credit note's number (mig 584). */
-async function readRefunds(paymentIds: readonly string[]): Promise<Map<string, SignupRefund>> {
-  const out = new Map<string, SignupRefund>();
+type RecordRefunds = { ending: SignupRefund | null; parts: SignupRefund[]; inStripeCents: number; takenCents: { tickets: number; fee: number } };
+
+/** The club refunds (not void) on these records: the one that ended the sign-up (its latest) and the part refunds, each with its
+ *  live credit note's number (migs 584, 589). */
+async function readRefunds(paymentIds: readonly string[]): Promise<Map<string, RecordRefunds>> {
+  const out = new Map<string, RecordRefunds>();
   if (!paymentIds.length) return out;
   const [rows, notes] = await Promise.all([
     fetchAllIn<RefundRow>([...paymentIds], (chunk, a, b) => supabaseAdmin.from('club_event_refunds')
-      .select('id, payment_id, reason, whole, status, rail, amount_cents, failure_reason, started_by_name, created_at, refunded_on, marked_by_name, marked_at, by_hand_method')
-      .in('payment_id', chunk).in('reason', ['cancel', 'take_off', 'stripe_dashboard']).neq('status', 'void').order('created_at').range(a, b)),
+      .select('id, payment_id, reason, whole, status, rail, amount_cents, failure_reason, started_by_name, created_at, refunded_on, marked_by_name, marked_at, by_hand_method, tickets_cents, fee_back_cents, tax_back_cents')
+      .in('payment_id', chunk).in('reason', ['cancel', 'take_off', 'stripe_dashboard', 'withdraw']).neq('status', 'void').order('created_at').range(a, b)),
     fetchAllIn<{ refund_id: string; number: string }>([...paymentIds], (chunk, a, b) => supabaseAdmin.from('club_event_credit_notes')
       .select('refund_id, number').in('payment_id', chunk).is('cancelled_at', null).order('id').range(a, b)),
   ]);
   const noteOf = new Map(notes.map(n => [n.refund_id, n.number]));
   for (const r of rows) {
     if (r.status === 'failed' || r.status === 'void') continue;
-    out.set(r.payment_id, {
+    const one: SignupRefund = {
       id: r.id, reason: r.reason, whole: r.whole, status: r.status, rail: r.rail, amountCents: r.amount_cents,
       failureReason: r.failure_reason, startedBy: r.started_by_name, createdAt: r.created_at, refundedOn: r.refunded_on,
       marked: r.marked_at && r.marked_by_name && r.by_hand_method ? { by: r.marked_by_name, at: r.marked_at, method: r.by_hand_method } : null,
       creditNote: noteOf.get(r.id) ?? null,
-    });
+      ticketsCents: r.tickets_cents, feeCents: r.fee_back_cents, taxCents: r.tax_back_cents,
+    };
+    const rec = out.get(r.payment_id) ?? { ending: null, parts: [], inStripeCents: 0, takenCents: { tickets: 0, fee: 0 } };
+    rec.takenCents.tickets += r.tickets_cents; rec.takenCents.fee += r.fee_back_cents;
+    if (r.whole) rec.ending = one;
+    else {
+      rec.parts.push(one);
+      if (r.reason === 'stripe_dashboard') rec.inStripeCents += r.amount_cents;
+    }
+    out.set(r.payment_id, rec);
+  }
+  return out;
+}
+
+type RequestRow = {
+  id: string; payment_id: string; kind: WithdrawRequest['kind']; state: WithdrawRequest['state']; everyone: boolean;
+  adult_count: number; child_count: number; asked_at: string; answered_at: string | null; answered_by_name: string | null;
+  fee_ticked: boolean | null; refund_id: string | null;
+};
+
+/** The latest withdraw request on each record, with the people it named (mig 589). */
+async function readRequests(paymentIds: readonly string[]): Promise<Map<string, { latest: WithdrawRequest; refused: string[] }>> {
+  const out = new Map<string, { latest: WithdrawRequest; refused: string[] }>();
+  if (!paymentIds.length) return out;
+  const rows = await fetchAllIn<RequestRow>([...paymentIds], (chunk, a, b) => supabaseAdmin.from('club_event_withdraw_requests')
+    .select('id, payment_id, kind, state, everyone, adult_count, child_count, asked_at, answered_at, answered_by_name, fee_ticked, refund_id')
+    .in('payment_id', chunk).order('asked_at').range(a, b));
+  if (!rows.length) return out;
+  const named = await fetchAllIn<{ id: string; withdraw_request_id: string }>(rows.map(r => r.id), (chunk, a, b) => supabaseAdmin
+    .from('club_event_signup_people').select('id, withdraw_request_id').in('withdraw_request_id', chunk).order('id').range(a, b));
+  const peopleOf = new Map<string, string[]>();
+  for (const p of named) peopleOf.set(p.withdraw_request_id, [...(peopleOf.get(p.withdraw_request_id) ?? []), p.id]);
+  const declined = new Set(rows.filter(r => r.state === 'declined').map(r => r.id));
+  const refusedOf = new Map<string, string[]>();
+  for (const r of rows) if (declined.has(r.id)) refusedOf.set(r.payment_id, [...(refusedOf.get(r.payment_id) ?? []), ...(peopleOf.get(r.id) ?? [])]);
+  for (const r of rows) {
+    out.set(r.payment_id, { refused: refusedOf.get(r.payment_id) ?? [], latest: {
+      id: r.id, kind: r.kind, state: r.state, everyone: r.everyone, adults: r.adult_count, children: r.child_count,
+      askedAt: r.asked_at, answeredAt: r.answered_at, answeredBy: r.answered_by_name, feeTicked: r.fee_ticked, refundId: r.refund_id,
+      people: peopleOf.get(r.id) ?? [],
+    } });
   }
   return out;
 }
@@ -246,11 +313,20 @@ async function readRefunds(paymentIds: readonly string[]): Promise<Map<string, S
 export const readState = (state: PaymentState, heldUntil: string, now = Date.now()): PaymentState =>
   (state === 'held' && Date.parse(heldUntil) <= now ? 'released' : state);
 
-const toMoney = (r: PaymentRow, marks: SignupMoney['marks'], now: number, refund: SignupRefund | null): SignupMoney => ({
-  feeCents: r.fee_cents, receivedAgainAt: r.received_again_at, refund,
+/** What is left to refund on a record (mig 589's `club_event_refund_left`): tickets, and the family's fee when it paid online. */
+const leftOf = (r: PaymentRow, taken: RecordRefunds['takenCents']): number =>
+  Math.max(0, r.total_cents - taken.tickets)
+  + (r.rail && !r.received_again_at && r.fee_payer === 'family' ? Math.max(0, r.fee_cents - taken.fee) : 0);
+
+const toMoney = (r: PaymentRow, marks: SignupMoney['marks'], now: number, refunds: RecordRefunds | null,
+  requests: { latest: WithdrawRequest; refused: string[] } | null): SignupMoney => ({
+  request: requests?.latest ?? null, refusedPeople: requests?.refused ?? [],
+  feeCents: r.fee_cents, receivedAgainAt: r.received_again_at, refund: refunds?.ending ?? null,
+  parts: refunds?.parts ?? [], inStripeCents: refunds?.inStripeCents ?? 0,
+  leftCents: leftOf(r, refunds?.takenCents ?? { tickets: 0, fee: 0 }),
   id: r.id, signupId: r.signup_id, state: readState(r.state, r.held_until, now), priceKind: r.price_kind,
   adults: r.adult_count, children: r.child_count, adultCents: r.adult_cents, childCents: r.child_cents, totalCents: r.total_cents,
-  taxCents: r.tax_cents, taxName: r.tax_name, taxNumber: r.tax_number, heldUntil: r.held_until,
+  taxCents: r.tax_cents, taxName: r.tax_name, taxNumber: r.tax_number, taxClass: r.tax_class, heldUntil: r.held_until,
   paidOn: r.paid_on, paidMethod: r.paid_method, releasedAt: r.released_at,
   rail: r.rail, chargeCents: r.total_cents + (r.fee_payer === 'family' ? r.fee_cents : 0), startedAt: r.created_at, reversedAt: r.reversed_at,
   refundPolicy: r.refund_policy, refundFixedLine: r.refund_fixed_line, howToPay: r.how_to_pay ?? '', sellerName: r.seller_name, marks,
@@ -275,8 +351,12 @@ export async function readSignupMoney(orgId: string, signupIds: readonly string[
   }
   const now = Date.now();
   // Session 4A: a refund exists only on a record that was paid (paid events open; nothing to read otherwise).
-  const refunds = await readRefunds(rows.filter(r => r.state === 'paid' || r.state === 'clearing').map(r => r.id));
-  for (const r of rows) if (r.signup_id) out.set(r.signup_id, toMoney(r, marksOf.get(r.id) ?? [], now, refunds.get(r.id) ?? null));
+  const paidIds = rows.filter(r => r.state === 'paid' || r.state === 'clearing').map(r => r.id);
+  // Session 4B: a request is made only on a paid record (mig 589).
+  const [refunds, requests] = await Promise.all([readRefunds(paidIds), readRequests(paidIds)]);
+  for (const r of rows) {
+    if (r.signup_id) out.set(r.signup_id, toMoney(r, marksOf.get(r.id) ?? [], now, refunds.get(r.id) ?? null, requests.get(r.id) ?? null));
+  }
   return out;
 }
 

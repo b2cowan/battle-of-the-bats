@@ -4,17 +4,18 @@
  * page, above Who's coming, shown only when the event has rows: what the club sends back itself (a payment it recorded, or a card
  * or bank refund Stripe refused) and the refunds Stripe has accepted but not finished (read only: "Refund on its way", no Mark
  * refunded). A row opens its window, never a button in a cell. Mark refunded takes the day and how, no reference, and sends the
- * family no email. Every word is lib/club-event-refund-words.ts.
+ * family no email — except on a taxable sign-up, whose credit note it emails (Session 4B ruling 5; its window says so, /legal M8).
+ * A withdrawal's row carries only the part it refunds. Every word is lib/club-event-refund-words.ts.
  */
 import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
-import { REFUND_WORDS, methodWord, refundFailureWords } from '@/lib/club-event-refund-words';
+import { REFUND_WORDS, WITHDRAW_WORDS, methodWord, refundFailureWords } from '@/lib/club-event-refund-words';
 import { PAID_WORDS as PW, PAY_METHODS, type PayMethod } from '@/lib/club-event-paid-words';
 import { EVENTS_WORDS } from '@/lib/club-events-words';
 import { money } from '@/lib/club-event-price';
-import { tournamentToday } from '@/lib/timezone';
+import { formatShortWeekdayDate, tournamentToday } from '@/lib/timezone';
 import type { RefundListRow } from '@/lib/club-event-refund';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
@@ -25,6 +26,7 @@ import css from './Events.module.css';
 import wc from './WhosComing.module.css';
 
 const B = REFUND_WORDS.club.byHand;
+const WR = WITHDRAW_WORDS.recorded;
 
 /** The line under a row's name (and the window's): why the club sends this one itself, or where Stripe has it. */
 export function refundWhy(r: { status: 'by_hand' | 'pending' | 'waiting' | 'succeeded'; rail: 'card' | 'bank_debit' | null; failureReason: string | null }): string {
@@ -86,7 +88,7 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
         </div>
       )}
       {open && (open.status === 'by_hand'
-        ? <MarkRefundedWindow slug={slug} eventId={eventId} eventName={eventName} refundId={open.refundId} name={open.name} amountCents={open.amountCents}
+        ? <MarkRefundedWindow slug={slug} eventId={eventId} eventName={eventName} refundId={open.refundId} name={open.name} amountCents={open.amountCents} taxable={open.taxable} part={open.part}
           onClose={() => setOpen(null)} onDone={text => { setOpen(null); onDone(text); }} />
         : (
           <KitDialog kind="form" record size="medium" eyebrow={eventName} title={open.name} onClose={() => setOpen(null)}
@@ -104,11 +106,16 @@ export default function RefundByHandCard({ slug, eventId, eventName, rows, onDon
 }
 
 /**
- * MARK REFUNDED (drawing tab 4; ruling 9): the whole amount read-only (no part refunds), the day it was sent (not in the future)
- * and how. No reference, no free text. The books' reversal and the credit note are written by the route; no email goes.
+ * MARK REFUNDED (drawing tab 4; ruling 9): the amount read-only (the whole of a take-off's, the part of a withdrawal's), the day it
+ * was sent (not in the future) and how. No reference, no free text. The books' reversal and the credit note are written by the
+ * route; a taxable sign-up is emailed its credit note and says so above the buttons (/legal M8), an untaxed one isn't.
  */
-export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, amountCents, onClose, onDone }: {
+export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, amountCents, taxable, part, onClose, onDone }: {
   slug: string; eventId: string; eventName: string; refundId: string; name: string; amountCents: number;
+  /** A taxable sign-up: the family is emailed the credit note. */
+  taxable: boolean;
+  /** Only a part of what was paid (a withdrawal's refund). */
+  part: boolean;
   onClose: () => void; onDone: (text: string) => void;
 }) {
   const today = tournamentToday();
@@ -121,8 +128,8 @@ export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, a
     if (!on || on > today || !method) { setError(REFUND_WORDS.club.say.refused); return; }
     setBusy(true); setError(null);
     try {
-      const r = await moneyFetch<{ ok?: true; error?: string }>(eventsApi(slug, `/${eventId}/refunds/${refundId}`), jsonInit('POST', { on, method }));
-      if (r.ok) onDone(B.markDone); else setError(refusalText(r.data, EVENTS_WORDS.say.failed));
+      const r = await moneyFetch<{ ok?: true; emailed?: boolean; error?: string }>(eventsApi(slug, `/${eventId}/refunds/${refundId}`), jsonInit('POST', { on, method }));
+      if (r.ok) onDone(r.data.emailed === false ? B.markDoneNotEmailed(name) : B.markDone); else setError(refusalText(r.data, EVENTS_WORDS.say.failed));
     } catch {
       setError(EVENTS_WORDS.say.failed);
     } finally {
@@ -132,6 +139,7 @@ export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, a
   return (
     <KitDialog kind="form" size="medium" eyebrow={eventName} title={B.markTitle(name, amountCents)} onClose={onClose} busy={busy}
       footerStart={<span>{money(amountCents)}</span>}
+      footerAbove={taxable ? WR.windowTaxable(name, amountCents, on ? formatShortWeekdayDate(on) : '', method || null) : WR.windowUntaxed(name)}
       footer={(
         <>
           <DialogCancel>{REFUND_WORDS.club.takeOff.keep}</DialogCancel>
@@ -142,7 +150,7 @@ export function MarkRefundedWindow({ slug, eventId, eventName, refundId, name, a
       <div className={ck.field}>
         <span className={ck.label}>{PW.receive.amount}</span>
         <div className={repKit.readonlyValue}>{money(amountCents)}</div>
-        <p className={ck.hint}>{B.amountHint}</p>
+        <p className={ck.hint}>{part ? B.amountHintPart : B.amountHint}</p>
       </div>
       <div className={css.twoCol}>
         <DayField id="ev-refd-day" label={B.day} value={on} onChange={setOn} max={today} />

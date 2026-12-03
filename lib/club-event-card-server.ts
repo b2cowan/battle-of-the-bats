@@ -218,7 +218,7 @@ function countLines(m: OnlineRecord): string[] {
 }
 
 /** The signed Your sign-up link for this record's sign-up, or null when the sign-up is gone. */
-async function signupHref(org: MailOrg, m: OnlineRecord): Promise<string | null> {
+export async function signupHref(org: MailOrg, m: Pick<OnlineRecord, 'signup_id' | 'event_id'>): Promise<string | null> {
   if (!m.signup_id || !m.event_id) return null;
   const [{ data }, { data: address }] = await Promise.all([
     supabaseAdmin.from('club_event_signups').select('link_version').eq('id', m.signup_id).maybeSingle(),
@@ -231,7 +231,11 @@ async function signupHref(org: MailOrg, m: OnlineRecord): Promise<string | null>
 
 export type EventMailKey = 'club_event_signed_up_paid' | 'club_event_signed_up_clearing' | 'club_event_payment_cleared' | 'club_event_bank_payment_failed'
   | 'club_event_late_payment_refunded' | 'club_event_taken_off' | 'club_event_refund_didnt_reach' | 'club_event_refunded_in_stripe'
-  | 'club_event_payment_taken_back' | 'club_event_credit_note';
+  | 'club_event_payment_taken_back' | 'club_event_credit_note'
+  // Session 4B (mig 589): the club's answer to Ask to withdraw, and Mark refunded's email on a taxable sign-up (ruling 5).
+  | 'club_event_withdraw_answer' | 'club_event_refund_recorded'
+  // Session 4B: the club resends a receipt version (its words as the email, every credit note whole; no link).
+  | 'club_event_receipt';
 
 /** One built email to a family: the club's face, its footnote, the shipped door. Also lib/club-event-refund-server.ts's. */
 export async function sendEventMail(key: EventMailKey,

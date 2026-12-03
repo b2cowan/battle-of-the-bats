@@ -16,7 +16,11 @@ import { onceQuestions, perChildQuestions, type SignupQuestion } from '@/lib/clu
 import type { MySignup } from '@/lib/club-event-signup-server';
 import css from './ClubEventSignup.module.css';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
-import { REFUND_WORDS as RW } from '@/lib/club-event-refund-words';
+import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, questionsOnPage } from '@/lib/club-event-refund-words';
+import reg from '@/components/league/register.module.css';
+import {
+  askedNames, everyoneTicked, partLines, tickedNames, toggleEveryone, toggleOne, withdrawDoorShows, withdrawTicks,
+} from '@/lib/club-event-withdraw-family';
 import { heldUntilDay } from '@/lib/club-event-price';
 import { formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
 
@@ -28,6 +32,9 @@ import { formatShortWeekdayDate, orgDayKey } from '@/lib/timezone';
  * Part 4 Session 4A (drawing tab 5; /legal MUST 8): a payment the bank or card company took back reads "Payment taken back" and
  * the sign-up stays as it is; a sign-up whose money went back reads "Refunded" (or where the refund is) and never invites a new
  * payment, a receipt or a card's last four.
+ * Part 4 Session 4B (drawing tab 2; /legal 4B M2.1, M3, S2; /accounting SHOULD 8): a paid sign-up gets Ask to withdraw in place of
+ * "contact the club" (one open request at a time; no box to write in), the receipt link, the part refunds and what stands, the
+ * club's no with the contact, and after the event starts the contact alone.
  */
 export default function YourEventSignup(p: {
   clubName: string; eventName: string; whenShort: string; contactEmail: string | null;
@@ -43,9 +50,15 @@ export default function YourEventSignup(p: {
   apiUrl: string;
   /** 3B question 5 (ruled A): the club's privacy policy, at the page's foot when the club has one (the form's own line). */
   privacyHref: string | null;
+  /** Session 4B: paid events are open (Ask to withdraw, the receipt link and what goes with them show only then). */
+  withdrawOpen: boolean;
+  /** The sign-up's refund policy and its fixed line, as the payment record froze them (null for a free or unpaid sign-up). */
+  refundPolicy: string | null;
+  refundFixedLine: string | null;
 }) {
   const router = useRouter();
-  const [mode, setMode] = useState<'view' | 'change' | 'ask'>('view');
+  const [mode, setMode] = useState<'view' | 'change' | 'ask' | 'withdraw'>('view');
+  const [ticked, setTicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
@@ -76,7 +89,7 @@ export default function YourEventSignup(p: {
   }
 
   const coming = m.state === 'coming';
-  const names = joinWithAnd(m.people.filter(x => x.coming).map(x => x.firstName));
+  const names = joinWithAnd(m.people.filter(x => x.coming && !x.withdrawn).map(x => x.firstName));
   // Part 4 (drawing tab 5, ruling 6): a paid sign-up changes answers only, and doesn't end here (Ask to withdraw is Session 4).
   // Session 3: a debit still clearing is money on its way — answers only, and no Can't come anymore, as paid.
   const paid = m.money?.state === 'paid' || m.money?.state === 'clearing';
@@ -87,6 +100,24 @@ export default function YourEventSignup(p: {
   const takenBack = coming && m.money?.state === 'paid' && !!m.money.reversedAt && !m.money.receivedAgainAt;
   const refund = m.money?.refund && m.money.refund.whole && m.money.refund.status !== 'waiting' ? m.money.refund : null;
   const paidOnline = !!online && !m.money?.receivedAgainAt;
+  // Session 4B: Ask to withdraw. The latest request, who it named, what stands after each part refund, and whether the door shows.
+  const request = m.money?.request ?? null;
+  const requestOpen = request?.state === 'open';
+  const ticks = withdrawTicks(m.people);
+  const doorShows = withdrawDoorShows({
+    open: p.withdrawOpen, coming, canEnd: p.canEnd && !p.cancelled, moneyState: m.money?.state, takenBack, requestOpen, tickable: ticks.length,
+  });
+  const lines = m.money ? partLines(m.money.parts, m.money.chargeCents, m.money.leftCents) : [];
+  const paidCardShown = coming && !refund && m.money?.state === 'paid';
+  const saidNo = request?.state === 'declined' && request.answeredAt
+    ? WD.mine.saidNo(p.clubName, formatShortWeekdayDate(orgDayKey(request.answeredAt)), p.contactEmail) : null;
+  // After the event starts the door is gone, and the money card says whom to write to (/legal S2).
+  const afterStart = p.withdrawOpen && paidCardShown && !takenBack && !p.canEnd && !p.cancelled;
+  const partCard = lines.map((l, i) => (
+    <p key={i} className={css.small}>{l.kind === 'refunded'
+      ? WD.mine.refunded(l.amountCents, formatShortWeekdayDate(l.day), l.standsCents)
+      : l.kind === 'pending' ? WD.mine.refundOnItsWay(l.amountCents) : WD.mine.refundByHand(l.amountCents, p.clubName)}</p>
+  ));
 
   const end = async () => {
     setBusy(true); setError('');
@@ -95,6 +126,22 @@ export default function YourEventSignup(p: {
       const data = await res.json().catch(() => ({})) as { error?: string };
       if (!res.ok) { setError(data.error ?? SW.form.failed); return; }
       setMode('view');
+      router.refresh();
+    } catch {
+      setError(SW.form.failed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const withdraw = async () => {
+    if (!ticked.length) { setError(WD.mine.pick); return; }
+    setBusy(true); setError('');
+    try {
+      const res = await fetch(p.apiUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'withdraw', people: ticked }) });
+      const data = await res.json().catch(() => ({})) as { error?: string };
+      if (!res.ok) { setError(data.error ?? SW.form.failed); return; }
+      setMode('view'); setTicked([]);
       router.refresh();
     } catch {
       setError(SW.form.failed);
@@ -160,6 +207,17 @@ export default function YourEventSignup(p: {
             : m.money.paidOn && <p className={css.small}>{paidOnline
               ? PW.online.mine.paid(m.money.chargeCents, online!, formatShortWeekdayDate(m.money.paidOn))
               : PW.mine.paidOn(m.money.totalCents, formatShortWeekdayDate(m.money.paidOn))}</p>}
+          {partCard}
+          {saidNo && <p className={css.small}>{saidNo}</p>}
+          {afterStart && !saidNo && p.contactEmail && <p className={css.small}>{questionsOnPage(p.contactEmail)}</p>}
+          {p.withdrawOpen && m.money.paidOn && <a className={css.linkDoor} href={`${p.apiUrl}/receipt`}>{WD.mine.receipt}</a>}
+        </div>
+      )}
+      {!paidCardShown && partCard.length > 0 && <div className={`${kit.card} ${css.person}`}>{partCard}</div>}
+      {requestOpen && request && (
+        <div className={`${kit.card} ${css.person} ${css.asked}`} role="status">
+          <p className={css.personName}>{WD.mine.askedTitle(askedNames(m.people, request.people), request.everyone)}</p>
+          <p className={css.small}>{(request.kind === 'moved' ? WD.mine.askedMoved : WD.mine.asked)(formatShortWeekdayDate(orgDayKey(request.askedAt)), p.clubName)}</p>
         </div>
       )}
       <p className={css.small}>{SW.mine.reference(m.ref)}</p>
@@ -169,9 +227,9 @@ export default function YourEventSignup(p: {
           <div key={x.position} className={`${kit.card} ${css.person}`}>
             <div className={css.personHead}>
               <p className={css.personName}>{x.firstName}</p>
-              <span className={`${kit.chip} ${x.coming && coming ? kit.chipOk : kit.chipNeutral}`}>{x.coming && coming ? SW.mine.coming : SW.mine.notComing}</span>
+              <span className={`${kit.chip} ${x.coming && coming && !x.withdrawn ? kit.chipOk : kit.chipNeutral}`}>{x.withdrawn ? WD.mine.withdrawn : x.coming && coming ? SW.mine.coming : SW.mine.notComing}</span>
             </div>
-            {x.coming && coming && (
+            {x.coming && coming && !x.withdrawn && (
               <dl className={css.facts}>
                 <dt>{SW.form.adultOrChild}</dt><dd>{x.child ? SW.form.child : SW.form.adult}</dd>
                 {perPerson.map(q => {
@@ -205,13 +263,44 @@ export default function YourEventSignup(p: {
             <button type="button" className={`${kit.btn} ${kit.btnPrimary} ${kit.btnPhoneFull}`} disabled={busy} onClick={() => void end()}>{SW.mine.takeOff}</button>
           </div>
         </div>
-      ) : coming && !p.cancelled && (p.canChange || canEnd) ? (
+      ) : mode === 'withdraw' && doorShows ? (
+        <div className={`${kit.card} ${css.ask}`} role="group" aria-labelledby="withdraw-ask">
+          <p id="withdraw-ask" className={css.askTitle}>{WD.mine.who}</p>
+          <label className={reg.choiceRow}>
+            <input type="checkbox" checked={everyoneTicked(ticks, ticked)} disabled={busy} onChange={() => setTicked(toggleEveryone(ticks, ticked))} />
+            {WD.mine.everyone}
+          </label>
+          {ticks.map(x => (
+            <label key={x.id} className={reg.choiceRow}>
+              <input type="checkbox" checked={ticked.includes(x.id)} disabled={busy} onChange={() => setTicked(toggleOne(ticks, ticked, x.id))} />
+              {x.firstName}
+            </label>
+          ))}
+          {p.refundPolicy != null && (
+            <div>
+              <p className={css.personName}>{WD.mine.policy}</p>
+              <p className={css.policyText}>{p.refundPolicy}</p>
+              {p.refundFixedLine && <p className={css.policyText}>{p.refundFixedLine}</p>}
+            </div>
+          )}
+          <p className={css.small}>{WD.mine.decides(p.clubName, tickedNames(ticks, ticked), p.eventName)}</p>
+          {error && <p className={css.boxLine} role="alert">{error}</p>}
+          <div className={css.doors}>
+            <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${kit.btnPhoneFull}`} disabled={busy} onClick={() => { setMode('view'); setTicked([]); setError(''); }}>{WD.mine.keep}</button>
+            <button type="button" className={`${kit.btn} ${kit.btnPrimary} ${kit.btnPhoneFull}`} disabled={busy} onClick={() => void withdraw()}>
+              {ticked.length ? WD.mine.go(tickedNames(ticks, ticked), everyoneTicked(ticks, ticked)) : WD.mine.door}
+            </button>
+          </div>
+        </div>
+      ) : coming && !p.cancelled && (p.canChange || canEnd || doorShows) ? (
         <div className={css.doors}>
           {p.canChange && <button type="button" className={css.linkDoor} onClick={() => setMode('change')}>{SW.mine.change}</button>}
           {canEnd && <button type="button" className={`${kit.btn} ${kit.btnSecondary} ${kit.btnPhoneFull}`} onClick={() => setMode('ask')}>{SW.mine.cantCome}</button>}
+          {doorShows && <button type="button" className={`${kit.btn} ${kit.btnOutline} ${kit.btnPhoneFull}`} onClick={() => { setError(''); setMode('withdraw'); }}>{WD.mine.door}</button>}
         </div>
       ) : null}
-      {coming && paid && p.canEnd && !p.cancelled && <p className={css.small}>{PW.mine.paidCantEnd}</p>}
+      {/* The shipped "contact the club" stays only where no door is offered: a bank debit still clearing, a payment taken back, no one left to tick. */}
+      {coming && paid && p.canEnd && !p.cancelled && !doorShows && !requestOpen && <p className={css.small}>{PW.mine.paidCantEnd}</p>}
       {/* A released sign-up is never invited to sign up again (/legal MUST-FIX 1). */}
       {!coming && m.state !== 'released' && m.state !== 'ended' && p.signUpHref && <Link href={p.signUpHref} className={css.linkDoor}>{SW.mine.again}</Link>}
       <p className={css.small}>{SW.mine.linkLine}</p>

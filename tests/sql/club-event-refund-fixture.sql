@@ -17,7 +17,8 @@
 --      again on Refund by hand; the waiting debit lands as paid and its club refund opens (never the late path);
 --   5. the plain cancel (older code, staging) is still refused while a paid sign-up has no refund (ES022);
 --   6. Put it back: a standing paid sign-up's Refund by hand is voided; an ended one stays ended;
---   7. a whole refund in Stripe's dashboard ends the sign-up with its note; a part one books tickets first, no note;
+--   7. a whole refund in Stripe's dashboard ends the sign-up with its note; a part one books tickets first, with its own note
+--      since mig 589 (4B ruling 7);
 --   8. Payment taken back: the club takes it off with nothing to refund; another is received again by hand (fresh lines), and its
 --      undo puts it back to taken back;
 --   9. Mark received's undo is refused once a refund began (ES045); Mark refunded refused while Stripe has one under way (ES042);
@@ -242,11 +243,14 @@ begin
   select * into v_r from club_event_refunds where id = (v_res->>'refundId')::uuid;
   perform club_event_refund_answer(v_r.id, 're_dash_part', 'succeeded', null, v_today);
   select * into v_r from club_event_refunds where id = v_r.id;
-  if v_r.whole or v_r.reason <> 'stripe_dashboard' or exists (select 1 from club_event_credit_notes where refund_id = v_r.id)
+  -- ▶ mig 589 (4B ruling 7): a part refund in Stripe has its credit note at once, from Stripe's amount; nobody comes off.
+  if v_r.whole or v_r.reason <> 'stripe_dashboard'
+     or (select amount_cents from club_event_credit_notes where refund_id = v_r.id and cancelled_at is null) is distinct from 4000
+     or (select tax_cents from club_event_credit_notes where refund_id = v_r.id and cancelled_at is null) is distinct from 460
      or (select state from club_event_signups where id = v_s) <> 'coming'
      or (select amount from accounting_entries where id = v_r.tickets_entry_id) <> 35.40
      or (select amount from accounting_entries where id = v_r.tax_entry_id) <> 4.60
-     or (select description from accounting_entries where id = v_r.tax_entry_id) not like '%credit note owed' then
+     or (select description from accounting_entries where id = v_r.tax_entry_id) not like '%credit note ' || v_m.ref || '-C%' then
     raise exception 'CLUB EVENT REFUND FIXTURE FAIL 7a: a part refund in Stripe % % %', v_r.whole,
       (select amount from accounting_entries where id = v_r.tickets_entry_id), (select amount from accounting_entries where id = v_r.tax_entry_id);
   end if;

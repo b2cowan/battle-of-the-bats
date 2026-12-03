@@ -256,7 +256,7 @@ export const EVENTS_WORDS = {
       refundOnItsWay: (amount: string, place: string, day: string, by: string | null) => `Refund of ${amount} on its way to the ${place}. Started on ${day}${by ? `, by ${by}` : ''}.`,
       refundByHand: (amount: string, day: string, by: string | null) => `${amount} to refund by hand. Started on ${day}${by ? `, by ${by}` : ''}.`,
       refundWhenClears: (amount: string, day: string, by: string | null) => `${amount} to refund when the bank payment clears. Started on ${day}${by ? `, by ${by}` : ''}.`,
-      because: { take_off: 'Taken off the list.', cancel: 'The event was cancelled.', stripe_dashboard: 'Made in your Stripe dashboard.' },
+      because: { take_off: 'Taken off the list.', cancel: 'The event was cancelled.', stripe_dashboard: 'Made in your Stripe dashboard.', withdraw: 'Asked to withdraw by the family.' },
       takenOff: (day: string, by: string | null) => `Taken off the list on ${day}${by ? `, by ${by}` : ''}.`,
       saidSo: (day: string) => `Said they can’t come on ${day}.`,
       endedByCancel: (day: string) => `Ended when the event was cancelled on ${day}.`,

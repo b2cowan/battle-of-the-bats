@@ -12,6 +12,8 @@ type Money = Parameters<typeof placeSignup>[0]['money'];
 const m = (state: NonNullable<Money>['state'], over: Partial<NonNullable<Money>> = {}): Money =>
   ({ state, reversedAt: null, receivedAgainAt: null, refund: null, ...over });
 const refund = (status: 'waiting' | 'pending' | 'succeeded' | 'by_hand') => ({ status });
+// Session 4B (mig 589): a family's request to withdraw, open or answered; it never moves the sign-up out of Coming.
+const request = (state: 'open' | 'approved' | 'declined' | 'closed') => ({ state });
 
 // [case, stored state, money, live → [view, status], cancelled → [view, status]]
 const CASES: [string, SignupStoredState, Money, [string, string], [string, string]][] = [
@@ -34,6 +36,10 @@ const CASES: [string, SignupStoredState, Money, [string, string], [string, strin
   ['can’t come anymore, free', 'not_coming', null, ['cant_come', 'cant_come'], ['cant_come', 'cant_come']],
   ['can’t come anymore, hold ended', 'not_coming', m('ended'), ['cant_come', 'cant_come'], ['cant_come', 'cant_come']],
   ['released', 'released', m('released'), ['released', 'released'], ['nothing', 'released']],
+  // Session 4B: an open request keeps the row in Coming and says so; a cancelled event places it as before (the cancel closes the request).
+  ['paid, request to withdraw open', 'coming', m('paid', { request: request('open') }), ['coming', 'asked'], ['owed', 'coming']],
+  ['paid, request answered no', 'coming', m('paid', { request: request('declined') }), ['coming', 'coming'], ['owed', 'coming']],
+  ['paid, request answered yes', 'coming', m('paid', { request: request('approved') }), ['coming', 'coming'], ['owed', 'coming']],
 ];
 
 describe('every sign-up lands in one view with one status', () => {

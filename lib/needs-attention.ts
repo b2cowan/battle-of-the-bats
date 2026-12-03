@@ -402,6 +402,25 @@ const assistantApproval: Resolver = async rows => {
   return out;
 };
 
+/** A family asked to withdraw from a paid club event (Board Ready 4B, mig 589): waits while the request is open; the club's yes
+ *  or no answers it; a cancel or a take-off that refunded everything first closes it. */
+const eventWithdrawRequest: Resolver = async rows => {
+  const out = new Map<string, Verdict>();
+  const ids = uniq(rows.map(r => meta(r, 'requestId')));
+  if (!ids.length) return out;
+  const reqs = await rowsIn<{ id: string; state: string; answered_at: string | null }>('club_event_withdraw_requests', 'id, state, answered_at', 'id', ids);
+  const byId = new Map(reqs.map(q => [q.id, q]));
+  for (const r of rows) {
+    const id = meta(r, 'requestId');
+    if (!id) continue;
+    const q = byId.get(id);
+    if (!q) { out.set(r.id, said(W.eventWithdrawClosed)); continue; } // the request is gone (its record was cleaned up): nothing left to answer
+    if (q.state === 'open') { out.set(r.id, 'waiting'); continue; }
+    out.set(r.id, said(q.state === 'closed' ? W.eventWithdrawClosed : W.eventWithdrawAnswered, { at: q.answered_at }));
+  }
+  return out;
+};
+
 /** A family asked to withdraw a house-league child (Club Tier 9b-2) — waits until the registration ends (declined or
  *  withdrawn); a registration no longer there is settled too. Keeping the child is a decision the notice can't see: Done. */
 const withdrawRequest: Resolver = async rows => {
@@ -949,6 +968,7 @@ export const NEEDS_ATTENTION_END: Record<NeedsAttentionKind, Resolver> = {
   online_payment_not_recorded: onlinePaymentNotRecorded,
   card_refund_failed: cardRefundFailed,
   house_league_withdraw_request: withdrawRequest,
+  event_withdraw_request: eventWithdrawRequest,
   card_refund_whose: cardRefundWhose,
   card_refund_still_enrolled: cardRefundStillEnrolled,
   card_refund_unmatched: cardRefundUnmatched,

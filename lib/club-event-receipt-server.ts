@@ -1,0 +1,199 @@
+import 'server-only';
+/**
+ * "RECEIPT FOR EVENT TICKETS" — the server's door (Board Ready Stage 5 Part 4 Session 4B, ruling 4; /accounting 4B MUST 1, 2, 7
+ * and SHOULD 4; /legal 4B S5). One document per paid sign-up, drawn from the PAYMENT RECORD (counts, never an attendee's name),
+ * so it stays true after the clean-up deletes the people. Version 1 is the record as it was paid (worked here from the frozen
+ * columns, the same shape as `club_event_receipt_body(m, false)`, mig 589); version 2 and later are `club_event_receipts` rows,
+ * written whole by the database and never edited. Every live credit note a version lists is printed in full under it; a
+ * cancelled note is never read here, so it is never printed. Its words and layout: lib/club-event-receipt-words.ts.
+ *
+ * Two doors read it, and neither reads anything the other cannot: the family's (through Your sign-up's link, so it stops 30 days
+ * after the event) and the club's (any version, any time; the retention rule is the payment record's).
+ */
+import { supabaseAdmin } from './supabase-admin';
+import { escapeHtml } from './email';
+import { warmEmailHeading, warmEmailParagraph } from './email-envelope-warm';
+import { formatGstNumber } from './club-sponsorships';
+import { formatShortWeekdayDate, orgDayKey, parseDateOnlyParts } from './timezone';
+import { formatTime } from './utils';
+import { readClubEvent } from './club-events-server';
+import { readClubMailingAddress } from './club-event-money-server';
+import { REFUND_WORDS as RW } from './club-event-refund-words';
+import { creditNoteHtml } from './club-event-refund-server';
+import { contactOf, sendEventMail, type MailOrg } from './club-event-card-server';
+import { resolveOrgPdfSettings } from './export/resolve-pdf-settings';
+import { buildEventReceiptDoc } from './export/pdf';
+import {
+  buildReceipt, receiptTextBlocks, RECEIPT_WORDS as W, type ReceiptBody, type ReceiptLayout, type ReceiptNote,
+} from './club-event-receipt-words';
+import type { Organization } from './types';
+
+type NoteRow = Parameters<typeof creditNoteHtml>[0];
+type PdfOrg = Pick<Organization, 'id' | 'name' | 'planId' | 'logoUrl'>;
+
+/** "Mon, Apr 12, 2027": the receipt is a document, so its days carry the year. */
+function receiptDay(value: string): string {
+  const d = value.length > 10 ? orgDayKey(value) : value;
+  const p = parseDateOnlyParts(d);
+  return p ? `${formatShortWeekdayDate(d)}, ${p.y}` : d;
+}
+
+type PaymentRow = {
+  id: string; org_id: string; event_id: string | null; signup_id: string | null; ref: string; event_name: string; event_starts_on: string;
+  contact_name: string | null; contact_email: string | null; price_kind: 'one' | 'adult_child'; adult_count: number; child_count: number;
+  adult_cents: number; child_cents: number; total_cents: number; tax_class: 'taxable' | 'exempt' | 'none'; tax_name: 'GST' | 'HST' | null;
+  tax_rate_bp: number | null; tax_cents: number; tax_number: string | null; seller_name: string; paid_on: string | null;
+  paid_method: 'etransfer' | 'cash' | 'cheque' | 'other' | null; rail: 'card' | 'bank_debit' | null; fee_payer: 'family' | 'club' | null;
+  fee_cents: number; fee_tax_cents: number; reversed_at: string | null; received_again_at: string | null;
+};
+const PAYMENT_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_class, tax_name, tax_rate_bp, tax_cents, tax_number, seller_name, paid_on, paid_method, rail, fee_payer, fee_cents, fee_tax_cents, reversed_at, received_again_at';
+
+async function paymentOf(orgId: string, paymentId: string): Promise<PaymentRow | null> {
+  const { data, error } = await supabaseAdmin.from('club_event_payments').select(PAYMENT_COLUMNS).eq('id', paymentId).eq('org_id', orgId).maybeSingle();
+  if (error) throw error;
+  return (data as PaymentRow | null) ?? null;
+}
+
+/** The payment record of one sign-up (the record keeps the sign-up's id until the clean-up), or null. */
+export async function paymentIdForSignup(orgId: string, signupId: string, eventId?: string): Promise<string | null> {
+  let q = supabaseAdmin.from('club_event_payments').select('id').eq('org_id', orgId).eq('signup_id', signupId);
+  if (eventId) q = q.eq('event_id', eventId);
+  const { data, error } = await q.maybeSingle();
+  if (error) throw error;
+  return (data as { id: string } | null)?.id ?? null;
+}
+
+/** Version 1: the record as it was paid. The same figures `club_event_receipt_body(m, false)` gives (mig 589), counts only. */
+function firstBody(m: PaymentRow): ReceiptBody {
+  const family = m.fee_payer === 'family' && !!m.rail && !m.received_again_at;
+  const fee = family ? m.fee_cents : 0;
+  const charge = m.total_cents + fee;
+  return {
+    adults: m.adult_count, children: m.child_count, priceKind: m.price_kind, adultCents: m.adult_cents, childCents: m.child_cents,
+    feeCents: fee, feeTaxCents: family ? m.fee_tax_cents : 0, ticketsTaxCents: m.tax_cents,
+    chargeCents: charge, totalCents: charge, refunds: [], rows: [], notes: [],
+  };
+}
+
+type VersionRow = { version: number; issued_on: string; body: ReceiptBody };
+
+/** The versions of a receipt, oldest first (version 1 is the payment itself). A record that was never paid has none. */
+export async function listEventReceiptVersions(orgId: string, paymentId: string): Promise<{ version: number; issuedOn: string }[]> {
+  const m = await paymentOf(orgId, paymentId);
+  if (!m?.paid_on) return [];
+  const { data, error } = await supabaseAdmin.from('club_event_receipts').select('version, issued_on')
+    .eq('org_id', orgId).eq('payment_id', paymentId).order('version');
+  if (error) throw error;
+  return [{ version: 1, issuedOn: m.paid_on }, ...((data ?? []) as { version: number; issued_on: string }[]).map(r => ({ version: r.version, issuedOn: r.issued_on }))];
+}
+
+/** The live credit notes of a record, oldest first. A cancelled note is never read, so never printed. */
+export async function listLiveCreditNotes(orgId: string, paymentId: string): Promise<NoteRow[]> {
+  const { data, error } = await supabaseAdmin.from('club_event_credit_notes').select('*')
+    .eq('org_id', orgId).eq('payment_id', paymentId).is('cancelled_at', null).order('seq');
+  if (error) throw error;
+  return (data ?? []) as NoteRow[];
+}
+
+export type EventReceipt = {
+  paymentId: string; ref: string; version: number; issuedOn: string; eventName: string; contactEmail: string | null;
+  layout: ReceiptLayout;
+  /** The live notes this version lists, as stored (the email carries each whole through `creditNoteHtml`). */
+  noteRows: NoteRow[];
+};
+
+const printNote = (n: NoteRow): ReceiptNote => ({
+  number: n.number, issuedOn: n.issued_on, sellerName: n.seller_name, taxNumber: formatGstNumber(n.tax_number), payerName: n.payer_name,
+  ref: n.ref, eventName: n.event_name, eventDay: n.event_starts_on, paidOn: n.paid_on, amountCents: n.amount_cents, taxCents: n.tax_cents,
+  feeCents: n.fee_cents, feeTaxCents: n.fee_tax_cents, taxName: n.tax_name, taxRateBp: n.tax_rate_bp, standsPaidCents: n.stands_paid_cents,
+});
+
+/**
+ * Everything a version of a record's receipt prints, or null (no such record, never paid, or no such version). `version` left
+ * out is the current one. Never an attendee's name: the record holds counts, and the payer is the contact who paid.
+ */
+export async function readEventReceipt(orgId: string, paymentId: string, version?: number): Promise<EventReceipt | null> {
+  const m = await paymentOf(orgId, paymentId);
+  if (!m?.paid_on) return null;
+  const { data, error } = await supabaseAdmin.from('club_event_receipts').select('version, issued_on, body')
+    .eq('org_id', orgId).eq('payment_id', paymentId).order('version');
+  if (error) throw error;
+  const stored = (data ?? []) as VersionRow[];
+  const current = stored.length ? stored[stored.length - 1].version : 1;
+  const want = version ?? current;
+  if (!Number.isInteger(want) || want < 1) return null;
+
+  let issuedOn: string; let body: ReceiptBody; let replacesIssuedOn: string | null = null;
+  if (want === 1) {
+    issuedOn = m.paid_on; body = firstBody(m);
+  } else {
+    const row = stored.find(r => r.version === want);
+    if (!row) return null;
+    issuedOn = row.issued_on; body = row.body;
+    replacesIssuedOn = want === 2 ? m.paid_on : stored.find(r => r.version === want - 1)?.issued_on ?? null;
+  }
+
+  // The notes this version lists (never a cancelled one); a taxable sign-up only.
+  const listed = new Set(body.notes ?? []);
+  const noteRows = m.tax_class === 'taxable' && listed.size ? (await listLiveCreditNotes(orgId, paymentId)).filter(n => listed.has(n.id)) : [];
+
+  const [event, address, contact] = await Promise.all([
+    m.event_id ? readClubEvent(orgId, m.event_id).catch(() => null) : Promise.resolve(null),
+    readClubMailingAddress(orgId).catch(() => null),
+    contactOf(orgId),
+  ]);
+  const layout = buildReceipt({
+    ref: m.ref, version: want, issuedOn, replacesIssuedOn, payerName: m.contact_name,
+    eventName: m.event_name, eventDay: event?.startsOn ?? m.event_starts_on,
+    eventTime: event && !event.allDay && event.startTime ? formatTime(event.startTime) : null,
+    venue: event?.location?.trim() || null,
+    taxClass: m.tax_class, taxName: m.tax_name, taxRateBp: m.tax_rate_bp,
+    rail: m.rail, paidMethod: m.paid_method, paidOn: m.paid_on,
+    reversedOn: m.reversed_at && !m.received_again_at ? orgDayKey(m.reversed_at) : null,
+    seller: { name: m.seller_name, address, taxNumber: m.tax_number ? formatGstNumber(m.tax_number) : null },
+    contact, body: { ...body, notes: body.notes ?? [], refunds: body.refunds ?? [], rows: body.rows ?? [] },
+    notes: noteRows.map(printNote),
+  }, receiptDay);
+  return { paymentId: m.id, ref: m.ref, version: want, issuedOn, eventName: m.event_name, contactEmail: m.contact_email, layout, noteRows };
+}
+
+/** The receipt as a PDF in the club's own look (its colour, crest and footer), or null when there is none. */
+export async function eventReceiptPdf(org: PdfOrg, paymentId: string, version?: number): Promise<{ bytes: ArrayBuffer; filename: string } | null> {
+  const receipt = await readEventReceipt(org.id, paymentId, version);
+  if (!receipt) return null;
+  const { data, error } = await supabaseAdmin.from('organizations').select('pdf_settings').eq('id', org.id).maybeSingle();
+  if (error) throw error;
+  const settings = await resolveOrgPdfSettings({
+    id: org.id, name: org.name, planId: org.planId, logoUrl: org.logoUrl ?? null,
+    pdfSettings: (data as { pdf_settings: Record<string, unknown> | null } | null)?.pdf_settings ?? null,
+  });
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+  const doc = buildEventReceiptDoc(jsPDF, autoTable, { clubName: org.name, layout: receipt.layout, settings });
+  return { bytes: doc.output('arraybuffer') as ArrayBuffer, filename: W.filename(receipt.ref, receipt.version) };
+}
+
+export type ResendResult = { ok: true } | { ok: false; status: number; error: string };
+
+/**
+ * The club resends a version to the family: the receipt's own words as the email (no link to a bearer page: /legal CASL), then
+ * every credit note that version lists, each whole. Subject "Receipt for event tickets: {event}". The contact only.
+ */
+export async function resendEventReceipt(org: MailOrg, paymentId: string, version?: number): Promise<ResendResult> {
+  const receipt = await readEventReceipt(org.id, paymentId, version);
+  if (!receipt) return { ok: false, status: 404, error: W.say.noReceipt };
+  if (!receipt.contactEmail) return { ok: false, status: 409, error: W.say.noEmail };
+  const blocks = receiptTextBlocks(receipt.layout, receipt.version);
+  const lines = (ls: string[]) => ls.map(escapeHtml).join('<br>');
+  const body = [
+    warmEmailHeading(escapeHtml(blocks[0][0])),
+    warmEmailParagraph(lines(blocks[0].slice(1))),
+    ...blocks.slice(1).map(b => warmEmailParagraph(lines(b))),
+    ...receipt.noteRows.map(creditNoteHtml),
+  ];
+  const sent = await sendEventMail('club_event_receipt', org, receipt.contactEmail, W.email.subject(receipt.eventName), body, RW.email.because, receipt.eventName)
+    .catch(e => {
+      console.error('[club-event-receipt] the receipt email did not send:', e instanceof Error ? e.message : String(e));
+      return false;
+    });
+  return sent ? { ok: true } : { ok: false, status: 502, error: W.say.notSent };
+}

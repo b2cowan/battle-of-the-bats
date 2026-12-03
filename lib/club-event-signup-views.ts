@@ -21,9 +21,10 @@ export type SignupView = LiveView | CancelledView;
 /** The list's pill: a view, or (a cancelled event) every sign-up. */
 export type ListView = SignupView | 'everyone';
 
-/** What the Status column (and a phone row's line) says. `coming`: the sign-up's own payment pill, or "Coming" when free. */
+/** What the Status column (and a phone row's line) says. `coming`: the sign-up's own payment pill, or "Coming" when free.
+ *  `asked` (Session 4B, mig 589): a family's request to withdraw is open — the row stays in Coming and says "Asked to withdraw". */
 export type SignupStatus =
-  | 'coming' | 'refunded' | 'on_its_way' | 'by_hand' | 'when_clears' | 'cant_come' | 'released' | 'taken_off'
+  | 'coming' | 'asked' | 'refunded' | 'on_its_way' | 'by_hand' | 'when_clears' | 'cant_come' | 'released' | 'taken_off'
   | 'taken_back' | 'nothing_paid' | 'ended_by_cancel' | 'signed_up';
 
 const LIVE_VIEWS: readonly LiveView[] = ['coming', 'refunded', 'cant_come', 'released', 'taken_off'];
@@ -31,7 +32,8 @@ const CANCELLED_VIEWS: readonly (CancelledView | 'everyone')[] = ['owed', 'refun
 /** The views a free event (or any event while paid events are closed) never offers. */
 const MONEY_VIEWS: ReadonlySet<string> = new Set(['refunded', 'released', 'owed', 'nothing']);
 
-type Money = Pick<SignupMoney, 'state' | 'reversedAt' | 'receivedAgainAt'> & { refund: Pick<SignupRefund, 'status'> | null };
+type Money = Pick<SignupMoney, 'state' | 'reversedAt' | 'receivedAgainAt'> & { refund: Pick<SignupRefund, 'status'> | null;
+  request?: { state: string } | null };
 
 const refundStatus = (r: Pick<SignupRefund, 'status'>): SignupStatus =>
   (r.status === 'succeeded' ? 'refunded' : r.status === 'pending' ? 'on_its_way' : r.status === 'by_hand' ? 'by_hand' : 'when_clears');
@@ -48,7 +50,7 @@ export function placeSignup(s: { state: SignupStoredState; money: Money | null }
   const standing = refundStanding(m);
   if (!at.cancelled) {
     switch (s.state) {
-      case 'coming': return { view: 'coming', status: 'coming' };
+      case 'coming': return { view: 'coming', status: m?.request?.state === 'open' ? 'asked' : 'coming' };
       case 'not_coming': return { view: 'cant_come', status: 'cant_come' };
       case 'released': return { view: 'released', status: 'released' };
       case 'taken_off': return r ? { view: 'refunded', status: refundStatus(r) } : { view: 'taken_off', status: 'taken_off' };
@@ -69,7 +71,7 @@ export function placeSignup(s: { state: SignupStoredState; money: Money | null }
 
 /** Status order on a cancelled event's Everyone and its search: owed first. */
 export const STATUS_RANK: Record<SignupStatus, number> = {
-  by_hand: 0, when_clears: 1, on_its_way: 2, coming: 3, refunded: 4, nothing_paid: 5, released: 6, taken_back: 7,
+  by_hand: 0, when_clears: 1, on_its_way: 2, asked: 3, coming: 3, refunded: 4, nothing_paid: 5, released: 6, taken_back: 7,
   ended_by_cancel: 8, taken_off: 9, signed_up: 10, cant_come: 11,
 };
 
