@@ -6,6 +6,12 @@ frontend:
         - npm install -g pnpm@9
         - rm -rf node_modules
         - pnpm install
+        # The stale webpack build cache (owner yes 2026-12-02). Nothing writes `.next/cache/webpack` any more (next.config.ts sets
+        # `config.cache = false`), but `cache.paths` below kept restoring and re-saving what an older build left: 2,650MB at dev
+        # job 434, restored on every build and not part of what Amplify ships. Clearing it here means the cache saved at the end
+        # of this build no longer carries it; the first build after this one still restores it once. ⚠ NOT `.next/cache/fetch-cache`
+        # (1.2MB): it holds the build's prerendered data, which the server reads.
+        - rm -rf .next/cache/webpack
     build:
       commands:
         - echo "SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_ROLE_KEY" >> .env.production
@@ -155,12 +161,14 @@ frontend:
         # ⚠ NOT `.next/cache`: it holds the build's prerendered fetch data, which the server reads.
         - rm -rf .next/types
         # The deployed-size reading (owner ruling A2, 2026-12-02). Prints, on every build, what Amplify is about to package
-        # (.next plus the files the routes' trace lists pull in, plus public/) against the 230,686,720-byte cap, so the next
-        # squeeze shows weeks ahead in the log instead of as a refused release.
-        # ⚠ REPORT-ONLY ON EVERY BRANCH FOR NOW (owner 2026-12-02). The dev stop (`--fail-under=10`, the hotfix reserve)
-        # failed dev job 433: on this machine the reading counted 3,055MB, mostly a 2.6GB restored `.next/cache` that
-        # Amplify evidently does not package, so the local calibration does not hold here. The stop comes back, in its own
-        # commit and with the owner's yes, once the method matches Amplify's own figures (plan §8 "Calibration").
+        # against the 230,686,720-byte cap, so the next squeeze shows weeks ahead in the log instead of as a refused release.
+        # What Amplify packages: its Next.js support builds with `.next/standalone` (dev job 434: standalone 184MB, static 31MB,
+        # public 2MB beside a 2.6GB restored cache it does not ship), so the first line counts standalone + static + public. That
+        # rule comes from the Amplify documentation and job 434's folder sizes; it has NOT been confirmed by a figure Amplify
+        # itself printed (only a refused build prints one, and the owner chose not to force one, 2026-12-02), and the line says so.
+        # ⚠ REPORT-ONLY ON EVERY BRANCH FOR NOW (owner 2026-12-02). The dev stop (`--fail-under=10`, the hotfix reserve) failed
+        # dev job 433 when the reading counted the restored cache. It comes back, in its own commit and with the owner's yes,
+        # after the shared-helpers change (Stage 2) has landed; plan §6 Stage 0.
         # The method has one home, scripts/check-deploy-size.mjs; the plan: docs/projects/active/DEPLOY_SIZE_PLAN.md.
         - node scripts/check-deploy-size.mjs
   artifacts:
