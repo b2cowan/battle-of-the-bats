@@ -3254,7 +3254,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   paper's ink; `.table td` carries it), phone rows crushed the name (the figure column is a fixed 7.5rem and wraps its reason);
   SHOULD fixed — no mid-cell breaks in Shows on / Counting since, bullets on the notes, the note above the paper capped at letter
   width; "Counted on {day}" when the range is one day. Dev server restarted 2026-12-03 (200, no EACCES). **Walk:** §619 (5B and 5C, 44 boxes),
-  https://claude.ai/artifact/3q8H8avg913QtW3FraRE1P. The commit waits on the owner's word. **Promote:** 591 then 593 to production before the promote that carries 5B and 5C.
+  https://claude.ai/artifact/3q8H8avg913QtW3FraRE1P. Committed `5ca3e7e25` 2026-12-03 at the owner's word. **Promote:** 591 then 593 to production before the promote that carries 5B and 5C.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
