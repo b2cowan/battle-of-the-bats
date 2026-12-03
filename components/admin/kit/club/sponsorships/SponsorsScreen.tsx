@@ -16,6 +16,7 @@ import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
 import { formatStoredDate } from '@/lib/timezone';
 import { homePlacesShowing, lastDayOf, placesNamed, placeShowing, SPONSOR_LIST_MAX, sponsorHasDeal, sponsorShowing, type ClubSponsor } from '@/lib/club-sponsorships';
+import type { CountingLine } from '@/lib/club-sponsor-counting';
 import { useSponsorships, type PlaceTargets, type SponsorListRead } from './api';
 import SponsorWindow from './SponsorWindow';
 import SponsorThumb from './SponsorThumb';
@@ -37,6 +38,11 @@ function caption(s: ClubSponsor, t: PlaceTargets, today: string, showing: boolea
   const last = lastDayOf({ places: live });
   return <><span className={css.dot} aria-hidden />{names} · {last ? W.sponsors.until(day(last)) : W.sponsors.noLastDay}</>;
 }
+
+/** Stage 5 (5B): the one quiet counting line — when counting began for the club, and this fiscal year's clicks. */
+const countingLine = (c: CountingLine) => c.beganOn
+  ? W.sponsors.countingSince(day(c.beganOn), c.clicks, c.beganBeforeYear)
+  : W.sponsors.countingStarts;
 
 export default function SponsorsScreen() {
   return <SponsorsList {...useSponsorships()} />;
@@ -99,6 +105,7 @@ export function SponsorsList({ slug, data, error, reload, tournamentsOnly = fals
         </ClubRowFrame>
       )}
       {!tournamentsOnly && <p className={css.note}>{W.sponsors.homeCount(homePlacesShowing(data.sponsors, today))}</p>}
+      {data.counting && <p className={css.note}>{countingLine(data.counting)}</p>}
       {atCap && <p className={css.note}>{W.sponsors.atCap}</p>}
       {open === 'new' && <SponsorWindow slug={slug} sponsor={null} targets={data.targets} tournamentsOnly={tournamentsOnly} onChanged={() => void reload()} onClose={() => setOpen(null)} />}
       {openSponsor && <SponsorWindow key={openSponsor.id} slug={slug} sponsor={openSponsor} targets={data.targets} tournamentsOnly={tournamentsOnly} deals={data.sponsorDeals?.[openSponsor.id] ?? []} onChanged={() => void reload()} onClose={() => setOpen(null)} />}

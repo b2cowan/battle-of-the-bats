@@ -8,6 +8,7 @@
  */
 import type { SponsorPlaceKind } from './club-sponsorships';
 import { money } from './online-payment-words';
+import { pluralize } from './utils';
 
 export const SPONSORSHIPS_WORDS = {
   place: 'Sponsorships',
@@ -141,6 +142,10 @@ export const SPONSORSHIPS_WORDS = {
     lastDayWas: (day: string) => `Last day was ${day}`,
     shownNowhere: 'Not showing anywhere yet', // /marketing 2026-11-22
     homeCount: (n: number) => `Showing ${n} of 20 places on your home page.`,
+    // Stage 5 (5B): the one quiet counting line under homeCount. DRAFT until /marketing reads it.
+    countingStarts: 'Counting starts with the next visit to your site.',
+    countingSince: (day: string, clicks: number, thisYear: boolean) =>
+      `Counting started ${day}. ${clicks === 0 ? 'No clicks yet' : `${pluralize(clicks, 'click')} so far`}${thisYear ? ' this fiscal year' : ''}.`,
     empty: 'No sponsors yet. A business you add here shows where you choose, until its last day.', // DRAFT
     noMatch: 'No sponsor matches that search.', // DRAFT
     atCap: 'Your list holds 100 sponsors. Remove one to add another.', // DRAFT

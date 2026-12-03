@@ -24,6 +24,7 @@ import HelpDrawerProvider from '@/components/help/HelpDrawerProvider';
 import PlanPanelHost from '@/components/billing/PlanPanelHost';
 import { AdminKitProvider } from '@/components/admin/AdminKitProvider';
 import CoachThemeColor from '@/components/coaches/CoachThemeColor';
+import ClubStaffBrowserMark from '@/components/admin/ClubStaffBrowserMark';
 import TermsAcceptGate from '@/components/legal/TermsAcceptGate';
 import { adminKitAttr } from '@/lib/admin-kit-marker';
 import { orgForBrowser } from '@/lib/org-for-browser';
@@ -178,6 +179,8 @@ export default async function AdminLayout({
     <AdminKitProvider on>
       <div style={{ display: 'contents' }} {...adminKitAttr}>
         <CoachThemeColor />
+        {/* This browser runs the club: its public pages here add nothing to the sponsors' counts (Club Website Stage 5, S4). */}
+        <ClubStaffBrowserMark orgSlug={orgSlug} />
         {/* The sign-in screen (GST/HST Stage 6 step 6.3) replaces the shell for someone who still needs to agree to the Terms. */}
         <TermsAcceptGate user={authCtx.user}>{shell}</TermsAcceptGate>
       </div>

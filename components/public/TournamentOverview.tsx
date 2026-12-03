@@ -76,7 +76,7 @@ export default function TournamentOverview({
 }: {
   orgSlug: string;
   tournamentSlug: string;
-  tournament: Pick<Tournament, 'name'>;
+  tournament: Pick<Tournament, 'id' | 'name'>;
   isPreview: boolean;
   moment: TournamentMoment;
   /** The club's today, YYYY-MM-DD. */
@@ -205,7 +205,7 @@ export default function TournamentOverview({
       </div>
       {/* The sponsors (§7a ruling 5): the page's last thing, full width under both columns on a computer, after the side
           column on a phone, in every moment. The club home's own strip; absent when nothing is showing. */}
-      <ClubSponsorStrip sponsors={sponsors} />
+      <ClubSponsorStrip sponsors={sponsors} count={isPreview ? undefined : { org: orgSlug, surface: 'tournament', target: tournament.id }} />
     </PublicPage>
   );
 }

@@ -9,6 +9,7 @@ import { useOrg } from '@/lib/org-context';
 import { jsonInit, moneyFetch, refusalText } from '@/lib/money-fetch';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
 import type { ClubSponsor, PackageTaken, PlaceTargets, SponsorshipPackage, SponsorshipSettings } from '@/lib/club-sponsorships';
+import type { CountingLine } from '@/lib/club-sponsor-counting';
 
 export type { PlaceTargets } from '@/lib/club-sponsorships';
 
@@ -25,6 +26,8 @@ export interface SponsorshipsRead {
   targets: PlaceTargets;
   formQuestions: number;
   changesInvoice: boolean;
+  /** Stage 5 (5B): the Sponsors tab's counting line; null when it could not be read (the line is then absent). */
+  counting: CountingLine | null;
   today: string;
 }
 
@@ -32,7 +35,10 @@ export const sponsorshipsApi = (slug: string, path = '') => `/api/admin/sponsors
 
 /** The sponsor list alone: what the Sponsors list and its window read. The club's tab gets it inside the place's whole read;
  *  a tournament-only organization's Sponsors page (Public tournament pages Part 3) reads only this (`/sponsors`). */
-export type SponsorListRead = Pick<SponsorshipsRead, 'sponsors' | 'targets' | 'today'> & { sponsorDeals?: SponsorshipsRead['sponsorDeals'] };
+export type SponsorListRead = Pick<SponsorshipsRead, 'sponsors' | 'targets' | 'today'> & {
+  sponsorDeals?: SponsorshipsRead['sponsorDeals'];
+  counting?: SponsorshipsRead['counting'];
+};
 
 function useSponsorRead<T>(path: string) {
   const { currentOrg } = useOrg();

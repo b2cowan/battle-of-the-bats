@@ -178,7 +178,7 @@ export default async function PublicSchedulePage({
       )}
 
       {activeDivision && (
-        <ClubSponsoredBy sponsors={sponsoredBy}
+        <ClubSponsoredBy sponsors={sponsoredBy} count={{ org: org.slug, surface: 'division', target: activeDivision.id }}
           label={divisions.length > 1 ? SPONSORSHIPS_WORDS.sponsoredBy : SPONSORSHIPS_WORDS.sponsoredByNamed(activeDivision.name)} />
       )}
 

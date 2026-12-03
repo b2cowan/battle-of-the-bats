@@ -109,7 +109,7 @@ export default async function PublicStandingsPage({
       )}
 
       {active && (
-        <ClubSponsoredBy sponsors={sponsoredBy}
+        <ClubSponsoredBy sponsors={sponsoredBy} count={{ org: org.slug, surface: 'division', target: active.id }}
           label={kept.length > 1 ? SPONSORSHIPS_WORDS.sponsoredBy : SPONSORSHIPS_WORDS.sponsoredByNamed(active.name)} />
       )}
 

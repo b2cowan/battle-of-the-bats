@@ -20,7 +20,8 @@
  * Terms, frozen 2026-11-27 in Club Website Stage 3 Session 3A2 as 2027-01-11 and renamed to its promote day, 2026-12-01: zero
  * days, owner 2026-11-30; once production serves it, never rename it again), 2026-12-02 (a club's own words: a post that
  * names a player is warned, never refused, and our promises cover only what our own logic writes; joined by the event page's
- * taken-off sentences, migration 586; owner-approved 2026-12-02, no notice email). Each later version
+ * taken-off sentences, migration 586; owner-approved 2026-12-02, no notice email; its Privacy Policy re-frozen 2026-12-03 with
+ * the sponsor counts sentence, Club Website Stage 5 — owner: one release, one version). Each later version
  * was a minor change: the version in force moved, `oldestAccepted` stayed 2026-11-22, nobody
  * accepts the Terms or the Privacy Policy again (a connected club is asked to agree to a new Payments Terms version).
  *
@@ -111,7 +112,9 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-11-24', sha256: '4799eb1df81bf71c26aad6416161c39b4ef106de800a118da6f045df1457f3d5' },
       { version: '2026-11-28', sha256: '6953b37f794439f3e97f54a030fb83326ef5fa006132c2b7ac63d0669f77b379' },
       { version: '2026-12-01', sha256: '80f60e9fe9681ccfb532fcdc8bee2188bf670e4479dcfc9f80f123132adc3467' }, // the club photos and club events version, dated its promote day (zero days, owner 2026-11-30)
-      { version: '2026-12-02', sha256: 'd23b7f4481e9170c2d92cee04025bf27036045b16975d9660c631125b8844856' }, // the club's own words + event take-offs (see terms)
+      // the club's own words + event take-offs (see terms), joined by the sponsor counts sentence (Club Website Stage 5, 5B;
+      // owner 2026-12-03 "fold into the Dec 2 version": one release, one version; re-frozen while production had not served it)
+      { version: '2026-12-02', sha256: '170205f47a972a7367df6d343d99dc66e254f515e46cbe52e58ae2f5d11f26f3' },
     ],
     oldestAccepted: '2026-11-22',
   },

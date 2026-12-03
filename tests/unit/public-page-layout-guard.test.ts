@@ -345,7 +345,7 @@ describe('Public page layout standard, club round — every club public page is 
     const home = readCode('components/public/ClubSiteHome.tsx');
     const column = between(home, '<PublicPage frame="club">', '</PublicPage>');
     assert.ok(home.indexOf('styles.bannerStrip') < home.indexOf('<PublicPage frame="club">'), 'the banner strip stays above the column, full-bleed (10-20)');
-    assert.match(column, /<ClubSponsorStrip sponsors=\{p\.sponsors\} \/>\s*$/, 'the sponsors stay last on the home, inside the column\'s width (10-23)');
+    assert.match(column, /<ClubSponsorStrip sponsors=\{p\.sponsors\} count=\{p\.count\} \/>\s*$/, 'the sponsors stay last on the home, inside the column\'s width (10-23)');
     assert.match(column, /className=\{`\$\{parts\.cols\} \$\{styles\.withAbout\}`\}/, 'the home splits on the shared rule');
     const team = readCode(`${CLUB}/teams/[teamSlug]/page.tsx`);
     assert.match(team, /schedule: teamScheduleShows\(publicSchedule\)/, 'the schedule part is decided from what renders, never from the view existing');

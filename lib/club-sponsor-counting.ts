@@ -18,6 +18,16 @@ export type SponsorCountSurface = 'home' | 'about' | 'division' | 'tournament';
 export const SPONSOR_COUNT_KINDS: readonly SponsorCountKind[] = ['open', 'seen', 'click'];
 export const SPONSOR_COUNT_SURFACES: readonly SponsorCountSurface[] = ['home', 'about', 'division', 'tournament'];
 
+/** The Sponsors tab's one quiet line (5B): when counting began for the club, and the clicks in its current fiscal year. */
+export interface CountingLine {
+  /** The Toronto day the club's first note was counted; null before then ("Counting starts with the next visit"). */
+  beganOn: string | null;
+  /** Clicks counted in the club's current fiscal year, across every sponsor and page. */
+  clicks: number;
+  /** Counting began before the current fiscal year, so the line says the clicks are this fiscal year's. */
+  beganBeforeYear: boolean;
+}
+
 /** Where the page sends its note. Under /api/public, which a club's own web address passes through (lib/club-host). */
 export const SPONSOR_COUNT_PATH = '/api/public/sponsor-count';
 
@@ -36,7 +46,9 @@ export interface SponsorNote {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
+// Every address a club can save (lib/slug.ts SLUG_PATTERN — copied, since this file imports nothing), held to a length a
+// note can carry. Stricter than the saved rule would quietly never count a club whose address ends in a hyphen (/review 5B).
+const SLUG = /^[a-z0-9-]{1,100}$/;
 
 /** A page's surface has a target exactly when it is a division's line or a tournament's strip. */
 export const surfaceHasTarget = (s: SponsorCountSurface): boolean => s === 'division' || s === 'tournament';
@@ -72,18 +84,36 @@ export function parseSponsorNote(raw: string): SponsorNote | null {
   return { org, surface, target, kind, sponsor };
 }
 
+/** The page a sender counts for: the club, the surface and its target. A sponsor component without one sends nothing. */
+export type SponsorCountPage = Pick<SponsorNote, 'org' | 'surface' | 'target'>;
+
+/** One page's key: a page load is a new key, so a client navigation between two divisions counts both. */
+export const sponsorPageKey = (p: SponsorCountPage): string => `${p.org}|${p.surface}|${p.target ?? ''}`;
+
 /**
- * "Seen" once per page load (S2): a gate the sender makes when it mounts, open for the first call only. Per mount, never
- * a module-wide memory: moving to another page inside the site is another page load and is seen again.
+ * Once per page load (S2), for the page open and for "seen": a gate the sender keeps in a ref for its whole mount, open
+ * once for each page it is shown on in turn. It survives React's strict-mode second effect (the same key is closed) and
+ * a client navigation that keeps the component mounted (another division is another key; /review 5A carry-forward).
+ * Per mount, never a module-wide memory: going to another page and back is another load and counts again.
  */
-export function oncePerLoad(): () => boolean {
-  let open = true;
-  return () => {
-    if (!open) return false;
-    open = false;
+export function oncePerPage(): (key: string) => boolean {
+  let last: string | null = null;
+  return (key: string) => {
+    if (key === last) return false;
+    last = key;
     return true;
   };
 }
+
+/**
+ * THE CLUB'S OWN BROWSER (S4; owner ruling 2026-12-03, Session 5B ask: "mark the admin's browser"). A public page cannot
+ * know who is looking, and the counting route never reads the sign-in, so the club's admin marks the browser it is opened
+ * in (`ClubStaffBrowserMark`, mounted by the admin layout) and that club's public pages on that browser send nothing. A
+ * mark in the browser's own storage, never a cookie: it is never sent anywhere, and it says only "this browser runs this
+ * club". Known limits, said in the help: a club's own web address is another site the mark does not reach, and the mark
+ * stays after signing out.
+ */
+export const clubStaffMarkKey = (orgSlug: string): string => `flhq.clubStaff.${orgSlug}`;
 
 /** Browser types that are a robot, a link preview, a monitor or a script — never a family opening a page. */
 const ROBOT = new RegExp([

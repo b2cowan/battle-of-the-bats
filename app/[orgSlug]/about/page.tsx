@@ -106,7 +106,7 @@ export default async function ClubAboutPage({ params }: { params: Promise<{ orgS
       )}
 
       {/* Sponsors (Stage 4d): last, after what families came for. Only those showing today; none opens this page by itself. */}
-      <ClubSponsorList sponsors={sponsors} />
+      <ClubSponsorList sponsors={sponsors} count={{ org: org.slug, surface: 'about', target: null }} />
 
       {!clubAboutPageShows(content) && contactEmail && <ClubContactLine email={contactEmail} />}
     </PublicPage>

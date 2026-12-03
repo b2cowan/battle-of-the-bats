@@ -99,7 +99,8 @@ export default async function HomePage({ params }: { params: Promise<{ orgSlug: 
   // Read and shaped by the one loader the editor's preview shares (lib/club-home-data.ts); ClubSiteHome draws, in the
   // ruled order, with every empty program absent.
   if (org && hasModuleEntitlement(org, 'module_public_site')) {
-    return <ClubSiteHome {...await loadClubHome(org, orgSlug, { ownHost: href('/') === '/' })} />;
+    // Counted (Club Website Stage 5): the public home only; the editor's preview shares the loader and passes no `count`.
+    return <ClubSiteHome {...await loadClubHome(org, orgSlug, { ownHost: href('/') === '/' })} count={{ org: org.slug, surface: 'home', target: null }} />;
   }
 
   // F1/F3: the hero Follow button shows only when the org passes the SAME eligibility gate a

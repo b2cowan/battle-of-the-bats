@@ -110,6 +110,12 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
   until 90 days after it is resolved, with no end date while open; its latest technical trace and context are cleared 30
   days after the error was last seen by migration 555 (2026-11-27; apply state in `MANUAL_PROD_STEPS.json`). Said in
   Privacy Policy version 2026-11-28.
+- **Sponsor counts** (Club Website Stage 5, migration 591, built on dev 2026-12-03; apply state in `MANUAL_PROD_STEPS.json`):
+  a daily tally per sponsor, page and kind (open, seen, click) with no visitor data; the page's note is sent without cookies
+  or a referrer and the counting route reads no cookie or address. A browser that has opened a club's admin carries a
+  local-storage flag (`flhq.clubStaff.<slug>`), never sent, so its visits to that club's public pages send nothing. Kept
+  with the sponsor and deleted with it or the organization. Said in Privacy Policy version 2026-12-02 §4, §5, §9 (re-frozen
+  2026-12-03). Topic: `SPONSOR_VISIT_COUNTING.md`.
 - **Sign-up form clean-up is running on production** (`club_form_files_sweep` last ran `ok` 2026-11-25): health answers
   and file answers removed 90 days after the season is finished or 120 days after its last day (a reopened season waits);
   never-attached uploads older than 12 hours removed. Said in Privacy Policy §9 and Data Terms §11, version 2026-11-28.

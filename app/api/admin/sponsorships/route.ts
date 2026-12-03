@@ -10,6 +10,7 @@ import { loadFiscalSetting } from '@/lib/club-fiscal-year-server';
 import { fiscalYearOf } from '@/lib/club-fiscal-year';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
 import { tournamentToday } from '@/lib/timezone';
+import { readCountingLine } from '@/lib/club-sponsor-counting-server';
 
 /**
  * THE SPONSORSHIPS PLACE'S ONE READ (Board Ready Stage 6, Parts 1 and 2): the packages with what has taken them, the
@@ -25,12 +26,15 @@ export const GET = withObservability(async (req: Request) => {
   const gate = await requireSponsorships(req);
   if ('failure' in gate) return gate.failure;
   const orgId = gate.ctx.org.id;
-  const [packages, sponsors, settings, targets, formQuestions, deals, fiscal] = await Promise.all([
-    readPackages(orgId), readSponsors(orgId), readSettings(orgId), readPlaceTargets(orgId), sponsorshipFormQuestionCount(orgId), readDeals(orgId),
-    loadFiscalSetting(orgId),
-  ]);
   const today = tournamentToday(new Date());
-  const live = holdingDeals(deals, today, fiscalYearOf(today, fiscal));
+  // The fiscal year is read once and handed to the counting line inside the same wait (Stage 5, 5B: the Sponsors tab's one
+  // quiet line — when counting began, and this fiscal year's clicks).
+  const fiscalYear = loadFiscalSetting(orgId).then(f => fiscalYearOf(today, f));
+  const [packages, sponsors, settings, targets, formQuestions, deals, year, counting] = await Promise.all([
+    readPackages(orgId), readSponsors(orgId), readSettings(orgId), readPlaceTargets(orgId), sponsorshipFormQuestionCount(orgId), readDeals(orgId),
+    fiscalYear, fiscalYear.then(y => readCountingLine(orgId, y)),
+  ]);
+  const live = holdingDeals(deals, today, year);
   // Each deal behind a sponsor: its package and invoice number (the window's "From the deal · Division sponsor, invoice 2027-014").
   // A withdrawn deal is listed too (marked): it shows nowhere, but it still keeps the business from being removed.
   const sponsorDeals: Record<string, { id: string; packageName: string; invoice: string | null; withdrawn: boolean }[]> = {};
@@ -50,6 +54,7 @@ export const GET = withObservability(async (req: Request) => {
     targets,
     formQuestions,
     changesInvoice: gate.changesInvoice,
+    counting,
     today,
   });
 }, { route: '/api/admin/sponsorships' });

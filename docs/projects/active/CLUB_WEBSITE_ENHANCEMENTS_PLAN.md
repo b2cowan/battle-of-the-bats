@@ -418,6 +418,13 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 
 ## 7. Owner calls open
 
+- [x] **Stage 5 Session 5B asks, RULED 2026-12-03 (both as recommended).** (1) **Where the privacy sentence goes:** folded into
+  the not-yet-served privacy version 2026-12-02 (provisional; the release dates it its promote day), re-frozen with the sponsor
+  counts sentence — one release, one version (owner 2026-11-30). (2) **How "a signed-in admin's page sends nothing" (S4) is
+  known:** the club's admin MARKS the browser it is opened in (browser storage, never a cookie, never sent); that club's public
+  pages in a marked browser send nothing. Known limits, said in the help: the mark stays after signing out, and a club's own web
+  address is another site it does not reach. *(Said out loud: the build prompt's "the `siteEdit` pattern" does not tell a public
+  page who is looking — it only marks rows for the editor's preview; no public club page reads the sign-in.)*
 - [x] **Stage 5 asks S1–S18, RULED 2026-12-03 ("Stage 5 asks: all as recommended", every ask option A).** Build prompt written:
   [CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md) (5A database and counting route, 5B the page sends,
   privacy sentence and one admin line = Pass 1 ends, 5C the Report tab and one-page report, 5D event line and logo fallback);
@@ -3183,6 +3190,35 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   `target_id` has no foreign key, so a deleted division or tournament leaves rows the report must handle as unnamed (or
   drop). Accepted as known: any site can send a note (counts are not audited), Opera Mini and agents without "Mozilla/"
   are not counted. **Not done:** no page sends (5B), no commit (owner's word).
+
+- 2026-12-03 — **Stage 5 Session 5B built: the page sends, the privacy sentence, the quiet admin line (Pass 1 ends here).**
+  Two asks ruled as recommended (§7 "Session 5B asks"): the privacy sentence FOLDED into the unserved 2026-12-02 version, and
+  a signed-in admin's own visits left out by MARKING THE BROWSER. **Said out loud, code over prompt:** the prompt's "`siteEdit`
+  pattern" tells a public page nothing about who is looking (it only marks rows for the editor's preview); no public club page
+  reads the sign-in. **Built:** `components/public/SponsorCountSender.tsx` (a client leaf inside the three shipped sponsor
+  components, which stay server-rendered; open once per page load, "seen" by an IntersectionObserver, a click on
+  `a[data-sponsor]`; both gates in refs keyed by the page; sent with `credentials: 'omit'`, no referrer, `keepalive`, failure
+  swallowed, no beacon); four places pass `count` (home via `ClubSiteHome`, About, a division's line on schedule and standings,
+  a tournament's Overview strip unless `isPreview`); the editor's preview passes none; `components/admin/ClubStaffBrowserMark.tsx`
+  (mounted by the club admin layout, writes `flhq.clubStaff.<slug>` in localStorage; the sender returns before anything in a
+  marked browser). The link is unchanged except `data-sponsor`. Sponsors tab foot line: "Counting started {date}. {n} clicks
+  so far[ this fiscal year]." / "No clicks yet" / "Counting starts with the next visit to your site." (`/marketing` confirmed),
+  read by `lib/club-sponsor-counting-server.ts` inside the Sponsorships read (a failed read = no line, never a failed tab).
+  Privacy 2026-12-02 re-frozen (new sha256): §4 "Sponsor counts" bullet and the browser-storage note, §5 and §9 sponsor
+  sentences (`/legal` OK, its storage words applied; `/marketing` words: "page opens, coming into view, clicks"). Stale
+  `ClubSponsoredBy` comment fixed. Guard: `tests/unit/club-sponsor-counting-pages-guard.test.ts`. **`/simplify`** applied (the
+  counting read joins the tab's other reads; no beacon fallback; the fiscal-year flag on the server). **`/review`** (high-risk,
+  four lenses) applied: a failed counting read no longer fails the tab; the note takes every saveable club address (one ending
+  in a hyphen was never counted); "seen" gated like "open" so a router that keeps hidden pages (Activity) cannot re-send it.
+  **Carried to 5C:** the click total and the report's totals as ONE database sum (today the line pages every click row of the
+  year; a row can be read twice mid-read); the 5C footnote must say counts can be raised as well as lowered (anyone can send a
+  note; owner ruled no ceiling); the 5A route's size cap trusts the declared length (a chunked body is read whole; the
+  platform's limit bounds it). **Known, accepted:** the browser mark does not reach a club's own web address, stays after
+  sign-out, and restarts after a club renames its address; a demo club's pages count like any. **Not done:** `check:layout` on
+  the Sponsors tab (the club-owner fixture login is expired; refreshing it signs every session out — owner's OK); dev server
+  restart before browser testing; the walk; no commit (owner's word). **Promote:** mig 591 to production BEFORE the promote,
+  in the same release as the 2026-12-02 version (renamed to the promote day); confirm production has not served 2026-12-02
+  first; counting begins with the first visit after it.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

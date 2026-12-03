@@ -6,6 +6,7 @@ import { ClubSponsorStrip } from './ClubSponsors';
 import { siteEdit } from '@/lib/site-edit-marks';
 import { orgLinks } from '@/lib/org-links';
 import type { PublicSponsor } from '@/lib/club-sponsorships';
+import type { SponsorCountPage } from '@/lib/club-sponsor-counting';
 import kit from './ClubKit.module.css';
 import parts from './PublicParts.module.css';
 import PublicPage from './PublicPage';
@@ -94,6 +95,8 @@ export interface ClubSiteHomeProps {
   aboutPageHref: string | null;
   /** The sponsors a family may see now (Stage 4d): the strip at the foot of the home, absent when there are none. */
   sponsors: PublicSponsor[];
+  /** The page the strip counts for (Stage 5, 5B): set by the public home only, never by the editor's preview. */
+  count?: SponsorCountPage;
   showFollow: boolean;
   /** The club's order and show/hide (Stage 4c-1) and what its plan carries. */
   sectionPrefs: SectionPrefs;
@@ -253,7 +256,7 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
         {/* The sponsors (Stage 4d): the last thing on the home, above the footer, in the column's width — not a section (no
             order, no hide switch) and not the shared frame's, so no other club page carries it. Absent when there is
             nothing to show. */}
-        <ClubSponsorStrip sponsors={p.sponsors} />
+        <ClubSponsorStrip sponsors={p.sponsors} count={p.count} />
       </PublicPage>
     </div>
   );

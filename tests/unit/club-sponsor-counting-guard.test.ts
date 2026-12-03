@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import {
-  isRobotAgent, oncePerLoad, parseSponsorNote, sponsorNoteBody, SPONSOR_COUNT_KINDS, SPONSOR_NOTE_MAX_CHARS,
+  isRobotAgent, oncePerPage, parseSponsorNote, sponsorNoteBody, sponsorPageKey, SPONSOR_COUNT_KINDS, SPONSOR_NOTE_MAX_CHARS,
   type SponsorNote,
 } from '../../lib/club-sponsor-counting.ts';
 import { readCode, readSource, valueReachableFrom } from './_source-code.ts';
@@ -180,18 +180,33 @@ describe('the note', () => {
     ];
     for (const b of bad) assert.equal(parseSponsorNote(b), null, b.slice(0, 80));
   });
+  it('takes every address a club can save, even one ending in a hyphen (/review 5B)', () => {
+    for (const org of ['club-', '-club', 'a', 'x'.repeat(100)]) {
+      assert.equal(parseSponsorNote(JSON.stringify({ org, surface: 'home', kind: 'open' }))?.org, org, org);
+    }
+    assert.equal(parseSponsorNote(JSON.stringify({ org: 'x'.repeat(101), surface: 'home', kind: 'open' })), null);
+  });
   it('ignores a field it does not know, and keeps none of it', () => {
     assert.deepEqual(parseSponsorNote(JSON.stringify({ org: ORG, surface: 'home', kind: 'open', ip: '1.2.3.4' })),
       { org: ORG, surface: 'home', target: null, kind: 'open', sponsor: null });
   });
 });
 
-describe('"seen" once per page load', () => {
-  it('opens for the first call only, per mount', () => {
-    const a = oncePerLoad();
-    assert.deepEqual([a(), a(), a()], [true, false, false]);
-    const b = oncePerLoad();
-    assert.equal(b(), true, 'another page load is seen again');
+describe('an open and "seen" once per page load', () => {
+  const home = sponsorPageKey({ org: 'lakeshore-lynx', surface: 'home', target: null });
+  const divA = sponsorPageKey({ org: 'lakeshore-lynx', surface: 'division', target: '0b1c2d3e-4f50-4617-8899-aabbccddeeff' });
+  const divB = sponsorPageKey({ org: 'lakeshore-lynx', surface: 'division', target: '11111111-2222-4333-8444-555555555555' });
+  it('opens once for a page, however often the effect runs (strict mode runs it twice)', () => {
+    const gate = oncePerPage();
+    assert.deepEqual([gate(home), gate(home), gate(home)], [true, false, false]);
+  });
+  it('a client navigation to another division is another page load', () => {
+    const gate = oncePerPage();
+    assert.deepEqual([gate(divA), gate(divA), gate(divB), gate(divA)], [true, false, true, true]);
+  });
+  it('a new mount is a new page load', () => {
+    const a = oncePerPage(); a(home);
+    assert.equal(oncePerPage()(home), true);
   });
 });
 
