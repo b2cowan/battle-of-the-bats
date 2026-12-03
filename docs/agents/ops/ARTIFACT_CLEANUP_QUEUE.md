@@ -12,11 +12,6 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 ## Queue
 
-- 2026-08-09 [Marketing pages — availability & hierarchy review](https://claude.ai/artifact/PJnauhkZtjxavyt6eEtkR8)
-- 2026-08-09 [Phase 2 — Field Picking Mockups](https://claude.ai/artifact/QgfAP1Tq83kVjH8p4u4Rsp)
-- 2026-08-10 [Demo doors on the marketing pages — proposal](https://claude.ai/artifact/6c71ekBgcWuTHyCrWsqerV)
-- 2026-08-10 [Phase 3 — Matching typed locations to real fields](https://claude.ai/artifact/HqAWwBUN6qqCu2q1NaF96p)
-- 2026-08-10 [Money navigation — 3 options](https://claude.ai/artifact/19Y8ZxxD8zie4JBPw8q5aV)
 - 2026-08-11 [Coach Overview Header — Design Review](https://claude.ai/artifact/6qqKxQ5a2YLmV6uPQuqWGE)
 - 2026-08-11 [Money tab bar — fix options](https://claude.ai/artifact/87eQ2kETfM6aMPZ9tfeYWt)
 - 2026-08-11 [Money Overview — One-Screen Redesign](https://claude.ai/artifact/JcqcAgeJR6gsAWWhGMTi8o)
