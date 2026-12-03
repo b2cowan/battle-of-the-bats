@@ -389,7 +389,7 @@ a figure Amplify itself reports.
 signed-in crawl 37 + 97 + 35 screens, 0 failures; the V6 list all PASS, share images **byte-identical** to the
 uncorrected staging build (job 432), the rules PDF carries the sharp-converted logo, the Excel template opens, the
 calendar feed answers `text/calendar`. Compute logs 23:18–23:22 UTC: 0 `Cannot find module`, 0 `Could not find the
-module`, 0 `sharp`, 0 `heic`, 0 `ERROR` (the full hour is re-checked at 00:18 UTC).
+module`, 0 `sharp`, 0 `heic`, 0 `ERROR` , and the same five at 0 for the full hour 23:18–00:17 UTC.
 
 **Local §5 ladder on that build (`next start` :3100, dev env):**
 
