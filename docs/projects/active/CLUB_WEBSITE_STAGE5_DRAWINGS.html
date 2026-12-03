@@ -1,0 +1,1055 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Club Sponsors, Stage 5</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+
+
+/* Layout: sticky numbered tabs, one decision per tab; true-size product frames on a neutral desk, today's capture beside the drawing. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb; --pg-warn:#9a3412;
+  /* product frames keep the product's own light colours in both page themes */
+  --card:#fff; --paper:#F8F4ED; --ink:#241E15; --sec:#4A4235; --ter:#615A54; --olive:#57651E; --olive-soft:#E6EBCF;
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --warn:#835006; --bad:#9B2C1F; --lime:#D9F99D; --onlime:#0f1123;
+  --cg:#F6F5F2; --cc:#fff; --ct:#1F1B16; --cd:#6F675B; --cl:#E4E0D8; --club:#1F5E6B; --gold:#C9A227; --onclub:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:2040px;margin:0 auto;padding-block:0 48px}
+header{padding-block:18px 8px}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--pg-soft);max-width:80ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px Inter,sans-serif;padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px Inter,sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+h2{font-size:17px;margin:0 0 6px;text-wrap:balance}
+h3.sub{font-size:14px;margin:22px 0 8px;text-wrap:balance}
+.say{max-width:80ch;margin:0 0 12px}
+.say.soft{color:var(--pg-soft)}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:18px}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin:0 0 6px}
+.cap .tag{font:700 10px 'IBM Plex Mono',monospace;border-radius:4px;padding:1px 5px;margin-left:6px;border:1px solid currentColor;cursor:pointer;background:none;color:inherit;text-transform:uppercase;letter-spacing:.05em}
+.cap .tag.new{color:#1f7a3a}.cap .tag.chg{color:#9a5b00}.cap .tag.same{color:var(--pg-soft)}.cap .tag.code{color:#6b3fb5}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+.shot{display:block;max-width:none;border-radius:6px}
+.shotbox{max-height:820px;overflow:auto;border-radius:6px;background:#fff}
+.note{max-width:80ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note.warn{border-left-color:var(--pg-warn)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+table.facts{border-collapse:collapse;max-width:1100px;width:100%;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;font-size:13px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:7px 10px;border-top:1px solid var(--pg-line)}
+table.facts th{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--pg-soft);border-top:0}
+.tblwrap{overflow-x:auto;max-width:100%;margin-bottom:14px}
+code{font:500 12px 'IBM Plex Mono',monospace}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--pg-acc);outline-offset:1px}
+
+/* ── product: phones ── */
+.phone{width:402px;height:844px;border-radius:24px;border:6px solid #20242b;overflow:hidden;background:var(--cg);display:flex;flex-direction:column;position:relative}
+.phone.short{height:auto;max-height:844px}
+.phone .scr{flex:1;overflow-y:auto}
+
+/* ── product: the public club site (Kestrel Bay, teal and gold, Classic type) ── */
+.pub{width:1280px;background:var(--cg);color:var(--ct);font:15px/1.45 Inter,sans-serif}
+.phone .pub{width:100%}
+.ph-head{background:var(--club);color:var(--onclub);border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:28px;padding:14px 32px}
+.ph-head .lg{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;flex:0 0 auto}
+.ph-head .lg i{width:14px;height:14px;border:2px solid #fff;transform:rotate(45deg);display:block}
+.ph-head b{display:block;font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.ph-head small{display:block;font-size:11.5px;font-weight:600;opacity:.95}
+.ph-head nav{display:flex;gap:22px;font-weight:600}
+.ph-head nav span.on{border-bottom:2px solid var(--onclub);padding-bottom:4px}
+.ph-head .si{margin-left:auto;font-weight:650}
+.phone .ph-head{padding:12px 16px;gap:10px}
+.phone .ph-head nav{display:none}
+.phone .ph-head b{font-size:19px}
+.ptabs{display:none}
+.phone .ptabs{display:flex;gap:18px;background:var(--cc);border-bottom:1px solid var(--cl);padding:0 16px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.phone .ptabs span{padding:12px 0 10px}
+.phone .ptabs span.on{border-bottom:3px solid var(--club)}
+.pbody{max-width:1120px;margin:0 auto;padding:20px 32px 28px}
+.phone .pbody{padding:16px}
+.pcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.ph2{font:700 16px Inter,sans-serif;margin:18px 0 10px}
+.tname{display:flex;align-items:center;gap:10px;font:700 26px/1.15 'Barlow Condensed',sans-serif;margin:6px 0 2px}
+.tname i{width:10px;height:10px;border-radius:50%;background:var(--club)}
+.tsub{color:var(--cd);font-size:14px;margin:0 0 6px}
+.prow{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:12px 16px;border-top:1px solid var(--cl);font-size:14px}
+.prow:first-child{border-top:0}
+.prow small{display:block;color:var(--cd);font-size:12.5px}
+.foot{background:var(--club);color:#fff;padding:20px 32px 16px;border-top:3px solid var(--gold);font-size:13px}
+.phone .foot{padding:18px 16px}
+.foot b{font:700 19px 'Barlow Condensed',sans-serif;display:block}
+.foot .mail{font-weight:650;text-decoration:underline;font-size:15px}
+.foot hr{border:0;border-top:1px solid rgba(255,255,255,.35);margin:14px 0 10px}
+.tphoto{position:relative;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.tphoto .cred{font-size:12.5px;color:var(--cd);margin:4px 0 0}
+.ask-link{color:var(--club);text-decoration:underline;font-weight:600}
+
+/* photos are drawn, never real: a scene of a diamond and people as shapes */
+.pic{display:block;width:100%;height:auto;background:#8fb2c9}
+
+/* ── product: the club admin (light, paper ground) ── */
+.adm{display:grid;grid-template-columns:240px 1fr;width:1280px;background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif;min-height:640px}
+.side{background:var(--card);border-right:1px solid var(--line);padding:14px 0;font-size:14.5px}
+.side .brand{display:flex;gap:8px;align-items:center;padding:0 18px 12px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:13.5px;line-height:1.2}
+.side .brand i{width:26px;height:26px;border-radius:50%;background:var(--club);flex:0 0 auto}
+.side .grp{font:700 11.5px 'Barlow Condensed',sans-serif;letter-spacing:.09em;color:var(--ter);padding:16px 20px 6px;text-transform:uppercase}
+.side .it{display:flex;justify-content:space-between;align-items:center;padding:7px 20px;color:var(--sec)}
+.side .it.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.side .ct{font:650 11px Inter,sans-serif;background:var(--olive-soft);color:var(--olive);border-radius:999px;padding:1px 8px}
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:12px 32px;border-bottom:1px solid var(--line);background:var(--card);font:700 17px Inter,sans-serif;color:var(--ink)}
+.ab{padding:20px 32px 28px;max-width:1000px}
+.lede{color:var(--ter);margin:0 0 14px;max-width:70ch}
+.btn{font:650 14px/1.25 Inter,sans-serif;padding:.45rem .9rem;border-radius:6px;min-height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.btn.quiet{border-color:transparent;background:none;color:var(--olive);padding-inline:.4rem}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.phone .btn{min-height:44px}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bh b{font:700 16px Inter,sans-serif;color:var(--ink)}
+.bh small{display:block;color:var(--ter);font-size:13px;font-weight:400}
+.band{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--paper);padding:7px 14px;border-top:1px solid var(--line);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec)}
+.band span:last-child{font:500 12.5px Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--ter)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px}
+.th{width:96px;position:relative}
+.th svg{display:block;width:96px;height:72px;border-radius:5px}
+.th small{display:block;font-size:11.5px;color:var(--ter);line-height:1.3;margin-top:2px}
+.th .sel{position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:3px;background:rgba(255,255,255,.9);border:1.5px solid rgba(36,30,21,.55)}
+.th .sel.on{background:var(--lime);border-color:var(--onlime)}
+.state{display:flex;gap:8px;align-items:flex-start;padding:8px 14px;border-top:1px solid var(--line);font-size:13.5px}
+.state b{color:var(--ink);font-weight:650}
+.pill{display:inline-block;font:650 11.5px Inter,sans-serif;border-radius:999px;padding:1px 9px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.pill.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.pill.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.pill.off{color:var(--ter)}
+.callout{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;background:var(--card);padding:10px 14px;margin:0 0 12px;color:var(--ink)}
+.callout.ok{border-left-color:var(--olive)}
+.callout small{display:block;color:var(--ter)}
+
+/* ── product: the coaches portal (warm, grid paper) ── */
+.cp{background:var(--paper);background-image:linear-gradient(rgba(70,55,30,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(70,55,30,.05) 1px,transparent 1px);background-size:24px 24px;color:var(--sec);font:14px/1.45 Inter,sans-serif;min-height:100%}
+.cph{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.cph b{font:700 17px Inter,sans-serif;color:var(--ink);display:block}
+.cph small{font:500 11.5px 'IBM Plex Mono',monospace;color:var(--ter)}
+.cpb{padding:14px 16px}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.klabel{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ter);margin:16px 0 6px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.krow:first-child{border-top:0}
+.krow small{display:block;color:var(--ter);font-size:12.5px}
+.chev{color:var(--ter);font-weight:700}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);font:600 11px Inter,sans-serif;text-align:center;padding:8px 0 14px;color:var(--sec)}
+.tabbar span.on{color:var(--olive)}
+
+/* sheets and windows */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);max-height:92%;display:flex;flex-direction:column}
+.scrim{position:absolute;inset:0;background:rgba(20,16,10,.38)}
+.sh-h{padding:10px 16px 6px;text-align:center}
+.sh-h i{display:block;width:36px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 10px}
+.sh-h b{font:700 17px Inter,sans-serif;color:var(--ink)}
+.sh-b{padding:6px 16px 10px;overflow-y:auto}
+.sh-f{display:flex;gap:8px;padding:10px 16px 18px;border-top:1px solid var(--line)}
+.sh-f .btn{flex:1;justify-content:center}
+.win{width:560px;max-width:100%;background:var(--card);color:var(--sec);border:1px solid #CDD1BC;border-radius:12px;font:14px/1.5 Inter,sans-serif}
+.wh{padding:1.1rem 24px .4rem;font:700 17px/1.25 Inter,sans-serif;color:var(--ink)}
+.wb{padding:.5rem 24px 1rem}
+.wb p{margin:0 0 .65rem}
+.wf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem;padding:.85rem 24px;border-top:1px solid var(--line)}
+.fl{font:650 13.5px Inter,sans-serif;color:var(--ink);margin:12px 0 6px;display:block}
+.hint{font-size:12.5px;color:var(--ter);margin:4px 0 0}
+.ticks{border:1px solid var(--line);border-radius:8px;margin:0 0 .75rem;background:var(--card)}
+.ticks label{display:flex;gap:.65rem;align-items:flex-start;min-height:44px;padding:.6rem .75rem;border-top:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.ticks label:first-child{border-top:0}
+.ticks small{display:block;color:var(--ter);font-size:12.5px}
+input[type=checkbox]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;position:relative;cursor:pointer;border:1.5px solid rgba(36,30,21,.5);border-radius:3px;background:rgba(36,30,21,.05)}
+input[type=checkbox]:checked{background:var(--lime);border-color:var(--onlime)}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--onlime);border-width:0 2px 2px 0;transform:rotate(45deg)}
+input[type=radio]{appearance:none;width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;border:1.5px solid rgba(36,30,21,.5);border-radius:50%;background:#fff;cursor:pointer;position:relative}
+input[type=radio]:checked{border-color:var(--olive)}
+input[type=radio]:checked::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--olive)}
+.sel-in{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink);min-height:40px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset span{border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--sec);background:#fff}
+.chipset span.on{background:var(--olive-soft);border-color:var(--olive);color:var(--olive);font-weight:650}
+
+/* ── public forms (house league sign-up, tryout form) ── */
+.fcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.fhead{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cd);margin:0 0 10px}
+.fq{font-weight:650;color:var(--ct);margin:0 0 4px}
+.fhelp{font-size:13.5px;color:var(--cd);margin:0 0 10px}
+.radios{display:flex;flex-direction:column;gap:2px;margin:0 0 6px}
+.radios label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 2px;cursor:pointer;color:var(--ct)}
+.radios input[type=radio]:checked{border-color:var(--club)}
+.radios input[type=radio]:checked::after{background:var(--club)}
+.vers{font-size:12px;color:var(--cd)}
+.ghost{opacity:.45}
+.fsub{display:block;width:100%;text-align:center;background:var(--club);color:#fff;font:650 16px Inter,sans-serif;border-radius:8px;padding:12px;margin-top:4px}
+
+
+/* shipped-control stand-ins added after /design: RepChip, page tabs, a product view switch, door rows, switches */
+.chip{display:inline-block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;border:1px solid var(--line2);color:var(--sec);background:var(--card);white-space:nowrap}
+.chip.ok{color:#2f6b1f;border-color:rgba(47,107,31,.35);background:rgba(47,107,31,.07)}
+.chip.hold{color:var(--warn);border-color:rgba(131,80,6,.35);background:rgba(131,80,6,.07)}
+.ptabsA{display:flex;gap:24px;border-bottom:1px solid var(--line);background:var(--card);padding:0 32px;font-weight:600}
+.ptabsA span{padding:10px 0 9px}.ptabsA span.on{color:var(--olive);border-bottom:2px solid var(--olive)}
+.vtrack{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:18px;background:#fff;margin-bottom:14px}
+.vtrack span{font:600 13px Inter,sans-serif;padding:5px 12px;border-radius:999px;color:var(--sec)}
+.vtrack span.on{background:var(--olive-soft);color:var(--olive)}
+.door{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);color:var(--ink)}
+.door .dt{flex:1;min-width:0}.door .dt small{display:block;color:var(--ter);font-size:12.5px}
+.door .chev{margin-left:4px}
+.minis{display:flex;gap:4px}.minis svg{width:48px;height:30px;border-radius:3px;display:block}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--olive);position:relative;flex:0 0 auto}.sw::after{content:'';position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.off{background:rgba(36,30,21,.25)}.sw.off::after{left:3px;right:auto}
+.ic{display:inline-grid;place-items:center;width:22px;color:var(--olive);font-weight:700;flex:0 0 auto}
+.btn.dangerfill{background:#9B2C1F;border-color:#9B2C1F;color:#fff}
+.atable{width:100%;border-collapse:collapse;font-size:14px}
+.atable th{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line)}
+.atable td{padding:9px 14px;border-top:1px solid var(--line);color:var(--ink);vertical-align:top}
+.atable td small{display:block;color:var(--ter);font-size:12.5px}
+.atable tr.bandrow td{background:var(--paper);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);padding:6px 14px}
+.thx{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:start end;padding:4px}.thx i{width:22px;height:22px;border-radius:50%;background:rgba(20,16,10,.7);color:#fff;font:700 13px/22px Inter,sans-serif;text-align:center;font-style:normal}
+
+/* markers and the decision page */
+.mk{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:0;background:#2f5bd3;color:#fff;font:700 11px Inter,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0 5px;text-transform:none;letter-spacing:0}
+body.differs .same{opacity:.22}
+dialog{border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:12px;max-width:min(520px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin:0 0 6px;font-size:15px}
+dialog p{margin:0 0 8px}
+dialog button{font:600 13px Inter,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer}
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;max-width:900px;scroll-margin-top:120px}
+.ask h3{margin:0 0 4px;font-size:14px}
+.ask .why{margin:0 0 8px;color:var(--pg-soft);font-size:13px}
+.ask ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.ask li{padding:5px 8px;border-radius:6px}
+.ask li.rec{background:var(--pg-rec)}
+.ask.flash{outline:3px solid var(--pg-acc)}
+.ruled{max-width:900px;border:1px dashed var(--pg-line);border-radius:10px;padding:10px 14px;margin-bottom:14px;color:var(--pg-soft)}
+.ruled b{color:var(--pg-ink)}
+.paste{max-width:900px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px;margin:10px 0 18px}
+.paste code{flex:1 1 300px;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
+ol.steps{max-width:80ch;padding-left:20px;margin:0 0 14px}
+ol.steps li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+
+/* ── Stage 4 additions: the home's News part, the News page, a post, the composer ── */
+.phone.tall{height:auto}
+.phone.tall .scr{overflow:visible}
+.fold{position:absolute;left:0;right:0;top:832px;border-top:2px dashed #b42318;z-index:3;pointer-events:none}
+.fold span{position:absolute;right:6px;top:-19px;font:700 10px 'IBM Plex Mono',monospace;color:#b42318;background:#fff;padding:0 4px;border-radius:3px}
+.ocard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;overflow:hidden;margin-bottom:6px}
+.ocard.edge{border-left:3px solid var(--club)}
+.orow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--cl);color:var(--ct)}
+.orow:first-child{border-top:0}
+.orow .ot{flex:1;min-width:0}
+.orow .ot b{display:block;font-weight:650;font-size:15.5px;line-height:1.3}
+.orow .ot small{display:block;color:var(--cd);font-size:12.5px;margin-top:2px}
+.orow .ch{color:var(--cd);font-weight:700;flex:0 0 auto}
+.orow svg.nth{width:88px;height:66px;border-radius:6px;flex:0 0 auto;display:block}
+.secrow{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 10px}
+.secrow .ph2{margin:0}
+.more{color:var(--club);font-weight:650;font-size:14px;text-decoration:underline}
+.cu{display:grid;place-items:center;width:46px;flex:0 0 auto;border:1px solid var(--cl);border-radius:6px;padding:3px 0;line-height:1.1;text-align:center}
+.cu small{font:700 10.5px Inter,sans-serif;letter-spacing:.06em;color:var(--club);text-transform:uppercase}
+.cu b{font:700 19px 'Barlow Condensed',sans-serif;color:var(--ct)}
+.grow{display:grid;grid-template-columns:70px 1fr auto;gap:10px;padding:10px 16px;border-top:1px solid var(--cl);font-size:14px;align-items:center;color:var(--ct)}
+.grow:first-child{border-top:0}
+.grow small{display:block;color:var(--cd);font-size:12.5px}
+.grow .sc{font:700 15px Inter,sans-serif;text-align:right}
+.grow .lv{display:block;font:700 11px Inter,sans-serif;color:#b42318;text-align:right}
+.homecols{display:grid;grid-template-columns:535px 396px;gap:28px;padding:24px 64px 32px;align-items:start}
+.homecols .ph2:first-child,.homecols .secrow:first-child{margin-top:0}
+.chipc{display:inline-block;font:650 12px Inter,sans-serif;border-radius:999px;padding:2px 10px;border:1px solid var(--cl);background:#f3f1ec;color:var(--ct);white-space:nowrap}
+.chipc.green{background:#e3f0dc;border-color:#cfe3c4;color:#2f6b1f}
+.chipc.warnc{background:#f7ecd9;border-color:#ead6b3;color:#7a4b06}
+.door-t{display:flex;align-items:center;gap:12px;background:var(--cc);border:1px solid var(--cl);border-left:3px solid var(--gold);border-radius:8px;padding:12px 16px;margin-bottom:16px;color:var(--ct)}
+.door-t .ot{flex:1;min-width:0}.door-t b{display:block;font-weight:650}.door-t small{color:var(--cd);font-size:12.5px}
+.post{max-width:640px}
+.post .pdate{color:var(--cd);font-size:13px;margin:0 0 2px}
+.post h1{font:700 28px/1.12 'Barlow Condensed',sans-serif;margin:0 0 12px;color:var(--ct)}
+.phone .post h1{font-size:26px}
+.post p{margin:0 0 12px}
+.postpic{display:block;width:100%;height:auto;border-radius:8px;margin:0 0 10px}
+.back{color:var(--club);font-weight:650;font-size:14px;display:inline-block;margin:0 0 10px}
+.parentline{font-size:12.5px;color:var(--cd);border-top:1px solid var(--cl);padding-top:10px;margin-top:6px}
+.filed{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--cd);margin:8px 0 12px}
+.extlink{color:var(--club);font-weight:650;text-decoration:underline}
+.postcard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.postcard .pdate{color:var(--cd);font-size:12.5px;margin:0 0 2px}
+.postcard h3{font:700 20px/1.15 'Barlow Condensed',sans-serif;margin:0 0 8px;color:var(--ct)}
+.postcard p{margin:0 0 8px;font-size:14.5px}
+.postcard .postpic{margin-bottom:8px}
+.postcard .cap2{font-size:12.5px;color:var(--cd);margin:0 0 8px}
+.newscols{display:grid;grid-template-columns:640px 380px;gap:32px;padding:24px 64px 32px;align-items:start}
+.inp{border:1px solid var(--line2);border-radius:6px;padding:9px 10px;background:#fff;color:var(--ink);min-height:42px;font-size:14.5px}
+.inp.ph{color:var(--ter)}
+.inp.ta{min-height:96px}
+.inp.bad{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.err{color:var(--bad);font-size:12.5px;margin:4px 0 0}
+.fixedtxt{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px 10px;color:var(--ink);font-weight:650}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.picks .th svg{width:96px;height:72px}
+.aph-top{display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;font:700 17px Inter,sans-serif;color:var(--ink)}
+.aph-top .hb{font-size:19px;color:var(--sec)}
+.aphtabs{display:flex;gap:20px;background:var(--card);border-bottom:1px solid var(--line);padding:0 16px;font-weight:600;font-size:14px;color:var(--sec)}
+.aphtabs span{padding:10px 0 9px}.aphtabs span.on{color:var(--olive);border-bottom:2px solid var(--olive)}
+.apb{padding:14px 16px;background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif;min-height:100%}
+.fullwin{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;z-index:4;font:14px/1.5 Inter,sans-serif;color:var(--sec)}
+.fw-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font:700 17px Inter,sans-serif;color:var(--ink)}
+.fw-h .x{margin-left:auto;font-weight:400;color:var(--ter)}
+.fw-b{flex:1;overflow:auto;padding:4px 16px 12px}
+.fw-f{display:flex;gap:8px;padding:10px 16px 18px;border-top:1px solid var(--line)}
+.fw-f .btn{flex:1;justify-content:center}
+.lockline{font-size:12.5px;color:var(--ter);margin:4px 0 0}
+.cnt{font-size:12px;color:var(--ter);text-align:right;margin:2px 0 0}
+.mini{width:100%;max-width:400px}
+.cut{border:1px dashed var(--pg-line);border-radius:10px;padding:10px;background:var(--desk)}
+.cutlbl{font:700 10.5px 'IBM Plex Mono',monospace;color:var(--pg-soft);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px;max-width:1720px}
+.states .spec{width:100%}
+/* /design pass, 2026-12-01 */
+.ph-head .lg{border:0}
+.ph-head nav span.on{border-bottom:0;box-shadow:inset 0 -3px 0 0 var(--onclub);border-radius:2px}
+.orow{min-height:60px;padding:12px 16px}
+.orow .ot b{font:600 1rem/1.3 Inter,sans-serif}
+.orow .ot small{font:400 .75rem/1.4 Inter,sans-serif;font-variant-numeric:tabular-nums}
+.orow .ch,.door-t .ch{font-size:0;width:9px;height:9px;border:solid #6F675B;border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 6px 0 4px;flex:0 0 auto}
+.more{display:inline-flex;align-items:center;min-height:44px;font:600 14px/1 Inter,sans-serif;color:var(--club);text-decoration:none}
+.secrow{min-height:44px;margin:24px 0 4px;align-items:center}
+.door-t{border-left-color:#2f7d4f}
+.door-t small{font-size:12px}
+.newscols{grid-template-columns:535px 396px;gap:28px;padding:28px 64px 32px}
+.post .pdate{font-size:14px}
+.post h1,.phone .post h1{font-size:24px}
+.filed{font-size:14px}
+.postcard .pdate,.postcard .cap2{font-size:12px}
+.extlink{display:inline-flex;align-items:center;min-height:44px}
+.standin{opacity:.5;outline:1px dashed #9aa3ad;outline-offset:3px;border-radius:6px}
+.fw-h .bk{font-weight:400;color:var(--sec);margin-right:2px}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.picks .th{width:auto;min-height:44px}
+.picks .th svg{width:100%;height:auto;aspect-ratio:4/3}
+.th small{font-size:12px}
+.qwin{position:absolute;left:16px;right:16px;top:30%;z-index:6;background:var(--card);border:1px solid #CDD1BC;border-radius:12px}
+.qwin .wb{padding:1rem 18px .4rem}.qwin .wf{padding:.75rem 18px}
+.ctpill{font:650 11px Inter,sans-serif;background:#F3ECDD;border:1px solid #D9C9A6;color:var(--sec);border-radius:999px;padding:1px 7px}
+.atable.fix{table-layout:fixed}
+:root{--tag-new:#1f7a3a;--tag-chg:#9a5b00;--tag-code:#6b3fb5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tag-new:#6ee7a0;--tag-chg:#fdba74;--tag-code:#c4b5fd}}
+:root[data-theme="dark"]{--tag-new:#6ee7a0;--tag-chg:#fdba74;--tag-code:#c4b5fd}
+.cap .tag.new{color:var(--tag-new)}.cap .tag.chg{color:var(--tag-chg)}.cap .tag.code{color:var(--tag-code)}
+.side .it::before{content:'';display:inline-block;width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;margin-right:10px;opacity:.55;vertical-align:-2px}
+.side .it{justify-content:flex-start}.side .it .ct{margin-left:auto}
+
+
+/* ── Stage 5 additions: sponsor surfaces drawn from the shipped components (ClubSponsors.module.css), the report, the sponsor's page ── */
+:root{--club:#47146B;--cg:#F6F5F2;--cl:#E4E0D8;--cd:#6F675B;--cs:#4E473D;--ct:#1F1B16}
+.ph-head{border-bottom:0}
+.ph-head .lg{background:#fff;border-radius:8px;width:38px;height:38px}
+.ph-head .lg i{border-color:var(--club)}
+.ph-head small{font-weight:600}
+/* the home strip (ClubSponsorStrip): phone grid of two, desktop wrapped fixed tiles */
+.sect{margin:24px 0 0}
+.sect h4{font:700 16px/44px Inter,sans-serif;margin:0;color:var(--ct)}
+.sbox{background:#fff;border:1px solid var(--cl);border-radius:8px}
+.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+.tile{min-height:64px;padding:6px 10px;border:1px solid var(--cl);border-radius:8px;background:#fff;color:var(--cs);display:flex;align-items:center;justify-content:center;text-align:center;font:700 .875rem/1.2 Inter,sans-serif;overflow-wrap:anywhere}
+.tile svg{width:100%;height:52px;display:block}
+.tile.link{cursor:pointer}
+.tile .alt{display:flex;align-items:center;gap:6px;font:400 12px/1.2 Inter,sans-serif;color:var(--cd)}
+.tile .alt i{width:14px;height:14px;border:1px solid var(--cd);border-radius:2px;flex:0 0 auto;position:relative}
+.wide .strip{display:flex;flex-wrap:wrap;gap:12px;padding:16px}
+.wide .tile{width:184px;min-height:72px}
+.wide .tile svg{height:52px}
+/* the division line (ClubSponsoredBy) */
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--cl);border-radius:8px;background:#fff;color:var(--cs);font:600 .8125rem/1.2 Inter,sans-serif}
+.by .lab{white-space:nowrap}
+.by .it{display:inline-flex;align-items:center;color:var(--ct);font-weight:700}
+.by .it svg{height:28px;width:auto;max-width:120px;display:block}
+.by .it.link{text-decoration:none}
+/* About row (ClubSponsorList) */
+.arow{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border-top:1px solid var(--cl);color:var(--ct)}
+.arow:first-child{border-top:0}
+.arow .al{width:88px;height:44px;flex:0 0 auto}
+.arow .al svg{width:88px;height:44px;display:block}
+.arow b{flex:1;font:600 1rem/1.3 Inter,sans-serif}
+.arow .ext{width:14px;height:14px;border:1.5px solid var(--cs);border-radius:2px;flex:0 0 auto;position:relative}
+.pcut{width:390px;max-width:100%;background:var(--cg);padding:16px;color:var(--ct);font:15px/1.45 Inter,sans-serif}
+.wcut{width:960px;max-width:100%;background:var(--cg);padding:20px 32px;color:var(--ct);font:15px/1.45 Inter,sans-serif}
+.pagename{font:700 24px/1.15 'Barlow Condensed',Inter,sans-serif;margin:0 0 6px;color:var(--ct)}
+.when{font:600 14px/1.4 Inter,sans-serif;color:var(--cs);margin:0 0 10px}
+.when span{display:block;font-weight:400;color:var(--cd)}
+.plc{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff;border:1px solid var(--cl);border-radius:8px;margin:0 0 12px}
+.plc b{display:block;font:600 1rem/1.3 Inter,sans-serif}.plc small{color:var(--cd);font-size:13px}
+.obtn{font:600 14px Inter,sans-serif;border:1px solid #948B7D;border-radius:8px;background:#fff;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;color:var(--ct)}
+.ask{}
+/* a real capture sits beside the drawing */
+.shot{border:1px solid var(--pg-line)}
+/* admin: report */
+.adm .ptabsA{padding:0 32px}
+.pillyr{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(87,101,30,.4);background:rgba(87,101,30,.08);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--olive);min-height:30px}
+.pillyr b{color:var(--ink);font-weight:600}
+.pillyr .dot{width:7px;height:7px;border-radius:50%;background:var(--olive)}
+.pillyr .cv{width:7px;height:7px;border:solid var(--ter);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-2px 0 0 2px}
+.mband{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0 10px}
+.mband>div{background:#fff;padding:.85rem 1rem}
+.mband small{display:block;font:700 11px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ter)}
+.mband b{display:block;font:700 24px/1.1 Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.mband em{display:block;font-style:normal;font-size:12px;color:var(--ter)}
+.rtable{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.rtable th{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--sec);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line2)}
+.rtable td{padding:9px 14px;border-top:1px solid var(--line);color:var(--ink);vertical-align:top}
+.rtable td small{display:block;color:var(--ter);font-size:12px}
+.rtable .n{text-align:right;font-variant-numeric:tabular-nums}
+.rtable th.n{text-align:right}
+.rtable tr.bandrow td{background:var(--paper);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--sec);padding:6px 14px}
+.rtable tr.dim td{opacity:.62}
+.rtable .nm{font-weight:650}
+.chv{width:8px;height:8px;border:solid var(--ter);border-width:2px 2px 0 0;transform:rotate(45deg);display:inline-block}
+.tfr{border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;margin-bottom:10px}
+.footnote{font-size:12px;color:var(--ter);margin:.6rem 0 0;max-width:80ch}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);min-height:56px}
+.crow:first-child{border-top:0}
+.crow .ct2{flex:1;min-width:0}.crow .ct2 b{display:block;font:600 14px Inter,sans-serif;color:var(--ink)}.crow .ct2 small{display:block;color:var(--ter);font-size:12px}
+.crow .fg{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;font-size:14px}.crow .fg small{display:block;font-weight:400;color:var(--ter);font-size:12px}
+.thm{width:64px;height:44px;border:1px solid var(--line);border-radius:6px;background:#fff;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}
+.thm svg{width:60px;height:40px}
+.thm.no{border-style:dashed;background:var(--paper);font-size:10px;color:var(--ter)}
+.fnote{font-size:12px;color:var(--ter);margin:.6rem 0 0}
+.paper{width:816px;max-width:none;background:#fff;color:#1b1b1b;font:14px/1.5 Inter,sans-serif;padding:56px 64px;border:1px solid #cfcfcf}
+.paper h1{font:700 30px/1.1 'Barlow Condensed',sans-serif;margin:0 0 2px;color:#1b1b1b}
+.paper .ph{display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--club);padding-bottom:12px;margin-bottom:18px}
+.paper .ph .lg{width:44px;height:44px;border-radius:8px;background:var(--club);display:grid;place-items:center}
+.paper .ph .lg i{width:16px;height:16px;border:2px solid #fff;transform:rotate(45deg)}
+.paper .ph b{font:700 22px 'Barlow Condensed',sans-serif;display:block}
+.paper table{width:100%;border-collapse:collapse;margin:14px 0 6px}
+.paper th{font:700 12px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#555;text-align:left;padding:6px 8px;border-bottom:1.5px solid #1b1b1b}
+.paper td{padding:8px;border-bottom:1px solid #ddd}
+.paper .n{text-align:right;font-variant-numeric:tabular-nums}
+.paper tr.tot td{font-weight:700;border-top:1.5px solid #1b1b1b;border-bottom:0}
+.paper .small{font-size:12px;color:#555}
+.paper h2{font:700 16px Inter,sans-serif;margin:20px 0 4px}
+.paper ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:#333}
+.pp{width:390px;background:#fff;color:#1b1b1b;font:14px/1.5 Inter,sans-serif;padding:20px 16px;border:1px solid #cfcfcf}
+.pp h1{font:700 26px/1.1 'Barlow Condensed',sans-serif;margin:0 0 2px}
+.pp .row2{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ddd;padding:10px 0}
+.pp .row2 b{display:block}.pp .row2 small{color:#555;font-size:12px}.pp .row2 .r{text-align:right;font-variant-numeric:tabular-nums}
+/* flow diagram */
+.flow{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;gap:0;align-items:stretch;max-width:1000px;margin:6px 0 14px}
+.flow .bx{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 12px;font-size:13px}
+.flow .bx b{display:block;margin-bottom:2px}
+.flow .ar{display:grid;place-items:center;color:var(--pg-soft);font-size:20px}
+.flow .bx.no{border-style:dashed}
+.lane{max-width:1000px;margin:0 0 6px;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--pg-soft)}
+.tl{display:flex;flex-wrap:wrap;gap:12px;max-width:1000px;margin:6px 0 16px}
+.tl .p{flex:1 1 300px;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px}
+.tl .p h3{margin:0 0 4px;font-size:14px}
+.tl .p ul{margin:6px 0 0;padding-left:18px}
+.tl .p.rec{background:var(--pg-rec)}
+.yes{color:var(--tag-new);font-weight:700}.nope{color:var(--pg-warn);font-weight:700}
+.legend{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--pg-soft)}
+.badge{display:inline-block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:0 5px}
+.ex{display:inline-block;font:700 10.5px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--pg-warn);border:1px dashed currentColor;border-radius:4px;padding:0 5px;margin-left:6px}
+.callout.warn{border-left-color:var(--warn)}
+.swr{display:inline-flex;width:44px;height:24px;border-radius:12px;background:var(--olive);position:relative;flex:0 0 auto}
+.swr::after{content:'';position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.swr.off{background:rgba(36,30,21,.25)}.swr.off::after{left:3px;right:auto}
+.phone .adm{width:100%;display:block;min-height:0}
+.phone .rtable td,.phone .rtable th{padding:8px 10px}
+.fldate{border:1px solid var(--line2);border-radius:6px;background:#fff;padding:8px 10px;min-height:40px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.fldate .cal{width:14px;height:14px;border:1.5px solid var(--ter);border-radius:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stk{display:flex;flex-direction:column;gap:10px}
+.blur{filter:none}
+.bnd{background:var(--paper);padding:6px 14px;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--sec);border-bottom:1px solid var(--line)}
+/* ── /design pass: real chrome cropped from the captures, shipped icons, rows on a phone ── */
+.ic16{width:16px;height:16px;flex:0 0 auto;display:inline-block;vertical-align:middle}
+.ext{display:inline-flex;color:var(--cs);border:0!important;width:auto!important;height:auto!important}
+.chvc{color:var(--ter)}
+.crop{background-repeat:no-repeat;width:100%}
+.ev390{width:390px}.ev390 .c1{height:303px;background:url(club-website-stage5-shots/event-page-390.png) 0 0 no-repeat}.ev390 .c2{height:541px;background:url(club-website-stage5-shots/event-page-390.png) 0 -303px no-repeat}
+.ev1280{width:1280px}.ev1280 .c1{height:272px;background:url(club-website-stage5-shots/event-page-1280.png) 0 0 no-repeat}.ev1280 .c2{height:528px;background:url(club-website-stage5-shots/event-page-1280.png) 0 -272px no-repeat}
+.ins{background:#F6F5F2;padding:24px 16px 0}
+.ev1280 .ins{padding:24px 64px 0}.ev1280 .ins .by{max-width:960px;margin:0}
+.ev390 .ins .by{margin:0}
+.achr{display:grid;grid-template-columns:240px 1fr;width:1280px;background:#fff;color:var(--sec);font:14px/1.5 Inter,sans-serif}
+.achr-side{background:#fff url(club-website-stage5-shots/admin-deals-1280.png) 0 0 no-repeat;min-height:800px;border-right:0}
+.achr-main{min-width:0}
+.achr-top{height:47px;background:url(club-website-stage5-shots/admin-deals-1280.png) -240px 0 no-repeat}
+.achr-top.rec{display:flex;align-items:center;gap:14px;padding:0 32px;font:700 17px Inter,sans-serif;color:var(--ink);position:relative;background:#fff}
+.achr-top.rec .bk{font-weight:600;font-size:14px;color:var(--sec)}
+.achr-top.rec .icons{position:absolute;right:0;top:0;width:240px;height:47px;background:url(club-website-stage5-shots/admin-deals-1280.png) -1040px 0 no-repeat}
+.rtabs{display:flex;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;height:46px}
+.rtabs span{padding:0 16px;line-height:45px;font:600 14px/45px Inter,sans-serif;color:var(--sec)}
+.rtabs span.on{color:var(--olive);box-shadow:inset 0 -2px 0 var(--olive)}
+.rtabs.m{padding:0 0 0 10px;overflow:hidden;white-space:nowrap;height:44px}
+.rtabs.m span{padding:0 10px;line-height:43px}
+.achr-body{padding:20px 32px 28px;min-height:560px}
+.a390-top{height:46px;background:url(club-website-stage5-shots/admin-deals-390.png) 0 0 no-repeat;flex:0 0 auto}
+.a390-top.rec{display:flex;align-items:center;gap:10px;padding:0 16px;font:700 17px Inter,sans-serif;color:var(--ink);position:relative;background:#fff}
+.a390-top.rec .icons{position:absolute;right:0;top:0;width:100px;height:46px;background:url(club-website-stage5-shots/admin-deals-390.png) -290px 0 no-repeat}
+.a390-body{padding:14px 16px;flex:1}
+.a390-bot{height:72px;background:url(club-website-stage5-shots/admin-deals-390.png) 0 -772px no-repeat;flex:0 0 auto;border-top:1px solid var(--line)}
+.phone .scr.col{display:flex;flex-direction:column;overflow:visible;background:#fff}
+.phone.tall .scr.col{min-height:620px}
+.callout2{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-left:3px solid var(--olive);border-radius:8px;background:#fff;padding:.75rem .9rem;color:var(--ink);margin:0 0 12px}
+.callout2.warn{border-left-color:var(--warn)}
+.callout2 .ic16{margin-top:2px;color:var(--olive)}
+.callout2.warn .ic16{color:var(--warn)}
+.callout2 b{display:block}.callout2 small{display:block;color:var(--ter);font-size:12.5px}
+.rtable td{vertical-align:middle;padding:10px 16px}
+.rtable th{padding:10px 16px}
+.rtable td small{display:block;color:var(--ter);font-size:12px}
+.btn.disabled{opacity:.5}
+.btn.full{width:100%;justify-content:center;min-height:44px}
+.pf390{width:390px;padding:16px}
+.wf{display:flex;gap:.5rem;justify-content:flex-end;padding:.85rem 24px;border-top:1px solid var(--line)}
+.win .wh{font-size:16px}
+@media (max-width:600px){.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tabs button{flex:0 0 auto;white-space:nowrap}}
+.cp{min-height:0}.achr-body{min-height:560px}
+.states{align-items:start}
+.crow .fg{max-width:46%}
+.crow .ct2{min-width:96px}
+.crow .fg small{white-space:normal}
+
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="lg-garden" viewBox="0 0 120 52"><rect x="2" y="0" width="116" height="52" fill="#1f7a3a"/><text x="60" y="38" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="34" fill="#fff">A</text></symbol><symbol id="lg-miller" viewBox="0 0 120 52"><circle cx="26" cy="26" r="13" fill="#2d5a27"/><text x="46" y="24" font-family="Inter,sans-serif" font-weight="700" font-size="12" fill="#2d5a27">Miller</text><text x="46" y="38" font-family="Inter,sans-serif" font-size="12" fill="#2d5a27">Foods</text></symbol><symbol id="lg-oak" viewBox="0 0 120 52"><circle cx="26" cy="26" r="13" fill="#0e6b6b"/><text x="46" y="24" font-family="Inter,sans-serif" font-weight="700" font-size="11" fill="#0e6b6b">Oakridge</text><text x="46" y="38" font-family="Inter,sans-serif" font-size="11" fill="#0e6b6b">Dental</text></symbol><symbol id="lg-bronte" viewBox="0 0 120 52"><circle cx="24" cy="26" r="13" fill="#a8261c"/><text x="44" y="24" font-family="Inter,sans-serif" font-weight="700" font-size="10" fill="#a8261c">Bronte Park</text><text x="44" y="38" font-family="Inter,sans-serif" font-size="11" fill="#a8261c">Pizza</text></symbol><symbol id="lg-cedar" viewBox="0 0 120 52"><circle cx="24" cy="26" r="13" fill="#5b4a1c"/><text x="44" y="24" font-family="Inter,sans-serif" font-weight="700" font-size="10" fill="#5b4a1c">Cedar Ridge</text><text x="44" y="38" font-family="Inter,sans-serif" font-size="10" fill="#5b4a1c">Landscaping</text></symbol><symbol id="lg-harbour" viewBox="0 0 120 52"><circle cx="24" cy="26" r="13" fill="#b4691f"/><text x="44" y="24" font-family="Inter,sans-serif" font-weight="700" font-size="11" fill="#b4691f">Harbour</text><text x="44" y="38" font-family="Inter,sans-serif" font-size="11" fill="#b4691f">Bakery</text></symbol></defs></svg>
+<div class="wrap">
+<header>
+<h1>Club Sponsors, Stage 5: sponsors that prove themselves</h1>
+<p>Drawn 2026-12-02 on UAT Rep Club (dev). Nothing is built. Phone first at 390 wide, then computer at 1280, both at true size, so open it on your phone. Grey "Today" frames are real captures; everything else is drawn from the shipped components. Figures in the report screens are <span class="ex">example</span> numbers, not counts. Tap any numbered marker or NEW tag for its note; notes that carry a question link to it on the Asks tab.</p>
+</header>
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="viewrow"><span>View</span><span class="track" id="dif"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></span></div>
+</div>
+
+<!-- ─────────────── 1 · START HERE ─────────────── -->
+<section data-tab="start" data-label="1 · Start here">
+  <h2>What this stage decides</h2>
+  <p class="say">A club’s site shows its sponsors, and at renewal a sponsor asks one question: <i>what did my name earn?</i> Today nobody can answer it. This page draws where a sponsor shows, how page opens and clicks would be counted, and the one page a treasurer hands a sponsor. The first question is whether to count at all in this stage. <a href="#" data-ask="S1">S1</a> comes first on the Asks tab.</p>
+
+  <div class="note warn">
+    <p><b>Said out loud before drawing</b></p>
+    <ol class="steps" style="margin:0">
+      <li><b>Start counting before the report screen exists.</b> A sponsor’s proof only exists for the time counting was on. The report screen can be built any week; a lost week of counts cannot be recovered. So the recommendation is two passes: <b>counting first</b> (it shows nothing new in public), <b>report after</b>. Both options are drawn.</li>
+      <li><b>Part 1 corrected the drawing prompt, and the code wins.</b> The old-column drop (migration 538) is not held: it was applied on 2026-11-27, so there is nothing to remove. A place holds four kinds only (club, division, team, tournament); an event place needs the database to accept a fifth kind, so it is drawn here and built in Pass 2. The Sponsors tab already has a “Not showing” group and a foot line, so they are kept and extended, not redrawn. “Shown since” can come from a place’s created date only for places made after that migration; the ones carried over cannot say “since” honestly.</li>
+      <li><b>The word “season” is not the club’s word.</b> The club side says “fiscal year”, and the Deals tab already reads by it through the Year pill. The report follows the Deals tab. <a href="#" data-ask="S10">S10</a></li>
+      <li><b>A number that reads better than it is.</b> A page open belongs to the page, not to a tile. Every sponsor on the same strip shares that strip’s opens. Only clicks tell sponsors apart, and at a club this size clicks are single digits to low tens. The report says so on its face (tab 6) so a sponsor never discovers it alone.</li>
+      <li><b>“Never an upgrade lever” is logged feature by feature</b> (League Plus versus Club), not as one club-site line. The report follows it. See tab 10.</li>
+      <li><b>A team page exists now, and it can show the team’s photo.</b> The division line’s code comment still says there is no public team page. A sponsor line on a page that also shows the team’s photo collides with the promise every family’s photo answer carries (“photos are never used on … sponsor places”). So the recommendation keeps a team’s sponsor on About. <a href="#" data-ask="S14">S14</a></li>
+      <li><b>A count can be raised.</b> A script, a reload or the same person twice can raise a number, and a robot that runs scripts can too. The report says “not audited” and the receiving address accepts only a sponsor that is showing where it says. Nothing here can be made tamper-proof without keeping something about the visitor, which this stage does not do.</li>
+      <li><b>Routed, not fixed here:</b> the division schedule page logs a React structure warning at both sizes (a block element inside a paragraph on the “Sponsored by” line). It goes to /debug.</li>
+    </ol>
+  </div>
+
+  <div class="ruled"><b>Already ruled, drawn to, not asked again.</b> C1: same-size tiles, no tiers, lead with the report. C2: a house league team has no public page; its sponsor stays on About. E8: a club event is a sponsor place. F5: one sponsor list per club, each sponsor says where it shows. Stage 0 words: “Page opens · Clicked · Counting since”. The Public tournament pages project owns the tournament strip (Overview only, ruled 2026-11-27); this stage only says how the report counts it. The coaches’ own sponsor money is a separate world and is not drawn. No AI-written words, nothing about a person sent to an AI service, times only as “8:00 a.m.”, no motion.</div>
+
+  <h3 class="sub">What the product already knows, and what counting would add</h3>
+  <div class="tblwrap"><table class="facts"><thead><tr><th>Fact</th><th>Known today</th><th>Where it lives</th><th>How fresh</th><th>Would a sponsor call it proof?</th></tr></thead><tbody>
+    <tr><td>Where a sponsor shows, and until when</td><td>Yes</td><td>The place list</td><td>Live</td><td>A receipt: “you were shown”</td></tr>
+    <tr><td>The deal, package, price and fiscal year</td><td>Yes</td><td>Deals</td><td>Live</td><td>A receipt</td></tr>
+    <tr><td>Money paid, invoiced, refunded</td><td>Yes</td><td>Deals</td><td>Live</td><td>A receipt, not reach</td></tr>
+    <tr><td>“2 of 5 delivered”</td><td>Yes</td><td>The deal’s checklist</td><td>Worked out when read</td><td>The strongest fact held, still “we did what we sold”</td></tr>
+    <tr><td>Since when a sponsor has shown</td><td>Partly</td><td>A place’s created date</td><td>Honest for places made after the old list moved over; the carried-over ones all carry that day’s date</td><td>Only for new places</td></tr>
+    <tr><td>Page opens</td><td><b>No</b></td><td>Nothing counts them</td><td>Not applicable</td><td>The number a sponsor asks for</td></tr>
+    <tr><td>Clicks on the sponsor’s link</td><td><b>No</b></td><td>The link goes straight from the club’s page to the sponsor’s site</td><td>Not applicable</td><td>The number that tells sponsors apart</td></tr>
+  </tbody></table></div>
+  <p class="say soft">Read plainly, a report made only from what we already hold is a delivery receipt. It answers “did the club do what it sold?”, not “what did my name earn?”. That is why tab 3 draws both, and recommends counting.</p>
+  <p class="say soft">Milton Bats’ three answers are still not in. “Does the treasurer, not the webmaster, own the sponsor list?” is on the Asks tab (<a href="#" data-ask="S17">S17</a>) and the drawing goes ahead without it. The Sponsorships permission already defaults to owners, admins and treasurers, and the report rides it.</p>
+</section>
+
+<!-- ─────────────── 2 · TODAY ─────────────── -->
+<section data-tab="today" data-label="2 · Today" hidden>
+  <h2>The sponsor surfaces today</h2>
+  <p class="say">Captured on dev, UAT Rep Club, at true size. A family sees a sponsor on four pages; a business’s own signed deal page is separate. The event page shows no sponsor at all.</p>
+  <h3 class="sub">Phone, 390</h3>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Today · 390 · club home, the strip <button class="tag same" data-n="cap">CAPTURE</button></p><div class="desk"><img class="shot" width="390" src="club-website-stage5-shots/home-sponsors-390.png" alt="Club home at phone width, scrolled to the Sponsors strip"></div></div>
+    <div class="spec same"><p class="cap">Today · 390 · About <button class="tag same" data-n="cap">CAPTURE</button></p><div class="desk"><img class="shot" width="390" src="club-website-stage5-shots/about-sponsors-390.png" alt="About page at phone width, the Sponsors list"></div></div>
+    <div class="spec same"><p class="cap">Today · 390 · division schedule <button class="tag same" data-n="cap">CAPTURE</button><button class="mk" data-n="t1">1</button></p><div class="desk"><img class="shot" width="390" src="club-website-stage5-shots/division-schedule-sponsors-390.png" alt="U9 Rookie schedule at phone width with a Sponsored by line"></div></div>
+    <div class="spec same"><p class="cap">Today · 390 · tournament Overview <button class="tag same" data-n="cap">CAPTURE</button></p><div class="desk"><img class="shot" width="390" src="club-website-stage5-shots/tournament-sponsors-390.png" alt="Tournament Overview at phone width, the Sponsors strip"></div></div>
+    <div class="spec same"><p class="cap">Today · 390 · an event page <button class="tag same" data-n="cap">CAPTURE</button><button class="mk" data-n="t2">2</button></p><div class="desk"><img class="shot" width="390" src="club-website-stage5-shots/event-page-390.png" alt="Walk family picnic event page at phone width, no sponsor"></div></div>
+  </div>
+  <h3 class="sub">Computer, 1280</h3>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Today · 1280 · club home, the strip <button class="tag same" data-n="cap">CAPTURE</button></p><div class="desk"><img class="shot" width="1280" src="club-website-stage5-shots/home-sponsors-1280.png" alt="Club home at computer width, scrolled to the Sponsors strip"></div></div>
+    <div class="spec same"><p class="cap">Today · 1280 · an event page <button class="tag same" data-n="cap">CAPTURE</button></p><div class="desk"><img class="shot" width="1280" src="club-website-stage5-shots/event-page-1280.png" alt="Walk family picnic event page at computer width, no sponsor"></div></div>
+  </div>
+  <h3 class="sub">The club admin, 1280</h3>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Today · 1280 · Sponsorships › Sponsors <button class="tag same" data-n="cap">CAPTURE</button><button class="mk" data-n="t3">3</button></p><div class="desk"><div class="shotbox" style="max-width:1280px"><img class="shot" width="1280" src="club-website-stage5-shots/admin-sponsors-1280.png" alt="Sponsorships Sponsors tab with Showing 10 and Not showing 7"></div></div></div>
+    <div class="spec same"><p class="cap">Today · 1280 · Sponsorships › Deals <button class="tag same" data-n="cap">CAPTURE</button><button class="mk" data-n="t4">4</button></p><div class="desk"><img class="shot" width="1280" src="club-website-stage5-shots/admin-deals-1280.png" alt="Sponsorships Deals tab with the fiscal year pill and money band"></div></div>
+    <div class="spec same"><p class="cap">Today · 1280 · a deal <button class="tag same" data-n="cap">CAPTURE</button></p><div class="desk"><div class="shotbox" style="max-width:1280px"><img class="shot" width="1280" src="club-website-stage5-shots/admin-deal-1280.png" alt="A sponsorship deal record page"></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 3 · COUNT, OR NOT ─────────────── -->
+<section data-tab="count" data-label="3 · Count, or not" hidden>
+  <h2>Should this stage count at all?</h2>
+  <p class="say">Both ways are drawn. The recommendation is A: count first, report after. <a href="#" data-ask="S1">S1</a></p>
+  <div class="tl">
+    <div class="p rec"><h3>A · Count first, report after <span class="badge" style="color:var(--tag-new)">recommended</span></h3>
+      <b>Pass 1.</b> Counting turns on for every sponsor tile and link. Nothing new shows in public. One sentence goes into the privacy policy. The Sponsors tab gains one quiet line saying counting started.
+      <br><b>Pass 2.</b> The Report tab, the one-page report for a sponsor, and the event line.
+      <ul><li>The clock starts at Pass 1, so a club that renews in the spring has months of counts.</li><li>Pass 1 changes nothing a family sees, the kind of first pass you have liked before.</li></ul></div>
+    <div class="p"><h3>B · Open with what we know</h3>
+      A report made only from places, deals and delivery. Drawn below. Nothing is counted, so nothing to explain to families.
+      <ul><li>It answers “did the club deliver?”, not “what did it earn?”.</li><li>Later counting still starts from zero, so a year of proof is lost.</li></ul></div>
+    <div class="p"><h3>C · Everything in one pass</h3>
+      Counting, report, sponsor page and the new lines together.
+      <ul><li>Counting waits on the report’s review, so the clock starts later for no gain.</li></ul></div>
+  </div>
+
+  <h3 class="sub">B drawn: the facts-only report <button class="mk" data-n="c1">1</button></h3>
+  <div class="spec"><p class="cap">Option B · 1280 · Sponsorships › Report, built from what is held <button class="tag chg" data-n="c1">NOT RECOMMENDED</button></p><div class="desk">
+    <div class="tfr" style="width:1100px;margin:0"><table class="rtable"><thead><tr><th>Business</th><th>Shows on</th><th>Shown since</th><th>Deal</th><th class="n">Items done</th></tr></thead><tbody>
+      <tr><td class="nm">Walk Garden Centre</td><td>The club</td><td>— <small>carried over from the old list</small></td><td>Paid, $500.00</td><td class="n">2 of 2</td></tr>
+      <tr><td class="nm">Miller Foods</td><td>The club and Spring Classic</td><td>— <small>carried over from the old list</small></td><td>No deal</td><td class="n">—</td></tr>
+      <tr><td class="nm">Oakridge Dental</td><td>Spring Classic</td><td>Feb 2, 2027</td><td>Invoiced, $500.00</td><td class="n">0 of 2</td></tr>
+      <tr><td class="nm">Walk Dental</td><td>U9 Rookie division</td><td>— <small>carried over from the old list</small></td><td>No deal</td><td class="n">—</td></tr>
+    </tbody></table></div></div></div>
+  <p class="say soft">Three of four rows cannot say “since”, and nothing in the row says how many people saw the name.</p>
+
+  <h3 class="sub">What counting would store, and what it would not</h3>
+  <div class="tblwrap"><table class="facts"><thead><tr><th>Kept in each daily row</th><th>Never kept</th></tr></thead><tbody>
+    <tr><td><b>Sponsor</b> (which business)</td><td>An internet address, a cookie, a device, a browser, a referring page, a time of day, a signed-in account, or any id that could tell one visitor from another</td></tr>
+    <tr><td><b>Surface</b> (home, About, a division’s schedule or standings, a tournament’s Overview, an event page, a team page) and which division, tournament, event or team</td><td>Which person, family or child was on the page</td></tr>
+    <tr><td><b>Day</b>, <b>kind</b> (a page open, the sponsor area scrolling into view, or a click; S2) and <b>how many</b></td><td>Anything that lets two counts be joined to one person, even by the club</td></tr>
+  </tbody></table></div>
+  <p class="say soft">Guard tests the build owns: the table has no column that could hold a visitor, the receiving address stores and logs nothing about the request, and the report’s read names no person. Our host’s ordinary request logs still hold addresses for 90 days, as they do for every page request today; the policy sentence says so rather than claim nothing is logged (tab 10).</p>
+
+  <h3 class="sub">How one page open and one click are counted</h3>
+  <div class="lane">A page open</div>
+  <div class="flow"><div class="bx"><b>1 · A family opens the page</b>Home, About, a schedule, an event. The page and its sponsor tiles load exactly as today.</div><div class="ar">→</div><div class="bx"><b>2 · After it loads, the page sends one small note</b>“Home page, an open.” Nothing else goes in the note, and the browser’s usual request details are not kept.</div><div class="ar">→</div><div class="bx"><b>3 · We add 1 to today’s row</b>For each sponsor showing on that page: one row per sponsor, surface, kind and day.</div></div>
+  <div class="lane">A click</div>
+  <div class="flow"><div class="bx"><b>1 · A family presses the tile</b>The link is unchanged: same address, same new tab.</div><div class="ar">→</div><div class="bx"><b>2 · The sponsor’s site opens, always</b>Nothing sits between the visitor and the sponsor.</div><div class="ar">→</div><div class="bx no"><b>Alongside, one small note</b>“Sponsor X, home page, a click.” Nothing else goes in it. If it fails, nothing visible changes.</div></div>
+  <div class="tblwrap"><table class="facts"><thead><tr><th>What goes wrong with a small number</th><th>What happens</th><th>What the report does about it</th></tr></thead><tbody>
+    <tr><td>Crawlers and link previews</td><td>They rarely run a page’s scripts, so an after-load note leaves some of them out. A count on every server render would include them, and would add a write to the busiest public pages.</td><td>The footnote says the counts are not audited.</td></tr>
+    <tr><td>Ad blockers</td><td>Some stop the note. This cause runs low.</td><td>Same footnote.</td></tr>
+    <tr><td>Everyone on one strip</td><td>Each sponsor on the home strip gets the same number of page opens.</td><td>The page says “page opens belong to the page, not to a sponsor”, and a row’s sub-line says the opens are shared.</td></tr>
+    <tr><td>Reloads, repeat visits and scripts</td><td>The same person opening a page twice counts twice. A robot that runs scripts, or anyone posting to the receiving address, can raise a count. The address accepts only a sponsor that is showing where it says, and drops known robots and previews unkept.</td><td>“Not audited, provided as counted”, and “repeat visits can change the numbers”.</td></tr>
+    <tr><td>Never scrolled down</td><td>The strip is the last thing on the home. A page open is not a look at the tile.</td><td>The column is “Page opens”, never “views” or “impressions”. <a href="#" data-ask="S2">S2</a> asks whether to also record when the sponsor area scrolls into view, because the meaning of a count cannot change after counting starts.</td></tr>
+    <tr><td>A club of 40 families</td><td>Clicks are single digits.</td><td>Plain counts, “Counting since {date}”, no rates, and a dash with a reason, never a bare zero.</td></tr>
+    <tr><td>The sponsor’s own analytics</td><td>No hop, so the sponsor’s own tools see the same visit they see today.</td><td>Nothing to do.</td></tr>
+  </tbody></table></div>
+  <p class="say"><b>Smallest honest number:</b> page opens and clicks, per sponsor and surface, per day, with the day counting began. Nothing else. One choice has to be made before Pass 1: what a “page open” means is fixed once counting starts, so S2 offers recording both the page open and the sponsor area scrolling into view from day one. <a href="#" data-ask="S2">S2</a> <a href="#" data-ask="S3">S3</a> <a href="#" data-ask="S6">S6</a></p>
+</section>
+
+<!-- ─────────────── 4 · WHERE A SPONSOR SHOWS ─────────────── -->
+<section data-tab="places" data-label="4 · Where a sponsor shows" hidden>
+  <h2>Where a family sees a sponsor</h2>
+  <p class="say">Same-size tiles throughout (C1). The strip, About and the division line are unchanged to look at; counting is invisible. New: the event page line (E8). A rep team page line is drawn only as the costed option of S14. All drawn from the shipped components, phone first.</p>
+
+  <h3 class="sub">The club home’s strip <button class="tag same" data-n="p0">UNCHANGED</button></h3>
+  <div class="states">
+    <div class="spec same"><p class="cap">Proposed · 390 · no sponsor <button class="tag same" data-n="p1">UNCHANGED</button></p><div class="desk"><div class="pcut" style="min-height:96px;display:grid;place-items:center;border:1px dashed var(--cd);color:var(--cd);font-size:13px">Nothing here: no heading, no empty box</div></div></div>
+    <div class="spec same"><p class="cap">Proposed · 390 · one sponsor, with a link <button class="tag same" data-n="p2">UNCHANGED</button></p><div class="desk"><div class="pcut"><div class="sect" style="margin-top:0"><h4>Sponsors</h4><div class="sbox"><div class="strip"><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="garden logo"><use href="#lg-garden"/></svg></span></div></div></div></div></div></div>
+    <div class="spec same"><p class="cap">Proposed · 390 · many, logos and names <button class="tag same" data-n="p3">UNCHANGED</button></p><div class="desk"><div class="pcut"><div class="sect" style="margin-top:0"><h4>Sponsors</h4><div class="sbox"><div class="strip"><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="garden logo"><use href="#lg-garden"/></svg></span><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="miller logo"><use href="#lg-miller"/></svg></span><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="oak logo"><use href="#lg-oak"/></svg></span><span class="tile link">Walk Dental</span><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="bronte logo"><use href="#lg-bronte"/></svg></span><span class="tile link">Ace Sports Supply</span></div></div></div></div></div></div>
+    <div class="spec"><p class="cap">Today · 390 · a logo that fails to load <button class="tag same" data-n="p4">TODAY</button><button class="mk" data-n="p4">2</button></p><div class="desk"><div class="pcut"><div class="sect" style="margin-top:0"><h4>Sponsors</h4><div class="sbox"><div class="strip"><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="garden logo"><use href="#lg-garden"/></svg></span><span class="tile link"><span class="alt"><i></i>Miller Foods</span></span></div></div></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · the same, name as text <button class="tag chg" data-n="p5">RESTYLED</button><button class="mk" data-n="p5">3</button></p><div class="desk"><div class="pcut"><div class="sect" style="margin-top:0"><h4>Sponsors</h4><div class="sbox"><div class="strip"><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="garden logo"><use href="#lg-garden"/></svg></span><span class="tile link">Miller Foods</span></div></div></div></div></div></div>
+  </div>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Proposed · 1280 · many <button class="tag same" data-n="p3">UNCHANGED</button></p><div class="desk"><div class="wcut wide"><div class="sect" style="margin-top:0"><h4>Sponsors</h4><div class="sbox"><div class="strip"><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="garden logo"><use href="#lg-garden"/></svg></span><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="miller logo"><use href="#lg-miller"/></svg></span><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="oak logo"><use href="#lg-oak"/></svg></span><span class="tile link">Walk Dental</span><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="bronte logo"><use href="#lg-bronte"/></svg></span><span class="tile link">Ace Sports Supply</span></div></div></div></div></div></div>
+  </div>
+
+  <h3 class="sub">About <button class="tag same" data-n="p0">UNCHANGED</button></h3>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Proposed · 390 · logo and name, a link, no logo, no link <button class="tag same" data-n="p6">UNCHANGED</button></p><div class="desk"><div class="pcut"><div class="sect" style="margin-top:0"><h4>Sponsors</h4><div class="sbox" style="overflow:hidden"><div class="arow"><span class="al"><svg viewBox="0 0 120 52" role="img" aria-label="garden logo"><use href="#lg-garden"/></svg></span><b>Walk Garden Centre</b><span class="ext"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></span></div><div class="arow"><span class="al"><svg viewBox="0 0 120 52" role="img" aria-label="miller logo"><use href="#lg-miller"/></svg></span><b>Miller Foods</b><span class="ext"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></span></div><div class="arow"><b>Walk Dental</b></div><div class="arow"><span class="al"><svg viewBox="0 0 120 52" role="img" aria-label="oak logo"><use href="#lg-oak"/></svg></span><b>Oakridge Dental</b></div></div></div></div></div></div>
+  </div>
+
+  <h3 class="sub">A division’s “Sponsored by” line <button class="tag same" data-n="p0">UNCHANGED</button></h3>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Proposed · 390 · text, logo, two sponsors <button class="tag same" data-n="p7">UNCHANGED</button><button class="mk" data-n="p7">4</button></p><div class="desk"><div class="pcut"><p class="pagename">U9 Rookie</p><p class="by"><span class="lab">U9 Rookie · Sponsored by</span><span class="it">Walk Dental</span></p><p class="by"><span class="lab">Sponsored by</span><span class="it link"><svg viewBox="0 0 120 52" role="img" aria-label="oak logo"><use href="#lg-oak"/></svg></span><span class="it link"><svg viewBox="0 0 120 52" role="img" aria-label="miller logo"><use href="#lg-miller"/></svg></span></p></div></div></div>
+  </div>
+
+  <h3 class="sub">An event page: the new line (E8) <button class="tag new" data-n="e1">NEW</button><button class="mk" data-n="e1">5</button></h3>
+  <p class="say soft">The proposed frames are the real captures with one line added, so nothing else on the page moves: the header, the Directions control, the Copy button and the footer are as shipped. The line sits 24 px under the place card, the gap between sections.</p>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Today · 390 · no sponsor <button class="tag same" data-n="cap">CAPTURE</button></p><div class="desk"><div class="ev390"><div class="c1"></div><div class="c2"></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · the line under the place <button class="tag new" data-n="e1">NEW</button></p><div class="desk"><div class="ev390"><div class="c1"></div><div class="ins"><p class="by"><span class="lab">Sponsored by</span><span class="it link"><svg viewBox="0 0 120 52" role="img" aria-label="harbour logo"><use href="#lg-harbour"/></svg></span></p></div><div class="c2"></div></div></div></div>
+  </div>
+  <div class="pair">
+    <div class="spec same"><p class="cap">Today · 1280 · no sponsor <button class="tag same" data-n="cap">CAPTURE</button></p><div class="desk"><div class="ev1280"><div class="c1"></div><div class="c2"></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · 1280 · the same line <button class="tag new" data-n="e1">NEW</button></p><div class="desk"><div class="ev1280"><div class="c1"></div><div class="ins"><p class="by"><span class="lab">Sponsored by</span><span class="it link"><svg viewBox="0 0 120 52" role="img" aria-label="harbour logo"><use href="#lg-harbour"/></svg></span></p></div><div class="c2"></div></div></div></div>
+  </div>
+  <p class="say soft">The drawn logos are stand-ins. The shipped line sets a logo 28 px tall, so its legibility and tap size depend on the sponsor’s own file; that is a shipped limit, routed to the tap-targets board item, not changed here. The line’s type is 13 px today, off the 12, 14, 16 scale; Pass 2 sets it to 14 since it gains two new uses.</p>
+
+  <h3 class="sub">A rep team’s page: option B of S14, drawn only to show the cost <button class="tag chg" data-n="e2">NOT RECOMMENDED</button><button class="mk" data-n="e2">6</button></h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">Option B · 390 · top of a rep team’s page (excerpt) <button class="tag chg" data-n="e2">NOT RECOMMENDED</button></p><div class="desk"><div class="pcut"><p class="pagename">11U AA</p><p class="by"><span class="lab">Sponsored by</span><span class="it link"><svg viewBox="0 0 120 52" role="img" aria-label="cedar logo"><use href="#lg-cedar"/></svg></span></p><div class="cut" style="margin-top:8px;height:150px"><p class="cutlbl">The team’s photo sits here when the club’s photo rule says yes</p></div></div></div></div>
+    <div class="spec"><p class="cap">Option B · 1280 · the same excerpt <button class="tag chg" data-n="e2">NOT RECOMMENDED</button></p><div class="desk"><div class="wcut"><p class="pagename">11U AA</p><p class="by" style="max-width:535px"><span class="lab">Sponsored by</span><span class="it link"><svg viewBox="0 0 120 52" role="img" aria-label="cedar logo"><use href="#lg-cedar"/></svg></span></p><div class="cut" style="margin-top:8px;max-width:535px;height:200px"><p class="cutlbl">The team’s photo sits here when the club’s photo rule says yes</p></div></div></div></div>
+  </div>
+
+  <h3 class="sub">A club in preview <button class="tag chg" data-n="p8">RESTYLED</button></h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · preview: tiles show, nothing links or counts <button class="tag chg" data-n="p8">RESTYLED</button><button class="mk" data-n="p8">7</button></p><div class="desk"><div class="pcut"><div class="sect" style="margin-top:0"><h4>Sponsors</h4><div class="sbox"><div class="strip"><span class="tile"><svg viewBox="0 0 120 52"><use href="#lg-garden"/></svg></span><span class="tile"><svg viewBox="0 0 120 52"><use href="#lg-miller"/></svg></span></div></div></div></div></div></div>
+  </div>
+</section>
+
+
+<!-- ─────────────── 5 · THE CLICK ─────────────── -->
+<section data-tab="click" data-label="5 · The click" hidden>
+  <h2>The link, as a visitor and a screen reader meet it</h2>
+  <p class="say">The link does not change. Counting is a separate small note sent when it is pressed, so the visitor always reaches the sponsor and a failed note changes nothing. <a href="#" data-ask="S3">S3</a></p>
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · the tile, unchanged <button class="tag same" data-n="k1">UNCHANGED</button><button class="mk" data-n="k1">1</button></p><div class="desk"><div class="pcut"><div class="sect" style="margin-top:0"><h4>Sponsors</h4><div class="sbox"><div class="strip"><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="miller logo"><use href="#lg-miller"/></svg></span><span class="tile link"><svg viewBox="0 0 120 52" role="img" aria-label="oak logo"><use href="#lg-oak"/></svg></span></div></div></div>
+      <div class="cut" style="margin-top:12px"><p class="cutlbl">What a screen reader says</p><p style="margin:0;font-size:14px">“Link, Miller Foods, opens in a new tab.”</p><p class="cutlbl" style="margin-top:10px">What the address is</p><p style="margin:0;font-size:13px;word-break:break-all">https://www.millerfoods.example/ (the sponsor’s own address, with nothing added to it)</p></div></div></div></div>
+  </div>
+  <div class="tblwrap"><table class="facts"><thead><tr><th>Who or what</th><th>What happens</th><th>Counted as a click?</th></tr></thead><tbody>
+    <tr><td>A family taps or clicks the tile</td><td>The sponsor’s site opens in a new tab, as today</td><td>Yes, by a note sent alongside</td></tr>
+    <tr><td>A keyboard user presses Enter on it</td><td>The same link, the same new tab</td><td>Yes</td></tr>
+    <tr><td>A screen reader</td><td>Reads the name and “opens in a new tab”, exactly as today. Counting adds no hidden text and no extra control.</td><td>Yes, when the link is followed</td></tr>
+    <tr><td>Someone opens it in a new tab by right-click or middle-click</td><td>Opens normally</td><td>Only where the page sees the press; otherwise missed. This cause runs low.</td></tr>
+    <tr><td>An ad blocker, or scripts switched off</td><td>The link works</td><td>No. This cause runs low.</td></tr>
+    <tr><td>The note fails to send (offline, a server error)</td><td>Nothing visible. The visitor is already on the sponsor’s site.</td><td>No</td></tr>
+    <tr><td>The sponsor’s link has stopped working</td><td>The visitor lands on the sponsor’s error page. We do not check links.</td><td>Yes. We count the press, not the arrival, and the sponsor’s page says so.</td></tr>
+    <tr><td>A sponsor with no link</td><td>The tile is plain text, nothing to press</td><td>Not applicable. Page opens still count.</td></tr>
+    <tr><td>A club or tournament in preview</td><td>Tiles show, links are removed (as today for a tournament’s preview)</td><td>No, and the page opens do not count either</td></tr>
+    <tr><td>A script, a reload, or the same person twice</td><td>Nothing visible</td><td>Yes, they can raise a count. The receiving address only accepts a sponsor that is showing there, and the counts are not audited.</td></tr>
+  </tbody></table></div>
+  <p class="say soft">Why not a hop through our own address: it adds a second request and a way to fail, changes what the sponsor’s own analytics sees, and puts a tracking-looking address in every link. The only thing it would buy is a count that cannot be blocked. For a club this size that is not worth it.</p>
+  <p class="say soft">Who is left out is decided by the page, never by the receiving address reading the sign-in cookie: a signed-in club admin’s page sends no note (S4). That keeps “no signed-in account is kept” true.</p>
+</section>
+
+<!-- ─────────────── 6 · THE REPORT ─────────────── -->
+<section data-tab="report" data-label="6 · The report" hidden>
+  <h2>Sponsorships › Report</h2>
+  <p class="say">A fifth tab on Sponsorships, between Sponsors and Setup, read by fiscal year through the same Year pill as Deals. It only reads: the club’s money records are never changed. Chrome is cropped from the real admin captures. Example figures. <a href="#" data-ask="S10">S10</a> <a href="#" data-ask="S11">S11</a></p>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · a full fiscal year <button class="tag new" data-n="r1">NEW</button><button class="mk" data-n="r1">1</button><span class="ex">example</span></p><div class="desk">
+      <div class="phone tall"><div class="scr col"><div class="a390-top"></div><div class="rtabs m"><span>Deals</span><span>Packages</span><span>Sponsors</span><span class="on">Report</span><span>Setup</span></div><div class="cp a390-body">
+        <div style="margin-bottom:10px"><span class="pillyr">Fiscal year <b>2026–27</b> <span class="dot"></span><span class="cv"></span></span></div>
+        <div class="tfr"><div class="crow"><div class="ct2"><b>Clicked</b><small>Clicks tell sponsors apart</small></div><div class="fg">43</div></div><div class="crow"><div class="ct2"><b>Sponsors counted</b><small>of 5 showing</small></div><div class="fg">5</div></div></div>
+        <p class="footnote" style="margin:0 0 10px">Counting began Dec 14, 2026 for the whole club. Page opens belong to the page, not to a sponsor, so don’t add them up. Open a sponsor for a page you can print or send.</p>
+        <div class="tfr"><div class="bnd">Counted 5</div>
+          <div class="crow"><span class="thm"><svg viewBox="0 0 120 52"><use href="#lg-garden"/></svg></span><div class="ct2"><b>Walk Garden Centre</b><small>The club</small></div><div class="fg">1,216 page opens<small>14 clicked</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div>
+          <div class="crow"><span class="thm"><svg viewBox="0 0 120 52"><use href="#lg-miller"/></svg></span><div class="ct2"><b>Miller Foods</b><small>2 places</small></div><div class="fg">1,512 page opens<small>23 clicked</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div>
+          <div class="crow"><span class="thm"><svg viewBox="0 0 120 52"><use href="#lg-oak"/></svg></span><div class="ct2"><b>Oakridge Dental</b><small>Spring Classic</small></div><div class="fg">600 page opens<small>4 clicked</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div>
+          <div class="crow"><span class="thm no">No logo</span><div class="ct2"><b>Walk Dental</b><small>U9 Rookie division</small></div><div class="fg">492 page opens<small>2 clicked</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div>
+          <div class="crow"><span class="thm"><svg viewBox="0 0 120 52"><use href="#lg-harbour"/></svg></span><div class="ct2"><b>Harbour Bakery</b><small>Counting since Mar 15, 2027</small></div><div class="fg">—<small>No page opens yet</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div>
+          <div class="bnd">Not counted 1</div>
+          <div class="crow" style="opacity:.62"><span class="thm no">No logo</span><div class="ct2"><b>Walk Hardware</b><small>Last day was Nov 21, 2026</small></div><div class="fg">—<small>Ended before counting began</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div>
+        </div>
+        <p class="footnote">A page open is counted each time a page that names the sponsor is opened. It is not a count of people: the same person opening a page twice counts twice, and it does not say the page was scrolled to the sponsor. Each sponsor on a page gets that page’s full count of page opens. Counted from Dec 14, 2026; nothing earlier was counted. Search-engine robots, ad blockers and repeat visits can change the numbers. The counts are not audited and are provided as counted.</p>
+      </div><div class="a390-bot"></div></div></div>
+    </div></div>
+  </div>
+
+  <div class="spec"><p class="cap">Proposed · 1280 · a full fiscal year <button class="tag new" data-n="r1">NEW</button><button class="mk" data-n="r2">2</button><span class="ex">example</span></p><div class="desk">
+    <div class="achr"><div class="achr-side"></div><div class="achr-main"><div class="achr-top"></div><div class="rtabs"><span>Deals</span><span>Packages</span><span>Sponsors</span><span class="on">Report</span><span>Setup</span></div><div class="cp achr-body">
+      <span class="pillyr">Fiscal year <b>2026–27</b> <span class="dot"></span><span class="cv"></span></span>
+      <div class="mband" style="grid-template-columns:1fr 1fr"><div><small>Clicked</small><b>43</b><em>Clicks are the number that tells sponsors apart</em></div><div><small>Sponsors counted</small><b>5</b><em>of 5 showing</em></div></div>
+      <p class="footnote" style="margin:0 0 10px;max-width:none">Counting began Dec 14, 2026 for the whole club. Page opens belong to the page, not to a sponsor, so don’t add the column up. Open a sponsor for a page you can print or send.</p>
+      <div class="tfr"><table class="rtable"><thead><tr><th>Business</th><th>Shows on</th><th class="n">Page opens</th><th class="n">Clicked</th><th>Counting since</th><th style="width:2.75rem"></th></tr></thead><tbody>
+        <tr class="bandrow"><td colspan="6">Counted 5</td></tr>
+        <tr><td class="nm">Walk Garden Centre</td><td>The club</td><td class="n">1,216<small>shared with other sponsors</small></td><td class="n">14</td><td>Dec 14, 2026</td><td><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></td></tr>
+        <tr><td class="nm">Miller Foods</td><td>2 places</td><td class="n">1,512<small>shared with other sponsors</small></td><td class="n">23</td><td>Dec 14, 2026</td><td><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></td></tr>
+        <tr><td class="nm">Oakridge Dental</td><td>Spring Classic</td><td class="n">600<small>shared with other sponsors</small></td><td class="n">4</td><td>Feb 2, 2027</td><td><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></td></tr>
+        <tr><td class="nm">Walk Dental</td><td>U9 Rookie division</td><td class="n">492</td><td class="n">2</td><td>Dec 14, 2026</td><td><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></td></tr>
+        <tr><td class="nm">Harbour Bakery</td><td>Walk family picnic</td><td class="n">—<small>No page opens yet</small></td><td class="n">—</td><td>Mar 15, 2027</td><td><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></td></tr>
+        <tr class="bandrow"><td colspan="6">Not counted 1</td></tr>
+        <tr class="dim"><td class="nm">Walk Hardware<small>Last day was Nov 21, 2026</small></td><td>The club</td><td class="n">—<small>Ended before counting began</small></td><td class="n">—</td><td>—</td><td><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></td></tr>
+      </tbody></table></div>
+      <p class="footnote" style="max-width:none">A page open is counted each time a page that names the sponsor is opened. It is not a count of people: the same person opening a page twice counts twice, and it does not say the page was scrolled to the sponsor. Each sponsor on a page gets that page’s full count of page opens. Counted from Dec 14, 2026; nothing earlier was counted. Search-engine robots, ad blockers and repeat visits can change the numbers. The counts are not audited and are provided as counted.</p>
+    </div></div></div>
+  </div></div>
+  <p class="say soft">“Shows on” counts places and the names sit in the opened row (R5), so a sponsor on two places never wraps a cell. The year pill is the shipped Deals pill at its shipped size.</p>
+
+  <h3 class="sub">The other states, at phone width (390)</h3>
+  <div class="states">
+    <div class="spec"><p class="cap">Proposed · one sponsor <button class="tag new" data-n="r3">NEW</button><button class="mk" data-n="r3">3</button></p><div class="desk"><div class="cp pf390"><div class="tfr"><div class="crow"><div class="ct2"><b>Clicked</b><small>Clicks tell sponsors apart</small></div><div class="fg">6</div></div><div class="crow"><div class="ct2"><b>Sponsors counted</b><small>of 1 showing</small></div><div class="fg">1</div></div></div><div class="tfr"><div class="bnd">Counted 1</div><div class="crow"><span class="thm"><svg viewBox="0 0 120 52"><use href="#lg-garden"/></svg></span><div class="ct2"><b>Walk Garden Centre</b><small>The club</small></div><div class="fg">1,216 page opens<small>6 clicked</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · a brand-new placement <button class="tag new" data-n="r4">NEW</button><button class="mk" data-n="r4">4</button></p><div class="desk"><div class="cp pf390"><div class="tfr"><div class="crow"><span class="thm"><svg viewBox="0 0 120 52"><use href="#lg-harbour"/></svg></span><div class="ct2"><b>Harbour Bakery</b><small>Counting since Mar 15, 2027</small></div><div class="fg">—<small>No page opens yet</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · a year before counting began <button class="tag new" data-n="r5">NEW</button><button class="mk" data-n="r5">5</button></p><div class="desk"><div class="cp pf390"><span class="pillyr">Fiscal year <b>2025–26</b> <span class="cv"></span></span><div class="callout2" style="margin-top:12px"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Nothing was counted in this fiscal year</b><small>Counting began Dec 14, 2026. Every sponsor is on the Sponsors tab.</small></div></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · an ended placement <button class="tag new" data-n="r6">NEW</button><button class="mk" data-n="r6">6</button></p><div class="desk"><div class="cp pf390"><div class="tfr"><div class="crow" style="opacity:.62"><span class="thm no">No logo</span><div class="ct2"><b>Walk Pizza</b><small>Last day was Jan 31, 2027</small></div><div class="fg">840 page opens<small>9 clicked</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div></div></div></div></div>
+    <div class="spec"><p class="cap">Proposed · no sponsor showing <button class="tag new" data-n="r8">NEW</button><button class="mk" data-n="r8">7</button></p><div class="desk"><div class="cp pf390"><div class="callout2"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>No sponsors showing yet</b><small>A sponsor shows where you choose, until its last day. Add one on the Sponsors tab and counting starts the day it shows.</small><span class="btn" style="margin-top:8px;min-height:44px">Go to Sponsors</span></div></div></div></div></div>
+    <div class="spec"><p class="cap">Option B of S5 · counting switched off <button class="tag chg" data-n="r7">ONLY IF S5 B</button><button class="mk" data-n="r7">8</button></p><div class="desk"><div class="cp pf390"><div class="callout2 warn"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Counting is off</b><small>Page opens and clicks have not been counted since Mar 2, 2027. The totals stop on that day.</small><span class="btn" style="margin-top:8px;min-height:44px">Turn counting on</span></div></div></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 7 · THE SPONSOR'S PAGE ─────────────── -->
+<section data-tab="handed" data-label="7 · The sponsor’s page" hidden>
+  <h2>The one page a treasurer hands a sponsor</h2>
+  <p class="say">One sponsor, one page, from the Report tab’s row. The club prints it or saves it as a PDF and sends it however it likes; the product emails nothing. It names the club and the business and carries no family’s or child’s detail. <a href="#" data-ask="S12">S12</a> <a href="#" data-ask="S18">S18</a></p>
+
+  <div class="pair">
+    <div class="spec"><p class="cap">Proposed · 390 · the sponsor’s page in the admin <button class="tag new" data-n="h1">NEW</button><button class="mk" data-n="h1">1</button><span class="ex">example</span></p><div class="desk">
+      <div class="phone tall"><div class="scr col"><div class="a390-top rec"><span>←</span><span>Miller Foods</span><i class="icons"></i></div><div class="cp a390-body">
+        <div style="margin-bottom:10px"><span class="pillyr">Fiscal year <b>2026–27</b> <span class="dot"></span><span class="cv"></span></span></div>
+        <div class="callout2"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Nothing here is sent anywhere</b><small>Print it or save it as a PDF, then send it yourself. The printed page is always letter width, whatever the screen.</small></div></div>
+        <span class="btn full" style="margin-bottom:12px">Print or save as PDF</span>
+        <div class="pp" style="width:auto">
+          <p style="margin:0;font-size:12px;color:#555">UAT Rep Club</p><h1>Miller Foods</h1>
+          <p style="margin:0 0 10px;font-size:12px;color:#555">Sponsor report, fiscal year 2026–27<br>Counted from Dec 14, 2026 to Mar 22, 2027</p>
+          <div class="row2"><div><b>The club’s home page</b><small>912 page opens</small></div><div class="r"><b>12</b><small>clicked</small></div></div>
+          <div class="row2"><div><b>The club’s About page</b><small>304 page opens</small></div><div class="r"><b>4</b><small>clicked</small></div></div>
+          <div class="row2"><div><b>Spring Classic tournament page</b><small>296 page opens</small></div><div class="r"><b>7</b><small>clicked</small></div></div>
+          <div class="row2" style="border-top:2px solid #1b1b1b"><div><b>Total</b><small>1,512 page opens</small></div><div class="r"><b>23</b><small>clicked</small></div></div>
+          <p style="font-size:12px;color:#444;margin:12px 0 0">A page open is counted each time a page that names you is opened. It is not a count of people: the same person opening a page twice counts twice. Each sponsor on a page gets that page’s full count. Counted from Dec 14, 2026; nothing earlier was counted. Search-engine robots, ad blockers and repeat visits can change the numbers. A click is counted when the link is clicked, even if your own page does not load. The counts are not audited and are provided as counted.</p>
+        </div>
+      </div><div class="a390-bot"></div></div></div>
+    </div></div>
+  </div>
+
+  <div class="spec"><p class="cap">Proposed · 1280 · the same page, whole screen, with the printable preview <button class="tag new" data-n="h1">NEW</button><button class="mk" data-n="h2">2</button><span class="ex">example</span></p><div class="desk">
+    <div class="achr"><div class="achr-side"></div><div class="achr-main"><div class="achr-top rec"><span class="bk">← Report</span><span>Miller Foods</span><i class="icons"></i></div><div class="cp achr-body">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px"><span class="pillyr">Fiscal year <b>2026–27</b> <span class="dot"></span><span class="cv"></span></span><span style="margin-left:auto" class="btn">Print or save as PDF</span></div>
+      <div class="callout2" style="max-width:816px"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Nothing here is sent anywhere</b><small>This is the page that prints, always at letter width. Print it or save it as a PDF, then send it yourself.</small></div></div>
+      <div class="paper">
+        <div class="ph"><span class="lg"><i></i></span><div><b>UAT Rep Club</b><span class="small">Competitive rep baseball for 9U to 18U</span></div></div>
+        <h1>Miller Foods</h1>
+        <p class="small" style="margin:0">Sponsor report, fiscal year 2026–27<br>Counted from Dec 14, 2026 to Mar 22, 2027</p>
+        <table><thead><tr><th>Pages that named you</th><th class="n">Page opens</th><th class="n">Clicked</th></tr></thead><tbody>
+          <tr><td>The club’s home page</td><td class="n">912</td><td class="n">12</td></tr>
+          <tr><td>The club’s About page</td><td class="n">304</td><td class="n">4</td></tr>
+          <tr><td>Spring Classic tournament page</td><td class="n">296</td><td class="n">7</td></tr>
+          <tr class="tot"><td>Total</td><td class="n">1,512</td><td class="n">23</td></tr></tbody></table>
+        <h2>What the club delivered <span class="ex" style="font-size:10px">only if S18 B</span></h2>
+        <p style="margin:0 0 4px;font-size:13px">2 of 2 items delivered: your logo on the club’s website, and your name on the tournament page.</p>
+        <h2>What these numbers are</h2>
+        <ul><li>A page open is counted each time a page that names you is opened. It is not a count of people: the same person opening a page twice counts twice, and it does not say the page was scrolled to your name.</li><li>A click is counted each time someone clicks or taps your name or logo, even if your own page does not load.</li><li>Each sponsor on a page gets that page’s full count of page opens.</li><li>Counted by FieldLogicHQ from Dec 14, 2026. Nothing earlier was counted. Search-engine robots, ad blockers and repeat visits can change the numbers. The counts are not audited and are provided as counted.</li></ul>
+        <p class="small" style="margin-top:22px;border-top:1px solid #ddd;padding-top:8px">Prepared by UAT Rep Club on Mar 22, 2027. Questions: info@uat-rep-club.local</p>
+      </div>
+    </div></div></div>
+  </div></div>
+
+  <div class="spec"><p class="cap">Proposed · a sponsor with nothing to report yet <button class="tag new" data-n="h3">NEW</button><button class="mk" data-n="h3">3</button></p><div class="desk"><div style="width:760px" class="cp"><div style="padding:14px 18px"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><b style="font:700 17px Inter,sans-serif;color:var(--ink)">← Report&nbsp;&nbsp;Harbour Bakery</b></div><span class="pillyr">Fiscal year <b>2026–27</b> <span class="dot"></span><span class="cv"></span></span><div class="callout2" style="margin-top:12px"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><div><b>Nothing to report yet</b><small>Counting began for Harbour Bakery on Mar 15, 2027, and no page has been opened since. A page with no numbers is not worth sending.</small></div></div><span class="btn disabled">Print or save as PDF</span></div></div></div></div>
+  <p class="say soft">What it never carries: another sponsor’s name or numbers, a team’s roster, a family or child, a time of day, or anything about a single visitor. The byline and address come only from the club’s own public contact, never from the person who pressed Print. A tournament’s strip is counted like any other place; its look stays with the Public tournament pages project.</p>
+</section>
+
+<!-- ─────────────── 8 · THE CLUB'S SIDE ─────────────── -->
+<section data-tab="admin" data-label="8 · The club’s side" hidden>
+  <h2>The Sponsors tab, and where a place’s start comes from</h2>
+  <p class="say">The Sponsors tab keeps its “Showing” and “Not showing” groups and its foot line. Pass 1 adds one quiet line saying counting started and how many clicks so far, so a club sees it work months before the Report tab arrives. <a href="#" data-ask="S7">S7</a></p>
+  <div class="spec"><p class="cap">Proposed · 1280 · the foot of the Sponsors tab (excerpt) <button class="tag chg" data-n="a1">RESTYLED</button><button class="mk" data-n="a1">1</button></p><div class="desk"><div style="width:960px;background:var(--paper);padding:14px"><div class="tfr"><table class="rtable"><tbody>
+    <tr class="bandrow"><td colspan="2">Not showing 7</td></tr>
+    <tr class="dim"><td><span class="nm">Walk Hardware</span><small>Last day was Nov 21, 2026</small></td><td style="text-align:right"><span class="chip">Ended</span></td></tr>
+    <tr><td><span class="nm">Walk Pizza</span><small>Not showing anywhere yet</small></td><td></td></tr>
+    <tr><td><span class="nm">Oakridge Dental</span><small>The tournament’s plan does not include sponsors on its page</small></td><td></td></tr>
+    </tbody></table></div>
+    <p class="footnote" style="margin:0 0 4px">Showing 2 of 20 places on your home page.</p>
+    <p class="footnote" style="margin:0">Page opens and clicks have been counted since Dec 14, 2026: 31 clicks so far. The Report tab comes next. Visits while signed in to the club’s admin are not counted.</p></div></div></div>
+
+  <h3 class="sub">A place’s start date</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">Recommended (S7 A) · no new field <button class="tag same" data-n="a2">NO CHANGE</button><button class="mk" data-n="a2">2</button></p><div class="desk"><div class="win" style="width:440px"><div class="wh">Where it shows</div><div class="wb"><span class="fl" style="margin-top:0">Place</span><div class="sel-in"><span>UAT Rep Club Invitational 2026</span><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div><span class="fl">Last day</span><div class="fldate"><span>No last day</span><span style="color:var(--ter);display:inline-flex"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div><p class="hint">“Counting since” is the day this place was made. For a place made before counting began, it is the day counting began.</p></div><div class="wf"><span class="btn">Cancel</span><span class="btn lime">Save</span></div></div></div></div>
+    <div class="spec"><p class="cap">Option B (S7 B) · a first day the club sets <button class="tag chg" data-n="a3">OPTION</button><button class="mk" data-n="a3">3</button></p><div class="desk"><div class="win" style="width:440px"><div class="wh">Where it shows</div><div class="wb"><span class="fl" style="margin-top:0">Place</span><div class="sel-in"><span>UAT Rep Club Invitational 2026</span><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div><div class="two"><div><span class="fl">First day</span><div class="fldate"><span>Jan 5, 2027</span><span style="color:var(--ter);display:inline-flex"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div></div><div><span class="fl">Last day</span><div class="fldate"><span>No last day</span><span style="color:var(--ter);display:inline-flex"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span></div></div></div><p class="hint">Shows from the first day. Leave it empty to show from today.</p></div><div class="wf"><span class="btn">Cancel</span><span class="btn lime">Save</span></div></div></div></div>
+  </div>
+  <p class="say soft">Why B is worth a look: a place that is moved to another division, or made again when a deal is reopened, would otherwise restart its “since” date on its own. A first day the club sets does not restart.</p>
+
+  <h3 class="sub">When a place ends</h3>
+  <div class="pair">
+    <div class="spec"><p class="cap">Sponsors tab · the sponsor moves to “Not showing” <button class="tag same" data-n="a4">UNCHANGED</button></p><div class="desk"><div style="width:520px" class="tfr"><table class="rtable"><tbody><tr class="bandrow"><td colspan="2">Not showing 1</td></tr><tr class="dim"><td><span class="nm">Walk Pizza</span><small>Last day was Jan 31, 2027</small></td><td style="text-align:right"><span class="chip">Ended</span></td></tr></tbody></table></div></div></div>
+    <div class="spec"><p class="cap">Report tab · the row stays, with what it counted <button class="tag new" data-n="a5">NEW</button><button class="mk" data-n="a5">4</button></p><div class="desk"><div class="cp pf390"><div class="tfr"><div class="crow" style="opacity:.62"><span class="thm no">No logo</span><div class="ct2"><b>Walk Pizza</b><small>Last day was Jan 31, 2027</small></div><div class="fg">840 page opens<small>9 clicked</small></div><span class="chvc"><svg class="ic16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></div></div></div></div></div>
+  </div>
+</section>
+
+<!-- ─────────────── 9 · WHEN A SPONSOR CAN'T SHOW ─────────────── -->
+<section data-tab="cant" data-label="9 · When a sponsor can’t show" hidden>
+  <h2>A sponsor that cannot show</h2>
+  <p class="say">One row per case: what a family sees, what the club sees, and what the report says. The report never shows a zero without a reason.</p>
+  <div class="tblwrap"><table class="facts"><thead><tr><th>Case</th><th>A family sees</th><th>Sponsors tab</th><th>Report and sponsor’s page</th></tr></thead><tbody>
+    <tr><td>A place’s last day has passed</td><td>The sponsor is gone from that page</td><td>Moves to “Not showing”, “Ended”</td><td>Row stays for the fiscal year with what it counted, dimmed, with its last day</td></tr>
+    <tr><td>It ended before counting began</td><td>Gone</td><td>“Not showing”, “Ended”</td><td>“Not counted”, “Ended before counting began”</td></tr>
+    <tr><td>A brand-new placement</td><td>Shows from the day it is made</td><td>“Showing”</td><td>A dash, “No page opens yet”, and “Counting since {date}”; the sponsor’s page says there is nothing to report yet and cannot be printed</td></tr>
+    <tr><td>A logo that fails to load</td><td>Today the browser’s broken-image text; proposed, the name as text, like a sponsor with no logo</td><td>Unchanged</td><td>Counted as normal</td></tr>
+    <tr><td>A link that stopped working</td><td>The visitor lands on the sponsor’s error page</td><td>Unchanged. We do not check links.</td><td>Clicks count the press, and the sponsor’s page says so</td></tr>
+    <tr><td>A tournament place on a plan without sponsor display</td><td>Nothing on the tournament’s page</td><td>“Not showing”, with the new reason (tab 8)</td><td>“Not counted”. The receiving address counts only a sponsor that is showing there.</td></tr>
+    <tr><td>A club or tournament in preview</td><td>Tiles without links</td><td>Not applicable</td><td>Nothing counted</td></tr>
+    <tr><td>A team’s sponsor (S14 A)</td><td>On About only, as today. A rep team’s page can show the team’s photo, and the photo answer promises it is never used on a “sponsor place”.</td><td>Unchanged</td><td>Counted on About</td></tr>
+    <tr><td>A withdrawn or reopened deal</td><td><b>Not traced in Part 1.</b> The database check found a deal’s place is deleted when the deal goes down and made again when it comes back, so its created date restarts.</td><td>As the place says</td><td>The row shows its counted days; no “Withdrawn” word until the build traces it. S7 B avoids the restart.</td></tr>
+    <tr><td>A year before counting began</td><td>Not applicable</td><td>Not applicable</td><td>“Nothing was counted in this fiscal year. Counting began {date}.”</td></tr>
+    <tr><td>No sponsor showing at all</td><td>No strip, no heading</td><td>Empty state, as shipped</td><td>“No sponsors showing yet”, with a button to the Sponsors tab</td></tr>
+    <tr><td>Counting switched off (only if S5 is B)</td><td>Nothing changes</td><td>The foot line says “Counting is off”</td><td>A warning line, and totals stop on the day it was switched off</td></tr>
+  </tbody></table></div>
+</section>
+
+
+<!-- ─────────────── 10 · HEARD FIRST ─────────────── -->
+<section data-tab="heard" data-label="10 · Heard first" hidden>
+  <h2>What /legal and /strategy said, and what the reviews changed</h2>
+  <p class="say">/legal is research and a recommendation, not legal advice, and no lawyer holds this stage (your 2026-11-04 ruling). Where a lawyer’s eye would help is said plainly. The first hearing came before drawing; the second read the finished drawing.</p>
+  <h3 class="sub">/legal: counting opens and clicks</h3>
+  <div class="tblwrap"><table class="facts"><thead><tr><th>Question</th><th>Verdict</th></tr></thead><tbody>
+    <tr><td>Is a daily tally with nothing about a visitor “nothing about a visitor”?</td><td><b>Yes, as drawn.</b> A count per sponsor, page and day is not tied to a person. Two edges to say plainly: the small note travels like any request, so our host’s request logs hold an internet address for 90 days and an error report holds one for 30 days if a note fails. “Nothing else goes in the note” is true; “nothing is sent” is not. The build’s guard test says the counting code <i>stores and logs nothing</i> about the request (the robot filter does read the browser type to drop robots, and keeps nothing).</td></tr>
+    <tr><td>Does the policy break a promise?</td><td><b>No, literally.</b> It says “no advertising or tracking cookies” and “no third-party analytics”. A first-party tally with no cookie and no vendor breaks neither. But the Stage 0 and News reviews leaned on it as a flat “no tracking”, and the policy never says visits are counted, so a sentence is owed.</td></tr>
+    <tr><td>A new policy version, and a notice email?</td><td><b>A minor version, no notice email.</b> No minimum lead (your 2026-11-30 ruling); named for the promote day. The email goes only for a new use of someone’s information or a new kind of company; an anonymous tally is neither. The version also gains a line in the retention and sponsor sections: the counts are kept with the sponsor’s record and deleted with it or with the organization. <a href="#" data-ask="S8">S8</a></td></tr>
+    <tr><td>What may be claimed to a sponsor</td><td><b>Less than the first draft said.</b> “Runs low, never high” was false: robots that run scripts, reloads and a script posting to the address can raise a count. The page now says “this cause runs low”, “the same person twice counts twice”, “not audited, provided as counted”, and names the column “Pages that named you”. It never says people, views or reach.</td></tr>
+    <tr><td>A team page line</td><td><b>A conflict, and it flips the recommendation.</b> The team page can show the team’s photo, and every family’s photo answer promises photos are “never used on … sponsor places”. A sponsor line on that page breaks the promise to families who already said yes, and rewording the question does not undo answers already given. So a team’s sponsor stays on About (S14 A). The event page shows no photo, so its line is clean. A family or person is never shown as a sponsor on a team page.</td></tr>
+    <tr><td>CASL (anti-spam law)</td><td>The product emails nothing here. A club emailing its own sponsor the report is the club’s message about an existing sponsorship. A guard keeps any “email this” button and any path into the offer email out of the report. A private link (S12 B or C) would need its own /legal pass, because a sponsor is a third party and the Data Terms say customer data is never shared with advertisers.</td></tr>
+    <tr><td>A club’s own obligations vs ours</td><td>The club tells members its site counts visits (trivial, nothing personal), and decides what it promises a sponsor and which sponsor sits near youth teams. Ours: the counting, the policy words, and numbers handed to someone who is not bound by our terms.</td></tr>
+  </tbody></table></div>
+  <div class="note"><p><b>The sentence proposed for the privacy policy, under “Information about website visitors and the public”</b></p><p>“When someone opens a club’s page that shows a sponsor, or presses a sponsor’s link, we add one to a daily count for that sponsor, that page and that kind (an open or a press). The count holds no name, internet address, device or cookie and is not tied to a person; we use it only to show the club its own totals. The request itself is still recorded like any other: server logs can include an internet address for 90 days, and an error report, if the note fails, for 30 days (above).”</p><p>/marketing words it once more before it ships. Lawyer’s eye, if you want one: whether a number we compute and the club hands a sponsor creates exposure to that non-customer, and whether “not tied to a person” is the right phrase for a day count beside a 90-day log. Not checked against primary text this session: the federal privacy law and the regulator’s guidance on anonymous data, the misleading-claims provisions, the anti-spam text, Québec’s law (the product is not offered in Québec).</p></div>
+  <p class="say soft">There was no topic file behind Stage 0’s “no consent if nothing is kept” line. One is written (counting a sponsor’s opens and clicks) and indexed.</p>
+
+  <h3 class="sub">/strategy: which plan carries it</h3>
+  <div class="tblwrap"><table class="facts"><thead><tr><th>Question</th><th>Verdict</th></tr></thead><tbody>
+    <tr><td>Which plans?</td><td><b>The same as Sponsorships today:</b> League Plus, Club and Club · Association, with the public site that shows the sponsors. No new key, price, band or limit.</td></tr>
+    <tr><td>Is a view count a gate?</td><td><b>No.</b> Counts are the club’s own data about its own sponsors. Holding them back would read as hostage-taking, the line the calendar-feed ruling drew. Nothing is logged about counts as a gate.</td></tr>
+    <tr><td>Is the report an upgrade lever?</td><td><b>No, and the rule needs saying precisely.</b> “Never an upgrade lever” is logged per feature, as a League Plus versus Club rule (scheduler, permits, game day, Board Ready stages 1 to 7, photos, News). It is not logged as one club-site line. The report follows it: no copy sells it as a reason to move from League Plus to Club.</td></tr>
+    <tr><td>Tournament-only organizers</td><td>Tournament sponsors sit behind the Tournament Plus branding gate and the deals live in the club’s Sponsorships place. A tournament-only organizer would not see the report. <a href="#" data-ask="S16">S16</a></td></tr>
+    <tr><td>To log</td><td>One entry, as <b>Proposed</b> until you rule: the report rides Sponsorships and the public site, with no key; counts are never a gate. /strategy logs it after S15.</td></tr>
+  </tbody></table></div>
+
+  <h3 class="sub">What the five reviews changed before you saw this</h3>
+  <div class="tblwrap"><table class="facts"><thead><tr><th>Review</th><th>What it found, and what changed</th></tr></thead><tbody>
+    <tr><td>/ux</td><td>The meaning of a “page open” cannot change after counting starts, and the home strip is the last thing on the page, so a count of loads can be read as “people saw my logo”. Added to S2 as a choice to record both from day one. Added: a note that opens belong to the page and a sub-line saying so on each shared row; the sponsor’s page cannot be printed when empty; a no-sponsors state; the Pass 1 admin line shows clicks so far; asks regrouped so the ones Pass 1 needs come first; a “what the club delivered” ask (S18).</td></tr>
+    <tr><td>/design</td><td>The proposed event page is now the real capture with one line inserted, not a redraw (it had dropped the Directions symbol, the Copy button and the footer links). Admin frames use the shipped chrome cropped from the captures, shipped icons replace hollow squares, phone figures are rows at 390, “Shows on” says “2 places”, callouts match the shipped one, the sponsor’s page is drawn whole-screen at 1280 and 390, and the tab bar scrolls on a phone.</td></tr>
+    <tr><td>/db</td><td>Three place-kind checks need widening for events, not two, and an event target is not checked against the club today (a cross-club hole the build must close). A deal’s place is deleted and remade when a deal goes down and up, so “since” restarts; S7 B avoids it. The IP-based limiter in the product must not be reused, because it stores an address hash. The count is written by a database function with no public grant, fanning one page open out to each sponsor showing there.</td></tr>
+    <tr><td>/marketing</td><td>“Page opens” and “Counting since” are right and stay. Changed: “Counting” group to “Counted”, plain “search-engine robots”, full-sentence foot line, the “not showing” reason and the privacy sentence. Kept “Clicked” because Stage 0 ruled it.</td></tr>
+    <tr><td>/legal</td><td>See above: the team page line, the claims to a sponsor, the byline, and the two guard tests.</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ─────────────── 11 · THE BUILD'S SHAPE ─────────────── -->
+<section data-tab="build" data-label="11 · The build’s shape" hidden>
+  <h2>How it would be built, in the order it would run</h2>
+  <p class="say">Written for the build prompt. Nothing here is built. The database agent’s read of the real schema is folded in.</p>
+  <h3 class="sub">The database first (data dictionary and schema snapshots in the same step)</h3>
+  <ul class="steps">
+    <li>A daily tally table: club, day, sponsor, surface (home, About, division schedule, division standings, tournament Overview, event page, team page), target (a division, tournament, event or team; a fixed blank for home and About), kind, count. One key covers every column but the count, so each note is one add-one statement. No column that could hold a visitor. It goes with its sponsor and is read only through the club.</li>
+    <li>The count is written by a database function that only our server can call, never the public. It stamps the day itself in the club’s time zone and takes the page, not a visitor, then adds one for every sponsor that is really showing there today. A sponsor not showing there is ignored, so junk cannot create rows.</li>
+    <li>A one-row-per-club “counting started” date, filled in the first time a club’s page is counted, so “Counting since” is data and identical on dev and production.</li>
+    <li>A read function for the report that groups by sponsor, surface and kind over a fiscal year’s first and last day.</li>
+    <li>Pass 2 only: all three place-kind lists (places, packages, deals) accept “event”, with a delete trigger for events. The checks that must change with it: the tournament-ownership check must verify an event belongs to the club (today an event target would be accepted unchecked), the deal’s “is the target still there” check, the place-name read, and the words tables.</li>
+    <li>Only if S7 is B: a first day on a place. No drop of the old sponsor column (already applied).</li>
+  </ul>
+  <h3 class="sub">Pass 1: counting, nothing new in public</h3>
+  <ul class="steps">
+    <li>One small receiving route, POST only, always answers “done”, drops known robots and previews without keeping them, and checks the request came from the club’s own pages. It does not reuse the product’s existing rate limiter, which stores a hash of the visitor’s address.</li>
+    <li>The after-load note on the strip, About, the division line and the tournament’s strip (only where the tournament shows sponsors); the note on a link press. A club admin’s signed-in page sends nothing, decided on the page. A preview sends nothing. The link itself stays direct.</li>
+    <li>The privacy policy as a minor new version dated with the promote day, with the sentence on tab 10 and the retention line. No notice email.</li>
+    <li>The one quiet line on the Sponsors tab with clicks so far. A help article line (/docs), including “your own visits while signed in aren’t counted”. Demo clubs get clearly marked sample counts, never in production.</li>
+  </ul>
+  <h3 class="sub">Pass 2: the report</h3>
+  <ul class="steps">
+    <li>The Report tab with the Year pill, the sponsor’s page and its print layout, and the empty and before-counting states.</li>
+    <li>The event page line (E8), the failed-logo fallback (name as text), the “Sponsored by” line set to 14 px, the Sponsors tab’s new “not showing” reason, and the stale team-page code comment.</li>
+    <li>Trace what a withdrawn or reopened deal does to the place it made before the report says “Withdrawn”.</li>
+  </ul>
+  <h3 class="sub">Guard tests the build must carry</h3>
+  <ul class="steps">
+    <li>The tally has no column that can hold a visitor.</li>
+    <li>The counting code stores and logs nothing about the request’s address, browser, referrer or cookies.</li>
+    <li>The report’s read names no person and never another sponsor; the byline and address come only from the club’s public contact.</li>
+    <li>No “email this” button on the report and no path from it into the sponsorship offer email.</li>
+    <li>The public sponsor link keeps its direct address and its “sponsored” marking; no hop.</li>
+    <li>A preview and an admin’s own page send nothing; the receiving address accepts only a sponsor showing where it says.</li>
+    <li>The deployment check for database functions: a function-only migration passes the usual migration check, so release confirms the new functions exist in production.</li>
+  </ul>
+  <p class="say"><b>One pass or two:</b> two. Pass 1 is the part with a deadline, because the clock is the product. Pass 2 can wait on the next round of rulings. <a href="#" data-ask="S1">S1</a></p>
+</section>
+
+<!-- ─────────────── 12 · ASKS ─────────────── -->
+<section data-tab="asks" data-label="12 · Asks" hidden>
+  <h2>Your calls</h2>
+  <p class="say">The shaded choice is the recommendation, and it starts selected. Tap another to change your answer; the paste-back line follows. The first nine are needed before counting can start (Pass 1); the rest can wait for Pass 2. <b>S2 is the one that cannot be changed later.</b> Milton Bats’ three answers are not in yet; S17 carries the one that bears on this stage and nothing else here waits on them.</p>
+  <div class="paste"><code id="paste"></code><button type="button" class="btn" id="copy" style="font-size:13px">Copy</button></div>
+  <div id="asklist"></div>
+</section>
+</div>
+
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><form method="dialog" style="display:flex;gap:8px"><button type="button" id="dgo" hidden>Go to the question</button><button>Close</button></form></dialog>
+
+<script>
+const ASKS=[
+ {g:'Needed before counting starts (Pass 1)'},
+ {id:'S1',t:'Count in this stage, and in what order',why:'A sponsor’s proof exists only for the time counting was on. A report built from what we already hold is a delivery receipt; it does not say what a name earned. Pass 1 shows nothing new in public.',o:['A · Two passes. Pass 1 counts, adds the privacy sentence and one quiet admin line. Pass 2 adds the Report tab, the sponsor’s page and the event line.','B · No counting in this stage; a report from places, deals and delivery only.','C · Everything in one pass.'],r:0},
+ {id:'S2',t:'What is counted, and what a “page open” means (cannot change once counting starts)',why:'A page open is counted when the page loads. The home strip is the last thing on the page, so a count of loads can be read as “people saw my logo” when many never scrolled to it. Recording when the sponsor area scrolls into view costs one more row per sponsor per page per day and adds nothing about a visitor. The report can show whichever you rule later; the history cannot be rebuilt.',o:['A · Record all three from day one: page opens, “seen” (the sponsor area scrolled into view, once per page load) and clicks. The report shows page opens and clicks now, and you rule later whether “seen” replaces page opens.','B · Page opens and clicks only.','C · Seen and clicks only.','D · Clicks only.'],r:0},
+ {id:'S3',t:'How a click is counted',why:'A hop through our own address adds a request, a way to fail and a tracking-looking link, to beat ad blockers at a club this size.',o:['A · The link stays direct. A separate small note is sent when it is pressed. A failed note changes nothing.','B · The link goes through an address of ours, which then forwards the visitor.'],r:0},
+ {id:'S4',t:'Visits that are not counted',why:'With 40 families a club’s own visits matter. A preview must never count. The page decides, so the counting address never reads the sign-in cookie.',o:['A · Previews never count. A signed-in club admin’s page sends no note, and the help article says so.','B · Everything but previews counts, and the footnote says so.'],r:0},
+ {id:'S5',t:'A switch to turn counting off',why:'Counting holds nothing about a visitor, so there is no consent to withdraw. A switch invites gaps in the one thing that is hard to recover.',o:['A · No switch. Counting is part of showing a sponsor.','B · A club-wide switch, with the “Counting is off” state drawn on tab 6.'],r:0},
+ {id:'S6',t:'How small numbers are shown',why:'A club of 40 families gives single-digit clicks. A rate or a bare zero reads as failure or as a promise.',o:['A · Plain counts, “Counting since {date}”, a dash with a reason where nothing is counted yet, no rates, and a footnote saying what the numbers are and are not.','B · Also a click rate (clicks out of page opens).'],r:0},
+ {id:'S7',t:'A start date on a place',why:'“Counting since” is what a sponsor needs. A place’s created date gives it for new places, and places carried over use the day counting began. But a place moved to another division, or made again when a deal is reopened, would restart its date on its own. A first day the club sets would not restart, and would let a deal start later than today.',o:['A · No new field. “Counting since” is the day the place was made, or the day counting began if that is later. Known limit: a moved or reopened place restarts.','B · A “First day” the club sets, beside “Last day”.'],r:0},
+ {id:'S8',t:'The privacy words (/legal)',why:'The policy says “no advertising or tracking cookies” and “no third-party analytics”. A tally breaks neither, but it never says that visits are counted, or what happens to the counts. No minimum lead; the email goes only for a new use.',o:['A · The sentence on tab 10 and a retention line, as a minor new version dated with the promote day, no notice email, shipped with Pass 1.','B · The same, and an email to account holders.','C · No change to the policy.'],r:0},
+ {id:'S9',t:'The words',why:'“Page opens · Clicked · Counting since” was set in Stage 0. “Fiscal year” is the club side’s word. /marketing read them: they stay, with “Counted” and “Not counted” as the two groups.',o:['A · As drawn.','B · Change a word (say which).'],r:0},
+ {g:'Can wait for Pass 2'},
+ {id:'S10',t:'What “season” is, and the word',why:'A club with a house league, rep teams and tournaments has no single season. The one frame they share is the fiscal year the Deals tab already reads by, and the club side’s word is “fiscal year”.',o:['A · By fiscal year through the Year pill, each sponsor’s own run inside it. The word is “fiscal year”.','B · Called a “season report”, built on the same fiscal-year read.','C · A running total with no year.'],r:0},
+ {id:'S11',t:'Where the report lives',why:'It is read, not edited, and it is read by the same year as Deals.',o:['A · A “Report” tab on Sponsorships, between Sponsors and Setup.','B · A section at the top of the Sponsors tab.','C · Inside the Deals tab.'],r:0},
+ {id:'S12',t:'How the report leaves the product',why:'The product emailing a sponsor adds a message of ours to a club’s business relationship. A private link adds a page that shows numbers to anyone holding it, to a third party our terms say we do not share customer data with, so it would need its own legal read.',o:['A · A one-page report per sponsor that the club prints or saves as a PDF and sends itself. The product sends nothing.','B · Also a private link the sponsor opens.','C · Also on the sponsor’s own signed deal page.'],r:0},
+ {id:'S13',t:'A sponsor line on an event page (E8)',why:'E8 ruled that an event is a sponsor place. The database must accept a fifth kind of place first, and the club check for an event target must be added, so it ships in Pass 2. An event page shows no photo, so the line is clean.',o:['A · Yes: a “Sponsored by” line under the place, counted, in Pass 2.','B · Not in Stage 5.'],r:0},
+ {id:'S14',t:'A sponsor line on a rep team’s page',why:'A rep team page exists and can show the team’s photo. Every family’s photo answer promises photos are “never used on … sponsor places”, and answers already given cannot be re-worded. A house league team has no public page (C2).',o:['A · A team’s sponsor stays on About only, as today. Nothing breaks the photo promise.','B · A line under the team’s name only on a page that is not showing the team’s photo. A paying sponsor would sometimes not show, which a club must be told.','C · A line always, which needs the photo question re-worded and every family asked again.'],r:0},
+ {id:'S15',t:'Which plans carry it (/strategy)',why:'Sponsorships is League Plus, Club and Club · Association today. Counts are the club’s own data.',o:['A · The same plans as Sponsorships, no new key, price or limit. Counts are never a gate. No copy sells it as a League Plus to Club reason. /strategy logs the entry as Proposed.','B · Only on the Club plans.'],r:0},
+ {id:'S16',t:'A tournament-only organizer',why:'A tournament’s sponsors sit behind the Tournament Plus branding gate, while the deals and the report live in the club’s Sponsorships place, which a tournament-only organizer does not have. Their strip is counted either way.',o:['A · Not in this stage. They are counted; the report is in Sponsorships. The Public tournament pages project may show them a small total later.','B · Show a small total on the tournament’s own sponsor page now.'],r:0},
+ {id:'S17',t:'Does the treasurer, not the webmaster, own the sponsor list? (Milton Bats’ question, not answered yet)',why:'The Sponsorships permission defaults to owners, admins and treasurers, and a club can give it to anyone. The report rides that permission.',o:['A · Draw and build as it is. Revisit when Milton Bats answers.','B · Wait for the answer before building.'],r:0},
+ {id:'S18',t:'What the club delivered, on the sponsor’s page',why:'“2 of 5 delivered” is the strongest fact the product already holds, and the page a sponsor reads otherwise leaves it out. Including it reads the deal’s checklist and never changes it.',o:['A · Not on the page. The page is about reach; delivery stays on the deal.','B · One line, “What the club delivered”, from the deal’s checklist.'],r:0}
+];
+const NOTES={
+ h3:['Nothing to report yet','A sponsor whose placement is new has nothing to hand over. The page says so and Print is off, so a paying sponsor is never given an empty page.'],
+ r8:['No sponsor showing','A club that has not added a sponsor, or whose last place ended, sees this and a way to the Sponsors tab.'],
+ cap:['A real capture','Taken on dev at true size on 2026-12-02, UAT Rep Club. Today’s product, not a drawing.'],
+ t1:['Today’s division line','Plain text, “Sponsored by Walk Dental”, with no logo and no link. The page logs a React structure warning here; it is routed to /debug, not fixed in this stage.'],
+ t2:['The event page has no sponsor','The page’s own code comment says “Sponsored by is E8’s”. Nothing else on it names a sponsor.','S13'],
+ t3:['The Sponsors tab already says what is not showing','A “Not showing” group with “Ended · last day was {date}” and “Not showing anywhere yet”, and a foot line “Showing 2 of 20 places on your home page”. This stage keeps and extends them. It is not a new screen.'],
+ t4:['The Deals tab’s Year pill','The report reads a year the same way: “Fiscal year 2026–27”, a locked past year, the current year with a dot.','S10'],
+ c1:['Why B is not recommended','Three of four rows cannot say “since”, nothing says how many people saw the name, and counting would still start from zero later. It is a delivery receipt.','S1'],
+ p0:['No visual change','Same tiles, same sizes (C1), same links. Counting is invisible.'],
+ p1:['Absent when empty','No heading and no placeholder, as shipped.'],
+ p2:['One tile','The same tile, 64 px tall on a phone, a logo contained and never cropped.'],
+ p3:['Many','Two a row on a phone, wrapped fixed-width tiles on a computer. A sponsor with no logo shows its name as text.'],
+ p4:['Today a failed logo shows the browser’s broken-image text','The tile holds an image with the sponsor’s name as its alt text. When the file fails, the browser draws a broken-image mark and the name in small type, which reads as a fault.'],
+ p5:['Proposed: the name as text','The tile falls back to the name in the tile’s own type, as a sponsor with no logo does. A small client-side swap, built in Pass 2.'],
+ p6:['About','The logo beside the name, a new-tab mark on a link, no logo box when there is no logo. Every sponsor with a place showing appears, with no cap.'],
+ p7:['The division line','“{Division} · Sponsored by” when the page is one division’s, plain “Sponsored by” otherwise. A logo 28 px tall or the name as text. Its links are shorter than 44 px today, a shipped limit routed to the tap-targets board item.'],
+ e1:['E8: the event page line','The shipped “Sponsored by” line inserted into the real capture, 24 px under the place card and above “Questions?”. Absent with no sponsor. The database must accept an event as a place kind and check the event belongs to the club first, so this ships in Pass 2.','S13'],
+ e2:['Option B of S14: why it is not recommended','The team page can show the team’s photo, and every family’s photo answer promises photos are never used on “sponsor places”. A line here breaks that promise to families who already said yes, so the recommendation keeps a team’s sponsor on About. House league teams have no public page (C2).','S14'],
+ p8:['Preview','Tiles show so the organizer sees the page, links are removed (as a tournament’s preview does today) and nothing counts.','S4'],
+ k1:['Nothing about the link changes','The same address with nothing added, the same new tab, the same “opens in a new tab” for a screen reader. Counting sends a separate note that carries only the page and, for a click, the sponsor.','S3'],
+ r1:['A full fiscal year on a phone','Two figure rows, then one row per sponsor: the logo, the name, where it shows, and page opens and clicks at the right. A figure strip on a phone is rows, not tiles. A dash always carries its reason.','S11'],
+ r2:['A full fiscal year on a computer','A joined band of two, a line saying counting began for the whole club, then one table: Business, Shows on, Page opens, Clicked, Counting since. There is no page-open total because sponsors on one page share its opens, and adding them would count each open several times. A row says when its opens are shared.','S6'],
+ r3:['A club with one sponsor','The same band and a single row.'],
+ r4:['A brand-new placement','A dash with “No page opens yet” and the date counting began for it. Never a bare zero.','S6'],
+ r5:['A year before counting began','A past year is locked, as on Deals. It says so plainly and points at the Sponsors tab.'],
+ r6:['An ended placement','The row stays for that fiscal year with what it counted, dimmed, with its last day.'],
+ r7:['Only if S5 is B','The switch and its off state are drawn only so you can see the cost: a club that turns it off leaves a gap in the one thing that cannot be recovered.','S5'],
+ h1:['Print or save as a PDF','The button opens the print layout for that sponsor. The artifact cannot print, so this is drawn only. The print layout is always letter width. On a phone the page itself is the preview and the button is full width and 44 px tall.','S12'],
+ h2:['One page, no person','The club’s name and the business’s name, that sponsor’s own totals per page, what the numbers are, and (only if S18 is B) what the club delivered. No other sponsor, no roster, no family or child, no time of day, and the byline is the club’s own public contact.','S12'],
+ a1:['The foot of the Sponsors tab','The existing foot line is kept. One quiet line says counting started and how many clicks so far. The “Not showing” group gains one new reason, for a tournament place on a plan that does not include sponsors; /marketing words it.','S7'],
+ a2:['No change','Where it shows keeps its “Last day”. “Counting since” is worked out, and the hint says how.','S7'],
+ a3:['Option B','A “First day” beside “Last day”. It lets a deal start later than today, and a moved or reopened place does not restart its date.','S7'],
+ a4:['Unchanged','The existing “Not showing” group and its “Ended” chip.'],
+ a5:['The report keeps the row','The sponsor’s counted days for the year stay in the report after the place ends.']
+};
+const tabs=document.getElementById('tabs');
+const secs=[...document.querySelectorAll('section[data-tab]')];
+function show(k){secs.forEach(s=>s.hidden=s.dataset.tab!==k);[...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));try{localStorage.setItem('s5tab',k)}catch(e){}if(location.hash!=='#'+k)history.replaceState(null,'','#'+k);}
+secs.forEach(s=>{const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.k=s.dataset.tab;b.textContent=s.dataset.label;b.onclick=()=>show(s.dataset.tab);tabs.appendChild(b)});
+let start=(location.hash||'').slice(1);if(!secs.some(s=>s.dataset.tab===start)){try{start=localStorage.getItem('s5tab')||'start'}catch(e){start='start'}}
+if(!secs.some(s=>s.dataset.tab===start))start='start';show(start);
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(secs.some(s=>s.dataset.tab===k))show(k)});
+document.getElementById('dif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('differs',b.dataset.v==='diff')});
+const pick={};const list=document.getElementById('asklist');
+ASKS.forEach(a=>{if(a.g){const h=document.createElement('h3');h.className='sub';h.textContent=a.g;list.appendChild(h);return}
+ pick[a.id]=a.r;const d=document.createElement('div');d.className='ask';d.id='ask-'+a.id;
+ d.innerHTML=`<h3>${a.id} · ${a.t}</h3>${a.why?`<p class="why">${a.why}</p>`:''}<ul>${a.o.map((o,i)=>`<li role="radio" tabindex="0" aria-checked="${i===a.r}" data-i="${i}" class="${i===a.r?'rec':''}" style="cursor:pointer">${o}</li>`).join('')}</ul>`;
+ d.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;choose(a.id,+li.dataset.i,d)});
+ d.addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(a.id,+li.dataset.i,d)}});
+ list.appendChild(d)});
+function choose(id,i,d){pick[id]=i;[...d.querySelectorAll('li')].forEach(li=>{const on=+li.dataset.i===i;li.classList.toggle('rec',on);li.setAttribute('aria-checked',on)});paste()}
+function paste(){document.getElementById('paste').textContent='Stage 5 asks: '+ASKS.filter(a=>a.id).map(a=>a.id+' '+'ABCD'[pick[a.id]]).join(' · ')}
+paste();
+document.getElementById('copy').onclick=()=>{const t=document.getElementById('paste').textContent;const p=navigator.clipboard?navigator.clipboard.writeText(t):null;if(p){p.then(()=>{document.getElementById('copy').textContent='Copied'},()=>selectPaste())}else selectPaste()};
+function selectPaste(){const r=document.createRange();r.selectNodeContents(document.getElementById('paste'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+const dlg=document.getElementById('dlg'),go=document.getElementById('dgo');let goTo=null;
+function openAsk(id){show('asks');const el=document.getElementById('ask-'+id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){e.preventDefault();openAsk(a.dataset.ask);return}
+ const m=e.target.closest('[data-n]');if(!m)return;e.preventDefault();e.stopPropagation();const n=NOTES[m.dataset.n];if(!n)return;
+ document.getElementById('dt').textContent=n[0];document.getElementById('dp').textContent=n[1];goTo=n[2]||null;go.hidden=!goTo;go.textContent=goTo?'Go to '+goTo:'';dlg.showModal()},true);
+go.onclick=()=>{dlg.close();if(goTo)openAsk(goTo)};
+
+</script>

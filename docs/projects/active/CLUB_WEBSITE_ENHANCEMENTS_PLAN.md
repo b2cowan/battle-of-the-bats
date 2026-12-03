@@ -7,8 +7,10 @@
 > entries below that say production waits for the release were written before it. The location fix (`9e751cbcb`) and
 > Stage 3 (club photos, switched on) on prod 2026-12-01 (`15eee28dc`, job 298), with migrations up to 583.
 > **PM brief:** [CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md](CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md)
-> **Nothing is built. Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25, and A12 the middle path after `/legal`;
-> C8 softened).
+> **Where the stages stand (trued 2026-12-02):** Stages 0 to 3 and Track P are done (Stages 1 and 2, Track P and Stage 3 are on
+> production); Stage 4 (News) is built and walked on dev and waits for its promote (migrations 587 and 588 first, Pass 1 and
+> Pass 2 together); Stages 5 to 9 are not started. §6's ticks follow this. **Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25,
+> and A12 the middle path after `/legal`; C8 softened).
 > The end state is drawn ([CLUB_WEBSITE_STAGE0_DRAWINGS.html](CLUB_WEBSITE_STAGE0_DRAWINGS.html)). The stage ladder in
 > §6 is ACCEPTED as drawn (C4 = A).
 > **An eleventh idea was added after the drawings were published** (the club's own feed: photos and wins from coaches,
@@ -271,7 +273,7 @@ Sequenced by dependency and rework risk. No timing. Every stage after Stage 0 is
 its own drawing session from real captures → `/ux` and `/design` before hand-off → the owner's asks ruled → a build
 prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where its change calls for them, `/docs` → one walk.
 
-- [ ] **Stage 0 — The walk and the end state, in one publish.** Today's club site captured on a phone and a computer
+- [x] **Stage 0 — The walk and the end state, in one publish.** *(Done 2026-11-24: walked, drawn, 26 asks ruled; ticked 2026-12-02.)* Today's club site captured on a phone and a computer
   for a dressed club; the census questions in §8 answered from code; **every club page drawn once as it stands when all
   ten ideas are in** (phone first, frames, not finished drawings); this ladder; the owner calls in §7. Nothing built.
   The point: ideas 2, 3 and 4 all want the top of the home page, and 5, 6 and 10 all want the sponsors. Deciding the
@@ -328,7 +330,7 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   *(**Closed 2026-11-27.** The closed-places summary (§7) is built, committed and walked: Session A §578, 36 of 36;
   Session B with reopen several §579, 49 of 49. Its open follow-ups stay in §9 and close nothing. Production got its
   database changes 2026-11-27 (job 296).)*
-- [ ] **Stage 3 — The site's face (idea 7; F4).** `/legal` and the consent question first. Before news, so a news post
+- [x] **Stage 3 — The site's face (idea 7; F4).** *(Built, walked and on production 2026-12-01, job 298, photos switched on; ticked 2026-12-02 on the owner's "tidy the plan ticks".)* `/legal` and the consent question first. Before news, so a news post
   is built with its photo from the start. *(Club events, E9: the one photo question is this stage's; camps ask it in
   the same words. P1–P5 ruled 2026-11-25: optional, blank = No; one Yes names the website and the club's own social
   pages; camp and team answers separate; changeable after the lock while Your sign-up works; fixed, versioned words.)*
@@ -350,7 +352,7 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   press in platform admin, at least 30 days before. Runs beside 3B. **The photo switch also waits for the clear-out
   schedule** (3F), or the 90-day promise can fall due with nothing running. Both are in the build prompt's release
   order.)*
-- [ ] **Stage 4 — News (idea 4).** Third tenant: the automatic posts and the admin's own. *(Club events, E1–E3: the
+- [ ] **Stage 4 — News (idea 4).** *(Built on dev and walked: 4B §612 49/49, 4C §615 49/49, five calls ruled 2026-12-02; stays unticked until it is promoted and the owner closes it.)* Third tenant: the automatic posts and the admin's own. *(Club events, E1–E3: the
   home's "Coming up" rows, the News page opening with "Coming up", the News tab shown for a coming event alone; no
   Events tab.)*
   *(Drawn 2026-12-01: [CLUB_WEBSITE_STAGE4_DRAWINGS.html](CLUB_WEBSITE_STAGE4_DRAWINGS.html),
@@ -361,9 +363,16 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   reads (with `/db`'s four placement traps), 4B the club's side (Pass 1, nothing new in public), 4B close, 4C the public
   places (Pass 2), 4C close. **4A built 2026-12-01** (mig 585 on dev; Progress). Next: 4B.)* Two
   passes as Stage 3 (Pass 1 nothing new in public). Milton's answers were not in when drawn.)*
-- [ ] **Stage 5 — Sponsors that prove themselves (idea 5; F5).** Club surfaces and the report. Sponsors on tournament
+- [ ] **Stage 5 — Sponsors that prove themselves (idea 5; F5).** *(Drawing prompt written 2026-12-02:
+  [CLUB_WEBSITE_STAGE5_DRAWING_PROMPT.md](CLUB_WEBSITE_STAGE5_DRAWING_PROMPT.md); its census found no view or click counter and
+  no sponsor report anywhere, a placement with an end date and no start or season, and no sponsor on an event page yet.)*
+  Club surfaces and the report. Sponsors on tournament
   pages stay with the Public tournament pages project; the two drawings are read side by side. *(Club events, E8: an
-  event is a sponsor place, a line on its page, counted in the season report.)*
+  event is a sponsor place, a line on its page, counted in the season report.)* *(**Drawn 2026-12-02**, with `/ux`,
+  `/design`, `/db`, `/marketing` and `/legal` read on it and `/strategy` heard: [CLUB_WEBSITE_STAGE5_DRAWINGS.html](CLUB_WEBSITE_STAGE5_DRAWINGS.html),
+  published https://claude.ai/artifact/DdBrezb7KNaB8pvXMD1mK2. Recommended: two passes, counting first (Pass 1 shows nothing
+  new in public), report after. **Asks S1–S18 ruled 2026-12-03, all as recommended (§7); build prompt written
+  ([CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md)); nothing built.** Progress block, 2026-12-02 "Part 2".)*
 - [ ] **Stage 6 — Scores that land faster (idea 9; F6).** *(Corrected by Stage 0 Part 1: NOT a wait on `/db` — the
   old fast path was deleted. It is a choice: a faster check while a game is live, recommended because it adds no
   exposure, or instant updates over the open games read, only after `/db` says what that read exposes. It can run any
@@ -407,6 +416,20 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 
 ## 7. Owner calls open
 
+- [x] **Stage 5 asks S1–S18, RULED 2026-12-03 ("Stage 5 asks: all as recommended", every ask option A).** Build prompt written:
+  [CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md) (5A database and counting route, 5B the page sends,
+  privacy sentence and one admin line = Pass 1 ends, 5C the Report tab and one-page report, 5D event line and logo fallback);
+  `/strategy` entry logged ("2026-12-03 — The sponsor report rides Sponsorships…", Decided). Nothing built. The page's Asks tab held each
+  with a recommendation as option A;
+  S1–S9 are needed before counting starts (Pass 1), S10–S18 can wait for Pass 2. In one line: S1 two passes, counting first;
+  **S2 record page opens, "seen" (the sponsor area scrolled into view) and clicks from day one, because what a count means
+  cannot change once counting starts**; S3 the link stays direct; S4 previews and a signed-in admin's page send nothing; S5 no
+  off switch; S6 plain counts, no rates; S7 no new start-date field; S8 one privacy sentence as a minor version, no notice
+  email; S9 words as drawn; S10 by fiscal year; S11 a Report tab on Sponsorships; S12 a printed or saved one-page report per
+  sponsor, product sends nothing; S13 event page line; **S14 a team's sponsor stays on About (a team page can show the team
+  photo, and the photo answer promises it is never used on a sponsor place)**; S15 same plans as Sponsorships, never a gate;
+  S16 tournament-only organizers not in this stage; S17 Milton Bats' treasurer question, build as is; S18 delivery line on the
+  sponsor's page not included.
 - [x] **C0 — The approach. RULED 2026-11-24:** the whole-site pass goes first, started "with what we have proposed",
   and Milton Bats' feedback is added later (the owner's words: "can we start the site pass with what we havce proposed
   and add their feedback later?"). Kick-off prompt: [CLUB_WEBSITE_STAGE0_PROMPT.md](CLUB_WEBSITE_STAGE0_PROMPT.md); its
@@ -2990,6 +3013,150 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   edited). (4) A cancelled multi-day event reads "Cancelled" until its last day, as built. (5) A returning automatic win is not
   asked about a newly joined name, as built. Left to do: the `/strategy` word change; promote Pass 1 and 2 together.
 
+- 2026-12-02 — **Stage 5 (Sponsors that prove themselves) Part 1: the walk and the census** (`CLUB_WEBSITE_STAGE5_DRAWING_PROMPT.md`;
+  four helpers, then the lines below opened by the main session; counts from dev only, production not touched). Nothing built,
+  nothing drawn yet. **Where the code differs from the prompt, the code wins:**
+  - **Migration 538 is NOT held.** `MANUAL_PROD_STEPS.json:966` records it applied to prod and dev on 2026-11-27 (the "HELD" header
+    in the .sql file is stale). Nothing reads the old column (`tests/unit/club-stage4d-guard.test.ts:44-54` asserts it). The
+    build's "removal of the held old-column drop" is therefore void; the only residue is that 525 cannot be re-run as written.
+  - **The place list has four kinds and no event kind.** `club_sponsor_places.kind` and the packages' `place_kind` are both CHECKed
+    to `club|division|team|tournament` (mig 525:82, :123). E8 ("an event is a sponsor place") needs a migration to widen both,
+    plus `ClubEventPageView.tsx:19`'s comment ("Sponsored by is E8's") is the only trace of it on the event page. No team,
+    tournament schedule or bracket page shows a sponsor (zero matches under `app/[orgSlug]/teams`, `[tournamentSlug]`, `events`).
+  - **No start date, tier or season anywhere** on sponsors, places, packages or deals (`club_sponsor_places`: `ends_on`, `source`,
+    `deal_id`, `created_at`, `updated_at`). **A start can be read from `created_at`, with limits (corrects the helper's "delete
+    and re-insert"):** saving a sponsor updates its places by id and creates only new ones (`lib/club-sponsorships-server.ts:147-170`),
+    so `created_at` holds across saves. But every place that came over from the old list carries migration 525's date, a deal's
+    place is born when the deal is paid or its logo line is ticked (`dealPlaceUp`, `lib/club-sponsorship-deals.ts:183`), and a place
+    changed to another division keeps its old date. Good enough to say "shown since" for new places; not honest for the old ones.
+  - **The sponsor link is a plain outbound link** (`ClubSponsors.tsx:28-37`, opened and read: `target="_blank"`,
+    `rel="noopener noreferrer sponsored"`, a screen-reader "opens in a new tab"). No hop, no redirect route, no beacon; the only
+    beacons in the product are the Discover nav click (CloudWatch only, nothing stored) and error capture. No analytics package.
+    The only event store is `platform_events`, read by platform admin. **Counting: nothing, confirmed.**
+  - **What decides what shows** (`lib/club-sponsorships.ts:113`, `placeShowing` = no end date or today ≤ end date, last day
+    inclusive; read in `lib/club-sponsorships-server.ts:352-389`): club home 20 at most; About every sponsor with a place showing
+    (no cap; a tournament place counts only on a plan with the branding gate); a division's "Sponsored by" line, no cap; the
+    tournament Overview 20 at most, only on a plan with the branding gate, links removed in the organizer's preview. **A sponsor can
+    therefore hold a place that shows nowhere** (ended; a tournament place on a plan without the branding gate; a team place that
+    About shows but nothing else does). **Corrected after the captures: the admin's Sponsors tab already says so** — a "Not showing"
+    group with "Ended · last day was {date}" or "Not showing anywhere yet", and a foot line "Showing 2 of 20 places on your home
+    page" (`admin-sponsors-1280.png`, opened). So the drawing's "sponsors that show nowhere" is an existing group to keep and
+    extend, not a new screen. Dev has 10 showing and 7 not showing on `uat-rep-club`.
+  - **Captures, true size, DPR 1, 390 and 1280, dev `uat-rep-club`** (`.probe/club-website-stage5/`, full-page plus a scrolled
+    shot where the strip is): `home`, `about`, `division-schedule` (U9 Rookie), `tournament` (Overview), `event-page`,
+    `admin-deals`, `admin-sponsors`, `admin-deal`. Read: the home strip at 390 is two tiles (one logo tile, one logo-plus-name
+    tile); About six; the division line is plain text "Sponsored by Walk Dental" (no logo, no link); the tournament strip seven
+    (four logos, three text tiles); the event page none; Deals shows the 2026–27 fiscal-year band, four deals $2,700.00, columns
+    Business · Package · Shows on · Amount · Items done. **A defect found on the way, not this stage's:** the division schedule
+    page logs a React hydration warning at both sizes ("a p cannot be a descendant of a p/div" and a script-tag warning);
+    `ClubSponsoredBy` renders a `<p>` that may hold a link/div — to route to `/debug`, not fixed here. Not captured: a team place,
+    an event place (neither exists), a logo that fails to load, a sponsor on a preview club (to be staged for the drawing).
+  - **Gate:** `module_sponsorships` is carried by League Plus, Club and Club Large only (`lib/plan-config.ts:103, :130, :158`);
+    `SPONSORSHIPS_OPEN` is true. Tournament-side sponsors use the branding gate (`advanced_tournament_branding`, Tournament Plus
+    and up). The deal list is by fiscal year (`fiscalYearOf(offeredOn)`, `lib/club-fiscal-year.ts:180`; the Year pill shared with the
+    money tabs, `app/api/admin/sponsorships/deals/route.ts:54`); a deal holds its package place through its offered fiscal year,
+    then only while its end date is ahead.
+  - **Legal, from the files (the formal `/legal` hearing is Part 2):** the policy in force (2026-12-02) says nothing about counting
+    opens or clicks. It does promise "no third-party analytics" and "no advertising or tracking cookies" (Privacy §3 line 46,
+    §4 line 60, both opened), which a bare tally with no vendor, cookie, IP or id does not break. Stage 0's `/legal` line ("no
+    consent if nothing about a visitor is kept, plus one privacy-policy sentence"; plan line 1061) has **no topic file behind it**,
+    and the sentence is not drafted. New versions need no fixed lead (registry: zero days, owner 2026-11-30; the 30 days sit in
+    Terms §18 for reduced rights and Data Terms §6 for a new company), and the email goes only for a new use. A hop or a beacon
+    adds a request at our host, so it lands in the 90-day server logs (§4) like every page request: true, but the sentence must
+    not say "nothing is logged". Nothing in any policy says what a report handed to a sponsor may carry.
+  - **Rulings already in the way of nothing, and one wording clash:** C1/C2/E8 stand. **The club side's word is "fiscal year"**
+    (AGENCY_RULES spelling gate; coaches keep "season"), so a club-side "season report" is a word the build's spelling check
+    would not forbid but the owner's own rule points away from. The Stage 0 words list says "Page opens · Clicked · Counting since".
+  - **Public tournament pages ruled sponsors Overview-only** (asks all A 2026-11-27, `PUBLIC_TOURNAMENT_SITE_REVIEW_PLAN.md` §7a
+    lines 285-325; "any tournament page other than the Overview" is out of scope in its build prompt). Their strip counts through the
+    same component, so the report can count a tournament's strip without redrawing it. Board Ready's Stage 6 drawings already
+    rule that a team place shows as a line under the team's name (ask 1), against C2 and the code (About only); the code is the
+    truth today.
+  - **Dev fixtures (counts only):** no dev club has all four kinds. `uat-rep-club` has club 3, division 1, tournament 9, no team,
+    two ended; `milton-bats` club 3, tournament 3 (nothing ended, six places with no end date), deals offered 1 and paid 4;
+    `dev-club-org` club 6 with 32 deals. Club events exist on all three, none can hold a sponsor yet.
+  - **What the product already knows, as a report (no counting):** where each sponsor shows and until when (live, from places);
+    the deal, package, price and fiscal year (live, from deals); money paid, invoiced, refunded (live); and the delivery checklist
+    "x of y delivered" (computed, never stored; the strongest fact held). Missing: since when (see above) and any visitor figure.
+    **Read plainly, a facts-only report is a delivery receipt, "we did what we sold you". It does not answer "what did my name
+    earn?", which needs opens and clicks.**
+  - **What counting would add, and the shape recommended for the drawing to test:** a daily tally per sponsor, per surface and per
+    kind (open or click), nothing else, so no visitor can be told apart. Opens from a small client-side send after the page
+    loads (a server tally on every page load would count crawlers and link previews and would add a write to the busiest public
+    pages; and `after()` is known to drop on Amplify, `reference_next_after_amplify.md`). Clicks from the same kind of send on the
+    link, leaving the link itself direct (a redirect hop adds a way to fail and a second request; the visitor must always
+    reach the sponsor). Costs to say plainly: crawlers and ad-blockers distort a small number; a club of 40 families gives a
+    sponsor single-digit clicks, so the report shows plain counts with "Counting since {date}", no rates and no zero without a
+    date. **"Counting since" is the scarce thing, not the report screen: a sponsor's renewal proof only exists for the time
+    counting was on, so the recommendation to test is counting first, report screen after.**
+  - **What "season" is, per place** (to draw, not yet ruled): a club place has none (the club's fiscal year); a division's
+    and a team's is its league season's own dates; a tournament's is the tournament's dates; an event's is the event's date.
+    A club that runs a house league, rep teams and tournaments at once has no single season; the one frame all of them share is
+    the **fiscal year** already on the Deals tab, so the report is by fiscal year with each sponsor's own run inside it.
+    A join the build would need: place → division → league season, team → its season, tournament, club event; all of it a read.
+  - **What a build would need that does not exist (for `/db`):** widen both place-kind CHECKs for events (E8); a daily tally table
+    (sponsor, surface, target, day, kind, n; no visitor column; the guard test that no column can hold one); an own-send route
+    for both kinds and what it does to a bot or an unknown sponsor; whether the public club pages are cached (no cache setting
+    found under `app/[orgSlug]` pages, but not measured); a start date on a place if one is wanted beyond `created_at`; the
+    report read; the privacy sentence and a new policy version (`/legal`); no migration to drop the old column (void).
+  - **Not done in Part 1, by design:** no formal `/legal`, `/strategy`, `/ux`, `/design`, `/db` or `/marketing` read yet (they read
+    the drawing, Part 2/3); Milton Bats' three answers are still not in (CLUB_WEBSITE_STAGE0_PROMPT.md:31 "(not in yet)"), so
+    "does the treasurer own the sponsor list" goes on the asks tab. Coaches' team sponsor money not touched.
+
+- 2026-12-02 — **Stage 5 (Sponsors that prove themselves) Part 2 and 3: the drawing, the hearings and the five reviews**
+  ([CLUB_WEBSITE_STAGE5_DRAWINGS.html](CLUB_WEBSITE_STAGE5_DRAWINGS.html); published https://claude.ai/artifact/DdBrezb7KNaB8pvXMD1mK2;
+  captures copied to `club-website-stage5-shots/` beside it). 12 tabs (start, today, count or not, where a sponsor shows, the
+  click, the report, the sponsor's page, the club's side, when a sponsor can't show, heard first, the build's shape, asks),
+  phone first then computer at true size. Nothing built, no commit. **Corrections the reviews made, where the code or the
+  record won:**
+  - **A team page exists and can show the team photo** (`app/[orgSlug]/teams/[teamSlug]/page.tsx:110,143`), and the photo
+    answer every family gives says photos are "never used on posters, sponsor places, share images or downloads"
+    (`lib/club-photo-words.ts:41`, opened). A "Sponsored by" line on that page collides with the promise, and answers already
+    given cannot be re-worded. **S14's recommendation therefore keeps a team's sponsor on About** (opened by the main session;
+    `/legal` found it). The code comment in `ClubSponsors.tsx:61-63` that says there is no public team page is stale.
+  - **The meaning of a count cannot change after counting starts** (`/ux`), and the strip is the last thing on the home page,
+    so a count of loads reads as "people saw my logo". S2 records page opens, "seen" (scrolled into view, once per load) and
+    clicks from day one; the report shows page opens and clicks until the owner rules.
+  - **Opens are shared by everyone on a strip**, so the band has no page-open total and a row says its opens are shared.
+  - **`/db`, from the real schema:** the packages table is `club_sponsorship_packages`; THREE place-kind checks need widening for
+    events (places, packages, deals), not two; `targetsBelong` (`lib/club-sponsorships-server.ts:100-116`) never checks an event
+    target, a cross-club hole until fixed; `targetExists` (`sponsor-deal-view.ts:156`) would read an event deal as gone; a deal's
+    place is deleted and remade when the deal goes down and up (`club-sponsorship-deals-server.ts:610-621`), so `created_at`
+    restarts and "since" is only honest with a go-live row per club (`club_sponsor_counting`) plus S7 B for moved or reopened
+    places; the existing no-login limiter (`lib/no-login-token.ts`) keys on a hash of the visitor's address and must NOT be reused;
+    the write is a service-role-only database function that stamps the day in Toronto time and fans one page open out to every
+    sponsor showing there; the tournament strip is plan-gated, so the route applies the same gate. Sketch in the review, not applied.
+  - **`/legal`:** the policy promises "no advertising or tracking cookies" and "no third-party analytics", which a first-party
+    tally does not break, but it never says visits are counted. One sentence in Privacy §4 plus a retention line, a MINOR new version
+    named for the promote day, no §13 notice email (an anonymous tally is not a new use; the one existing notice sentence is keyed
+    to photos and events). Claims to a sponsor were tightened ("runs low, never high" was false; "not audited, provided as counted";
+    "pages that named you"). The small note is described truthfully (host logs still hold an address for 90 days, error reports 30).
+    A topic file was written: `docs/agents/legal/SPONSOR_VISIT_COUNTING.md`. Lawyer's eye advisable, not a gate.
+  - **`/strategy`:** the report rides `module_sponsorships` (League Plus, Club, Club · Association) and the public site, no new key;
+    a count is never a gate. "Never an upgrade lever" is logged per feature (League Plus versus Club), not as one club-site line.
+    One entry to log as Proposed after S15; not logged yet.
+  - **`/design`:** the proposed event page is the real capture with one line inserted; admin frames use chrome cropped from the
+    real captures; phone figures are rows; shipped icons; the `.by` line's 13 px is off the type scale (set to 14 in Pass 2).
+  - **`/marketing`:** words in §10 above.
+  **Recommendation drawn and tested:** COUNT FIRST, REPORT AFTER; both options drawn (B is the facts-only report: three of four
+  rows cannot say "since"). Pass 1 (counting, privacy sentence, one quiet Sponsors-tab line with clicks so far) shows nothing new
+  in public; Pass 2 is the Report tab, the sponsor's one-page report (print or save, the product emails nothing), the event line
+  and the empty and before-counting states. **Heads-up routed, not fixed:** the division schedule page's React structure warning
+  (`ClubSponsoredBy`) goes to `/debug`. **Not done:** no build, no migration, no policy file; the new privacy version waits on the
+  owner's S8 and a `/marketing` read; Milton Bats' answers still not in (S17). Records updated: this block, §7, §10, the ladder line, the
+  board line and the PM brief.
+
+- 2026-12-03 — **Stage 5 asks S1–S18 RULED, all as recommended; build prompt written.** Owner: "Stage 5 asks: all as recommended,
+  go ahead and write the build prompt". Ruled as drawn, adding nothing: S2 records page opens, "seen" and clicks from day one;
+  S14 a team's sponsor stays on About; S17 built as is while Milton Bats' answers are not in. **`/strategy` logged** "2026-12-03 —
+  The sponsor report rides Sponsorships and the public site with no new key…" as **Decided** (the drawing said "Proposed"
+  while S15 waited; the owner's ruling makes it Decided). **Build prompt:** [CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md),
+  four sessions: 5A the tally, the go-live row and the counting route (migration first, nothing anyone sees); 5B the page
+  sends, the privacy minor version (ask the owner the promote day before naming the file), one quiet Sponsors-tab line — **Pass 1
+  ends here**; 5C the Report tab and the one-page report; 5D the event place (three place-kind CHECKs and the `targetsBelong`
+  hole), the event page line, the failed-logo fallback. **Not done:** nothing built, no migration, no policy file, no commit;
+  the privacy version waits on the promote day and a `/marketing` read; migration numbering starts after 590.
+
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
 Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
@@ -3165,6 +3332,14 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
 ## 10. Words for /marketing
 
 > Customer-visible wording written during a build, settled in ONE `/marketing` pass per stage, before the walk.
+- [ ] **Stage 5 (drawing, 2026-12-02), read by `/marketing` once and applied on the page** (rulings on S9 still open). Kept:
+  "Page opens", "Clicked", "Counting since" (Stage 0), "Not counted", "Nothing was counted in this fiscal year", "No page
+  opens yet", "Where your name showed" is now "Pages that named you". Changed: the group "Counting" is "Counted"; "crawlers"
+  is "search-engine robots"; the footnote now reads "…the same person opening a page twice counts twice… Each sponsor on a
+  page gets that page's full count of page opens… Search-engine robots, ad blockers and repeat visits can change the numbers.
+  The counts are not audited and are provided as counted."; the Sponsors tab line is a full sentence ("Page opens and clicks
+  have been counted since {date}: {n} clicks so far. The Report tab comes next."); the "not showing" reason for a tournament
+  place is "The tournament's plan does not include sponsors on its page" (a /marketing pass words it in the build).
 - [x] **Stage 4 (drawing, 2026-12-01), read by `/marketing` once and applied on the page** (the drawing's words are the
   current ones; the build's own pass still runs before the walk). Settled on the drawing: "News", "All news", "Latest
   news", "Show older news", "No news yet.", "Playing now: scores, schedule and news", "Ready to post", "On the site",

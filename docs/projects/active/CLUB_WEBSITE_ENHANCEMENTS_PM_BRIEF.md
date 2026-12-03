@@ -113,6 +113,17 @@ on a post that names a player, the post's window now keeps who pressed it and th
 public, never the player's name); a shared link to a post carries the club's headline in its title (the owner's call,
 with a fixed-title option); the News article is in the help.
 
+**Sponsors that prove themselves (Stage 5, drawn 2026-12-02; all 18 asks ruled 2026-12-03 as recommended, build prompt written, nothing built).** A sponsor asks one question
+at renewal, "what did my name earn?", and today nobody can answer. The drawing counts how many times a page naming the sponsor
+is opened and how many times the sponsor's link is pressed, as a plain daily total with nothing kept about any visitor, and
+gives the treasurer one page per sponsor to print or save and send. The recommendation is to start counting first and build the
+report screen after, because a sponsor's proof only exists for the time counting was on; counting changes nothing a family sees.
+Honest limits are said on the page: a page's opens are shared by every sponsor on it, only clicks tell sponsors apart, and a
+club this size sees small numbers. A team's sponsor stays on the About page, because a team page can show the team's photo
+and the photo promise says photos are never used on a sponsor place. It rides the Sponsorships plans with no new price, and a
+count is never an upgrade lever. Success: a club hands a sponsor a one-page report it is not embarrassed by, and a family
+notices nothing.
+
 **Added from Milton Bats' meeting (2026-11-24, proposed, not drawn or ruled): the club's own feed.** The club wants to
 promote wins and tournament trips on its site and already posts to Instagram. Proposed: a coach sends photos from a
 phone after a game or a trip; they reach the club already sorted by team, event and date because the schedule knows

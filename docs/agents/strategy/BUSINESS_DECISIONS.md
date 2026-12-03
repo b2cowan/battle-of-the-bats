@@ -8,6 +8,34 @@
 
 ---
 
+### 2026-12-03 — The sponsor report rides Sponsorships and the public site with no new key; counts are never a gate and never an upgrade lever (Decided; Club website Stage 5, asks S1–S18)
+**Status:** **Decided** (owner, 2026-12-03, "Stage 5 asks: all as recommended": S1–S18, each option A). S15 was drawn with
+"/strategy logs the entry as Proposed" while it waited for the owner; it is logged **Decided** now because the owner ruled it.
+**Decision:**
+1. **S15 · The sponsor counts and report ride `module_sponsorships` (League Plus, Club, Club · Association) and the public
+   site plans.** No new feature key, price, band, limit or SKU. `lib/plan-config.ts` does not change.
+2. **A count is never a gate.** No feature, limit or upsell turns on how many opens or clicks a sponsor has.
+3. **"Never an upgrade lever" is held per feature**, not as one club-site line: counting and the report are the same on League
+   Plus and both Club bands, and no copy presents them as a reason to move from League Plus to Club.
+4. **A tournament-only organizer** (S16) is counted on their tournament's strip but gets no report; the report lives in the
+   club's Sponsorships. The Public tournament pages project may show them a small total later.
+**Rationale:** counting is what makes a sponsor's renewal provable, and a club's own sponsor data should not be locked behind a
+higher plan than the sponsor list itself; a new key would price a feature before any club has used it. Plan of record:
+`CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §7; the drawing https://claude.ai/artifact/DdBrezb7KNaB8pvXMD1mK2.
+**Affects:** the Sponsorships help and the Plans page copy only if either mentions sponsor numbers; the Facts doc needs no change
+(no plan, price or gate moved).
+**Handoff:**
+```
+HANDOFF → /marketing
+- Word the Stage 5 customer words once (the privacy sentence, the Report tab, the footnote, "Counted" and "Not counted"); say
+  nothing on the Plans page that sells counting as a League Plus to Club reason.
+HANDOFF → /billing
+- Nothing: no gate, key, price or limit. Confirm module_sponsorships stays the only gate the Report tab and counting read.
+HANDOFF → /plan
+- The four build sessions are written: CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md.
+```
+**Supersedes:** nothing.
+
 ### 2026-12-02 — The free Tournament plan's "Public news posts" line is renamed "Event announcements", so it is not read as club News (Decided; Club website Stage 4, walk §615 call 3)
 **Status:** **Decided** (owner, 2026-12-02, walk §615 call 3, "Send 'Event announcements' to /strategy"). A name change only.
 **Decision:**
