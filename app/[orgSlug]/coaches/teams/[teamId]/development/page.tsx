@@ -1,7 +1,7 @@
 'use client';
-import { use, useState, useEffect, useCallback, useMemo } from 'react';
+import { use, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { TrendingUp, Plus, HelpCircle, ArrowRight, ChevronRight } from 'lucide-react';
 import { useCoachSeasonPage } from '@/lib/coaches-context';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
@@ -119,6 +119,10 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
   const [scopeOpen, setScopeOpen] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // The session is made and the router is taking the coach to it: the window stays up (and locked) until it has.
+  const [starting, setStarting] = useState(false);
+  // If the router never gets there, the window must not stay locked for good: this gives the lock up.
+  const startGiveUp = useRef<ReturnType<typeof setTimeout>>(undefined);
   // ONE source for the write flag, resilient to the sessions GET 404'ing (no active program
   // year must not silently lock the library for a legit head coach).
   const canWrite = (caps ? canWriteDevelopment(caps) : false);
@@ -158,7 +162,15 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
     }
   }, [apiBase]);
 
-  useEffect(() => { load(); }, [load]);
+  // Read again whenever this page's address changes — arriving, and coming back from a session — so the
+  // list is never a stale copy of the season (a session started or deleted over there shows here at once,
+  // with no refresh). A page the router kept alive behind the session would otherwise return as it left.
+  const pathname = usePathname();
+  useEffect(() => { void load(); }, [load, pathname]);
+  // The address moving on is what ends "Start recording": the window closes and its lock lifts only then.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the router's address is the outside event this follows; it cannot be derived, a window opened again later must start closed
+  useEffect(() => { clearTimeout(startGiveUp.current); setScopeOpen(false); setStarting(false); }, [pathname]);
+  useEffect(() => () => clearTimeout(startGiveUp.current), []);
 
   /**
    * The board read — the Overview's counts (players measured, goals working, reviews due). Off the
@@ -192,7 +204,7 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
    * is here. The session is created with its plan and opens on the grid.
    */
   async function startSession(v: SessionFacts) {
-    if (busy) return;
+    if (busy || starting) return;
     setBusy(true);
     setError('');
     try {
@@ -203,7 +215,17 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json) throw new Error(json?.error ?? 'Could not start a session — try again.');
-      setScopeOpen(false);
+      // ⚠ The window is NOT closed here. Closing it in the same breath as the push made the window's own
+      // exit (a history step back, `useBackStep`) run while the router was still mid-navigation, and the
+      // router dropped the push — the coach landed on the list, the session made but not opened. The
+      // window closes when the address has moved (the effect on `pathname`), and a second tap on Start
+      // recording is refused until then, so one tap can never make two sessions.
+      setStarting(true);
+      startGiveUp.current = setTimeout(() => {
+        setStarting(false);
+        setError('The session was made, but it did not open — find it in the Sessions list.');
+        void load();
+      }, 10000);
       router.push(`${base}/development/sessions/${json.session.id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not start a session — try again.');
@@ -328,10 +350,10 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
           // when each metric last ran, for the add field's captions — both from the list already here.
           lastPlanIds={lastPlanMetricIds(sessions ?? [], planCandidates(types ?? []))}
           lastRun={lastRunDates(sessions ?? [], planCandidates(types ?? []))}
-          busy={busy}
+          busy={busy || starting}
           error={error}
           onSubmit={startSession}
-          onClose={() => { if (!busy) setScopeOpen(false); }}
+          onClose={() => { if (!busy && !starting) setScopeOpen(false); }}
           onTypeDefined={t => setTypes(list => [...(list ?? []), t])}
         />
       )}

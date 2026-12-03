@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { aimSentence } from '@/lib/measurable-definition';
 import { formatShortDate } from '@/lib/measurable-format';
 import type { RepTeamMeasurableType } from '@/lib/types';
@@ -48,6 +48,7 @@ export default function MetricPickerCombobox({
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const q = query.trim().toLowerCase();
   // Library order, narrowed by the typed letters; the chosen stay in place (rendered quiet).
@@ -58,6 +59,13 @@ export default function MetricPickerCombobox({
   const offered = useMemo(() => [...tests, ...skills].filter(t => !chosenIds.has(t.id)), [tests, skills, chosenIds]);
   const doorIdx = offered.length;
   const optionCount = doorIdx + 1;
+
+  // The list hangs from the field inside the sheet's pane (C11), and the pane ends at the footer — a list
+  // opened low in the plan ran past it and its last rows could not be reached. So when it opens, or its
+  // height changes as the coach types, the pane scrolls just far enough to hold the whole list.
+  useEffect(() => {
+    if (open) listRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [open, matches.length]);
 
   // Always below the field: the sheet's pane scrolls to hold the list, and "Who's here?" sits under
   // it — flipping up (the tag fields' rule for a field at a modal's foot) would cover the plan itself.
@@ -147,7 +155,7 @@ export default function MetricPickerCombobox({
         onKeyDown={onKeyDown}
       />
       {open && (
-        <div className={`${styles.tagComboDropdown} ${styles.tagComboDropdownInPane} ${css.addMenu}`}>
+        <div ref={listRef} className={`${styles.tagComboDropdown} ${styles.tagComboDropdownInPane} ${css.addMenu}`}>
           {renderGroup(q ? `Tests · matching “${query.trim()}”` : 'Tests', tests)}
           {renderGroup(q ? `Skills · matching “${query.trim()}”` : 'Skills', skills)}
           {matches.length === 0 && <div className={styles.tagComboEmpty}>Nothing in the library matches “{query.trim()}”</div>}

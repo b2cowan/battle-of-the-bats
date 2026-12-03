@@ -866,6 +866,16 @@ function SessionView({ orgSlug, teamId, sessionId }: { orgSlug: string; teamId: 
         </p>
       )}
 
+      {/* A session made by mistake (a duplicate, the wrong day) goes from here — no need to know the Change window
+          holds the same door. The results already recorded stay on the players; the confirm says so. */}
+      {canWrite && (
+        <div className={css.deleteDoor}>
+          {/* The Change window shows a refusal in its own foot; with it closed, the refusal says so here. */}
+          {!sheetOpen && sheetErr && <p className={styles.errorText} role="alert" style={{ margin: '0 0.75rem 0 0' }}>{sheetErr}</p>}
+          <button type="button" className={css.deleteDoorBtn} disabled={sessionBusy} onClick={() => void deleteSession()}>Delete this session</button>
+        </div>
+      )}
+
       {sheetOpen && (
         <SessionSheet
           mode="change"
