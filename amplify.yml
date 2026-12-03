@@ -166,11 +166,14 @@ frontend:
         # public 2MB beside a 2.6GB restored cache it does not ship), so the first line counts standalone + static + public. That
         # rule comes from the Amplify documentation and job 434's folder sizes; it has NOT been confirmed by a figure Amplify
         # itself printed (only a refused build prints one, and the owner chose not to force one, 2026-12-02), and the line says so.
-        # ⚠ REPORT-ONLY ON EVERY BRANCH FOR NOW (owner 2026-12-02). The dev stop (`--fail-under=10`, the hotfix reserve) failed
-        # dev job 433 when the reading counted the restored cache. It comes back, in its own commit and with the owner's yes,
-        # after the shared-helpers change (Stage 2) has landed; plan §6 Stage 0.
+        # THE HOTFIX RESERVE (owner yes 2026-12-03, back after Stage 2 landed). On `dev` the build FAILS when less than 10MB
+        # would be left, so master never receives a release with no room for a hotfix. On master it only reports (Amplify
+        # enforces the cap there itself, and a size line must never fail production). The stop sat report-only from dev job
+        # 433 (it failed when the reading counted the restored cache) until the reading counted what Amplify ships and Stage 2
+        # had made room: dev job 438 read 198.2MB, 32.5MB to spare. The figure it compares is the standalone rule above, which
+        # no Amplify-printed number has confirmed. If that ever proves to count too much, the stop errs toward failing early.
         # The method has one home, scripts/check-deploy-size.mjs; the plan: docs/projects/active/DEPLOY_SIZE_PLAN.md.
-        - node scripts/check-deploy-size.mjs
+        - if [ "$AWS_BRANCH" = "dev" ]; then node scripts/check-deploy-size.mjs --fail-under=10; else node scripts/check-deploy-size.mjs; fi
   artifacts:
     baseDirectory: .next
     files:
