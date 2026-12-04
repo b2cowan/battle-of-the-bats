@@ -171,9 +171,10 @@ export const PAID_WORDS = {
     how: { etransfer: 'E-transfer', cash: 'Cash', cheque: 'Cheque', other: 'Other', card: 'Card', bank_debit: 'Bank debit' } as Record<PaidHow, string>,
     clearingPill: 'Clearing', // (not drawn) a bank debit, up to 5 business days
     reversedPill: 'Reversed', // (not drawn) a lost dispute or a debit the bank reversed; Session 4 decides the sign-up
-    /** Owner ruling 2026-12-01 (Session 3 ask 3): families on the card page, counted in Spots left, not yet in the list. */
-    payingNow: (n: number) => `${count(n)} ${n === 1 ? 'sign-up' : 'sign-ups'} paying now`,
+    /** Owner ruling 2026-12-04 (replaces the 12-01 "paying now" line): a family on the card or bank page is a row in Coming. */
+    payingPill: 'Paying',
     noHow: '—',
+    phonePaying: (n: number) => `${people(n)}, paying now`,
     phoneHeld: (n: number, shortDay: string) => `${people(n)}, held until ${shortDay}`,
     phonePaid: (n: number) => `${people(n)}, paid`,
     phoneClearing: (n: number) => `${people(n)}, bank debit clearing`, // (not drawn)

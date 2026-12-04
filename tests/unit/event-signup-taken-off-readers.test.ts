@@ -56,7 +56,7 @@ describe('a taken-off sign-up keeps its contact, and no reader reaches it by acc
 
   it('the files and the family’s page never carry a taken-off sign-up', () => {
     // The files are built from the sign-ups coming only.
-    assert.match(read('lib/club-event-whos-coming.ts'), /data\.signups\.filter\(s => s\.state === 'coming'\)/);
+    assert.match(read('lib/club-event-whos-coming.ts'), /data\.signups\.filter\(s => s\.state === 'coming' && !s\.paying\)/);
     // Your sign-up (a bearer link) carries no one once the club took it off.
     assert.match(read(DOOR), /people: row\.state === 'taken_off' \? \[\] : people\.map\(/);
     // The health answers stay closed to it (it has none).

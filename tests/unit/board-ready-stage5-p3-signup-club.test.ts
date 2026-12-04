@@ -22,7 +22,7 @@ const meal = { id: 'q1', label: 'Meal', asked: 'per_subject' as const, health: f
 const note = { id: 'q2', label: 'Anything we should know?', asked: 'once' as const, health: true };
 const ride = { id: 'q3', label: 'Ride', asked: 'once' as const, health: false };
 const signup = (over: Partial<ClubSignup> = {}): ClubSignup => ({
-  id: 's1', ref: 'AB12CD34', state: 'coming', view: 'coming', status: 'coming', takenOffBy: null, money: null, contactName: 'Daniel Okafor', contactEmail: 'd@example.com',
+  id: 's1', ref: 'AB12CD34', state: 'coming', view: 'coming', status: 'coming', paying: false, takenOffBy: null, money: null, contactName: 'Daniel Okafor', contactEmail: 'd@example.com',
   createdAt: '2027-04-08T15:00:00Z', endedAt: null,
   people: [
     { id: 'p1', position: 1, firstName: 'Daniel', lastName: 'Okafor', child: false, coming: true, withdrawnAt: null, withdrawRequestId: null },

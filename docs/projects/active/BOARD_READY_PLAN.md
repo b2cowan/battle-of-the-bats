@@ -2256,12 +2256,21 @@ that the database could not record) is refunded in full by us, our application f
 once Stripe accepted it. A connected club that hasn't agreed to terms naming event tickets — every club, until Session 5 writes that version —
 is refused, never offered Hold my spots; on the local dev server it passes (ruling 1 of this session).
 **The club:** the event window says "By card or bank debit when they sign up" and who pays the fee, with no Hold spots for or How families
-pay; Who's coming reads Card / Bank debit, a Clearing pill, "{n} sign-up paying now", and no Mark received or Undo on an online payment.
+pay; Who's coming reads Card / Bank debit, a Clearing pill, a Paying row for a family on the card page (it first shipped as a "{n} sign-up paying now" line; replaced by the row, owner 2026-12-04), and no Mark received or Undo on an online payment.
 **Books (/accounting Q1–Q6):** Event tickets net of tax; the passed-on fee net of its tax only when it carries tax; one GST/HST collected
 line; Payment processing = the whole fee when the club pays it or the fee was booked as income; a lost dispute or a reversed debit reverses
 by visible expense lines and a win books them back; a late refund books Stripe's kept fee as the club's one Payment processing line.
 **§603 calls built:** the Club events heading is made at a club's first priced save; a GST/HST change is on the owner's activity log from
 Settings and from Sponsorships' Invoice details.
+   **⚖ CHANGED by the owner 2026-12-04 (he asked why it was a line and not a row; ruled in the build chat):** the line is gone. A
+   family on the card or bank page is a **row in Coming** with a quiet **Paying** pill (names, People and Amount; Signed up and the
+   club's answers a dash), no arrow and no window (nothing to mark, take off or send until it pays). Spots left still counts it;
+   **Held, unpaid** does not; the files and the cancel's list of people to tell leave it out (it is not a sign-up yet, and is never
+   emailed); a cancelled event lists none. The row turns Paid or Clearing when it pays, and is gone if the family leaves. On a
+   phone it is a plain row ("2 people, paying now"). Unchanged: the family still makes no sign-up until it pays, and the Move
+   window's "{n} sign-ups are paying now" sentence (Session 5 section A) stays. **Owner question left open:** /legal was not
+   re-run; the row shows a not-yet-paid family's names on the club's own staff screen, which the club already reads the moment a
+   payment lands. Say if a lawyer should look.
 **Shared payment code live today, made safe (owed to /release as (b)):** every flow-dependent step names the event branch first — the
 landing, a debit's clearing and return, the receipt email (never claims an event payment), refunds, disputes and their reminders, the
 page's end, the payout lines, the platform admin's dispute list; `createCheckout` takes an optional expiry and `refundToCard` an optional

@@ -49,7 +49,8 @@ export type ExportPersonRow = Record<string, string>;
  */
 export function exportPersonRows(data: Pick<WhosComing, 'signups' | 'questions'>, signedUpDay: (iso: string) => string,
   health: Record<string, Record<string, string>> = {}): ExportPersonRow[] {
-  return data.signups.filter(s => s.state === 'coming').flatMap(s => comingPeople(s).map(p => ({
+  // A family still on the payment page has not signed up yet: it is on the list, never in a file.
+  return data.signups.filter(s => s.state === 'coming' && !s.paying).flatMap(s => comingPeople(s).map(p => ({
     firstName: p.firstName,
     lastName: p.lastName,
     adultOrChild: p.child ? W.window.child : W.window.adult,

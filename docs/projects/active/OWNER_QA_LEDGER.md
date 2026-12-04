@@ -29803,6 +29803,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Reviews:** `/legal` (`BOARD_READY_STAGE5_P4_S5_SECTION_A_REVIEW.md`, owner picks 2026-12-03: both pieces of gap 3, the shortened-hold line, two wording fixes), `/accounting` (same file name under accounting; SHOULDs 1 to 3 applied), `/simplify`, `/review` (five lenses; fixed: the cancelled-event notice that could never show, a card-hold test that could not fail, a move and a payment stamped under the lock, an expired hold left alone). Not run: a Stripe test-mode probe of "a move while a page is open" end to end, because a family's copy email cannot be observed on dev; the walk does it by hand.
 
+**Owner change 2026-12-04, after this walk was published:** a family on Stripe's page is now a **Paying row** in Who's coming, not a "1 sign-up paying now" line. Walk B's first box is rewritten in the repository HTML; **the published copy still shows the old wording until it is republished.**
 **Owner walk: not yet done.**
 <!-- /§621 -->
 

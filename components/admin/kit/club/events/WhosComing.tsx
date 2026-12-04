@@ -131,9 +131,10 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
   // Session 4B: the server's figure is the one source — it also takes off what a part refund (a withdrawal, a refund made in
   // Stripe) sent back of the tickets, which this screen no longer reads off a refund.
   const paidCents = data.money?.paidCents ?? 0;
+  // A family paying right now (ruling 2026-12-04) is on the list but owes the club nothing yet: never in Held, unpaid.
   const heldCents = coming.reduce((n, s) => {
     const m = s.money;
-    return m && (m.state === 'held' || (m.state === 'clearing' && !m.refund)) ? n + m.totalCents : n;
+    return m && !s.paying && (m.state === 'held' || (m.state === 'clearing' && !m.refund)) ? n + m.totalCents : n;
   }, 0);
   const removed = data.signups.length === 0 ? data.removed : null;
   // Ruling 5 of 2026-12-02: a cancelled event's figures describe the cancel (the server's, the one source); a free one has no money.
@@ -213,8 +214,6 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
           {tiles.map(t => <ClubRow key={t.key} title={t.label} trail={<span className={wc.figure}>{t.value}</span>} />)}
         </ClubRowList>
       </div>
-      {/* Session 3 (owner ruling 2026-12-01 ask 3): families on the card page, in Spots left, not yet in the list. */}
-      {!cancelled && !!data.money?.payingNow && <p className={wc.empty} role="status">{PW.whosComing.payingNow(data.money.payingNow)}</p>}
 
       {data.signups.length > 0 && (searching || options.length > 1 || data.signups.length > 1) && (
         <>
@@ -236,12 +235,15 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
       {shown.length === 0 ? (searching || removed ? null : <p className={wc.empty}>{view === 'coming' || view === 'everyone' ? W.empty : W.viewEmpty}</p>) : isPhone ? (
         <div className={`${wc.rows} ${wc.ruled}`}>
           <ClubRowList inset label={searching ? W.search : viewLabel(view, cancelled)}>
-            {shown.map(s => (
-              <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog"
-                title={s.contactName} caption={searching && withdrawnOnly(s, query) ? W.phoneSub(peopleOn(s), WD.club.withdrawnStatus.toLowerCase())
-                  : s.status === 'coming' || s.status === 'asked' ? phoneCaption(s) : W.phoneSub(peopleOn(s), statusWords(s).toLowerCase())}
-                trail={<span className={wc.figure}>{s.money ? money(s.money.totalCents) : count(peopleOn(s))}</span>} chevron />
-            ))}
+            {shown.map(s => {
+              const caption = searching && withdrawnOnly(s, query) ? W.phoneSub(peopleOn(s), WD.club.withdrawnStatus.toLowerCase())
+                : s.status === 'coming' || s.status === 'asked' ? phoneCaption(s) : W.phoneSub(peopleOn(s), statusWords(s).toLowerCase());
+              const trail = <span className={wc.figure}>{s.money ? money(s.money.totalCents) : count(peopleOn(s))}</span>;
+              // A family paying right now has nothing to open: a plain row, no chevron, until it turns Paid or is gone.
+              return s.paying
+                ? <ClubRow key={s.id} title={s.contactName} caption={caption} trail={trail} />
+                : <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName} caption={caption} trail={trail} chevron />;
+            })}
           </ClubRowList>
         </div>
       ) : (
@@ -256,14 +258,16 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
             </thead>
             <tbody>
               {shown.map(s => (
-                <tr key={s.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; setOpen(s); }}>
+                <tr key={s.id} className={s.paying ? undefined : repKit.rowOpens} onClick={s.paying ? undefined : () => { if (window.getSelection()?.toString()) return; setOpen(s); }}>
                   <td>
-                    <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
-                      onClick={ev => { ev.stopPropagation(); setOpen(s); }}>{s.contactName}</button>
+                    {s.paying
+                      ? <span className={wc.nameStill}>{s.contactName}</span>
+                      : <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
+                        onClick={ev => { ev.stopPropagation(); setOpen(s); }}>{s.contactName}</button>}
                     <span className={wc.names}>{namesLine(s.state === 'coming' ? comingPeople(s) : s.people)}</span>
                   </td>
                   {columns.map(c => <td key={c.key} className={c.wide ? wc.answer : c.num ? repKit.num : wc.nowrap}>{c.cell(s)}</td>)}
-                  <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
+                  <td className={repKit.go}>{!s.paying && <span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -388,8 +392,9 @@ function comingColumns(at: { priced: boolean }, questions: ReturnType<typeof ans
       { key: 'payment', head: PW.whosComing.cols.payment, cell: (s: ClubSignup) => <PaymentPill signup={s} /> },
       { key: 'how', head: PW.whosComing.cols.how, cell: (s: ClubSignup) => (s.money?.paidMethod ? PW.whosComing.how[s.money.paidMethod] : PW.whosComing.noHow) },
     ] : []),
-    { key: 'signedUp', head: W.cols.signedUp, cell: s => day(s.createdAt) },
-    ...questions.map(q => ({ key: 'q-' + q.id, head: q.label, wide: true, cell: (s: ClubSignup) => answerCell(q, s) })),
+    // A family paying right now has not signed up yet: no day, and its answers stay unread until it has.
+    { key: 'signedUp', head: W.cols.signedUp, cell: s => (s.paying ? PW.whosComing.noHow : day(s.createdAt)) },
+    ...questions.map(q => ({ key: 'q-' + q.id, head: q.label, wide: true, cell: (s: ClubSignup) => (s.paying ? '' : answerCell(q, s)) })),
   ];
 }
 
@@ -742,6 +747,8 @@ function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: b
   // Session 4A: a refund and a payment taken back say so (Refunded, Refund on its way, Refund by hand, Taken back, Refund when it clears).
   const refund = refundPill(m);
   if (refund) return <span className={`${repKit.chip}${refund.warn ? ` ${repKit.chipWarn}` : ''}`}>{refund.label}</span>;
+  // Ruling 2026-12-04: on the card or bank page right now. Quiet (no amber: nothing is late), and it changes by itself.
+  if (s.paying) return <span className={repKit.chip}>{PW.whosComing.payingPill}</span>;
   if (!m || m.state === 'ended') return <>{PW.whosComing.noHow}</>;
   // Session 4B: a family's open request to withdraw, in amber, over what was paid.
   if (m.request?.state === 'open') return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{WD.club.chip}</span>;
@@ -831,6 +838,7 @@ function phoneCaption(s: ClubSignup): string {
   const refund = refundPill(s.money);
   if (refund) return W.phoneSub(n, refund.label.toLowerCase());
   if (s.money?.request?.state === 'open') return W.phoneSub(n, WD.club.chip.toLowerCase());
+  if (s.paying) return PW.whosComing.phonePaying(n);
   if (s.money?.state === 'held') return PW.whosComing.phoneHeld(n, day(heldUntilDay(s.money.heldUntil)));
   if (s.money?.state === 'clearing') return PW.whosComing.phoneClearing(n);
   if (s.money?.state === 'paid') return PW.whosComing.phonePaid(n);

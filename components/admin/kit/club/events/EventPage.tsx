@@ -156,7 +156,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
     await Promise.all([reload(), who.reload()]);
   }
   // Session 4A: the cancel window's rows and figures, over the sign-ups still coming, while paid events are open (read in Who's coming).
-  const preview = paidEventsOpen() && who.data ? cancelPreview(who.data.signups) : null;
+  const preview = paidEventsOpen() && who.data ? cancelPreview(who.data.signups.filter(s => !s.paying)) : null; // a family still paying has no sign-up to tell or refund (ruling 2026-12-04)
   const listed = new Set(who.data?.signups.map(s => s.id));
   const cardRefunds = !e.cancelledAt ? who.refunds : who.data ? who.refunds.filter(r => !r.signupId || !listed.has(r.signupId)) : [];
   const moneyCancel = !!preview && preview.online.n + preview.direct.n + preview.clearing.n + preview.held > 0;

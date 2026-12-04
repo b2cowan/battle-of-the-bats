@@ -39,3 +39,5 @@
 /* A phone stacks each question over its answer: the space goes between pairs, so an answer can't read as the next one's. */
 @media (max-width: 640px) { .answers .pair + .pair dt { margin-top: 0.6rem; } }
 .hidden { color: var(--text-tertiary); }
+/* A family paying right now (ruling 2026-12-04): the name reads like its neighbours', but opens nothing. */
+.nameStill { color: var(--text-primary); font-size: var(--type-body); font-weight: 650; }

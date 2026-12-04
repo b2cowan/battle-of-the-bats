@@ -713,6 +713,9 @@ export type ClubSignup = {
    *  2026-12-02): the card never re-derives a money rule. */
   view: SignupView;
   status: SignupStatus;
+  /** Owner ruling 2026-12-04 (replaces ask 3 of 2026-12-01): a family on the card or bank page right now. Listed in Coming with a
+   *  Paying pill, names and amount only, not opened, not in the Held figure or the files; it turns Paid or Clearing, or is gone. */
+  paying: boolean;
   /** Who pressed the plain Take off the list (mig 586), the name as written then; null otherwise. */
   takenOffBy: string | null;
   /** Part 4: its money (a priced sign-up), with every Mark received and undo; null for a free one or while paid events are closed. */
@@ -727,7 +730,7 @@ export type WhosComing = {
   coming: number;
   questions: Pick<SignupQuestion, 'id' | 'label' | 'asked' | 'health'>[];
   /** Every sign-up that still has names: coming, and every view off the list (one taken off before mig 586 has none, so it
-   *  isn't here). A family still on the card or bank page isn't listed (`money.payingNow`). */
+   *  isn't here). A family on the card or bank page right now is listed too, `paying` (ruling 2026-12-04). */
   signups: ClubSignup[];
   /** A cancelled event's figures (ruling 5 of 2026-12-02), the one source for them: the people who signed up, what went back,
    *  and what is still to go back (Refund by hand, on its way, waiting on a debit), in cents. Null on a live event. */
@@ -735,7 +738,7 @@ export type WhosComing = {
   /** The clean-up's record once it ran (ruling 6: the club keeps the count). */
   removed: { count: number; on: string } | null;
   /** Part 4 (drawing tab 4): the figures' Paid and Held, unpaid, in cents, over the sign-ups coming; null with no priced one. */
-  money: { paidCents: number; heldCents: number; /** Session 3: sign-ups on the card or bank page now (ask 3). */ payingNow: number } | null;
+  money: { paidCents: number; heldCents: number } | null;
   health: { asked: boolean; readable: boolean };
 };
 
@@ -813,10 +816,15 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
   const named = rows.filter(r => !!r.contact_email);
   // Part 4: the money on these sign-ups, only while paid events are open (closed, none can have been taken here).
   const moneyOf = paidEventsOpen() ? await readSignupMoney(orgId, named.map(r => r.id), true) : new Map<string, SignupMoney>();
-  // Session 3 (owner ruling 2026-12-01 ask 3): a family still on the card or bank page is counted in Spots left and said as one
-  // quiet line, never listed — it joins the list once paid (or clearing), and is gone if it leaves.
-  const payingNow = (r: (typeof named)[number]) => { const m = moneyOf.get(r.id); return !!m?.rail && m.state === 'held'; };
-  const kept = named.filter(r => !payingNow(r));
+  // Session 3 (owner ruling 2026-12-01 ask 3, CHANGED 2026-12-04): a family still on the card or bank page is counted in Spots left
+  // and listed in Coming with a Paying pill (names and amount; no answers, no window, not in Held, not in the files). It turns
+  // Paid or Clearing, or is gone if it leaves. A cancelled event lists none (its card pages end with it).
+  const onThePage = (r: (typeof named)[number]) => { const m = moneyOf.get(r.id); return !!m?.rail && m.state === 'held'; };
+  const payingNow = (r: (typeof named)[number]) => onThePage(r) && r.state === 'coming' && !event.cancelledAt;
+  // `kept`: every sign-up that is not on a payment page (the figures and the answers read these). `listed`: the rows, which add
+  // back the families paying now.
+  const kept = named.filter(r => !onThePage(r));
+  const listed = named.filter(r => !onThePage(r) || payingNow(r));
   const stateOf = (r: (typeof kept)[number]): ClubSignup['state'] => (r.state === 'coming' && moneyOf.get(r.id)?.state === 'released' ? 'released' : r.state);
   const isComing = (r: (typeof kept)[number]) => stateOf(r) === 'coming';
   // Held, unpaid also counts a bank debit still clearing: the club hasn't received it yet.
@@ -838,13 +846,14 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
   // A sign-up off the list has no answers to read: they went when it came off (its submission with them).
   const answers = await readSignupAnswers(kept, people, form.questions, false);
   const at = { cancelled: !!event.cancelledAt, priced: moneyOf.size > 0 };
-  const signups: ClubSignup[] = kept.map(r => {
+  const signups: ClubSignup[] = listed.map(r => {
     const money = moneyOf.get(r.id) ?? null;
     const state = stateOf(r);
     return {
-      id: r.id, ref: r.ref, state, money, ...placeSignup({ state, money }, at),
+      id: r.id, ref: r.ref, state, money, ...placeSignup({ state, money }, at), paying: payingNow(r),
       takenOffBy: r.state === 'taken_off' ? r.taken_off_by_name : null,
-      contactName: r.contact_name ?? '', contactEmail: r.contact_email ?? '',
+      // A family still paying may never sign up: the row carries its names and amount, never its email (nothing on the row uses it).
+      contactName: r.contact_name ?? '', contactEmail: payingNow(r) ? '' : r.contact_email ?? '',
       createdAt: r.created_at, endedAt: r.ended_at,
       people: peopleOf.get(r.id) ?? [],
       answers: answers.get(r.id) ?? {},
@@ -865,7 +874,7 @@ export async function readWhosComing(event: ClubEvent, healthReadable: boolean, 
     signups,
     cancel,
     removed: event.signup.removedAt ? { count: event.signup.removedCount ?? 0, on: event.signup.removedAt } : null,
-    money: moneyOf.size ? { paidCents: sum('paid'), heldCents: sum('held'), payingNow: named.filter(r => payingNow(r) && r.state === 'coming').length } : null,
+    money: moneyOf.size ? { paidCents: sum('paid'), heldCents: sum('held') } : null,
     health: { asked: form.questions.some(q => q.health), readable: healthReadable },
   };
 }

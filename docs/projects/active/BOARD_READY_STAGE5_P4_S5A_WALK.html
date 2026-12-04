@@ -201,7 +201,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    },
    {
     "d": "Owner window: reload the event page and look at <b>Who’s coming</b>.",
-    "s": "Still six rows. No Pat Tester, and no “paying now” line: the family’s press held nothing."
+    "s": "Still six rows. No Pat Tester, and no row with a Paying pill: the family’s press held nothing."
    },
    {
     "d": "Family window: press the card button again.",
@@ -214,14 +214,14 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "title": "A family on Stripe’s page when the club moves the event",
   "job": "The Dev Club Org owner, then the same family window · computer width",
   "forText": "<b>Do this within 30 minutes of the last step of walk A</b>: the family’s spots are held for 30 minutes. Pat’s family is on Stripe’s page and has not paid. The club moves the event again. That family is not emailed, because it has not signed up yet. When it pays, it must be treated like a family that paid before the move: the club cannot say no to a withdrawal, and the family’s page says the club refunds.",
-  "passes": "The club’s window counts the family as paying now, the move does not email it, and after it pays its withdrawal is the “moved” kind end to end.",
+  "passes": "The club’s list shows the family as a Paying row, the club’s window counts it as paying now, the move does not email it, and after it pays its withdrawal is the “moved” kind end to end.",
   "notIn": "The family’s copy email, which says what changed (dev has no inbox). The processing fee share (this club pays the card fee, so there is no fee row).",
   "who": "Owner window and the family window from walk A. Stripe’s test card <code>4242 4242 4242 4242</code>, any future date, any three digits, any name, postal code <code>M5V 2T6</code> if it asks.",
   "where": "The family window is already on Stripe’s page. The club’s side is the same event.",
   "steps": [
    {
     "d": "Owner window: reload the event page and look under the figures band (Coming, Spots left, …).",
-    "s": "A line “<b>1 sign-up paying now</b>”. Who’s coming still lists six rows: a family on Stripe’s page is not a row yet."
+    "s": "Who’s coming now lists seven rows. The seventh is Pat’s family, with a quiet <b>Paying</b> pill, its amount, and no arrow at the end. Clicking it opens nothing. Spots left is one family lower, and <b>Held, unpaid</b> has not moved. There is no “paying now” line under the figures (owner 2026-12-04: it is a row now)."
    },
    {
     "d": "Owner window: press <b>Move this event</b> and read its paragraph.",
