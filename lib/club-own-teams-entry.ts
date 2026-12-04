@@ -4,6 +4,8 @@ import { LIVE_SEASON_STATUSES } from './season-live';
 import { listActiveHeadCoachesForTeams } from './coach-membership';
 import { resolveCoachUserIdentities } from './db';
 import { ourTournamentLinks } from './club-own-tournament-team';
+import { isAgeListChecked, readClubTeamAges, type AgeOrg } from './team-age-group-server';
+import type { OwnTeamAge } from './own-team-division-match';
 
 /**
  * ADD OUR TEAMS (Club Tier Stage 7b; Ask 5 A, owner answers 2026-10-21). A club admin enters any of the club's rep teams into a
@@ -24,11 +26,15 @@ import { ourTournamentLinks } from './club-own-tournament-team';
 export type OwnTeamOption = {
   repTeamId: string;
   name: string;
-  /** The rep team's own division word ("15U") — the window's division match reads it first. */
+  /** The rep team's own division word ("15U") — the window's match reads it only until the club checks its age list. */
   division: string | null;
+  /** Once the club's age list is checked (Team Structure Stage 1): the team's age group read from its birth years, which the
+   *  window matches on instead. Null before the check. */
+  age: OwnTeamAge | null;
   /** Whether the team has an active head coach (the window says so when it has none). */
   hasHeadCoach: boolean;
-  state: 'open' | 'in' | 'no-season';
+  /** `no-age`: the club's list is checked and this team's birth years fit no age group — "Set its birth years to enter". */
+  state: 'open' | 'in' | 'no-season' | 'no-age';
   /** When it is already in: the day it was entered, and the division it is in. */
   enteredAt?: string;
   enteredDivision?: string | null;
@@ -87,21 +93,23 @@ function inScope(team: Pick<RepRow, 'group_id'>, repGroupIds: string[] | null): 
 
 /** The window's list: the club's teams (those the member may see), each open, already in, or with no season running. */
 export async function listOwnTeamOptions(params: {
-  orgId: string; tournamentId: string; repGroupIds: string[] | null;
+  org: AgeOrg; tournamentId: string; repGroupIds: string[] | null;
 }): Promise<OwnTeamOption[]> {
   const { data: reps, error } = await supabaseAdmin.from('rep_teams')
-    .select('id, name, division, group_id, is_archived').eq('org_id', params.orgId).eq('is_archived', false);
+    .select('id, name, division, group_id, is_archived').eq('org_id', params.org.id).eq('is_archived', false);
   if (error) throw error;
   const teams = ((reps ?? []) as RepRow[]).filter(t => inScope(t, params.repGroupIds));
   if (!teams.length) return [];
   const ids = teams.map(t => t.id);
 
-  const [seasons, links, headCoaches] = await Promise.all([
+  const checked = isAgeListChecked(params.org);
+  const [seasons, links, headCoaches, ages] = await Promise.all([
     supabaseAdmin.from('rep_program_years').select('team_id').in('team_id', ids).in('status', [...LIVE_SEASON_STATUSES]),
     supabaseAdmin.from('rep_team_tournament_registrations')
       .select('rep_team_id, teams!inner(tournament_id, registered_at, divisions(name))')
       .in('rep_team_id', ids).eq('teams.tournament_id', params.tournamentId),
     listActiveHeadCoachesForTeams(ids),
+    checked ? readClubTeamAges(params.org, { teamIds: ids }) : Promise.resolve(null),
   ]);
   if (seasons.error) throw seasons.error;
   if (links.error) throw links.error;
@@ -118,12 +126,15 @@ export async function listOwnTeamOptions(params: {
   return teams
     .map((t): OwnTeamOption => {
       const inAlready = entered.get(t.id);
+      const read = ages?.get(t.id);
+      const age: OwnTeamAge | null = ages ? { group: read?.age.group?.name ?? null, groupOldestAge: read?.age.group?.oldestAge ?? null } : null;
       return {
         repTeamId: t.id,
         name: t.name,
         division: t.division,
+        age,
         hasHeadCoach: withHead.has(t.id),
-        state: inAlready ? 'in' : live.has(t.id) ? 'open' : 'no-season',
+        state: inAlready ? 'in' : !live.has(t.id) ? 'no-season' : age && !age.group ? 'no-age' : 'open',
         enteredAt: inAlready?.at,
         enteredDivision: inAlready?.division,
       };

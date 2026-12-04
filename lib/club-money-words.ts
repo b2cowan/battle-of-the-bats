@@ -1218,7 +1218,7 @@ export const ALLOCATION_WINDOW_WORDS = {
   noteTooLong: 'Keep the note to 2,000 characters.',
   nothingToChange: 'Change the name or the note.',
   notFound: 'This allocation isn’t one you can open.',
-  notFoundSub: 'It may have been removed, or its teams are in a team group you don’t manage.',
+  notFoundSub: 'It may have been removed, or its teams are in a level you don’t manage.',
   loadFailed: 'We couldn’t load this allocation.',
   loading: 'Loading the allocation…',
   /** A team's row on a phone: "$450.00 of $1,350.00 in · next Sep 22". */

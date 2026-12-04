@@ -786,7 +786,6 @@
 .rollChoices { border: 0; margin: 0; padding: 0; min-width: 0; }
 .rollChoices > legend { padding: 0; margin-top: 0; }
 .carryRowOn { background: var(--home-olive-soft); }
-.rollDivision { margin-top: 0.9rem; }
 .rollHead {
   display: flex; align-items: center; gap: 0.45rem;
   padding: 0.35rem 0.85rem;
@@ -817,9 +816,6 @@
 }
 
 /* ── The team groups section's add row ── */
-.groupAdd { display: flex; gap: 0.5rem; align-items: center; padding: 0.75rem 1.1rem 0.4rem; border-top: 1px solid var(--home-line); }
-.groupAdd > input { flex: 1 1 12rem; min-width: 0; }
-@media (max-width: 768px) { .groupAdd > button { min-height: var(--tap-min, 44px); } }
 
 /* ── A quiet line with an undo in it ("Closed this by mistake? Reopen …") ── */
 .quiet { margin: 0.7rem 0 0; font-size: var(--type-support); color: var(--text-tertiary); }

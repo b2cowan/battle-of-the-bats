@@ -21,6 +21,9 @@ function validateSlug(s: string): string | null {
 
 interface TeamRow {
   team: RepTeam;
+  /** The badge beside the name: the team's age group once the club has checked its list, else today's typed text
+   *  (Team Structure Stage 1 — a club team's age is READ from its season's birth years, never from its name). */
+  badge: string | null;
 }
 
 export default function RenameSlugPage() {
@@ -49,7 +52,11 @@ export default function RenameSlugPage() {
       const res = await fetch(`/api/admin/rep-teams/teams?archived=true${orgParam}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Failed to load');
-      const loaded: TeamRow[] = (data.teams ?? []).map((s: any) => ({ team: s.team }));
+      const checked = data.ageGroupsChecked === true;
+      const loaded: TeamRow[] = (data.teams ?? []).map((s: any) => ({
+        team: s.team,
+        badge: checked ? (s.age?.group ?? null) : (s.team.division ?? null),
+      }));
       setRows(loaded);
       const initial: Record<string, string> = {};
       for (const { team } of loaded) initial[team.id] = team.slug;
@@ -161,10 +168,11 @@ export default function RenameSlugPage() {
             <>
               <div className={styles.renameSectionLabel}>Active teams</div>
               <div className={styles.renameList}>
-                {activeRows.map(({ team }) => (
+                {activeRows.map(({ team, badge }) => (
                   <TeamSlugRow
                     key={team.id}
                     team={team}
+                    badge={badge}
                     orgSlug={currentOrg?.slug ?? ''}
                     value={slugMap[team.id] ?? team.slug}
                     error={fieldErrors[team.id]}
@@ -180,10 +188,11 @@ export default function RenameSlugPage() {
             <>
               <div className={styles.renameSectionLabel}>Archived teams</div>
               <div className={styles.renameList}>
-                {archivedRows.map(({ team }) => (
+                {archivedRows.map(({ team, badge }) => (
                   <TeamSlugRow
                     key={team.id}
                     team={team}
+                    badge={badge}
                     orgSlug={currentOrg?.slug ?? ''}
                     value={slugMap[team.id] ?? team.slug}
                     error={fieldErrors[team.id]}
@@ -238,6 +247,7 @@ export default function RenameSlugPage() {
 
 function TeamSlugRow({
   team,
+  badge,
   orgSlug,
   value,
   error,
@@ -245,6 +255,7 @@ function TeamSlugRow({
   readOnly,
 }: {
   team: RepTeam;
+  badge: string | null;
   orgSlug: string;
   value: string;
   error: string | undefined;
@@ -272,8 +283,8 @@ function TeamSlugRow({
             />
           )}
           {team.name}
-          {team.division && (
-            <span className={`${styles.badge} ${styles.badgeDivision}`}>{team.division}</span>
+          {badge && (
+            <span className={`${styles.badge} ${styles.badgeDivision}`}>{badge}</span>
           )}
           {team.isArchived && (
             <span className={`${styles.badge} ${styles.badgeArchived}`}>Archived</span>

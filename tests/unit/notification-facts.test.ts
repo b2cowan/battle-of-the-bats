@@ -439,7 +439,8 @@ describe('the six few-facts notices (Stage 4): one wording per kind, rows from t
     assert.match(readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/practice-plan/send/route.ts'),
       /const \{ title, body: text, facts \} = practicePlanSentMessage\([\s\S]*?metadata: \{ teamId, eventId, audience, sentBy: ctx\.user\.id, facts \}/);
     assert.match(readCode('lib/club-season-notify.ts'), /const \{ title, body, facts \} = clubSeasonNotice\([\s\S]*?metadata: \{ teamId: p\.team\.id, action: p\.action, \.\.\.\(facts \? \{ facts \} : \{\}\) \}/);
-    assert.match(readCode('app/api/admin/rep-teams/teams/[teamId]/program-years/route.ts'), /action: 'started', seasonName: programYear\.name,\s*tryoutsOpen: programYear\.tryoutOpen,/);
+    // The first season is started by ONE shared path since Team Structure Stage 1 (Add team calls it too).
+    assert.match(readCode('lib/rep-first-season.ts'), /action: 'started', seasonName: programYear\.name,\s*tryoutsOpen: programYear\.tryoutOpen,/);
     assert.doesNotMatch(readCode('lib/family-notify.ts'), /facts/, 'Q1: a moved game keeps its sentence, like “A game changed”');
   });
 });

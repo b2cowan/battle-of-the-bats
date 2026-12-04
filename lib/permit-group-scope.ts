@@ -47,4 +47,4 @@ export async function permitFileOutsideGroups(ctx: Scoped, orgId: string, heldFo
 
 /** The refusal's words, one sentence for every door that changes a permit. */
 export const PERMIT_OUTSIDE_GROUPS_WORDS =
-  'That permit isn’t held for a team in your team groups. Ask your club’s owner or an admin to change it.';
+  'That permit isn’t held for a team in your levels. Ask your club’s owner or an admin to change it.';

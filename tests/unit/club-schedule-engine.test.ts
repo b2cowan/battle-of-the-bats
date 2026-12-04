@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
 import {
-  ageOf, apportionByGroup, cutSlots, generateDrafts, heldSlots, makeDraft, matchPool, planMove, shareTargets, slotPatterns, slotsTeamsCanHold, teamsCanHold, teamResults,
+  apportionByGroup, clubTeamAge, cutSlots, generateDrafts, heldSlots, makeDraft, matchPool, planMove, shareTargets, slotPatterns, slotsTeamsCanHold, teamsCanHold, teamResults,
   teamTwice, type DraftMeasure, type EngineInput, type EngineTeam, type PoolBooking, type Slot,
 } from '../../lib/club-schedule-engine.ts';
+import { fixtureAge } from './_schedule-fixture-age.ts';
 import { defaultSettings, readScheduleSettings, rulesOn, sharingInSeason, sharingPools, slotRoom, type ScheduleSettings } from '../../lib/club-schedule-settings.ts';
 import { billShares, pricedMinutes } from '../../lib/club-schedule-bill.ts';
 import type { TimeBlock } from '../../lib/permit-time.ts';
@@ -23,7 +25,7 @@ const DOME = 'v-dome', LANE1 = 'f-lane1', LANE2 = 'f-lane2';
 const F = ['f-1', 'f-2', 'f-3', 'f-4', 'f-5', 'f-6'];
 const SENIOR = 'g-senior', JUNIOR = 'g-junior';
 
-const team = (id: string, name: string, groupId: string | null): EngineTeam => ({ id, name, groupId, age: ageOf(name) });
+const team = (id: string, name: string, groupId: string | null): EngineTeam => ({ id, name, groupId, age: fixtureAge(name) });
 const NO_SHARING = { pools: [], poolOf: new Map<string, number>() };
 const TEAMS: EngineTeam[] = [
   team('t15aaa', '15U AAA', SENIOR), team('t15aa', '15U AA', SENIOR), team('t16aa', '16U AA', SENIOR), team('t14aa', '14U AA', SENIOR),
@@ -427,9 +429,16 @@ describe('the pieces the words and the bill read', () => {
   it('a group\'s figure, then its teams\'; an ungrouped team is its own group', () => {
     const t = apportionByGroup(10, [team('a', 'A', 'g'), team('b', 'B', 'g'), team('c', 'C', null)], () => 1);
     assert.deepEqual([t.get('a'), t.get('b'), t.get('c')], [4, 3, 3], '10 over weights 2 (group) and 1 → 6.67/3.33 → 7/3 → 4/3');
-    assert.equal(ageOf('13U AAA'), 13);
-    assert.equal(ageOf('U11 Girls'), 11);
-    assert.equal(ageOf('UAT Test Team'), null);
+  });
+  it('a team\'s ordering age comes from its birth years, never its name (Team Structure Stage 1, AD-3)', () => {
+    assert.equal(clubTeamAge({ from: 2014, to: 2015 }, 2027), 13, 'the oldest birth year');
+    assert.equal(clubTeamAge({ from: null, to: 2016 }, 2027), 11, 'a one-sided pair reads the side given');
+    assert.equal(clubTeamAge({ from: null, to: null }, 2027), null, 'no birth years: no age (sorts last)');
+    assert.ok(clubTeamAge({ from: 2016, to: 2016 }, 2027)! < clubTeamAge({ from: 2014, to: 2014 }, 2027)!, 'a later birth year is younger');
+    const engine = readFileSync(new URL('../../lib/club-schedule-engine.ts', import.meta.url), 'utf8');
+    assert.doesNotMatch(engine, /export function ageOf\b/, 'the name parser is gone');
+    const server = readFileSync(new URL('../../lib/club-schedule-server.ts', import.meta.url), 'utf8');
+    assert.match(server, /born_from_year, born_to_year/, 'readClubTeams reads the live season\'s birth years');
   });
   it('the settings reader: defaults, refusals in words, and "Rules · 4 on" as drawn', () => {
     const uuids = ids.map((_, i) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`);

@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-04",
-  "total": 307,
+  "total": 336,
   "counts": {
-    "tables": 8,
-    "columns": 146,
-    "indexes": 41,
-    "constraints": 46,
-    "rls": 66
+    "tables": 10,
+    "columns": 159,
+    "indexes": 47,
+    "constraints": 51,
+    "rls": 69
   },
   "items": [
     {
@@ -271,6 +271,18 @@
     },
     {
       "key": "check:only-dev:news_settings.news_settings_wins_on_has_its_day",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:rep_age_groups.rep_age_groups_ages_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:rep_age_groups.rep_age_groups_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:rep_team_labels.rep_team_labels_name_check",
       "sig": ""
     },
     {
@@ -850,11 +862,63 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:organizations.age_groups_checked_at",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:photo_placements.position",
       "sig": ""
     },
     {
       "key": "column:only-dev:photo_placements.post_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_age_groups.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_age_groups.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_age_groups.name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_age_groups.oldest_age",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_age_groups.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_age_groups.youngest_age",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_team_labels.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_team_labels.display_order",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_team_labels.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_team_labels.name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_team_labels.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_teams.label_id",
       "sig": ""
     },
     {
@@ -1042,6 +1106,26 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:rep_age_groups.rep_age_groups_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:rep_age_groups.rep_age_groups_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:rep_team_labels.rep_team_labels_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:rep_team_labels.rep_team_labels_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:rep_teams.rep_teams_label_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "index:changed:notifications_org_needs_attention_idx",
       "sig": "CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'event_withdraw_request'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text]))) :: CREATE INDEX notifications_org_needs_attention_idx ON public.notifications USING btree (org_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))"
     },
@@ -1150,6 +1234,10 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:idx_rep_teams_label_id",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:news_posts_created_by_idx",
       "sig": ""
     },
@@ -1206,6 +1294,26 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:rep_age_groups_no_overlap",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:rep_age_groups_org_name_key",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:rep_age_groups_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:rep_team_labels_org_name_key",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:rep_team_labels_pkey",
+      "sig": ""
+    },
+    {
       "key": "table:only-dev:club_event_credit_notes",
       "sig": ""
     },
@@ -1235,6 +1343,14 @@
     },
     {
       "key": "table:only-dev:news_settings",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:rep_age_groups",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:rep_team_labels",
       "sig": ""
     }
   ]

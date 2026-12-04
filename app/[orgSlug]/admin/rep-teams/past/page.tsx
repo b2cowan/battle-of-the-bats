@@ -28,6 +28,9 @@ export default function PastProgramYearsPage() {
   const base = `/${currentOrg?.slug ?? ''}/admin`;
 
   const [years, setYears] = useState<RepPastProgramYear[]>([]);
+  // Team Structure Stage 1: once the club has checked its age list the server reads each season's OWN age group (the
+  // team's current one would be wrong for an old year); until then a team's typed division shows as it always did.
+  const [ageGroups, setAgeGroups] = useState<Record<string, string | null> | null>(null);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState('');
 
@@ -39,6 +42,7 @@ export default function PastProgramYearsPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? 'Failed to load');
       setYears(data.years ?? []);
+      setAgeGroups(data.ageGroupsChecked === true ? (data.ageGroups ?? {}) : null);
     } catch (e: any) {
       setError(e.message ?? 'Failed to load past program years.');
     } finally {
@@ -79,7 +83,7 @@ export default function PastProgramYearsPage() {
                     <span style={{ width: 12, height: 12, borderRadius: '50%', background: first.teamColor, flexShrink: 0 }} />
                   )}
                   <h2 style={{ fontSize: '1rem', fontWeight: 700, margin: 0 }}>{first.teamName}</h2>
-                  {first.teamDivision && (
+                  {!ageGroups && first.teamDivision && (
                     <span style={divisionInk}>{first.teamDivision}</span>
                   )}
                   <Link
@@ -99,7 +103,7 @@ export default function PastProgramYearsPage() {
                             {y.status === 'archived' ? 'Archived' : 'Completed'}
                           </span>
                           <span style={seasonMeta}>
-                            {y.year} · {y.rosterCount} player{y.rosterCount !== 1 ? 's' : ''}
+                            {y.year}{ageGroups?.[y.id] ? ` · ${ageGroups[y.id]}` : ''} · {y.rosterCount} player{y.rosterCount !== 1 ? 's' : ''}
                           </span>
                         </div>
                       </div>

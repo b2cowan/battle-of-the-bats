@@ -3,8 +3,14 @@ import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth'
 import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { getRepTeamGroups, createRepTeamGroup } from '@/lib/db';
+import { writeOrgAudit } from '@/lib/org-audit';
 import { withObservability } from '@/lib/observability';
+import { saveClubOrder } from '@/lib/club-team-route';
 
+/**
+ * The club's LEVELS (`rep_team_groups`, shown as "Level" since Team Structure Stage 1): list, add (at the end), reorder
+ * (PUT { order: [ids] }, every level once). Writes owner or admin, scoped to the club, audited.
+ */
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
   if (!hasCapability(ctx.role, ctx.capabilities, 'module_rep_teams')) return forbidden();
@@ -33,16 +39,34 @@ export const POST = withObservability(async (req: Request) => {
   const body = await req.json().catch(() => ({}));
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   if (!name || name.length > 50) {
-    return NextResponse.json({ error: 'name is required and must be 50 characters or fewer' }, { status: 400 });
+    return NextResponse.json({ error: name ? 'Keep the name to 50 characters.' : 'Give the level a name.' }, { status: 400 });
   }
 
   try {
-    const group = await createRepTeamGroup(ctx!.org.id, name, body.displayOrder ?? 0);
+    // A new level goes at the end of the club's order.
+    const existing = await getRepTeamGroups(ctx!.org.id);
+    const displayOrder = existing.reduce((m, g) => Math.max(m, g.displayOrder + 1), 0);
+    const group = await createRepTeamGroup(ctx!.org.id, name, displayOrder);
+    await writeOrgAudit(ctx!.org.id, ctx!.user.id, group.id, 'rep_level_created', { name: group.name });
     return NextResponse.json({ group }, { status: 201 });
   } catch (e: any) {
     if (e?.code === '23505') {
-      return NextResponse.json({ error: 'A group with that name already exists' }, { status: 409 });
+      return NextResponse.json({ error: 'There’s already a level with that name.' }, { status: 409 });
     }
     throw e;
   }
+}, { route: '/api/admin/rep-teams/groups' });
+
+export const PUT = withObservability(async (req: Request) => {
+  const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
+  const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
+  const err = gate(ctx);
+  if (err) return err;
+  if (ctx!.role !== 'owner' && ctx!.role !== 'admin') return forbidden();
+
+  const body = await req.json().catch(() => ({}));
+  const saved = await saveClubOrder('rep_team_groups', ctx!.org.id, await getRepTeamGroups(ctx!.org.id), body?.order);
+  if ('error' in saved) return saved.error;
+  await writeOrgAudit(ctx!.org.id, ctx!.user.id, null, 'rep_levels_reordered', { order: saved.names });
+  return NextResponse.json({ ok: true });
 }, { route: '/api/admin/rep-teams/groups' });

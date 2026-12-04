@@ -121,7 +121,9 @@ describe('Ask 1 (a) — one live-season rule, and NO SELF-HEAL for a club', () =
     assert.ok(flip > 0 && recheck > flip, 'the team is read again AFTER the flip');
     assert.match(reopen.slice(recheck),
       /\.filter\(s => isLiveSeasonStatus\(s\.status\) && s\.id !== data\.id\);\s*if \(otherLive\.length > 0\) \{\s*await supabaseAdmin[\s\S]*?\.update\(\{ status: 'completed'[\s\S]*?reason: 'live_season_exists'/);
-    const first = handler(readCode(ROUTE.programYears), 'POST');
+    // The first season's steps live in ONE shared path since Team Structure Stage 1 (ruling 4: Add team calls it too).
+    assert.match(handler(readCode(ROUTE.programYears), 'POST'), /startFirstSeason\(/);
+    const first = readCode('lib/rep-first-season.ts');
     assert.match(first, /s\.createdAt < programYear\.createdAt/, 'the LATER of two simultaneous first seasons withdraws');
     assert.match(first, /from\('rep_program_years'\)\.delete\(\)\.eq\('id', programYear\.id\)/);
   });
@@ -188,7 +190,9 @@ describe('Ask 1 (a) — one live-season rule, and NO SELF-HEAL for a club', () =
   });
 
   it('Add Program Year is the FIRST season only, and makes it live', () => {
-    const post = handler(readCode(ROUTE.programYears), 'POST');
+    // The rule lives in the shared first-season path (Team Structure Stage 1), which the route calls.
+    assert.match(handler(readCode(ROUTE.programYears), 'POST'), /startFirstSeason\(/);
+    const post = readCode('lib/rep-first-season.ts');
     assert.match(post, /if \(existing\.length > 0\) \{/);
     assert.match(post, /code: 'season_exists'/);
     assert.match(post, /status: 'active',/);
@@ -311,7 +315,7 @@ describe('The coach is told when the club changes the season', () => {
     for (const action of ['started', 'closed', 'reopened']) {
       assert.match(club, new RegExp(`tellClubTeamStaff\\(\\{[^}]*action: '${action}'`), action);
     }
-    assert.match(readCode(ROUTE.programYears), /tellClubTeamStaff\(\{[^}]*action: 'started'/,
+    assert.match(readCode('lib/rep-first-season.ts'), /tellClubTeamStaff\(\{[^}]*action: 'started'/,
       'the first season tells a staff invited before it');
   });
 
@@ -540,6 +544,29 @@ describe('B09 / B11 / B12 / B13 — the rest of the server list', () => {
     assert.match(patch, /code: 'group_out_of_scope'/);
     assert.match(patch, /fields\.groupId = groupId;/);
     assert.match(functionBody(readCode('lib/db.ts'), 'updateRepTeam'), /patch\.group_id = fields\.groupId/);
+  });
+
+  it('creating a team checks its group is the club\'s own, before the team is stored (Team Structure ask q)', () => {
+    const post = handler(readCode('app/api/admin/rep-teams/teams/route.ts'), 'POST');
+    const check = post.search(/from\('rep_team_groups'\)\.select\('id'\)\.eq\('id', groupId\)\.eq\('org_id', ctx!\.org\.id\)/);
+    assert.ok(check > -1, 'the create route reads the group scoped to the club');
+    assert.match(post, /code: 'group_not_found'/);
+    assert.ok(check < post.indexOf('createRepTeam('), 'and refuses before anything is stored');
+    assert.doesNotMatch(post, /groupId: body\.groupId/, 'the raw body value is never written');
+  });
+
+  it('renaming or deleting a team group is scoped to the club (Team Structure ask w)', () => {
+    const db = readCode('lib/db.ts');
+    const update = functionBody(db, 'updateRepTeamGroup');
+    assert.match(update, /\.eq\('id', id\)\s*\.eq\('org_id', orgId\)/, 'the rename writes only this club\'s group');
+    const del = functionBody(db, 'deleteRepTeamGroup');
+    const own = del.search(/from\('rep_team_groups'\)\.select\('id'\)\.eq\('id', id\)\.eq\('org_id', orgId\)/);
+    assert.ok(own > -1, 'the delete first reads the group scoped to the club');
+    assert.ok(own < del.indexOf("from('rep_teams')"), 'before counting its teams');
+    assert.match(del, /\.delete\(\)\.eq\('id', id\)\.eq\('org_id', orgId\)/);
+    const route = readCode('app/api/admin/rep-teams/groups/[groupId]/route.ts');
+    assert.match(route, /updateRepTeamGroup\(ctx!\.org\.id, groupId, fields\)/);
+    assert.match(route, /deleteRepTeamGroup\(ctx!\.org\.id, groupId\)/);
   });
 
   it('a template\'s team must be one of this club\'s (create and update), checked before anything is stored', () => {

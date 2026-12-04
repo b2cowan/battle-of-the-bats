@@ -255,6 +255,9 @@ export async function resetRep(ctx) {
   // is removed in the product. Known limit, plan §10.
   await del('rep_teams');
   await del('rep_team_groups');
+  // The club's labels after its teams (a team holds its label), and its age list (Team Structure Stage 1, mig 596).
+  await del('rep_team_labels');
+  await del('rep_age_groups');
   await del('rep_team_drills');
   await del('rep_team_tags');
   // Tournaments: games, fields, venues and teams with them; then any tournament book (a walk that charged a fee).
@@ -333,9 +336,19 @@ export async function buildRep(ctx) {
   if (strays.length) die('team groups', { message: `${strays.map(t => t.key).join(', ')}: not in repGroups (${groupNames.join(', ')})` });
   const groupId = Object.fromEntries(groupNames.map(g => [g, stableId(cfg, `group:${g}`)]));
   await insertAll('rep_team_groups', groupNames.map((g, k) => ({ id: groupId[g], org_id: ORG, name: g, display_order: k })));
-  await insertAll('rep_teams', teams.map(t => ({ id: t.id, org_id: ORG, name: t.name, slug: t.slug, sport: cfg.sport, division: t.age,
+  // Team Structure Stage 1 (mig 596): the club's age list (ages, not years) and its labels in order, each team's label its
+  // side (its tier's last word), and the list marked checked, as a club that pressed "Looks right" would be. A club team
+  // no longer stores a division: its age group is read from its birth years. Names stay the club's words.
+  if (cfg.repAgeGroups) await insertAll('rep_age_groups', cfg.repAgeGroups.map(([name, youngest, oldest]) => ({
+    id: stableId(cfg, `age:${name}`), org_id: ORG, name, youngest_age: youngest, oldest_age: oldest })));
+  const labelId = Object.fromEntries((cfg.repLabels ?? []).map(l => [l, stableId(cfg, `label:${l}`)]));
+  if (cfg.repLabels) await insertAll('rep_team_labels', cfg.repLabels.map((name, k) => ({ id: labelId[name], org_id: ORG, name, display_order: k })));
+  await insertAll('rep_teams', teams.map(t => ({ id: t.id, org_id: ORG, name: t.name, slug: t.slug, sport: cfg.sport,
+    label_id: labelId[t.tier.split(' ').at(-1)] ?? null,
     color: TEAM_COLORS[t.i % TEAM_COLORS.length], group_id: groupId[groupOf(t)], is_archived: false,
     description: t.isDressed ? `Our ${t.key} team: fall ball in September and October, Sunday dome practices all winter, three spring tournaments.` : null })));
+  // Checked when the config carries an age list; cleared otherwise, so a rebuild never leaves a checked club with no list.
+  die('age groups checked', (await db.from('organizations').update({ age_groups_checked_at: cfg.repAgeGroups ? nowIso : null }).eq('id', ORG)).error);
   // The club's logo as every team's crest, so the sidebar's team tile shows the Bats mark, not initials (owner 2026-11-24).
   // The crest is the team's own picture (`pdf_settings.logoDataUrl`, a PNG of 256 px or less) with its shape and version
   // beside it — the arithmetic of `lib/team-crest.ts` `crestFacts`, repeated here because an .mjs cannot import it.

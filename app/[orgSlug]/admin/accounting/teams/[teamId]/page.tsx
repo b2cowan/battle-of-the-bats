@@ -166,7 +166,7 @@ export default function TeamAccountPage({ params }: { params: Promise<{ orgSlug:
 
   if (failed) {
     return failed.notFound
-      ? <LoadFailed title={`This team isn’t in ${currentOrg?.name ?? 'your club'}.`} sub="It may have been removed, or it belongs to a team group you don’t manage." />
+      ? <LoadFailed title={`This team isn’t in ${currentOrg?.name ?? 'your club'}.`} sub="It may have been removed, or it belongs to a level you don’t manage." />
       : <LoadFailed title="We couldn’t load this team’s account." onRetry={() => void load()} />;
   }
   if (!read) return <LoadingState label="Loading this team’s account…" />;

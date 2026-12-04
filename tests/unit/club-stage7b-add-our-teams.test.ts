@@ -25,18 +25,23 @@ const D = [
   { id: 'u15b', name: 'U15' },
 ];
 
-describe('a division picks itself when its name matches the team\'s', () => {
-  it('reads the rep team\'s own division word first', () => {
-    assert.equal(matchOwnTeamDivision({ name: 'Lions AA', division: ' 15u ' }, D), 'u15');
+describe('a division picks itself (Team Structure Stage 1: never from the team\'s name, AD-3)', () => {
+  it('until the club checks its age list: the rep team\'s own division word, exactly', () => {
+    assert.equal(matchOwnTeamDivision({ division: ' 15u ' }, D), 'u15');
+    assert.equal(matchOwnTeamDivision({ division: '14U' }, D), null);
   });
-  it('else a division named inside the team\'s name, the longest one', () => {
-    assert.equal(matchOwnTeamDivision({ name: '15U AA', division: null }, D), 'u15');
-    assert.equal(matchOwnTeamDivision({ name: 'Lions U15 Girls AAA', division: null }, D), 'u15g');
+  it('the NAME step is gone: a division named inside the team\'s name picks nothing', () => {
+    assert.equal(matchOwnTeamDivision({ division: null }, D), null);
+    assert.equal(matchOwnTeamDivision.length, 2, 'the match takes the team\'s division and age, never its name');
+    assert.doesNotMatch(readCode('lib/own-team-division-match.ts'), /team\.name/);
   });
-  it('picks nothing rather than guess', () => {
-    assert.equal(matchOwnTeamDivision({ name: '14U AA', division: '14U' }, D), null);
-    assert.equal(matchOwnTeamDivision({ name: 'U155 AA', division: null }, D), null, 'whole words only');
-    assert.equal(matchOwnTeamDivision({ name: '15U 13U', division: null }, D), null, 'two of one length is a tie');
+  it('once checked: the age group\'s name, else the one division whose maxAge is the age group\'s oldest age', () => {
+    const M = [{ id: 'a', name: 'U13', maxAge: 13 }, { id: 'b', name: 'Peewee', maxAge: 15 }, { id: 'c', name: 'Bantam', maxAge: 17 },
+      { id: 'd', name: 'Midget', maxAge: 17 }];
+    assert.equal(matchOwnTeamDivision({ division: '15U', age: { group: 'u13', groupOldestAge: 13 } }, M), 'a');
+    assert.equal(matchOwnTeamDivision({ division: null, age: { group: 'U15', groupOldestAge: 15 } }, M), 'b');
+    assert.equal(matchOwnTeamDivision({ division: null, age: { group: 'U17', groupOldestAge: 17 } }, M), null, 'two by age: nothing');
+    assert.equal(matchOwnTeamDivision({ division: '15U', age: { group: null, groupOldestAge: null } }, D), null, 'no age group: nothing, and the old Division is not read');
   });
 });
 

@@ -1,7 +1,8 @@
 import 'server-only';
 import { getDivisionsForSeason, getLeagueSeasons, getRepTeams } from './db';
 import { isPublicLeagueSeason } from './league-game-changes-server';
-import { clubTeamBands, runningLeagueSeason, teamRowDivision, type TeamBand } from './club-site-home';
+import { clubTeamBands, runningLeagueSeason, teamRowAgeGroup, teamRowDivision, type TeamBand } from './club-site-home';
+import { isAgeListChecked, readClubTeamAges, shownAgeGroup } from './team-age-group-server';
 import { getClubTeamGroups, readClubTryouts } from './club-tryouts';
 import { bornFactsOf, hasBornYears, type BornFacts } from './club-born-public';
 import { seasonPhrase } from './season-phrase';
@@ -21,12 +22,16 @@ import type { Organization } from './types';
  * Stage 4c-2: each team also carries its birth years — its LIVE season's pair (the season the tryouts read names), read
  * under the club's cut-off for the team's sport (`bornFactsOf`). A team with none, or whose live season has no pair,
  * carries empty facts and shows no line.
+ *
+ * Team Structure Stage 1: once the club has checked its age list (`ageGroupsCheckedAt`) a row's line is the team's age group,
+ * READ from its season's birth years in ONE batched read for every listed team — never from a name; until then it is the
+ * typed division, as before.
  */
 export interface ClubListedTeam {
   name: string;
   slug: string;
   groupId: string | null;
-  /** The division, only where the band and the name do not already say it (End state 2). */
+  /** The age group (checked list) or the typed division (before), only where the band does not already say it (End state 2). */
   division: string | null;
   tryoutsOpen: boolean;
   born: BornFacts;
@@ -35,6 +40,7 @@ export interface ClubListedTeam {
 export async function readClubTeams(
   orgId: string,
   cutoffs: Organization['birthdayCutoffs'],
+  ageGroupsCheckedAt?: Organization['ageGroupsCheckedAt'],
 ): Promise<{ bands: TeamBand<ClubListedTeam>[]; count: number }> {
   // A failed tryout read costs the "Tryouts open" chips and the birth years, never the list.
   const [teams, groups, tryouts] = await Promise.all([
@@ -44,13 +50,22 @@ export async function readClubTeams(
   ]);
   const open = new Set(tryouts.filter(t => t.standing.state === 'open').map(t => t.slug));
   const bySlug = new Map(tryouts.map(t => [t.slug, t]));
-  const listed = teams.filter(t => !t.isArchived).map((t): ClubListedTeam => {
+  const shown = teams.filter(t => !t.isArchived);
+  const ageOrg = { id: orgId, birthdayCutoffs: cutoffs, ageGroupsCheckedAt };
+  const checked = isAgeListChecked(ageOrg);
+  // A failed age read costs the line, never the list.
+  const ages = checked && shown.length > 0
+    ? await readClubTeamAges(ageOrg, { teamIds: shown.map(t => t.id) }).catch(() => null)
+    : null;
+  const listed = shown.map((t): ClubListedTeam => {
     const live = bySlug.get(t.slug);
     return {
       name: t.name,
       slug: t.slug,
       groupId: t.groupId,
-      division: teamRowDivision(t.division, t.groupName, t.name),
+      division: checked
+        ? teamRowAgeGroup(shownAgeGroup(ageOrg, ages?.get(t.id)), t.groupName)
+        : teamRowDivision(t.division, t.groupName, t.name),
       tryoutsOpen: open.has(t.slug),
       born: bornFactsOf(live?.bornYears ?? { from: null, to: null }, cutoffs, t.sport),
     };

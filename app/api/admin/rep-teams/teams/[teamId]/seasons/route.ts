@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import { getRepProgramYears } from '@/lib/db';
+import { getRepProgramYears, updateRepTeam } from '@/lib/db';
+import { rollBornYears } from '@/lib/born-years';
+import { parseOptionalId } from '@/lib/team-age-group';
+import { loadAgeSetup, refuseLabel } from '@/lib/team-age-group-server';
 import { resolveClubTeam } from '@/lib/club-team-route';
 import { resolveCoachCapabilities } from '@/lib/coach-capabilities';
 import { loadSeasonSettlement } from '@/lib/coach-season-settlement';
@@ -75,8 +78,13 @@ export const GET = withObservability(async (req: Request,
 
   // What the window asks with (Stage 14a) — quiet like the reads below; the window refuses to start without it.
   // Started now, awaited after them: the three reads are independent, so they run side by side.
+  // Where the team lands (Team Structure Stage 1, Stage 0 tab 4): the club's age list and labels, read beside the rest.
+  const landingRead = loadAgeSetup(ctx.org, team.sport).then(a => ({ ...a, labelId: team.labelId }))
+    // Quiet like the reads below: this GET never refuses; the window then says nothing about where the team lands.
+    .catch(e => { console.error('[club seasons GET] landing read failed:', e); return null; });
+  // ⚖ A club team has no division to move up (Team Structure Stage 1): its age group is read from its birth years.
   const rollRead = rollsFrom
-    ? seasonWindowFacts({ season: rollsFrom, team, cutoffs: ctx.org.birthdayCutoffs })
+    ? seasonWindowFacts({ season: rollsFrom, team: { division: null, sport: team.sport }, cutoffs: ctx.org.birthdayCutoffs })
       .catch(e => { console.error('[club seasons GET] season window facts failed:', e); return null; })
     : Promise.resolve(null);
   // The two preflight reads are independent — read side by side, each quiet on its own.
@@ -100,9 +108,10 @@ export const GET = withObservability(async (req: Request,
           }),
       ])
     : [null, null];
-  const roll = await rollRead;
+  const [roll, landing] = await Promise.all([rollRead, landingRead]);
 
   return NextResponse.json({
+    landing,
     season: live ? seasonShape(live) : null,
     lastClosed: lastClosed ? seasonShape(lastClosed) : null,
     rollsFrom: rollsFrom ? seasonShape(rollsFrom) : null,
@@ -154,6 +163,24 @@ export const POST = withObservability(async (req: Request,
   const choice = parseRollChoice(body);
   if (!choice.ok) return NextResponse.json({ error: choice.error, code: 'roll_choice' }, { status: 400 });
 
+  /**
+   * THE LABEL (Team Structure Stage 1, ruling t): the window suggests one from where the team lands; the club may change
+   * it. Absent = leave the team's label. Refused by name, before anything starts, when another team of the same level
+   * already carries it in the age group this team lands in for the new year.
+   */
+  const labelPick = parseOptionalId(body, 'labelId');
+  if (!labelPick) return NextResponse.json({ error: 'Choose a label, or none.' }, { status: 400 });
+  const labelId = labelPick.given ? labelPick.id : undefined;
+  if (labelId) {
+    // Where the team lands: path (a) keeps its birth years, path (b) moves them one year; read for the new season's year.
+    const born = { from: rollsFrom.bornFromYear ?? null, to: rollsFrom.bornToYear ?? null };
+    const refused = await refuseLabel(ctx.org, {
+      labelId, teamId: team.id, groupId: team.groupId, sport: team.sport,
+      years: choice.path === 'new_group' ? rollBornYears(born) : born, seasonYear: yearNum,
+    });
+    if (refused) return NextResponse.json(refused.body, { status: refused.status });
+  }
+
   try {
     const summary = await startNextRepSeason({
       managedBy: 'club',
@@ -172,9 +199,18 @@ export const POST = withObservability(async (req: Request,
       carryCash: { mode: 'all' },
       path: choice.path,
       carryPlayerIds: choice.carryPlayerIds,
-      division: choice.division, // the roll writes it on path (a) only
-      currentDivision: team.division ?? null,
+      // ⚖ No division for a club team (Team Structure Stage 1): its age group is read from its birth years.
+      currentDivision: null,
     });
+    // The label, after the season has started: best-effort like the roll's own carries, so a failure warns.
+    if (labelId !== undefined && labelId !== team.labelId) {
+      try {
+        await updateRepTeam(team.id, { labelId });
+      } catch (e) {
+        console.error('[club seasons POST] label change failed:', e);
+        summary.warnings.push('The new season started, but the team’s label wasn’t changed. Change it in Team details.');
+      }
+    }
     await tellClubTeamStaff({
       org: ctx.org, team, actorUserId: ctx.user.id, action: 'started', seasonName: summary.newSeason.name,
       previousSeasonName: summary.previousSeason.name,

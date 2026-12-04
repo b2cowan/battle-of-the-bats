@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { updateRepTeam, getRepProgramYears, getNonArchivedRepTeamCount, resolveCoachUserIdentities } from '@/lib/db';
+import {
+  updateRepTeam, getRepProgramYears, getNonArchivedRepTeamCount, resolveCoachUserIdentities,
+} from '@/lib/db';
 import { withObservability } from '@/lib/observability';
 import { teamLimitRefusal } from '@/lib/team-cap';
 import { loadClubBoard, loadRosterCounts, loadSeasonRecords, seasonShape } from '@/lib/club-team-board';
 import { resolveClubTeam } from '@/lib/club-team-route';
 import { canOpenModule } from '@/lib/member-access';
 import { withTheClub } from '@/lib/club-money-reads';
+import { parseOptionalId } from '@/lib/team-age-group';
+import { loadAgeSetup, readTeamAge, refuseLabel } from '@/lib/team-age-group-server';
 
 export const GET = withObservability(async (_req: Request,
   { params }: { params: Promise<{ teamId: string }> },) => {
@@ -29,6 +33,8 @@ export const GET = withObservability(async (_req: Request,
      account in Accounting. The club's own records only; the team's cash is the coaches' (D1). Null
      for a member without Accounting (the section is not drawn). A failed read never fails the page.
      Started here so it runs beside the board's reads. */
+  // Team Structure Stage 1: what Team details needs for "That's U11." and its Label pick, started now beside the others.
+  const ageSetupRead = loadAgeSetup(ctx!.org, team.sport);
   const withClubRead = canOpenModule(ctx!, ctx!.org, 'module_accounting')
     ? withTheClub(ctx!.org.id, team.id).catch(e => {
         console.error('[rep-teams team GET] with-the-club read failed:', e);
@@ -79,11 +85,13 @@ export const GET = withObservability(async (_req: Request,
       .map(r => ({ userId: r.user_id, name: identities.get(r.user_id)?.displayName ?? null })),
   }));
 
-  const withClub = await withClubRead;
+  const [withClub, ageSetup] = await Promise.all([withClubRead, ageSetupRead]);
 
   // pdfLook (a base64 crest) is coach-portal data nothing on this screen reads — stripped.
   const teamJson = { ...team, pdfLook: undefined };
-  return NextResponse.json({ team: teamJson, programYears: yearsWithCounts, board: board.get(team.id), seasons, withTheClub: withClub });
+  return NextResponse.json({
+    team: teamJson, programYears: yearsWithCounts, board: board.get(team.id), seasons, withTheClub: withClub, ageSetup,
+  });
 }, { route: '/api/admin/rep-teams/teams/[teamId]' });
 
 export const PATCH = withObservability(async (req: Request,
@@ -113,26 +121,44 @@ export const PATCH = withObservability(async (req: Request,
     const groupId = body.groupId === null || body.groupId === '' ? null
       : typeof body.groupId === 'string' ? body.groupId : undefined;
     if (groupId === undefined) {
-      return NextResponse.json({ error: 'Choose a team group, or none.' }, { status: 400 });
+      return NextResponse.json({ error: 'Choose a level, or none.' }, { status: 400 });
     }
     if (groupId) {
       const { data: group, error: groupError } = await supabaseAdmin
         .from('rep_team_groups').select('id').eq('id', groupId).eq('org_id', ctx!.org.id).maybeSingle();
       if (groupError) throw groupError;
       if (!group) {
-        return NextResponse.json({ error: 'That team group isn’t one of this club’s.', code: 'group_not_found' }, { status: 400 });
+        return NextResponse.json({ error: 'That level isn’t one of this club’s.', code: 'group_not_found' }, { status: 400 });
       }
     }
     if (ctx!.repGroupIds && (!groupId || !ctx!.repGroupIds.includes(groupId))) {
       return NextResponse.json(
-        { error: 'You can move a team only into a team group you manage.', code: 'group_out_of_scope' },
+        { error: 'You can move a team only into a level you manage.', code: 'group_out_of_scope' },
         { status: 403 },
       );
     }
     fields.groupId = groupId;
   }
+  /**
+   * THE TEAM'S LABEL (Team Structure Stage 1): one of the club's labels, or none. A label already used by another team of
+   * the same level, age group and season year is refused by name — checked when a label is picked AND when a labelled team
+   * moves to another level (one rule: refuseLabel in lib/team-age-group-server.ts).
+   */
+  const labelPick = parseOptionalId(body, 'labelId');
+  if (!labelPick) return NextResponse.json({ error: 'Choose a label, or none.' }, { status: 400 });
+  if (labelPick.given) fields.labelId = labelPick.id;
+  const labelAfter = labelPick.given ? labelPick.id : team.labelId;
+  const groupAfter = fields.groupId !== undefined ? fields.groupId : team.groupId;
+  if (labelAfter && (labelPick.given || fields.groupId !== undefined)) {
+    const self = await readTeamAge(ctx!.org, teamId);
+    const refused = await refuseLabel(ctx!.org, {
+      labelId: labelAfter, teamId, groupId: groupAfter, sport: team.sport,
+      years: self?.years ?? null, seasonYear: self?.seasonYear ?? null,
+    });
+    if (refused) return NextResponse.json(refused.body, { status: refused.status });
+  }
   if (typeof body.sport === 'string') fields.sport = body.sport.trim();
-  if ('division' in body) fields.division = body.division?.trim() || null;
+  // ⚖ A club team's division is no longer written (Team Structure Stage 1): its age is read from its birth years.
   if ('description' in body) fields.description = body.description?.trim() || null;
   if ('color' in body) fields.color = body.color?.trim() || null;
   if (typeof body.isArchived === 'boolean') fields.isArchived = body.isArchived;
@@ -151,7 +177,17 @@ export const PATCH = withObservability(async (req: Request,
     }
   }
 
-  const updated = await updateRepTeam(teamId, fields);
+  let updated: Awaited<ReturnType<typeof updateRepTeam>>;
+  try {
+    updated = await updateRepTeam(teamId, fields);
+  } catch (e) {
+    // A level or label deleted or moved since it was checked (the same-club trigger, mig 596, or the label's foreign key).
+    const code = (e as { code?: string } | null)?.code;
+    if (code === 'RT001' || code === 'RT002' || code === '23503') {
+      return NextResponse.json({ error: 'That level or label isn’t one of this club’s. Refresh and try again.' }, { status: 400 });
+    }
+    throw e;
+  }
   // pdfLook (a base64 crest) is coach-portal data nothing on this screen reads — stripped.
   return NextResponse.json({ team: { ...updated, pdfLook: undefined } });
 }, { route: '/api/admin/rep-teams/teams/[teamId]' });

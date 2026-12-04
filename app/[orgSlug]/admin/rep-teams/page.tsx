@@ -7,8 +7,8 @@
  *
  * Built to the Coaches Portal benchmark (plan §6 "Across every stage — formatting"):
  *   · Add team is the toolbar's last control (lime), with the team-cap window (Stage 1b; 13i);
- *   · the toolbar: a lede that is a count, never a verdict; Team groups, Rename team URLs and the
- *     group filter (with Ungrouped — B06, fixed in Stage 0) pinned right. The five door tiles are gone:
+ *   · the toolbar: a lede that is a count, never a verdict; Levels and age groups, Rename team URLs and the
+ *     level filter (with No level — B06, fixed in Stage 0) pinned right. The five door tiles are gone:
  *     the rail carries every one of them;
  *   · the table: display-face uppercase headings in secondary ink (NOT the admin restyle's S2-06
  *     override), figures right with their headings, groups as band rows, the NAME is the link, the
@@ -26,7 +26,7 @@
  * ⚠ Departure, told at build time: an "Archived" choice joins the group filter. The drawing shows no
  * way to reach an archived team, and its page is where "Bring back" lives (specimen 2).
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -40,7 +40,6 @@ import {
   ClubRow, ClubRowBand, ClubRowList, EmptyCard, LoadFailed, PageLoading, RepChip, repKit,
   useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
-import TeamGroupsSection from '@/components/admin/kit/club/TeamGroupsSection';
 import {
   boardBands, boardLede, boardPhoneLine, boardSeasonCell, documentsText, headCoachCell, isEmptyLiveRoster,
   nextEventLines,
@@ -51,12 +50,22 @@ import { fmt as fmtMoney } from '@/lib/coach-money-summary';
 import { CARRIED_WORDS } from '@/lib/club-money-words';
 import type { CarriedIn } from '@/lib/club-team-needs';
 import cr from '@/components/admin/kit/club/money/ClubReport.module.css';
+import ts from '@/components/admin/kit/club/team-structure/TeamStructure.module.css';
+import type { AgeSetup } from '@/components/admin/kit/club/team-structure/ageSetup';
+import type { AgeGroupDraft } from '@/lib/team-age-group';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
+
+/** "Check your age groups" opens by itself ONCE in this browser for an owner or admin (gate drawing tab 1, note 1). */
+const checkSeenKey = (orgId: string) => `fl-age-groups-check-seen:${orgId}`;
 
 const boardLate = cr.lateCaption;
 
 const AddTeamDialog = dynamic(() => import('@/components/admin/kit/club/AddTeamDialog'));
+const CheckAgeGroupsWindow = dynamic(() => import('@/components/admin/kit/club/team-structure/CheckAgeGroupsWindow'));
+const LevelsAgeGroupsWindow = dynamic(() => import('@/components/admin/kit/club/team-structure/LevelsAgeGroupsWindow'));
 
-interface BoardTeam { team: RepTeam; board: ClubBoardRow }
+/** `age` (Team Structure Stage 1): null until the club checks its age list; then the age group, or null with its reason. */
+interface BoardTeam { team: RepTeam; board: ClubBoardRow; age?: { group: string | null; reason: string | null } | null }
 /** The filter's special values beside a group id. */
 const ALL = '';
 const UNGROUPED = 'none';
@@ -77,13 +86,37 @@ export default function RepTeamsBoardPage() {
   const [filter, setFilter] = useState<string>(ALL);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [groupsOpen, setGroupsOpen] = useState(false);
+  /** Levels and age groups: closed, or open (with the draft "Change the list" handed it). */
+  const [levelsOpen, setLevelsOpen] = useState<{ draft: AgeGroupDraft[] | null } | null>(null);
+  const [checkOpen, setCheckOpen] = useState(false);
+  const [ageChecked, setAgeChecked] = useState(true);
+  const [setup, setSetup] = useState<AgeSetup | null>(null);
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useNotice();
   const seesMoney = canOpen('module_accounting');
   const [money, setMoney] = useState<Map<string, TeamMoney> | null>(null);
 
   const beginRead = useLatestRead();
+  /**
+   * The club's age list, labels and every team's birth years (Team Structure Stage 1): what the two windows and Add team
+   * read. Read while the club is unchecked, and when one of them opens; never on every board load. Fails soft (null).
+   */
+  const loadSetup = useCallback(async (): Promise<AgeSetup | null> => {
+    if (!orgSlug || !canWrite) return null;
+    const res = await fetch(`/api/admin/rep-teams/age-groups?orgSlug=${encodeURIComponent(orgSlug)}`, { cache: 'no-store' }).catch(() => null);
+    const data = res?.ok ? (await res.json().catch(() => null)) as AgeSetup | null : null;
+    // A failed read keeps what the windows already hold (an open window, and its unsaved draft list, never vanish).
+    if (data) setSetup(data);
+    return data;
+  }, [orgSlug, canWrite]);
+  /** Open a window that needs the age setup once it is read; a failed read says so and opens nothing. */
+  const withSetup = (open: () => void) => () => {
+    void loadSetup().then(d => {
+      if (d) open();
+      else setNotice({ tone: 'bad', text: 'We couldn’t load your levels and age groups. Please try again.' });
+    });
+  };
+
   const load = useCallback(async () => {
     if (!orgSlug) return;
     const current = beginRead();
@@ -104,6 +137,9 @@ export default function RepTeamsBoardPage() {
       if (!current()) return;
       setTeams(((teamsData.teams ?? []) as BoardTeam[]).filter(t => t.board));
       setGroups(Array.isArray(groupsData.groups) ? groupsData.groups : []);
+      setAgeChecked(teamsData.ageGroupsChecked !== false);
+      // While unchecked, the quiet line and the check window need the club's age setup at once (Team Structure Stage 1).
+      if (canWrite && teamsData.ageGroupsChecked === false) void loadSetup();
       const moneyData = moneyRes?.ok ? await moneyRes.json().catch(() => null) : null;
       setMoney(Array.isArray(moneyData?.teams) ? new Map((moneyData.teams as TeamMoney[]).map(t => [t.teamId, t])) : null);
     } catch (e) {
@@ -111,9 +147,21 @@ export default function RepTeamsBoardPage() {
     } finally {
       if (current()) setLoading(false);
     }
-  }, [orgSlug, beginRead, seesMoney]);
+  }, [orgSlug, beginRead, seesMoney, canWrite, loadSetup]);
 
   useDeferredLoad(!orgLoading && !!orgSlug, load);
+
+  // The check opens by itself once in this browser, the first time an owner or admin finds the list unchecked; × leaves
+  // the quiet line, and it never reopens by itself. A browser that can't remember simply doesn't open it.
+  const orgId = currentOrg?.id ?? '';
+  useEffect(() => {
+    if (!canWrite || ageChecked || !setup || !orgId) return;
+    try {
+      if (localStorage.getItem(checkSeenKey(orgId))) return;
+      localStorage.setItem(checkSeenKey(orgId), '1');
+      setCheckOpen(true);
+    } catch { /* no storage: the quiet line is the door */ }
+  }, [canWrite, ageChecked, setup, orgId]);
 
   const active = useMemo(() => teams.filter(t => !t.team.isArchived), [teams]);
   const shown = useMemo(() => {
@@ -122,16 +170,11 @@ export default function RepTeamsBoardPage() {
     if (filter) return active.filter(t => t.team.groupId === filter);
     return active;
   }, [teams, active, filter]);
-  // Each group's teams, archived ones apart: the board's bands count active teams, and the groups
-  // window must agree with them, while a delete is refused for an archived team too (/review).
-  const groupCounts = useMemo(() => {
-    const m = new Map<string, { active: number; archived: number }>();
-    for (const t of teams) {
-      if (!t.team.groupId) continue;
-      const c = m.get(t.team.groupId) ?? { active: 0, archived: 0 };
-      if (t.team.isArchived) c.archived += 1; else c.active += 1;
-      m.set(t.team.groupId, c);
-    }
+  // Each level's teams, archived ones included: a level holding any team can't be deleted (the server counts archived
+  // teams too), and Levels and age groups says so with the count.
+  const levelTeamCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of teams) if (t.team.groupId) m.set(t.team.groupId, (m.get(t.team.groupId) ?? 0) + 1);
     return m;
   }, [teams]);
   const viewerId = user?.id ?? null;
@@ -139,8 +182,10 @@ export default function RepTeamsBoardPage() {
     () => boardBands(
       shown.map(t => ({ ...t, groupId: t.team.groupId, view: rowView(t.board, viewerId) })),
       groups.map(g => ({ id: g.id, name: g.name })),
+      // Once the list is checked, a team whose age can't be read lists under "Age not set" at the end of its level.
+      ageChecked ? (r: BoardTeam) => !!r.age && r.age.group == null : undefined,
     ),
-    [shown, groups, viewerId],
+    [shown, groups, viewerId, ageChecked],
   );
 
   const limit = currentOrg && currentOrg.teamLimit < 9999 ? currentOrg.teamLimit : null;
@@ -156,6 +201,14 @@ export default function RepTeamsBoardPage() {
       {notice && <PageNotice notice={notice} />}
       {loadError && <LoadFailed title="We couldn’t load your teams." onRetry={() => { setLoading(true); void load(); }} />}
 
+      {/* Team Structure Stage 1: one quiet line, for an owner or admin, until the club checks its age list. */}
+      {!loadError && canWrite && !ageChecked && setup && (
+        <p className={ts.checkLine}>
+          <span className={repKit.deskOnly}>{TW.checkLine} </span>
+          <button type="button" className={ck.link} onClick={() => setCheckOpen(true)}>{TW.checkLink}</button>
+        </p>
+      )}
+
       {!loadError && (
         <CoachListToolbar
           lede={lede}
@@ -163,8 +216,9 @@ export default function RepTeamsBoardPage() {
             <>
               {/* Icon-only on a phone (the mobile admin rule); the label stays for a reader. */}
               {canWrite && (
-                <button type="button" className={`btn btn-ghost ${ck.iconOnlyPhone}`} onClick={() => setGroupsOpen(o => !o)} aria-expanded={groupsOpen} aria-label="Team groups">
-                  <Layers size={14} aria-hidden /><span className={ck.btnWord}>Team groups</span>
+                <button type="button" className={`btn btn-ghost ${ck.iconOnlyPhone}`} onClick={withSetup(() => setLevelsOpen({ draft: null }))}
+                  aria-haspopup="dialog" aria-label={TW.levelsButton}>
+                  <Layers size={14} aria-hidden /><span className={ck.btnWord}>{TW.levelsButton}</span>
                 </button>
               )}
               {canWrite && (
@@ -180,14 +234,14 @@ export default function RepTeamsBoardPage() {
                   aria-label="Show teams in"
                   style={{ width: 'auto' }}
                 >
-                  <option value={ALL}>All groups</option>
+                  <option value={ALL}>{TW.allLevels}</option>
                   {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-                  {groups.length > 0 && <option value={UNGROUPED}>Ungrouped</option>}
+                  {groups.length > 0 && <option value={UNGROUPED}>{TW.noLevel}</option>}
                   {hasArchived && <option value={ARCHIVED}>Archived</option>}
                 </select>
               )}
               {canWrite && (
-                <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={() => setAdding(true)} aria-label="Add team">
+                <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={withSetup(() => setAdding(true))} aria-label="Add team">
                   <Plus size={15} aria-hidden /><span className={ck.btnWord}>Add team</span>
                 </button>
               )}
@@ -196,17 +250,32 @@ export default function RepTeamsBoardPage() {
         />
       )}
 
-      {groupsOpen && canWrite && (
-        <TeamGroupsSection
+      {checkOpen && canWrite && setup && (
+        <CheckAgeGroupsWindow
           orgSlug={orgSlug}
-          groups={groups}
-          teamCounts={groupCounts}
-          onClose={() => setGroupsOpen(false)}
-          onError={text => setNotice({ tone: 'bad', text })}
-          onChanged={async deletedId => {
-            if (deletedId && filter === deletedId) setFilter(ALL);
+          setup={setup}
+          onClose={() => setCheckOpen(false)}
+          onChecked={async () => {
+            setCheckOpen(false);
+            setNotice({ tone: 'good', text: TW.checked });
             await load();
           }}
+          onChangeList={draft => { setCheckOpen(false); setLevelsOpen({ draft }); }}
+        />
+      )}
+      {levelsOpen && canWrite && setup && (
+        <LevelsAgeGroupsWindow
+          orgSlug={orgSlug}
+          setup={setup}
+          initialDraft={levelsOpen.draft}
+          levelTeamCounts={levelTeamCounts}
+          canChangeCutoff={userRole === 'owner'}
+          // Each save refreshes the window only; the board reads again once, when the window closes.
+          onReload={async () => {
+            const next = await loadSetup();
+            if (next && filter && filter !== UNGROUPED && filter !== ARCHIVED && !next.levels.some(l => l.id === filter)) setFilter(ALL);
+          }}
+          onClose={() => { setLevelsOpen(null); void load(); }}
         />
       )}
 
@@ -214,14 +283,14 @@ export default function RepTeamsBoardPage() {
         <EmptyCard
           icon={<Users size={20} aria-hidden />}
           title="Add your first team"
-          action={canWrite ? <button type="button" className="btn btn-lime" onClick={() => setAdding(true)}>Add team</button> : undefined}
+          action={canWrite ? <button type="button" className="btn btn-lime" onClick={withSetup(() => setAdding(true))}>Add team</button> : undefined}
         >
           Each rep team gets its own Coaches Portal. The club names its coaches, starts and closes its seasons, and reads how every team is doing here.
         </EmptyCard>
       )}
 
       {!loadError && shown.length === 0 && filter !== ALL && (
-        <p className={repKit.notes}>No teams here. Choose another group to see them.</p>
+        <p className={repKit.notes}>No teams here. Choose another level to see them.</p>
       )}
 
       {!loadError && shown.length > 0 && (
@@ -264,13 +333,17 @@ export default function RepTeamsBoardPage() {
           org={currentOrg}
           isOwner={userRole === 'owner'}
           groups={groups}
+          setup={setup}
           defaultGroupId={filter && filter !== UNGROUPED && filter !== ARCHIVED ? filter : null}
           onClose={() => setAdding(false)}
           onCreated={async team => {
             setAdding(false);
             setNotice({
-              tone: 'good',
-              text: `${team.name} added. Start its first season and invite its head coach from its page.`,
+              tone: team.seasonError ? 'bad' : 'good',
+              // The message no longer tells the club to start the first season when Add team started it (ruling 4).
+              text: team.seasonStarted && team.seasonName ? TW.addedWithSeason(team.name, team.seasonName)
+                : team.seasonError ? TW.addedSeasonFailed(team.name)
+                : TW.addedNoSeason(team.name),
               link: team.id ? { href: `${base}/teams/${team.id}`, label: `Open ${team.name}` } : undefined,
             });
             await load();
@@ -307,7 +380,7 @@ function BandRows({ label, rows, base, money }: { label: string; rows: Row[]; ba
           <td colSpan={money ? 8 : 7}>{label}</td>
         </tr>
       )}
-      {rows.map(({ team, board, view: { season, coach, next, docs, noPlayers } }) => {
+      {rows.map(({ team, board, age, view: { season, coach, next, docs, noPlayers } }) => {
         const href = `${base}/teams/${team.id}`;
         return (
           <tr key={team.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; router.push(href); }}>
@@ -317,7 +390,11 @@ function BandRows({ label, rows, base, money }: { label: string; rows: Row[]; ba
                 <Link href={href} className={repKit.nameLink} onClick={e => { e.stopPropagation(); if (window.getSelection()?.toString()) e.preventDefault(); }}>{team.name}</Link>
                 {team.isArchived && <RepChip>Archived</RepChip>}
               </span>
-              {team.division && <span className={repKit.cellSub}>{team.division}</span>}
+              {/* Team Structure Stage 1: until the club checks its age list, today's Division (nobody loses anything); once
+                  checked, the age group READ from the team's birth years, and a team with none says why, in amber. */}
+              {!age && team.division && <span className={repKit.cellSub}>{team.division}</span>}
+              {age?.group && <span className={repKit.cellSub}>{age.group}</span>}
+              {age && !age.group && age.reason && <span className={`${repKit.cellSub} ${ts.why}`}>{age.reason}</span>}
             </td>
             <td>
               {season ? (
@@ -379,7 +456,7 @@ function PhoneBand({ label, rows, base }: { label: string; rows: Row[]; base: st
   return (
     <>
       {label && <ClubRowBand>{label}</ClubRowBand>}
-      {rows.map(({ team, board, view: { season, coach, next, noPlayers } }) => {
+      {rows.map(({ team, board, age, view: { season, coach, next, noPlayers } }) => {
         // The ONE state chip a card carries: what only the club can fix comes first.
         const chip = team.isArchived ? <RepChip>Archived</RepChip>
           : coach.kind === 'none' ? <RepChip tone="bad">No head coach</RepChip>
@@ -398,7 +475,9 @@ function PhoneBand({ label, rows, base }: { label: string; rows: Row[]; base: st
             as="link"
             href={`${base}/teams/${team.id}`}
             title={<>{team.name} {chip}</>}
-            caption={line || undefined}
+            caption={age && !age.group && age.reason
+              ? <>{line}<span className={ts.why}>{age.reason}</span></>
+              : line || undefined}
             chevron
           />
         );

@@ -86,17 +86,25 @@ describe('the board says each fact one way (specimen 1)', () => {
     assert.equal(tourney.line, 'Harvest Classic');
   });
 
-  it('bands follow the club\'s group order, then Ungrouped; a club with no groups draws no band row', () => {
+  it('bands follow the club\'s level order, then No level; a club with no levels draws no band row (Team Structure Stage 1)', () => {
     const rows = [{ groupId: 'g2' }, { groupId: 'g1' }, { groupId: null }, { groupId: 'g1' }];
     const bands = boardBands(rows, [{ id: 'g1', name: 'Boys' }, { id: 'g2', name: 'Girls' }]);
-    assert.deepEqual(bands.map(b => b.label), ['Boys · 2 teams', 'Girls · 1 team', 'Ungrouped · 1 team']);
+    assert.deepEqual(bands.map(b => b.label), ['Boys · 2 teams', 'Girls · 1 team', 'No level · 1 team']);
     const flat = boardBands(rows, []);
     assert.equal(flat.length, 1);
-    assert.equal(flat[0].label, '', 'no groups → no band row');
+    assert.equal(flat[0].label, '', 'no levels → no band row');
+  });
+
+  it('once the age list is checked, a team with no age group lists in "Age not set" at the end of its level', () => {
+    const rows = [{ groupId: 'g1', age: 'U11' }, { groupId: 'g1', age: null }, { groupId: 'g2', age: 'U13' }];
+    const bands = boardBands(rows, [{ id: 'g1', name: 'Rep' }, { id: 'g2', name: 'Select' }], r => r.age === null);
+    assert.deepEqual(bands.map(b => b.label), ['Rep · 2 teams', 'Age not set · 1 team', 'Select · 1 team']);
+    assert.deepEqual(boardBands(rows, [{ id: 'g1', name: 'Rep' }, { id: 'g2', name: 'Select' }]).map(b => b.label),
+      ['Rep · 2 teams', 'Select · 1 team'], 'unchecked: no band');
   });
 
   it('the lede is a count, never a verdict', () => {
-    assert.equal(boardLede({ teams: 9, groups: 2, used: 9, limit: 15 }), '9 teams in 2 groups · 9 of 15 on your plan');
+    assert.equal(boardLede({ teams: 9, groups: 2, used: 9, limit: 15 }), '9 teams in 2 levels · 9 of 15 on your plan');
     assert.equal(boardLede({ teams: 1, groups: 0, used: 1, limit: 9999 }), '1 team', 'uncapped drops the plan half');
     assert.equal(boardPhoneLine({ coach: 'Tom Becker', roster: 14, nextDay: 'Sat, Oct 3' }), 'Tom Becker · 14 players · Sat, Oct 3');
   });

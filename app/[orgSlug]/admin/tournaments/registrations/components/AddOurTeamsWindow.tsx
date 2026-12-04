@@ -33,6 +33,8 @@ export default function AddOurTeamsWindow({ options, divisions, orgSlug, tournam
   const open = options.filter(o => o.state === 'open');
   const already = options.filter(o => o.state === 'in');
   const noSeason = options.filter(o => o.state === 'no-season');
+  // Team Structure Stage 1: once the club checks its age list, a team whose birth years fit no age group can't be matched.
+  const noAge = options.filter(o => o.state === 'no-age');
   const [ticked, setTicked] = useState<Set<string>>(() => new Set());
   const [chosen, setChosen] = useState<Map<string, string>>(() => new Map(
     open.map(o => [o.repTeamId, matchOwnTeamDivision(o, divisions) ?? ''] as const),
@@ -178,6 +180,14 @@ export default function AddOurTeamsWindow({ options, divisions, orgSlug, tournam
                   <td className={styles.aotTickCol}><input type="checkbox" className={screenParts.check22} disabled aria-label={o.name} /></td>
                   <td><span className={styles.aotName}>{o.name}</span><span className={styles.aotSubPhone}>{W.noSeasonLine}</span></td>
                   <td className={`${repKit.dim} ${styles.aotDivCell}`}>{W.noSeasonLine}</td>
+                </tr>
+              ))}
+              {noAge.length > 0 && <tr className={repKit.band}><td colSpan={3}>{W.bandNoAge}</td></tr>}
+              {noAge.map(o => (
+                <tr key={o.repTeamId} className={styles.aotDim}>
+                  <td className={styles.aotTickCol}><input type="checkbox" className={screenParts.check22} disabled aria-label={o.name} /></td>
+                  <td><span className={styles.aotName}>{o.name}</span><span className={styles.aotSubPhone}>{W.noAgeLine}</span></td>
+                  <td className={`${repKit.dim} ${styles.aotDivCell}`}>{W.noAgeLine}</td>
                 </tr>
               ))}
             </tbody>

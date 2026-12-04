@@ -4,7 +4,8 @@ import {
   billCorrections, billShares, closingRow, correctionInstallments, paymentPeriods, pricedMinutes, sharesAtRate, teamInstallments,
   timeSplits, valuesAfterChanges, type BillSlot,
 } from '../../lib/club-schedule-bill.ts';
-import { ageOf, cutSlots, makeDraft, type EngineTeam } from '../../lib/club-schedule-engine.ts';
+import { cutSlots, makeDraft, type EngineTeam } from '../../lib/club-schedule-engine.ts';
+import { fixtureAge } from './_schedule-fixture-age.ts';
 import { defaultSettings } from '../../lib/club-schedule-settings.ts';
 import { fieldPrices } from '../../lib/permit-time.ts';
 
@@ -23,7 +24,7 @@ const block = { id: 'b1', venueId: DOME, facilityIds: F, weekdays: [7], startTim
 const permit = { id: 'p', startsOn: '2026-10-04', endsOn: '2027-03-28', blocks: [block], datesOff: [{ day: '2026-12-27', note: 'The dome is closed' }] };
 const VF = new Map([[DOME, F]]);
 
-const team = (id: string, name: string, groupId: string): EngineTeam => ({ id, name, groupId, age: ageOf(name) });
+const team = (id: string, name: string, groupId: string): EngineTeam => ({ id, name, groupId, age: fixtureAge(name) });
 const TEAMS = [
   team('t15aaa', '15U AAA', 'S'), team('t15aa', '15U AA', 'S'), team('t16aa', '16U AA', 'S'), team('t14aa', '14U AA', 'S'),
   team('t13aaa', '13U AAA', 'J'), team('t12aa', '12U AA', 'J'), team('t11aa', '11U AA', 'J'), team('t9aa', '9U AA', 'J'),

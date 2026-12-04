@@ -45,8 +45,11 @@ import {
 } from '@/lib/club-season-words';
 import { formatStoredDate } from '@/lib/timezone';
 import {
-  bornHint, bornShowable, checkBornYears, cutoffFor, cutoffSentence, unshowableHeld, type BornYears,
+  bornHint, bornShowable, checkBornYears, cutoffFor, cutoffSentence, unshowableHeld, type BornYears, type Cutoff,
 } from '@/lib/born-years';
+import { teamAgeGroup, type AgeGroup } from '@/lib/team-age-group';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
+import ts from '@/components/admin/kit/club/team-structure/TeamStructure.module.css';
 import { liveSeasonOf } from '@/lib/season-live';
 import { seasonPhrase } from '@/lib/season-phrase';
 import { pluralize, possessive } from '@/lib/utils';
@@ -71,7 +74,10 @@ interface TeamRead {
   seasons: TeamSeason[];
   /** What the team owes the club (Club Tier Stage 3a, Ask 2) — null for someone who can't open Accounting. */
   withTheClub?: WithTheClub | null;
+  /** Team Structure Stage 1: the club's age list, labels and this team's sport cut-off, for "That's U11." and Label. */
+  ageSetup?: TeamAgeSetup;
 }
+type TeamAgeSetup = { checked: boolean; list: AgeGroup[]; labels: { id: string; name: string }[]; cutoff: Cutoff };
 interface WithTheClub {
   outstanding: number;
   nextDue: { dueDate: string; amount: number } | null;
@@ -85,14 +91,14 @@ interface CoachesRead { staff: StaffRow[]; invitations: InviteRow[] }
 
 /** `bornFrom` / `bornTo` are the LIVE SEASON's birth years (typed text, so a half-typed value is held, not lost). */
 type Details = {
-  name: string; groupId: string; division: string; color: string; sport: string; description: string;
+  name: string; groupId: string; labelId: string; color: string; sport: string; description: string;
   bornFrom: string; bornTo: string;
 };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 function detailsOf(team: RepTeam, season: RepProgramYear | null): Details {
   return {
-    name: team.name, groupId: team.groupId ?? '', division: team.division ?? '', color: team.color ?? '',
+    name: team.name, groupId: team.groupId ?? '', labelId: team.labelId ?? '', color: team.color ?? '',
     sport: team.sport ?? '', description: team.description ?? '',
     bornFrom: season?.bornFromYear != null ? String(season.bornFromYear) : '',
     bornTo: season?.bornToYear != null ? String(season.bornToYear) : '',
@@ -100,7 +106,7 @@ function detailsOf(team: RepTeam, season: RepProgramYear | null): Details {
 }
 /** The team's own fields — what the team PATCH carries. The birth years go to the SEASON's PATCH. */
 const teamPartSig = (d: Details) => JSON.stringify({
-  name: d.name.trim(), groupId: d.groupId, division: d.division.trim(), color: d.color.trim(), sport: d.sport,
+  name: d.name.trim(), groupId: d.groupId, labelId: d.labelId, color: d.color.trim(), sport: d.sport,
   description: d.description.trim(),
 });
 const bornPartSig = (d: Details) => JSON.stringify({ from: d.bornFrom.trim(), to: d.bornTo.trim() });
@@ -180,7 +186,7 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
         {loadError?.notFound ? (
           <LoadFailed
             title={`This team isn’t in ${currentOrg?.name ?? 'your club'}.`}
-            sub="It may have been removed, or it belongs to a team group you don’t manage."
+            sub="It may have been removed, or it belongs to a level you don’t manage."
           />
         ) : (
           <LoadFailed title="We couldn’t load this team." onRetry={() => { setLoading(true); void load(); }} />
@@ -344,6 +350,7 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
           team={team}
           season={birthSeason}
           cutoffs={currentOrg?.birthdayCutoffs}
+          ageSetup={read.ageSetup ?? null}
           groups={groups}
           orgSlug={orgSlug}
           canWrite={canWrite}
@@ -367,7 +374,7 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
             await load();
             setWindowOpen(null);
             const started = `The ${name} has started. ${possessive(team.name)} coaches have been told.`;
-            // A warning keeps the notice up (a "good" one fades) so a division that did not move is read, not missed.
+            // A warning keeps the notice up (a "good" one fades) so a player or a label that did not carry is read, not missed.
             setNotice(warnings.length > 0
               ? { tone: 'bad', text: `${started} ${warnings.join(' ')}` }
               : { tone: 'good', text: started });
@@ -524,7 +531,7 @@ function WhatTheClubSees() {
         <div>
           <h3 className={repKit.splitHead}><Building2 size={14} aria-hidden className={repKit.splitOlive} />Yours to run</h3>
           <ul className={repKit.splitList}>
-            <li>The team’s name, division, colour and group</li>
+            <li>The team’s name, level, label and colour</li>
             <li>Its seasons: start, close, reopen</li>
             <li>Its coaches</li>
             <li>Tryout sign-ups</li>
@@ -569,8 +576,10 @@ function WhatTheClubSees() {
  * is the real home of the coach's "Division is managed by your club admin"; archive lives here,
  * never as a row action.
  */
-function TeamDetails({ team, season, cutoffs, groups, orgSlug, canWrite, isOwner, onSaved, onArchive }: {
+function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrite, isOwner, onSaved, onArchive }: {
   team: RepTeam;
+  /** The club's age list and labels (Team Structure Stage 1); null when the read had none. */
+  ageSetup: TeamAgeSetup | null;
   /** The team's live season (the newest, if two are open): the birth years belong to it. Null = no pair. */
   season: RepProgramYear | null;
   cutoffs: unknown;
@@ -623,9 +632,11 @@ function TeamDetails({ team, season, cutoffs, groups, orgSlug, canWrite, isOwner
     const teamPart = teamPartSig(form) !== teamPartSig(saved);
     if (teamPart) {
       const body: Record<string, unknown> = {
-        name: form.name.trim(), division: form.division.trim(), color: form.color.trim(), sport: form.sport,
+        name: form.name.trim(), color: form.color.trim(), sport: form.sport,
         description: form.description.trim(),
       };
+      // The label likewise: the server refuses one already used in this level and age group, by name.
+      if (form.labelId !== saved.labelId) body.labelId = form.labelId || null;
       // The group is sent only when it changed: the server checks a group-limited member's scope on it.
       if (form.groupId !== saved.groupId) body.groupId = form.groupId || null;
       const res = await fetch(`/api/admin/rep-teams/teams/${team.id}?orgSlug=${encodeURIComponent(orgSlug)}`, {
@@ -635,10 +646,10 @@ function TeamDetails({ team, season, cutoffs, groups, orgSlug, canWrite, isOwner
       if (!res.ok) throw new Error(data.error ?? 'Couldn’t save');
       // The SAVED record moves; the form is never reset, so keystrokes typed during the save stay.
       const next = { ...form };
-      setSaved(s => ({ ...s, name: next.name, groupId: next.groupId, division: next.division, color: next.color, sport: next.sport, description: next.description }));
+      setSaved(s => ({ ...s, name: next.name, groupId: next.groupId, labelId: next.labelId, color: next.color, sport: next.sport, description: next.description }));
       onSaved({
-        name: next.name.trim(), division: next.division.trim() || null, color: next.color.trim() || null, sport: next.sport,
-        description: next.description.trim() || null, groupId: next.groupId || null,
+        name: next.name.trim(), color: next.color.trim() || null, sport: next.sport,
+        description: next.description.trim() || null, groupId: next.groupId || null, labelId: next.labelId || null,
         groupName: groups.find(g => g.id === next.groupId)?.name ?? null,
       });
     }
@@ -672,6 +683,15 @@ function TeamDetails({ team, season, cutoffs, groups, orgSlug, canWrite, isOwner
     onArchive();
   };
 
+  // "That's U11." under the birth years, or the reason there is no age group, in amber — read from the years as typed,
+  // once the club's list is checked; never from the name.
+  const ageLine = (() => {
+    if (!ageSetup?.checked || !season || bornHeld) return null;
+    const years = bornCheck.ok ? bornCheck.years : savedPair;
+    const r = teamAgeGroup(ageSetup.list, years, season.year, cutoffFor(cutoffs, form.sport));
+    return r.group ? { text: TW.thatsAgeGroup(r.group.name), why: false } : { text: `${r.reason}.`, why: true };
+  })();
+
   const sports = OFFERED_SPORT_OPTIONS.some(s => s.id === form.sport)
     ? OFFERED_SPORT_OPTIONS
     : [...OFFERED_SPORT_OPTIONS, { id: form.sport, label: form.sport }];
@@ -687,17 +707,23 @@ function TeamDetails({ team, season, cutoffs, groups, orgSlug, canWrite, isOwner
             <input className={ck.input} value={form.name} maxLength={100} onChange={e => set({ name: e.target.value })} />
           </label>
           <label className={ck.field}>
-            <span className={ck.label}>Group</span>
+            <span className={ck.label}>{TW.level}</span>
             <select className={ck.select} value={form.groupId} onChange={e => set({ groupId: e.target.value })}>
-              <option value="">No group</option>
+              <option value="">{TW.noLevel}</option>
               {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
             </select>
           </label>
-          <label className={ck.field}>
-            <span className={ck.label}>Division</span>
-            <input className={ck.input} value={form.division} maxLength={30} onChange={e => set({ division: e.target.value })} />
-            <span className={ck.hint}>Coaches see this in their Team settings. Only the club changes it.</span>
-          </label>
+          {/* Team Structure Stage 1: Division is gone on a club team (its age group is read from the birth years below);
+              the label is a pick from the club's list, None first. */}
+          {(ageSetup?.labels.length ?? 0) > 0 && (
+            <label className={ck.field}>
+              <span className={ck.label}>{TW.label}</span>
+              <select className={ck.select} value={form.labelId} onChange={e => set({ labelId: e.target.value })}>
+                <option value="">{TW.none}</option>
+                {ageSetup!.labels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </select>
+            </label>
+          )}
           {season && (
             <div className={ck.field} role="group" aria-labelledby="born-years-label">
               <span id="born-years-label" className={ck.label}>Birth years for the {seasonPhrase(season.name)}</span>
@@ -725,6 +751,7 @@ function TeamDetails({ team, season, cutoffs, groups, orgSlug, canWrite, isOwner
                   <>{' '}<Link href={`/${orgSlug}/admin/org/settings`} className={repKit.inlineLink}>Change in Settings</Link></>
                 )}
               </span>
+              {ageLine && <span className={ageLine.why ? `${ck.hint} ${ts.why}` : ck.hint}>{ageLine.text}</span>}
               {carried && gameStarted === false && (
                 <span className={ck.hint}>
                   Moved one year later when the {seasonPhrase(season.name)} started. If this team keeps its players, change it back.

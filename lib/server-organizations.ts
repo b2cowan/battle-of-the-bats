@@ -40,6 +40,8 @@ type OrganizationRow = {
   club_book_sharing_enabled?: boolean | null;
   /** When birthdays count from (mig 349); the select is `*`. */
   birthday_cutoffs?: unknown;
+  /** When an owner or admin checked the club's age list (mig 596, Team Structure Stage 1); the select is `*`. */
+  age_groups_checked_at?: string | null;
   /** Who the club lists as a coach (mig 352); the select is `*`. */
   coach_names_policy?: unknown;
   tournament_look_policy?: unknown;
@@ -78,6 +80,9 @@ function mapOrganization(row: OrganizationRow): Organization {
     clubBookSharingEnabled: row.club_book_sharing_enabled === true,
     // When birthdays count from (mig 349) — read through cutoffFor(); absent = January 1.
     birthdayCutoffs: storedCutoffs(row.birthday_cutoffs),
+    // The club checked its age list (mig 596). Copied here by hand like every field: without it every admin and coach
+    // route reads the club as unchecked (Team Structure Stage 1 review, 2026-12-04).
+    ageGroupsCheckedAt: row.age_groups_checked_at ?? null,
     // Who the club lists as a coach (mig 352) — fails closed to 'coaches_choose' (each coach decides).
     coachNamesPolicy: sanitizeCoachNamesPolicy(row.coach_names_policy),
     tournamentLookPolicy: sanitizeTournamentLookPolicy(row.tournament_look_policy),

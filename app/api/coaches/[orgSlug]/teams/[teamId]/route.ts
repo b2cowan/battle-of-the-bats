@@ -16,7 +16,8 @@ import { normalizeArrivalDefault } from '@/lib/coach-arrival';
 import type { Organization } from '@/lib/types';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { cleanName, mayChangeWorkspaceIdentity } from '@/lib/workspace-identity';
-import { cutoffFor } from '@/lib/born-years';
+import { bornLine, cutoffFor } from '@/lib/born-years';
+import { isAgeListChecked, readTeamAge } from '@/lib/team-age-group-server';
 import { normalizeSportId } from '@/lib/sports';
 import { isPublicClubSiteOpen } from '@/lib/public-club-access';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
@@ -118,8 +119,10 @@ export const GET = withObservability(async (_req: Request,
   // The family-answers row exists only with the tier on, the family layer and a live season; its "10 of 13" counts are read
   // together with the plan-coverage read, not behind it. (Information only: a failed payer/role read means no card, never a
   // failed page.)
+  // A CLUB team whose club has checked its age list shows the age group; until the check, today's Division (ruling r).
+  const clubAge = !scope.isStandalone && isAgeListChecked(ctx.org);
   const familyAnswersRow = familyLayer && GUARDIAN_TIER_ENABLED && programYear.status === 'active';
-  const [planCoverage, familyCounts, orgMember] = await Promise.all([
+  const [planCoverage, familyCounts, orgMember, ageRead] = await Promise.all([
     getCoachTeamPlanCoverage(ctx.org, teamId, ctx.user.id).catch((err) => {
       console.error('[coaches team GET] plan coverage unavailable:', err);
       return null;
@@ -127,10 +130,24 @@ export const GET = withObservability(async (_req: Request,
     familyAnswersRow ? rosterConnection(programYear.id) : null,
     // The Organization rows are the workspace OWNER's (A3): the caller's own seat says whether they are.
     scope.isStandalone ? getAcceptedMember(ctx.org.id, ctx.user.id) : null,
+    // A CLUB team's age group (Team Structure Stage 1, tab 5): read SERVER-side with the board's season rule (live, newest
+    // created; else the latest closed), never the client's highest-year rule and never the name. Quiet: no read, no row.
+    !clubAge ? null : readTeamAge(ctx.org, team.id).catch(err => {
+      console.error('[coaches team GET] age group unavailable:', err);
+      return null;
+    }),
   ]);
+  const ageGroup = !clubAge ? null : {
+    name: ageRead?.age.group?.name ?? null,
+    seasonYear: ageRead?.seasonYear ?? null,
+    born: ageRead ? bornLine(ageRead.years, cutoffFor(ctx.org.birthdayCutoffs, team.sport)) : null,
+  };
 
   return NextResponse.json({
-    team: { id: team.id, name: team.name, division: team.division, sport: team.sport },
+    // ⚖ `division` is a standalone team's own text (and a club team's old text until its club checks its age list); a
+    // checked club team's age group is `ageGroup` (Team Structure Stage 1).
+    team: { id: team.id, name: team.name, division: clubAge ? null : team.division, sport: team.sport },
+    ageGroup,
     season: {
       id: programYear.id, name: programYear.name, year: programYear.year, status: programYear.status,
       lineupSettings: programYear.lineupSettings, // P3 season-default caps (any assigned coach may edit)

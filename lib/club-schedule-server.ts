@@ -18,7 +18,7 @@ import { readAmount } from './club-bill-split';
 import { byFirstHeld, clock, fieldPrices, overlappingBlocks, shareOf, type DateOff, type PlaceUnit } from './permit-time';
 import { permitPlaces, rowOffItsPermit, savedPermitPlaces } from './club-schedule-permit-rows';
 import {
-  ageOf, cutSlots, draftsOn, gameDaysOf, heldSlots, slotPlaceStart, seatCounts, seatSlots, shareTargets, slotKeyOf, slotWeight, teamResults, teamSlotSizes, teamTwice,
+  clubTeamAge, cutSlots, draftsOn, gameDaysOf, heldSlots, slotPlaceStart, seatCounts, seatSlots, shareTargets, slotKeyOf, slotWeight, teamResults, teamSlotSizes, teamTwice,
   type DraftHold, type EngineInput, type EngineTeam, type PoolBooking, type ScheduleBlock, type ScheduleTime, type Slot, type TeamBooking, type TeamResult,
   type WeightOf,
 } from './club-schedule-engine';
@@ -252,16 +252,18 @@ export async function readClubTeams(orgId: string, opts: { houseLeague?: boolean
       .select('id, name, group_id, color').eq('org_id', orgId).eq('is_archived', false).order('id').range(a, b)),
     fetchAll<{ id: string; name: string; display_order: number | null }>((a, b) => supabaseAdmin.from('rep_team_groups')
       .select('id, name, display_order').eq('org_id', orgId).order('id').range(a, b)),
-    fetchAll<{ id: string; team_id: string; name: string; status: string; created_at: string }>((a, b) => supabaseAdmin.from('rep_program_years')
-      .select('id, team_id, name, status, created_at').eq('org_id', orgId).in('status', ['draft', 'active']).order('id').range(a, b)),
+    // The live season's birth years order the teams by age (Team Structure Stage 1): never the team's name.
+    fetchAll<{ id: string; team_id: string; name: string; status: string; created_at: string; born_from_year: number | null; born_to_year: number | null }>((a, b) => supabaseAdmin.from('rep_program_years')
+      .select('id, team_id, name, status, created_at, born_from_year, born_to_year').eq('org_id', orgId).in('status', ['draft', 'active']).order('id').range(a, b)),
   ]);
   const group = new Map(groups.map(g => [g.id, g]));
+  const thisYear = new Date().getFullYear();
   const out = teams.map((t): ClubTeam => {
     const live = liveSeasonOf(seasons.filter(s => s.team_id === t.id).map(s => ({ ...s, createdAt: s.created_at })));
     const g = t.group_id ? group.get(t.group_id) : undefined;
     return {
       id: t.id, name: t.name, groupId: g ? g.id : null, groupName: g?.name ?? null, color: t.color ?? null,
-      groupOrder: g ? g.display_order ?? 0 : Number.MAX_SAFE_INTEGER, age: ageOf(t.name),
+      groupOrder: g ? g.display_order ?? 0 : Number.MAX_SAFE_INTEGER, age: live ? clubTeamAge({ from: live.born_from_year, to: live.born_to_year }, thisYear) : null,
       season: live ? { id: live.id, name: live.name } : null,
     };
   });

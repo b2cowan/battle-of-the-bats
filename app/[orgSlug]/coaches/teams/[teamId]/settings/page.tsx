@@ -47,6 +47,9 @@ interface SettingsData {
     birthday: { sport: string; cutoff: Cutoff };
   } | null;
   team: { id: string; name: string; division: string | null; sport: string };
+  /** A CLUB team's age group (Team Structure Stage 1, tab 5), read server-side from its birth years; null on a standalone
+   *  team, which keeps its typed division. `name` null = "Age not set". */
+  ageGroup: { name: string | null; seasonYear: number | null; born: string | null } | null;
   season: { id: string; name: string; year: number; status: string; lineupSettings: LineupSettings | null };
   nextYearDefault: number;
   scope: {
@@ -610,7 +613,33 @@ export default function TeamSettingsPage({
         <TeamPlanCoverageCard clubName={data.planCoverage?.clubName ?? null} />
 
         {/* ── Team ─────────────────────────────────────────────────────────── */}
-        {showTeamGroups && (
+        {/* A CLUB team (Team Structure Stage 1, gate drawing tab 5): the age group the club's list gives the team, read-only,
+            with the birth years behind it. The club sets it through the team's birth years; the coach has nothing to type. */}
+        {showTeamGroups && data.ageGroup && (
+          <CoachCollapseSection
+            sectionId="team"
+            title="Team"
+            defaultOpen={false}
+            meta={data.ageGroup.name ?? 'Age not set'}
+          >
+            <p className={styles.settingWho}>Your club sets the age group from the team’s birth years.</p>
+            <div className={styles.settingRows}>
+              <div className={styles.settingRow}>
+                <div className={styles.settingRowMain}>
+                  <span className={styles.settingRowLabel}>Age group</span>
+                  {data.ageGroup.seasonYear != null && (
+                    <span className={styles.settingRowDesc}>For the {data.ageGroup.seasonYear} season</span>
+                  )}
+                </div>
+                <div className={styles.settingRowCtl}>
+                  <span className={styles.settingRowLabel}>{data.ageGroup.name ?? 'Age not set'}</span>
+                  {data.ageGroup.born && <span className={styles.settingRowDesc}>{data.ageGroup.born}</span>}
+                </div>
+              </div>
+            </div>
+          </CoachCollapseSection>
+        )}
+        {showTeamGroups && !data.ageGroup && (
           <CoachCollapseSection
             sectionId="team"
             title="Team"

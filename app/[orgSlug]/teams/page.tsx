@@ -66,7 +66,7 @@ export default async function ClubTeamsPage({
 
   // A failed house-league read costs the divisions a pick would add, never the page.
   const [{ bands, count }, league] = await Promise.all([
-    readClubTeams(org.id, org.birthdayCutoffs),
+    readClubTeams(org.id, org.birthdayCutoffs, org.ageGroupsCheckedAt),
     readClubLeagueDivisions(org, orgSlug).catch(() => null),
   ]);
   // A club that lists no team has no Teams tab and no list to show — never "0 teams".

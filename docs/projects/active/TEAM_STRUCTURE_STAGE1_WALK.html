@@ -1,0 +1,650 @@
+<title>Team Structure Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Team structure · Stage 1 · levels, the club’s age list, labels · walk §623</span>
+    <h1>A club sets its levels and age groups once, and every team reads its age group from its birth years</h1>
+    <p class="lead">Team groups are now Levels. A club checks one age list, proposed from the birth years its teams already carry, and from then on every team shows its age group, read from its birth years, never from its name. Add team can start a team’s first season, Start next season says where the team lands and suggests its label, and a coach sees the age group in Team settings.</p>
+    <p class="lead">Nine short walks, 42 steps, <b>in order</b>. Written Dec 4, 2026, on this computer’s dev data (Milton Bats and UAT Lakeshore Lynx). Nothing is emailed to a real address. Five questions for you sit at the bottom and are not steps.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Walks A to E and G</dt><dd><code>b2cowan+owner@gmail.com</code>, owner of <b>Milton Bats Softball Association</b>, in your <b>normal window</b> at <code>http://localhost:3000/auth/login</code>, password: the Milton demo password (<code>MILTON_DEMO_PASSWORD</code> in .env.local). Computer width (about 1280); walk G at <b>390</b> wide (F12, the phone icon, width 390).</dd>
+      <dt>Walk F</dt><dd><code>uat-rep-only-owner@uat-rep-club.local</code>, owner of <b>UAT Lakeshore Lynx</b>, in a <b>private window</b>, password <code>UATPassword2026!</code>.</dd>
+      <dt>Walk H</dt><dd><code>b2cowan+repcoach@gmail.com</code> (Morgan Hale, head coach of Milton Bats U15 Rep Purple), a <b>private window</b>, the Milton demo password.</dd>
+      <dt>Walk I</dt><dd><b>Nobody.</b> A private window that has never signed in.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private. Every address is on <code>http://localhost:3000</code>, <b>this computer</b>.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Step zero: what is already true (not a box)</h2>
+    <p class="note"><b>These are not boxes.</b> If one thing below is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b> (<code>npm run dev</code>), restarted Dec 4, 2026 after this build.</li>
+      <li><b>Milton Bats has not checked its age groups yet</b>: no age list, no labels. Its 20 teams each carry one birth year for the 2027 season (Purple the older, White the younger), two levels (Rep, Select). Walk A checks the list; from then on it stays checked.</li>
+      <li><b>UAT Lakeshore Lynx has not checked either</b>: nine teams in three levels (AA, AAA, Development) on the 2026 season; <i>Lakeshore Lynx 10U Development</i> has no birth years.</li>
+      <li><b>Open walk A in a browser that has not opened Milton’s Rep teams since this build</b>: the check opens by itself once per browser.</li>
+      <li><b>What stays afterwards:</b> walk D adds <i>Milton Bats U13 Rep Gold</i> (with a 2027 and, after walk E, a 2028 season) and <i>Milton Bats Walk Juniors</i>; walk B adds the labels Purple and White. They are dev data. The Milton seed (re-run only at your word) rebuilds Milton with its age list U11 to U19 and every team’s label already set.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls2-h">
+    <h2 id="calls2-h">Questions for the owner (not steps)</h2>
+    <p class="lead">Tick one answer for each, or none and say it in the notes. My recommendation is first.</p>
+
+    <div class="opts">
+      <p><b>1. A new team before the club checks its list.</b> Division is gone from Add team and Team details for every club team (as Stage 1 said). Until a club checks its list, its existing teams still show their old typed Division, but a team added in the meantime has neither a Division nor an age group, so its line is blank until the check.</p>
+      <label><input type="checkbox" data-call="q1" value="a"> Keep it (recommended): the check is one press away, and the quiet line asks for it.</label>
+      <label><input type="checkbox" data-call="q1" value="b"> Keep Division typeable until the club checks its list.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>2. Start next season moves the label with the birth year.</b> The label is suggested by birth year inside the age group the team lands in (the older year takes the first label). So a Purple team that moves up becomes the younger team in its new age group and is suggested White (walk E, step 2). It is only a suggestion, and a team with no label is never given one.</p>
+      <label><input type="checkbox" data-call="q2" value="a"> Keep it (recommended): it is how Milton names its teams, and it can be changed in the window.</label>
+      <label><input type="checkbox" data-call="q2" value="b"> Keep a team’s label unless it is changed by hand.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>3. A team with no age group in a tournament.</b> Once the list is checked, Add our teams lists a team whose birth years fit no age group under “No age group”, and it cannot be ticked (as the build prompt said).</p>
+      <label><input type="checkbox" data-call="q3" value="a"> Keep it (recommended).</label>
+      <label><input type="checkbox" data-call="q3" value="b"> Let it be ticked, with a division picked by hand.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>4. The new changes in the Audit log.</b> Every change to levels, age groups and labels, and the check itself, is recorded, but Members › Audit log does not list those kinds yet (widening it was ruled a separate decision).</p>
+      <label><input type="checkbox" data-call="q4" value="a"> Add them to the Audit log now (recommended, a small change).</label>
+      <label><input type="checkbox" data-call="q4" value="b"> Leave them recorded but unlisted.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>5. “No group” in Accounting and Schedules.</b> Rep teams and the windows now say Level and “No level”. Accounting’s team lists and the club schedule still say “group” and “No group”.</p>
+      <label><input type="checkbox" data-call="q5" value="a"> Rename them with Stage 3, which redraws those lists (recommended).</label>
+      <label><input type="checkbox" data-call="q5" value="b"> Rename the words now, before Stage 3.</label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Anything else (not a walk step)</h2>
+    <label for="notes-calls"><h3>Notes</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "team-structure-stage1-walk-v1";
+  var PAGE = "Team structure Stage 1 · levels, the club’s age list, labels (walk §623)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Milton checks its age groups",
+  "job": "Milton owner · computer width",
+  "forText": "The first time an owner or admin opens Rep teams after this ships, a window proposes the club’s age list from the birth years its teams already carry. Until it is checked, nothing else changes.",
+  "passes": "The window opens once by itself with two-year age groups U11 to U19, one-year ones a tap away; × leaves one quiet line; Looks right saves it and every team’s line shows its age group.",
+  "notIn": "Changing the list (walk B), a club with a team that has no birth years (walk F).",
+  "who": "Milton’s owner, your normal window.",
+  "where": "<code>http://localhost:3000/milton-bats/admin/rep-teams</code>",
+  "steps": [
+   {
+    "who": "Milton owner · computer width",
+    "d": "Sign in as <code>b2cowan+owner@gmail.com</code> and open <code>http://localhost:3000/milton-bats/admin/rep-teams</code>.",
+    "s": "A window opens by itself: <b>Rep teams</b> above the title <b>Check your age groups</b>, then <b>We made this list from your teams’ birth years for the 2027 season. Once it looks right, every team list shows your teams by age group.</b>"
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Read the table.",
+    "s": "Columns <b>Age group</b>, <b>Ages</b>, <b>Born, 2027 season</b>, <b>Teams</b>. Five rows: <b>U11</b> · 10 and 11 · 2016–2017 · 4, then U13 (2014–2015), U15 (2012–2013), U17 (2010–2011), U19 (2008–2009), each 4 teams."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Read the line under the table and the foot.",
+    "s": "<b>All 20 teams with birth years fit an age group.</b>; on the left of the foot <b>You can change the list later.</b>; buttons <b>Change the list</b> and <b>Looks right</b>."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press <b>One-year age groups instead</b>.",
+    "s": "Ten rows, <b>U10</b> to <b>U19</b>, each with <b>Age 10</b> … <b>Age 19</b> and 2 teams; the link now reads <b>Two-year age groups instead</b>."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press <b>Two-year age groups instead</b>, then the window’s <b>×</b>.",
+    "s": "The window closes. Above the toolbar one quiet line: <b>Your age groups are ready to check.</b> <b>Check your age groups</b>. The toolbar reads <b>20 teams in 2 levels</b> and has <b>Levels and age groups</b> where Team groups was; the filter reads <b>All levels</b>. No line under any team’s name."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Reload the page.",
+    "s": "The window does <b>not</b> open again; the quiet line is still there."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press <b>Check your age groups</b>, then <b>Looks right</b>.",
+    "s": "A green notice: <b>Your age groups are set. Every team list now uses them.</b> The quiet line is gone. Under <b>Milton Bats U11 Rep Purple</b> the line reads <b>U11</b>; under <b>Milton Bats U19 Select White</b>, <b>U19</b>."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Levels and age groups",
+  "job": "Milton owner · computer width",
+  "forText": "One window replaces the Team groups panel: the club’s levels, its age list and its labels. Every row opens a small form that saves as you type.",
+  "passes": "Labels are added and reordered; an age group in use can’t overlap another or be deleted; a level with teams says why it can’t be deleted.",
+  "notIn": "Putting a label on a team (walk C).",
+  "who": "Milton’s owner.",
+  "where": "<code>http://localhost:3000/milton-bats/admin/rep-teams</code>",
+  "steps": [
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press <b>Levels and age groups</b>.",
+    "s": "A window <b>Levels and age groups</b> with three sections: <b>Levels</b> (<b>Rep</b> 10 teams, <b>Select</b> 10 teams, each with a grip), <b>Age groups</b> (U11 <b>Ages 10 and 11</b>, <b>born 2016–2017</b>, 4 teams … U19; no grips) with <b>A team’s age group comes from its birth years. Softball birthdays count from January 1.</b> and <b>Change in Settings</b>, and <b>Labels</b> with <b>No labels yet.</b>"
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press <b>Add a label</b>, type <b>Purple</b>, press <b>Add</b>. Then add <b>White</b> the same way.",
+    "s": "Back on the window’s first view each time; <b>Labels</b> lists <b>Purple</b> then <b>White</b>, each <b>0 teams</b>."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Drag White’s grip above Purple (or press White’s grip and choose <b>Move up</b>).",
+    "s": "White moves first; a small <b>Saved</b> pill shows and fades."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Move <b>Purple</b> back to first.",
+    "s": "Purple, then White. Saved."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press the <b>U11</b> row.",
+    "s": "A form titled <b>U11</b> with <b>Levels and age groups</b> above it and a way back: Name <b>U11</b>, Youngest age <b>10</b>, Oldest age <b>11</b>, <b>born 2016–2017.</b>, and <b>4 teams are in U11, so U11 can be renamed or have its ages changed, but not deleted.</b> No Delete."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Change Oldest age to <b>12</b>.",
+    "s": "A line under the fields: <b>U13 already holds age 12.</b> Nothing saves."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Put it back to <b>11</b> and go back.",
+    "s": "The first view again; U11 still <b>Ages 10 and 11</b>."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press <b>Add an age group</b>: Name <b>U9</b>, ages <b>8</b> and <b>9</b>, <b>Add</b>.",
+    "s": "<b>U9</b> is the first age group: <b>Ages 8 and 9</b>, <b>born 2018–2019</b>, <b>0 teams</b>."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Open <b>U9</b>, press <b>Delete</b>, then <b>Delete</b> in the question.",
+    "s": "The question <b>Delete U9?</b> with <b>It comes off every list. This can’t be undone.</b>; after Delete, U9 is gone."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Open the level <b>Rep</b>.",
+    "s": "<b>A level with teams can’t be deleted. Move Rep’s 10 teams to another level first.</b> No Delete. Close the window."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A team’s page: level, label, “That’s U11.”",
+  "job": "Milton owner · computer width",
+  "forText": "Team details loses Division on a club team. Under the birth years it says the age group they give, or why there is none, and Label is a pick from the club’s list.",
+  "passes": "The age line follows the birth years as you type; a label already used in that level and age group is refused by name.",
+  "notIn": "Adding a team (walk D).",
+  "who": "Milton’s owner.",
+  "where": "Rep teams › Milton Bats U11 Rep Purple",
+  "steps": [
+   {
+    "who": "Milton owner · computer width",
+    "d": "Open <b>Milton Bats U11 Rep Purple</b> and find <b>Team details</b>.",
+    "s": "<b>Level</b> (Rep), <b>Label</b> (None), no <b>Division</b> field. Under <b>Birth years for the 2027 Season</b> (2016 and 2016): <b>That’s U11.</b>"
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Pick Label <b>Purple</b>.",
+    "s": "The Saved pill shows and fades."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Open <b>Milton Bats U11 Rep White</b> and pick Label <b>Purple</b>.",
+    "s": "The save pill says it was refused: <b>U11 Rep already has a Purple team (Milton Bats U11 Rep Purple).</b>"
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Pick Label <b>White</b> instead.",
+    "s": "It saves."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "In the same team, change both birth years to <b>2006</b>.",
+    "s": "Under the boxes, in amber: <b>Born 2006, older than U19.</b>"
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Change them back to <b>2017</b> and <b>2017</b>.",
+    "s": "<b>That’s U11.</b> again."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "Add team starts its first season",
+  "job": "Milton owner · computer width",
+  "forText": "Add team asks for the team’s level, label and the birth years of its first season. Given birth years, it starts that season, the same season “Start the first season” makes. Left empty, the team has no season, as before.",
+  "passes": "A team added with birth years lands in its age group with a live 2027 season; one added without them lists under “Age not set”.",
+  "notIn": "The next season (walk E).",
+  "who": "Milton’s owner.",
+  "where": "<code>http://localhost:3000/milton-bats/admin/rep-teams</code>",
+  "steps": [
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press <b>Add team</b>.",
+    "s": "<b>Add a team</b>: Team name, Public address, <b>Level</b> and <b>Label</b> side by side, <b>First season</b> (2027) and <b>Birth years</b>, then <b>Add birth years to start the team’s 2027 season now, the same as “Start the first season” on its page. Leave them empty to start it later.</b>, then Sport and Colour. No Division, no Description."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Name <b>Milton Bats U13 Rep Gold</b>, Level <b>Rep</b>, Label None, birth years <b>2014</b> and <b>2015</b>.",
+    "s": "Under the boxes: <b>That’s U13.</b>"
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press <b>Add team</b>.",
+    "s": "A green notice: <b>Milton Bats U13 Rep Gold added, with its 2027 Season. Invite its head coach from its page.</b> The team is in the Rep band with <b>U13</b> under its name and <b>2027 · Live</b>."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Add another: <b>Milton Bats Walk Juniors</b>, Level <b>Select</b>, no birth years.",
+    "s": "<b>Milton Bats Walk Juniors added. Start its first season and invite its head coach from its page.</b> At the end of Select a band <b>Age not set · 1 team</b>, the team in it with <b>No season yet</b> in amber."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Start next season says where the team lands",
+  "job": "Milton owner · computer width",
+  "forText": "Start next season no longer has a Division box. Once you choose what the team is doing, it says where the team plays next year, suggests its label, and shows its name, which a roll never changes.",
+  "passes": "Each path names its age group for 2028 and suggests the label by birth year; the name is read-only with a way to rename it.",
+  "notIn": "Undoing a roll (not built, by ruling).",
+  "who": "Milton’s owner. This starts a real 2028 season for the walk’s own team, Milton Bats U13 Rep Gold.",
+  "where": "Rep teams › Milton Bats U13 Rep Gold",
+  "steps": [
+   {
+    "who": "Milton owner · computer width",
+    "d": "Open <b>Milton Bats U13 Rep Gold</b> and press <b>Start next season</b>.",
+    "s": "The window asks what the team is doing next season. No <b>Division</b> box anywhere."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Choose <b>The same players, moving up an age group</b>.",
+    "s": "A <b>Label</b> pick showing <b>White</b> with <b>Plays U15 in 2028.</b> under it, and <b>Team name</b> <b>Milton Bats U13 Rep Gold</b> as text, with <b>The team keeps its name.</b> <b>Rename it on the team page</b>."
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Choose <b>A new group of players, same age group</b>.",
+    "s": "The label suggestion changes to <b>Purple</b> and the line to <b>Plays U13 in 2028.</b>"
+   },
+   {
+    "who": "Milton owner · computer width",
+    "d": "Press the Start button.",
+    "s": "A notice that the 2028 Season has started. The team’s line on Rep teams reads <b>U13</b> and its label is Purple on its page."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "A second club, with a team that has no birth years",
+  "job": "Lynx owner · computer width",
+  "forText": "UAT Lakeshore Lynx (dev) has three levels and nine teams; one, Lakeshore Lynx 10U Development, has no birth years. The proposal comes from birth years, never names, so a team named “11U” can land somewhere its name does not say.",
+  "passes": "The proposal reads the 2026 birth years, the one team with none is said, and after Looks right it lists under Age not set.",
+  "notIn": "Milton.",
+  "who": "A private window: <code>uat-rep-only-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>.",
+  "where": "<code>http://localhost:3000/uat-rep-only/admin/rep-teams</code>",
+  "steps": [
+   {
+    "who": "Lynx owner · computer width",
+    "d": "Sign in and open <code>http://localhost:3000/uat-rep-only/admin/rep-teams</code>.",
+    "s": "<b>Check your age groups</b> opens by itself: <b>…for the 2026 season…</b> and five rows: <b>U8</b> (7 and 8, 2018–2019, 1), <b>U10</b> (9 and 10, 2016–2017, 1), <b>U12</b> (11 and 12, 2014–2015, 2), <b>U14</b> (13 and 14, 2012–2013, 3), <b>U16</b> (15 and 16, 2010–2011, 1)."
+   },
+   {
+    "who": "Lynx owner · computer width",
+    "d": "Read the line under the table.",
+    "s": "<b>All 8 teams with birth years fit an age group. 1 team has no age group yet and lists under “Age not set”.</b>"
+   },
+   {
+    "who": "Lynx owner · computer width",
+    "d": "Press <b>Change the list</b>.",
+    "s": "<b>Levels and age groups</b> opens with the same five age groups, <b>This list isn’t checked yet. Until you use it, team lists stay as they are.</b>, <b>Baseball birthdays count from January 1.</b>, levels AA, AAA, Development, and a <b>Use this list</b> button."
+   },
+   {
+    "who": "Lynx owner · computer width",
+    "d": "Press <b>Use this list</b>, then close the window.",
+    "s": "Under <b>11U AA</b> the line reads <b>U10</b> (its birth years, 2016–2017, are ages 9 and 10 in 2026; nothing is read from the name). At the end of Development, <b>Age not set · 1 team</b> with <b>Lakeshore Lynx 10U Development</b> and, in amber, <b>No birth years for the 2026 season</b>."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "On a phone",
+  "job": "Milton owner · 390 wide",
+  "forText": "The two windows fill the screen on a phone, and the board’s reasons show on its cards.",
+  "passes": "Everything is reachable at 390 wide; the grips are big enough to hold.",
+  "notIn": "A real phone.",
+  "who": "Milton’s owner, the normal window made 390 wide (F12, the phone icon, width 390).",
+  "where": "<code>http://localhost:3000/milton-bats/admin/rep-teams</code>",
+  "steps": [
+   {
+    "who": "Milton owner · 390 wide",
+    "d": "Scroll to the end of Select.",
+    "s": "A band <b>Age not set · 1 team</b>, the card <b>Milton Bats Walk Juniors</b> with <b>No season yet</b> in amber under its quiet line."
+   },
+   {
+    "who": "Milton owner · 390 wide",
+    "d": "Press the square <b>Levels and age groups</b> icon.",
+    "s": "The window covers the whole screen; age group rows show <b>Ages 10 and 11</b> and <b>born 2016–2017</b> on two lines."
+   },
+   {
+    "who": "Milton owner · 390 wide",
+    "d": "Press Purple’s grip (do not hold it).",
+    "s": "A sheet with <b>Move up</b>, <b>Move down</b>, <b>Cancel</b>. Press <b>Cancel</b> and close the window."
+   }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "A coach of a club team",
+  "job": "Milton coach · computer width",
+  "forText": "A club team’s coach sees the age group, read-only, where the club’s Division showed, and the Overview badge always shows it.",
+  "passes": "Team settings and the Overview badge read U15 for Milton Bats U15 Rep Purple.",
+  "notIn": "A coach’s own team outside a club (unchanged).",
+  "who": "A private window: <code>b2cowan+repcoach@gmail.com</code> (Morgan Hale, head coach of Milton Bats U15 Rep Purple), the Milton demo password (<code>MILTON_DEMO_PASSWORD</code> in .env.local).",
+  "where": "Coaches portal › Milton Bats U15 Rep Purple",
+  "steps": [
+   {
+    "who": "Milton coach · computer width",
+    "d": "Sign in and open the team’s <b>Overview</b>.",
+    "s": "Beside the title <b>Overview</b>, a badge <b>U15</b> (shown even though the name says U15)."
+   },
+   {
+    "who": "Milton coach · computer width",
+    "d": "Open <b>Settings</b> and the <b>Team</b> section.",
+    "s": "Closed, it reads <b>U15</b>. Opened: <b>Your club sets the age group from the team’s birth years.</b> and a row <b>Age group</b> / <b>For the 2027 season</b> with <b>U15</b> and <b>Born 2012</b>. Nothing to type."
+   }
+  ]
+ },
+ {
+  "id": "I",
+  "title": "What a family sees",
+  "job": "Visitor, signed out · private window",
+  "forText": "Where a club team’s public page or the Teams page showed its typed Division, it shows the age group once the club has checked its list. Nothing else on the public site changes yet.",
+  "passes": "Milton’s U11 Rep Purple reads U11 on its own page and on the Teams page.",
+  "notIn": "The public Teams page’s new layout (Stage 4).",
+  "who": "Nobody signed in: a private window.",
+  "where": "<code>http://localhost:3000/milton-bats/teams/u11-rep-purple</code>",
+  "steps": [
+   {
+    "who": "Visitor · private window",
+    "d": "Open <code>http://localhost:3000/milton-bats/teams/u11-rep-purple</code>.",
+    "s": "Under the team’s name: <b>U11 · 2027 season</b>."
+   },
+   {
+    "who": "Visitor · private window",
+    "d": "Open <code>http://localhost:3000/milton-bats/teams</code> and find Milton Bats U11 Rep Purple under Rep.",
+    "s": "Its line reads <b>U11</b>, read from its birth years."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Questions for the owner and anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Question " + id.replace("q", "") + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>

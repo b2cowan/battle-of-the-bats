@@ -341,7 +341,10 @@ export interface EngineTeam {
   name: string;
   /** The club's group (Rep Teams' groups); null = "Not in a group" — its own share. */
   groupId: string | null;
-  /** The age in its name ("13U AAA" → 13), for "youngest earliest". Null when it has none. */
+  /** How old the team is, for ORDERING only ("youngest earliest", tie-breaks, the younger half): this calendar year minus
+   *  its live season's oldest birth year (`clubTeamAge`), so a later birth year is a younger team. Null when the season
+   *  has no birth years (it sorts as the oldest, last). ⚖ Never read from the team's name (Team Structure AD-3, Stage 1:
+   *  `ageOf(name)` is gone). */
   age: number | null;
   /** A PROGRAM, not a team (Stage 11b: house league as a whole — lib/club-schedule-holders.ts): it holds many slots at
    *  once (its league admins divide them), so no team rule caps it — never twice at once, a day cap, back-to-back or a
@@ -349,10 +352,14 @@ export interface EngineTeam {
   many?: boolean;
 }
 
-/** "13U AAA" → 13; "U11 Girls" → 11. */
-export function ageOf(name: string): number | null {
-  const m = /(\d{1,2})\s*U\b/i.exec(name) ?? /\bU\s*(\d{1,2})\b/i.exec(name);
-  return m ? Number(m[1]) : null;
+/**
+ * A club team's ordering age from its live season's birth years (Team Structure Stage 1, settled item 6): this calendar
+ * year minus the OLDEST birth year (the `from` year, else the `to` year). Only an order: a later birth year is a younger
+ * team. No birth years → null (sorts last, as a team with no age always has).
+ */
+export function clubTeamAge(born: { from: number | null; to: number | null }, thisYear: number): number | null {
+  const oldest = born.from ?? born.to;
+  return oldest == null ? null : thisYear - oldest;
 }
 
 const groupKey = (t: EngineTeam) => t.groupId ?? `team:${t.id}`;

@@ -99,32 +99,48 @@ export interface BoardGroup { id: string | null; name: string }
 export interface BoardBand<T> { key: string; label: string; rows: T[] }
 
 /**
- * The board's band rows: one per group in the club's own order, then Ungrouped, each saying how many
- * teams it holds ("Boys · 6 teams"). A club with no groups gets ONE unlabelled band — no band row is
- * drawn for it (a band that says nothing is noise).
+ * The board's band rows: one per LEVEL (a `rep_team_groups` row, "Level" since Team Structure Stage 1) in the club's own
+ * order, then No level, each saying how many teams it holds ("Rep · 10 teams"). A club with no levels gets ONE unlabelled
+ * band — no band row is drawn for it (a band that says nothing is noise).
+ *
+ * `ageNotSet` (Team Structure Stage 1, once the club's age list is checked): a team whose age group can't be read lists in
+ * an "Age not set" band at the END of its level, an ordinary band (the level's own count still includes it). Until the
+ * list is checked the caller passes nothing and the board is today's.
  */
 export function boardBands<T extends { groupId: string | null }>(
   rows: readonly T[],
   groups: readonly BoardGroup[],
+  ageNotSet?: (row: T) => boolean,
 ): BoardBand<T>[] {
-  if (groups.length === 0) return [{ key: 'all', label: '', rows: [...rows] }];
+  const split = (key: string, label: string, inBand: T[]): BoardBand<T>[] => {
+    const unset = ageNotSet ? inBand.filter(ageNotSet) : [];
+    const set = ageNotSet ? inBand.filter(r => !ageNotSet(r)) : inBand;
+    const out: BoardBand<T>[] = [];
+    if (set.length > 0 || unset.length === 0) out.push({ key, label, rows: set });
+    // dot-join-ok: a band caption, two items (its name and its count), the shape every band on the board has.
+    if (unset.length > 0) out.push({ key: `${key}-age-not-set`, label: `Age not set · ${pluralize(unset.length, 'team')}`, rows: unset });
+    return out;
+  };
+  if (groups.length === 0) return split('all', '', [...rows]);
   const bands: BoardBand<T>[] = [];
   for (const g of groups) {
     const inGroup = rows.filter(r => r.groupId === g.id);
-    if (inGroup.length > 0) bands.push({ key: g.id ?? 'none', label: `${g.name} · ${pluralize(inGroup.length, 'team')}`, rows: inGroup });
+    // dot-join-ok: a band caption, two items (the level and its count).
+    if (inGroup.length > 0) bands.push(...split(g.id ?? 'none', `${g.name} · ${pluralize(inGroup.length, 'team')}`, inGroup));
   }
   const known = new Set(groups.map(g => g.id));
   const ungrouped = rows.filter(r => !r.groupId || !known.has(r.groupId));
-  if (ungrouped.length > 0) bands.push({ key: 'none', label: `Ungrouped · ${pluralize(ungrouped.length, 'team')}`, rows: ungrouped });
+  // dot-join-ok: a band caption, two items (No level and its count).
+  if (ungrouped.length > 0) bands.push(...split('none', `No level · ${pluralize(ungrouped.length, 'team')}`, ungrouped));
   return bands;
 }
 
 /**
- * The toolbar's lede: a count, never a verdict — "9 teams in 2 groups · 9 of 15 on your plan".
- * `limit` null (or the uncapped 9999) drops the plan half; a club with no groups drops the group half.
+ * The toolbar's lede: a count, never a verdict — "9 teams in 2 levels · 9 of 15 on your plan".
+ * `limit` null (or the uncapped 9999) drops the plan half; a club with no levels drops the level half.
  */
 export function boardLede(p: { teams: number; groups: number; used: number; limit: number | null }): string {
-  const teams = p.groups > 0 ? `${pluralize(p.teams, 'team')} in ${pluralize(p.groups, 'group')}` : pluralize(p.teams, 'team');
+  const teams = p.groups > 0 ? `${pluralize(p.teams, 'team')} in ${pluralize(p.groups, 'level')}` : pluralize(p.teams, 'team');
   const cap = p.limit != null && p.limit < 9999 ? ` · ${p.used} of ${p.limit} on your plan` : '';
   return `${teams}${cap}`;
 }

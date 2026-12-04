@@ -63,7 +63,7 @@ export const GET = withObservability(async (req: Request) => {
   const { data: groups, error: groupsError } = groupIds.length
     ? await supabaseAdmin.from('rep_team_groups').select('id, name, display_order').eq('org_id', ctx.org.id).in('id', groupIds)
     : { data: [], error: null };
-  if (groupsError) return captureAndJson(groupsError, { error: 'Could not load the club’s team groups.' }, 500);
+  if (groupsError) return captureAndJson(groupsError, { error: 'Could not load the club’s levels.' }, 500);
   const groupOf = new Map((groups ?? []).map(g => [g.id as string, { id: g.id as string, name: g.name as string, order: (g.display_order as number | null) ?? 0 }]));
 
   const { data: years, error: yearsError } = await supabaseAdmin

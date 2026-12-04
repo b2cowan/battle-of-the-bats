@@ -10020,6 +10020,26 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "rep_age_groups",
+    "constraint_name": "rep_age_groups_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "rep_age_groups",
+    "constraint_name": "rep_age_groups_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
     "table_name": "rep_allocation_credit_parts",
     "constraint_name": "rep_allocation_credit_parts_credit_id_fkey",
     "constraint_type": "FOREIGN KEY",
@@ -13710,6 +13730,26 @@
     "update_rule": null
   },
   {
+    "table_name": "rep_team_labels",
+    "constraint_name": "rep_team_labels_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "rep_team_labels",
+    "constraint_name": "rep_team_labels_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
     "table_name": "rep_team_lineup_entries",
     "constraint_name": "rep_team_lineup_entries_lineup_id_fkey",
     "constraint_type": "FOREIGN KEY",
@@ -14667,6 +14707,16 @@
     "foreign_table": "rep_team_groups",
     "foreign_column": "id",
     "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "rep_teams",
+    "constraint_name": "rep_teams_label_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "label_id",
+    "foreign_table": "rep_team_labels",
+    "foreign_column": "id",
+    "delete_rule": "NO ACTION",
     "update_rule": "NO ACTION"
   },
   {

@@ -1,0 +1,35 @@
+/* Team Structure Stage 1 — the check window, Levels and age groups, the board's quiet line and amber reasons. */
+
+/* A second (or third) quiet line inside a caption or a cell: one per sport. */
+.line { display: block; }
+
+/* The text door under the proposal ("One-year age groups instead"): its own line, left. */
+.door { justify-self: start; align-self: flex-start; margin-top: 0.25rem; min-height: 44px; }
+@media (min-width: 769px) { .door { min-height: 0; } }
+
+/* The no-birth-years starts: three radio rows. */
+.choices { border: 0; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+.choice {
+  display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.7rem 0.85rem; min-height: 44px;
+  border: 1px solid var(--home-line); border-radius: 8px; cursor: pointer;
+}
+.choice > input { margin-top: 0.2rem; flex: none; }
+.choice > span { display: grid; gap: 0.15rem; }
+
+/* The reason a team has no age group, in amber (the reason only; the band is an ordinary band). */
+.why { display: block; color: var(--badge-warning-ink); font-size: var(--type-support); }
+
+/* The board's one quiet line while the club's list is unchecked. */
+.checkLine { margin: 0 0 0.75rem; font-size: var(--type-support); color: var(--text-secondary); }
+
+/* Levels and age groups: three sections, each a heading, a note, its rows and an Add button. */
+.section { display: grid; gap: 0.5rem; }
+.section + .section { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--home-line); }
+.sectionHead { margin: 0; font-size: var(--type-body); font-weight: 700; color: var(--text-primary); }
+.add { justify-self: start; }
+
+/* A small form's two ages side by side. */
+.ages { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+/* "That's U11." under a pair of birth years. */
+.thats { display: block; margin-top: 0.35rem; font-size: var(--type-support); color: var(--text-secondary); }

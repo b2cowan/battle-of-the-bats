@@ -22916,6 +22916,15 @@
         "column_default": "false"
       },
       {
+        "table_name": "organizations",
+        "pos": 58,
+        "column_name": "age_groups_checked_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "payments_terms_agreements",
         "pos": 1,
         "column_name": "id",
@@ -27360,6 +27369,60 @@
         "udt_name": "timestamptz",
         "is_nullable": "YES",
         "column_default": null
+      },
+      {
+        "table_name": "rep_age_groups",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "rep_age_groups",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_age_groups",
+        "pos": 3,
+        "column_name": "name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_age_groups",
+        "pos": 4,
+        "column_name": "youngest_age",
+        "data_type": "smallint",
+        "udt_name": "int2",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_age_groups",
+        "pos": 5,
+        "column_name": "oldest_age",
+        "data_type": "smallint",
+        "udt_name": "int2",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_age_groups",
+        "pos": 6,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
       },
       {
         "table_name": "rep_allocation_credit_parts",
@@ -33563,6 +33626,51 @@
         "column_default": "now()"
       },
       {
+        "table_name": "rep_team_labels",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "rep_team_labels",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_labels",
+        "pos": 3,
+        "column_name": "name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "rep_team_labels",
+        "pos": 4,
+        "column_name": "display_order",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "table_name": "rep_team_labels",
+        "pos": 5,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "rep_team_lineup_entries",
         "pos": 1,
         "column_name": "id",
@@ -35397,6 +35505,15 @@
         "udt_name": "text",
         "is_nullable": "NO",
         "column_default": "'off'::text"
+      },
+      {
+        "table_name": "rep_teams",
+        "pos": 24,
+        "column_name": "label_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "rep_tryout_evaluator_sessions",
@@ -44283,6 +44400,13 @@
         "constraint_name": "push_subscriptions_user_id_fkey"
       },
       {
+        "table_name": "rep_age_groups",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "rep_age_groups_org_id_fkey"
+      },
+      {
         "table_name": "rep_allocation_credit_parts",
         "column_name": "credit_id",
         "foreign_table": "rep_allocation_credits",
@@ -46250,6 +46374,13 @@
         "constraint_name": "fk_rep_team_import_events_year"
       },
       {
+        "table_name": "rep_team_labels",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "rep_team_labels_org_id_fkey"
+      },
+      {
         "table_name": "rep_team_lineup_entries",
         "column_name": "lineup_id",
         "foreign_table": "rep_team_lineups",
@@ -46738,6 +46869,13 @@
         "foreign_table": "rep_team_groups",
         "foreign_column": "id",
         "constraint_name": "rep_teams_group_id_fkey"
+      },
+      {
+        "table_name": "rep_teams",
+        "column_name": "label_id",
+        "foreign_table": "rep_team_labels",
+        "foreign_column": "id",
+        "constraint_name": "rep_teams_label_id_fkey"
       },
       {
         "table_name": "rep_teams",
@@ -52398,6 +52536,21 @@
         "indexdef": "CREATE INDEX push_subscriptions_user_idx ON public.push_subscriptions USING btree (user_id)"
       },
       {
+        "tablename": "rep_age_groups",
+        "indexname": "rep_age_groups_no_overlap",
+        "indexdef": "CREATE INDEX rep_age_groups_no_overlap ON public.rep_age_groups USING gist (org_id, int4range((youngest_age)::integer, (oldest_age)::integer, '[]'::text))"
+      },
+      {
+        "tablename": "rep_age_groups",
+        "indexname": "rep_age_groups_org_name_key",
+        "indexdef": "CREATE UNIQUE INDEX rep_age_groups_org_name_key ON public.rep_age_groups USING btree (org_id, lower(name))"
+      },
+      {
+        "tablename": "rep_age_groups",
+        "indexname": "rep_age_groups_pkey",
+        "indexdef": "CREATE UNIQUE INDEX rep_age_groups_pkey ON public.rep_age_groups USING btree (id)"
+      },
+      {
         "tablename": "rep_allocation_credit_parts",
         "indexname": "rep_allocation_credit_parts_installment_idx",
         "indexdef": "CREATE INDEX rep_allocation_credit_parts_installment_idx ON public.rep_allocation_credit_parts USING btree (installment_id)"
@@ -53888,6 +54041,16 @@
         "indexdef": "CREATE INDEX rep_team_import_events_program_year_id_idx ON public.rep_team_import_events USING btree (program_year_id)"
       },
       {
+        "tablename": "rep_team_labels",
+        "indexname": "rep_team_labels_org_name_key",
+        "indexdef": "CREATE UNIQUE INDEX rep_team_labels_org_name_key ON public.rep_team_labels USING btree (org_id, lower(name))"
+      },
+      {
+        "tablename": "rep_team_labels",
+        "indexname": "rep_team_labels_pkey",
+        "indexdef": "CREATE UNIQUE INDEX rep_team_labels_pkey ON public.rep_team_labels USING btree (id)"
+      },
+      {
         "tablename": "rep_team_lineup_entries",
         "indexname": "rep_team_lineup_entries_batting_order_idx",
         "indexdef": "CREATE UNIQUE INDEX rep_team_lineup_entries_batting_order_idx ON public.rep_team_lineup_entries USING btree (lineup_id, batting_order) WHERE (batting_order IS NOT NULL)"
@@ -54291,6 +54454,11 @@
         "tablename": "rep_team_tryout_contacts",
         "indexname": "rep_team_tryout_contacts_pkey",
         "indexdef": "CREATE UNIQUE INDEX rep_team_tryout_contacts_pkey ON public.rep_team_tryout_contacts USING btree (team_id)"
+      },
+      {
+        "tablename": "rep_teams",
+        "indexname": "idx_rep_teams_label_id",
+        "indexdef": "CREATE INDEX idx_rep_teams_label_id ON public.rep_teams USING btree (label_id) WHERE (label_id IS NOT NULL)"
       },
       {
         "tablename": "rep_teams",
@@ -61830,6 +61998,24 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "rep_age_groups",
+        "detail": "rep_age_groups_ages_check",
+        "check_clause": "(((youngest_age >= 1) AND (youngest_age <= 30)) AND ((oldest_age >= youngest_age) AND (oldest_age <= 30)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "rep_age_groups",
+        "detail": "rep_age_groups_name_check",
+        "check_clause": "((name = btrim(name)) AND ((char_length(name) >= 1) AND (char_length(name) <= 20)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "rep_age_groups",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "rep_allocation_credit_parts",
         "detail": "rep_allocation_credit_parts_amount_check",
         "check_clause": "(amount > (0)::numeric)"
@@ -62965,6 +63151,18 @@
       {
         "kind": "RLS",
         "table_name": "rep_team_import_events",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "rep_team_labels",
+        "detail": "rep_team_labels_name_check",
+        "check_clause": "((name = btrim(name)) AND ((char_length(name) >= 1) AND (char_length(name) <= 20)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "rep_team_labels",
         "detail": "ENABLED",
         "check_clause": null
       },

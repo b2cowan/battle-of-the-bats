@@ -66,7 +66,7 @@ export const GET = withObservability(async (req: Request) => {
 
   const optionsFor = async () => {
     const repGroupIds = await repGroupIdsOf(ctx, orgSlug);
-    return repGroupIds === false ? false : listOwnTeamOptions({ orgId: ctx.org.id, tournamentId, repGroupIds });
+    return repGroupIds === false ? false : listOwnTeamOptions({ org: ctx.org, tournamentId, repGroupIds });
   };
   const [ours, options] = await Promise.all([
     listOurTeamRows(ctx.org.id, tournamentId),

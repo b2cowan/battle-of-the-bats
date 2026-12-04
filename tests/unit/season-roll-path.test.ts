@@ -195,12 +195,15 @@ describe('the request: the path is required, in both routes', () => {
       const src = read(rel);
       assert.match(src, /const choice = parseRollChoice\(body\);/, rel);
       assert.match(src, /path: choice\.path,/, rel);
-      assert.match(src, /division: choice\.division,/, rel); // the roll itself writes it on (a) only (next test)
     }
+    // The standalone coach's route hands the division on; the CLUB route never does (Team Structure Stage 1: a club team's
+    // age group is read from its birth years, so it has no division to move up).
+    assert.match(read('app/api/coaches/[orgSlug]/teams/[teamId]/seasons/route.ts'), /division: choice\.division,/);
+    assert.doesNotMatch(read('app/api/admin/rep-teams/teams/[teamId]/seasons/route.ts'), /division: choice\.division/);
   });
   it('the roll changes the division on (a) only, and never the team\'s name', () => {
     const roll = read('lib/rep-season-rollover.ts');
-    assert.match(roll, /if \(path === 'moving_up' && params\.division !== undefined/);
+    assert.match(roll, /if \(params\.managedBy !== 'club' && path === 'moving_up' && params\.division !== undefined/, 'standalone only (Team Structure Stage 1)');
     assert.match(roll, /updateRepTeam\(teamId, \{ division: params\.division \}\)/);
     assert.doesNotMatch(roll, /updateRepTeam\([^)]*name:/);
   });

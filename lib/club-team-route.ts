@@ -44,6 +44,46 @@ export async function resolveClubTeam(
 }
 
 /**
+ * The same gate for a CLUB-wide Rep Teams setting with no team in it — the levels, the age list and the labels (Team
+ * Structure Stage 1). `write: true` → owner or admin only; every read and write behind it is scoped to `ctx.org.id`.
+ */
+export async function resolveClubRepTeams(
+  req: Request,
+  opts: { write: boolean },
+): Promise<{ error: Response } | { ctx: AuthContextWithRole }> {
+  const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
+  const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
+  if (!ctx) return { error: unauthorized() };
+  if (!hasCapability(ctx.role, ctx.capabilities, 'module_rep_teams')) return { error: forbidden() };
+  if (!hasModuleEntitlement(ctx.org, 'module_rep_teams')) return { error: forbidden() };
+  if (opts.write && ctx.role !== 'owner' && ctx.role !== 'admin') return { error: forbidden() };
+  return { ctx };
+}
+
+/**
+ * A club list's new order (Team Structure Stage 1: levels and labels, PUT { order: [ids] }). `order` must name every
+ * row exactly once, or the list changed under the screen (409 `stale_order`). Writes `display_order` 0…n scoped to the
+ * club and answers the names in their new order, for the caller's audit.
+ */
+export async function saveClubOrder(
+  table: 'rep_team_groups' | 'rep_team_labels',
+  orgId: string,
+  rows: readonly { id: string; name: string }[],
+  order: unknown,
+): Promise<{ error: Response } | { names: string[] }> {
+  if (!Array.isArray(order) || order.length !== rows.length || new Set(order).size !== order.length
+    || !order.every(id => typeof id === 'string' && rows.some(r => r.id === id))) {
+    return { error: NextResponse.json({ error: 'The list changed. Refresh to see it.', code: 'stale_order' }, { status: 409 }) };
+  }
+  const ids = order as string[];
+  await Promise.all(ids.map(async (id, i) => {
+    const { error } = await supabaseAdmin.from(table).update({ display_order: i }).eq('id', id).eq('org_id', orgId);
+    if (error) throw error;
+  }));
+  return { names: ids.map(id => rows.find(r => r.id === id)!.name) };
+}
+
+/**
  * One of THIS club's teams, inside the member's team-group limit (B11): another org's team is a 404
  * (the caller must not learn it exists), a team outside the member's groups a 403. Shared by the
  * Rep Teams gate above and the club-money gate (lib/club-money-route.ts).

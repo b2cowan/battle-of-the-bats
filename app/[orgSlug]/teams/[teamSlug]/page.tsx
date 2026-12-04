@@ -14,6 +14,7 @@ import { clubNewsAddress, publicClubRefusal } from '@/lib/public-club-access';
 import { usableContactEmail } from '@/lib/email-club-identity';
 import { clubPageMetadata, getClubSiteContent, getClubTeam, getClubTeamSeasons } from '@/lib/club-page-meta';
 import { teamMetaLine, teamPageParts, teamScheduleShows } from '@/lib/club-team-page';
+import { isAgeListChecked, readTeamAge, shownAgeGroup } from '@/lib/team-age-group-server';
 import PublicPage from '@/components/public/PublicPage';
 import parts from '@/components/public/PublicParts.module.css';
 import styles from './TeamPage.module.css';
@@ -93,7 +94,7 @@ export default async function TeamPublicPage({
   // The season under the name is the team's live one; an archived team has none.
   const liveYear = team.isArchived ? null : liveSeasonOf(programYears);
   const today = tournamentToday();
-  const [publicSchedule, siteContent, tryout, coaches, teamPhotoId, news] = await Promise.all([
+  const [publicSchedule, siteContent, tryout, coaches, teamPhotoId, news, ageRow] = await Promise.all([
     getPublicTeamSchedule({ org, team }),
     // The club's public contact (the Public Site editor's), for the quiet tryout sentence — never the org row (F09).
     getClubSiteContent(org.id),
@@ -111,6 +112,9 @@ export default async function TeamPublicPage({
     // The team's News (Club Website Stage 4, N18): the one checked read, only where the plan carries the public site (N20).
     // A failed read costs the card, never the page.
     clubNewsAddress(org) === 'news-page' ? readClubNews(org, today, href).catch(() => null) : Promise.resolve(null),
+    // The team's age group, READ from its season's birth years (Team Structure Stage 1) — only once the club has checked
+    // its list; a failed read leaves the line as it was. Never taken from the team's name.
+    isAgeListChecked(org) ? readTeamAge(org, team.id).catch(() => null) : Promise.resolve(null),
   ]);
   const teamNews = news ? teamNewsCut(news.posts, team.id) : [];
   // The club's own tournament's games open this team's tournament page (club round C6): entry id → its address here.
@@ -119,7 +123,8 @@ export default async function TeamPublicPage({
       .map(([id, path]) => [id, href(path)]))
     : {};
   const daysLine = tryoutDaysLine(tryout?.standing.upcoming ?? []);
-  const meta = teamMetaLine(team.division, liveYear?.year);
+  // A club team shows its READ age group once the list is checked; its typed division only until then (older teams).
+  const meta = teamMetaLine(isAgeListChecked(org) ? shownAgeGroup(org, ageRow) : team.division, liveYear?.year);
   const about = team.description?.trim() || null;
   const email = usableContactEmail(siteContent?.contactEmail);
   // End state 3: a part with nothing to show is absent. No Past seasons (DC-07: a door to an old season would be a new

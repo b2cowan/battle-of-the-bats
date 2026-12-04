@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import TryoutRegisterView from '@/components/rep-teams/TryoutRegisterView';
 import { getOrgPrivacyPolicyHref } from '@/lib/privacy-policy';
-import { resolvePublicTryout } from '@/lib/public-tryout';
+import { publicTeamAgeLine, resolvePublicTryout } from '@/lib/public-tryout';
 import { orgLinks } from '@/lib/org-links';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import { teamTryoutPageName } from '../../tryout-metadata';
@@ -37,7 +37,7 @@ export default async function TryoutRegisterPage({
       teamSlug={teamSlug}
       org={org}
       contactEmail={contactEmail}
-      team={team}
+      team={{ name: team.name, division: await publicTeamAgeLine(org, team) }}
       season={null}
       backHref={href(`/teams/${teamSlug}/tryouts`)}
       privacyPolicyHref={getOrgPrivacyPolicyHref(org)}

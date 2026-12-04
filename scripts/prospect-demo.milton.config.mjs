@@ -218,6 +218,11 @@ export default {
   repGroups: ['Rep', 'Select'],
   /** A tier's last word → which of its age group's two birth years the team is: Purple the older, White the younger. */
   repSides: { Purple: 'older', White: 'younger' },
+  /** The club's age list (Team Structure Stage 1, mig 596): two-year age groups named by the older age, stored as AGES
+   *  ([name, youngest, oldest]); a team's age group is READ from its birth years against it, never from its name. */
+  repAgeGroups: [['U11', 10, 11], ['U13', 12, 13], ['U15', 14, 15], ['U17', 16, 17], ['U19', 18, 19]],
+  /** The club's labels in its order (ruling u); a team's label is its tier's last word (its side). */
+  repLabels: ['Purple', 'White'],
   /** Born-in years for the 2027 season, by age group (Jan 1 cut-off), older year first. */
   repBirthYears: { U11: [2016, 2017], U13: [2014, 2015], U15: [2012, 2013], U17: [2010, 2011], U19: [2008, 2009] },
   repSeason: { name: '2027 Season', year: 2027, previousName: '2026 Season', previousYear: 2026 },

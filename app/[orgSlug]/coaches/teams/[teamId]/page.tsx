@@ -231,6 +231,8 @@ export default function TeamOverviewPage({
   const [setupLoading, setSetupLoading] = useState(true);
   const [setupError, setSetupError] = useState('');
   const [teamDivision, setTeamDivision] = useState<string | null>(null);
+  /** A CLUB team's age group, read server-side from its birth years (Team Structure Stage 1); null on a standalone team. */
+  const [clubAgeGroup, setClubAgeGroup] = useState<string | null>(null);
   // Run-mode snapshot ("Your team at a glance")
   const [nextEvent, setNextEvent] = useState<RepTeamEvent | null>(null);
   // Whole days until the next event (computed at load; null when nothing upcoming) → stat strip.
@@ -554,6 +556,7 @@ export default function TeamOverviewPage({
       .then(json => {
         if (cancelled || !json?.team) return;
         setTeamDivision(json.team.division ?? null);
+        setClubAgeGroup(json.ageGroup?.name ?? null);
         // Same response carries the season + the caller's season-management scope — the
         // winding-down cue needs both (year → default for "next season"; scope → which
         // cue variant renders). No extra request.
@@ -925,6 +928,8 @@ export default function TeamOverviewPage({
   // sidebar uses to hide the Roster item. (A1 2026-08-03: was roster visibility, now retired.)
   const canViewRoster = hasRecordAccess(assignment.capabilities);
   const helpHref = `/${orgSlug}/coaches/help`;
+  // (A STANDALONE team only. A club team's badge is its age group, shown ALWAYS and never compared with its name —
+  // Team Structure Stage 1, AD-3: nothing about a team is decided by reading its name.)
   // Division is real information only when the team's NAME doesn't already carry it as a WHOLE
   // WORD — "Riverdale Ridge 12U" + a "12U" chip is the masthead's fact stated twice, but a bare
   // substring test would also hide "AA" inside "AAA" (/review finding; same whole-word lesson as
@@ -2049,7 +2054,10 @@ export default function TeamOverviewPage({
                 {STATUS_LABEL[assignment.programYearStatus] ?? assignment.programYearStatus}
               </span>
             )}
-            {teamDivision && !divisionInTeamName && (
+            {clubAgeGroup && (
+              <span className={`${styles.badge} ${styles.badgeManual}`}>{clubAgeGroup}</span>
+            )}
+            {!clubAgeGroup && teamDivision && !divisionInTeamName && (
               <span className={`${styles.badge} ${styles.badgeManual}`}>{teamDivision}</span>
             )}
           </>

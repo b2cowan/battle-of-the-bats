@@ -2,9 +2,16 @@ import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
-import { updateRepTeamGroup, deleteRepTeamGroup } from '@/lib/db';
+import { updateRepTeamGroup, deleteRepTeamGroup, getRepTeamGroups } from '@/lib/db';
+import { writeOrgAudit } from '@/lib/org-audit';
+import { supabaseAdmin } from '@/lib/supabase-admin';
+import { pluralize } from '@/lib/utils';
 import { withObservability } from '@/lib/observability';
 
+/**
+ * One LEVEL (a `rep_team_groups` row, shown as "Level" since Team Structure Stage 1): rename it, or delete it while it holds
+ * no team. Owner or admin; scoped to the club (ask w: another club's group is not found); audited (Stage 1).
+ */
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
   if (!hasCapability(ctx.role, ctx.capabilities, 'module_rep_teams')) return forbidden();
@@ -30,15 +37,22 @@ export const PATCH = withObservability(async (req: Request,
     return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
   }
   if (fields.name !== undefined && (!fields.name || fields.name.length > 50)) {
-    return NextResponse.json({ error: 'name must be 1–50 characters' }, { status: 400 });
+    return NextResponse.json({ error: 'Keep the name to 50 characters.' }, { status: 400 });
   }
 
+  const before = (await getRepTeamGroups(ctx!.org.id)).find(g => g.id === groupId);
   try {
-    const group = await updateRepTeamGroup(groupId, fields);
+    // Scoped to this club (ask w): another club's group is not found.
+    const group = await updateRepTeamGroup(ctx!.org.id, groupId, fields);
+    if (!group) return NextResponse.json({ error: 'Level not found' }, { status: 404 });
+    await writeOrgAudit(ctx!.org.id, ctx!.user.id, groupId, 'rep_level_changed', {
+      before: before ? { name: before.name, displayOrder: before.displayOrder } : null,
+      after: { name: group.name, displayOrder: group.displayOrder },
+    });
     return NextResponse.json({ group });
   } catch (e: any) {
     if (e?.code === '23505') {
-      return NextResponse.json({ error: 'A group with that name already exists' }, { status: 409 });
+      return NextResponse.json({ error: 'There’s already a level with that name.' }, { status: 409 });
     }
     throw e;
   }
@@ -52,12 +66,23 @@ export const DELETE = withObservability(async (_req: Request,
   const err = gate(ctx);
   if (err) return err;
 
+  const before = (await getRepTeamGroups(ctx!.org.id)).find(g => g.id === groupId);
   try {
-    await deleteRepTeamGroup(groupId);
+    await deleteRepTeamGroup(ctx!.org.id, groupId);
+    await writeOrgAudit(ctx!.org.id, ctx!.user.id, groupId, 'rep_level_deleted', { name: before?.name ?? null });
     return NextResponse.json({ ok: true });
   } catch (e: any) {
+    if (e?.code === 'GROUP_NOT_FOUND') {
+      return NextResponse.json({ error: 'Level not found' }, { status: 404 });
+    }
     if (e?.code === 'GROUP_HAS_TEAMS') {
-      return NextResponse.json({ error: 'Reassign all teams from this group before deleting it' }, { status: 409 });
+      // Archived teams count too: they still carry the level.
+      const { count } = await supabaseAdmin
+        .from('rep_teams').select('id', { count: 'exact', head: true }).eq('org_id', ctx!.org.id).eq('group_id', groupId);
+      return NextResponse.json({
+        error: `${before?.name ?? 'This level'} has ${pluralize(count ?? 0, 'team')}. Move ${count === 1 ? 'it' : 'them'} to another level first.`,
+        code: 'level_has_teams',
+      }, { status: 409 });
     }
     throw e;
   }

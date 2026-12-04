@@ -43,7 +43,7 @@ import { fiscalYearOf, fiscalYearMonths, fiscalQuarters, nextFiscalYear, previou
 import { buildAgainstLastYear, buildYearEndReport, compareSpans, statementOrder } from '../lib/club-year-compare.ts';
 import { EARLIER_BILLS_PREFIX } from '../lib/club-budget-report.ts';
 import { carriedOpening } from '../lib/club-money-figures.ts';
-import { ageOf, cutSlots, makeDraft } from '../lib/club-schedule-engine.ts';
+import { cutSlots, makeDraft } from '../lib/club-schedule-engine.ts';
 import { defaultSettings } from '../lib/club-schedule-settings.ts';
 import { billCorrections, billShares, paymentPeriods, pricedMinutes, sharesAtRate, timeSplits } from '../lib/club-schedule-bill.ts';
 
@@ -704,8 +704,9 @@ check('3c short year against the twelve before it: the same months',
   const shareOfF = f => (f === 'f-5' || f === 'f-6' ? 0.5 : 1);
   const time = { startsOn: '2026-10-04', endsOn: '2027-03-28', datesOff: [{ day: '2026-12-27', note: null }],
     blocks: [{ id: 'b1', venueId: DOME, facilityIds: F, weekdays: [7], startTime: '08:00', endTime: '11:00', fromDate: null, untilDate: null }] };
-  const teams = [['t1', '15U AAA', 'S'], ['t2', '15U AA', 'S'], ['t3', '16U AA', 'S'], ['t4', '14U AA', 'S'],
-    ['t5', '13U AAA', 'J'], ['t6', '12U AA', 'J'], ['t7', '11U AA', 'J'], ['t8', '9U AA', 'J']].map(([id, name, groupId]) => ({ id, name, groupId, age: ageOf(name) }));
+  // Each team's ordering age given outright (the product reads it from birth years, never a name: Team Structure AD-3).
+  const teams = [['t1', '15U AAA', 'S', 15], ['t2', '15U AA', 'S', 15], ['t3', '16U AA', 'S', 16], ['t4', '14U AA', 'S', 14],
+    ['t5', '13U AAA', 'J', 13], ['t6', '12U AA', 'J', 12], ['t7', '11U AA', 'J', 11], ['t8', '9U AA', 'J', 9]].map(([id, name, groupId, age]) => ({ id, name, groupId, age }));
   const slots = cutSlots(time, { slotMinutes: 90, changeoverMinutes: 0, prime: null, venueFacilities: new Map([[DOME, F]]), weightOf: shareOfF });
   const settings = { ...defaultSettings(), slotMinutes: 90, teamIds: teams.map(t => t.id),
     split: { method: 'weekly', values: Object.fromEntries(teams.map(t => [t.id, t.groupId === 'S' ? 1 : 2])) },

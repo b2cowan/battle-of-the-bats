@@ -5,6 +5,9 @@ import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { getRepPastProgramYears } from '@/lib/db';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
+import { cutoffFor, bornYearsOf } from '@/lib/born-years';
+import { teamAgeGroup } from '@/lib/team-age-group';
+import { isAgeListChecked, loadAgeList } from '@/lib/team-age-group-server';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
@@ -30,5 +33,28 @@ export const GET = withObservability(async (req: Request) => {
   }
 
   const years = await getRepPastProgramYears(ctx!.org.id, scopeTeamIds);
-  return NextResponse.json({ years });
+
+  // Team Structure Stage 1: once the club has checked its age list, each past season reads ITS OWN birth years against it
+  // (never the team's current ones, never its name) — { seasonId: age group's name | null }. Before that nothing new shows.
+  const checked = isAgeListChecked(ctx!.org);
+  const ageGroups: Record<string, string | null> = {};
+  if (checked && years.length > 0) {
+    const [list, { data: seasonRows, error: sErr }, { data: teamRows, error: tErr }] = await Promise.all([
+      loadAgeList(ctx!.org.id),
+      supabaseAdmin.from('rep_program_years').select('id, born_from_year, born_to_year')
+        .eq('org_id', ctx!.org.id).in('id', years.map(y => y.id)),
+      supabaseAdmin.from('rep_teams').select('id, sport')
+        .eq('org_id', ctx!.org.id).in('id', [...new Set(years.map(y => y.teamId))]),
+    ]);
+    if (sErr) throw sErr;
+    if (tErr) throw tErr;
+    const sportOf = new Map((teamRows ?? []).map((t: any) => [t.id as string, t.sport as string]));
+    const bornOf = new Map((seasonRows ?? []).map((r: any) => [r.id as string, bornYearsOf(r)]));
+    for (const y of years) {
+      const c = cutoffFor(ctx!.org.birthdayCutoffs, sportOf.get(y.teamId));
+      const age = teamAgeGroup(list, bornOf.get(y.id) ?? { from: null, to: null }, y.year, c);
+      ageGroups[y.id] = age.group?.name ?? null;
+    }
+  }
+  return NextResponse.json({ years, ageGroupsChecked: checked, ageGroups });
 }, { route: '/api/admin/rep-teams/past' });

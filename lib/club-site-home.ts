@@ -181,7 +181,19 @@ export function clubTeamBands<T extends { name: string; groupId: string | null }
 }
 
 /**
- * The division under a team's name on the Teams page — only when nothing on the row already says it (End state 2: "on
+ * A club team's age group under its name on the Teams page (Team Structure Stage 1): its READ age group (server-side, from
+ * its season's birth years), said once — not when the row's own group band says exactly it. Never searched for inside the
+ * team's NAME (rule AD-3); an age group the band does not say always shows.
+ */
+export function teamRowAgeGroup(ageGroup: string | null | undefined, groupName: string | null | undefined): string | null {
+  const a = ageGroup?.trim();
+  if (!a) return null;
+  return groupName?.trim().toLowerCase() === a.toLowerCase() ? null : a;
+}
+
+/**
+ * The typed division under a team's name on the Teams page — only until the club has checked its age list (then
+ * `teamRowAgeGroup` says the age group instead) — and only when nothing on the row already says it — only when nothing on the row already says it (End state 2: "on
  * the drawn club it repeats the group band, so it is said once, by the band"). Word by word, so "Provincial AAA" under
  * the AAA band, or "15U" on "15U AAA", is not said twice, while a group "A" does not swallow a division "AA".
  */

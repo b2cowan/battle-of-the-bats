@@ -290,6 +290,9 @@ export interface Organization {
   /** When birthdays count from, per normalized sport id (mig 349, Stage 4c-2). Absent sport = January 1. Read it
    *  through `cutoffFor()` in lib/born-years.ts, never directly. */
   birthdayCutoffs?: Record<string, { m: number; d: number }>;
+  /** When an owner or admin checked the club's age list (mig 596, Team Structure Stage 1 ruling r). Null = not checked:
+   *  every list keeps today's order and only the check window reads the proposal. Read through lib/team-age-group-server.ts. */
+  ageGroupsCheckedAt?: string | null;
   /** Who the club lists under Coaches on a team's public page (mig 352). Absent = 'coaches_choose'. Read it through
    *  `coachNameListing()` in lib/coach-names-policy.ts, never by comparing strings. */
   coachNamesPolicy?: import('./coach-names-policy').CoachNamesPolicy;
@@ -1224,9 +1227,14 @@ export interface RepTeam {
   name: string;
   slug: string;
   sport: string;
+  /** A STANDALONE team's typed division. A club team's age group is read, never typed (lib/team-age-group.ts); its
+   *  `division` is neither written nor shown since Team Structure Stage 1. */
   division: string | null;
+  /** The team's level (rep_team_groups, shown as "Level"). */
   groupId: string | null;
   groupName: string | null;
+  /** The team's optional label from its club's list (rep_team_labels, mig 596). */
+  labelId: string | null;
   description: string | null;
   color: string | null;
   isArchived: boolean;

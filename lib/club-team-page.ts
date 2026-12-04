@@ -38,7 +38,8 @@ export function teamScheduleShows(view: { entries: readonly unknown[] } | null |
   return !!view && view.entries.length > 0;
 }
 
-/** "Provincial AAA · 2026 season" — either part alone, or nothing. */
+/** "Provincial AAA · 2026 season" — either part alone, or nothing. The first part is the team's age group once the club
+ *  has checked its list (read server-side from birth years, Team Structure Stage 1), else today's typed division. */
 export function teamMetaLine(division: string | null | undefined, seasonYear: number | null | undefined): string | null {
   const parts = [division?.trim() || null, seasonYear ? `${seasonYear} season` : null].filter(Boolean);
   return parts.length > 0 ? parts.join(' · ') : null;

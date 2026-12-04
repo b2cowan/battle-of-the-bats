@@ -578,7 +578,7 @@ export default function ManageMemberDialog({
                         {fold === 'rep-teams' && (
                           <div className={styles.foldList}>
                             <p className={ck.hint}>
-                              {groupIds.length === 0 ? 'Every team group. Tick some to limit them to those.' : `Only ${groupIds.length} group${groupIds.length === 1 ? '' : 's'}.`}
+                              {groupIds.length === 0 ? 'Every level. Tick some to limit them to those.' : `Only ${groupIds.length} level${groupIds.length === 1 ? '' : 's'}.`}
                             </p>
                             {repGroups.map(g => (
                               <label key={g.id} className={styles.checkRow}>

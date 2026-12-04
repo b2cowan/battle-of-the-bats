@@ -292,6 +292,9 @@ export const ADD_OUR_TEAMS_WORDS = {
   bandYours: 'Your teams',
   bandNoSeason: 'No season running',
   noSeasonLine: 'Start its season to enter it.',
+  // Team Structure Stage 1: the club's age list is checked and this team's birth years fit no age group.
+  bandNoAge: 'No age group',
+  noAgeLine: 'Its birth years need to fit an age group to enter.',
   noHeadCoach: 'No head coach yet',
   enteredOn: (division: string | null, day: string) => (division ? `${division} · entered ${day}` : `Entered ${day}`),
   choose: 'Choose a division',

@@ -413,8 +413,12 @@ export default function UnifiedTeamsPage() {
       if (teamsRes.ok) {
         const data = await teamsRes.json().catch(() => ({ teams: [] }));
         const rows = Array.isArray(data.teams) ? data.teams : [];
+        // Team Structure Stage 1: a club team's age group is READ by the server (`r.age`, null until the club checks its
+        // list); the picker's `division` slot carries it once checked, the typed text only before.
+        const checked = data.ageGroupsChecked === true;
         setRepTeams(rows.map((r: any) => ({
-          id: r.team?.id, name: r.team?.name ?? '', sport: r.team?.sport ?? null, division: r.team?.division ?? null,
+          id: r.team?.id, name: r.team?.name ?? '', sport: r.team?.sport ?? null,
+          division: checked ? (r.age?.group ?? null) : (r.team?.division ?? null),
         })).filter((t: any) => t.id));
       } else {
         setRepTeams([]);

@@ -2,18 +2,18 @@
 
 **Generated:** 2026-12-04 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 307 divergence(s)** across dev/prod.
+**⚠️ 336 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 8 | 0 | — |
-| Columns | 145 | 0 | 1 |
-| Indexes | 39 | 0 | 2 |
-| Constraints | 46 | 0 | — |
-| RLS / CHECK | 56 | 0 | 0 (RLS state) |
+| Tables | 10 | 0 | — |
+| Columns | 158 | 0 | 1 |
+| Indexes | 45 | 0 | 2 |
+| Constraints | 51 | 0 | — |
+| RLS / CHECK | 59 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (8)
+### Only in DEV (10)
 - `club_event_credit_notes`
 - `club_event_moves`
 - `club_event_receipts`
@@ -22,12 +22,14 @@
 - `club_sponsor_counts`
 - `news_posts`
 - `news_settings`
+- `rep_age_groups`
+- `rep_team_labels`
 
 ### Only in PROD (0)
 _none_
 
 ## Columns
-### Only in DEV (145)
+### Only in DEV (158)
 - `club_event_credit_notes.amount_cents`
 - `club_event_credit_notes.cancelled_at`
 - `club_event_credit_notes.created_at`
@@ -171,8 +173,21 @@ _none_
 - `news_settings.updated_by`
 - `news_settings.wins_auto_on`
 - `news_settings.wins_auto_on_at`
+- `organizations.age_groups_checked_at`
 - `photo_placements.position`
 - `photo_placements.post_id`
+- `rep_age_groups.created_at`
+- `rep_age_groups.id`
+- `rep_age_groups.name`
+- `rep_age_groups.oldest_age`
+- `rep_age_groups.org_id`
+- `rep_age_groups.youngest_age`
+- `rep_team_labels.created_at`
+- `rep_team_labels.display_order`
+- `rep_team_labels.id`
+- `rep_team_labels.name`
+- `rep_team_labels.org_id`
+- `rep_teams.label_id`
 
 ### Only in PROD (0)
 _none_
@@ -181,7 +196,7 @@ _none_
 - `club_event_refunds.online_payment_id` — dev: `uuid|uuid|YES|` | prod: `uuid|uuid|NO|`
 
 ## Indexes
-### Only in DEV (39)
+### Only in DEV (45)
 - `club_event_credit_notes_live_uniq`
 - `club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes_org_idx`
@@ -207,6 +222,7 @@ _none_
 - `club_sponsor_counting_pkey`
 - `club_sponsor_counts_one_row`
 - `club_sponsor_counts_org_idx`
+- `idx_rep_teams_label_id`
 - `news_posts_created_by_idx`
 - `news_posts_edited_by_idx`
 - `news_posts_names_player_confirmed_by_idx`
@@ -221,6 +237,11 @@ _none_
 - `news_settings_updated_by_idx`
 - `photo_placements_one_per_post`
 - `photo_placements_post_idx`
+- `rep_age_groups_no_overlap`
+- `rep_age_groups_org_name_key`
+- `rep_age_groups_pkey`
+- `rep_team_labels_org_name_key`
+- `rep_team_labels_pkey`
 
 ### Only in PROD (0)
 _none_
@@ -234,7 +255,7 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (46)
+### Only in DEV (51)
 - `club_event_credit_notes.club_event_credit_notes_org_id_fkey`
 - `club_event_credit_notes.club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes.club_event_credit_notes_payment_id_fkey`
@@ -281,6 +302,11 @@ _none_
 - `news_settings.news_settings_pkey`
 - `news_settings.news_settings_updated_by_fkey`
 - `photo_placements.photo_placements_post_id_fkey`
+- `rep_age_groups.rep_age_groups_org_id_fkey`
+- `rep_age_groups.rep_age_groups_pkey`
+- `rep_team_labels.rep_team_labels_org_id_fkey`
+- `rep_team_labels.rep_team_labels_pkey`
+- `rep_teams.rep_teams_label_id_fkey`
 
 ### Only in PROD (0)
 _none_
@@ -289,7 +315,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (56)
+### CHECK only in DEV (59)
 - `club_event_credit_notes.club_event_credit_notes_amount_cents_check`
 - `club_event_credit_notes.club_event_credit_notes_check`
 - `club_event_credit_notes.club_event_credit_notes_check1`
@@ -346,6 +372,9 @@ _none_
 - `news_posts.news_posts_taken_down_reason_check`
 - `news_posts.news_posts_words_fit_kind`
 - `news_settings.news_settings_wins_on_has_its_day`
+- `rep_age_groups.rep_age_groups_ages_check`
+- `rep_age_groups.rep_age_groups_name_check`
+- `rep_team_labels.rep_team_labels_name_check`
 
 ### CHECK only in PROD (0)
 _none_

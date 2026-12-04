@@ -22914,6 +22914,15 @@
     "ordinal_position": 57
   },
   {
+    "table_name": "organizations",
+    "column_name": "age_groups_checked_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 58
+  },
+  {
     "table_name": "payments_terms_agreements",
     "column_name": "id",
     "data_type": "uuid",
@@ -27358,6 +27367,60 @@
     "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 8
+  },
+  {
+    "table_name": "rep_age_groups",
+    "column_name": "id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": "gen_random_uuid()",
+    "ordinal_position": 1
+  },
+  {
+    "table_name": "rep_age_groups",
+    "column_name": "org_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 2
+  },
+  {
+    "table_name": "rep_age_groups",
+    "column_name": "name",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 3
+  },
+  {
+    "table_name": "rep_age_groups",
+    "column_name": "youngest_age",
+    "data_type": "smallint",
+    "udt_name": "int2",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 4
+  },
+  {
+    "table_name": "rep_age_groups",
+    "column_name": "oldest_age",
+    "data_type": "smallint",
+    "udt_name": "int2",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 5
+  },
+  {
+    "table_name": "rep_age_groups",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "NO",
+    "column_default": "now()",
+    "ordinal_position": 6
   },
   {
     "table_name": "rep_allocation_credit_parts",
@@ -33561,6 +33624,51 @@
     "ordinal_position": 15
   },
   {
+    "table_name": "rep_team_labels",
+    "column_name": "id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": "gen_random_uuid()",
+    "ordinal_position": 1
+  },
+  {
+    "table_name": "rep_team_labels",
+    "column_name": "org_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 2
+  },
+  {
+    "table_name": "rep_team_labels",
+    "column_name": "name",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 3
+  },
+  {
+    "table_name": "rep_team_labels",
+    "column_name": "display_order",
+    "data_type": "integer",
+    "udt_name": "int4",
+    "is_nullable": "NO",
+    "column_default": "0",
+    "ordinal_position": 4
+  },
+  {
+    "table_name": "rep_team_labels",
+    "column_name": "created_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "NO",
+    "column_default": "now()",
+    "ordinal_position": 5
+  },
+  {
     "table_name": "rep_team_lineup_entries",
     "column_name": "id",
     "data_type": "uuid",
@@ -35395,6 +35503,15 @@
     "is_nullable": "NO",
     "column_default": "'off'::text",
     "ordinal_position": 23
+  },
+  {
+    "table_name": "rep_teams",
+    "column_name": "label_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 24
   },
   {
     "table_name": "rep_tryout_evaluator_sessions",

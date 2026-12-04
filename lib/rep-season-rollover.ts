@@ -429,8 +429,10 @@ export async function startNextRepSeason(params: {
      ⚠ The DIVISION, never the team's name: a name is part of the team's public web address. Both callers may
      write it — the coach route admits only a standalone head coach (the same person Team settings lets edit the
      division) and the club route only the club. Best-effort like the data carries: the season has started, so a
-     failure warns rather than undoing it. */
-  if (path === 'moving_up' && params.division !== undefined
+     failure warns rather than undoing it.
+     ⚖ STANDALONE ONLY since Team Structure Stage 1 (2026-12-04): a club team's age group is READ from its birth years
+     against the club's list, so the roll never writes a club team's division, whatever the caller sends. */
+  if (params.managedBy !== 'club' && path === 'moving_up' && params.division !== undefined
     && (params.division ?? null) !== (params.currentDivision ?? null)) {
     try {
       const team = await updateRepTeam(teamId, { division: params.division });

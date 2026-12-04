@@ -235,6 +235,8 @@ const STAYS: Record<string, string> = {
   rep_allocation_credits: 'a CLUB’s credit on a team’s bill (Club Tier 11d); a coach’s own org never bills a team, so it has none to move',
   rep_allocation_credit_parts: 'how a club’s credit was applied to a bill’s payments; a coach’s own org has none',
   rep_team_groups: 'the org’s own groups; the club files the team under its groups (the team’s group is cleared)',
+  rep_age_groups: 'the CLUB’s age list (Team Structure Stage 1, mig 596); a coach’s own org has none, and the team’s age group is read from its birth years against the club’s list',
+  rep_team_labels: 'the CLUB’s labels (mig 596); a coach’s own team never carries one, so it arrives with none and the club picks one',
 };
 
 function snapshotOrgTables(): Set<string> {

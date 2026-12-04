@@ -32,6 +32,7 @@ import { maskProp } from './field-parts';
 import type { PermitHeldFor } from './permit-words';
 import type { ClubBooking } from './venue-clash';
 import { canOpenPermitDocument } from './venue-library';
+import { loadSeasonPicks, readSeasonPick } from './team-age-group-server';
 
 // ── Shapes the screens read ────────────────────────────────────────────────────────────────────────────
 
@@ -211,13 +212,45 @@ async function permitUseOf(orgId: string, permits: readonly PermitRecord[], t: P
   const bookings: UseBooking[] = pool.bookings.map((b: ClubBooking) => ({
     key: b.key, ownerName: b.program === 'event' ? PROGRAM_WORD.event : b.ownerName, venueId: b.venueId, facilityId: b.facilityId, startMs: b.startMs, endMs: b.endMs, ...maskProp(b.sectionMask),
   }));
+  // A failed read costs the order only (who booked it, by name), never the permit.
+  const order = await whoByAge(orgId, pool.bookings).catch(e => {
+    console.error('[permit-server] who-by-age read failed:', e);
+    return (names: readonly string[]) => [...names].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  });
   for (const p of permits) {
+    const use = permitUse(p, bookings, { venueFacilities: t.venueFacilities });
     out.set(p.id, {
-      ...permitUse(p, bookings, { venueFacilities: t.venueFacilities }),
+      ...use,
+      blocks: use.blocks.map(b => ({ ...b, who: order(b.who) })),
+      places: use.places.map(pl => ({ ...pl, who: order(pl.who) })),
       heldUnused: heldUnused(p, scheduled, bookings, { venueFacilities: t.venueFacilities }),
     });
   }
   return out;
+}
+
+/**
+ * Who booked a use row, in order (Team Structure Stage 1): a rep team's booking by its live season's birth years, the
+ * youngest first (a later oldest birth year is a younger team); everything else — a team with no birth years, house league,
+ * a tournament, club events — after them, by name, as before. ⚖ Never read out of a booking's name (AD-3: the screen's
+ * old `sortByAge` read a "U11" out of it).
+ */
+async function whoByAge(orgId: string, pool: readonly ClubBooking[]): Promise<(names: readonly string[]) => string[]> {
+  const teamOf = new Map<string, string>();
+  for (const b of pool) if (b.program === 'rep' && b.owner.startsWith('team:')) teamOf.set(b.ownerName, b.owner.slice(5));
+  const bornOf = new Map<string, number>();
+  const picks = await loadSeasonPicks(orgId, [...new Set(teamOf.values())]);
+  for (const [name, teamId] of teamOf) {
+    const read = readSeasonPick(picks.get(teamId));
+    const oldest = read ? (read.season.born_from_year ?? read.season.born_to_year) : null;
+    if (oldest != null) bornOf.set(name, oldest);
+  }
+  return names => [...names].sort((a, b) => {
+    const ya = bornOf.get(a), yb = bornOf.get(b);
+    if (ya != null && yb != null && ya !== yb) return yb - ya;
+    if ((ya == null) !== (yb == null)) return ya == null ? 1 : -1;
+    return a.localeCompare(b, undefined, { numeric: true });
+  });
 }
 
 // ── The Permits view (specimen 1) ──────────────────────────────────────────────────────────────────────

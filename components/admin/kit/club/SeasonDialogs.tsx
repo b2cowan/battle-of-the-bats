@@ -7,7 +7,7 @@
  *   StartSeasonDialog  — the consequence first; then the question "What is the team doing next season?"
  *                        (Stage 14a, ruled 2026-11-04 — the coach's window asks it in the same words): (a) the
  *                        players come, ticked INLINE (active ticked, inactive unticked, call-ups never listed),
- *                        the division may move up; (b) a new group, nobody comes unless brought anyway. Nothing
+ *                        where the team lands and its label (Team Structure Stage 1); (b) a new group, nobody comes unless brought anyway. Nothing
  *                        is chosen when it opens. Name and year; the carries (budget and fee plan
  *                        optional, both on); NO money figure; the unsettled-money warning as COUNTS in
  *                        a white card with an amber edge — it never blocks; who is told.
@@ -28,10 +28,13 @@ import {
   startToldLine, startWarningTail, unsettledIntro, unsettledLines, type OwedToClub, type UnsettledCounts,
 } from '@/lib/club-season-words';
 import {
-  BRING_ANYWAY_LABEL, DIVISION_MAX, ROLL_CHOICE_TITLE, documentsWindowLine, ROLL_LIST_EMPTY, ROLL_LIST_HINT,
-  ROLL_LIST_LABEL, ROLL_QUESTION, bringAnywayNote, comingCount, defaultTicked, divisionForMovingUp, divisionHint,
+  BRING_ANYWAY_LABEL, ROLL_CHOICE_TITLE, documentsWindowLine, ROLL_LIST_EMPTY, ROLL_LIST_HINT,
+  ROLL_LIST_LABEL, ROLL_QUESTION, bringAnywayNote, comingCount, defaultTicked,
   rollChoiceLine, rollRequestFields, rollWaitReason, type SeasonRollPath, type SeasonWindowFacts,
 } from '@/lib/season-roll-path';
+import { rollBornYears, type Cutoff } from '@/lib/born-years';
+import { agesOf, suggestLabel, teamAgeGroup, type AgeGroup } from '@/lib/team-age-group';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 
 export interface SeasonRef { id: string; name: string; year: number; status: string; isLive: boolean }
 /** What `GET …/teams/[teamId]/seasons` answers (it never refuses). */
@@ -47,8 +50,10 @@ export interface SeasonPreflight {
   unsettled: UnsettledCounts | null;
   /** What the team owes the club in the season (Stage 3a, Ask 5b) — warns, never blocks. */
   owedToClub?: OwedToClub | null;
-  /** What the Start window asks with (Stage 14a): last season's players, the division, the birth years. */
+  /** What the Start window asks with (Stage 14a): last season's players and the birth years (a club team has no division). */
   roll?: SeasonWindowFacts | null;
+  /** Where the team lands (Team Structure Stage 1): the club's age list and labels, the sport cut-off, its label now. */
+  landing?: { checked: boolean; list: AgeGroup[]; labels: { id: string; name: string }[]; cutoff: Cutoff; labelId: string | null } | null;
 }
 
 async function send(url: string, method: 'POST' | 'PATCH', body: unknown): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }> {
@@ -90,24 +95,35 @@ export function StartSeasonDialog({
   const [carryFees, setCarryFees] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // ⚖ The question (Stage 14a): nothing chosen when it opens; path (a)'s list and division ready before it is picked.
+  // ⚖ The question (Stage 14a): nothing chosen when it opens; path (a)'s list ready before it is picked.
   const roll = preflight.roll ?? null;
   const [path, setPath] = useState<SeasonRollPath | null>(null);
   const [ticked, setTicked] = useState<string[]>(() => (roll ? defaultTicked(roll.players) : []));
-  const [division, setDivision] = useState(() => divisionForMovingUp(roll?.division));
+  // The label (Team Structure Stage 1): suggested from where the team lands on the chosen path, editable. Null = untouched.
+  const [labelPick, setLabelPick] = useState<string | null>(null);
   const [bringAnyway, setBringAnyway] = useState(false);
   const yearNum = Number(year);
   const ready = name.trim().length > 0 && Number.isInteger(yearNum) && yearNum > from.year;
   const waitReason = rollWaitReason(path, roll, !roll);
-  const showsDivision = !!roll?.division?.trim();
   const papersLine = documentsWindowLine(roll?.documents, name.trim() || `${from.year + 1} Season`);
   const hasActive = !!roll?.players.some(p => p.status === 'active');
   const nobodyComes = path === 'moving_up' ? ticked.length === 0 : path === 'new_group' ? !bringAnyway : false;
   const choiceFacts = {
-    portal: 'club' as const, division: roll?.division ?? null,
+    portal: 'club' as const, division: null,
     born: roll?.born ?? { from: null, to: null }, cutoff: roll?.cutoff ?? { m: 1, d: 1 },
   };
   const lines = unsettledLines(preflight.unsettled, preflight.owedToClub);
+
+  // Where the team lands on the chosen path (Stage 0 tab 4): path (a) keeps its birth years, path (b) moves them one year.
+  const landing = preflight.landing ?? null;
+  const lands = (() => {
+    if (!path || !roll || !landing?.checked || !Number.isInteger(yearNum)) return null;
+    const years = path === 'new_group' ? rollBornYears(roll.born) : roll.born;
+    const r = teamAgeGroup(landing.list, years, yearNum, landing.cutoff);
+    const ages = agesOf(years, yearNum, landing.cutoff);
+    return { group: r.group, suggested: r.group && ages ? suggestLabel(r.group, ages, landing.labels, landing.labelId) : landing.labelId };
+  })();
+  const labelId = labelPick ?? lands?.suggested ?? landing?.labelId ?? null;
 
   async function start() {
     if (!ready || busy || !path || !roll) return;
@@ -115,10 +131,11 @@ export function StartSeasonDialog({
     setError('');
     const out = await send(`/api/admin/rep-teams/teams/${teamId}/seasons?orgSlug=${encodeURIComponent(orgSlug)}`, 'POST', {
       year: yearNum, name: name.trim(), carryBudget, carryFees,
-      ...rollRequestFields({ path, ticked, bringAnyway, facts: roll, division }),
+      ...rollRequestFields({ path, ticked, bringAnyway, facts: roll, division: '' }),
+      ...(landing && landing.labels.length > 0 && labelId !== landing.labelId ? { labelId } : {}),
     });
     if (!out.ok) { setBusy(false); setError(out.error); return; }
-    // The season has started; what the roll could not do (a player or the division that did not carry) rides along. The
+    // The season has started; what the roll could not do (a player or the label that did not carry) rides along. The
     // window stays on "Starting…" until the page holds the new season (Stage 13 fix-now 7).
     const w = (out.data.summary as { warnings?: unknown } | undefined)?.warnings;
     await onStarted(name.trim(), Array.isArray(w) ? w.filter((x): x is string => typeof x === 'string') : []);
@@ -162,13 +179,6 @@ export function StartSeasonDialog({
 
       {path === 'moving_up' && roll && (
         <>
-          {showsDivision && (
-            <label className={`${ck.field} ${repKit.rollDivision}`}>
-              <span className={ck.label}>Division</span>
-              <input className={ck.input} value={division} maxLength={DIVISION_MAX} onChange={e => setDivision(e.target.value)} />
-              <span className={repKit.carryNote}>{divisionHint(roll.division)}</span>
-            </label>
-          )}
           <p className={repKit.carryLabel} id="clubRollPlayers">{ROLL_LIST_LABEL}</p>
           {roll.players.length === 0 ? <p className={repKit.carryNote}>{ROLL_LIST_EMPTY}</p> : (
             <>
@@ -196,6 +206,32 @@ export function StartSeasonDialog({
             </>
           )}
         </>
+      )}
+
+      {/* Team Structure Stage 1 (Stage 0 tab 4, ruling t): where the team lands, its label suggested from there, and its
+          name — the club's words, never changed by a roll — read-only with the door to rename it. */}
+      {path && landing && (
+        <div className={repKit.fieldGrid}>
+          {landing.labels.length > 0 && (
+            <label className={ck.field}>
+              <span className={ck.label}>{TW.label}</span>
+              <select className={ck.select} value={labelId ?? ''} onChange={e => setLabelPick(e.target.value)}>
+                <option value="">{TW.none}</option>
+                {landing.labels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
+              </select>
+              {lands && <span className={repKit.carryNote}>{lands.group ? TW.playsIn(lands.group.name, yearNum) : TW.playsNoAge(yearNum)}</span>}
+            </label>
+          )}
+          <div className={ck.field}>
+            <span className={ck.label}>Team name</span>
+            <span className={repKit.readonlyValue}>{teamName}</span>
+            <span className={repKit.carryNote}>
+              {landing.labels.length === 0 && lands ? `${lands.group ? TW.playsIn(lands.group.name, yearNum) : TW.playsNoAge(yearNum)} ` : ''}
+              {TW.nameStays}{' '}
+              <a href="#details" className={repKit.inlineLink} onClick={() => { if (!busy) onClose(); }}>{TW.renameOnPage}</a>
+            </span>
+          </div>
+        </div>
       )}
 
       <div className={repKit.fieldGrid}>

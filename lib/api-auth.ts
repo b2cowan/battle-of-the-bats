@@ -96,6 +96,8 @@ type AuthOrgRow = {
   club_book_sharing_enabled?: boolean | null;
   /** When birthdays count from (mig 349); the select is `*`, so it is here once the column exists. */
   birthday_cutoffs?: unknown;
+  /** When an owner or admin checked the club's age list (mig 596, Team Structure Stage 1); the select is `*`. */
+  age_groups_checked_at?: string | null;
   /** Who the club lists as a coach (mig 352); the select is `*`. */
   coach_names_policy?: unknown;
   tournament_look_policy?: unknown;
@@ -293,6 +295,9 @@ export async function getAuthContext(options: AuthContextOptions = {}): Promise<
     clubBookSharingEnabled: orgRow.club_book_sharing_enabled === true,
     // When birthdays count from (mig 349) — read through cutoffFor(); absent = January 1.
     birthdayCutoffs: storedCutoffs(orgRow.birthday_cutoffs),
+    // The club checked its age list (mig 596). Copied here by hand like every field: without it every admin and coach
+    // route reads the club as unchecked (Team Structure Stage 1 review, 2026-12-04).
+    ageGroupsCheckedAt: orgRow.age_groups_checked_at ?? null,
     // Who the club lists as a coach (mig 352) — fails closed to 'coaches_choose' if the column is unreadable.
     coachNamesPolicy: sanitizeCoachNamesPolicy(orgRow.coach_names_policy),
     tournamentLookPolicy: sanitizeTournamentLookPolicy(orgRow.tournament_look_policy),

@@ -62,10 +62,10 @@ function AppliesToSelect({ value, teams, onChange, disabled }: {
   const offered = teams.filter(t => !t.isArchived || t.id === value);
   const groups = new Map<string, PickerTeam[]>();
   for (const t of [...offered].sort((a, b) => a.name.localeCompare(b.name))) {
-    const key = t.groupName ?? 'Ungrouped';
+    const key = t.groupName ?? 'No level';
     groups.set(key, [...(groups.get(key) ?? []), t]);
   }
-  const grouped = groups.size > 1 || (groups.size === 1 && !groups.has('Ungrouped'));
+  const grouped = groups.size > 1 || (groups.size === 1 && !groups.has('No level'));
   return (
     <select className={ck.select} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
       <option value={EVERY_TEAM}>Every team</option>

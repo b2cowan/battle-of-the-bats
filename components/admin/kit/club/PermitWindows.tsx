@@ -626,15 +626,10 @@ function sharedLead(names: readonly string[]): string {
   return n > 0 ? first.slice(0, n).join(' ') : '';
 }
 
-/** Youngest age group first ("U11" before "U13"), then by name; a name with no age group goes after them, by name. */
-function sortByAge(names: readonly string[]): string[] {
-  const age = (n: string) => Number(/\bU(\d+)\b/i.exec(n)?.[1] ?? Infinity);
-  return [...names].sort((a, b) => (age(a) - age(b) || 0) || a.localeCompare(b, undefined, { numeric: true }));
-}
-
-/** A use row: the place and its figure on one line, then who booked it as tags on a line of their own. */
-function UseRow({ title, who: booked, note, figure }: { title: ReactNode; who: readonly string[]; note?: string; figure: ReactNode }) {
-  const who = sortByAge(booked);
+/** A use row: the place and its figure on one line, then who booked it as tags on a line of their own. The server orders
+ *  who booked it — the youngest rep team first by its birth years, the rest after by name (lib/permit-server.ts
+ *  `whoByAge`); nothing here reads an age out of a name (Team Structure AD-3). */
+function UseRow({ title, who, note, figure }: { title: ReactNode; who: readonly string[]; note?: string; figure: ReactNode }) {
   const lead = sharedLead(who);
   const tags = who.map(n => (lead ? n.slice(lead.length + 1) : n));
   return (

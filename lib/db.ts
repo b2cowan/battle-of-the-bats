@@ -1798,6 +1798,8 @@ function mapOrg(r: any): Organization {
     clubBookSharingEnabled: r.club_book_sharing_enabled === true,
     // When birthdays count from (mig 349). An absent column reads as '{}' — every sport on January 1.
     birthdayCutoffs: storedCutoffs(r.birthday_cutoffs),
+    // The club checked its age list (mig 596). An absent column reads as not checked: nothing changes until it is.
+    ageGroupsCheckedAt: r.age_groups_checked_at ?? null,
     // Who the club lists as a coach (mig 352). An absent column reads as the default — each coach decides.
     coachNamesPolicy: sanitizeCoachNamesPolicy(r.coach_names_policy),
     tournamentLookPolicy: sanitizeTournamentLookPolicy(r.tournament_look_policy),
@@ -3070,6 +3072,7 @@ function mapRepTeam(r: any): RepTeam {
     division: r.division ?? null,
     groupId: r.group_id ?? null,
     groupName: r.rep_team_groups?.name ?? null,
+    labelId: r.label_id ?? null,
     description: r.description ?? null,
     color: r.color ?? null,
     isArchived: r.is_archived,
@@ -3161,10 +3164,17 @@ export async function createRepTeamGroup(
   return mapRepTeamGroup(data);
 }
 
+/**
+ * ⚠ SCOPED TO THE CLUB (Team Structure ask w, owner 2026-12-04). Both took only the group's id and wrote through
+ * `supabaseAdmin`, so an owner or admin of one club could rename (or delete, when empty) another club's group by its id.
+ * A group that is not `orgId`'s is now not found: null from the update, `GROUP_NOT_FOUND` from the delete — checked before
+ * the team count, so another club's count is never read either.
+ */
 export async function updateRepTeamGroup(
+  orgId: string,
   id: string,
   fields: { name?: string; displayOrder?: number },
-): Promise<RepTeamGroup> {
+): Promise<RepTeamGroup | null> {
   const patch: Record<string, unknown> = {};
   if (fields.name !== undefined) patch.name = fields.name.trim();
   if (fields.displayOrder !== undefined) patch.display_order = fields.displayOrder;
@@ -3172,13 +3182,18 @@ export async function updateRepTeamGroup(
     .from('rep_team_groups')
     .update(patch)
     .eq('id', id)
+    .eq('org_id', orgId)
     .select()
-    .single();
+    .maybeSingle();
   if (error) throw error;
-  return mapRepTeamGroup(data);
+  return data ? mapRepTeamGroup(data) : null;
 }
 
-export async function deleteRepTeamGroup(id: string): Promise<void> {
+export async function deleteRepTeamGroup(orgId: string, id: string): Promise<void> {
+  const { data: own, error: ownError } = await supabaseAdmin
+    .from('rep_team_groups').select('id').eq('id', id).eq('org_id', orgId).maybeSingle();
+  if (ownError) throw ownError;
+  if (!own) throw Object.assign(new Error('Group not found'), { code: 'GROUP_NOT_FOUND' });
   // Block deletion if any teams are still assigned to this group
   const { count } = await supabaseAdmin
     .from('rep_teams')
@@ -3187,7 +3202,7 @@ export async function deleteRepTeamGroup(id: string): Promise<void> {
   if ((count ?? 0) > 0) {
     throw Object.assign(new Error('Cannot delete a group that has teams assigned to it'), { code: 'GROUP_HAS_TEAMS' });
   }
-  const { error } = await supabaseAdmin.from('rep_team_groups').delete().eq('id', id);
+  const { error } = await supabaseAdmin.from('rep_team_groups').delete().eq('id', id).eq('org_id', orgId);
   if (error) throw error;
 }
 
@@ -3269,6 +3284,8 @@ export async function createRepTeam(orgId: string, fields: {
   description?: string | null;
   color?: string | null;
   groupId?: string | null;
+  /** The club's label (the caller has checked it is one of the org's; trigger rep_teams_same_club backs it). */
+  labelId?: string | null;
 }): Promise<RepTeam> {
   const { data, error } = await supabaseAdmin
     .from('rep_teams')
@@ -3281,6 +3298,7 @@ export async function createRepTeam(orgId: string, fields: {
       description: fields.description ?? null,
       color: fields.color ?? null,
       group_id: fields.groupId ?? null,
+      label_id: fields.labelId ?? null,
     })
     .select('*, rep_team_groups(name)')
     .single();
@@ -3307,6 +3325,8 @@ export async function updateRepTeam(teamId: string, fields: {
   isArchived?: boolean;
   /** The team's group (the caller has checked it is one of the org's), or null for Ungrouped. */
   groupId?: string | null;
+  /** The team's label (the caller has checked it is one of the org's), or null for none. */
+  labelId?: string | null;
   /** Minutes from `ARRIVAL_PRESET_MINUTES` or null; the CHECK on the column refuses anything else. */
   arrivalBeforeGameMin?: number | null;
   arrivalBeforePracticeMin?: number | null;
@@ -3321,6 +3341,7 @@ export async function updateRepTeam(teamId: string, fields: {
   if (fields.color !== undefined) patch.color = fields.color;
   if (fields.isArchived !== undefined) patch.is_archived = fields.isArchived;
   if (fields.groupId !== undefined) patch.group_id = fields.groupId;
+  if (fields.labelId !== undefined) patch.label_id = fields.labelId;
   const { data, error } = await supabaseAdmin
     .from('rep_teams')
     .update(patch)
@@ -3472,6 +3493,8 @@ export async function createRepProgramYear(teamId: string, orgId: string, fields
   tryoutDescription?: string | null;
   /** Absent = the column default ('draft'). The club's first-season door passes 'active' (Stage 2). */
   status?: RepProgramYearStatus;
+  /** The season's birth years (Team Structure Stage 1: Add team gives them with the first season). Checked by the caller. */
+  bornYears?: { from: number | null; to: number | null };
 }): Promise<RepProgramYear> {
   const { data, error } = await supabaseAdmin
     .from('rep_program_years')
@@ -3483,6 +3506,7 @@ export async function createRepProgramYear(teamId: string, orgId: string, fields
       ...(fields.status ? { status: fields.status } : {}),
       tryout_open: fields.tryoutOpen ?? false,
       tryout_description: fields.tryoutDescription ?? null,
+      ...(fields.bornYears ? { born_from_year: fields.bornYears.from, born_to_year: fields.bornYears.to } : {}),
     })
     .select()
     .single();

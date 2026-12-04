@@ -12,12 +12,12 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'What the club runs, and what the coach runs',
       summary: 'The club owns each team, its seasons and its coaches; the team’s coaches run it day-to-day in their portal.',
       keywords: ['franchise model', 'what the club sees', 'club owns', 'coach runs', 'rep team', 'oversight', 'attendance', 'lineups', 'what can the club see', 'team cash on hand', 'shared payees', 'what the club reads'],
-      searchText: 'franchise model what the club sees yours to run the coach’s and you can read it the coach’s alone club owns team name division colour group seasons coaches tryout sign-ups documents allocations payment requests roster schedule results attendance lineups awards development opponents scouting practice plans cannot see attendance cash on hand one figure other spending rest of its books payees you share what it recorded paying what each family owes and has paid on families the club reads the team cash',
+      searchText: 'franchise model what the club sees yours to run the coach’s and you can read it the coach’s alone club owns team name level label age group colour seasons coaches tryout sign-ups documents allocations payment requests roster schedule results attendance lineups awards development opponents scouting practice plans cannot see attendance cash on hand one figure other spending rest of its books payees you share what it recorded paying what each family owes and has paid on families the club reads the team cash',
       content: (
         <>
           <p>Every team page has a <strong>What the club sees</strong> panel that says this in three columns:</p>
           <ul>
-            <li><strong>Yours to run</strong> — the team&apos;s name, division, colour and group; its seasons (start, close, reopen); its coaches; tryout sign-ups; the documents families sign; allocations and payment-request decisions.</li>
+            <li><strong>Yours to run</strong> — the team&apos;s name, level, label and colour (its age group is read from its birth years); its seasons (start, close, reopen); its coaches; tryout sign-ups; the documents families sign; allocations and payment-request decisions.</li>
             <li><strong>The coach&apos;s, and you can read it</strong> — the roster, the schedule and results, payment requests, and a closed season&apos;s record, roster and staff. Three money lines sit here too: the team&apos;s cash on hand (one figure; never its other spending or the rest of its books), what it recorded paying the payees you share, and what each family owes and has paid (on Families). The team&apos;s coaches are told the club sees these.</li>
             <li><strong>The coach&apos;s alone</strong> — attendance, lineups, awards, player development, opponents and scouting, and practice plans.</li>
           </ul>
@@ -78,11 +78,11 @@ const repTeamsHelp: HelpPageContent = {
       group: 'Getting started',
       heading: 'Reading the Teams board',
       summary: 'One row per team: its season and record, head coach, roster, next event and documents — and what only the club can fix, in red.',
-      keywords: ['teams board', 'health board', 'no head coach', 'no players', 'invited', 'documents column', 'next event', 'team list', 'outstanding column', 'what a team owes', 'includes from an earlier year'],
-      searchText: 'rep teams board health board one row per team season live closed record head coach no head coach invited roster no players next event documents signed of players band rows groups ungrouped archived filter phone cards open a team click row outstanding column what the team owes the club overdue accounting access',
+      keywords: ['teams board', 'levels', 'age group', 'age not set', 'check your age groups', 'all levels', 'no level', 'health board', 'no head coach', 'no players', 'invited', 'documents column', 'next event', 'team list', 'outstanding column', 'what a team owes', 'includes from an earlier year'],
+      searchText: 'rep teams board levels bands all levels no level age group under the team name age not set band birth years no birth years for the season older than U19 check your age groups your age groups are ready to check teams in levels count health board one row per team season live closed record head coach no head coach invited roster no players next event documents signed of players band rows groups ungrouped archived filter phone cards open a team click row outstanding column what the team owes the club overdue accounting access',
       content: (
         <>
-          <p><strong>Rep teams</strong> lists every team, grouped by team group, one row each:</p>
+          <p><strong>Rep teams</strong> lists every team, one row each, in a band for each of your <strong>levels</strong> (see <a href="#team-groups">Levels, age groups and labels</a>). The line above the list counts them, like &ldquo;12 teams in 3 levels&rdquo;:</p>
           <ul>
             <li><strong>Season</strong> — Live (a season is running) or Closed, with the record (12-8-1) under it.</li>
             <li><strong>Head coach</strong> — who is in place. A red <strong>No head coach</strong> means nobody is; an amber <strong>Invited</strong> means an invitation is waiting for an answer.</li>
@@ -91,7 +91,8 @@ const repTeamsHelp: HelpPageContent = {
             <li><strong>Documents</strong> — how many players on the live season have every form the team asks for on file. Waivers and the code of conduct are signed again each season, so a new season starts with those showing as needing a signature; a form set to <strong>Good until replaced</strong> (a medical consent, by default) stays on file from an earlier season on the same team.</li>
             <li><strong>Outstanding</strong> — what the team owes the club, with any late amount in red under it. It counts every year’s bills, and adds <em>includes $600.00 from 2025–26</em> when some of it is from an earlier fiscal year (nothing is shown when none is). It shows on a computer, and only for someone who can open Accounting.</li>
           </ul>
-          <p>Click anywhere on a team&apos;s row to open its page. Use the filter to see one group, <strong>Ungrouped</strong>, or <strong>Archived</strong> teams.</p>
+          <p>Click anywhere on a team&apos;s row to open its page. Use the filter to see one level (<strong>All levels</strong> is the default), <strong>No level</strong>, or <strong>Archived</strong> teams.</p>
+          <p>Once your age groups are checked, the line under each team&apos;s name shows its age group, such as U11, read from its birth years. A team whose age group can&apos;t be read lists in an <strong>Age not set</strong> band at the end of its level, with the reason in amber (see <a href="#faq-age-not-set">Why is my team under Age not set?</a>).</p>
         </>
       ),
     },
@@ -101,7 +102,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'A team’s page',
       summary: 'A team’s first tab: its record and doors, its coaches, what the club sees, its details and its seasons.',
       keywords: ['team page', 'team details', 'what the club sees', 'with the club', 'record card', 'archive team', 'bring back', 'birth years', 'close the season', 'start next season', 'reopen', 'seasons list'],
-      searchText: 'a team’s page team page tab record card roster next event tryouts door cards coaches what the club sees with the club the team’s money its account in accounting reopen team details name group division colour sport description birth years saves as you go archive team bring back seasons list closed season opens its record live season close the season start next season owner admin no live season',
+      searchText: 'a team’s page team page tab record card roster next event tryouts door cards coaches what the club sees with the club the team’s money its account in accounting reopen team details name level label age group that’s U11 colour sport description birth years saves as you go archive team bring back seasons list closed season opens its record live season close the season start next season owner admin no live season',
       content: (
         <>
           <p>Open a team from <strong>Rep teams</strong> and its first tab, <strong>Team page</strong>, reads top to bottom:</p>
@@ -110,7 +111,7 @@ const repTeamsHelp: HelpPageContent = {
             <li><strong>Coaches</strong> &mdash; who coaches the team; a row opens the person on the Coaches tab.</li>
             <li><strong>What the club sees</strong> &mdash; what the club reads from the coach&apos;s team, and what stays the coach&apos;s.</li>
             <li><strong>With the club</strong> (for someone who can open Accounting) &mdash; the team&apos;s money with the club, opening its account in Accounting.</li>
-            <li><strong>Team details</strong> &mdash; name, group, division, colour, sport, description and birth years. Each change saves as you go. <strong>Archive team</strong> is here; an archived team shows <strong>Bring back</strong>.</li>
+            <li><strong>Team details</strong> &mdash; name, level, label, colour, sport, description and birth years. Under the birth years it says which age group they make, like <strong>That&rsquo;s U11.</strong>, once your age groups are checked (or why they make none). Each change saves as you go. <strong>Archive team</strong> is here; an archived team shows <strong>Bring back</strong>.</li>
             <li><strong>Seasons</strong> &mdash; every season of the team. A closed one opens its record.</li>
           </ul>
           <p>While a season runs, the owner and the club&apos;s admins see <strong>Close the season</strong> and <strong>Start next season</strong> at the top right. With none running, the last season&apos;s card holds <strong>Start next season</strong> and a link to reopen it (see <a href="#recipe-seasons">How to start the next season</a>).</p>
@@ -136,19 +137,38 @@ const repTeamsHelp: HelpPageContent = {
       group: 'How-to recipes',
       heading: 'How to add a team and start its first season',
       summary: 'Add the team once, start its first season, then invite its head coach.',
-      keywords: ['create rep team', 'add team', 'first season', 'program year', 'season', 'team setup', 'team details', 'archive team', 'bring back', 'birth years', 'birth year', 'born', 'age group', 'age', 'who can play', 'cut-off', 'birthday'],
-      searchText: 'create rep team add team first season start the first season program year season name year public address slug sport division colour group description team details autosave saved archive team bring back team places plan limit birth years for the season born year boxes empty box no limit on that side families see born 2012–2013 born 2012 or later born 2008 or earlier birthdays count from change in settings use a four-digit year a birth year can’t be after put the earlier year first families see no birth years yet age birth year range',
+      keywords: ['create rep team', 'add team', 'first season', 'program year', 'season', 'team setup', 'team details', 'archive team', 'bring back', 'birth years', 'birth year', 'born', 'age group', 'age', 'who can play', 'cut-off', 'birthday', 'level', 'label', 'purple', 'white'],
+      searchText: 'create rep team add team level label purple white first season year birth years that’s U13 team added with its season added but its season didn’t start already has a purple team start the first season program year season name year public address slug sport colour description team details autosave saved archive team bring back team places plan limit birth years for the season born year boxes empty box no limit on that side families see born 2012–2013 born 2012 or later born 2008 or earlier birthdays count from change in settings use a four-digit year a birth year can’t be after put the earlier year first families see no birth years yet age birth year range',
       content: (
-        <>
-          <ol>
-            <li>Go to <strong>Rep teams</strong> and press <strong>Add team</strong>. Enter the name, public address, sport, division, group, colour and an optional description, then <strong>Add team</strong>. At your plan&apos;s team limit you&apos;re offered the larger plan, or you can archive a team you no longer run.</li>
-            <li>Open the team. With no season yet, press <strong>Start the first season</strong> and give it a name and a year.</li>
-            <li>Invite the team&apos;s head coach from <strong>Coaches</strong> (see How to invite a coach).</li>
-          </ol>
-          <p>Change a team&apos;s name, group, division, colour, sport or description in <strong>Team details</strong> on its page — it saves as you type. The division is what coaches see in their Team settings; only the club changes it. <strong>Archive team</strong> sits there too: it hides the team from your lists and frees its place on your plan, keeps its seasons and history, and <strong>Bring back</strong> undoes it.</p>
-          <p>Next to Division, <strong>Birth years for the season</strong> has two year boxes: the earliest and the latest birth year that can play. Families read it on your public site as <strong>Born 2012&ndash;2013</strong>. An empty box means no limit on that side (<strong>Born 2012 or later</strong>, <strong>Born 2008 or earlier</strong>), and with both empty families see no birth years. A year that isn&apos;t four digits, is in the future or is the wrong way round is held with the reason under the boxes until you fix it. The years belong to the live season, and <strong>Start next season</strong> moves them one year later when the team is a new group of players (and says so on the team page), and leaves them alone when the same players are moving up. Below the boxes, a line says when your sport&apos;s birthdays count from; the owner can <strong>Change in Settings</strong> (see <em>Settings and your web address</em>).</p>
-        </>
+        <p>Add the team once, start its first season, then invite its head coach. Everything about the team itself, including its birth years, is changed on its own page.</p>
       ),
+      subtopics: [
+        {
+          id: 'recipe-create-team-add',
+          title: 'Add a team and start its first season',
+          content: (
+            <ol>
+                <li>Go to <strong>Rep teams</strong> and press <strong>Add team</strong>. Enter the name, public address, sport and colour. Pick its <strong>Level</strong> (the box is missing when your club has one level or none) and, if you use them, a <strong>Label</strong> such as Purple or White. At your plan&apos;s team limit you&apos;re offered the larger plan, or you can archive a team you no longer run.</li>
+                <li>To start its first season now, fill in <strong>First season</strong> (the year) and the team&apos;s <strong>Birth years</strong>; it says which age group they make, like <strong>That&rsquo;s U13.</strong> This is the same season <strong>Start the first season</strong> makes. Then press <strong>Add team</strong>. Leave the birth years empty and the team is added with no season: open it later and press <strong>Start the first season</strong> to give it a name and a year.</li>
+                <li>Invite the team&apos;s head coach from <strong>Coaches</strong> (see How to invite a coach).</li>
+              </ol>
+          ),
+        },
+        {
+          id: 'recipe-create-team-details',
+          title: 'Change a team’s details, or archive it',
+          content: (
+            <p>Change a team&apos;s name, level, label, colour, sport or description in <strong>Team details</strong> on its page — it saves as you type. Description lives only there, not in Add team. A label another team in the same level and age group already uses is refused by name, like &ldquo;U13 Rep already has a Purple team&rdquo;. A coach sees the team&apos;s age group, read-only, in their Team settings; only the club changes the birth years it comes from. <strong>Archive team</strong> sits there too: it hides the team from your lists and frees its place on your plan, keeps its seasons and history, and <strong>Bring back</strong> undoes it.</p>
+          ),
+        },
+        {
+          id: 'recipe-create-team-birth-years',
+          title: 'Birth years for the season',
+          content: (
+            <p>In Team details, <strong>Birth years for the season</strong> has two year boxes: the earliest and the latest birth year that can play. Families read it on your public site as <strong>Born 2012&ndash;2013</strong>. An empty box means no limit on that side (<strong>Born 2012 or later</strong>, <strong>Born 2008 or earlier</strong>), and with both empty families see no birth years. A year that isn&apos;t four digits, is in the future or is the wrong way round is held with the reason under the boxes until you fix it. The years belong to the live season, and <strong>Start next season</strong> moves them one year later when the team is a new group of players (and says so on the team page), and leaves them alone when the same players are moving up. Below the boxes, a line says when your sport&apos;s birthdays count from; the owner can <strong>Change in Settings</strong> (see <em>Settings and your web address</em>).</p>
+          ),
+        },
+      ],
       faqs: [
         {
           id: 'faq-rep-team-vs-program-year',
@@ -167,18 +187,18 @@ const repTeamsHelp: HelpPageContent = {
       group: 'How-to recipes',
       heading: 'How to start the next season, close one, or reopen it',
       summary: 'Start next season asks what the team is doing — the same players moving up, or a new group — and carries the team forward; Close the season ends it for a team that isn’t coming back; Reopen undoes a close.',
-      keywords: ['start next season', 'close the season', 'reopen', 'season end', 'rollover', 'what carries over', 'unsettled money', 'two seasons open', 'birth years move', 'birth year'],
-      searchText: 'start next season close the season reopen closed this by mistake season end rollover roll forward what carries over roster budget plan fee plan opening balance returning players history staff stays schedule tryouts documents start fresh unsettled money families owe dues money waiting to go back warns never blocks coaches are told notification two seasons open birth years moved one year later when the season started new group of players same players moving up an age group what is the team doing next season choose what the team is doing tick list players coming all none inactive call-ups not listed bring last season’s players anyway division moves up 11U to 12U birth years stay who stayed on last season born',
+      keywords: ['start next season', 'close the season', 'reopen', 'season end', 'rollover', 'what carries over', 'unsettled money', 'two seasons open', 'birth years move', 'birth year', 'age group', 'plays U13', 'label', 'rename a team'],
+      searchText: 'start next season close the season reopen closed this by mistake season end rollover roll forward what carries over roster budget plan fee plan opening balance returning players history staff stays schedule tryouts documents start fresh unsettled money families owe dues money waiting to go back warns never blocks coaches are told notification two seasons open birth years moved one year later when the season started new group of players same players moving up an age group what is the team doing next season choose what the team is doing tick list players coming all none inactive call-ups not listed bring last season’s players anyway plays U13 in 2028 age group moves up label suggested team name stays rename it on the team page birth years stay who stayed on last season born',
       content: (
         <>
           <p>A club team&apos;s seasons are the club&apos;s to change. The team page carries the doors, and the team&apos;s coaches are told each time.</p>
           <ul>
             <li><strong>Start next season</strong> closes the current season and starts the next one. It asks what the team is doing, with nothing chosen until you answer:
               <ul>
-                <li><strong>The same players, moving up an age group.</strong> You tick which of last season&apos;s players come (the active ones start ticked, inactive players sit at the bottom unticked, and call-ups aren&apos;t listed). If the team&apos;s division starts with an age, the Division box moves it up (11U AAA becomes 12U AAA) — edit it if your league names it differently. The team&apos;s name and web address don&apos;t change, and the <strong>birth years</strong> stay as they are.</li>
-                <li><strong>A new group of players, same age group.</strong> Nobody comes unless you tick <strong>Bring last season&apos;s players anyway</strong>, which brings the active players. The division stays, and the team&apos;s <strong>birth years</strong> move one year later, with a note on the team page you can undo by editing the years.</li>
+                <li><strong>The same players, moving up an age group.</strong> You tick which of last season&apos;s players come (the active ones start ticked, inactive players sit at the bottom unticked, and call-ups aren&apos;t listed). The <strong>birth years</strong> stay as they are, so the team&apos;s age group moves up on its own. The window says where it lands, like <strong>Plays U13 in 2028.</strong></li>
+                <li><strong>A new group of players, same age group.</strong> Nobody comes unless you tick <strong>Bring last season&apos;s players anyway</strong>, which brings the active players. The team&apos;s <strong>birth years</strong> move one year later, so it stays in the same age group (the window says so, like <strong>Plays U13 in 2028.</strong>), with a note on the team page you can undo by editing the years.</li>
               </ul>
-              Either way the budget and the fee plan (both optional), the opening balance and each returning player&apos;s history come along, and the coaching staff stays. The schedule, tryouts and player documents start fresh. When it&apos;s done, the window names anyone who stayed on last season.</li>
+              Either way the window suggests the team&apos;s <strong>label</strong> (if your club uses them) and shows its name read-only; to rename it, use <strong>Rename it on the team page</strong>. The budget and the fee plan (both optional), the opening balance and each returning player&apos;s history come along, and the coaching staff stays. The schedule, tryouts and player documents start fresh. When it&apos;s done, the window names anyone who stayed on last season.</li>
             <li><strong>Close the season</strong> ends it and starts nothing — for a team that isn&apos;t coming back. Nothing is deleted; the season becomes a record.</li>
             <li><strong>Reopen</strong> — on a closed team&apos;s page, &ldquo;Closed this by mistake?&rdquo; brings the season back. It&apos;s offered only while no season is live.</li>
           </ul>
@@ -428,15 +448,70 @@ const repTeamsHelp: HelpPageContent = {
     {
       id: 'team-groups',
       group: 'Org-level tools',
-      heading: 'Organizing teams into groups',
-      summary: 'Group teams by competitive tier (e.g. AA, A, Select) to filter and organize the list.',
-      keywords: ['team groups', 'groups', 'competitive tier', 'filter teams', 'ungrouped'],
-      searchText: 'team groups competitive tier AA A select boys girls filter organize teams create rename delete group assign team to group change a team group team details ungrouped archived teams without a group no group all groups band rows cannot delete group with teams',
+      heading: 'Levels, age groups and labels',
+      summary: 'Sort teams into the club’s levels (AA, A, Select), its age groups (U11, U13) and labels (Purple, White) from one window, Levels and age groups.',
+      keywords: ['levels', 'level', 'age groups', 'age group', 'labels', 'label', 'team groups', 'groups', 'competitive tier', 'filter teams', 'no level', 'all levels', 'age not set', 'check your age groups', 'purple', 'white', 'birth years', 'reorder levels'],
+      searchText: 'levels and age groups button rep teams board window team groups renamed levels competitive tier AA A select boys girls filter organize teams add a level rename level delete level a level with teams cannot be deleted move its teams first drag to reorder grip phone hold to drag move up move down age list age groups by ages U11 ages 10 and 11 birth years for the season no grip rename re-age cannot delete age group a team falls in labels purple white club order inside an age group same level and age group already has a purple team refused your age groups are ready to check check your age groups proposed list two-year age groups named by the older age one-year age groups instead two-year one-year an empty list looks right use it change the list use this list not checked yet until checked lists keep today’s order age not set band no birth years for the season born 2006 older than U19 owner admin only no level all levels',
       content: (
-        <>
-          <p>If you run many teams, use team groups to organize them by tier or category (for example Boys and Girls, or AA and A). On Rep teams, <strong>Team groups</strong> adds, renames and deletes groups; the board shows each group as its own band, and the filter shows one group, <strong>Ungrouped</strong>, or <strong>Archived</strong> teams. Pick a new team&apos;s group when you add it, or change a team&apos;s group in <strong>Team details</strong> on its page. A group that still holds a team can&apos;t be deleted — move its teams first.</p>
-        </>
+        <p>The <strong>Levels and age groups</strong> button on Rep teams opens one window for how your club sorts its teams: <strong>levels</strong> (like AA and A), <strong>age groups</strong> (like U11) and <strong>labels</strong> (like Purple and White). It replaces the old Team groups panel; the levels are the same groups you had, renamed.</p>
       ),
+      subtopics: [
+        {
+          id: 'team-groups-levels',
+          title: 'Levels',
+          content: (
+            <>
+              <p>Your <strong>levels</strong> are the bands on the board, in the order the window lists them. Every team list follows it. A member limited to a level sees only its teams.</p>
+              <ul>
+                <li><strong>Reorder.</strong> Drag a level by its grip at a computer. On a phone, hold to drag, or tap for <strong>Move up</strong> and <strong>Move down</strong>.</li>
+                <li><strong>Add or change.</strong> <strong>Add a level</strong>, or open a row to rename it. The small form saves as you type.</li>
+                <li><strong>Delete.</strong> A level with teams can&rsquo;t be deleted; it can be renamed. Move its teams to another level first.</li>
+              </ul>
+              <p>Pick a team&apos;s level when you add it, or change it in <strong>Team details</strong> on its page. The board filter shows one level, <strong>All levels</strong> or <strong>No level</strong>.</p>
+            </>
+          ),
+        },
+        {
+          id: 'team-groups-age-groups',
+          title: 'Age groups and checking the list',
+          content: (
+            <>
+              <p>Your <strong>age groups</strong> are listed in age order, each by the ages it holds (U11 is ages 10 and 11) with its birth years for the season. There is no grip: the order follows the ages. A team&rsquo;s age group is never typed in; it is read from the team&rsquo;s birth years.</p>
+              <ol>
+                <li>An owner or admin of a club whose list isn&rsquo;t checked yet sees <strong>Your age groups are ready to check.</strong> on Rep teams. Press <strong>Check your age groups</strong>.</li>
+                <li>The window proposes a list from your teams&rsquo; birth years: two-year age groups, each named by the older age. <strong>One-year age groups instead</strong> switches it. With no birth years anywhere, pick <strong>Two-year age groups</strong>, <strong>One-year age groups</strong> or <strong>An empty list</strong> to start from.</li>
+                <li>Press <strong>Looks right</strong> (or <strong>Use it</strong>) to save it. Press <strong>Change the list</strong> to edit it in <strong>Levels and age groups</strong> first, then <strong>Use this list</strong>.</li>
+              </ol>
+              <p>The &times; leaves the list unchecked. Until it is checked, every team list keeps today&rsquo;s order. An age group a team falls in can be renamed or given new ages, not deleted.</p>
+            </>
+          ),
+        },
+        {
+          id: 'team-groups-labels',
+          title: 'Labels',
+          content: (
+            <>
+              <p><strong>Labels</strong>, such as Purple and White, tell apart several teams in the same level and age group. Add them in the window; they list in your order, and inside an age group teams list in label order.</p>
+              <p>A label is optional, and you pick it in <strong>Team details</strong> (<strong>None</strong> is first). A label in use can be renamed but not deleted: take it off its teams first. Two teams in the same level and age group can&rsquo;t share one.</p>
+            </>
+          ),
+        },
+      ],
+      faqs: [
+        {
+          id: 'faq-age-not-set',
+          question: 'Why is my team under Age not set?',
+          answerText: 'Once your age groups are checked, a team is placed by its birth years for the season. A team that can’t be placed lists in an Age not set band at the end of its level, with the reason in amber under its name: No birth years for the 2027 season, or Born 2006, older than U19. Open the team and set its birth years in Team details, or open Levels and age groups and add or change an age group to hold them. It moves out of the band by itself. Until the club checks its age groups, no team is read this way.',
+          keywords: ['age not set', 'no age group', 'no birth years', 'older than', 'team in wrong band', 'age group missing', 'check your age groups'],
+          popular: true,
+          answer: (
+            <>
+              <p>Once your age groups are checked, a team is placed by its <strong>birth years for the season</strong>. A team that can&rsquo;t be placed lists in an <strong>Age not set</strong> band at the end of its level, with the reason in amber under its name, such as <em>No birth years for the 2027 season</em> or <em>Born 2006, older than U19</em>.</p>
+              <p>Open the team and set its birth years in <strong>Team details</strong>, or open <strong>Levels and age groups</strong> and add or change an age group to hold them. The team moves out of the band by itself. Until your club checks its age groups, no team is read this way.</p>
+            </>
+          ),
+        },
+      ],
     },
     {
       id: 'shared-library',

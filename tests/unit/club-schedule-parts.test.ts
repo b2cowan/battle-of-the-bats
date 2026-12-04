@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  ageOf, cutSlots, generateDrafts, heldSlots, makeDraft, planMove, seatCounts, shareTargets, slotKeyOf, slotWeight, teamSlotSize, teamTwice,
+  cutSlots, generateDrafts, heldSlots, makeDraft, planMove, seatCounts, shareTargets, slotKeyOf, slotWeight, teamSlotSize, teamTwice,
   type EngineInput, type EngineTeam, type PoolBooking, type ScheduleBlock, type Slot,
 } from '../../lib/club-schedule-engine.ts';
+import { fixtureAge } from './_schedule-fixture-age.ts';
 import { defaultSettings, type ScheduleSettings } from '../../lib/club-schedule-settings.ts';
 import { billShares, pricedMinutes } from '../../lib/club-schedule-bill.ts';
 import { partsOverlap } from '../../lib/field-parts.ts';
@@ -22,7 +23,7 @@ import { zonedWallClockToUtc } from '../../lib/timezone.ts';
 
 const DOME = 'v-dome', F1 = 'f-1', F2 = 'f-2';
 const VF = new Map([[DOME, [F1, F2]]]);
-const team = (id: string, name: string): EngineTeam => ({ id, name, groupId: null, age: ageOf(name) });
+const team = (id: string, name: string): EngineTeam => ({ id, name, groupId: null, age: fixtureAge(name) });
 const instant = (day: string, time: string) => Date.parse(zonedWallClockToUtc(day, time)!);
 
 /** 3 starts (9:00, 10:30, 12:00) × 10 Sundays, Jan 3 – Mar 7, 2027 — the drawing's dome. */

@@ -19,6 +19,8 @@ export default function TryoutRegisterView({
   org: { name: string };
   /** The club's public-site contact (resolvePublicTryout), never the org's phantom `contactEmail` (F09). */
   contactEmail: string | null;
+  /** `division` is the line under the title: the age group once the club has checked its list, else the typed division
+   *  (`publicTeamAgeLine`, Team Structure Stage 1) — decided on the server. */
   team: { name: string; division?: string | null };
   season: { id: string; name: string; year: number } | null;
   backHref: string;

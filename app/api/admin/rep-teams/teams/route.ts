@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { supabaseAdmin } from '@/lib/supabase-admin';
 import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
@@ -8,6 +9,12 @@ import { teamLimitRefusal } from '@/lib/team-cap';
 import { getOrgFamilyRollup, EMPTY_TEAM_FAMILY_ROLLUP } from '@/lib/family-access';
 import { DEFAULT_SPORT } from '@/lib/sports';
 import { loadClubBoard } from '@/lib/club-team-board';
+import { checkBornBody, type BornYears } from '@/lib/born-years';
+import { parseOptionalId } from '@/lib/team-age-group';
+import {
+  isAgeListChecked, readClubTeamAges, refuseLabel, type TeamAgeRow,
+} from '@/lib/team-age-group-server';
+import { startFirstSeason, firstSeasonName, type FirstSeasonResult } from '@/lib/rep-first-season';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
@@ -70,9 +77,20 @@ export const GET = withObservability(async (req: Request) => {
    * highest year whatever its state. `activeYear`, `rosterCount` and `pendingTryouts` keep their
    * names for today's cards and now answer from the board's one rules (live season first).
    */
-  const board = await loadClubBoard(ctx!.org.id, visible);
+  const checked = isAgeListChecked(ctx!.org);
+  const [board, ages] = await Promise.all([
+    loadClubBoard(ctx!.org.id, visible),
+    // Team Structure Stage 1: each team's age group, READ from its season's birth years — only once the club has checked
+    // its list (ruling r); before that the board is today's.
+    checked
+      ? readClubTeamAges(ctx!.org, { teamIds: visible.map(t => t.id), includeArchived: true })
+        // A failed age read costs the line under each name, never the board.
+        .catch(e => { console.error('[rep-teams GET] age read failed:', e); return new Map<string, TeamAgeRow>(); })
+      : Promise.resolve(new Map<string, TeamAgeRow>()),
+  ]);
   const summaries = visible.map(team => {
     const row = board.get(team.id)!;
+    const age = ages.get(team.id);
     // pdfLook can carry a base64 crest (~hundreds of KB per team) and nothing on the admin
     // list reads it — stripped so a many-team club's listing doesn't ship megabytes of images.
     const teamJson = { ...team, pdfLook: undefined };
@@ -85,10 +103,12 @@ export const GET = withObservability(async (req: Request) => {
       pendingTryouts: row.pendingTryouts,
       family: familyByTeam.get(team.id) ?? { repTeamId: team.id, ...EMPTY_TEAM_FAMILY_ROLLUP },
       board: row,
+      /** Null until the club checks its list. Otherwise the age group's name, or null with the reason ("Age not set"). */
+      age: age ? { group: age.age.group?.name ?? null, reason: age.age.group ? null : age.age.reason } : null,
     };
   });
 
-  return NextResponse.json({ teams: summaries });
+  return NextResponse.json({ teams: summaries, ageGroupsChecked: checked });
 }, { route: '/api/admin/rep-teams/teams' });
 
 export const POST = withObservability(async (req: Request) => {
@@ -124,27 +144,96 @@ export const POST = withObservability(async (req: Request) => {
     }
   }
 
+  // The group must be this club's own (Team Structure ask q, owner 2026-12-03). The PATCH on one team has always
+  // checked this; create didn't, so a crafted request could file a new team under another club's group.
+  const groupId = typeof body.groupId === 'string' && body.groupId ? body.groupId : null;
+  if (body.groupId && !groupId) {
+    return NextResponse.json({ error: 'Choose a level, or none.' }, { status: 400 });
+  }
+  if (groupId) {
+    const { data: group, error: groupError } = await supabaseAdmin
+      .from('rep_team_groups').select('id').eq('id', groupId).eq('org_id', ctx!.org.id).maybeSingle();
+    if (groupError) throw groupError;
+    if (!group) {
+      return NextResponse.json({ error: 'That level isn’t one of this club’s.', code: 'group_not_found' }, { status: 400 });
+    }
+  }
+
+  // The label (Team Structure Stage 1): an id, or none. The club's own and no clash: refuseLabel, below.
+  const labelPick = parseOptionalId(body, 'labelId');
+  if (!labelPick) return NextResponse.json({ error: 'Choose a label, or none.' }, { status: 400 });
+  const labelId = labelPick.given ? labelPick.id : null;
+
+  /**
+   * The first season (ruling 4 = A): with birth years, Add team starts the team's first season through the SAME path as
+   * "Start the first season" (lib/rep-first-season.ts). Left blank, the team is added with no season, as before.
+   */
+  const thisYear = new Date().getFullYear();
+  const fs = body.firstSeason && typeof body.firstSeason === 'object' ? body.firstSeason as Record<string, unknown> : null;
+  let firstSeason: { year: number; years: BornYears } | null = null;
+  if (fs && (fs.bornFrom != null && fs.bornFrom !== '' || fs.bornTo != null && fs.bornTo !== '')) {
+    const year = typeof fs.year === 'number' ? Math.floor(fs.year) : NaN;
+    if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+      return NextResponse.json({ error: 'Choose the year of the team’s first season.' }, { status: 400 });
+    }
+    const born = checkBornBody(fs.bornFrom, fs.bornTo, thisYear);
+    if (!born.ok) return NextResponse.json({ error: born.held }, { status: 400 });
+    firstSeason = { year, years: born.years };
+  }
+
+  // The label: the club's own, and — once the list is checked and the team has birth years — no other team of this level
+  // already carrying it in the same age group and season year (one rule for every door: lib/team-age-group-server.ts).
+  if (labelId) {
+    const refused = await refuseLabel(ctx!.org, {
+      labelId, groupId, sport, years: firstSeason?.years ?? null, seasonYear: firstSeason?.year ?? null,
+    });
+    if (refused) return NextResponse.json(refused.body, { status: refused.status });
+  }
+
+  let team: Awaited<ReturnType<typeof createRepTeam>>;
   try {
-    const team = await createRepTeam(ctx!.org.id, {
+    // ⚖ A club team's age is read from its birth years, never typed: no `division` is written (Team Structure Stage 1).
+    team = await createRepTeam(ctx!.org.id, {
       name,
       slug,
       sport,
-      division: body.division?.trim() || null,
+      division: null,
       description: body.description?.trim() || null,
       color: body.color?.trim() || null,
-      groupId: body.groupId || null,
+      groupId,
+      labelId,
     });
 
     // Club Repackaging (2026-06-22): the per-team "$19/team beyond 3" Stripe meter is
     // retired. A Club / Club · Association subscription includes its whole coaching staff
     // up to the plan's team cap — no per-team charge to sync. Capacity is enforced by the
     // teamLimit guard at create time (above), not billed per team.
-
-    return NextResponse.json({ team }, { status: 201 });
   } catch (e: any) {
     if (e?.code === '23505') {
       return NextResponse.json({ error: 'A team with that slug already exists for this org' }, { status: 409 });
     }
+    // The database's same-club guard (mig 596): a level or label deleted or moved since it was read.
+    if (e?.code === 'RT001' || e?.code === 'RT002') {
+      return NextResponse.json({ error: 'That level or label isn’t one of this club’s. Refresh and try again.' }, { status: 400 });
+    }
     throw e;
   }
+
+  if (!firstSeason) return NextResponse.json({ team, seasonStarted: false }, { status: 201 });
+
+  // ⚠ The team is kept whatever happens to its season: never delete a team the club just made. A failed season says so.
+  let started: FirstSeasonResult;
+  try {
+    started = await startFirstSeason({
+      org: ctx!.org, team, actorUserId: ctx!.user.id,
+      name: firstSeasonName(firstSeason.year), year: firstSeason.year, bornYears: firstSeason.years,
+    });
+  } catch (e) {
+    console.error('[rep-teams POST] the first season failed; the team is kept:', e);
+    started = { ok: false, status: 500, error: 'The season could not be started.' };
+  }
+  if (!started.ok) {
+    return NextResponse.json({ team, seasonStarted: false, seasonError: started.error }, { status: 201 });
+  }
+  return NextResponse.json({ team, seasonStarted: true, programYear: started.programYear }, { status: 201 });
 }, { route: '/api/admin/rep-teams/teams' });

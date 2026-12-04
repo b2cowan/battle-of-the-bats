@@ -4865,6 +4865,21 @@
     "indexdef": "CREATE INDEX push_subscriptions_user_idx ON public.push_subscriptions USING btree (user_id)"
   },
   {
+    "tablename": "rep_age_groups",
+    "indexname": "rep_age_groups_no_overlap",
+    "indexdef": "CREATE INDEX rep_age_groups_no_overlap ON public.rep_age_groups USING gist (org_id, int4range((youngest_age)::integer, (oldest_age)::integer, '[]'::text))"
+  },
+  {
+    "tablename": "rep_age_groups",
+    "indexname": "rep_age_groups_org_name_key",
+    "indexdef": "CREATE UNIQUE INDEX rep_age_groups_org_name_key ON public.rep_age_groups USING btree (org_id, lower(name))"
+  },
+  {
+    "tablename": "rep_age_groups",
+    "indexname": "rep_age_groups_pkey",
+    "indexdef": "CREATE UNIQUE INDEX rep_age_groups_pkey ON public.rep_age_groups USING btree (id)"
+  },
+  {
     "tablename": "rep_allocation_credit_parts",
     "indexname": "rep_allocation_credit_parts_installment_idx",
     "indexdef": "CREATE INDEX rep_allocation_credit_parts_installment_idx ON public.rep_allocation_credit_parts USING btree (installment_id)"
@@ -6355,6 +6370,16 @@
     "indexdef": "CREATE INDEX rep_team_import_events_program_year_id_idx ON public.rep_team_import_events USING btree (program_year_id)"
   },
   {
+    "tablename": "rep_team_labels",
+    "indexname": "rep_team_labels_org_name_key",
+    "indexdef": "CREATE UNIQUE INDEX rep_team_labels_org_name_key ON public.rep_team_labels USING btree (org_id, lower(name))"
+  },
+  {
+    "tablename": "rep_team_labels",
+    "indexname": "rep_team_labels_pkey",
+    "indexdef": "CREATE UNIQUE INDEX rep_team_labels_pkey ON public.rep_team_labels USING btree (id)"
+  },
+  {
     "tablename": "rep_team_lineup_entries",
     "indexname": "rep_team_lineup_entries_batting_order_idx",
     "indexdef": "CREATE UNIQUE INDEX rep_team_lineup_entries_batting_order_idx ON public.rep_team_lineup_entries USING btree (lineup_id, batting_order) WHERE (batting_order IS NOT NULL)"
@@ -6758,6 +6783,11 @@
     "tablename": "rep_team_tryout_contacts",
     "indexname": "rep_team_tryout_contacts_pkey",
     "indexdef": "CREATE UNIQUE INDEX rep_team_tryout_contacts_pkey ON public.rep_team_tryout_contacts USING btree (team_id)"
+  },
+  {
+    "tablename": "rep_teams",
+    "indexname": "idx_rep_teams_label_id",
+    "indexdef": "CREATE INDEX idx_rep_teams_label_id ON public.rep_teams USING btree (label_id) WHERE (label_id IS NOT NULL)"
   },
   {
     "tablename": "rep_teams",
