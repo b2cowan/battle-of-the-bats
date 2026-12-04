@@ -35,7 +35,7 @@ const DONE = () => new Response(null, { status: 204 });
 const SPONSOR_NOTE_MAX_BYTES = SPONSOR_NOTE_MAX_CHARS * 4;
 
 /** The public club page each surface is part of (lib/public-club-access.ts). */
-const CLUB_PAGE: Record<Exclude<SponsorCountSurface, 'tournament'>, PublicClubPage> = { home: 'home', about: 'about', division: 'league' };
+const CLUB_PAGE: Record<Exclude<SponsorCountSurface, 'tournament'>, PublicClubPage> = { home: 'home', about: 'about', division: 'league', event: 'events' };
 
 export const POST = withObservability(async (req: Request) => {
   try {

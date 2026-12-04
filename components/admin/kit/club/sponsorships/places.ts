@@ -3,7 +3,7 @@
  * (lib/club-sponsorships.ts: a finished tournament reads "Spring Classic 2025, finished", §7a ruling 7). Pure, and it
  * imports the library by relative path so the node test runner can load it (as `member-summary.ts` does).
  */
-import { tournamentDates, tournamentName, type SponsorPlaceKind } from '../../../../../lib/club-sponsorships';
+import { eventDates, eventName, tournamentDates, tournamentName, type SponsorPlaceKind } from '../../../../../lib/club-sponsorships';
 import type { PlaceTargets } from './api';
 
 export { placeName } from '../../../../../lib/club-sponsorships';
@@ -17,7 +17,7 @@ export function placeFromKey(key: string): { kind: SponsorPlaceKind; targetId: s
 }
 
 /**
- * The pick list: the club, then the live divisions, teams and tournaments (a finished season's stay only on a place that
+ * The pick list: the club, then the live divisions, teams, tournaments and events (a finished season's stay only on a place that
  * has one). Each is a NAME and a SUB-LINE — the portal's two-line dropdown (`SublinedChoice`) draws the name bold with the
  * season (and division) quiet beneath it, where a native select had to run them together in one string.
  */
@@ -31,5 +31,7 @@ export function placeOptions(t: PlaceTargets, keep: readonly string[] = []) {
     tournaments: ok('tournament', t.tournaments).map(x => ({
       key: `tournament:${x.id}`, name: tournamentName(x), sub: tournamentDates(x),
     })),
+    // Stage 5D (S13): a club event shown to everyone; its dates on the grey line, as a tournament's.
+    events: ok('event', t.events).map(x => ({ key: `event:${x.id}`, name: eventName(x), sub: eventDates(x) })),
   };
 }

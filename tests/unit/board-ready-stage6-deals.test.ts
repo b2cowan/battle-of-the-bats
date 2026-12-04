@@ -366,7 +366,7 @@ describe('the words (§9, round 2 ask 6)', () => {
 describe('the business’s page can only act on what it was shown (/review 2026-11-23)', () => {
   const route = readFileSync('app/api/public/sponsorship/[token]/route.ts', 'utf8');
   it('a submit re-checks that the place still exists, and that the price is the one the page showed', () => {
-    assert.match(route, /targetExists\(deal\.placeKind, deal\.targetId\)/);
+    assert.match(route, /targetExists\(org\.id, deal\.placeKind, deal\.targetId\)/);
     assert.match(route, /body\.expectedTotal/);
     assert.match(route, /code: 'terms_changed'/);
   });

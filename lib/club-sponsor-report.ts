@@ -122,7 +122,7 @@ const upBetween = (p: ReportPlace, from: string, to: string): boolean =>
 const placeSince = (p: Pick<ReportPlace, 'madeOn'>, beganOn: string): string => maxDay(p.madeOn, beganOn);
 
 /** The surfaces a page-count credits a place on — the sponsor's page lists pages, never places. */
-const SURFACE_ORDER: Record<SponsorCountSurface, number> = { home: 0, about: 1, division: 2, tournament: 3 };
+const SURFACE_ORDER: Record<SponsorCountSurface, number> = { home: 0, about: 1, division: 2, tournament: 3, event: 4 };
 
 /** A place's name for "Shows on" when its sponsor has no places left (all removed): from its counted pages. */
 function surfaceAsPlace(t: CountTotal, targets: PlaceTargets): string {
@@ -242,6 +242,10 @@ export function pageLabel(t: Pick<CountTotal, 'surface' | 'targetId'>, targets: 
   if (t.surface === 'division') {
     const d = targets.divisions.find(x => x.id === t.targetId);
     return d ? P.division(d.name) : P.divisionGone;
+  }
+  if (t.surface === 'event') {
+    const e = targets.events.find(y => y.id === t.targetId);
+    return e ? P.event(e.name) : P.eventGone;
   }
   const x = targets.tournaments.find(y => y.id === t.targetId);
   return x ? P.tournament(x.name) : P.tournamentGone;

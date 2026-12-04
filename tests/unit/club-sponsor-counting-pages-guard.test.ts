@@ -10,8 +10,8 @@ import { filesUnder, openingTags, parseProps, readCode, readSource } from './_so
  *
  *   · S3: the sponsor link is unchanged — same address, new tab, `rel`, the screen reader's "opens in a new tab"; the note
  *     never holds the visitor up (no preventDefault, nothing awaited, a failure swallowed).
- *   · Exactly four places send (home strip, About list, a division's line, a tournament's strip), each its own surface
- *     and target. No team page (S14), no event page (5D).
+ *   · Exactly five places send (home strip, About list, a division's line, a tournament's strip, an event's line), each its
+ *     own surface and target. No team page (S14). The event's line is 5D (S13), on a coming event only.
  *   · S4: the organizer's preview and the editor's home preview pass no `count`, so they send nothing; a browser that runs
  *     the club (marked by the admin layout; owner ruling 2026-12-03) sends nothing. No counting code reads a cookie.
  *   · "seen" is an IntersectionObserver: no timer and no scroll listener.
@@ -42,7 +42,7 @@ describe('the sponsor link is unchanged (S3)', () => {
   });
 });
 
-describe('exactly four places send, each its own page', () => {
+describe('exactly five places send, each its own page', () => {
   const pages = [...filesUnder('app', '.tsx'), ...filesUnder('components', '.tsx')];
   const counted: string[] = [];
   for (const f of pages) {
@@ -55,9 +55,10 @@ describe('exactly four places send, each its own page', () => {
       }
     }
   }
-  it('home, About, a division\'s line (schedule and standings) and a tournament\'s strip — nothing else', () => {
+  it('home, About, a division\'s line (schedule and standings), a tournament\'s strip and an event\'s line — nothing else', () => {
     assert.deepEqual(counted.sort(), [
       'app/[orgSlug]/about/page.tsx ClubSponsorList about',
+      'components/public/ClubEventPageView.tsx ClubSponsoredBy event',
       'app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx ClubSponsoredBy division',
       'app/[orgSlug]/league/[seasonSlug]/standings/page.tsx ClubSponsoredBy division',
       'app/[orgSlug]/page.tsx ClubSiteHome home',
@@ -70,10 +71,21 @@ describe('exactly four places send, each its own page', () => {
     assert.deepEqual(users, [SPONSORS]);
     assert.equal((readCode(SPONSORS).match(/<SponsorCountSender page=\{count\} \/>/g) ?? []).length, 3);
   });
-  it('no team page and no event page carries a sponsor', () => {
-    for (const f of [...filesUnder('app/[orgSlug]/teams', '.tsx'), ...filesUnder('app/[orgSlug]/events', '.tsx'), 'components/public/ClubEventPageView.tsx']) {
+  it('no team page carries a sponsor; an event\'s line is the event view\'s, on a coming event only (5D, S13)', () => {
+    for (const f of filesUnder('app/[orgSlug]/teams', '.tsx')) {
       assert.doesNotMatch(readCode(f), /ClubSponsor|SponsorCountSender/, f);
     }
+    // The event's route files never draw or count a sponsor themselves: they hand the view the sponsors they read.
+    for (const f of filesUnder('app/[orgSlug]/events', '.tsx')) {
+      assert.doesNotMatch(readCode(f), /ClubSponsor|SponsorCountSender/, f);
+    }
+    const view = readCode('components/public/ClubEventPageView.tsx');
+    assert.equal((view.match(/<ClubSponsoredBy/g) ?? []).length, 1, 'one line, drawn once');
+    assert.match(view, /state === 'coming' && sponsors\.length > 0/, 'a cancelled event shows none');
+    assert.match(view, /orgSlug \? \{ org: orgSlug, surface: 'event', target: e\.id \} : undefined/, 'with no club name (a preview) it counts nothing');
+    // The sign-up page carries none, and the ended page shows nothing of the event.
+    assert.doesNotMatch(readCode('app/[orgSlug]/events/[eventSlug]/sign-up/page.tsx'), /ClubSponsor|eventSponsorsFor/);
+    assert.doesNotMatch(view.slice(view.indexOf('export function ClubEventEndedView')), /ClubSponsor|sponsors/, 'the ended page names no sponsor');
   });
 });
 

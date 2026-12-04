@@ -26,7 +26,7 @@ import SublinedChoice from '@/components/coaches/SublinedChoice';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { useOrg } from '@/lib/org-context';
 import { barSentence, DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
-import { parsePrice, tournamentDates } from '@/lib/club-sponsorships';
+import { eventDates, parsePrice, tournamentDates } from '@/lib/club-sponsorships';
 import { gstHstRateOn } from '@/lib/gst-hst-rates';
 import { send, sponsorshipsApi } from './api';
 import { placeSubLine, takenWords, useDeals, type DealsRead, type OfferPrefill } from './deals-api';
@@ -116,6 +116,7 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
     if (kind === 'division') return t.divisions.filter(x => x.live).map(x => ({ id: x.id, label: `${x.name} division`, dates: '', group: x.seasonName }));
     if (kind === 'team') return t.teams.filter(x => x.live).map(x => ({ id: x.id, label: x.name, dates: '', group: x.divisionName }));
     if (kind === 'tournament') return t.tournaments.filter(x => x.live).map(x => ({ id: x.id, label: x.name, dates: tournamentDates(x), group: '' }));
+    if (kind === 'event') return t.events.filter(x => x.live).map(x => ({ id: x.id, label: x.name, dates: eventDates(x), group: '' }));
     return [];
   }, [read.targets, kind]);
   const taken = (id: string) => takenWords(read.holds, kind, id);

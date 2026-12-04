@@ -37,6 +37,7 @@ const TARGETS: PlaceTargets = {
     { id: OTHER, name: 'Fall Frenzy 2026', live: true, startDate: '2026-10-02', endDate: '2026-10-04' },
     { id: OLD, name: 'Spring Classic 2025', live: false, startDate: '2025-06-13', endDate: '2025-06-15' },
   ],
+  events: [],
 };
 
 describe('what the tournament\'s card may change (§7a ruling 3)', () => {

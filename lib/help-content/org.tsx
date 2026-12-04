@@ -3376,7 +3376,7 @@ const orgHelp: HelpPageContent = {
       keywords: [
         'sponsorships', 'sponsorship', 'sponsor', 'sponsors', 'deals', 'packages', 'package', 'setup', 'get ready to sell sponsorships',
         'your invoice details', 'invoice details', 'make your first package', 'your sponsorship form', 'sponsorship form',
-        'shows on', 'showing', 'not showing', 'sponsored by', 'sponsor strip', 'home page strip', 'last day', 'how many', 'taken', 'full',
+        'shows on', 'showing', 'not showing', 'sponsored by', 'sponsor an event', 'sponsor on an event', 'event sponsor', 'sponsor strip', 'home page strip', 'last day', 'how many', 'taken', 'full',
         'shows until', 'what’s included', 'your logo on our website', 'sponsorship document', 'archive a package', 'price before gst/hst',
         'registered for gst/hst', 'gst/hst number', 'by e-transfer to', 'cheques payable to', 'payment due', 'contact for sponsors',
         'mailing address', 'show it somewhere else too', 'who can open sponsorships', 'manage member sponsorships',
@@ -3424,7 +3424,7 @@ const orgHelp: HelpPageContent = {
               <p>A package is a standing offer. <strong>Packages</strong> lists each one with its <strong>For</strong>, its <strong>Price</strong> and how many are <strong>Taken</strong>. Press <strong>Add a package</strong> and fill in:</p>
               <ul>
                 <li><strong>Name</strong> and <strong>Price</strong>. The price is before GST/HST.</li>
-                <li><strong>For</strong>: the whole club, a house-league division, a house-league team or a tournament. A division, team or tournament package picks which one on each deal.</li>
+                <li><strong>For</strong>: the whole club, a house-league division, a house-league team, a tournament or a club event. A division, team, tournament or event package picks which one on each deal.</li>
                 <li><strong>How many</strong>: how many businesses can hold it. Leave it empty for no limit.</li>
                 <li><strong>Shows until</strong>: the last day each deal starts with.</li>
                 <li><strong>What&rsquo;s included</strong>: the <strong>Your logo on our website</strong> switch, which puts the business on your public site (for a tournament package, at the foot of that tournament&rsquo;s Overview), and any other items you add, such as a field banner. They are listed on the offer, the invoice and the delivery checklist.</li>
@@ -3446,6 +3446,7 @@ const orgHelp: HelpPageContent = {
                 <li><strong>A division</strong>: a <strong>Sponsored by</strong> line on that division&rsquo;s public schedule and standings.</li>
                 <li><strong>A team</strong>: your About page only.</li>
                 <li><strong>A tournament</strong>: a strip at the foot of that tournament&rsquo;s <strong>Overview</strong>, at most 20 businesses (see <a href="#club-sponsorships-t-tournament">Sponsors on a tournament</a>).</li>
+                <li><strong>An event</strong>: a <strong>Sponsored by</strong> line on that event&rsquo;s public page, under the place card. It shows only while the event is coming up. A cancelled or finished event, and one shown to staff only, shows no line and isn&rsquo;t offered in the list.</li>
               </ul>
               <p>Under each name, a line says where it shows. One or two places are named (<strong>The club and Spring Classic 2026</strong>) and three or more are counted (<strong>4 places</strong>), so the line stays short at a dozen tournaments. The last day follows: <strong>until Jun 14, 2026</strong>, or <strong>no last day</strong>. Open a sponsor and its window lists each place as its own row, with that place&rsquo;s last day beneath the name.</p>
               <p>Press <strong>Show it somewhere else too</strong> to add another place. Families see the sponsor through its last day, which counts, and then it leaves that place by itself. Once every place has passed its last day, the sponsor moves to <strong>Not showing</strong> and reads <strong>Ended</strong>. Leave the day empty for no last day. Your About page lists every sponsor that is showing anywhere. <strong>Remove sponsor</strong> takes a business off every page and deletes its logo. A business that has ever had a deal, even a withdrawn one, can&rsquo;t be removed, because its offers and invoices stay on record.</p>
@@ -3463,7 +3464,7 @@ const orgHelp: HelpPageContent = {
                 <li><strong>In view</strong>: the sponsor area comes into view on that page, once for each time the page loads.</li>
                 <li><strong>Clicks</strong>: a sponsor&rsquo;s link is clicked.</li>
               </ul>
-              <p>The pages are your home page strip, your About page sponsor list, a division&rsquo;s <strong>Sponsored by</strong> line (on its schedule and its standings) and a tournament&rsquo;s <strong>Overview</strong> strip. A team page and an event page are not counted. Nothing about the person who opened the page is kept: no name, internet address, device or cookie.</p>
+              <p>The pages are your home page strip, your About page sponsor list, a division&rsquo;s <strong>Sponsored by</strong> line (on its schedule and its standings), a tournament&rsquo;s <strong>Overview</strong> strip and an event&rsquo;s <strong>Sponsored by</strong> line. A team page is not counted. Nothing about the person who opened the page is kept: no name, internet address, device or cookie.</p>
               <HelpDefs>
                 <HelpDef term="Not counted">Previews, such as the website editor&rsquo;s preview and a tournament organizer&rsquo;s preview. Visits from a browser that has been used to open your club&rsquo;s admin are not counted either, and that browser stays uncounted even after you sign out. If your club has its own web address, that is a separate site, so the browser rule doesn&rsquo;t apply there.</HelpDef>
                 <HelpDef term="Where to see it">Open <strong>Sponsorships</strong> &rarr; <strong>Sponsors</strong>. The line at the foot reads <strong>Counting started</strong> with a date and the number of clicks so far, for your current fiscal year. Before the first count it reads <strong>Counting starts the next time one of your pages is opened</strong>. The <strong>Report</strong> tab sets the numbers out sponsor by sponsor (see <a href="#club-sponsorships-t-report">Sponsor report</a>).</HelpDef>
@@ -3540,7 +3541,7 @@ const orgHelp: HelpPageContent = {
               <p>On <strong>Deals</strong>, press <strong>Offer a deal</strong>. A deal is one package offered to one business, with its own link.</p>
               <ol>
                 <li>Pick the <strong>Business</strong> from your sponsors, or type a new name. A new business needs an email only if you send the offer by email; the business fills in the rest.</li>
-                <li>Pick the <strong>Package</strong>, and for a division, team or tournament package, where it <strong>Shows on</strong>. A place that another deal already holds shows a warning but never stops you. Wherever a deal asks for a tournament (offering it, changing it, or offering it again), each one has its dates on the grey line beneath its name, so two years of one event read apart.</li>
+                <li>Pick the <strong>Package</strong>, and for a division, team, tournament or event package, where it <strong>Shows on</strong>. A place that another deal already holds shows a warning but never stops you. Wherever a deal asks for a tournament (offering it, changing it, or offering it again), each one has its dates on the grey line beneath its name, so two years of one event read apart.</li>
                 <li>Check the <strong>Amount</strong> (it starts at the package price, and you can change it for this business) and <strong>Shows until</strong>.</li>
                 <li>If your invoice details say the club is registered, a <strong>Charge GST</strong> or <strong>HST</strong> switch appears. Turn it on only if your accountant says this deal is taxable. The rate follows the province of the business&rsquo;s address, so the form asks for that address only on a deal that charges tax; on any other deal it&rsquo;s optional and only prints on the invoice.</li>
                 <li>Press <strong>Send the offer</strong> to email it (see <a href="#club-sponsorships-t-email">Emailing the offer</a>), or <strong>Make the link only</strong> to make the link without sending anything.</li>

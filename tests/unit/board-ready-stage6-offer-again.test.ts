@@ -48,6 +48,11 @@ const TARGETS: PlaceTargets = {
     { id: 't-28', name: 'Spring Classic 2028', live: true },
     { id: 't-fall', name: 'Fall Frenzy', live: true },
   ],
+  events: [
+    { id: 'ev-banquet-27', name: 'Year-end banquet 2027', live: false, startsOn: '2027-06-10', endsOn: '2027-06-10' },
+    { id: 'ev-banquet-28', name: 'Year-end banquet 2028', live: true, startsOn: '2028-06-09', endsOn: '2028-06-09' },
+    { id: 'ev-camp', name: 'Summer camp', live: true, startsOn: '2028-07-10', endsOn: '2028-07-14' },
+  ],
 };
 
 const input = (over: Partial<AgainInput> = {}): AgainInput => ({

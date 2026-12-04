@@ -109,7 +109,7 @@ a.row:focus-visible {
   border-radius: 8px;
   background: var(--club-card);
   color: var(--club-soft);
-  font: 600 0.8125rem/1.2 var(--club-text-face);
+  font: 600 0.875rem/1.2 var(--club-text-face);
 }
 .byLabel { white-space: nowrap; }
 .byItem { display: inline-flex; align-items: center; color: var(--club-text); text-decoration: none; font-weight: 700; }

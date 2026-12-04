@@ -170,6 +170,7 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], tour
     ...options.divisions.filter(o => offered(o.key)).map(o => ({ value: o.key, name: o.name, sub: o.sub, group: 'Divisions' })),
     ...options.teams.filter(o => offered(o.key)).map(o => ({ value: o.key, name: o.name, sub: o.sub, group: 'Teams' })),
     ...options.tournaments.map(o => ({ value: o.key, name: o.name, sub: o.sub, ...(tournamentsOnly ? {} : { group: 'Tournaments' }) })),
+    ...options.events.filter(o => offered(o.key)).map(o => ({ value: o.key, name: o.name, sub: o.sub, group: 'Events' })),
   ];
   const placeSelect = (r: TypedRow) => (
     <SublinedChoice id={`sp-place-${r.key}`} label={W.sponsor.showsOn} variant="toolbar"

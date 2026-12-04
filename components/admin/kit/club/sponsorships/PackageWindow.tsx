@@ -25,7 +25,7 @@ import DateInput from '@/components/shared/DateInput';
 import css from './Sponsorships.module.css';
 
 export const PLACE_KIND_LABEL: Record<SponsorPlaceKind, string> = {
-  club: 'The club', division: 'A house-league division', team: 'A house-league team', tournament: 'A tournament',
+  club: 'The club', division: 'A house-league division', team: 'A house-league team', tournament: 'A tournament', event: 'A club event',
 };
 
 interface Draft {

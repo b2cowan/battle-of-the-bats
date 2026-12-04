@@ -9,7 +9,9 @@
  *   · ask 6 — a package names its kind of place; each deal picks which one.
  *   · ask 7 — an open offer holds its place: a package is Full when every place is paid, invoiced or offered.
  *   · ask 11 — 20 is the home strip's limit only; the list holds up to 100.
- *   · owner 2026-11-22 (Part 1's question): a TEAM place shows on the About page only — there is no public team page.
+ *   · owner 2026-11-22 (Part 1's question; Stage 5 ruling S14): a TEAM place shows on the About page only. A team's public page can
+ *     show the team photo, and every family's photo answer promises photos are never used on sponsor places.
+ *   · Stage 5D (S13): an EVENT is a place too — a "Sponsored by" line under the place card of the event's public page.
  *   · ask 9 — the GST/HST number is checked for its form (9 digits, RT, 4 digits).
  */
 import { checkEmail, checkLink } from './site-field-checks';
@@ -18,8 +20,8 @@ import { SPONSORSHIPS_WORDS as W } from './club-sponsorships-words';
 import { canUseAdvancedTournamentBranding } from './tournament-branding';
 import type { OrgPlan } from './types';
 
-export type SponsorPlaceKind = 'club' | 'division' | 'team' | 'tournament';
-export const SPONSOR_PLACE_KINDS: readonly SponsorPlaceKind[] = ['club', 'division', 'team', 'tournament'];
+export type SponsorPlaceKind = 'club' | 'division' | 'team' | 'tournament' | 'event';
+export const SPONSOR_PLACE_KINDS: readonly SponsorPlaceKind[] = ['club', 'division', 'team', 'tournament', 'event'];
 
 /** The list holds up to 100 (ask 11); the database's trigger holds the same number. */
 export const SPONSOR_LIST_MAX = 100;
@@ -61,7 +63,7 @@ export interface ClubSponsor {
   places: SponsorPlace[];
 }
 
-/** Every division, team and tournament of the club, each marked `live` when a new place may be put on it. */
+/** Every division, team, tournament and event of the club, each marked `live` when a new place may be put on it. */
 export interface PlaceTargets {
   /** `seasonId` (Part 4a): Offer again tells last year's season from this year's by it, never by a name two seasons can share. */
   divisions: { id: string; name: string; seasonId: string; seasonName: string; live: boolean }[];
@@ -69,6 +71,10 @@ export interface PlaceTargets {
   /** `startDate`/`endDate` (§7a ruling 8): the "Shows on" picker's grey line, so two years of one event read apart — read
    *  only by `readPlaceTargets` (the picker's read), never by a read that just names places. */
   tournaments: { id: string; name: string; live: boolean; startDate?: string | null; endDate?: string | null }[];
+  /** A club's own event (Stage 5D, S13): `live` = shown to everyone, not cancelled and not over, the only ones a new place may go on.
+   *  `startsOn`/`endsOn` are the picker's grey line, read only by `readPlaceTargets`. `cancelled` tells a list which word a not-live
+   *  one wears (", cancelled" or ", ended"). */
+  events: { id: string; name: string; live: boolean; cancelled?: boolean; startsOn?: string | null; endsOn?: string | null }[];
 }
 
 export interface PackageItem { id: string; text: string }
@@ -198,6 +204,7 @@ export function placeName(p: Pick<SponsorPlace, 'kind' | 'targetId'>, t: PlaceTa
     return d ? `${d.name} division` : 'A division';
   }
   if (p.kind === 'team') return t.teams.find(x => x.id === p.targetId)?.name ?? 'A team';
+  if (p.kind === 'event') { const x = t.events.find(y => y.id === p.targetId); return x ? eventName(x) : 'An event'; }
   const x = t.tournaments.find(y => y.id === p.targetId);
   return x ? tournamentName(x) : 'A tournament';
 }
@@ -205,10 +212,18 @@ export function placeName(p: Pick<SponsorPlace, 'kind' | 'targetId'>, t: PlaceTa
 /** A tournament's name in a list: a finished one says so (§7a ruling 7). `placeName` and the "Shows on" picker ask it. */
 export const tournamentName = (x: { name: string; live: boolean }): string => (x.live ? x.name : W.placeSaid.finished(x.name));
 
+/** A club event's name in a list: one that is over or cancelled says so, as a finished tournament does (Stage 5D). */
+export const eventName = (x: { name: string; live: boolean; cancelled?: boolean }): string =>
+  x.live ? x.name : x.cancelled ? W.placeSaid.cancelled(x.name) : W.placeSaid.ended(x.name);
+
 /** A tournament's dates, the grey line beneath its name in every list that picks one (§7a ruling 8; walk §585 call 1: the
  *  deal windows too), so two years of one event read apart. Empty without a start date. Only `readPlaceTargets` reads them. */
 export const tournamentDates = (x: { startDate?: string | null; endDate?: string | null }): string =>
   formatEventDateRange(x.startDate, x.endDate, true) ?? '';
+
+/** A club event's dates, the grey line beneath its name in the pick list (Stage 5D): the same line a tournament has. */
+export const eventDates = (x: { startsOn?: string | null; endsOn?: string | null }): string =>
+  tournamentDates({ startDate: x.startsOn, endDate: x.endsOn });
 
 /** One or two places by name ("The club and Spring Classic 2026"), three or more as a count ("4 places") — ruling 8. */
 export function placesSaid(names: readonly string[]): string {
@@ -216,13 +231,14 @@ export function placesSaid(names: readonly string[]): string {
   // Two places that read alike (the same division name in two seasons) are counted, never written twice.
   if (names.length === 2) {
     if (names[0] === names[1]) return W.placeSaid.count(2);
-    // A finished tournament goes second, so its ", finished" can't read as a third item ("…, finished and U9 division").
-    const [a, b] = names[0].endsWith(FINISHED_TAIL) && !names[1].endsWith(FINISHED_TAIL) ? [names[1], names[0]] : names;
+    // A finished tournament (or an ended or cancelled event) goes second, so its tail can't read as a third item ("…, finished and U9 division").
+    const tailed = (n: string) => TAILS.some(t => n.endsWith(t));
+    const [a, b] = tailed(names[0]) && !tailed(names[1]) ? [names[1], names[0]] : names;
     return W.placeSaid.and(a, b);
   }
   return names[0] ?? '';
 }
-const FINISHED_TAIL = W.placeSaid.finished('');
+const TAILS = [W.placeSaid.finished(''), W.placeSaid.ended(''), W.placeSaid.cancelled('')];
 
 /** Each place once: a typed place and a deal's on the same target are one place where it shows. */
 export const onceEach = <P extends Pick<SponsorPlace, 'kind' | 'targetId'>>(places: readonly P[]): P[] =>

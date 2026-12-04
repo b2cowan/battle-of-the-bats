@@ -22,6 +22,7 @@ import { clubPublicContact } from './club-email-context';
 import { CLUB_FORM_BUCKET, signupFormView, sponsorshipFormId } from './club-form-server';
 import { dealLinkFormState, type DealLinkAnswer } from './club-form-deal';
 import { readPackage, readSettings } from './club-sponsorships-server';
+import { readEventNames } from './club-events-server';
 import { markDealOpened, newerLinkEmailed, readDeal } from './club-sponsorship-deals-server';
 import { dealBullets, linkTakesForm, linkTakesLogo, type DealInvoice } from './club-sponsorship-deals';
 import { clubCanEmailInvoice, invoiceStanding, owingAgain, refundCounts, refundNoteCancelled, refundedAway, type OwingAgain } from './club-sponsor-invoice';
@@ -149,10 +150,12 @@ const clubFace = async (org: Organization, contact: string | null): Promise<Spon
   privacyUrl: getOrgPrivacyPolicyHref(org),
 });
 
-/** Does the deal's division, team or tournament still exist? (A place that has gone is the drawn "withdrawn" line.) */
-export async function targetExists(kind: SponsorPlaceKind, targetId: string | null): Promise<boolean> {
+/** Does the deal's division, team, tournament or event still exist? (A place that has gone is the drawn "withdrawn" line.) */
+export async function targetExists(orgId: string, kind: SponsorPlaceKind, targetId: string | null): Promise<boolean> {
   if (kind === 'club') return true;
   if (!targetId) return false;
+  // An event is the events module's to read (a guard names who may read club_events), and only the club's own count.
+  if (kind === 'event') return (await readEventNames(orgId, [targetId])).size > 0;
   const table = kind === 'division' ? 'league_divisions' : kind === 'team' ? 'league_teams' : 'tournaments';
   const { count, error } = await supabaseAdmin.from(table).select('id', { count: 'exact', head: true }).eq('id', targetId);
   if (error) throw error;
@@ -176,7 +179,7 @@ export async function buildSponsorPageView(orgSlug: string, token: string, opts:
   // A deal refunded away (Part 3b) still shows its invoice and refund to the business that paid it, with no way to pay.
   if (!deal || (deal.state === 'withdrawn' && !refundedAway(deal))) return { state: 'closed', club };
   const open = linkTakesForm(deal);
-  if (open && !(await targetExists(deal.placeKind, deal.targetId))) return { state: 'closed', club };
+  if (open && !(await targetExists(org.id, deal.placeKind, deal.targetId))) return { state: 'closed', club };
   // Money already taken by card and not yet recorded keeps the page open: it says the payment was received, whatever the year.
   if (await offerLapsedNow(org.id, deal) && !(await unrecordedCardPayment(org.id, deal.id).catch(() => null))) return { state: 'closed', club, ended: true };
 

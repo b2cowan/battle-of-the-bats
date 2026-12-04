@@ -21,7 +21,7 @@ import { holdingDeals, emailBarFor, reasonHolds, takenOf, type ClubDeal } from '
 import { barSentence, DEAL_WORDS } from './club-sponsorship-deal-words';
 import { fiscalYearOf, previousFiscalYear, type FiscalSetting } from './club-fiscal-year';
 import { normalizeTournamentName } from './tournament-name';
-import { packageFull, tournamentDates, type PlaceTargets, type SponsorPlaceKind, type SponsorshipPackage } from './club-sponsorships';
+import { eventDates, packageFull, tournamentDates, type PlaceTargets, type SponsorPlaceKind, type SponsorshipPackage } from './club-sponsorships';
 
 const A = DEAL_WORDS.again;
 
@@ -151,6 +151,16 @@ export function resolvePlace(d: Pick<ClubDeal, 'placeKind' | 'targetId' | 'targe
       ...live.filter(x => !sameDivision(x)).map(x => choice(x, x.name, A.otherTeams)),
     ];
     return { status: 'pick', choices, chosen: null, lastYear: oldName ? A.lastYearPlace(oldName) : null, prompt: A.pickTeam };
+  }
+
+  if (kind === 'event') {
+    // An event (Stage 5D): last year's is over, so every live event is a choice; none is picked for them.
+    const live = targets.events.filter(x => x.live && x.id !== oldId);
+    if (!live.length) return { status: 'wait', why: A.waitEvent };
+    return {
+      status: 'pick', chosen: null, lastYear: oldName ? A.lastYearPlace(oldName) : null, prompt: A.pickEvent,
+      choices: live.map(x => choice(x, x.name, null, eventDates(x))),
+    };
   }
 
   // A tournament (3A).

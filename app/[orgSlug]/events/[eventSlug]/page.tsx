@@ -7,6 +7,7 @@ import { orgLinks } from '@/lib/org-links';
 import { tournamentToday } from '@/lib/timezone';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { readClubEventPage, readEventPageBox } from '@/lib/club-event-public-server';
+import { eventSponsorsFor } from '@/lib/club-sponsorships-server';
 import { PUBLIC_EVENT_WORDS, eventIsSearchable, eventPagePath, eventPreviewLine, publicEventState } from '@/lib/club-event-public';
 import { eventCard, shareCardPath } from '@/lib/club-share';
 import ClubEventPageView, { ClubEventEndedView } from '@/components/public/ClubEventPageView';
@@ -57,11 +58,15 @@ export default async function ClubEventPage({ params }: Params) {
   if (state === 'ended') return <ClubEventEndedView clubName={org.name} homeHref={href()} />;
   // The club's public-site contact (Admin › Public site, "Families' questions go to"), as every club page reads it; the
   // sign-up box counted now (Session 3B).
-  const [site, box] = await Promise.all([getClubSiteContent(org.id), readEventPageBox(event, org.id)]);
+  const [site, box, sponsors] = await Promise.all([
+    getClubSiteContent(org.id), readEventPageBox(event, org.id),
+    // A sponsor read that fails leaves the page without the line, never without the page (as the division line's).
+    state === 'coming' ? eventSponsorsFor(org.id, event.id).catch(() => []) : Promise.resolve([]),
+  ]);
   // Session 4B Session 2 (ruling 6): "Already signed up? Email me my link", closed until Session 5's Privacy version covers it.
   const linkApiUrl = paidEventsOpen() ? `/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/email-my-link` : null;
   return (
     <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null}
-      box={box} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} />
+      box={box} signUpHref={href(`${eventPagePath(eventSlug)}/sign-up`)} linkApiUrl={linkApiUrl} sponsors={sponsors} orgSlug={org.slug} />
   );
 }

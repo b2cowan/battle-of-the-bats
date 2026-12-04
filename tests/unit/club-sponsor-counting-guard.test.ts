@@ -155,6 +155,7 @@ describe('the note', () => {
       { org: ORG, surface: 'about', target: null, kind: 'seen', sponsor: null },
       { org: ORG, surface: 'division', target: T, kind: 'open', sponsor: null },
       { org: ORG, surface: 'tournament', target: T, kind: 'click', sponsor: S },
+      { org: ORG, surface: 'event', target: T, kind: 'seen', sponsor: null },
     ] as SponsorNote[]) assert.deepEqual(round(n), n);
   });
   it('carries only the club, the page, the kind and a click\'s sponsor', () => {
@@ -168,7 +169,8 @@ describe('the note', () => {
       '', 'nope', '[]', 'null', '{}',
       JSON.stringify({ org: ORG, surface: 'home', kind: 'view' }),
       JSON.stringify({ org: ORG, surface: 'team', kind: 'open', target: T }),
-      JSON.stringify({ org: ORG, surface: 'event', kind: 'open', target: T }),
+      JSON.stringify({ org: ORG, surface: 'event', kind: 'open' }),
+      JSON.stringify({ org: ORG, surface: 'event', kind: 'open', target: 'not-a-uuid' }),
       JSON.stringify({ org: ORG, surface: 'home', kind: 'open', target: T }),
       JSON.stringify({ org: ORG, surface: 'division', kind: 'open' }),
       JSON.stringify({ org: ORG, surface: 'division', kind: 'open', target: 'not-a-uuid' }),

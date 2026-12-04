@@ -1,0 +1,629 @@
+<title>Event Sponsors Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Club Website · Stage 5 · Session 5D · sponsors on a club event</span>
+    <h1>A sponsor can be put on a club event, and its page says so</h1>
+    <p class="lead">Session 5D: a club event can have sponsors. A coming event’s own page shows a quiet “Sponsored by” line (counted, like the club’s other sponsor pages); a logo that will not load shows the sponsor’s name instead; the division’s line is now 14 px. The Sponsors window and the package window gain “an event”.</p>
+    <p class="lead">Eight short walks, 40 steps, <b>in order</b>. Written Dec 4, 2026. It runs on this computer on one made-up club (UAT Rep Club). Nothing is emailed to a real address. Five questions for you sit at the bottom and are not steps.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Walks A, E and F</dt><dd><b>Nobody.</b> A <b>private (incognito) window</b> that has never signed in, about <b>1280</b> wide. <b>Never open the club’s admin in it</b>: that browser would then be left out of the counts.</dd>
+      <dt>Walks B, C, D and H</dt><dd><code>uat-club-owner@uat-rep-club.local</code>, owner of UAT Rep Club, in your <b>normal window</b> at <code>http://localhost:3000/auth/login</code>. Password <code>UATPassword2026!</code>. Computer width (about 1280).</dd>
+      <dt>Walk D, the business</dt><dd>A second <b>private window</b>, signed out. It is the business (Walk Event Cafe) reading its own page.</dd>
+      <dt>Walk G</dt><dd>The same normal window as walk C, made <b>390</b> wide (in Chrome press F12, then the phone icon at the top left of that panel, and pick a width of 390).</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private. Every address below is on <code>http://localhost:3000</code>, <b>this computer</b>, not the staging site.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Step zero: the data is already made (not a box)</h2>
+    <p class="note"><b>These are not boxes.</b> The events and sponsors below were made on this computer on Dec 4, 2026. If one thing below is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b> (<code>npm run dev</code>), restarted on Dec 4, 2026. If a page shows an old layout, restart it.</li>
+      <li><b>Five events on UAT Rep Club:</b> <i>Sponsor walk fall social</i> (coming, Dec 25, 2026), <i>Sponsor walk sign-up dinner</i> (coming, takes sign-ups, Jan 8, 2027), <i>Sponsor walk cancelled picnic</i> (cancelled), <i>Sponsor walk spring social</i> (its day has passed) and <i>Sponsor walk staff meeting</i> (shown to staff only, so it has no public page).</li>
+      <li><b>Three sponsors:</b> <i>Walk Event Bakery</i> (an orange BAKERY logo and a web address; placed on the fall social, the cancelled picnic and the spring social), <i>Walk Event Plumbing and Heating</i> (no logo, no web address; the fall social and the sign-up dinner) and <i>Walk Event Garage</i> (a logo address that does not exist, and a web address; the fall social).</li>
+      <li><b>The numbers will move while you walk.</b> Walk A adds to the counts. Read the <b>words</b>; use a number only where a step names it.</li>
+      <li><b>What stays on this computer afterwards:</b> walk D adds a package <i>Walk Event Package</i>, a sponsor <i>Walk Event Cafe</i> and one paid deal. They are dev data; nothing is removed for you.</li>
+      <li><b>The date.</b> Written on Dec 4, 2026. After Dec 25, 2026 the fall social is over and walks A, B, D and G read differently.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls2-h">
+    <h2 id="calls2-h">Questions for the owner (not steps)</h2>
+    <p class="lead">Tick one answer for each, or none and say it in the notes. These are not counted in the steps.</p>
+
+    <div class="opts">
+      <p><b>1. An event also puts the sponsor on About.</b> A sponsor placed on an event shows on the club’s About page too, as a house-league division’s place does today (you see it in walk E, step 2).</p>
+      <label><input type="checkbox" data-call="q1" value="a"> Keep it (recommended): one rule for every place that is not a tournament.</label>
+      <label><input type="checkbox" data-call="q1" value="b"> An event place shows on the event’s page only.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>2. Who can be put on a new place.</b> The “Shows on” list offers only events shown to everyone that have not ended or been cancelled. An ended or cancelled event a sponsor already has still reads (with “, ended” or “, cancelled”) but cannot take a new place. A hand-made request to the server for a new place on an ended event is not refused (a finished tournament’s is).</p>
+      <label><input type="checkbox" data-call="q2" value="a"> Keep it (recommended).</label>
+      <label><input type="checkbox" data-call="q2" value="b"> Also refuse it at the server, as a finished tournament does.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>3. A coming event only.</b> The line shows on, and is counted for, a coming event only. A cancelled event and an ended one show nothing (walk A, steps 6 and 7).</p>
+      <label><input type="checkbox" data-call="q3" value="a"> Keep it (recommended).</label>
+      <label><input type="checkbox" data-call="q3" value="b"> Show the line on a cancelled event’s page too.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>4. Where the line sits.</b> Under the place card and above the sign-up box (walk A, step 5), as the drawing showed.</p>
+      <label><input type="checkbox" data-call="q4" value="a"> Keep it above the sign-up box (recommended).</label>
+      <label><input type="checkbox" data-call="q4" value="b"> Put it below the sign-up box.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>5. An event place with no last day keeps showing on About after the event is over.</b> The event’s own page drops the sponsor when the event ends, but a place with no last day stays on About, counted and listed under “Showing”, until someone sets a last day. This is how a division’s place already works, and it was found in the review.</p>
+      <label><input type="checkbox" data-call="q5" value="a"> Fill in the event’s own last day when an event is picked, so the sponsor leaves About by itself (the club can clear it). Recommended; a small change after this walk.</label>
+      <label><input type="checkbox" data-call="q5" value="b"> Leave it as it is: the club sets a last day when it wants one.</label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Anything else (not a walk step)</h2>
+    <label for="notes-calls"><h3>Notes</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-stage5-event-sponsors-walk-v1";
+  var PAGE = "Club Website Stage 5 · A sponsor can be put on a club event, Session 5D";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The event page shows its sponsors",
+  "job": "Visitor, signed out · private window · computer width",
+  "forText": "A club event’s own page now shows a quiet “Sponsored by” line for the businesses placed on that event. You are the family reading the page.",
+  "passes": "A coming event with sponsors shows the line under the place card; a cancelled one, an ended one and one with no sponsor show none; a sponsor with no logo, and one whose logo will not load, show as their name.",
+  "notIn": "Counting (walk B), the club’s own windows (walks C and D), a phone (walk G).",
+  "who": "Nobody signed in. A private window that has never signed in. Never open the club’s admin in it.",
+  "where": "Start at http://localhost:3000/uat-rep-club/events/sponsor-walk-fall-social-2026-3",
+  "steps": [
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/events/sponsor-walk-fall-social-2026-3</code> in a private window about 1280 wide.",
+    "s": "The event <b>Sponsor walk fall social</b>: <b>Fri, Dec 25, 2026</b> and <b>6:00–8:00 p.m.</b> above the name, the line <b>Come and meet the club. Pizza for everyone, and a short word from the president.</b>, a white place card reading <b>The clubhouse</b>, then a second white box with <b>Sponsored by</b> in it, then <b>Questions? Email the club at</b> <b>info@uat-rep-club.local</b>."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Read the three sponsors in the “Sponsored by” box, left to right.",
+    "s": "First an orange tile with the word <b>BAKERY</b> (Walk Event Bakery’s logo), then <b>Walk Event Plumbing and Heating</b> as plain bold words, then <b>Walk Event Garage</b> as plain bold words (its logo is broken on purpose; walk E looks at that). The box is about one line tall and the gap above it matches the gap below it."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Press the orange BAKERY tile.",
+    "s": "A new browser tab opens at <code>example.com/bakery</code> (an example page; any page or error is fine). The event page stays open in the first tab. Close the new tab."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Point at <b>Walk Event Plumbing and Heating</b> without pressing.",
+    "s": "The pointer stays an arrow: it has no web address, so there is nothing to press."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/events/sponsor-walk-sign-up-dinner-2027</code> (the same sponsor line, on an event that takes sign-ups).",
+    "s": "The event <b>Sponsor walk sign-up dinner</b> (<b>Fri, Jan 8, 2027</b>). In order down the page: the place card <b>The clubhouse</b>, the <b>Sponsored by</b> box with <b>Walk Event Plumbing and Heating</b>, then the sign-up box (<b>20 spots left</b>, <b>Sign up by 6:00 p.m. Fri, Jan 8.</b>, a <b>Sign up</b> button), then <b>Questions?</b>. The sponsor line is above the sign-up box (call 4 at the bottom)."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/events/sponsor-walk-cancelled-picnic-2027-3</code> (a cancelled event that still has a sponsor placed on it).",
+    "s": "A notice at the top: <b>Cancelled. UAT Rep Club cancelled this event.</b> The event, its place card and the <b>Questions?</b> line, and <b>no “Sponsored by” box</b>."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/events/sponsor-walk-spring-social-2026</code> (an event whose day has passed).",
+    "s": "The page says <b>This event has ended</b> and shows nothing of the event and no sponsor."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The event page is counted",
+  "job": "Owner · normal window · computer width",
+  "forText": "The event page’s line counts like the other sponsor pages: each time the page is opened, and each press of a sponsor’s link. The club reads it on the Report tab.",
+  "passes": "The Report names the event page, with opens for each sponsor on it and the one press you made; the cancelled and ended events add nothing.",
+  "notIn": "Why a number is what it is (walk A of the earlier counting walk). Numbers move while you walk: read the words, and use a number only where a step names it.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, in your normal window at http://localhost:3000/auth/login. Walk A must come first: its opens and its one press are what this walk reads.",
+  "where": "http://localhost:3000/uat-rep-club/admin/sponsorships/report",
+  "steps": [
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Sign in, then open <code>http://localhost:3000/uat-rep-club/admin/sponsorships/report</code>.",
+    "s": "The Sponsorships page on its <b>Report</b> tab. In the table, among the other sponsors, the three businesses <b>Walk Event Bakery</b>, <b>Walk Event Plumbing and Heating</b> and <b>Walk Event Garage</b>. Walk Event Bakery shows <b>3 places</b>, Walk Event Plumbing and Heating <b>2 places</b> and Walk Event Garage <b>Sponsor walk fall social</b>. Plumbing’s clicks read <b>No website address to click</b>, because it has no web address."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Press <b>Open Walk Event Bakery’s report</b>.",
+    "s": "A sponsor’s own page. Under <b>Pages that named you</b> a line <b>Sponsor walk fall social event page</b> with a <b>Page opens</b> number of 1 or more and <b>1 clicked</b> (your press in walk A, step 3). No line for the cancelled picnic or the spring social: those pages showed no line, so nothing was counted for them."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Go back to the Report and press <b>Open Walk Event Plumbing and Heating’s report</b>.",
+    "s": "Two lines: <b>Sponsor walk fall social event page</b> and <b>Sponsor walk sign-up dinner event page</b>, each with a page-open number of 1 or more and no clicks."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/events/sponsor-walk-fall-social-2026-3</code> once more in the private window from walk A (do not open the admin in it), then in your normal window reload the Report and open Walk Event Garage’s report.",
+    "s": "The <b>Sponsor walk fall social event page</b> line for Walk Event Garage shows a page-open number of 1 or more. A press of Garage’s name was not made, so it is not clicked."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Putting a sponsor on an event, and a package for one",
+  "job": "Owner · normal window · computer width",
+  "forText": "The Sponsors window’s “Shows on” list and the package window each gain “an event”. The list offers only events that will show a line.",
+  "passes": "The list has an Events group of events shown to everyone that have not ended or been cancelled, dates on the grey line; a place on an event that has since ended or been cancelled still reads, and says so; the package window has “A club event”.",
+  "notIn": "The deal itself (walk D).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000/uat-rep-club/admin/sponsorships/sponsors",
+  "steps": [
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships/sponsors</code> and type <b>Walk Event</b> in <b>Search sponsors</b>.",
+    "s": "Three rows: <b>Walk Event Bakery</b> (an orange BAKERY tile; <b>3 places · no last day</b>), <b>Walk Event Plumbing and Heating</b> (<b>No logo</b>; <b>Sponsor walk fall social and Sponsor walk sign-up dinner · no last day</b>) and <b>Walk Event Garage</b> (a broken-picture frame in the club’s own list; <b>Sponsor walk fall social · no last day</b>)."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Open <b>Walk Event Plumbing and Heating</b>, press <b>Change this sponsor</b>, then press <b>Show it somewhere else too</b>.",
+    "s": "A new row with <b>Shows on</b> and <b>Last day</b> appears under the two places it already has. (Nothing is saved until you pick something.)"
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Open the new row’s <b>Shows on</b> list and scroll to the end.",
+    "s": "After the Tournaments group, a group headed <b>Events</b>, each event with its dates on the grey line: <b>Walk opening day</b> (Dec 5, 2026), <b>Walk family picnic</b>, <b>Walk banquet</b>, <b>Sponsor walk fall social</b> (Dec 25, 2026), <b>Sponsor walk sign-up dinner</b> (Jan 8, 2027), and so on into 2027. <b>Not in the list:</b> Sponsor walk staff meeting (shown to staff only), Sponsor walk cancelled picnic and Sponsor walk spring social (cancelled and ended)."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Press <b>Escape</b> to close the list without choosing, then press the <b>×</b> at the end of the new row.",
+    "s": "The new row goes. Walk Event Plumbing and Heating is back to its two event places. (Pressing Done with the new row left would put it on the club’s home page.)"
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Close the window, then open <b>Walk Event Bakery</b> and read <b>Shows on</b>.",
+    "s": "Three places, each with <b>No last day</b>: <b>Sponsor walk fall social</b>, <b>Sponsor walk cancelled picnic, cancelled</b> and <b>Sponsor walk spring social, ended</b>. A place on an event that has stopped says why it is not showing, as a finished tournament says <i>, finished</i>."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Close the window, open <code>http://localhost:3000/uat-rep-club/admin/sponsorships/packages</code>, press <b>Add a package</b> and open the <b>For</b> list.",
+    "s": "Five choices: <b>The club</b>, <b>A house-league division</b>, <b>A house-league team</b>, <b>A tournament</b> and <b>A club event</b>."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Choose <b>A club event</b>.",
+    "s": "The line under the list reads <b>Each deal picks which event.</b> and the logo switch below it says <b>On the event’s page, from the day the deal is paid until its last day.</b> Press <b>Cancel</b>: nothing was saved."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "A deal on an event, from offer to the page",
+  "job": "Owner in your normal window, and the business in a private window",
+  "forText": "A package can be for a club event. The club offers it, the business’s own page names the event, and once the deal is paid the business’s logo (or its name) shows on that event’s page.",
+  "passes": "The offer names the event, the business’s page says “Your logo on the Sponsor walk fall social page on our website”, and after payment the event page has a fourth name in its Sponsored by line.",
+  "notIn": "Card payment, refunds and the deal’s other windows (earlier walks). Nothing is sent to a real address: the business’s email is an example.com address.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, in your normal window. The business’s page is opened in a private window.",
+  "where": "http://localhost:3000/uat-rep-club/admin/sponsorships/packages",
+  "steps": [
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships/packages</code>, press <b>Add a package</b>, type <b>Walk Event Package</b> as the <b>Name</b> and <b>250</b> as the <b>Price</b>.",
+    "s": "The window <b>Add a package</b> with your two entries. <b>Your logo on our website</b> is switched on."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "In the same window open <b>For</b>, choose <b>A club event</b> and press <b>Add package</b>.",
+    "s": "The window closes and the Packages list has <b>Walk Event Package</b>, with <b>Logo on the event’s page</b> under it."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships</code> (the Deals tab) and press <b>Offer a deal</b>.",
+    "s": "A window titled <b>Offer a deal</b> with <b>Business</b>, <b>Package</b>, <b>Shows on</b>, <b>Amount</b> and <b>Shows until</b> to fill, and the buttons <b>Cancel</b> and <b>Make the link only</b> at the foot."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "In <b>Business</b> type <b>Walk Event Cafe</b> and pick the line <b>New business “Walk Event Cafe”</b>.",
+    "s": "An <b>Email</b> field appears under it, with <b>Where the offer and the invoice go.</b> beneath."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "In <b>Email</b> type <b>walk-event-cafe@example.com</b>, then open <b>Package</b> and pick <b>Walk Event Package</b>.",
+    "s": "<b>Shows on</b> turns into a list to pick from (a club-wide package would read <b>Set by the package.</b> instead). <b>Amount</b> is <b>250.00</b>."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Open <b>Shows on</b> and pick <b>Sponsor walk fall social</b>.",
+    "s": "The list holds only events that will show a line, each with its dates (this one <b>Dec 25, 2026</b>); the cancelled picnic, the spring social and the staff meeting are not in it."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Press <b>Make the link only</b>.",
+    "s": "A window <b>The link is copied</b>: <b>Paste it into a text or email to Walk Event Cafe. Nothing was emailed.</b> (If your browser refused the copy it reads <b>The link is made</b> with a <b>Copy the link</b> button: use that.) Press <b>Close</b>: the deal opens with a callout <b>The link was made, not emailed. Copy it and give it to them in person.</b>"
+   },
+   {
+    "who": "The business · private window · computer width",
+    "d": "Press <b>Copy the link</b> on the deal, open a <b>private window</b>, paste the address and press Enter.",
+    "s": "The business’s own page. A heading <b>Walk Event Package, Sponsor walk fall social</b> under the word <b>Sponsorship</b>, <b>Offered to Walk Event Cafe</b>, and a box <b>Your package</b> with the price and, first in its list, <b>Your logo on the Sponsor walk fall social page on our website</b>."
+   },
+   {
+    "who": "The business · private window · computer width",
+    "d": "Under <b>About your business</b> type a <b>Contact name</b> (any name), leave the rest, and press <b>Send</b> (or <b>Send and get my invoice</b> if the page shows that).",
+    "s": "The page changes to <b>Thank you, Walk Event Cafe</b> with an invoice for <b>$250.00</b> and <b>How to pay</b>. (If the page asks for an address, fill street, town, province and postal code first.) The invoice goes to the example.com address and nowhere else."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Back in your normal window reload the deal and press <b>Record a payment</b>.",
+    "s": "The callout read <b>Waiting for payment</b>. A window <b>Record a payment</b> with <b>Amount received</b> (the amount owing), <b>Date received</b> (today) and <b>How it was paid</b>."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Pick <b>Cheque</b> in <b>How it was paid</b> and press <b>Record payment</b>.",
+    "s": "The notice reads <b>Paid in full.</b> and the deal reads <b>Paid</b>."
+   },
+   {
+    "who": "The business · private window · computer width",
+    "d": "In the private window open <code>http://localhost:3000/uat-rep-club/events/sponsor-walk-fall-social-2026-3</code>.",
+    "s": "The <b>Sponsored by</b> box now has a fourth name after the other three: <b>Walk Event Cafe</b> (no logo was sent, so it is the name). It is not on the cancelled picnic’s page or the spring social’s."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "A logo that will not load shows the name",
+  "job": "Visitor, signed out · private window · computer width",
+  "forText": "A sponsor’s logo address that stops working used to draw the browser’s broken-picture mark on the club’s public pages. It now shows the sponsor’s name, the same as a sponsor with no logo.",
+  "passes": "No broken-picture mark on a public page; the name stands in the logo’s place.",
+  "notIn": "The club’s own windows, which still show a broken frame for a broken logo so the club can see it.",
+  "who": "Nobody signed in: the private window from walk A.",
+  "where": "http://localhost:3000/uat-rep-club/about",
+  "steps": [
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/events/sponsor-walk-fall-social-2026-3</code> again and look at <b>Walk Event Garage</b> in the line.",
+    "s": "The words <b>Walk Event Garage</b> in the same bold type as the other name, no picture and no broken-picture mark. Press it: a new tab opens at <code>example.com/garage</code> (close it). It is still a link."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/about</code> and scroll to <b>Sponsors</b>.",
+    "s": "A row for each business showing today. <b>Walk Event Bakery</b> has its orange tile beside the name. <b>Walk Event Garage</b> has the name with <b>no empty frame and no broken mark</b> beside it. <b>Walk Event Plumbing and Heating</b> shows as a name with no frame. (An event place also puts the sponsor on About: call 1.)"
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "The division line is 14 px",
+  "job": "Visitor, signed out · private window · computer width",
+  "forText": "The “Sponsored by” line under a house-league division’s tabs was 13 px, off the type scale. It is now 14 px, the same as the new event line.",
+  "passes": "The line reads 14 px in the browser’s own inspector and looks the same size on both pages.",
+  "notIn": "Anything else on the division page.",
+  "who": "Nobody signed in: the private window from walk A.",
+  "where": "http://localhost:3000/uat-rep-club/league/2026-fall-house-league/schedule?d=b45422fa-b4ac-4080-a53c-d418b17cba83",
+  "steps": [
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/league/2026-fall-house-league/schedule?d=b45422fa-b4ac-4080-a53c-d418b17cba83</code> and look under the division tabs.",
+    "s": "One quiet line: <b>Sponsored by</b> <b>Walk Dental</b> (a name, nothing to press), in a white box with a thin outline."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Right-click the words <b>Sponsored by</b>, choose <b>Inspect</b>, and in the panel open <b>Computed</b> and find <b>font-size</b>.",
+    "s": "<b>14px</b>."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "A phone",
+  "job": "Owner · normal window · 390 wide",
+  "forText": "The event line and the “Shows on” list on a phone: the sponsors wrap under their label and nothing scrolls sideways.",
+  "passes": "No sideways scroll; the line wraps; the list opens as a full-width sheet with its Events group.",
+  "notIn": "A real phone (localhost does not reach one).",
+  "who": "The same login and window as walk C, made 390 wide (in Chrome press F12, then the phone icon at the top left of that panel, and pick a width of 390).",
+  "where": "http://localhost:3000/uat-rep-club/events/sponsor-walk-fall-social-2026-3",
+  "steps": [
+   {
+    "who": "Owner or visitor · 390 wide",
+    "d": "At 390 wide open <code>http://localhost:3000/uat-rep-club/events/sponsor-walk-fall-social-2026-3</code>.",
+    "s": "The <b>Sponsored by</b> box fills the width. The word <b>Sponsored by</b> and the orange BAKERY tile share the first row; <b>Walk Event Plumbing and Heating</b> and <b>Walk Event Garage</b> sit one under the other beneath it. The page does not scroll sideways."
+   },
+   {
+    "who": "Owner or visitor · 390 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/events/sponsor-walk-sign-up-dinner-2027</code>.",
+    "s": "The same order as at desktop width: place card, <b>Sponsored by</b> box, sign-up box, <b>Questions?</b>. The <b>Sign up</b> button spans the box."
+   },
+   {
+    "who": "Owner or visitor · 390 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships/sponsors</code>, open <b>Walk Event Plumbing and Heating</b>, press the pencil, press <b>Show it somewhere else too</b> and open the new row’s <b>Shows on</b> list.",
+    "s": "A full-width list with grey group headers: <b>Divisions</b>, <b>Teams</b>, <b>Tournaments</b> and <b>Events</b>. Scroll to the end: the events, each with its dates. Press <b>Escape</b>, then the <b>×</b> beside the new row (the same clean-up as walk C)."
+   }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "The help",
+  "job": "Owner · normal window · computer width",
+  "forText": "The help names an event as a place, as a counted page and in the package list.",
+  "passes": "Three articles each say it.",
+  "notIn": "Any other help article.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!",
+  "where": "http://localhost:3000/uat-rep-club/admin/sponsorships/sponsors",
+  "steps": [
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Make the window computer width again, open <code>http://localhost:3000/uat-rep-club/admin/sponsorships/sponsors</code>, press the <b>?</b> in the strip across the top and open <b>Sponsors: where each business shows</b>.",
+    "s": "The list of places ends with <b>An event</b>: a <b>Sponsored by</b> line on that event’s public page, under the place card, shown only while the event is coming up; a cancelled or finished event, and one shown to staff only, shows no line and isn’t offered in the list."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Open <b>Do sponsors get counted?</b>.",
+    "s": "The pages counted include “an event’s <b>Sponsored by</b> line”, and it says a team page is not counted."
+   },
+   {
+    "who": "Owner · normal window · computer width",
+    "d": "Open <b>Packages: what a business gets and what it costs</b>.",
+    "s": "The <b>For</b> item lists “the whole club, a house-league division, a house-league team, a tournament or a club event”."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Questions for the owner and anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Question " + id.replace("q", "") + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>

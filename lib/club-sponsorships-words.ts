@@ -8,7 +8,7 @@
  */
 import type { SponsorPlaceKind } from './club-sponsorships';
 import { money } from './online-payment-words';
-import { pluralize } from './utils';
+import { pluralize, possessive } from './utils';
 
 export const SPONSORSHIPS_WORDS = {
   place: 'Sponsorships',
@@ -68,6 +68,7 @@ export const SPONSORSHIPS_WORDS = {
       division: 'Each deal picks which division.',
       team: 'Each deal picks which team.', // DRAFT
       tournament: 'Each deal picks which tournament.', // /marketing 2026-11-27
+      event: 'Each deal picks which event.', // DRAFT (Stage 5D)
     } satisfies Record<SponsorPlaceKind, string>,
     showsUntil: 'Shows until',
     showsUntilHint: 'Each deal starts with this last day.',
@@ -79,12 +80,14 @@ export const SPONSORSHIPS_WORDS = {
       division: 'On the division’s pages, from the day the deal is paid until its last day.',
       team: 'On your About page, from the day the deal is paid until its last day.', // DRAFT (owner 2026-11-22: About only)
       tournament: 'At the foot of the tournament’s Overview, from the day the deal is paid until its last day.', // §7a ruling 9
+      event: 'On the event’s page, from the day the deal is paid until its last day.', // DRAFT (Stage 5D)
     } satisfies Record<SponsorPlaceKind, string>,
     logoRead: {
       club: 'Your logo on our website (the home page)',
       division: 'Your logo on our website (the division’s pages)',
       team: 'Your logo on our website (the About page)',
       tournament: 'Your logo on our website (the tournament’s page)', // §7a ruling 9: one page
+      event: 'Your logo on our website (the event’s page)', // DRAFT (Stage 5D)
     } satisfies Record<SponsorPlaceKind, string>,
     // The row's grey line on Packages (round 1 tab 2: "Logo on the division’s pages · named division · field banner").
     logoCaption: {
@@ -92,6 +95,7 @@ export const SPONSORSHIPS_WORDS = {
       division: 'Logo on the division’s pages',
       team: 'Logo on the About page',
       tournament: 'Logo on the tournament’s page',
+      event: 'Logo on the event’s page',
     } satisfies Record<SponsorPlaceKind, string>,
     addItem: 'Add an item',
     itemLabel: (n: number) => `Item ${n}`,
@@ -185,7 +189,7 @@ export const SPONSORSHIPS_WORDS = {
     countingSince: (day: string) => `Counting since ${day}`,
     pageOpens: (n: string, one: boolean) => `${n} page ${one ? 'open' : 'opens'}`,
     clicked: (n: string) => `${n} clicked`,
-    open: (name: string) => `Open ${name}’s report`,
+    open: (name: string) => `Open ${possessive(name)} report`,
     // The 5B carry: anyone can send a note and there is no ceiling, so the numbers can go UP as well as down ("raise or
     // lower", never "runs low"). /legal 5C SHOULD 3: the club makes the representation, so it is told what the browser
     // mark does not reach and that nothing caps a count.
@@ -218,8 +222,10 @@ export const SPONSORSHIPS_WORDS = {
     about: 'The club’s About page',
     division: (name: string) => `${name} division page`, // DRAFT
     tournament: (name: string) => `${name} tournament page`,
+    event: (name: string) => `${name} event page`, // DRAFT (Stage 5D)
     divisionGone: 'A division page since removed', // DRAFT
     tournamentGone: 'A tournament page since removed', // DRAFT
+    eventGone: 'An event page since removed', // DRAFT (Stage 5D)
     notesTitle: 'What these numbers are',
     notes: (day: string) => [
       'A page open is counted each time a page that names you is opened. It is not a count of people: the same person opening a page twice counts twice, and it does not say the page was scrolled to your name.',
@@ -236,6 +242,8 @@ export const SPONSORSHIPS_WORDS = {
   placeSaid: {
     until: (day: string) => `Until ${day}`,
     finished: (name: string) => `${name}, finished`,
+    ended: (name: string) => `${name}, ended`,
+    cancelled: (name: string) => `${name}, cancelled`,
     count: (n: number) => `${n} places`,
     and: (a: string, b: string) => `${a} and ${b}`,
   },

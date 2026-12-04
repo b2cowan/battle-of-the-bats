@@ -118,6 +118,6 @@ export const placeSubLine = (fact: string, held: string): string => [fact, held]
 /** "U9 division", "U11 Lions", "Spring Classic 2027", "Your home page" — how a deal's place reads in the list and on its page. */
 export function placeLabel(d: Pick<ClubDeal, 'placeKind' | 'targetName'>): string {
   if (d.placeKind === 'club') return DEAL_WORDS.list.theClub;
-  if (!d.targetName) return d.placeKind === 'division' ? 'A division' : d.placeKind === 'team' ? 'A team' : 'A tournament';
+  if (!d.targetName) return d.placeKind === 'division' ? 'A division' : d.placeKind === 'team' ? 'A team' : d.placeKind === 'event' ? 'An event' : 'A tournament';
   return d.placeKind === 'division' ? `${d.targetName} division` : d.targetName;
 }

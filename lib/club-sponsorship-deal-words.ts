@@ -176,6 +176,7 @@ export const DEAL_WORDS = {
     pickTeam: 'Pick a team',
     pickDivision: (name: string) => `Pick a ${name} division`,
     pickTournament: 'Pick a tournament',
+    pickEvent: 'Pick an event', // DRAFT (Stage 5D)
     pickAnyDivision: 'Pick a division', // last year's deal wasn't on a division (its package changed kind)
     waitPlace: 'There’s no division to show it on yet. Offer it once there is one.',
     otherTeams: 'Other teams',
@@ -188,6 +189,7 @@ export const DEAL_WORDS = {
       ? `${season} has no ${name} division yet. Offer it once it has one.`
       : `No new season has a ${name} division yet. Offer it once one does.`,
     waitTournament: 'Set up this year’s tournament first. Offer it once it’s made.',
+    waitEvent: 'Add the event first. Offer it once it’s made.', // DRAFT (Stage 5D)
     waitFull: 'This package is full. Offer it once a place frees up.',
     // Can't be emailed (asks 7, 8; ruling 14). The bars reuse the Offer window's words (offer.bar*).
     neverPaid: (lastYear: string) => `Offered in ${lastYear}. There’s no payment on record that counts, so there’s no reason on record to email them. To give them a link in person, use Offer a deal.`,
@@ -240,6 +242,7 @@ export const DEAL_WORDS = {
       division: (until: string | null) => `Its schedule and standings pages${until ? `, until ${dayYear(until)}` : ''}`,
       team: (until: string | null) => `Your About page${until ? `, until ${dayYear(until)}` : ''}`,
       tournament: (until: string | null) => `The tournament’s page${until ? `, until ${dayYear(until)}` : ''}`, // §7a ruling 9
+      event: (until: string | null) => `The event’s page${until ? `, until ${dayYear(until)}` : ''}`, // DRAFT (Stage 5D)
     } satisfies Record<SponsorPlaceKind, (until: string | null) => string>,
     targetGone: 'The division or team it was for has been removed', // DRAFT
     amount: 'Amount',
@@ -258,7 +261,7 @@ export const DEAL_WORDS = {
     logoLine: 'Your logo on our website',
     logoHintUp: (where: string) => `Goes up on ${where} by itself when the deal is paid. Tick it to put it up now.`,
     logoWhere: {
-      club: 'your home page', division: 'the division’s pages', team: 'your About page', tournament: 'the tournament’s page',
+      club: 'your home page', division: 'the division’s pages', team: 'your About page', tournament: 'the tournament’s page', event: 'the event’s page',
     } satisfies Record<SponsorPlaceKind, string>,
     tickedBy: (name: string) => `Ticked by ${name}`,
     checklistClosed: 'The checklist opens once the deal is invoiced.', // DRAFT

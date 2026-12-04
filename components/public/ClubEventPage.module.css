@@ -26,6 +26,8 @@
   padding: 10px 16px;
 }
 .placeWhat { min-width: 0; }
+/* The "Sponsored by" line (Stage 5D): the shipped line, whose own 12 px foot would double the page's gap. */
+.sponsors > div { margin: 0; }
 .placeName { display: block; font: 600 1rem/1.3 var(--club-text-face); color: var(--club-text); overflow-wrap: anywhere; }
 .placeAddress { display: block; margin-top: 2px; font: 400 0.875rem/1.4 var(--club-text-face); color: var(--club-dim); overflow-wrap: anywhere; }
 

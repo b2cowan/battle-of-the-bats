@@ -12,12 +12,15 @@ import { directionsHref } from '@/lib/family-schedule-format';
 import { EVENT_SIGNUP_WORDS as SW, type SignupBox } from '@/lib/club-event-signup';
 import { PAID_WORDS } from '@/lib/club-event-paid-words';
 import EventEmailMyLinkForm from './EventEmailMyLinkForm';
+import { ClubSponsoredBy } from './ClubSponsors';
+import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
+import type { PublicSponsor } from '@/lib/club-sponsorships';
 
 /**
  * A CLUB EVENT'S PUBLIC PAGE (Board Ready Stage 5 Part 3 Session 2; Session 1 ruling 3; drawing tabs 2 and 3, built to the club
  * website drawing's tab 4, E4). In the club's frame with no tab lit (until News exists): the day and the time over the name,
  * the club's About, the place with Directions, then "Questions? Email the club at …". Never on it: who is coming, a child, an
- * instructor or staff. No share, add-to-calendar or follow button (none exist on a club page); "Sponsored by" is E8's.
+ * instructor or staff. No share, add-to-calendar or follow button (none exist on a club page); "Sponsored by" (Stage 5D, S13) sits under the place card of a coming event.
  *
  *   · coming    — the page, with the sign-up box when the event takes sign-ups (Session 3B; drawing tabs 2 and 3): open is
  *                 the spots left (when set), "Sign up by …" and Sign up; full ("This event is full.") and closed ("Sign-ups
@@ -29,7 +32,7 @@ import EventEmailMyLinkForm from './EventEmailMyLinkForm';
  * Every address that shows nothing (a Club staff event, a deleted one, an unknown one, no Events, the hold) never reaches
  * this: the page answers it with the club site's shipped page-not-found.
  */
-export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, signUpHref, linkApiUrl = null }: {
+export default function ClubEventPageView({ event: e, state, clubName, contactEmail, box, signUpHref, linkApiUrl = null, sponsors = [], orgSlug }: {
   event: ClubEvent;
   state: Exclude<PublicEventState, 'ended'>;
   clubName: string;
@@ -40,6 +43,10 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
   /** Session 4B Session 2 (ruling 6; drawing tab 5): "Already signed up? Email me my link" under the box, while paid events are
    *  open (every sign-up, free ones included); null leaves the page as shipped. */
   linkApiUrl?: string | null;
+  /** The event's sponsors showing today (`eventSponsorsFor`); none leaves the page as it was. Never shown on a cancelled event. */
+  sponsors?: readonly PublicSponsor[];
+  /** The club's address name, for counting the line (the organizer's preview passes none and so counts nothing). */
+  orgSlug?: string;
 }) {
   const directions = directionsHref(e.locationAddress);
   const questions = <TryoutQuestionsLine email={contactEmail} lead="Questions? Email the club at" copyLabel={COPY_CLUB_EMAIL} />;
@@ -60,6 +67,12 @@ export default function ClubEventPageView({ event: e, state, clubName, contactEm
         </div>
         {directions && <DirectionsLink href={directions} name={W.directionsTo(e.location)} />}
       </div>
+      {state === 'coming' && sponsors.length > 0 && (
+        <div className={styles.sponsors}>
+          <ClubSponsoredBy sponsors={sponsors} label={SPONSORSHIPS_WORDS.sponsoredBy}
+            count={orgSlug ? { org: orgSlug, surface: 'event', target: e.id } : undefined} />
+        </div>
+      )}
       {box.kind === 'open' && (
         <div className={styles.box}>
           {box.spotsLeft != null && <p className={styles.boxBig}>{SW.box.spotsLeft(box.spotsLeft)}</p>}

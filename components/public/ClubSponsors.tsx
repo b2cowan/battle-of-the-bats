@@ -5,6 +5,7 @@ import { PUBLIC_SITE_WORDS as W } from '@/lib/public-site-words';
 import type { PublicSponsor } from '@/lib/club-sponsorships';
 import type { SponsorCountPage } from '@/lib/club-sponsor-counting';
 import SponsorCountSender from './SponsorCountSender';
+import SponsorLogo from './SponsorLogo';
 import kit from './ClubKit.module.css';
 import styles from './ClubSponsors.module.css';
 import PublicSectionHead from './PublicSectionHead';
@@ -29,7 +30,8 @@ import PublicSectionHead from './PublicSectionHead';
  * COUNTED (Club Website Stage 5, Session 5B): each takes the page it counts for (`count`) and mounts the one client leaf,
  * `SponsorCountSender`, inside its own area; without `count` nothing is sent (the organizer's preview, the admin's preview).
  * The link is unchanged — the same address, new tab, `rel` and screen-reader words; `data-sponsor` only names which sponsor a
- * press was for. No sender on a team page (S14) or an event page (5D).
+ * press was for. No sender on a team page (S14). An event's page has the "Sponsored by" line (5D, S13).
+ * A logo that fails to load becomes the sponsor's name as text (`SponsorLogo`, 5D), as a sponsor with no logo is.
  */
 
 function Out({ sponsor, className, children }: { sponsor: PublicSponsor; className: string; children: ReactNode }) {
@@ -54,8 +56,7 @@ export function ClubSponsorStrip({ sponsors, count }: { sponsors: readonly Publi
         <div className={styles.strip}>
           {sponsors.map(s => (
             <Out key={s.id} sponsor={s} className={styles.tile}>
-              {/* The address is one the sponsor's save held to the club's own upload folder. */}
-              {s.logoUrl ? <img src={s.logoUrl} alt={s.name} loading="lazy" /> : <span>{s.name}</span>}
+              {s.logoUrl ? <SponsorLogo src={s.logoUrl} name={s.name} /> : <span>{s.name}</span>}
             </Out>
           ))}
         </div>
@@ -74,15 +75,15 @@ export function ClubSponsorStrip({ sponsors, count }: { sponsors: readonly Publi
 export function ClubSponsoredBy({ sponsors, label, count }: { sponsors: readonly PublicSponsor[]; label: string; count?: SponsorCountPage }) {
   if (sponsors.length === 0) return null;
   return (
-    <p className={styles.by}>
+    <div className={styles.by}>
       <span className={styles.byLabel}>{label}</span>
       <SponsorCountSender page={count} />
       {sponsors.map(s => (
         <Out key={s.id} sponsor={s} className={styles.byItem}>
-          {s.logoUrl ? <img src={s.logoUrl} alt={s.name} loading="lazy" /> : <span>{s.name}</span>}
+          {s.logoUrl ? <SponsorLogo src={s.logoUrl} name={s.name} /> : <span>{s.name}</span>}
         </Out>
       ))}
-    </p>
+    </div>
   );
 }
 
@@ -95,7 +96,7 @@ export function ClubSponsorList({ sponsors, count }: { sponsors: readonly Public
       <div className={kit.list}>
         {sponsors.map(s => (
           <Out key={s.id} sponsor={s} className={styles.row}>
-            {s.logoUrl && <span className={styles.logo}><img src={s.logoUrl} alt="" loading="lazy" /></span>}
+            {s.logoUrl && <SponsorLogo src={s.logoUrl} name={s.name} boxClass={styles.logo} />}
             <span className={styles.name}>{s.name}</span>
             {s.link && <ExternalLink size={16} aria-hidden className={styles.ext} />}
           </Out>

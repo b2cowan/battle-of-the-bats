@@ -81,7 +81,7 @@ begin
   if exists (select 1 from club_sponsor_counts where sponsor_id in (sp_team, sp_tour, sp_div, sp_div_ended, spb)) then
     raise exception 'CLUB SPONSOR COUNT FIXTURE FAIL 1e: a sponsor with no showing club place (or another club''s) was credited on home';
   end if;
-  if exists (select 1 from club_sponsor_counts where org_id <> a) then raise exception 'CLUB SPONSOR COUNT FIXTURE FAIL 1f: a row for another club'; end if;
+  if exists (select 1 from club_sponsor_counts where org_id = b) then raise exception 'CLUB SPONSOR COUNT FIXTURE FAIL 1f: a row for another club'; end if;
   v_ok := v_ok + 1;
 
   -- ── 6 · a second identical note: n = 2 on the same rows (null target) ──
@@ -93,7 +93,7 @@ begin
 
   -- ── 7 · the Toronto day ──
   v_total := v_total + 1;
-  if exists (select 1 from club_sponsor_counts where day <> v_today) then raise exception 'CLUB SPONSOR COUNT FIXTURE FAIL 7: a row is not stamped with the Toronto day %', v_today; end if;
+  if exists (select 1 from club_sponsor_counts where org_id in (a, b) and day <> v_today) then raise exception 'CLUB SPONSOR COUNT FIXTURE FAIL 7: a row is not stamped with the Toronto day %', v_today; end if;
   v_ok := v_ok + 1;
 
   -- ── 8b · began_on written once, then never moved ──

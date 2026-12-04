@@ -57,7 +57,7 @@ export const appOrigin = canonicalAppOrigin;
 export function findTarget(targets: PlaceTargets, kind: SponsorPlaceKind, id: string | null): { id: string | null; name: string | null } | null {
   if (kind === 'club') return id ? null : { id: null, name: null };
   if (!id) return null;
-  const list = kind === 'division' ? targets.divisions : kind === 'team' ? targets.teams : targets.tournaments;
+  const list = kind === 'division' ? targets.divisions : kind === 'team' ? targets.teams : kind === 'event' ? targets.events : targets.tournaments;
   const hit = list.find(x => x.id === id && x.live);
   return hit ? { id: hit.id, name: hit.name } : null;
 }

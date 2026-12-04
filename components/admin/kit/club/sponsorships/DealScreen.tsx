@@ -36,7 +36,7 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { daysBetweenDateStrings, formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
 import { barSentence, DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-sponsorships-words';
-import { tournamentDates } from '@/lib/club-sponsorships';
+import { eventDates, tournamentDates } from '@/lib/club-sponsorships';
 import { canRecordPayment, canRevise, canWithdraw, checklistOf, checklistOpen, deliveryCount, holdersOf, isOverdue, linkTakesForm, LOGO_ITEM, reasonHasClock } from '@/lib/club-sponsorship-deals';
 import { paymentMethodInSentence } from '@/lib/types';
 import { refundsEndedDeal, invoiceStanding, paymentHow, refundCounts, refundDay, refundedTotal, refundEndsDeal, refundMadeOn, refundToFinish, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
@@ -573,7 +573,8 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
   // A name and the line beneath it: a team's division, a division's season, a tournament's dates (the portal's two-line dropdown).
   const list = d.placeKind === 'division' ? t.divisions.map(x => ({ id: x.id, label: `${x.name} division`, sub: x.seasonName, live: x.live }))
     : d.placeKind === 'team' ? t.teams.map(x => ({ id: x.id, label: x.name, sub: x.divisionName, live: x.live }))
-      : d.placeKind === 'tournament' ? t.tournaments.map(x => ({ id: x.id, label: x.name, sub: tournamentDates(x), live: x.live })) : [];
+      : d.placeKind === 'tournament' ? t.tournaments.map(x => ({ id: x.id, label: x.name, sub: tournamentDates(x), live: x.live }))
+        : d.placeKind === 'event' ? t.events.map(x => ({ id: x.id, label: x.name, sub: eventDates(x), live: x.live })) : [];
   const taken = (id: string) => holdersOf(read.holds, d.placeKind, id)[0];
 
   async function save() {

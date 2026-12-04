@@ -148,7 +148,10 @@ describe('the ended filter belongs to the public pages\' loaders', () => {
   });
   it('the day check is the club\'s calendar day, not an instant — on each public loader', () => {
     const server = readCode('lib/club-sponsorships-server.ts');
-    for (const loader of ['publicSponsorsFor', 'divisionSponsorsFor']) {
+    // Stage 5D: a division's and an event's line are one read (`sponsorsByTarget`), so the day check is held once for both.
+    assert.match(server, /divisionSponsorsFor = [^\n]*\n\s*sponsorsByTarget\(orgId, 'division'/);
+    assert.match(server, /sponsorsByTarget\(orgId, 'event', \[eventId\], now\)/);
+    for (const loader of ['publicSponsorsFor', 'sponsorsByTarget']) {
       const body = between(server, `function ${loader}(`, '\n}\n', loader);
       assert.match(body, /tournamentToday\(now, ORG_TIME_ZONE\)/, loader);
       assert.match(body, /placeShowing\(/, `${loader}: an ended sponsor leaves`);
@@ -160,12 +163,12 @@ describe('the ended filter belongs to the public pages\' loaders', () => {
 describe('the strip is the home\'s and the section is the About page\'s — nowhere else', () => {
   // Board Ready Stage 6 (ask 1): a division's "Sponsored by" line, on its schedule and standings pages, joins the two.
   // Public tournament pages §7a (2026-11-27): a tournament's Overview draws the same strip, with that tournament's sponsors.
-  it('only the home component, the About page, a division\'s schedule and standings, and a tournament\'s Overview import the sponsor parts', () => {
+  it('only the home component, the About page, a division\'s schedule and standings, a tournament\'s Overview and an event\'s page import the sponsor parts', () => {
     const users = [...walk('app'), ...walk('components'), ...walk('lib')]
       .filter(p => !p.endsWith('ClubSponsors.tsx') && /ClubSponsors['"]/.test(read(p)));
     assert.deepEqual(users.sort(), [
       'app/[orgSlug]/about/page.tsx', 'app/[orgSlug]/league/[seasonSlug]/schedule/page.tsx',
-      'app/[orgSlug]/league/[seasonSlug]/standings/page.tsx', 'components/public/ClubSiteHome.tsx',
+      'app/[orgSlug]/league/[seasonSlug]/standings/page.tsx', 'components/public/ClubEventPageView.tsx', 'components/public/ClubSiteHome.tsx',
       'components/public/TournamentOverview.tsx',
     ]);
   });
@@ -190,8 +193,10 @@ describe('the strip is the home\'s and the section is the About page\'s — nowh
   });
   it('a logo\'s alt text is the name where it stands alone, and empty where the name is beside it', () => {
     const src = code('components/public/ClubSponsors.tsx');
-    assert.match(src, /<img src=\{s\.logoUrl\} alt=\{s\.name\} loading="lazy" \/>/);
-    assert.match(src, /<img src=\{s\.logoUrl\} alt="" loading="lazy" \/>/);
+    // Stage 5D: the image is SponsorLogo's (it falls back to the name when it fails to load); the alt rule moved with it.
+    assert.match(src, /<SponsorLogo src=\{s\.logoUrl\} name=\{s\.name\} \/>/);
+    assert.match(src, /<SponsorLogo src=\{s\.logoUrl\} name=\{s\.name\} boxClass=\{styles\.logo\} \/>/);
+    assert.match(code('components/public/SponsorLogo.tsx'), /alt=\{alone \? name : ''\}/);
   });
 });
 

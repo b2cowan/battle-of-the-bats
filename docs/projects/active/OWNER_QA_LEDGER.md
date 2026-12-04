@@ -29805,3 +29805,22 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner walk: not yet done.**
 <!-- /§621 -->
+
+## §622 · Club website · Stage 5 · Session 5D · A sponsor can be put on a club event — **a coming event's own page shows a quiet "Sponsored by" line for its sponsors (counted like the club's other sponsor pages; nothing on a cancelled, ended or staff-only event); a logo that will not load shows the sponsor's name; the division's line is 14 px; the Sponsors window and the package window offer "an event"; a deal on an event runs from offer to the event's page**
+<!-- §622 -->
+**Walk published 2026-12-04.** [Interactive walk](https://claude.ai/artifact/BM1PTm81EnzCoUdfCgAMP3) (40 boxes, walks A–H, five owner questions inside it) · [repository HTML](CLUB_WEBSITE_STAGE5_EVENT_SPONSORS_WALK.html). Session 5D was built and reviewed on dev 2026-12-04: migration 595 `595_a_sponsor_can_be_on_an_event.sql` (applied to dev only; production step `pending` in `MANUAL_PROD_STEPS.json`, order 591, 593, 595), the event page line, `SponsorLogo`, the 14 px line, help. Plan `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` (Stage 5 asks S1–S18); drawing `CLUB_WEBSITE_STAGE5_DRAWINGS.html`; `/legal` read in `docs/agents/legal/SPONSOR_VISIT_COUNTING.md` (no new policy version).
+
+**Where:** this computer, `http://localhost:3000` (dev data), the made-up club UAT Rep Club (`uat-rep-club`), a private window for walks A, E, F and the business in walk D. **Sign in** (`UATPassword2026!`): `uat-club-owner@uat-rep-club.local` (walks B, C, D, G, H).
+
+**Step zero:** none for the walker; the data was made on dev with `scripts/seed-sponsor-event-walk.mjs` (five "Sponsor walk" events and three "Walk Event" sponsors on UAT Rep Club; `--undo` removes them). The dev server was restarted 2026-12-04 (200, no EACCES). Walk D adds a package, a sponsor (Walk Event Cafe) and one paid deal, which stay as dev data.
+
+**Walked in it:** A the event page (coming with three sponsors, one with a logo, one with no logo and no link, one whose logo will not load; an event that takes sign-ups; cancelled; ended) (7) · B counted (the Report names the event page, with opens and the one press) (4) · C picking an event in the Sponsors window and the package window, an ended or cancelled one reading ", ended" or ", cancelled" (7) · D a deal on an event end to end (12) · E a logo that will not load shows the name, About (2) · F the division line at 14 px (2) · G a phone at 390 (3) · H the help (3).
+
+**Checked before writing:** the typecheck; the guard tests (sponsor, counting, stage 4d, the event place, the business's page); `/design` at 390 and 1280 with a measured read of the page and the layout check on the touched screens; `/simplify` (four lenses); `/review` (high-risk, four lenses); `/legal`; `/docs` (help already names an event as a place, as counted and in the package list). Every word in quotes was traced to the screen's render branch and to the words files, then read back from the live pages.
+
+**Left out:** a real phone; card payment on the deal; the staff-only event (it has no public page to open); a downgraded plan.
+
+**Five calls for the owner (on the walk's last card; each with a recommendation):** (1) an event place also shows the sponsor on About, as a division's place does: keep (recommended); (2) the "Shows on" list offers only events shown to everyone, not ended or cancelled, and a hand-made request for an ended event is not refused at the server: keep (recommended); (3) the line is on a coming event only, and counted only there: keep (recommended); (4) the line sits above the sign-up box: keep (recommended); (5) NEW from `/review`: an event place with no last day keeps the sponsor on About after the event ends: fill in the event's own last day when an event is picked (recommended, a small change) or leave it.
+
+**Owner walk: not yet done.**
+<!-- /§622 -->

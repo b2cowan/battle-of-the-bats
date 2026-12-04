@@ -53,7 +53,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   if ('failure' in at) return at.failure;
   const { org, deal } = at;
   const fresh = () => buildSponsorPageView(org.slug, token);
-  if (!linkTakesForm(deal) || !(await targetExists(deal.placeKind, deal.targetId))) return NextResponse.json({ error: P.errClosed, code: 'closed', view: await fresh() }, { status: 409 });
+  if (!linkTakesForm(deal) || !(await targetExists(org.id, deal.placeKind, deal.targetId))) return NextResponse.json({ error: P.errClosed, code: 'closed', view: await fresh() }, { status: 409 });
 
   let body: Record<string, unknown>;
   try { body = (await req.json()) as Record<string, unknown>; } catch { return NextResponse.json({ error: P.errFailed }, { status: 400 }); }

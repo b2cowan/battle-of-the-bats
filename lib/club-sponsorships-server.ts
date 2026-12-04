@@ -16,6 +16,8 @@ import {
   type PlaceTargets, type SponsorshipSettings, type PublicSponsor,
 } from './club-sponsorships';
 import { isFinished, type EventStatus } from './tournament-lists';
+import { readClubEvents, readEventNames } from './club-events-server';
+import { publicEventState } from './club-event-public';
 import type { OrgPlan } from './types';
 
 // ── Sponsors and their places ──────────────────────────────────────────────────────────────────────
@@ -96,10 +98,10 @@ export async function arrivesOnFinishedTournament(orgId: string, before: Pick<Cl
   return ((data ?? []) as { status: string }[]).some(t => isFinished(t.status as EventStatus));
 }
 
-/** The places a sponsor may be shown on: this club's divisions, teams and tournaments (a target of another club is refused). */
+/** The places a sponsor may be shown on: this club's divisions, teams, tournaments and events (a target of another club is refused). */
 export async function targetsBelong(orgId: string, places: readonly { kind: SponsorPlaceKind; targetId: string | null }[]): Promise<boolean> {
   const ids = (kind: SponsorPlaceKind) => [...new Set(places.filter(p => p.kind === kind && p.targetId).map(p => p.targetId!))];
-  const [divisions, teams, tournaments] = [ids('division'), ids('team'), ids('tournament')];
+  const [divisions, teams, tournaments, events] = [ids('division'), ids('team'), ids('tournament'), ids('event')];
   // Each kind is one query, joined to its season for the club (a division and a team have no org_id of their own).
   const count = async (ids: string[], q: () => PromiseLike<{ data: unknown[] | null; error: unknown }>) => {
     if (!ids.length) return true;
@@ -111,6 +113,9 @@ export async function targetsBelong(orgId: string, places: readonly { kind: Spon
     count(divisions, () => supabaseAdmin.from('league_divisions').select('id, s:league_seasons!league_divisions_season_id_fkey!inner(org_id)').eq('s.org_id', orgId).in('id', divisions)),
     count(teams, () => supabaseAdmin.from('league_teams').select('id, s:league_seasons!league_teams_season_id_fkey!inner(org_id)').eq('s.org_id', orgId).in('id', teams)),
     count(tournaments, () => supabaseAdmin.from('tournaments').select('id').eq('org_id', orgId).in('id', tournaments)),
+    // An event is the events module's to read (a guard test names who may read club_events); it is org-scoped, so another club's
+    // event never comes back and the count falls short (Stage 5D closed the hole: no event target was checked before).
+    events.length ? readEventNames(orgId, events).then(found => found.size === events.length) : true,
   ]);
   return results.every(Boolean);
 }
@@ -201,21 +206,23 @@ export async function logoFileExists(orgId: string, url: string): Promise<boolea
 
 const FINISHED = new Set(['completed', 'archived']);
 
-/** Every division, team and tournament of the club, each marked `live` when a new place may be put on it. */
+/** Every division, team, tournament and event of the club, each marked `live` when a new place may be put on it. */
 export async function readPlaceTargets(orgId: string): Promise<PlaceTargets> {
   // Paged: a big association's teams pass one page across its seasons, and a team that fell off couldn't be picked.
   const seasonRows = await fetchAll<{ id: string; name: string; status: string }>((from, to) =>
     supabaseAdmin.from('league_seasons').select('id, name, status').eq('org_id', orgId).order('created_at', { ascending: false }).order('id').range(from, to));
   const seasonIds = seasonRows.map(s => s.id);
   const seasonBy = new Map(seasonRows.map(s => [s.id, s]));
-  const [divs, teams, tours] = await Promise.all([
+  const [divs, teams, tours, clubEvents] = await Promise.all([
     fetchAllIn<{ id: string; name: string; season_id: string }>(seasonIds, (ids, from, to) =>
       supabaseAdmin.from('league_divisions').select('id, name, season_id, sort_order').in('season_id', ids).order('sort_order').order('id').range(from, to)),
     fetchAllIn<{ id: string; name: string; season_id: string; division_id: string }>(seasonIds, (ids, from, to) =>
       supabaseAdmin.from('league_teams').select('id, name, season_id, division_id, sort_order').in('season_id', ids).order('sort_order').order('id').range(from, to)),
     fetchAll<{ id: string; name: string; status: string; start_date: string | null; end_date: string | null }>((from, to) =>
       supabaseAdmin.from('tournaments').select('id, name, status, start_date, end_date').eq('org_id', orgId).order('start_date', { ascending: false }).order('id').range(from, to)),
+    readClubEvents(orgId),
   ]);
+  const today = tournamentToday(new Date(), ORG_TIME_ZONE);
   const divBy = new Map(divs.map(x => [x.id, x]));
   const live = (seasonId: string) => !FINISHED.has(seasonBy.get(seasonId)?.status ?? 'completed');
   return {
@@ -224,6 +231,10 @@ export async function readPlaceTargets(orgId: string): Promise<PlaceTargets> {
       id: x.id, name: x.name, divisionName: divBy.get(x.division_id)?.name ?? '', seasonId: x.season_id, seasonName: seasonBy.get(x.season_id)?.name ?? '', live: live(x.season_id),
     })),
     tournaments: tours.map(x => ({ id: x.id, name: x.name, live: !isFinished(x.status as EventStatus), startDate: x.start_date, endDate: x.end_date })),
+    // Only an event shown to everyone has a page a sponsor could be on (a Club staff event reaches nobody); one that is cancelled
+    // or over is listed but not `live`, so a new place can't go on it (as a finished tournament's).
+    events: clubEvents.filter(e => e.shownTo === 'everyone')
+      .map(e => ({ id: e.id, name: e.name, live: publicEventState(e, today) === 'coming', cancelled: !!e.cancelledAt, startsOn: e.startsOn, endsOn: e.endsOn })),
   };
 }
 
@@ -235,18 +246,20 @@ export async function readPlaceTargets(orgId: string): Promise<PlaceTargets> {
 export async function readPlaceNames(orgId: string, places: readonly Pick<SponsorPlace, 'kind' | 'targetId'>[]): Promise<PlaceTargets> {
   const ids = (kind: SponsorPlaceKind) => [...new Set(places.filter(p => p.kind === kind && p.targetId).map(p => p.targetId!))];
   // Chunked and paged (a big association's sponsors can name a few hundred teams: one `in` list would outgrow the URL).
-  const [divs, teams, tours] = await Promise.all([
+  const [divs, teams, tours, eventNames] = await Promise.all([
     fetchAllIn<{ id: string; name: string }>(ids('division'), (x, from, to) =>
       supabaseAdmin.from('league_divisions').select('id, name').in('id', x).order('id').range(from, to)),
     fetchAllIn<{ id: string; name: string }>(ids('team'), (x, from, to) =>
       supabaseAdmin.from('league_teams').select('id, name').in('id', x).order('id').range(from, to)),
     fetchAllIn<{ id: string; name: string; status: string }>(ids('tournament'), (x, from, to) =>
       supabaseAdmin.from('tournaments').select('id, name, status').eq('org_id', orgId).in('id', x).order('id').range(from, to)),
+    readEventNames(orgId, ids('event')),
   ]);
   return {
     divisions: divs.map(x => ({ id: x.id, name: x.name, seasonId: '', seasonName: '', live: true })),
     teams: teams.map(x => ({ id: x.id, name: x.name, divisionName: '', seasonId: '', seasonName: '', live: true })),
     tournaments: tours.map(x => ({ id: x.id, name: x.name, live: !isFinished(x.status as EventStatus) })),
+    events: [...eventNames].map(([id, e]) => ({ id, name: e.name, live: !e.cancelled, cancelled: e.cancelled })),
   };
 }
 
@@ -386,11 +399,19 @@ export async function tournamentSponsorsFor(orgId: string, tournamentId: string,
 }
 
 /** Each division's sponsors showing today, for the "Sponsored by" line under its name (ask 1). */
-export async function divisionSponsorsFor(orgId: string, divisionIds: readonly string[], now: Date = new Date()): Promise<Record<string, PublicSponsor[]>> {
-  if (!divisionIds.length) return {};
+export const divisionSponsorsFor = (orgId: string, divisionIds: readonly string[], now: Date = new Date()): Promise<Record<string, PublicSponsor[]>> =>
+  sponsorsByTarget(orgId, 'division', divisionIds, now);
+
+/** An event's sponsors showing today, for the "Sponsored by" line on its page (Stage 5D, S13): the division line's read, on the event. */
+export async function eventSponsorsFor(orgId: string, eventId: string, now: Date = new Date()): Promise<PublicSponsor[]> {
+  return (await sponsorsByTarget(orgId, 'event', [eventId], now))[eventId] ?? [];
+}
+
+async function sponsorsByTarget(orgId: string, kind: 'division' | 'event', targetIds: readonly string[], now: Date): Promise<Record<string, PublicSponsor[]>> {
+  if (!targetIds.length) return {};
   const today = tournamentToday(now, ORG_TIME_ZONE);
   const { data, error } = await supabaseAdmin.from('club_sponsor_places').select('sponsor_id, target_id, ends_on')
-    .eq('org_id', orgId).eq('kind', 'division').in('target_id', divisionIds as string[]);
+    .eq('org_id', orgId).eq('kind', kind).in('target_id', targetIds as string[]);
   if (error) throw error;
   const rows = ((data ?? []) as { sponsor_id: string; target_id: string; ends_on: string | null }[]).filter(r => placeShowing({ endsOn: r.ends_on }, today));
   if (!rows.length) return {};
@@ -401,7 +422,9 @@ export async function divisionSponsorsFor(orgId: string, divisionIds: readonly s
   for (const r of rows) {
     const sp = by.get(r.sponsor_id);
     if (!sp) continue;
-    (out[r.target_id] ??= []).push({ id: sp.id, name: sp.name, ...(sp.logo_url ? { logoUrl: sp.logo_url } : {}), ...(sp.link ? { link: sp.link } : {}) });
+    // A sponsor can hold one target twice (a typed place and a deal's): one entry, never two.
+    if ((out[r.target_id] ??= []).some(x => x.id === sp.id)) continue;
+    out[r.target_id].push({ id: sp.id, name: sp.name, ...(sp.logo_url ? { logoUrl: sp.logo_url } : {}), ...(sp.link ? { link: sp.link } : {}) });
   }
   for (const k of Object.keys(out)) out[k].sort((a, b) => (by.get(a.id)?.position ?? 0) - (by.get(b.id)?.position ?? 0));
   return out;

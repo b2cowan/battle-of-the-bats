@@ -13,10 +13,10 @@
  */
 
 export type SponsorCountKind = 'open' | 'seen' | 'click';
-export type SponsorCountSurface = 'home' | 'about' | 'division' | 'tournament';
+export type SponsorCountSurface = 'home' | 'about' | 'division' | 'tournament' | 'event';
 
 export const SPONSOR_COUNT_KINDS: readonly SponsorCountKind[] = ['open', 'seen', 'click'];
-export const SPONSOR_COUNT_SURFACES: readonly SponsorCountSurface[] = ['home', 'about', 'division', 'tournament'];
+export const SPONSOR_COUNT_SURFACES: readonly SponsorCountSurface[] = ['home', 'about', 'division', 'tournament', 'event'];
 
 /** The Sponsors tab's one quiet line (5B): when counting began for the club, and the clicks in its current fiscal year. */
 export interface CountingLine {
@@ -51,7 +51,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,100}$/;
 
 /** A page's surface has a target exactly when it is a division's line or a tournament's strip. */
-export const surfaceHasTarget = (s: SponsorCountSurface): boolean => s === 'division' || s === 'tournament';
+export const surfaceHasTarget = (s: SponsorCountSurface): boolean => s === 'division' || s === 'tournament' || s === 'event';
 
 /** The note's body, as the sender posts it: only these fields, ever. */
 export function sponsorNoteBody(n: SponsorNote): string {

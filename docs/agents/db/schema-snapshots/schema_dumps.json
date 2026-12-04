@@ -57356,7 +57356,7 @@
         "kind": "CHECK",
         "table_name": "club_sponsor_counts",
         "detail": "club_sponsor_counts_surface_check",
-        "check_clause": "(surface = ANY (ARRAY['home'::text, 'about'::text, 'division'::text, 'tournament'::text]))"
+        "check_clause": "(surface = ANY (ARRAY['home'::text, 'about'::text, 'division'::text, 'tournament'::text, 'event'::text]))"
       },
       {
         "kind": "CHECK",
@@ -57662,7 +57662,7 @@
         "kind": "CHECK",
         "table_name": "club_sponsor_deals",
         "detail": "club_sponsor_deals_place_kind_check",
-        "check_clause": "(place_kind = ANY (ARRAY['club'::text, 'division'::text, 'team'::text, 'tournament'::text]))"
+        "check_clause": "(place_kind = ANY (ARRAY['club'::text, 'division'::text, 'team'::text, 'tournament'::text, 'event'::text]))"
       },
       {
         "kind": "CHECK",
@@ -57836,7 +57836,7 @@
         "kind": "CHECK",
         "table_name": "club_sponsor_places",
         "detail": "club_sponsor_places_kind_check",
-        "check_clause": "(kind = ANY (ARRAY['club'::text, 'division'::text, 'team'::text, 'tournament'::text]))"
+        "check_clause": "(kind = ANY (ARRAY['club'::text, 'division'::text, 'team'::text, 'tournament'::text, 'event'::text]))"
       },
       {
         "kind": "CHECK",
@@ -57968,7 +57968,7 @@
         "kind": "CHECK",
         "table_name": "club_sponsorship_packages",
         "detail": "club_sponsorship_packages_place_kind_check",
-        "check_clause": "(place_kind = ANY (ARRAY['club'::text, 'division'::text, 'team'::text, 'tournament'::text]))"
+        "check_clause": "(place_kind = ANY (ARRAY['club'::text, 'division'::text, 'team'::text, 'tournament'::text, 'event'::text]))"
       },
       {
         "kind": "CHECK",

@@ -15,6 +15,7 @@ const targets: PlaceTargets = {
   divisions: [{ id: 'div-u9', name: 'U9 Rookie', seasonId: 's', seasonName: '2027', live: true }],
   teams: [],
   tournaments: [{ id: 'tour-spring', name: 'Spring Classic', live: true }],
+  events: [{ id: 'ev-banquet', name: 'Year-end banquet', live: true }],
 };
 const YEAR = { key: '2026-09-01', name: '2026–27', firstDay: '2026-09-01', lastDay: '2027-08-31', current: true };
 const BEGAN = '2026-12-14';
