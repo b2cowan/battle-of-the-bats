@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { resolveClubTeam } from '@/lib/club-team-route';
+import { mayChangeClubTeam } from '@/lib/club-team-access';
+import { auditClubTeam } from '@/lib/club-team-audit';
 import { memberDisplayName } from '@/lib/member-names';
 import { getTeamStaffPanelList, resolveMembershipCapabilities, resolveWorkingProgramYear } from '@/lib/coach-membership';
 import {
@@ -89,7 +91,8 @@ export const GET = withObservability(async (req: Request,
     invitations,
     hasHeadCoach: staff.some(s => s.coachRole === 'head_coach'),
     headCoachInvited: invitations.some(i => i.coachRole === 'head_coach' && !i.expired),
-    canWrite: ctx.role === 'owner' || ctx.role === 'admin',
+    // The one rule (Team Structure Stage 2a): the owner, an admin, or someone who runs this team's level.
+    canWrite: mayChangeClubTeam(ctx, team.groupId),
   });
 }, { route: ROUTE });
 
@@ -157,6 +160,7 @@ export const POST = withObservability(async (req: Request,
   // A coach who already runs a free team hears it in that portal's bell too, opening Home where it is answered
   // (Free coach header parity, A8, 2026-10-13). Only for an existing account with a free team; never throws.
   await notifyInvitedFreeCoach({ orgId: ctx.org.id, email, clubName: ctx.org.name, teamName: team.name, inviteId });
+  await auditClubTeam(ctx, team, 'club_team_coach_invited', { coachRole });
 
   return NextResponse.json({
     ok: true,

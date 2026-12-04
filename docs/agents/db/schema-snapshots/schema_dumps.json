@@ -17354,6 +17354,141 @@
         "column_default": "now()"
       },
       {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 3,
+        "column_name": "instagram_code",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 4,
+        "column_name": "news_post_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 5,
+        "column_name": "parent_wrote_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 6,
+        "column_name": "told_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 7,
+        "column_name": "told_by_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 8,
+        "column_name": "told_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 9,
+        "column_name": "urgent",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 10,
+        "column_name": "taken_off_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 11,
+        "column_name": "taken_off_by_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 12,
+        "column_name": "taken_off_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 13,
+        "column_name": "put_back_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 14,
+        "column_name": "put_back_by_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "pos": 15,
+        "column_name": "put_back_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "news_posts",
         "pos": 1,
         "column_name": "id",
@@ -17575,6 +17710,24 @@
         "column_name": "names_player_confirmed_at",
         "data_type": "timestamp with time zone",
         "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 26,
+        "column_name": "link_nobody_said_no_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "news_posts",
+        "pos": 27,
+        "column_name": "link_nobody_said_no_version",
+        "data_type": "text",
+        "udt_name": "text",
         "is_nullable": "YES",
         "column_default": null
       },
@@ -43167,6 +43320,20 @@
         "constraint_name": "legal_acceptances_user_id_fkey"
       },
       {
+        "table_name": "news_instagram_staff_requests",
+        "column_name": "news_post_id",
+        "foreign_table": "news_posts",
+        "foreign_column": "id",
+        "constraint_name": "news_instagram_staff_requests_news_post_id_fkey"
+      },
+      {
+        "table_name": "news_instagram_staff_requests",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "news_instagram_staff_requests_org_id_fkey"
+      },
+      {
         "table_name": "news_posts",
         "column_name": "created_by",
         "foreign_table": null,
@@ -50908,6 +51075,26 @@
         "tablename": "legal_acceptances",
         "indexname": "legal_acceptances_user_idx",
         "indexdef": "CREATE INDEX legal_acceptances_user_idx ON public.legal_acceptances USING btree (user_id, accepted_at DESC)"
+      },
+      {
+        "tablename": "news_instagram_staff_requests",
+        "indexname": "news_instagram_staff_requests_one_open",
+        "indexdef": "CREATE UNIQUE INDEX news_instagram_staff_requests_one_open ON public.news_instagram_staff_requests USING btree (org_id, instagram_code) WHERE (put_back_at IS NULL)"
+      },
+      {
+        "tablename": "news_instagram_staff_requests",
+        "indexname": "news_instagram_staff_requests_org_idx",
+        "indexdef": "CREATE INDEX news_instagram_staff_requests_org_idx ON public.news_instagram_staff_requests USING btree (org_id, told_at)"
+      },
+      {
+        "tablename": "news_instagram_staff_requests",
+        "indexname": "news_instagram_staff_requests_pkey",
+        "indexdef": "CREATE UNIQUE INDEX news_instagram_staff_requests_pkey ON public.news_instagram_staff_requests USING btree (id)"
+      },
+      {
+        "tablename": "news_instagram_staff_requests",
+        "indexname": "news_instagram_staff_requests_post_idx",
+        "indexdef": "CREATE INDEX news_instagram_staff_requests_post_idx ON public.news_instagram_staff_requests USING btree (news_post_id) WHERE (news_post_id IS NOT NULL)"
       },
       {
         "tablename": "news_posts",
@@ -59656,6 +59843,72 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_instagram_code_check",
+        "check_clause": "(instagram_code ~ '^[A-Za-z0-9_-]{1,64}$'::text)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_put_back_by_email_check",
+        "check_clause": "((put_back_by_email IS NULL) OR ((char_length(btrim(put_back_by_email)) >= 1) AND (char_length(btrim(put_back_by_email)) <= 320)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_put_back_reason_check",
+        "check_clause": "((put_back_reason IS NULL) OR ((char_length(btrim(put_back_reason)) >= 1) AND (char_length(btrim(put_back_reason)) <= 1000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_put_back_shape",
+        "check_clause": "(((put_back_at IS NULL) = (put_back_by_email IS NULL)) AND ((put_back_at IS NULL) = (put_back_reason IS NULL)) AND ((put_back_at IS NULL) OR (taken_off_at IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_taken_off_by_email_check",
+        "check_clause": "((taken_off_by_email IS NULL) OR ((char_length(btrim(taken_off_by_email)) >= 1) AND (char_length(btrim(taken_off_by_email)) <= 320)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_taken_off_reason_check",
+        "check_clause": "((taken_off_reason IS NULL) OR ((char_length(btrim(taken_off_reason)) >= 1) AND (char_length(btrim(taken_off_reason)) <= 1000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_taken_off_shape",
+        "check_clause": "(((taken_off_at IS NULL) = (taken_off_by_email IS NULL)) AND ((taken_off_at IS NULL) = (taken_off_reason IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_told_by_email_check",
+        "check_clause": "((char_length(btrim(told_by_email)) >= 1) AND (char_length(btrim(told_by_email)) <= 320))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_told_reason_check",
+        "check_clause": "((char_length(btrim(told_reason)) >= 1) AND (char_length(btrim(told_reason)) <= 1000))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "news_instagram_staff_requests_urgent_is_taken_off",
+        "check_clause": "((NOT urgent) OR (taken_off_at IS NOT NULL))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "news_instagram_staff_requests",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "news_posts",
         "detail": "news_posts_confirmed_has_when",
         "check_clause": "((names_player_confirmed_by IS NULL) OR (names_player_confirmed_at IS NOT NULL))"
@@ -59699,6 +59952,12 @@
       {
         "kind": "CHECK",
         "table_name": "news_posts",
+        "detail": "news_posts_link_nobody_said_no_version_check",
+        "check_clause": "((link_nobody_said_no_version IS NULL) OR ((char_length(btrim(link_nobody_said_no_version)) >= 1) AND (char_length(btrim(link_nobody_said_no_version)) <= 40)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
         "detail": "news_posts_link_own_post_version_check",
         "check_clause": "((link_own_post_version IS NULL) OR ((char_length(btrim(link_own_post_version)) >= 1) AND (char_length(btrim(link_own_post_version)) <= 40)))"
       },
@@ -59707,6 +59966,12 @@
         "table_name": "news_posts",
         "detail": "news_posts_link_url_check",
         "check_clause": "((link_url IS NULL) OR ((char_length(link_url) <= 500) AND (link_url ~ '^https://(www\\.)?(instagram|facebook)\\.com/[^?#[:space:]]+$'::text)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_nobody_said_no_with_instagram",
+        "check_clause": "(((link_nobody_said_no_at IS NULL) = (link_nobody_said_no_version IS NULL)) AND ((link_nobody_said_no_at IS NULL) OR (link_url ~ '^https://www\\.instagram\\.com/(p|reel)/[A-Za-z0-9_-]+/$'::text)))"
       },
       {
         "kind": "CHECK",

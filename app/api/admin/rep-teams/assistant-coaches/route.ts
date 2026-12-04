@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getAuthContextWithRole, unauthorized, forbidden, repGroupScopeGuard } from '@/lib/api-auth';
+import { getAuthContextWithRole, unauthorized, forbidden } from '@/lib/api-auth';
 import { hasCapability } from '@/lib/roles';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import {
-  getOrgAssistantCoaches, getRepTeam, getRepTeamCoachById,
+  getOrgAssistantCoaches, getRepTeamCoachById,
 } from '@/lib/db';
 import { removeStaffMember, getActiveTeamMembership, getTeamStaffMembershipById, listActiveStaffKindsForOrg } from '@/lib/coach-membership';
 import {
@@ -13,6 +13,10 @@ import {
 import { resolveCoachCapabilities, sanitizeStaffKind } from '@/lib/coach-capabilities';
 import { revokeStaleChatMembershipsForCoach } from '@/lib/chat-service';
 import { withObservability } from '@/lib/observability';
+import { clubTeamFor, refuseUnlessMayChangeTeam } from '@/lib/club-team-route';
+import { runsSomeLevel } from '@/lib/club-team-access';
+import { auditClubTeam } from '@/lib/club-team-audit';
+import { memberDisplayName } from '@/lib/member-names';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
@@ -66,7 +70,11 @@ export const GET = withObservability(async (req: Request) => {
     assistants,
     pendingInvites,
     requireApproval,
-    canWrite: ctx!.role === 'owner' || ctx!.role === 'admin',
+    // Team Structure Stage 2a: the rows are the member's own levels' teams, so someone who runs their levels acts on every
+    // row shown (approve, decline, revoke, remove: ruling y). The club-wide approval switch stays the owner's and an
+    // admin's (`canChangeSetting`, ruling y; its own route, org/coach-settings, refuses anyone else).
+    canWrite: ctx!.role === 'owner' || ctx!.role === 'admin' || runsSomeLevel(ctx!),
+    canChangeSetting: ctx!.role === 'owner' || ctx!.role === 'admin',
   });
 }, { route: '/api/admin/rep-teams/assistant-coaches' });
 
@@ -76,16 +84,17 @@ export const POST = withObservability(async (req: Request): Promise<Response> =>
   const ctx = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
   const err = gate(ctx);
   if (err) return err;
-  if (ctx!.role !== 'owner' && ctx!.role !== 'admin') return forbidden();
 
   const body = await req.json().catch(() => ({}));
   const action = body.action;
 
-  // Scope helper: returns an error Response if the team isn't in this org + the admin's rep-group scope, else null.
-  async function teamScopeError(teamId: string): Promise<Response | null> {
-    const team = await getRepTeam(teamId);
-    if (!team || team.orgId !== ctx!.org.id) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-    return repGroupScopeGuard(ctx!, team.groupId) ?? null;
+  // The team the action is on (found from the invite or the membership): in this org, in the member's levels, and one they
+  // may change — the one rule (Team Structure Stage 2a: the owner, an admin, or someone who runs the team's level).
+  async function teamFor(teamId: string): Promise<{ error: Response } | { team: { id: string; name: string } }> {
+    const t = await clubTeamFor(ctx!, teamId);
+    if ('error' in t) return t;
+    const refused = refuseUnlessMayChangeTeam(ctx!, t.team);
+    return refused ? { error: refused } : { team: t.team };
   }
 
   if (action === 'approve' || action === 'decline') {
@@ -93,8 +102,8 @@ export const POST = withObservability(async (req: Request): Promise<Response> =>
     if (!inviteId) return NextResponse.json({ error: 'Missing inviteId.' }, { status: 400 });
     const invite = await getAssistantInviteById(inviteId);
     if (!invite || invite.orgId !== ctx!.org.id) return NextResponse.json({ error: 'Invite not found' }, { status: 404 });
-    const scopeErr = await teamScopeError(invite.teamId);
-    if (scopeErr) return scopeErr;
+    const t = await teamFor(invite.teamId);
+    if ('error' in t) return t.error;
 
     if (action === 'approve' && invite.status !== 'pending_approval') {
       return NextResponse.json({ error: 'This invite is not awaiting approval.' }, { status: 409 });
@@ -105,6 +114,7 @@ export const POST = withObservability(async (req: Request): Promise<Response> =>
 
     if (action === 'decline') {
       await revokeAssistantInvite(inviteId, invite.teamId);
+      await auditClubTeam(ctx!, t.team, 'club_team_assistant_declined');
       return NextResponse.json({ ok: true });
     }
     // approve → mint a fresh token, flip to pending, email the assistant.
@@ -121,6 +131,7 @@ export const POST = withObservability(async (req: Request): Promise<Response> =>
       // Approval is a club-only path (a workspace has no admin to approve) — never a workspace.
       isTeamWorkspace: false,
     });
+    await auditClubTeam(ctx!, t.team, 'club_team_assistant_approved');
     return NextResponse.json({ ok: true });
   }
 
@@ -136,8 +147,8 @@ export const POST = withObservability(async (req: Request): Promise<Response> =>
       ? { orgId: byMembership.orgId, teamId: byMembership.teamId, userId: byMembership.userId }
       : await getRepTeamCoachById(coachId);
     if (!target || target.orgId !== ctx!.org.id) return NextResponse.json({ error: 'Assistant not found' }, { status: 404 });
-    const scopeErr = await teamScopeError(target.teamId);
-    if (scopeErr) return scopeErr;
+    const t = await teamFor(target.teamId);
+    if ('error' in t) return t.error;
     const membership = await getActiveTeamMembership(ctx!.org.id, target.teamId, target.userId);
     if (!membership) return NextResponse.json({ error: 'Assistant not found' }, { status: 404 });
     if (membership.coachRole !== 'assistant_coach') {
@@ -153,6 +164,9 @@ export const POST = withObservability(async (req: Request): Promise<Response> =>
     }
     // Phase 4: revoke the removed assistant's stale tournament chat access.
     await revokeStaleChatMembershipsForCoach(target.userId).catch(() => {});
+    if (removed) {
+      await auditClubTeam(ctx!, t.team, 'club_team_coach_removed', { coach: await memberDisplayName(ctx!.org.id, target.userId) });
+    }
     return NextResponse.json({ ok: true, removed });
   }
 

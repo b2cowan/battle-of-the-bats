@@ -27,7 +27,7 @@ describe('B1 · "Outside the permit · N": owner and admin only, its own read af
     assert.doesNotMatch(read('app/api/admin/club-brief/route.ts'), /permit/i);
   });
   it('the provider asks only after the brief has answered, and only for the owner and an admin on a plan with permits', () => {
-    assert.match(provider, /\(userRole === 'owner' \|\| userRole === 'admin'\)\s*&& hasOrgVenueLibrary\(currentOrg\.planId\)/);
+    assert.match(provider, /\(userRole === 'owner' \|\| \(userRole === 'admin' && opensEveryTournament\)\)\s*&& hasOrgVenueLibrary\(currentOrg\.planId\)/, 'an admin limited by tournament ticks never asks (Team Structure Stage 2a)');
     assert.match(provider, /if \(!asksOutside \|\| !orgSlug \|\| !briefAnswer\) return;/);
     assert.match(provider, /\/api\/admin\/org\/permits\?orgSlug=\$\{encodeURIComponent\(orgSlug\)\}&outside=1/);
     assert.match(provider, /\}, \[asksOutside, orgSlug, briefAnswer, permitsLeft\]\);/, 'and again on leaving Permits, where a date off changes (/review)');

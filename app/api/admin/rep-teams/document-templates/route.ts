@@ -7,6 +7,8 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import type { RepDocumentType } from '@/lib/types';
 import { withObservability } from '@/lib/observability';
 import { refuseTeamOutsideClub, teamIdsInScope } from '@/lib/club-team-route';
+import { auditClubTeam } from '@/lib/club-team-audit';
+import { getRepTeam } from '@/lib/db';
 import { DOCUMENT_TYPE_ORDER, isDocumentValidity } from '@/lib/forms-coverage';
 import { checkDocumentUpload, DOCUMENT_TYPE_REFUSAL } from '@/lib/document-upload';
 
@@ -40,8 +42,6 @@ export const POST = withObservability(async (req: Request,) => {
   const err = gate(ctx);
   if (err) return err;
 
-  if (ctx!.role !== 'owner' && ctx!.role !== 'admin') return forbidden();
-
   let formData: FormData;
   try {
     formData = await req.formData();
@@ -68,12 +68,12 @@ export const POST = withObservability(async (req: Request,) => {
     return NextResponse.json({ error: 'File exceeds 10 MB limit' }, { status: 400 });
   }
   // The team it applies to must be ONE OF THIS CLUB'S (Club Tier B11 / J4-009) — this wrote any id it
-  // was handed, another club's team included. A group-limited member (should one ever hold this
-  // power) may name only a team in their groups, and never publish club-wide.
+  // was handed, another club's team included — and one the member may change (the one rule, Team Structure Stage 2a: the
+  // owner, an admin, or someone who runs the team's level). A CLUB-WIDE template stays the owner's and an admin's.
   if (teamId) {
     const refused = await refuseTeamOutsideClub(ctx!, teamId);
     if (refused) return refused;
-  } else if (ctx!.repGroupIds) {
+  } else if (ctx!.role !== 'owner' && ctx!.role !== 'admin') {
     return forbidden();
   }
 
@@ -106,6 +106,8 @@ export const POST = withObservability(async (req: Request,) => {
     publishedBy: ctx!.user.id,
   });
 
+  const team = teamId ? await getRepTeam(teamId) : null;
+  await auditClubTeam(ctx!, team, 'club_team_template_added', { template: name });
   const { storagePath: _sp, ...rest } = template;
   return NextResponse.json({ template: rest }, { status: 201 });
 }, { route: '/api/admin/rep-teams/document-templates' });

@@ -3135,6 +3135,26 @@
     "indexdef": "CREATE INDEX legal_acceptances_user_idx ON public.legal_acceptances USING btree (user_id, accepted_at DESC)"
   },
   {
+    "tablename": "news_instagram_staff_requests",
+    "indexname": "news_instagram_staff_requests_one_open",
+    "indexdef": "CREATE UNIQUE INDEX news_instagram_staff_requests_one_open ON public.news_instagram_staff_requests USING btree (org_id, instagram_code) WHERE (put_back_at IS NULL)"
+  },
+  {
+    "tablename": "news_instagram_staff_requests",
+    "indexname": "news_instagram_staff_requests_org_idx",
+    "indexdef": "CREATE INDEX news_instagram_staff_requests_org_idx ON public.news_instagram_staff_requests USING btree (org_id, told_at)"
+  },
+  {
+    "tablename": "news_instagram_staff_requests",
+    "indexname": "news_instagram_staff_requests_pkey",
+    "indexdef": "CREATE UNIQUE INDEX news_instagram_staff_requests_pkey ON public.news_instagram_staff_requests USING btree (id)"
+  },
+  {
+    "tablename": "news_instagram_staff_requests",
+    "indexname": "news_instagram_staff_requests_post_idx",
+    "indexdef": "CREATE INDEX news_instagram_staff_requests_post_idx ON public.news_instagram_staff_requests USING btree (news_post_id) WHERE (news_post_id IS NOT NULL)"
+  },
+  {
     "tablename": "news_posts",
     "indexname": "news_posts_created_by_idx",
     "indexdef": "CREATE INDEX news_posts_created_by_idx ON public.news_posts USING btree (created_by) WHERE (created_by IS NOT NULL)"

@@ -49,7 +49,11 @@ Teams section, so it should be drawn before that project draws the Teams page.
    that already have teams. Built on dev 2026-12-04: a club checks one age list, proposed from its teams' birth years, and
    every team then shows its age group (never read from its name); Add team can start the first season; Start next season
    says where a team lands. The owner's walk (§623) comes before it is committed.
-3. **Level leads (Stage 2).** `/legal` looks first.
+3. **Level leads (Stage 2).** `/legal` looks first. **2a built on dev (4 Dec):** the owner sets, on the person, which levels
+   they are limited to and whether they run those teams or only look; someone who runs Select lands on Rep teams, sees only
+   Select and changes Select's teams; money, Families, Accounting, Members and club-wide settings stay with the owner and
+   admins; every club-side team change is in the Audit log. The owner's walk (§624) comes before it is committed. **2b**
+   (email a level) follows.
 4. **Every admin list (Stage 3).**
 5. **The public pages (Stage 4).** Done with the website project.
 

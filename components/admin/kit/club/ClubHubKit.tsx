@@ -66,6 +66,7 @@ import { LEAGUE_RUNNER_ROLES } from '@/lib/house-league-access';
 import { PERMIT_WORDS as PW, outsideCardWords } from '@/lib/permit-words';
 import { permitDoor } from '@/lib/permit-dates-off-view';
 import { TIME_HANDOFF_WORDS, timeAskHref } from '@/lib/league-time-handoff';
+import LevelOrientation from './LevelOrientation';
 
 /** The org's own word for itself on its hub: a Club is a club; a League Plus org, a league. */
 function orgNoun(planId: string | undefined): string {
@@ -372,6 +373,8 @@ export default function ClubHubKit() {
           directly under the title, which is now the bar (What's new plan, ruling 5). */}
       {/* ONE notice spot (Board Ready two-step Part 4, owner 2026-11-12): a two-step notice first (the owner's one-time
           card, or "N people still need to set up" for owners and admins), otherwise the What's-new line. */}
+      {/* Team Structure Stage 2a, journey J10: one quiet line for someone limited to some levels (nothing for anyone else). */}
+      <LevelOrientation />
       <TwoStepOverviewNotice
         slug={slug} base={base} noun={noun} canSee={isOwner || isAdmin}
         fallback={<WhatsNewNote />}

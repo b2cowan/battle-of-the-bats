@@ -6,6 +6,7 @@ import { getRepTeamGroups, createRepTeamGroup } from '@/lib/db';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { withObservability } from '@/lib/observability';
 import { saveClubOrder } from '@/lib/club-team-route';
+import { supabaseAdmin } from '@/lib/supabase-admin';
 
 /**
  * The club's LEVELS (`rep_team_groups`, shown as "Level" since Team Structure Stage 1): list, add (at the end), reorder
@@ -24,7 +25,20 @@ export const GET = withObservability(async (req: Request) => {
   const err = gate(ctx);
   if (err) return err;
 
-  const groups = await getRepTeamGroups(ctx!.org.id);
+  // A member limited to some levels is told of those levels only (Team Structure Stage 2a, owner ruling 2026-12-04).
+  const limit = ctx!.repGroupIds ? new Set(ctx!.repGroupIds) : null;
+  const groups = (await getRepTeamGroups(ctx!.org.id)).filter(g => !limit || limit.has(g.id));
+  // `?counts=1` (Manage member's level picker, Stage 2a tab 4: "Select · 10 teams"): each level's teams, archived left out.
+  // A failed count leaves the counts off; the list still answers.
+  if (new URL(req.url).searchParams.get('counts') === '1' && groups.length) {
+    const { data, error } = await supabaseAdmin.from('rep_teams').select('group_id')
+      .eq('org_id', ctx!.org.id).eq('is_archived', false).in('group_id', groups.map(g => g.id));
+    if (!error) {
+      const counts = new Map<string, number>();
+      for (const t of data ?? []) counts.set(t.group_id as string, (counts.get(t.group_id as string) ?? 0) + 1);
+      return NextResponse.json({ groups: groups.map(g => ({ ...g, teamCount: counts.get(g.id) ?? 0 })) });
+    }
+  }
   return NextResponse.json({ groups });
 }, { route: '/api/admin/rep-teams/groups' });
 

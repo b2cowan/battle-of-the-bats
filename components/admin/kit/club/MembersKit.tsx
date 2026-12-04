@@ -51,6 +51,7 @@ import ck from './ClubKit.module.css';
 import styles from './Members.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import { NotYours } from './NotYours';
+import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 
 const EXPORT_COLS: ExportColumnDef[] = [
   { label: 'Display Name', key: 'displayName', format: 'text' },
@@ -149,9 +150,9 @@ export default function MembersKit() {
         .then((rows: { id: string; name: string; year: number | null }[]) => setTournaments(rows.map(r => ({ id: r.id, name: r.name, year: r.year ?? null }))))
         .catch(() => {});
       if (hasModuleEntitlement(currentOrg, 'module_rep_teams')) {
-        fetch(`/api/admin/rep-teams/groups${orgQuery}`)
+        fetch(`/api/admin/rep-teams/groups${orgQuery}${orgQuery ? '&' : '?'}counts=1`)
           .then(r => (r.ok ? r.json() : null))
-          .then(d => setRepGroups(((d?.groups ?? []) as { id: string; name: string }[]).map(g => ({ id: g.id, name: g.name }))))
+          .then(d => setRepGroups(((d?.groups ?? []) as { id: string; name: string; teamCount?: number }[]).map(g => ({ id: g.id, name: g.name, teamCount: g.teamCount }))))
           .catch(() => {});
       }
     }
@@ -245,12 +246,21 @@ export default function MembersKit() {
     );
   };
 
+  /** "Runs Select" / "Sees Select" for a member limited to some levels (Stage 2a); null otherwise. */
+  const levelLine = (m: KitMember): string | null => {
+    const names = m.repGroupNames ?? [];
+    if (!m.repGroupIds.length || !names.length) return null;
+    return m.runsRepGroups ? LEVEL_LEAD_WORDS.runsLevels(names) : LEVEL_LEAD_WORDS.seesLevels(names);
+  };
+
   const canOpenCell = (m: KitMember) => (
     <span className={styles.opens}>
       <span>{accessSummary(m.role, m.access, m.capabilities)}</span>
       {overrideChips(m.access).map(c => (
         <span key={c.key} className={`${ck.chip} ${c.tone === 'on' ? ck.chipGood : ck.chipWarn}`}>{c.text}</span>
       ))}
+      {/* Team Structure Stage 2a (tab 4 note 5): who runs or sees which levels, on its own line — never a dotted cell. */}
+      {levelLine(m) && <span className={ck.cellSub}>{levelLine(m)}</span>}
     </span>
   );
 
@@ -313,6 +323,7 @@ export default function MembersKit() {
           const line = m.status === 'invited'
             ? `${roleLabel(m.role)} · ${m.lapsed ? LAPSED_WORD.toLowerCase() : `invited ${dayLabel(m.invitedAt)}`}${m.coachInvite ? ' · coaches here' : ''}`
             : `${roleLabel(m.role)} · ${accessShort(m.role, m.access, m.capabilities)}${overrideChips(m.access).map(c => ` ${c.text}`).join('')}`;
+          const levels = m.status === 'invited' ? null : levelLine(m);
           const twoStep = m.status === 'invited' ? null : twoStepPhrase(m);
           const body = (
             <>
@@ -323,6 +334,7 @@ export default function MembersKit() {
                   {m.status === 'suspended' && <span className={`${ck.chip} ${ck.chipWarn}`}>Suspended</span>}
                 </span>
                 <span className={ck.rowSub}>{line}{twoStep && <> · {twoStep}</>}</span>
+                {levels && <span className={ck.rowSub}>{levels}</span>}
               </span>
               {canManageRow(m) && <ChevronRight size={16} className={ck.rowEnd} aria-hidden />}
             </>

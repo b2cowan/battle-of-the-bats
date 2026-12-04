@@ -126,9 +126,10 @@ export default async function AdminLayout({
   const member = { role: authCtx.role, capabilities: authCtx.capabilities };
   const payoutsTabAsked = isTournamentTier(authCtx.org.planId) && onlinePaymentsOn() && canSeePayouts(member, authCtx.org);
   // Whether the person opens every tournament (no tournament ticks): a tournament-only organization's Sponsors row asks it in
-  // the browser (Public tournament pages Part 3). Read only in a tournament-only organization for someone holding the row's
-  // control (never for an owner, who needs no read); a failed read is false. The plan is not asked, so an upgrade to
-  // Tournament Plus in the plan panel shows the row on the org context's refresh.
+  // the browser (Public tournament pages Part 3). Read in a tournament-only organization for someone holding the row's
+  // control, and in a club organization for an admin (the Overview's "outside the permit" request is gated on it, Team
+  // Structure Stage 2a); never for an owner, who needs no read (the browser treats an owner as true); a failed read is false.
+  // The plan is not asked, so an upgrade to Tournament Plus in the plan panel shows the row on the org context's refresh.
   const [hasPayouts, tournamentPayoutsTab, tournamentSeed, clubShape, everyTournament] = await Promise.all([
     canOpenModule(authCtx, authCtx.org, 'module_accounting')
       ? clubHasPayouts(authCtx.org.id).catch(() => false)
@@ -140,7 +141,9 @@ export default async function AdminLayout({
     isTournamentOnlyWorkspace(authCtx.org) || authCtx.org.subscriptionStatus === 'canceled'
       ? Promise.resolve(undefined)
       : readClubShape(authCtx.org).then(r => r.shape),
-    isTournamentOnlyWorkspace(authCtx.org) && hasCapability(authCtx.role, authCtx.capabilities, 'manage_branding')
+    // A tournament-only organization's person holding the Sponsors row's control, and a club organization's admin (the Overview's
+    // "outside the permit" count asks it — the route refuses an admin limited by tournament ticks).
+    (isTournamentOnlyWorkspace(authCtx.org) ? hasCapability(authCtx.role, authCtx.capabilities, 'manage_branding') : authCtx.role === 'admin')
       ? opensEveryTournament(authCtx).catch(() => false) : Promise.resolve(false),
   ]);
 
@@ -152,6 +155,8 @@ export default async function AdminLayout({
       clubHasPayouts={hasPayouts}
       tournamentPayoutsTab={tournamentPayoutsTab}
       limitedToTeamGroups={!!authCtx.repGroupIds}
+      repGroupIds={authCtx.repGroupIds}
+      runsRepGroups={authCtx.runsRepGroups}
       opensEveryTournament={everyTournament}
     >
       <TournamentProvider orgSlug={orgSlug} seed={tournamentSeed}>

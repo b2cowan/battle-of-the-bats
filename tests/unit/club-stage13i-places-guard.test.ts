@@ -72,7 +72,8 @@ describe('2 · each place draws THE shared tab row, from the model', () => {
     }
     const nav = readCode('lib/admin-kit-nav.ts');
     const at = nav.slice(nav.indexOf('export function clubPlaceAt('));
-    assert.match(at, /repTeamsTabs\(base\)/);
+    // Team Structure Stage 2a: a member limited to some levels has no Shared library or Bring in a coach's team tab.
+    assert.match(at, /repTeamsTabs\(base, \{ clubWide: !limitedToLevels \}\)/);
     assert.match(at, /teamTabs\(teamPath\)/);
     assert.match(at, /seasonTabs\(seasonPath, seasonAccess\)/);
     assert.match(at, /placeTabFor\(orgTabs, pathname\)/);

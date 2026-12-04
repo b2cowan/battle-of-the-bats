@@ -71,7 +71,7 @@ const ClubBriefContext = createContext<ClubBriefValue | null>(null);
 
 export function ClubBriefProvider({ children, seedShape }: { children: ReactNode; seedShape?: ClubShape }) {
   const pathname = usePathname();
-  const { currentOrg, userRole, userCapabilities } = useOrg();
+  const { currentOrg, userRole, userCapabilities, opensEveryTournament } = useOrg();
   const { tournaments } = useTournament();
   const orgSlug = currentOrg?.slug ?? null;
   const base = orgSlug ? `/${orgSlug}/admin` : null;
@@ -109,8 +109,10 @@ export function ClubBriefProvider({ children, seedShape }: { children: ReactNode
   const current = state.orgSlug === orgSlug ? state : { orgSlug, status: 'loading' as const, brief: null };
 
   // The permits' count rides behind the brief: each new answer of the brief (mount, a return to the hub, Try again) asks
-  // again. Owner and admin on a plan with permits only — the route refuses a scoped admin, which reads as "no count".
-  const asksOutside = enabled && !!currentOrg && (userRole === 'owner' || userRole === 'admin')
+  // again. Owner and admin on a plan with permits only, and an admin only when no tournament ticks limit them: the route
+  // refuses one who is limited (`opensEveryTournament`, read by the admin layout; an owner always opens every tournament),
+  // so asking would fail silently on every Overview (Team Structure Stage 2a).
+  const asksOutside = enabled && !!currentOrg && (userRole === 'owner' || (userRole === 'admin' && opensEveryTournament))
     && hasOrgVenueLibrary(currentOrg.planId) && !isTournamentOnlyWorkspace(currentOrg);
   // …and on LEAVING Permits, where a date off is added or a booking's permit changes: the pill follows the change on the
   // way out instead of waiting for the next return to the hub (/review 13c B). Leaving, not every visit, as the hub counts.

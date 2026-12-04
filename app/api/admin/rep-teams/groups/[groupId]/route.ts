@@ -7,6 +7,8 @@ import { writeOrgAudit } from '@/lib/org-audit';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { pluralize } from '@/lib/utils';
 import { withObservability } from '@/lib/observability';
+import { memberDisplayName } from '@/lib/member-names';
+import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 
 /**
  * One LEVEL (a `rep_team_groups` row, shown as "Level" since Team Structure Stage 1): rename it, or delete it while it holds
@@ -67,6 +69,26 @@ export const DELETE = withObservability(async (_req: Request,
   if (err) return err;
 
   const before = (await getRepTeamGroups(ctx!.org.id)).find(g => g.id === groupId);
+  // ⚖ Team Structure Stage 2a: a level someone is limited to is never deleted. Their limit rows go with the level (the
+  // scope's foreign key cascades), and a member with no rows reads as UNLIMITED — deleting a lead's only level would hand
+  // them every level. So it is refused by name, and the owner changes their levels in Manage member first. A failed read
+  // refuses too (fail closed). The drawing (tab 6) asked for a warning; a refusal is the honest form of it.
+  if (before) {
+    const { data: scoped, error: scopedErr } = await supabaseAdmin
+      .from('org_member_rep_group_scopes').select('member_id').eq('group_id', groupId);
+    if (scopedErr) return NextResponse.json({ error: LEVEL_LEAD_WORDS.levelCheckFailed }, { status: 503 });
+    if (scoped?.length) {
+      const ids = scoped.map(s => s.member_id as string);
+      const { data: people } = await supabaseAdmin.from('organization_members').select('user_id')
+        .eq('organization_id', ctx!.org.id).in('id', ids);
+      const names = (await Promise.all((people ?? []).map(p => memberDisplayName(ctx!.org.id, p.user_id as string))))
+        .map(n => n ?? 'Someone');
+      return NextResponse.json({
+        error: LEVEL_LEAD_WORDS.levelHasPeople(before.name, names.length ? names : ['Someone']),
+        code: 'level_has_people',
+      }, { status: 409 });
+    }
+  }
   try {
     await deleteRepTeamGroup(ctx!.org.id, groupId);
     await writeOrgAudit(ctx!.org.id, ctx!.user.id, groupId, 'rep_level_deleted', { name: before?.name ?? null });

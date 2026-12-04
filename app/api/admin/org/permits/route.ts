@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getAuthContextWithRole, getAuthContextWithScope, unauthorized, forbidden, GROUP_UNSCOPED_ROLES } from '@/lib/api-auth';
+import { getAuthContextWithRole, getAuthContextWithScope, unauthorized, forbidden, GROUP_UNSCOPED_ROLES, type AuthContextWithRole } from '@/lib/api-auth';
+import { teamIdsInScope } from '@/lib/club-team-route';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { hasOrgVenueLibrary } from '@/lib/plan-features';
@@ -124,9 +125,16 @@ export const GET = withObservability(async (req: Request) => {
     const takenId = params.get('taken');
     if (takenId) {
       if (!isUuid(takenId)) return NextResponse.json({ notice: null });
-      const { taken, times } = await readDatesOffTaken(orgId, { from: today, nowMs: Date.now(), permitIds: [takenId] });
+      // Team Structure Stage 2a: the notice names bookings as THIS reader's Calendar does, so a member limited to some
+      // levels never sees another level's team named. No answer is a refusal (fail closed). Read beside the taken days.
+      const [{ taken, times }, scoped] = await Promise.all([
+        readDatesOffTaken(orgId, { from: today, nowMs: Date.now(), permitIds: [takenId] }),
+        limitedCtx(),
+      ]);
+      if (!scoped) return forbidden();
+      const repTeamIds = scoped.repGroupIds ? await teamIdsInScope(scoped as AuthContextWithRole) : null;
       const notice = await describeDatesOffTaken(
-        { org: ctx.org, member: { role: ctx.role, capabilities: ctx.capabilities }, userId: ctx.user.id, assignedTournamentIds: ctx.assignedTournamentIds },
+        { org: ctx.org, member: { role: ctx.role, capabilities: ctx.capabilities }, userId: ctx.user.id, assignedTournamentIds: ctx.assignedTournamentIds, repTeamIds },
         taken.get(takenId) ?? [], times,
       );
       return NextResponse.json({ notice });

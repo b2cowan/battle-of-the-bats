@@ -7,7 +7,10 @@ import { withObservability } from '@/lib/observability';
 import { teamLimitRefusal } from '@/lib/team-cap';
 import { loadClubBoard, loadRosterCounts, loadSeasonRecords, seasonShape } from '@/lib/club-team-board';
 import { resolveClubTeam } from '@/lib/club-team-route';
-import { canOpenModule } from '@/lib/member-access';
+import { auditClubTeam } from '@/lib/club-team-audit';
+import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
+import { canMoveClubMoney } from '@/lib/member-access';
+import { mayChangeClubTeam, runsSomeLevel } from '@/lib/club-team-access';
 import { withTheClub } from '@/lib/club-money-reads';
 import { parseOptionalId } from '@/lib/team-age-group';
 import { loadAgeSetup, readTeamAge, refuseLabel } from '@/lib/team-age-group-server';
@@ -35,7 +38,11 @@ export const GET = withObservability(async (_req: Request,
      Started here so it runs beside the board's reads. */
   // Team Structure Stage 1: what Team details needs for "That's U11." and its Label pick, started now beside the others.
   const ageSetupRead = loadAgeSetup(ctx!.org, team.sport);
-  const withClubRead = canOpenModule(ctx!, ctx!.org, 'module_accounting')
+  // Team Structure Stage 2a (ruling j): someone who RUNS this team's level reads the club's one figure too — read only,
+  // never the account page that moves money (`opensAccount` false; the screen draws no link).
+  const movesMoney = canMoveClubMoney(ctx!, ctx!.org);
+  // (The team is in the member's levels: `resolveClubTeam` refused anything else.)
+  const withClubRead = movesMoney || runsSomeLevel(ctx!)
     ? withTheClub(ctx!.org.id, team.id).catch(e => {
         console.error('[rep-teams team GET] with-the-club read failed:', e);
         return null;
@@ -91,6 +98,7 @@ export const GET = withObservability(async (_req: Request,
   const teamJson = { ...team, pdfLook: undefined };
   return NextResponse.json({
     team: teamJson, programYears: yearsWithCounts, board: board.get(team.id), seasons, withTheClub: withClub, ageSetup,
+    opensAccount: movesMoney,
   });
 }, { route: '/api/admin/rep-teams/teams/[teamId]' });
 
@@ -131,7 +139,8 @@ export const PATCH = withObservability(async (req: Request,
         return NextResponse.json({ error: 'That level isn’t one of this club’s.', code: 'group_not_found' }, { status: 400 });
       }
     }
-    if (ctx!.repGroupIds && (!groupId || !ctx!.repGroupIds.includes(groupId))) {
+    // The one rule, asked of the level the team moves INTO (Team Structure Stage 2a).
+    if (!mayChangeClubTeam(ctx!, groupId)) {
       return NextResponse.json(
         { error: 'You can move a team only into a level you manage.', code: 'group_out_of_scope' },
         { status: 403 },
@@ -161,7 +170,18 @@ export const PATCH = withObservability(async (req: Request,
   // ⚖ A club team's division is no longer written (Team Structure Stage 1): its age is read from its birth years.
   if ('description' in body) fields.description = body.description?.trim() || null;
   if ('color' in body) fields.color = body.color?.trim() || null;
-  if (typeof body.isArchived === 'boolean') fields.isArchived = body.isArchived;
+  // ⚖ ARCHIVE AND BRING BACK stay the owner's and an admin's (Team Structure Stage 2a, ruling j: teams count against the
+  // club's plan). The details save admits someone who runs the team's level, so archive is split out of it here with its
+  // own role check, and the team page draws no Archive door for anyone else.
+  if (typeof body.isArchived === 'boolean') {
+    if (ctx!.role !== 'owner' && ctx!.role !== 'admin') {
+      return NextResponse.json(
+        { error: LEVEL_LEAD_WORDS.archiveOwnerAdmin, code: 'archive_owner_admin' },
+        { status: 403 },
+      );
+    }
+    fields.isArchived = body.isArchived;
+  }
 
   // Capacity enforcement (Club Repackaging): un-archiving returns a team to the org's active
   // (counted) set, so it must respect the plan team cap exactly like create/adopt do. Only the
@@ -187,6 +207,23 @@ export const PATCH = withObservability(async (req: Request,
       return NextResponse.json({ error: 'That level or label isn’t one of this club’s. Refresh and try again.' }, { status: 400 });
     }
     throw e;
+  }
+  // ⚖ Ruling z: recorded, by whoever made it. Archive is its own row; the details are named by what changed.
+  const changed = ([
+    ['name', fields.name !== undefined && fields.name !== team.name],
+    ['level', fields.groupId !== undefined && fields.groupId !== team.groupId],
+    ['label', fields.labelId !== undefined && fields.labelId !== team.labelId],
+    ['sport', fields.sport !== undefined && fields.sport !== team.sport],
+    ['description', fields.description !== undefined && (fields.description ?? null) !== (team.description ?? null)],
+    ['colour', fields.color !== undefined && (fields.color ?? null) !== (team.color ?? null)],
+  ] as const).filter(([, did]) => did).map(([key]) => key);
+  if (changed.length) {
+    await auditClubTeam(ctx!, updated, 'club_team_details_changed', {
+      changed, ...(changed.includes('name') ? { renamedFrom: team.name } : {}),
+    });
+  }
+  if (fields.isArchived !== undefined && fields.isArchived !== team.isArchived) {
+    await auditClubTeam(ctx!, updated, fields.isArchived ? 'club_team_archived' : 'club_team_restored');
   }
   // pdfLook (a base64 crest) is coach-portal data nothing on this screen reads — stripped.
   return NextResponse.json({ team: { ...updated, pdfLook: undefined } });

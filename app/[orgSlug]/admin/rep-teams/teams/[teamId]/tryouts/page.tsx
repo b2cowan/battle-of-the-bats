@@ -54,6 +54,8 @@ import { formatStoredDate } from '@/lib/timezone';
 import { pluralize, possessive } from '@/lib/utils';
 import type { ClubBoardRow } from '@/lib/club-team-board';
 import type { RepProgramYear, RepTeam, RepTryoutRegistration, RepTryoutRegistrationStatus } from '@/lib/types';
+import { useClubTeamAccess } from '@/lib/use-club-team-access';
+import NotYourLevel, { teamLoadError, type TeamLoadError } from '@/components/admin/kit/club/NotYourLevel';
 
 const ApplicantDialog = dynamic(() => import('@/components/admin/kit/club/TryoutDialogs').then(m => m.ApplicantDialog));
 const AddApplicantDialog = dynamic(() => import('@/components/admin/kit/club/TryoutDialogs').then(m => m.AddApplicantDialog));
@@ -85,24 +87,28 @@ const EXPORT_COLS: ExportColumnDef[] = [
   { label: 'Consent Date', key: 'consentDate', format: 'text' },
   // CASL (2026-07-30): news-email consent is optional marketing consent, recorded separately.
   { label: 'News-Email Consent', key: 'consentNews', format: 'text' },
-  { label: 'Consent IP', key: 'consentIp', format: 'text', sensitive: true },
+  // ⚖ Ruling ac (Team Structure Stage 2a, owner 2026-12-04): the IP kept with the consent never reaches a club screen or
+  // export, for anyone; it stays stored as the consent's proof.
 ];
 
 interface TeamRead { team: RepTeam; programYears: RepProgramYear[]; board: ClubBoardRow; seasons: { id: string; rosterCount: number }[] }
 
 export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug: string; teamId: string }> }) {
   const { orgSlug, teamId } = use(params);
-  const { currentOrg, userRole, loading: orgLoading } = useOrg();
-  const canWrite = userRole === 'owner' || userRole === 'admin';
+  const { currentOrg, loading: orgLoading } = useOrg();
+  // ⚖ The one rule (Team Structure Stage 2a): the owner, an admin, or someone who runs this team's level — decided once the
+  // team (its level) is read, below.
+  const { mayChange, runsTheClub, writesSomeTeam: writesSomewhere } = useClubTeamAccess();
   const publicOrigin = useClubPublicOrigin(orgSlug);
   const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
   const teamBase = `/${orgSlug}/admin/rep-teams/teams/${teamId}`;
 
   const [read, setRead] = useState<TeamRead | null>(null);
+  const canWrite = !!read && mayChange(read.team.groupId);
   const [regs, setRegs] = useState<RepTryoutRegistration[]>([]);
   const [preflight, setPreflight] = useState<SeasonPreflight | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<{ notFound: boolean } | null>(null);
+  const [loadError, setLoadError] = useState<TeamLoadError | null>(null);
   const [view, setView] = useState<View>('pending_review');
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -128,7 +134,9 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
     try {
       const teamRes = await fetch(`/api/admin/rep-teams/teams/${teamId}?${q}`, { cache: 'no-store' });
       if (!teamRes.ok) {
-        if (current()) setLoadError({ notFound: teamRes.status === 404 || teamRes.status === 403 });
+        // Ruling ab: another level's team names itself and its level; another club's stays a plain "not found".
+        const refusal = await teamLoadError(teamRes);
+        if (current()) setLoadError(refusal);
         return;
       }
       const teamData = await teamRes.json() as TeamRead;
@@ -138,7 +146,7 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
       const shown = liveSeasonOf(years) ?? latestClosedSeasonOf(years);
       const [regsRes, preRes] = await Promise.all([
         shown ? fetch(`/api/admin/rep-teams/teams/${teamId}/program-years/${shown.id}/tryouts?${q}`, { cache: 'no-store' }) : Promise.resolve(null),
-        canWrite && shown && !liveSeasonOf(years) ? fetch(`/api/admin/rep-teams/teams/${teamId}/seasons?${q}`, { cache: 'no-store' }) : Promise.resolve(null),
+        writesSomewhere && shown && !liveSeasonOf(years) ? fetch(`/api/admin/rep-teams/teams/${teamId}/seasons?${q}`, { cache: 'no-store' }) : Promise.resolve(null),
       ]);
       if (regsRes && !regsRes.ok) { if (current()) setLoadError({ notFound: false }); return; }
       const regsData = regsRes ? ((await regsRes.json()).registrations ?? []) : [];
@@ -151,7 +159,7 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
     } finally {
       if (current()) setLoading(false);
     }
-  }, [teamId, q, canWrite, beginRead]);
+  }, [teamId, q, writesSomewhere, beginRead]);
 
   useDeferredLoad(!orgLoading, load);
 
@@ -266,7 +274,7 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
     guardianPhone: r.guardianPhone ?? '', playerNotes: r.playerNotes ?? '', adminNotes: r.adminNotes ?? '',
     submittedAt: r.submittedAt.slice(0, 10), status: TRYOUT_STATUS_LABEL[r.status] ?? r.status,
     consentGiven: r.consentAt ? 'Yes' : 'No', consentDate: r.consentAt ? r.consentAt.slice(0, 10) : '',
-    consentNews: r.consentAt ? (r.consentEmailComms ? 'Yes' : 'No') : '', consentIp: r.consentIp ?? '',
+    consentNews: r.consentAt ? (r.consentEmailComms ? 'Yes' : 'No') : '',
   }));
   const exportXLSX = (sensitive: boolean) => downloadXLSX(
     buildFilename({ org: orgSlug, dataset: sensitive ? 'tryouts-with-contacts' : 'tryouts', scope: exportScope }, 'xlsx'),
@@ -316,10 +324,14 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
     return (
       <div className={repKit.page}>
         {header}
-        <LoadFailed
-          title={loadError?.notFound ? 'This team isn’t one you can open.' : 'We couldn’t load this team’s tryouts.'}
-          onRetry={loadError?.notFound ? undefined : () => { setLoading(true); void load(); }}
-        />
+        {loadError?.notYourLevel ? (
+          <NotYourLevel refusal={loadError.notYourLevel} backHref={`/${orgSlug}/admin/rep-teams`} />
+        ) : (
+          <LoadFailed
+            title={loadError?.notFound ? 'This team isn’t one you can open.' : 'We couldn’t load this team’s tryouts.'}
+            onRetry={loadError?.notFound ? undefined : () => { setLoading(true); void load(); }}
+          />
+        )}
       </div>
     );
   }

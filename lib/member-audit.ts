@@ -2,6 +2,7 @@ import { roleLabel, MEMBER_PROGRAMS } from './member-access';
 import type { Capability } from './roles';
 import { volunteerJobOf, type VolunteerJob } from './volunteer-jobs';
 import { HELPING_WITH } from './volunteer-words';
+import { joinWithAnd } from './utils';
 
 /**
  * THE BOARD'S HISTORY, AS SENTENCES (Club Tier Stage 1, specimen 11): "Invited as Admin",
@@ -83,9 +84,33 @@ export function teamStructureAuditTarget(action: string): string {
   return 'Labels';
 }
 
+/**
+ * Team Structure Stage 2a, ruling z (owner 2026-12-04): EVERY club-side change to a team, by anyone — the owner, an admin,
+ * or someone who runs the team's level. Written by `auditClubTeam` (lib/club-team-audit.ts). `target_id` is the TEAM's id
+ * (never a person), and the payload's `team` is its name at the time, which is the row's "To" (`clubTeamAuditTarget`).
+ */
+export const CLUB_TEAM_AUDIT_ACTIONS = [
+  'club_team_details_changed', 'club_team_archived', 'club_team_restored',
+  'club_team_season_started', 'club_team_season_changed', 'club_team_season_closed', 'club_team_season_reopened',
+  'club_team_coach_invited', 'club_team_coach_removed', 'club_team_invite_resent', 'club_team_invite_withdrawn',
+  'club_team_assistant_approved', 'club_team_assistant_declined',
+  'club_team_tryout_added', 'club_team_tryout_changed', 'club_team_tryout_contact_changed',
+  'club_team_document_added', 'club_team_document_removed',
+  'club_team_template_added', 'club_team_template_changed', 'club_team_template_removed',
+] as const;
+export type ClubTeamAuditAction = typeof CLUB_TEAM_AUDIT_ACTIONS[number];
+
+export const isClubTeamAuditAction = (action: string): boolean =>
+  (CLUB_TEAM_AUDIT_ACTIONS as readonly string[]).includes(action);
+
+/** The "To" column for a club team row: the team, by the name it had; a club-wide template names no team. */
+export function clubTeamAuditTarget(payload: Record<string, unknown> | null): string {
+  return asText(payload?.team) ?? 'Every team';
+}
+
 /** Everything the owner's log lists (the route's `?scope=members`): the member changes, the pay-link and the form actions,
- *  the club's privacy link, its GST/HST registration, and its levels, age groups and labels. */
-export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...TEAM_STRUCTURE_AUDIT_ACTIONS] as const;
+ *  the club's privacy link, its GST/HST registration, its levels, age groups and labels, and every club-side team change. */
+export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS] as const;
 
 const asText = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const asAge = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -108,6 +133,71 @@ function ageGroupChange(p: Record<string, unknown>): string {
 }
 
 const orderText = (v: unknown): string => (Array.isArray(v) ? v.filter(x => typeof x === 'string').join(', ') : '');
+
+/** A team's details, in the order Team details lists them (the payload's `changed` keys). */
+const TEAM_DETAIL_WORDS: Record<string, string> = {
+  name: 'name', level: 'level', label: 'label', sport: 'sport', description: 'description', colour: 'colour',
+};
+const listText = joinWithAnd;
+
+/** A season's own changes (program-years PATCH), in words. */
+const SEASON_CHANGE_WORDS: Record<string, string> = {
+  name: 'name', birthYears: 'birth years', tryoutsOpen: 'tryouts open or closed', tryoutBlurb: 'tryout description',
+};
+
+/** A tryout sign-up's new status, as Tryouts shows it. */
+const TRYOUT_STATUS_WORDS: Record<string, string> = {
+  offered: 'offered a place', waitlisted: 'waitlisted', declined: 'declined', withdrawn: 'withdrawn',
+  accepted: 'accepted onto the roster',
+};
+
+function clubTeamSentence(action: string, p: Record<string, unknown>): string | null {
+  const season = asText(p.season);
+  const changed = Array.isArray(p.changed) ? p.changed.filter((x): x is string => typeof x === 'string') : [];
+  switch (action) {
+    case 'club_team_details_changed': {
+      const from = asText(p.renamedFrom);
+      const to = asText(p.team);
+      const others = changed.filter(c => c !== 'name').map(c => TEAM_DETAIL_WORDS[c] ?? c);
+      const renamed = from && to && from !== to ? `Renamed the team ${from} → ${to}` : null;
+      if (renamed && others.length) return `${renamed}; changed its ${listText(others)}`;
+      if (renamed) return renamed;
+      return others.length ? `Changed the team’s ${listText(others)}` : 'Changed the team’s details';
+    }
+    case 'club_team_archived': return 'Archived the team';
+    case 'club_team_restored': return 'Brought the team back';
+    case 'club_team_season_started': return season ? `Started the ${season}` : 'Started a season';
+    case 'club_team_season_changed': {
+      const words = changed.map(c => SEASON_CHANGE_WORDS[c] ?? c);
+      return `Changed the ${season ?? 'season'}${words.length ? `: ${listText(words)}` : ''}`;
+    }
+    case 'club_team_season_closed': return season ? `Closed the ${season}` : 'Closed the season';
+    case 'club_team_season_reopened': return season ? `Reopened the ${season}` : 'Reopened a season';
+    case 'club_team_coach_invited':
+      return p.coachRole === 'head_coach' ? 'Invited a head coach' : 'Invited an assistant coach';
+    case 'club_team_coach_removed': {
+      const coach = asText(p.coach);
+      return coach ? `Removed ${coach} as a coach` : 'Removed a coach';
+    }
+    case 'club_team_invite_resent': return 'Sent a coach’s invitation again';
+    case 'club_team_invite_withdrawn': return 'Cancelled a coach’s invitation';
+    case 'club_team_assistant_approved': return 'Approved an assistant coach';
+    case 'club_team_assistant_declined': return 'Declined an assistant coach';
+    case 'club_team_tryout_added': return 'Added a tryout sign-up';
+    case 'club_team_tryout_changed': {
+      const status = typeof p.status === 'string' ? TRYOUT_STATUS_WORDS[p.status] : undefined;
+      return status ? `Tryout sign-up ${status}` : 'Changed a tryout sign-up’s notes';
+    }
+    case 'club_team_tryout_contact_changed':
+      return p.change === 'restored' ? 'Tryout contact set back to the coach’s' : 'Tryout contact set to the club’s address';
+    case 'club_team_document_added': return 'Added a player’s document';
+    case 'club_team_document_removed': return 'Removed a player’s document';
+    case 'club_team_template_added': return `Added the document template${quoted(asText(p.template))}`;
+    case 'club_team_template_changed': return `Changed the document template${quoted(asText(p.template))}`;
+    case 'club_team_template_removed': return `Removed the document template${quoted(asText(p.template))}`;
+    default: return null;
+  }
+}
 
 export const isPayLinkAuditAction = (action: string): boolean =>
   (PAY_LINK_AUDIT_ACTIONS as readonly string[]).includes(action);
@@ -206,8 +296,13 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       return 'Suspended';
     case 'member_reinstated':
       return 'Reinstated';
-    case 'rep_group_scope_changed':
-      return 'Rep teams groups changed';
+    case 'rep_group_scope_changed': {
+      // Team Structure Stage 2a: the levels by name and the Run choice, when the row carries them (rows before it don't).
+      const levels = Array.isArray(p.levels) ? p.levels.filter((x): x is string => typeof x === 'string') : null;
+      if (!levels) return 'Levels limit changed';
+      if (levels.length === 0) return 'No longer limited to some levels';
+      return `Limited to ${listText(levels)}, ${p.runs === true ? 'runs the teams' : 'looks only'}`;
+    }
     case 'two_step_reset':
       return 'Reset two-step sign-in';
     case 'two_step_requirement_on':
@@ -278,6 +373,6 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
       return order ? `Labels reordered: ${order}` : 'Labels reordered';
     }
     default:
-      return action;
+      return clubTeamSentence(action, p) ?? action;
   }
 }

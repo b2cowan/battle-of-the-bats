@@ -10,6 +10,8 @@ import { isLiveSeasonStatus } from './season-live';
 import { supabaseAdmin } from './supabase-admin';
 import type { RepProgramYear, RepTeam } from './types';
 import { possessive } from './utils';
+import { mayChangeClubTeam } from './club-team-access';
+import { LEVEL_LEAD_WORDS } from './level-lead-words';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -20,8 +22,10 @@ import { possessive } from './utils';
  * org; the member's team-group limit). The Stage 2 routes share one copy instead of adding four
  * more, and state the write rule once:
  *
- *   `write: true` → the OWNER, or an ADMIN with Rep Teams — never a treasurer (Club Tier Stage 2,
- *   Ask 1: the rep-teams write gate). A treasurer who holds Rep Teams still reads.
+ *   `write: true` → `mayChangeClubTeam` (lib/club-team-access.ts, Team Structure Stage 2a): the OWNER, an ADMIN with Rep
+ *   Teams, or a member who RUNS this team's level — never a treasurer (Club Tier Stage 2, Ask 1). A treasurer who holds
+ *   Rep Teams still reads. ⚠ A write that stays owner or admin on a team (a coach's two-step reset, archive) keeps its
+ *   OWN role check after this.
  *
  * A team from another org is a 404, never a 403 — the caller must not learn it exists.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -36,11 +40,33 @@ export async function resolveClubTeam(
   if (!ctx) return { error: unauthorized() };
   if (!hasCapability(ctx.role, ctx.capabilities, 'module_rep_teams')) return { error: forbidden() };
   if (!hasModuleEntitlement(ctx.org, 'module_rep_teams')) return { error: forbidden() };
-  if (opts.write && ctx.role !== 'owner' && ctx.role !== 'admin') return { error: forbidden() };
 
   const t = await clubTeamFor(ctx, teamId);
   if ('error' in t) return t;
+  if (opts.write) {
+    const refused = refuseUnlessMayChangeTeam(ctx, t.team);
+    if (refused) return { error: refused };
+  }
   return { ctx, team: t.team };
+}
+
+/**
+ * The write half of the one rule, for a route that already holds the team (an inline route, or one that finds the team
+ * from a body or a record). Null when the member may change it; otherwise a coded 403 (`access_changed`) the screens
+ * read as "Your access changed" (drawing tab 6, edges) — a Look-only member never sees a write door, so the only way to
+ * reach this from a screen is a limit or Run choice that changed mid-visit.
+ */
+export function refuseUnlessMayChangeTeam(
+  ctx: AuthContextWithRole,
+  team: Pick<RepTeam, 'groupId'>,
+): Response | null {
+  if (mayChangeClubTeam(ctx, team.groupId)) return null;
+  // Someone never limited (a treasurer, unlimited Staff) never had a write door: a plain refusal, as before Stage 2a.
+  if (!ctx.repGroupIds) return forbidden();
+  return NextResponse.json(
+    { error: LEVEL_LEAD_WORDS.accessChanged, code: 'access_changed' },
+    { status: 403 },
+  );
 }
 
 /**
@@ -96,9 +122,31 @@ export async function clubTeamFor(
   if (!team || team.orgId !== ctx.org.id) {
     return { error: NextResponse.json({ error: 'Not found' }, { status: 404 }) };
   }
-  const scoped = repGroupScopeGuard(ctx, team.groupId);
-  if (scoped) return { error: scoped };
+  if (repGroupScopeGuard(ctx, team.groupId)) return { error: await notYourLevel(ctx, team) };
   return { team };
+}
+
+/**
+ * The refusal for one of THIS club's teams outside the member's levels (ruling ab, 2026-12-04): still a 403, and it
+ * names the team and its level so the screen can show the shipped "isn't one of your pages" card ("… is in Rep. You run
+ * Select…"). Only ever for a same-club team (another club's stays a plain 404, above). The member's own level names come
+ * back too, for the card's "Back to Select's teams". A failed level read leaves the names out; it never opens the team.
+ */
+async function notYourLevel(ctx: AuthContextWithRole, team: RepTeam): Promise<Response> {
+  const ids = [...new Set([...(team.groupId ? [team.groupId] : []), ...(ctx.repGroupIds ?? [])])];
+  const { data } = ids.length
+    ? await supabaseAdmin.from('rep_team_groups').select('id, name, display_order')
+      .eq('org_id', ctx.org.id).in('id', ids).order('display_order')
+    : { data: [] as { id: string; name: string }[] };
+  const rows = (data ?? []) as { id: string; name: string }[];
+  return NextResponse.json({
+    error: LEVEL_LEAD_WORDS.notYourLevelError,
+    code: 'not_your_level',
+    teamName: team.name,
+    levelName: rows.find(r => r.id === team.groupId)?.name ?? null,
+    yourLevels: rows.filter(r => ctx.repGroupIds?.includes(r.id)).map(r => r.name),
+    runs: ctx.runsRepGroups,
+  }, { status: 403 });
 }
 
 /**
@@ -159,11 +207,13 @@ export function bookInScope(
  * Is `teamId` one of THIS org's teams, and one the member may act on? For a write that names a
  * team in its body (a document template's "applies to", Club Tier B11 / J4-009): the old create
  * wrote any id it was handed, including another club's team. Null when it may go ahead.
+ * Every caller WRITES, so the team must also be one the member may change (`mayChangeClubTeam`, Stage 2a): a level lead
+ * names only their own level's teams.
  */
 export async function refuseTeamOutsideClub(ctx: AuthContextWithRole, teamId: string): Promise<Response | null> {
   const team = await getRepTeam(teamId);
   if (!team || team.orgId !== ctx.org.id) {
     return NextResponse.json({ error: 'That team isn’t one of this club’s.', code: 'team_not_in_club' }, { status: 400 });
   }
-  return repGroupScopeGuard(ctx, team.groupId);
+  return repGroupScopeGuard(ctx, team.groupId) ?? refuseUnlessMayChangeTeam(ctx, team);
 }

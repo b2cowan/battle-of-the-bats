@@ -13,7 +13,8 @@ import {
 } from '@/lib/db';
 import type { RepTryoutRegistrationStatus } from '@/lib/types';
 import { withObservability } from '@/lib/observability';
-import { refuseUnlessLiveSeason } from '@/lib/club-team-route';
+import { refuseUnlessLiveSeason, refuseUnlessMayChangeTeam } from '@/lib/club-team-route';
+import { auditClubTeam, clubTryoutRow } from '@/lib/club-team-audit';
 import { alreadyOnRoster } from '@/lib/past-player-words';
 import { playerName } from '@/lib/coach-roster-name';
 
@@ -60,7 +61,7 @@ export const GET = withObservability(async (_req: Request,
 
   // The `?feeSuggestion=1` fee pre-fill was removed with the accept drawer (owner 2026-08-26):
   // a per-player amount depends on the roster size, which does not exist yet at accept time.
-  return NextResponse.json({ registration });
+  return NextResponse.json({ registration: clubTryoutRow(registration) });
 }, { route: '/api/admin/rep-teams/teams/[teamId]/program-years/[yearId]/tryouts/[regId]' });
 
 export const PATCH = withObservability(async (req: Request,
@@ -70,8 +71,6 @@ export const PATCH = withObservability(async (req: Request,
   const err = gate(ctx);
   if (err) return err;
 
-  if (ctx!.role !== 'owner' && ctx!.role !== 'admin') return forbidden();
-
   const { teamId, yearId, regId } = await params;
   const team = await getRepTeam(teamId);
   if (!team || team.orgId !== ctx!.org.id) {
@@ -79,6 +78,9 @@ export const PATCH = withObservability(async (req: Request,
   }
   const groupErr = repGroupScopeGuard(ctx!, team.groupId);
   if (groupErr) return groupErr;
+  // The one rule (Team Structure Stage 2a): the owner, an admin, or someone who runs this team's level.
+  const mayNot = refuseUnlessMayChangeTeam(ctx!, team);
+  if (mayNot) return mayNot;
 
   const programYear = await getRepProgramYear(yearId);
   if (!programYear || programYear.teamId !== team.id) {
@@ -100,11 +102,14 @@ export const PATCH = withObservability(async (req: Request,
   // Notes-only update (no status change)
   if (body.status === undefined && body.adminNotes !== undefined) {
     const registration = await updateRepTryoutRegistrationStatus(reg.id, reg.status, body.adminNotes);
-    return NextResponse.json({ registration });
+    if ((reg.adminNotes ?? null) !== (registration.adminNotes ?? null)) {
+      await auditClubTeam(ctx!, team, 'club_team_tryout_changed', { season: programYear.name, notes: true });
+    }
+    return NextResponse.json({ registration: clubTryoutRow(registration) });
   }
 
   if (body.status === undefined) {
-    return NextResponse.json({ registration: reg });
+    return NextResponse.json({ registration: clubTryoutRow(reg) });
   }
 
   const newStatus = body.status as RepTryoutRegistrationStatus;
@@ -123,8 +128,9 @@ export const PATCH = withObservability(async (req: Request,
     // is actually known.
     try {
       const { registration, player } = await acceptTryoutAndAddToRoster(reg.id);
+      await auditClubTeam(ctx!, team, 'club_team_tryout_changed', { season: programYear.name, status: 'accepted' });
       // ⚠ NO WELCOME EMAIL — see the ruling comment at the bottom of this handler.
-      return NextResponse.json({ registration, player });
+      return NextResponse.json({ registration: clubTryoutRow(registration), player });
     } catch (e) {
       if (e instanceof TryoutAcceptError) {
         /* A sign-up whose child is already on this season's roster (a coach confirmed it as a returning player who
@@ -153,6 +159,7 @@ export const PATCH = withObservability(async (req: Request,
   // email. The one thing left is hygiene — wipe any token the retired loop left on the row.
   // Plan: docs/projects/active/COACH_TRYOUT_EMAIL_REMOVAL_PLAN.md.
   if (newStatus !== 'offered') await clearTryoutOffer(registration.id);
+  await auditClubTeam(ctx!, team, 'club_team_tryout_changed', { season: programYear.name, status: newStatus });
 
-  return NextResponse.json({ registration });
+  return NextResponse.json({ registration: clubTryoutRow(registration) });
 }, { route: '/api/admin/rep-teams/teams/[teamId]/program-years/[yearId]/tryouts/[regId]' });

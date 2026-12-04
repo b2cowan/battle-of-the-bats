@@ -7,7 +7,8 @@ import { ATTENDANCE_GAME_TYPES, getRepTeam, getRepProgramYear, getActiveRepProgr
 import { BLURB_NOT_LIVE, blurbFromBody, bornYearsFromBody } from '@/lib/program-year-patch';
 import { withObservability } from '@/lib/observability';
 import { tournamentToday, zonedWallClockToUtc } from '@/lib/timezone';
-import { refuseUnlessLiveSeason } from '@/lib/club-team-route';
+import { refuseUnlessLiveSeason, refuseUnlessMayChangeTeam } from '@/lib/club-team-route';
+import { auditClubTeam } from '@/lib/club-team-audit';
 import { loadRosterCounts } from '@/lib/club-team-board';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
@@ -108,8 +109,6 @@ export const PATCH = withObservability(async (req: Request,
   const err = gate(ctx);
   if (err) return err;
 
-  if (ctx!.role !== 'owner' && ctx!.role !== 'admin') return forbidden();
-
   const { teamId, yearId } = await params;
   const team = await getRepTeam(teamId);
   if (!team || team.orgId !== ctx!.org.id) {
@@ -117,6 +116,9 @@ export const PATCH = withObservability(async (req: Request,
   }
   const groupErrP = repGroupScopeGuard(ctx!, team.groupId);
   if (groupErrP) return groupErrP;
+  // The one rule (Team Structure Stage 2a): the owner, an admin, or someone who runs this team's level.
+  const mayNot = refuseUnlessMayChangeTeam(ctx!, team);
+  if (mayNot) return mayNot;
 
   const programYear = await getRepProgramYear(yearId);
   if (!programYear || programYear.teamId !== team.id) {
@@ -171,6 +173,15 @@ export const PATCH = withObservability(async (req: Request,
   }
 
   const updated = await updateRepProgramYear(yearId, fields);
+  // ⚖ Ruling z: recorded, by whoever made it.
+  const changed = ([
+    ['name', fields.name !== undefined && fields.name !== programYear.name],
+    ['tryoutsOpen', fields.tryoutOpen !== undefined && fields.tryoutOpen !== programYear.tryoutOpen],
+    ['tryoutBlurb', fields.tryoutDescription !== undefined && (fields.tryoutDescription ?? null) !== (programYear.tryoutDescription ?? null)],
+    ['birthYears', fields.bornYears !== undefined
+      && (fields.bornYears.from !== programYear.bornFromYear || fields.bornYears.to !== programYear.bornToYear)],
+  ] as const).filter(([, did]) => did).map(([key]) => key);
+  if (changed.length) await auditClubTeam(ctx!, team, 'club_team_season_changed', { season: updated.name, changed });
 
   // Club Repackaging (2026-06-22): the per-team "$19/team beyond 3" meter is retired,
   // so program-year status changes no longer trigger a per-team billing sync. A Club

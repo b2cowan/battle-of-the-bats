@@ -12,7 +12,7 @@ import { getEffectiveTournamentLimit, getEffectiveTeamLimit } from './plan-confi
 import { applyEntitlementGrants } from './entitlement-grants';
 import { isOrgBillingSuspended, OrgBillingSuspendedError } from './org-billing-access';
 import { LOCKED_RESULTS } from './tournament-status-words';
-import { GROUP_UNSCOPED_ROLES } from './member-access';
+import { GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, capabilitiesForLimited } from './member-access';
 import { storedCutoffs } from './born-years';
 import { sanitizeCoachNamesPolicy } from './coach-names-policy';
 import { sanitizeTournamentLookPolicy } from './tournament-look';
@@ -334,6 +334,13 @@ export interface AuthContextWithRole extends AuthContext {
   capabilities: Record<string, boolean> | null;
   /** null = unrestricted (no scope rows); array = restricted to those group IDs */
   repGroupIds: string[] | null;
+  /**
+   * The limited member RUNS their levels' teams ("Run the teams" in Manage member, Team Structure Stage 2a, rulings j and
+   * m; `organization_members.runs_rep_groups`, mig 598). Always false when `repGroupIds` is null: it means nothing for an
+   * unlimited member, and owner and admin need it for nothing. Never read on its own — `mayChangeClubTeam`
+   * (lib/club-team-access.ts) is the one rule that asks it.
+   */
+  runsRepGroups: boolean;
 }
 
 /**
@@ -374,20 +381,29 @@ export async function getAuthContextWithRole(options: AuthContextOptions = {}): 
 
   // Owners, admins, and treasurers are always unrestricted
   if (GROUP_UNSCOPED_ROLES.includes(role)) {
-    return { ...ctx, role, capabilities, repGroupIds: null };
+    return { ...ctx, role, capabilities, repGroupIds: null, runsRepGroups: false };
   }
 
   const { data: scopes, error: scopesErr } = await supabaseAdmin
-    .from('org_member_rep_group_scopes')
-    .select('group_id')
-    .eq('member_id', member.id);
+    .from('org_member_rep_group_scopes').select('group_id').eq('member_id', member.id);
   // A failed read THROWS (fails closed, owner ruling 2026-11-27, as the tournament ticks): never read as "every group". A
   // caller that catches it must answer with an error or with LESS access — never a 401 or a login.
   if (scopesErr) throw scopesErr;
 
   const repGroupIds = scopes?.length ? scopes.map(s => s.group_id as string) : null;
+  // The Run choice (Team Structure Stage 2a) is read only for a LIMITED member — it means nothing for anyone else, so an
+  // unlimited member's request pays no second read. Read here, NOT in `getAcceptedMember` (every gate's read): code that
+  // reached a database without mig 598 must not fail every sign-in. A failed read is "Look only" (less access, never an error).
+  const runs = repGroupIds
+    ? await supabaseAdmin.from('organization_members').select('runs_rep_groups').eq('id', member.id).maybeSingle()
+    : null;
+  const runsRepGroups = !!runs && !runs.error && runs.data?.runs_rep_groups === true;
 
-  return { ...ctx, role, capabilities, repGroupIds };
+  // ⚖ Ruling aa, where a program OPENS: a limited member never holds Accounting, Members, Families, Sponsorships or the
+  // Members power, whatever their stored row says (`capabilitiesForLimited`).
+  return {
+    ...ctx, role, capabilities: repGroupIds ? capabilitiesForLimited(capabilities) : capabilities, repGroupIds, runsRepGroups,
+  };
 }
 
 /**
@@ -463,6 +479,14 @@ export async function requireCapability(ctx: AuthContext, cap: Capability): Prom
 
   if (!data || !hasCapability(data.role as OrgRole, (data.capabilities as Record<string, boolean> | null) ?? null, cap)) {
     return forbidden();
+  }
+  // ⚖ Ruling aa (Team Structure Stage 2a): a capability a limited member never holds is refused to one, whatever the row
+  // says — the same rule `getAuthContextWithRole` applies. Asked only for those capabilities, only of a role a limit can
+  // narrow; a failed read refuses (fail closed).
+  if (LIMIT_BARRED_CAPS.includes(cap) && !GROUP_UNSCOPED_ROLES.includes(data.role as OrgRole)) {
+    const { count, error } = await supabaseAdmin.from('org_member_rep_group_scopes')
+      .select('group_id', { count: 'exact', head: true }).eq('member_id', data.id);
+    if (error || (count ?? 0) > 0) return forbidden();
   }
   return null;
 }

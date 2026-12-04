@@ -56,6 +56,9 @@ import { pluralize, possessive } from '@/lib/utils';
 import { OFFERED_SPORT_OPTIONS } from '@/lib/sports';
 import type { ClubBoardRow } from '@/lib/club-team-board';
 import type { RepProgramYear, RepTeam, RepTeamGroup } from '@/lib/types';
+import { useClubTeamAccess } from '@/lib/use-club-team-access';
+import NotYourLevel, { teamLoadError, type TeamLoadError } from '@/components/admin/kit/club/NotYourLevel';
+import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
 
 const TeamCapDialog = dynamic(() => import('@/components/admin/kit/club/TeamCapDialog'));
 const StartSeasonDialog = dynamic(() => import('@/components/admin/kit/club/SeasonDialogs').then(m => m.StartSeasonDialog));
@@ -74,6 +77,8 @@ interface TeamRead {
   seasons: TeamSeason[];
   /** What the team owes the club (Club Tier Stage 3a, Ask 2) — null for someone who can't open Accounting. */
   withTheClub?: WithTheClub | null;
+  /** The With the club row links to the team's account (Accounting only); a level lead reads the figure, no link (2a). */
+  opensAccount?: boolean;
   /** Team Structure Stage 1: the club's age list, labels and this team's sport cut-off, for "That's U11." and Label. */
   ageSetup?: TeamAgeSetup;
 }
@@ -114,8 +119,11 @@ const detailsSig = (d: Details) => `${teamPartSig(d)}|${bornPartSig(d)}`;
 
 export default function TeamPage({ params }: { params: Promise<{ orgSlug: string; teamId: string }> }) {
   const { orgSlug, teamId } = use(params);
-  const { currentOrg, userRole, loading: orgLoading } = useOrg();
-  const canWrite = userRole === 'owner' || userRole === 'admin';
+  const { currentOrg, userRole, loading: orgLoading, canOpen } = useOrg();
+  // ⚖ The one rule (Team Structure Stage 2a): the owner, an admin, or someone who runs this team's level changes it —
+  // decided once the team (its level) is read, below. Archive and bring back stay the owner's and an admin's.
+  const { mayChange, runsTheClub, writesSomeTeam: writesSomewhere } = useClubTeamAccess();
+  const canArchive = runsTheClub;
   const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
   const base = `/${orgSlug}/admin/rep-teams`;
   const teamBase = `${base}/teams/${teamId}`;
@@ -125,7 +133,7 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
   const [preflight, setPreflight] = useState<SeasonPreflight | null>(null);
   const [groups, setGroups] = useState<RepTeamGroup[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<{ notFound: boolean } | null>(null);
+  const [loadError, setLoadError] = useState<TeamLoadError | null>(null);
   const [notice, setNotice] = useNotice();
   const [windowOpen, setWindowOpen] = useState<'start' | 'close' | 'first' | 'archive' | null>(null);
   const [busy, setBusy] = useState(false);
@@ -140,11 +148,14 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
         fetch(`/api/admin/rep-teams/teams/${teamId}?${q}`, { cache: 'no-store' }),
         fetch(`/api/admin/rep-teams/teams/${teamId}/coaches?${q}`, { cache: 'no-store' }),
         fetch(`/api/admin/rep-teams/groups?${q}`, { cache: 'no-store' }),
-        // The season doors' preflight is the owner's and an admin's (write-gated); it never refuses.
-        canWrite ? fetch(`/api/admin/rep-teams/teams/${teamId}/seasons?${q}`, { cache: 'no-store' }) : Promise.resolve(null),
+        // The season doors' preflight is write-gated (the one rule); for someone outside the team's level it refuses, and
+        // the doors stay shut.
+        writesSomewhere ? fetch(`/api/admin/rep-teams/teams/${teamId}/seasons?${q}`, { cache: 'no-store' }) : Promise.resolve(null),
       ]);
       if (!teamRes.ok) {
-        if (current()) setLoadError({ notFound: teamRes.status === 404 || teamRes.status === 403 });
+        // Ruling ab: another level's team names itself and its level; another club's stays a plain "not found".
+        const refusal = await teamLoadError(teamRes);
+        if (current()) setLoadError(refusal);
         return;
       }
       const teamData = await teamRes.json() as TeamRead;
@@ -161,11 +172,12 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
     } finally {
       if (current()) setLoading(false);
     }
-  }, [teamId, q, canWrite, beginRead]);
+  }, [teamId, q, writesSomewhere, beginRead]);
 
   useDeferredLoad(!orgLoading, load);
 
   const team = read?.team ?? null;
+  const canWrite = !!team && mayChange(team.groupId);
   usePageTitle(team?.name ?? 'Team');
   // The team's frame draws the header (Club Tier Stage 13i, A3); this page tells it what it read, so a rename, a season
   // closed or started, or an archive shows there at once.
@@ -183,7 +195,9 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
   if (loadError || !read || !team) {
     return (
       <div className={repKit.page}>
-        {loadError?.notFound ? (
+        {loadError?.notYourLevel ? (
+          <NotYourLevel refusal={loadError.notYourLevel} backHref={base} />
+        ) : loadError?.notFound ? (
           <LoadFailed
             title={`This team isn’t in ${currentOrg?.name ?? 'your club'}.`}
             sub="It may have been removed, or it belongs to a level you don’t manage."
@@ -263,7 +277,7 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
       {team.isArchived ? (
         <ArchivedCard
           team={team}
-          canWrite={canWrite}
+          canWrite={canArchive}
           busy={busy}
           limit={currentOrg && currentOrg.teamLimit < 9999 ? currentOrg.teamLimit : null}
           onBringBack={() => void setArchived(false)}
@@ -341,9 +355,10 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
 
       <CoachesSection coaches={coaches} teamBase={teamBase} />
       {read.withTheClub && !team.isArchived && (
-        <WithTheClubSection money={read.withTheClub} teamName={team.name} href={`/${orgSlug}/admin/accounting/teams/${teamId}`} />
+        <WithTheClubSection money={read.withTheClub} teamName={team.name}
+          href={read.opensAccount ? `/${orgSlug}/admin/accounting/teams/${teamId}` : null} />
       )}
-      {!team.isArchived && <WhatTheClubSees />}
+      {!team.isArchived && <WhatTheClubSees movesMoney={canOpen('module_accounting')} />}
       {!team.isArchived && (
         <TeamDetails
           key={`${team.id}:${birthSeason?.id ?? ''}`}
@@ -354,6 +369,7 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
           groups={groups}
           orgSlug={orgSlug}
           canWrite={canWrite}
+          canArchive={canArchive}
           isOwner={userRole === 'owner'}
           onSaved={updated => setRead(r => (r ? { ...r, team: { ...r.team, ...updated } } : r))}
           onArchive={() => setWindowOpen('archive')}
@@ -444,7 +460,7 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
  * request waits, for someone who can open Accounting. It opens the team's account in Accounting. The
  * team's own cash stays the coaches' (D1); its per-team figures are 3b's.
  */
-function WithTheClubSection({ money: m, teamName, href }: { money: WithTheClub; teamName: string; href: string }) {
+function WithTheClubSection({ money: m, teamName, href }: { money: WithTheClub; teamName: string; href: string | null }) {
   const title = m.outstanding > 0
     ? `${money(m.outstanding)} outstanding${m.nextDue ? ` · next ${money(m.nextDue.amount)} on ${formatStoredDate(m.nextDue.dueDate, { withYear: false })}` : ''}`
     : 'Nothing owed to the club';
@@ -456,7 +472,9 @@ function WithTheClubSection({ money: m, teamName, href }: { money: WithTheClub; 
   return (
     <ClubSection id="with-the-club" title="With the club" list>
       <ClubRowList inset label={`${teamName} with the club`}>
-        <ClubRow as="link" href={href} title={title} caption={caption} chevron />
+        {/* Someone who runs the team's level reads the figure with no way into the account, which moves money (2a). */}
+        {href ? <ClubRow as="link" href={href} title={title} caption={caption} chevron />
+          : <ClubRow title={title} caption={caption} />}
       </ClubRowList>
     </ClubSection>
   );
@@ -524,7 +542,7 @@ function CoachesSection({ coaches, teamBase }: { coaches: CoachesRead | null; te
 }
 
 /** The franchise contract in plain words (plan §4B) — fixed copy, the same on every team page. */
-function WhatTheClubSees() {
+function WhatTheClubSees({ movesMoney }: { movesMoney: boolean }) {
   return (
     <ClubSection title="What the club sees">
       <div className={repKit.split3}>
@@ -536,7 +554,8 @@ function WhatTheClubSees() {
             <li>Its coaches</li>
             <li>Tryout sign-ups</li>
             <li>The documents families sign</li>
-            <li>Allocations and payment-request decisions</li>
+            {/* For someone who can't move money, the panel promises nothing they can't do (Stage 2a, drawing note 5). */}
+            {movesMoney && <li>Allocations and payment-request decisions</li>}
           </ul>
         </div>
         <div>
@@ -544,13 +563,17 @@ function WhatTheClubSees() {
           <ul className={repKit.splitList}>
             <li>The roster</li>
             <li>The schedule and results</li>
-            <li>Payment requests</li>
+            {movesMoney && <li>Payment requests</li>}
             <li>A closed season’s record, roster and staff</li>
             {/* What Club Tier Stage 3b (the team's cash, D1) and Ledger Parity (shared payees, D7) let the club read —
                 each line says what it never includes (Ask 4c; the coach's Club tab says the same from their side). */}
-            <li>{WHAT_THE_CLUB_SEES_3B.cash}</li>
-            <li>{WHAT_THE_CLUB_SEES_3B.sharedPayees}</li>
-            <li>{WHAT_THE_CLUB_SEES_3B.familyDues}</li>
+            {movesMoney ? (
+              <>
+                <li>{WHAT_THE_CLUB_SEES_3B.cash}</li>
+                <li>{WHAT_THE_CLUB_SEES_3B.sharedPayees}</li>
+                <li>{WHAT_THE_CLUB_SEES_3B.familyDues}</li>
+              </>
+            ) : <li>{LL.owedByTheTeam}</li>}
           </ul>
         </div>
         <div>
@@ -576,7 +599,7 @@ function WhatTheClubSees() {
  * is the real home of the coach's "Division is managed by your club admin"; archive lives here,
  * never as a row action.
  */
-function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrite, isOwner, onSaved, onArchive }: {
+function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrite, canArchive, isOwner, onSaved, onArchive }: {
   team: RepTeam;
   /** The club's age list and labels (Team Structure Stage 1); null when the read had none. */
   ageSetup: TeamAgeSetup | null;
@@ -586,6 +609,8 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
   groups: RepTeamGroup[];
   orgSlug: string;
   canWrite: boolean;
+  /** Archive stays the owner’s and an admin’s (Stage 2a): a level lead saves details, never archives. */
+  canArchive: boolean;
   /** Settings is the owner's alone (owner ruling 2026-10-22): only the owner gets the "Change in Settings" link. */
   isOwner: boolean;
   onSaved: (team: Partial<RepTeam>) => void;
@@ -709,7 +734,9 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
           <label className={ck.field}>
             <span className={ck.label}>{TW.level}</span>
             <select className={ck.select} value={form.groupId} onChange={e => set({ groupId: e.target.value })}>
-              <option value="">{TW.noLevel}</option>
+              {/* A team moves only into a level the member may change (the route asks the one rule): someone who runs their
+                  levels has no "No level", and `groups` already lists only their levels. */}
+              {canArchive && <option value="">{TW.noLevel}</option>}
               {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
             </select>
           </label>
@@ -790,12 +817,12 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
         </label>
       </fieldset>
       <div className={repKit.sectionFoot}>
-        {canWrite ? (
+        {canArchive ? (
           <>
             <span>Archiving hides {team.name} from the club’s lists and frees its place on your plan. Its seasons and history are kept.</span>
             <button type="button" className="btn btn-danger" onClick={() => void archive()} disabled={saving}>Archive team</button>
           </>
-        ) : (
+        ) : canWrite ? null : (
           <span>Only the club’s owner and admins change a team’s details.</span>
         )}
       </div>

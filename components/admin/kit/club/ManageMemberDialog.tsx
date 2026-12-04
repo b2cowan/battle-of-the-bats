@@ -23,7 +23,10 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, KeyRound, Mail, PauseCircle, RotateCcw } from 'lucide-react';
-import { whatTheyCanOpen, describeAccessChange, familiesBarredFor, roleLabel, type ProgramAccess } from '@/lib/member-access';
+import {
+  whatTheyCanOpen, describeAccessChange, programBarredFor, roleLabel, GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, type ProgramAccess,
+} from '@/lib/member-access';
+import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
 import { ROLE_DEFAULTS, type Capability } from '@/lib/roles';
 import type { Organization, OrgRole } from '@/lib/types';
 import { formatInOrgZone, formatStoredDate } from '@/lib/timezone';
@@ -48,6 +51,14 @@ import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import { PLACE } from '@/lib/club-group-email-words';
 import { CLUB_PHOTO_WORDS } from '@/lib/club-photo-words';
 import { useSitePhotos } from './ClubBriefProvider';
+
+/** Why a program a limited member never has is off, on its row (`LIMIT_BARRED_PROGRAMS`, lib/member-access.ts). */
+const BARRED_ROW: Partial<Record<Capability, string>> = {
+  module_accounting: LL.accountingLimitedRow,
+  module_sponsorships: SPONSORSHIPS_WORDS.limitedRow,
+  module_families: FAMILIES_LIMITED_ROW,
+  module_members: LL.membersLimitedRow,
+};
 
 /** The tournament fine-grained controls, folded under "Tournaments ›" (specimen 5). */
 const TOURNAMENT_CONTROLS: { cap: Capability; label: string }[] = [
@@ -126,6 +137,10 @@ export default function ManageMemberDialog({
   const [job, setJob] = useState<VolunteerJob | null>(() => volunteerJobOf(member.capabilities));
   const [assignments, setAssignments] = useState<string[]>(() => [...member.assignedTournamentIds]);
   const [groupIds, setGroupIds] = useState<string[]>(() => [...member.repGroupIds]);
+  // Team Structure Stage 2a (tab 4): "Only these levels" is its own choice, so it can be picked before a level is ticked
+  // (saving it with none ticked is refused in words); and Run the teams or Look only, one choice covering every level ticked.
+  const [onlySome, setOnlySome] = useState(member.repGroupIds.length > 0);
+  const [runs, setRuns] = useState(member.runsRepGroups === true);
   const [saving, setSaving] = useState(false);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   // A refusal from an action asked in its own question window shows INSIDE that window (never behind it, where a tall
@@ -140,11 +155,6 @@ export default function ManageMemberDialog({
 
   // The saved answer and the draft's answer, from the ONE computation the gates use.
   const saved = useMemo(() => new Map(member.access.map(a => [a.module, a.canOpen])), [member.access]);
-  const draftAccess: ProgramAccess[] = useMemo(
-    () => whatTheyCanOpen({ role, capabilities: Object.keys(caps).length ? caps : null }, org),
-    [role, caps, org],
-  );
-  const draftOpens = (cap: Capability) => draftAccess.find(a => a.module === cap)?.canOpen ?? false;
   // News and Photos (Club Website Stage 3, 3E; tab 7): folded under Public site while the club's photos are on — the brief
   // carries the Photos count exactly then (the photo switch is the server's).
   const photosOn = useSitePhotos();
@@ -157,7 +167,11 @@ export default function ManageMemberDialog({
   const nameLocked = targetIsOwner && !viewerIsOwner;
   const canChangeRole = canManage && !targetIsOwner && !isSelf;
   const canChangeAccess = viewerIsOwner && !targetIsOwner;
-  const canScopeGroups = (viewerRole === 'owner' || viewerRole === 'admin') && !targetIsOwner && repGroups.length > 0;
+  // ⚖ A limit only for a role it can narrow (Stage 2a): an owner, admin or treasurer opens every level, so the fold is absent
+  // for them (the server refuses a limit sent for them, and a role change into one clears it).
+  const draftNeverLimited = GROUP_UNSCOPED_ROLES.includes(role);
+  const canScopeGroups = (viewerRole === 'owner' || viewerRole === 'admin') && !targetIsOwner && repGroups.length > 0
+    && !draftNeverLimited;
   const canScopeTournaments = canManage && !targetIsOwner && tournaments.length > 0;
 
   // A volunteer's access is their job (P1): "Helping with", for anyone who may invite.
@@ -167,13 +181,43 @@ export default function ManageMemberDialog({
   const roleChanged = role !== member.role;
   const titleChanged = title.trim() !== (member.title ?? '');
   const nameChanged = displayName.trim() !== (member.displayName ?? '');
-  const capsChanged = !isVolunteer && canChangeAccess && !sameCaps(member.capabilities, caps);
+  const draftLimit = onlySome ? groupIds : [];
+  const draftLimited = canScopeGroups ? draftLimit.length > 0 : member.repGroupIds.length > 0 && !draftNeverLimited;
+  const groupsChanged = canScopeGroups && !sameSet(draftLimit, member.repGroupIds);
+  const runsChanged = canScopeGroups && draftLimit.length > 0 && runs !== (member.runsRepGroups === true);
+  const pickALevel = canScopeGroups && onlySome && groupIds.length === 0;
+  const tickedNames = repGroups.filter(g => groupIds.includes(g.id)).map(g => g.name);
+  // Saving a limit on someone who holds a program a limited member never has says what turns off (tab 4 note 3): the owner's
+  // draft reads them Off from the first level ticked (derived, never written into `caps`, so unticking every level brings
+  // them back); the server refuses the pair otherwise.
+  // Read from the DRAFT role and access before the bar, so a role change in the same save is counted.
+  const turnsOff = draftLimited
+    ? whatTheyCanOpen({ role, capabilities: Object.keys(caps).length ? caps : null }, org)
+      .filter(a => a.canOpen && programBarredFor(a.module, role, true)).map(a => a.label)
+    : [];
+  // An admin can't change what someone opens (the owner's), so a limit that would turn something off is the owner's to set.
+  const limitNeedsOwner = canScopeGroups && !canChangeAccess && turnsOff.length > 0;
+  const draftCaps = useMemo(() => {
+    if (!draftLimited || !canChangeAccess) return caps;
+    const next = { ...caps };
+    for (const m of LIMIT_BARRED_CAPS) {
+      if (ROLE_DEFAULTS[role]?.has(m) === true) next[m] = false;
+      else delete next[m];
+    }
+    return next;
+  }, [caps, draftLimited, canChangeAccess, role]);
+  // The saved answer and the draft's answer, from the ONE computation the gates use.
+  const draftAccess: ProgramAccess[] = useMemo(
+    () => whatTheyCanOpen({ role, capabilities: Object.keys(draftCaps).length ? draftCaps : null }, org),
+    [role, draftCaps, org],
+  );
+  const draftOpens = (cap: Capability) => draftAccess.find(a => a.module === cap)?.canOpen ?? false;
+  const capsChanged = !isVolunteer && canChangeAccess && !sameCaps(member.capabilities, draftCaps);
   const jobChanged = canChangeJob && job !== null && job !== volunteerJobOf(member.capabilities);
   // The access this save writes — the owner's program table, or a volunteer's job; undefined when neither moved.
   const nextCaps = capsChanged
-    ? (Object.keys(caps).length ? caps : null)
+    ? (Object.keys(draftCaps).length ? draftCaps : null)
     : jobChanged && job ? withVolunteerJob(member.capabilities, job) : undefined;
-  const groupsChanged = canScopeGroups && !sameSet(groupIds, member.repGroupIds);
   const assignmentsChanged = canScopeTournaments && !sameSet(assignments, member.assignedTournamentIds);
 
   // Two-step sign-in (Board Ready, Part 3; drawings tab 6): owners and admins see on / off and the reset door. Read once,
@@ -219,13 +263,16 @@ export default function ManageMemberDialog({
   };
 
   async function save() {
+    if (pickALevel) { setRefusal({ text: LL.pickALevel }); return; }
+    if (limitNeedsOwner) { setRefusal({ text: LL.limitNeedsOwner(turnsOff) }); return; }
     setRefusal(null);
     const body: Record<string, unknown> = {};
     if (canChangeRole && roleChanged) body.role = role;
     if (titleChanged) body.title = title.trim() || null;
     if (nameChanged) body.displayName = displayName.trim() || null;
     if (nextCaps !== undefined) body.capabilities = nextCaps;
-    if (groupsChanged) body.repGroupIds = groupIds;
+    if (groupsChanged) body.repGroupIds = draftLimit;
+    if (groupsChanged || runsChanged) body.runsRepGroups = draftLimit.length > 0 && runs;
     if (Object.keys(body).length === 0 && !assignmentsChanged) { onClose(); return; }
 
     setSaving(true);
@@ -514,13 +561,12 @@ export default function ManageMemberDialog({
                 </thead>
                 <tbody>
                   {draftAccess.map(a => {
-                    // ⚖ Families is never given to a member limited to some teams (Ask 12): the server refuses it; the row
-                    // says why, where it is (Club Tier Stage 5b).
-                    const familiesBarred = a.module === 'module_families' && familiesBarredFor(role, groupIds.length > 0);
-                    // Board Ready Stage 6: Sponsorships the same way (the server refuses it too).
-                    const sponsorshipsBarred = a.module === 'module_sponsorships' && familiesBarredFor(role, groupIds.length > 0);
+                    // ⚖ The programs never given to a member limited to some teams (`LIMIT_BARRED_PROGRAMS`): Families (Ask 12),
+                    // Sponsorships (Board Ready Stage 6), Accounting and Members (Team Structure Stage 2a, ruling aa). The server
+                    // refuses each; the row says why, where it is, and offers no "On".
+                    const barred = programBarredFor(a.module, role, draftLimited);
                     const photosOnly = a.module === 'module_public_site' && photosOn && !draftOpens('module_public_site') && capOn('news_photos');
-                    const sentence = familiesBarred ? FAMILIES_LIMITED_ROW : sponsorshipsBarred ? SPONSORSHIPS_WORDS.limitedRow
+                    const sentence = barred ? BARRED_ROW[a.module] ?? null
                       : photosOnly ? CLUB_PHOTO_WORDS.memberPhotosOnly(first)
                       // The Communications switch says what it covers, always, so turning it off never surprises (tab 4, ask 5).
                       : consequence(a.module, saved.get(a.module) ?? false, a.canOpen, first, noun) ?? (a.module === 'module_communications' ? PLACE.switchLine : null);
@@ -534,7 +580,11 @@ export default function ManageMemberDialog({
                         access={a}
                         who={who}
                         // Barred: no "On" to offer (absent beats disabled) — unless it is on now, so it can be turned off.
-                        editable={canChangeAccess && (!familiesBarred || a.canOpen)}
+                        editable={canChangeAccess && (!barred || a.canOpen)}
+                        // An owner, admin or treasurer opens every level: no fold, no picker, one quiet line (tab 4 note 4).
+                        note={a.module === 'module_rep_teams' && a.canOpen && draftNeverLimited && !targetIsOwner
+                          ? LL.everyLevelForRole(roleLabel(role)) : null}
+                        initiallyOpen={fold === 'rep-teams'}
                         onChange={on => setCap(a.module, on)}
                         sentence={sentence}
                         fold={fold}
@@ -576,20 +626,50 @@ export default function ManageMemberDialog({
                           </>
                         )}
                         {fold === 'rep-teams' && (
-                          <div className={styles.foldList}>
-                            <p className={ck.hint}>
-                              {groupIds.length === 0 ? 'Every level. Tick some to limit them to those.' : `Only ${groupIds.length} level${groupIds.length === 1 ? '' : 's'}.`}
-                            </p>
-                            {repGroups.map(g => (
-                              <label key={g.id} className={styles.checkRow}>
-                                <input
-                                  type="checkbox"
-                                  checked={groupIds.includes(g.id)}
-                                  onChange={() => setGroupIds(prev => (prev.includes(g.id) ? prev.filter(id => id !== g.id) : [...prev, g.id]))}
-                                />
-                                <span>{g.name}</span>
+                          <div className={`${styles.foldList} ${styles.levelFold}`}>
+                            {/* Team Structure Stage 2a (tab 4): which levels, then Run the teams or Look only. */}
+                            <div role="radiogroup" aria-label={`Levels for ${who}`} className={styles.choiceList}>
+                              <label className={styles.checkRow}>
+                                <input type="radio" name="level-scope" checked={!onlySome} onChange={() => setOnlySome(false)} />
+                                <span>{LL.everyLevel}</span>
                               </label>
-                            ))}
+                              <label className={styles.checkRow}>
+                                <input type="radio" name="level-scope" checked={onlySome} onChange={() => setOnlySome(true)} />
+                                <span>{LL.onlyTheseLevels}</span>
+                              </label>
+                            </div>
+                            {onlySome && (
+                              <div className={styles.levelTicks}>
+                                {repGroups.map(g => (
+                                  <label key={g.id} className={styles.checkRow}>
+                                    <input
+                                      type="checkbox"
+                                      checked={groupIds.includes(g.id)}
+                                      onChange={() => setGroupIds(prev => (prev.includes(g.id) ? prev.filter(id => id !== g.id) : [...prev, g.id]))}
+                                    />
+                                    <span>{g.name}</span>
+                                    {g.teamCount !== undefined && <span className={`${ck.hint} ${styles.levelCount}`}>{LL.levelTeams(g.teamCount)}</span>}
+                                  </label>
+                                ))}
+                                {pickALevel && <p className={ck.hint}>{LL.pickALevel}</p>}
+                              </div>
+                            )}
+                            {onlySome && (
+                              <div role="radiogroup" aria-label={LL.inLevelsCan(first, tickedNames)} className={styles.choiceList}>
+                                <span className={styles.choiceHead}>{LL.inLevelsCan(first, tickedNames)}</span>
+                                <label className={styles.choiceRow}>
+                                  <input type="radio" name="level-run" checked={runs} onChange={() => setRuns(true)} />
+                                  <span><b>{LL.runTeams}</b><span className={ck.hint}>{LL.runTeamsLine}</span></span>
+                                </label>
+                                <label className={styles.choiceRow}>
+                                  <input type="radio" name="level-run" checked={!runs} onChange={() => setRuns(false)} />
+                                  <span><b>{LL.lookOnly}</b><span className={ck.hint}>{LL.lookOnlyLine(tickedNames)}</span></span>
+                                </label>
+                              </div>
+                            )}
+                            {turnsOff.length > 0 && (
+                              <p className={ck.hint}>{limitNeedsOwner ? LL.limitNeedsOwner(turnsOff) : LL.limitTurnsOff(turnsOff)}</p>
+                            )}
                           </div>
                         )}
                         {fold === 'public-site' && (
@@ -788,6 +868,8 @@ function AccessRow({
   onChange,
   sentence,
   fold,
+  note = null,
+  initiallyOpen = false,
   children,
 }: {
   access: ProgramAccess;
@@ -796,9 +878,13 @@ function AccessRow({
   onChange: (on: boolean) => void;
   sentence: string | null;
   fold: string | null;
+  /** A quiet line under the program's name (not a warning): "Admins open every level." (Stage 2a). */
+  note?: string | null;
+  /** The fold starts open (Stage 2a tab 4 note 1: the levels show without a tap). */
+  initiallyOpen?: boolean;
   children?: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
   // The draft's own answer: the role's, unless this member is set otherwise (`override` is null when they match).
   const on = access.override === null ? access.roleDefault : access.override === 'on';
   // A read-only row shows the gate's answer; when something besides this member's setting closes it (the plan, the
@@ -815,6 +901,7 @@ function AccessRow({
             </button>
           ) : access.label}
           {changed && <span className={styles.changedLine}>Changed for {who}</span>}
+          {note && <span className={`${ck.hint} ${styles.rowNote}`}>{note}</span>}
         </td>
         <td>
           {editable ? (

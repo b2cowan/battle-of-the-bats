@@ -185,8 +185,10 @@ describe('Ask 1 (a) — one live-season rule, and NO SELF-HEAL for a club', () =
       assert.match(handler(club, verb), /resolveClubTeam\(req, teamId, \{ write: true \}\)/, verb);
     }
     const gate = readCode('lib/club-team-route.ts');
-    assert.match(gate, /opts\.write && ctx\.role !== 'owner' && ctx\.role !== 'admin'/);
-    assert.match(gate, /repGroupScopeGuard\(ctx, team\.groupId\)/);
+    // Team Structure Stage 2a: a per-team write is the one rule (owner, admin, or someone who runs the team's level), asked
+    // AFTER the team's level is read; a treasurer still never writes (mayChangeClubTeam).
+    assert.match(gate, /if \(opts\.write\) \{\s*const refused = refuseUnlessMayChangeTeam\(ctx, t\.team\);/);
+    assert.match(gate, /if \(repGroupScopeGuard\(ctx, team\.groupId\)\) return \{ error: await notYourLevel\(ctx, team\) \};/);
   });
 
   it('Add Program Year is the FIRST season only, and makes it live', () => {
@@ -573,7 +575,9 @@ describe('B09 / B11 / B12 / B13 — the rest of the server list', () => {
     const post = handler(readCode(ROUTE.templates), 'POST');
     const check = post.indexOf('refuseTeamOutsideClub(ctx!, teamId)');
     assert.ok(check > 0 && check < post.indexOf('.upload('), 'refused before the file is uploaded');
-    assert.match(handler(readCode(ROUTE.template), 'PATCH'), /refuseTeamOutsideClub\(ctx!, teamId\)/);
+    // Team Structure Stage 2a: the update goes through `refuseTemplateChange`, which asks refuseTeamOutsideClub for a team.
+    assert.match(handler(readCode(ROUTE.template), 'PATCH'), /refuseTemplateChange\(ctx!, teamId\)/);
+    assert.match(readCode(ROUTE.template), /return refuseTeamOutsideClub\(ctx, teamId\);/);
     assert.match(functionBody(readCode('lib/club-team-route.ts'), 'refuseTeamOutsideClub'), /team\.orgId !== ctx\.org\.id/);
     assert.match(handler(readCode(ROUTE.templates), 'GET'), /teamIdsInScope\(ctx!\)/, 'a group-limited member sees only their groups\' teams');
   });

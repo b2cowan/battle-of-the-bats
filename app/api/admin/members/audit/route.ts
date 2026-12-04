@@ -7,9 +7,13 @@ import { readEventNames } from '@/lib/club-events-server';
 import { getUserDisplayName } from '@/lib/user-display';
 import {
   auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isPayLinkAuditAction, isTeamStructureAuditAction, teamStructureAuditTarget,
+  isClubTeamAuditAction, clubTeamAuditTarget,
 } from '@/lib/member-audit';
 
 const PAGE_SIZE = 25;
+
+/** A row whose target id is a level, age group, label or team: never looked up or shown as a person. */
+const notAPerson = (action: string): boolean => isTeamStructureAuditAction(action) || isClubTeamAuditAction(action);
 
 // ⚠ TODAY'S PAGE ONLY — `actionLabel` / `details` are what the legacy audit page renders. The kit's log
 // reads `sentence` (`auditChangeSentence`, one wording per change). These two go with the legacy page
@@ -42,6 +46,29 @@ const ACTION_LABELS: Record<string, string> = {
   rep_label_renamed:      'Label renamed',
   rep_label_deleted:      'Label deleted',
   rep_labels_reordered:   'Labels reordered',
+  rep_group_scope_changed: 'Member’s levels changed',
+  // Team Structure Stage 2a (ruling z): every club-side team change.
+  club_team_details_changed:    'Team details changed',
+  club_team_archived:           'Team archived',
+  club_team_restored:           'Team brought back',
+  club_team_season_started:     'Season started',
+  club_team_season_changed:     'Season changed',
+  club_team_season_closed:      'Season closed',
+  club_team_season_reopened:    'Season reopened',
+  club_team_coach_invited:      'Coach invited',
+  club_team_coach_removed:      'Coach removed',
+  club_team_invite_resent:      'Coach invitation sent again',
+  club_team_invite_withdrawn:   'Coach invitation cancelled',
+  club_team_assistant_approved: 'Assistant coach approved',
+  club_team_assistant_declined: 'Assistant coach declined',
+  club_team_tryout_added:       'Tryout sign-up added',
+  club_team_tryout_changed:     'Tryout sign-up changed',
+  club_team_tryout_contact_changed: 'Tryout contact changed',
+  club_team_document_added:     'Player document added',
+  club_team_document_removed:   'Player document removed',
+  club_team_template_added:     'Document template added',
+  club_team_template_changed:   'Document template changed',
+  club_team_template_removed:   'Document template removed',
 };
 
 function summarizePayload(action: string, payload: Record<string, unknown> | null): string {
@@ -102,8 +129,9 @@ export const GET = withObservability(async (req: Request) => {
   const uniqueIds = [
     ...new Set(
       (rows ?? [])
-        // A team-structure row's target is a level, age group or label id, never a person: not looked up as a user.
-        .flatMap(r => [r.actor_id, isTeamStructureAuditAction(r.action) ? null : r.target_id])
+        // A team-structure row's target is a level, age group or label id, and a club team row's a team id (Stage 2a), never a
+        // person: not looked up as a user.
+        .flatMap(r => [r.actor_id, notAPerson(r.action) ? null : r.target_id])
         .filter((id): id is string => !!id)
     ),
   ];
@@ -154,12 +182,13 @@ export const GET = withObservability(async (req: Request) => {
     // A row with no target person names what it was about: a team (pay links) or a child and season (Stage 4 forms).
     const namedTarget = payLinkNames && isPayLinkAuditAction(r.action) ? payLinkNames(payload)
       : formNames && isFormAuditAction(r.action) ? formNames(payload)
-      : isTeamStructureAuditAction(r.action) ? teamStructureAuditTarget(r.action) : null;
+      : isTeamStructureAuditAction(r.action) ? teamStructureAuditTarget(r.action)
+      : isClubTeamAuditAction(r.action) ? clubTeamAuditTarget(payload) : null;
     // member_removed stores email in payload because the auth user is deleted by then.
     const targetEmail =
       r.action === 'member_removed' && payload?.email
         ? String(payload.email)
-        : r.target_id && !isTeamStructureAuditAction(r.action) ? (emailMap[r.target_id] ?? '—') : '—';
+        : r.target_id && !notAPerson(r.action) ? (emailMap[r.target_id] ?? '—') : '—';
 
     return {
       id: r.id,

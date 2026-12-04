@@ -206,7 +206,15 @@ export async function describeDatesOffTaken(reader: CalendarReader, days: readon
       for (const [poolKey, calendarKey] of read.calendarKeyOf) { const c = byKey.get(calendarKey); if (c) shown.set(poolKey, c); }
     }
   }
-  return buildDatesOffNotice(days, shown, {
+  // Team Structure Stage 2a: a member limited to some levels never reads another level's team by name. A booking outside
+  // their levels has no Calendar row (`shown`), so its row would fall back to the pool's own name — say "A team" instead,
+  // as the Calendar's clash notes do.
+  const scope = reader.repTeamIds ?? null;
+  const named = scope
+    ? days.map(d => ({ ...d, bookings: d.bookings.map(b => (b.program === 'rep' && b.owner.startsWith('team:')
+      && !scope.has(b.owner.slice('team:'.length)) ? { ...b, ownerName: 'A team' } : b)) }))
+    : days;
+  return buildDatesOffNotice(named, shown, {
     slug: reader.org.slug,
     seesCalendar,
     canSchedules: canOpenClubSchedules({ planId: reader.org.planId, role: reader.member.role }),

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getAuthContextWithScope, unauthorized, forbidden } from '@/lib/api-auth';
+import { getAuthContextWithRole, getAuthContextWithScope, unauthorized, forbidden, GROUP_UNSCOPED_ROLES } from '@/lib/api-auth';
+import { teamIdsInScope } from '@/lib/club-team-route';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { isTournamentTier } from '@/lib/billing-urls';
 import { calendarPrograms, calendarWindow, readClubCalendar, readComingBookings } from '@/lib/club-calendar';
@@ -38,7 +39,20 @@ export const GET = withObservability(async (req: Request) => {
   if (!calendarPrograms(member, ctx.org).length) {
     return NextResponse.json({ error: CALENDAR_WORDS.noPrograms, code: 'no_programs' }, { status: 403 });
   }
-  const reader = { org: ctx.org, member, userId: ctx.user.id, assignedTournamentIds: ctx.assignedTournamentIds };
+  // ⚖ A member limited to some levels sees only those levels' teams, events and tryouts (Team Structure Stage 2a, owner ruling
+  // 2026-12-04). The scoped context above carries the tournament limit only, so the level limit is asked for here (only for a role
+  // it can narrow, as the Permits route does). No answer is a refusal, never "every team" (fail closed, owner ruling 2026-11-27).
+  let repTeamIds: Set<string> | null = null;
+  if (!GROUP_UNSCOPED_ROLES.includes(ctx.role)) {
+    try {
+      const limited = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
+      if (!limited) return forbidden();
+      repTeamIds = await teamIdsInScope(limited);
+    } catch (err) {
+      return captureAndJson(err, { error: CALENDAR_WORDS.loadFailed, code: 'load_failed' }, 500);
+    }
+  }
+  const reader = { org: ctx.org, member, userId: ctx.user.id, assignedTournamentIds: ctx.assignedTournamentIds, repTeamIds };
   const today = tournamentToday();
 
   // An empty week's "Next:" (B4): its own question, answered before any range is read.

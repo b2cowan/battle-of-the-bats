@@ -45,12 +45,13 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'Plans and access',
       summary: 'Rep teams is a Club-plan module; owners and admins run teams, seasons and coaches.',
       keywords: ['club plan', 'add-on', 'access', 'owner', 'treasurer', 'admin', 'coach access', 'team manager', 'registrar'],
-      searchText: 'rep teams club plan add-on access owner treasurer admin permission cost allocation owner treasurer only coach scoped team group limit registrar team manager team limit how many teams 15 teams 30 teams club association premium coaches portal select team all-star team travel team house league unlimited archived teams tournament teams not counted',
+      searchText: 'rep teams club plan add-on access owner treasurer admin permission cost allocation owner treasurer only coach limited to some levels every level team limit registrar team manager team limit how many teams 15 teams 30 teams club association premium coaches portal select team all-star team travel team house league unlimited archived teams tournament teams not counted',
       content: (
         <>
           <p>Rep teams is included with the <strong>Club</strong> plan. If your org doesn&apos;t have it, the module is hidden.</p>
           <ul>
-            <li><strong>Owners and admins</strong> — add teams, start and close seasons, invite coaches, run tryout sign-ups and publish document templates. An admin limited to some team groups sees only those groups&apos; teams.</li>
+            <li><strong>Owners and admins</strong> — open every level, add teams, start and close seasons, invite coaches, run tryout sign-ups and publish document templates. A limit to some levels can&apos;t be set on them.</li>
+            <li><strong>A member of staff limited to some levels</strong> — sees only those levels&apos; teams, and runs them or only looks, as the club chose (see <a href="#run-a-level">Running a level</a>).</li>
             <li><strong>Whoever holds Accounting</strong> — owners and treasurers, and admins the owner gave the accounting permission — bills the teams for shared costs (allocations) and answers their payment requests. Both live on the <a href="../help/accounting#allocations">Accounting</a> page.</li>
             <li><strong>Coaches</strong> — run their own team in their Coaches Portal and see only that team. A coach is never made a club admin to get their team.</li>
           </ul>
@@ -74,6 +75,59 @@ const repTeamsHelp: HelpPageContent = {
       ],
     },
     {
+      id: 'run-a-level',
+      group: 'Getting started',
+      heading: 'Running a level — for a member limited to some levels',
+      summary: 'A member of staff can be limited to some of the club’s levels and either run those teams or only look. What they see and change, and what stays with the owner and admins.',
+      keywords: ['run a level', 'you run select', 'limited to some levels', 'only these levels', 'every level', 'run the teams', 'look only', 'vp of select', 'title', 'level limit', 'limit a member to a level', 'can’t open money', 'not one of your levels', 'back to select’s teams', 'lands on rep teams'],
+      searchText: 'running a level you run select you see and change select’s teams money families and the rest of the club stay with the club’s owner and admins you see select’s teams changes money families manage member rep teams row every level only these levels ticks team count run the teams look only team details seasons coaches tryouts and documents open the teams change nothing title vp of select admins open every level owners admins treasurers no level picker changing a role clears the limit accounting members families sponsorships can’t be given to a member limited to some teams limiting them to some levels turns off lands on rep teams after signing in 10 teams in select no add team no levels and age groups no shared library no bring in a coach’s team no outstanding column with the club read only what the club sees money lines archive reset two-step sign-in approve assistants club’s approval switch upload document templates for their own teams never every team club-wide templates read only another level’s team opened from a link is in rep the club’s owner and admins can open it back to select’s teams calendar overview their levels only audit log limited to select runs the teams delete a level someone is limited to change their levels in manage member first',
+      content: (
+        <p>The owner or an admin can limit a member of staff to some of the club&apos;s levels in <strong>Members &rsaquo; Manage member</strong>, and choose whether they run those teams or only look. After signing in they land on <strong>Rep teams</strong> and see only their levels. One line at the top says what they hold, like <em>You run Select.</em></p>
+      ),
+      subtopics: [
+        {
+          id: 'run-a-level-t-set',
+          title: 'Limit a member to some levels',
+          content: (
+            <>
+              <ol>
+                <li>Open <strong>Members</strong>, then <strong>Manage</strong> on the person&apos;s row. They need <strong>Rep teams</strong> on, as a member of staff.</li>
+                <li>In the <strong>Rep teams</strong> row, choose <strong>Every level</strong> or <strong>Only these levels</strong>. For the second, tick the levels; each shows its team count.</li>
+                <li>For a limited person, choose <strong>Run the teams</strong> (Team details, seasons, coaches, tryouts and documents) or <strong>Look only</strong> (open the teams and change nothing).</li>
+                <li>Name the role in <strong>Title</strong>, like <em>VP of Select</em>. The Members list reads <strong>Runs Select</strong> or <strong>Sees Select</strong> on its own line.</li>
+              </ol>
+              <p>Owners, admins and treasurers have no level picker: <em>Admins open every level.</em> A limit can&apos;t be set on them, and changing someone&apos;s role to one of them clears their limit. <strong>Families</strong>, <strong>Sponsorships</strong>, <strong>Accounting</strong> and <strong>Members</strong> can&apos;t be given to a member limited to some teams; limiting someone who holds one turns it off, and Manage says so first (<em>Limiting them to some levels turns off Accounting.</em>).</p>
+            </>
+          ),
+        },
+        {
+          id: 'run-a-level-t-run',
+          title: 'What someone who runs a level sees and changes',
+          content: (
+            <>
+              <p>The top of <strong>Rep teams</strong> and of the Overview reads <em>You run Select. You see and change Select&rsquo;s teams. Money, Families and the rest of the club stay with the club&rsquo;s owner and admins.</em> Rep teams then counts only their teams, like <em>10 teams in Select &middot; 2027 season</em>, and shows a level pill only when they hold two levels. The Calendar and the Overview hold their levels only.</p>
+              <ul>
+                <li>On their teams they change <strong>Team details</strong> (not <strong>Archive team</strong>), start the next season, close it and reopen it, invite and remove coaches, and run tryouts and documents.</li>
+                <li>On <strong>Assistant coaches</strong> they approve or decline their teams&rsquo; assistants. The club&rsquo;s approval switch stays with the owner and admins.</li>
+                <li>They upload document templates for their own teams, never <strong>Every team</strong>. Club-wide templates they read only.</li>
+              </ul>
+              <p>A team page shows <strong>With the club</strong> read-only, with no link, and <strong>What the club sees</strong> leaves out the money lines.</p>
+            </>
+          ),
+        },
+        {
+          id: 'run-a-level-t-stays',
+          title: 'What stays with the club’s owner and admins',
+          content: (
+            <>
+              <p>Someone who runs a level never moves money, and never opens Families, Sponsorships, Accounting, Members or the Audit log. On Rep teams they have no <strong>Add team</strong>, <strong>Levels and age groups</strong>, <strong>Shared library</strong> or <strong>Bring in a coach&rsquo;s team</strong>, and no <strong>Outstanding</strong> column: that is the club&rsquo;s one figure per team. They can&rsquo;t archive or bring back a team, or reset a coach&rsquo;s two-step sign-in.</p>
+              <p>Another level&rsquo;s team, opened from a link, shows a card instead of the team: its heading names the team and its level, like <em>U13 Purple is in Rep</em>, and it ends <em>The club&rsquo;s owner and admins can open it.</em> with <strong>Back to Select&rsquo;s teams</strong>. Someone limited to <strong>Look only</strong> opens the same teams read-only, under the line <em>You see Select&rsquo;s teams.</em></p>
+            </>
+          ),
+        },
+      ],
+    },
+    {
       id: 'team-board',
       group: 'Getting started',
       heading: 'Reading the Teams board',
@@ -91,6 +145,7 @@ const repTeamsHelp: HelpPageContent = {
             <li><strong>Documents</strong> — how many players on the live season have every form the team asks for on file. Waivers and the code of conduct are signed again each season, so a new season starts with those showing as needing a signature; a form set to <strong>Good until replaced</strong> (a medical consent, by default) stays on file from an earlier season on the same team.</li>
             <li><strong>Outstanding</strong> — what the team owes the club, with any late amount in red under it. It counts every year’s bills, and adds <em>includes $600.00 from 2025–26</em> when some of it is from an earlier fiscal year (nothing is shown when none is). It shows on a computer, and only for someone who can open Accounting.</li>
           </ul>
+          <p>Someone limited to some levels sees only their levels&rsquo; teams, counted like <em>10 teams in Select &middot; 2027 season</em>, with no <strong>Outstanding</strong> column (see <a href="#run-a-level">Running a level</a>).</p>
           <p>Click anywhere on a team&apos;s row to open its page. Use the filter to see one level (<strong>All levels</strong> is the default), <strong>No level</strong>, or <strong>Archived</strong> teams.</p>
           <p>Once your age groups are checked, the line under each team&apos;s name shows its age group, such as U11, read from its birth years. A team whose age group can&apos;t be read lists in an <strong>Age not set</strong> band at the end of its level, with the reason in amber (see <a href="#faq-age-not-set">Why is my team under Age not set?</a>).</p>
         </>
@@ -109,12 +164,12 @@ const repTeamsHelp: HelpPageContent = {
           <ul>
             <li><strong>Record</strong>, then <strong>Roster</strong>, <strong>Next event</strong> and <strong>Tryouts</strong> cards, each opening its tab. A team with no live season shows its last season&apos;s card instead.</li>
             <li><strong>Coaches</strong> &mdash; who coaches the team; a row opens the person on the Coaches tab.</li>
-            <li><strong>What the club sees</strong> &mdash; what the club reads from the coach&apos;s team, and what stays the coach&apos;s.</li>
-            <li><strong>With the club</strong> (for someone who can open Accounting) &mdash; the team&apos;s money with the club, opening its account in Accounting.</li>
-            <li><strong>Team details</strong> &mdash; name, level, label, colour, sport, description and birth years. Under the birth years it says which age group they make, like <strong>That&rsquo;s U11.</strong>, once your age groups are checked (or why they make none). Each change saves as you go. <strong>Archive team</strong> is here; an archived team shows <strong>Bring back</strong>.</li>
+            <li><strong>What the club sees</strong> &mdash; what the club reads from the coach&apos;s team, and what stays the coach&apos;s. It leaves out the money lines for anyone who can&apos;t move money.</li>
+            <li><strong>With the club</strong> &mdash; the team&apos;s money with the club. For someone who can open Accounting it opens the team&apos;s account there; for a member limited to some levels it is read-only, with no link.</li>
+            <li><strong>Team details</strong> &mdash; name, level, label, colour, sport, description and birth years (someone who runs the level changes them too). Under the birth years it says which age group they make, like <strong>That&rsquo;s U11.</strong>, once your age groups are checked (or why they make none). Each change saves as you go. <strong>Archive team</strong> is here, for the owner and admins only; an archived team shows <strong>Bring back</strong>.</li>
             <li><strong>Seasons</strong> &mdash; every season of the team. A closed one opens its record.</li>
           </ul>
-          <p>While a season runs, the owner and the club&apos;s admins see <strong>Close the season</strong> and <strong>Start next season</strong> at the top right. With none running, the last season&apos;s card holds <strong>Start next season</strong> and a link to reopen it (see <a href="#recipe-seasons">How to start the next season</a>).</p>
+          <p>While a season runs, the owner, the club&apos;s admins and whoever runs the team&apos;s level see <strong>Close the season</strong> and <strong>Start next season</strong> at the top right. With none running, the last season&apos;s card holds <strong>Start next season</strong> and a link to reopen it (see <a href="#recipe-seasons">How to start the next season</a>).</p>
         </>
       ),
     },
@@ -334,8 +389,8 @@ const repTeamsHelp: HelpPageContent = {
         <>
           <p>Head coaches invite their own staff &mdash; assistant coaches, team managers, treasurers and helpers &mdash; from their team&apos;s Staff page. <strong>Rep teams &rsaquo; Assistant coaches</strong> is the club&apos;s view of all of them, and its override:</p>
           <ul>
-            <li><strong>Require admin approval</strong> &mdash; when on, a head coach&apos;s invitation waits here until an admin approves it, before its email is sent. Off by default.</li>
-            <li><strong>Awaiting your approval</strong> &mdash; <strong>Approve</strong> or <strong>Decline</strong> each one.</li>
+            <li><strong>Require admin approval</strong> &mdash; when on, a head coach&apos;s invitation waits here until an admin approves it, before its email is sent. Off by default. Only the owner and admins change this switch.</li>
+            <li><strong>Awaiting your approval</strong> &mdash; <strong>Approve</strong> or <strong>Decline</strong> each one. Someone who runs a level does this for their own teams&rsquo; assistants only.</li>
             <li><strong>Invited &mdash; awaiting acceptance</strong> &mdash; invitations sent and not yet accepted; <strong>Revoke</strong> takes one back.</li>
             <li><strong>Active staff</strong> &mdash; each person, their team and what they can open, with <strong>Remove</strong>. It asks first.</li>
           </ul>
@@ -356,7 +411,7 @@ const repTeamsHelp: HelpPageContent = {
             <li>Enter their email and choose <strong>Who are they?</strong> — <strong>Head coach</strong> (everything in the team&apos;s Coaches Portal) or <strong>Assistant coach</strong> (the portal&apos;s everyday tools; the head coach can change what they open). Press <strong>Send invite</strong>.</li>
             <li>They get an email with a link that works for 7 days. When they accept, they land on the team. Someone who already has a FieldLogicHQ account can also accept from their home page.</li>
           </ol>
-          <p>It works between seasons, because coaches belong to the team, not to a season. A waiting invitation shows <strong>Resend</strong> and <strong>Cancel</strong>. Open a person to see their role and what they can open, and to <strong>Remove</strong> them — it asks first, and says so when the team would be left with no head coach. Team managers, treasurers and helpers are added by the head coach from the team&apos;s Staff page. There is no Coach role on the Members page.</p>
+          <p>It works between seasons, because coaches belong to the team, not to a season. A waiting invitation shows <strong>Resend</strong> and <strong>Cancel</strong>. Open a person to see their role and what they can open, and to <strong>Remove</strong> them — it asks first, and says so when the team would be left with no head coach. Team managers, treasurers and helpers are added by the head coach from the team&apos;s Staff page. There is no Coach role on the Members page. Someone who runs the team&apos;s level can invite and remove coaches too.</p>
         </>
       ),
     },
@@ -441,6 +496,7 @@ const repTeamsHelp: HelpPageContent = {
             <li>The coaches of every team it applies to see it in their team&apos;s Documents area, to share with families.</li>
           </ol>
           <p>Each template also has a <strong>Signed</strong> choice: <strong>Signed each season</strong> (every player signs it again each season) or <strong>Good until replaced</strong> (a signed copy stays on file until a newer one replaces it). It starts at the usual choice for the type &mdash; waivers and the code of conduct each season, medical consents until replaced &mdash; and you can change it when you upload or later. The board&apos;s Documents count, the Families book&apos;s <em>Missing forms</em> and each coach&apos;s player page all follow it. Last season&apos;s signed copies stay on the player they were signed on, and the coach can still download them.</p>
+          <p>Someone who runs a level uploads templates for their own teams only: <strong>Every team</strong> isn&rsquo;t offered, and club-wide templates are read-only to them.</p>
           <p>A template isn&apos;t tied to a season: it applies until you switch it off. Open a template to <strong>Download</strong> it, change who it applies to, <strong>Switch off</strong> or on, or <strong>Delete</strong> it (which asks first).</p>
         </>
       ),
@@ -451,7 +507,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'Levels, age groups and labels',
       summary: 'Sort teams into the club’s levels (AA, A, Select), its age groups (U11, U13) and labels (Purple, White) from one window, Levels and age groups.',
       keywords: ['levels', 'level', 'age groups', 'age group', 'labels', 'label', 'team groups', 'groups', 'competitive tier', 'filter teams', 'no level', 'all levels', 'age not set', 'check your age groups', 'purple', 'white', 'birth years', 'reorder levels'],
-      searchText: 'levels and age groups button rep teams board window team groups renamed levels competitive tier AA A select boys girls filter organize teams add a level rename level delete level a level with teams cannot be deleted move its teams first drag to reorder grip phone hold to drag move up move down age list age groups by ages U11 ages 10 and 11 birth years for the season no grip rename re-age cannot delete age group a team falls in labels purple white club order inside an age group same level and age group already has a purple team refused your age groups are ready to check check your age groups proposed list two-year age groups named by the older age one-year age groups instead two-year one-year an empty list looks right use it change the list use this list not checked yet until checked lists keep today’s order age not set band no birth years for the season born 2006 older than U19 owner admin only no level all levels',
+      searchText: 'levels and age groups button rep teams board window team groups renamed levels competitive tier AA A select boys girls filter organize teams add a level rename level delete level a level with teams cannot be deleted move its teams first can’t delete select yet limited to it change their levels in manage member first drag to reorder grip phone hold to drag move up move down age list age groups by ages U11 ages 10 and 11 birth years for the season no grip rename re-age cannot delete age group a team falls in labels purple white club order inside an age group same level and age group already has a purple team refused your age groups are ready to check check your age groups proposed list two-year age groups named by the older age one-year age groups instead two-year one-year an empty list looks right use it change the list use this list not checked yet until checked lists keep today’s order age not set band no birth years for the season born 2006 older than U19 owner admin only no level all levels',
       content: (
         <p>The <strong>Levels and age groups</strong> button on Rep teams opens one window for how your club sorts its teams: <strong>levels</strong> (like AA and A), <strong>age groups</strong> (like U11) and <strong>labels</strong> (like Purple and White). It replaces the old Team groups panel; the levels are the same groups you had, renamed.</p>
       ),
@@ -461,11 +517,11 @@ const repTeamsHelp: HelpPageContent = {
           title: 'Levels',
           content: (
             <>
-              <p>Your <strong>levels</strong> are the bands on the board, in the order the window lists them. Every team list follows it. A member limited to a level sees only its teams.</p>
+              <p>Your <strong>levels</strong> are the bands on the board, in the order the window lists them. Every team list follows it. A member limited to some levels sees only those levels&rsquo; teams. The window is the owner&rsquo;s and the admins&rsquo;; someone who runs a level doesn&rsquo;t see the button.</p>
               <ul>
                 <li><strong>Reorder.</strong> Drag a level by its grip at a computer. On a phone, hold to drag, or tap for <strong>Move up</strong> and <strong>Move down</strong>.</li>
                 <li><strong>Add or change.</strong> <strong>Add a level</strong>, or open a row to rename it. The small form saves as you type.</li>
-                <li><strong>Delete.</strong> A level with teams can&rsquo;t be deleted; it can be renamed. Move its teams to another level first.</li>
+                <li><strong>Delete.</strong> A level with teams can&rsquo;t be deleted; it can be renamed. Move its teams to another level first. A level someone is limited to can&rsquo;t be deleted either: <em>Can&rsquo;t delete Select yet. Dana is limited to it. Change their levels in Manage member first.</em></li>
               </ul>
               <p>Pick a team&apos;s level when you add it, or change it in <strong>Team details</strong> on its page. The board filter shows one level, <strong>All levels</strong> or <strong>No level</strong>.</p>
             </>

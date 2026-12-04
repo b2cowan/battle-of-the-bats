@@ -89,7 +89,7 @@ describe('where it sits (the drawing’s tab 7)', () => {
   });
   it('the server reads the one fact (no tournament ticks); the row, the page’s layout and the routes ask the same rule', () => {
     const admin = readCode('app/[orgSlug]/admin/layout.tsx');
-    assert.match(admin, /isTournamentOnlyWorkspace\(authCtx\.org\) && hasCapability\(authCtx\.role, authCtx\.capabilities, 'manage_branding'\)\s*\? opensEveryTournament\(authCtx\)\.catch\(\(\) => false\) : Promise\.resolve\(false\)/);
+    assert.match(admin, /\(isTournamentOnlyWorkspace\(authCtx\.org\) \? hasCapability\(authCtx\.role, authCtx\.capabilities, 'manage_branding'\) : authCtx\.role === 'admin'\)\s*\? opensEveryTournament\(authCtx\)\.catch\(\(\) => false\) : Promise\.resolve\(false\)/);
     assert.match(readCode('app/[orgSlug]/admin/tournaments/sponsors/layout.tsx'), /opensTournamentSponsorListNow\(ctx\)\.catch\(\(\) => false\)/, 'a failed read is a refusal');
     assert.match(readCode('lib/api-auth.ts'), /if \(error\) throw error;\n\s*return assignments\?\.length/, 'the ticks read never turns an error into "every tournament"');
     assert.match(admin, /opensEveryTournament=\{everyTournament\}/);
@@ -147,13 +147,19 @@ describe('the tournament-ticks read fails closed on every scoped route (owner ru
   it('team groups fail closed the same way (owner ruling 2026-11-27: "team groups get the same ruling")', () => {
     const auth = readCode('lib/api-auth.ts');
     const role = auth.slice(auth.indexOf('export async function getAuthContextWithRole'), auth.indexOf('export function repGroupScopeGuard'));
+    // Team Structure Stage 2a: the Run choice is read only for a limited member; only the limit's failure throws (a failed
+    // Run read is "Look only", less access).
     assert.match(role, /const \{ data: scopes, error: scopesErr \} = await supabaseAdmin\s*\.from\('org_member_rep_group_scopes'\)/);
+    assert.match(role, /const runsRepGroups = !!runs && !runs\.error && runs\.data\?\.runs_rep_groups === true;/);
     assert.match(role, /if \(scopesErr\) throw scopesErr;/, 'a failed read of a member’s team groups is never "every group"');
     assert.doesNotMatch(role, /\.catch\(/);
 
     const member = readCode('app/api/admin/members/[memberId]/route.ts');
     assert.match(member, /async function limitedToSomeGroups\(memberId: string\): Promise<boolean> \{[\s\S]*?if \(error\) throw error;/);
-    assert.equal((member.match(/: await limitedToSomeGroups\(memberId\);/g) ?? []).length, 2, 'Families and Sponsorships both ask it');
+    // Team Structure Stage 2a: Families, Sponsorships, Accounting, Members and the Members power ask it once, in one loop
+    // (LIMIT_BARRED_CAPS).
+    assert.equal((member.match(/: await limitedToSomeGroups\(memberId\);/g) ?? []).length, 1, 'the barred programs ask it, in one place');
+    assert.match(member, /const held = LIMIT_BARRED_CAPS\.filter\(m => hasCapability\(resultingRole, resultingCaps, m\)\);/);
     assert.doesNotMatch(member, /\.count \?\? 0\) > 0;/, 'no failed count read as "not limited"');
     const firstPut = member.indexOf('const putErr = await putGroups();');
     const takeOff = member.indexOf("let others = supabaseAdmin.from('org_member_rep_group_scopes').delete()");

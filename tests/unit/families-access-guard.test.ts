@@ -80,7 +80,8 @@ describe('Families — never a member limited to a group of teams (Ask 12)', () 
   });
   it('the Members write path refuses the grant (both directions), in words', () => {
     const src = readCode('app/api/admin/members/[memberId]/route.ts');
-    assert.match(src, /hasCapability\(resultingRole, resultingCaps, 'module_families'\)/);
+    // Team Structure Stage 2a: one loop over the programs a limited member never holds (Families is one of four).
+    assert.match(src, /LIMIT_BARRED_CAPS\.filter\(m => hasCapability\(resultingRole, resultingCaps, m\)\)/);
     assert.match(src, /code: 'families_team_limited'/);
     assert.match(src, /org_member_rep_group_scopes/);
   });

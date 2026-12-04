@@ -62,6 +62,14 @@ export interface CalendarReader {
   userId: string;
   /** A staff member's tournament assignments (null = every tournament). */
   assignedTournamentIds: string[] | null;
+  /**
+   * The rep teams this reader may SEE (Team Structure Stage 2a, owner ruling 2026-12-04): a member limited to some levels
+   * sees only those levels' teams, so only their events and tryouts are SHOWN (the clash pool still reads the whole club —
+   * a clash is real whoever can open the other side — and says nothing of an out-of-scope team's name or head coach).
+   * `teamIdsInScope(ctx)`: null = every team. ⚠ Left off, it reads as null — a caller that can be handed a limited member
+   * MUST pass it (the Calendar route and the Overview band do).
+   */
+  repTeamIds?: ReadonlySet<string> | null;
 }
 
 /** The programs this reader can open — the only ones the page shows (Ask 6). The rail's Calendar door reads the same. */
@@ -252,6 +260,10 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
     }
   }
 
+  /** A level-limited reader sees only their levels' teams (null = every team). */
+  const repScope = reader.repTeamIds ?? null;
+  const teamShown = (teamId: string) => !repScope || repScope.has(teamId);
+
   // ── The clash pool: every booking on one of the club's venues, in the padded window, whoever can read it ──
   const pool: ClubBooking[] = [];
   /** The underlying booking's calendar key (a tournament game's is its day's) and its sport (the facility's word). */
@@ -316,11 +328,15 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
     if (was && (was.clash === 'booked_by' || kind === 'busy_then')) return; // keep the stronger finding, once per other side
     // The other side's field with its part ("Field 1, side B"), joined as a booking's own line joins it (`facilityLine`).
     const field = facilityWords(sportOf.get(other.key), other.facilityName);
+    // A level-limited reader is never told the name or head coach of a team outside their levels (Stage 2a): that side is
+    // still a clash, said as "A team practice" (this file's own word for a team it can't name).
+    const otherTeam = other.program === 'rep' ? teamOfKey.get(other.key) : undefined;
+    const hidden = !!otherTeam && !teamShown(otherTeam);
     list.set(otherKey, {
-      key: otherKey, program: other.program, kind: other.kind, label: clashOtherName(other),
+      key: otherKey, program: other.program, kind: other.kind, label: clashOtherName(hidden ? { ...other, ownerName: 'A team' } : other),
       startMs: other.startMs, endMs: other.endMs,
       where: (field ? [field, partProp(other.facilityId, other.sectionMask).part].filter(Boolean).join(', ') : '') || other.venueName || '',
-      contact: other.program === 'rep' ? headOf(teamOfKey.get(other.key)) : null,
+      contact: other.program === 'rep' && !hidden ? headOf(otherTeam) : null,
       clash: kind,
     });
     others.set(selfKey, list);
@@ -365,6 +381,7 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
     for (const r of repRows) {
       const day = orgDayKey(r.starts_at);
       if (!inRange(day)) continue;
+      if (!teamShown(r.team_id)) continue; // another level's team (Stage 2a): in the clash pool above, never on this page
       // A club team's game inside a tournament the reader sees is in that tournament's booking, never twice (S6-06).
       if (r.source_tournament_game_id && clubGameIds.has(r.source_tournament_game_id)) continue;
       const side = teamSide(r.team_id);
@@ -379,6 +396,7 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
     for (const r of tryoutRows) {
       const day = orgDayKey(r.starts_at);
       if (!inRange(day)) continue;
+      if (!teamShown(r.team_id)) continue;
       const side = teamSide(r.team_id);
       const key = `tryout_session:${r.id}`;
       bookings.push({

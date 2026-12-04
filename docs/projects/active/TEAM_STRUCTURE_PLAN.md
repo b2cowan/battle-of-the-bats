@@ -133,7 +133,53 @@ says → `/docs` → one walk.
   - [ ] The schedule engine and tournament own-team entry read the age group (not the name, not `division`).
   - [ ] Coach Team settings on a club team shows the age group read-only; standalone teams keep their typed division.
   - [ ] The Milton seed and the riverdale demo set age lists and labels as data.
-- [ ] **Stage 2 — People who run a level.** `/legal` before the drawing is handed off.
+- [ ] **Stage 2 — People who run a level.** `/legal` before the drawing is handed off. Gate prompt:
+  [TEAM_STRUCTURE_STAGE2_GATE_PROMPT.md](TEAM_STRUCTURE_STAGE2_GATE_PROMPT.md) (written 2026-12-04; a gate, not a build).
+  - [x] **Gate drawn 2026-12-04** (Session A, nothing built):
+    [TEAM_STRUCTURE_STAGE2_GATE_DRAWINGS.html](TEAM_STRUCTURE_STAGE2_GATE_DRAWINGS.html),
+    https://claude.ai/artifact/AE3jjHuf7HcgGLzouB7MAk (source and build `.probe/team-structure-s2/`: body.html, build.cjs,
+    shots.json, extra3.css). Drawn from a real limited member on dev (Dana Whitfield, Staff, "VP of Select", limited to
+    Select; created 2026-12-04 at the owner's yes, ids in `.probe/team-structure-s2/fixture.json`; Terms accepted once by
+    script at the owner's yes). `/legal` ([TEAM_STRUCTURE_STAGE2_LEVEL_LEADS_REVIEW.md](../../agents/legal/TEAM_STRUCTURE_STAGE2_LEVEL_LEADS_REVIEW.md)),
+    `/ux` and `/design` run and applied before hand-off. **AD-2 holds as written: a lead is a Staff member with Rep Teams
+    and a level limit; no new role.** Census: 59 owner-or-admin copies; one per-team rule replaces 21; ~20 club-wide stay
+    owner/admin. Eight asks awaiting rulings: **x** split 2a/2b, **y** two-step reset and the approval switch stay
+    owner/admin, **z** audit every club-side team change, **aa** Accounting and Members never for a limited member, **ab**
+    "Not yours" names the level, **ac** drop the consent IP from the club tryout list, **ad** field time read-only, **af**
+    one email allowance for the club (2b). **Ruled 2026-12-04, all A (§7).**
+  - [ ] **Stage 2a build** — build prompt [TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md)
+    (written 2026-12-04, the owner's go): Run or Look only on the person, one "may change this team" rule, Manage member,
+    a lead's screens, the leaks, every club-side team change audited, the consent IP out of the tryout list.
+    **Built on dev 2026-12-04 (Session B); walk §624 published** (https://claude.ai/artifact/FaPvumUNnoZKbYyeycoqiW, 30 boxes,
+    five calls). Migration 598 on dev only (`organization_members.runs_rep_groups`,
+    default false, no CHECK; read beside the limit in `getAuthContextWithRole`, never in `getAcceptedMember`, so a missing
+    column can't fail every gate). One rule, `mayChangeClubTeam` (`lib/club-team-access.ts`): owner, admin, or a limited
+    member who runs the team's level; asked by `resolveClubTeam` and `refuseUnlessMayChangeTeam` (`lib/club-team-route.ts`)
+    on every per-team route, and by `useClubTeamAccess` on every screen door. Owner/admin only, each with its own check:
+    add team, archive and bring back (refused in the details PATCH, absent on screen), bring in a coach's team, levels, age
+    groups, labels, the shared library (tabs absent for a limited member), coach settings, the reminder wave, a coach's
+    two-step reset (ruling y), club-wide templates. Manage member: Every level / Only these levels with team counts, Run
+    the teams / Look only, no picker for owner/admin/treasurer and a limit refused for them (a role change into one clears
+    it), Accounting and Members refused to a limited member both ways (`LIMIT_BARRED_PROGRAMS`), the Members row "Runs
+    Select" / "Sees Select". A lead lands on Rep teams; the orientation line on Rep teams and the Overview; their count,
+    the Outstanding column and phone money line, no pill or No level; "With the club" read only with no link; "What the
+    club sees" drops the money lines for anyone who can't move money; another level's team → the "is in Rep" card (403
+    names the team and level, same club only). Leaks closed: the Calendar (shown rows only; the clash pool still reads the
+    club, an out-of-scope other side reads "A team"), the Overview's This week, the attention count, the levels GET, the
+    permits dates-taken notice. 21 audit actions (`CLUB_TEAM_AUDIT_ACTIONS`) on every club-side team change, by anyone;
+    the scope row names its levels and the Run choice. The consent IP out of every club tryout answer and the export
+    (`clubTryoutRow`). The silent outside-the-permit count asks only for someone who opens every tournament.
+    **Found in the build, not in the prompt:** deleting a level cascaded its scope rows, so a member limited only to it
+    became UNLIMITED. Deleting a level anyone is limited to is now refused by name (the drawing's "warns" made a refusal);
+    the edge "someone whose levels are all gone" can no longer happen, so its sentence was not built. Notices that reach a
+    lead: an assistant waiting for approval (already filtered to their levels, `clubModuleUserIds`); a coach accepting or
+    declining a club invite (to the person who sent it only); nothing for a tryout sign-up or a signed document (no such
+    notice exists). "Your access changed" is the words of a refused write; the page does not yet reload itself keeping
+    typed text (reload by hand). **`/review` added:** a limited member reads Accounting, Members, Families, Sponsorships and
+    `manage_members` as Off wherever a gate opens (`capabilitiesForLimited` in `getAuthContextWithRole` and
+    `requireCapability`), not only where a grant is refused; the member PATCH writes in a fail-closed order; the permits
+    dates-taken notice no longer names another level's team.
+  - [ ] **Stage 2b** — email a level (rulings k, af); its prompt is written after 2a, and `/legal` re-reads it.
   - [ ] What a level lead can open and change (O5), drawn as one table of rights by area.
   - [ ] The write guard admits a level lead on their own level's teams (`lib/club-team-route.ts:39` and every route
     that copies its rule; census in Stage 0).
@@ -197,6 +243,24 @@ https://claude.ai/artifact/3XT1akTWCDyxP5F8HBDDV8):
 - **w = A** the defect found at the gate (renaming or deleting a team group checked the group but not its club) is
   fixed now as a chore, apart from this project (done 2026-12-04).
 
+**Stage 2 gate asks — RULED 2026-12-04, all A** (owner's pasted answers on the gate drawing,
+https://claude.ai/artifact/AE3jjHuf7HcgGLzouB7MAk):
+- **x = A** Stage 2 splits: **2a** (the shared change rule, Manage member's Run or look, landing and orientation, the
+  leaks, the audit rows) then **2b** (email a level, for the club and for a lead; `/legal` re-reads its prompt).
+- **y = A** a coach's two-step sign-in reset and the club's assistant-approval switch stay owner and admin; a lead
+  invites, removes and approves on their own teams.
+- **z = A** every club-side team change is recorded in the Audit log, by anyone (details, seasons, coaches, tryouts,
+  documents); the owner reads it, a lead does not.
+- **aa = A** Accounting and Members are never given to anyone limited to some levels (as Families and Sponsorships),
+  refused on the server too; a club that wants a level treasurer makes them a treasurer.
+- **ab = A** a lead opening another level's team by link sees the shipped "isn't one of your pages" card naming the
+  team's level ("… is in Rep. You run Select…"); the server refuses every read and change.
+- **ac = A** the consent IP address comes out of the club's tryout list for everyone; a lead sees the guardian's
+  contact as admins do.
+- **ad = A** field time is read-only for a lead (their teams' time and the club's permit list).
+- **af = A** (2b) one email allowance for the whole club, shared with leads; a lead's window says how many the club
+  has sent today.
+
 <details><summary>The seven calls as first written (2026-11-24), kept for the reasoning</summary>
 
 - [x] **O1 What the product calls a level.** The club's own word (Level, Tier, Program, Stream, Division) on its
@@ -237,8 +301,26 @@ https://claude.ai/artifact/3XT1akTWCDyxP5F8HBDDV8):
 
 ## 9. Findings routed, not acted on
 
-- [ ] `DATA_DICTIONARY.md` ~327 says a group limit grants "visibility AND edit"; the code allows reading only
-  (`lib/club-team-route.ts:39`). Correct the dictionary in Stage 0 or Stage 2, whichever lands first.
+- [x] `DATA_DICTIONARY.md` ~327 says a group limit grants "visibility AND edit"; the code allows reading only
+  (`lib/club-team-route.ts:39`). Corrected by Stage 1 on 2026-12-04 (line 335 now says reading only); confirmed at the
+  Stage 2 gate. Stage 2's build updates it again when a limit learns to write.
+- [x] (Stage 2 gate, 2026-12-04; fixed in 2a) Manage member saves a level limit on an admin or treasurer, audits it, and sign-in
+  ignores it (`app/api/admin/members/[memberId]/route.ts:302, 535-573`; `lib/api-auth.ts:375-378`;
+  `ManageMemberDialog.tsx:160, 528`). Production: 0 limit rows. A 2a build fix (hide the fold, refuse on the server).
+- [x] (Stage 2 gate; fixed in 2a) The club Calendar shows every level's events and tryouts to anyone with Rep Teams
+  (`lib/club-calendar.ts:158-166`); the attention summary counts tryouts club-wide (`attention-summary/route.ts:58-79`);
+  the levels and labels GETs return every name; club-wide document templates are reachable by a limited member
+  (`document-templates/[templateId]/route.ts:17-20`). All 2a.
+- [x] (Stage 2 gate; fixed in 2a, 21 actions) No club-side team change writes the Audit log (details, seasons, coaches, tryouts, documents);
+  Privacy Policy §3 says we record "who changed a roster". Ask z.
+- [x] (Stage 2 gate; fixed in 2a, the "is in Rep" card) Another level's team answers 403 (`lib/club-team-route.ts:99-100`), another club's 404; the
+  screen says both at once. Ask ab.
+- [x] (Stage 2 gate; fixed in 2a) The team page's "What the club sees" panel lists money powers and Families lines a lead can't use;
+  the team page and Rep teams hide the club's money figure unless Accounting, though the server answers it
+  (`canOpenRepMoney`). 2a.
+- [ ] (Stage 2 gate, not this project) Accounting holders: team-ledger reads return a coach's book entries
+  (`app/api/admin/accounting/ledgers/**`); `team-budget-items` isn't narrowed to a limited member's levels. For the
+  coach-money owners, not Stage 2.
 - [ ] Parked S2-07 and S2-08 in `CLUB_TIER_PRODUCTION_READINESS_PLAN.md` ~670 move here (Stages 1 and 2). That plan's
   line points here once this plan is accepted.
 - [x] (Stage 0 census, 2026-12-03) Add team (`app/api/admin/rep-teams/teams/route.ts` ~135) writes `groupId` without
@@ -280,6 +362,17 @@ https://claude.ai/artifact/3XT1akTWCDyxP5F8HBDDV8):
   Change it in Team details."; Add our teams' "Its birth years need to fit an age group to enter."; and a one-spelling
   breach fixed — five team-route refusals still said "team group" ("Choose a level, or none.", "That level isn’t one of
   this club’s.", "You can move a team only into a level you manage."). Everything else kept as written.
+- [x] **Stage 2a, settled 2026-12-04** (one `/marketing` pass; every string in `lib/level-lead-words.ts`, the audit sentences
+  in `lib/member-audit.ts`). Changed by the pass: the not-your-level card "The club’s owner and admins can open it." (was "An
+  owner or admin of the club…"); Accounting's row "…the club’s books and bank accounts belong to the whole club." and both
+  refusals in the Sponsorships shape ("…, because …. Remove the team limit first."); the level delete "Can’t delete Select
+  yet. Dana is limited to it. Change their levels in Manage member first."; "Only the club’s owner and admins can archive…"
+  and "…can reset a coach’s two-step sign-in." (both missing "can"); the 503 "…, so nothing was deleted. Try again."; the
+  403 "This team isn’t in one of your levels." (was "a level you have"); audit "Removed Dana as a coach" / "Removed a
+  coach"; a member's levels "Limited to Select, runs the teams" / "…, looks only" / "No longer limited to some levels" /
+  older rows "Levels limit changed", legacy label "Member’s levels changed"; one invite action renamed `withdrawn` (the
+  log's guard keeps "cancel" for billing). The team page line is "What the team owes the club" (the pass proposed "Owed to
+  the club by this team"; the list it sits in is noun phrases). Everything else kept as written.
 
 ## Progress
 
@@ -287,5 +380,10 @@ https://claude.ai/artifact/3XT1akTWCDyxP5F8HBDDV8):
 - 2026-12-04: Stage 1 gate (Session A): items settled in code, `/db`, gate drawings; asks 4, v, w ruled A. Stage 1 built on
   dev (Session B): migration 596, the age read, the two windows, Add team's first season, the roll's landing, every reader;
   `/marketing`, `/simplify`, `/review`, `/docs`; walk §623 published.
+- 2026-12-04: Stage 2a built on dev (Session B): migration 598, the one change rule, Manage member's Run or Look only, a lead's
+  screens, the leaks, 21 audit actions, the consent IP out; the level-delete hole found and closed; `/marketing`, `/legal`,
+  `/docs`, `/simplify`, `/review`; walk published.
+- 2026-12-04: Stage 2 gate (Session A): who a lead is, the 59-copy census, leaks, carried items, the level email and
+  money reads, `/legal`, live captures as a limited member on dev; one drawing, eight asks (x to af). Nothing built.
 - 2026-12-03: Stage 0 drawn (walk of Milton on dev at 390 and 1280, code census, end state of every surface, 21 asks).
   Nothing built. Awaiting rulings.

@@ -846,8 +846,13 @@ export function placeTabFor(tabs: readonly PlaceTab[], pathname: string): string
 
 /** Rep teams' six tabs: the program's own pages, in their order (Teams · Assistant coaches · Document templates · Shared
  *  library · Past seasons · Bring in a coach's team). A team under Teams is its own place (`teamTabs`). */
-export function repTeamsTabs(base: string): PlaceTab[] {
-  return programDef('rep-teams', base).pages.map(p => ({ id: p.key, label: p.label, href: p.href }));
+export function repTeamsTabs(base: string, opts: { clubWide?: boolean } = {}): PlaceTab[] {
+  // Team Structure Stage 2a (drawing tab 3 note 2): someone limited to some levels has no Shared library and no Bring in a
+  // coach's team tab — both are the club's (owner and admin), and a team brought in counts against the club's plan.
+  const clubWide = opts.clubWide ?? true;
+  return programDef('rep-teams', base).pages
+    .filter(p => clubWide || (p.key !== 'rt-shared-library' && p.key !== 'rt-bring-in'))
+    .map(p => ({ id: p.key, label: p.label, href: p.href }));
 }
 
 /** A rep team's five tabs (moved here from the rail, 13i A1): Team page · Roster · Schedule · Tryouts · Coaches. */
@@ -919,6 +924,8 @@ export type ClubPlaceAccess = {
   orgTabs: readonly PlaceTab[] | null;
   /** Accounting's club ↔ team loop tabs: the plan carries Rep teams (the Accounting layout's `runsRepTeams`). */
   runsRepTeams: boolean;
+  /** The member is limited to some levels (Team Structure Stage 2a): Rep teams' club-wide tabs are absent. */
+  limitedToLevels?: boolean;
   /** Accounting's Payouts tab: the club has connected payouts (`clubHasPayouts`, read by the admin layout's server). */
   hasPayouts: boolean;
   /** The Families layout's gate (`canOpenFamilies`): the module, and never a member limited to some team groups. */
@@ -960,7 +967,7 @@ const flatPlace = (key: string, title: string, tabs: readonly PlaceTab[], active
   activeId ? { key, title, facts: [], tabs, activeId, ariaLabel: title } : null;
 
 export function clubPlaceAt(pathname: string, base: string, {
-  canUse, seasonAccess, orgTabs, runsRepTeams, hasPayouts, opensFamilies, opensPermits = false, opensCommunications = false, opensSponsorships = false,
+  canUse, seasonAccess, orgTabs, runsRepTeams, hasPayouts, opensFamilies, limitedToLevels = false, opensPermits = false, opensCommunications = false, opensSponsorships = false,
   opensEvents = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensSitePhotos = false, opensBilling = false,
   tournamentSettingsTabs = null,
 }: ClubPlaceAccess): ClubPlaceAt | null {
@@ -1078,7 +1085,7 @@ export function clubPlaceAt(pathname: string, base: string, {
     if (pathname === `${base}/rep-teams/rename-slugs`) {
       return namedScreen('rep-rename-slugs', 'Rename team URLs', { back: { href: `${base}/rep-teams`, label: 'Rep teams' } });
     }
-    const tabs = repTeamsTabs(base);
+    const tabs = repTeamsTabs(base, { clubWide: !limitedToLevels });
     return flatPlace('rep-teams', 'Rep teams', tabs, placeTabFor(tabs, pathname));
   }
   const league = `${base}/house-league`;

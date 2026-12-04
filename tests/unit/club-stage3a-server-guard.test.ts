@@ -175,7 +175,8 @@ describe('group scope on every club money write (B11)', () => {
       assert.match(readCode(`app/api/admin/accounting/${f}`), /teamIdsInScope\(ctx\)/, f);
     }
     assert.match(readCode('app/api/admin/accounting/teams/[teamId]/account/route.ts'), /const t = await clubTeamFor\(ctx, teamId\);\s+if \('error' in t\) return t\.error;/);
-    assert.match(functionBody(readCode('lib/club-team-route.ts'), 'clubTeamFor'), /repGroupScopeGuard\(ctx, team\.groupId\)/);
+    // Team Structure Stage 2a: outside the member's levels is still a refusal, now naming the team's level (ruling ab).
+    assert.match(readCode('lib/club-team-route.ts'), /if \(repGroupScopeGuard\(ctx, team\.groupId\)\) return \{ error: await notYourLevel\(ctx, team\) \};/);
   });
   it('a team\'s book outside the member\'s groups is neither listed nor readable (found by /review 2026-10-01)', () => {
     // A group-limited member can hold Accounting (only owner / admin / treasurer are never limited),

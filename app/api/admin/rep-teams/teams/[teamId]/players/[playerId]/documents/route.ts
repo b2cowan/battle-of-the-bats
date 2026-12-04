@@ -13,6 +13,8 @@ import type { RepDocumentType } from '@/lib/types';
 import { withObservability } from '@/lib/observability';
 import { checkDocumentUpload, DOCUMENT_TYPE_REFUSAL } from '@/lib/document-upload';
 import { answeredTemplateId } from '@/lib/player-document-template';
+import { refuseUnlessMayChangeTeam } from '@/lib/club-team-route';
+import { auditClubTeam } from '@/lib/club-team-audit';
 
 const MAX_SIZE = 10 * 1024 * 1024;
 const VALID_DOC_TYPES: RepDocumentType[] = ['waiver', 'medical_consent', 'code_of_conduct', 'other'];
@@ -66,10 +68,11 @@ export const POST = withObservability(async (req: Request,
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
   const resolved = await resolveContext(teamId, playerId, orgSlug);
   if ('error' in resolved) return resolved.error!;
-  const { ctx, player } = resolved;
-  // Uploading a player's compliance documents is an org-owned write — owner/admin only
-  // (audit J4-004). gate() only checks the module cap, which other roles can hold.
-  if (ctx.role !== 'owner' && ctx.role !== 'admin') return forbidden();
+  const { ctx, team, player } = resolved;
+  // Uploading a player's compliance documents is a club write (audit J4-004): the one rule (Team Structure Stage 2a) — the
+  // owner, an admin, or someone who runs this team's level. gate() only checks the module cap, which other roles can hold.
+  const mayNot = refuseUnlessMayChangeTeam(ctx, team);
+  if (mayNot) return mayNot;
 
   let formData: FormData;
   try {
@@ -120,6 +123,7 @@ export const POST = withObservability(async (req: Request,
     templateId: answersTemplateId,
     uploadedBy: ctx.user.id,
   });
+  await auditClubTeam(ctx, team, 'club_team_document_added');
 
   return NextResponse.json({ document: stripStoragePath(doc) }, { status: 201 });
 }, { route: '/api/admin/rep-teams/teams/[teamId]/players/[playerId]/documents' });

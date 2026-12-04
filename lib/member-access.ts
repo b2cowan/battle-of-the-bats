@@ -39,6 +39,35 @@ export function familiesBarredFor(role: OrgRole, limited: boolean): boolean {
   return limited && !GROUP_UNSCOPED_ROLES.includes(role);
 }
 
+/**
+ * ⚖ THE PROGRAMS NEVER GIVEN TO A MEMBER LIMITED TO SOME TEAMS — one list: Families (Club Tier Stage 5a, Ask 12),
+ * Sponsorships (Board Ready Stage 6), and Accounting and Members (Team Structure Stage 2a, ruling aa, 2026-12-04: the
+ * club's books and bank, and every member's address, are the whole club's; a club that wants a level treasurer makes
+ * them a treasurer). The member PATCH refuses each in both directions (granting it to a limited member, limiting a member
+ * who holds it), and Manage member says why on the row and offers no "On".
+ */
+export const LIMIT_BARRED_PROGRAMS: readonly Capability[] = [
+  'module_accounting', 'module_sponsorships', 'module_families', 'module_members',
+];
+
+export function programBarredFor(module: Capability, role: OrgRole, limited: boolean): boolean {
+  return LIMIT_BARRED_PROGRAMS.includes(module) && familiesBarredFor(role, limited);
+}
+
+/** Everything a limited member never holds: the four programs, and the Members screen's own power (inviting, changing
+ *  roles and access club-wide — /review 2026-12-04: Members off but `manage_members` on still opened the member routes). */
+export const LIMIT_BARRED_CAPS: readonly Capability[] = [...LIMIT_BARRED_PROGRAMS, 'manage_members'];
+
+/**
+ * A limited member's capabilities AS THE GATES READ THEM (Team Structure Stage 2a, ruling aa, enforced where a program
+ * OPENS, not only where it is granted): every barred capability reads Off, whatever the stored row says — so a grant made
+ * before the bar, by a seed, or by any path that writes capabilities never opens Accounting or Members to them. Applied by
+ * the two membership reads every gate uses (`getAuthContextWithRole`, `requireCapability`). The stored row is untouched.
+ */
+export function capabilitiesForLimited(capabilities: Record<string, boolean> | null): Record<string, boolean> {
+  return { ...(capabilities ?? {}), ...Object.fromEntries(LIMIT_BARRED_CAPS.map(c => [c, false])) };
+}
+
 /** THE gate. Role default + override, AND the org's plan. Every module gate means exactly this. */
 export function canOpenModule(member: MemberAccessInput, org: EntitlementOrg, cap: Capability): boolean {
   return hasCapability(member.role, member.capabilities, cap) && hasModuleEntitlement(org, cap);

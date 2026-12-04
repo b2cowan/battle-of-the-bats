@@ -53,9 +53,11 @@ export interface PickerTeam { id: string; name: string; groupId: string | null; 
 
 const EVERY_TEAM = '';
 
-/** The "Applies to" dropdown: Every team first, then the club's teams grouped as on Rep Teams. */
-function AppliesToSelect({ value, teams, onChange, disabled }: {
-  value: string; teams: PickerTeam[]; onChange: (v: string) => void; disabled?: boolean;
+/** The "Applies to" dropdown: Every team first, then the club's teams grouped as on Rep Teams. Someone limited to some
+ *  levels (Team Structure Stage 2a) is offered only their levels' teams (the list the server sends them) and never Every
+ *  team — a club-wide template stays the owner's and an admin's (`everyTeam` false: "Choose a team" instead). */
+function AppliesToSelect({ value, teams, onChange, disabled, everyTeam = true }: {
+  value: string; teams: PickerTeam[]; onChange: (v: string) => void; disabled?: boolean; everyTeam?: boolean;
 }) {
   // An archived team is offered only when it is the one already chosen: a template made for it
   // must still say so (the select would otherwise fall back to "Every team" and misstate its reach).
@@ -68,7 +70,9 @@ function AppliesToSelect({ value, teams, onChange, disabled }: {
   const grouped = groups.size > 1 || (groups.size === 1 && !groups.has('No level'));
   return (
     <select className={ck.select} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
-      <option value={EVERY_TEAM}>Every team</option>
+      {everyTeam || value === EVERY_TEAM
+        ? <option value={EVERY_TEAM} disabled={!everyTeam}>{everyTeam ? 'Every team' : 'Choose a team'}</option>
+        : null}
       {grouped
         ? [...groups.entries()].map(([label, list]) => (
             <optgroup key={label} label={label}>{list.map(t => <option key={t.id} value={t.id}>{pickerLabel(t)}</option>)}</optgroup>
@@ -94,11 +98,13 @@ function bytes(n: number): string {
 }
 
 export function TemplateDialog({
-  template, teams, canWrite, busy, onClose, onDownload, onPatch, onDelete,
+  template, teams, canWrite, everyTeam = true, busy, onClose, onDownload, onPatch, onDelete,
 }: {
   template: TemplateRow;
   teams: PickerTeam[];
   canWrite: boolean;
+  /** May make a template apply to every team (owner and admin; Stage 2a). */
+  everyTeam?: boolean;
   busy: boolean;
   onClose: () => void;
   onDownload: () => void;
@@ -153,6 +159,7 @@ export function TemplateDialog({
         <AppliesToSelect
           value={template.teamId ?? EVERY_TEAM}
           teams={teams}
+          everyTeam={everyTeam}
           disabled={!canWrite || busy}
           onChange={v => void onPatch({ teamId: v || null })}
         />
@@ -180,10 +187,12 @@ export function TemplateDialog({
 }
 
 export function UploadTemplateDialog({
-  orgSlug, teams, onClose, onUploaded,
+  orgSlug, teams, everyTeam = true, onClose, onUploaded,
 }: {
   orgSlug: string;
   teams: PickerTeam[];
+  /** May upload for every team (owner and admin; Stage 2a). Without it a team must be chosen. */
+  everyTeam?: boolean;
   onClose: () => void;
   onUploaded: (name: string) => void;
 }) {
@@ -197,7 +206,7 @@ export function UploadTemplateDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
-  const ready = !!name.trim() && !!type && !!file;
+  const ready = !!name.trim() && !!type && !!file && (everyTeam || !!teamId);
 
   async function upload() {
     if (!ready || busy || !file || !type) return;
@@ -249,8 +258,8 @@ export function UploadTemplateDialog({
       {type && <ValiditySelect value={shownValidity} onChange={setValidity} disabled={busy} />}
       <label className={ck.field}>
         <span className={ck.label}>Applies to<span className={repKit.req} aria-hidden>*</span></span>
-        <AppliesToSelect value={teamId} teams={teams} onChange={setTeamId} />
-        <span className={ck.hint}>{appliesHint(teamId, teams)}</span>
+        <AppliesToSelect value={teamId} teams={teams} onChange={setTeamId} everyTeam={everyTeam} />
+        {(everyTeam || teamId) && <span className={ck.hint}>{appliesHint(teamId, teams)}</span>}
       </label>
       <label className={ck.field}>
         <span className={ck.label}>File<span className={repKit.req} aria-hidden>*</span></span>

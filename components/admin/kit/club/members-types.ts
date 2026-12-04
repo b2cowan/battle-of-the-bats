@@ -17,6 +17,10 @@ export interface KitMember {
   lastSignIn: string | null;
   assignedTournamentIds: string[];
   repGroupIds: string[];
+  /** Team Structure Stage 2a: the levels by name, in the club's order (empty when unlimited or unread). */
+  repGroupNames?: string[];
+  /** Team Structure Stage 2a: a limited member Runs the teams (true) or Looks only (false). */
+  runsRepGroups?: boolean;
   section: MemberSection;
   access: ProgramAccess[];
   /**
@@ -62,7 +66,8 @@ export interface AssignableRoleOption {
 }
 
 export interface TournamentOption { id: string; name: string; year: number | null }
-export interface RepGroupOption { id: string; name: string }
+/** A level in Manage member's picker; `teamCount` = the level's teams, archived left out (Stage 2a: "Select · 10 teams"). */
+export interface RepGroupOption { id: string; name: string; teamCount?: number }
 
 /** The name a person goes by on this screen, and their email when that is all there is. */
 export function memberName(m: Pick<KitMember, 'displayName' | 'email'>): string {

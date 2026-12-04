@@ -89,6 +89,20 @@ export const GET = withObservability(async (req: Request) => {
     repGroupScopeMap.set(s.member_id, arr);
   }
 
+  // Team Structure Stage 2a: a limited member's row says "Runs Select" or "Sees Select" (drawing tab 4 note 5). The level
+  // names and the Run choice are read only when someone is limited, each on its own: a failed read leaves the line off
+  // (`repGroupNames` empty) and reads the choice as Look only — never a wider claim.
+  const limitedIds = [...repGroupScopeMap.keys()];
+  const [levelNames, runsOf] = limitedIds.length === 0
+    ? [new Map<string, string>(), new Set<string>()]
+    : await Promise.all([
+      supabaseAdmin.from('rep_team_groups').select('id, name, display_order').eq('org_id', org.id).order('display_order')
+        .then(({ data }) => new Map((data ?? []).map(g => [g.id as string, g.name as string]))),
+      supabaseAdmin.from('organization_members').select('id, runs_rep_groups').eq('organization_id', org.id).in('id', limitedIds)
+        .then(({ data, error }) => new Set(error ? [] : (data ?? []).filter(r => r.runs_rep_groups === true).map(r => r.id as string))),
+    ]);
+  const namesInOrder = (ids: string[]) => [...levelNames.entries()].filter(([id]) => ids.includes(id)).map(([, name]) => name);
+
   const asOf = new Date(now);
   const result = members.map(m => {
     const authUser = m.user_id ? people.get(m.user_id) : undefined;
@@ -131,6 +145,9 @@ export const GET = withObservability(async (req: Request) => {
       lastSignIn:            authUser?.lastSignInAt ?? null,
       assignedTournamentIds: assignmentMap.get(m.id) ?? [],
       repGroupIds:           repGroupScopeMap.get(m.id) ?? [],
+      // Team Structure Stage 2a: the levels by name (the club's order) and Run the teams (true) or Look only (false).
+      repGroupNames:         namesInOrder(repGroupScopeMap.get(m.id) ?? []),
+      runsRepGroups:         runsOf.has(m.id),
       ...(waiting ? { coachInvite: true } : {}),
       ...(lapsed ? { lapsed: true } : {}),
       // Part 4: present (possibly null) only for an owner or admin viewer; absent for everyone else.

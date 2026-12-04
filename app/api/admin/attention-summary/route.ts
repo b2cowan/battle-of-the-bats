@@ -57,10 +57,13 @@ export const GET = withObservability(async (req: Request) => {
     // Pending rep team tryout applications
     (async () => {
       if (!canSeeRepTeams) return 0;
-      const { data: teams } = await supabaseAdmin
+      // A member limited to some levels counts only those levels' tryouts (Team Structure Stage 2a, owner ruling 2026-12-04).
+      let teamsQ = supabaseAdmin
         .from('rep_teams')
         .select('id')
         .eq('org_id', orgId);
+      if (ctx.repGroupIds) teamsQ = teamsQ.in('group_id', ctx.repGroupIds);
+      const { data: teams } = await teamsQ;
       const teamIds = (teams ?? []).map((t: any) => t.id);
       if (teamIds.length === 0) return 0;
       const { data: years } = await supabaseAdmin

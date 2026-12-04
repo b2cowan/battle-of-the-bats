@@ -101,8 +101,9 @@ export async function readClubBand(ctx: AuthContextWithRole, assignedTournamentI
     wantsLeagueMoney ? settle('owed', failed, () => leagueOwing(ctx)) : undefined,
     seesCalendar ? settle('week', failed, async () => {
       // Still to come or under way, over six weeks (the Calendar's empty week reads the same: `readComingBookings`).
+      // The reader's levels too (Team Structure Stage 2a): a limited member's week holds only their levels' teams.
       const on = await readComingBookings(
-        { org, member: { role: ctx.role, capabilities: ctx.capabilities }, userId: ctx.user.id, assignedTournamentIds }, today,
+        { org, member: { role: ctx.role, capabilities: ctx.capabilities }, userId: ctx.user.id, assignedTournamentIds, repTeamIds: await teamIdsInScope(ctx) }, today,
       );
       const weekEnd = addCalendarDays(today, 6);
       const next = on[0];

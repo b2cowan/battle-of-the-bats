@@ -80,8 +80,11 @@ export default function AdminAssistantCoachesPage() {
   const [assistants, setAssistants] = useState<Assistant[]>([]);
   const [pending, setPending] = useState<PendingInvite[]>([]);
   const [requireApproval, setRequireApproval] = useState(false);
-  // The SERVER decides who may write (owner/admin) — trust its answer, not a client-derived role.
+  // The SERVER decides who may write — trust its answer, not a client-derived role. `canWrite`: act on the rows shown (the
+  // owner, an admin, or someone who runs their levels, whose rows are their levels' teams — Team Structure Stage 2a).
+  // `canChangeSetting`: the club-wide approval switch, the owner's and an admin's only (ruling y).
   const [canWrite, setCanWrite] = useState(false);
+  const [canChangeSetting, setCanChangeSetting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [savingSetting, setSavingSetting] = useState(false);
@@ -99,6 +102,7 @@ export default function AdminAssistantCoachesPage() {
       setPending(data.pendingInvites ?? []);
       setRequireApproval(!!data.requireApproval);
       setCanWrite(!!data.canWrite);
+      setCanChangeSetting(!!data.canChangeSetting);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load assistant coaches.');
     } finally {
@@ -166,8 +170,8 @@ export default function AdminAssistantCoachesPage() {
               </p>
             </div>
           </div>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: canWrite ? 'pointer' : 'default', opacity: canWrite ? 1 : 0.6 }}>
-            <input type="checkbox" checked={requireApproval} disabled={!canWrite || savingSetting}
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: canChangeSetting ? 'pointer' : 'default', opacity: canChangeSetting ? 1 : 0.6 }}>
+            <input type="checkbox" checked={requireApproval} disabled={!canChangeSetting || savingSetting}
               onChange={e => toggleApproval(e.target.checked)} />
             <span style={{ fontSize: '0.85rem' }}>{requireApproval ? 'On' : 'Off'}</span>
           </label>

@@ -5,9 +5,10 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
 import { requireFreshCode } from '@/lib/two-step-fresh';
 import { twoStepFactsFor } from '@/lib/two-step-reset';
-import { clubResetDoorFor } from '@/lib/two-step-club-reset';
+import { clubResetDoorFor, CLUB_RESET_VIEWER_ROLES } from '@/lib/two-step-club-reset';
 import { clubResetTwoStep } from '@/lib/two-step-club-reset-run';
 import { getUserDisplayName } from '@/lib/user-display';
+import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 
 /**
  * A COACH'S TWO-STEP RESET, from the club's team staff page person window (Board Ready · two-step sign-in, Part 3; ask A,
@@ -18,7 +19,8 @@ import { getUserDisplayName } from '@/lib/user-display';
  *   GET   "On since…" / "Off" and which door (`club`, `support`, `none`).
  *   POST  the reset: the rule re-applied, the viewer's code asked for, the reset, the club audit line, the coach's email.
  *
- * The page's own write gate: the club's OWNER or an ADMIN with Rep Teams (`resolveClubTeam` write). A head coach in the
+ * The page's own write gate: the club's OWNER or an ADMIN with Rep Teams (`resolveClubTeam` write, then the role check
+ * below: someone who runs the team's level passes the first, never the second — ruling y). A head coach in the
  * Coaches Portal gets no reset door (A2). The rule judges the coach by their seat in THIS club (usually `coach`; an
  * owner who also coaches is never reset by the club).
  */
@@ -29,6 +31,11 @@ async function context(req: Request, params: Params['params']) {
   const resolved = await resolveClubTeam(req, teamId, { write: true });
   if ('error' in resolved) return { response: resolved.error } as const;
   const { ctx, team } = resolved;
+  // ⚖ Ruling y (Team Structure Stage 2a, 2026-12-04): a coach's two-step reset stays the OWNER's and an ADMIN's. The shared
+  // write rule above also admits someone who runs this team's level, so this keeps its own check.
+  if (!(CLUB_RESET_VIEWER_ROLES as readonly string[]).includes(ctx.role)) {
+    return { response: NextResponse.json({ error: LEVEL_LEAD_WORDS.resetOwnerAdmin }, { status: 403 }) } as const;
+  }
   const member = await getTeamStaffMembershipById(membershipId);
   if (!member || member.teamId !== team.id || member.status !== 'active') {
     return { response: NextResponse.json({ error: 'They’re no longer on this team’s staff — refresh to see its coaches.' }, { status: 404 }) } as const;

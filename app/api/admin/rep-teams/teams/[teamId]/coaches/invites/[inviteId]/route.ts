@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { resolveClubTeam } from '@/lib/club-team-route';
+import { auditClubTeam } from '@/lib/club-team-audit';
 import {
   getOpenAssistantInviteForTeam, resendAssistantInvite, revokeAssistantInvite,
   sendAssistantInviteEmail, sendClubCoachInviteEmail,
@@ -79,6 +80,7 @@ export const POST = withObservability(async (req: Request,
       isTeamWorkspace: false,
     });
   }
+  await auditClubTeam(ctx, team, 'club_team_invite_resent', { coachRole: minted.invite.coachRole });
 
   return NextResponse.json({
     ok: true,
@@ -98,12 +100,13 @@ export const DELETE = withObservability(async (req: Request,
   const { teamId, inviteId } = await params;
   const resolved = await resolveClubTeam(req, teamId, { write: true });
   if ('error' in resolved) return resolved.error;
-  const { team } = resolved;
+  const { ctx, team } = resolved;
 
   const open = await getOpenAssistantInviteForTeam(inviteId, team.id, 'club');
   if (!open) {
     return NextResponse.json({ error: 'This invitation is no longer open — refresh to see the team’s coaches.' }, { status: 404 });
   }
   await revokeAssistantInvite(inviteId, team.id, 'club');
+  await auditClubTeam(ctx, team, 'club_team_invite_withdrawn', { coachRole: open.coachRole });
   return NextResponse.json({ ok: true });
 }, { route: ROUTE });

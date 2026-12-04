@@ -10,6 +10,8 @@ import {
 } from '@/lib/db';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
+import { refuseUnlessMayChangeTeam } from '@/lib/club-team-route';
+import { auditClubTeam } from '@/lib/club-team-audit';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
@@ -40,7 +42,7 @@ async function resolveContext(teamId: string, playerId: string, docId: string, o
     return { error: NextResponse.json({ error: 'Document not found' }, { status: 404 }) };
   }
 
-  return { ctx: ctx!, doc };
+  return { ctx: ctx!, team, doc };
 }
 
 export const GET = withObservability(async (_req: Request,
@@ -69,13 +71,15 @@ export const DELETE = withObservability(async (_req: Request,
   const orgSlug = new URL(_req.url).searchParams.get('orgSlug') ?? undefined;
   const resolved = await resolveContext(teamId, playerId, docId, orgSlug);
   if ('error' in resolved) return resolved.error!;
-  const { ctx, doc } = resolved;
-  // Deleting a player's compliance document is an org-owned write — owner/admin only
-  // (audit J4-004). gate() only checks the module cap, which other roles can hold.
-  if (ctx.role !== 'owner' && ctx.role !== 'admin') return forbidden();
+  const { ctx, team, doc } = resolved;
+  // Deleting a player's compliance document is a club write (audit J4-004): the one rule (Team Structure Stage 2a) — the
+  // owner, an admin, or someone who runs this team's level. gate() only checks the module cap, which other roles can hold.
+  const mayNot = refuseUnlessMayChangeTeam(ctx, team);
+  if (mayNot) return mayNot;
 
   await supabaseAdmin.storage.from('rep-team-documents').remove([doc.storagePath]);
   await deleteRepPlayerDocument(docId);
+  await auditClubTeam(ctx, team, 'club_team_document_removed');
 
   return NextResponse.json({ ok: true });
 }, { route: '/api/admin/rep-teams/teams/[teamId]/players/[playerId]/documents/[docId]' });

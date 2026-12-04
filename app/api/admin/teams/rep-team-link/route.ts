@@ -73,7 +73,7 @@ async function guardTournamentRepAccess(req: Request, tournamentId: string | nul
 
   // The member's team-group limit (null = every team). The roles a group never limits skip the lookup.
   const roleCtx = GROUP_UNSCOPED_ROLES.includes(ctx.role)
-    ? { ...ctx, repGroupIds: null as string[] | null }
+    ? { ...ctx, repGroupIds: null as string[] | null, runsRepGroups: false }
     : await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
   if (!roleCtx) return { error: unauthorized() as Response };
 

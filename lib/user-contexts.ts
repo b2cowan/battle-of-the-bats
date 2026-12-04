@@ -15,6 +15,7 @@ import { hasBillingAccess } from './roles';
 import { invitationLapseCutoff } from './invitation-lapse';
 import { getStandaloneAdminHref, getCoachPortalAssignments } from './coach-portal-request';
 import { programHomePath } from './member-home';
+import { canOpenModule, GROUP_UNSCOPED_ROLES } from './member-access';
 import { officialHome, volunteerHome, volunteerJobOf } from './volunteer-jobs';
 import { volunteerDuties } from './volunteer-words';
 import { getCoachTeamCards } from './house-league-coach';
@@ -444,6 +445,21 @@ function buildClaimableContext(claimableCount: number): UserAccessContext | null
   };
 }
 
+/**
+ * A member limited to some levels who runs them (Team Structure Stage 2a: `org_member_rep_group_scopes` rows and
+ * `organization_members.runs_rep_groups`), on a plan with Rep teams they can open. Never an owner, admin or treasurer
+ * (never limited). A failed read is "no": they land on the hub, never somewhere they can't open.
+ */
+async function runsALevel(member: MemberRow, org: EntitlementOrg): Promise<boolean> {
+  if (!member.id || GROUP_UNSCOPED_ROLES.includes(member.role as OrgRole)) return false;
+  if (!canOpenModule({ role: member.role as OrgRole, capabilities: member.capabilities ?? null }, org, 'module_rep_teams')) return false;
+  const [scopes, runs] = await Promise.all([
+    supabaseAdmin.from('org_member_rep_group_scopes').select('group_id', { count: 'exact', head: true }).eq('member_id', member.id),
+    supabaseAdmin.from('organization_members').select('runs_rep_groups').eq('id', member.id).maybeSingle<{ runs_rep_groups: boolean }>(),
+  ]);
+  return !scopes.error && (scopes.count ?? 0) > 0 && !runs.error && runs.data?.runs_rep_groups === true;
+}
+
 /** Compute the post-login destination for a single active org membership. */
 export async function getDestinationForMembership(member: MemberRow, userId: string): Promise<string> {
   const org = normalizeOrg(member);
@@ -510,6 +526,10 @@ export async function getDestinationForMembership(member: MemberRow, userId: str
   // "not yours" screen's door home (lib/member-home.ts, Club Tier Stage 13a).
   const programHome = programHomePath(slug, role, entitlementOrg);
   if (programHome) return programHome;
+
+  // Someone who RUNS some of the club's levels lands on Rep teams, their work (Team Structure Stage 2a, drawing tab 3 note
+  // 1). Someone who only looks keeps the hub.
+  if (await runsALevel(member, entitlementOrg)) return `/${slug}/admin/rep-teams`;
 
   // A Club owner who has not finished setting up lands on the club's setup checklist (A11,
   // specimen 10) rather than an empty hub. Everyone else — and the owner once setup is done or

@@ -1,0 +1,13 @@
+/* Team Structure Stage 2a, journey J10 (drawing tab 3 note 1): one quiet line, every visit, for someone limited to some
+   levels. Not a notice (nothing went wrong) and not a banner: a line of supporting type with an info mark. */
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: var(--type-support);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+.mark { flex: none; margin-top: 0.15rem; color: var(--text-tertiary); }
+.lead { font-weight: 650; color: var(--text-primary); }

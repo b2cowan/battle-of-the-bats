@@ -90,7 +90,8 @@ describe('the season route wires both rules (the live-season check the sign-up s
   it('the years go through the shared check, and org scoping is untouched', () => {
     assert.match(src, /bornYearsFromBody\(body,/);
     assert.match(src, /team\.orgId !== ctx!\.org\.id/);
-    assert.match(src, /ctx!\.role !== 'owner' && ctx!\.role !== 'admin'/);
+    // Team Structure Stage 2a: the write is the one rule (the owner, an admin, or someone who runs the team's level).
+    assert.match(src, /refuseUnlessMayChangeTeam\(ctx!, team\)/);
   });
 });
 

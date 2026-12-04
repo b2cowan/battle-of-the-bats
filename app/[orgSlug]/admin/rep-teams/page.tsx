@@ -54,6 +54,9 @@ import ts from '@/components/admin/kit/club/team-structure/TeamStructure.module.
 import type { AgeSetup } from '@/components/admin/kit/club/team-structure/ageSetup';
 import type { AgeGroupDraft } from '@/lib/team-age-group';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
+import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
+import { useClubTeamAccess } from '@/lib/use-club-team-access';
+import LevelOrientation from '@/components/admin/kit/club/LevelOrientation';
 
 /** "Check your age groups" opens by itself ONCE in this browser for an owner or admin (gate drawing tab 1, note 1). */
 const checkSeenKey = (orgId: string) => `fl-age-groups-check-seen:${orgId}`;
@@ -79,7 +82,10 @@ export default function RepTeamsBoardPage() {
   usePageTitle('Rep teams');
   const orgSlug = currentOrg?.slug ?? '';
   const base = `/${orgSlug}/admin/rep-teams`;
+  // The club-wide doors (Levels and age groups, Add team, Check your age groups): the owner and admins only. A team's own
+  // doors are on its page, by the one rule (Team Structure Stage 2a).
   const canWrite = userRole === 'owner' || userRole === 'admin';
+  const { limited, runsLevels } = useClubTeamAccess();
 
   const [teams, setTeams] = useState<BoardTeam[]>([]);
   const [groups, setGroups] = useState<RepTeamGroup[]>([]);
@@ -93,7 +99,9 @@ export default function RepTeamsBoardPage() {
   const [setup, setSetup] = useState<AgeSetup | null>(null);
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useNotice();
-  const seesMoney = canOpen('module_accounting');
+  // The club's one figure per team: Accounting, or someone who runs their levels (ruling j; the money read answers for
+  // their levels only). Read only — the cell links nowhere.
+  const seesMoney = canOpen('module_accounting') || runsLevels;
   const [money, setMoney] = useState<Map<string, TeamMoney> | null>(null);
 
   const beginRead = useLatestRead();
@@ -189,7 +197,10 @@ export default function RepTeamsBoardPage() {
   );
 
   const limit = currentOrg && currentOrg.teamLimit < 9999 ? currentOrg.teamLimit : null;
-  const lede = boardLede({ teams: active.length, groups: groups.length, used: active.length, limit });
+  // Someone limited to some levels reads their own count, never the plan's (tab 3 note 2): "10 teams in Select · 2027 season".
+  const lede = limited
+    ? LL.teamCount(active.length, groups.map(g => g.name), sharedSeason(active))
+    : boardLede({ teams: active.length, groups: groups.length, used: active.length, limit });
   const hasArchived = teams.some(t => t.team.isArchived);
 
   // ⚖ No header of its own: Rep teams' frame draws the title and the tab row (Club Tier Stage 13i, A2). Add team is the Teams
@@ -199,6 +210,7 @@ export default function RepTeamsBoardPage() {
   return (
     <div className={repKit.page}>
       {notice && <PageNotice notice={notice} />}
+      {!loading && !loadError && <LevelOrientation levels={groups.map(g => g.name)} />}
       {loadError && <LoadFailed title="We couldn’t load your teams." onRetry={() => { setLoading(true); void load(); }} />}
 
       {/* Team Structure Stage 1: one quiet line, for an owner or admin, until the club checks its age list. */}
@@ -216,7 +228,7 @@ export default function RepTeamsBoardPage() {
             <>
               {/* Icon-only on a phone (the mobile admin rule); the label stays for a reader. */}
               {canWrite && (
-                <button type="button" className={`btn btn-ghost ${ck.iconOnlyPhone}`} onClick={withSetup(() => setLevelsOpen({ draft: null }))}
+                <button type="button" className={`btn btn-outline ${ck.iconOnlyPhone}`} onClick={withSetup(() => setLevelsOpen({ draft: null }))}
                   aria-haspopup="dialog" aria-label={TW.levelsButton}>
                   <Layers size={14} aria-hidden /><span className={ck.btnWord}>{TW.levelsButton}</span>
                 </button>
@@ -226,7 +238,8 @@ export default function RepTeamsBoardPage() {
                   <Link2 size={14} aria-hidden /><span className={ck.btnWord}>Rename team URLs</span>
                 </Link>
               )}
-              {(groups.length > 0 || hasArchived) && (
+              {/* Someone limited to one level has no level pill; with two, it lists only theirs, never No level (tab 3 note 2). */}
+              {(limited ? groups.length > 1 || hasArchived : groups.length > 0 || hasArchived) && (
                 <select
                   className={`${ck.select} ${ck.toolbarSelect}`}
                   value={filter}
@@ -236,7 +249,7 @@ export default function RepTeamsBoardPage() {
                 >
                   <option value={ALL}>{TW.allLevels}</option>
                   {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-                  {groups.length > 0 && <option value={UNGROUPED}>{TW.noLevel}</option>}
+                  {groups.length > 0 && !limited && <option value={UNGROUPED}>{TW.noLevel}</option>}
                   {hasArchived && <option value={ARCHIVED}>Archived</option>}
                 </select>
               )}
@@ -279,7 +292,12 @@ export default function RepTeamsBoardPage() {
         />
       )}
 
-      {!loadError && active.length === 0 && filter === ALL && (
+      {/* A level with no teams: an empty list and no Add team (tab 6, edges). */}
+      {!loadError && active.length === 0 && filter === ALL && limited && (
+        <p className={repKit.notes}>{LL.noTeamsInLevels(groups.map(g => g.name))}</p>
+      )}
+
+      {!loadError && active.length === 0 && filter === ALL && !limited && (
         <EmptyCard
           icon={<Users size={20} aria-hidden />}
           title="Add your first team"
@@ -320,7 +338,7 @@ export default function RepTeamsBoardPage() {
           <div className={repKit.phoneOnly}>
             <ClubRowList label="Teams">
               {bands.map(band => (
-                <PhoneBand key={band.key} label={band.label} rows={band.rows} base={base} />
+                <PhoneBand key={band.key} label={band.label} rows={band.rows} base={base} money={money} />
               ))}
             </ClubRowList>
           </div>
@@ -451,8 +469,22 @@ function OutstandingCell({ m }: { m: TeamMoney | null }) {
   );
 }
 
+/** The phone card's money line (Stage 2a, ruling f): overdue in red when any, otherwise what's owing; nothing when square. */
+function moneyLine(m: TeamMoney | null) {
+  if (!m || m.outstanding <= 0.005) return null;
+  return m.overdue.amount > 0.005
+    ? <span className={boardLate}>{fmtMoney(m.overdue.amount)} {LL.overdue}</span>
+    : <span>{fmtMoney(m.outstanding)} {LL.owing}</span>;
+}
+
+/** "2027 season" when every team with a season is in the same year; null when they differ (Stage 2a count line). */
+function sharedSeason(rows: BoardTeam[]): string | null {
+  const years = new Set(rows.map(r => r.board.season?.year).filter((y): y is number => typeof y === 'number'));
+  return years.size === 1 ? `${[...years][0]} season` : null;
+}
+
 /** One band as the phone's white cards: name + the one state chip, one quiet line, a corner chevron. */
-function PhoneBand({ label, rows, base }: { label: string; rows: Row[]; base: string }) {
+function PhoneBand({ label, rows, base, money }: { label: string; rows: Row[]; base: string; money: Map<string, TeamMoney> | null }) {
   return (
     <>
       {label && <ClubRowBand>{label}</ClubRowBand>}
@@ -469,6 +501,8 @@ function PhoneBand({ label, rows, base }: { label: string; rows: Row[]; base: st
           roster: board.rosterCount,
           nextDay: next?.day ?? null,
         });
+        // Ruling f (Stage 0): with the club's figure, the card says what's overdue in red when any, otherwise what's owing.
+        const owed = money ? moneyLine(money.get(team.id) ?? null) : null;
         return (
           <ClubRow
             key={team.id}
@@ -476,8 +510,8 @@ function PhoneBand({ label, rows, base }: { label: string; rows: Row[]; base: st
             href={`${base}/teams/${team.id}`}
             title={<>{team.name} {chip}</>}
             caption={age && !age.group && age.reason
-              ? <>{line}<span className={ts.why}>{age.reason}</span></>
-              : line || undefined}
+              ? <>{line}<span className={ts.why}>{age.reason}</span>{owed}</>
+              : owed ? <>{line}{owed}</> : line || undefined}
             chevron
           />
         );

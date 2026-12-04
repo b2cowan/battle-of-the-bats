@@ -140,6 +140,9 @@ describe('2b · a coach’s door, on the club’s team staff page (ask A, drawn 
   const route = readCode('app/api/admin/rep-teams/teams/[teamId]/coaches/[membershipId]/two-step/route.ts');
   it('the page’s own write gate (the owner, or an admin with Rep Teams), the same rule, and the same run', () => {
     assert.ok(route.includes('resolveClubTeam(req, teamId, { write: true })'));
+    // Team Structure Stage 2a: the shared write gate also admits someone who runs the team's level, so the reset keeps its
+    // own owner-or-admin check (ruling y).
+    assert.ok(route.includes('(CLUB_RESET_VIEWER_ROLES as readonly string[]).includes(ctx.role)'));
     assert.ok(route.includes('clubResetDoorFor('));
     assert.match(route, /clubResetTwoStep\(\{[\s\S]*askFreshCode: requireFreshCode,/);
   });

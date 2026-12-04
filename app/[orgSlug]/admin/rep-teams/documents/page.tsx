@@ -24,6 +24,7 @@ import {
   EmptyCard, LoadFailed, PageLoading, RepChip, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import { type PickerTeam, type TemplateRow } from '@/components/admin/kit/club/TemplateDialogs';
+import { useClubTeamAccess } from '@/lib/use-club-team-access';
 import { DOCUMENT_TYPE_LABEL } from '@/lib/document-state';
 import { formatStoredDate } from '@/lib/timezone';
 
@@ -31,11 +32,13 @@ const TemplateDialog = dynamic(() => import('@/components/admin/kit/club/Templat
 const UploadTemplateDialog = dynamic(() => import('@/components/admin/kit/club/TemplateDialogs').then(m => m.UploadTemplateDialog));
 
 export default function DocumentTemplatesPage() {
-  const { currentOrg, userRole, loading: orgLoading } = useOrg();
+  const { currentOrg, loading: orgLoading } = useOrg();
   usePageTitle('Document templates');
   const orgSlug = currentOrg?.slug ?? '';
   const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
-  const canWrite = userRole === 'owner' || userRole === 'admin';
+  // Team Structure Stage 2a: the owner and admins upload and change any template; someone who runs their levels uploads for
+  // their own teams and changes those teams' templates — a club-wide one stays theirs to read (the routes refuse the rest).
+  const { mayChange, runsTheClub, writesSomeTeam: canWrite } = useClubTeamAccess();
 
   const [templates, setTemplates] = useState<TemplateRow[]>([]);
   const [teams, setTeams] = useState<PickerTeam[]>([]);
@@ -206,7 +209,8 @@ export default function DocumentTemplatesPage() {
         <TemplateDialog
           template={opened}
           teams={teams}
-          canWrite={canWrite}
+          canWrite={opened.teamId ? mayChange(teams.find(t => t.id === opened.teamId)?.groupId ?? null) : runsTheClub}
+          everyTeam={runsTheClub}
           busy={busy}
           onClose={() => setOpenId(null)}
           onDownload={() => void download(opened)}
@@ -218,6 +222,7 @@ export default function DocumentTemplatesPage() {
         <UploadTemplateDialog
           orgSlug={orgSlug}
           teams={teams}
+          everyTeam={runsTheClub}
           onClose={() => setUploading(false)}
           onUploaded={async name => {
             setUploading(false);

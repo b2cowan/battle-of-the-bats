@@ -64,6 +64,7 @@ export function useClubPlaceAt(): ClubPlaceAt | null {
     // A one-team workspace keeps its staff page as it was (13i Ask 9): Organization is no place there.
     orgTabs: isTeamWorkspace ? null : orgTabs,
     runsRepTeams: hasModuleEntitlement(currentOrg, 'module_rep_teams'),
+    limitedToLevels: limitedToTeamGroups,
     hasPayouts: clubHasPayouts,
     // The Families layout's own gate (`canOpenFamilies`): the module AND never a member limited to some team groups.
     opensFamilies: canOpen('module_families') && !limitedToTeamGroups,

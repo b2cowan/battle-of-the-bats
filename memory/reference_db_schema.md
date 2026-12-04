@@ -1158,8 +1158,12 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, actor_user_id (uuid), ac
 id (uuid), user_id (uuid), user_email NOT NULL, terms_version NOT NULL, privacy_version NOT NULL, box_text NOT NULL, door NOT NULL, accepted_at
 - Indexes: legal_acceptances_user_idx
 
+### news_instagram_staff_requests
+id (uuid), org_id (uuid) → organizations.id NOT NULL, instagram_code NOT NULL, news_post_id (uuid) → news_posts.id, parent_wrote_on NOT NULL, told_at, told_by_email NOT NULL, told_reason NOT NULL, urgent (boolean), taken_off_at, taken_off_by_email, taken_off_reason, put_back_at, put_back_by_email, put_back_reason
+- Indexes: news_instagram_staff_requests_one_open, news_instagram_staff_requests_org_idx, news_instagram_staff_requests_post_idx
+
 ### news_posts
-id (uuid), org_id (uuid) → organizations.id NOT NULL, kind NOT NULL, state NOT NULL, taken_down_reason, headline, details, own_line, link_url, link_own_post_at, link_own_post_version, source_event_id (uuid) → rep_team_events.id, source_program_year_id (uuid) → rep_program_years.id, source_division_id (uuid) → league_divisions.id, first_seen_at, created_by (uuid), created_at, posted_by (uuid), posted_at, edited_by (uuid), edited_at, taken_down_by (uuid), taken_down_at, names_player_confirmed_by (uuid), names_player_confirmed_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, kind NOT NULL, state NOT NULL, taken_down_reason, headline, details, own_line, link_url, link_own_post_at, link_own_post_version, source_event_id (uuid) → rep_team_events.id, source_program_year_id (uuid) → rep_program_years.id, source_division_id (uuid) → league_divisions.id, first_seen_at, created_by (uuid), created_at, posted_by (uuid), posted_at, edited_by (uuid), edited_at, taken_down_by (uuid), taken_down_at, names_player_confirmed_by (uuid), names_player_confirmed_at, link_nobody_said_no_at, link_nobody_said_no_version
 - Indexes: news_posts_created_by_idx, news_posts_edited_by_idx, news_posts_names_player_confirmed_by_idx, news_posts_one_per_division, news_posts_one_per_game, news_posts_one_per_tryout, news_posts_org_idx, news_posts_posted_by_idx, news_posts_taken_down_by_idx
 
 ### news_settings
@@ -1409,7 +1413,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **349 tables** across 10 modules.
+Total: **350 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1420,4 +1424,4 @@ Total: **349 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 162 tables
+- Other: 163 tables

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getRepProgramYears } from '@/lib/db';
 import { startFirstSeason } from '@/lib/rep-first-season';
 import { resolveClubTeam } from '@/lib/club-team-route';
+import { auditClubTeam } from '@/lib/club-team-audit';
 import { blurbFromBody } from '@/lib/program-year-patch';
 import { withObservability } from '@/lib/observability';
 
@@ -50,5 +51,6 @@ export const POST = withObservability(async (req: Request,
   if (!started.ok) {
     return NextResponse.json({ error: started.error, ...(started.code ? { code: started.code } : {}) }, { status: started.status });
   }
+  await auditClubTeam(ctx, team, 'club_team_season_started', { season: started.programYear.name, first: true });
   return NextResponse.json({ programYear: started.programYear }, { status: 201 });
 }, { route: '/api/admin/rep-teams/teams/[teamId]/program-years' });

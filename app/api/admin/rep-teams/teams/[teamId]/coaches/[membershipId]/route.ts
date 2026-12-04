@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { resolveClubTeam } from '@/lib/club-team-route';
+import { auditClubTeam } from '@/lib/club-team-audit';
+import { memberDisplayName } from '@/lib/member-names';
 import { countActiveHeadCoaches, getTeamStaffMembershipById, removeStaffMember } from '@/lib/coach-membership';
 import { wouldLeaveNoHeadCoach } from '@/lib/coach-capabilities';
 import { revokeStaleChatMembershipsForCoach } from '@/lib/chat-service';
@@ -47,6 +49,9 @@ export const DELETE = withObservability(async (req: Request,
 
   const outcome = await removeStaffMember(ctx.org.id, team.id, member.userId, ctx.user.id);
   await revokeStaleChatMembershipsForCoach(member.userId).catch(() => {});
+  if (outcome === 'removed') {
+    await auditClubTeam(ctx, team, 'club_team_coach_removed', { coach: await memberDisplayName(ctx.org.id, member.userId) });
+  }
   return NextResponse.json({
     ok: true,
     removed: outcome === 'removed',

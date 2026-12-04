@@ -42,10 +42,19 @@ interface OrgContextType {
    */
   limitedToTeamGroups: boolean;
   /**
+   * The levels (rep_team_groups ids) the member is limited to, or null when unlimited (`repGroupIds`, read by the admin layout
+   * on the server), and whether they RUN those levels ("Run the teams", Team Structure Stage 2a). A screen never decides a
+   * write door from these by hand: `useClubTeamAccess` (lib/use-club-team-access.ts) asks the one rule the routes ask.
+   */
+  repGroupIds: string[] | null;
+  runsRepGroups: boolean;
+  /**
    * The member opens EVERY tournament of the organization: no tournament ticks limit them (`opensEveryTournament`, read by the
    * admin layout on the server; an owner always does). A tournament-only organization's Sponsors page needs it
-   * (`opensTournamentSponsorList`, Public tournament pages Part 3): its list is shared by every tournament. Read only in a
-   * tournament-only organization; false wherever nobody read it.
+   * (`opensTournamentSponsorList`, Public tournament pages Part 3): its list is shared by every tournament. Read in a
+   * tournament-only organization (for someone holding the Sponsors row's control) and in a club organization for an admin
+   * (the Overview's "outside the permit" count is asked only by someone who opens every tournament, Team Structure Stage 2a);
+   * false wherever nobody read it — so a club OWNER reads false here and the club brief treats an owner as true.
    */
   opensEveryTournament: boolean;
 }
@@ -61,6 +70,9 @@ type OrgProviderProps = {
   tournamentPayoutsTab?: boolean;
   /** See `OrgContextType.limitedToTeamGroups`: decided by the server, never refetched. */
   limitedToTeamGroups?: boolean;
+  /** See `OrgContextType.repGroupIds` / `runsRepGroups`: decided by the server, never refetched. */
+  repGroupIds?: string[] | null;
+  runsRepGroups?: boolean;
   /** See `OrgContextType.opensEveryTournament`: decided by the server, never refetched. */
   opensEveryTournament?: boolean;
 };
@@ -76,6 +88,8 @@ const OrgContext = createContext<OrgContextType>({
   clubHasPayouts: false,
   tournamentPayoutsTab: false,
   limitedToTeamGroups: false,
+  repGroupIds: null,
+  runsRepGroups: false,
   opensEveryTournament: false,
 });
 
@@ -87,6 +101,8 @@ export function OrgProvider({
   clubHasPayouts = false,
   tournamentPayoutsTab = false,
   limitedToTeamGroups = false,
+  repGroupIds = null,
+  runsRepGroups = false,
   opensEveryTournament = false,
 }: OrgProviderProps) {
   const [user, setUser] = useState<User | null>(null);
@@ -167,7 +183,7 @@ export function OrgProvider({
     && canOpenModule({ role: userRole, capabilities: userCapabilities }, currentOrg, cap);
 
   return (
-    <OrgContext.Provider value={{ user, currentOrg, userRole, userCapabilities, loading, refresh, canOpen, clubHasPayouts, tournamentPayoutsTab, limitedToTeamGroups, opensEveryTournament }}>
+    <OrgContext.Provider value={{ user, currentOrg, userRole, userCapabilities, loading, refresh, canOpen, clubHasPayouts, tournamentPayoutsTab, limitedToTeamGroups, repGroupIds, runsRepGroups, opensEveryTournament }}>
       {children}
     </OrgContext.Provider>
   );

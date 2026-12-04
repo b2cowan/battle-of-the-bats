@@ -9,7 +9,8 @@ import {
   createRepTryoutRegistration,
 } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
-import { refuseUnlessLiveSeason } from '@/lib/club-team-route';
+import { refuseUnlessLiveSeason, refuseUnlessMayChangeTeam } from '@/lib/club-team-route';
+import { auditClubTeam, clubTryoutRow } from '@/lib/club-team-audit';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
@@ -56,7 +57,8 @@ export const GET = withObservability(async (req: Request,
     );
   }
 
-  return NextResponse.json({ registrations });
+  // ⚖ Ruling ac: the consent IP never reaches a club screen (kept stored as the consent's proof).
+  return NextResponse.json({ registrations: registrations.map(clubTryoutRow) });
 }, { route: '/api/admin/rep-teams/teams/[teamId]/program-years/[yearId]/tryouts' });
 
 export const POST = withObservability(async (req: Request,
@@ -66,8 +68,6 @@ export const POST = withObservability(async (req: Request,
   const err = gate(ctx);
   if (err) return err;
 
-  if (ctx!.role !== 'owner' && ctx!.role !== 'admin') return forbidden();
-
   const { teamId, yearId } = await params;
   const team = await getRepTeam(teamId);
   if (!team || team.orgId !== ctx!.org.id) {
@@ -75,6 +75,9 @@ export const POST = withObservability(async (req: Request,
   }
   const groupErr = repGroupScopeGuard(ctx!, team.groupId);
   if (groupErr) return groupErr;
+  // The one rule (Team Structure Stage 2a): the owner, an admin, or someone who runs this team's level.
+  const mayNot = refuseUnlessMayChangeTeam(ctx!, team);
+  if (mayNot) return mayNot;
 
   const programYear = await getRepProgramYear(yearId);
   if (!programYear || programYear.teamId !== team.id) {
@@ -112,5 +115,6 @@ export const POST = withObservability(async (req: Request,
     guardianPhone: body.guardianPhone?.trim() || null,
   });
 
-  return NextResponse.json({ registration }, { status: 201 });
+  await auditClubTeam(ctx!, team, 'club_team_tryout_added', { season: programYear.name });
+  return NextResponse.json({ registration: clubTryoutRow(registration) }, { status: 201 });
 }, { route: '/api/admin/rep-teams/teams/[teamId]/program-years/[yearId]/tryouts' });

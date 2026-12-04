@@ -13,6 +13,7 @@ import {
 } from '@/lib/rep-season-rollover';
 import { parseRollChoice } from '@/lib/season-roll-path';
 import { tellClubTeamStaff } from '@/lib/club-season-notify';
+import { auditClubTeam } from '@/lib/club-team-audit';
 import { seasonOwedToClub } from '@/lib/club-money-reads';
 import { withObservability } from '@/lib/observability';
 import type { RepProgramYear } from '@/lib/types';
@@ -211,6 +212,7 @@ export const POST = withObservability(async (req: Request,
         summary.warnings.push('The new season started, but the team’s label wasn’t changed. Change it in Team details.');
       }
     }
+    await auditClubTeam(ctx, team, 'club_team_season_started', { season: summary.newSeason.name, next: true });
     await tellClubTeamStaff({
       org: ctx.org, team, actorUserId: ctx.user.id, action: 'started', seasonName: summary.newSeason.name,
       previousSeasonName: summary.previousSeason.name,
@@ -295,6 +297,7 @@ export const PATCH = withObservability(async (req: Request,
           { status: 409 },
         );
       }
+      await auditClubTeam(ctx, team, 'club_team_season_closed', { season: closed.name });
       await tellClubTeamStaff({ org: ctx.org, team, actorUserId: ctx.user.id, action: 'closed', seasonName: closed.name });
       return NextResponse.json({ season: closed, action: 'close' });
     }
@@ -319,6 +322,7 @@ export const PATCH = withObservability(async (req: Request,
         { status: 409 },
       );
     }
+    await auditClubTeam(ctx, team, 'club_team_season_reopened', { season: outcome.season.name });
     await tellClubTeamStaff({ org: ctx.org, team, actorUserId: ctx.user.id, action: 'reopened', seasonName: outcome.season.name });
     return NextResponse.json({ season: outcome.season, action: 'reopen' });
   } catch (e) {

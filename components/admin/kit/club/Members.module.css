@@ -88,11 +88,22 @@
 }
 .foldSelect { width: auto; height: 32px; min-height: 32px; padding: 0.2rem 0.4rem; font-size: var(--type-support); }
 .checkRow { display: flex; align-items: center; gap: 0.5rem; font-size: var(--type-support); color: var(--text-secondary); cursor: pointer; }
+/* Team Structure Stage 2a (tab 4): the Rep teams fold — which levels, then Run the teams or Look only. It holds two choices
+   and a list, so it is not capped like a tick list. */
+.levelFold { max-height: none; gap: 0.6rem; }
+.levelTicks { display: flex; flex-direction: column; gap: 0.15rem; padding-left: 1.5rem; }
+.levelCount { margin-left: auto; }
+.choiceList { display: flex; flex-direction: column; gap: 0.25rem; }
+.choiceHead { font-size: var(--type-support); font-weight: 650; color: var(--text-primary); }
+.choiceRow { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--type-support); color: var(--text-primary); cursor: pointer; }
+.choiceRow input { margin-top: 0.2rem; }
+.choiceRow > span { display: flex; flex-direction: column; gap: 0.1rem; }
+.rowNote { display: block; font-weight: 400; }
 /* The member's rare doors end the body (owner, 2026-10-19), as a record's Archive and Delete do. */
 .recordEnd { margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
 @media (max-width: 768px) {
   .accessSelect, .foldSelect { min-height: var(--tap-min, 44px); }
-  .foldToggle, .checkRow { min-height: var(--tap-min, 44px); }
+  .foldToggle, .checkRow, .choiceRow { min-height: var(--tap-min, 44px); }
 }
 
 /* ── The Role Guide ── */

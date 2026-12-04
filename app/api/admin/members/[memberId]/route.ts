@@ -3,7 +3,8 @@ import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES }
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
-import { describeAccessChange, isOwnerOnlyCapability } from '@/lib/member-access';
+import { describeAccessChange, isOwnerOnlyCapability, LIMIT_BARRED_CAPS } from '@/lib/member-access';
+import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { coachingStaffRowRefusal, isAssignableRole } from '@/lib/board-roles';
 import { WAITING_ROLE_CLEARED, waitingBoardRole } from '@/lib/waiting-board-role';
@@ -50,6 +51,23 @@ async function limitedToSomeGroups(memberId: string): Promise<boolean> {
   if (error) throw error;
   return (count ?? 0) > 0;
 }
+
+/** The levels a member is limited to now (Team Structure Stage 2a: a Run choice saved on its own). Throws on a failed read. */
+async function groupIdsOf(memberId: string): Promise<string[]> {
+  const { data, error } = await supabaseAdmin.from('org_member_rep_group_scopes').select('group_id').eq('member_id', memberId);
+  if (error) throw error;
+  return (data ?? []).map(r => r.group_id as string);
+}
+
+/** Each capability a limited member is never given, with its refusal (`LIMIT_BARRED_CAPS`). The codes are pinned. */
+const LIMIT_REFUSAL = {
+  module_accounting: { error: LEVEL_LEAD_WORDS.accountingRefusal, code: 'accounting_team_limited' },
+  module_sponsorships: { error: SPONSORSHIPS_WORDS.limitedRefusal, code: 'sponsorships_team_limited' },
+  module_families: { error: FAMILIES_GRANT_REFUSAL, code: 'families_team_limited' },
+  module_members: { error: LEVEL_LEAD_WORDS.membersRefusal, code: 'members_team_limited' },
+  // The Members screen's own power (inviting, roles, access): the same refusal as Members.
+  manage_members: { error: LEVEL_LEAD_WORDS.membersRefusal, code: 'members_team_limited' },
+} as const;
 
 /**
  * GET /api/admin/members/[memberId]
@@ -295,11 +313,13 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   const hasCapabilitiesUpdate = 'capabilities' in body;
   const hasStatusUpdate = 'status' in body;
   const hasRepGroupIdsUpdate = 'repGroupIds' in body;
+  // Team Structure Stage 2a (ruling m): Run the teams or Look only, set beside the levels (`runs_rep_groups`, mig 598).
+  const hasRunsUpdate = typeof body.runsRepGroups === 'boolean';
 
-  // Capabilities, status, and rep group scope changes are owner-only — capabilities with ONE exception,
-  // checked once the target is read below (a volunteer's two jobs, P1).
+  // Status changes are owner-only; capabilities too, with ONE exception checked once the target is read below (a
+  // volunteer's two jobs, P1). The levels and the Run choice are the owner's and an admin's.
   if (hasStatusUpdate && ctx.role !== 'owner') return forbidden();
-  if (hasRepGroupIdsUpdate && ctx.role !== 'owner' && ctx.role !== 'admin') return forbidden();
+  if ((hasRepGroupIdsUpdate || hasRunsUpdate) && ctx.role !== 'owner' && ctx.role !== 'admin') return forbidden();
 
   const hasDisplayNameUpdate = 'displayName' in body;
   const hasTitleUpdate = 'title' in body;
@@ -493,31 +513,33 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     return NextResponse.json({ error: VOLUNTEER_REFUSAL.noJob, code: 'volunteer_no_job' }, { status: 400 });
   }
 
-  // ⚖ Club Tier Stage 5a, Ask 12: Families is NEVER given to a member limited to a group of teams — a household spans
-  // teams, so a family's record would show them other teams' children (Accounting narrows a limited member's view;
-  // Families cannot). Refused in either direction: granting Families to a limited member, or limiting a member who
-  // holds it. The roles a group never limits (owner, admin, treasurer) are not asked. The Families routes refuse a
-  // limited member too (lib/families-auth.ts), for a grant made before this check.
-  if ((hasCapabilitiesUpdate || hasRepGroupIdsUpdate || roleChanging)
-    && !GROUP_UNSCOPED_ROLES.includes(resultingRole)
-    && hasCapability(resultingRole, resultingCaps, 'module_families')) {
-    const limited = hasRepGroupIdsUpdate
-      ? Array.isArray(body.repGroupIds) && body.repGroupIds.some((id: unknown) => typeof id === 'string')
-      : await limitedToSomeGroups(memberId);
-    if (limited) {
-      return NextResponse.json({ error: FAMILIES_GRANT_REFUSAL, code: 'families_team_limited' }, { status: 400 });
-    }
+  // A limit is a list of levels (empty = every level); anything else is refused before any write (/review 2026-12-04: a
+  // null used to clear every row and then fail).
+  if (hasRepGroupIdsUpdate && !Array.isArray(body.repGroupIds)) {
+    return NextResponse.json({ error: 'Choose the levels as a list, or none.', code: 'bad_levels' }, { status: 400 });
   }
-  // Board Ready Stage 6 (review 2026-11-22): Sponsorships the same way — every sponsor's contact details and every deal are
-  // the whole club's, and `opensSponsorships` refuses a limited member, so a grant to one would promise what never opens.
-  if ((hasCapabilitiesUpdate || hasRepGroupIdsUpdate || roleChanging)
-    && !GROUP_UNSCOPED_ROLES.includes(resultingRole)
-    && hasCapability(resultingRole, resultingCaps, 'module_sponsorships')) {
-    const limited = hasRepGroupIdsUpdate
-      ? Array.isArray(body.repGroupIds) && body.repGroupIds.some((id: unknown) => typeof id === 'string')
-      : await limitedToSomeGroups(memberId);
-    if (limited) {
-      return NextResponse.json({ error: SPONSORSHIPS_WORDS.limitedRefusal, code: 'sponsorships_team_limited' }, { status: 400 });
+  const bodyLimits = hasRepGroupIdsUpdate && body.repGroupIds.some((id: unknown) => typeof id === 'string');
+  // ⚖ A LIMIT ONLY FOR A ROLE IT CAN NARROW (Team Structure Stage 2a, the gate's finding): an owner, admin or treasurer
+  // opens every level, and sign-in ignores their scope rows, so a limit saved on one was a promise the product never kept.
+  // Refused, not stored. A role change INTO one of them clears the limit and the Run choice below.
+  if (bodyLimits && GROUP_UNSCOPED_ROLES.includes(resultingRole)) {
+    return NextResponse.json({ error: LEVEL_LEAD_WORDS.limitForUnscopedRole, code: 'limit_for_unscoped_role' }, { status: 400 });
+  }
+
+  // ⚖ The programs NEVER given to a member limited to some teams, refused in either direction: granting one to a limited
+  // member, or limiting a member who holds one (`LIMIT_BARRED_CAPS`, lib/member-access.ts). Families (Club Tier Stage 5a,
+  // Ask 12: a household spans teams; the Families routes refuse a limited member too, lib/families-auth.ts, for a grant made
+  // before this check); Sponsorships (Board Ready Stage 6: every sponsor and deal is the whole club's); Accounting and
+  // Members (Team Structure Stage 2a, ruling aa: the club's books and bank, and every member's address, are the whole
+  // club's). The roles a group never limits (owner, admin, treasurer) are not asked.
+  if ((hasCapabilitiesUpdate || hasRepGroupIdsUpdate || roleChanging) && !GROUP_UNSCOPED_ROLES.includes(resultingRole)) {
+    const held = LIMIT_BARRED_CAPS.filter(m => hasCapability(resultingRole, resultingCaps, m));
+    if (held.length) {
+      const limited = hasRepGroupIdsUpdate ? bodyLimits : await limitedToSomeGroups(memberId);
+      if (limited) {
+        const refusal = LIMIT_REFUSAL[held[0] as keyof typeof LIMIT_REFUSAL];
+        return NextResponse.json({ error: refusal.error, code: refusal.code }, { status: 400 });
+      }
     }
   }
 
@@ -531,13 +553,36 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     update.title = raw || null;
   }
 
-  // Rep group scope update — replace all scope rows for this member
-  if (hasRepGroupIdsUpdate) {
-    const rawIds = body.repGroupIds;
-    const newGroupIds: string[] = Array.isArray(rawIds)
-      ? rawIds.filter((id): id is string => typeof id === 'string')
-      : [];
+  // A role change into OR out of one a limit never narrows takes the limit and the Run choice with it (Stage 2a): stale rows
+  // used to survive a promotion to admin and come back into force on a later demotion. (A limit for the new role is set in
+  // the same save, or after it.)
+  const clearsLimit = roleChanging && !hasRepGroupIdsUpdate
+    && (GROUP_UNSCOPED_ROLES.includes(resultingRole) || GROUP_UNSCOPED_ROLES.includes(target.role as OrgRole))
+    && await limitedToSomeGroups(memberId);
+  const scopeWrite = hasRepGroupIdsUpdate || clearsLimit;
+  const newGroupIds: string[] = clearsLimit || !hasRepGroupIdsUpdate
+    ? []
+    : (body.repGroupIds as unknown[]).filter((id): id is string => typeof id === 'string');
 
+  // ⚖ Run the teams or Look only (Team Structure Stage 2a, ruling m; `runs_rep_groups`, mig 598). One choice per person,
+  // covering every level they are limited to; it means something only while they are limited, and never for a role a limit
+  // can't narrow. A failed read of it (a database without mig 598) writes nothing to it, so the save never fails on it.
+  let runsBefore = false;
+  let runsAfter = false;
+  let runsReadable = false;
+  let levelIds = newGroupIds;
+  if (scopeWrite || hasRunsUpdate) {
+    if (!scopeWrite) levelIds = await groupIdsOf(memberId);
+    const { data: runsRow, error: runsErr } = await supabaseAdmin.from('organization_members').select('runs_rep_groups')
+      .eq('id', memberId).eq('organization_id', org.id).maybeSingle<{ runs_rep_groups: boolean }>();
+    runsReadable = !runsErr;
+    runsBefore = runsRow?.runs_rep_groups === true;
+    runsAfter = levelIds.length > 0 && !GROUP_UNSCOPED_ROLES.includes(resultingRole)
+      && (hasRunsUpdate ? body.runsRepGroups === true : runsBefore);
+  }
+  const runsWrite = runsReadable && runsAfter !== runsBefore ? runsAfter : undefined;
+
+  if (scopeWrite) {
     // Validate each ID belongs to this org
     if (newGroupIds.length > 0) {
       const { data: validGroups } = await supabaseAdmin
@@ -551,7 +596,33 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
         return NextResponse.json({ error: 'One or more group IDs are invalid for this org' }, { status: 400 });
       }
     }
+  }
 
+  // ⚖ THE WRITE ORDER FAILS CLOSED (/review 2026-12-04): a failure part-way leaves LESS access, never more.
+  //   1. the Run choice when it is turned OFF (a look-only member never runs new levels in between);
+  //   2. the member row (role, access, title, name) — before the limit, so a limit never lands on someone still holding a
+  //      program a limited member never has, and a role into owner/admin/treasurer is saved before its limit is cleared;
+  //   3. the levels;
+  //   4. the Run choice when it is turned ON — last.
+  const writeRuns = async (on: boolean) => (await supabaseAdmin.from('organization_members')
+    .update({ runs_rep_groups: on }).eq('id', memberId).eq('organization_id', org.id)).error;
+  if (runsWrite === false) {
+    const runsErr = await writeRuns(false);
+    if (runsErr) return NextResponse.json({ error: runsErr.message }, { status: 500 });
+  }
+
+  if (Object.keys(update).length > 0) {
+    const { error } = await supabaseAdmin
+      .from('organization_members')
+      .update(update)
+      .eq('id', memberId)
+      .eq('organization_id', org.id);
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+  }
+
+  if (scopeWrite) {
     // The order that can never leave the person unlimited (owner ruling 2026-11-27, fail closed, as the tournament ticks):
     // the new groups go in first, then the others come off, then the new ones again (two saves at once could each take the
     // other's away). A failure part-way leaves the old groups, or old plus new — never none ("every group") — and is an
@@ -568,22 +639,26 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     if (offErr) return NextResponse.json({ error: offErr.message }, { status: 500 });
     const againErr = await putGroups();
     if (againErr) return NextResponse.json({ error: againErr.message }, { status: 500 });
+  }
 
-    await writeOrgAudit(org.id, ctx.user.id, target.user_id, 'rep_group_scope_changed', { groupIds: newGroupIds });
+  if (runsWrite === true) {
+    const runsErr = await writeRuns(true);
+    if (runsErr) return NextResponse.json({ error: runsErr.message }, { status: 500 });
+  }
+
+  // One audit row for the limit and the Run choice together, naming the levels (rows before 2a hold only `groupIds`) —
+  // written once both are saved, and only when one of them changed.
+  if (scopeWrite || runsWrite !== undefined) {
+    const { data: named } = levelIds.length
+      ? await supabaseAdmin.from('rep_team_groups').select('id, name, display_order').eq('org_id', org.id).in('id', levelIds).order('display_order')
+      : { data: [] as { name: string }[] };
+    await writeOrgAudit(org.id, ctx.user.id, target.user_id, 'rep_group_scope_changed', {
+      groupIds: levelIds, levels: (named ?? []).map(g => g.name as string), runs: runsWrite ?? runsBefore,
+    });
   }
 
   if (Object.keys(update).length === 0) {
     return NextResponse.json({ ok: true });
-  }
-
-  const { error } = await supabaseAdmin
-    .from('organization_members')
-    .update(update)
-    .eq('id', memberId)
-    .eq('organization_id', org.id);
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   // Bank check S7 (ruling 2): a member who can no longer save a bank check (Accounting taken away, a role without it,
