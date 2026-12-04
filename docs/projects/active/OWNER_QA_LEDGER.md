@@ -29804,7 +29804,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Reviews:** `/legal` (`BOARD_READY_STAGE5_P4_S5_SECTION_A_REVIEW.md`, owner picks 2026-12-03: both pieces of gap 3, the shortened-hold line, two wording fixes), `/accounting` (same file name under accounting; SHOULDs 1 to 3 applied), `/simplify`, `/review` (five lenses; fixed: the cancelled-event notice that could never show, a card-hold test that could not fail, a move and a payment stamped under the lock, an expired hold left alone). Not run: a Stripe test-mode probe of "a move while a page is open" end to end, because a family's copy email cannot be observed on dev; the walk does it by hand.
 
 **Owner change 2026-12-04, after this walk was published:** a family on Stripe's page is now a **Paying row** in Who's coming, not a "1 sign-up paying now" line. Walk B's first box is rewritten in the repository HTML; **the published copy still shows the old wording until it is republished.**
-**Owner walk: not yet done.**
+**Owner walk: PASSED 2026-12-04, 27 of 27 ticked (A 9 of 9, B 10 of 10, C 4 of 4, D 4 of 4); no owner calls were on this walk and none came back.**
 <!-- /§621 -->
 
 ## §622 · Club website · Stage 5 · Session 5D · A sponsor can be put on a club event — **a coming event's own page shows a quiet "Sponsored by" line for its sponsors (counted like the club's other sponsor pages; nothing on a cancelled, ended or staff-only event); a logo that will not load shows the sponsor's name; the division's line is 14 px; the Sponsors window and the package window offer "an event"; a deal on an event runs from offer to the event's page**
