@@ -29,6 +29,7 @@ import { barSentence, DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words'
 import { eventDates, parsePrice, tournamentDates } from '@/lib/club-sponsorships';
 import { gstHstRateOn } from '@/lib/gst-hst-rates';
 import { send, sponsorshipsApi } from './api';
+import { endsOnAfterPick } from './places';
 import { placeSubLine, takenWords, useDeals, type DealsRead, type OfferPrefill } from './deals-api';
 import LoadingState from '@/components/shared/LoadingState';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
@@ -234,7 +235,8 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
               <label className={ck.label} htmlFor="offer-target">{D.offer.showsOn} {required}</label>
               <SublinedChoice id="offer-target" label={D.offer.showsOn} variant="toolbar"
                 triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
-                placeholder={D.offer.showsOn} value={targetId || null} onChange={setTargetId}
+                placeholder={D.offer.showsOn} value={targetId || null}
+                onChange={id => { setEndsOn(endsOnAfterPick(read.targets, kind === 'event' ? targetId || null : null, kind === 'event' ? id : null, endsOn)); setTargetId(id); }}
                 options={places.map(p => ({ value: p.id, name: p.label, sub: placeSubLine(p.dates, taken(p.id)), group: grouped ? p.group : undefined }))} />
               {targetId && taken(targetId) && <p className={ck.hint}>{taken(targetId)}. {D.offer.takenRule}</p>}
               {fromOld && prefill?.lastYearPlace && <p className={ck.hint}>{D.again.lastYearPlace(prefill.lastYearPlace)}</p>}

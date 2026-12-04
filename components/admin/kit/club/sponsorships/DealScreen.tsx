@@ -42,6 +42,7 @@ import { paymentMethodInSentence } from '@/lib/types';
 import { refundsEndedDeal, invoiceStanding, paymentHow, refundCounts, refundDay, refundedTotal, refundEndsDeal, refundMadeOn, refundToFinish, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
 import { DealPayments, FinishRefundQuestion, PaymentWindow, RecordPaymentWindow, RefundWindow, VoidPaymentQuestion } from './DealPaymentWindows';
 import { send, sponsorshipsApi } from './api';
+import { endsOnAfterPick } from './places';
 import { placeLabel, placeSubLine, useDeal, type DealRead } from './deals-api';
 import css from './Sponsorships.module.css';
 
@@ -595,7 +596,8 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
             <label className={ck.label} htmlFor="deal-target">{D.offer.showsOn}</label>
             <SublinedChoice id="deal-target" label={D.offer.showsOn} variant="toolbar"
               triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
-              value={targetId} onChange={setTargetId}
+              value={targetId}
+              onChange={id => { if (d.placeKind === 'event') setEndsOn(endsOnAfterPick(t, targetId, id, endsOn)); setTargetId(id); }}
               options={[
                 ...(list.some(x => x.id === targetId) ? [] : [{ value: targetId, name: placeLabel(d), sub: '', disabled: true }]),
                 ...list.filter(x => x.live || x.id === targetId).map(x => {

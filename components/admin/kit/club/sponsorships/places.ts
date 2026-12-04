@@ -17,6 +17,25 @@ export function placeFromKey(key: string): { kind: SponsorPlaceKind; targetId: s
 }
 
 /**
+ * Stage 5D walk call 5: picking a club event fills in that event's own last day, so the sponsor leaves About by itself once the
+ * event is over (a place with no last day keeps it there). `fromId` and `toId` are the event ids before and after the pick (null
+ * when the place is not an event). The club's own typed day is never overwritten: only an empty field, or the day the PREVIOUS
+ * pick put there, is replaced (and cleared when the pick moves off an event). The club can still clear or change it. The day is
+ * copied at pick time; it does not follow the event if its dates move later.
+ */
+export function endsOnAfterPick(t: Pick<PlaceTargets, 'events'>, fromId: string | null, toId: string | null, current: string): string {
+  const eventDay = (id: string | null) => (id ? t.events.find(e => e.id === id)?.endsOn ?? '' : '');
+  if (current && current !== eventDay(fromId)) return current;
+  return eventDay(toId);
+}
+
+/** The event id of a place key, or null when the place is not an event. */
+export const eventIdOfKey = (key: string): string | null => {
+  const p = placeFromKey(key);
+  return p.kind === 'event' ? p.targetId : null;
+};
+
+/**
  * The pick list: the club, then the live divisions, teams, tournaments and events (a finished season's stay only on a place that
  * has one). Each is a NAME and a SUB-LINE — the portal's two-line dropdown (`SublinedChoice`) draws the name bold with the
  * season (and division) quiet beneath it, where a native select had to run them together in one string.

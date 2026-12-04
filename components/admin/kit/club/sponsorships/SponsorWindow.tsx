@@ -23,7 +23,7 @@ import { formatStoredDate } from '@/lib/timezone';
 import { sponsorHasDeal, type ClubSponsor, type SponsorPlace } from '@/lib/club-sponsorships';
 import { send, sponsorshipsApi, type PlaceTargets, type SponsorDeal } from './api';
 import { useSponsorshipsLink } from '../../useAdminKitNav';
-import { placeFromKey, placeKey, placeName, placeOptions } from './places';
+import { endsOnAfterPick, eventIdOfKey, placeFromKey, placeKey, placeName, placeOptions } from './places';
 import SponsorThumb from './SponsorThumb';
 import DateInput from '@/components/shared/DateInput';
 import SublinedChoice, { type SublinedOption } from '@/components/coaches/SublinedChoice';
@@ -175,7 +175,7 @@ export default function SponsorWindow({ slug, sponsor, targets, deals = [], tour
   const placeSelect = (r: TypedRow) => (
     <SublinedChoice id={`sp-place-${r.key}`} label={W.sponsor.showsOn} variant="toolbar"
       triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
-      options={placeChoices} value={r.place} onChange={v => setRow(r.key, { place: v }, true)} />
+      options={placeChoices} value={r.place} onChange={v => setRow(r.key, { place: v, endsOn: endsOnAfterPick(targets, eventIdOfKey(r.place), eventIdOfKey(v), r.endsOn) }, true)} />
   );
 
   const dealRows = dealPlaces.length > 0 && (

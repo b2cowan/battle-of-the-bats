@@ -7,8 +7,6 @@
  * the year's deals by state and "Offer a deal" (Part 2, `DealsList`).
  */
 import { useState } from 'react';
-import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
 import { ClubRow, ClubRowList, ClubSection } from '../RepKit';
 import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
@@ -17,6 +15,7 @@ import { useSponsorships } from './api';
 import InvoiceDetailsWindow from './InvoiceDetailsWindow';
 import PackageWindow from './PackageWindow';
 import DealsList from './DealsList';
+import SponsorshipsCallout from './SponsorshipsCallout';
 import LoadingState from '@/components/shared/LoadingState';
 import css from './Sponsorships.module.css';
 
@@ -50,13 +49,9 @@ export default function DealsScreen() {
       </ClubSection>
       <p className={`${css.after} ${css.deskOnly}`}>{W.ready.after}</p>
       {data.sponsors.length > 0 && (
-        <div className={css.callout}>
-          <div className={css.calloutBody}>
-            <strong>{W.ready.already(data.sponsors.length)}</strong>
-            <span><span className={css.deskOnly}>{W.ready.alreadyBody}</span><span className={css.phoneOnly}>{W.ready.alreadyBodyPhone}</span></span>
-          </div>
-          <Link className={css.calloutDoor} href={`${sp}/sponsors`}>{W.ready.alreadyDoor}<ChevronRight size={14} aria-hidden /></Link>
-        </div>
+        <SponsorshipsCallout title={W.ready.already(data.sponsors.length)}
+          sub={<><span className={css.deskOnly}>{W.ready.alreadyBody}</span><span className={css.phoneOnly}>{W.ready.alreadyBodyPhone}</span></>}
+          door={{ href: `${sp}/sponsors`, label: W.ready.alreadyDoor }} />
       )}
       {open === 'invoice' && (
         <InvoiceDetailsWindow slug={slug} settings={data.settings} canChange={data.changesInvoice}

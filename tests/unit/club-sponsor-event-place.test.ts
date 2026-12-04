@@ -5,7 +5,7 @@ import { resolvePlace, placeForPress } from '../../lib/club-sponsorship-offer-ag
 import { pageLabel } from '../../lib/club-sponsor-report.ts';
 import { SPONSOR_LINK_WORDS } from '../../lib/sponsor-link-words.ts';
 import { parseSponsorNote, SPONSOR_COUNT_SURFACES, surfaceHasTarget } from '../../lib/club-sponsor-counting.ts';
-import { placeOptions } from '../../components/admin/kit/club/sponsorships/places.ts';
+import { endsOnAfterPick, eventIdOfKey, placeOptions } from '../../components/admin/kit/club/sponsorships/places.ts';
 import { readCode, readSource } from './_source-code.ts';
 
 /**
@@ -52,6 +52,18 @@ describe('the event is a place', () => {
     assert.equal(o.events[0].sub, eventDates(TARGETS.events[0]));
     // A place a sponsor already has stays pickable (the same rule as a finished tournament).
     assert.deepEqual(placeOptions(TARGETS, [`event:${E2}`]).events.map(x => x.key), [`event:${E1}`, `event:${E2}`]);
+  });
+  it('picking an event fills in its last day, never over a day the club typed (walk §622 call 5)', () => {
+    const t = { events: [...TARGETS.events, { id: 'e4', name: 'Fall social', live: true, startsOn: '2028-09-01', endsOn: '2028-09-02' }] };
+    assert.equal(endsOnAfterPick(t, null, E1, ''), '2028-06-09', 'an empty day takes the event’s');
+    assert.equal(endsOnAfterPick(t, E1, 'e4', '2028-06-09'), '2028-09-02', 'the day the last pick put there follows the new pick');
+    assert.equal(endsOnAfterPick(t, E1, 'e4', '2029-01-01'), '2029-01-01', 'a day the club typed stays');
+    assert.equal(endsOnAfterPick(t, E1, null, '2028-06-09'), '', 'moving off an event clears the day it filled in');
+    assert.equal(endsOnAfterPick(t, null, null, ''), '', 'a place that is not an event fills nothing');
+    assert.equal(endsOnAfterPick(t, null, E1, '2027-12-31'), '2027-12-31', 'a package’s own last day stays');
+    assert.equal(eventIdOfKey(`event:${E1}`), E1);
+    assert.equal(eventIdOfKey('club'), null);
+    assert.equal(eventIdOfKey('division:d1'), null);
   });
   it('a deal on an event picks among the live events only (server-only, so read as source)', () => {
     const actions = readCode('lib/club-sponsorship-deal-actions.ts');
@@ -127,6 +139,9 @@ describe('migration 595', () => {
     assert.match(SQL, /p_surface not in \('home', 'about', 'division', 'tournament', 'event'\)/);
     assert.match(SQL, /e\.org_id = p_org and e\.shown_to = 'everyone' and e\.cancelled_at is null and v_today <= e\.ends_on/);
     assert.match(SQL, /p\.kind = p_surface and p\.target_id = p_target/, 'who shows is that event\'s own places');
+  });
+  it('keeps 591\'s rule that a place shows through its last day (this function replaced 591\'s live body)', () => {
+    assert.equal((SQL.match(/\(p\.ends_on is null or v_today <= p\.ends_on\)/g) ?? []).length, 4, 'home, about, division, tournament: placeShowing\'s rule in SQL');
   });
   it('a place goes with its event, and the sums (593) need nothing new', () => {
     assert.match(SQL, /create trigger club_sponsor_places_event_gone after delete on public\.club_events[\s\S]*club_sponsor_places_target_gone\('event'\)/);
