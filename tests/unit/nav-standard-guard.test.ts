@@ -250,7 +250,7 @@ describe('N4 + N7 · one foot, one More-sheet order', () => {
     assert.match(hook, /const navPrograms = kitPrograms\(\{ base, canUse: rowOpens, order: order\.lead \}\);/);
     assert.match(hook, /programs: navPrograms, alsoOnPlan, organization: kitOrgPlace/, 'the sidebar’s places');
     assert.match(readCode(ADMIN_SHEET), /programs: isCanceled \? \[\] : navPrograms, alsoOnPlan,/, 'the phone’s fill');
-    assert.match(readCode('components/admin/kit/club/ClubHubKit.tsx'), /const \{ base, programs, alsoOnPlan, quietTournaments, permitsLink \} = useAdminKitNav\(\);/, 'the hub’s cards and its quiet Tournaments line');
+    assert.match(readCode('components/admin/kit/club/ClubHubKit.tsx'), /const \{ base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink \} = useAdminKitNav\(\);/, 'the hub’s cards and its quiet Tournaments line');
   });
 
   // ⚖ ONE HELP DOOR PER SCREEN (E16, owner 2026-11-09): on a desktop the account menu's row, on a phone the More sheet's

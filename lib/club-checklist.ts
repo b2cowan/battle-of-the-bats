@@ -7,11 +7,12 @@ import { memberDisplayName } from './member-names';
 import { roleLabel } from './member-access';
 import { tournamentToday } from './timezone';
 import { listTeamsWithActiveHeadCoach } from './coach-membership';
+import { houseLeagueRuns } from './club-schedule-server';
 
 /**
  * THE CLUB'S SETUP CHECKLIST, computed on the server (A11; Stage 1 specimen 10).
  *
- * Five steps, each with a REAL done condition read from the club's own data, and a door to the screen
+ * Eight steps, each with a REAL done condition read from the club's own data, and a door to the screen
  * that does the job. Before this the checklist was half-built: three steps had no button, the
  * accounting step could never be done, a rep club was asked to create a house-league season, and
  * Families was absent.
@@ -20,10 +21,17 @@ import { listTeamsWithActiveHeadCoach } from './coach-membership';
  *   2 teams    — at least one active (non-archived) rep team
  *   3 coaches  — every active team has an active HEAD coach (team staff memberships, the access truth
  *                since 2026-08-16 — never the per-season projection); "n of m", naming the gaps
- *   4 public   — a tagline AND a contact email are saved on the public page (F-XR-3: the step asks for both, so it
+ *   4 venues   — at least one ACTIVE venue in the library (Scheduling end to end Stage 7, S7·3). A venue added from the Add
+ *                permit form, House league's own-time form or the event window is the same row (one table, one add).
+ *   5 permits  — at least one permit, OR a club schedule that has been sent: a club that handed out time it typed in is
+ *                not stuck one short (S7·3, the third option was not chosen: nothing is stored for this)
+ *   6 handout  — a club schedule has been SENT (`sent_at`) and is the club's own: a schedule that is a house league
+ *                season's own time (`league_season_id`) is not the club handing time out. Every club sees all three of
+ *                these (S7·3); a club that finished setup earlier is not special-cased (S7·5), so it reads 5 of 8.
+ *   7 public   — a tagline AND a contact email are saved on the public page (F-XR-3: the step asks for both, so it
  *                ticks on both; the contact email is where families reach the club, and the "Stop these emails"
  *                page's reply fallback reaches nobody without it)
- *   5 budget   — the club budget has at least one line for the FISCAL year today falls in (Stage 3c — the one
+ *   8 budget   — the club budget has at least one line for the FISCAL year today falls in (Stage 3c — the one
  *                definition, lib/club-fiscal-year.ts; `budgetYear` is that year's NAME, "2026–27")
  *   families   — present (a Club inclusion), never a step that can be "done"
  *
@@ -32,7 +40,7 @@ import { listTeamsWithActiveHeadCoach } from './coach-membership';
  * Coaches page, whose header carries "Invite a coach" (Stage 2, ruling D10).
  */
 
-export type ChecklistStepKey = 'board' | 'teams' | 'coaches' | 'public' | 'budget';
+export type ChecklistStepKey = 'board' | 'teams' | 'coaches' | 'venues' | 'permits' | 'handout' | 'public' | 'budget';
 
 export type ChecklistStep = {
   key: ChecklistStepKey;
@@ -63,7 +71,7 @@ export async function computeClubChecklist(org: Org): Promise<ClubChecklist> {
   const fiscal = fiscalYearOf(tournamentToday(), await loadFiscalSetting(org.id));
   const budgetYear = fiscal.name;
 
-  const [boardRes, teamsRes, covered, siteRes, budgetRes, seasonsRes, tournamentsRes] = await Promise.all([
+  const [boardRes, teamsRes, covered, siteRes, budgetRes, seasonsRes, tournamentsRes, venuesRes, permitsRes, sentRes, runsHouseLeague] = await Promise.all([
     supabaseAdmin.from('organization_members').select('user_id, role')
       .eq('organization_id', org.id).eq('status', 'active').in('role', ['admin', 'treasurer'])
       .order('accepted_at', { ascending: true }),
@@ -81,8 +89,17 @@ export async function computeClubChecklist(org: Org): Promise<ClubChecklist> {
       .eq('org_id', org.id),
     supabaseAdmin.from('tournaments').select('id', { count: 'exact', head: true })
       .eq('org_id', org.id).neq('status', 'archived'),
+    // Stage 7: the three scheduling steps. Counts only: nothing about a venue, a permit or a schedule is read.
+    supabaseAdmin.from('org_venues').select('id', { count: 'exact', head: true }).eq('org_id', org.id).eq('is_active', true),
+    supabaseAdmin.from('org_permits').select('id', { count: 'exact', head: true }).eq('org_id', org.id),
+    // parts-ok: only none vs some matters, and a sent part has a sent parent. A season's own time is not the club handing time out.
+    supabaseAdmin.from('club_schedules').select('id', { count: 'exact', head: true })
+      .eq('org_id', org.id).not('sent_at', 'is', null).is('league_season_id', null),
+    // What the club runs now, for the hand-out sentence: a season that is not finished. The one test the schedule pages use;
+    // it throws on a failed read, so it needs no entry in `failed` below.
+    houseLeagueRuns(org.id),
   ]);
-  const failed = [boardRes, teamsRes, siteRes, budgetRes, seasonsRes, tournamentsRes].find(r => r.error);
+  const failed = [boardRes, teamsRes, siteRes, budgetRes, seasonsRes, tournamentsRes, venuesRes, permitsRes, sentRes].find(r => r.error);
   // A read that failed is not a step that is "not done" — the screen must not tell an owner a
   // finished step is waiting. Throw, and let the route answer an error the screen can show.
   if (failed?.error) throw failed.error;
@@ -131,6 +148,26 @@ export async function computeClubChecklist(org: Org): Promise<ClubChecklist> {
         activeTeams: teams.length,
         missing: uncovered.map(t => t.name),
       },
+    },
+    {
+      key: 'venues',
+      done: (venuesRes.count ?? 0) > 0,
+      href: `${base}/org/venues`,
+      detail: { venues: venuesRes.count ?? 0 },
+    },
+    {
+      key: 'permits',
+      // A club that handed out time it typed in, with no permit on file, is not stuck one step short (S7·3).
+      done: (permitsRes.count ?? 0) > 0 || (sentRes.count ?? 0) > 0,
+      href: `${base}/permits`,
+      detail: { permits: permitsRes.count ?? 0 },
+    },
+    {
+      key: 'handout',
+      done: (sentRes.count ?? 0) > 0,
+      href: `${base}/schedules`,
+      // What the club runs, so the sentence names only that: rep teams, house league, or both.
+      detail: { runsRepTeams: teams.length > 0, runsHouseLeague, sent: sentRes.count ?? 0 },
     },
     {
       key: 'public',

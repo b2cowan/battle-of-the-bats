@@ -36,6 +36,8 @@ import ScheduleGrid, { type GridDrop } from '@/components/admin/kit/club/schedul
 import ScheduleOverview from '@/components/admin/kit/club/schedules/ScheduleOverview';
 import ScheduleAttention from '@/components/admin/kit/club/schedules/ScheduleAttention';
 import { FairSharesBand, FairSharesLines, FairSharesTeams, fairShares } from '@/components/admin/kit/club/schedules/FairShares';
+import ScheduleLeagueLine from '@/components/admin/kit/club/schedules/ScheduleLeagueLine';
+import { leagueLine } from '@/lib/club-schedule-league-line';
 import NewScheduleWindow from '@/components/admin/kit/club/schedules/NewScheduleWindow';
 import GapsWindow, { type GapDoor } from '@/components/admin/kit/club/schedules/GapsWindow';
 import { GAP_WORDS as G, scheduleGaps } from '@/lib/club-schedule-gaps';
@@ -111,7 +113,7 @@ type Lens = 'overview' | 'grid' | 'team' | 'group';
 interface Before { slotId: string; teamIds: string[]; locked: boolean; movedByHand: boolean }
 
 export default function SchedulePage() {
-  const { currentOrg, loading: orgLoading } = useOrg();
+  const { currentOrg, canOpen, loading: orgLoading } = useOrg();
   const params = useParams<{ scheduleId: string }>();
   const scheduleId = params.scheduleId;
   const router = useRouter();
@@ -119,6 +121,8 @@ export default function SchedulePage() {
   const slug = currentOrg?.slug ?? '';
   const q = `orgSlug=${encodeURIComponent(slug)}`;
   const today = tournamentToday();
+  /** When this page opened: the house league line counts slots still to come from here (Stage 7). */
+  const [openedAtMs] = useState(() => Date.now());
 
   const [read, setRead] = useState<PageRead | null>(null);
   const [failed, setFailed] = useState<{ notFound: boolean; text: string } | null>(null);
@@ -841,6 +845,13 @@ export default function SchedulePage() {
         unbilledParts={unbilledSent} onBillPart={own.canMoney && canChange ? id => setWin({ kind: 'bill', partId: id }) : undefined}
         onFreePart={own.canMoney && canChange ? id => void markPartFree(id) : undefined} />
       {!isPhone && fair && <FairSharesBand model={fair} onOpen={() => setWin({ kind: 'fair' })} onGaps={() => setWin({ kind: 'gaps' })} />}
+      {/* Scheduling end to end Stage 7 (S7·4, S7·10): what house league did with its time, one quiet fact under the band and
+          never above Needs attention. A final schedule the club made (a season's own time is not the club's to divide), for
+          someone who can open house league, on a computer. */}
+      {!isPhone && final && !ownSeason && canOpen('module_house_league') && (() => {
+        const line = leagueLine(v.slots, openedAtMs);
+        return line ? <ScheduleLeagueLine line={line} href={`/${slug}/admin/house-league`} /> : null;
+      })()}
 
       {isPhone ? (
         <>

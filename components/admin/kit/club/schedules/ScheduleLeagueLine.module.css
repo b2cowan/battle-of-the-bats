@@ -1,0 +1,10 @@
+/* The club schedule's quiet line about house league (Scheduling end to end Stage 7; S7·4, S7·10; drawing tab 6). A fact in
+   slots, in the page's quiet text: no colour, no band. Computer only (the page does not mount it on a phone). */
+.line {
+  display: flex; align-items: flex-start; gap: 0.5rem; margin: 0 0 0.9rem;
+  font-size: var(--type-support); line-height: 1.5; color: var(--text-secondary);
+}
+.icon { flex: none; margin-top: 0.2rem; color: var(--text-tertiary); }
+.door {
+  margin-left: 0.6rem; color: var(--text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap;
+}

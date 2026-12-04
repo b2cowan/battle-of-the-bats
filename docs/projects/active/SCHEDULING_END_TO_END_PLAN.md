@@ -653,6 +653,48 @@ build prompt's Session F Progress and "Where the build stands" sections hold the
 **Closes** F2, F11, F13. **Gates:** `/design` (the steps are redrawn once Stages 3 and 6 have settled them),
 `/marketing`, `/docs`, `/review`.
 
+**Drawing and rulings (2026-12-03).** Redrawn against what Stages 3 and 6 built: https://claude.ai/artifact/NiFpHwfS3iNSzfNHLUfGw1,
+source `SCHEDULING_STAGE7_DRAWINGS.html` (through `/design`, ten findings applied). Its ten asks were ruled the same day, all A
+("I agree with your recommendations, go ahead with the build prompt"), the go to build. The drawing found that the plan's and
+the 11-27 drawing's seven steps cannot all show (the steps leave when the division has games), so ruling 14 stands with four
+steps and done steps kept.
+
+| # | Ruling (all A) |
+|---|---|
+| S7·1 | Step one: a league admin gets Ask for time as the button and "Add your own time" as a text door; an owner or admin gets one button, "Give house league time". Never two buttons in a row. |
+| S7·2 | Four steps (time from the club, the division's game time, teams published, games), counted "n of 4"; one closing sentence names what follows the games. Optional steps are not counted. |
+| S7·3 | Every club sees all three setup steps; the hand-out sentence names only what the club runs; the permit step also ticks once the club has sent a schedule. |
+| S7·4 | The club schedule's quiet line is one plain fact in slots (held, divided, not given to a division yet). No colour, no deadline. |
+| S7·5 | Clubs that finished setup are not special-cased: the steps tick from what the club has, and "Setup: 5 of 8" returns where one is missing. |
+| S7·6 | Every step that would work carries its button; one that would be refused says why and has none. |
+| S7·7 | Done steps stay in the list with the shipped olive check (supersedes "only steps still to do are listed"). |
+| S7·8 | The setup page puts lime on the first open step only. |
+| S7·9 | While the steps show, the empty block keeps its first sentence only. |
+| S7·10 | The quiet line sits under the fair shares band, computer only, never above Needs attention. |
+
+**Built (2026-12-03, dev; committed with its close 2026-12-04):** the four steps on the house league Schedule tab (`lib/league-path.ts`,
+`SchedulePath.tsx`; gone once the division has a game; the empty block keeps its first sentence only; one Generate door on the
+screen); three setup steps (Add your venues, Add your permits, Hand out the time: counts only, no stored mark, no migration;
+the permit step also ticks on a sent schedule; the hand-out sentence names what the club runs; lime on the first open step
+only; each step has its own "can this person open it" rule); the club schedule's quiet line (`club-schedule-league-line.ts`,
+slots still to come, under the fair shares band, computer only, not for a season's own time). "Hand out the time" is done by a
+club schedule with a sent date that is not a season's own time. A venue added from the event window is the same table row, so
+it ticks. Step four with game time given but no open slot says why and has no button (S7·6, found in review).
+
+**Closed (2026-12-04, dev):** the rendered layout check passed on the three screens (desktop clean; at 390px the same four
+season-switcher rows the baseline already accepts at 361px as a false alarm; the fixture's own season has games in every
+division, so the steps were seen on two other seasons' empty divisions). `/simplify`: the new steps compose the shipped
+checklist's ring, check, title and line rules instead of copying them; the setup page's running-season test is the one
+`houseLeagueRuns` the schedule pages use; three unused exports removed. `/marketing`: step one's title is "Time for the season"
+(the old one read wrongly for an owner and for time the club added itself), the owner's sentence matches the season start screen's,
+the hand-out sentences say "hands out", the venues line names fields, diamonds and courts. `/design`: the closing sentence now
+starts where the step text starts, and a step that waits reads one ink step quieter (title secondary, line tertiary); the setup
+page and the club schedule's line passed in both themes. `/docs`: a new sub-topic "Getting a division's schedule started: the four
+steps" in the house league guide, and the club setup, Overview and club schedules articles say eight steps and name the quiet
+line. **Owner question raised by `/design`, not built:** the empty ring is faint in the dark theme (and about 20% brown in light);
+a stronger ring would be one change to the shipped checklist's shared rule, so it would also change the registration checklist.
+Walk §620 (`SCHEDULING_END_TO_END_STAGE7_WALK.html`). No migration.
+
 ### Stage 8 — Wider
 Each item is its own drawing and asks before any build.
 - **A game length per division** (13): `/dba` first, since a division then cuts its own game time the way Practice time

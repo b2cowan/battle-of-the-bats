@@ -96,7 +96,7 @@ export interface SchedulerCtx {
 
 /** A house-league season that isn't finished: something of house league's to hand time to (the rep teams' "running
  *  season", Ask 15). One read. */
-async function houseLeagueRuns(orgId: string): Promise<boolean> {
+export async function houseLeagueRuns(orgId: string): Promise<boolean> {
   const { count, error } = await supabaseAdmin.from('league_seasons').select('id', { count: 'exact', head: true })
     .eq('org_id', orgId).not('status', 'in', '("completed","archived")');
   if (error) throw error;

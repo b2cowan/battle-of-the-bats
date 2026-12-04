@@ -1,4 +1,4 @@
-# Scheduling, end to end — build prompt, Stages 1 to 6
+# Scheduling, end to end — build prompt, Stages 1 to 7
 
 **Rulings:** the owner ruled all 17 asks "as recommended" on 2026-11-27, and then said to kick off Stages 1 and 2. That
 was the go for those two stages. **Stage 3:** "yes, give me the stage 3 prompt" (2026-11-27) is the go for Session C,
@@ -8,15 +8,18 @@ give me the Stage 5 prompt" (2026-11-29) is the go for Session E, on the same te
 day, all A ("I agree with your recommendations, write up the build prompt"), which is the go to build them. **Stage 6:**
 "commit, then give me the Stage 6 prompt" (2026-11-30) is the go for Session F, which starts with the storage review, the
 drawing and its asks; its nine asks were ruled the same day, all A ("I agree with your recommendations, write up the
-build prompt"), which is the go to build them. Stages 7 and 8 have no go.
+build prompt"), which is the go to build them. **Stage 7:** "get me the prompt for scheduling end to end stage 7"
+(2026-12-03) is the go for Session G, on the same terms: its redrawn specimens and asks first; its ten asks were ruled the
+same day, all A ("I agree with your recommendations, go ahead with the build prompt"), which is the go to build them.
+Stage 8 has no go.
 **Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md). Read §2, §2.1, §2.2, §4, the stage you
 are running in §5, and §6 before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
 **Drawings (binding as far as they go):** https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G, source
 `SCHEDULING_END_TO_END_WALK.html` beside this file. It is a large page: open only the screens your stage names (search the
 source for `data-draw-show="b"` for Stage 1, and `data-bdraw-show="e"` and `data-bdraw-show="g"` for Stage 2).
 
-Six sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2. Session C is Stage 3. Session D is
-Stage 4. Session E is Stage 5. Session F is Stage 6.** Each starts once the one before it is committed (A `ac93c5c91`, B
+Seven sessions, each in a fresh chat. **Session A is Stage 1. Session B is Stage 2. Session C is Stage 3. Session D is
+Stage 4. Session E is Stage 5. Session F is Stage 6. Session G is Stage 7.** Each starts once the one before it is committed (A `ac93c5c91`, B
 `342998282`, C `16708c640`, D `6f7c0ce3c`, E `6c52d54b3`): they work in the house league season's Schedule tab.
 
 ## What every session here keeps to
@@ -1253,9 +1256,183 @@ Schedules mark. `npm test` has two failures that are NOT this work: `club-schedu
 
 ---
 
+## Session G — Stage 7: the path on the screen
+
+Plan §5 Stage 7 (ruling 14), §3.2 (F2, F11, F13). **Go:** the owner's "get me the prompt for scheduling end to end
+stage 7" (2026-12-03) started the gate; "I agree with your recommendations, go ahead with the build prompt" (2026-12-03)
+ruled its ten asks, all A, and is the go to build them. Done when a first-time club can see, without opening a menu, what
+comes next between "the club has no venue" and "families have their practice times", and closes F2, F11 and F13.
+
+**Why it runs now.** The plan held it behind Stages 3 and 6 (both change the steps its list names) and, on the board,
+behind the club schedules' close. Stage 3 (§588), Stage 6 (§604) and Club schedules' Stage 6 (§616) are all passed. The
+Schedule tab and the club's setup page are free of the other builds.
+
+### What the person sees and does differently (as ruled and drawn so far)
+
+- **On a house league season's Schedule tab, a section of steps still to do**, shown for the division picked until that
+  division has games: time from the club, the division's part of it, teams published, games, then publish, practices and
+  telling families. Only steps still to do are listed; the heading counts the rest ("3 of 7 done"). The next step that can
+  be done carries its button; a later one has a sentence and no button. Once the division has games, **Stage 2's figures band
+  takes the section's place.** The Tools menu stays for coming back later.
+- **Step one names who is waiting on whom.** A league admin keeps "Ask for time". An owner or admin is not told to wait for
+  "the club": they get the button that gives the time. Stage 6 has since added a door of the season's own (**Add time of our
+  own**), so step one's words and doors must be redrawn, not copied from the specimen.
+- **Three steps join the club's setup page** (and "Still to do" on an admin's Overview): add your venues, add your permits,
+  hand out the time. Shown only on a plan that has permits. A step is done when the club has a venue, a permit, and a
+  schedule that has been sent.
+- **One quiet line on the club schedule's page** once the schedule is final and holds house league time: what house league
+  did with it. Not shown on a phone.
+
+### What the code does today (read 2026-12-03; ✓ = opened by the session that wrote this, the rest are leads)
+
+- ✓ **The Schedule tab has no steps today.** The plan's "the shipped checklist" is the *look* to copy, not something to
+  extend: `seasonChecklist` (`lib/house-league-season.ts:421`) is the **registration** checklist (age groups, prices,
+  dates, how to pay, documents) rendered on the season's Overview (`SEASON/page.tsx` ≈ 262–282; styles in
+  `components/admin/kit/club/league/LeagueSeason.module.css`). The new steps are a second list with the same ring, title,
+  line and outline button. Check the plan's line numbers before using them.
+- ✓ **The club's setup page has five steps.** `lib/club-checklist.ts` computes them (board, teams, coaches, public, budget;
+  the `ChecklistStepKey` union at `:35`), `lib/club-setup-words.ts` holds their words (`STEP_COPY`), and `ClubSetupKit.tsx`
+  (`:150-171`), `ClubStillToDo.tsx`, `ClubHubKit.tsx` and `app/api/admin/org/club-checklist/route.ts` all read them. A new
+  key means every one of these, the "n of m" count, and the Overview's "Still to do". Lead: a test guards the five.
+- ✓ **Tools holds the three doors today** (House league's time, Practice time, Generate games), per F13. Stage 3 changed
+  Generate games' questions; Stage 4 added the per-team practice list; Stage 6 added own time. Open each before wording it.
+- Lead: the figures band's own "no games yet" state (Stage 2) and the two shipped reminder lines (publish the teams first;
+  families not yet told their practice times). The drawing says the steps replace these while they are up. Open the Schedule
+  page to see what is on it now.
+- Lead: whether "a plan that has permits" has one test already (the scheduler on the plan; `lib/module-entitlements.ts`).
+  Use it, do not write a second.
+- Lead: F11, "only a final club schedule gives house league time; league admins hear by notification, not email"
+  (`lib/league-time.ts:12-17`, `lib/league-time-handoff.ts:92`). Stage 6's own time changes what "waiting" means. Say what is
+  still true before the step says anything about it.
+
+### The gate is closed (2026-12-03)
+
+The drawing is published (https://claude.ai/artifact/NiFpHwfS3iNSzfNHLUfGw1, source `SCHEDULING_STAGE7_DRAWINGS.html`
+beside this file) and binding, through `/design` (ten findings applied). **Its ten asks were ruled on 2026-12-03, all A.**
+Read S7·1 to S7·10 in the plan, §5 Stage 7, before anything below. Do not re-ask them or the 17 rulings.
+
+| # | Ruling (all A) |
+|---|---|
+| S7·1 (a) | Step one's door: a **league admin** gets Ask for time as the button and "Add your own time" as a text door under the sentence; an **owner or admin** gets one button, "Give house league time". Never two buttons in a row. |
+| S7·2 (b) | **Four steps** (time from the club, the division's game time, teams published, games). The heading counts them ("2 of 4 done"); one quiet closing sentence names what follows the games (publish, practices, tell the families). The optional steps are not counted. |
+| S7·3 (c) | **Every club sees all three setup steps.** The hand-out step's sentence names only what the club runs (rep teams, house league, or both). **The permit step also ticks once the club has sent a schedule**, so a club that handed out time it typed in is not stuck at 7 of 8. |
+| S7·4 (d) | The club schedule's quiet line is **one plain fact in slots**: how many house league holds, how many are divided, how many are not given to a division yet. No colour, no deadline. |
+| S7·5 (e) | **Clubs that finished setup are not special-cased.** The three steps tick from what the club already has; a club missing one sees "Setup: 5 of 8" and the admin's "Still to do" returns. |
+| S7·6 (f) | **Every step that would work carries its button.** A step that would be refused says why and has none. (Makes games before teams are published is allowed.) |
+| S7·7 (g) | **Done steps stay in the list** with the shipped olive check and one line saying what is done. This supersedes the 11-27 drawing's "only steps still to do are listed". |
+| S7·8 (h) | The setup page puts **lime on the first open step only**, outline on the rest. This changes shipped behaviour (lime on every open step) while the rows are added. |
+| S7·9 (i) | While the steps show, the Schedule tab's empty block keeps **its first sentence only** ("U12 has no games or practices yet."). Add Event still adds one game by hand. |
+| S7·10 (j) | The quiet line sits **under the fair shares band, computer only, and never above Needs attention**. |
+
+**What the drawing found that the plan did not say** (its tab 7; the build keeps to it):
+- The steps show until the division has games, so publish, practices and telling the families can never be on this
+  screen. That is why the count is four.
+- Adding steps reopens "Setup" for every club that has not done them (S7·5 accepts it).
+- "Shown only on a plan that has permits" never excludes a club on this page: the setup page exists only for Club plans,
+  and every one has the venue library and permits. There is no second state to build.
+- The setup page's first steps already assume rep teams. Stage 7 does not change that.
+- The Publish teams door is in the Teams & draft tab's head (absent until teams are drafted). The step's button opens that
+  tab; it cannot publish.
+- Telling league admins that the club gave time is still a notification, not an email (F11 unchanged).
+
+### Before the build starts
+
+Give the owner the plain-language summary, updated for the rulings (what changes on the three screens, who sees it, what is
+not changing: the toolbar, the Tools menu, Generate games, the phone toolbar), then open the leads and say out loud
+anything the code makes different from the drawing. **The build is medium-sized and has no migration expected: if a stored
+mark turns out to be needed (S7·3's third option was not chosen), stop and say so.**
+
+**Leads to open before building on them (2026-12-03; ✓ = opened by the session that wrote this):**
+- ✓ **The Schedule tab's render** (`app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx` ≈ 1027–1088):
+  the actions row, the two reminder lines (the practice reminder and the publish line, which only shows once the division
+  has games), then the toolbar. The steps section goes between the actions row and the time line. The page already holds
+  every fact a step needs: `leagueTime` (time given, the division's part through `divisionTimeLine`), the division's
+  `teamsPublishedAt`, `divGames`, `divOpenSlots`, and the role flags (`canManage`, `canAsk`, `buildsSchedules`,
+  `canAddOwn`). Reuse them. Do not add a read.
+- ✓ **The Overview's setup line and the admin's "Still to do" read the count straight off the list**
+  (`ClubHubKit.tsx:546-551`, `ClubStillToDo.tsx`; `lib/club-checklist.ts` `allDone`), so adding three steps raises "n of m"
+  by itself.
+- Lead: **a new setup key needs a "can this person open that page" rule** in `canOpenStep` (`ClubHubKit.tsx` ≈ 468–473) or it
+  falls into the rep-teams rule. Venues and permits need the venue-library role (`canReadVenueLibrary`); Schedules needs
+  `canOpenClubSchedules`. Open each.
+- Lead: **the lime rule is in `ClubSetupKit.tsx` ≈ 166** (`btn-lime` when open, outline when done). S7·8 changes it to the first
+  open step only. Open the tests around the setup kit first (`club-stage1-screens-guard`, `club-stage13b-band-guard`: they are
+  source-regex guards, none asserts the count of five or the step words except the public step's ask).
+- Lead: **"schedule sent"** — `club_schedules.state` is `draft | in_review | final` with `sent_at`; a final schedule can have a
+  null `sent_at`; a schedule with `league_season_id` set is a season's own time and does **not** count as the club handing
+  out time. Open `lib/club-schedule-server.ts` (≈ 276–294) and decide the one done test, and say which.
+- Lead: **"venue added"** — `org_venues` rows with `is_active`; the Add permit form and House league's own-time form add to the
+  same table. The club event window uses a different endpoint (`/api/admin/events/venues`): open it and say whether it
+  writes the same table before the step claims a venue from there.
+- Lead: **what the club runs, for the hand-out sentence** — non-archived `rep_teams` and a `league_seasons` row that is not
+  completed or archived (`houseLeagueRuns` in `lib/club-schedule-server.ts` ≈ 99–104). Use those, not a new flag.
+- Lead: **the quiet line's numbers** — `houseLeagueSlots` (`lib/club-schedule-server.ts` ≈ 1137–1167) already returns, per slot,
+  its use, division, practice teams and games. "Given" is slots the schedule gives house league; "divided" is those with a
+  use. Future slots only (a slot that has started is history). Say what the line shows when two seasons divide the time (the
+  door goes to the season list, not one season).
+- Lead: **who may see the line** — anyone who can open house league. Open how the page already decides that.
+- Lead: **the Teams & draft tab's Publish teams** is absent until teams are drafted (`TeamsScreen.tsx`). The step's button
+  opens that tab; say what the step reads when the division has fewer than two teams.
+
+### The build, in order
+
+1. **A single source for "where is this division on the path".** One function reads what the Schedule tab already holds and
+   returns the four steps, each `done`, `open` (with its door) or `later` (a sentence, no door), plus the count and the closing
+   sentence. It takes plain values, not rows. Test it on the six places the drawing shows (no time; the season has time and
+   the division has none; share given, teams not published; ready for games; fewer than two teams; games saved, which
+   returns no steps) and on both roles (league admin, with and without an ask; owner or admin), and on own time.
+2. **The Schedule tab's section** (S7·1, 2, 6, 7, 9). The shipped checklist's look: ring that becomes the olive check, bold
+   title, line, outline button, the heading's count in the section's meta style; the closing sentence as the shipped foot.
+   Absent once the division has games (the band takes over, as ruled). The empty block keeps its first sentence only while
+   the section shows. On a phone the button drops under the text at 44px. One lime per screen: the toolbar's Add Event.
+3. **Three steps on the setup page and in "Still to do"** (S7·3, 5, 8). The keys, done tests, words (the hand-out sentence
+   by what the club runs), doors, the `canOpenStep` rules, the count, lime on the first open step only (S7·8), the circle
+   glyph in "Still to do", and the tests that guard the five.
+4. **The quiet line** (S7·4, 10). Under the fair shares band on the club schedule's page, computer only, never above Needs
+   attention, only for someone who can open house league, only on a final schedule the club made (not a season's own time),
+   reading what the page already loads. No new write.
+
+### Tests and checks
+
+- The path function, as step 1. The setup steps' done tests and the plan-by-plan count. The quiet line's three moments (none
+  divided, part divided, all divided) and its absence on a season's own time.
+- `npm run verify:changed`, and `npm run typecheck` (a shared module and the setup checklist change).
+- `npm run check:layout -- --only=` the Schedule tab, the setup page and the club schedule page (ask before repairing a
+  sign-in). Not a whole sweep.
+- Restart the dev server before the owner's browser pass: files were added.
+
+### Not in this session
+
+Anything in Generate games, Practice time or House league's time. The toolbar and the Tools menu. Publishing a division's
+teams from the step (the Teams & draft tab keeps that). Stage 8.
+
+### Close
+
+`/simplify`, then `/review`, then `/design` on the built screens (the setup page and the Schedule tab at 390px and a desk),
+`/marketing` on every new sentence (the drawing's words are placeholders; the step words, the hand-out sentences, the quiet
+line), then `/docs` (the house league and org help). Write the owner's walk as a checkable artifact (a first-time club from
+nothing, and a season in week nine), its section in the QA ledger, move the board line (`scheduling-end-to-end`) and add
+Stage 7's record to the plan. Shared files hold other sessions' lines: commit only ours, by explicit path, and ask before
+committing.
+
+### Progress
+
+- [x] Gate: specimens published, `/design` run, asks ruled (2026-12-03: https://claude.ai/artifact/NiFpHwfS3iNSzfNHLUfGw1,
+  ten findings applied, S7·1 to S7·10 all A)
+- [x] Summary given to the owner; leads opened (2026-12-03)
+- [x] 1 the path function · [x] 2 the Schedule tab's steps · [x] 3 the setup page's three steps · [x] 4 the quiet line (built 2026-12-03, dev)
+- [x] Close (2026-12-04, dev): layout check · `/simplify` · `/marketing` · `/design` · `/docs` · walk §620 and ledger · board line and plan record (the build's own first `/review` ran 2026-12-03; a final `/review` of the close's edits is offered to the owner). Committed 2026-12-04, by explicit path.
+
+---
+
 ## To start a session
 
 Paste one of these into a fresh chat.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run the **build of Session G** (Stage 7: the path on
+> the screen). Its drawing is published and all ten asks are ruled, all A: go to "Before the build starts", give me the
+> summary, open its leads, then build in order. If the context runs deep, stop at a numbered step and record where the build
+> stands in Progress.
 
 > Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run **Session A** (Stage 1: doors and words).
 > Start with its blocking gate. Stop and hand me the drawing and its asks before you write any code.

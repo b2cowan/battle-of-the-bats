@@ -158,7 +158,7 @@ export default function ClubHubKit() {
   const [arrivedFromUpgrade] = useState(() => isInPlaceReturn(params));
   const { currentOrg, userRole, userCapabilities, canOpen, loading } = useOrg();
   usePageTitle('Overview');
-  const { base, programs, alsoOnPlan, quietTournaments, permitsLink } = useAdminKitNav();
+  const { base, programs, alsoOnPlan, quietTournaments, permitsLink, schedulesLink } = useAdminKitNav();
   const { status, brief, reload, outside } = useClubBrief();
   // The locked-programs note says which plans are closed from the LIVE gate (BUSINESS_DECISIONS 2026-09-28).
   const gating = usePlanGating();
@@ -220,7 +220,7 @@ export default function ClubHubKit() {
   }, [slug, closesPlaces, pressed]);
 
   // The owner's setup progress, while it is unfinished (a Club's checklist — A11). A club ADMIN reads the same list, read-only,
-  // as "Still to do" (Stage 13b, A2); the owner's "Setup: n of 5" line is theirs alone.
+  // as "Still to do" (Stage 13b, A2); the owner's "Setup: n of m" line is theirs alone.
   const [checklist, setChecklist] = useState<Checklist | null>(null);
   const isAdmin = userRole === 'admin';
   useEffect(() => {
@@ -469,6 +469,11 @@ export default function ClubHubKit() {
           canOpenStep={key => key === 'board' ? canSeeMembers
             : key === 'public' ? canOpen('module_public_site')
             : key === 'budget' ? canOpen('module_accounting')
+            // Stage 7 (S7·3): the Venue library and Permits open for the one reader rule (`canReadVenueLibrary`, the Permits row's
+            // own answer); Schedules for the one scheduler rule (`canOpenClubSchedules`, the Schedules row's). A step a plain
+            // admin cannot open reads "Ask the owner" instead of a door that refuses.
+            : key === 'venues' || key === 'permits' ? !!permitsLink
+            : key === 'handout' ? !!schedulesLink
             : canOpenRepTeams}
         />
       )}

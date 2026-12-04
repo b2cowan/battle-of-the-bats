@@ -5,7 +5,7 @@
  * A club is set up by two people, and until now the admin's first Overview said "Nothing is waiting on you this morning" while the
  * owner worked a checklist only the owner could see. This is that checklist, READ-ONLY: the steps are the owner's (R-F-11: the
  * admin reads them, nothing here ticks or changes one), each open step is a door only where the admin can open its page, and
- * the block is gone once setup is done. The owner keeps their own "Setup: n of 5 · Continue setup" line; they never see this.
+ * the block is gone once setup is done. The owner keeps their own "Setup: n of m · Continue setup" line; they never see this.
  * A step carries its ONE name, the setup page's own (`STEP_COPY`), so the same step is never called two things.
  */
 import Link from 'next/link';

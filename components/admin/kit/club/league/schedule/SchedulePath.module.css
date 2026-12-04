@@ -1,0 +1,29 @@
+/* THE PATH ON THE SCREEN (Scheduling end to end, Stage 7; drawing SCHEDULING_STAGE7_DRAWINGS.html tabs 2, 3 and 5).
+   The shipped "Before you open registration" checklist's look (LeagueSeason.module.css): a ring that becomes the olive
+   check, a bold title, a line under it, an outline button. A step that waits is quiet; it has a sentence and no button.
+   One lime per screen is the toolbar's Add Event: nothing here is lime. */
+.list { list-style: none; margin: 0; padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.step { display: flex; align-items: flex-start; gap: 0.6rem; font-size: var(--type-body); color: var(--text-primary); }
+/* A step that waits reads a step quieter: its title and its line each drop one ink step (the composed title and line set their own
+   colour, so `color` on the row alone changed nothing). Still legible: tertiary ink is 6.78:1 on a white card. */
+.later { color: var(--text-secondary); }
+.later .title { color: var(--text-secondary); }
+.later .line { color: var(--text-tertiary); }
+/* The ring, the olive check and the title over its line are the shipped checklist's own rules, not copies of them. */
+.tick { composes: tick from '../LeagueSeason.module.css'; }
+.tickDone { composes: tickDone from '../LeagueSeason.module.css'; }
+.text { composes: stepText from '../LeagueSeason.module.css'; }
+.title { composes: stepTitle from '../LeagueSeason.module.css'; }
+.line { composes: stepLine from '../LeagueSeason.module.css'; }
+.ownDoor { margin-top: 0.15rem; }
+.action { flex: none; align-self: center; display: inline-flex; align-items: center; }
+/* The closing sentence starts where the step text starts: the list's 1.1rem + the ring 1.25rem + the gap 0.6rem. */
+.foot { margin: 0; padding: 0 1.1rem 0 2.95rem; font-size: var(--type-support); color: var(--text-secondary); }
+
+/* A phone: the button drops under its text, full width, at the 44px tap floor. */
+@media (max-width: 640px) {
+  .step { flex-wrap: wrap; }
+  .action { flex-basis: 100%; align-self: stretch; padding-left: 1.85rem; }
+  .action > :global(.btn), .action > span { width: 100%; }
+  .action :global(.btn) { min-height: 44px; justify-content: center; width: 100%; }
+}

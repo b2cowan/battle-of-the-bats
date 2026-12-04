@@ -4,9 +4,10 @@
  * club hub v8). Renders only for a Club owner; every other plan keeps its own setup page (restyled
  * onto the kit in slice 2).
  *
- * Five steps, each with a REAL done condition (session 1's `computeClubChecklist`) and a button that
- * opens the screen that does the job (A11): the board, the teams, a head coach for every team, the
- * public page, the budget. Families is present — a Club inclusion — but is not a step that can be
+ * Eight steps, each with a REAL done condition (session 1's `computeClubChecklist`) and a button that
+ * opens the screen that does the job (A11): the board, the teams, a head coach for every team, the venues, the permits,
+ * handing out the time (Scheduling end to end Stage 7), the public page, the budget. ⚖ S7·8: lime on the FIRST open step
+ * only, outline on the rest, so the screen has one thing to do next. Families is present — a Club inclusion — but is not a step that can be
  * "done". House league and tournaments are one line each, never steps, for a club that runs neither.
  *
  * ⚖ D6: no tournament plan chooser at the top (A06/A08). v8: the
@@ -27,10 +28,10 @@ import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import ck from './ClubKit.module.css';
 import styles from './ClubSetup.module.css';
 import LoadingState from '@/components/shared/LoadingState';
-import { STEP_COPY } from '@/lib/club-setup-words';
+import { STEP_COPY, handoutAsk, type SetupStepKey } from '@/lib/club-setup-words';
 import { CLAIM_WORDS } from '@/lib/preview-claim';
 
-type Step = { key: 'board' | 'teams' | 'coaches' | 'public' | 'budget'; done: boolean; href: string; detail: Record<string, unknown> };
+type Step = { key: SetupStepKey; done: boolean; href: string; detail: Record<string, unknown> };
 type Checklist = {
   steps: Step[];
   doneCount: number;
@@ -68,6 +69,15 @@ function stepFact(step: Step): string | null {
       if (missing.length === 0) return `Every team has a head coach`;
       const named = missing.length <= 3 ? ` · ${joinWithAnd(missing)} ${missing.length === 1 ? 'doesn’t' : 'don’t'}` : '';
       return `${withHead} of ${total} teams have a head coach${named}`;
+    }
+    case 'venues':
+    case 'permits': {
+      const n = (d[step.key] as number | undefined) ?? 0;
+      return n > 0 ? pluralize(n, step.key === 'venues' ? 'venue' : 'permit') : null;
+    }
+    case 'handout': {
+      const n = (d.sent as number | undefined) ?? 0;
+      return n > 0 ? `${pluralize(n, 'schedule')} sent` : null;
     }
     case 'public': {
       // The step ticks on both, so the line says which one is still missing.
@@ -123,6 +133,8 @@ export default function ClubSetupKit() {
 
   const { status, data } = state;
   let number = 0;
+  // S7·8: the one lime on the page is the first step still to do.
+  const firstOpen = data?.steps.find(step => !step.done)?.key;
 
   return (
     <div className={`${ck.page} ${styles.page}`}>
@@ -151,6 +163,9 @@ export default function ClubSetupKit() {
             {data.steps.map(step => {
               number += 1;
               const copy = STEP_COPY[step.key];
+              const ask = step.key === 'handout'
+                ? handoutAsk({ repTeams: step.detail.runsRepTeams === true, houseLeague: step.detail.runsHouseLeague === true })
+                : copy.ask;
               const fact = stepFact(step);
               return (
                 <li key={step.key} className={`${styles.step}${step.done ? ` ${styles.stepDone}` : ''}`}>
@@ -160,10 +175,10 @@ export default function ClubSetupKit() {
                       {copy.title}
                       <span className={styles.srOnly}>{step.done ? ' — done' : ' — to do'}</span>
                     </h2>
-                    <p className={ck.hint}>{copy.ask}</p>
+                    <p className={ck.hint}>{ask}</p>
                     {fact && <p className={styles.fact}>{fact}</p>}
                   </div>
-                  <Link href={step.href} className={`btn ${step.done ? 'btn-outline' : 'btn-lime'} ${styles.stepButton}`}>
+                  <Link href={step.href} className={`btn ${step.key === firstOpen ? 'btn-lime' : 'btn-outline'} ${styles.stepButton}`}>
                     {copy.button}
                   </Link>
                 </li>

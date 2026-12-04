@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { CalendarClock, CalendarDays, CalendarPlus, CalendarRange, Clock, CloudRain, List, MoreHorizontal, Plus, RotateCcw, Users, X, Wand2 } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { ORG_TIME_ZONE, mondayOfDay, orgDayKey, utcToZonedInputs, tournamentToday } from '@/lib/timezone';
@@ -66,6 +66,9 @@ import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import HouseLeagueTimeWindow from '@/components/admin/kit/club/league/time/HouseLeagueTimeWindow';
 import HouseLeagueTimeLine, { showTimeLine, useBuildsSchedules } from '@/components/admin/kit/club/league/time/HouseLeagueTimeLine';
 import { LEAGUE_TIME_WORDS, type LeagueTime, type LeagueUse } from '@/lib/league-time';
+import { divisionPath } from '@/lib/league-path';
+import SchedulePath from '@/components/admin/kit/club/league/schedule/SchedulePath';
+import AskForTime from '@/components/admin/kit/club/league/time/AskForTime';
 import PracticeTimeWindow from '@/components/admin/kit/club/league/time/PracticeTimeWindow';
 import PracticeTellWindow, { PracticeTellReminder } from '@/components/admin/kit/club/league/time/PracticeTellWindow';
 import PracticeWindow from '@/components/admin/kit/club/league/practices/PracticeWindow';
@@ -257,6 +260,7 @@ const KIND_COLOUR = { game: EVENT_COLORS.league_game, practice: EVENT_COLORS.pra
 
 export default function SchedulePage() {
   const { orgSlug, seasonId } = useParams<{ orgSlug: string; seasonId: string }>();
+  const router = useRouter();
   const { currentOrg } = useOrg();
   // Admin Design Continuity slice 2: the kit's patch over each hand-set button while the switch is on.
   const B = useKitButtons(LEGACY_BUTTONS);
@@ -384,6 +388,8 @@ export default function SchedulePage() {
   const [backToPractice, setBackToPractice] = useState(false);
   /** Tools and the time line open House league's time as itself: never on a piece, never back to Practice time (/review). */
   const openLeagueTime = () => { setTimeOn(null); setBackToPractice(false); setBackToGenerate(null); setBackToGame(null); setTimeOpen(true); };
+  /** The steps' "Give house league time" and a league admin's "Add your own time": the same window, on its form (S6·9). */
+  const openGiveTime = () => { openLeagueTime(); setTimeAdd(true); };
   const loadLeagueTime = useCallback(async () => {
     const res = await fetch(`/api/admin/house-league/seasons/${seasonId}/time${orgQuery}`, { cache: 'no-store' }).catch(() => null);
     // A failed re-read keeps the last good line rather than hiding it (/review).
@@ -903,6 +909,13 @@ export default function SchedulePage() {
   const divLiveGames = divGames.filter(g => g.status !== 'cancelled').length;
   const divPublishing = selectedDivId ? publishing[selectedDivId] : undefined;
   const divTeamsPublished = !!selectedDiv?.teamsPublishedAt;
+  // ⚖ THE STEPS (Scheduling end to end Stage 7): the division picked, until it has a game; Stage 2's figures band takes
+  // their place after (`divFacts`). Read from what this page already holds: no read of its own.
+  const path = selectedDiv && scheduleRead === 'ok' ? divisionPath({
+    divisionName: divName, divisionId: selectedDiv.id, clubTime, canRun: canManage, canAsk, canGive: !!seasonAccess?.giveTime, canAddOwn,
+    canGenerate: canGenerateHere, sources: leagueTime?.sources ?? null, teams: divTeams.length, teamsPublished: divTeamsPublished,
+    games: divGames.length, openGameSlots: slotsFailed ? null : divOpenSlots.length,
+  }) : null;
   const canPublish = showPublishButton({ canRun: canManage, published: !!divPublishing, teamsPublished: divTeamsPublished, games: divLiveGames });
   // Start over (S3·6): for the division picked, only while it is a draft with games; absent, never greyed, otherwise. The
   // server refuses it once the division is published (mig 561).
@@ -982,7 +995,8 @@ export default function SchedulePage() {
     body = (
       <div className={styles.emptyState}>
         <p><strong>{W.emptyDivision(divName)}</strong></p>
-        <p>{divTeams.length < 2 && canManage ? 'Create at least 2 teams before generating a schedule.' : W.emptyDivisionHint}</p>
+        {/* S7·9: while the steps show, they say what to do next (and "needs 2 teams"), so the block keeps its first sentence only. */}
+        {!path && <p>{divTeams.length < 2 && canManage ? 'Create at least 2 teams before generating a schedule.' : W.emptyDivisionHint}</p>}
       </div>
     );
   } else if (divGames.length === 0 && shownView === 'list') {
@@ -992,7 +1006,8 @@ export default function SchedulePage() {
       <>
         <div className={styles.noGamesLine}>
           <p>{W.noGamesYet(divName)}.</p>
-          {canGenerateHere && <button type="button" className="btn btn-outline" onClick={openGenerate}>{W.generate}</button>}
+          {/* One Generate door on the screen: the steps' own, when they show. */}
+          {canGenerateHere && !path?.steps.some(s => s.key === 'games' && s.door) && <button type="button" className="btn btn-outline" onClick={openGenerate}>{W.generate}</button>}
         </div>
         {shown.length === 0
           ? <p className={styles.hint}>{W.nothingMatches}</p>
@@ -1085,6 +1100,20 @@ export default function SchedulePage() {
       {selectedDiv && scheduleRead === 'ok' && divGames.length > 0 && (
         <SchedulePublishLine divisionName={divName} teamsPublished={divTeamsPublished}
           publishing={divPublishing} canRun={canManage} missedHref={`/${orgSlug}/admin/house-league/seasons/${seasonId}/notifications`} />
+      )}
+
+      {/* ⚖ THE STEPS (Scheduling end to end Stage 7, S7·1/2/6/7): where the division picked is on the way to its games, until it
+          has one; the figures band below takes their place. Tools stays for coming back later. */}
+      {path && (
+        <SchedulePath path={path}
+          onDoor={kind => {
+            if (kind === 'teams') { router.push(`/${orgSlug}/admin/house-league/seasons/${seasonId}/teams`); return; }
+            if (kind === 'generate') { openGenerate(); return; }
+            if (kind === 'give') openGiveTime(); else openLeagueTime();
+          }}
+          onOwn={openGiveTime}
+          /* org-slug-ok: the control adds `orgQuery` (below) to the call it makes */
+          askControl={<AskForTime api={`/api/admin/house-league/seasons/${seasonId}`} orgQuery={orgQuery} askedAt={leagueTime?.askedAt ?? null} />} />
       )}
 
       {/* ⚖ ONE LINE (C4): the division leads (the scope), then the switch and — wider than 900 px — the dates; Show right of

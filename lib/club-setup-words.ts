@@ -3,12 +3,25 @@
  * The owner's setup page (`ClubSetupKit`) and the admin's read-only "Still to do" on the Overview (`ClubStillToDo`) both read
  * this, so the same step is never called two things. The drawn words (Stage 1, specimen 10) — title, what it asks, its button.
  */
-export type SetupStepKey = 'board' | 'teams' | 'coaches' | 'public' | 'budget';
+export type SetupStepKey = 'board' | 'teams' | 'coaches' | 'venues' | 'permits' | 'handout' | 'public' | 'budget';
 
 export const STEP_COPY: Record<SetupStepKey, { title: string; ask: string; button: string }> = {
   board: { title: 'Staff your board', ask: 'Invite an admin and a treasurer so the work isn’t all yours.', button: 'Members' },
   teams: { title: 'Add your teams', ask: 'Each team and the season it is playing.', button: 'Rep teams' },
   coaches: { title: 'Name a head coach for every team', ask: 'Each coach gets the Premium Coaches Portal, included in your plan.', button: 'Invite a coach' },
+  // Scheduling end to end Stage 7 (S7·3): the three steps between the coaches and the public page. Words settled by /marketing 2026-12-03.
+  venues: { title: 'Add your venues', ask: 'Each place you play, with its fields, diamonds or courts.', button: 'Venue library' },
+  permits: { title: 'Add your permits', ask: 'The time the club holds at each venue.', button: 'Permits' },
+  handout: { title: 'Hand out the time', ask: 'A schedule hands that time out to your teams and to house league.', button: 'Schedules' },
   public: { title: 'Put your club online', ask: 'Add a tagline and a contact email to your public page.', button: 'Public site' },
   budget: { title: 'Plan the club’s budget', ask: 'What the season costs, and what each team contributes.', button: 'Budget' },
 };
+
+/** The hand-out step's sentence names only what the club runs (S7·3): rep teams, house league, or both. */
+export function handoutAsk(runs: { repTeams: boolean; houseLeague: boolean }): string {
+  const to = runs.repTeams && runs.houseLeague ? 'to your teams and to house league'
+    : runs.repTeams ? 'to your teams'
+    : runs.houseLeague ? 'to house league'
+    : null;
+  return to ? `A schedule hands that time out ${to}.` : 'A schedule hands out the time the club holds.';
+}

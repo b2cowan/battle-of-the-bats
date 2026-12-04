@@ -1,0 +1,272 @@
+<title>Scheduling Stage 7 Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The Stage 1, 2 and 6 walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Scheduling end to end · Stage 7 · 2026-12-04</span>
+    <h1>The path on the screen: a division’s steps, the club’s setup steps and one quiet line</h1>
+    <p class="lede">Five short walks, 48 steps. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. At the foot of each walk say whether it passed, had an issue, or needs a call. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 48</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). Restart the dev server once if it was started before today’s Stage 7 build (new files were added).</li>
+      <li><b>Password for all four logins:</b> <code>UATPassword2026!</code></li>
+      <li><b>The owner of UAT Club Org</b> (walk A): <code>uat-owner@uat-test-org.local</code>. <b>Its admin</b> (step A12): <code>uat-admin@uat-test-org.local</code>.</li>
+      <li><b>The owner of UAT Rep Club</b> (walks B, D and E): <code>uat-club-owner@uat-rep-club.local</code>.</li>
+      <li><b>The owner of QA Families Fixture</b> (walk C): <code>uat-families-owner@qa-families-fixture.local</code>.</li>
+      <li><b>The one thing this walk writes:</b> walk A adds a venue called <b>Stage 7 walk park</b> to UAT Club Org’s Venue library and, in its last steps, deletes it for good. Nothing else here saves anything; every window you open in B and C is closed with Cancel, Done or Close. If you stop partway through A, delete that venue by hand (steps A13 to A15).</li>
+      <li><b>Stop check for walk A:</b> before A1, UAT Club Org’s Venue library should hold no venue (A6 shows <b>No venues yet</b>). If a venue is already there, stop and say so; the put-back only removes the one you add.</li>
+      <li><b>Stop check for walks B, C and D:</b> the figures below were read from the dev database on 2026-12-04. <b>Practice table league 2027</b> has 78 slots of house league time and no game in U10. <b>Generate walk league 2027</b> has 72 slots, 64 of them divided and 8 not given, and no game in U12 (U12 holds 32 game slots). <b>QA Families Fixture’s Summer 2026</b> has no time and no team in U11. All of that time is in 2027, so the dates do not move the numbers. If a number is a little different, tick the step if the arithmetic still holds (the parts add up to the whole) and say the number in the step’s note.</li>
+      <li><b>Narrow window:</b> the phone steps (B10 and D6) use the browser’s developer tools (F12, then the device toolbar) set to 390 pixels wide. Any width under 640 pixels does the same.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">These are for you to decide while you look. They are not boxes.</p>
+    <div class="call"><b>1 · The lime sits on “Rep teams”, not on the new venue steps.</b> The setup page puts its one lime button on the first step still to do, and a brand-new club’s first open step is “Add your teams”. The venue step only turns lime once everything before it is done. <b>Recommend: keep.</b> It is the ruled rule (the next step is always the one that glows), and a club that already has teams sees the lime land on a new step.</div>
+    <div class="call"><b>2 · The quiet line’s door goes to the list of house league seasons, not to one season.</b> Two seasons can divide the same club time, so there is no single season to send you to. <b>Recommend: keep.</b></div>
+    <div class="call"><b>3 · The hand-out sentence for a club that runs nothing yet.</b> UAT Club Org has no team and no season, so the sentence reads “A schedule hands out the time the club holds.” and names nobody. <b>Recommend: keep.</b> It names teams or house league only once the club runs them.</div>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · A first-time club: the setup page, the Overview and one venue <span class="cnt">16 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Sign in as <b>the owner of UAT Club Org</b> and open <code>/uat-club-org/admin/onboarding?plan=club</code>.</span><span class="see">a page headed <b>Get UAT Club Org ready for the season</b> over the small line <b>Set up your club</b>, with eight steps in this order: <b>Staff your board</b>, <b>Add your teams</b>, <b>Name a head coach for every team</b>, <b>Add your venues</b>, <b>Add your permits</b>, <b>Hand out the time</b>, <b>Put your club online</b>, <b>Plan the club’s budget</b>. Only the first shows a check; the other seven show the numbers 2 to 8.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Read the step <b>Add your venues</b> (number 4).</span><span class="see">the line <b>Each place you play, with its fields, diamonds or courts.</b> with no second line under it, and a button <b>Venue library</b> at its end.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Read the step <b>Add your permits</b> (number 5).</span><span class="see">the line <b>The time the club holds at each venue.</b> with no second line under it, and a button <b>Permits</b>.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Read the step <b>Hand out the time</b> (number 6).</span><span class="see">the line <b>A schedule hands out the time the club holds.</b> (this club has no team and no house league season, so it names neither) with no second line under it, and a button <b>Schedules</b>.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Count the bright green (lime) buttons on the page.</span><span class="see">exactly one: <b>Rep teams</b>, on <b>Add your teams</b>. Every other step’s button, and <b>Go to Overview</b>, is an outline.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press <b>Venue library</b> on the step <b>Add your venues</b>.</span><span class="see">the page <b>Venue library</b> with a card <b>No venues yet</b> and a lime <b>Add venue</b> button.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Press <b>Add venue</b>.</span><span class="see">a window <b>Add venue</b> over the small heading <b>Venue library</b>, with a box <b>Name</b> and the foot buttons <b>Cancel</b> and a lime <b>Add venue</b>.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Type <b>Stage 7 walk park</b> in Name and press the window’s <b>Add venue</b>.</span><span class="see">the window closes and a short message <b>Stage 7 walk park added.</b> shows.</span></div>
+    <div class="step" data-id="A9"><input type="checkbox" aria-label="A9 done"><span class="id">A9</span><span class="do">Open <code>/uat-club-org/admin/onboarding?plan=club</code> again and read <b>Add your venues</b>.</span><span class="see">a check where the number 4 was, and a line <b>1 venue</b> under the step’s sentence. The button still reads <b>Venue library</b>.</span></div>
+    <div class="step" data-id="A10"><input type="checkbox" aria-label="A10 done"><span class="id">A10</span><span class="do">Count the lime buttons again.</span><span class="see">still exactly one, on <b>Rep teams</b>. The lime has not moved to <b>Permits</b>, because <b>Add your teams</b> is still the first step to do.</span></div>
+    <div class="step" data-id="A11"><input type="checkbox" aria-label="A11 done"><span class="id">A11</span><span class="do">Open the Overview, <code>/uat-club-org/admin</code>.</span><span class="see">a quiet row <b>Setup: 2 of 8 steps done ·</b> followed by the link <b>Continue setup</b>.</span></div>
+    <div class="step" data-id="A12"><input type="checkbox" aria-label="A12 done"><span class="id">A12</span><span class="do">Sign out, sign in as <b>the admin of UAT Club Org</b> and open <code>/uat-club-org/admin</code>.</span><span class="see">a section <b>Still to do</b> listing the eight steps, and on the row <b>Add your permits</b> the link <b>Permits</b> (not the words <b>Ask the owner</b>).</span></div>
+    <div class="step" data-id="A13"><input type="checkbox" aria-label="A13 done"><span class="id">A13</span><span class="do"><b>Put back, first press.</b> Sign out, sign in as <b>the owner</b>, open <code>/uat-club-org/admin/org/venues</code> and press the row <b>Stage 7 walk park</b>.</span><span class="see">a window titled <b>Stage 7 walk park</b> with a red link <b>Delete this venue</b> at the end of its body.</span></div>
+    <div class="step" data-id="A14"><input type="checkbox" aria-label="A14 done"><span class="id">A14</span><span class="do">Press <b>Delete this venue</b>.</span><span class="see">a question <b>Delete Stage 7 walk park?</b> with <b>Nothing has ever booked it. It leaves the library for good.</b> and the buttons <b>Cancel</b> and a red <b>Delete</b>.</span></div>
+    <div class="step" data-id="A15"><input type="checkbox" aria-label="A15 done"><span class="id">A15</span><span class="do">Press the red <b>Delete</b>.</span><span class="see">the message <b>Stage 7 walk park is deleted.</b> and the card <b>No venues yet</b> again.</span></div>
+    <div class="step" data-id="A16"><input type="checkbox" aria-label="A16 done"><span class="id">A16</span><span class="do"><b>Read-back.</b> Open <code>/uat-club-org/admin/onboarding?plan=club</code> and read <b>Add your venues</b>.</span><span class="see">the number 4 again, with no <b>1 venue</b> line under the sentence: the club is back to how you found it.</span></div>
+    <div class="verdict" data-verdict="A">
+      <div class="row"><span class="lab">Walk A</span>
+        <label><input type="radio" name="v-A" value="pass"> Pass</label>
+        <label><input type="radio" name="v-A" value="issue"> Issue</label>
+        <label><input type="radio" name="v-A" value="call"> Needs a call</label></div>
+      <textarea aria-label="Walk A note" placeholder="Note for the whole walk, if any"></textarea>
+    </div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · A season in week nine: the steps on the Schedule tab <span class="cnt">14 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Sign in as <b>the owner of UAT Rep Club</b> and open <code>/uat-rep-club/admin/house-league/seasons/e6cdb8ea-1db5-499d-ba72-e228e73a2cb6/schedule?division=1b0d969b-e048-4a84-9340-c1671040221c</code> (Practice table league 2027, division U10).</span><span class="see">a section headed <b>Getting U10’s schedule started</b> with <b>2 of 4 done</b> beside it, under the season’s tab row and above the Division and View pills.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Read the first step.</span><span class="see">an olive check, the title <b>Time for the season</b> and the line <b>The club gave house league 78 slots.</b> with no button.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Read the second step.</span><span class="see">an empty ring, the title <b>U10’s game time</b> and the line <b>House league has 78 slots. None is given to U10’s games yet.</b> with an outline button <b>House league’s time</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Read the last step.</span><span class="see">the title <b>U10’s games</b> in a quieter grey and the line <b>Once U10 has game time.</b> with no button.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Read the sentence under the four steps.</span><span class="see"><b>After the games are saved, you publish the schedule, then hand out practices and tell the families.</b></span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Read the empty block lower down, under the Division and View pills.</span><span class="see"><b>U10 has no games or practices yet.</b> and nothing after it (no second sentence about adding one or generating the season’s games).</span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">Count the lime buttons on the whole screen.</span><span class="see">exactly one, <b>Add Event</b> in the toolbar. No button anywhere reads <b>Generate games</b>.</span></div>
+    <div class="step" data-id="B8"><input type="checkbox" aria-label="B8 done"><span class="id">B8</span><span class="do">Press <b>House league’s time</b> in the second step.</span><span class="see">a window <b>House league’s time</b> over the small heading <b>Practice table league 2027</b>, with a line that starts <b>Given by the club in Practice table · house league</b>.</span></div>
+    <div class="step" data-id="B9"><input type="checkbox" aria-label="B9 done"><span class="id">B9</span><span class="do">Press <b>Done</b> at the foot of the window.</span><span class="see">the window closes and the section still reads <b>2 of 4 done</b>, with the second step’s words unchanged.</span></div>
+    <div class="step" data-id="B10"><input type="checkbox" aria-label="B10 done"><span class="id">B10</span><span class="do">Make the browser window 390 pixels wide, then look at the second step.</span><span class="see">the button <b>House league’s time</b> drops under the step’s words on a line of its own, as wide as the section. Make the window wide again afterwards.</span></div>
+    <div class="step" data-id="B11"><input type="checkbox" aria-label="B11 done"><span class="id">B11</span><span class="do">Open <code>/uat-rep-club/admin/house-league/seasons/2c810459-49ef-42a3-a771-5d1b33a82322/schedule?division=8bc18f30-94c9-46ee-b155-90f3f17880e4</code> (Generate walk league 2027, division U12).</span><span class="see">a section headed <b>Getting U12’s schedule started</b> with <b>3 of 4 done</b>; the first three steps carry olive checks.</span></div>
+    <div class="step" data-id="B12"><input type="checkbox" aria-label="B12 done"><span class="id">B12</span><span class="do">Read the last step.</span><span class="see">the title <b>U12’s games</b>, the line <b>32 game slots are open for U12.</b> and an outline button <b>Generate games</b>.</span></div>
+    <div class="step" data-id="B13"><input type="checkbox" aria-label="B13 done"><span class="id">B13</span><span class="do">Press <b>Generate games</b>.</span><span class="see">a window titled <b>Generate games: when and where</b> over the small line <b>Generate walk league 2027 · step 1 of 3</b>, with <b>U12’s game time · from house league’s time</b> in its body.</span></div>
+    <div class="step" data-id="B14"><input type="checkbox" aria-label="B14 done"><span class="id">B14</span><span class="do">Press <b>Cancel</b> at the foot of the window.</span><span class="see">the window closes, the section still reads <b>3 of 4 done</b>, and no game was made.</span></div>
+    <div class="verdict" data-verdict="B">
+      <div class="row"><span class="lab">Walk B</span>
+        <label><input type="radio" name="v-B" value="pass"> Pass</label>
+        <label><input type="radio" name="v-B" value="issue"> Issue</label>
+        <label><input type="radio" name="v-B" value="call"> Needs a call</label></div>
+      <textarea aria-label="Walk B note" placeholder="Note for the whole walk, if any"></textarea>
+    </div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · A season with nothing yet: the first step and the teams step <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Sign out, sign in as <b>the owner of QA Families Fixture</b> and open <code>/qa-families-fixture/admin/house-league/seasons/69224f0d-242e-4943-b3ae-864f516f1468/schedule?division=f6f7669b-cfe8-4cef-88f3-8a1b992a40ab</code> (Summer 2026, division U11).</span><span class="see">a section headed <b>Getting U11’s schedule started</b> with <b>0 of 4 done</b> beside it.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Read the first step.</span><span class="see">an empty ring, the title <b>Time for the season</b> and the line <b>This season has no time yet. Give it time from the club’s permits, or add time at a place the club holds no permit for.</b> with one outline button <b>Give house league time</b>. No <b>Ask for time</b> and no link <b>Add your own time</b>.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Read the third step.</span><span class="see">the title <b>Publish U11’s teams</b>, the line <b>U11 has no teams yet. Add them in Teams &amp; draft, then publish them.</b> and an outline button <b>Open Teams &amp; draft</b>.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Read the empty block lower down.</span><span class="see"><b>U11 has no games or practices yet.</b> and nothing after it: the steps above say what to do.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Press <b>Give house league time</b>.</span><span class="see">a window titled <b>Give house league time</b> with <b>← House league’s time</b> above it and the line <b>From one of the club’s permits, or at a place the club holds no permit for, such as a school field.</b></span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Press <b>Cancel</b>.</span><span class="see">the window <b>House league’s time</b> with the line <b>The club hasn’t given house league any time yet.</b></span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Press <b>Close</b>.</span><span class="see">the window closes and the section still reads <b>0 of 4 done</b>. Nothing was given.</span></div>
+    <div class="step" data-id="C8"><input type="checkbox" aria-label="C8 done"><span class="id">C8</span><span class="do">Press <b>Open Teams &amp; draft</b> in the third step.</span><span class="see">the season’s <b>Teams &amp; draft</b> page, with its tab lit (the address ends <code>/teams</code>).</span></div>
+    <div class="verdict" data-verdict="C">
+      <div class="row"><span class="lab">Walk C</span>
+        <label><input type="radio" name="v-C" value="pass"> Pass</label>
+        <label><input type="radio" name="v-C" value="issue"> Issue</label>
+        <label><input type="radio" name="v-C" value="call"> Needs a call</label></div>
+      <textarea aria-label="Walk C note" placeholder="Note for the whole walk, if any"></textarea>
+    </div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · The club schedule’s quiet line about house league <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Sign out, sign in as <b>the owner of UAT Rep Club</b> and open <code>/uat-rep-club/admin/schedules/06b7c643-ec39-4ff2-b7c4-7d70038ebc4d</code> (Generate walk · house league, a final schedule).</span><span class="see">one plain line with a small calendar icon: <b>House league holds 72 slots. 64 are divided into games or practices; 8 are not given to a division yet.</b> followed by the link <b>Open House league ›</b>. No colour, no date.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Find where the line sits on the page.</span><span class="see">after a <b>Needs attention</b> box, if there is one, and after the band of fair shares figures (Handed out, Short, Clashes), if the schedule draws one; before the schedule’s own view. Never above <b>Needs attention</b>. If there is no band, say <b>no band</b> in the note.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Press <b>Open House league ›</b>.</span><span class="see">House league opens (the address ends <code>/uat-rep-club/admin/house-league</code>), on its list of seasons rather than inside one season.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Open <code>/uat-rep-club/admin/schedules/90378ccb-51c2-4c88-a22d-cfeb09cb8feb</code> (Practice table · house league).</span><span class="see">the line <b>House league holds 78 slots. All are divided into games or practices.</b> with <b>Open House league ›</b>.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Open <code>/uat-rep-club/admin/schedules/e1d3aa0f-5858-48d1-910b-eedf435b7f7b</code> (Winter dome · Sundays, final, holds no house league time).</span><span class="see">the schedule with no line about house league anywhere.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Open the Generate walk schedule from D1 again with the window 390 pixels wide, and reload the page.</span><span class="see">no house league line. Make the window wide again afterwards.</span></div>
+    <div class="verdict" data-verdict="D">
+      <div class="row"><span class="lab">Walk D</span>
+        <label><input type="radio" name="v-D" value="pass"> Pass</label>
+        <label><input type="radio" name="v-D" value="issue"> Issue</label>
+        <label><input type="radio" name="v-D" value="call"> Needs a call</label></div>
+      <textarea aria-label="Walk D note" placeholder="Note for the whole walk, if any"></textarea>
+    </div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · The help guides say what the screens say <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Open the U12 page from B11 and press the <b>?</b> in the top strip (between the bell and your account button).</span><span class="see">a help window on the House league guide, at the section <b>How to generate games and run the schedule</b>.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">In that section, open the sub-topic <b>Getting a division’s schedule started: the four steps</b>.</span><span class="see">it opens with <b>Until a division has a game, the Schedule page shows a section for the division picked</b>, and four terms that match the screen: <b>Time for the season</b>, <b>U12’s game time</b>, <b>Publish U12’s teams</b>, <b>U12’s games</b>.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Open <code>/uat-club-org/admin/help/org</code>, find the article <b>How to set up your club</b> and open its sub-topic <b>The eight checklist steps</b>.</span><span class="see">a list of eight steps that includes <b>Add your venues</b>, <b>Add your permits</b> and <b>Hand out the time</b>, each with the button named on the setup page (<b>Venue library</b>, <b>Permits</b>, <b>Schedules</b>).</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">Open the Generate walk schedule from D1 (signed in as the owner of UAT Rep Club), press the <b>?</b>, and in the article <b>Schedules — handing the club’s time out to its teams</b> open the sub-topic <b>What house league did with its time: the quiet line</b>.</span><span class="see">it opens by saying one line sits under the fair shares band on a final schedule that holds house league time, and gives three wordings (none divided, some divided, all divided), the last two of which you saw in D1 and D4.</span></div>
+    <div class="verdict" data-verdict="E">
+      <div class="row"><span class="lab">Walk E</span>
+        <label><input type="radio" name="v-E" value="pass"> Pass</label>
+        <label><input type="radio" name="v-E" value="issue"> Issue</label>
+        <label><input type="radio" name="v-E" value="call"> Needs a call</label></div>
+      <textarea aria-label="Walk E note" placeholder="Note for the whole walk, if any"></textarea>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Not in this walk</h2>
+    <ul>
+      <li><b>Step one for a league admin</b> (the <b>Ask for time</b> button with the text door <b>Add your own time</b> under it): the only seasons on dev with no time at all belong to clubs that have no league-admin login, so it cannot be reached here. The owner’s version is walked in C. Unit tests hold the league admin’s.</li>
+      <li><b>Step one’s done lines when the season added time of its own</b> (<b>You added … of your own at …</b>) and the steps that need two teams or none left: <b>U12 needs at least 2 teams.</b>, <b>U12 has no open game slots left.</b> and a division whose open slots could not be read. No season on dev is in those states. Unit tests hold them.</li>
+      <li><b>Step three’s done state</b> (<b>The teams are published.</b>) is seen in B as an olive check and not walked on its own: every division on the fixture is published.</li>
+      <li><b>The hand-out sentence naming teams, house league or both</b>, and the permit step ticking once a club has sent a schedule: UAT Club Org runs neither, and a club with a sent schedule would change what A walks. Unit tests hold them.</li>
+      <li><b>The quiet line when none is divided</b>, never on a season’s own time, and absent on a schedule in review: no schedule on the fixture holds house league time while in review or is a season’s own time (the in-review <b>Dome sharing walk</b> holds none, so it would prove nothing). Unit tests hold the three wordings and the two absences; D5 and D6 walk the two absences the fixture can show.</li>
+      <li><b>Someone who can open Schedules but not House league</b> (the line never shows) and a plain admin’s <b>Ask the owner</b> on a step they cannot open: no fixture login is shaped that way. Unit tests hold them.</li>
+      <li><b>The setup page for a club that finished setup earlier</b> now reading <b>Setup: 5 of 8</b>: UAT Club Org has nothing finished. Unit tests hold the count.</li>
+      <li><b>Telling league admins the club gave time</b> is still a bell notification, not an email. That is Stage 7’s unchanged part and is not walked here.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "s7walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Scheduling Stage 7 walk (the path on the screen): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
