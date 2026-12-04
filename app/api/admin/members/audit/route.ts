@@ -5,7 +5,9 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
 import { readEventNames } from '@/lib/club-events-server';
 import { getUserDisplayName } from '@/lib/user-display';
-import { auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isPayLinkAuditAction } from '@/lib/member-audit';
+import {
+  auditChangeSentence, AUDIT_LOG_ACTIONS, isFormAuditAction, isPayLinkAuditAction, isTeamStructureAuditAction, teamStructureAuditTarget,
+} from '@/lib/member-audit';
 
 const PAGE_SIZE = 25;
 
@@ -28,6 +30,18 @@ const ACTION_LABELS: Record<string, string> = {
   club_form_file_opened:     'Family file opened',
   club_form_health_exported: 'Health answers exported',
   privacy_policy_link_changed: 'Privacy policy link',
+  rep_level_created:      'Level added',
+  rep_level_changed:      'Level changed',
+  rep_level_deleted:      'Level deleted',
+  rep_levels_reordered:   'Levels reordered',
+  rep_age_group_created:  'Age group added',
+  rep_age_group_changed:  'Age group changed',
+  rep_age_group_deleted:  'Age group deleted',
+  rep_age_groups_checked: 'Age groups checked',
+  rep_label_created:      'Label added',
+  rep_label_renamed:      'Label renamed',
+  rep_label_deleted:      'Label deleted',
+  rep_labels_reordered:   'Labels reordered',
 };
 
 function summarizePayload(action: string, payload: Record<string, unknown> | null): string {
@@ -88,7 +102,8 @@ export const GET = withObservability(async (req: Request) => {
   const uniqueIds = [
     ...new Set(
       (rows ?? [])
-        .flatMap(r => [r.actor_id, r.target_id])
+        // A team-structure row's target is a level, age group or label id, never a person: not looked up as a user.
+        .flatMap(r => [r.actor_id, isTeamStructureAuditAction(r.action) ? null : r.target_id])
         .filter((id): id is string => !!id)
     ),
   ];
@@ -138,12 +153,13 @@ export const GET = withObservability(async (req: Request) => {
     const payload = r.payload as Record<string, unknown> | null;
     // A row with no target person names what it was about: a team (pay links) or a child and season (Stage 4 forms).
     const namedTarget = payLinkNames && isPayLinkAuditAction(r.action) ? payLinkNames(payload)
-      : formNames && isFormAuditAction(r.action) ? formNames(payload) : null;
+      : formNames && isFormAuditAction(r.action) ? formNames(payload)
+      : isTeamStructureAuditAction(r.action) ? teamStructureAuditTarget(r.action) : null;
     // member_removed stores email in payload because the auth user is deleted by then.
     const targetEmail =
       r.action === 'member_removed' && payload?.email
         ? String(payload.email)
-        : r.target_id ? (emailMap[r.target_id] ?? '—') : '—';
+        : r.target_id && !isTeamStructureAuditAction(r.action) ? (emailMap[r.target_id] ?? '—') : '—';
 
     return {
       id: r.id,

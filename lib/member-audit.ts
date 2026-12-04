@@ -61,9 +61,53 @@ export const PRIVACY_LINK_AUDIT_ACTION = 'privacy_policy_link_changed';
  *  number or the day it took effect); never the number itself. */
 export const GST_HST_AUDIT_ACTION = 'gst_hst_registration_changed';
 
+/**
+ * Team Structure Stage 1, walk §623 call 4 (owner 2026-12-04, "add now"): the club's levels, age groups and labels —
+ * they decide how every team is named and which age group it is read into. The routes already wrote these rows; this lists
+ * them. `target_id` holds the level, age group or label's own id (never a person), so the route names a row by what it was
+ * about (`teamStructureAuditTarget`) and never looks that id up as a user.
+ */
+export const TEAM_STRUCTURE_AUDIT_ACTIONS = [
+  'rep_level_created', 'rep_level_changed', 'rep_level_deleted', 'rep_levels_reordered',
+  'rep_age_group_created', 'rep_age_group_changed', 'rep_age_group_deleted', 'rep_age_groups_checked',
+  'rep_label_created', 'rep_label_renamed', 'rep_label_deleted', 'rep_labels_reordered',
+] as const;
+
+export const isTeamStructureAuditAction = (action: string): boolean =>
+  (TEAM_STRUCTURE_AUDIT_ACTIONS as readonly string[]).includes(action);
+
+/** The "To" column for a team-structure row: which of the three lists it changed. */
+export function teamStructureAuditTarget(action: string): string {
+  if (action.startsWith('rep_level')) return 'Levels';
+  if (action.startsWith('rep_age_group')) return 'Age groups';
+  return 'Labels';
+}
+
 /** Everything the owner's log lists (the route's `?scope=members`): the member changes, the pay-link and the form actions,
- *  the club's privacy link, and its GST/HST registration. */
-export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION] as const;
+ *  the club's privacy link, its GST/HST registration, and its levels, age groups and labels. */
+export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...TEAM_STRUCTURE_AUDIT_ACTIONS] as const;
+
+const asText = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
+const asAge = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const agesText = (young: number | null, old: number | null): string | null =>
+  young === null || old === null ? null : young === old ? `age ${young}` : `ages ${young}–${old}`;
+const quoted = (name: string | null): string => (name ? ` ${name}` : '');
+
+/** An age group's change in words: its name, its ages, or both. */
+function ageGroupChange(p: Record<string, unknown>): string {
+  const b = (p.before ?? {}) as Record<string, unknown>;
+  const a = (p.after ?? {}) as Record<string, unknown>;
+  const bn = asText(b.name);
+  const an = asText(a.name);
+  const parts: string[] = [];
+  if (bn && an && bn !== an) parts.push(`renamed ${bn} → ${an}`);
+  const bAges = agesText(asAge(b.youngestAge), asAge(b.oldestAge));
+  const aAges = agesText(asAge(a.youngestAge), asAge(a.oldestAge));
+  if (bAges && aAges && bAges !== aAges) parts.push(`${an ?? bn ?? 'age group'}: ${bAges} → ${aAges}`);
+  return parts.length ? `Age group ${parts.join('; ')}` : `Age group${quoted(an ?? bn)} changed`;
+}
+
+const orderText = (v: unknown): string => (Array.isArray(v) ? v.filter(x => typeof x === 'string').join(', ') : '');
 
 export const isPayLinkAuditAction = (action: string): boolean =>
   (PAY_LINK_AUDIT_ACTIONS as readonly string[]).includes(action);
@@ -188,6 +232,51 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
     case GST_HST_AUDIT_ACTION:
       return p.change === 'registered' ? 'Registered for GST/HST'
         : p.change === 'unregistered' ? 'No longer registered for GST/HST' : 'GST/HST registration changed';
+    case 'rep_level_created':
+      return `Added level${quoted(asText(p.name))}`;
+    case 'rep_level_changed': {
+      const before = p.before as Record<string, unknown> | null;
+      const after = p.after as Record<string, unknown> | null;
+      const bn = asText(before?.name);
+      const an = asText(after?.name);
+      if (bn && an && bn !== an) return `Renamed level ${bn} → ${an}`;
+      // Same name, different place in the order: say so rather than "changed".
+      if (before?.displayOrder !== after?.displayOrder && before && after) return `Moved level${quoted(an ?? bn)} in the order`;
+      return `Level${quoted(an ?? bn)} changed`;
+    }
+    case 'rep_level_deleted':
+      return `Deleted level${quoted(asText(p.name))}`;
+    case 'rep_levels_reordered': {
+      const order = orderText(p.order);
+      return order ? `Levels reordered: ${order}` : 'Levels reordered';
+    }
+    case 'rep_age_group_created': {
+      const ages = agesText(asAge(p.youngestAge), asAge(p.oldestAge));
+      return `Added age group${quoted(asText(p.name))}${ages ? ` (${ages})` : ''}`;
+    }
+    case 'rep_age_group_changed':
+      return ageGroupChange(p);
+    case 'rep_age_group_deleted': {
+      const ages = agesText(asAge(p.youngestAge), asAge(p.oldestAge));
+      return `Deleted age group${quoted(asText(p.name))}${ages ? ` (${ages})` : ''}`;
+    }
+    case 'rep_age_groups_checked': {
+      const n = Array.isArray(p.ageGroups) ? p.ageGroups.length : null;
+      return n === null ? 'Checked the club’s age groups' : `Checked the club’s age groups (${n})`;
+    }
+    case 'rep_label_created':
+      return `Added label${quoted(asText(p.name))}`;
+    case 'rep_label_renamed': {
+      const from = asText(p.from);
+      const to = asText(p.to);
+      return from && to ? `Renamed label ${from} → ${to}` : 'Label renamed';
+    }
+    case 'rep_label_deleted':
+      return `Deleted label${quoted(asText(p.name))}`;
+    case 'rep_labels_reordered': {
+      const order = orderText(p.order);
+      return order ? `Labels reordered: ${order}` : 'Labels reordered';
+    }
     default:
       return action;
   }

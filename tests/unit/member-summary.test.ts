@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { whatTheyCanOpen } from '../../lib/member-access.ts';
 import {
-  AUDIT_LOG_ACTIONS, auditChangeSentence, describeOverrideChange, isPayLinkAuditAction, MEMBER_AUDIT_ACTIONS, PAY_LINK_AUDIT_ACTIONS,
+  AUDIT_LOG_ACTIONS, auditChangeSentence, describeOverrideChange, isPayLinkAuditAction, isTeamStructureAuditAction, MEMBER_AUDIT_ACTIONS,
+  PAY_LINK_AUDIT_ACTIONS, TEAM_STRUCTURE_AUDIT_ACTIONS, teamStructureAuditTarget,
 } from '../../lib/member-audit.ts';
 import {
   accessSummary, accessShort, overrideChips, consequence, roleGuideCell,
@@ -192,7 +193,22 @@ describe('the audit log reads as sentences (specimen 11)', () => {
     // Board Ready Stage 4 Part 3 (rulings 6 and 13): a family's file opened, and the export that carries health answers.
     // Board Ready 4.P (owner 2026-11-21, "Show it on the log"): the club's privacy-policy link added, changed or removed.
     // Board Ready Stage 5 Part 4 walk §603 call 2 (owner 2026-11-30): a GST/HST registration change, from either door.
-    assert.deepEqual([...AUDIT_LOG_ACTIONS], [...MEMBER_AUDIT_ACTIONS, 'pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped', 'club_form_file_opened', 'club_form_health_exported', 'privacy_policy_link_changed', 'gst_hst_registration_changed']);
+    // Team Structure Stage 1 walk §623 call 4 (owner 2026-12-04, "add now"): the club's levels, age groups and labels.
+    assert.deepEqual([...AUDIT_LOG_ACTIONS], [...MEMBER_AUDIT_ACTIONS, 'pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped', 'club_form_file_opened', 'club_form_health_exported', 'privacy_policy_link_changed', 'gst_hst_registration_changed', ...TEAM_STRUCTURE_AUDIT_ACTIONS]);
+    assert.equal(auditChangeSentence('rep_level_created', { name: 'Rep' }), 'Added level Rep');
+    assert.equal(auditChangeSentence('rep_level_changed', { before: { name: 'Rep' }, after: { name: 'Premier' } }), 'Renamed level Rep → Premier');
+    assert.equal(auditChangeSentence('rep_level_changed', { before: { name: 'Rep', displayOrder: 1 }, after: { name: 'Rep', displayOrder: 3 } }), 'Moved level Rep in the order');
+    assert.equal(auditChangeSentence('rep_age_group_created', { name: 'U9', youngestAge: 8, oldestAge: 9 }), 'Added age group U9 (ages 8–9)');
+    assert.equal(
+      auditChangeSentence('rep_age_group_changed', { before: { name: 'U11', youngestAge: 10, oldestAge: 11 }, after: { name: 'U11', youngestAge: 10, oldestAge: 12 } }),
+      'Age group U11: ages 10–11 → ages 10–12',
+    );
+    assert.equal(auditChangeSentence('rep_age_groups_checked', { ageGroups: [{}, {}, {}] }), 'Checked the club’s age groups (3)');
+    assert.equal(auditChangeSentence('rep_label_renamed', { from: 'Purple', to: 'Violet' }), 'Renamed label Purple → Violet');
+    assert.equal(auditChangeSentence('rep_labels_reordered', { order: ['White', 'Purple'] }), 'Labels reordered: White, Purple');
+    assert.ok(TEAM_STRUCTURE_AUDIT_ACTIONS.every(a => isTeamStructureAuditAction(a) && teamStructureAuditTarget(a) !== ''));
+    assert.equal(teamStructureAuditTarget('rep_age_group_deleted'), 'Age groups');
+    assert.ok(!isTeamStructureAuditAction('member_invited'));
     assert.equal(auditChangeSentence('gst_hst_registration_changed', { change: 'registered' }), 'Registered for GST/HST');
     assert.equal(auditChangeSentence('gst_hst_registration_changed', { change: 'unregistered' }), 'No longer registered for GST/HST');
     assert.deepEqual([...PAY_LINK_AUDIT_ACTIONS], ['pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped']);

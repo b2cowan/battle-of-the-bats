@@ -255,10 +255,11 @@ https://claude.ai/artifact/3XT1akTWCDyxP5F8HBDDV8):
 - [x] (Stage 1 gate, 2026-12-04) Renaming or deleting a team group checked only the group's id, not its club
   (`lib/db.ts` `updateRepTeamGroup` / `deleteRepTeamGroup`). Ask w = A: fixed 2026-12-04 as a chore, both scoped to the
   club, a 404 for another club's group, guarded in `tests/unit/club-stage2-server-guard.test.ts`.
-- [ ] (Stage 1 review, 2026-12-04) The new changes to levels, age groups and labels are audited but not listed in Members ›
-  Audit log (`AUDIT_LOG_ACTIONS`, `lib/member-audit.ts`): owner call 4 on walk §623.
+- [x] (Stage 1 review, 2026-12-04) The new changes to levels, age groups and labels are audited but not listed in Members ›
+  Audit log (`AUDIT_LOG_ACTIONS`, `lib/member-audit.ts`): owner call 4 on walk §623 = add now; listed 2026-12-04 (twelve
+  actions, sentences, a "To" of Levels / Age groups / Labels). Browser look owed.
 - [ ] (Stage 1 review) Accounting's and the club schedule's lists still say "group" / "No group" (pinned by their guards):
-  Stage 3, which redraws them (owner call 5 on walk §623).
+  Stage 3, which redraws them (owner call 5 on walk §623, ruled 2026-12-04: rename WITH Stage 3, not now).
 - [ ] (Stage 1 review) One "what to show for this club team" function would replace the ten hand-made "checked ? age group :
   Division" choices (`/simplify` altitude): with Stage 3. The label rule is soft (a birth-year edit, a re-aged age group or
   two saves at once can make a pair); the dictionary says so.
