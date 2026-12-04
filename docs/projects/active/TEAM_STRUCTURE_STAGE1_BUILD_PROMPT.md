@@ -302,4 +302,4 @@ Session B (the build):
 - [x] Checks run; dev server restarted (typecheck clean; unit suite green but 4 other-session failures; `check:layout` skipped: stale fixtures)
 - [x] Walk written and in the ledger (§623, https://claude.ai/artifact/AfXMeq4ZaQCbGAALcc3twx)
 - [x] Board line and plan record updated
-- [ ] Owner's word to commit; committed
+- [x] Owner's word to commit; committed 2cf6acb96 (2026-12-04)

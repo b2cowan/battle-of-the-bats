@@ -110,7 +110,7 @@ says → `/docs` → one walk.
   - Bring the model decision (O2) and the owner calls in §7, each with a recommendation.
   - Milton's answers on how the two VPs split the work go into the drawing's feedback slot (board: owner step).
 - [ ] **Stage 1 — The structure itself.** Build prompt: [TEAM_STRUCTURE_STAGE1_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE1_BUILD_PROMPT.md).
-  **Built on dev 2026-12-04 (Session B); walk §623 published, owner walk owed; committed with this record.** Migration
+  **Built on dev 2026-12-04 (Session B); walk §623 published, owner walk owed; committed 2cf6acb96 (2026-12-04).** Migration
   596 on dev only (two tables, `rep_teams.label_id` deferred, the same-club trigger, the checked mark, the one-call
   check). One age read for every surface (`lib/team-age-group.ts`, `lib/team-age-group-server.ts`); Check your age
   groups and Levels and age groups (`components/admin/kit/club/team-structure/`); Add team starts the first season through
