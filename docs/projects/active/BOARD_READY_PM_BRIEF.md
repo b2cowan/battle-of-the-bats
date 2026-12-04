@@ -103,4 +103,7 @@ dinners start taxable, the club's books get a Club events heading, and the famil
 Meal choices and food allergies are separate questions, and allergies reach only the caterer's logged list. Why it
 matters: a banquet or hosted dinner no longer has to pretend to be a camp, and the club stops chasing e-transfers in a
 spreadsheet. Success: a club sells its banquet, sees who has paid, and closes its books with the tickets and the tax
-already split. It is built as Stage 5's fourth part, before camps. Nothing is built.
+already split. It is built as Stage 5's fourth part, before camps. **Where it stands (2026-12-04):** every part is built on
+dev behind its own switch and walked (§608, §618, §621); the policy wording, the help and the release list are ready
+(Session 5 B to D). Opening it on production waits on three things: production's clean-up job working again, our own
+record of each fee we take, and the owner's yes.

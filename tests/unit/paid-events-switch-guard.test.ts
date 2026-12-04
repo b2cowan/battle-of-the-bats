@@ -164,7 +164,16 @@ describe('every paid door asks the one question (source holds)', () => {
     // Refused, never Hold my spots instead (/legal Session 3 item 7).
     assert.match(code('lib/club-event-money-server.ts'), /if \(way\.kind === 'card' && !way\.ready\) return null;/);
   });
-  it('no paid help shows yet (Session 5 adds it, hidden by condition)', () => {
-    assert.doesNotMatch(read('lib/help-content/org.tsx'), /Hold my spots|Mark received on an event|Club events heading/);
+  it('paid help lives only in the held section (Session 5 wrote it; it shows only once paid events open)', () => {
+    const help = read('lib/help-content/org.tsx');
+    const start = help.indexOf("id: 'club-events-paid',");
+    const end = help.indexOf("id: 'club-sponsorships',", start);
+    assert.ok(start > 0 && end > start, 'the held paid-events section, and the section after it');
+    const outside = help.slice(0, start) + help.slice(end);
+    assert.doesNotMatch(outside, /Hold my spots|Mark received on an event|Club events heading|Paying pill|Refund and take off the list/,
+      'no paid door is named outside the held section');
+    assert.match(help.slice(start, end), /Hold my spots/, 'the held section describes the paid flow');
+    assert.match(read('lib/help-content/held.ts'), /\.\.\.\(paidEventsOpen\(\) \? \[\] : \['club-events-paid'\]\)/,
+      'the section is held while paid events are closed');
   });
 });

@@ -1,0 +1,112 @@
+# DRAFT — Payments Terms: the event tickets addendum
+
+| | |
+|---|---|
+| **Version** | 0.2 (an addendum to the published Payments Terms version 2026-11-28; becomes a whole new frozen text) |
+| **Status** | draft for the owner, 2026-12-04. Not reviewed by a lawyer. `PAYMENTS_TERMS_VERSION` and `EVENT_TICKETS_TERMS_VERSION` are untouched. |
+| **Effective date** | none yet: the day paid events open (owner 2026-12-04, its own version at the switch), the same date as the paid-events Privacy Policy version. |
+| **Last reviewed** | 2026-12-04 (`/legal`, against the code on `dev`) |
+| **Agreement** | Every connected club agrees again: the Payouts card's "Read and agree" asks for it, and a card-priced event is refused until the club has agreed to this version (`EVENT_TICKETS_TERMS_VERSION`). §13's deemed acceptance can't add a new kind of sale. |
+| **Notice** | **None owed.** Production count 2026-12-04: 0 Payments Terms agreements, 0 connected clubs, 0 priced events. If any club agrees to 2026-11-28 on production before this version is in force, it gets 30 days' email notice first (ruling 11). `/release` counts again on the day. |
+
+**Change log**
+- 0.2 (2026-12-04, `/legal` second pass against the code): **camps dropped** (ruling 11 named them, but the product offers no
+  camp to create; a camp, once built, is a club event, so "event ticket" covers it without a promise the product can't keep
+  today); a bank debit holds spots until it goes through or fails (no five-day cap in the product); a refund Stripe can't
+  send, or of a payment made to the club directly, is sent another way and marked refunded; the late-payment refund emails
+  the payer once Stripe accepts it and tells the owners, and a payment we can't record is refunded the same way.
+- 0.1 (2026-12-04): first draft. Part 4 ruling 11 (event tickets named; the late-payment refund we make ourselves,
+  our fee returned, ruling 13; the club-as-seller sentence already stands in §2) and the event items of `/legal`'s 4A, 4B,
+  Session 1 asks and Session 3 card reviews. Census in `BOARD_READY_STAGE5_P4_S5_POLICY_ROUND_REVIEW.md`.
+
+**How to read this.** "Replaces" changes the quoted part of the 2026-11-28 file; "Adds" is new text. Everything else stays.
+
+---
+
+## §2, first bullet (replaces "your registration, program, team fee, tournament entry or sponsorship")
+
+your registration, program, team fee, tournament entry, event ticket or sponsorship
+
+## §4, "Who pays it in the end is your choice" (replaces "for registrations, team fees and tournament entries")
+
+for registrations, team fees, tournament entries and event tickets
+
+## §4, after "This setting is not the tax on our fee." (adds one bullet)
+
+- **An event that charges GST/HST.** When the payer pays the processing fee on an event that charges GST/HST, the fee
+  carries your organization's GST/HST inside it, worked out once on the whole payment; nothing is added on top.
+
+## §4, "Neither part is refunded" (replaces "The one exception: when a bank debit fails before it clears, our fee on that payment comes back to your organization automatically.")
+
+Two exceptions: when a bank debit fails before it clears, our fee on that payment comes back to your organization
+automatically; and when we refund an event payment that arrived too late (§6), we return our fee on it.
+
+## §5 or §4, holds (adds one bullet after "How it is paid.")
+
+- **Spots held while a payer pays.** For an event, the spots are held for about half an hour while the payer is on the
+  card page, and while a bank debit clears, until it goes through or fails (the bank usually takes up to five business
+  days). If the debit fails, the spots are released.
+
+## §6, first bullet (replaces "We do not decide refunds or make them on your behalf.")
+
+We do not decide refunds or make them on your behalf, with one exception for event tickets (below).
+
+## §6, "Your refund policy" (replaces the bullet)
+
+- **Your refund policy.** Your owners write your refund policy in Settings, before online payments start, and payers can
+  read it beside the Pay button before they pay.
+
+## §6 (adds four bullets after "Refunding a sponsor" and its bullets)
+
+- **Refunding an event ticket.** Your organization decides each refund of an event payment, and makes it in FieldLogicHQ
+  (taking a sign-up off the list, cancelling the event, or saying yes to a payer's request to withdraw some or all of
+  their people) or in its own Stripe account. A refund of a card or bank payment goes back to the card or bank account
+  that paid; if Stripe can't send it there, or the payer paid your organization directly, your organization sends it
+  another way and marks it refunded. Taking a whole
+  sign-up off the list, or cancelling the event, refunds everything the payer paid, the processing fee included; for a
+  request to withdraw some of the people, you choose whether their share of the processing fee goes back. Either way,
+  neither part of the processing fee comes back to your organization (§4).
+- **If you move an event.** If your organization changes an event's day, start time or place after a payer has paid, or
+  while they are on the payment page, and the payer then asks to withdraw, your organization refunds what they paid for
+  the people withdrawn, including their share of the processing fee (from its Stripe balance for a card or bank payment).
+  FieldLogicHQ does not offer
+  a no to that request while there is money to refund.
+- **A refund made in your Stripe account for an event** is recorded on the sign-up and in your books when Stripe confirms
+  it, and we email the payer; when your organization charges GST/HST, we issue a credit note in your organization's name.
+- **A payment for spots that are no longer held.** If a card or bank payment for an event arrives after the spots it paid
+  for were released, or after the event was cancelled, we refund it in full to the card or bank account that paid, from
+  your organization's Stripe balance; we email the payer once Stripe accepts it and tell your owners in FieldLogicHQ. A
+  payment we can't record is refunded the same way. The refund includes the processing fee
+  the payer paid. We return FieldLogicHQ's part of that fee; Stripe's part is not returned and comes out of your
+  organization's balance.
+
+## §7 (adds one bullet after "If the payer's bank takes back a bank debit after it has cleared")
+
+- **An event payment taken back.** An event has no pay link, so a payment the payer's bank takes back after it cleared,
+  or a card dispute your organization loses, leaves the sign-up on your list for your organization to decide what to do.
+  We take the money out of your books once, net of anything already refunded.
+
+## §8, second bullet (replaces "when an event is cancelled, changed or not delivered")
+
+when an event is cancelled, changed, moved or not delivered
+
+## §9, second bullet (replaces "registrations, programs, team fees, tournament entries and sponsorships")
+
+registrations, programs, team fees, tournament entries, event tickets and sponsorships
+
+---
+
+## Before this can be published
+
+1. `/accounting` reads §4's GST/HST bullet and §6's late-payment refund (its review D1 is open on the fee's tax).
+2. Freeze as `lib/legal-documents/payments/<the switch's promote day>.md`; set `PAYMENTS_TERMS_VERSION` and
+   `EVENT_TICKETS_TERMS_VERSION` to that date in the same commit, and `PAYMENTS_TERMS_SUMMARY` to a short "What changed"
+   (`/legal` writes it: "Event tickets can now be paid online. Section 6 explains event refunds, including the
+   refund we make when a payment arrives too late.").
+3. `/release` counts Payments Terms agreements on production that day (0 → no notice).
+
+## For a lawyer's eye
+
+- §6 "If you move an event": a contractual duty on the club to refund on request after a change, stated by us.
+- §6 the late-payment refund: we act on the club's Stripe account without its press (the one place we do).
+- §4 the fee's GST/HST inside the payer-paid fee (the club's charge; card-network surcharge rules apply to it).

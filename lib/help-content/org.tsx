@@ -3134,14 +3134,14 @@ const orgHelp: HelpPageContent = {
       // the day Events opens (ruling 7A), so its "Shown to" words are the window's own.
       id: 'club-events',
       heading: 'Events — the club’s banquet, AGM and other events',
-      summary: 'The Events place keeps your club’s own events: a year-end banquet, an AGM, a coaches’ meeting. Add an event with its day, time and venue, choose who it’s shown to, give it a public page with a free sign-up, see who’s coming, and cancel, change or delete it from its own page.',
+      summary: 'The Events place keeps your club’s own events: a year-end banquet, an AGM, a coaches’ meeting. Add an event with its day, time and venue, choose who it’s shown to, give it a public page with sign-ups, see who’s coming, and cancel, change or delete it from its own page.',
       keywords: [
         'events', 'event', 'club events', 'add an event', 'banquet', 'year-end banquet', 'agm', 'annual general meeting', 'other',
         'coaches meeting', 'several days', 'first day', 'last day', 'all day', 'start time', 'end time', 'past midnight',
         'where', 'venue', 'add a venue', 'venue library', 'shown to', 'everyone', 'club staff', 'about it', 'past events',
         'no upcoming events', 'delete this event', 'delete an event', 'event deleted', 'event added', 'change an event', 'edit an event',
         'who can open events', 'manage member events', "coaches' meeting", 'limited to some teams', 'archived venue', 'venue archived', 'done editing',
-        'public page', 'copy link', 'event link', 'event page', 'sign-up', 'sign-ups', 'sign up', 'free sign-up', 'take sign-ups', 'take sign-ups on the event’s page', 'spots', 'sign up by', 'no limit',
+        'public page', 'copy link', 'event link', 'event page', 'sign-up', 'sign-ups', 'sign up', 'no account', 'take sign-ups', 'take sign-ups on the event’s page', 'spots', 'sign up by', 'no limit',
         'sign-up questions', 'edit questions', 'every sign-up asks', 'for each person', 'once per sign-up', 'health question', 'adult or child',
         'your sign-up', 'your sign-up link', 'change your answers', 'can’t come anymore', 'cant come anymore', 'reference',
         'who’s coming', 'whos coming', 'coming', 'spots left', 'sign-ups close', 'export', 'excel with contact details', 'contact details and health answers',
@@ -3150,7 +3150,7 @@ const orgHelp: HelpPageContent = {
         'sent to', 'couldn’t be sent', 'sign-ups removed', 'clean-up', '90 days', '30 days', 'open now', 'club home', 'club event row', 'season schedule',
         'field time', 'field time from your permit', 'also on these schedules', 'listed on', 'team schedules', 'closed place',
       ],
-      searchText: 'events place programs sidebar after house league more sheet phone add an event name kind banquet agm other day several days first day last day one time for every day time all day start time end time optional the end needs to be after the start an evening past midnight leave the end blank where from your venue library add a venue opens the venue library add venue window shown to everyone on your public site and your calendar club staff on your calendar and the staff schedules of teams you list it on not your public site about it no child’s name or health details add event event added the event’s page when where shown to pencil saves as you go every field can change the kind too delete this event keep it delete the event event deleted its sign-ups go with it no email is sent coming up by month past events shelf the day after its last day no upcoming events who can open events owner admins league admin registrar manage member league plus club plan limited to some teams names contact emails and answers of the people signed up health answers only with registrations public page anyone with the link can open it even before your site lists it copy link the address is the club, events, the name and the year a club staff event has no public page none no account free sign-up take sign-ups on the event’s page spots counts people leave blank for no limit sign up by closes when the event starts an all-day event takes sign-ups through its first day edit questions every sign-up asks each person’s first and last name adult or child a contact name and email for each person once per sign-up health question limited to people who also open registrations the sign-up email carries only your sign-up link first names only change your answers can’t come anymore an all-day event through the end of its first day a timed event until it starts reference who’s coming coming spots left sign-ups close table export excel csv pdf without contact details excel with contact details excel with contact details and health answers only for someone who also opens registrations a sign-up’s window send the link again take off the list no email is sent the link says you took it off the list taken off names stay until the sign-ups are removed answers deleted now view pill find a sign-up search status what happened who signed up said they can’t come everyone this event is full sign-ups closed cancel this event cancel the event nobody is emailed each sign-up still coming gets one email put it back emails again sent to 84 2 couldn’t be sent nobody is emailed once the event has passed deleting removes the sign-ups sign-ups are removed 90 days after the last day 30 days after a cancel export them before then the link stops working 30 days after the event open now row on the club home sign up by a club event row on a house league season’s public schedule field time from your permit also on these schedules rep teams house league seasons divisions listed on a closed place the event stays as it is until you change it league plus club club large plan',
+      searchText: 'events place programs sidebar after house league more sheet phone add an event name kind banquet agm other day several days first day last day one time for every day time all day start time end time optional the end needs to be after the start an evening past midnight leave the end blank where from your venue library add a venue opens the venue library add venue window shown to everyone on your public site and your calendar club staff on your calendar and the staff schedules of teams you list it on not your public site about it no child’s name or health details add event event added the event’s page when where shown to pencil saves as you go every field can change the kind too delete this event keep it delete the event event deleted its sign-ups go with it no email is sent coming up by month past events shelf the day after its last day no upcoming events who can open events owner admins league admin registrar manage member league plus club plan limited to some teams names contact emails and answers of the people signed up health answers only with registrations public page anyone with the link can open it even before your site lists it copy link the address is the club, events, the name and the year a club staff event has no public page none no account sign-up take sign-ups on the event’s page spots counts people leave blank for no limit sign up by closes when the event starts an all-day event takes sign-ups through its first day edit questions every sign-up asks each person’s first and last name adult or child a contact name and email for each person once per sign-up health question limited to people who also open registrations the sign-up email carries only your sign-up link first names only change your answers can’t come anymore an all-day event through the end of its first day a timed event until it starts reference who’s coming coming spots left sign-ups close table export excel csv pdf without contact details excel with contact details excel with contact details and health answers only for someone who also opens registrations a sign-up’s window send the link again take off the list no email is sent the link says you took it off the list taken off names stay until the sign-ups are removed answers deleted now view pill find a sign-up search status what happened who signed up said they can’t come everyone this event is full sign-ups closed cancel this event cancel the event nobody is emailed each sign-up still coming gets one email put it back emails again sent to 84 2 couldn’t be sent nobody is emailed once the event has passed deleting removes the sign-ups sign-ups are removed 90 days after the last day 30 days after a cancel export them before then the link stops working 30 days after the event open now row on the club home sign up by a club event row on a house league season’s public schedule field time from your permit also on these schedules rep teams house league seasons divisions listed on a closed place the event stays as it is until you change it league plus club club large plan',
       content: (
         <p><strong>Events</strong> keeps your club&rsquo;s own events: a year-end banquet, an AGM, a coaches&rsquo; meeting. It sits in <strong>Programs</strong> in the sidebar, after <strong>House league</strong> (after <strong>Rep teams</strong> if you don&rsquo;t run house league yet), and on a phone it is a row in the <strong>More</strong> sheet. Coming events are listed by month, soonest first, with how many are coming up beside <strong>Add an event</strong>. An event moves to <strong>Past events</strong> the day after its last day. That shelf is folded to start; open it for past months, newest first.</p>
       ),
@@ -3219,7 +3219,7 @@ const orgHelp: HelpPageContent = {
           title: 'Taking sign-ups',
           content: (
             <>
-              <p>Sign-ups are free, and nobody needs an account. For an <strong>Everyone</strong> event, tick <strong>Take sign-ups on the event&rsquo;s page</strong> in the window; the event&rsquo;s card then has a <strong>Sign-up</strong> half: <strong>Taking</strong>, <strong>Spots</strong> and <strong>Questions</strong>, with <strong>Edit</strong> beside your questions.</p>
+              <p>Nobody needs an account to sign up. For an <strong>Everyone</strong> event, tick <strong>Take sign-ups on the event&rsquo;s page</strong> in the window; the event&rsquo;s card then has a <strong>Sign-up</strong> half: <strong>Taking</strong>, <strong>Spots</strong> and <strong>Questions</strong>, with <strong>Edit</strong> beside your questions.</p>
               <ul>
                 <li><strong>Spots</strong>: how many people the event takes. Leave it blank for no limit. It counts people, not sign-ups. When it is full, the page says <em>This event is full.</em></li>
                 <li><strong>Sign up by</strong>: the last day. Leave it blank to close when the event starts; an all-day event takes sign-ups through its first day. After that the page says <em>Sign-ups closed</em> with the day.</li>
@@ -3270,9 +3270,16 @@ const orgHelp: HelpPageContent = {
       // HELD with paid events (lib/help-content/held.ts, `paidEventsOpen()`): the section, its menu entry, its search hits and the "?" drawer
       // all go together while paid events are closed. Board Ready Stage 5 Part 4 Session 4B.
       id: 'club-events-paid',
-      heading: 'Paid events — withdrawals, moving an event and the receipt',
-      summary: 'What a family can do after it has paid for an event (ask to withdraw, get one receipt with every credit note, have its link sent again) and what you do about it: answer a request, move the event, and what each family is told.',
+      heading: 'Paid events — prices, payment and refunds',
+      summary: 'Charge for an event: put a price on it, take payment by card or bank at sign-up or hold spots until you receive the money, see who is paying now, refund a sign-up or cancel the event, and what a family can do afterwards (ask to withdraw, get one receipt with every credit note, have its link sent again), including moving a paid event.',
       keywords: [
+        'price', 'put a price on an event', 'adult price', 'child price', 'one price', 'adult and child', 'free event', 'gst/hst', 'taxable', 'exempt',
+        'how families pay', 'hold spots for', 'hold my spots', 'held', 'held unpaid', 'held, unpaid', 'mark received', 'undo mark received',
+        'spots released', 'hold ran out', 'payouts', 'payouts card', 'card', 'bank debit', 'clearing', 'pay by card', 'pay at sign-up',
+        'who pays the processing fee', 'paying', 'paying now', 'on the card page', 'full for now', 'refund and take off the list',
+        'refund everyone', 'stripe dashboard refund', 'refund made in stripe', 'late payment', 'late payment refunded', 'cancel a paid event',
+        'cancel and refund', 'still to refund', 'locked window', 'cancelled event locked', 'payments terms', 'payments terms for event tickets',
+        'read and agree', 'refund policy for events', 'club events refund words', 'sign-ups aren’t open yet', 'payment taken back',
         'paid event', 'paid events', 'ask to withdraw', 'withdraw', 'withdrawal', 'withdrawing', 'answer the request', 'say no', 'asked to withdraw',
         'part refund', 'refund one person', 'processing fee', 'fee share', 'share of the processing fee', 'stripe balance',
         'credit note', 'credit notes', 'receipt', 'receipt for event tickets', 'receipt version', 'reissued receipt', 'email the receipt',
@@ -3281,13 +3288,162 @@ const orgHelp: HelpPageContent = {
         'email me my link', 'lost my link', 'lost link', 'send my link again', 'link no longer works', 'this sign-up has ended',
         'needs attention', 'reminder', 'seven days', 'refund by hand', 'mark refunded', 'refund policy',
       ],
-      searchText: 'paid event family ask to withdraw one person or everyone no box to write in the club decides under its refund policy and emails its answer people stay on the list until then you can ask until the event starts needs attention asked to withdraw who’s coming payment column answer the request ticket price tick also refund their share of the processing fee what it costs you stripe and fieldlogichq don’t return that fee say no close refund and take off the list a yes sends the money back the way it came card bank by hand mark refunded their answers are deleted at once the receipt is reissued a no the person can’t ask again everyone request fee returned in full refunded view credit note taxable move this event beside cancel this event the event window shows the day start time and venue as plain values end time still changes with no email each sign-up gets one email paid clearing taken back held after a move the club refunds no say no a request open when you move becomes this kind reminder after seven days venue library will not rename a venue that holds a paid event receipt for event tickets one document counts not names version credit notes printed under it email me my link already signed up the same answer for every address the link stops working 30 days after the event',
+      searchText: 'paid event family ask to withdraw one person or everyone no box to write in the club decides under its refund policy and emails its answer people stay on the list until then you can ask until the event starts needs attention asked to withdraw who’s coming payment column answer the request ticket price tick also refund their share of the processing fee what it costs you stripe and fieldlogichq don’t return that fee say no close refund and take off the list a yes sends the money back the way it came card bank by hand mark refunded their answers are deleted at once the receipt is reissued a no the person can’t ask again everyone request fee returned in full refunded view credit note taxable move this event beside cancel this event the event window shows the day start time and venue as plain values end time still changes with no email each sign-up gets one email paid clearing taken back held after a move the club refunds no say no a request open when you move becomes this kind reminder after seven days venue library will not rename a venue that holds a paid event receipt for event tickets one document counts not names version credit notes printed under it email me my link already signed up the same answer for every address the link stops working 30 days after the event put a price on an event price free one price each person adult and child adult price child price a child can be $0.00 tax included gst/hst taxable exempt registered for gst/hst billing address province mailing address on your public site how families pay hold spots for days sign up by refund policy club events refund words change in settings write your club policy save the policy paid sign-ups open once held spots hold my spots spots held until held, unpaid paid mark received date received e-transfer cash cheque other reference undo mark received undo it keep it spots released a hold that ran out the family is emailed released view payouts card families pay the processing fee your club pays the processing fee sign up and pay by card bank debit clearing up to 5 business days half an hour card page signed up and paid payment cleared payments terms for event tickets read and agree payments terms row not open yet a payment that arrives late refunded in full stripe’s own fee a late payment was refunded paying paying now paying pill on the card or bank page full for now spots left held unpaid exports cancel count refund and take off the list refund everyone and take off the list take everyone off the list refund by hand mark refunded date refunded how credit note refund made in stripe stripe dashboard added to your books refund on its way payment taken back cancel and refund cancel the event still to refund keep it locked window day start time and venue can’t change cancelled and refunded or taken off a sign-up page left open the club moved this event while you were signing up paying now a hold shortened to the new close now held until when sign-ups close',
       content: (
         <p>
-          These are the parts of a <strong>paid event</strong> that start after a family has signed up. A family can ask to withdraw, the club answers, and each family gets one receipt with every credit note under it. You can also move a paid event to a new day, time or venue, and every family is told. A family that lost its link can have it sent again.
+          A <strong>paid event</strong> charges for its sign-ups. This part covers putting a price on an event, how families pay (by card or bank at sign-up, or directly to your club), who is paying now, and refunding a sign-up or cancelling the event. It also covers what comes after: a family can ask to withdraw and the club answers, each family gets one receipt with every credit note under it, and you can move a paid event to a new day, time or venue. A family that lost its link can have it sent again.
         </p>
       ),
       subtopics: [
+        {
+          id: 'club-events-paid-t-price',
+          title: 'Putting a price on an event',
+          content: (
+            <>
+              <p>An <strong>Everyone</strong> event that takes sign-ups can charge for them. In the event&rsquo;s window, under <strong>Sign-up</strong> and after <strong>Spots</strong> and <strong>Sign up by</strong>, choose a <strong>Price</strong>: <strong>Free</strong>, <strong>One price</strong> or <strong>Adult and Child</strong>.</p>
+              <HelpDefs>
+                <HelpDef term="One price"><strong>Each person</strong> pays the same, tax included. Prices run from $0.00 to $10,000.00.</HelpDef>
+                <HelpDef term="Adult and Child">Two boxes, <strong>Adult</strong> and <strong>Child</strong>. What a family pays is tax included, and a child can be $0.00.</HelpDef>
+                <HelpDef term="GST/HST">Shown only when your club is registered for GST/HST (the <strong>GST/HST</strong> card in Settings). Choose <strong>Taxable</strong> or <strong>Exempt</strong>; Taxable is the default, and it says how much tax is inside each price. Dinners and event tickets are usually charged tax, even by a non-profit club, so choose Exempt only if your accountant says this one is not. The rate comes from the province on your club&rsquo;s billing address.</HelpDef>
+                <HelpDef term="How families pay">For a club that is paid directly, a box where you say how, such as an e-transfer address (up to 300 characters), and <strong>Hold spots for</strong> a number of days, 7 to start (see <a href="#club-events-paid-t-direct">When families pay the club directly</a>). For a club with payouts connected, the window instead says that families pay by card (or by card or bank debit, once Stripe has approved bank debit for you) when they sign up, and whether families or your club pay the processing fee (see <a href="#club-events-paid-t-online">Paying at sign-up by card or bank</a>).</HelpDef>
+              </HelpDefs>
+              <p>Families read your refund policy before they pay, and a priced event needs a few things in place before it takes sign-ups (see <a href="#club-events-paid-t-ready">Before a priced event takes sign-ups</a>).</p>
+              <HelpNote variant="info" title="Changing a price later">A new price is for new sign-ups. The window says how many sign-ups <em>keep the price and tax they signed up with</em>. Once people have signed up at a price, the event can&rsquo;t go back to <strong>Free</strong>.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-ready',
+          title: 'Before a priced event takes sign-ups',
+          content: (
+            <>
+              <p>A priced event takes sign-ups only once everything it needs is in place. The event&rsquo;s window says what is missing at its foot, in the words <em>Paid sign-ups open once</em>:</p>
+              <ul>
+                <li>the club owner has written the refund policy;</li>
+                <li>you have filled in <strong>How families pay</strong>, for a club that is paid directly;</li>
+                <li>your club&rsquo;s billing address has a province, when the event is Taxable and your club is registered;</li>
+                <li>your public site has a mailing address, because the family&rsquo;s copy names the seller&rsquo;s address;</li>
+                <li>for a club with payouts connected, the Payments Terms for event tickets are agreed and card payments are on (see <em>Payments Terms for event tickets</em>, below).</li>
+              </ul>
+              <HelpDefs>
+                <HelpDef term="Refund policy">The window shows the words families will read before they pay. They are your club policy unless the owner wrote different words for <strong>Club events</strong>. The owner changes them in Settings, under <strong>Refund policy</strong> (the window has <strong>Change in Settings</strong>); until a policy exists, the owner can write it in the window and press <strong>Save the policy</strong>, and anyone else reads that the club owner writes it first. Families also read a fixed line: <em>If [club] cancels or moves this event, it refunds what you paid.</em> Don&rsquo;t write anything that says otherwise.</HelpDef>
+                <HelpDef term="Payments Terms for event tickets">Before a priced event takes sign-ups, the club owner has to agree to the Payments Terms that name event tickets. On the Payouts card, <strong>Payments terms</strong> has <strong>Read and agree</strong>. Until then the event&rsquo;s window says <em>Paid sign-ups open once you agree to the Payments Terms for event tickets on the Payouts card</em> (anyone else reads that the club owner agrees), and families read <em>Sign-ups for this event aren&rsquo;t open yet.</em> The same happens while Stripe has paused card payments, until the Payouts card takes payments again.</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-direct',
+          title: 'When families pay the club directly',
+          content: (
+            <>
+              <p>A club without payouts connected is paid outside FieldLogicHQ. A family holds its spots, pays you the way you said, and you mark the payment received.</p>
+              <ol>
+                <li>The family fills in the sign-up and, on <strong>Check your sign-up</strong>, presses <strong>Hold my spots</strong>. Its spots are held for the number of days you set in <strong>Hold spots for</strong>, and never past <strong>Sign up by</strong>.</li>
+                <li>The page then says <em>Your spots are held</em> with the day, what is owed and your <strong>How families pay</strong> words. The family gets an email, <em>Spots held</em>, with the same, its reference and its <strong>Your sign-up</strong> link.</li>
+                <li>When the money reaches you, open the sign-up in <strong>Who&rsquo;s coming</strong> and press <strong>Mark received</strong>. Choose the <strong>Date received</strong> (not in the future) and <strong>How</strong>: E-transfer, Cash, Cheque or Other. <strong>Reference</strong> is optional, and not for a person&rsquo;s name. The amount is the whole of the sign-up; part payments can&rsquo;t be recorded.</li>
+                <li>The sign-up&rsquo;s <strong>Payment</strong> reads <strong>Paid</strong>.</li>
+              </ol>
+              <HelpDefs>
+                <HelpDef term="Held, unpaid">The figure above the list, beside <strong>Paid</strong>. It adds up what held sign-ups owe you, and a bank debit that is still clearing counts in it too. A held sign-up&rsquo;s <strong>Payment</strong> reads <strong>Held until</strong> its day.</HelpDef>
+                <HelpDef term="Undo Mark received">In the sign-up&rsquo;s window, for a payment you marked by hand and no refund has begun on. It asks <strong>Undo Mark received?</strong>; choose <strong>Undo it</strong>, or <strong>Keep it</strong>. The book entries are voided but stay visible, and the sign-up is held again until its day. If that day has already passed, its spots are released and the family is emailed.</HelpDef>
+                <HelpDef term="A hold that runs out">If you haven&rsquo;t marked the payment received by then, the spots go back, the sign-up moves to <strong>Released</strong> and the family gets one email, <em>Spots released</em>, within hours. If the family pays later, <strong>Mark received</strong> puts the sign-up back on the list while spots remain; if too few remain, the window says how many and you can add spots or refund the family yourself.</HelpDef>
+                <HelpDef term="If you move the event">A move never lets a hold run past the event&rsquo;s new close. That family&rsquo;s move email says the day its spots are now held until (see <a href="#club-events-paid-t-move">Moving a paid event</a>).</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-online',
+          title: 'Paying at sign-up by card or bank',
+          content: (
+            <>
+              <p>A club with payouts connected on the <strong>Payouts</strong> card in Settings (see <a href="#settings-t-payouts">Payouts: let teams pay online</a>) takes payment on the event&rsquo;s own sign-up page, so there is nothing to mark received. Families don&rsquo;t see <strong>Hold my spots</strong>; each pays by card, or by bank debit when Stripe has approved your account for it, in Canadian dollars.</p>
+              <HelpDefs>
+                <HelpDef term="The processing fee">Your setting on the Payouts card decides who pays it, and the event&rsquo;s window says which: <em>Families pay the processing fee</em> or <em>Your club pays the processing fee</em>. When families pay, each button&rsquo;s total includes it (<em>Includes a processing fee</em>) and tax is worked inside the fee on a taxable sign-up. When your club pays, the family pays the ticket price and the fee comes out of the payment.</HelpDef>
+                <HelpDef term="By card">The button reads <strong>Sign up and pay</strong> with the total, by card. Stripe&rsquo;s page opens and the family&rsquo;s spots are held for about half an hour while it pays. A family that leaves without paying is charged nothing, and the spots are free again.</HelpDef>
+                <HelpDef term="By bank debit">Its own button and its own total. The family approves the debit by signing in to its bank, which clears in up to 5 business days, and its spots are held while it clears. The sign-up&rsquo;s <strong>Payment</strong> reads <strong>Clearing</strong>, and the family is emailed when it clears. If the debit doesn&rsquo;t go through, the spots go back and the family is told.</HelpDef>
+                <HelpDef term="What the family gets">The page says <em>You&rsquo;re signed up</em> and an email, <em>Signed up and paid</em> (or <em>Signed up, payment clearing</em> for a bank debit, then <em>Payment cleared</em>), is its copy, with its <strong>Your sign-up</strong> link. The receipt is one document (see <a href="#club-events-paid-t-receipt">The receipt and credit notes</a>).</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-late',
+          title: 'A payment that arrives late',
+          content: (
+            <>
+              <p>A family can pay by card or bank after its spots were released, or after you cancelled the event. No sign-up is made.</p>
+              <ul>
+                <li>The whole payment, the processing fee included, is refunded to the family automatically, and the family is emailed once Stripe accepts the refund.</li>
+                <li>The owner is told in a notice, <em>A late payment for [the event] was refunded</em> (or <em>A payment for cancelled [the event] was refunded</em>).</li>
+                <li>Stripe&rsquo;s own fee on the payment isn&rsquo;t returned, and comes out of your Stripe balance.</li>
+                <li>If Stripe refuses the refund, the notice reads <em>Refund a late payment for [the event]</em> and asks you to refund it in full from your Stripe dashboard.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-paying',
+          title: 'A family that is paying right now',
+          content: (
+            <>
+              <p>While a family is on the card or bank page, <strong>Who&rsquo;s coming</strong> shows it as a row in <strong>Coming</strong> with a quiet <strong>Paying</strong> pill.</p>
+              <HelpDefs>
+                <HelpDef term="What the row shows">The contact&rsquo;s name with the first names under it, <strong>People</strong> and <strong>Amount</strong>. <strong>Payment</strong> reads <strong>Paying</strong>. <strong>How</strong> and <strong>Signed up</strong> show a dash, your questions&rsquo; answers are blank, and no window opens. On a phone the row reads <em>2 people, paying now</em>.</HelpDef>
+                <HelpDef term="What it counts in">It takes its spots, so <strong>Spots left</strong> counts it. It owes you nothing yet, so <strong>Held, unpaid</strong> doesn&rsquo;t. The files you export (Excel, CSV and PDF) leave it out, and so does the cancel window&rsquo;s count of who is emailed and refunded.</HelpDef>
+                <HelpDef term="How it ends">It turns <strong>Paid</strong> when a card payment goes through, or <strong>Clearing</strong> for a bank debit, and it disappears if the family leaves or doesn&rsquo;t finish.</HelpDef>
+                <HelpDef term="When only paying families fill the event">The public page says <em>Full for now. A spot opens if a family doesn&rsquo;t finish paying.</em> and not that it is sold out.</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-refund',
+          title: 'Refunding a sign-up',
+          content: (
+            <>
+              <p>To give a family its money back and take its sign-up off the list, open the sign-up in <strong>Who&rsquo;s coming</strong>. The door depends on how it paid.</p>
+              <HelpDefs>
+                <HelpDef term="Refund and take off the list">For a card or bank payment that stands. The window asks <em>Refund [name]&rsquo;s $X and take the sign-up off the list?</em> and says what goes back and where. The whole payment goes back the way it came, the processing fee a family paid included, and the family gets one email saying so (with a credit note when the event charges GST/HST). With two or more people coming, the door reads <strong>Refund everyone and take off the list</strong>. A bank debit that is still clearing can be refunded once it clears. A bank refund takes about 3 business days.</HelpDef>
+                <HelpDef term="Refund by hand">For a payment made to the club directly, the door reads <strong>Take off the list</strong> (<strong>Take everyone off the list</strong> for two or more). The sign-up comes off, the family is emailed that your club will return the money, and the amount goes on the <strong>Refund by hand</strong> card above <strong>Who&rsquo;s coming</strong>. The same card lists a card or bank refund Stripe couldn&rsquo;t send, with the reason, and refunds Stripe is still finishing, which say <strong>Refund on its way</strong>.</HelpDef>
+                <HelpDef term="Mark refunded">Once you have sent the money, open its row, choose the <strong>Date refunded</strong> and <strong>How</strong>, and press <strong>Mark refunded</strong>. On a taxable sign-up the family is emailed its credit note; otherwise it isn&rsquo;t emailed. It can&rsquo;t be taken back, so press it only after you have sent the money.</HelpDef>
+              </HelpDefs>
+              <HelpNote variant="info" title="Refunds come out of your Stripe balance">Stripe&rsquo;s fee and FieldLogicHQ&rsquo;s fee on a payment aren&rsquo;t returned to you. Make sure your Stripe balance can cover a refund, even after the money has been paid out to your bank account.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-stripe',
+          title: 'A refund made in Stripe, or a payment taken back',
+          content: (
+            <>
+              <p>Two things can change a paid sign-up without you pressing anything in <strong>Who&rsquo;s coming</strong>: a refund you make in your own Stripe dashboard, and a payment the bank or card company takes back.</p>
+              <HelpDefs>
+                <HelpDef term="A refund made in your Stripe dashboard">It is picked up and added to your books under <strong>Club events</strong>, with a credit note when the event is taxable, and the family is emailed. A refund of the whole payment ends the sign-up and its spots go back; a part refund leaves it on the list. The owner is told <em>A refund made in Stripe was added</em>. A refund that can&rsquo;t be matched to a payment is reported instead, and nothing in your books changes.</HelpDef>
+                <HelpDef term="A payment taken back">When a bank or card company takes a payment back, the sign-up stays on the list, no longer marked paid. Press <strong>Take off the list</strong>, or leave it and press <strong>Mark received</strong> if the family pays you another way.</HelpDef>
+              </HelpDefs>
+            </>
+          ),
+        },
+        {
+          id: 'club-events-paid-t-cancel',
+          title: 'Cancelling a paid event',
+          content: (
+            <>
+              <p>Cancelling a paid event refunds everyone still on it. <strong>Cancel this event</strong> asks <strong>Cancel &ldquo;the event&rsquo;s name&rdquo; and refund what was paid?</strong> and shows one row for each way people paid.</p>
+              <HelpDefs>
+                <HelpDef term="Paid by card or bank">Refunded the way they paid, the processing fee included for a family that paid it.</HelpDef>
+                <HelpDef term="Paid you directly">You send it back. It goes on your <strong>Refund by hand</strong> list.</HelpDef>
+                <HelpDef term="Held">Ended, nothing to refund.</HelpDef>
+                <HelpDef term="Still clearing">Refunded when each clears.</HelpDef>
+              </HelpDefs>
+              <p>The window also says each sign-up gets one email that it&rsquo;s cancelled and what comes back, and what the refunds cost you. If the event&rsquo;s day has passed it says that cancelling refunds every payment, even for people who came. Press <strong>Cancel and refund</strong> with the total (<strong>Cancel the event</strong> when nothing is to be refunded), or <strong>Keep it</strong>. A window then says what each payment did and how many families were emailed. A family still paying is not part of the count.</p>
+              <p>On the cancelled event, the list&rsquo;s <strong>Still to refund</strong> view is your to-do, and each row&rsquo;s window has <strong>Mark refunded</strong>.</p>
+              <HelpNote variant="info" title="A locked window">A cancelled event that still has paid or held sign-ups can&rsquo;t change its day, start time or venue, and the window says so: <em>They can change again once it is refunded or taken off.</em> It offers no <strong>Move this event</strong>.</HelpNote>
+            </>
+          ),
+        },
         {
           id: 'club-events-paid-t-withdraw',
           title: 'When a family asks to withdraw',
@@ -3314,6 +3470,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="Say no">Closes the request for the people it named. The family gets one email with your refund policy, and those people can&rsquo;t ask again.</HelpDef>
                 <HelpDef term="Everyone">A request that names everyone has no fee tick: the fee comes back in full, and the sign-up ends the way <strong>Refund and take off the list</strong> does. It appears under <strong>Refunded</strong> with its names kept until the clean-up.</HelpDef>
               </HelpDefs>
+              <p>A yes waits while an earlier refund of the same sign-up is still on its way: the window says <em>A refund is already on its way for this sign-up. Answer once it&rsquo;s done.</em> If the payment was taken back, or the sign-up came off the list, after the family asked, there is nothing to refund and the only answer is <strong>Say no</strong>, which closes the request.</p>
               <HelpNote variant="info" title="A credit note for every refund on a taxable event">If your club charges GST/HST on the event, each refund gets its own credit note, including a refund of the fee alone, and the family is emailed it. The refunded person is listed under <strong>People</strong> as <strong>Withdrawn</strong> with the day and the amount, and a search for their name finds the sign-up.</HelpNote>
             </>
           ),
@@ -3333,6 +3490,9 @@ const orgHelp: HelpPageContent = {
               <ul>
                 <li><strong>The end time</strong> still changes in the event window with no email. Your sign-up tells a family who signed up before that it changed.</li>
                 <li><strong>After a move</strong>, anyone who paid can ask to withdraw until the event starts, and you refund what they paid, including the processing fee. You can&rsquo;t say no. A request already open when you moved becomes this kind.</li>
+                <li><strong>A sign-up page left open</strong> when you move the event shows the new details and asks again before it holds or charges anything.</li>
+                <li><strong>A family already on Stripe&rsquo;s page</strong> isn&rsquo;t emailed by the move, but if it pays it is treated like one that had paid: it can ask to withdraw, you can&rsquo;t say no, and its fee share comes back. Its copy email says what changed. The Move window says how many are paying now.</li>
+                <li><strong>A hold</strong> from a family that pays you directly is shortened to the event&rsquo;s new close when you move the event earlier, and that family&rsquo;s email says so. Moving later changes nothing.</li>
                 <li>A request nobody has answered for seven days puts one reminder in <strong>Needs attention</strong>.</li>
                 <li>The <strong>Venue library</strong> won&rsquo;t rename a venue, or change its address, while a paid event is held there. It names the event and points you to <strong>Move this event</strong>.</li>
               </ul>

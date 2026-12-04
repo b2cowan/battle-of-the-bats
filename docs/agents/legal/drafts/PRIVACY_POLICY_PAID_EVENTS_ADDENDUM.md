@@ -1,0 +1,110 @@
+# DRAFT — Privacy Policy: the paid club events addendum
+
+| | |
+|---|---|
+| **Version** | 0.2 (an addendum to the frozen Privacy Policy version 2026-12-02; becomes a whole new frozen text) |
+| **Status** | draft for the owner, 2026-12-04. Not reviewed by a lawyer. The live Privacy page and every version constant are untouched. |
+| **Effective date** | none yet. Owner ruling 2026-12-04: its **own version, dated the day paid events open** (the switch's release), never folded into 2026-12-02, which ships unchanged with the next release. |
+| **Last reviewed** | 2026-12-04 (`/legal` second pass: every sentence checked against the code on `dev`, `BOARD_READY_STAGE5_P4_S5_POLICY_ROUND_REVIEW.md` § Second pass) |
+| **Seller** | the owner, trading as FieldLogicHQ, Ontario (`docs/agents/accounting/ACCOUNTING_FACTS.md`) |
+
+**Change log**
+- 0.2 (2026-12-04, `/legal` second pass): the email list is the code's (the automatic emails from Stripe and the clean-up are
+  their own sentence; held, released and taken-off emails added; the payer-naming emails say so); no "reason the club gave"
+  (a refund's reason is a fixed kind, never typed); the bank account's last four digits and the reference staff type on
+  Mark received; owners alone get the Needs attention notices; Stripe receives the sign-up's private link as its return
+  address; the unpaid payment page sentence says the email address it was opened with stays; §11 says what a club can
+  really do on a request (no tool deletes a paid sign-up's names early).
+- 0.1 (2026-12-04): first draft. Board Ready Stage 5 Part 4 Session 5 §B, and the owner's 2026-12-04 calls: a family on the
+  payment page is a Paying row with its names (keep the names, say so here), and no notice email.
+
+**How to read this.** Each block is the text to put in the 2026-12-02 Privacy Policy to make the new version. "Replaces" means
+the quoted part of the 2026-12-02 file is changed; "Adds" is new text. Everything not listed stays word for word.
+
+---
+
+## §5 "What a club may keep", the bullet "About a club's events" (adds two sentences at its end)
+
+When an event has a price, a sign-up also holds how many adults and children were paid for and at what price, and its
+payment: the amount and its tax, how and when it was paid (for a card or bank payment, the last four digits of the card or
+account and a card's brand), any reference the club's staff typed when they marked a payment received, each refund and how
+it was made, the receipt with each later version of it, and any credit note. A family's request to withdraw records which
+people it named and when, and the club's answer; the club also keeps the name of each staff member who marked a payment
+received, answered a request, refunded a sign-up or moved the event.
+
+## §5, the paragraph "Event sign-ups" (replaces its last sentence, from "We email the contact again only when" to its end)
+
+We email the contact again when someone presses a button about their own sign-up: the club's **Send the link again**
+(the same link); the club **cancelling or moving the event, putting it back, taking the sign-up off the list, or
+answering a request to withdraw** (one email each time, naming no one coming, with no message typed by the club); or the
+contact's own **Email me my link** (the link to each sign-up under the address typed, sent only to that address, or a
+note that the links have stopped; the same answer shows on screen whether or not that address has a sign-up).
+
+## §5, after the paragraph "Event sign-ups" (adds one paragraph)
+
+**Paid event sign-ups.** When an event has a price, the contact also gets the emails about the payment. Some follow a
+press by the club: spots held for paying the club directly, **Mark refunded** (with its credit note) and **Email the
+receipt**. The others are sent when Stripe or our clean-up tells us something happened: a copy of what was paid, a bank
+debit clearing, going through, failing or being taken back after it cleared, held spots released because they were not
+paid for, each refund (including one the club makes in its own Stripe account, and the one we make for a payment that
+arrived too late) and a refund that did not reach the card, each with a credit note when the club charges GST/HST, and, if
+the club moves the event, what changed and how to withdraw. These emails can name the person who paid, never anyone else
+coming, and hold none of the answers; they can carry the club's own refund policy and payment instructions. The last four
+digits of the card or bank account appear only in the copy of what was paid. The private link also opens the sign-up's
+receipt, which names the person who paid and shows the counts, amounts and tax. While a family is on the payment page,
+the club's staff who open Events see that sign-up in the list, marked as paying, with the names typed and the amount,
+but not its answers or email address. A family's request to withdraw shows on that list, and the club's owners are told
+in their Needs attention, naming only the contact (once more after seven days, for a request nobody answered after the
+club moved the event).
+
+## §6, the paragraph "When a club takes payments online" (adds two sentences at its end)
+
+For a paid club event, we send Stripe the event's name, the number of adults and children, the contact's email address,
+and the sign-up's private link as the address to return to; we send no one's name. The payer types their own name and card
+or bank details on Stripe's page, and Stripe keeps its own record of it.
+
+## §9, the bullet "Event sign-ups" (adds four sentences before "A copy the club downloaded is its own.")
+
+When a sign-up was paid for, the name and email address of the person who paid, how many spots were paid for and their
+prices, and the payment (the amount, how and when it was paid, each refund, the receipt and its versions, and any credit
+note) stay with the club's payment records for as long as the organization exists, with the names of the staff members
+who marked, answered, refunded or moved it; the names of the people coming and their answers are deleted on the same
+days as for any other sign-up. When the club agrees to a request to withdraw some of the people on a sign-up, their
+answers are deleted at once and their names stay until the sign-up's own date; the request itself keeps only how many.
+An event with any spots held or paid for can't be deleted; the club cancels it instead.
+
+## §9 (adds one bullet after "Event sign-ups")
+
+- **Unpaid payment pages.** If you leave a club's payment page, or its time runs out, we delete the names and answers you
+  typed, usually within the hour and always within about a day and a half, and we send nothing to someone who did not
+  finish. The email address the page was opened with stays in our record of that payment attempt, with the club's
+  payment records. Stripe's own record of the page is Stripe's.
+
+## §11 (adds one sentence after "For information **a club** holds about you or your child, see §5 — contact the club first.")
+
+If you paid a club for an event and ask it to delete your information, the club can take your sign-up off its list,
+which deletes the answers at once; the names go on the sign-up's date (§9), and the club's payment record (your name and
+email address, how many spots and their prices, the amounts, the date and the reference) stays with its accounts.
+
+---
+
+## Before this can be published
+
+1. **The unpaid-page promise (§9) needs a clean production run first** (`/legal` Session 3 card review MUST 6). On
+   2026-12-04 production's six-hourly clean-up job reported "retention failed" on every one of its 48 runs since
+   2026-11-23 (counts only). Its audit row keeps only the first error, so a held-spot release failure would be hidden behind
+   it. Fix the retention step (route to `/debug`), then count one run whose error is null, before freezing.
+2. **Owner call carried from Session 3 (card review item 12, SHOULD 5):** the email address an unpaid payment page was
+   opened with stays with the payment record. This draft says so. If a clean-up of that address is built before the
+   switch, the §9 bullet's third sentence becomes "…is deleted 90 days later."
+3. Re-read against the code at the switch commit (`/legal` third pass), since paid events keep changing on `dev`.
+4. Freeze with the Data Terms and Terms addenda as one dated version (the switch's promote day), registered in
+   `lib/legal-documents.ts`; `oldestAccepted` stays 2026-11-22 (minor under §13); no notice email (owner 2026-12-04).
+
+## For a lawyer's eye
+
+- §9 "stay … for as long as the organization exists": a payer's name and email kept indefinitely by the club; tax-record
+  retention supports six years, the open-ended period rests on the club as the decider.
+- §5 Paying row: a not-yet-paying family's names shown to staff before payment (owner 2026-12-04 kept the names).
+- §9 an unpaid page's email address kept with the payment records.
+- §11: a deletion request that leaves a payment record standing, and names that wait for the sign-up's date.
