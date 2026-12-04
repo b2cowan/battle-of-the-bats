@@ -20,10 +20,10 @@ import { newSponsorLogoFileName, sponsorLogoObjectPath } from './sponsor-logo';
 import { CLUB_FORM_BUCKET } from './club-form-server';
 import { getFamilySuppressionList } from './family-email';
 import { fetchAll, fetchAllIn } from './supabase-paging';
-import { removeLogoFile } from './club-sponsorships-server';
+import { removeLogoFile, targetsFound } from './club-sponsorships-server';
 import {
-  dealPlaceUp, invoiceNumber, LOGO_ITEM,
-  type ClubDeal, type DealState, type OfferReason, stopsFollowingBusiness,
+  dealPlaceUp, dealPlacesToSync, invoiceNumber, LOGO_ITEM,
+  type ClubDeal, type DealPlace, type DealState, type OfferReason, stopsFollowingBusiness,
 } from './club-sponsorship-deals';
 import type { PackageItem, SponsorPlaceKind } from './club-sponsorships';
 import { creditNoteNumber, invoiceStanding, refundLeft, type DealPayment, type DealRefund } from './club-sponsor-invoice';
@@ -43,15 +43,25 @@ type DealRow = {
   card_fee: number | string | null; card_fee_tax: number | string | null;
   withdrawn_by_name: string | null; withdrawn_reason: string | null;
   club_sponsors: { name: string } | { name: string }[] | null;
+  club_sponsor_deal_places: { position: number; place_kind: SponsorPlaceKind; target_id: string | null; target_name: string | null }[] | null;
 };
 const DEAL_COLUMNS = [
   'id', 'sponsor_id', 'package_id', 'package_name', 'package_items', 'logo_on_site', 'place_kind', 'target_id', 'target_name', 'ends_on',
   'amount', 'charge_tax', 'state', 'link_version', 'offered_on', 'offered_at', 'offered_by_name', 'offered_to', 'emailed_at', 'opened_at', 'link_unsent_at',
   'form_at', 'business_name', 'invoice_year', 'invoice_seq', 'invoiced_on', 'due_on', 'tax_kind', 'tax_rate', 'tax_amount', 'total',
   'withdrawn_at', 'withdrawn_by_name', 'withdrawn_reason', 'revised_on', 'invoice_emailed_at', 'paid_on', 'card_fee', 'card_fee_tax', 'club_sponsors(name)',
+  'club_sponsor_deal_places(position, place_kind, target_id, target_name)',
 ].join(', ');
 
 const num = (v: number | string | null): number => (v == null ? 0 : Number(v));
+
+/** The deal's places in order; a deal with no rows (an older writer, before the trigger: never expected) is its own one place. */
+function placesOf(r: DealRow): DealPlace[] {
+  const rows = [...(r.club_sponsor_deal_places ?? [])].sort((a, b) => a.position - b.position);
+  return rows.length
+    ? rows.map(p => ({ kind: p.place_kind, targetId: p.target_id, targetName: p.target_name }))
+    : [{ kind: r.place_kind, targetId: r.target_id, targetName: r.target_name }];
+}
 
 function dealOf(r: DealRow, done: ClubDeal['done'], payments: readonly DealPayment[]): ClubDeal & { linkVersion: number } {
   const { paid, live } = invoiceStanding(num(r.total), payments);
@@ -60,7 +70,7 @@ function dealOf(r: DealRow, done: ClubDeal['done'], payments: readonly DealPayme
   return {
     id: r.id, sponsorId: r.sponsor_id, businessName: r.business_name ?? sponsor?.name ?? '', packageId: r.package_id,
     packageName: r.package_name, items: Array.isArray(r.package_items) ? r.package_items : [], logoOnSite: r.logo_on_site,
-    placeKind: r.place_kind, targetId: r.target_id, targetName: r.target_name, endsOn: r.ends_on, amount: num(r.amount),
+    placeKind: r.place_kind, targetId: r.target_id, targetName: r.target_name, places: placesOf(r), endsOn: r.ends_on, amount: num(r.amount),
     chargeTax: r.charge_tax, state: r.state, offeredOn: r.offered_on, offeredAt: r.offered_at, offeredByName: r.offered_by_name,
     offeredTo: r.offered_to, emailedAt: r.emailed_at, openedAt: r.opened_at, linkUnsentAt: r.link_unsent_at, formAt: r.form_at,
     invoice: r.invoice_seq != null && r.invoice_year != null
@@ -598,27 +608,40 @@ export async function setDealItem(orgId: string, dealId: string, itemId: string,
 // ── The deal's place on the public site ───────────────────────────────────────────────────────────
 
 /**
- * Make the deal's place match the deal: there when `dealPlaceUp`, gone otherwise, with the deal's kind, target and last day.
- * When it goes up and the business sent a logo, that logo is copied to the public bucket and becomes the sponsor's.
+ * Make the deal's places on the public site match the deal (mig 599: a deal may hold several). When `dealPlaceUp`, each of
+ * its places whose target still exists (and is this club's) is up with the deal's last day; otherwise none is. A set
+ * difference by (kind, target): the missing are put up, the kept get the last day, the rest come down. A place whose
+ * division, team, tournament or event was deleted is never put back (its delete trigger took the row down; before mig 599 a
+ * later sync re-inserted it). When anything is up and the business sent a logo, that logo is copied to the public bucket
+ * once and becomes the sponsor's.
  */
 export async function syncDealPlace(orgId: string, dealId: string): Promise<void> {
   const deal = await readDeal(orgId, dealId);
   if (!deal) return;
-  const { data: existing, error } = await supabaseAdmin.from('club_sponsor_places').select('id').eq('org_id', orgId).eq('deal_id', dealId).maybeSingle();
+  const { data: existing, error } = await supabaseAdmin.from('club_sponsor_places').select('id, kind, target_id').eq('org_id', orgId).eq('deal_id', dealId);
   if (error) throw error;
-  const up = dealPlaceUp(deal) && (deal.placeKind === 'club' || !!deal.targetId);
-  if (!up) {
-    if (existing) {
-      const del = await supabaseAdmin.from('club_sponsor_places').delete().eq('org_id', orgId).eq('deal_id', dealId);
-      if (del.error) throw del.error;
-    }
-    return;
+  const rows = (existing ?? []) as { id: string; kind: SponsorPlaceKind; target_id: string | null }[];
+  const up = dealPlaceUp(deal);
+  const found = up ? await targetsFound(orgId, deal.places) : new Set<string>();
+  const { remove, keep, add } = dealPlacesToSync(deal.places, up, found, rows);
+  if (remove.length) {
+    const del = await supabaseAdmin.from('club_sponsor_places').delete().eq('org_id', orgId).eq('deal_id', dealId).in('id', remove);
+    if (del.error) throw del.error;
   }
-  const row = { kind: deal.placeKind, target_id: deal.targetId, ends_on: deal.endsOn, updated_at: new Date().toISOString() };
-  const w = existing
-    ? await supabaseAdmin.from('club_sponsor_places').update(row).eq('org_id', orgId).eq('deal_id', dealId)
-    : await supabaseAdmin.from('club_sponsor_places').insert({ ...row, org_id: orgId, sponsor_id: deal.sponsorId, source: 'deal', deal_id: dealId });
-  if (w.error) throw w.error;
+  if (!keep.length && !add.length) return;
+  const now = new Date().toISOString();
+  if (keep.length) {
+    const kept = await supabaseAdmin.from('club_sponsor_places').update({ ends_on: deal.endsOn, updated_at: now })
+      .eq('org_id', orgId).eq('deal_id', dealId).in('id', keep);
+    if (kept.error) throw kept.error;
+  }
+  if (add.length) {
+    const ins = await supabaseAdmin.from('club_sponsor_places').insert(add.map(p => ({
+      org_id: orgId, sponsor_id: deal.sponsorId, kind: p.kind, target_id: p.targetId, ends_on: deal.endsOn, source: 'deal', deal_id: dealId, updated_at: now,
+    })));
+    // Two syncs of one deal at once: the other put the same place up first (club_sponsor_places_deal_once). Nothing to do.
+    if (ins.error && ins.error.code !== '23505') throw ins.error;
+  }
   await publishDealLogo(orgId, dealId, deal.sponsorId);
 }
 

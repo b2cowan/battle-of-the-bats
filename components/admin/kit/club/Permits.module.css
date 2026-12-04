@@ -98,36 +98,12 @@
 }
 .blockWhere { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 0.75rem; }
 .blockWhen { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0 0.75rem; align-items: end; }
-.blockRemove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* The field height (36px) it stands beside (One Window Q2); the tap floor below on a touch screen. */
-  width: 2.25rem;
-  height: 2.25rem;
-  margin: 0 0 0.9rem;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--text-tertiary);
-  cursor: pointer;
-}
-.blockRemove:hover { background: var(--home-olive-soft); color: var(--text-primary); }
+/* A block's ✕ and a date off's: the shared RowRemove (FieldRows.tsx); this only sets it level with the fields beside it
+   (their 0.9rem foot) and gives the phone layout below a name to place it by. */
+.blockRemove { margin: 0 0 0.9rem; }
 
+/* The "+ Add a block" and "+ Add a date off" doors (the shared AddDoor), side by side. */
 .adds { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.1rem 0 0.4rem; }
-.addDoor {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  color: var(--home-olive);
-  cursor: pointer;
-}
-.addDoor:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* "2 blocks · 8 weeks · 80 h held" — what the time comes to, under the blocks. */
 .sum { margin: 0.2rem 0.1rem 0.9rem; font-size: var(--type-support); font-weight: 600; color: var(--text-secondary); }
@@ -226,9 +202,7 @@
 @media (max-width: 768px) {
   .pickButton { min-height: var(--tap-min, 44px); }
   .pickOption { min-height: var(--tap-min, 44px); }
-  .addDoor { min-height: var(--tap-min, 44px); }
   .docDoor, .bandDoor { min-height: var(--tap-min, 44px); }
-  .blockRemove { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
 }
 @media (max-width: 640px) {
   .pair, .blockWhere { grid-template-columns: 1fr; }

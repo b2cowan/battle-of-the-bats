@@ -34,7 +34,10 @@ describe('a permit holds at least one block (S1·9, W11)', () => {
   });
   it('the last block has no remove X', () => {
     const code = read('components/admin/kit/club/PermitWindows.tsx');
-    assert.match(code, /draft\.blocks\.length > 1 && \(\s*<button[^>]*aria-label=\{`Remove block/);
+    assert.match(code, /draft\.blocks\.length > 1 && \(\s*<RowRemove[^>]*label=\{`Remove block/);
+    // The ✕ and the "+ Add" doors are the shared club-kit pieces (lifted at their third use, sponsorship places, 2026-12-04).
+    assert.match(code, /import \{ AddDoor, RowRemove \} from '\.\/FieldRows';/);
+    assert.doesNotMatch(code, /className=\{own\.addDoor\}/);
   });
 });
 

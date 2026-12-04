@@ -104,10 +104,12 @@ describe('the event is a counted page', () => {
 
 describe('the club check (the tenant hole 5D closed)', () => {
   const server = readCode('lib/club-sponsorships-server.ts');
-  const body = server.slice(server.indexOf('export async function targetsBelong'), server.indexOf('export async function readPlaceTargets'));
+  // targetsFound answers which targets are the club's (mig 599: a deal's sync asks it per place); targetsBelong refuses any not found.
+  const body = server.slice(server.indexOf('export async function targetsFound'), server.indexOf('export async function readPlaceTargets'));
   it('asks the events module, scoped to the club, and refuses a short count', () => {
     assert.match(body, /ids\('event'\)/);
-    assert.match(body, /readEventNames\(orgId, events\)\.then\(found => found\.size === events\.length\)/);
+    assert.match(body, /readEventNames\(orgId, events\)\.then\(m => \[\.\.\.m\.keys\(\)\]\.map\(id => targetKey\('event', id\)\)\)/);
+    assert.match(body, /return places\.every\(p => !p\.targetId \|\| found\.has\(targetKey\(p\.kind, p\.targetId\)\)\);/, 'a target not found refuses the save');
     const events = readCode('lib/club-events-server.ts');
     const names = events.slice(events.indexOf('export async function readEventNames'));
     assert.match(names.slice(0, 500), /\.eq\('org_id', orgId\)/, 'another club\'s event never comes back');

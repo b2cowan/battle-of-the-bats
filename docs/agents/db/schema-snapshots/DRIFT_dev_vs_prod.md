@@ -2,24 +2,25 @@
 
 **Generated:** 2026-12-04 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 336 divergence(s)** across dev/prod.
+**⚠️ 363 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 10 | 0 | — |
-| Columns | 158 | 0 | 1 |
-| Indexes | 45 | 0 | 2 |
-| Constraints | 51 | 0 | — |
-| RLS / CHECK | 59 | 0 | 0 (RLS state) |
+| Tables | 11 | 0 | — |
+| Columns | 168 | 0 | 1 |
+| Indexes | 50 | 1 | 2 |
+| Constraints | 56 | 0 | — |
+| RLS / CHECK | 64 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (10)
+### Only in DEV (11)
 - `club_event_credit_notes`
 - `club_event_moves`
 - `club_event_receipts`
 - `club_event_withdraw_requests`
 - `club_sponsor_counting`
 - `club_sponsor_counts`
+- `club_sponsor_deal_places`
 - `news_posts`
 - `news_settings`
 - `rep_age_groups`
@@ -29,7 +30,7 @@
 _none_
 
 ## Columns
-### Only in DEV (158)
+### Only in DEV (168)
 - `club_event_credit_notes.amount_cents`
 - `club_event_credit_notes.cancelled_at`
 - `club_event_credit_notes.created_at`
@@ -141,6 +142,15 @@ _none_
 - `club_sponsor_counts.sponsor_id`
 - `club_sponsor_counts.surface`
 - `club_sponsor_counts.target_id`
+- `club_sponsor_deal_places.created_at`
+- `club_sponsor_deal_places.deal_id`
+- `club_sponsor_deal_places.id`
+- `club_sponsor_deal_places.org_id`
+- `club_sponsor_deal_places.place_kind`
+- `club_sponsor_deal_places.position`
+- `club_sponsor_deal_places.target_id`
+- `club_sponsor_deal_places.target_name`
+- `club_sponsorship_packages.places`
 - `news_posts.created_at`
 - `news_posts.created_by`
 - `news_posts.details`
@@ -173,6 +183,7 @@ _none_
 - `news_settings.updated_by`
 - `news_settings.wins_auto_on`
 - `news_settings.wins_auto_on_at`
+- `organization_members.runs_rep_groups`
 - `organizations.age_groups_checked_at`
 - `photo_placements.position`
 - `photo_placements.post_id`
@@ -196,7 +207,7 @@ _none_
 - `club_event_refunds.online_payment_id` — dev: `uuid|uuid|YES|` | prod: `uuid|uuid|NO|`
 
 ## Indexes
-### Only in DEV (45)
+### Only in DEV (50)
 - `club_event_credit_notes_live_uniq`
 - `club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes_org_idx`
@@ -222,6 +233,11 @@ _none_
 - `club_sponsor_counting_pkey`
 - `club_sponsor_counts_one_row`
 - `club_sponsor_counts_org_idx`
+- `club_sponsor_deal_places_once`
+- `club_sponsor_deal_places_order`
+- `club_sponsor_deal_places_pkey`
+- `club_sponsor_deal_places_target_idx`
+- `club_sponsor_places_deal_once`
 - `idx_rep_teams_label_id`
 - `news_posts_created_by_idx`
 - `news_posts_edited_by_idx`
@@ -243,8 +259,8 @@ _none_
 - `rep_team_labels_org_name_key`
 - `rep_team_labels_pkey`
 
-### Only in PROD (0)
-_none_
+### Only in PROD (1)
+- `club_sponsor_places_one_per_deal`
 
 ### Definition changed (2)
 - `notifications_org_needs_attention_idx`
@@ -255,7 +271,7 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (51)
+### Only in DEV (56)
 - `club_event_credit_notes.club_event_credit_notes_org_id_fkey`
 - `club_event_credit_notes.club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes.club_event_credit_notes_payment_id_fkey`
@@ -288,6 +304,11 @@ _none_
 - `club_sponsor_counts.club_sponsor_counts_one_row`
 - `club_sponsor_counts.club_sponsor_counts_org_id_fkey`
 - `club_sponsor_counts.club_sponsor_counts_sponsor_id_fkey`
+- `club_sponsor_deal_places.club_sponsor_deal_places_deal_id_fkey`
+- `club_sponsor_deal_places.club_sponsor_deal_places_once`
+- `club_sponsor_deal_places.club_sponsor_deal_places_order`
+- `club_sponsor_deal_places.club_sponsor_deal_places_org_id_fkey`
+- `club_sponsor_deal_places.club_sponsor_deal_places_pkey`
 - `news_posts.news_posts_created_by_fkey`
 - `news_posts.news_posts_edited_by_fkey`
 - `news_posts.news_posts_names_player_confirmed_by_fkey`
@@ -315,7 +336,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (59)
+### CHECK only in DEV (64)
 - `club_event_credit_notes.club_event_credit_notes_amount_cents_check`
 - `club_event_credit_notes.club_event_credit_notes_check`
 - `club_event_credit_notes.club_event_credit_notes_check1`
@@ -353,6 +374,11 @@ _none_
 - `club_sponsor_counts.club_sponsor_counts_n_check`
 - `club_sponsor_counts.club_sponsor_counts_surface_check`
 - `club_sponsor_counts.club_sponsor_counts_target`
+- `club_sponsor_deal_places.club_sponsor_deal_places_place_kind_check`
+- `club_sponsor_deal_places.club_sponsor_deal_places_position_check`
+- `club_sponsor_deal_places.club_sponsor_deal_places_target`
+- `club_sponsor_deal_places.club_sponsor_deal_places_target_name_check`
+- `club_sponsorship_packages.club_sponsorship_packages_places_check`
 - `news_posts.news_posts_confirmed_has_when`
 - `news_posts.news_posts_details_check`
 - `news_posts.news_posts_down_has_why_and_when`

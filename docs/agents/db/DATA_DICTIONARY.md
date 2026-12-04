@@ -8423,7 +8423,7 @@ is read as stopped after the grace period (gotcha 4).
 
 **Gotchas (read first):**
 1. **`target_id` is not a foreign key** (the kinds point at four tables): null for `club`, else a `league_divisions`, `league_teams`, `tournaments` or `club_events` id (CHECK `club_sponsor_places_target`). The routes check a target belongs to the club (`targetsBelong`; an `event` target is checked through the events module, org-scoped, since Stage 5D: before it, no event target was checked). AFTER DELETE triggers on those four tables (`club_sponsor_places_*_gone`, function `club_sponsor_places_target_gone`) delete a place with its target; `event` joined in **mig 595**.
-2. **`source`** — `typed` (set on the Sponsors tab, or for `kind = tournament` on that tournament's Sponsors section, which adds, re-dates and removes only ITS typed place — "Take it off this tournament" never deletes the sponsor, which may then have no place at all) or `deal` (a paid deal whose package has the logo switch on IS the place, Stage 6 Part 2). CHECK `club_sponsor_places_source`: `deal` ⇔ `deal_id` set. **`deal_id` → `club_sponsor_deals` CASCADE (mig 526, `club_sponsor_places_deal_fk`), one place per deal (partial UNIQUE `club_sponsor_places_one_per_deal`).** A deal's place is written only by `syncDealPlace` (lib/club-sponsorship-deals-server.ts): present exactly while the deal is paid or its logo line is ticked and its package has the logo switch on (ask 5), with the deal's kind, target and last day. It is changed on the deal, never on the Sponsors tab.
+2. **`source`** — `typed` (set on the Sponsors tab, or for `kind = tournament` on that tournament's Sponsors section, which adds, re-dates and removes only ITS typed place — "Take it off this tournament" never deletes the sponsor, which may then have no place at all) or `deal` (a paid deal whose package has the logo switch on IS the place, Stage 6 Part 2). CHECK `club_sponsor_places_source`: `deal` ⇔ `deal_id` set. **`deal_id` → `club_sponsor_deals` CASCADE (mig 526, `club_sponsor_places_deal_fk`); since mig 599 a deal may put up several places, one row per (deal, kind, target) (partial UNIQUE NULLS NOT DISTINCT `club_sponsor_places_deal_once`; it replaced `club_sponsor_places_one_per_deal`).** A deal's places are written only by `syncDealPlace` (lib/club-sponsorship-deals-server.ts), a set difference over the deal's places (`club_sponsor_deal_places`): present exactly while the deal is paid or its logo line is ticked and its package has the logo switch on (ask 5), one per place whose target still exists and is the club's, with the deal's last day. A place whose target was deleted is never put back (before 599 a later sync re-inserted it). It is changed on the deal, never on the Sponsors tab.
 3. **`ends_on`** — the LAST day it shows, inclusive, in the club's day (the shipped `sponsorEnded` rule); null = no last day. It comes down by itself after that day; the Sponsors tab keeps it under "Not showing".
 4. A sponsor is typed onto one spot once (partial UNIQUE `club_sponsor_places_typed_once`).
 
@@ -8478,7 +8478,7 @@ is read as stopped after the grace period (gotcha 4).
 
 **Gotchas (read first):**
 1. **`price` is before tax** (ask 9: whether a deal adds GST/HST is the deal's own switch).
-2. **`place_kind`** names the kind of place; each deal picks which one (ask 6). A taken place warns and never blocks.
+2. **`places`** (jsonb, **mig 599**, "Sponsorship deals on several places" P1 A) is the package's places in order: a list of kinds, 1–10 long, the same kind may repeat (two divisions), `club` at most once (CHECK `club_sponsorship_packages_places_check` via `club_sponsor_place_kinds_ok`). One price covers every place (ruling 1). Each deal picks which division, team, tournament or event (ask 6). A taken place warns and never blocks. **`place_kind`** is kept = `places[0]` (BEFORE trigger `club_sponsorship_packages_places_kept`, TRANSITIONAL: a writer older than 599 that sets only `place_kind` gets `[place_kind]`) until every reader has moved; it drops in a later migration. Read `places`.
 3. **Full** = every place paid, invoiced or OFFERED (ask 7: an open offer holds its place), counted from the deals in Part 2; `how_many` null = no limit, never full.
 4. **`logo_on_site`** is the one item the product acts on ("Your logo on our website"): a paid deal with it on IS a place. **`items`** are the other deliverables, an ordered jsonb list `[{ id, text }]` (≤20), ticked by hand on the deal's checklist.
 5. **No delete:** `archived_at` set = archived (out of the list, never offered). Deals keep the package as it was (Part 2 snapshots it).
@@ -8489,6 +8489,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_sponsorship_packages.name -->
 <!-- dict:col:club_sponsorship_packages.price -->
 <!-- dict:col:club_sponsorship_packages.place_kind -->
+<!-- dict:col:club_sponsorship_packages.places -->
 <!-- dict:col:club_sponsorship_packages.how_many -->
 <!-- dict:col:club_sponsorship_packages.shows_until -->
 <!-- dict:col:club_sponsorship_packages.logo_on_site -->
@@ -8500,7 +8501,7 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_sponsorship_packages.created_by -->
 <!-- dict:col:club_sponsorship_packages.created_at -->
 <!-- dict:col:club_sponsorship_packages.updated_at -->
-**`id`** / **`org_id`** (FK CASCADE) / **`name`** (1–80) / **`price`** (numeric(10,2), 0–1,000,000) / **`place_kind`** (CHECK `club | division | team | tournament | event`, mig 595) / **`how_many`** (int 1–999, nullable) / **`shows_until`** (date, nullable — the last day each deal starts with) / **`logo_on_site`** (bool, default true) / **`items`** (jsonb array ≤20) / **`document_path` / `document_name` / `document_size`** (nullable together) / **`archived_at`** (timestamptz, nullable) / **`created_by`** (FK → auth.users, SET NULL) / **`created_at` / `updated_at`**.
+**`id`** / **`org_id`** (FK CASCADE) / **`name`** (1–80) / **`price`** (numeric(10,2), 0–1,000,000) / **`place_kind`** (CHECK `club | division | team | tournament | event`, mig 595; = `places[0]` since mig 599) / **`places`** (jsonb NOT NULL, mig 599: 1–10 kinds in order, `club` once; gotcha 2) / **`how_many`** (int 1–999, nullable) / **`shows_until`** (date, nullable — the last day each deal starts with) / **`logo_on_site`** (bool, default true) / **`items`** (jsonb array ≤20) / **`document_path` / `document_name` / `document_size`** (nullable together) / **`archived_at`** (timestamptz, nullable) / **`created_by`** (FK → auth.users, SET NULL) / **`created_at` / `updated_at`**.
 
 ## `club_sponsorship_settings`
 <!-- dict:table:club_sponsorship_settings -->
@@ -8534,7 +8535,7 @@ is read as stopped after the grace period (gotcha 4).
 
 **Gotchas (read first):**
 1. **`state`** follows the money (ask 4): `offered` → `form_received` (an unfinished card payment only, Part 3b) → `invoiced` → `paid`, or `withdrawn` (until paid). **Delivered is never stored**: paid + every checklist line ticked (`isDelivered`). **Since mig 528, `paid` is written only by `club_sponsor_deal_pay`** (the payment that leaves nothing owing) and left only through `club_sponsor_deal_payment_void`; **`paid_on`** is set exactly while `paid` (CHECK `club_sponsor_deals_paid_on`) to the latest live payment's day.
-2. **The package is snapshotted** (`package_name`, `package_items`, `logo_on_site`): an archived or edited package never changes a deal. `package_id` is RESTRICT (packages are archived, never deleted).
+2. **The package is snapshotted** (`package_name`, `package_items`, `logo_on_site`): an archived or edited package never changes a deal. **Where it shows is `club_sponsor_deal_places`** (mig 599: one row per place, in order); `place_kind` / `target_id` / `target_name` here are kept = its position 0 until every reader has moved (a TRANSITIONAL trigger, `club_sponsor_deal_places_from_deal`, mirrors a one-place deal's columns into it). A deal with several places uses ONE slot of How many (ruling 2). **The ledger's words** for its payment (`club_sponsor_deal_pay`, `club_sponsor_card_land`, both recreated in 599): "{business} · {package}, {places}", `{places}` from `club_sponsor_deal_places_said` — one place = its `target_name` (none for the club, as before 599), two = "The club and U11 division", three or more = "3 places"; still `left(…, 200)`. `package_id` is RESTRICT (packages are archived, never deleted).
 3. **`link_version`** — "Send the link again" bumps it and the old link stops (the HMAC message carries the version; the door compares it).
 4. **`emailed_at` null** = made as a link only (owner call (c), approved 2026-11-23 as 1A): nothing was sent and no reason is recorded. Email the offer, later, sets it and writes the offer row with its reason. Every email that went is a row in `club_sponsor_offers`.
 5. **The business's details** (`business_name` … `invoice_postal`) are what its link sent, as sent — the invoice's facts. The same send writes the one business record (`club_sponsors`). The logo it sent is held PRIVATE at **`logo_path`** (`club-form-files`, `{org}/sponsorships/deals/{deal}/logo/{uuid}.png`) until the deal's place shows, then copied to the public `org-logos` bucket as the sponsor's logo and cleared.
@@ -8608,6 +8609,27 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_sponsor_deals.created_at -->
 <!-- dict:col:club_sponsor_deals.updated_at -->
 **`id`** / **`org_id`** (FK CASCADE) / **`sponsor_id`** (FK RESTRICT) / **`package_id`** (FK RESTRICT) / **`package_name`**, **`package_items`** (jsonb ≤20), **`logo_on_site`** (the package as offered) / **`place_kind`** (CHECK `club | division | team | tournament | event`; `event` since mig 595), **`target_id`** (null ⇔ club), **`target_name`** (the place's name as picked) / **`ends_on`** (last day shown, inclusive) / **`amount`** (numeric(10,2), before tax) / **`charge_tax`** (bool, default false) / **`state`** (CHECK, gotcha 1) / **`link_version`** (int ≥ 0) / **`offered_on`** (club day; its fiscal year), **`offered_at`**, **`offered_by`** (SET NULL), **`offered_by_name`** (a name kept as it was), **`offered_to`** (lowercase address; required once emailed) / **`emailed_at`**, **`opened_at`** (first open), **`link_unsent_at`** (mig 527; the last new link made with nothing emailed: Make a new link on a link made only, or Send the link again after the reason ran out — the history's "new link made, not emailed"), **`form_at`** (last send from the link) / the business's details as sent (gotcha 5) / **`logo_path`**, **`logo_sent_at`** / **`pay_method`** (`cheque_etransfer | card`) / the invoice (gotcha 6) / **`withdrawn_at`**, **`withdrawn_by`**, **`withdrawn_by_name`**, **`withdrawn_reason`** (set together with state `withdrawn`) / **`revised_on`**, **`invoice_emailed_at`**, **`receipt_emailed_at`**, **`paid_on`** (mig 528; gotchas 1, 6, 9) / **`original_amount`**, **`original_charge_tax`**, **`original_tax_kind`**, **`original_tax_rate`**, **`original_tax_amount`**, **`original_total`** (mig 529; owner call 6 at walk §562: the invoice's figures as FIRST issued, stamped by `club_sponsor_deal_revise` the first time it is revised (`revised_on` still NULL) and never again, so a sent-then-changed invoice can be traced; NULL on an invoice never revised, and on one revised before mig 529 (its first figures were already overwritten, so none are invented); CHECK `club_sponsor_deals_original_whole`: set together and only with `revised_on`; written only inside the functions, gotcha 9) / **`created_at` / `updated_at`**.
+
+## `club_sponsor_deal_places`
+<!-- dict:table:club_sponsor_deal_places -->
+
+**Purpose:** **A sponsorship deal's places** (**mig 599**, "Sponsorship deals on several places", plan `docs/projects/active/SPONSOR_DEAL_SEVERAL_PLACES_PLAN.md`, asks P1–P6 ruled 2026-12-04): one row per place the deal shows on, in order. A deal starts with its package's places and the club may add or take off places for this business (P2); one price and one How many slot cover them all (rulings 1–2).
+
+**Gotchas (read first):**
+1. **Service role only** (RLS on, no policies; anon and authenticated revoked). Read through `readDeal` / `readDeals` (embedded, ordered by `position`, as `ClubDeal.places`).
+2. **`target_id` has no foreign key**, as the deal's never had: deleting a division, team, tournament or event leaves the row (its public place goes, by the target's delete trigger), so the deal page can name the gone place (P4) and `target_name` keeps how it read when picked.
+3. **Backfilled** one row per deal from the deal's own place columns (position 0). The deal's `place_kind` / `target_id` / `target_name` stay = position 0 until every reader has moved: the TRANSITIONAL AFTER trigger `club_sponsor_deal_places_from_deal` (on insert, or an update naming one of those three columns) mirrors them into position 0 while the deal holds at most one place, and leaves a several-place deal alone. It drops with those columns.
+4. **The ledger names the places** through `club_sponsor_deal_places_said(deal, fallback)` (P6's short form; see `club_sponsor_deals` gotcha 2).
+
+<!-- dict:col:club_sponsor_deal_places.id -->
+<!-- dict:col:club_sponsor_deal_places.deal_id -->
+<!-- dict:col:club_sponsor_deal_places.org_id -->
+<!-- dict:col:club_sponsor_deal_places.position -->
+<!-- dict:col:club_sponsor_deal_places.place_kind -->
+<!-- dict:col:club_sponsor_deal_places.target_id -->
+<!-- dict:col:club_sponsor_deal_places.target_name -->
+<!-- dict:col:club_sponsor_deal_places.created_at -->
+**`id`** / **`deal_id`** (FK → `club_sponsor_deals` CASCADE) / **`org_id`** (FK CASCADE) / **`position`** (smallint 0–9, UNIQUE per deal, `club_sponsor_deal_places_order`; 0 is the first place) / **`place_kind`** (CHECK `club | division | team | tournament | event`, kept in step with mig 595's three CHECKs) / **`target_id`** (uuid, null ⇔ `club`, CHECK `club_sponsor_deal_places_target`; no FK) / **`target_name`** (1–200, nullable: the name as picked; null for the club) / **`created_at`**. UNIQUE NULLS NOT DISTINCT (`deal_id`, `place_kind`, `target_id`) `club_sponsor_deal_places_once`: a place is on a deal once, the club once. Index `club_sponsor_deal_places_target_idx` (`org_id`, `place_kind`, `target_id`).
 
 ## `club_sponsor_deal_items`
 <!-- dict:table:club_sponsor_deal_items -->

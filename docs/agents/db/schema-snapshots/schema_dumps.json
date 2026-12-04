@@ -8651,6 +8651,78 @@
         "column_default": null
       },
       {
+        "table_name": "club_sponsor_deal_places",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_sponsor_deal_places",
+        "pos": 2,
+        "column_name": "deal_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_deal_places",
+        "pos": 3,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_deal_places",
+        "pos": 4,
+        "column_name": "position",
+        "data_type": "smallint",
+        "udt_name": "int2",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_deal_places",
+        "pos": 5,
+        "column_name": "place_kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_deal_places",
+        "pos": 6,
+        "column_name": "target_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_deal_places",
+        "pos": 7,
+        "column_name": "target_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_sponsor_deal_places",
+        "pos": 8,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
         "table_name": "club_sponsor_deal_refunds",
         "pos": 1,
         "column_name": "id",
@@ -10098,6 +10170,15 @@
         "udt_name": "timestamptz",
         "is_nullable": "NO",
         "column_default": "now()"
+      },
+      {
+        "table_name": "club_sponsorship_packages",
+        "pos": 17,
+        "column_name": "places",
+        "data_type": "jsonb",
+        "udt_name": "jsonb",
+        "is_nullable": "NO",
+        "column_default": null
       },
       {
         "table_name": "club_sponsorship_settings",
@@ -22338,6 +22419,15 @@
         "udt_name": "timestamptz",
         "is_nullable": "YES",
         "column_default": null
+      },
+      {
+        "table_name": "organization_members",
+        "pos": 15,
+        "column_name": "runs_rep_groups",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
       },
       {
         "table_name": "organization_previews",
@@ -41488,6 +41578,20 @@
         "constraint_name": "club_sponsor_deal_payments_voided_by_fkey"
       },
       {
+        "table_name": "club_sponsor_deal_places",
+        "column_name": "deal_id",
+        "foreign_table": "club_sponsor_deals",
+        "foreign_column": "id",
+        "constraint_name": "club_sponsor_deal_places_deal_id_fkey"
+      },
+      {
+        "table_name": "club_sponsor_deal_places",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_sponsor_deal_places_org_id_fkey"
+      },
+      {
         "table_name": "club_sponsor_deal_refunds",
         "column_name": "created_by",
         "foreign_table": null,
@@ -49276,6 +49380,26 @@
         "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_payments_pkey ON public.club_sponsor_deal_payments USING btree (id)"
       },
       {
+        "tablename": "club_sponsor_deal_places",
+        "indexname": "club_sponsor_deal_places_once",
+        "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_places_once ON public.club_sponsor_deal_places USING btree (deal_id, place_kind, target_id) NULLS NOT DISTINCT"
+      },
+      {
+        "tablename": "club_sponsor_deal_places",
+        "indexname": "club_sponsor_deal_places_order",
+        "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_places_order ON public.club_sponsor_deal_places USING btree (deal_id, \"position\")"
+      },
+      {
+        "tablename": "club_sponsor_deal_places",
+        "indexname": "club_sponsor_deal_places_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_places_pkey ON public.club_sponsor_deal_places USING btree (id)"
+      },
+      {
+        "tablename": "club_sponsor_deal_places",
+        "indexname": "club_sponsor_deal_places_target_idx",
+        "indexdef": "CREATE INDEX club_sponsor_deal_places_target_idx ON public.club_sponsor_deal_places USING btree (org_id, place_kind, target_id)"
+      },
+      {
         "tablename": "club_sponsor_deal_refunds",
         "indexname": "club_sponsor_deal_refunds_credit_uniq",
         "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_refunds_credit_uniq ON public.club_sponsor_deal_refunds USING btree (deal_id, credit_seq) WHERE (credit_seq IS NOT NULL)"
@@ -49362,8 +49486,8 @@
       },
       {
         "tablename": "club_sponsor_places",
-        "indexname": "club_sponsor_places_one_per_deal",
-        "indexdef": "CREATE UNIQUE INDEX club_sponsor_places_one_per_deal ON public.club_sponsor_places USING btree (deal_id) WHERE (deal_id IS NOT NULL)"
+        "indexname": "club_sponsor_places_deal_once",
+        "indexdef": "CREATE UNIQUE INDEX club_sponsor_places_deal_once ON public.club_sponsor_places USING btree (deal_id, kind, target_id) NULLS NOT DISTINCT WHERE (deal_id IS NOT NULL)"
       },
       {
         "tablename": "club_sponsor_places",
@@ -57624,6 +57748,36 @@
       },
       {
         "kind": "CHECK",
+        "table_name": "club_sponsor_deal_places",
+        "detail": "club_sponsor_deal_places_place_kind_check",
+        "check_clause": "(place_kind = ANY (ARRAY['club'::text, 'division'::text, 'team'::text, 'tournament'::text, 'event'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsor_deal_places",
+        "detail": "club_sponsor_deal_places_position_check",
+        "check_clause": "((\"position\" >= 0) AND (\"position\" <= 9))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsor_deal_places",
+        "detail": "club_sponsor_deal_places_target",
+        "check_clause": "((place_kind = 'club'::text) = (target_id IS NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsor_deal_places",
+        "detail": "club_sponsor_deal_places_target_name_check",
+        "check_clause": "((target_name IS NULL) OR ((char_length(target_name) >= 1) AND (char_length(target_name) <= 200)))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_sponsor_deal_places",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
         "table_name": "club_sponsor_deal_refunds",
         "detail": "club_sponsor_deal_refunds_amount_check",
         "check_clause": "(amount > (0)::numeric)"
@@ -58137,6 +58291,12 @@
         "table_name": "club_sponsorship_packages",
         "detail": "club_sponsorship_packages_place_kind_check",
         "check_clause": "(place_kind = ANY (ARRAY['club'::text, 'division'::text, 'team'::text, 'tournament'::text, 'event'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsorship_packages",
+        "detail": "club_sponsorship_packages_places_check",
+        "check_clause": "club_sponsor_place_kinds_ok(places)"
       },
       {
         "kind": "CHECK",

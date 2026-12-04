@@ -1,0 +1,785 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Sponsor Deals on Several Places</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;650;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: sticky numbered tabs, one decision per tab; true-size product windows (640 px, the shipped medium window) on a neutral desk, today beside the proposal. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb; --pg-warn:#9a3412;
+  /* product frames keep the product's own light colours in both page themes */
+  --card:#fff; --paper:#F8F4ED; --ink:#241E15; --sec:#4A4235; --ter:#615A54; --olive:#57651E; --olive-soft:#E6EBCF;
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --warn:#835006; --bad:#9B2C1F; --lime:#D9F99D; --onlime:#0f1123;
+  --fill:#F5EFE6; --fillline:#DED4C3;
+  --cg:#F6F5F2; --cc:#fff; --ct:#1F1B16; --cd:#6F675B; --cl:#E4E0D8; --club:#1F5E6B; --gold:#C9A227; --onclub:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:1760px;margin:0 auto;padding-block:0 48px}
+header{padding-block:18px 8px}
+h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+header p{margin:0;color:var(--pg-soft);max-width:90ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px Inter,sans-serif;padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.track{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px Inter,sans-serif;padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+h2{font-size:17px;margin:0 0 6px;text-wrap:balance}
+h3.sub{font-size:14px;margin:24px 0 8px;text-wrap:balance}
+.say{max-width:84ch;margin:0 0 12px}
+.say.soft{color:var(--pg-soft)}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:18px}
+.spec{min-width:0;max-width:100%}
+.cap{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin:0 0 6px}
+.cap .tag{font:700 10px 'IBM Plex Mono',monospace;border-radius:4px;padding:1px 5px;margin-left:6px;border:1px solid currentColor;text-transform:uppercase;letter-spacing:.05em}
+.cap .tag.new{color:#1f7a3a}.cap .tag.chg{color:#9a5b00}.cap .tag.same{color:var(--pg-soft)}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+.note{max-width:84ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+table.facts{border-collapse:collapse;max-width:1100px;width:100%;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:8px;overflow:hidden;font-size:13px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:7px 10px;border-top:1px solid var(--pg-line)}
+table.facts th{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--pg-soft);border-top:0}
+.tblwrap{overflow-x:auto;max-width:100%;margin-bottom:14px}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--pg-acc);outline-offset:1px}
+
+/* ── the product: KitDialog, medium = 40rem (640 px) ── */
+.kd{width:640px;background:var(--card);color:var(--sec);border:1px solid #CDD1BC;border-radius:14px;font:14px/1.5 Inter,sans-serif;box-shadow:0 10px 30px rgba(20,16,10,.12)}
+.kd-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 24px 12px;border-bottom:1px solid var(--line)}
+.kd-h .eb{display:block;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--sec)}
+.kd-h b{display:block;font:700 18px/1.3 Inter,sans-serif;color:var(--ink)}
+.kd-h .icx{display:flex;gap:20px;font-size:18px;line-height:1;color:var(--ter);padding-top:8px}
+.kd-h .icx .ok{color:var(--olive);font-weight:700}
+.kd-b{padding:16px 24px 20px;display:flex;flex-direction:column;gap:16px}
+.kd-f{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:12px 24px;border-top:1px solid var(--line)}
+.lbl{display:block;font:650 14px Inter,sans-serif;color:var(--ink);margin:0 0 6px}
+.lbl i{font-style:normal;color:var(--ink);margin-left:4px}
+.inp{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--fill);border:1px solid var(--fillline);border-radius:6px;padding:0 12px;height:36px;color:var(--ink);font-size:14px;white-space:nowrap;overflow:hidden}
+.inp.ph{color:#8a8070}
+.inp.sel::after{content:"";width:7px;height:7px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);flex:0 0 auto}
+.inp.focus{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive)}
+.inp.err{border-color:var(--bad)}
+.inp.tall{height:auto;min-height:76px;align-items:flex-start;padding-top:8px;white-space:normal}
+.inp .cal{width:14px;height:14px;border:1.5px solid var(--ter);border-radius:3px;flex:0 0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.half{max-width:calc(50% - 8px)}
+.hint{font-size:13px;color:var(--ter);margin:5px 0 0}
+.errt{font-size:13px;color:var(--bad);margin:5px 0 0}
+.sech{font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--sec);margin:2px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.swrow{display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
+.swrow b{display:block;color:var(--ink);font-weight:650}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--olive);position:relative;flex:0 0 auto}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.sw.off{background:rgba(36,30,21,.25)}.sw.off::after{left:3px;right:auto}
+.btn{font:650 14px/1.25 Inter,sans-serif;padding:0 .9rem;border-radius:6px;height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.door{display:inline-flex;align-items:center;gap:6px;color:var(--olive);font-weight:650;font-size:14px;min-height:28px}
+.door::before{content:"+";font-size:17px;line-height:1;font-weight:600}
+/* ClubRowList inset (the items list) */
+.rl{border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.rl .r{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:40px;border-top:1px solid var(--line);color:var(--ink)}
+.rl .r:first-child{border-top:0}
+.rl .r .chev{margin-left:auto;color:var(--ter)}
+.rl .r small{display:block;color:var(--ter);font-size:12.5px}
+.rl .r.door{color:var(--olive)}
+.filerow{display:flex;gap:10px;align-items:center}
+.pdft{font:700 10px 'IBM Plex Mono',monospace;background:var(--olive-soft);color:var(--olive);border-radius:4px;padding:1px 5px}
+
+/* ── NEW: a place row = the permit block's pattern (a labelled field, a plain ✕ beside it, 36 px; 44 px on touch) ── */
+.place{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:0 8px;align-items:end}
+.place .hint,.place .errt{grid-column:1}
+.place .x{width:36px;height:36px;display:grid;place-items:center;color:var(--ter);font-size:15px;border-radius:6px}
+.place .x.none{visibility:hidden}
+.fixedv{display:flex;align-items:center;height:36px;color:var(--ink)}
+.places{display:flex;flex-direction:column;gap:12px}
+.rule{font-size:13px;color:var(--ter);margin:2px 0 0}
+
+/* a SublinedChoice list, open */
+.menu{width:100%;background:#fff;border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 22px rgba(20,16,10,.16);padding:4px 0;margin-top:4px}
+.menu .g{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--ter);padding:8px 14px 2px}
+.menu .o{padding:7px 14px;color:var(--ink)}
+.menu .o small{display:block;color:var(--ter);font-size:12.5px}
+.menu .o.on{background:var(--olive-soft)}
+.menu .o.dis{color:#a39a8c}
+
+/* phone: the window becomes a full-screen sheet (KitDialog ≤640) */
+.phone{width:402px;border-radius:24px;border:6px solid #20242b;overflow:hidden;background:var(--card);color:var(--sec);font:15px/1.5 Inter,sans-serif}
+.phone .sh{display:flex;gap:12px;align-items:center;padding:12px 20px 10px;border-bottom:1px solid var(--line)}
+.phone .sh .back{width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--ink);margin-left:-10px}
+.phone .sh .eb{display:block;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--sec)}
+.phone .sh b{display:block;font:700 17px Inter,sans-serif;color:var(--ink)}
+.phone .sb{padding:14px 20px 18px;display:flex;flex-direction:column;gap:14px}
+.phone .inp{height:44px;font-size:15px}
+.phone .place{grid-template-columns:minmax(0,1fr) 44px}
+.phone .place .x{width:44px;height:44px;font-size:16px}
+.phone .fixedv{height:44px}
+.phone .btn{height:44px;flex:1;justify-content:center}
+.phone .door{min-height:44px}
+.phone .sf{padding:10px 20px 18px;border-top:1px solid var(--line)}
+.phone .sf .why{font-size:13px;color:var(--ter);margin:0 0 8px}
+.phone .sf .bs{display:flex;gap:8px}
+
+/* admin pages */
+.adm{background:var(--paper);color:var(--sec);font:14px/1.5 Inter,sans-serif;padding:18px 24px}
+.sect{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:14px;padding:12px 18px 14px}
+.sect .sh2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.sect .sh2 b{font:700 15px Inter,sans-serif;color:var(--ink)}
+.sect .sh2 span{color:var(--ter);font-size:13px}
+.pencil{width:44px;height:44px;display:grid;place-items:center;border-radius:6px;color:var(--sec);font-size:16px;margin:-10px -12px -10px 0}
+dl.pf{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 24px;margin:0}
+dl.pf dt{color:var(--ter)}
+dl.pf dd{margin:0;color:var(--ink)}
+dl.pf dd small{display:block;color:var(--ter);font-size:13px;margin-top:1px}
+dl.pf dd .pl+.pl{margin-top:8px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);color:var(--ink)}
+.ck:first-of-type{border-top:0}
+.ck input{width:18px;height:18px;margin:3px 0 0;flex:0 0 auto;accent-color:var(--olive)}
+.ck .m{flex:1;min-width:0}
+.ck small{display:block;color:var(--ter);font-size:13px}
+.ck .w{font-size:13px;color:var(--ter);white-space:nowrap}
+.callout{display:flex;gap:14px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 8px 8px 0;background:var(--card);padding:10px 14px;margin:0 0 14px;color:var(--ink)}
+.callout .t{min-width:0}
+.tf{border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.atable{width:100%;border-collapse:collapse;font-size:14px}
+.atable th{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);text-align:left;padding:8px 14px;border-bottom:1px solid var(--line)}
+.atable td{padding:9px 14px;border-top:1px solid var(--line);color:var(--ink);vertical-align:top}
+.atable td small{display:block;color:var(--ter);font-size:12.5px}
+.atable td a{color:var(--ink);font-weight:650;text-decoration:none}
+.atable .num{text-align:right;font-variant-numeric:tabular-nums}
+.atable .go{color:var(--ter);width:28px}
+.atable tr.band td{background:var(--paper);font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);padding:6px 14px}
+.atable tr.band td span{font:500 12px Inter,sans-serif;letter-spacing:0;color:var(--ter);margin-left:6px}
+.prl{width:402px;border:6px solid #20242b;border-radius:24px;overflow:hidden;background:var(--paper);padding:12px}
+.prl .rl .r{min-height:56px;padding:8px 14px}
+.prl .band{font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);background:var(--paper);padding:6px 14px;border-bottom:1px solid var(--line)}
+.againrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.againrow input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--olive)}
+.againrow .m{flex:1;min-width:0}
+.againrow strong{color:var(--ink)}
+.againrow small{display:block;color:var(--ter);font-size:13px}
+.ask2{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.ask2 .inp{width:16rem}
+
+/* the public link page and the invoice */
+.pub{width:640px;background:var(--cg);color:var(--ct);font:15px/1.5 Inter,sans-serif}
+.ph-head{background:var(--club);color:var(--onclub);border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:14px;padding:12px 24px}
+.ph-head .lg{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.7);flex:0 0 auto}
+.ph-head b{font:700 20px/1.1 'Barlow Condensed',sans-serif}
+.pbody{padding:22px 24px 24px}
+.peb{font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--cd);margin:0}
+.ph1{font:700 30px/1.15 'Barlow Condensed',sans-serif;margin:2px 0 2px;color:var(--ct)}
+.psub{color:var(--cd);margin:0 0 16px}
+.pkg{border:1px solid var(--cl);border-radius:8px;background:var(--cc);padding:18px 22px;margin:0 0 16px}
+.pkg h3{font:700 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cd);margin:0 0 6px}
+.pkg .price{font:700 22px/1.2 Inter,sans-serif;margin:0}
+.pkg .price span{font:400 14px Inter,sans-serif;color:var(--cd);margin-left:8px}
+.pkg ul{margin:12px 0 0;padding-left:18px}
+.pkg li+li{margin-top:4px}
+.formghost{border:1px dashed var(--cl);border-radius:8px;padding:12px 16px;color:var(--cd);font-size:13.5px}
+.closed{padding:40px 8px;text-align:center;color:var(--ct)}
+.inv{width:640px;background:#fff;color:#222;font:13px/1.5 Inter,sans-serif;padding:24px 28px;border-radius:4px}
+.inv table{width:100%;border-collapse:collapse}
+.inv th{font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#555;text-align:left;border-bottom:1.5px solid #222;padding:6px 4px}
+.inv td{padding:8px 4px;vertical-align:top;border-bottom:1px solid #ddd}
+.inv .r{text-align:right;font-variant-numeric:tabular-nums}
+.inv ul{margin:4px 0 0;padding-left:18px;color:#444}
+
+/* markers and the asks */
+.mk{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;border:0;background:#2f5bd3;color:#fff;font:700 11px Inter,sans-serif;cursor:pointer;margin-left:6px;vertical-align:middle;padding:0 5px;text-transform:none;letter-spacing:0}
+body.differs .same{opacity:.22}
+dialog{border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);border-radius:12px;max-width:min(520px,92vw);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h3{margin:0 0 6px;font-size:15px}
+dialog p{margin:0 0 8px}
+dialog button{font:600 13px Inter,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer}
+.ask{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;max-width:900px;scroll-margin-top:120px}
+.ask h3{margin:0 0 4px;font-size:14px}
+.ask .why{margin:0 0 8px;color:var(--pg-soft);font-size:13px}
+.ask ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.ask li{padding:5px 8px;border-radius:6px}
+.ask li.rec{background:var(--pg-rec)}
+.ask.flash{outline:3px solid var(--pg-acc)}
+.ruled{max-width:900px;border:1px dashed var(--pg-line);border-radius:10px;padding:10px 14px;margin-bottom:14px;color:var(--pg-soft)}
+.ruled b{color:var(--pg-ink)}
+.paste{max-width:900px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px;margin:10px 0 18px}
+.paste code{flex:1 1 300px;min-width:0;overflow-wrap:anywhere;font:500 12.5px 'IBM Plex Mono',monospace}
+.pbtn{font:600 13px Inter,sans-serif;padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer}
+.flow{display:flex;flex-wrap:wrap;gap:14px;max-width:1100px;margin-bottom:16px}
+.flow .card{flex:1 1 320px;min-width:0;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px}
+.flow .card h3{margin:0 0 6px;font-size:14px}
+.flow .card ul{margin:0;padding-left:18px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Sponsorship deals on several places</h1>
+  <p>One package, one price, one deal, one invoice: a sponsor can show on the home page, a division and a tournament at once. Kestrel Bay Baseball and Harbourview Dental are made-up examples. Windows are drawn at their true size (640 px). Six asks (P1–P6) are on the last tab, each recommendation marked.</p>
+</header>
+<div class="bar">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="viewrow">View
+    <div class="track" id="dif"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div>
+  </div>
+</div>
+
+<!-- ═════════ 1 ═════════ -->
+<section data-tab="start" data-label="1 · The idea">
+  <h2>What changes, in one picture</h2>
+  <div class="ruled"><b>Ruled 4 Dec:</b> one price per package covers every place in it · a deal with several places uses ONE slot of How many. <b>To see before ruling:</b> how the package says which places it comes with (tab 2, ask P1).</div>
+  <div class="flow">
+    <div class="card">
+      <h3>Today · Harbourview Dental pays $2,500 for three places</h3>
+      <ul>
+        <li>The club needs <b>three packages</b> (a club one, a division one, a tournament one), because a package names one kind of place.</li>
+        <li>It makes <b>three deals</b>: three offers, three links, <b>three invoices</b> for one cheque, and three “Taken” slots.</li>
+        <li>Or it makes one deal and types the other two places by hand on the Sponsors tab. Those carry no money, no last day from the deal, and no checklist.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Proposed · one Gold deal</h3>
+      <ul>
+        <li>The <b>Gold</b> package shows on <b>the club, a division and a tournament</b> (tab 2).</li>
+        <li>Offering it, the club picks <b>which</b> division and tournament (tab 3).</li>
+        <li><b>One</b> offer, link, invoice and payment. The logo goes up on all three when it is paid and comes down from all three on its last day.</li>
+        <li>Gold’s “Taken” goes up by one.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 class="sub">What does not change</h3>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Rule</th><th>Stays as shipped</th></tr>
+    <tr><td>Price and tax</td><td>One amount, before GST/HST; the Charge switch and the province rule are untouched. The amount can still be changed for one business.</td></tr>
+    <tr><td>Where each kind shows</td><td>Home page strip; a division’s schedule and standings; a team on About only; the foot of a tournament’s Overview; the “Sponsored by” line on a coming event.</td></tr>
+    <tr><td>A taken place</td><td>Warns, never blocks, now per place.</td></tr>
+    <tr><td>Full</td><td>Counted per deal (paid, invoiced or offered). A three-place deal is one.</td></tr>
+    <tr><td>A one-place package</td><td>Looks and works as today (tabs 2 and 3 show it). Every existing deal becomes a one-place deal.</td></tr>
+  </table></div>
+</section>
+
+<!-- ═════════ 2 ═════════ -->
+<section data-tab="package" data-label="2 · The package" hidden>
+  <h2>The package says which places it comes with <button class="mk" data-ask="P1">P1</button></h2>
+  <p class="say">“For” becomes <b>Shows on</b>: one field per place, the same pattern as a permit’s blocks (a field, a plain ✕ beside it, “+ Add” under the list). A new package has one field and no ✕, so it reads as today. The same kind can appear twice (two divisions).</p>
+  <div class="pair">
+    <div class="spec same">
+      <p class="cap">Package window, editing · today <span class="tag same">shipped</span></p>
+      <div class="desk"><div class="kd">
+        <div class="kd-h"><div><span class="eb">Packages</span><b>Gold</b></div><div class="icx"><span class="ok">✓</span><span>✕</span></div></div>
+        <div class="kd-b">
+          <div><span class="lbl">Name<i>*</i></span><div class="inp">Gold</div></div>
+          <div class="two">
+            <div><span class="lbl">Price<i>*</i></span><div class="inp">2,500.00</div><p class="hint">Before GST/HST.</p></div>
+            <div><span class="lbl">How many</span><div class="inp">2</div><p class="hint">Leave it empty for no limit.</p></div>
+          </div>
+          <div class="two">
+            <div><span class="lbl">For<i>*</i></span><div class="inp sel">A house-league division</div><p class="hint">Each deal picks which division.</p></div>
+            <div><span class="lbl">Shows until</span><div class="inp">Aug 31, 2027<span class="cal"></span></div><p class="hint">Each deal starts with this last day.</p></div>
+          </div>
+          <div class="sech">What’s included</div>
+          <div class="swrow"><div><b>Your logo on our website</b><p class="hint">On the division’s pages, from the day the deal is paid until its last day.</p></div><span class="sw"></span></div>
+          <div class="rl"><div class="r">Banner on the outfield fence<span class="chev">›</span></div><div class="r door">Add an item</div></div>
+          <p class="hint" style="margin-top:-10px">Listed on the offer, the invoice, and the delivery checklist.</p>
+          <div class="sech">Sponsorship document</div>
+          <div class="filerow"><span class="pdft">PDF</span>Gold-2027.pdf</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">Package window, editing · proposed (P1 A) <span class="tag chg">changed</span><button class="mk" data-n="k1">1</button><button class="mk" data-n="k2">2</button><button class="mk" data-n="k3">3</button></p>
+      <div class="desk"><div class="kd">
+        <div class="kd-h"><div><span class="eb">Packages</span><b>Gold</b></div><div class="icx"><span class="ok">✓</span><span>✕</span></div></div>
+        <div class="kd-b">
+          <div class="same"><span class="lbl">Name<i>*</i></span><div class="inp">Gold</div></div>
+          <div class="two same">
+            <div><span class="lbl">Price<i>*</i></span><div class="inp">2,500.00</div><p class="hint">Before GST/HST.</p></div>
+            <div><span class="lbl">How many</span><div class="inp">2</div><p class="hint">Leave it empty for no limit.</p></div>
+          </div>
+          <div>
+            <span class="lbl">Shows on<i>*</i></span>
+            <div class="places">
+              <div class="place"><div class="inp sel">The club</div><span class="x">✕</span></div>
+              <div class="place"><div class="inp sel">A house-league division</div><span class="x">✕</span></div>
+              <div class="place"><div class="inp sel">A tournament</div><span class="x">✕</span></div>
+            </div>
+            <p class="hint">Each deal picks which division and which tournament. A change here applies to new offers only.</p>
+            <span class="door" style="margin-top:4px">Add a place</span>
+          </div>
+          <div class="half same"><span class="lbl">Shows until</span><div class="inp">Aug 31, 2027<span class="cal"></span></div><p class="hint">Each deal starts with this last day.</p></div>
+          <div class="sech same">What’s included</div>
+          <div class="swrow"><div><b>Your logo on our website</b><p class="hint">On your home page, the division’s pages and at the foot of the tournament’s Overview, from the day the deal is paid until its last day.</p></div><span class="sw"></span></div>
+          <div class="rl same"><div class="r">Banner on the outfield fence<span class="chev">›</span></div><div class="r door">Add an item</div></div>
+          <p class="hint same" style="margin-top:-10px">Listed on the offer, the invoice, and the delivery checklist.</p>
+          <div class="sech same">Sponsorship document</div>
+          <div class="filerow same"><span class="pdft">PDF</span>Gold-2027.pdf</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">The window opens to read first</h3>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">Package window, reading · proposed <span class="tag chg">changed</span><button class="mk" data-n="k4">4</button></p>
+      <div class="desk"><div class="kd">
+        <div class="kd-h"><div><span class="eb">Packages</span><b>Gold</b></div><div class="icx"><span>✎</span><span>✕</span></div></div>
+        <div class="kd-b">
+          <dl class="pf">
+            <dt>Price</dt><dd>$2,500.00<small>Before GST/HST</small></dd>
+            <dt>Shows on</dt><dd>The club<br>A house-league division<br>A tournament</dd>
+            <dt>How many</dt><dd>2</dd>
+            <dt>Shows until</dt><dd>Aug 31, 2027</dd>
+            <dt>What’s included</dt><dd>Your logo on our website (the home page, the division’s pages and the tournament’s page)<small>Banner on the outfield fence</small></dd>
+          </dl>
+          <div class="sech">Taken by</div>
+          <div class="rl"><div class="r"><div>Harbourview Dental<small>Invoiced · 3 places</small></div><span class="chev">›</span></div></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">The other two ways the package could say it <button class="mk" data-ask="P1">P1</button></h3>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">P1 B · a tick for each kind<button class="mk" data-n="k5">5</button></p>
+      <div class="desk"><div class="kd" style="width:400px"><div class="kd-b">
+        <div><span class="lbl">Shows on<i>*</i></span>
+          <div class="ck" style="border:0"><input type="checkbox" checked disabled><span class="m">The club</span></div>
+          <div class="ck"><input type="checkbox" checked disabled><span class="m">A house-league division</span></div>
+          <div class="ck"><input type="checkbox" disabled><span class="m">A house-league team</span></div>
+          <div class="ck"><input type="checkbox" checked disabled><span class="m">A tournament</span></div>
+          <div class="ck"><input type="checkbox" disabled><span class="m">A club event</span></div>
+          <p class="hint">Simpler, but it cannot say “two divisions”.</p></div>
+      </div></div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">P1 C · keep “For”, add places on the deal<button class="mk" data-n="k6">6</button></p>
+      <div class="desk"><div class="kd" style="width:400px"><div class="kd-b">
+        <div><span class="lbl">For<i>*</i></span><div class="inp sel">A house-league division</div><p class="hint">Each deal picks which division.</p></div>
+        <p class="hint" style="margin:0">The package never says Gold comes with three places. Whoever offers it has to remember, every time.</p>
+      </div></div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">The Packages tab <button class="mk" data-ask="P6">P6</button></h3>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">Packages tab, computer · proposed <span class="tag chg">“For” becomes “Shows on”</span><button class="mk" data-n="k7">7</button></p>
+      <div class="desk"><div class="adm" style="width:760px"><div class="tf">
+        <table class="atable">
+          <tr><th>Package</th><th>Shows on</th><th class="num">Price</th><th>Taken</th><th class="go"></th></tr>
+          <tr class="same"><td><a>Division sponsor</a><small>Logo on the division’s pages</small></td><td>A house-league division</td><td class="num">$750.00</td><td>3 of 6</td><td class="go">›</td></tr>
+          <tr><td><a>Gold</a><small>Logo on 3 places</small></td><td>3 places</td><td class="num">$2,500.00</td><td>1 of 2</td><td class="go">›</td></tr>
+          <tr><td><a>Home and tournament</a><small>Logo on the home page and the tournament’s page</small></td><td>The club and a tournament</td><td class="num">$1,200.00</td><td>2 taken</td><td class="go">›</td></tr>
+        </table>
+      </div></div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">Packages tab, phone · proposed <span class="tag chg">changed</span></p>
+      <div class="desk"><div class="prl"><div class="rl">
+        <div class="r"><div>Division sponsor<small>A house-league division · $750.00 · 3 of 6</small></div><span class="chev">›</span></div>
+        <div class="r"><div>Gold<small>3 places · $2,500.00 · 1 of 2</small></div><span class="chev">›</span></div>
+        <div class="r"><div>Home and tournament<small>The club and a tournament · $1,200.00 · 2 taken</small></div><span class="chev">›</span></div>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 3 ═════════ -->
+<section data-tab="offer" data-label="3 · Offer a deal" hidden>
+  <h2>Offering a package: one field for each place <button class="mk" data-ask="P2">P2</button></h2>
+  <p class="say">A one-place package keeps today’s window: Package and Shows on side by side. The only addition is a quiet “+ Add a place” under them. A package with several places puts Shows on under Package as a list, in the package’s order.</p>
+  <div class="pair">
+    <div class="spec same">
+      <p class="cap">Offer a deal · today <span class="tag same">shipped</span></p>
+      <div class="desk"><div class="kd">
+        <div class="kd-h"><div><span class="eb">Deals</span><b>Offer a deal</b></div><div class="icx"><span>✕</span></div></div>
+        <div class="kd-b">
+          <div><span class="lbl">Business<i>*</i></span><div class="inp sel">Harbourview Dental</div><p class="hint">Dr. Lena Ortiz · lena@harbourviewdental.example</p></div>
+          <div class="two">
+            <div><span class="lbl">Package<i>*</i></span><div class="inp sel">Division sponsor</div></div>
+            <div><span class="lbl">Shows on<i>*</i></span><div class="inp sel">U11 division</div></div>
+          </div>
+          <div class="two">
+            <div><span class="lbl">Amount<i>*</i></span><div class="inp">750.00</div><p class="hint">The package price. Change it for this business.</p></div>
+            <div><span class="lbl">Shows until</span><div class="inp">Aug 31, 2027<span class="cal"></span></div></div>
+          </div>
+          <div class="swrow"><div><b>Charge HST</b><p class="hint">13% for an Ontario address, added to the amount. A sponsorship that shows a name or logo is usually not charged tax. Turn this on only if your accountant says this deal is taxable.</p></div><span class="sw off"></span></div>
+          <div class="sech">The email</div>
+          <div class="inp tall ph">A note for Harbourview Dental (optional)</div>
+        </div>
+        <div class="kd-f"><span class="btn">Cancel</span><span class="btn">Make the link only</span><span class="btn lime">Send the offer</span></div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">Offer a deal · proposed, a one-place package <span class="tag chg">one door added</span><button class="mk" data-n="o0">1</button></p>
+      <div class="desk"><div class="kd">
+        <div class="kd-h"><div><span class="eb">Deals</span><b>Offer a deal</b></div><div class="icx"><span>✕</span></div></div>
+        <div class="kd-b">
+          <div class="same"><span class="lbl">Business<i>*</i></span><div class="inp sel">Harbourview Dental</div><p class="hint">Dr. Lena Ortiz · lena@harbourviewdental.example</p></div>
+          <div>
+            <div class="two same">
+              <div><span class="lbl">Package<i>*</i></span><div class="inp sel">Division sponsor</div></div>
+              <div><span class="lbl">Shows on<i>*</i></span><div class="inp sel">U11 division</div></div>
+            </div>
+            <span class="door" style="margin-top:8px">Add a place</span>
+          </div>
+          <div class="two same">
+            <div><span class="lbl">Amount<i>*</i></span><div class="inp">750.00</div><p class="hint">The package price. Change it for this business.</p></div>
+            <div><span class="lbl">Shows until</span><div class="inp">Aug 31, 2027<span class="cal"></span></div></div>
+          </div>
+          <div class="swrow same"><div><b>Charge HST</b><p class="hint">13% for an Ontario address, added to the amount. A sponsorship that shows a name or logo is usually not charged tax. Turn this on only if your accountant says this deal is taxable.</p></div><span class="sw off"></span></div>
+          <div class="sech same">The email</div>
+          <div class="inp tall ph same">A note for Harbourview Dental (optional)</div>
+        </div>
+        <div class="kd-f same"><span class="btn">Cancel</span><span class="btn">Make the link only</span><span class="btn lime">Send the offer</span></div>
+      </div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">Offering Gold (three places)</h3>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">Offer a deal · proposed, Gold <span class="tag chg">changed</span><button class="mk" data-n="o1">2</button><button class="mk" data-n="o2">3</button><button class="mk" data-n="o3">4</button><button class="mk" data-n="o4">5</button></p>
+      <div class="desk"><div class="kd">
+        <div class="kd-h"><div><span class="eb">Deals</span><b>Offer a deal</b></div><div class="icx"><span>✕</span></div></div>
+        <div class="kd-b">
+          <div><span class="lbl">Business<i>*</i></span><div class="inp sel">Harbourview Dental</div><p class="hint">Dr. Lena Ortiz · lena@harbourviewdental.example</p></div>
+          <div class="half"><span class="lbl">Package<i>*</i></span><div class="inp sel">Gold</div></div>
+          <div>
+            <span class="lbl" style="margin-bottom:10px">Shows on</span>
+            <div class="places">
+              <div class="place"><div><span class="lbl">The club</span><div class="fixedv">Your home page</div></div><span class="x">✕</span></div>
+              <div class="place"><div><span class="lbl">A house-league division<i>*</i></span><div class="inp sel">U11 division</div></div><span class="x">✕</span></div>
+              <div class="place"><div><span class="lbl">A tournament<i>*</i></span><div class="inp sel">Kestrel Bay Spring Classic</div></div><span class="x">✕</span><p class="hint">Taken: Kowalski Plumbing, invoiced.</p></div>
+            </div>
+            <p class="rule">A taken place can still be picked. It warns, and never blocks: some clubs sell two team sponsors.</p>
+            <span class="door" style="margin-top:6px">Add a place</span>
+          </div>
+          <div class="two">
+            <div><span class="lbl">Amount<i>*</i></span><div class="inp">2,500.00</div><p class="hint">The package price. Change it for this business.</p></div>
+            <div><span class="lbl">Shows until</span><div class="inp">Aug 31, 2027<span class="cal"></span></div></div>
+          </div>
+          <div class="swrow"><div><b>Charge HST</b><p class="hint">13% for an Ontario address, added to the amount. A sponsorship that shows a name or logo is usually not charged tax. Turn this on only if your accountant says this deal is taxable.</p></div><span class="sw off"></span></div>
+          <div class="sech">The email</div>
+          <div class="inp tall ph">A note for Harbourview Dental (optional)</div>
+        </div>
+        <div class="kd-f"><span class="btn">Cancel</span><span class="btn">Make the link only</span><span class="btn lime">Send the offer</span></div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">Offer a deal · phone, the full-screen sheet <span class="tag chg">changed</span><button class="mk" data-n="o6">6</button></p>
+      <div class="desk"><div class="phone">
+        <div class="sh"><span class="back">←</span><div><span class="eb">Deals</span><b>Offer a deal</b></div></div>
+        <div class="sb">
+          <div><span class="lbl">Business<i>*</i></span><div class="inp sel">Harbourview Dental</div></div>
+          <div><span class="lbl">Package<i>*</i></span><div class="inp sel">Gold</div></div>
+          <div>
+            <span class="lbl" style="margin-bottom:10px">Shows on</span>
+            <div class="places">
+              <div class="place"><div><span class="lbl">The club</span><div class="fixedv">Your home page</div></div><span class="x">✕</span></div>
+              <div class="place"><div><span class="lbl">A house-league division<i>*</i></span><div class="inp sel">U11 division</div></div><span class="x">✕</span></div>
+              <div class="place"><div><span class="lbl">A tournament<i>*</i></span><div class="inp sel">Kestrel Bay Spring Classic</div></div><span class="x">✕</span><p class="hint">Taken: Kowalski Plumbing, invoiced.</p></div>
+            </div>
+            <p class="rule">A taken place can still be picked. It warns, and never blocks: some clubs sell two team sponsors.</p>
+            <span class="door">Add a place</span>
+          </div>
+          <div><span class="lbl">Amount<i>*</i></span><div class="inp">2,500.00</div></div>
+          <div><span class="lbl">Shows until</span><div class="inp">Aug 31, 2027<span class="cal"></span></div></div>
+        </div>
+        <div class="sf"><div class="bs"><span class="btn">Make the link only</span><span class="btn lime">Send the offer</span></div></div>
+      </div></div>
+    </div>
+  </div>
+
+  <h3 class="sub">Picking a place, and adding one <button class="mk" data-ask="P2">P2</button></h3>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">A place’s list, open <span class="tag same">shipped list</span><button class="mk" data-n="o7">7</button></p>
+      <div class="desk"><div class="kd" style="width:400px"><div class="kd-b">
+        <div><span class="lbl">A tournament<i>*</i></span><div class="inp sel focus">Kestrel Bay Spring Classic</div>
+          <div class="menu">
+            <div class="o on">Kestrel Bay Spring Classic<small>May 14 – 16, 2027 · Taken: Kowalski Plumbing, invoiced</small></div>
+            <div class="o">Fall Ball Invitational<small>Sep 24 – 26, 2027</small></div>
+          </div></div>
+      </div></div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">+ Add a place, its menu <span class="tag new">new</span><button class="mk" data-n="o8">8</button></p>
+      <div class="desk"><div class="kd" style="width:400px"><div class="kd-b">
+        <div><span class="door">Add a place</span>
+          <div class="menu">
+            <div class="o dis">The club<small>Already on this deal</small></div>
+            <div class="o">A house-league division</div>
+            <div class="o">A house-league team</div>
+            <div class="o">A tournament</div>
+            <div class="o">A club event</div>
+          </div></div>
+      </div></div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">The new place, then Send with it empty<button class="mk" data-n="o5">9</button></p>
+      <div class="desk"><div class="kd" style="width:400px"><div class="kd-b">
+        <div class="place"><div><span class="lbl">A house-league team<i>*</i></span><div class="inp sel ph err">Pick which team</div></div><span class="x">✕</span><p class="errt">Pick where it shows.</p></div>
+        <p class="hint" style="margin:0">Changed for this business. Gold comes with the home page, a division and a tournament.</p>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 4 ═════════ -->
+<section data-tab="deal" data-label="4 · The deal" hidden>
+  <h2>The deal page lists every place; short lists count them <button class="mk" data-ask="P6">P6</button></h2>
+  <p class="say">The deal page has room, so it names each place with its own line. The Deals list has one cell, so it uses the Sponsors tab’s rule: one or two names, then “3 places”.</p>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">Deal page · The deal and Delivery <span class="tag chg">changed</span><button class="mk" data-n="d1">1</button><button class="mk" data-n="d2">2</button></p>
+      <div class="desk"><div class="adm" style="width:700px">
+        <div class="sect">
+          <div class="sh2"><b>The deal</b><span class="pencil" title="Change this deal">✎</span></div>
+          <dl class="pf">
+            <dt>Package</dt><dd>Gold</dd>
+            <dt>Shows on</dt><dd>
+              <div class="pl">Your home page<small>Your home page, until Aug 31, 2027</small></div>
+              <div class="pl">U11 division<small>Its schedule and standings pages, until Aug 31, 2027</small></div>
+              <div class="pl">Kestrel Bay Spring Classic<small>The tournament’s page, until Aug 31, 2027</small></div>
+            </dd>
+            <dt>Amount</dt><dd>$2,500.00</dd>
+            <dt>Charge HST</dt><dd>Yes, 13%</dd>
+            <dt>Invoice</dt><dd style="text-decoration:underline">Invoice 2026-014 (PDF)</dd>
+          </dl>
+        </div>
+        <div class="sect">
+          <div class="sh2"><b>Delivery</b><span>1 of 3 delivered</span></div>
+          <label class="ck"><input type="checkbox" disabled><span class="m">Your logo on our website<small>Goes up on your home page, the division’s pages and the tournament’s page by itself when the deal is paid. Tick it to put it up now.</small></span></label>
+          <label class="ck"><input type="checkbox" checked disabled><span class="m">Banner on the outfield fence<small>Ticked by Sam Patel</small></span><span class="w">Dec 2</span></label>
+          <label class="ck"><input type="checkbox" disabled><span class="m">Four tickets to the spring banquet</span></label>
+        </div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">Change this deal (the ✎) · proposed <span class="tag chg">changed</span><button class="mk" data-n="d4">3</button></p>
+      <div class="desk"><div class="kd">
+        <div class="kd-h"><div><span class="eb">Harbourview Dental</span><b>Change this deal</b></div><div class="icx"><span>✕</span></div></div>
+        <div class="kd-b">
+          <div>
+            <span class="lbl" style="margin-bottom:10px">Shows on</span>
+            <div class="places">
+              <div class="place"><div><span class="lbl">The club</span><div class="fixedv">Your home page</div></div><span class="x">✕</span></div>
+              <div class="place"><div><span class="lbl">A house-league division<i>*</i></span><div class="inp sel">U11 division</div></div><span class="x">✕</span></div>
+              <div class="place"><div><span class="lbl">A tournament<i>*</i></span><div class="inp sel">Kestrel Bay Spring Classic</div></div><span class="x">✕</span><p class="hint">Taken: Kowalski Plumbing, invoiced.</p></div>
+            </div>
+            <p class="rule">A taken place can still be picked. It warns, and never blocks: some clubs sell two team sponsors.</p>
+            <span class="door" style="margin-top:6px">Add a place</span>
+          </div>
+          <div class="half"><span class="lbl">Shows until</span><div class="inp">Aug 31, 2027<span class="cal"></span></div></div>
+        </div>
+        <div class="kd-f"><span class="btn">Cancel</span><span class="btn lime">Done</span></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">Deals tab, computer · one row per deal, as today<button class="mk" data-n="d3">4</button></p>
+      <div class="desk"><div class="adm" style="width:820px"><div class="tf">
+        <table class="atable">
+          <tr><th>Business</th><th>Package</th><th>Shows on</th><th class="num">Amount</th><th>Items done</th><th class="go"></th></tr>
+          <tr class="band"><td colspan="6">Invoiced<span>2</span></td></tr>
+          <tr><td><a>Harbourview Dental</a><small>2026-014 · due Jan 3</small></td><td>Gold</td><td>3 places</td><td class="num">$2,500.00</td><td>1 of 3</td><td class="go">›</td></tr>
+          <tr class="same"><td><a>Kowalski Plumbing</a><small>2026-011 · due Dec 20</small></td><td>Division sponsor</td><td>U9 division</td><td class="num">$750.00</td><td>0 of 1</td><td class="go">›</td></tr>
+          <tr class="band"><td colspan="6">Paid<span>1</span></td></tr>
+          <tr><td><a>Lakeshore Auto</a><small>Paid Nov 28 · cheque</small></td><td>Home and tournament</td><td>Your home page and Kestrel Bay Spring Classic</td><td class="num">$1,200.00</td><td>1 of 2</td><td class="go">›</td></tr>
+        </table>
+      </div></div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">Deals tab, phone <span class="tag chg">changed</span><button class="mk" data-n="d5">5</button></p>
+      <div class="desk"><div class="prl"><div class="rl">
+        <div class="band">Invoiced <span style="font:500 12px Inter;color:var(--ter)">2</span></div>
+        <div class="r"><div>Harbourview Dental<small>Gold · 3 places · $2,500.00 · 1 of 3 done</small></div><span class="chev">›</span></div>
+        <div class="r same"><div>Kowalski Plumbing<small>Division sponsor · U9 division · $750.00 · 0 of 1 done</small></div><span class="chev">›</span></div>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 5 ═════════ -->
+<section data-tab="business" data-label="5 · What the business sees" hidden>
+  <h2>The link and the invoice list each place <button class="mk" data-ask="P5">P5</button></h2>
+  <p class="say">Today the heading is “{package}, {place}”. With several places the heading is the package’s name alone, and each place is a logo bullet first in the list, then the items. A one-place deal keeps today’s heading. The offer email’s list changes the same way.</p>
+  <div class="pair">
+    <div class="spec same">
+      <p class="cap">The business’s link · today <span class="tag same">shipped</span></p>
+      <div class="desk"><div class="pub">
+        <div class="ph-head"><span class="lg"></span><b>Kestrel Bay Baseball</b></div>
+        <div class="pbody">
+          <p class="peb">Sponsorship</p>
+          <p class="ph1">Division sponsor, U11 division</p>
+          <p class="psub">Offered to Harbourview Dental</p>
+          <div class="pkg"><h3>Your package</h3><p class="price">$750.00<span>plus HST · until Aug 31, 2027</span></p>
+            <ul><li>Your logo on the U11 division’s pages on our website</li><li>Banner on the outfield fence</li></ul></div>
+          <div class="formghost">Your business (the form continues below)</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">The business’s link · proposed, Gold <span class="tag chg">heading and bullets</span><button class="mk" data-n="b1">1</button></p>
+      <div class="desk"><div class="pub">
+        <div class="ph-head"><span class="lg"></span><b>Kestrel Bay Baseball</b></div>
+        <div class="pbody">
+          <p class="peb same">Sponsorship</p>
+          <p class="ph1">Gold</p>
+          <p class="psub same">Offered to Harbourview Dental</p>
+          <div class="pkg"><h3 class="same">Your package</h3><p class="price same">$2,500.00<span>plus HST · until Aug 31, 2027</span></p>
+            <ul><li>Your logo on our website’s home page</li><li>Your logo on the U11 division’s pages on our website</li><li>Your logo on Kestrel Bay Spring Classic’s page on our website</li><li>Banner on the outfield fence</li><li>Four tickets to the spring banquet</li></ul></div>
+          <div class="formghost same">Your business (the form continues below)</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">The invoice · P5 A <span class="tag chg">changed</span><button class="mk" data-n="b2">2</button></p>
+      <div class="desk"><div class="inv">
+        <div style="display:flex;justify-content:space-between;margin-bottom:16px"><b style="font-size:16px">Kestrel Bay Baseball</b><span>Invoice 2026-014</span></div>
+        <table>
+          <tr><th>Description</th><th class="r">Amount</th></tr>
+          <tr><td><b>Sponsorship: Gold</b> · Dec 4, 2026 to Aug 31, 2027
+            <ul><li>Your logo on our website’s home page</li><li>Your logo on the U11 division’s pages on our website</li><li>Your logo on Kestrel Bay Spring Classic’s page on our website</li><li>Banner on the outfield fence</li><li>Four tickets to the spring banquet</li></ul></td><td class="r">$2,500.00</td></tr>
+          <tr><td class="r" style="border:0">HST 13%</td><td class="r" style="border:0">$325.00</td></tr>
+          <tr><td class="r" style="border:0"><b>Total</b></td><td class="r" style="border:0"><b>$2,825.00</b></td></tr>
+        </table>
+        <p style="color:#666;margin:14px 0 0">P5 B would write the line as “Sponsorship: Gold, your home page, U11 division and Kestrel Bay Spring Classic · Dec 4, 2026 to Aug 31, 2027”.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 6 ═════════ -->
+<section data-tab="edges" data-label="6 · When things change" hidden>
+  <h2>A place goes, the last day, and next year <button class="mk" data-ask="P4">P4</button><button class="mk" data-ask="P3">P3</button></h2>
+  <h3 class="sub">A place is deleted while the offer is open (P4 A)</h3>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">Deal page · the existing callout, one action <span class="tag chg">new words</span><button class="mk" data-n="e1">1</button></p>
+      <div class="desk"><div class="adm" style="width:700px">
+        <div class="callout"><div class="t"><b>Kestrel Bay Spring Classic was deleted.</b> Harbourview Dental’s link is paused until you take it off this deal.</div><span class="btn lime">Change this deal</span></div>
+        <div class="sect">
+          <div class="sh2"><b>The deal</b><span class="pencil">✎</span></div>
+          <dl class="pf">
+            <dt>Package</dt><dd>Gold</dd>
+            <dt>Shows on</dt><dd>
+              <div class="pl">Your home page<small>Your home page, until Aug 31, 2027</small></div>
+              <div class="pl">U11 division<small>Its schedule and standings pages, until Aug 31, 2027</small></div>
+              <div class="pl">Kestrel Bay Spring Classic<small>Deleted. Take it off this deal, or pick another tournament.</small></div>
+            </dd>
+          </dl>
+        </div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <p class="cap">The business’s link meanwhile <span class="tag new">new</span><button class="mk" data-n="e2">2</button></p>
+      <div class="desk"><div class="pub" style="width:520px">
+        <div class="ph-head"><span class="lg"></span><b>Kestrel Bay Baseball</b></div>
+        <div class="pbody"><div class="closed">Kestrel Bay Baseball is changing this offer. Open this link again later, or contact Kestrel Bay Baseball.</div></div>
+      </div></div>
+    </div>
+  </div>
+  <h3 class="sub">The last day (P3 A) <button class="mk" data-ask="P3">P3</button></h3>
+  <div class="note"><p><b>One Shows until for the whole deal, as today.</b> Every place comes down that day. Picking an event fills it in only when every place on the deal is an event, so a home-page place never ends with a one-day event. No new control.</p></div>
+  <h3 class="sub">Offer again, next year</h3>
+  <div class="pair">
+    <div class="spec">
+      <p class="cap">Offer again to 2026–27’s sponsors · one row <span class="tag chg">changed</span><button class="mk" data-n="e4">3</button></p>
+      <div class="desk"><div class="kd">
+        <div class="kd-h"><div><span class="eb">Deals · 2027–28</span><b>Offer again to 2026–27’s sponsors</b></div><div class="icx"><span>✕</span></div></div>
+        <div class="kd-b">
+          <div class="againrow" style="border:0;padding-top:0"><input type="checkbox" checked disabled><div class="m"><strong>Harbourview Dental</strong><small>Gold · your home page and U11 division · $2,500.00</small>
+            <div class="ask2"><span style="color:var(--sec)">Shows on</span><div class="inp sel ph">Pick which tournament</div><span class="hint" style="margin:0">Last year: Kestrel Bay Spring Classic 2027</span></div></div></div>
+          <div class="againrow same"><input type="checkbox" checked disabled><div class="m"><strong>Kowalski Plumbing</strong><small>Division sponsor · U9 division · $750.00</small></div></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 7 ═════════ -->
+<section data-tab="asks" data-label="7 · Asks" hidden>
+  <h2>Asks</h2>
+  <p class="say soft">Recommendations are shaded. Click an option to change your pick, then copy the line and paste it back.</p>
+  <div class="paste"><code id="paste"></code><button type="button" class="pbtn" id="copy">Copy</button></div>
+  <div id="asklist"></div>
+  <h3 class="sub">Seen while drawing, not asked</h3>
+  <div class="note"><p>The Deals tab’s phone line already joins four items (package · place · amount · items done), more than the two the list standard allows. This change keeps it at four (“3 places” replaces one name). Shortening it is a separate fix for the whole list, not part of this one.</p></div>
+</section>
+</div>
+
+<dialog id="dlg"><h3 id="dt"></h3><p id="dp"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="dgo" hidden></button><button type="button" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+
+<script>
+const NOTES={
+ k1:["“For” becomes “Shows on”","The word the Offer window already uses. Each field picks a kind from the same five as today (“The club”, “A house-league division”, “A house-league team”, “A tournament”, “A club event”). A new package starts with one field, A house-league division, as today’s default.","P1"],
+ k2:["The permit pattern","One field per place with a plain ✕ beside it, and “+ Add a place” under the list, as a permit’s blocks have. The last field has no ✕, so a package always shows somewhere. “The club” can be picked once. Up to 10 places. The order is the order they were added; no reordering.","P1"],
+ k3:["Saved as you go","The package window saves each change, as today. Taking a place off changes only offers made after it; a deal already made keeps its places."],
+ k4:["Reading a package","Shows on lists each place on its own line. “Taken by” names each deal and how many places it holds."],
+ k5:["Why B is not recommended","It is quicker to read, but a package could never hold two divisions or two tournaments, which is a common ask from a big sponsor.","P1"],
+ k6:["Why C is not recommended","The package is the club’s price list. If it cannot say what it includes, a volunteer offering Gold next year has to remember the mix, and two deals for the same package can differ by accident.","P1"],
+ k7:["Shows on in a list cell","One or two kinds, then “3 places”: the rule the Sponsors tab already uses for a business with several places. The heading changes from “For” to “Shows on”, the word used everywhere else.","P6"],
+ o0:["A one-place package keeps today’s window","Package and Shows on side by side, exactly as shipped. The one addition is “+ Add a place” under them, for a business that wants more than the package.","P2"],
+ o1:["Shows on moves under Package","With several places it needs the width: each field has its kind as its label, its own ✕ and its own Taken line."],
+ o2:["The club is plain text","“Your home page”, nothing to pick, as today’s club package shows it. It still has a ✕, because the club may take it off for this business (P2).","P2"],
+ o3:["Taken, once per place; the rule once","Each place shows its own “Taken: …” line. The shipped sentence “A taken place can still be picked. It warns, and never blocks: some clubs sell two team sponsors.” is said once under the list rather than repeated."],
+ o4:["One amount","Ruled 4 Dec: the package price covers every place. The Amount field is unchanged."],
+ o5:["A place left empty","The shipped error, “Pick where it shows.”, under the empty place. When the club has changed the set from the package’s, a quiet line says what the package comes with. The amount does not change by itself.","P2"],
+ o6:["On a phone","The window becomes the full-screen sheet it already is: ← at the top, Make the link only and Send the offer at the foot. Each place’s ✕ is 44 px and stays on the same line as its field. The Business and Amount hints are hidden on a phone, as today."],
+ o7:["The open list","The shipped list: each choice with its dates, and “Taken: …” on the choice someone holds."],
+ o8:["Adding a place","A menu of the five kinds; “The club” is greyed once it is on the deal. Picking a kind adds an empty field for it."],
+ d1:["Every place, with its own line","The shipped caption words per kind. The ✎ opens Change this deal."],
+ d2:["One logo line in Delivery","Ticked once, it puts the logo up on every place. On a phone its hint is hidden, as today."],
+ d3:["Still one row per deal","Shows on uses the short form; the full list is one click away on the deal page.","P6"],
+ d4:["Change this deal","The same fields as the Offer window, then Done. It works while the deal is open or paid, as changing the one place does today; the amount is never changed here."],
+ d5:["The phone line","“3 places” replaces the place name. The line still joins four items, as it does today; see the note on the Asks tab."],
+ b1:["Heading = the package","Each place is a logo bullet, using the words the link already uses for one place, then the items. Only the heading and the bullets change; the price line and the form are as shipped.","P5"],
+ b2:["The invoice line","One line, one amount; the places and items as bullets under it. Tax is worked out on the amount exactly as today.","P5"],
+ e1:["The deal page’s own callout","The callout that already heads the deal page says it, with one action. Withdraw stays where it is today. The gone place keeps its line on the card with what to do.","P4"],
+ e2:["The paused link","The shipped closed-link style: one sentence, no form. It opens again by itself once the deal is changed. Today, with one place, the link closes for good.","P4"],
+ e4:["Places that match come back by themselves","The row names the places matched to this year’s (the home page, this year’s U11 division). Only the tournament not yet made asks to be picked, in place, as a single place does today. Offer again for one deal opens the Offer window filled in, with a “Last year: …” line under each place."]
+};
+const ASKS=[
+ {id:"P1",t:"How a package says which places it comes with",why:"You asked to see this before ruling (tab 2).",o:["A · A Shows on list in the package: one field per place, the same kind may repeat, + Add a place (drawn)","B · A tick for each kind: simpler, but never two divisions","C · Keep one For box; extra places are added on each deal"],r:0},
+ {id:"P2",t:"Can one deal change the package’s places?",why:"The amount can already be changed for one business.",o:["A · Yes: add or take off a place for this business; the amount does not move by itself","B · No: a deal always has exactly the package’s places"],r:0},
+ {id:"P3",t:"The last day",why:"Today a deal has one Shows until.",o:["A · One last day for the whole deal; an event fills it only when every place is an event","B · A last day on each place"],r:0},
+ {id:"P4",t:"A place is deleted while the offer is open",why:"Today the link closes. A paid deal just loses that place’s logo in both options.",o:["A · Pause the link; the deal page’s callout names the gone place, with Change this deal","B · Drop the place by itself and keep the link open"],r:0},
+ {id:"P5",t:"How the invoice names the places",o:["A · “Sponsorship: Gold · {period}” with one bullet per place, then the items","B · Every place in the line itself"],r:0},
+ {id:"P6",t:"Where one line names a deal’s places (Deals, Packages, the ledger)",why:"The deal page, the link and the invoice always list every place.",o:["A · One or two names, then “3 places” (the Sponsors tab’s rule)","B · Every name, wrapping"],r:0}
+];
+const tabs=document.getElementById("tabs");
+const secs=[...document.querySelectorAll("section[data-tab]")];
+function show(k){secs.forEach(s=>s.hidden=s.dataset.tab!==k);[...tabs.children].forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));try{localStorage.setItem("sdtab",k)}catch(e){}if(location.hash!=="#"+k)history.replaceState(null,"","#"+k);}
+secs.forEach(s=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.dataset.k=s.dataset.tab;b.textContent=s.dataset.label;b.onclick=()=>show(s.dataset.tab);tabs.appendChild(b)});
+let start=(location.hash||"").slice(1);if(!secs.some(s=>s.dataset.tab===start)){try{start=localStorage.getItem("sdtab")||"start"}catch(e){start="start"}}
+if(!secs.some(s=>s.dataset.tab===start))start="start";show(start);
+window.addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(secs.some(s=>s.dataset.tab===k))show(k)});
+document.getElementById("dif").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;[...b.parentNode.children].forEach(x=>x.setAttribute("aria-pressed",x===b));document.body.classList.toggle("differs",b.dataset.v==="diff")});
+const pick={};const list=document.getElementById("asklist");
+ASKS.forEach(a=>{pick[a.id]=a.r;const d=document.createElement("div");d.className="ask";d.id="ask-"+a.id;
+ d.innerHTML="<h3>"+a.id+" · "+a.t+"</h3>"+(a.why?"<p class=\"why\">"+a.why+"</p>":"")+"<ul>"+a.o.map((o,i)=>"<li role=\"radio\" tabindex=\"0\" aria-checked=\""+(i===a.r)+"\" data-i=\""+i+"\" class=\""+(i===a.r?"rec":"")+"\" style=\"cursor:pointer\">"+o+"</li>").join("")+"</ul>";
+ d.addEventListener("click",e=>{const li=e.target.closest("li");if(li)choose(a.id,+li.dataset.i,d)});
+ d.addEventListener("keydown",e=>{const li=e.target.closest("li");if(li&&(e.key==="Enter"||e.key===" ")){e.preventDefault();choose(a.id,+li.dataset.i,d)}});
+ list.appendChild(d)});
+function choose(id,i,d){pick[id]=i;[...d.querySelectorAll("li")].forEach(li=>{const on=+li.dataset.i===i;li.classList.toggle("rec",on);li.setAttribute("aria-checked",on)});paste()}
+function paste(){document.getElementById("paste").textContent="Several places asks: "+ASKS.map(a=>a.id+" "+"ABCD"[pick[a.id]]).join(" · ")}
+paste();
+function selectPaste(){const r=document.createRange();r.selectNodeContents(document.getElementById("paste"));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+document.getElementById("copy").onclick=()=>{const t=document.getElementById("paste").textContent;try{navigator.clipboard.writeText(t).then(()=>{document.getElementById("copy").textContent="Copied"},selectPaste)}catch(e){selectPaste()}};
+const dlg=document.getElementById("dlg"),go=document.getElementById("dgo");let goTo=null;
+function openAsk(id){show("asks");const el=document.getElementById("ask-"+id);if(el){el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-ask]");if(a){e.preventDefault();openAsk(a.dataset.ask);return}
+ const m=e.target.closest("[data-n]");if(!m)return;e.preventDefault();const n=NOTES[m.dataset.n];if(!n)return;
+ document.getElementById("dt").textContent=n[0];document.getElementById("dp").textContent=n[1];goTo=n[2]||null;go.hidden=!goTo;go.textContent=goTo?"Go to "+goTo:"";dlg.showModal()},true);
+go.onclick=()=>{dlg.close();if(goTo)openAsk(goTo)};
+</script>

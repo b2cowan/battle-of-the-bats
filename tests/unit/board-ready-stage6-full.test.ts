@@ -17,13 +17,18 @@ const read = (p: string) => stripComments(readSource(p));
 const TODAY = '2028-01-15';
 const THIS_YEAR = { firstDay: '2028-01-01', lastDay: '2028-12-31' };
 
-const deal = (over: Partial<ClubDeal> = {}): ClubDeal => ({
+const dealBase = (over: Partial<ClubDeal> = {}): Omit<ClubDeal, 'places'> & Partial<Pick<ClubDeal, 'places'>> => ({
   id: 'd1', sponsorId: 's1', businessName: 'Harbour Dental', packageId: 'p-div', packageName: 'Division sponsor', items: [], logoOnSite: true,
   placeKind: 'division', targetId: 'div-u9-27', targetName: 'U9', endsOn: '2027-08-31', amount: 1000, chargeTax: false, state: 'paid',
   offeredOn: '2027-02-24', offeredAt: '2027-02-24T15:00:00Z', offeredByName: 'Dana Ruiz', offeredTo: 'frank@harbourdental.ca',
   emailedAt: '2027-02-24T15:00:00Z', openedAt: null, linkUnsentAt: null, formAt: null, invoice: null, withdrawn: null, done: {},
   revisedOn: null, invoiceEmailedAt: null, paidOn: '2027-04-10', paidHow: 'cheque', paidAmount: 1000, ...over,
 });
+// A deal is one place unless a test says otherwise (mig 599): its places follow its kind, target and name.
+const deal = (over: Partial<ClubDeal> = {}): ClubDeal => {
+  const d = dealBase(over);
+  return { ...d, places: over.places ?? [{ kind: d.placeKind, targetId: d.targetId, targetName: d.targetName }] };
+};
 
 describe('what "Full" counts (ruling 1A — the production defect)', () => {
   it('a deal holds its place in the fiscal year it was offered in', () => {

@@ -127,6 +127,8 @@
 .factsNotes { display: grid; gap: 0.55rem; margin-top: 0.85rem; }
 .facts + .lock { margin-top: 0.85rem; }
 .factSub { display: block; font-size: var(--type-support); color: var(--text-tertiary); }
+/* One of several values on its own line (a package's Shows on: one place a line). */
+.factLine { display: block; }
 @media (max-width: 640px) {
   .facts { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
   .facts dd { margin-bottom: 0.55rem; }

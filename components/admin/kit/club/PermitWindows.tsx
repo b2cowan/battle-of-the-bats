@@ -27,13 +27,14 @@
  * names the schedules (the route refuses the delete anyway — "only when no schedule hands it out").
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Download, FileText, Plus, RotateCw, Upload, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronRight, Download, FileText, RotateCw, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import KitDialog, { type KitStep } from './KitDialog';
 import { useOrg } from '@/lib/org-context';
 import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
 import ck from './ClubKit.module.css';
 import { LoadFailed, NoticePill, RecordAction, RecordDelete, SavePill, repKit, useDeferredLoad, useLatestRead } from './RepKit';
+import { AddDoor, RowRemove } from './FieldRows';
 import { FormError, TextField, jsonInit, moneyFetch, refusalText } from './money/MoneyKit';
 import MoneySummaryBand, { type MoneyTile } from '@/components/coaches/MoneySummaryBand';
 import PayeeCombobox, { type PayeeSelection } from '@/components/accounting/PayeeCombobox';
@@ -432,10 +433,8 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
               </label>
               {/* A permit holds at least one block (S1·9): the last one has no X. */}
               {draft.blocks.length > 1 && (
-                <button type="button" className={own.blockRemove} aria-label={`Remove block ${i + 1}`}
-                  onClick={() => set({ blocks: draft.blocks.filter(x => x.key !== b.key) })}>
-                  <X size={15} aria-hidden />
-                </button>
+                <RowRemove className={own.blockRemove} label={`Remove block ${i + 1}`}
+                  onClick={() => set({ blocks: draft.blocks.filter(x => x.key !== b.key) })} />
               )}
             </div>
           </div>
@@ -454,20 +453,18 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
             <input id={`${idPrefix}-offn${i}`} className={ck.input} value={o.note} maxLength={120} placeholder={W.datesOffWhy}
               onChange={e => set({ datesOff: draft.datesOff.map(x => (x.key === o.key ? { ...x, note: e.target.value } : x)) })} />
           </label>
-          <button type="button" className={own.blockRemove} style={{ alignSelf: 'end' }} aria-label={`Remove the date off ${o.day || i + 1}`}
-            onClick={() => set({ datesOff: draft.datesOff.filter(x => x.key !== o.key) })}>
-            <X size={15} aria-hidden />
-          </button>
+          <RowRemove className={own.blockRemove} style={{ alignSelf: 'end' }} label={`Remove the date off ${o.day || i + 1}`}
+            onClick={() => set({ datesOff: draft.datesOff.filter(x => x.key !== o.key) })} />
           <DayBookedNote q={q} permitId={permitId} day={o.day} draft={draft} saves={permitId != null} />
         </div>
       ))}
       <div className={own.adds}>
-        <button type="button" className={own.addDoor} onClick={() => set({ blocks: [...draft.blocks, { key: newKey('blk'), id: null, venueId: draft.blocks[draft.blocks.length - 1]?.venueId ?? '', facilityIds: [], weekdays: [], startTime: '', endTime: '' }] })}>
-          <Plus size={14} aria-hidden />{W.addBlock}
-        </button>
-        <button type="button" className={own.addDoor} onClick={() => set({ datesOff: [...draft.datesOff, { key: newKey('off'), day: '', note: '' }] })}>
-          <Plus size={14} aria-hidden />{W.addDateOff}
-        </button>
+        <AddDoor onClick={() => set({ blocks: [...draft.blocks, { key: newKey('blk'), id: null, venueId: draft.blocks[draft.blocks.length - 1]?.venueId ?? '', facilityIds: [], weekdays: [], startTime: '', endTime: '' }] })}>
+          {W.addBlock}
+        </AddDoor>
+        <AddDoor onClick={() => set({ datesOff: [...draft.datesOff, { key: newKey('off'), day: '', note: '' }] })}>
+          {W.addDateOff}
+        </AddDoor>
       </div>
       {summary && <p className={own.sum}>{summary}</p>}
 
@@ -891,11 +888,11 @@ export function PermitWindow({
             document={(
               <div className={ck.field}>
                 <span className={ck.label}>{W.document}</span>
-                <label className={own.addDoor} style={{ cursor: uploading ? 'wait' : 'pointer' }}>
-                  <Upload size={14} aria-hidden />{uploading ? 'Uploading…' : view.document ? W.replaceDocument : W.uploadDocument}
+                <AddDoor as="label" icon={Upload} style={{ cursor: uploading ? 'wait' : 'pointer' }}>
+                  {uploading ? 'Uploading…' : view.document ? W.replaceDocument : W.uploadDocument}
                   <input type="file" accept="application/pdf,image/jpeg,image/png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden disabled={uploading}
                     onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(f); }} />
-                </label>
+                </AddDoor>
                 {view.document && <p className={ck.hint}>{view.document.name ?? W.documentAttached}{view.document.size !== null ? ` · ${fileSizeWords(view.document.size)}` : ''}</p>}
               </div>
             )} />
@@ -1242,10 +1239,10 @@ export function AddPermitWindow({ q, venues: givenVenues, money, startVenueId, o
         document={(
           <div className={ck.field}>
             <span className={ck.label}>{W.document}</span>
-            <label className={own.addDoor}>
-              <Upload size={14} aria-hidden />{file ? file.name : W.uploadDocument}
+            <AddDoor as="label" icon={Upload}>
+              {file ? file.name : W.uploadDocument}
               <input type="file" accept="application/pdf,image/jpeg,image/png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden onChange={e => setFile(e.target.files?.[0] ?? null)} />
-            </label>
+            </AddDoor>
             <p className={ck.hint}>{file ? fileSizeWords(file.size) : W.documentHint}</p>
           </div>
         )} />

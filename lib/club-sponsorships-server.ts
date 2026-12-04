@@ -11,7 +11,7 @@ import { ORG_LOGO_BUCKET } from './org-image-limits';
 import { parseSponsorLogoUrl } from './sponsor-logo';
 import { tournamentToday, ORG_TIME_ZONE } from './timezone';
 import {
-  EMPTY_SETTINGS, homeStrip, placeShowing, TOURNAMENT_STRIP_MAX, tournamentPlacesShowing, tournamentSponsorsShow, tournamentStrip,
+  EMPTY_SETTINGS, homeStrip, placeShowing, targetKey, TOURNAMENT_STRIP_MAX, tournamentPlacesShowing, tournamentSponsorsShow, tournamentStrip,
   type ClubSponsor, type PackageInput, type SponsorInput, type SponsorPlace, type SponsorPlaceKind, type SponsorshipPackage,
   type PlaceTargets, type SponsorshipSettings, type PublicSponsor,
 } from './club-sponsorships';
@@ -98,26 +98,35 @@ export async function arrivesOnFinishedTournament(orgId: string, before: Pick<Cl
   return ((data ?? []) as { status: string }[]).some(t => isFinished(t.status as EventStatus));
 }
 
-/** The places a sponsor may be shown on: this club's divisions, teams, tournaments and events (a target of another club is refused). */
-export async function targetsBelong(orgId: string, places: readonly { kind: SponsorPlaceKind; targetId: string | null }[]): Promise<boolean> {
+/**
+ * Which of these places' divisions, teams, tournaments and events exist AND are this club's (a target of another club is
+ * never found). The answer holds `targetKey`s; a club place has no target and is never in it.
+ */
+export async function targetsFound(orgId: string, places: readonly { kind: SponsorPlaceKind; targetId: string | null }[]): Promise<Set<string>> {
   const ids = (kind: SponsorPlaceKind) => [...new Set(places.filter(p => p.kind === kind && p.targetId).map(p => p.targetId!))];
   const [divisions, teams, tournaments, events] = [ids('division'), ids('team'), ids('tournament'), ids('event')];
   // Each kind is one query, joined to its season for the club (a division and a team have no org_id of their own).
-  const count = async (ids: string[], q: () => PromiseLike<{ data: unknown[] | null; error: unknown }>) => {
-    if (!ids.length) return true;
+  const found = async (kind: SponsorPlaceKind, ids: string[], q: () => PromiseLike<{ data: unknown[] | null; error: unknown }>) => {
+    if (!ids.length) return [];
     const { data, error } = await q();
     if (error) throw error;
-    return (data ?? []).length === ids.length;
+    return ((data ?? []) as { id: string }[]).map(r => targetKey(kind, r.id));
   };
   const results = await Promise.all([
-    count(divisions, () => supabaseAdmin.from('league_divisions').select('id, s:league_seasons!league_divisions_season_id_fkey!inner(org_id)').eq('s.org_id', orgId).in('id', divisions)),
-    count(teams, () => supabaseAdmin.from('league_teams').select('id, s:league_seasons!league_teams_season_id_fkey!inner(org_id)').eq('s.org_id', orgId).in('id', teams)),
-    count(tournaments, () => supabaseAdmin.from('tournaments').select('id').eq('org_id', orgId).in('id', tournaments)),
+    found('division', divisions, () => supabaseAdmin.from('league_divisions').select('id, s:league_seasons!league_divisions_season_id_fkey!inner(org_id)').eq('s.org_id', orgId).in('id', divisions)),
+    found('team', teams, () => supabaseAdmin.from('league_teams').select('id, s:league_seasons!league_teams_season_id_fkey!inner(org_id)').eq('s.org_id', orgId).in('id', teams)),
+    found('tournament', tournaments, () => supabaseAdmin.from('tournaments').select('id').eq('org_id', orgId).in('id', tournaments)),
     // An event is the events module's to read (a guard test names who may read club_events); it is org-scoped, so another club's
-    // event never comes back and the count falls short (Stage 5D closed the hole: no event target was checked before).
-    events.length ? readEventNames(orgId, events).then(found => found.size === events.length) : true,
+    // event never comes back (Stage 5D closed the hole: no event target was checked before).
+    events.length ? readEventNames(orgId, events).then(m => [...m.keys()].map(id => targetKey('event', id))) : [],
   ]);
-  return results.every(Boolean);
+  return new Set(results.flat());
+}
+
+/** The places a sponsor may be shown on: this club's divisions, teams, tournaments and events (a target of another club is refused). */
+export async function targetsBelong(orgId: string, places: readonly { kind: SponsorPlaceKind; targetId: string | null }[]): Promise<boolean> {
+  const found = await targetsFound(orgId, places);
+  return places.every(p => !p.targetId || found.has(targetKey(p.kind, p.targetId)));
 }
 
 export class SponsorCapReached extends Error {}
@@ -266,12 +275,17 @@ export async function readPlaceNames(orgId: string, places: readonly Pick<Sponso
 // ── Packages ───────────────────────────────────────────────────────────────────────────────────────
 
 type PackageRow = {
-  id: string; name: string; price: number | string; place_kind: SponsorPlaceKind; how_many: number | null; shows_until: string | null;
+  id: string; name: string; price: number | string; place_kind: SponsorPlaceKind; places: SponsorPlaceKind[] | null; how_many: number | null; shows_until: string | null;
   logo_on_site: boolean; items: { id: string; text: string }[]; document_name: string | null; document_size: number | null; archived_at: string | null;
 };
-const PACKAGE_COLUMNS = 'id, name, price, place_kind, how_many, shows_until, logo_on_site, items, document_name, document_size, archived_at';
+const PACKAGE_COLUMNS = 'id, name, price, place_kind, places, how_many, shows_until, logo_on_site, items, document_name, document_size, archived_at';
+/** The list (mig 599); a row an older writer left without one reads as its one kind (the trigger fills it, so never expected). */
+const packagePlaces = (r: PackageRow): Pick<SponsorshipPackage, 'places' | 'placeKind'> => {
+  const places = Array.isArray(r.places) && r.places.length ? r.places : [r.place_kind];
+  return { places, placeKind: places[0] };
+};
 const packageOf = (r: PackageRow): SponsorshipPackage => ({
-  id: r.id, name: r.name, price: Number(r.price), placeKind: r.place_kind, howMany: r.how_many, showsUntil: r.shows_until,
+  id: r.id, name: r.name, price: Number(r.price), ...packagePlaces(r), howMany: r.how_many, showsUntil: r.shows_until,
   logoOnSite: r.logo_on_site, items: Array.isArray(r.items) ? r.items : [],
   document: r.document_name && r.document_size ? { name: r.document_name, size: r.document_size } : null, archivedAt: r.archived_at,
 });
@@ -291,7 +305,7 @@ export async function readPackage(orgId: string, id: string): Promise<(Sponsorsh
 }
 
 const packageRow = (v: PackageInput) => ({
-  name: v.name, price: v.price, place_kind: v.placeKind, how_many: v.howMany, shows_until: v.showsUntil, logo_on_site: v.logoOnSite, items: v.items,
+  name: v.name, price: v.price, places: v.places, place_kind: v.places[0], how_many: v.howMany, shows_until: v.showsUntil, logo_on_site: v.logoOnSite, items: v.items,
 });
 
 export async function createPackage(orgId: string, userId: string, v: PackageInput): Promise<string> {

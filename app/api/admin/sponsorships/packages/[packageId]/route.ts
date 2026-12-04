@@ -31,7 +31,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     return NextResponse.json({ ok: true });
   }
   const parsed = parsePackageInput({
-    name: current.name, price: current.price, placeKind: current.placeKind, howMany: current.howMany,
+    name: current.name, price: current.price, places: current.places, howMany: current.howMany,
     showsUntil: current.showsUntil, logoOnSite: current.logoOnSite, items: current.items, ...body,
   });
   if (!parsed.ok) return refused(parsed.error);

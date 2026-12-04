@@ -1,0 +1,47 @@
+/* A list of fields a person adds to and takes from (the permit blocks' pattern, its third use lifted here: a permit's
+   blocks and dates off, a sponsorship package's places, a deal's places). Shared component over shared class. */
+
+/* The plain ✕ beside a field: the field's own 36 px on a computer, the tap floor on a touch screen. */
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.remove:hover { background: var(--home-olive-soft); color: var(--text-primary); }
+
+/* "+ Add …" under the list: olive words, no box. */
+.addDoor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--home-olive);
+  cursor: pointer;
+}
+.addDoor:hover { text-decoration: underline; text-underline-offset: 3px; }
+.addDoor:disabled { opacity: 0.55; cursor: default; text-decoration: none; }
+
+/* One field and its ✕ on one line; what is said under the field stays under the field (column 1). The ✕'s column is
+   kept when a row has none (the last field of a list that can't be empty), so the field never changes width. */
+.rows { display: flex; flex-direction: column; gap: 0.75rem; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 2.25rem; gap: 0.3rem 0.5rem; align-items: end; }
+.row > .under { grid-column: 1; }
+.noRemove { width: 2.25rem; }
+
+@media (max-width: 768px) {
+  .remove { width: var(--tap-min, 44px); height: var(--tap-min, 44px); }
+  .addDoor { min-height: var(--tap-min, 44px); }
+  .row { grid-template-columns: minmax(0, 1fr) var(--tap-min, 44px); }
+  .noRemove { width: var(--tap-min, 44px); }
+}

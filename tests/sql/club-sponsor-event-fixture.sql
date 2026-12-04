@@ -5,7 +5,7 @@
 --
 -- DEV ONLY. Run:  node scripts/db-query.mjs --dev -f tests/sql/club-sponsor-event-fixture.sql
 -- ONE DO block that ENDS BY RAISING 'CLUB SPONSOR EVENT FIXTURE OK: n/n' (or '… FAIL …' at the first broken rule); the raise
--- rolls back every row it wrote. It runs against the APPLIED schema (it does not carry the migration), so run it after 595.
+-- rolls back every row it wrote. It runs against the APPLIED schema (it does not carry the migration), so run it after 595 and 599.
 --
 -- Two throwaway clubs (zz595a, zz595b). A holds a live public event, a cancelled one, a staff-only one, one that ended
 -- yesterday and one that ends today; B holds an event of its own.
@@ -15,8 +15,9 @@
 --   3. an event that ends today still counts (the last day is inclusive);
 --   4. a note with no target for the event surface is refused (0);
 --   5. the sponsor shows on About while its event place shows (the shipped rule is unchanged);
---   6. a place on an event is accepted on all three place tables, and a sixth kind is still refused;
---   7. deleting the event deletes its places and nothing else;
+--   6. a place on an event is accepted on all three place tables, and a sixth kind is still refused; (mig 599) a package
+--      written with one kind holds places = [event], and a deal on the event holds its one place row;
+--   7. deleting the event deletes its places and nothing else; (mig 599) the deal's own place row stays, named (P4);
 --   8. grants unchanged: anon and authenticated cannot call the function.
 do $fixture$
 declare
@@ -102,6 +103,13 @@ begin
   exception when check_violation then null;
   end;
   if (select place_kind from club_sponsorship_packages where id = pkg) <> 'event' then raise exception 'CLUB SPONSOR EVENT FIXTURE FAIL 6b: the package kept no event kind'; end if;
+  -- mig 599: a package written with its one kind (an older writer) gets the list of one; a deal on the event holds one place row.
+  if (select places from club_sponsorship_packages where id = pkg) <> '["event"]'::jsonb then raise exception 'CLUB SPONSOR EVENT FIXTURE FAIL 6c: the package''s places are not [event]'; end if;
+  insert into club_sponsor_deals (org_id, sponsor_id, package_id, package_name, logo_on_site, place_kind, target_id, target_name, amount, offered_on, offered_by_name)
+    values (a, s_ev, pkg, 'pkg', true, 'event', ev, 'Year-end banquet', 100, current_date, 'Fixture') returning id into deal;
+  if (select count(*) from club_sponsor_deal_places where deal_id = deal and position = 0 and place_kind = 'event' and target_id = ev) <> 1 then
+    raise exception 'CLUB SPONSOR EVENT FIXTURE FAIL 6d: the deal holds no event place row';
+  end if;
   v_ok := v_ok + 1;
 
   -- ── 7 · deleting the event deletes its places and nothing else ──
@@ -110,6 +118,10 @@ begin
   delete from club_events where id = ev;
   if exists (select 1 from club_sponsor_places where target_id = ev) then raise exception 'CLUB SPONSOR EVENT FIXTURE FAIL 7a: places outlived their event'; end if;
   if (select count(*) from club_sponsor_places where org_id = a) <> c - 2 then raise exception 'CLUB SPONSOR EVENT FIXTURE FAIL 7b: deleting an event removed other places'; end if;
+  -- mig 599 (P4): the deal's own place row outlives the event, so the deal page can name the gone place.
+  if not exists (select 1 from club_sponsor_deal_places where deal_id = deal and target_id = ev and target_name = 'Year-end banquet') then
+    raise exception 'CLUB SPONSOR EVENT FIXTURE FAIL 7c: the deal lost its gone place';
+  end if;
   v_ok := v_ok + 1;
 
   -- ── 8 · grants unchanged ──

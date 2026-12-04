@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-04",
-  "total": 336,
+  "total": 363,
   "counts": {
-    "tables": 10,
-    "columns": 159,
-    "indexes": 47,
-    "constraints": 51,
-    "rls": 69
+    "tables": 11,
+    "columns": 169,
+    "indexes": 53,
+    "constraints": 56,
+    "rls": 74
   },
   "items": [
     {
@@ -195,6 +195,26 @@
     },
     {
       "key": "check:only-dev:club_sponsor_counts.club_sponsor_counts_target",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_sponsor_deal_places.club_sponsor_deal_places_place_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_sponsor_deal_places.club_sponsor_deal_places_position_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_sponsor_deal_places.club_sponsor_deal_places_target",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_sponsor_deal_places.club_sponsor_deal_places_target_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_sponsorship_packages.club_sponsorship_packages_places_check",
       "sig": ""
     },
     {
@@ -734,6 +754,42 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_sponsor_deal_places.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_sponsor_deal_places.deal_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_sponsor_deal_places.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_sponsor_deal_places.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_sponsor_deal_places.place_kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_sponsor_deal_places.position",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_sponsor_deal_places.target_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_sponsor_deal_places.target_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_sponsorship_packages.places",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:news_posts.created_at",
       "sig": ""
     },
@@ -859,6 +915,10 @@
     },
     {
       "key": "column:only-dev:news_settings.wins_auto_on_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:organization_members.runs_rep_groups",
       "sig": ""
     },
     {
@@ -1050,6 +1110,26 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_sponsor_deal_places.club_sponsor_deal_places_deal_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_sponsor_deal_places.club_sponsor_deal_places_once",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_sponsor_deal_places.club_sponsor_deal_places_order",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_sponsor_deal_places.club_sponsor_deal_places_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_sponsor_deal_places.club_sponsor_deal_places_pkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:news_posts.news_posts_created_by_fkey",
       "sig": ""
     },
@@ -1234,6 +1314,26 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_sponsor_deal_places_once",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_sponsor_deal_places_order",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_sponsor_deal_places_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_sponsor_deal_places_target_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_sponsor_places_deal_once",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:idx_rep_teams_label_id",
       "sig": ""
     },
@@ -1314,6 +1414,10 @@
       "sig": ""
     },
     {
+      "key": "index:only-prod:club_sponsor_places_one_per_deal",
+      "sig": ""
+    },
+    {
       "key": "table:only-dev:club_event_credit_notes",
       "sig": ""
     },
@@ -1335,6 +1439,10 @@
     },
     {
       "key": "table:only-dev:club_sponsor_counts",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_sponsor_deal_places",
       "sig": ""
     },
     {

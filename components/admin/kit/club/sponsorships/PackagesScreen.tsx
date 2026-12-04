@@ -1,7 +1,7 @@
 'use client';
 /**
  * SPONSORSHIPS › PACKAGES (Board Ready Stage 6, Part 1; round 1 tab 2; "Full" grey, round 2 ask 5). A table at a desk —
- * Package (its deliverables under it) · For · Price · Taken — and the same rows as a list on a phone, the "+" square in the
+ * Package (its deliverables under it) · Shows on · Price · Taken — and the same rows as a list on a phone, the "+" square in the
  * tab's head. "Taken" counts open offers too (ask 7), so a package reads Full when every place is paid, invoiced or
  * offered; Full is the row's one chip, grey (nothing is waiting). Archived packages wait behind one line at the foot.
  */
@@ -11,14 +11,15 @@ import { ClubRow, ClubRowList, ClubSection } from '../RepKit';
 import { TabActions } from '../PlaceFrame';
 import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney } from '@/lib/club-sponsorships-words';
-import { packageFull, takenCount } from '@/lib/club-sponsorships';
+import { packageFull, packageLogoCaption, packagePlacesSaid, takenCount } from '@/lib/club-sponsorships';
 import { useSponsorships, type PlacePackage } from './api';
-import PackageWindow, { PLACE_KIND_LABEL } from './PackageWindow';
+import PackageWindow from './PackageWindow';
 import LoadingState from '@/components/shared/LoadingState';
 import css from './Sponsorships.module.css';
 
 /** The package's deliverables, as the row's grey line ("Logo on the division's pages · named division · field banner"). */
-const caption = (p: PlacePackage) => [p.logoOnSite ? W.pkg.logoCaption[p.placeKind] : null, ...p.items.map(i => i.text)].filter(Boolean).join(' · ');
+// dot-join-ok: a list of like things, the deliverables (shipped round 1 tab 2); only its logo words learned several places.
+const caption = (p: PlacePackage) => [p.logoOnSite ? packageLogoCaption(p.places) : null, ...p.items.map(i => i.text)].filter(Boolean).join(' · ');
 
 export default function PackagesScreen() {
   const { slug, data, error, reload } = useSponsorships();
@@ -52,7 +53,7 @@ export default function PackagesScreen() {
                 <thead>
                   <tr>
                     <th scope="col">{W.packages.colPackage}</th>
-                    <th scope="col">{W.packages.colFor}</th>
+                    <th scope="col">{W.packages.colShowsOn}</th>
                     <th scope="col" className={css.money}>{W.packages.colPrice}</th>
                     <th scope="col">{W.packages.colTaken}</th>
                     <th scope="col" aria-label="Open" />
@@ -67,7 +68,7 @@ export default function PackagesScreen() {
                           <span className={css.rowCaption}>{caption(p)}</span>
                         </button>
                       </td>
-                      <td data-label={W.packages.colFor}>{PLACE_KIND_LABEL[p.placeKind]}</td>
+                      <td data-label={W.packages.colShowsOn}>{packagePlacesSaid(p.places)}</td>
                       <td data-label={W.packages.colPrice} className={css.money}>{sponsorshipMoney(p.price)}</td>
                       <td data-label={W.packages.colTaken}><span className={css.takenCell}>{chip(p)}{W.packages.taken(takenCount(p.taken), p.howMany)}</span></td>
                       <td className={css.chevronCell}><ChevronRight size={16} aria-hidden /></td>
@@ -81,7 +82,8 @@ export default function PackagesScreen() {
             <ClubRowList label={W.tabs.packages}>
               {shown.map(p => (
                 <ClubRow key={p.id} as="button" aria-haspopup="dialog" onClick={() => setOpen(p.id)} chevron title={p.name}
-                  caption={`${PLACE_KIND_LABEL[p.placeKind]} · ${sponsorshipMoney(p.price)} · ${W.packages.takenPhone(takenCount(p.taken), p.howMany)}`}
+                  // dot-join-ok: the shipped phone caption, unchanged in shape (drawing tab 2 phone: "3 places · $2,500.00 · 1 of 2").
+                  caption={`${packagePlacesSaid(p.places)} · ${sponsorshipMoney(p.price)} · ${W.packages.takenPhone(takenCount(p.taken), p.howMany)}`}
                   trail={chip(p)} />
               ))}
             </ClubRowList>

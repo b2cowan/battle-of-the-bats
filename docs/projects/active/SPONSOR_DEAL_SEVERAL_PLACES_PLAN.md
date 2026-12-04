@@ -1,0 +1,162 @@
+# Sponsorship deals on several places — plan
+
+**Project:** Board Ready (board line `board-ready`), a follow-up to Stage 6 Sponsorships.
+**PM brief:** [SPONSOR_DEAL_SEVERAL_PLACES_PM_BRIEF.md](SPONSOR_DEAL_SEVERAL_PLACES_PM_BRIEF.md)
+**Drawing:** `SPONSOR_DEAL_SEVERAL_PLACES_DRAWINGS.html` (published as an Artifact; asks P1–P6 on its last tab)
+**State:** planned and drawn 2026-12-04; Session A committed 2026-12-04 (see Progress). Sessions B and C to build.
+
+## 0. Why
+
+A club's biggest sponsors buy more than one spot: the home page, a division and the spring tournament, for one cheque.
+Today the product can't say that. A package names **one kind** of place (Board Ready Stage 6, ask 6) and a deal holds
+**exactly one** place (the database refuses a second). The club's only workarounds are two deals (two invoices for one
+cheque, and two "Taken" slots) or a hand-typed place on the Sponsors tab, which carries no money, no last day from the
+deal and no checklist.
+
+The public side already copes. A business with several places shows on each of them, and the Sponsors tab, About, the
+counting and the report all work per business, not per deal. What has to change is the deal side: the package, the
+offer, the deal page, the link, the invoice and the words.
+
+## 1. Owner rulings (2026-12-04, in this session)
+
+1. **One price per package covers every place in it.** There is no per-place price and no split of the amount.
+2. **A deal with several places uses ONE slot** of the package's "How many". (Full is already counted per deal, so this
+   is how the count works today.)
+3. **How a package says which places it comes with** is to be seen in the drawing before it is ruled (ask P1).
+
+## 2. Asks P1–P6 — RULED 2026-12-04: all A (owner: "i agree with your recommendations … get me the build prompt")
+
+| Ask | Question | Ruled |
+|---|---|---|
+| P1 | How a package names its places | **A.** A "Shows on" list in the package window, one row per place, the same kind allowed twice ("A house-league division" ×2), "+ Add a place". It replaces the one "For" box. A package with one row reads and works exactly as today. |
+| P2 | May one deal change the package's places? | **A.** The offer starts with the package's places; the club can add or take one off for this business, as it can already change the amount. The price does not move by itself. |
+| P3 | Last day | **A.** One "Shows until" for the whole deal, as today. Picking an event fills it only when every place on the deal is an event. |
+| P4 | A place is removed (a division deleted, an event cancelled) while the offer is open | **A.** The business's link pauses (the shipped closed-link style: one sentence, no form) and the deal page's existing callout names the gone place with ONE action, "Change this deal"; the link opens again once the place is taken off. Withdraw stays where it is. Paid deals are untouched: that place's logo simply goes, as today. |
+| P5 | How the invoice names the places | **A.** The line reads "Sponsorship: {package} · {period}" and each logo place is a bullet under it, then the items. |
+| P6 | Where several places read short | **A.** Wherever a single line names a deal's places (Deals list "Shows on", the deal's bar, Packages "Taken by", the ledger), use the Sponsors tab's existing rule: one or two names, then "3 places". The deal page, the link and the invoice always list every place. |
+
+## 3. What the club sees (UX summary)
+
+- **Package window.** "For" becomes **"Shows on"**: one field per place in the **permit blocks' pattern** (a field, a
+  plain 15 px ✕ beside it, 44 px on touch, "+ Add a place" door under the list; the last field has no ✕). A new package
+  has one field ("A house-league division"), so it reads as today. Each field's kind is one of the same five ("The club",
+  "A house-league division", "A house-league team", "A tournament", "A club event"). "The club" once; at most 10; order
+  as added, no grip. The window autosaves, so taking a place off changes only offers made after it.
+  The logo switch's hint names every place ("On your home page, the division's pages and the tournament's page, from the
+  day the deal is paid until its last day"). Price, How many and Shows until are unchanged.
+- **Packages list.** The "For" column becomes "Shows on" and reads "A division", "The club and a tournament",
+  or "3 places".
+- **Offer a deal.** A **one-place package keeps today's window** (Package | Shows on side by side) plus one quiet
+  "+ Add a place" door. A several-place package puts **"Shows on" under Package** as a list, in the package's order: each
+  place a field labelled with its kind, its ✕ beside it. "The club" is plain text ("Your home page"), as shipped. Each
+  place has its own grey "Taken: …" line; the shipped rule sentence ("A taken place can still be picked…") is said once
+  under the list. "+ Add a place" opens a menu of the five kinds ("The club" greyed once on). Amount, Shows until, tax,
+  the email and the footer are unchanged; an empty place shows the shipped "Pick where it shows." On a phone it is the
+  existing full-screen sheet; each ✕ is 44 px on its field's line.
+- **Deal page.** "Shows on" lists every place, one per line, each with its own caption. The checklist keeps ONE logo
+  line, "Your logo on our website", ticked once for all places. "Change this deal" edits the list the same way the
+  Offer window does.
+- **Deals list.** One row per deal, as today. "Shows on" uses P6's short form.
+- **The business's link, email, invoice and receipt.** The heading is the package's name. One logo bullet per place
+  ("Your logo on our website's home page", "Your logo on the U11 division's pages on our website", …), then the items.
+- **Offer again.** Last year's deal comes back with all its places, each matched to this year's, each with its own
+  "Last year: …" line.
+- **Full.** A deal is one slot however many places it holds (ruling 2). Each place still warns when someone else holds
+  it.
+
+**Who sees it.** Everyone who can open Sponsorships today, with the same powers. Nothing changes for families.
+
+## 4. Build outline (technical)
+
+The map behind this list was made 2026-12-04 from the code (paths are in the session's helper report; the essentials
+are kept here).
+
+### 4a. Database (one migration after the last applied one)
+- `club_sponsorship_packages`: add `places` (ordered jsonb list of kinds, 1–10, at most one `club`), backfilled from
+  `place_kind`; keep `place_kind` until every reader moves, then drop it in a later migration.
+- New table `club_sponsor_deal_places` (deal_id, position, place_kind, target_id, target_name) with the three
+  place-kind CHECK names kept in step with mig 595, unique (deal_id, place_kind, target_id), org-scoped target check.
+  Backfill one row per existing deal from its scalar columns.
+- `club_sponsor_places`: drop `club_sponsor_places_one_per_deal` (mig 526); add a unique (deal_id, kind, target_id).
+- The ledger description in `club_sponsor_deal_pay` (live in mig 531) and `club_sponsor_card_land` (live in mig 533):
+  "{business} · {package}, {places}" with P6's short form, still capped at 200.
+- Data dictionary and both snapshots in the same unit of work.
+
+### 4b. Server
+- `syncDealPlace` becomes a set-diff by (kind, target). Today it reads with `maybeSingle()`, which errors on a second
+  row. Publish the logo once per deal.
+- `parseOfferInput`, `NewDeal`, `createDeal`, `findTarget`, the POST and PATCH deal routes and `changeDealPlace`
+  take a list of places.
+- `dealHolds` / `holdersOf` return one hold per place; `takenOf` and Full stay per deal.
+- `targetExists` on the link and on the public submit: every place must exist, else the link pauses (P4).
+- Offer again: `resolvePlace`, `placeForPress`, `notReplaced`, `lastTeam` and the batch POST carry a list.
+- `tournamentCardOwnsDetails` already refuses a sponsor with 2+ places; no change.
+
+### 4c. Words
+`DEAL_WORDS.email.title`, `placeLabel`, `dealPlaceLabel`, `showsOnSub`, `logoWhere`, the refund window's
+`endsDeal(place)`, `dealBullets` / `logoBullet` (one bullet per place), the package `forHint` / `logoHint` / `logoRead`
+/ `logoCaption`, the invoice row and the credit note. Reuse `placesSaid` for the short form.
+
+### 4d. Tests that pin one place today
+`board-ready-stage6-deals`, `-full`, `-offer-again`, `-sponsorships`, `club-sponsor-event-place`,
+`public-tournament-sponsors-section`, and the SQL fixture `club-sponsor-event-fixture.sql`. Each gets a several-places
+case next to its one-place case; a one-place deal must read exactly as today.
+
+## 5. Stages
+
+1. **Asks ruled** — done 2026-12-04 (all A).
+2. **Build prompt:** [SPONSOR_DEAL_SEVERAL_PLACES_BUILD_PROMPT.md](SPONSOR_DEAL_SEVERAL_PLACES_BUILD_PROMPT.md), three
+   sessions:
+   - **A — storage and the package:** the migration, backfill and ledger words; `syncDealPlace`; the package window and
+     Packages tab; the shared field-row component.
+   - **B — offering and changing:** the Offer window, Change this deal, the write paths, the per-place Taken holds,
+     Offer again.
+   - **C — what it prints and the close:** the deal page, the Deals list, the link (and its pause), the email, the
+     invoice, receipt and credit note, the Stripe line; then the gates.
+3. **Gates before hand-off (Session C close):** `/accounting` review (it changes what an invoice and the ledger say; the
+   amount and tax rules do not change), `/design` on the built screens, `/simplify`, `/review`, `/docs`, then one owner
+   walk covering all three sessions.
+5. Production: the migration goes with the next promote; the old `place_kind` column drops one release later.
+
+## 6. Risks
+
+- **The money guard** (mig 528) blocks changes to an invoiced or paid deal's amount. Changing a paid deal's places
+  does not touch money, so it stays allowed, as changing the one place is today. Check that the guard's column list
+  doesn't need the new table.
+- **Twenty-a-page limits** apply to typed places only; a deal's places are never refused (today's rule). A big deal
+  adds to several strips at once, which is the point.
+- **A tournament place on a plan without tournament sponsors:** every plan with Sponsorships passes that gate today,
+  so this is a safeguard only.
+- **Backfill:** every existing deal becomes a one-row list; the walk includes a deal made before the change.
+
+## Progress
+
+- 2026-12-04 — Planned and drawn. Rulings 1–2 recorded above; asks P1–P6 open on the drawing
+  (https://claude.ai/artifact/Rw84SiRMR55XFXbTP4VB7z).
+- 2026-12-04 — `/design` review applied to the drawing (version 2): true 640 px windows and 36 px fields; the place rows
+  redrawn on the permit blocks' pattern (not a row list with a side column); shipped words restored where a frame
+  claimed them (the taken rule sentence, "Pick where it shows.", "Delivery" / "1 of 3 delivered", the ✎ for Change this
+  deal); a one-place Offer specimen and a phone sheet added; P4 uses the deal page's existing callout with one action;
+  the paused link uses the shipped closed-link style; Offer again asks in place only for an unmatched place; the
+  Packages heading change "For" → "Shows on" marked. **Build note:** `blockRemove` / `addDoor` live only in
+  `Permits.module.css`; this is their third use, so lift them into the shared club kit rather than copying. Not in
+  scope, recorded: the Deals tab's phone caption already joins four dotted items.
+- 2026-12-04 — **Session A committed 2026-12-04 (owner: "run the migration then commit"); mig 599 applied to dev
+  2026-12-04 (46 deals → 46 place rows, 15 packages, fixture 8/8), production pending in MANUAL_PROD_STEPS.json.**
+  Mig 599 (`places` on packages, `club_sponsor_deal_places`, the public-place index swap, the ledger words through
+  `club_sponsor_deal_places_said`; `club_sponsor_deal_pay` and `club_sponsor_card_land` recreated from their live
+  definitions, dev = prod by md5, one line changed in each). Rolled-back dry runs on dev: 46 deals → 46 rows, 15 packages,
+  no one-place ledger words changed, CHECK refusals, grants; `club-sponsor-event-fixture.sql` 8/8 with 599; a second
+  apply adds nothing. **Departure, said out loud:** two TRANSITIONAL triggers the prompt did not ask for
+  (`club_sponsorship_packages_places_kept`, `club_sponsor_deal_places_from_deal`) — staging runs older code against the
+  dev database, and production runs the old code between the migration and the promote; that code writes only the old
+  one-place columns, so without them a package it saves fails (places NOT NULL) and a deal place it changes goes stale.
+  They drop with the old columns. Code: `syncDealPlace` is a set difference (`dealPlacesToSync`, pure) over the deal's
+  places and never puts back a deleted target (`targetsFound`, org-scoped, now under `targetsBelong` too); `ClubDeal.places`
+  read from the new table; the package window's "Shows on" list and the Packages tab ("Shows on" heading, P6 cell, "Logo
+  on 3 places"); "Taken by" reads "{band} · {places}"; the permit pattern lifted into `components/admin/kit/club/FieldRows.tsx`
+  (Permits moved onto it). Two-place ledger and Taken-by words use the club side's labels ("U11 division", "Your home
+  page"); one place reads exactly as before. Tests: `tests/unit/sponsor-deal-several-places.test.ts` (new) and the
+  updated stage-6, event-place and permit tests, 335 pass. Still owed (carried to Session C's close, where the prompt
+  runs it for every screen): restart the dev server, then `check:layout --changed` on the package window and the permit
+  window (proof that Permits did not move).

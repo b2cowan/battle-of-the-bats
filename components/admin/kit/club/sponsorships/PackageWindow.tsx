@@ -7,6 +7,8 @@
  *     was when they were offered (Part 2).
  * "What's included" opens with the one item the product acts on — Your logo on our website — then the club's own items in
  * the Stage 4 row list (grip, text, chevron) with an add line at its foot. The PDF is Stage 4's document field (8 MB).
+ * "Shows on" (Sponsorship deals on several places, P1 A): one field per place in the permit blocks' pattern (FieldRows), the
+ * same kind may repeat, the club once, up to 10, the last field has no ✕; one price covers them all (ruling 1).
  */
 import { useRef, useState } from 'react';
 import { Archive, Plus } from 'lucide-react';
@@ -17,26 +19,27 @@ import ck from '../ClubKit.module.css';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney } from '@/lib/club-sponsorships-words';
 import { formatStoredDate } from '@/lib/timezone';
 import {
-  packageFull, parsePrice, PACKAGE_DOCUMENT_MAX_BYTES, SPONSOR_PLACE_KINDS, type PackageItem, type SponsorPlaceKind,
+  packageFull, packageLogoHint, packageLogoRead, packagePlacesHint, parsePrice, PACKAGE_DOCUMENT_MAX_BYTES, PACKAGE_PLACES_MAX,
+  SPONSOR_PLACE_KINDS, type PackageItem, type SponsorPlaceKind,
 } from '@/lib/club-sponsorships';
 import { send, sponsorshipsApi, type PlacePackage } from './api';
+import { AddDoor, FieldRow, FieldRows } from '../FieldRows';
 import SwitchRow from './SwitchRow';
 import DateInput from '@/components/shared/DateInput';
 import css from './Sponsorships.module.css';
 
-export const PLACE_KIND_LABEL: Record<SponsorPlaceKind, string> = {
-  club: 'The club', division: 'A house-league division', team: 'A house-league team', tournament: 'A tournament', event: 'A club event',
-};
+/** The five kinds as the package names them (their one home is the words file). */
+export const PLACE_KIND_LABEL = W.pkg.kindLabel;
 
 interface Draft {
-  name: string; price: string; howMany: string; placeKind: SponsorPlaceKind; showsUntil: string; logoOnSite: boolean; items: PackageItem[];
+  name: string; price: string; howMany: string; places: SponsorPlaceKind[]; showsUntil: string; logoOnSite: boolean; items: PackageItem[];
 }
 const draftOf = (p: PlacePackage | null): Draft => ({
   name: p?.name ?? '', price: p ? p.price.toFixed(2) : '', howMany: p?.howMany != null ? String(p.howMany) : '',
-  placeKind: p?.placeKind ?? 'division', showsUntil: p?.showsUntil ?? '', logoOnSite: p?.logoOnSite ?? true, items: p?.items ?? [],
+  places: p?.places ?? ['division'], showsUntil: p?.showsUntil ?? '', logoOnSite: p?.logoOnSite ?? true, items: p?.items ?? [],
 });
 const bodyOf = (d: Draft) => ({
-  name: d.name, price: d.price, howMany: d.howMany.trim() ? d.howMany : null, placeKind: d.placeKind,
+  name: d.name, price: d.price, howMany: d.howMany.trim() ? d.howMany : null, places: d.places,
   showsUntil: d.showsUntil || null, logoOnSite: d.logoOnSite, items: d.items,
 });
 const mb = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -178,15 +181,31 @@ export default function PackageWindow({ slug, pkg, onChanged, onClose }: {
           <p className={ck.hint}>{W.pkg.howManyHint}</p>
         </div>
       </div>
+      <div className={ck.field}>
+        <span className={ck.label} id="pkg-places">{W.pkg.showsOn} <span className={ck.required} aria-hidden>*</span></span>
+        <FieldRows label={W.pkg.showsOn}>
+          {draft.places.map((k, i) => (
+            // A place is its kind and nothing else, so its position is its identity (the list never reorders).
+            <FieldRow key={i}
+              remove={draft.places.length > 1 ? { label: W.pkg.removePlace(i + 1, PLACE_KIND_LABEL[k]), disabled: busy, onClick: () => void persist({ ...draft, places: draft.places.filter((_, j) => j !== i) }) } : undefined}>
+              <select className={ck.select} aria-label={W.pkg.placeField(i + 1)} value={k}
+                onChange={e => void persist({ ...draft, places: draft.places.map((x, j) => (j === i ? e.target.value as SponsorPlaceKind : x)) })}>
+                {SPONSOR_PLACE_KINDS.map(o => (
+                  // The club once (P1 A): another field already on it takes it out of this one's choices.
+                  <option key={o} value={o} disabled={o === 'club' && k !== 'club' && draft.places.includes('club')}>{PLACE_KIND_LABEL[o]}</option>
+                ))}
+              </select>
+            </FieldRow>
+          ))}
+        </FieldRows>
+        <p className={ck.hint}>{packagePlacesHint(draft.places)}</p>
+        {draft.places.length < PACKAGE_PLACES_MAX && (
+          <div>
+            <AddDoor disabled={busy} onClick={() => void persist({ ...draft, places: [...draft.places, 'division'] })}>{W.pkg.addPlace}</AddDoor>
+          </div>
+        )}
+      </div>
       <div className={css.twoCol}>
-        <div className={ck.field}>
-          <label className={ck.label} htmlFor="pkg-for">{W.pkg.for} <span className={ck.required} aria-hidden>*</span></label>
-          <select id="pkg-for" className={ck.select} value={draft.placeKind}
-            onChange={e => void persist({ ...draft, placeKind: e.target.value as SponsorPlaceKind })}>
-            {SPONSOR_PLACE_KINDS.map(k => <option key={k} value={k}>{PLACE_KIND_LABEL[k]}</option>)}
-          </select>
-          <p className={ck.hint}>{W.pkg.forHint[draft.placeKind]}</p>
-        </div>
         <div className={ck.field}>
           <label className={ck.label} htmlFor="pkg-until">{W.pkg.showsUntil}</label>
           <DateInput id="pkg-until" className={ck.input} value={draft.showsUntil}
@@ -195,7 +214,7 @@ export default function PackageWindow({ slug, pkg, onChanged, onClose }: {
         </div>
       </div>
       <h3 className={css.sectionHeading}>{W.pkg.included}</h3>
-      <SwitchRow id="pkg-logo" name={W.pkg.logoSwitch} hint={W.pkg.logoHint[draft.placeKind]} on={draft.logoOnSite}
+      <SwitchRow id="pkg-logo" name={W.pkg.logoSwitch} hint={packageLogoHint(draft.places)} on={draft.logoOnSite}
         disabled={busy} onChange={on => void persist({ ...draft, logoOnSite: on })} />
       <ClubRowList inset label={W.pkg.included}>
         <ReorderList ids={draft.items.map(i => i.id)} names={draft.items.map(i => i.text)} onMove={moveItem} disabled={busy} overWindow>
@@ -244,15 +263,15 @@ export default function PackageWindow({ slug, pkg, onChanged, onClose }: {
       <dl className={css.facts}>
         <dt>{W.pkg.price}</dt>
         <dd>{sponsorshipMoney(pkg.price)} <span className={css.factSub}>{W.pkg.priceRead}</span></dd>
-        <dt>{W.pkg.for}</dt>
-        <dd>{PLACE_KIND_LABEL[pkg.placeKind]}</dd>
+        <dt>{W.pkg.showsOn}</dt>
+        <dd>{pkg.places.map((k, i) => <span key={i} className={css.factLine}>{PLACE_KIND_LABEL[k]}</span>)}</dd>
         <dt>{W.pkg.howMany}</dt>
         <dd>{pkg.howMany ?? W.pkg.noLimit}</dd>
         <dt>{W.pkg.showsUntil}</dt>
         <dd>{pkg.showsUntil ? formatStoredDate(pkg.showsUntil, { withYear: true }) : W.pkg.noShowsUntil}</dd>
         <dt>{W.pkg.included}</dt>
         <dd>
-          {pkg.logoOnSite && <>{W.pkg.logoRead[pkg.placeKind]}</>}
+          {pkg.logoOnSite && <>{packageLogoRead(pkg.places)}</>}
           {pkg.items.length > 0 && <span className={pkg.logoOnSite ? css.factSub : undefined}>{pkg.items.map(i => i.text).join(' · ')}</span>}
         </dd>
         {doc && (

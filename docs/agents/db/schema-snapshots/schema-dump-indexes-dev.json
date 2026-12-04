@@ -1605,6 +1605,26 @@
     "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_payments_pkey ON public.club_sponsor_deal_payments USING btree (id)"
   },
   {
+    "tablename": "club_sponsor_deal_places",
+    "indexname": "club_sponsor_deal_places_once",
+    "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_places_once ON public.club_sponsor_deal_places USING btree (deal_id, place_kind, target_id) NULLS NOT DISTINCT"
+  },
+  {
+    "tablename": "club_sponsor_deal_places",
+    "indexname": "club_sponsor_deal_places_order",
+    "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_places_order ON public.club_sponsor_deal_places USING btree (deal_id, \"position\")"
+  },
+  {
+    "tablename": "club_sponsor_deal_places",
+    "indexname": "club_sponsor_deal_places_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_places_pkey ON public.club_sponsor_deal_places USING btree (id)"
+  },
+  {
+    "tablename": "club_sponsor_deal_places",
+    "indexname": "club_sponsor_deal_places_target_idx",
+    "indexdef": "CREATE INDEX club_sponsor_deal_places_target_idx ON public.club_sponsor_deal_places USING btree (org_id, place_kind, target_id)"
+  },
+  {
     "tablename": "club_sponsor_deal_refunds",
     "indexname": "club_sponsor_deal_refunds_credit_uniq",
     "indexdef": "CREATE UNIQUE INDEX club_sponsor_deal_refunds_credit_uniq ON public.club_sponsor_deal_refunds USING btree (deal_id, credit_seq) WHERE (credit_seq IS NOT NULL)"
@@ -1691,8 +1711,8 @@
   },
   {
     "tablename": "club_sponsor_places",
-    "indexname": "club_sponsor_places_one_per_deal",
-    "indexdef": "CREATE UNIQUE INDEX club_sponsor_places_one_per_deal ON public.club_sponsor_places USING btree (deal_id) WHERE (deal_id IS NOT NULL)"
+    "indexname": "club_sponsor_places_deal_once",
+    "indexdef": "CREATE UNIQUE INDEX club_sponsor_places_deal_once ON public.club_sponsor_places USING btree (deal_id, kind, target_id) NULLS NOT DISTINCT WHERE (deal_id IS NOT NULL)"
   },
   {
     "tablename": "club_sponsor_places",

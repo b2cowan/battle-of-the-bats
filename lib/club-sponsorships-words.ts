@@ -40,7 +40,7 @@ export const SPONSORSHIPS_WORDS = {
   packages: {
     add: 'Add a package',
     colPackage: 'Package',
-    colFor: 'For',
+    colShowsOn: 'Shows on',
     colPrice: 'Price',
     colTaken: 'Taken',
     taken: (taken: number, of: number | null) => (of == null ? `${taken} taken` : `${taken} of ${of}`),
@@ -62,7 +62,45 @@ export const SPONSORSHIPS_WORDS = {
     howMany: 'How many',
     howManyHint: 'Leave it empty for no limit.',
     noLimit: 'No limit',
-    for: 'For',
+    // "For" became "Shows on" (Sponsorship deals on several places, P1 A, 2026-12-04): the Offer window's word, everywhere.
+    showsOn: 'Shows on',
+    /** The five kinds as a package names them: its Shows on fields, its read view, the Packages list. */
+    kindLabel: {
+      club: 'The club', division: 'A house-league division', team: 'A house-league team', tournament: 'A tournament', event: 'A club event',
+    } satisfies Record<SponsorPlaceKind, string>,
+    addPlace: 'Add a place',
+    /** Each place's field, for a screen reader (the list has one visible label, Shows on). */
+    placeField: (n: number) => `Shows on, place ${n}`,
+    removePlace: (n: number, kind: string) => `Remove place ${n}, ${kind}`,
+    // Several places (drawing tab 2, marker 2). DRAFT for /marketing.
+    placesHint: (which: string) => `Each deal picks ${which}. A change here applies to new offers only.`,
+    pickWhich: {
+      division: ['which division', 'which divisions'],
+      team: ['which team', 'which teams'],
+      tournament: ['which tournament', 'which tournaments'],
+      event: ['which event', 'which events'],
+    } satisfies Record<Exclude<SponsorPlaceKind, 'club'>, readonly [string, string]>,
+    /** Where the logo shows, one phrase per kind (one of it, several of it), joined for a package with several places. */
+    logoWhere: {
+      club: ['your home page', 'your home page'],
+      division: ['the division’s pages', 'the divisions’ pages'],
+      team: ['your About page', 'your About page'],
+      tournament: ['at the foot of the tournament’s Overview', 'at the foot of the tournaments’ Overviews'], // §7a ruling 9
+      event: ['the event’s page', 'the events’ pages'],
+    } satisfies Record<SponsorPlaceKind, readonly [string, string]>,
+    logoHintSeveral: (where: string) => `${where}, from the day the deal is paid until its last day.`, // DRAFT (drawing tab 2)
+    logoReadWhere: {
+      club: ['the home page', 'the home page'],
+      division: ['the division’s pages', 'the divisions’ pages'],
+      team: ['the About page', 'the About page'],
+      tournament: ['the tournament’s page', 'the tournaments’ pages'],
+      event: ['the event’s page', 'the events’ pages'],
+    } satisfies Record<SponsorPlaceKind, readonly [string, string]>,
+    logoReadSeveral: (where: string) => `Your logo on our website (${where})`, // drawing tab 2 marker 4
+    logoCaptionSeveral: (where: string) => `Logo on ${where}`, // drawing tab 2 marker 7
+    logoCaptionCount: (n: number) => `Logo on ${n} places`, // drawing tab 2 marker 7
+    errClubOnce: 'The club can be on a package once.', // DRAFT for /marketing
+    errPlacesMax: 'A package shows on 10 places at most.', // DRAFT for /marketing
     forHint: {
       club: 'Every deal is for the whole club.', // /marketing 2026-11-22
       division: 'Each deal picks which division.',

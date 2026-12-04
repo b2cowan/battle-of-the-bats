@@ -20,7 +20,7 @@ import { formatInvoiceNumber } from './coach-sponsor-invoice';
 import { isUuid } from './utils';
 import { checkEmail, checkLink } from './site-field-checks';
 import { isCalendarDate, addCalendarDays, addCalendarMonths } from './timezone';
-import { parsePrice, type PackageItem, type PackageTaken, type SponsorPlaceKind } from './club-sponsorships';
+import { parsePrice, targetKey, type PackageItem, type PackageTaken, type SponsorPlaceKind } from './club-sponsorships';
 import { SPONSOR_LINK_WORDS } from './sponsor-link-words';
 
 export type DealState = 'offered' | 'form_received' | 'invoiced' | 'paid' | 'withdrawn';
@@ -75,6 +75,9 @@ export interface DealInvoice {
 }
 
 /** One deal as the club side reads it. */
+/** One place on a deal (mig 599): a kind, which one (null only for the club), and its name as picked. */
+export interface DealPlace { kind: SponsorPlaceKind; targetId: string | null; targetName: string | null }
+
 export interface ClubDeal {
   id: string;
   sponsorId: string;
@@ -88,6 +91,11 @@ export interface ClubDeal {
   targetId: string | null;
   /** The place's name as picked (kept for a division or team deleted since). */
   targetName: string | null;
+  /**
+   * Every place the deal shows on, in order (mig 599, P2 A): the first is placeKind / targetId / targetName above, which
+   * stay for the readers not yet moved. A deal made before mig 599 is one place.
+   */
+  places: DealPlace[];
   endsOn: string | null;
   amount: number;
   chargeTax: boolean;
@@ -182,6 +190,30 @@ export function linkTakesLogo(d: Pick<ClubDeal, 'state' | 'endsOn'>, logoSent: b
  */
 export const dealPlaceUp = (d: Pick<ClubDeal, 'state' | 'logoOnSite' | 'done'>): boolean =>
   d.logoOnSite && d.state !== 'withdrawn' && (d.state === 'paid' || !!d.done[LOGO_ITEM]);
+
+/**
+ * What a deal's sync does to its places on the public site (mig 599: a deal may hold several). While `up` (dealPlaceUp), it
+ * wants every place whose target still exists and is the club's (`found` holds their `targetKey`s; the club needs none);
+ * otherwise none. By (kind, target): a row not wanted comes down, a wanted row already up is kept (its last day refreshed),
+ * a wanted place with no row goes up. A deleted target is never wanted, so its place is never put back.
+ */
+export function dealPlacesToSync(
+  places: readonly DealPlace[], up: boolean, found: ReadonlySet<string>,
+  rows: readonly { id: string; kind: SponsorPlaceKind; target_id: string | null }[],
+): { remove: string[]; keep: string[]; add: DealPlace[] } {
+  const key = (kind: SponsorPlaceKind, targetId: string | null) => `${kind}:${targetId ?? ''}`;
+  const wanted = up
+    ? places.filter(p => (p.kind === 'club' ? !p.targetId : !!p.targetId && found.has(targetKey(p.kind, p.targetId))))
+    : [];
+  const wantedKeys = new Set(wanted.map(p => key(p.kind, p.targetId)));
+  const have = new Set(rows.map(r => key(r.kind, r.target_id)));
+  const add = [...new Map(wanted.filter(p => !have.has(key(p.kind, p.targetId))).map(p => [key(p.kind, p.targetId), p])).values()];
+  return {
+    remove: rows.filter(r => !wantedKeys.has(key(r.kind, r.target_id))).map(r => r.id),
+    keep: rows.filter(r => wantedKeys.has(key(r.kind, r.target_id))).map(r => r.id),
+    add,
+  };
+}
 
 // ── Packages: what has taken them (ask 7) ───────────────────────────────────────────────────────────
 

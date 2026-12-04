@@ -13,7 +13,7 @@ import { payLinkSecret, sponsorDealUrl } from './sponsor-deal-link';
 import type { ClubDeal } from './club-sponsorship-deals';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import type { AuthContextWithRole } from './api-auth';
-import type { PlaceTargets, SponsorPlaceKind, SponsorshipSettings } from './club-sponsorships';
+import { placesSaid, type PlaceTargets, type SponsorPlaceKind, type SponsorshipSettings } from './club-sponsorships';
 
 const O = DEAL_WORDS.offer;
 
@@ -71,4 +71,12 @@ export function dealPlaceLabel(d: Pick<ClubDeal, 'placeKind' | 'targetName'>): s
   if (d.placeKind === 'club') return null;
   if (!d.targetName) return null;
   return d.placeKind === 'division' ? `${d.targetName} division` : d.targetName;
+}
+
+/**
+ * A deal's places on ONE line (P6 A): one or two by name ("Your home page and U11 division"), three or more counted
+ * ("3 places") — the Sponsors tab's rule (`placesSaid`). A one-place deal reads exactly as `dealPlaceLabel` always has.
+ */
+export function dealPlacesSaid(d: Pick<ClubDeal, 'places'>): string {
+  return placesSaid(d.places.map(p => dealPlaceLabel({ placeKind: p.kind, targetName: p.targetName }) ?? DEAL_WORDS.list.theClub));
 }

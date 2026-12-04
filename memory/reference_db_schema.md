@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-03 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-04 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-03
+# DB Schema Reference — 2026-12-04
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -190,6 +190,10 @@ id (uuid), season_id (uuid) → league_seasons.id NOT NULL, division_id (uuid) �
 - Indexes: league_teams_division_id_idx, league_teams_season_id_idx
 
 ## Module: Rep Teams
+
+### rep_age_groups
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, youngest_age NOT NULL, oldest_age NOT NULL, created_at
+- Indexes: rep_age_groups_no_overlap, rep_age_groups_org_name_key
 
 ### rep_allocation_credit_parts
 credit_id (uuid) → rep_allocation_credits.id NOT NULL, installment_id (uuid) → rep_allocation_installments.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, amount (numeric) NOT NULL
@@ -407,6 +411,10 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, display_o
 id (uuid), team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, program_year_id (uuid) → rep_program_years.id NOT NULL, dataset NOT NULL, shape NOT NULL, source NOT NULL, source_filename, rows_created (integer), rows_updated (integer), rows_skipped (integer), rows_failed (integer), created_by (uuid), created_by_name, created_at
 - Indexes: idx_rep_team_import_events_season, rep_team_import_events_org_id_idx, rep_team_import_events_program_year_id_idx
 
+### rep_team_labels
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, display_order (integer), created_at
+- Indexes: rep_team_labels_org_name_key
+
 ### rep_team_lineup_entries
 id (uuid), lineup_id (uuid) → rep_team_lineups.id NOT NULL, player_id (uuid) → rep_roster_players.id NOT NULL, batting_order (integer), starter (boolean), inning_positions (jsonb), notes, created_at, updated_at
 - Indexes: rep_team_lineup_entries_batting_order_idx, rep_team_lineup_entries_lineup_id_player_id_key, rep_team_lineup_entries_lineup_idx, rep_team_lineup_entries_player_idx
@@ -472,8 +480,8 @@ team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT
 - Indexes: idx_rep_team_tryout_contacts_org, idx_rep_team_tryout_contacts_setter
 
 ### rep_teams
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, slug NOT NULL, sport, division, description, color, is_archived (boolean), created_at, updated_at, group_id (uuid) → rep_team_groups.id, schedule_visibility, share_club_book (boolean), pdf_settings (jsonb), arrival_before_game_min (integer), arrival_before_practice_min (integer), sponsor_payment_details (jsonb), family_answers
-- Indexes: idx_rep_teams_org_share_club_book, rep_teams_group_id_idx, rep_teams_org_id_slug_key
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, slug NOT NULL, sport, division, description, color, is_archived (boolean), created_at, updated_at, group_id (uuid) → rep_team_groups.id, schedule_visibility, share_club_book (boolean), pdf_settings (jsonb), arrival_before_game_min (integer), arrival_before_practice_min (integer), sponsor_payment_details (jsonb), family_answers, label_id (uuid) → rep_team_labels.id
+- Indexes: idx_rep_teams_label_id, idx_rep_teams_org_share_club_book, rep_teams_group_id_idx, rep_teams_org_id_slug_key
 
 ### rep_tryout_evaluator_sessions
 id (uuid), tryout_id (uuid) → rep_tryouts.id NOT NULL, program_year_id (uuid) → rep_program_years.id NOT NULL, team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, evaluator_name, token_hash NOT NULL, expires_at NOT NULL, revoked_at, created_at
@@ -611,11 +619,11 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, tagline, description, co
 - Indexes: org_public_site_content_org_id_key
 
 ### organization_members
-id (uuid), organization_id (uuid) → organizations.id NOT NULL, user_id (uuid) NOT NULL, role, invited_at, accepted_at, capabilities (jsonb), status, display_name, title, invited_email, pending_role, pending_capabilities (jsonb), pending_invited_at
+id (uuid), organization_id (uuid) → organizations.id NOT NULL, user_id (uuid) NOT NULL, role, invited_at, accepted_at, capabilities (jsonb), status, display_name, title, invited_email, pending_role, pending_capabilities (jsonb), pending_invited_at, runs_rep_groups (boolean)
 - Indexes: organization_members_invited_email_idx, organization_members_organization_id_user_id_key
 
 ### organizations
-id (uuid), name NOT NULL, slug NOT NULL, logo_url, plan_id, stripe_customer_id, stripe_subscription_id, subscription_status, tournament_limit (integer), is_public (boolean), created_at, theme_preset, theme_primary, theme_accent, hero_banner_url, theme_font, theme_card_style, require_score_finalization (boolean), onboarding_completed_at, enabled_addons (jsonb), internal_notes, billing_suspended_at, billing_suspension_reason, subscription_period, current_period_end, rep_team_subscription_item_id, pdf_settings (jsonb), account_kind, team_workspace_status, is_discoverable (boolean), email_marketing_opt_out (boolean), email_opt_out_at, team_limit (integer), privacy_policy_url, coach_settings (jsonb), club_book_sharing_enabled (boolean), fiscal_first_month, birthday_cutoffs (jsonb), coach_names_policy, subscription_amount_cents (integer), subscription_currency, tournament_look_policy, logo_aspect, two_step_board_required_since, two_step_coaches_required_since, two_step_prompt_closed_at, is_test_organization (boolean), renewal_reminded_for, start_plan, is_preview (boolean)
+id (uuid), name NOT NULL, slug NOT NULL, logo_url, plan_id, stripe_customer_id, stripe_subscription_id, subscription_status, tournament_limit (integer), is_public (boolean), created_at, theme_preset, theme_primary, theme_accent, hero_banner_url, theme_font, theme_card_style, require_score_finalization (boolean), onboarding_completed_at, enabled_addons (jsonb), internal_notes, billing_suspended_at, billing_suspension_reason, subscription_period, current_period_end, rep_team_subscription_item_id, pdf_settings (jsonb), account_kind, team_workspace_status, is_discoverable (boolean), email_marketing_opt_out (boolean), email_opt_out_at, team_limit (integer), privacy_policy_url, coach_settings (jsonb), club_book_sharing_enabled (boolean), fiscal_first_month, birthday_cutoffs (jsonb), coach_names_policy, subscription_amount_cents (integer), subscription_currency, tournament_look_policy, logo_aspect, two_step_board_required_since, two_step_coaches_required_since, two_step_prompt_closed_at, is_test_organization (boolean), renewal_reminded_for, start_plan, is_preview (boolean), age_groups_checked_at
 - Indexes: idx_organizations_email_opt_out, organizations_slug_key
 
 ## Module: Platform Admin
@@ -1014,6 +1022,10 @@ deal_id (uuid) → club_sponsor_deals.id NOT NULL, item_id NOT NULL, org_id (uui
 id (uuid), org_id (uuid) → organizations.id NOT NULL, deal_id (uuid) → club_sponsor_deals.id NOT NULL, amount (numeric) NOT NULL, tax_part (numeric), received_on NOT NULL, method NOT NULL, reference, note, income_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, recorded_by (uuid), recorded_by_name NOT NULL, recorded_at, voided_at, voided_by (uuid), voided_by_name, void_reason, online_payment_id (uuid) → online_payments.id, card_brand, card_last4, fee_paid_by, fee_amount (numeric), fee_charged (numeric), fee_tax (numeric), fee_income_entry_id (uuid) → accounting_entries.id, fee_cost_entry_id (uuid) → accounting_entries.id, returned_at, dispute_lost_at
 - Indexes: club_sponsor_deal_payments_deal_idx, club_sponsor_deal_payments_online_uniq
 
+### club_sponsor_deal_places
+id (uuid), deal_id (uuid) → club_sponsor_deals.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, position NOT NULL, place_kind NOT NULL, target_id (uuid), target_name, created_at
+- Indexes: club_sponsor_deal_places_once, club_sponsor_deal_places_order, club_sponsor_deal_places_target_idx
+
 ### club_sponsor_deal_refunds
 id (uuid), org_id (uuid) → organizations.id NOT NULL, deal_id (uuid) → club_sponsor_deals.id NOT NULL, payment_id (uuid) → club_sponsor_deal_payments.id NOT NULL, online_payment_id (uuid) → online_payments.id NOT NULL, amount (numeric) NOT NULL, tax_part (numeric), whole (boolean) NOT NULL, ends_deal (boolean), reason, status, stripe_refund_id, failure_reason, refunded_on, credit_seq (integer), income_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, created_by (uuid), created_by_name, created_at, succeeded_at, failed_at, emailed_at, cancel_emailed_at, origin, stripe_created_at, stripe_reason, fee_part (numeric), fee_tax_part (numeric), fee_refund_entry_id (uuid) → accounting_entries.id, after_lost_dispute (boolean), finished_at, finished_by (uuid), finished_by_name, outcome, credit_on
 - Indexes: club_sponsor_deal_refunds_credit_uniq, club_sponsor_deal_refunds_deal_idx, club_sponsor_deal_refunds_payment_idx, club_sponsor_deal_refunds_stripe_uniq, club_sponsor_deal_refunds_unfinished_idx
@@ -1034,14 +1046,14 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, deal_id (uuid) → club_
 
 ### club_sponsor_places
 id (uuid), org_id (uuid) → organizations.id NOT NULL, sponsor_id (uuid) → club_sponsors.id NOT NULL, kind NOT NULL, target_id (uuid), ends_on, source, deal_id (uuid) → club_sponsor_deals.id, created_at, updated_at
-- Indexes: club_sponsor_places_one_per_deal, club_sponsor_places_sponsor_idx, club_sponsor_places_target_idx, club_sponsor_places_typed_once
+- Indexes: club_sponsor_places_deal_once, club_sponsor_places_sponsor_idx, club_sponsor_places_target_idx, club_sponsor_places_typed_once
 
 ### club_sponsors
 id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, logo_url, link, contact_name, contact_email, phone, invoice_street, invoice_city, invoice_province, invoice_postal, position (integer), created_by (uuid), created_at, updated_at
 - Indexes: club_sponsors_org_idx
 
 ### club_sponsorship_packages
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, price (numeric) NOT NULL, place_kind NOT NULL, how_many (integer), shows_until, logo_on_site (boolean), items (jsonb), document_path, document_name, document_size (integer), archived_at, created_by (uuid), created_at, updated_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, price (numeric) NOT NULL, place_kind NOT NULL, how_many (integer), shows_until, logo_on_site (boolean), items (jsonb), document_path, document_name, document_size (integer), archived_at, created_by (uuid), created_at, updated_at, places (jsonb) NOT NULL
 - Indexes: club_sponsorship_packages_org_idx
 
 ### club_sponsorship_settings
@@ -1397,15 +1409,15 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **346 tables** across 10 modules.
+Total: **349 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
-- Rep Teams: 77 tables
+- Rep Teams: 79 tables
 - Standalone Team Workspace: 6 tables
 - Accounting: 9 tables
 - Stripe / Billing: 5 tables
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 161 tables
+- Other: 162 tables

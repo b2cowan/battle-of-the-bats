@@ -18,6 +18,7 @@ import { checkEmail, checkLink } from './site-field-checks';
 import { formatEventDateRange, isCalendarDate } from './timezone';
 import { SPONSORSHIPS_WORDS as W } from './club-sponsorships-words';
 import { canUseAdvancedTournamentBranding } from './tournament-branding';
+import { joinWithAnd } from './utils';
 import type { OrgPlan } from './types';
 
 export type SponsorPlaceKind = 'club' | 'division' | 'team' | 'tournament' | 'event';
@@ -35,6 +36,8 @@ export const PACKAGE_ITEMS_MAX = 20;
 export const PACKAGE_ITEM_MAX = 120;
 export const PACKAGE_PRICE_MAX = 1_000_000;
 export const PACKAGE_HOW_MANY_MAX = 999;
+/** A package shows on 1–10 places (P1 A, 2026-12-04); the database's CHECK holds the same (mig 599). */
+export const PACKAGE_PLACES_MAX = 10;
 export const PACKAGE_DOCUMENT_MAX_BYTES = 8 * 1024 * 1024;
 export const PAYMENT_DUE_MAX = 120;
 
@@ -83,6 +86,9 @@ export interface SponsorshipPackage {
   id: string;
   name: string;
   price: number;
+  /** Where its deals show, in order (P1 A): 1–10 kinds, the same kind may repeat, the club once. One price covers them all. */
+  places: SponsorPlaceKind[];
+  /** = places[0], for the readers that still offer one place (Session B moves them onto `places`). */
   placeKind: SponsorPlaceKind;
   howMany: number | null;
   showsUntil: string | null;
@@ -279,12 +285,84 @@ export function parsePrice(raw: unknown): number | null {
 export interface PackageInput {
   name: string;
   price: number;
-  placeKind: SponsorPlaceKind;
+  places: SponsorPlaceKind[];
   howMany: number | null;
   showsUntil: string | null;
   logoOnSite: boolean;
   items: PackageItem[];
 }
+
+/**
+ * A package's places as sent: 1–10 of the five kinds, the club at most once. An empty list is never sent (the last field
+ * has no ✕), so it is a plain failure, as an unknown kind is.
+ */
+export function parsePackagePlaces(raw: unknown): Ok<SponsorPlaceKind[]> {
+  if (!Array.isArray(raw) || raw.length === 0) return { ok: false, error: W.say.failed };
+  if (raw.length > PACKAGE_PLACES_MAX) return { ok: false, error: W.pkg.errPlacesMax };
+  const places: SponsorPlaceKind[] = [];
+  for (const r of raw) {
+    const k = SPONSOR_PLACE_KINDS.find(x => x === r);
+    if (!k) return { ok: false, error: W.say.failed };
+    places.push(k);
+  }
+  if (places.filter(k => k === 'club').length > 1) return { ok: false, error: W.pkg.errClubOnce };
+  return { ok: true, value: places };
+}
+
+// ── A package's places in words (P1 A; drawing tab 2). One place reads exactly as before. ──
+
+/** Each kind once, in the order first added, with how many of it. */
+function kindsOf(places: readonly SponsorPlaceKind[]): { kind: SponsorPlaceKind; many: boolean }[] {
+  const seen = new Map<SponsorPlaceKind, number>();
+  for (const k of places) seen.set(k, (seen.get(k) ?? 0) + 1);
+  return [...seen].map(([kind, n]) => ({ kind, many: n > 1 }));
+}
+
+/** The hint under Shows on: one place = today's; several = "Each deal picks which division and which tournament. …". */
+export function packagePlacesHint(places: readonly SponsorPlaceKind[]): string {
+  if (places.length <= 1) return W.pkg.forHint[places[0] ?? 'division'];
+  const which = kindsOf(places).flatMap(({ kind, many }) => (kind === 'club' ? [] : [W.pkg.pickWhich[kind][many ? 1 : 0]]));
+  return W.pkg.placesHint(joinWithAnd(which));
+}
+
+/**
+ * The logo switch's hint: one place = today's; several joined ("On your home page, the division’s pages and at the foot of
+ * the tournament’s Overview, from …"). A tournament's phrase starts "at the foot", so it goes last.
+ */
+export function packageLogoHint(places: readonly SponsorPlaceKind[]): string {
+  if (places.length <= 1) return W.pkg.logoHint[places[0] ?? 'division'];
+  const kinds = kindsOf(places);
+  const ordered = [...kinds.filter(k => k.kind !== 'tournament'), ...kinds.filter(k => k.kind === 'tournament')];
+  const where = joinWithAnd(ordered.map(({ kind, many }) => W.pkg.logoWhere[kind][many ? 1 : 0]));
+  return W.pkg.logoHintSeveral(ordered[0].kind === 'tournament' ? capitalFirst(where) : `On ${where}`);
+}
+
+/** "Your logo on our website (the home page, the division’s pages and the tournament’s page)"; one place = today's. */
+export function packageLogoRead(places: readonly SponsorPlaceKind[]): string {
+  if (places.length <= 1) return W.pkg.logoRead[places[0] ?? 'division'];
+  return W.pkg.logoReadSeveral(joinWithAnd(kindsOf(places).map(({ kind, many }) => W.pkg.logoReadWhere[kind][many ? 1 : 0])));
+}
+
+/** The Packages row's grey line: one place = today's; two = "Logo on the home page and the tournament’s page"; three or more counted. */
+export function packageLogoCaption(places: readonly SponsorPlaceKind[]): string {
+  if (places.length <= 1) return W.pkg.logoCaption[places[0] ?? 'division'];
+  if (places.length >= 3) return W.pkg.logoCaptionCount(places.length);
+  return W.pkg.logoCaptionSeveral(joinWithAnd(kindsOf(places).map(({ kind, many }) => W.pkg.logoReadWhere[kind][many ? 1 : 0])));
+}
+
+/** A place's key in a set of found targets (`targetsFound`): "division:<id>". */
+export const targetKey = (kind: SponsorPlaceKind, targetId: string): string => `${kind}:${targetId}`;
+
+/** Shows on in one cell (P6 A): "A house-league division", "The club and a tournament", "3 places" (two of a kind: "2 places"). */
+export function packagePlacesSaid(places: readonly SponsorPlaceKind[]): string {
+  if (places.length === 2 && places[0] !== places[1]) {
+    const second = W.pkg.kindLabel[places[1]];
+    return W.placeSaid.and(W.pkg.kindLabel[places[0]], second.charAt(0).toLowerCase() + second.slice(1));
+  }
+  return placesSaid(places.map(k => W.pkg.kindLabel[k]));
+}
+
+const capitalFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const newItemId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `i${Math.random().toString(36).slice(2)}`);
 
@@ -294,8 +372,8 @@ export function parsePackageInput(b: Record<string, unknown>): Ok<PackageInput> 
   if (!name || name.length > PACKAGE_NAME_MAX) return { ok: false, error: W.pkg.errName };
   const price = parsePrice(b.price);
   if (price == null) return { ok: false, error: W.pkg.errPrice };
-  const placeKind = SPONSOR_PLACE_KINDS.find(k => k === b.placeKind);
-  if (!placeKind) return { ok: false, error: W.say.failed };
+  const places = parsePackagePlaces(b.places);
+  if (!places.ok) return places;
   let howMany: number | null = null;
   if (b.howMany !== null && b.howMany !== undefined && b.howMany !== '') {
     const n = typeof b.howMany === 'number' ? b.howMany : Number(String(b.howMany).trim());
@@ -314,7 +392,7 @@ export function parsePackageInput(b: Record<string, unknown>): Ok<PackageInput> 
     const id = typeof r.id === 'string' && /^[\w-]{1,64}$/.test(r.id) ? r.id : newItemId();
     items.push({ id, text });
   }
-  return { ok: true, value: { name, price, placeKind, howMany, showsUntil: until || null, logoOnSite: b.logoOnSite !== false, items } };
+  return { ok: true, value: { name, price, places: places.value, howMany, showsUntil: until || null, logoOnSite: b.logoOnSite !== false, items } };
 }
 
 /** What has taken a package's places (Part 2 counts the deals: paid, invoiced and offered — ask 7). */

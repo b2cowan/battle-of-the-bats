@@ -137,12 +137,13 @@ describe('packages (asks 6, 7; Full grey, round 2 ask 5)', () => {
     assert.equal(parsePrice('12.345'), null);
     assert.equal(parsePrice('abc'), null);
   });
-  it('a package names its kind of place; How many may be empty for no limit', () => {
-    const p = parsePackageInput({ name: 'Division sponsor', price: '1,000.00', placeKind: 'division', howMany: '4', items: [{ text: 'A field banner at Riverdale Park' }] });
+  it('a package names its places; How many may be empty for no limit', () => {
+    const p = parsePackageInput({ name: 'Division sponsor', price: '1,000.00', places: ['division'], howMany: '4', items: [{ text: 'A field banner at Riverdale Park' }] });
     assert.ok(p.ok && p.value.howMany === 4 && p.value.logoOnSite && p.value.items.length === 1);
-    const open = parsePackageInput({ name: 'Club partner', price: 2500, placeKind: 'club', howMany: '' });
+    assert.deepEqual(p.ok && p.value.places, ['division']);
+    const open = parsePackageInput({ name: 'Club partner', price: 2500, places: ['club'], howMany: '' });
     assert.ok(open.ok && open.value.howMany === null);
-    assert.equal(parsePackageInput({ name: 'X', price: 1, placeKind: 'division', howMany: '0' }).ok, false);
+    assert.equal(parsePackageInput({ name: 'X', price: 1, places: ['division'], howMany: '0' }).ok, false);
   });
   it('Full = every place paid, invoiced or offered; no limit is never full', () => {
     assert.ok(packageFull({ howMany: 2 }, { paid: 1, invoiced: 0, offered: 1 }), 'an open offer holds its place');

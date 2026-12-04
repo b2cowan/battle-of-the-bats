@@ -68,7 +68,7 @@ describe('the deal link is its own token (build prompt guard 1)', () => {
   });
 });
 
-const deal = (over: Partial<ClubDeal> = {}): ClubDeal => ({
+const dealBase = (over: Partial<ClubDeal> = {}): Omit<ClubDeal, 'places'> & Partial<Pick<ClubDeal, 'places'>> => ({
   id: 'd1', sponsorId: 's1', businessName: 'Harbour Dental', packageId: 'p1', packageName: 'Division sponsor',
   items: [{ id: 'banner', text: 'A field banner at Riverdale Park' }, { id: 'named', text: 'Named division' }], logoOnSite: true,
   placeKind: 'division', targetId: 't1', targetName: 'U9', endsOn: '2027-08-31', amount: 1000, chargeTax: true, state: 'offered',
@@ -76,6 +76,11 @@ const deal = (over: Partial<ClubDeal> = {}): ClubDeal => ({
   emailedAt: '2027-02-24T15:00:00Z', openedAt: null, linkUnsentAt: null, formAt: null, invoice: null, withdrawn: null, done: {},
   revisedOn: null, invoiceEmailedAt: null, paidOn: null, paidHow: null, paidAmount: 0, ...over,
 });
+// A deal is one place unless a test says otherwise (mig 599): its places follow its kind, target and name.
+const deal = (over: Partial<ClubDeal> = {}): ClubDeal => {
+  const d = dealBase(over);
+  return { ...d, places: over.places ?? [{ kind: d.placeKind, targetId: d.targetId, targetName: d.targetName }] };
+};
 
 describe('the states follow the money (ask 4)', () => {
   it('Delivered = paid and every line ticked, the logo line included', () => {
