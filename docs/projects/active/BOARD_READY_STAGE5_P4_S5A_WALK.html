@@ -1,0 +1,479 @@
+<title>Paid Event Move Gaps Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Board Ready · Paid events · Part 4 Session 4B · walk §618</span>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Board Ready · Paid events · Part 4 Session 5, section A · walk §621</span>
+    <h1>When the club moves a paid event while a family is partway through</h1>
+    <p class="lead">Four small gaps were closed before paid events open to the public: a sign-up page left open when the event moves, a family already on Stripe’s payment page, a hold by hand that would outlast the event, and a cancelled event that still has money standing. This walk does each one by hand.</p>
+    <p class="lead">4 walks, 27 steps, <b>in order</b>: each walk starts from what the one before it left. It runs on this computer (<code>http://localhost:3000</code>), on dev data and Stripe test mode. Written Dec 4, 2026. No calls.</p>
+    <p class="note">Until dev is pushed to staging, staging’s older code also receives Stripe’s test events and may act on a refund made here. If a pill or a figure looks wrong after a refund, write it in the notes and move on; do not redo the press.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code>, <b>this computer</b>.</dd>
+      <dt>Dev Club Org owner</dt><dd><code>owner@dev.local</code>, password <code>devpass123</code>. Every club step, in your normal window.</dd>
+      <dt>The family</dt><dd>A <b>private browser window</b>, nobody signed in. Walk A and B’s family opens the public sign-up page and types the names below. Walk C opens Walk Family Four’s “Your sign-up” link from the setup. There is no password.</dd>
+      <dt>Stripe’s test card</dt><dd><code>4242 4242 4242 4242</code>, any future date, any three digits, any name, postal code <code>M5V 2T6</code> if it asks. Walk B only.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b>, restarted since this build (it was restarted Dec 4).</li>
+      <li><b>Run the setup once, at the start.</b> Every run adds one new event, “Refund walk banquet” and the time, with six sign-ups, 30 days out at 6:00 p.m. It prints the event’s admin address, its public page and the six family links. Use that run’s address and links all the way through; the walks change the event, so a second run is a second walk.
+        <pre>node scripts/seed-event-refund-walk.mjs</pre>
+        <ul class="plain" style="margin-top:6px">
+          <li><b>Walk Family One</b>: paid by card (the family paid the processing fee). <b>Two</b>: paid by card. <b>Three</b>: paid the club directly by e-transfer.</li>
+          <li><b>Walk Family Four</b>: held, not paid, a hold of about a week. <b>Five</b>: a bank debit still clearing. <b>Six</b>: paid by card, with an open request to withdraw.</li>
+        </ul>
+      </li>
+      <li>The card payments are real Stripe <b>test</b> payments, and the refunds are real Stripe <b>test</b> refunds.</li>
+      <li>This club pays the card fee itself, so a new sign-up costs exactly the tickets, and there is no processing-fee row anywhere in this walk.</li>
+      <li><b>Family emails go to made-up addresses</b>, so none can be read. The words are held by unit tests. If a page says “Sent to 5. 1 couldn’t be sent.” instead of “All 6 sign-ups were emailed.”, dev’s mail refused a made-up address: write it in the notes, it is not a defect, and carry on.</li>
+      <li><b>The club’s page does not update by itself.</b> Where a step says reload, reload.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Your calls</h2>
+    <p class="lead">None: every call from this section was ruled in the session. Anything you want to say goes in the notes.</p>
+    <label for="notes-calls"><h3>Notes</h3></label>
+    <textarea id="notes-calls" placeholder="Anything you want to say"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="left-h">
+    <h2 id="left-h">Left out of this walk</h2>
+    <ul class="plain">
+      <li><b>The family’s copy email after a move</b>, which now carries “Before you paid, Dev Club Org moved …” with what it was, what it is now and how to withdraw, and <b>the held family’s email</b> that says when its hold now ends: dev has no inbox. Unit tests hold the words and that they are attached; a database test holds the rule for who gets them.</li>
+      <li><b>The processing fee share on a moved request</b>: this club pays the card fee, so no fee row shows. A database test holds the fee share.</li>
+      <li>A bank-debit family on Stripe’s page, a card hold that is nearly over when the club moves the event, and a landing and a move a few milliseconds apart (database tests).</li>
+      <li>A sign-up page left open on a <b>free</b> event: nothing is held or charged on one, so nothing needs asking again.</li>
+      <li>The policy pages, the notice to families, the Payments Terms and the switch that opens paid events: later sections of Session 5, each your yes.</li>
+      <li>A phone render and the layout check: the only new screen text is one sentence in the Move window.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "board-ready-s5a-move-gaps-walk-v1";
+  var PAGE = "Board Ready · When the club moves a paid event while a family is partway through, Part 4 Session 5 section A (§621)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "A sign-up page left open when the club moves the event",
+  "job": "A signed-out family, then the Dev Club Org owner · computer width",
+  "forText": "A family fills in the sign-up page and reaches its check step. While it sits there, the club moves the event. When the family presses to pay, the page says the event moved, shows the new day, and holds and charges nothing. The family then goes on to Stripe’s page, which the next walk uses.",
+  "passes": "The family is told the event moved and sees the new day, nothing appears in the club’s list, and the second press opens Stripe’s page.",
+  "notIn": "Paying (walk B). The emails the move sends (dev has no inbox). A free event.",
+  "who": "The owner in your normal window: <code>owner@dev.local</code>, password <code>devpass123</code>. The family in a <b>private window</b>, nobody signed in.",
+  "where": "The club’s side is the admin address the setup printed. The family’s side is the public page address the setup printed, with <code>/sign-up</code> added to the end.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Owner window: sign in as the owner and open the admin address the setup printed. Look at <b>Who’s coming</b>.",
+    "s": "Six rows, Walk Family One to Six. <b>Stop if there are not six</b>: run the setup again."
+   },
+   {
+    "d": "Family window: open the public page address the setup printed, add <code>/sign-up</code> to the end, and go to it.",
+    "s": "The heading reads <b>Sign up — Refund walk banquet …</b>. Under it is the event’s day and time (for example “Sun, Jan 3, 2027, 6:00–9:00 p.m.”), then a line like “45 spots left”."
+   },
+   {
+    "d": "Family window: fill in <b>Person 1</b> as <b>Pat</b>, <b>Tester</b>, <b>Adult</b>. Press <b>＋ Add another person</b> and fill in <b>Person 2</b> as <b>Sam</b>, <b>Tester</b>, <b>Child</b>. Under <b>Your contact</b> type <b>Pat Tester</b> and <code>walk.stale@example.com</code>.",
+    "s": "The two people show their prices (<b>Adult $40.00</b>, <b>Child $15.00</b>). Nothing has been sent yet."
+   },
+   {
+    "d": "Family window: press <b>Check your sign-up</b>.",
+    "s": "The page becomes <b>Check your sign-up</b>: <b>Pat Adult $40.00</b>, <b>Sam Child $15.00</b>, a <b>Total</b> with the HST in it, the refund policy, the line “If Dev Club Org cancels or moves this event, it refunds what you paid.”, and two buttons: <b>Sign up and pay $55.00 by card</b> (the club pays the card fee, so it is just the tickets) and <b>Sign up and pay $55.00 by bank debit</b>. Every “pay” press in this walk is the <b>card</b> button. <b>Leave this window exactly as it is.</b>"
+   },
+   {
+    "d": "Owner window: reload the event page and press <b>Move this event</b> (at the foot of the About card).",
+    "s": "A window titled <b>Move this event</b>, with “Now …” and the event’s day. Its paragraph begins “Each of the 6 sign-ups gets one email with the new day, time and venue.” It does <b>not</b> say anyone is paying now."
+   },
+   {
+    "d": "Owner window: change <b>Day</b> to one week later than it is now and press <b>Move it and tell them</b>. Leave the time and venue alone.",
+    "s": "The window closes and the page says “Moved to …” with the new day, then “All 6 sign-ups were emailed.”"
+   },
+   {
+    "d": "Family window: press the <b>card</b> button, <b>Sign up and pay $55.00 by card</b>.",
+    "s": "The check step comes back with a red line under its heading: “The club moved this event to {the new day and time}, … while you were signing up. Nothing has been held or charged. Check the details, then go on if the new details work for you.” The day under the page title is now the new day. The word is <b>details</b>, not “time”."
+   },
+   {
+    "d": "Owner window: reload the event page and look at <b>Who’s coming</b>.",
+    "s": "Still six rows. No Pat Tester, and no “paying now” line: the family’s press held nothing."
+   },
+   {
+    "d": "Family window: press the card button again.",
+    "s": "The button reads “Opening the payment page…” and the same window goes to Stripe’s page for Dev Club Org. <b>Leave it open and do not pay yet. The spots are held for 30 minutes, so go straight on: walk B, up to paying, takes about 10.</b>"
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A family on Stripe’s page when the club moves the event",
+  "job": "The Dev Club Org owner, then the same family window · computer width",
+  "forText": "<b>Do this within 30 minutes of the last step of walk A</b>: the family’s spots are held for 30 minutes. Pat’s family is on Stripe’s page and has not paid. The club moves the event again. That family is not emailed, because it has not signed up yet. When it pays, it must be treated like a family that paid before the move: the club cannot say no to a withdrawal, and the family’s page says the club refunds.",
+  "passes": "The club’s window counts the family as paying now, the move does not email it, and after it pays its withdrawal is the “moved” kind end to end.",
+  "notIn": "The family’s copy email, which says what changed (dev has no inbox). The processing fee share (this club pays the card fee, so there is no fee row).",
+  "who": "Owner window and the family window from walk A. Stripe’s test card <code>4242 4242 4242 4242</code>, any future date, any three digits, any name, postal code <code>M5V 2T6</code> if it asks.",
+  "where": "The family window is already on Stripe’s page. The club’s side is the same event.",
+  "steps": [
+   {
+    "d": "Owner window: reload the event page and look under the figures band (Coming, Spots left, …).",
+    "s": "A line “<b>1 sign-up paying now</b>”. Who’s coming still lists six rows: a family on Stripe’s page is not a row yet."
+   },
+   {
+    "d": "Owner window: press <b>Move this event</b> and read its paragraph.",
+    "s": "“Each of the 6 sign-ups gets one email …”, then “<b>1 sign-up is paying now. If it pays, it can ask to withdraw and you refund what it paid.</b>”, then “Anyone who paid can ask to withdraw until Refund walk banquet … starts, and you refund what they paid …”."
+   },
+   {
+    "d": "Owner window: change <b>Day</b> to one week later again and press <b>Move it and tell them</b>.",
+    "s": "The page says “Moved to …” and “All 6 sign-ups were emailed.” It is <b>6</b>, not 7: the family on Stripe’s page is not emailed."
+   },
+   {
+    "d": "Family window (on Stripe’s page): enter the test card, any future date, any three digits, any name, and press the pay button.",
+    "s": "The window returns to the club’s <b>You’re signed up</b> page. It says “Your payment of $55.00 went through.” and either “We sent your copy to walk.stale@example.com.” or “We couldn’t email your copy.” (dev’s mail may refuse a made-up address: that is not a defect). For a moment it may say “We’re confirming your payment”; reload once."
+   },
+   {
+    "d": "Family window: look at the line under the event name on <b>Your sign-up</b>.",
+    "s": "A bold <b>Moved from …</b> with the day the event had after walk A (one week later than the original), not the original day."
+   },
+   {
+    "d": "Family window: press <b>Ask to withdraw</b>.",
+    "s": "The panel says “Dev Club Org moved this event, so it refunds what you paid for the people you tick. It emails you when it does. They stay on the list until then. You can ask until Refund walk banquet … starts.” It does <b>not</b> say the club “decides under its refund policy”. This is the sentence that proves the family was marked as moved."
+   },
+   {
+    "d": "Family window: tick <b>Sam</b> and press <b>Ask to withdraw Sam</b>.",
+    "s": "The card reads <b>You asked to withdraw Sam</b>, then “Asked on {today}. Dev Club Org moved this event, so it refunds what you paid for the people you asked about. It emails you when it does.” The Ask to withdraw button is gone."
+   },
+   {
+    "d": "Owner window: reload the event page. Press the <b>Pat Tester</b> row (its payment pill is amber, <b>Asked to withdraw</b>), then press <b>Answer the request</b>.",
+    "s": "A window titled “<b>Pat Tester asked to withdraw Sam</b>”, with “Asked on … You moved this event, so you refund what they paid.” and a note “You moved this event, and your refund policy promises a refund when you do. They get back what they paid.” The footer has <b>Close</b> and a red <b>Refund $15.00 and take Sam off the list</b>. There is <b>no Say no</b>, and no tick for the processing fee."
+   },
+   {
+    "d": "Owner window: press <b>Refund $15.00 and take Sam off the list</b>.",
+    "s": "The page says “Refunded $15.00. Sam came off the list.”"
+   },
+   {
+    "d": "Family window: reload <b>Your sign-up</b>.",
+    "s": "Sam’s chip reads <b>Withdrawn</b>, Pat’s does not, and the paid card adds “Refunded $15.00 on …” (or “A refund of $15.00 is on its way.” if Stripe has not finished). The Ask to withdraw button is back for Pat."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A hold by hand when the event moves earlier",
+  "job": "A signed-out family, then the Dev Club Org owner · computer width",
+  "forText": "Walk Family Four holds spots and plans to pay the club by hand, with a hold that runs about a week. When the club moves the event to a day before the hold would end, the hold must not outlast the event.",
+  "passes": "The family’s page and the club’s list both show the hold ending on the event’s new day instead of a week from the setup.",
+  "notIn": "The email that tells the family the new end (dev has no inbox). Card and bank holds, which keep their own 36 minutes (a database test holds that).",
+  "who": "The owner in your normal window; the family in a private window, opening <b>Walk Family Four</b>’s link from the setup.",
+  "where": "The same event. Today is the day you ran the setup; the examples below assume Friday, Dec 4, 2026.",
+  "steps": [
+   {
+    "d": "Family window: open <b>Walk Family Four</b>’s “Your sign-up” link from the setup.",
+    "s": "“Held until” and a day a week out (for example <b>Held until Fri, Dec 11</b>), then “To pay: $55.00”, and the club’s way to pay under it. The doors are <b>Can’t come anymore</b> and <b>Change your answers</b>. A bold <b>Moved from …</b> line (the event’s original day) is also there: this family signed up before the moves, so that is expected."
+   },
+   {
+    "d": "Owner window: press <b>Move this event</b>, change <b>Day</b> to <b>four days from today</b> (for example Tue, Dec 8), and press <b>Move it and tell them</b>.",
+    "s": "The page says “Moved to …” and “All 7 sign-ups were emailed.” (the six, and Pat’s family)."
+   },
+   {
+    "d": "Family window: reload Walk Family Four’s page.",
+    "s": "It now reads <b>Held until Tue, Dec 8</b> (the new event day), not Dec 11, and <b>Moved from …</b> still shows the original day. The amount and the doors are unchanged."
+   },
+   {
+    "d": "Owner window: reload the event page and find the Walk Family Four row.",
+    "s": "Its payment pill reads <b>Held until Dec 8</b> (no weekday)."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "A cancelled event that still has money standing",
+  "job": "The Dev Club Org owner · computer width",
+  "forText": "When the club cancels this event, the card families are refunded at once, but Walk Family Three paid the club by hand (the club must send it back) and Walk Family Five’s bank payment is still clearing. Until those are settled, the event’s day, time and venue are held, and the window must say so instead of letting the club edit them.",
+  "passes": "The cancel window lists the families by how they paid, and the event’s window then shows a notice with how many are still paid or held, a plain day, time and place, and no Move button.",
+  "notIn": "The cancel emails (dev has no inbox). Putting the event back.",
+  "who": "The owner in your normal window. This walk ends the event, so do it last.",
+  "where": "The same event.",
+  "steps": [
+   {
+    "d": "Owner window: press <b>Cancel this event</b> (at the foot of the About card).",
+    "s": "A window titled “<b>Cancel “Refund walk banquet …” and refund what was paid?</b>” with a table headed <b>Sign-ups, Paid, What happens</b>: a row for the card and bank payments (“Refunded the way they paid”), “1 paid you directly” (“You send it back. Goes on your Refund by hand list.”), “1 still clearing”, and “1 held”."
+   },
+   {
+    "d": "Owner window: press the red <b>Cancel and refund …</b> button.",
+    "s": "A window titled “Refund walk banquet … is cancelled” with lines such as “1 paid you directly: $55.00. On your Refund by hand list.” and “1 bank payment is still clearing: $40.00.” Press <b>Close</b>. The page shows <b>Cancelled.</b> with a <b>Put it back</b> button."
+   },
+   {
+    "d": "Owner window: press the pencil (<b>Edit</b>) on the About card.",
+    "s": "The window has a notice: “This event is cancelled and <b>2 sign-ups</b> are still paid or held, so its day, start time and venue can’t change. They can change again once they are refunded or taken off.” (Two: Walk Family Three and Walk Family Five. If Stripe has not finished a card refund, the number can be higher.)"
+   },
+   {
+    "d": "Owner window: look at the same window below the notice.",
+    "s": "<b>When</b> and <b>Where</b> are plain text, with no Day, Time or Venue boxes. There is <b>no Move this event</b> button. Only the end time can still change, with the hint “The end time still changes here with no email.”"
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Owner calls (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Call " + id + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>
