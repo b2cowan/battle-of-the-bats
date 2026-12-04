@@ -406,7 +406,7 @@
       "files": ["TEAM_STRUCTURE_PLAN.md","TEAM_STRUCTURE_PM_BRIEF.md"], "ledger": ["Team structure"],
       "goals": ["after"], "lane": "later", "order": 54, "phase": "Planning",
       "stage": "Now: Stage 2a built on dev 4 Dec (someone who runs a level changes only their level's teams; Manage member's Run or Look only; every club-side team change in the Audit log; leaks closed), walk §624 published → Next: your walk",
-      "next": "Walk §624 (30 boxes, five calls inside it), then say whether to commit Stage 2a; its migration 598 goes to production with the promote.",
+      "next": "Walk §624 (30 boxes, five calls inside it). Stage 2a is committed 1d9b0f200 (4 Dec); its migration 598 goes to production with the promote.",
       "remains": "Stage 2b email a level (its prompt after 2a, /legal again); Stage 3 every admin list in one order (with the “No group” words, one shared age line, and, if you rule it, “limited” as its own fact); Stage 4 the public pages with the website project. Migrations 596 and 598 go to production with the promote. The Milton seed runs at your go.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": ["Ask Milton Bats how their VP of Rep and VP of Select split the work, and whether a team keeps its players and moves up each season", "Say when the Milton seed may run on dev with its new age list and labels (never mid-walk)"] },

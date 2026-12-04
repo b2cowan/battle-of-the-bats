@@ -150,7 +150,7 @@ says → `/docs` → one walk.
   - [ ] **Stage 2a build** — build prompt [TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md)
     (written 2026-12-04, the owner's go): Run or Look only on the person, one "may change this team" rule, Manage member,
     a lead's screens, the leaks, every club-side team change audited, the consent IP out of the tryout list.
-    **Built on dev 2026-12-04 (Session B); walk §624 published** (https://claude.ai/artifact/FaPvumUNnoZKbYyeycoqiW, 30 boxes,
+    **Built on dev 2026-12-04 (Session B), committed 1d9b0f200 (2026-12-04); walk §624 published** (https://claude.ai/artifact/FaPvumUNnoZKbYyeycoqiW, 30 boxes,
     five calls). Migration 598 on dev only (`organization_members.runs_rep_groups`,
     default false, no CHECK; read beside the limit in `getAuthContextWithRole`, never in `getAcceptedMember`, so a missing
     column can't fail every gate). One rule, `mayChangeClubTeam` (`lib/club-team-access.ts`): owner, admin, or a limited
