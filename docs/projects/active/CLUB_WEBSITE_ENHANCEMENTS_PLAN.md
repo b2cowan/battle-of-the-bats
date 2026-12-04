@@ -3255,6 +3255,9 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   SHOULD fixed — no mid-cell breaks in Shows on / Counting since, bullets on the notes, the note above the paper capped at letter
   width; "Counted on {day}" when the range is one day. Dev server restarted 2026-12-03 (200, no EACCES). **Walk:** §619 (5B and 5C, 44 boxes),
   https://claude.ai/artifact/3q8H8avg913QtW3FraRE1P. Committed `5ca3e7e25` 2026-12-03 at the owner's word. **Promote:** 591 then 593 to production before the promote that carries 5B and 5C.
+- 2026-12-03 — **Walk §619 passed 44 of 44; nothing failed.** The owner's three calls, all as recommended: (1) the "Tournament pages
+  don’t show sponsors on your plan" reason stays as a safeguard; (2) the phone shows the same letter page that prints (no shorter
+  phone page); (3) the paper has no club logo for now (revisit with 5D's logo fallback if wanted). 5B and 5C are closed on dev; 5D is next.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
