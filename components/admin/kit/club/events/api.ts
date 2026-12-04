@@ -56,7 +56,7 @@ export type EventRead = {
   /** Part 3 Session 3: the Sign-up card's question names (never an answer). */
   signupQuestions?: { label: string; asked: 'per_subject' | 'once'; health: boolean }[];
   /** Session 4B Session 2 (ruling 1): the sign-ups a move would tell (paid events open, a live Everyone event), or null. */
-  standing?: { signups: number; priced: number; familyFee: boolean } | null;
+  standing?: { signups: number; priced: number; familyFee: boolean; payingNow: number } | null;
 };
 
 /** One event's read. `missing` = not this club's, or deleted. */

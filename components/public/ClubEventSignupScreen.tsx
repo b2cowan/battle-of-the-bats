@@ -27,6 +27,8 @@ export default function ClubEventSignupScreen(p: {
   /** Part 4: a priced event's price (the form checks the sign-up before anything is held). */
   price?: PublicPrice | null;
 }) {
+  // The club moved the event while this page was open: the header follows the new day the check step reported.
+  const [movedTo, setMovedTo] = useState<string | null>(null);
   const [done, setDone] = useState<{ ref: string; firstNames: string[]; email: string; token: string | null; emailSent: boolean; held: HeldView | null } | null>(null);
   const back = <Link href={p.eventHref} className={css.back}>← {SW.form.back(p.eventName)}</Link>;
 
@@ -81,12 +83,12 @@ export default function ClubEventSignupScreen(p: {
       <div className={kit.nameBlock}>
         <h1 className={kit.pageName}>{SW.form.title(p.eventName)}</h1>
         <p className={css.meta}>
-          {p.whenLine}
+          {movedTo ?? p.whenLine}
           {p.spotsLeft != null && <><br />{SW.box.spotsLeft(p.spotsLeft)}</>}
         </p>
       </div>
       <ClubEventSignupForm mode="create" clubName={p.clubName} questions={p.questions} stamp={p.stamp}
-        postUrl={p.postUrl} privacyHref={p.privacyHref} spotsLeft={p.spotsLeft} price={p.price ?? null}
+        postUrl={p.postUrl} privacyHref={p.privacyHref} spotsLeft={p.spotsLeft} price={p.price ?? null} onWhen={setMovedTo}
         onDone={r => {
           setDone({
             ref: typeof r.ref === 'string' ? r.ref : '', email: typeof r.email === 'string' ? r.email : '',

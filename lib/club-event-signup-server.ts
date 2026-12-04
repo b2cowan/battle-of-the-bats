@@ -29,7 +29,7 @@ import { eventSignupPath, eventSignupToken, payLinkSecret, readEventSignupToken 
 import {
   EVENT_SIGNUP_WORDS as SW, answerDisplay, answerKey, checkSignupPeople, signupBox, SIGNUP_PEOPLE_MAX, eventStillEmails, familyActsUntil, signupClosesAt, signupEmailSmall, signupLinkWorks, signupSendAgainRefusal, type SignupBox, type SignupDraftErrors,
 } from './club-event-signup';
-import { emailWhen } from './club-events';
+import { emailWhen, eventWhenLine, eventWhenStamp } from './club-events';
 import { formatGstNumber } from './club-sponsorships';
 import { readClubEvent, readEndTimeChangedAt } from './club-events-server';
 import { EVENTS_WORDS } from './club-events-words';
@@ -105,7 +105,9 @@ export type PlaceBody = { people?: unknown; contact?: unknown; answers?: unknown
   /** The refund words the check step showed (refund wording per source): different now = shown again, never held. */
   refundWords?: unknown;
   /** Session 3: the button pressed at a club that takes cards ("card" | "bank_debit"), and the cents it said. */
-  rail?: unknown; expectCharge?: unknown };
+  rail?: unknown; expectCharge?: unknown;
+  /** Part 4 Session 5: the day-and-place stamp the check step showed (`eventWhenStamp`); different now = the club moved the event while the page was open. */
+  expectWhen?: unknown };
 
 /** The check step (Part 4 drawing tab 3), worked on the server from the event as it is now. */
 export type CheckView = {
@@ -120,6 +122,8 @@ export type CheckView = {
   policy: string;
   /** Session 3: a club that takes cards — one button per way to pay, each with its own figures (ruling 3). Null: Hold my spots. */
   pay: null | { card: EventCharge; bank: EventCharge | null };
+  /** Part 4 Session 5: the day and place as the family reads them now, and the stamp the press sends back (`eventWhenStamp`). */
+  when: string; where: string; whenStamp: string;
 };
 
 /** After "Hold my spots" (drawing tab 3's last screen). */
@@ -193,8 +197,11 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
   const terms = way ? await readPublicPaidTerms(org.id, event, way) : null;
   if (priced && !terms) return { ok: false, status: 409, error: way?.kind === 'card' ? PW.online.notOpenYet : SW.form.nowClosed };
   // The refund words are the events' own where the club has them, else the club policy (lib/refund-words.ts).
-  const check = terms ? checkView(terms, await eventWords(org, terms), people.people, people.contact) : null;
+  const check = terms ? checkView(event, terms, await eventWords(org, terms), people.people, people.contact) : null;
   if (check && body.check === true) return { ok: 'check', check };
+  // Part 4 Session 5 (gap 1): the family read the event at one day and place; the club moved it since. Shown as it is now, never held at
+  // a day the family did not read. (The database compares the same text again inside the event's lock.)
+  if (check && typeof body.expectWhen === 'string' && body.expectWhen !== check.whenStamp) return { ok: false, status: 409, error: 'event_moved', check };
   // The button pressed: a card club offers only paying (one of its buttons); any other offers only Hold my spots.
   const rail: PayRail | null = body.rail === 'card' || body.rail === 'bank_debit' ? body.rail : null;
   const charge = check?.pay && rail ? (rail === 'card' ? check.pay.card : check.pay.bank) : null;
@@ -230,16 +237,20 @@ export async function placeEventSignup(org: Org & EntitlementOrg, event: ClubEve
     ...(check.free ? {} : { expectPolicy: check.policy }),
     // Session 3 (mig 581): the charge and the fee's tax are worked again inside the lock and frozen on the record.
     ...(charge && !check.free ? { rail: charge.rail, feePayer: charge.feePayer, feeCents: charge.feeCents, expectCharge: charge.chargeCents } : {}),
+    // Part 4 Session 5 (mig 594): the day the family read, compared again inside the lock (ES016).
+    ...(typeof body.expectWhen === 'string' ? { expectWhen: body.expectWhen } : {}),
   } : null;
   const { data, error } = await supabaseAdmin.rpc('club_event_signup_place', paid ? { ...args, p_paid: paid } : args);
   if (error) {
     if (error.code === 'ES001' || error.code === 'ES013') return { ok: false, status: 409, error: SW.form.nowClosed };
     // The price, the tax or the refund words changed between this read and the lock: the family sees them as they are now,
     // never holds at them unread.
-    if (error.code === 'ES014' || error.code === 'ES015') {
-      const fresh = await readPublicPaidTerms(org.id, (await readClubEvent(org.id, event.id)) ?? event, way ?? { kind: 'records' });
+    if (error.code === 'ES014' || error.code === 'ES015' || error.code === 'ES016') {
+      const freshEvent = (await readClubEvent(org.id, event.id)) ?? event;
+      const fresh = await readPublicPaidTerms(org.id, freshEvent, way ?? { kind: 'records' });
       if (!fresh) return { ok: false, status: 409, error: SW.form.nowClosed };
-      const now = checkView(fresh, await eventWords(org, fresh), people.people, people.contact);
+      const now = checkView(freshEvent, fresh, await eventWords(org, fresh), people.people, people.contact);
+      if (error.code === 'ES016') return { ok: false, status: 409, error: 'event_moved', check: now };
       const wordsMoved = !!check && !check.free && !now.free && now.policy !== check.policy;
       return {
         ok: false, status: 409, error: error.code === 'ES014' ? 'price_changed' : 'refund_changed', check: now,
@@ -287,7 +298,7 @@ const eventWords = async (org: Org & EntitlementOrg, terms: PublicPaidTerms): Pr
   (await readRefundWords(org, 'event', terms.policy)) ?? terms.policy;
 
 /** The check step's figures: each person's price, the total and the tax worked once inside it (ruling 29), and the words. */
-function checkView(terms: PublicPaidTerms, policy: string, people: readonly { firstName: string; child: boolean }[], contact: { name: string; email: string }): CheckView {
+function checkView(event: ClubEvent, terms: PublicPaidTerms, policy: string, people: readonly { firstName: string; child: boolean }[], contact: { name: string; email: string }): CheckView {
   const rows = people.map(p => ({ firstName: p.firstName, child: p.child, cents: p.child ? terms.price.child : terms.price.adult }));
   const total = rows.reduce((n, r) => n + r.cents, 0);
   const tax = terms.tax ? taxInside(total, terms.tax.bp) : 0;
@@ -301,6 +312,8 @@ function checkView(terms: PublicPaidTerms, policy: string, people: readonly { fi
     people: rows, contact, totalCents: total,
     taxCents: tax, taxName: terms.tax?.name ?? null,
     free: total === 0, heldUntilDay: terms.heldUntilDay, policy, pay,
+    // The sign-up page's own When line (so the header can take it), the venue's words, and the stamp the press sends back.
+    when: eventWhenLine(event), where: event.location.trim(), whenStamp: eventWhenStamp(event),
   };
 }
 
@@ -427,7 +440,11 @@ export type OpenedSignup = { ok: true; signup: MySignup; form: SignupFormView } 
 
 /** `priced`: sign-ups still coming whose payment is held, clearing or paid: the DB's own rule for locking the day, start time and venue
  *  and for Move this event's door. `signups`: how many the move emails (priced ones, and a $0.00 sign-up on a priced event too). */
-export type MoveStanding = { signups: number; priced: number; familyFee: boolean };
+export type MoveStanding = {
+  signups: number; priced: number; familyFee: boolean;
+  /** Gap 3 (owner 2026-12-03): sign-ups on the card or bank page now. Not emailed by the move; if they pay they can ask to withdraw. */
+  payingNow: number;
+};
 
 /** Move this event (Session 4B Session 2, mig 592): how many sign-ups a move would tell (each still coming with spots held,
  *  clearing or paid), and whether any family paid a processing fee (the window's /legal M3 line names the fee only then). */
@@ -450,10 +467,14 @@ export async function readMoveStanding(eventId: string): Promise<MoveStanding> {
   const coming = new Set(ids.filter(id => comingIds.has(id)));
   // The database's own rule (club_event_priced_standing) also counts a family still on the card page: it locks the window, it is just not told.
   const priced = new Set(rows.filter(r => r.signup_id && comingIds.has(r.signup_id)).map(r => r.signup_id)).size;
+  // Gap 3 (/accounting 2026-12-03 SHOULD 2): a family on the card or bank page is marked moved at the Move, so if it pays it may be
+  // owed its processing fee share back too: the window's fee sentence counts it, and the window says how many are paying now.
+  const paying = new Set(rows.filter(r => r.signup_id && comingIds.has(r.signup_id) && r.rail && r.state === 'held').map(r => r.signup_id));
   return {
     signups: coming.size + noRecord,
     priced,
-    familyFee: rows.some(r => r.signup_id && coming.has(r.signup_id) && r.rail && r.fee_payer === 'family' && r.state !== 'held'),
+    payingNow: paying.size,
+    familyFee: rows.some(r => r.signup_id && comingIds.has(r.signup_id) && r.rail && r.fee_payer === 'family'),
   };
 }
 

@@ -8,7 +8,7 @@ import { orgLinks } from '@/lib/org-links';
 import { getOrgPrivacyPolicyHref } from '@/lib/privacy-policy';
 import { readClubEventPage, readEventSignupPage } from '@/lib/club-event-public-server';
 import { EVENT_SIGNUP_WORDS as SW, signupWhenLine } from '@/lib/club-event-signup';
-import { eventDayLine, eventTimeLine } from '@/lib/club-events';
+import { eventWhenLine } from '@/lib/club-events';
 import { eventPagePath } from '@/lib/club-event-public';
 import PublicPage from '@/components/public/PublicPage';
 import kit from '@/components/public/ClubKit.module.css';
@@ -59,7 +59,7 @@ export default async function ClubEventSignupPage({ params }: Params) {
     <PublicPage frame="club" width="form">
       <ClubEventSignupScreen
         clubName={org.name} eventName={event.name}
-        whenLine={`${eventDayLine(event)}${event.allDay || !event.startTime ? '' : `, ${eventTimeLine(event)}`}`}
+        whenLine={eventWhenLine(event)}
         whenShort={signupWhenLine(event)}
         spotsLeft={box.spotsLeft}
         questions={form.questions} stamp={form.stamp}

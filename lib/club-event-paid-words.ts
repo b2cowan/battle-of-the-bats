@@ -115,6 +115,8 @@ export const PAID_WORDS = {
     freeGo: 'Sign up',
     seller: (club: string) => `Sold by ${club}. FieldLogicHQ provides this page and is not part of the sale.`,
     priceChanged: 'This event’s price or tax changed while you were signing up. Check the new total.', // (not drawn)
+    /** Part 4 Session 5: the club moved the event while this page was open; nothing was held or charged. (/legal and /marketing to read.) */
+    eventMoved: (when: string, where: string) => `The club moved this event to ${when}${where ? `, ${where}` : ''} while you were signing up. Nothing has been held or charged. Check the details, then go on if the new details work for you.`, // (not drawn; /legal 2026-12-03: "details", since a move can be the place alone)
   },
   /** After "Hold my spots" (drawing tab 3's last screen). */
   held: {
@@ -265,6 +267,10 @@ export const PAID_WORDS = {
       signedUpBy: (name: string) => `Signed up by ${name}.`,
       linkNote: 'This email is your copy. The Your sign-up link stops working 30 days after the event.',
       because: 'you signed up for this event',
+      /** Part 4 Session 5, gap 3 (owner 2026-12-03; /legal + /accounting): only for a family that was on Stripe's page when the club
+       *  moved the event, so the move email never reached it. Mirrors the move email's paid and clearing wordings (/legal 4B M1, M3). */
+      moved: (club: string, event: string, before: string, now: string, clearing: boolean) =>
+        `Before you paid, ${club} moved ${event}. It was ${before}. It is now ${now}. If that doesn’t work for you, open Your sign-up${clearing ? ' once your payment clears' : ''} and choose Ask to withdraw. ${club} will refund what you paid. You can ask until ${event} starts.`,
     },
     /** The bank copy at the press, and the one line when it clears (owner ruling 2026-12-01 ask 2; /legal 2). */
     bankEmail: {

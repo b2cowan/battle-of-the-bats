@@ -40,8 +40,10 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
       eventSideFacts(orgId, event), eventListedOnLines(orgId, event), readEventPagePaths(orgId, [event.id]),
       event.shownTo === 'everyone' ? readEventSignupForm(event.id) : Promise.resolve(null),
       // Session 4B Session 2 (ruling 1): who a move would tell — once anyone is paid or held, the window's day, start time and
-      // venue read as plain values and Move this event is the door. Only while paid events are open.
-      paidEventsOpen() && event.shownTo === 'everyone' && !event.cancelledAt ? readMoveStanding(event.id) : Promise.resolve(null),
+      // venue read as plain values and Move this event is the door. Only while paid events are open. A CANCELLED event is counted
+      // too (Part 4 Session 5): the database still holds its day and venue while a sign-up with money stands, so its window is locked
+      // with a notice; the page never offers Move on a cancelled event (EventPage `standing`).
+      paidEventsOpen() && event.shownTo === 'everyone' ? readMoveStanding(event.id) : Promise.resolve(null),
     ]);
     const signupQuestions = (form?.questions ?? []).map(q => ({ label: q.label, asked: q.asked, health: q.health }));
     return NextResponse.json({ event, venues, ...facts, listedOn, publicPath: pages.get(event.id) ?? null, signupQuestions, standing });

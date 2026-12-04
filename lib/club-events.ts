@@ -317,6 +317,15 @@ export function eventDayLine(e: Pick<ClubEvent, 'startsOn' | 'endsOn'>): string 
   return `${first} – ${formatShortWeekdayDate(e.endsOn)}, ${yearOf(e.endsOn)}`;
 }
 
+/**
+ * The day, last day, all-day flag, start time and venue as one short text (Part 4 Session 5, gap 1; mig 594's club_event_when_stamp
+ * builds the same text in the database). The sign-up's check step carries it and the press sends it back: a different text inside
+ * the event's lock means the club moved the event while the page was open. The end time alone is not a move, so it is not in it.
+ */
+export function eventWhenStamp(e: Pick<ClubEvent, 'startsOn' | 'endsOn' | 'allDay' | 'startTime' | 'venueId'>): string {
+  return [e.startsOn, e.endsOn || e.startsOn, String(e.allDay), e.allDay ? '' : (e.startTime ?? ''), e.venueId ?? ''].join('|');
+}
+
 /** The event's day and start, as an email and the confirmation read it: "Sat, Jun 26, 2027 at 6:00 p.m.". */
 export function emailWhen(e: ClubEvent): string {
   const day = eventDayLine(e);
@@ -327,6 +336,12 @@ export function emailWhen(e: ClubEvent): string {
 export function eventTimeLine(e: ClubEvent): string {
   const t = eventTime(e);
   return e.endsOn !== e.startsOn && !e.allDay ? `${t} ${W.eachDay}` : t;
+}
+
+/** The sign-up page's When line, day then time on one line: "Sat, Jun 26, 2027, 6:00–10:00 p.m." (the page's header and the check
+ *  step's moved note say it the same way, so a move reads like the page did). All day: the day alone. */
+export function eventWhenLine(e: ClubEvent): string {
+  return `${eventDayLine(e)}${e.allDay || !e.startTime ? '' : `, ${eventTimeLine(e)}`}`;
 }
 
 /** The bar's quiet line beside the name: "Banquet · Sat, Jun 26, 2027" · "Other · Jun 12–13, 2027". */

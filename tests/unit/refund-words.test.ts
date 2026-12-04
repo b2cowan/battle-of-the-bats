@@ -338,7 +338,7 @@ describe('a paid event sign-up compares the words and keeps them with the fixed 
     assert.match(server, /const wordsMoved = !check\.free && body\.refundWords !== check\.policy;/);
     assert.match(server, /useEventWords: refundSourceShows\(org, 'event'\), fixedLine: fixedRefundLine\(org\.name\),/);
     assert.match(server, /\.\.\.\(check\.free \? \{\} : \{ expectPolicy: check\.policy \}\),/);
-    assert.match(server, /if \(error\.code === 'ES014' \|\| error\.code === 'ES015'\)/);
+    assert.match(server, /if \(error\.code === 'ES014' \|\| error\.code === 'ES015' \|\| error\.code === 'ES016'\)/); // Session 5 (mig 594) adds ES016, the moved event
   });
   it('the form sends the words it showed and says when they changed', () => {
     const form = readCode('components/public/ClubEventSignupForm.tsx');

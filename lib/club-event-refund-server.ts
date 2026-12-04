@@ -375,6 +375,8 @@ const refusal = (error: { code?: string; message?: string }): RefundAct => {
     case 'ES048': return { ok: false, status: 409, error: WD.club.say.answered };
     case 'ES049': return { ok: false, status: 409, error: WD.club.say.underWay };
     case 'ES050': return { ok: false, status: 409, error: WD.club.say.paymentGone };
+    // Part 4 Session 5 (mig 594): the figures moved between the window's check and the answer's own locks.
+    case 'ES053': return { ok: false, status: 409, error: WD.club.say.figuresChanged };
     default: throw error;
   }
 };
@@ -804,6 +806,8 @@ export async function answerWithdraw(org: Org, eventId: string, requestId: strin
   }
   const { data, error } = await supabaseAdmin.rpc('club_event_withdraw_answer', {
     p_org: org.id, p_request: requestId, p_yes: yes, p_fee: body.fee === true, p_actor: actor.id, p_actor_name: actor.name,
+    // The amount the club read, worked again by the database under its locks (mig 594); the check above stays as the fast path.
+    ...(yes ? { p_expect: body.expectCents as number } : {}),
   });
   if (error) {
     const r = refusal(error);

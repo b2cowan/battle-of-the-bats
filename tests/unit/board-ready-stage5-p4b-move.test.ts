@@ -118,7 +118,7 @@ describe('every door that could change a paid event\'s day, start time or venue 
   });
   it('the event window reads day, start and venue as plain values once anyone is paid or held; the end time stays', () => {
     const w = code('components/admin/kit/club/events/EventWindow.tsx');
-    assert.match(w, /const locked = !creating && standing > 0 && !!saved && !saved\.cancelledAt;/);
+    assert.match(w, /const locked = !creating && standing > 0 && !!saved;/); // Session 5: a cancelled event with money standing is locked too
     assert.match(w, /\{!locked && \(<>/);
     assert.match(w, /<TimeInput id="ev-end"/);
     assert.equal(MV.locked.notice(33), '33 sign-ups are paid or held. Changing the day, start time or venue emails each one.');
@@ -278,7 +278,7 @@ describe('the review fixes (2026-12-03)', () => {
     assert.match(code('components/admin/kit/club/events/EventWindow.tsx'), /onClick=\{\(\) => void leave\(onMove\)\}/);
   });
   it('the window locks on the paid-or-held count (the database rule), not the told count', () => {
-    assert.match(code('components/admin/kit/club/events/EventPage.tsx'), /standing=\{standing\?\.priced \?\? 0\}/);
+    assert.match(code('components/admin/kit/club/events/EventPage.tsx'), /standing=\{data\?\.standing\?\.priced \?\? 0\}/); // Session 5: counted for a cancelled event too
   });
   it('a moved request whose payment was taken back can be closed with a no, in the database and on the answer window', () => {
     const mig = read('supabase/migrations/592_a_paid_event_moves_through_one_door.sql');

@@ -17,6 +17,11 @@ export const MOVE_WORDS = {
     notice: (n: number) => (n === 1
       ? '1 sign-up is paid or held. Changing the day, start time or venue emails it.'
       : `${n} sign-ups are paid or held. Changing the day, start time or venue emails each one.`),
+    /** A cancelled event can't be moved, but the database still holds its day and venue while a sign-up with money stands (Part 4 Session 5). */
+    // /legal 2026-12-03: says how the lock lifts.
+    cancelledNotice: (n: number) => (n === 1
+      ? 'This event is cancelled and 1 sign-up is still paid or held, so its day, start time and venue can’t change. They can change again once it is refunded or taken off.'
+      : `This event is cancelled and ${n} sign-ups are still paid or held, so its day, start time and venue can’t change. They can change again once they are refunded or taken off.`),
     endHint: 'The end time still changes here with no email.', // (not drawn as a line; the drawing's note says it)
   },
 
@@ -27,6 +32,11 @@ export const MOVE_WORDS = {
     told: (n: number) => (n === 1
       ? 'The 1 sign-up gets one email with the new day, time and venue.'
       : `Each of the ${n} sign-ups gets one email with the new day, time and venue.`),
+    /** Gap 3 (owner 2026-12-03; /accounting SHOULD 2): families on Stripe's page now are not emailed, and if they pay they can ask to
+     *  withdraw like anyone else. Shown only when there are some; the fee sentence of `limit` then counts them too. */
+    paying: (n: number) => (n === 1
+      ? '1 sign-up is paying now. If it pays, it can ask to withdraw and you refund what it paid.'
+      : `${n} sign-ups are paying now. If they pay, they can ask to withdraw and you refund what they paid.`),
     /** /legal M3: the limit is in the words the club reads before the press. */
     limit: (event: string, fee: boolean) =>
       `Anyone who paid can ask to withdraw until ${event} starts, and you refund what they paid${fee ? ', including the processing fee they paid. Stripe and FieldLogicHQ don’t return that fee to you, so refunding it comes out of your Stripe balance' : ''}.`,
@@ -79,6 +89,9 @@ export const MOVE_WORDS = {
     takenBack: (club: string, rail: Rail | null, contact: string | null) =>
       `Your ${rail === 'card' ? 'card company' : 'bank'} took back your payment, so ${club} decides what happens to your sign-up. If you can’t come on the new day or at the new place, ${askLine(contact)}.`,
     held: 'If you can’t come, open Your sign-up and choose Can’t come anymore. Nothing is charged for it.',
+    /** A hold the move shortened (owner 2026-12-03, /legal call 2): said in place of "stays as it is", which would be false. "When
+     *  sign-ups close", not "when it starts": the closing moment is the earlier of the start and the sign-up closing day. */
+    heldShorter: (when: string, event: string) => `Your spots are now held until ${when}, when sign-ups for ${event} close.`,
     questions: questionsLine,
     small: 'Anyone with this link can open your sign-up, so keep it to yourself.',
   },

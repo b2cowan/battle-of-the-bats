@@ -102,7 +102,7 @@ describe('every paid door asks the one question (source holds)', () => {
     assert.match(code('app/api/admin/events/[eventId]/signups/[signupId]/route.ts'), /if \(money && !paidEventsOpen\(\)\) return /);
     // Session 4B Session 2: the Move door reads who it would tell only while open (null otherwise: no door, the window unlocked);
     // "Already signed up?" and the dead-link page's form ride the same question.
-    assert.match(code('app/api/admin/events/[eventId]/route.ts'), /paidEventsOpen\(\) && event\.shownTo === 'everyone' && !event\.cancelledAt \? readMoveStanding/);
+    assert.match(code('app/api/admin/events/[eventId]/route.ts'), /paidEventsOpen\(\) && event\.shownTo === 'everyone' \? readMoveStanding/);
     assert.match(code('app/[orgSlug]/events/[eventSlug]/page.tsx'), /const linkApiUrl = paidEventsOpen\(\) \?/);
     assert.match(code('app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx'), /const linkAgain = paidEventsOpen\(\) && !!found;/);
     assert.match(code('components/public/YourEventSignup.tsx'), /const moveShown = p\.withdrawOpen && !!m\.money;/);

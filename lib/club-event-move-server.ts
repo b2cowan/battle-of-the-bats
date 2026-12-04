@@ -13,6 +13,7 @@ import { warmEmailParagraph } from './email-envelope-warm';
 import { notify } from './notify';
 import { isUuid } from './utils';
 import { formatShortWeekdayDate, orgDayKey, tournamentNow, tournamentToday } from './timezone';
+import { dayAndClockWords } from './calendar-recipe';
 import type { ClubEvent, EventFieldErrors } from './club-events';
 import { readClubEvent, readUpcomingEventsAtVenue } from './club-events-server';
 import { sendEventNotices } from './club-event-signup-server';
@@ -27,7 +28,8 @@ export type MoveResult =
   | { ok: true; event: ClubEvent; notice: { tone: 'good' | 'bad'; text: string } }
   | { ok: false; status: number; error: string; fieldErrors?: EventFieldErrors };
 
-type Told = { signupId: string; paymentId: string | null; kind: MoveKind };
+/** `cutTo`: a by-hand hold the move shortened, and the moment it now ends (owner 2026-12-03, /legal call 2); null otherwise. */
+type Told = { signupId: string; paymentId: string | null; kind: MoveKind; cutTo?: string | null };
 
 /** Move it and tell them. `event` is the event as read before the press (the email's "Before"). */
 export async function moveClubEvent(org: MailOrg, event: ClubEvent, body: Partial<MoveDraft>, actor: { id: string | null; name: string }): Promise<MoveResult> {
@@ -83,8 +85,11 @@ async function tellMoved(org: MailOrg, before: ClubEvent, after: ClubEvent, told
       : t.kind === 'clearing' ? E.clearing(org.name, after.name)
         : t.kind === 'taken_back' ? E.takenBack(org.name, rails.get(t.paymentId ?? '') ?? null, contact)
           : E.held;
-    // A payment taken back does not stay as it is: the club decides (the wording says so), so it carries no "stays" line.
-    const lines = [`${escapeHtml(nowLine)}<br>${escapeHtml(beforeLine)}`, ...(t.kind === 'taken_back' ? [] : [escapeHtml(E.stays)]), escapeHtml(own)];
+    // A payment taken back does not stay as it is: the club decides (the wording says so), so it carries no "stays" line. Nor does a
+    // hold the move shortened: it says when the spots are now held until, in place of "stays as it is, with the same spots".
+    const cut = t.kind === 'held' && t.cutTo ? dayAndClockWords(t.cutTo) : null;   // "Sat, Jun 26, 6:00 p.m."
+    const lines = [`${escapeHtml(nowLine)}<br>${escapeHtml(beforeLine)}`,
+      ...(cut ? [escapeHtml(E.heldShorter(cut, after.name))] : t.kind === 'taken_back' ? [] : [escapeHtml(E.stays)]), escapeHtml(own)];
     // A payment taken back already says whom to write to; every other wording ends with the questions line (tab 6).
     if (t.kind !== 'taken_back') lines.push(escapeHtml(E.questions(contact)));
     bodies.set(t.signupId, { body: E.opening(org.name, after.name), extraHtml: lines.map(warmEmailParagraph).join('\n') });

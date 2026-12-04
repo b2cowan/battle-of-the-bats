@@ -41,6 +41,7 @@ import { formatGstNumber } from './club-sponsorships';
 import { canonicalAppOrigin } from './app-origin';
 import { formatShortWeekdayDate, orgDayKey, tournamentToday } from './timezone';
 import { endSentence } from './utils';
+import { moveWhen } from './club-event-move';
 import { notify } from './notify';
 import { cardLabel } from './online-payment-words';
 import { getClubSiteContent } from './club-page-meta';
@@ -84,8 +85,10 @@ type OnlineRecord = {
   tax_number: string | null; seller_name: string; refund_policy: string; refund_fixed_line: string | null; state: string;
   rail: PayRail | null; fee_payer: OnlineFeePayer | null; fee_cents: number; fee_tax_cents: number; paid_on: string | null;
   online_payment_id: string | null; copy_emailed_at: string | null; cleared_emailed_at: string | null;
+  /** Gap 3: when the hold began, when it first stood paid or clearing, and whether a Move ever marked it (null: none did). */
+  created_at: string; paid_at: string | null; moved_at: string | null;
 };
-const RECORD_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_rate_bp, tax_number, seller_name, refund_policy, refund_fixed_line, state, rail, fee_payer, fee_cents, fee_tax_cents, paid_on, online_payment_id, copy_emailed_at, cleared_emailed_at';
+const RECORD_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_cents, tax_name, tax_rate_bp, tax_number, seller_name, refund_policy, refund_fixed_line, state, rail, fee_payer, fee_cents, fee_tax_cents, paid_on, online_payment_id, copy_emailed_at, cleared_emailed_at, created_at, paid_at, moved_at';
 
 async function readRecord(id: string): Promise<OnlineRecord | null> {
   const { data, error } = await supabaseAdmin.from('club_event_payments').select(RECORD_COLUMNS).eq('id', id).maybeSingle();
@@ -253,6 +256,25 @@ export async function sendEventMail(key: EventMailKey,
 }
 
 /**
+ * Gap 3 (owner 2026-12-03; /legal + /accounting): the day, time and place a family read BEFORE the club moved the event while it was
+ * on Stripe's page ("It was …"), or null when no move came between its hold and its payment. The test is the moves between the record's
+ * `created_at` and `paid_at` — never "moved_at is set when the email goes" (a send retried after a later move would say "Before you
+ * paid" falsely). Several moves in that window: the first one's "from" is what the family read.
+ */
+async function movedWhilePaying(m: Pick<OnlineRecord, 'event_id' | 'created_at' | 'paid_at' | 'moved_at'>): Promise<string | null> {
+  // No Move ever marked this record (the Move marks a held card or bank record, and a paid one), so none came between hold and payment.
+  if (!m.event_id || !m.paid_at || !m.moved_at) return null;
+  const { data, error } = await supabaseAdmin.from('club_event_moves')
+    .select('from_starts_on, from_ends_on, from_all_day, from_start_time, from_location')
+    .eq('event_id', m.event_id).gt('moved_at', m.created_at).lte('moved_at', m.paid_at).order('moved_at').limit(1);
+  if (error) throw error;
+  const first = (data?.[0] ?? null) as { from_starts_on: string; from_ends_on: string | null; from_all_day: boolean; from_start_time: string | null; from_location: string } | null;
+  if (!first) return null;
+  const when = moveWhen({ startsOn: first.from_starts_on, endsOn: first.from_ends_on ?? first.from_starts_on, allDay: first.from_all_day, startTime: first.from_start_time?.slice(0, 5) ?? null });
+  return `${when}, at ${first.from_location}`;
+}
+
+/**
  * THE FAMILY'S COPY, sent once and only when true (/legal MUST 4): "Signed up and paid" once the card payment is recorded paid,
  * "Signed up, payment clearing" at the bank press. It stands alone (ruling 27): the event, the lines as counts, the fee, the
  * total and the tax in it, the pay line, who signed up, the refund words with the fixed line, the keep line, the seller.
@@ -276,6 +298,8 @@ export async function sendEventCopyOnce(paymentId: string, card?: { brand: strin
       const where = [event.location, event.locationAddress].filter(Boolean).join(', ');
       const E = OW.paidEmail;
       const clearing = m.state === 'clearing';
+      // A family that was on Stripe's page at a move is not in the move email: its copy says what changed and that it may withdraw.
+      const was = await movedWhilePaying(m);
       const today = formatShortWeekdayDate(tournamentToday());
       const paidDay = formatShortWeekdayDate(m.paid_on ?? tournamentToday());
       const payLine = clearing
@@ -288,6 +312,7 @@ export async function sendEventCopyOnce(paymentId: string, card?: { brand: strin
           warmEmailHeading(escapeHtml(clearing ? OW.bankEmail.heading : E.heading)),
           warmEmailParagraph(`<strong>${escapeHtml(PW.heldEmail.keep)}</strong>`),
           warmEmailParagraph(escapeHtml(endSentence(`${event.name}, ${emailWhen(event)}${where ? `, ${where}` : ''}`))),
+          ...(was ? [warmEmailParagraph(escapeHtml(E.moved(m.seller_name, event.name, was, `${moveWhen(event)}, at ${event.location}`, clearing)))] : []),
           warmEmailParagraph([
             ...countLines(m).map(escapeHtml),
             ...(m.fee_payer === 'family' ? [escapeHtml(E.fee(m.fee_cents))] : []),

@@ -49,6 +49,8 @@ export type SignupFormProps = {
   /** Change your answers on a PAID sign-up (Part 4 ruling 6): answers only, so no Coming tick per person. */
   peopleFixed?: boolean;
   onDone: (result: Record<string, unknown>) => void;
+  /** Part 4 Session 5: the club moved the event while the page was open; the new When line, for the page's own header. */
+  onWhen?: (when: string) => void;
 };
 
 export default function ClubEventSignupForm(p: SignupFormProps) {
@@ -127,7 +129,7 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
       ? {
         people: people.map(x => ({ firstName: x.firstName, lastName: x.lastName, child: x.child })), contact, answers: answerList(), stamp: form.stamp, website: trap,
         ...(step === 'check' ? { check: true } : step === 'hold' && check
-          ? { expectTotal: check.totalCents, expectTax: check.taxCents, ...(check.free ? {} : { refundWords: check.policy }),
+          ? { expectTotal: check.totalCents, expectTax: check.taxCents, expectWhen: check.whenStamp, ...(check.free ? {} : { refundWords: check.policy }),
             ...(charge ? { rail: charge.rail, expectCharge: charge.chargeCents } : {}) } : {}),
       }
       : { coming: people.filter(x => x.coming).map(x => x.position), answers: answerList(), clear: [...cleared], stamp: form.stamp };
@@ -141,9 +143,11 @@ export default function ClubEventSignupForm(p: SignupFormProps) {
       if (res.ok) { p.onDone(data); return; }
       // The price, the tax or the refund words changed between the check and the press: shown as they are now, said, never
       // held unread.
-      if ((data.error === 'price_changed' || data.error === 'refund_changed') && data.check) {
+      if ((data.error === 'price_changed' || data.error === 'refund_changed' || data.error === 'event_moved') && data.check) {
         const fresh = data.check as CheckView;
         setCheck(fresh);
+        // The club moved the event while this page was open: said over the new day and place, and the page's own When line follows it.
+        if (data.error === 'event_moved') { p.onWhen?.(fresh.when); setCheckNote(PW.checkStep.eventMoved(fresh.when, fresh.where)); return; }
         if (data.error === 'price_changed') setCheckNote(PW.checkStep.priceChanged);
         if (data.refundChanged) setWordsNote(fresh.pay ? PW.online.check.changed(p.clubName) : REFUND_PAY_WORDS.changedHold(p.clubName));
         return;

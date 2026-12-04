@@ -24,7 +24,7 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
   slug: string;
   event: ClubEvent;
   venues: readonly EventVenue[];
-  standing: { signups: number; priced: number; familyFee: boolean };
+  standing: { signups: number; priced: number; familyFee: boolean; payingNow: number };
   /** The event holds field time from a permit: a new day or venue lets go of what no longer fits (Part 2 ruling 7). */
   holdsFieldTime: boolean;
   onMoved: (event: ClubEvent, notice: { tone: 'good' | 'bad'; text: string }) => void;
@@ -120,7 +120,11 @@ export default function MoveEventWindow({ slug, event: e, venues, standing, hold
             describedBy={err('venueId') ? 'mv-venueId-err' : undefined} onChange={venueId => change({ venueId })} />
           {errLine('venueId')}
         </div>
-        <p className={css.askBody}>{MV.window.told(standing.signups)} {MV.window.limit(e.name, standing.familyFee)}</p>
+        <p className={css.askBody}>
+          {standing.signups > 0 && <>{MV.window.told(standing.signups)}{' '}</>}
+          {standing.payingNow > 0 && <>{MV.window.paying(standing.payingNow)}{' '}</>}
+          {MV.window.limit(e.name, standing.familyFee)}
+        </p>
         {holdsFieldTime && <p className={`${ck.hint} ${css.deskOnly}`}>{MV.window.fieldTime(formatShortWeekdayDate(e.startsOn))}</p>}
         {formError && <p className={css.fieldError} role="alert">{formError}</p>}
       </div>

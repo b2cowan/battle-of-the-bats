@@ -276,13 +276,14 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   const typed = JSON.stringify(draft) !== JSON.stringify(BLANK);
   const several = draft.severalDays;
   const current = event?.venueId ? { id: event.venueId, name: event.location } : null;
-  const locked = !creating && standing > 0 && !!saved && !saved.cancelledAt;
+  // A cancelled event that still has sign-ups with money standing is locked too (the database holds its day and venue); it has no Move door.
+  const locked = !creating && standing > 0 && !!saved;
 
   /* Once anyone is paid or held (ruling 1): When and Where as plain values, the notice with its door, and the end time alone. */
   const lockedWhen = locked && saved ? (
     <>
-      <Callout role="note" action={onMove ? <button type="button" className="btn btn-outline" onClick={() => void leave(onMove)}>{MV.door}</button> : undefined}>
-        {MV.locked.notice(standing)}
+      <Callout role="note" action={onMove && !saved.cancelledAt ? <button type="button" className="btn btn-outline" onClick={() => void leave(onMove)}>{MV.door}</button> : undefined}>
+        {saved.cancelledAt ? MV.locked.cancelledNotice(standing) : MV.locked.notice(standing)}
       </Callout>
       <dl className={css.facts}>
         <dt>{W.page.when}</dt>

@@ -296,7 +296,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
       )}
 
       {editing && (
-        <EventWindow slug={slug} event={e} venues={data?.venues ?? []} standing={standing?.priced ?? 0}
+        <EventWindow slug={slug} event={e} venues={data?.venues ?? []} standing={data?.standing?.priced ?? 0}
           onMove={() => { setEditing(false); void reload(); setMoving(true); }}
           onVenueAdded={v => setData(d => (d ? { ...d, venues: withVenue(d.venues, v) } : d))}
           onSaved={saved => setData(d => (d ? { ...d, event: saved } : d))}
