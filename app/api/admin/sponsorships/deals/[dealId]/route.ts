@@ -10,8 +10,10 @@ import {
 } from '@/lib/club-sponsorship-deals-server';
 import { emailDealInvoice } from '@/lib/sponsor-invoice-email';
 import { readDealAnswers } from '@/lib/club-form-staff';
-import { dealLinkUrl, findTarget, offerContactOf } from '@/lib/club-sponsorship-deal-actions';
-import { bandOf, canRevise, dealFigures, dealHolds, emailBarFor, holdingDeals, linkTakesForm, offerLapsed } from '@/lib/club-sponsorship-deals';
+import { dealLinkUrl, offerContactOf } from '@/lib/club-sponsorship-deal-actions';
+import {
+  bandOf, canRevise, dealFigures, dealHolds, emailBarFor, findPlaces, holdingDeals, linkTakesForm, offerLapsed, parsePlacesInput, type DealPlace,
+} from '@/lib/club-sponsorship-deals';
 import { loadFiscalSetting } from '@/lib/club-fiscal-year-server';
 import { fiscalYearOf } from '@/lib/club-fiscal-year';
 import { offerAgainFill } from '@/lib/club-sponsorship-offer-again-server';
@@ -28,7 +30,8 @@ import { closeSponsorCheckout, unrecordedCardPayment } from '@/lib/sponsor-card-
  * ONE DEAL (Board Ready Stage 6, Part 2; round 1 tab 5). GET reads the deal's page whole: the deal as offered, the business
  * as its link sent it, its answers (`readDealAnswers`, the Stage 4 staff reader — this route is its one caller, behind
  * Sponsorships), the offer emails sent, whether its address may still be emailed, the copyable link at its current version.
- * PATCH changes where it shows and its last day (any state but withdrawn: "A deal's place changes on the deal", ask 1), or
+ * PATCH changes where it shows (`places` [{ kind, targetId }], P2 A: the whole list, in order) and its last day (any state but
+ * withdrawn: "A deal's place changes on the deal", ask 1; never its money), or
  * its amount and tax switch: while the offer is open, the offer's; once invoiced (and nothing paid), the REVISED invoice
  * (Part 3a) — the number kept, the figures worked out again at the rate of the business's invoice province today, the
  * revision's day stamped, and the revised invoice emailed. Money on the invoice refuses it (void the payment first).
@@ -102,21 +105,21 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   const b = (await req.json().catch(() => null) ?? {}) as Record<string, unknown>;
 
   // Everything is checked before anything is written, so a refused change never half-applies.
-  let place: { targetId: string | null; targetName: string | null; endsOn: string | null } | null = null;
-  if ('targetId' in b || 'endsOn' in b) {
+  let place: { places: DealPlace[]; endsOn: string | null } | null = null;
+  if ('places' in b || 'endsOn' in b) {
     const endsRaw = 'endsOn' in b ? (typeof b.endsOn === 'string' ? b.endsOn.trim() : '') : deal.endsOn ?? '';
     if (endsRaw && !isCalendarDate(endsRaw)) return refused(DEAL_WORDS.offer.errLastDay);
-    let targetId = deal.targetId;
-    let targetName = deal.targetName;
-    if ('targetId' in b && deal.placeKind !== 'club') {
-      const id = typeof b.targetId === 'string' && isUuid(b.targetId) ? b.targetId : null;
-      const t = await readPlaceTargets(org.id);
-      const hit = findTarget(t, deal.placeKind, id);
-      if (!hit) return refused(DEAL_WORDS.offer.errTarget);
-      targetId = hit.id;
-      targetName = hit.name;
+    let places = deal.places;
+    if ('places' in b) {
+      // P2 A: places added or taken off for this business. Each the club's own; a new one live, one already on the deal may
+      // stay though its season or tournament has finished (`findPlaces`), and a deleted one can't stay (P4 A).
+      const picks = parsePlacesInput(b.places, DEAL_WORDS.offer.errTarget);
+      if (!picks.ok) return NextResponse.json({ error: picks.error, field: picks.field ?? null }, { status: 400 });
+      const placed = findPlaces(await readPlaceTargets(org.id), picks.value, deal.places);
+      if (!placed.ok) return NextResponse.json({ error: DEAL_WORDS.offer.errTarget, field: `place.${placed.index}` }, { status: 400 });
+      places = placed.places;
     }
-    place = { targetId, targetName, endsOn: endsRaw || null };
+    place = { places, endsOn: endsRaw || null };
   }
 
   let terms: { amount: number; chargeTax: boolean; registered: boolean } | null = null;

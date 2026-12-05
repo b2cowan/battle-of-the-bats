@@ -1,6 +1,7 @@
 /**
  * Sponsorship deals on several places (plan docs/projects/active/SPONSOR_DEAL_SEVERAL_PLACES_PLAN.md; rulings 1–2 and asks
  * P1–P6 ruled 2026-12-04, all A). Session A: the storage (mig 599), the ledger's words, the public-site sync, the package.
+ * Session B: offering and changing a deal (Offer a deal, Change this deal, Offer again; mig 600).
  * A ONE-place package and deal must read exactly as before; every case here pins that beside its several-place case.
  */
 import assert from 'node:assert/strict';
@@ -11,6 +12,8 @@ import {
 } from '../../lib/club-sponsorships.ts';
 import { SPONSORSHIPS_WORDS as W } from '../../lib/club-sponsorships-words.ts';
 import { dealPlacesToSync, type DealPlace } from '../../lib/club-sponsorship-deals.ts';
+import { DEAL_WORDS as D } from '../../lib/club-sponsorship-deal-words.ts';
+import { firstUnpicked, placesBody, placesChanged, rowsOfPackage } from '../../components/admin/kit/club/sponsorships/places.ts';
 import { readSource, stripComments } from './_source-code.ts';
 
 describe('a package names its places (P1 A)', () => {
@@ -148,5 +151,88 @@ describe('mig 599', () => {
     assert.match(sql, /REVOKE ALL ON public\.club_sponsor_deal_places FROM anon, authenticated;/);
     assert.match(sql, /DROP INDEX IF EXISTS public\.club_sponsor_places_one_per_deal;/);
     assert.match(sql, /club_sponsor_places_deal_once\s+ON public\.club_sponsor_places \(deal_id, kind, target_id\) NULLS NOT DISTINCT WHERE deal_id IS NOT NULL/);
+  });
+});
+
+// ── Session B: offering and changing a deal (Offer a deal, Change this deal, Offer again; mig 600) ───────────────────────
+
+describe('a deal starts with the package’s places, and the club may change them for this business (P2 A)', () => {
+  it('a one-place package starts one empty place, sent as before', () => {
+    assert.deepEqual(rowsOfPackage(['division']), [{ kind: 'division', targetId: '' }]);
+    assert.deepEqual(placesBody([{ kind: 'division', targetId: 'u11' }]), [{ kind: 'division', targetId: 'u11' }]);
+    assert.deepEqual(placesBody([{ kind: 'club', targetId: '' }]), [{ kind: 'club', targetId: null }]);
+    assert.equal(placesChanged([{ kind: 'division', targetId: 'u11' }], ['division']), false);
+  });
+  it('Gold starts its three in order; adding or taking one off says the list changed, order aside', () => {
+    const gold = rowsOfPackage(['club', 'division', 'tournament']);
+    assert.deepEqual(gold.map(r => r.kind), ['club', 'division', 'tournament']);
+    assert.equal(firstUnpicked(gold), 1, 'the club needs no pick');
+    assert.equal(placesChanged(gold, ['club', 'division', 'tournament']), false);
+    assert.equal(placesChanged([...gold].reverse(), ['club', 'division', 'tournament']), false);
+    assert.equal(placesChanged(gold.slice(0, 2), ['club', 'division', 'tournament']), true);
+    assert.equal(placesChanged([...gold, { kind: 'division', targetId: '' }], ['club', 'division', 'tournament']), true);
+  });
+  it('the drawn words', () => {
+    assert.equal(D.offer.changedFor('Gold', ['club', 'division', 'tournament']), 'Changed for this business. Gold comes with the home page, a division and a tournament.');
+    assert.equal(D.offer.changedFor('Two divisions', ['division', 'division']), 'Changed for this business. Two divisions comes with 2 divisions.');
+    assert.equal(D.offer.placePick('team'), 'Pick which team');
+    assert.equal(D.offer.alreadyOn, 'Already on this deal');
+    assert.equal(D.deal.placeGone('tournament'), 'Deleted. Take it off this deal, or pick another tournament.');
+    assert.equal(D.offer.errTarget, 'Pick where it shows.', 'the shipped error, no new one');
+  });
+});
+
+describe('the Offer window and Change this deal: one place exactly as shipped, several as a list (drawing tabs 3, 4)', () => {
+  const dir = 'components/admin/kit/club/sponsorships/';
+  const offer = stripComments(readSource(`${dir}OfferDealWindow.tsx`));
+  const edit = stripComments(readSource(`${dir}DealScreen.tsx`));
+  const fields = stripComments(readSource(`${dir}DealPlaceFields.tsx`));
+  it('the list shows only for several places: the package’s, or added for this business', () => {
+    assert.match(offer, /const stacked = rows\.length > 1 \|\| \(pkg\?\.places\.length \?\? 1\) > 1;/);
+    assert.match(offer, /<div className=\{css\.twoCol\}>\s*\{packageField\}\s*<PlaceSingle id="offer-target" look="offer"/, 'one place keeps Package | Shows on side by side');
+    assert.match(offer, /\{pkg && <AddPlaceMenu id="offer-add-place"/, 'plus the one quiet door');
+    assert.match(edit, /rows\.length > 1 \? \(\s*<PlaceList idPrefix="deal" look="edit"/);
+  });
+  it('one place says what it said: the taken line and rule together, the club’s "Set by the package." on the Offer window only', () => {
+    assert.match(fields, /\{taken && <p className=\{ck\.hint\}>\{look === 'offer' \? `\$\{taken\}\. \$\{D\.offer\.takenRule\}` : D\.offer\.takenRule\}<\/p>\}/);
+    assert.match(fields, /\{look === 'offer' && <p className=\{ck\.hint\}>\{D\.offer\.showsOnClubHint\}<\/p>\}/);
+    assert.match(fields, /placeholder=\{look === 'offer' \? D\.offer\.showsOn : undefined\}/);
+  });
+  it('several: each place labelled by its kind, its own Taken line, the rule ONCE, the last field with no ✕, at most 10', () => {
+    assert.match(fields, /\{taken && <p className=\{ck\.hint\}>\{taken\}\.<\/p>\}/);
+    assert.match(fields, /\{anyTaken && <p className=\{ck\.hint\}>\{D\.offer\.takenRule\}<\/p>\}/);
+    assert.match(fields, /remove=\{rows\.length > 1 \? \{/);
+    assert.match(fields, /if \(rows\.length >= DEAL_PLACES_MAX\) return null;/);
+    assert.match(fields, /disabled: k === 'club' && clubOn/, 'the club once');
+    assert.match(fields, /<FieldRows label=\{D\.offer\.showsOn\}>/, 'the permit pattern, never a row list with a side column');
+  });
+  it('picking a package starts the list again; an event fills Shows until only when every place is an event (P3 A)', () => {
+    assert.match(offer, /setRows\(rowsOfPackage\(p\?\.places \?\? \[\]\)\);/);
+    assert.match(offer, /setEndsOn\(endsOnAfterPlacePick\(read\.targets, rows, i, id, endsOn\)\);/);
+    assert.match(edit, /setEndsOn\(endsOnAfterPlacePick\(t, rows, i, id, endsOn\)\);/);
+  });
+  it('Change this deal keeps its amount and tax switch as shipped; places never move the amount', () => {
+    assert.match(edit, /if \(open\) \{ body\.amount = amount; body\.chargeTax = chargeTax; \}/);
+    assert.match(edit, /const body: Record<string, unknown> = \{ endsOn: endsOn \|\| null, places: placesBody\(rows\) \};/);
+  });
+});
+
+describe('the write is one transaction (mig 600)', () => {
+  const sql = readSource('supabase/migrations/600_a_deals_places_are_written_in_one_step.sql');
+  const server = stripComments(readSource('lib/club-sponsorship-deals-server.ts'));
+  it('a new deal and its places land together; a change of places never touches money', () => {
+    assert.match(server, /supabaseAdmin\.rpc\('club_sponsor_deal_offer', \{/);
+    assert.match(server, /supabaseAdmin\.rpc\('club_sponsor_deal_places_set', \{/);
+    assert.doesNotMatch(server, /from\('club_sponsor_deals'\)\.insert\(/, 'no deal is written outside the function');
+    const set = sql.slice(sql.indexOf('CREATE OR REPLACE FUNCTION public.club_sponsor_deal_places_set'));
+    assert.doesNotMatch(set.slice(0, set.indexOf('END $$;')), /amount|charge_tax|total|tax_/, 'the money guard has nothing to say');
+    assert.match(set, /WHERE org_id = p_org AND id = p_deal AND state <> 'withdrawn';/);
+  });
+  it('the list’s shape is checked; only the server may call them', () => {
+    assert.match(sql, /IF v_n NOT BETWEEN 1 AND 10 THEN/);
+    for (const fn of ['club_sponsor_deal_places_put', 'club_sponsor_deal_offer', 'club_sponsor_deal_places_set']) {
+      assert.match(sql, new RegExp(`REVOKE ALL ON FUNCTION public\\.${fn}\\([^)]*\\) FROM PUBLIC, anon, authenticated;`), fn);
+      assert.match(sql, new RegExp(`GRANT EXECUTE ON FUNCTION public\\.${fn}\\([^)]*\\) TO service_role;`), fn);
+    }
   });
 });

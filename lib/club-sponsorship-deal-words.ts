@@ -21,6 +21,17 @@ const PROVINCE_NAMES: Record<string, string> = {
   QC: 'a Québec', SK: 'a Saskatchewan', YT: 'a Yukon',
 };
 
+/** A place's kind as a noun, after "which" or "another". */
+const PLACE_NOUN = { division: 'division', team: 'team', tournament: 'tournament', event: 'event' } as const satisfies Record<Exclude<SponsorPlaceKind, 'club'>, string>;
+
+/** What a package comes with, in its order: "the home page, a division and a tournament"; two of a kind "2 divisions". DRAFT. */
+function comesWith(kinds: readonly SponsorPlaceKind[]): string {
+  const one = { club: 'the home page', division: 'a division', team: 'a team', tournament: 'a tournament', event: 'an event' } as const;
+  const counts = new Map<SponsorPlaceKind, number>();
+  for (const k of kinds) counts.set(k, (counts.get(k) ?? 0) + 1);
+  return joinWithAnd([...counts].map(([k, n]) => (n === 1 || k === 'club' ? one[k] : `${n} ${PLACE_NOUN[k]}s`)));
+}
+
 export const DEAL_WORDS = {
   // ── Deals (round 1 tab 5) ──
   list: {
@@ -80,6 +91,12 @@ export const DEAL_WORDS = {
     offeredTo: (name: string) => `Offered to ${name}`,
     takenHint: (names: string) => `${names} already ${names.includes(' and ') ? 'have' : 'has'} a sponsor.`,
     takenRule: 'A taken place can still be picked. It warns, and never blocks: some clubs sell two team sponsors.',
+    // Several places (Sponsorship deals on several places, drawing tab 3, P2 A). Drawn lines VERBATIM; DRAFT for /marketing.
+    placePick: (kind: Exclude<SponsorPlaceKind, 'club'>) => `Pick which ${PLACE_NOUN[kind]}`, // drawn: "Pick which team"
+    alreadyOn: 'Already on this deal', // drawn (marker 8)
+    removePlace: (place: string) => `Take ${place} off this deal`, // DRAFT (the ✕'s name for a screen reader)
+    /** "Changed for this business. Gold comes with the home page, a division and a tournament." (drawn, marker 5) */
+    changedFor: (pkg: string, kinds: readonly SponsorPlaceKind[]) => `Changed for this business. ${pkg} comes with ${comesWith(kinds)}.`,
     amount: 'Amount',
     amountHint: 'The package price. Change it for this business.',
     showsUntil: 'Shows until',
@@ -245,6 +262,8 @@ export const DEAL_WORDS = {
       event: (until: string | null) => `The event’s page${until ? `, until ${dayYear(until)}` : ''}`, // DRAFT (Stage 5D)
     } satisfies Record<SponsorPlaceKind, (until: string | null) => string>,
     targetGone: 'The division or team it was for has been removed', // DRAFT
+    // A deal of several places, one deleted (drawing tab 6, P4 A): under its field in Change this deal. DRAFT.
+    placeGone: (kind: Exclude<SponsorPlaceKind, 'club'>) => `Deleted. Take it off this deal, or pick another ${PLACE_NOUN[kind]}.`,
     amount: 'Amount',
     chargeTax: 'Charge HST',
     taxYes: (kind: string, rate: number) => `Yes, ${rate}%${kind === 'GST' ? ' GST' : ''}`,

@@ -6,7 +6,7 @@ import {
 } from '../../lib/sponsor-deal-link.ts';
 import { readTeamPayToken, signTeamPayToken } from '../../lib/team-pay-link.ts';
 import {
-  bandOf, canWithdraw, dealFigures, dealPlaceUp, deliveryCount, emailBarFor, holdersOf, invoiceNumber, invoiceYearOf,
+  bandOf, canWithdraw, dealFigures, dealPlaceUp, deliveryCount, emailBarFor, findPlaces, holdersOf, invoiceNumber, invoiceYearOf,
   isDelivered, isOverdue, LOGO_ITEM, parseBusinessInput, parseOfferInput, parseReasonInput, reasonFloor, reasonHolds, takenOf, BUSINESS_FIELDS,
   type ClubDeal,
 } from '../../lib/club-sponsorship-deals.ts';
@@ -173,7 +173,40 @@ describe('who may be emailed an offer (ask 13; /legal §1)', () => {
     business: 'b', newName: 'n', email: 'e', pkg: 'p', target: 't', amount: 'a', lastDay: 'l', reason: 'r', note: 'o',
     when: 'w', whenFuture: 'f', whenOld: (r: string) => `old:${r}`,
   };
-  const base = { newName: 'Harbour Dental', email: 'frank@harbourdental.ca', packageId: '11111111-1111-4111-8111-111111111111', amount: '1,000.00' };
+  // Where it shows is a list since several places (mig 599): one club place is the one-place offer it always was.
+  const base = { newName: 'Harbour Dental', email: 'frank@harbourdental.ca', packageId: '11111111-1111-4111-8111-111111111111', amount: '1,000.00', places: [{ kind: 'club' }] };
+  it('a deal\'s places come in order; the same place twice is kept once; each but the club names which one (P2 A)', () => {
+    const u11 = '22222222-2222-4222-8222-222222222222';
+    const cup = '33333333-3333-4333-8333-333333333333';
+    const one = parseOfferInput({ ...base, send: false, places: [{ kind: 'division', targetId: u11 }] }, today, errors);
+    assert.ok(one.ok);
+    assert.deepEqual(one.value.places, [{ kind: 'division', targetId: u11 }]);
+    const three = parseOfferInput({ ...base, send: false, places: [{ kind: 'club', targetId: u11 }, { kind: 'division', targetId: u11 }, { kind: 'tournament', targetId: cup }, { kind: 'division', targetId: u11 }] }, today, errors);
+    assert.ok(three.ok);
+    assert.deepEqual(three.value.places, [{ kind: 'club', targetId: null }, { kind: 'division', targetId: u11 }, { kind: 'tournament', targetId: cup }]);
+    const empty = parseOfferInput({ ...base, send: false, places: [{ kind: 'club' }, { kind: 'team', targetId: null }] }, today, errors);
+    assert.deepEqual(empty, { ok: false, error: 't', field: 'place.1' });
+    assert.deepEqual(parseOfferInput({ ...base, send: false, places: [] }, today, errors), { ok: false, error: 't', field: 'places' });
+    assert.deepEqual(parseOfferInput({ ...base, send: false, places: Array.from({ length: 11 }, () => ({ kind: 'club' })) }, today, errors), { ok: false, error: 't', field: 'places' });
+    assert.deepEqual(parseOfferInput({ ...base, send: false, places: [{ kind: 'stadium' }] }, today, errors), { ok: false, error: 't', field: 'place.0' });
+  });
+  it('each place is one of THIS club’s; a new one live, one the deal holds may stay finished, a deleted one never (P2, P4 A)', () => {
+    // `targets` is readPlaceTargets(org) — only this club's — so another club's division is simply not in it.
+    const targets = {
+      divisions: [{ id: 'u11', name: 'U11', seasonId: 's', seasonName: 'Spring 2028', live: true }, { id: 'u9-old', name: 'U9', seasonId: 'o', seasonName: 'Spring 2027', live: false }],
+      teams: [], tournaments: [{ id: 'cup', name: 'Spring Classic', live: true }], events: [],
+    };
+    assert.deepEqual(findPlaces(targets, [{ kind: 'club', targetId: null }, { kind: 'division', targetId: 'u11' }, { kind: 'tournament', targetId: 'cup' }]), {
+      ok: true, places: [{ kind: 'club', targetId: null, targetName: null }, { kind: 'division', targetId: 'u11', targetName: 'U11' }, { kind: 'tournament', targetId: 'cup', targetName: 'Spring Classic' }],
+    });
+    assert.deepEqual(findPlaces(targets, [{ kind: 'club', targetId: null }, { kind: 'division', targetId: 'another-clubs-division' }]), { ok: false, index: 1 }, 'another club’s place is refused');
+    assert.deepEqual(findPlaces(targets, [{ kind: 'tournament', targetId: 'u11' }]), { ok: false, index: 0 }, 'an id of another kind is refused');
+    assert.deepEqual(findPlaces(targets, [{ kind: 'club', targetId: 'u11' }]), { ok: false, index: 0 });
+    assert.deepEqual(findPlaces(targets, [{ kind: 'division', targetId: 'u9-old' }]), { ok: false, index: 0 }, 'a finished season is not a NEW place');
+    const held = [{ kind: 'division' as const, targetId: 'u9-old', targetName: 'U9' }];
+    assert.equal(findPlaces(targets, [{ kind: 'division', targetId: 'u9-old' }], held).ok, true, 'the deal already holds it: it may stay');
+    assert.deepEqual(findPlaces(targets, [{ kind: 'division', targetId: 'deleted' }], [{ kind: 'division', targetId: 'deleted', targetName: 'U13' }]), { ok: false, index: 0 }, 'a deleted place never stays');
+  });
   it('sending needs a reason and an address', () => {
     assert.equal((parseOfferInput({ ...base }, today, errors) as { error: string }).error, 'r');
     assert.equal((parseOfferInput({ ...base, email: '', reason: 'gave_address' }, today, errors) as { error: string }).error, 'e');
@@ -371,7 +404,11 @@ describe('the words (§9, round 2 ask 6)', () => {
 describe('the business’s page can only act on what it was shown (/review 2026-11-23)', () => {
   const route = readFileSync('app/api/public/sponsorship/[token]/route.ts', 'utf8');
   it('a submit re-checks that the place still exists, and that the price is the one the page showed', () => {
-    assert.match(route, /targetExists\(org\.id, deal\.placeKind, deal\.targetId\)/);
+    // Every place, as the club's own (Sponsorship deals on several places, Session B: the check was by id alone before).
+    assert.match(route, /placesExist\(org\.id, deal\.places\)/);
+    const view = readFileSync('lib/sponsor-deal-view.ts', 'utf8');
+    assert.match(view, /export async function placesExist[\s\S]*?const found = await targetsFound\(orgId, places\);[\s\S]*?places\.every\(p => p\.kind === 'club' \|\| \(!!p\.targetId && found\.has\(targetKey\(p\.kind, p\.targetId\)\)\)\)/);
+    assert.match(view, /if \(open && !\(await placesExist\(org\.id, deal\.places\)\)\) return \{ state: 'closed', club \};/);
     assert.match(route, /body\.expectedTotal/);
     assert.match(route, /code: 'terms_changed'/);
   });

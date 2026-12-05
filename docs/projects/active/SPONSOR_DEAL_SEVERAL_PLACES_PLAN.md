@@ -3,7 +3,7 @@
 **Project:** Board Ready (board line `board-ready`), a follow-up to Stage 6 Sponsorships.
 **PM brief:** [SPONSOR_DEAL_SEVERAL_PLACES_PM_BRIEF.md](SPONSOR_DEAL_SEVERAL_PLACES_PM_BRIEF.md)
 **Drawing:** `SPONSOR_DEAL_SEVERAL_PLACES_DRAWINGS.html` (published as an Artifact; asks P1–P6 on its last tab)
-**State:** planned and drawn 2026-12-04; Session A committed 2026-12-04 (see Progress). Sessions B and C to build.
+**State:** planned and drawn 2026-12-04; Session A committed 2026-12-04; Session B committed 2026-12-04 (see Progress). Session C to build.
 
 ## 0. Why
 
@@ -160,3 +160,25 @@ case next to its one-place case; a one-place deal must read exactly as today.
   updated stage-6, event-place and permit tests, 335 pass. Still owed (carried to Session C's close, where the prompt
   runs it for every screen): restart the dev server, then `check:layout --changed` on the package window and the permit
   window (proof that Permits did not move).
+- 2026-12-04 — **Session B committed 2026-12-04 (owner: "yes to both"; offering and changing a deal).** Mig 600 (three functions, no table change):
+  `club_sponsor_deal_offer` writes a deal and its places in one transaction, `club_sponsor_deal_places_set` changes a deal's
+  places and last day (any state but withdrawn, never money); rolled-back dry run on dev 11/11 (after /db-style review: reload line added, the place writer checks the deal is the club's), applied to dev 2026-12-04
+  (owner yes); production pending in MANUAL_PROD_STEPS.json (before the promote). Code: `OfferInput.places` /
+  `parsePlacesInput` (1–10, the same place kept once), `findPlaces` (each the club's own: a new place live, one the deal holds
+  may stay though finished, a deleted one never), `dealHolds` one hold per place (Full stays per deal), `placesExist` on the
+  link and its submit (org-scoped through `targetsFound`; `targetExists` looked a division, team or tournament up by id
+  alone), Offer again rows carry `places` (`againPlacesOf`, `placesForPress`, the batch POST's `targetIds`), the one-deal
+  fill's `places` with "Last year: …" each. Screens: `DealPlaceFields.tsx` shared by Offer a deal and Change this deal
+  (`PlaceSingle` = the shipped one-place field per window, `PlaceList` = the several-place list on FieldRows, `AddPlaceMenu`
+  = "+ Add a place" through `SublinedChoice variant="menu"`, which gained `leading` / `caret` for a door-shaped trigger);
+  Offer again asks per unmatched place. **Calls made out loud, for the owner to overturn:** (1) Change this deal keeps its
+  amount and tax switch, though the drawing's window shows only places and Shows until (its note "the amount is never changed
+  here" read as P2's "places never move the amount" — removing a shipped control was never ruled); (2) a one-place CLUB deal's
+  Change this deal now shows "Shows on · Your home page" so the "+ Add a place" door has something to sit under (it showed no
+  place before); (3) Offer again offers last year's deal's places (plan §3), except a one-place deal on a one-place package,
+  which keeps the rule from before (the package's current kind); (4) the Offer again caption keeps "Your home page"
+  capitalised, as the Deals list does, where the drawing wrote "your home page"; (5) Change this deal no longer refuses a
+  last-day change on a deal whose division's season has finished (the old one-place check demanded a live place even to keep
+  it — a defect found on the way, fixed by `findPlaces`' "held" rule). Tests: the Session B section of
+  `sponsor-deal-several-places.test.ts` and several-place cases in `-deals` (parser, findPlaces, the link check), `-full`
+  (one slot, Taken per place), `-offer-again` (rows, matching, the press), `club-sponsor-event-place` (P3 A).

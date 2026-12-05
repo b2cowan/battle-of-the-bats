@@ -28,22 +28,21 @@ import ck from '../ClubKit.module.css';
 import SwitchRow from './SwitchRow';
 import MoneySummaryBand from '@/components/coaches/MoneySummaryBand';
 import DateInput from '@/components/shared/DateInput';
-import SublinedChoice from '@/components/coaches/SublinedChoice';
 import { copyWhenReady, OfferAgainOneWindow } from './OfferDealWindow';
-import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { daysBetweenDateStrings, formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
 import { barSentence, DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-sponsorships-words';
-import { eventDates, tournamentDates } from '@/lib/club-sponsorships';
-import { canRecordPayment, canRevise, canWithdraw, checklistOf, checklistOpen, deliveryCount, holdersOf, isOverdue, linkTakesForm, LOGO_ITEM, reasonHasClock } from '@/lib/club-sponsorship-deals';
+import type { SponsorPlaceKind } from '@/lib/club-sponsorships';
+import { canRecordPayment, canRevise, canWithdraw, checklistOf, checklistOpen, deliveryCount, isOverdue, linkTakesForm, LOGO_ITEM, reasonHasClock } from '@/lib/club-sponsorship-deals';
 import { paymentMethodInSentence } from '@/lib/types';
 import { refundsEndedDeal, invoiceStanding, paymentHow, refundCounts, refundDay, refundedTotal, refundEndsDeal, refundMadeOn, refundToFinish, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
 import { DealPayments, FinishRefundQuestion, PaymentWindow, RecordPaymentWindow, RefundWindow, VoidPaymentQuestion } from './DealPaymentWindows';
 import { send, sponsorshipsApi } from './api';
-import { endsOnAfterPick } from './places';
-import { placeLabel, placeSubLine, useDeal, type DealRead } from './deals-api';
+import { endsOnAfterPlacePick, firstUnpicked, placesBody, type PlaceRow } from './places';
+import { AddPlaceMenu, PlaceList, PlaceSingle, placeGone } from './DealPlaceFields';
+import { placeLabel, useDeal, type DealRead } from './deals-api';
 import css from './Sponsorships.module.css';
 
 const day = (d: string) => formatStoredDate(d, { withYear: false });
@@ -556,32 +555,45 @@ function WithdrawQuestion({ name, busy, error, onClose, onWithdraw }: {
 }
 
 /** "Change this deal": where it shows and its last day (any state); the amount and the tax switch while the offer is open, and
- *  on an invoice nothing has been paid on, as a revised invoice (Part 3a: "Changing it now sends a revised invoice"). */
+ *  on an invoice nothing has been paid on, as a revised invoice (Part 3a: "Changing it now sends a revised invoice").
+ *  Where it shows is the Offer window's fields (Sponsorship deals on several places, drawing tab 4): one place reads as it
+ *  shipped (a club deal's "Your home page" shown now, so the door has something to sit under), several are a list. Changing
+ *  places never moves the amount (P2 A); the amount and tax switch stay as shipped. */
 function DealEditWindow({ read, busy, onClose, onSave }: {
   read: DealRead; busy: boolean; onClose: () => void; onSave: (body: Record<string, unknown>) => Promise<string | null>;
 }) {
   const d = read.deal;
-  const [targetId, setTargetId] = useState(d.targetId ?? '');
+  // Its places (P2 A, drawing tab 4): the same fields as the Offer window; a deleted one named, to take off or replace (P4 A).
+  const [rows, setRows] = useState<PlaceRow[]>(() => d.places.map(p => ({ kind: p.kind, targetId: p.targetId ?? '', name: p.targetName })));
   const [endsOn, setEndsOn] = useState(d.endsOn ?? '');
   const [amount, setAmount] = useState(d.amount.toFixed(2));
   const [chargeTax, setChargeTax] = useState(d.chargeTax);
   const [error, setError] = useState<string | null>(null);
+  const [placeError, setPlaceError] = useState<{ at: number; text: string } | null>(null);
   const revising = canRevise(d);
   const open = linkTakesForm(d) || revising;
   // A revised invoice can't turn tax on when the business left its address blank: the rate is its province (owner 2026-11-23).
   const taxBlocked = revising && !d.chargeTax && !read.business?.address;
   const t = read.targets;
-  // A name and the line beneath it: a team's division, a division's season, a tournament's dates (the portal's two-line dropdown).
-  const list = d.placeKind === 'division' ? t.divisions.map(x => ({ id: x.id, label: `${x.name} division`, sub: x.seasonName, live: x.live }))
-    : d.placeKind === 'team' ? t.teams.map(x => ({ id: x.id, label: x.name, sub: x.divisionName, live: x.live }))
-      : d.placeKind === 'tournament' ? t.tournaments.map(x => ({ id: x.id, label: x.name, sub: tournamentDates(x), live: x.live }))
-        : d.placeKind === 'event' ? t.events.map(x => ({ id: x.id, label: x.name, sub: eventDates(x), live: x.live })) : [];
-  const taken = (id: string) => holdersOf(read.holds, d.placeKind, id)[0];
+  const pickPlace = (i: number, id: string) => {
+    setEndsOn(endsOnAfterPlacePick(t, rows, i, id, endsOn));
+    setRows(rs => rs.map((r, j) => (j === i ? { ...r, targetId: id, name: null } : r)));
+    if (placeError?.at === i) setPlaceError(null);
+  };
+  const removePlace = (i: number) => { setRows(rs => rs.filter((_, j) => j !== i)); setPlaceError(null); };
+  const addPlace = (kind: SponsorPlaceKind) => setRows(rs => [...rs, { kind, targetId: '' }]);
 
   async function save() {
     setError(null);
-    const body: Record<string, unknown> = { endsOn: endsOn || null };
-    if (d.placeKind !== 'club') body.targetId = targetId;
+    setPlaceError(null);
+    if (rows.length > 1) {
+      // Said under the place: an empty one, or one deleted since (the server refuses both).
+      const empty = firstUnpicked(rows);
+      if (empty >= 0) { setPlaceError({ at: empty, text: D.offer.errTarget }); return; }
+      const gone = rows.findIndex(r => placeGone(t, r));
+      if (gone >= 0) { setPlaceError({ at: gone, text: D.deal.placeGone(rows[gone].kind as Exclude<SponsorPlaceKind, 'club'>) }); return; }
+    }
+    const body: Record<string, unknown> = { endsOn: endsOn || null, places: placesBody(rows) };
     if (open) { body.amount = amount; body.chargeTax = chargeTax; }
     const e = await onSave(body);
     if (e) setError(e);
@@ -591,22 +603,16 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
     <KitDialog kind="form" size="medium" busy={busy} onClose={onClose} eyebrow={d.businessName} title={D.deal.edit}
       footer={<><DialogCancel /><button type="button" className="btn btn-lime" disabled={busy} onClick={() => void save()}>{W.pkg.done}</button></>}>
       <div className={css.form}>
-        {d.placeKind !== 'club' && (
-          <div className={ck.field}>
-            <label className={ck.label} htmlFor="deal-target">{D.offer.showsOn}</label>
-            <SublinedChoice id="deal-target" label={D.offer.showsOn} variant="toolbar"
-              triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
-              value={targetId}
-              onChange={id => { if (d.placeKind === 'event') setEndsOn(endsOnAfterPick(t, targetId, id, endsOn)); setTargetId(id); }}
-              options={[
-                ...(list.some(x => x.id === targetId) ? [] : [{ value: targetId, name: placeLabel(d), sub: '', disabled: true }]),
-                ...list.filter(x => x.live || x.id === targetId).map(x => {
-                  const h = taken(x.id);
-                  return { value: x.id, name: x.label, sub: placeSubLine(x.sub, h ? D.offer.taken(h.name, '') : '') };
-                }),
-              ]} />
-            {targetId && taken(targetId) && <p className={ck.hint}>{D.offer.takenRule}</p>}
-          </div>
+        {rows.length > 1 ? (
+          <PlaceList idPrefix="deal" look="edit" rows={rows} targets={t} holds={read.holds} disabled={busy}
+            errorAt={placeError?.at ?? null} error={placeError?.text ?? null} changedLine={null}
+            onPick={pickPlace} onRemove={removePlace} onAdd={addPlace} />
+        ) : (
+          <>
+            {/* One place: the shipped field, then the one quiet door under it. */}
+            <PlaceSingle id="deal-target" look="edit" rows={rows} targets={t} holds={read.holds} disabled={busy} error={null} onPick={pickPlace} />
+            <AddPlaceMenu id="deal-add-place" rows={rows} disabled={busy} onAdd={addPlace} />
+          </>
         )}
         <div className={ck.field}>
           <label className={ck.label} htmlFor="deal-until">{D.offer.showsUntil}</label>

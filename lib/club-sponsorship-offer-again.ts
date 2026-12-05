@@ -17,7 +17,7 @@
  *   · 9A — this year's price, last year's as a hint when different; the Charge switch copies last year's while registered.
  */
 import { addCalendarDays, addCalendarMonths } from './timezone';
-import { holdingDeals, emailBarFor, reasonHolds, takenOf, type ClubDeal } from './club-sponsorship-deals';
+import { holdingDeals, emailBarFor, reasonHolds, takenOf, uniquePlaces, type ClubDeal, type DealPlace } from './club-sponsorship-deals';
 import { barSentence, DEAL_WORDS } from './club-sponsorship-deal-words';
 import { fiscalYearOf, previousFiscalYear, type FiscalSetting } from './club-fiscal-year';
 import { normalizeTournamentName } from './tournament-name';
@@ -47,6 +47,14 @@ export type AgainPlace =
 
 export type AgainGroup = 'ready' | 'waiting' | 'blocked';
 
+/**
+ * One place of a row (Sponsorship deals on several places, Session B): its kind, how it carries over, and last year's place it
+ * carries over from (null: last year's deal had none of that kind — its package changed kind since).
+ */
+export interface AgainRowPlace { kind: SponsorPlaceKind; place: AgainPlace; last: DealPlace | null }
+// `last` may be another kind than `kind` on a one-place row whose package changed kind (`againPlacesOf`): it is still what
+// the business had last year, so "Last year: …" names it; `resolvePlace` carries it over only when the kinds match.
+
 export interface AgainRow {
   dealId: string;
   sponsorId: string;
@@ -54,14 +62,16 @@ export interface AgainRow {
   email: string | null;
   packageId: string;
   packageName: string;
-  placeKind: SponsorPlaceKind;
   price: number;
   /** Last year's amount, only when it differs from this year's price (9A). */
   lastPrice: number | null;
   chargeTax: boolean;
-  /** Last year's team, for the row's grey line (drawing tab 3: "· last year U9 Sharks"). */
+  /** Last year's team, for a one-place row's grey line (drawing tab 3: "· last year U9 Sharks"); a row of several places says
+   *  it under the team's own picker instead. */
   lastTeam: string | null;
-  place: AgainPlace;
+  /** Where the new deal shows, in order: each place matched to this year's (asks 3, 5, 6), asking in place only for one it
+   *  can't match (`againPlacesOf`). */
+  places: AgainRowPlace[];
   /** The new deal's last day (4A). */
   endsOn: string | null;
   /** The package's own last day when it has passed: the row shows a last-day field, filled with `endsOn` (4A). */
@@ -114,8 +124,11 @@ function onlyOtherSeason(targets: PlaceTargets, exceptSeason: string | null): st
   return names.size === 1 ? [...names.values()][0] : null;
 }
 
-/** How last year's deal's place carries over to a package of `kind` (asks 3, 5, 6). Last year's own place is never offered. */
-export function resolvePlace(d: Pick<ClubDeal, 'placeKind' | 'targetId' | 'targetName'>, kind: SponsorPlaceKind, targets: PlaceTargets): AgainPlace {
+/** How last year's place carries over to a place of `kind` (asks 3, 5, 6). Last year's own place is never offered. A null
+ *  `placeKind` is no place of that kind last year. */
+export function resolvePlace(
+  d: { placeKind: SponsorPlaceKind | null; targetId: string | null; targetName: string | null }, kind: SponsorPlaceKind, targets: PlaceTargets,
+): AgainPlace {
   if (kind === 'club') return { status: 'ok', targetId: null, targetName: null, label: null };
   const same = d.placeKind === kind;
   const oldId = same ? d.targetId : null;
@@ -183,6 +196,33 @@ export function placeForPress(place: AgainPlace, picked: string | null): { targe
   return hit ? { targetId: hit.id, targetName: hit.name } : null;
 }
 
+/** Every place of a row the press may use (`picked[i]` is place i's pick), or null while any can't go. The same place
+ *  matched twice is kept once (the database holds a place once per deal). */
+export function placesForPress(places: readonly AgainRowPlace[], picked: readonly (string | null | undefined)[] = []): DealPlace[] | null {
+  const out: DealPlace[] = [];
+  for (const [i, p] of places.entries()) {
+    const at = placeForPress(p.place, picked[i] ?? null);
+    if (!at) return null;
+    out.push({ kind: p.kind, targetId: at.targetId, targetName: at.targetName });
+  }
+  return out.length ? uniquePlaces(out) : null;
+}
+
+/**
+ * Which places a row offers again, each with last year's place it carries over from (plan §3: "Last year's deal comes back
+ * with all its places, each matched to this year's"). A one-place deal on a one-place package keeps the rule from before a deal
+ * could hold several: it offers the PACKAGE's kind, so a package whose kind changed since offers its new one (and last year's
+ * place carries over only when it is that kind).
+ */
+export function againPlacesOf(d: Pick<ClubDeal, 'places'>, pkg: Pick<SponsorshipPackage, 'places' | 'placeKind'>, targets: PlaceTargets): AgainRowPlace[] {
+  const asOld = (p: DealPlace | null) => ({ placeKind: p?.kind ?? null, targetId: p?.targetId ?? null, targetName: p?.targetName ?? null });
+  if (d.places.length <= 1 && pkg.places.length <= 1) {
+    const old = d.places[0] ?? null;
+    return [{ kind: pkg.placeKind, place: resolvePlace(asOld(old), pkg.placeKind, targets), last: old }];
+  }
+  return d.places.map(p => ({ kind: p.kind, place: resolvePlace(asOld(p), p.kind, targets), last: p }));
+}
+
 /** What this package has taken today (ruling 1A's rule). */
 const takenToday = (packageId: string, input: AgainInput) => takenOf(holdingDeals(input.deals, input.today, input.thisYear), packageId);
 
@@ -211,7 +251,8 @@ export function notReplaced(olds: readonly ClubDeal[], all: readonly ClubDeal[],
   let left = olds.filter(d => d.state !== 'withdrawn' && !holding.has(d.id)).sort((a, b) => a.offeredOn.localeCompare(b.offeredOn));
   for (const h of holders) {
     const renewed = left.filter(p => p.sponsorId === h.sponsorId && p.packageId === h.packageId && p.offeredOn < h.offeredOn && renews(h, p, thisYear));
-    const gone = renewed.find(p => nameWithoutYear(p.targetName) === nameWithoutYear(h.targetName)) ?? renewed[0];
+    // "The same place's name": any of the older deal's places named as any of the new one's (one place each: the one name).
+    const gone = renewed.find(p => p.places.some(a => h.places.some(b => nameWithoutYear(a.targetName) === nameWithoutYear(b.targetName)))) ?? renewed[0];
     if (gone) left = left.filter(p => p !== gone);
   }
   return olds.filter(d => left.includes(d));
@@ -226,7 +267,8 @@ function againRowOf(d: ClubDeal, input: AgainInput): AgainRow | null {
   const contact = input.contacts.find(c => c.id === d.sponsorId) ?? null;
   const email = contact?.email ?? d.offeredTo ?? null;
   const paidOn = input.paidOn.get(d.sponsorId) ?? null;
-  const place = resolvePlace(d, pkg.placeKind, input.targets);
+  const places = againPlacesOf(d, pkg, input.targets);
+  const waiting = places.find(p => p.place.status === 'wait')?.place;
   const last = lastDayFor(pkg.showsUntil, input.today);
 
   let group: AgainGroup = 'ready';
@@ -239,14 +281,14 @@ function againRowOf(d: ClubDeal, input: AgainInput): AgainRow | null {
   else if (!paidOn) { group = 'blocked'; why = d.state === 'paid' ? A.noStandingPayment : A.neverPaid(input.lastYear.name); }
   else if (!reasonHolds('paid_recently', paidOn, input.today)) { group = 'blocked'; why = A.lapsed(paidOn); }
   else if (packageFull(pkg, takenToday(pkg.id, input))) { group = 'waiting'; why = A.waitFull; }
-  else if (place.status === 'wait') { group = 'waiting'; why = place.why; }
+  else if (waiting?.status === 'wait') { group = 'waiting'; why = waiting.why; }
 
-  const lastTeam = d.placeKind === 'team' && pkg.placeKind === 'team' ? d.targetName : null;
+  const lastTeam = places.length === 1 && places[0].kind === 'team' && places[0].last?.kind === 'team' ? places[0].last.targetName : null;
   return {
     dealId: d.id, sponsorId: d.sponsorId, businessName: d.businessName, email, packageId: pkg.id, packageName: pkg.name,
-    placeKind: pkg.placeKind, price: pkg.price, lastPrice: Math.round(d.amount * 100) !== Math.round(pkg.price * 100) ? d.amount : null,
-    chargeTax: input.registered && d.chargeTax, lastTeam, place, endsOn: last.endsOn, lastDayPassed: last.passed, paidOn,
-    group, why, ticked: group === 'ready' && placeForPress(place, null) != null,
+    price: pkg.price, lastPrice: Math.round(d.amount * 100) !== Math.round(pkg.price * 100) ? d.amount : null,
+    chargeTax: input.registered && d.chargeTax, lastTeam, places, endsOn: last.endsOn, lastDayPassed: last.passed, paidOn,
+    group, why, ticked: group === 'ready' && placesForPress(places) != null,
   };
 }
 
@@ -295,12 +337,12 @@ export function canOfferAgainOne(d: ClubDeal, input: AgainInput, dealYear: YearS
 export interface OfferPrefill {
   sponsorId: string;
   packageId: string;
-  targetId: string | null;
+  /** Each place, in order: this year's when it matched (null: the club picks), and "Last year: U9 · Spring 2027" under it
+   *  (null for the club's home page, which is the same every year). */
+  places: { kind: SponsorPlaceKind; targetId: string | null; lastYear: string | null }[];
   amount: number;
   endsOn: string | null;
   chargeTax: boolean;
   /** The business's latest payment that still stands: the reason's day, worked out by the server (/legal must-fix 5). */
   paidOn: string;
-  /** "Last year: U9 · Spring 2027" under Shows on. */
-  lastYearPlace: string | null;
 }

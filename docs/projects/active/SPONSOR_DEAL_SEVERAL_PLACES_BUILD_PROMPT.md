@@ -162,6 +162,15 @@
 
 ## Session C — what it prints, the paused link, and the close
 
+**Carried from Session B (committed 2026-12-04; read the plan's Progress entry first — it lists five calls B made out
+loud, still open for the owner to overturn):** a deal's places are written only through mig 600's two functions (on dev;
+prod pending in MANUAL_PROD_STEPS.json, before the promote). The link and its submit already ask `placesExist` (every
+place, org-scoped) and still answer the old closed view when one is gone — C swaps that for the paused view (item 3). The
+place fields live in `DealPlaceFields.tsx` (Offer a deal and Change this deal); `D.deal.placeGone(kind)` is already the
+P4 field words, reuse it for the deal page's gone-place line. `targetExists` is gone. Still on the FIRST place only, and
+C's to move: the deal page's facts and bar line, the Deals list, the offer email's items (`club-sponsorship-offer-send.ts`
+~105), the link, the invoice and the Stripe line names.
+
 1. **Words** (one home each, `/marketing` once on every new or DRAFT word): `DEAL_WORDS.email.title` (several places:
    the package name alone), `placeLabel` / `dealPlaceLabel` (P6), `showsOnSub` per place, `logoWhere` joined for the
    logo hint, the refund window's `endsDeal(place)` ("…comes down from your home page, U11 division and …" or "3

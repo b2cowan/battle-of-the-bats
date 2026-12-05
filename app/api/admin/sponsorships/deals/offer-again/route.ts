@@ -4,8 +4,8 @@ import { refused, requireSponsorships } from '@/lib/club-sponsorships-auth';
 import { offerClubCheck, offerNewDeal } from '@/lib/club-sponsorship-offer-send';
 import { readAgainInput } from '@/lib/club-sponsorship-offer-again-server';
 import { actorOf } from '@/lib/club-sponsorship-deal-actions';
-import { AGAIN_MAX_ROWS, againRows, placeForPress } from '@/lib/club-sponsorship-offer-again';
-import { dealHolds, holdingDeals, takenOf } from '@/lib/club-sponsorship-deals';
+import { AGAIN_MAX_ROWS, againRows, placesForPress } from '@/lib/club-sponsorship-offer-again';
+import { DEAL_PLACES_MAX, dealHolds, holdingDeals, takenOf } from '@/lib/club-sponsorship-deals';
 import { offeredPackageToday } from '@/lib/club-sponsorship-deals-server';
 import { packageFull } from '@/lib/club-sponsorships';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
@@ -21,7 +21,8 @@ import { isUuid } from '@/lib/utils';
  * sponsors, one new deal per row.
  *   GET  — the window's rows in their three groups (2A), worked out by lib/club-sponsorship-offer-again.ts, with what the rows'
  *          pickers need (the places' holders, for "Taken: …").
- *   POST — the press: { rows: [{ dealId, targetId?, endsOn? }] }, at most 100. Every row is worked out AGAIN here, from the
+ *   POST — the press: { rows: [{ dealId, targetIds?: (id | null)[], endsOn? }] }, at most 100; `targetIds[i]` is the pick for
+ *          the row's place i (a deal may show on several places, mig 599). Every row is worked out AGAIN here, from the
  *          database, at the press (/legal 2026-11-25 must-fixes 1–2): a row the read no longer calls Ready, a place that isn't
  *          one of its own choices, a package that has filled, or a bar that appeared since the window opened is not sent.
  *          Each row stands alone (10A): make the deal, email it, keep its offer record ("They paid us in the last 2 years",
@@ -58,7 +59,8 @@ export const GET = withObservability(async (req: Request) => {
   });
 }, { route: '/api/admin/sponsorships/deals/offer-again' });
 
-type Asked = { dealId: string; targetId: string | null; endsOn: string | null | undefined };
+/** One row of the press: `targetIds[i]` is the pick for the row's place i (null: none picked, the read's own answer). */
+type Asked = { dealId: string; targetIds: (string | null)[]; endsOn: string | null | undefined };
 
 function readAsked(body: unknown): Asked[] | null {
   const list = (body as { rows?: unknown } | null)?.rows;
@@ -71,7 +73,9 @@ function readAsked(body: unknown): Asked[] | null {
     // Absent: the row's own last day. Empty: the club cleared the field, so no last day.
     const endsOn = typeof r.endsOn === 'string' ? r.endsOn.trim() || null : undefined;
     if (endsOn && !isCalendarDate(endsOn)) return null;
-    out.push({ dealId: r.dealId, targetId: isUuid(r.targetId) ? r.targetId : null, endsOn });
+    const ids = r.targetIds === undefined ? [] : r.targetIds;
+    if (!Array.isArray(ids) || ids.length > DEAL_PLACES_MAX) return null;
+    out.push({ dealId: r.dealId, targetIds: ids.map(id => (isUuid(id) ? id : null)), endsOn });
   }
   return out;
 }
@@ -114,8 +118,9 @@ export const POST = withObservability(async (req: Request) => {
       if (!row || !pkg) { fail(A.failChanged); continue; }
       if (packageFull(pkg, takenOf(holding, pkg.id))) { fail(A.failFull); continue; }
       // "Ready" is this press's own read: the package on sale, the address unbarred, the payment inside two years.
-      const place = row.group === 'ready' ? placeForPress(row.place, a.targetId) : null;
-      if (!row.email || !row.paidOn || !place) { fail(A.failChanged); continue; }
+      // Every place one of the row's own: what the read worked out, or a pick among its choices (one slot however many, ruling 2).
+      const places = row.group === 'ready' ? placesForPress(row.places, a.targetIds) : null;
+      if (!row.email || !row.paidOn || !places) { fail(A.failChanged); continue; }
       const endsOn = row.lastDayPassed && a.endsOn !== undefined ? a.endsOn : row.endsOn;
       if (endsOn && endsOn < today) { fail(A.failPastDay); continue; }
       const contact = input.contacts.find(c => c.id === row.sponsorId) ?? null;
@@ -129,8 +134,8 @@ export const POST = withObservability(async (req: Request) => {
           orgId: org.id, orgSlug: org.slug, by, to: row.email, reason: 'paid_recently', reasonOn: row.paidOn, note: null,
           settings: input.settings, contactEmail: club.contactEmail, province: contact?.province ?? null, today,
           deal: {
-            sponsorId: row.sponsorId, pkg: { id: pkg.id, name: pkg.name, items: pkg.items, logoOnSite: pkg.logoOnSite, placeKind: pkg.placeKind },
-            targetId: place.targetId, targetName: place.targetName, endsOn, amount: row.price, chargeTax: row.chargeTax,
+            sponsorId: row.sponsorId, pkg: { id: pkg.id, name: pkg.name, items: pkg.items, logoOnSite: pkg.logoOnSite },
+            places, endsOn, amount: row.price, chargeTax: row.chargeTax,
             offeredOn: today, offeredTo: row.email,
           },
         });

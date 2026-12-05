@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { holdingDeals, holdsPlace, offerLapsed, parseOfferInput, takenOf, type ClubDeal } from '../../lib/club-sponsorship-deals.ts';
+import { dealHolds, holdersOf, holdingDeals, holdsPlace, offerLapsed, parseOfferInput, takenOf, type ClubDeal } from '../../lib/club-sponsorship-deals.ts';
 import { filesUnder, readSource, stripComments } from './_source-code.ts';
 
 /**
@@ -48,6 +48,20 @@ describe('what "Full" counts (ruling 1A — the production defect)', () => {
     assert.deepEqual(takenOf(last, 'p-div'), { paid: 4, invoiced: 0, offered: 0 }, 'every year: the old count');
     assert.deepEqual(takenOf(holdingDeals(last, TODAY, THIS_YEAR), 'p-div'), { paid: 0, invoiced: 0, offered: 0 });
   });
+  it('a three-place deal takes ONE slot of How many (ruling 2), and warns on each of its places', () => {
+    const gold = deal({ id: 'gold', packageId: 'p-gold', state: 'invoiced', businessName: 'Kowalski Plumbing', places: [
+      { kind: 'club', targetId: null, targetName: null }, { kind: 'division', targetId: 'div-u11', targetName: 'U11' },
+      { kind: 'tournament', targetId: 'cup', targetName: 'Spring Classic' },
+    ] });
+    const one = deal({ id: 'one', packageId: 'p-gold', state: 'offered' });
+    assert.deepEqual(takenOf([gold, one], 'p-gold'), { paid: 0, invoiced: 1, offered: 1 }, 'one slot per deal, however many places');
+    const holds = dealHolds([gold, one]);
+    assert.equal(holds.length, 4, 'one hold per place');
+    assert.deepEqual(holdersOf(holds, 'tournament', 'cup'), [{ name: 'Kowalski Plumbing', state: 'invoiced' }], 'its third place is taken');
+    assert.deepEqual(holdersOf(holds, 'club', null), [{ name: 'Kowalski Plumbing', state: 'invoiced' }]);
+    assert.deepEqual(holdersOf(holds, 'division', 'div-u9-27'), [{ name: 'Harbour Dental', state: 'offered' }], 'a one-place deal as before');
+    assert.deepEqual(holdersOf(holds, 'tournament', 'cup', 'gold'), [], 'never its own deal');
+  });
   it('every route that counts Full or "Taken: …" hands it only the deals holding a place today', () => {
     for (const f of filesUnder('app/api/admin/sponsorships', '.ts')) {
       const code = read(f);
@@ -79,7 +93,7 @@ describe('an offer whose place has gone back takes no answers (owner 2026-11-25)
 
 describe('a business on the list is emailed at the address on file', () => {
   const errors = { business: 'b', newName: 'n', email: 'e', pkg: 'p', target: 't', amount: 'a', lastDay: 'l', reason: 'r', note: 'o', when: 'w', whenFuture: 'f', whenOld: () => 'old' };
-  const base = { packageId: '11111111-1111-4111-8111-111111111111', amount: '1,000.00', reason: 'gave_address' };
+  const base = { packageId: '11111111-1111-4111-8111-111111111111', amount: '1,000.00', reason: 'gave_address', places: [{ kind: 'club' }] };
   it('the window types no address for it, and the send is accepted', () => {
     const ok = parseOfferInput({ ...base, sponsorId: '22222222-2222-4222-8222-222222222222', email: null }, '2027-03-09', errors);
     assert.ok(ok.ok && ok.value.send && ok.value.email === null);

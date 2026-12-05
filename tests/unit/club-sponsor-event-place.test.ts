@@ -5,7 +5,7 @@ import { resolvePlace, placeForPress } from '../../lib/club-sponsorship-offer-ag
 import { pageLabel } from '../../lib/club-sponsor-report.ts';
 import { SPONSOR_LINK_WORDS } from '../../lib/sponsor-link-words.ts';
 import { parseSponsorNote, SPONSOR_COUNT_SURFACES, surfaceHasTarget } from '../../lib/club-sponsor-counting.ts';
-import { endsOnAfterPick, eventIdOfKey, placeOptions } from '../../components/admin/kit/club/sponsorships/places.ts';
+import { endsOnAfterPick, endsOnAfterPlacePick, eventIdOfKey, placeOptions } from '../../components/admin/kit/club/sponsorships/places.ts';
 import { readCode, readSource } from './_source-code.ts';
 
 /**
@@ -66,9 +66,21 @@ describe('the event is a place', () => {
     assert.equal(eventIdOfKey('division:d1'), null);
   });
   it('a deal on an event picks among the live events only (server-only, so read as source)', () => {
-    const actions = readCode('lib/club-sponsorship-deal-actions.ts');
-    assert.match(actions, /kind === 'event' \? targets\.events : targets\.tournaments/);
-    assert.match(actions, /list\.find\(x => x\.id === id && x\.live\)/, 'an ended or cancelled event is not offered');
+    // Each of a deal's places (several since mig 599): a NEW place must be live; one the deal already holds may stay.
+    const actions = readCode('lib/club-sponsorship-deals.ts');
+    assert.match(actions, /p\.kind === 'event' \? targets\.events : targets\.tournaments/);
+    assert.match(actions, /const kept = !!hit && held\.some\(h => h\.kind === p\.kind && h\.targetId === hit\.id\);/);
+    assert.match(actions, /if \(!hit \|\| \(!hit\.live && !kept\)\) return \{ ok: false, index \};/, 'an ended or cancelled event is not offered');
+  });
+  it('several places: an event fills Shows until only when EVERY place on the deal is an event (P3 A)', () => {
+    const t = { events: [...TARGETS.events] };
+    const both = [{ kind: 'event' as const, targetId: '' }, { kind: 'event' as const, targetId: '' }];
+    assert.equal(endsOnAfterPlacePick(t, both, 0, E1, ''), '2028-06-09', 'every place an event: it fills in');
+    assert.equal(endsOnAfterPlacePick(t, [{ kind: 'event', targetId: '' }], 0, E1, ''), '2028-06-09', 'one event place: as before');
+    const mixed = [{ kind: 'club' as const, targetId: '' }, { kind: 'event' as const, targetId: '' }];
+    assert.equal(endsOnAfterPlacePick(t, mixed, 1, E1, ''), '', 'a home-page place never ends with a one-day event');
+    assert.equal(endsOnAfterPlacePick(t, mixed, 1, E1, '2028-08-31'), '2028-08-31', 'nor is the package’s day moved');
+    assert.equal(endsOnAfterPlacePick(t, [{ kind: 'event', targetId: E1 }, { kind: 'event', targetId: '' }], 1, E1, '2029-01-01'), '2029-01-01', 'a typed day stays');
   });
   it('Offer again waits when no event is live and never picks one for the club', () => {
     const none = resolvePlace({ placeKind: 'event', targetId: E2, targetName: 'Last year’s banquet' }, 'event', { ...TARGETS, events: [TARGETS.events[1]] });
@@ -119,8 +131,9 @@ describe('the club check (the tenant hole 5D closed)', () => {
     assert.match(readCode('app/api/admin/sponsorships/sponsors/[sponsorId]/route.ts'), /targetsBelong\(/);
   });
   it('a deal on an event is not read as gone', () => {
+    // Every place of the deal through targetsFound (the event branch above, scoped to the club) — Session B moved the link here.
     const view = readCode('lib/sponsor-deal-view.ts');
-    assert.match(view, /if \(kind === 'event'\) return \(await readEventNames\(orgId, \[targetId\]\)\)\.size > 0;/, 'the club\'s own events only');
+    assert.match(view, /const found = await targetsFound\(orgId, places\);/, 'the club\'s own events only');
     assert.doesNotMatch(readCode('lib/club-events-server.ts'), /eventExists/, 'no cross-club existence reader');
   });
   it('nothing outside the events module reads the events table (the Part 1 guard still holds)', () => {

@@ -6,7 +6,8 @@
  *   · AddDoor   — "+ Add …" under the list (a button; `as="label"` wraps a hidden file input, a permit's document).
  *   · FieldRow  — one field and its ✕ on one line, whatever is said under the field kept under it; the ✕'s column is kept
  *                 when the row has none (the last field of a list that can't be empty), so the field never changes width.
- * Never a row list with a side column. Users: the permit window (blocks, dates off), a sponsorship package's places.
+ * Never a row list with a side column. Users: the permit window (blocks, dates off), a sponsorship package's places, a
+ * sponsorship deal's places (Offer a deal, Change this deal).
  */
 import type { CSSProperties, ReactNode } from 'react';
 import { Plus, X, type LucideIcon } from 'lucide-react';
@@ -45,6 +46,10 @@ export function AddDoor({ children, onClick, icon: Icon = Plus, as, style, disab
     </button>
   );
 }
+
+/** The door's look, for a door that opens a menu rather than adding at once (a deal's "+ Add a place" asks which kind,
+ *  through `SublinedChoice variant="menu"`): the same olive words, the same Plus before them. */
+export const ADD_DOOR_CLASS = css.addDoor;
 
 export function FieldRows({ children, label }: { children: ReactNode; label?: string }) {
   return <div className={css.rows} role={label ? 'group' : undefined} aria-label={label}>{children}</div>;

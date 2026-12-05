@@ -8,7 +8,8 @@ import 'server-only';
  * never another deal, another business, or anything about the club's other sponsors.
  *
  *   · a link we did not sign, or for another club's address → notFound (no club, no deal named);
- *   · a replaced link, a withdrawn offer, or a place whose division/team/tournament has been removed → closed, which says
+ *   · a replaced link, a withdrawn offer, or an open offer with any place whose division, team, tournament or event has been
+ *     removed (`placesExist`, the club's own only) → closed, which says
  *     only "This offer was withdrawn. Contact {club}." with the club's contact (round 1 tab 4) — no business details;
  *   · an earlier year's open offer whose place has gone back → closed, "This offer has ended." (owner 2026-11-25);
  *   · offered / form received → the form; invoiced / paid → the thank-you view: the invoice, how to pay, its PDF, and once
@@ -21,10 +22,9 @@ import { getOrgPrivacyPolicyHref } from './privacy-policy';
 import { clubPublicContact } from './club-email-context';
 import { CLUB_FORM_BUCKET, signupFormView, sponsorshipFormId } from './club-form-server';
 import { dealLinkFormState, type DealLinkAnswer } from './club-form-deal';
-import { readPackage, readSettings } from './club-sponsorships-server';
-import { readEventNames } from './club-events-server';
+import { readPackage, readSettings, targetsFound } from './club-sponsorships-server';
 import { markDealOpened, newerLinkEmailed, readDeal } from './club-sponsorship-deals-server';
-import { dealBullets, linkTakesForm, linkTakesLogo, type DealInvoice } from './club-sponsorship-deals';
+import { dealBullets, linkTakesForm, linkTakesLogo, type DealInvoice, type DealPlace } from './club-sponsorship-deals';
 import { clubCanEmailInvoice, invoiceStanding, owingAgain, refundCounts, refundNoteCancelled, refundedAway, type OwingAgain } from './club-sponsor-invoice';
 import { sponsorCardFacts, unrecordedCardPayment } from './sponsor-card-server';
 import { cardLabel } from './online-payment-words';
@@ -32,7 +32,7 @@ import { tournamentToday } from './timezone';
 import { payLinkSecret, readSponsorDealToken } from './sponsor-deal-link';
 import { offerLapsedNow } from './club-sponsorship-offer-lapsed';
 import type { SignupFormView } from './club-form-signup';
-import type { SponsorPlaceKind } from './club-sponsorships';
+import { targetKey, type SponsorPlaceKind } from './club-sponsorships';
 import type { Organization } from './types';
 
 // ── The one door ───────────────────────────────────────────────────────────────────────────────────
@@ -150,16 +150,15 @@ const clubFace = async (org: Organization, contact: string | null): Promise<Spon
   privacyUrl: getOrgPrivacyPolicyHref(org),
 });
 
-/** Does the deal's division, team, tournament or event still exist? (A place that has gone is the drawn "withdrawn" line.) */
-export async function targetExists(orgId: string, kind: SponsorPlaceKind, targetId: string | null): Promise<boolean> {
-  if (kind === 'club') return true;
-  if (!targetId) return false;
-  // An event is the events module's to read (a guard names who may read club_events), and only the club's own count.
-  if (kind === 'event') return (await readEventNames(orgId, [targetId])).size > 0;
-  const table = kind === 'division' ? 'league_divisions' : kind === 'team' ? 'league_teams' : 'tournaments';
-  const { count, error } = await supabaseAdmin.from(table).select('id', { count: 'exact', head: true }).eq('id', targetId);
-  if (error) throw error;
-  return (count ?? 0) > 0;
+/**
+ * Does every one of the deal's places still exist, as THIS club's? (mig 599: a deal may hold several; P4 A: the link takes no
+ * answers while one has gone.) Asked through `targetsFound`, which reads each kind scoped to the club — before Session B a
+ * division, team or tournament was looked up by id alone, so another club's id would have counted as found.
+ */
+export async function placesExist(orgId: string, places: readonly Pick<DealPlace, 'kind' | 'targetId'>[]): Promise<boolean> {
+  if (places.every(p => p.kind === 'club')) return true;
+  const found = await targetsFound(orgId, places);
+  return places.every(p => p.kind === 'club' || (!!p.targetId && found.has(targetKey(p.kind, p.targetId))));
 }
 
 export async function buildSponsorPageView(orgSlug: string, token: string, opts: { markOpened?: boolean } = {}): Promise<SponsorPageView> {
@@ -179,7 +178,7 @@ export async function buildSponsorPageView(orgSlug: string, token: string, opts:
   // A deal refunded away (Part 3b) still shows its invoice and refund to the business that paid it, with no way to pay.
   if (!deal || (deal.state === 'withdrawn' && !refundedAway(deal))) return { state: 'closed', club };
   const open = linkTakesForm(deal);
-  if (open && !(await targetExists(org.id, deal.placeKind, deal.targetId))) return { state: 'closed', club };
+  if (open && !(await placesExist(org.id, deal.places))) return { state: 'closed', club };
   // Money already taken by card and not yet recorded keeps the page open: it says the payment was received, whatever the year.
   if (await offerLapsedNow(org.id, deal) && !(await unrecordedCardPayment(org.id, deal.id).catch(() => null))) return { state: 'closed', club, ended: true };
 

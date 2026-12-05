@@ -5,9 +5,9 @@ import { readPackages, readPlaceTargets, readSettings } from '@/lib/club-sponsor
 import {
   createBareSponsor, createDeal, readDeals, readOfferBars, readSponsorContacts, readStandingPaidOn, rememberSponsorEmail,
 } from '@/lib/club-sponsorship-deals-server';
-import { actorOf, dealLinkUrl, findTarget, offerContactOf, OFFER_ERRORS } from '@/lib/club-sponsorship-deal-actions';
+import { actorOf, dealLinkUrl, offerContactOf, OFFER_ERRORS } from '@/lib/club-sponsorship-deal-actions';
 import { offerNewDeal, offerSendCheck, paidReasonRefusal } from '@/lib/club-sponsorship-offer-send';
-import { bandOf, dealHolds, emailBarFor, holdingDeals, parseOfferInput, takenOf, type ClubDeal, type DealState } from '@/lib/club-sponsorship-deals';
+import { bandOf, dealHolds, emailBarFor, findPlaces, holdingDeals, parseOfferInput, takenOf, type ClubDeal, type DealState } from '@/lib/club-sponsorship-deals';
 import { packageFull } from '@/lib/club-sponsorships';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
@@ -23,8 +23,10 @@ import { tournamentToday } from '@/lib/timezone';
  *   GET  — one fiscal year's deals (a deal belongs to the year it was offered in, its income lands in that year's books),
  *          the Year pill's years, the money band (before GST/HST), and what the Offer window needs: the packages with what
  *          has taken them (ask 7: Full counts paid, invoiced and offered deals that hold a place today, Part 4a ruling 1A), each business with why it
- *          can't be emailed (ask 13), the places with who holds them (ask 6: warns, never blocks).
- *   POST — Offer a deal. A full or archived package is refused (no business opens a link for a place that has gone); a send
+ *          can't be emailed (ask 13), the places with who holds them (ask 6: warns, never blocks; one hold per place a deal
+ *          holds, mig 599).
+ *   POST — Offer a deal: `places` [{ kind, targetId }], the package's to start with, changed for this business as the club
+ *          likes (P2 A; one price and one How many slot whatever the count, rulings 1–2). A full or archived package is refused (no business opens a link for a place that has gone); a send
  *          waits for the mailing address and refuses a stopped or family-opted-out address (409, its code). The email goes
  *          out before the CASL record is written; an email that fails removes the deal (nothing was offered). Every check and
  *          the make → email → record steps are the shared step's (lib/club-sponsorship-offer-send.ts, Part 4a). "They paid us"
@@ -130,8 +132,9 @@ export const POST = withObservability(async (req: Request) => {
   if (!pkg) return refused(W.offer.errPkg);
   if (pkg.archivedAt) return refused(W.offer.errArchived, 409, 'archived');
   if (packageFull(pkg, takenOf(holdingDeals(all, today, fiscalYearOf(today, fiscal)), pkg.id))) return refused(W.offer.fullReason, 409, 'full');
-  const target = findTarget(targets, pkg.placeKind, v.targetId);
-  if (!target) return NextResponse.json({ error: W.offer.errTarget, field: 'target' }, { status: 400 });
+  // Every place the club's own and live (another club's id is never found); a list changed from the package's is allowed (P2 A).
+  const placed = findPlaces(targets, v.places);
+  if (!placed.ok) return NextResponse.json({ error: W.offer.errTarget, field: `place.${placed.index}` }, { status: 400 });
 
   const existing = v.sponsorId ? contacts.find(c => c.id === v.sponsorId) ?? null : null;
   if (v.sponsorId && !existing) return refused(SPONSORSHIPS_WORDS.say.notFound, 404, 'not_found');
@@ -158,8 +161,8 @@ export const POST = withObservability(async (req: Request) => {
   if (existing && v.email && !existing.email) await rememberSponsorEmail(org.id, existing.id, v.email);
 
   const newDeal = {
-    sponsorId, pkg: { id: pkg.id, name: pkg.name, items: pkg.items, logoOnSite: pkg.logoOnSite, placeKind: pkg.placeKind },
-    targetId: target.id, targetName: target.name, endsOn: v.endsOn, amount: v.amount,
+    sponsorId, pkg: { id: pkg.id, name: pkg.name, items: pkg.items, logoOnSite: pkg.logoOnSite },
+    places: placed.places, endsOn: v.endsOn, amount: v.amount,
     chargeTax: settings.registered && v.chargeTax, offeredOn: today, offeredTo: to,
   };
 

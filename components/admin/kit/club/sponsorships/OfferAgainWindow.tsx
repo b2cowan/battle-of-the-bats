@@ -23,7 +23,8 @@ import LoadingState from '@/components/shared/LoadingState';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-sponsorships-words';
-import { AGAIN_MAX_ROWS, placeForPress, type AgainGroup, type AgainRow } from '@/lib/club-sponsorship-offer-again';
+import { AGAIN_MAX_ROWS, placesForPress, type AgainGroup, type AgainRow } from '@/lib/club-sponsorship-offer-again';
+import { placesSaid } from '@/lib/club-sponsorships';
 import { send, sponsorshipsApi } from './api';
 import { placeSubLine, takenWords, useAgain, type AgainRead } from './deals-api';
 import css from './Sponsorships.module.css';
@@ -31,6 +32,18 @@ import css from './Sponsorships.module.css';
 const A = D.again;
 /** How many rows each group shows before "Show" (the drawing: 4 · all · 4 at a desk; 2 · 1 · 1 on a phone). */
 const SHOWN: Record<'desk' | 'phone', Record<AgainGroup, number>> = { desk: { ready: 4, waiting: 3, blocked: 4 }, phone: { ready: 2, waiting: 1, blocked: 1 } };
+
+/**
+ * The places a row names on its grey line: those matched to this year's (drawing tab 6, marker e4; an asked one is said by its
+ * own picker). One place reads as it shipped ("U11, Spring 2028", "Your home page"); several by P6's short form ("Your home
+ * page and U11 division", "3 places").
+ */
+function matchedPlaces(r: AgainRow): string | null {
+  const ok = r.places.flatMap(p => (p.place.status === 'ok' ? [{ kind: p.kind, place: p.place }] : []));
+  if (!ok.length) return null;
+  if (r.places.length === 1) return ok[0].kind === 'club' ? D.list.theClub : ok[0].place.label;
+  return placesSaid(ok.map(({ kind, place }) => (kind === 'club' ? D.list.theClub : kind === 'division' ? `${place.targetName} division` : place.targetName ?? '')));
+}
 
 export default function OfferAgainWindow({ slug, onDone, onClose }: {
   slug: string;
@@ -55,7 +68,9 @@ function AgainForm({ slug, read, isPhone, onDone, onClose }: {
   onDone: (result: { tone: 'good' | 'bad'; text: string }) => void; onClose: () => void;
 }) {
   const [ticked, setTicked] = useState<Record<string, boolean>>(() => Object.fromEntries(read.rows.map(r => [r.dealId, r.ticked])));
-  const [picks, setPicks] = useState<Record<string, string>>({});
+  /** A row's picks, one per place (deal id → place index → the picked id): only a place the row asks for is ever picked. */
+  const [picks, setPicks] = useState<Record<string, Record<number, string>>>({});
+  const picksOf = (r: AgainRow) => r.places.map((_, i) => picks[r.dealId]?.[i] ?? null);
   const [ends, setEnds] = useState<Record<string, string>>({});
   const [opened, setOpened] = useState<ReadonlySet<AgainGroup>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -66,7 +81,7 @@ function AgainForm({ slug, read, isPhone, onDone, onClose }: {
   const groups = useMemo(() => (['ready', 'waiting', 'blocked'] as const).map(g => ({ g, rows: read.rows.filter(r => r.group === g) })), [read.rows]);
   const lastDayOf = (r: AgainRow) => ends[r.dealId] ?? r.endsOn ?? '';
   const pastDay = (r: AgainRow) => !!r.lastDayPassed && !!lastDayOf(r) && lastDayOf(r) < read.today;
-  const canGo = (r: AgainRow) => r.group === 'ready' && placeForPress(r.place, picks[r.dealId] ?? null) != null && !pastDay(r);
+  const canGo = (r: AgainRow) => r.group === 'ready' && placesForPress(r.places, picksOf(r)) != null && !pastDay(r);
   const chosen = read.rows.filter(r => ticked[r.dealId] && canGo(r));
   const n = chosen.length;
 
@@ -75,7 +90,7 @@ function AgainForm({ slug, read, isPhone, onDone, onClose }: {
     setBusy(true);
     setFailure(null);
     // An empty last day is the club clearing the field; a row that never asked sends none.
-    let rows = chosen.map(row => ({ dealId: row.dealId, targetId: picks[row.dealId] ?? null, ...(row.lastDayPassed ? { endsOn: lastDayOf(row) } : {}) }));
+    let rows = chosen.map(row => ({ dealId: row.dealId, targetIds: picksOf(row), ...(row.lastDayPassed ? { endsOn: lastDayOf(row) } : {}) }));
     let sent = 0;
     let answered = false;
     const failed: { name: string; why: string }[] = [];
@@ -100,15 +115,15 @@ function AgainForm({ slug, read, isPhone, onDone, onClose }: {
   }
 
   function hint(r: AgainRow): string {
-    const place = r.place.status === 'ok' ? (r.placeKind === 'club' ? D.list.theClub : r.place.label) : null;
-    return [r.packageName, place, money(r.price), r.lastPrice != null ? A.lastPrice(r.lastPrice) : null, r.lastTeam ? A.lastTeam(r.lastTeam) : null,
+    return [r.packageName, matchedPlaces(r), money(r.price), r.lastPrice != null ? A.lastPrice(r.lastPrice) : null, r.lastTeam ? A.lastTeam(r.lastTeam) : null,
       r.group !== 'ready' ? r.why : null].filter(Boolean).join(' · ');
   }
 
   function rowView(r: AgainRow) {
     const id = `again-${r.dealId}`;
     const off = r.group !== 'ready';
-    const pick = !off && r.place.status === 'pick' ? r.place : null;
+    // The places it asks for, in place (asks 3, 5, 6): one picker each, "Last year: …" beside it (drawing tab 6, marker e4).
+    const asks = off ? [] : r.places.flatMap((p, i) => (p.place.status === 'pick' ? [{ i, kind: p.kind, pick: p.place }] : []));
     return (
       <div key={r.dealId} className={`${css.againRow}${off ? ` ${css.againRowOff}` : ''}`}>
         <input id={id} type="checkbox" checked={!!ticked[r.dealId] && canGo(r)} disabled={busy || !canGo(r)}
@@ -118,18 +133,18 @@ function AgainForm({ slug, read, isPhone, onDone, onClose }: {
             <strong>{r.businessName}</strong>
             <small>{hint(r)}</small>
           </label>
-          {pick && (
-            <div className={css.againAsk}>
+          {asks.map(({ i, kind, pick }) => (
+            <div key={i} className={css.againAsk}>
               {/* On a phone the picker says what it is by what it shows; the date field below keeps its name. */}
               <span className={`${css.againAskLabel} ${css.deskOnly}`}>{A.showsOn}</span>
-              <SublinedChoice id={`${id}-place`} label={A.showsOn} variant="toolbar"
+              <SublinedChoice id={i === 0 ? `${id}-place` : `${id}-place-${i}`} label={A.showsOn} variant="toolbar"
                 triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
-                placeholder={pick.prompt} value={picks[r.dealId] ?? pick.chosen}
-                onChange={v => { setPicks(p => ({ ...p, [r.dealId]: v })); setTicked(t => ({ ...t, [r.dealId]: true })); }}
-                options={pick.choices.map(c => ({ value: c.id, name: c.label, sub: placeSubLine(c.dates, takenWords(read.holds, r.placeKind, c.id)), group: c.group ?? undefined }))} />
+                placeholder={pick.prompt} value={picks[r.dealId]?.[i] ?? pick.chosen}
+                onChange={v => { setPicks(p => ({ ...p, [r.dealId]: { ...p[r.dealId], [i]: v } })); setTicked(t => ({ ...t, [r.dealId]: true })); }}
+                options={pick.choices.map(c => ({ value: c.id, name: c.label, sub: placeSubLine(c.dates, takenWords(read.holds, kind, c.id)), group: c.group ?? undefined }))} />
               {pick.lastYear && <span className={ck.hint}>{pick.lastYear}</span>}
             </div>
-          )}
+          ))}
           {!off && r.lastDayPassed && (
             <div className={css.againAsk}>
               <label className={css.againAskLabel} htmlFor={`${id}-until`}>{A.showsUntil}</label>

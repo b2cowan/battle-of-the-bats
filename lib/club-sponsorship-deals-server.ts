@@ -393,9 +393,9 @@ export async function addOfferStop(orgId: string, email: string, by: { userId: s
 
 export interface NewDeal {
   sponsorId: string;
-  pkg: { id: string; name: string; items: PackageItem[]; logoOnSite: boolean; placeKind: SponsorPlaceKind };
-  targetId: string | null;
-  targetName: string | null;
+  pkg: { id: string; name: string; items: PackageItem[]; logoOnSite: boolean };
+  /** Where it shows, in order, each checked as the club's own (`findPlaces`): the package's, or changed for this business (P2 A). */
+  places: DealPlace[];
   endsOn: string | null;
   amount: number;
   chargeTax: boolean;
@@ -403,14 +403,18 @@ export interface NewDeal {
   offeredTo: string | null;
 }
 
+/** The places argument mig 600's two functions take. */
+const placesArg = (places: readonly DealPlace[]) => places.map(p => ({ kind: p.kind, targetId: p.targetId, targetName: p.targetName }));
+
+/** A new deal and its places, in ONE transaction (mig 600 `club_sponsor_deal_offer`): a deal never lands with half its places. */
 export async function createDeal(orgId: string, by: { userId: string; name: string }, d: NewDeal): Promise<string> {
-  const { data, error } = await supabaseAdmin.from('club_sponsor_deals').insert({
-    org_id: orgId, sponsor_id: d.sponsorId, package_id: d.pkg.id, package_name: d.pkg.name, package_items: d.pkg.items,
-    logo_on_site: d.pkg.logoOnSite, place_kind: d.pkg.placeKind, target_id: d.targetId, target_name: d.targetName, ends_on: d.endsOn,
-    amount: d.amount, charge_tax: d.chargeTax, offered_on: d.offeredOn, offered_by: by.userId, offered_by_name: by.name, offered_to: d.offeredTo,
-  }).select('id').single();
+  const { data, error } = await supabaseAdmin.rpc('club_sponsor_deal_offer', {
+    p_org: orgId, p_sponsor: d.sponsorId, p_package: d.pkg.id, p_package_name: d.pkg.name, p_package_items: d.pkg.items,
+    p_logo_on_site: d.pkg.logoOnSite, p_places: placesArg(d.places), p_ends_on: d.endsOn, p_amount: d.amount, p_charge_tax: d.chargeTax,
+    p_offered_on: d.offeredOn, p_offered_by: by.userId, p_offered_by_name: by.name, p_offered_to: d.offeredTo,
+  });
   if (error) throw error;
-  return (data as { id: string }).id;
+  return data as string;
 }
 
 /** A new business from the Offer window: a name and an email (ask: "They fill in the rest"). */
@@ -496,11 +500,15 @@ export async function markDealOpened(dealId: string): Promise<void> {
 
 // ── Changing a deal ────────────────────────────────────────────────────────────────────────────────
 
-/** Where it shows and its last day — on the deal, at any state but withdrawn (ask 1: "A deal's place changes on the deal"). */
-export async function changeDealPlace(orgId: string, dealId: string, p: { targetId: string | null; targetName: string | null; endsOn: string | null }): Promise<void> {
-  const { error } = await supabaseAdmin.from('club_sponsor_deals')
-    .update({ target_id: p.targetId, target_name: p.targetName, ends_on: p.endsOn, updated_at: new Date().toISOString() })
-    .eq('org_id', orgId).eq('id', dealId).neq('state', 'withdrawn');
+/**
+ * Where it shows and its last day — on the deal, at any state but withdrawn (ask 1: "A deal's place changes on the deal";
+ * P2 A: places added or taken off for this business). One transaction (mig 600 `club_sponsor_deal_places_set`); the
+ * money is never touched, so the money guard has nothing to say. Then the public site follows (`syncDealPlace`).
+ */
+export async function changeDealPlace(orgId: string, dealId: string, p: { places: readonly DealPlace[]; endsOn: string | null }): Promise<void> {
+  const { error } = await supabaseAdmin.rpc('club_sponsor_deal_places_set', {
+    p_org: orgId, p_deal: dealId, p_places: placesArg(p.places), p_ends_on: p.endsOn,
+  });
   if (error) throw error;
   await syncDealPlace(orgId, dealId);
 }

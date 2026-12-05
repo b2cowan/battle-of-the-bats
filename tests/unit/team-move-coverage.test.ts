@@ -183,6 +183,7 @@ const STAYS: Record<string, string> = {
   club_refund_source_words: 'the club\'s own refund words per source (mig 580): tournaments, house league, sponsorships, club events; a Coaches Portal takes none of them',
   club_sponsor_deals: 'a deal the club offered a business, its invoice and its link (Board Ready Stage 6 mig 526)',
   club_sponsor_deal_items: 'a club deal’s delivery checklist ticks (Board Ready Stage 6 mig 526)',
+  club_sponsor_deal_places: 'where a club deal shows, one row per place (Sponsorship deals on several places, mig 599); the club’s deal, never a team’s',
   club_sponsor_offers: 'the club’s CASL record of every offer it emailed, insert-only (Board Ready Stage 6 mig 526)',
   club_sponsor_offer_stops: 'addresses that asked the club to stop sponsorship offers, insert-only (Board Ready Stage 6 mig 526)',
   club_sponsor_invoice_counters: 'the club’s sponsorship invoice numbers, never reused (Board Ready Stage 6 mig 526)',

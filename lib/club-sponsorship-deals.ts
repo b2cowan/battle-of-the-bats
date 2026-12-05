@@ -20,7 +20,9 @@ import { formatInvoiceNumber } from './coach-sponsor-invoice';
 import { isUuid } from './utils';
 import { checkEmail, checkLink } from './site-field-checks';
 import { isCalendarDate, addCalendarDays, addCalendarMonths } from './timezone';
-import { parsePrice, targetKey, type PackageItem, type PackageTaken, type SponsorPlaceKind } from './club-sponsorships';
+import {
+  PACKAGE_PLACES_MAX, parsePrice, SPONSOR_PLACE_KINDS, targetKey, type PackageItem, type PackageTaken, type PlaceTargets, type SponsorPlaceKind,
+} from './club-sponsorships';
 import { SPONSOR_LINK_WORDS } from './sponsor-link-words';
 
 export type DealState = 'offered' | 'form_received' | 'invoiced' | 'paid' | 'withdrawn';
@@ -77,6 +79,23 @@ export interface DealInvoice {
 /** One deal as the club side reads it. */
 /** One place on a deal (mig 599): a kind, which one (null only for the club), and its name as picked. */
 export interface DealPlace { kind: SponsorPlaceKind; targetId: string | null; targetName: string | null }
+
+/** A place as the Offer window, Change this deal and Offer again send it: a kind and which one (null only for the club). */
+export interface PlacePick { kind: SponsorPlaceKind; targetId: string | null }
+
+/** A deal holds at most as many places as a package can name (P1 A; mig 599's position runs 0–9). */
+export const DEAL_PLACES_MAX = PACKAGE_PLACES_MAX;
+
+/** The same place twice (two fields on one division) is said once, the first kept: the database holds a place once per deal. */
+export function uniquePlaces<T extends PlacePick>(places: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return places.filter(p => {
+    const k = p.kind === 'club' ? 'club' : targetKey(p.kind, p.targetId ?? '');
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
 
 export interface ClubDeal {
   id: string;
@@ -255,11 +274,16 @@ export function takenOf(deals: readonly Pick<ClubDeal, 'state' | 'packageId'>[],
   return t;
 }
 
-/** What a screen needs to say "Taken: …" about each place. Hand it `holdingDeals(…)`, never every deal (ruling 1A). */
-export const dealHolds = (deals: readonly ClubDeal[]) =>
-  deals.map(d => ({ id: d.id, state: d.state, placeKind: d.placeKind, targetId: d.targetId, businessName: d.businessName }));
+/**
+ * What a screen needs to say "Taken: …" about each place: one hold per place a deal holds (mig 599), so a three-place deal
+ * warns on each of its three. Full is not this: `takenOf` counts deals, one slot each (ruling 2). Hand it `holdingDeals(…)`,
+ * never every deal (ruling 1A).
+ */
+export const dealHolds = (deals: readonly Pick<ClubDeal, 'id' | 'state' | 'places' | 'businessName'>[]) =>
+  deals.flatMap(d => d.places.map(p => ({ id: d.id, state: d.state, placeKind: p.kind, targetId: p.targetId, businessName: d.businessName })));
 
-/** Who holds a place (the Offer window's "Taken: Kowalski Plumbing, invoiced" — it warns, never blocks, ask 6). */
+/** Who holds a place (the Offer window's "Taken: Kowalski Plumbing, invoiced" — it warns, never blocks, ask 6). Hand it
+ *  `dealHolds(…)`: one entry per place, so a place held second on a deal is found as surely as one held first. */
 export function holdersOf(
   deals: readonly Pick<ClubDeal, 'state' | 'placeKind' | 'targetId' | 'businessName' | 'id'>[],
   kind: SponsorPlaceKind, targetId: string | null, exceptDealId?: string,
@@ -357,7 +381,8 @@ export interface OfferInput {
   newName: string | null;
   email: string | null;
   packageId: string;
-  targetId: string | null;
+  /** Where it shows, in order (P2 A): the package's places to start with, any added or taken off for this business. */
+  places: PlacePick[];
   amount: number;
   endsOn: string | null;
   chargeTax: boolean;
@@ -386,6 +411,47 @@ export function parseReasonInput(b: Record<string, unknown>, today: string, erro
   return { ok: true, value: { reason, reasonOn: on } };
 }
 
+/**
+ * A deal's places as sent: [{ kind, targetId }], 1–10, in order. A kind other than the club needs which one; the same place
+ * twice is kept once. Whether each is the club's own and live is the route's question (`findPlaces`), asked of its own read.
+ * An error names the field: `place.{i}` for one place, `places` for the list.
+ */
+export function parsePlacesInput(raw: unknown, errTarget: string): Ok<PlacePick[]> {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > DEAL_PLACES_MAX) return { ok: false, error: errTarget, field: 'places' };
+  const out: PlacePick[] = [];
+  for (const [i, r] of raw.entries()) {
+    const o = (r ?? {}) as Record<string, unknown>;
+    const kind = SPONSOR_PLACE_KINDS.find(k => k === o.kind);
+    const targetId = isUuid(o.targetId) ? o.targetId : null;
+    if (!kind || (kind !== 'club' && !targetId)) return { ok: false, error: errTarget, field: `place.${i}` };
+    out.push({ kind, targetId: kind === 'club' ? null : targetId });
+  }
+  return { ok: true, value: uniquePlaces(out) };
+}
+
+/**
+ * Each place a deal picked, checked against `targets` — the club's OWN divisions, teams, tournaments and events
+ * (`readPlaceTargets` reads only this club's, so another club's id is never found). A new place must be live; a place the
+ * deal already holds (`held`) may stay where it is when its season or tournament has finished since. A place whose target
+ * has gone (deleted) is never kept (P4 A: the club takes it off or picks another). Answers the places with their names as
+ * picked now, or the index of the first that isn't one of the club's.
+ */
+export function findPlaces(
+  targets: PlaceTargets, picks: readonly PlacePick[], held: readonly DealPlace[] = [],
+): { ok: true; places: DealPlace[] } | { ok: false; index: number } {
+  const places: DealPlace[] = [];
+  for (const [index, p] of picks.entries()) {
+    if (p.kind === 'club') { if (p.targetId) return { ok: false, index }; places.push({ kind: 'club', targetId: null, targetName: null }); continue; }
+    const list: readonly { id: string; name: string; live: boolean }[] = p.kind === 'division' ? targets.divisions : p.kind === 'team' ? targets.teams
+      : p.kind === 'event' ? targets.events : targets.tournaments;
+    const hit = p.targetId ? list.find(x => x.id === p.targetId) : undefined;
+    const kept = !!hit && held.some(h => h.kind === p.kind && h.targetId === hit.id);
+    if (!hit || (!hit.live && !kept)) return { ok: false, index };
+    places.push({ kind: p.kind, targetId: hit.id, targetName: hit.name });
+  }
+  return { ok: true, places };
+}
+
 /** The Offer window's fields as typed. Errors name the field; the words are the caller's (`errors` below). */
 export function parseOfferInput(b: Record<string, unknown>, today: string, errors: ReasonErrors & {
   business: string; newName: string; email: string; pkg: string; target: string; amount: string; lastDay: string; note: string;
@@ -406,7 +472,8 @@ export function parseOfferInput(b: Record<string, unknown>, today: string, error
   if (send && !email && !sponsorId) return { ok: false, error: errors.email, field: 'email' };
   const packageId = isUuid(b.packageId) ? b.packageId : null;
   if (!packageId) return { ok: false, error: errors.pkg, field: 'package' };
-  const targetId = isUuid(b.targetId) ? b.targetId : null;
+  const places = parsePlacesInput(b.places, errors.target);
+  if (!places.ok) return places;
   const amount = parsePrice(b.amount);
   if (amount == null) return { ok: false, error: errors.amount, field: 'amount' };
   const endsOn = typeof b.endsOn === 'string' && b.endsOn.trim() ? b.endsOn.trim() : null;
@@ -415,7 +482,7 @@ export function parseOfferInput(b: Record<string, unknown>, today: string, error
   if (why && !why.ok) return why;
   const note = typeof b.note === 'string' && b.note.trim() ? b.note.trim() : null;
   if (note && note.length > OFFER_NOTE_MAX) return { ok: false, error: errors.note, field: 'note' };
-  return { ok: true, value: { sponsorId, newName, email, packageId, targetId, amount, endsOn, chargeTax: b.chargeTax === true, reason: why?.ok ? why.value.reason : null, reasonOn: why?.ok ? why.value.reasonOn : null, note, send } };
+  return { ok: true, value: { sponsorId, newName, email, packageId, places: places.value, amount, endsOn, chargeTax: b.chargeTax === true, reason: why?.ok ? why.value.reason : null, reasonOn: why?.ok ? why.value.reasonOn : null, note, send } };
 }
 
 // ── What the business sends from its link ───────────────────────────────────────────────────────────

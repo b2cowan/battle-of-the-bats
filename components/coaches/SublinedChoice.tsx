@@ -41,7 +41,7 @@
  * a NEW group value opens a fresh header (so "Retired" appears once, above its run, never repeated
  * per-option the way a native `<option>` had to say "(retired)" on every single row).
  */
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { claimEscape } from './escapeOwnership';
@@ -86,6 +86,8 @@ export default function SublinedChoice<T extends string>({
   showClosedSub = false,
   triggerClassName,
   listWidth = 400,
+  leading,
+  caret = true,
 }: {
   /**
    * ⚠⚠ THE ACCESSIBLE NAME ONLY — THIS RENDERS NO VISIBLE TEXT. Every caller draws its own
@@ -120,6 +122,12 @@ export default function SublinedChoice<T extends string>({
   triggerClassName?: string;
   /** `variant="menu"` only: the list's width in px before the viewport caps it. */
   listWidth?: number;
+  /**
+   * `variant="menu"` only, with `caret={false}`: a menu whose trigger is a list's "+ Add …" door (FieldRows' `AddDoor` look,
+   * a deal's "+ Add a place", 2026-12-04) draws its icon before the word and no caret — a door, not a field.
+   */
+  leading?: ReactNode;
+  caret?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [rect, setRect] = useState<{ top?: number; bottom?: number; left: number; width: number; maxHeight?: number } | null>(null);
@@ -210,11 +218,12 @@ export default function SublinedChoice<T extends string>({
           setOpen(o => !o);
         }}
       >
+        {leading}
         <span>
           {chosen ? chosen.name : placeholder}
           {chosen && showClosedSub && (chosen.closedSub ?? chosen.sub) && <span className={styles.convChoiceClosedSub}> · {chosen.closedSub ?? chosen.sub}</span>}
         </span>
-        <ChevronDown size={15} className={variant === 'field' ? styles.convWhatCaret : styles.convChoiceToolbarCaret} aria-hidden />
+        {caret && <ChevronDown size={15} className={variant === 'field' ? styles.convWhatCaret : styles.convChoiceToolbarCaret} aria-hidden />}
       </button>
       {open && rect && (
         <div

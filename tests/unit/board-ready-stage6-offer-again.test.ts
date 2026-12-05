@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { emailBarFor, stopsFollowingBusiness, type ClubDeal } from '../../lib/club-sponsorship-deals.ts';
 import {
-  AGAIN_MAX_ROWS, againCallout, againRows, canOfferAgainOne, lastDayFor, nameWithoutYear, placeForPress, resolvePlace, type AgainInput,
+  AGAIN_MAX_ROWS, againCallout, againPlacesOf, againRows, canOfferAgainOne, lastDayFor, nameWithoutYear, placeForPress, placesForPress,
+  resolvePlace, type AgainInput,
 } from '../../lib/club-sponsorship-offer-again.ts';
 import { DEAL_WORDS as W } from '../../lib/club-sponsorship-deal-words.ts';
 import type { PlaceTargets, SponsorshipPackage } from '../../lib/club-sponsorships.ts';
@@ -169,7 +170,9 @@ describe('the reason each email rests on (ruling 8A; /legal must-fix 1)', () => 
     assert.match(post, /readAgainInput\(org, today\)/);
     assert.match(post, /againRows\(input\)/);
     assert.match(post, /reason: 'paid_recently', reasonOn: row\.paidOn/);
-    assert.match(post, /placeForPress\(row\.place, a\.targetId\)/, 'a place is one of the row’s own choices, never one the browser names');
+    // A row may show on several places (mig 599): EACH is one of the row's own choices, never one the browser names.
+    assert.match(post, /placesForPress\(row\.places, a\.targetIds\)/, 'a place is one of the row’s own choices, never one the browser names');
+    assert.match(post, /if \(!row\.email \|\| !row\.paidOn \|\| !places\) \{ fail\(A\.failChanged\); continue; \}/);
     assert.match(code, /list\.length > AGAIN_MAX_ROWS/);
     assert.equal(AGAIN_MAX_ROWS, 100);
     assert.match(read('components/admin/kit/club/sponsorships/OfferAgainWindow.tsx'), /rows\.slice\(0, AGAIN_MAX_ROWS\)/);
@@ -264,8 +267,13 @@ describe('places (rulings 3A, 5A, 6A) and the last day (4A)', () => {
     if (t.status === 'pick') assert.deepEqual(t.choices.map(c => c.dates), ['Jun 12–14, 2028', ''], 'none without a start date');
     const dir = 'components/admin/kit/club/sponsorships/';
     assert.match(read(`${dir}OfferAgainWindow.tsx`), /sub: placeSubLine\(c\.dates, takenWords\(/);
-    assert.match(read(`${dir}OfferDealWindow.tsx`), /dates: tournamentDates\(x\)[\s\S]*sub: placeSubLine\(p\.dates, taken\(p\.id\)\)/);
-    assert.match(read(`${dir}DealScreen.tsx`), /sub: tournamentDates\(x\), live: x\.live[\s\S]*sub: placeSubLine\(x\.sub, /);
+    // Offer a deal and Change this deal share one place picker since several places (DealPlaceFields.tsx), each look as shipped.
+    const fields = read(`${dir}DealPlaceFields.tsx`);
+    assert.match(fields, /kind === 'tournament'\) return t\.tournaments\.map\(x => \(\{ id: x\.id, label: x\.name, sub: tournamentDates\(x\)/);
+    assert.match(fields, /if \(look === 'offer'\) \{[\s\S]*?sub: placeSubLine\(x\.sub, takenWords\(holds, kind, x\.id\)\)/);
+    assert.match(fields, /return mark\(\{ value: x\.id, name: x\.label, sub: placeSubLine\(x\.sub, h \? D\.offer\.taken\(h\.name, ''\) : ''\) \}\)/);
+    assert.match(read(`${dir}OfferDealWindow.tsx`), /<PlaceSingle id="offer-target" look="offer"/);
+    assert.match(read(`${dir}DealScreen.tsx`), /<PlaceSingle id="deal-target" look="edit"/);
   });
   it('a team waits until the new season has teams, then asks, last year’s division’s teams first, never pre-picked', () => {
     const sharks = deal({ placeKind: 'team', targetId: 'team-sharks-27', targetName: 'U9 Sharks' });
@@ -289,6 +297,43 @@ describe('places (rulings 3A, 5A, 6A) and the last day (4A)', () => {
     assert.deepEqual(lastDayFor('2028-08-31', TODAY), { endsOn: '2028-08-31', passed: null });
     assert.deepEqual(lastDayFor('2027-08-31', TODAY), { endsOn: '2028-08-31', passed: '2027-08-31' });
     assert.deepEqual(lastDayFor(null, TODAY), { endsOn: null, passed: null });
+  });
+  it('a one-place row is one place, the package’s, as before several places', () => {
+    const [r] = againRows(input());
+    assert.equal(r.places.length, 1);
+    assert.equal(r.places[0].kind, 'division');
+    assert.deepEqual(r.places[0].place, { status: 'ok', targetId: 'div-u9-28', targetName: 'U9', label: 'U9, Spring 2028' });
+    assert.deepEqual(placesForPress(r.places), [{ kind: 'division', targetId: 'div-u9-28', targetName: 'U9' }]);
+    // A package whose kind changed since offers its new kind; last year's place stays what "Last year: …" names.
+    const p = againPlacesOf(deal(), pkg({ placeKind: 'tournament' }), TARGETS);
+    assert.deepEqual(p.map(x => [x.kind, x.place.status, x.last?.targetName]), [['tournament', 'pick', 'U9']]);
+  });
+  it('last year’s several-place deal comes back with all its places, each matched; only the unmatched one asks', () => {
+    const gold = deal({ id: 'gold', packageId: 'p-gold', places: [
+      { kind: 'club', targetId: null, targetName: null }, { kind: 'division', targetId: 'div-u9-27', targetName: 'U9' },
+      { kind: 'tournament', targetId: 't-27', targetName: 'Spring Classic 2027' },
+    ] });
+    const goldPkg = pkg({ id: 'p-gold', name: 'Gold', price: 2500, places: ['club', 'division', 'tournament'], placeKind: 'club' });
+    const [r] = againRows(input({ deals: [gold], packages: [goldPkg] }));
+    assert.deepEqual(r.places.map(x => [x.kind, x.place.status]), [['club', 'ok'], ['division', 'ok'], ['tournament', 'pick']]);
+    assert.equal(r.group, 'ready');
+    assert.equal(r.ticked, true, 'the tournament is pre-picked on its one name match');
+    assert.equal(r.lastTeam, null, 'a several-place row says last year under its pickers');
+    assert.deepEqual(placesForPress(r.places), [
+      { kind: 'club', targetId: null, targetName: null }, { kind: 'division', targetId: 'div-u9-28', targetName: 'U9' },
+      { kind: 'tournament', targetId: 't-28', targetName: 'Spring Classic 2028' },
+    ]);
+    assert.deepEqual(placesForPress(r.places, [null, null, 't-fall'])?.[2], { kind: 'tournament', targetId: 't-fall', targetName: 'Fall Frenzy' });
+    assert.equal(placesForPress(r.places, [null, null, 'not-a-choice']), null, 'never a place the browser names');
+    // One place it can't match makes the row wait, with that place's reason.
+    const gone = againRows(input({ deals: [gold], packages: [goldPkg], targets: { ...TARGETS, tournaments: [TARGETS.tournaments[0]] } }))[0];
+    assert.equal(gone.group, 'waiting');
+    assert.equal(gone.why, W.again.waitTournament);
+    // A renewal names the same place among any of its places.
+    const renewed = deal({ id: 'n', packageId: 'p-gold', offeredOn: '2028-01-05', endsOn: '2028-08-31', state: 'offered', places: [
+      { kind: 'club', targetId: null, targetName: null }, { kind: 'division', targetId: 'div-u9-28', targetName: 'U9' },
+    ] });
+    assert.deepEqual(againRows(input({ deals: [gold, renewed], packages: [goldPkg] })), []);
   });
   it('an archived package can’t be emailed (7A)', () => {
     const r = againRows(input({ packages: [pkg({ archivedAt: '2027-12-01T00:00:00Z', name: 'Program ad' })] }))[0];

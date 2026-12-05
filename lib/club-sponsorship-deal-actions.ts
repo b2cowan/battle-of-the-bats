@@ -13,7 +13,7 @@ import { payLinkSecret, sponsorDealUrl } from './sponsor-deal-link';
 import type { ClubDeal } from './club-sponsorship-deals';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import type { AuthContextWithRole } from './api-auth';
-import { placesSaid, type PlaceTargets, type SponsorPlaceKind, type SponsorshipSettings } from './club-sponsorships';
+import { placesSaid, type SponsorshipSettings } from './club-sponsorships';
 
 const O = DEAL_WORDS.offer;
 
@@ -52,15 +52,6 @@ export async function actorOf(ctx: AuthContextWithRole): Promise<{ userId: strin
 
 /** The origin every emailed link carries (the unsubscribe links' own). */
 export const appOrigin = canonicalAppOrigin;
-
-/** The place a deal picked, checked against this club's own live divisions, teams and tournaments of the package's kind. */
-export function findTarget(targets: PlaceTargets, kind: SponsorPlaceKind, id: string | null): { id: string | null; name: string | null } | null {
-  if (kind === 'club') return id ? null : { id: null, name: null };
-  if (!id) return null;
-  const list = kind === 'division' ? targets.divisions : kind === 'team' ? targets.teams : kind === 'event' ? targets.events : targets.tournaments;
-  const hit = list.find(x => x.id === id && x.live);
-  return hit ? { id: hit.id, name: hit.name } : null;
-}
 
 /** The deal's link at its current version, or null when this environment has no link secret. */
 export const dealLinkUrl = (orgSlug: string, dealId: string, version: number): string | null =>

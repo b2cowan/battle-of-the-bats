@@ -29,6 +29,38 @@ export function endsOnAfterPick(t: Pick<PlaceTargets, 'events'>, fromId: string 
   return eventDay(toId);
 }
 
+/**
+ * A deal's place as its window holds it (Sponsorship deals on several places, Session B): its kind, which one ('' until
+ * picked), and, from a deal already made, the name as picked (a deleted one still reads by it) or Offer again's "Last year: …".
+ */
+export interface PlaceRow { kind: SponsorPlaceKind; targetId: string; name?: string | null; lastYear?: string | null }
+
+/** A package's places as a new deal starts with them (P2 A): its kinds, in order, nothing picked. */
+export const rowsOfPackage = (kinds: readonly SponsorPlaceKind[]): PlaceRow[] => kinds.map(kind => ({ kind, targetId: '' }));
+
+/** What the routes are sent: each place's kind and which one (null for the club). */
+export const placesBody = (rows: readonly PlaceRow[]) => rows.map(r => ({ kind: r.kind, targetId: r.kind === 'club' ? null : r.targetId || null }));
+
+/** Has the club changed the package's places for this business (P2 A)? The kinds compared, order aside. */
+export function placesChanged(rows: readonly PlaceRow[], kinds: readonly SponsorPlaceKind[]): boolean {
+  const sorted = (ks: readonly string[]) => [...ks].sort().join(',');
+  return sorted(rows.map(r => r.kind)) !== sorted(kinds);
+}
+
+/** The first place still to be picked (the window's "Pick where it shows." goes under it), or -1. */
+export const firstUnpicked = (rows: readonly PlaceRow[]): number => rows.findIndex(r => r.kind !== 'club' && !r.targetId);
+
+/**
+ * P3 A: Shows until after place `index` is picked. An event fills in its own last day only when EVERY place on the deal is
+ * an event (a home-page place never ends with a one-day event); otherwise the day stays as it is. The rest is
+ * `endsOnAfterPick`'s: a day the club typed, or a package's own day, is never overwritten.
+ */
+export function endsOnAfterPlacePick(t: Pick<PlaceTargets, 'events'>, rows: readonly PlaceRow[], index: number, toId: string, current: string): string {
+  const allEvents = rows.every(r => r.kind === 'event');
+  if (!allEvents) return current;
+  return endsOnAfterPick(t, rows[index]?.targetId || null, toId, current);
+}
+
 /** The event id of a place key, or null when the place is not an event. */
 export const eventIdOfKey = (key: string): string | null => {
   const p = placeFromKey(key);

@@ -6,6 +6,10 @@
  * rests on (owner 3A), /legal's fixed rule sentence, and the club's optional note.
  *   · A full package is listed but can't be picked, with its reason (ask 7). A taken place can still be picked: it warns,
  *     never blocks (ask 6).
+ *   · Where it shows (Sponsorship deals on several places, P2 A; drawing tab 3): the package's places to start with; the club
+ *     adds or takes one off for this business, the amount never moving by itself (DealPlaceFields.tsx). A one-place package
+ *     keeps the shipped Package | Shows on pair plus "+ Add a place"; several put Shows on under Package as a list. Picking a
+ *     package starts the list again. One price and one How many slot whatever the count (rulings 1–2).
  *   · Send waits for the club's mailing address ("Add your mailing address in Setup first", the button absent) and is absent
  *     for a business that can't be emailed (its reason said once in the foot).
  *   · "Make the link only" (owner call (c), approved 1A 2026-11-23): the outline button between Cancel and Send. It makes the
@@ -15,7 +19,7 @@
  *   · On a phone the foot holds only Make the link only and Send (owner 2A): Cancel is the head's ←, which asks first when
  *     anything is typed. The computer keeps all three.
  */
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
@@ -26,11 +30,12 @@ import SublinedChoice from '@/components/coaches/SublinedChoice';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { useOrg } from '@/lib/org-context';
 import { barSentence, DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
-import { eventDates, parsePrice, tournamentDates } from '@/lib/club-sponsorships';
+import { parsePrice, type SponsorPlaceKind } from '@/lib/club-sponsorships';
 import { gstHstRateOn } from '@/lib/gst-hst-rates';
 import { send, sponsorshipsApi } from './api';
-import { endsOnAfterPick } from './places';
-import { placeSubLine, takenWords, useDeals, type DealsRead, type OfferPrefill } from './deals-api';
+import { endsOnAfterPlacePick, firstUnpicked, placesBody, placesChanged, rowsOfPackage, type PlaceRow } from './places';
+import { AddPlaceMenu, PlaceList, PlaceSingle } from './DealPlaceFields';
+import { useDeals, type DealsRead, type OfferPrefill } from './deals-api';
 import LoadingState from '@/components/shared/LoadingState';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import BusinessPicker, { type PickedBusiness } from './BusinessPicker';
@@ -93,7 +98,10 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
   const [business, setBusiness] = useState<PickedBusiness>(prefill ? { kind: 'existing', id: prefill.sponsorId } : null);
   const [email, setEmail] = useState('');
   const [packageId, setPackageId] = useState(prefill?.packageId ?? firstPkg?.id ?? '');
-  const [targetId, setTargetId] = useState(prefill?.targetId ?? '');
+  // Where it shows (P2 A): the package's places to start with (Offer again's, matched to this year's, with "Last year: …").
+  const [rows, setRows] = useState<PlaceRow[]>(() => prefill
+    ? prefill.places.map(p => ({ kind: p.kind, targetId: p.targetId ?? '', lastYear: p.lastYear }))
+    : rowsOfPackage(firstPkg?.places ?? []));
   const [amount, setAmount] = useState(prefill ? prefill.amount.toFixed(2) : firstPkg ? firstPkg.price.toFixed(2) : '');
   const [endsOn, setEndsOn] = useState(prefill ? prefill.endsOn ?? '' : firstPkg?.showsUntil ?? '');
   const [chargeTax, setChargeTax] = useState(prefill?.chargeTax ?? false);
@@ -110,28 +118,27 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
   const fromOld = !!prefill && business?.kind === 'existing' && business.id === prefill.sponsorId;
   const rate = sponsor?.province ? gstHstRateOn(sponsor.province, read.today) : null;
 
-  // Where it shows: the package's kind; a team picks among teams, grouped by division (round 1 tab 3, screen B).
-  const kind = pkg?.placeKind ?? 'club';
-  const places = useMemo(() => {
-    const t = read.targets;
-    if (kind === 'division') return t.divisions.filter(x => x.live).map(x => ({ id: x.id, label: `${x.name} division`, dates: '', group: x.seasonName }));
-    if (kind === 'team') return t.teams.filter(x => x.live).map(x => ({ id: x.id, label: x.name, dates: '', group: x.divisionName }));
-    if (kind === 'tournament') return t.tournaments.filter(x => x.live).map(x => ({ id: x.id, label: x.name, dates: tournamentDates(x), group: '' }));
-    if (kind === 'event') return t.events.filter(x => x.live).map(x => ({ id: x.id, label: x.name, dates: eventDates(x), group: '' }));
-    return [];
-  }, [read.targets, kind]);
-  const taken = (id: string) => takenWords(read.holds, kind, id);
-  const takenOthers = places.filter(p => p.id !== targetId && taken(p.id)).map(p => p.label.replace(/ division$/, ''));
-  const groups = [...new Set(places.map(p => p.group))];
-  // Group headings only where they say something: several seasons or divisions, or a team's division.
-  const grouped = groups.length > 1 || (kind === 'team' && !!groups[0]);
+  // Where it shows (drawing tab 3): a one-place package keeps the shipped Package | Shows on pair; several places (the
+  // package's, or added for this business) put Shows on under Package as a list. A team picks among teams, grouped by division.
+  const stacked = rows.length > 1 || (pkg?.places.length ?? 1) > 1;
+  const changedLine = pkg && placesChanged(rows, pkg.places) ? D.offer.changedFor(pkg.name, pkg.places) : null;
+  const placeError = error?.field?.startsWith('place.') ? { at: Number(error.field.slice(6)), text: error.text } : null;
 
   function pickPackage(id: string) {
     const p = read.packages.find(x => x.id === id);
     setPackageId(id);
-    setTargetId('');
+    // A new package starts the list again from its places (and its amount and last day, as before).
+    setRows(rowsOfPackage(p?.places ?? []));
     if (p) { setAmount(p.price.toFixed(2)); setEndsOn(p.showsUntil ?? ''); }
   }
+  function pickPlace(i: number, id: string) {
+    // P3 A: an event's last day fills Shows until only when every place on the deal is an event.
+    setEndsOn(endsOnAfterPlacePick(read.targets, rows, i, id, endsOn));
+    setRows(rs => rs.map((r, j) => (j === i ? { ...r, targetId: id } : r)));
+    if (error?.field === `place.${i}`) setError(null);
+  }
+  const removePlace = (i: number) => { setRows(rs => rs.filter((_, j) => j !== i)); if (placeError) setError(null); };
+  const addPlace = (kind: SponsorPlaceKind) => setRows(rs => [...rs, { kind, targetId: '' }]);
 
   // A full package can't be picked, but an old deal's window can open on one: neither button until another is picked.
   const full = !!pkg?.full;
@@ -145,7 +152,8 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
     setError(null);
     if (!business) { setError({ text: D.offer.errBusiness, field: 'business' }); return; }
     if (!pkg) { setError({ text: D.offer.errPkg, field: 'package' }); return; }
-    if (kind !== 'club' && !targetId) { setError({ text: D.offer.errTarget, field: 'target' }); return; }
+    const unpicked = firstUnpicked(rows);
+    if (unpicked >= 0) { setError({ text: D.offer.errTarget, field: `place.${unpicked}` }); return; }
     if (parsePrice(amount) == null) { setError({ text: D.offer.errAmount, field: 'amount' }); return; }
     if (emailIt) {
       const problem = reasonProblem(why, read.today);
@@ -158,7 +166,7 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
     const copying = emailIt ? null : copyWhenReady(new Promise<string | null>(res => { linkArrived = res; }));
     const r = await send<{ id: string; link?: string; unconfirmed?: boolean }>(sponsorshipsApi(slug, '/deals'), 'POST', {
       sponsorId: business.kind === 'existing' ? business.id : null, newName: business.kind === 'new' ? business.name : null,
-      email: needsEmail && email.trim() ? email : null, packageId, targetId: kind === 'club' ? null : targetId, amount, endsOn: endsOn || null,
+      email: needsEmail && email.trim() ? email : null, packageId, places: placesBody(rows), amount, endsOn: endsOn || null,
       chargeTax, ...(emailIt ? reasonBody(why) : {}), send: emailIt,
     });
     linkArrived(r.ok ? r.data.link ?? null : null);
@@ -176,6 +184,20 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
 
   const fieldError = (field: string) => (error?.field === field ? <p className={css.error} role="alert">{error.text}</p> : null);
   const required = <span className={ck.required} aria-hidden>*</span>;
+  const packageField = (
+    <div className={ck.field}>
+      <label className={ck.label} htmlFor="offer-package">{D.offer.pkg} {required}</label>
+      <SublinedChoice id="offer-package" label={D.offer.pkg} variant="toolbar"
+        triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
+        placeholder={D.offer.pkg} value={packageId || null} onChange={pickPackage}
+        options={read.packages.map(p => {
+          const left = p.howMany != null ? p.howMany - (p.taken.paid + p.taken.invoiced + p.taken.offered) : null;
+          return { value: p.id, name: p.name, sub: p.full ? 'Full' : left != null ? D.offer.left(Math.max(0, left)) : '', disabled: p.full };
+        })} />
+      {read.packages.some(p => p.full) && <p className={ck.hint}>{D.offer.fullReason}</p>}
+      {fieldError('package')}
+    </div>
+  );
 
   return (
     <KitDialog kind="form" size="medium" onClose={onClose} busy={!!busy}
@@ -217,42 +239,24 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
             {fieldError('email')}
           </div>
         )}
-        <div className={css.twoCol}>
-          <div className={ck.field}>
-            <label className={ck.label} htmlFor="offer-package">{D.offer.pkg} {required}</label>
-            <SublinedChoice id="offer-package" label={D.offer.pkg} variant="toolbar"
-              triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
-              placeholder={D.offer.pkg} value={packageId || null} onChange={pickPackage}
-              options={read.packages.map(p => {
-                const left = p.howMany != null ? p.howMany - (p.taken.paid + p.taken.invoiced + p.taken.offered) : null;
-                return { value: p.id, name: p.name, sub: p.full ? 'Full' : left != null ? D.offer.left(Math.max(0, left)) : '', disabled: p.full };
-              })} />
-            {read.packages.some(p => p.full) && <p className={ck.hint}>{D.offer.fullReason}</p>}
-            {fieldError('package')}
-          </div>
-          {kind !== 'club' ? (
-            <div className={ck.field}>
-              <label className={ck.label} htmlFor="offer-target">{D.offer.showsOn} {required}</label>
-              <SublinedChoice id="offer-target" label={D.offer.showsOn} variant="toolbar"
-                triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
-                placeholder={D.offer.showsOn} value={targetId || null}
-                onChange={id => { setEndsOn(endsOnAfterPick(read.targets, kind === 'event' ? targetId || null : null, kind === 'event' ? id : null, endsOn)); setTargetId(id); }}
-                options={places.map(p => ({ value: p.id, name: p.label, sub: placeSubLine(p.dates, taken(p.id)), group: grouped ? p.group : undefined }))} />
-              {targetId && taken(targetId) && <p className={ck.hint}>{taken(targetId)}. {D.offer.takenRule}</p>}
-              {fromOld && prefill?.lastYearPlace && <p className={ck.hint}>{D.again.lastYearPlace(prefill.lastYearPlace)}</p>}
-              {!targetId && takenOthers.length > 0 && kind === 'division' && (
-                <p className={`${ck.hint} ${css.deskOnly}`}>{D.offer.takenHint(takenOthers.length > 1 ? `${takenOthers.slice(0, -1).join(', ')} and ${takenOthers.at(-1)}` : takenOthers[0])}</p>
-              )}
-              {fieldError('target')}
+        {stacked ? (
+          <>
+            {packageField}
+            <PlaceList idPrefix="offer" look="offer" rows={rows} targets={read.targets} holds={read.holds} disabled={!!busy}
+              errorAt={placeError?.at ?? null} error={placeError?.text ?? null} changedLine={changedLine} showLastYear={fromOld}
+              onPick={pickPlace} onRemove={removePlace} onAdd={addPlace} />
+          </>
+        ) : (
+          <>
+            {/* One place: the shipped pair, then the one quiet door under it (drawing tab 3, marker 1). No package yet: the club. */}
+            <div className={css.twoCol}>
+              {packageField}
+              <PlaceSingle id="offer-target" look="offer" rows={rows.length ? rows : [{ kind: 'club', targetId: '' }]} targets={read.targets}
+                holds={read.holds} disabled={!!busy} error={placeError?.text ?? null} showLastYear={fromOld} onPick={pickPlace} />
             </div>
-          ) : (
-            <div className={ck.field}>
-              <span className={ck.label}>{D.offer.showsOn}</span>
-              <p className={css.placeFixed}>{D.list.theClub}</p>
-              <p className={ck.hint}>{D.offer.showsOnClubHint}</p>
-            </div>
-          )}
-        </div>
+            {pkg && <AddPlaceMenu id="offer-add-place" rows={rows} disabled={!!busy} onAdd={addPlace} />}
+          </>
+        )}
         <div className={css.twoCol}>
           <div className={ck.field}>
             <label className={ck.label} htmlFor="offer-amount">{D.offer.amount} {required}</label>
@@ -285,7 +289,7 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
               today={read.today} error={error} paidHint={fromOld ? D.again.theirLastPayment(prefill!.paidOn) : undefined} />
           </>
         )}
-        {error && (!error.field || !['business', 'email', 'package', 'target', 'amount', 'reason', 'reasonOn', 'note'].includes(error.field)) && <p className={css.error} role="alert">{error.text}</p>}
+        {error && (!error.field || (!placeError && !['business', 'email', 'package', 'amount', 'reason', 'reasonOn', 'note'].includes(error.field))) && <p className={css.error} role="alert">{error.text}</p>}
       </div>
     </KitDialog>
   );

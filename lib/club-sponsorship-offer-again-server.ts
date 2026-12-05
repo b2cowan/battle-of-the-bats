@@ -12,7 +12,7 @@ import { loadFiscalSetting } from './club-fiscal-year-server';
 import { againYears, canOfferAgainOne, isOldPaidDeal, notReplaced, offeredIn, placeForPress, type OfferPrefill } from './club-sponsorship-offer-again';
 import { fiscalYearOf, type FiscalSetting } from './club-fiscal-year';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
-import type { ClubDeal } from './club-sponsorship-deals';
+import type { ClubDeal, DealPlace } from './club-sponsorship-deals';
 import type { PlaceTargets } from './club-sponsorships';
 
 type Org = { id: string; name: string };
@@ -49,11 +49,15 @@ export async function offerAgainFill(org: Org, deal: ClubDeal, page: {
     registered: page.registered, ...years,
   }, dealYear);
   if (!row || !row.paidOn) return null;
-  const oldDivision = deal.placeKind === 'division' ? page.targets.divisions.find(x => x.id === deal.targetId) : null;
-  const lastYearPlace = deal.placeKind === 'club' ? null
-    : oldDivision ? DEAL_WORDS.again.teamGroup(oldDivision.name, oldDivision.seasonName) : deal.targetName;
+  // "Last year: …" under each place (drawing tab 6): last year's place it carries over from, a division with its season.
+  const lastYearOf = (last: DealPlace | null): string | null => {
+    if (!last || last.kind === 'club') return null;
+    const oldDivision = last.kind === 'division' ? page.targets.divisions.find(x => x.id === last.targetId) : null;
+    return oldDivision ? DEAL_WORDS.again.teamGroup(oldDivision.name, oldDivision.seasonName) : last.targetName;
+  };
   return {
-    sponsorId: row.sponsorId, packageId: row.packageId, targetId: placeForPress(row.place, null)?.targetId ?? null,
-    amount: row.price, endsOn: row.endsOn, chargeTax: row.chargeTax, paidOn: row.paidOn, lastYearPlace,
+    sponsorId: row.sponsorId, packageId: row.packageId,
+    places: row.places.map(p => ({ kind: p.kind, targetId: placeForPress(p.place, null)?.targetId ?? null, lastYear: lastYearOf(p.last) })),
+    amount: row.price, endsOn: row.endsOn, chargeTax: row.chargeTax, paidOn: row.paidOn,
   };
 }
