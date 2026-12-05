@@ -51,6 +51,8 @@ type Kind = Exclude<SponsorPlaceKind, 'club'>;
 
 /** Is one of the deal's places deleted since? The deal read's `gone`: the same answer the business's link pauses on. */
 const isGone = (r: Pick<DealRead, 'gone'>, p: DealPlace): boolean => p.kind !== 'club' && r.gone.includes(targetKey(p.kind, p.targetId ?? ''));
+/** Is a gone place an event that still exists but is shown to club staff only (owner 2026-12-05)? */
+const isStaffOnly = (r: Pick<DealRead, 'staffOnly'>, p: DealPlace): boolean => p.kind === 'event' && r.staffOnly.includes(targetKey(p.kind, p.targetId ?? ''));
 
 /** The callout (round 1 tab 5's table, ask 4): the state, then what the club does next. */
 function callout(r: DealRead): { title?: string; text: string; tone: 'olive' | 'warn'; finish?: DealRefund; change?: true } {
@@ -84,9 +86,11 @@ function callout(r: DealRead): { title?: string; text: string; tone: 'olive' | '
     const U = D.deal.pausedUntil;
     // The last place has no ✕: one place picks another, and a deal whose every place has gone changes them.
     const until = d.places.length === 1 ? U.pick(d.places[0].kind as Kind) : gone.length === d.places.length ? U.change : many ? U.takeThem : U.takeIt;
+    const staff = gone.filter(p => isStaffOnly(r, p)).length;
+    const why = staff === 0 ? 'deleted' : staff === gone.length ? 'staffOnly' : 'both';
     return {
-      title: D.deal.pausedTitle(placesSaid(gone.map(p => placeLabel(p))), many),
-      text: D.deal.pausedText(d.businessName, until), tone: 'warn', change: true,
+      title: D.deal.pausedTitle(placesSaid(gone.map(p => placeLabel(p))), many, why),
+      text: D.deal.pausedText(d.businessName, until, staff > 0), tone: 'warn', change: true,
     };
   }
   if (d.band === 'delivered') return { text: D.callout.delivered, tone: 'olive' };
@@ -298,7 +302,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
             {/* Every place, a line each with its own caption (drawing tab 4 marker 1); a deleted one says what to do, while the deal can still change. */}
             <dd>{d.places.map((p, i) => {
               const sub = changeable && isGone(data, p)
-                ? D.deal.placeGone(p.kind as Kind, d.places.length > 1)
+                ? D.deal.placeGone(p.kind as Kind, d.places.length > 1, isStaffOnly(data, p))
                 : D.deal.showsOnSub[p.kind](d.endsOn);
               const said = <>{placeLabel(p)}<span className={css.factSub}>{sub}</span></>;
               return d.places.length === 1 ? <Fragment key={i}>{said}</Fragment> : <span key={i} className={css.factLine}>{said}</span>;
@@ -607,6 +611,7 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
   const taxBlocked = revising && !d.chargeTax && !read.business?.address;
   const t = read.targets;
   const gone = useMemo(() => new Set(read.gone), [read.gone]);
+  const staffOnly = useMemo(() => new Set(read.staffOnly), [read.staffOnly]);
   const pickPlace = (i: number, id: string) => {
     setEndsOn(endsOnAfterPlacePick(t, rows, i, id, endsOn));
     setRows(rs => rs.map((r, j) => (j === i ? { ...r, targetId: id, name: null } : r)));
@@ -623,10 +628,10 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
       const empty = firstUnpicked(rows);
       if (empty >= 0) { setPlaceError({ at: empty, text: D.offer.errTarget }); return; }
       const at = rows.findIndex(r => placeGone(gone, r));
-      if (at >= 0) { setPlaceError({ at, text: D.deal.placeGone(rows[at].kind as Kind) }); return; }
+      if (at >= 0) { setPlaceError({ at, text: D.deal.placeGone(rows[at].kind as Kind, true, placeGone(staffOnly, rows[at])) }); return; }
     } else if (placeGone(gone, rows[0])) {
       // One place, deleted since (a paused link's deal; owner 2026-12-04): said under the field, before the server refuses it.
-      setPlaceError({ at: 0, text: D.deal.placeGone(rows[0].kind as Kind, false) }); return;
+      setPlaceError({ at: 0, text: D.deal.placeGone(rows[0].kind as Kind, false, placeGone(staffOnly, rows[0])) }); return;
     }
     const body: Record<string, unknown> = { endsOn: endsOn || null, places: placesBody(rows) };
     if (open) { body.amount = amount; body.chargeTax = chargeTax; }
@@ -639,13 +644,13 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
       footer={<><DialogCancel /><button type="button" className="btn btn-lime" disabled={busy} onClick={() => void save()}>{W.pkg.done}</button></>}>
       <div className={css.form}>
         {rows.length > 1 ? (
-          <PlaceList idPrefix="deal" look="edit" rows={rows} targets={t} holds={read.holds} gone={gone} disabled={busy}
+          <PlaceList idPrefix="deal" look="edit" rows={rows} targets={t} holds={read.holds} gone={gone} staffOnly={staffOnly} disabled={busy}
             errorAt={placeError?.at ?? null} error={placeError?.text ?? null} changedLine={null}
             onPick={pickPlace} onRemove={removePlace} onAdd={addPlace} />
         ) : (
           <>
             {/* One place: the shipped field, then the one quiet door under it. */}
-            <PlaceSingle id="deal-target" look="edit" rows={rows} targets={t} holds={read.holds} gone={gone} disabled={busy} error={placeError?.text ?? null} onPick={pickPlace} />
+            <PlaceSingle id="deal-target" look="edit" rows={rows} targets={t} holds={read.holds} gone={gone} staffOnly={staffOnly} disabled={busy} error={placeError?.text ?? null} onPick={pickPlace} />
             <AddPlaceMenu id="deal-add-place" rows={rows} disabled={busy} onAdd={addPlace} />
           </>
         )}

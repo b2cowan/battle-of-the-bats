@@ -83,6 +83,8 @@ export interface DealRead {
   targets: PlaceTargets;
   /** The deal's places deleted since, as "kind:<id>" (`targetKey`): the answer the business's link pauses on. */
   gone: string[];
+  /** The part of `gone` that still exists but is shown to club staff only (owner 2026-12-05): worded as that, not as deleted. */
+  staffOnly: string[];
   holds: DealHold[];
   /** Offer again on this old deal (12A), or null when it isn't offered: not paid, this year's, held this year, or can't be emailed. */
   offerAgain: OfferPrefill | null;

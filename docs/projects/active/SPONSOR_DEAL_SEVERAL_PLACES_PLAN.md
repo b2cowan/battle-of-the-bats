@@ -205,3 +205,17 @@ case next to its one-place case; a one-place deal must read exactly as today.
   **Open for the owner** (on the walk's calls card): the issued-invoice freeze; a staff-only event on a deal is not "deleted"
   (the link stays open) yet Change this deal refuses to save with it; Session B's five calls. Out of scope, recorded: the Deals
   phone caption still joins four items.
+- 2026-12-05 — **Walk §626 PASSED 50 of 50; seven calls answered, all the recommended answer.** Calls 3–7 (Session B's five) stand as built.
+  **Two rulings still to build:** (1) an issued invoice keeps the places it was issued with when the deal's places change later
+  (`/accounting`; `CLUB_SPONSOR_INVOICE_REVIEW.md` addendum 2026-12-04); (2) a staff-only event on a deal is treated like a deleted
+  one — the business's link pauses and the deal page's callout names it. Neither is built; build-now or in-the-project is the owner's call.
+- 2026-12-05 — **Both rulings built (owner: "go ahead and build those 2 rulings").** (1) **Mig 603** (dev 2026-12-05): `club_sponsor_deals.invoice_places`,
+  copied by `club_sponsor_deal_places_set` the first time an invoiced deal's places change (no backfill, no issuing function touched);
+  the invoice PDF and receipt read it first (`deal.invoicedPlaces ?? deal.places`); the link, offer email, deal page and lists stay on
+  the deal's places. **Call made out loud:** a revised invoice is a new paper, so `reviseDealInvoice` clears the kept places and the
+  revised copy lists the places as they are then (`CLUB_SPONSOR_INVOICE_REVIEW.md` addendum "Answered and built 2026-12-05"). (2) A deal's
+  place check (`dealPlacesFound`) now also needs an event shown to everyone, so a staff-only event pauses the link like a deleted one; the
+  deal read gained `staffOnly` (the gone places that still exist) so the callout reads "is shown to club staff only", "Change this deal"
+  hints "Shown to club staff only. Show it to everyone, or take it off this deal.", and the link's pause lifts when the event is shown
+  to everyone again. The club-wide sponsor save check (`targetsBelong`) is unchanged. Production: mig 603 after 599 and 600, before the promote.
+  Tests: two new blocks in `sponsor-deal-several-places.test.ts`. Help: two notes on "A deal on several places". No re-walk (owner, 2026-12-05).

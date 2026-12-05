@@ -20,7 +20,7 @@ import { newSponsorLogoFileName, sponsorLogoObjectPath } from './sponsor-logo';
 import { CLUB_FORM_BUCKET } from './club-form-server';
 import { getFamilySuppressionList } from './family-email';
 import { fetchAll, fetchAllIn } from './supabase-paging';
-import { removeLogoFile, targetsFound } from './club-sponsorships-server';
+import { dealPlacesFound, removeLogoFile } from './club-sponsorships-server';
 import {
   dealPlaceUp, dealPlacesToSync, invoiceNumber, LOGO_ITEM,
   type ClubDeal, type DealPlace, type DealState, type OfferReason, stopsFollowingBusiness,
@@ -40,6 +40,7 @@ type DealRow = {
   invoice_year: number | null; invoice_seq: number | null; invoiced_on: string | null; due_on: string | null; tax_kind: 'GST' | 'HST' | null;
   tax_rate: number | string | null; tax_amount: number | string | null; total: number | string | null; withdrawn_at: string | null;
   revised_on: string | null; invoice_emailed_at: string | null; paid_on: string | null;
+  invoice_places: { kind: SponsorPlaceKind; targetId: string | null; targetName: string | null }[] | null;
   card_fee: number | string | null; card_fee_tax: number | string | null;
   withdrawn_by_name: string | null; withdrawn_reason: string | null;
   club_sponsors: { name: string } | { name: string }[] | null;
@@ -49,7 +50,7 @@ const DEAL_COLUMNS = [
   'id', 'sponsor_id', 'package_id', 'package_name', 'package_items', 'logo_on_site', 'place_kind', 'target_id', 'target_name', 'ends_on',
   'amount', 'charge_tax', 'state', 'link_version', 'offered_on', 'offered_at', 'offered_by_name', 'offered_to', 'emailed_at', 'opened_at', 'link_unsent_at',
   'form_at', 'business_name', 'invoice_year', 'invoice_seq', 'invoiced_on', 'due_on', 'tax_kind', 'tax_rate', 'tax_amount', 'total',
-  'withdrawn_at', 'withdrawn_by_name', 'withdrawn_reason', 'revised_on', 'invoice_emailed_at', 'paid_on', 'card_fee', 'card_fee_tax', 'club_sponsors(name)',
+  'withdrawn_at', 'withdrawn_by_name', 'withdrawn_reason', 'revised_on', 'invoice_emailed_at', 'paid_on', 'invoice_places', 'card_fee', 'card_fee_tax', 'club_sponsors(name)',
   'club_sponsor_deal_places(position, place_kind, target_id, target_name)',
 ].join(', ');
 
@@ -63,6 +64,12 @@ function placesOf(r: DealRow): DealPlace[] {
     : [{ kind: r.place_kind, targetId: r.target_id, targetName: r.target_name }];
 }
 
+/** The places the invoice was issued with (mig 603), once the deal's places changed after it; null while they have not. */
+function invoicedPlacesOf(r: DealRow): DealPlace[] | null {
+  const list = Array.isArray(r.invoice_places) ? r.invoice_places : [];
+  return list.length ? list.map(p => ({ kind: p.kind, targetId: p.targetId ?? null, targetName: p.targetName ?? null })) : null;
+}
+
 function dealOf(r: DealRow, done: ClubDeal['done'], payments: readonly DealPayment[]): ClubDeal & { linkVersion: number } {
   const { paid, live } = invoiceStanding(num(r.total), payments);
   const last = live[live.length - 1];
@@ -70,7 +77,7 @@ function dealOf(r: DealRow, done: ClubDeal['done'], payments: readonly DealPayme
   return {
     id: r.id, sponsorId: r.sponsor_id, businessName: r.business_name ?? sponsor?.name ?? '', packageId: r.package_id,
     packageName: r.package_name, items: Array.isArray(r.package_items) ? r.package_items : [], logoOnSite: r.logo_on_site,
-    placeKind: r.place_kind, targetId: r.target_id, targetName: r.target_name, places: placesOf(r), endsOn: r.ends_on, amount: num(r.amount),
+    placeKind: r.place_kind, targetId: r.target_id, targetName: r.target_name, places: placesOf(r), invoicedPlaces: invoicedPlacesOf(r), endsOn: r.ends_on, amount: num(r.amount),
     chargeTax: r.charge_tax, state: r.state, offeredOn: r.offered_on, offeredAt: r.offered_at, offeredByName: r.offered_by_name,
     offeredTo: r.offered_to, emailedAt: r.emailed_at, openedAt: r.opened_at, linkUnsentAt: r.link_unsent_at, formAt: r.form_at,
     invoice: r.invoice_seq != null && r.invoice_year != null
@@ -581,6 +588,9 @@ export async function reviseDealInvoice(orgId: string, dealId: string, r: {
     p_tax_amount: r.tax, p_total: r.total, p_on: r.on,
   });
   if (error) return refusalOrThrow(error);
+  // A revised invoice is a new paper (owner 2026-12-05): it lists the deal's places as they are now, so the kept ones go.
+  const cleared = await supabaseAdmin.from('club_sponsor_deals').update({ invoice_places: null }).eq('org_id', orgId).eq('id', dealId).not('invoice_places', 'is', null);
+  if (cleared.error) throw cleared.error;
   return { ok: true };
 }
 
@@ -632,7 +642,7 @@ export async function syncDealPlace(orgId: string, dealId: string): Promise<void
   const up = dealPlaceUp(deal);
   const [{ data: existing, error }, found] = await Promise.all([
     supabaseAdmin.from('club_sponsor_places').select('id, kind, target_id').eq('org_id', orgId).eq('deal_id', dealId),
-    up ? targetsFound(orgId, deal.places) : Promise.resolve(new Set<string>()),
+    up ? dealPlacesFound(orgId, deal.places) : Promise.resolve(new Set<string>()),
   ]);
   if (error) throw error;
   const rows = (existing ?? []) as { id: string; kind: SponsorPlaceKind; target_id: string | null }[];

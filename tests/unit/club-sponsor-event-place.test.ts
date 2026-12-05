@@ -120,7 +120,8 @@ describe('the club check (the tenant hole 5D closed)', () => {
   const body = server.slice(server.indexOf('export async function targetsFound'), server.indexOf('export async function readPlaceTargets'));
   it('asks the events module, scoped to the club, and refuses a short count', () => {
     assert.match(body, /ids\('event'\)/);
-    assert.match(body, /readEventNames\(orgId, events\)\.then\(m => \[\.\.\.m\.keys\(\)\]\.map\(id => targetKey\('event', id\)\)\)/);
+    assert.match(body, /readEventNames\(orgId, events\)\.then\(m => \[\.\.\.m\.keys\(\)\]\)/);
+    assert.match(body, /\.then\(ids => ids\.map\(id => targetKey\('event', id\)\)\)/);
     assert.match(body, /return places\.every\(p => !p\.targetId \|\| found\.has\(targetKey\(p\.kind, p\.targetId\)\)\);/, 'a target not found refuses the save');
     const events = readCode('lib/club-events-server.ts');
     const names = events.slice(events.indexOf('export async function readEventNames'));
@@ -133,7 +134,7 @@ describe('the club check (the tenant hole 5D closed)', () => {
   it('a deal on an event is not read as gone', () => {
     // Every place of the deal through targetsFound (the event branch above, scoped to the club) — Session B moved the link here.
     const view = readCode('lib/sponsor-deal-view.ts');
-    assert.match(view, /const found = await targetsFound\(orgId, places\);/, 'the club\'s own events only');
+    assert.match(view, /const found = await dealPlacesFound\(orgId, places\);/, 'the club\'s own events only');
     assert.doesNotMatch(readCode('lib/club-events-server.ts'), /eventExists/, 'no cross-club existence reader');
   });
   it('nothing outside the events module reads the events table (the Part 1 guard still holds)', () => {

@@ -3,7 +3,7 @@ import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { withObservability } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { refused, requireSponsorships } from '@/lib/club-sponsorships-auth';
-import { readPlaceTargets, readSettings, targetsFound } from '@/lib/club-sponsorships-server';
+import { dealPlacesFound, readPlaceTargets, readSettings, targetsFound } from '@/lib/club-sponsorships-server';
 import {
   changeDealPlace, changeDealTerms, readDeal, readDealBusiness, readDealOffers, readDealProvince, readDeals, readOfferBars,
   reviseDealInvoice,
@@ -53,8 +53,12 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   const today = tournamentToday(new Date());
   const [business, offers, answers, bars, settings, targets, all, fiscal, found] = await Promise.all([
     readDealBusiness(org.id, dealId), readDealOffers(org.id, dealId), readDealAnswers(org.id, dealId), readOfferBars(org.id),
-    readSettings(org.id), readPlaceTargets(org.id), readDeals(org.id), loadFiscalSetting(org.id), targetsFound(org.id, deal.places),
+    readSettings(org.id), readPlaceTargets(org.id), readDeals(org.id), loadFiscalSetting(org.id), dealPlacesFound(org.id, deal.places),
   ]);
+  // The places gone, and which of them still exist but are shown to club staff only (owner 2026-12-05): the same answer the link
+  // pauses on, with the reason, so the deal page names it truthfully ("deleted" would be false for these).
+  const goneEvents = deal.places.filter(p => p.kind === 'event' && p.targetId && !found.has(targetKey('event', p.targetId)));
+  const existing = goneEvents.length ? await targetsFound(org.id, goneEvents) : new Set<string>();
   const address = deal.offeredTo ?? business?.email ?? null;
   const offerAgain = await offerAgainFill(org, deal, { today, fiscal, deals: all, targets, bars, registered: settings.registered });
   const { linkVersion, payments, refunds, ...shown } = deal;
@@ -88,6 +92,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     // The deal's places deleted since ("division:<id>"): the SAME answer the business's link pauses on (`placesExist`), so the
     // deal page's callout, its Shows on lines and Change this deal never disagree with the link (P4 A).
     gone: deal.places.filter(p => p.kind !== 'club' && !(p.targetId && found.has(targetKey(p.kind, p.targetId)))).map(p => targetKey(p.kind, p.targetId ?? '')),
+    staffOnly: goneEvents.filter(p => existing.has(targetKey('event', p.targetId!))).map(p => targetKey('event', p.targetId!)),
     // Change place's "Taken: …" counts what holds a place today (Part 4a ruling 1A), as the Offer window does.
     holds: dealHolds(holdingDeals(all, today, fiscalYearOf(today, fiscal)).filter(d => d.id !== deal.id)),
     offerAgain,

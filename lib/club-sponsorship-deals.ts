@@ -116,6 +116,11 @@ export interface ClubDeal {
    * stay for the readers not yet moved. A deal made before mig 599 is one place.
    */
   places: DealPlace[];
+  /**
+   * The places the invoice was issued with, once the deal's places have changed since (mig 603, owner 2026-12-05): the invoice
+   * PDF and the receipt list these, never the deal's current ones. null = they have not changed (or there is no invoice).
+   */
+  invoicedPlaces?: DealPlace[] | null;
   endsOn: string | null;
   amount: number;
   chargeTax: boolean;

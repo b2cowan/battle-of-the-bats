@@ -113,7 +113,7 @@ describe('the public-site sync is a set difference by place (mig 599)', () => {
     const src = stripComments(readSource('lib/club-sponsorship-deals-server.ts'));
     const sync = src.slice(src.indexOf('export async function syncDealPlace'), src.indexOf('async function publishDealLogo'));
     assert.doesNotMatch(sync, /maybeSingle\(\)/, 'a deal may hold several places: never a single-row read');
-    assert.match(sync, /targetsFound\(orgId, deal\.places\)/);
+    assert.match(sync, /dealPlacesFound\(orgId, deal\.places\)/);
     assert.match(sync, /dealPlacesToSync\(deal\.places, up, found, rows\)/);
     assert.equal(sync.match(/publishDealLogo\(/g)?.length, 1);
   });
@@ -293,7 +293,8 @@ describe('the link, the email and the invoice list every place (P5 A, drawing ta
     assert.match(view, /const placeName = dealHeadPlace\(deal\);/);
     assert.match(view, /const bullets = dealBullets\(deal\);/);
     const pdf = stripComments(readSource('lib/club-sponsor-invoice-pdf.ts'));
-    assert.match(pdf, /placeName: dealHeadPlace\(deal\),\s*bullets: dealBullets\(deal\)/);
+    // The invoice prints the places it was issued with (mig 603): the deal's own until they change after it.
+    assert.match(pdf, /placeName: dealHeadPlace\(issued\),\s*bullets: dealBullets\(issued\)/);
     const send = stripComments(readSource('lib/club-sponsorship-offer-send.ts'));
     assert.match(send, /deal\.places\.length === 1 \? \[SPONSORSHIPS_WORDS\.pkg\.logoRead\[deal\.places\[0\]\.kind\]\] : logoBullets\(deal\)/);
     assert.match(send, /placeName: dealHeadPlace\(deal\)/);
@@ -365,7 +366,7 @@ describe('a deleted place pauses the link (P4 A, drawing tab 6; owner 2026-12-04
     const at = (s: string) => { const i = page.indexOf(s); assert.ok(i > 0, s); return i; };
     assert.ok(at('if (r.lapsed)') < at('const gone = linkTakesForm(d) ? d.places.filter(p => isGone(r, p)) : [];'));
     // "Gone" is the deal read's, worked out on the server by the link's own check (targetsFound), never from the pick list.
-    assert.match(readSource('app/api/admin/sponsorships/deals/[dealId]/route.ts'), /targetsFound\(org\.id, deal\.places\)/);
+    assert.match(readSource('app/api/admin/sponsorships/deals/[dealId]/route.ts'), /dealPlacesFound\(org\.id, deal\.places\)/);
     assert.match(page, /r\.gone\.includes\(targetKey\(p\.kind, p\.targetId \?\? ''\)\)/);
     assert.ok(at('const gone = linkTakesForm(d)') < at("if (d.band === 'delivered')"));
     // Its button outranks Copy the link and Send the invoice (owner 2026-12-04).
@@ -395,4 +396,76 @@ const noteRefund = (): DealRefund => ({
   createdAt: '2026-12-10T10:05:00Z', createdByName: 'Sam Patel', stripeRefundId: 're_1', emailedAt: '2026-12-10T10:06:00Z', booked: true,
   creditNumber: '2026-014-C1', origin: 'app', feePart: 0, feeTaxPart: 0, stripeCreatedAt: null, stripeReason: null, finished: null,
   afterLostDispute: false, creditOn: null,
+});
+
+describe('an issued invoice keeps the places it was issued with (walk §626 call 1, owner 2026-12-05; mig 603)', () => {
+  const mig = readSource('supabase/migrations/603_an_issued_invoice_keeps_its_places.sql');
+  it('the places are copied once, at the first change of an invoiced deal, before they are replaced', () => {
+    assert.match(mig, /ADD COLUMN IF NOT EXISTS invoice_places jsonb/);
+    const set = mig.slice(mig.indexOf('CREATE OR REPLACE FUNCTION public.club_sponsor_deal_places_set'));
+    const copy = set.indexOf('SET invoice_places = (');
+    const replace = set.indexOf('PERFORM club_sponsor_deal_places_put');
+    assert.ok(copy > 0 && replace > copy, 'the copy comes before the places are replaced');
+    // Only an invoiced deal, only while nothing is kept yet (so a second change never overwrites the issued places), never a withdrawn one.
+    assert.match(set, /d\.invoice_seq IS NOT NULL AND d\.invoice_places IS NULL/);
+    assert.match(set, /d\.state <> 'withdrawn'/);
+  });
+  it('the invoice PDF and receipt list the kept places, the deal page and the link the current ones', () => {
+    const pdf = stripComments(readSource('lib/club-sponsor-invoice-pdf.ts'));
+    assert.match(pdf, /const issued = \{ \.\.\.deal, places: deal\.invoicedPlaces \?\? deal\.places \};/);
+    assert.match(pdf, /placeName: dealHeadPlace\(issued\)/);
+    assert.match(pdf, /bullets: dealBullets\(issued\)/);
+    // The link and the offer email stay on the deal's own places.
+    for (const f of ['lib/sponsor-deal-view.ts', 'lib/club-sponsorship-offer-send.ts']) assert.doesNotMatch(readSource(f), /invoicedPlaces/, f);
+  });
+  it('the same deal prints different places before and after (the kept list wins)', () => {
+    const kept = [CLUB, U11];
+    const now = [CLUB, U11, CLASSIC];
+    const issued = { logoOnSite: true, items: [], places: kept };
+    const current = { logoOnSite: true, items: [], places: now };
+    assert.equal(dealBullets(issued).length, 2);
+    assert.equal(dealBullets(current).length, 3);
+    assert.equal(dealHeadPlace({ places: [U11] }), 'U11');
+  });
+  it('a revised invoice is a new paper: the kept places are cleared', () => {
+    const server = stripComments(readSource('lib/club-sponsorship-deals-server.ts'));
+    const revise = server.slice(server.indexOf('export async function reviseDealInvoice'), server.indexOf('export async function readDealProvince'));
+    assert.match(revise, /update\(\{ invoice_places: null \}\)/);
+    assert.ok(revise.indexOf('refusalOrThrow(error)') < revise.indexOf('invoice_places: null'), 'only after the revision itself went through');
+    assert.match(server, /invoicedPlaces: invoicedPlacesOf\(r\)/);
+    assert.match(server, /'invoice_places'/);
+  });
+});
+
+describe('an event shown to club staff only pauses the link like a deleted one (walk §626 call 2, owner 2026-12-05)', () => {
+  it('the deal checks ask for events shown to everyone; the club-wide sponsor check does not', () => {
+    const server = stripComments(readSource('lib/club-sponsorships-server.ts'));
+    assert.match(server, /export const dealPlacesFound =[\s\S]*?targetsFound\(orgId, places, \{ eventsShownToEveryone: true \}\)/);
+    assert.match(server, /opts\.eventsShownToEveryone \? readEventIdsShownToEveryone\(orgId, events\)/);
+    const events = stripComments(readSource('lib/club-events-server.ts'));
+    const read = events.slice(events.indexOf('export async function readEventIdsShownToEveryone'));
+    assert.match(read.slice(0, 600), /\.eq\('org_id', orgId\)\.eq\('shown_to', 'everyone'\)/, 'this club\'s events, shown to everyone');
+    assert.match(stripComments(readSource('lib/club-sponsorship-deals-server.ts')), /dealPlacesFound\(orgId, deal\.places\)/);
+    assert.match(stripComments(readSource('lib/sponsor-deal-view.ts')), /await dealPlacesFound\(orgId, places\)/);
+  });
+  it('the deal read says which gone places are staff-only, so nothing says "deleted" for them', () => {
+    const route = stripComments(readSource('app/api/admin/sponsorships/deals/[dealId]/route.ts'));
+    assert.match(route, /staffOnly: goneEvents\.filter\(p => existing\.has\(targetKey\('event', p\.targetId!\)\)\)/);
+    const page = stripComments(readSource('components/admin/kit/club/sponsorships/DealScreen.tsx'));
+    assert.match(page, /const why = staff === 0 \? 'deleted' : staff === gone\.length \? 'staffOnly' : 'both';/);
+    assert.match(page, /D\.deal\.pausedText\(d\.businessName, until, staff > 0\)/);
+    assert.match(page, /D\.deal\.placeGone\(p\.kind as Kind, d\.places\.length > 1, isStaffOnly\(data, p\)\)/);
+  });
+  it('the words', () => {
+    assert.equal(D.deal.pausedTitle('Walk gold picnic', false, 'staffOnly'), 'Walk gold picnic is shown to club staff only.');
+    assert.equal(D.deal.pausedTitle('Two events', true, 'staffOnly'), 'Two events are shown to club staff only.');
+    assert.equal(D.deal.pausedTitle('Walk gold picnic and U11', true, 'both'), 'Walk gold picnic and U11 can’t be shown.');
+    assert.equal(D.deal.pausedTitle('Walk gold picnic', false), 'Walk gold picnic was deleted.', 'deleted reads exactly as before');
+    const U = D.deal.pausedUntil;
+    assert.equal(D.deal.pausedText('Harbourview Dental', U.pick('event'), true), `${possessive('Harbourview Dental')} link is paused until you pick another event, or show the event to everyone.`);
+    assert.equal(D.deal.pausedText('Harbourview Dental', U.takeIt), `${possessive('Harbourview Dental')} link is paused until you take it off this deal.`);
+    assert.equal(D.deal.placeGone('event', true, true), 'Shown to club staff only. Show it to everyone, or take it off this deal.');
+    assert.equal(D.deal.placeGone('event', false, true), 'Shown to club staff only. Show it to everyone, or pick another event.');
+    assert.equal(D.deal.placeGone('event', false), 'Deleted. Pick another event.');
+  });
 });

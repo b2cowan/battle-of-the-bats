@@ -281,6 +281,19 @@ export async function readEventNames(orgId: string, eventIds: readonly string[])
 }
 
 /**
+ * Which of these events exist for this club AND are shown to everyone (not "Club staff only"). A sponsor deal's place check
+ * asks it (owner 2026-12-05): a staff-only event has no page the business's logo could sit on, so it counts like a deleted
+ * one. A cancelled event still has its page, so it counts as found.
+ */
+export async function readEventIdsShownToEveryone(orgId: string, eventIds: readonly string[]): Promise<Set<string>> {
+  const ids = [...new Set(eventIds)].filter(isUuid);
+  if (!ids.length) return new Set();
+  const { data, error } = await supabaseAdmin.from('club_events').select('id').eq('org_id', orgId).eq('shown_to', 'everyone').in('id', ids);
+  if (error) throw error;
+  return new Set((data ?? []).map(r => r.id as string));
+}
+
+/**
  * The club's events Give it to may offer on a schedule: not cancelled, at one of these venues, on a day in [fromDay, toDay]
  * (club zone). The window offers each slot only the events on its own day at its own venue (ruling 4, the drawing's tab 3).
  */

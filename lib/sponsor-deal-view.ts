@@ -24,7 +24,7 @@ import { getOrgPrivacyPolicyHref } from './privacy-policy';
 import { clubPublicContact } from './club-email-context';
 import { CLUB_FORM_BUCKET, signupFormView, sponsorshipFormId } from './club-form-server';
 import { dealLinkFormState, type DealLinkAnswer } from './club-form-deal';
-import { readPackage, readSettings, targetsFound } from './club-sponsorships-server';
+import { dealPlacesFound, readPackage, readSettings } from './club-sponsorships-server';
 import { markDealOpened, newerLinkEmailed, readDeal } from './club-sponsorship-deals-server';
 import { dealBullets, dealHeadPlace, linkTakesForm, linkTakesLogo, type DealInvoice, type DealPlace } from './club-sponsorship-deals';
 import { clubCanEmailInvoice, invoiceStanding, owingAgain, refundCounts, refundNoteCancelled, refundedAway, type OwingAgain } from './club-sponsor-invoice';
@@ -155,12 +155,12 @@ const clubFace = async (org: Organization, contact: string | null): Promise<Spon
 
 /**
  * Does every one of the deal's places still exist, as THIS club's? (mig 599: a deal may hold several; P4 A: the link takes no
- * answers while one has gone.) Asked through `targetsFound`, which reads each kind scoped to the club — before Session B a
+ * answers while one has gone.) Asked through `dealPlacesFound` (an event shown to club staff only counts as gone, owner 2026-12-05), which reads each kind scoped to the club — before Session B a
  * division, team or tournament was looked up by id alone, so another club's id would have counted as found.
  */
 export async function placesExist(orgId: string, places: readonly Pick<DealPlace, 'kind' | 'targetId'>[]): Promise<boolean> {
   if (places.every(p => p.kind === 'club')) return true;
-  const found = await targetsFound(orgId, places);
+  const found = await dealPlacesFound(orgId, places);
   return places.every(p => p.kind === 'club' || (!!p.targetId && found.has(targetKey(p.kind, p.targetId))));
 }
 

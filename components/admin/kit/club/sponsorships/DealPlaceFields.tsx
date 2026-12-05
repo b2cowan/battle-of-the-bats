@@ -103,9 +103,10 @@ function takenDivisionsHint(t: PlaceTargets, holds: readonly DealHold[], row: Pl
  * (and "Deleted. Pick another …" while its place has gone: a paused link, owner 2026-12-04).
  * A club place is the plain "Your home page" (the Offer window's with "Set by the package.").
  */
-export function PlaceSingle({ id, look, rows, targets, holds, gone, disabled, error, showLastYear, onPick }: {
+export function PlaceSingle({ id, look, rows, targets, holds, gone, staffOnly, disabled, error, showLastYear, onPick }: {
   id: string; look: PlaceLook; rows: readonly PlaceRow[]; targets: PlaceTargets; holds: readonly DealHold[];
-  /** Change this deal: the deal's deleted places (`DealRead.gone`). */ gone?: ReadonlySet<string>; disabled?: boolean;
+  /** Change this deal: the deal's deleted places (`DealRead.gone`). */ gone?: ReadonlySet<string>;
+  /** The part of `gone` that is an event shown to club staff only (`DealRead.staffOnly`). */ staffOnly?: ReadonlySet<string>; disabled?: boolean;
   error: string | null; showLastYear?: boolean; onPick: (index: number, targetId: string) => void;
 }) {
   const row = rows[0];
@@ -125,7 +126,7 @@ export function PlaceSingle({ id, look, rows, targets, holds, gone, disabled, er
       <label className={ck.label} htmlFor={id}>{D.offer.showsOn}{look === 'offer' && <> <span className={ck.required} aria-hidden>*</span></>}</label>
       <PlaceField id={id} rows={rows} index={0} look={look} targets={targets} holds={holds} disabled={disabled}
         placeholder={look === 'offer' ? D.offer.showsOn : undefined} onPick={onPick} />
-      {look === 'edit' && !error && placeGone(gone, row) && <p className={ck.hint}>{D.deal.placeGone(row.kind as Kind, false)}</p>}
+      {look === 'edit' && !error && placeGone(gone, row) && <p className={ck.hint}>{D.deal.placeGone(row.kind as Kind, false, placeGone(staffOnly, row))}</p>}
       {taken && <p className={ck.hint}>{look === 'offer' ? `${taken}. ${D.offer.takenRule}` : D.offer.takenRule}</p>}
       {showLastYear && row.lastYear && <p className={ck.hint}>{D.again.lastYearPlace(row.lastYear)}</p>}
       {others && <p className={`${ck.hint} ${css.deskOnly}`}>{others}</p>}
@@ -157,9 +158,10 @@ export function AddPlaceMenu({ id, rows, disabled, onAdd }: {
  * labelled with its kind, its ✕ (none on the last), and what is said under it; the rule sentence once; the changed line;
  * the door. `errorAt` is the place the window's error belongs under.
  */
-export function PlaceList({ idPrefix, look, rows, targets, holds, gone: goneSet, disabled, errorAt, error, changedLine, showLastYear, onPick, onRemove, onAdd }: {
+export function PlaceList({ idPrefix, look, rows, targets, holds, gone: goneSet, staffOnly, disabled, errorAt, error, changedLine, showLastYear, onPick, onRemove, onAdd }: {
   idPrefix: string; look: PlaceLook; rows: readonly PlaceRow[]; targets: PlaceTargets; holds: readonly DealHold[];
-  /** Change this deal: the deal's deleted places (`DealRead.gone`). */ gone?: ReadonlySet<string>; disabled?: boolean;
+  /** Change this deal: the deal's deleted places (`DealRead.gone`). */ gone?: ReadonlySet<string>;
+  /** The part of `gone` that is an event shown to club staff only (`DealRead.staffOnly`). */ staffOnly?: ReadonlySet<string>; disabled?: boolean;
   errorAt: number | null; error: string | null; changedLine: string | null; showLastYear?: boolean;
   onPick: (index: number, targetId: string) => void; onRemove: (index: number) => void; onAdd: (kind: SponsorPlaceKind) => void;
 }) {
@@ -180,7 +182,7 @@ export function PlaceList({ idPrefix, look, rows, targets, holds, gone: goneSet,
           const said = r.kind === 'club' ? D.list.theClub : picked ?? W.pkg.kindLabel[r.kind];
           const under = (
             <>
-              {gone && errorAt !== i && <p className={ck.hint}>{D.deal.placeGone(r.kind as Kind)}</p>}
+              {gone && errorAt !== i && <p className={ck.hint}>{D.deal.placeGone(r.kind as Kind, true, placeGone(staffOnly, r))}</p>}
               {taken && <p className={ck.hint}>{taken}.</p>}
               {showLastYear && r.lastYear && <p className={ck.hint}>{D.again.lastYearPlace(r.lastYear)}</p>}
               {others && <p className={`${ck.hint} ${css.deskOnly}`}>{others}</p>}

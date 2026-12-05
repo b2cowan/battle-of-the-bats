@@ -16,7 +16,7 @@ import {
   type PlaceTargets, type SponsorshipSettings, type PublicSponsor,
 } from './club-sponsorships';
 import { isFinished, type EventStatus } from './tournament-lists';
-import { readClubEvents, readEventNames } from './club-events-server';
+import { readClubEvents, readEventIdsShownToEveryone, readEventNames } from './club-events-server';
 import { publicEventState } from './club-event-public';
 import type { OrgPlan } from './types';
 
@@ -102,7 +102,9 @@ export async function arrivesOnFinishedTournament(orgId: string, before: Pick<Cl
  * Which of these places' divisions, teams, tournaments and events exist AND are this club's (a target of another club is
  * never found). The answer holds `targetKey`s; a club place has no target and is never in it.
  */
-export async function targetsFound(orgId: string, places: readonly { kind: SponsorPlaceKind; targetId: string | null }[]): Promise<Set<string>> {
+export async function targetsFound(
+  orgId: string, places: readonly { kind: SponsorPlaceKind; targetId: string | null }[], opts: { eventsShownToEveryone?: boolean } = {},
+): Promise<Set<string>> {
   const ids = (kind: SponsorPlaceKind) => [...new Set(places.filter(p => p.kind === kind && p.targetId).map(p => p.targetId!))];
   const [divisions, teams, tournaments, events] = [ids('division'), ids('team'), ids('tournament'), ids('event')];
   // Each kind is one query, joined to its season for the club (a division and a team have no org_id of their own).
@@ -118,10 +120,21 @@ export async function targetsFound(orgId: string, places: readonly { kind: Spons
     found('tournament', tournaments, () => supabaseAdmin.from('tournaments').select('id').eq('org_id', orgId).in('id', tournaments)),
     // An event is the events module's to read (a guard test names who may read club_events); it is org-scoped, so another club's
     // event never comes back (Stage 5D closed the hole: no event target was checked before).
-    events.length ? readEventNames(orgId, events).then(m => [...m.keys()].map(id => targetKey('event', id))) : [],
+    // A deal's place (`dealPlacesFound`) must also be shown to everyone: a staff-only event has no page for the logo (owner 2026-12-05).
+    events.length
+      ? (opts.eventsShownToEveryone ? readEventIdsShownToEveryone(orgId, events).then(s => [...s]) : readEventNames(orgId, events).then(m => [...m.keys()]))
+          .then(ids => ids.map(id => targetKey('event', id)))
+      : [],
   ]);
   return new Set(results.flat());
 }
+
+/**
+ * Do a DEAL's places still exist, as this club's, and can the business's logo sit on each? Everything `targetsFound` says, and
+ * an event shown to club staff only counts as gone (owner 2026-12-05): the link, the deal page and Change this deal all ask this.
+ */
+export const dealPlacesFound = (orgId: string, places: readonly { kind: SponsorPlaceKind; targetId: string | null }[]): Promise<Set<string>> =>
+  targetsFound(orgId, places, { eventsShownToEveryone: true });
 
 /** The places a sponsor may be shown on: this club's divisions, teams, tournaments and events (a target of another club is refused). */
 export async function targetsBelong(orgId: string, places: readonly { kind: SponsorPlaceKind; targetId: string | null }[]): Promise<boolean> {

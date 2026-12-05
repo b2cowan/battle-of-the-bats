@@ -58,13 +58,15 @@ async function invoiceInput(org: PdfOrg, dealId: string): Promise<{ input: ClubI
     pdfSettings: (row.data as { pdf_settings: Record<string, unknown> | null } | null)?.pdf_settings ?? null,
   });
   const a = business?.address;
+  const issued = { ...deal, places: deal.invoicedPlaces ?? deal.places };
   const input: ClubInvoiceInput = {
     club: { name: org.name, mailingAddress: settings.mailingAddress, gstHstNumber: settings.gstHstNumber, contactName: settings.contactName, contactEmail: settings.contactEmail },
     howToPay: { etransferTo: settings.etransferTo, chequesPayableTo: settings.chequesPayableTo },
     deal: {
       // P5 A: one place keeps "Sponsorship: {package}, {place}"; several read "Sponsorship: {package}", each place a bullet.
-      packageName: deal.packageName, placeName: dealHeadPlace(deal),
-      bullets: dealBullets(deal), endsOn: deal.endsOn, revisedOn: deal.revisedOn,
+      // The paper keeps the places it was issued with (mig 603, owner 2026-12-05), whatever the deal shows on now.
+      packageName: deal.packageName, placeName: dealHeadPlace(issued),
+      bullets: dealBullets(issued), endsOn: deal.endsOn, revisedOn: deal.revisedOn,
       withdrawnAt: deal.state === 'withdrawn' ? deal.withdrawn?.at ?? null : null,
     },
     invoice: deal.invoice,

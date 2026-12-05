@@ -269,11 +269,18 @@ export const DEAL_WORDS = {
     // (replaces "The division or team it was for has been removed", which tested a column a delete never empties). DRAFT.
     // `canTakeOff` false on a ONE-place deal, which can't take its only place off (owner 2026-12-04: it pauses too): "Deleted.
     // Pick another tournament." DRAFT.
-    placeGone: (kind: Exclude<SponsorPlaceKind, 'club'>, canTakeOff = true) =>
-      `Deleted. ${canTakeOff ? 'Take it off this deal, or pick' : 'Pick'} another ${PLACE_NOUN[kind]}.`,
+    placeGone: (kind: Exclude<SponsorPlaceKind, 'club'>, canTakeOff = true, staffOnly = false) =>
+      staffOnly
+        // An event switched to "Club staff only" has no page for the logo (owner 2026-12-05): paused like a deleted one. DRAFT.
+        ? `Shown to club staff only. Show it to everyone, or ${canTakeOff ? 'take it off this deal' : 'pick another event'}.`
+        : `Deleted. ${canTakeOff ? 'Take it off this deal, or pick' : 'Pick'} another ${PLACE_NOUN[kind]}.`,
     /** P4 A (drawing tab 6, owner 2026-12-04): the deal page's callout while an open offer holds a deleted place. DRAFT. */
-    pausedTitle: (gone: string, many: boolean) => `${gone} ${many ? 'were' : 'was'} deleted.`,
-    pausedText: (business: string, until: string) => `${possessive(business)} link is paused until you ${until}.`,
+    pausedTitle: (gone: string, many: boolean, why: 'deleted' | 'staffOnly' | 'both' = 'deleted') =>
+      why === 'staffOnly' ? `${gone} ${many ? 'are' : 'is'} shown to club staff only.`
+        : why === 'both' ? `${gone} can’t be shown.` : `${gone} ${many ? 'were' : 'was'} deleted.`,
+    /** `orShow`: a staff-only event is also lifted by showing it to everyone (owner 2026-12-05). DRAFT. */
+    pausedText: (business: string, until: string, orShow = false) =>
+      `${possessive(business)} link is paused until you ${until}${orShow ? ', or show the event to everyone' : ''}.`,
     /** What lifts the pause: a one-place deal picks another; several take the gone ones off; every place gone changes them. */
     pausedUntil: {
       pick: (kind: Exclude<SponsorPlaceKind, 'club'>) => `pick another ${PLACE_NOUN[kind]}`,

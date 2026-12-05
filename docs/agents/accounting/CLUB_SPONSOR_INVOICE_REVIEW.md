@@ -140,6 +140,22 @@ one-place deal keeps "{package}, {place}". Credit note "Refund of the sponsorshi
   GST/HST number). The revised-invoice path is the second-best answer: it marks "Revised {date}" and resends, but a places change
   is not a revision of the bill, and sending one for a moved logo is noise. Ledger description words: internal, fine.
 
+### Answered and built 2026-12-05: the paper keeps the places it was issued with (walk §626 call 1, owner yes)
+The owner took the recommendation above (freeze what an issued invoice says). **Built (mig 603):** the first time an invoiced
+deal's places change, the places it has then are copied onto the deal as the invoice's; the invoice PDF and the receipt (the same
+file, "Paid in full" leading) list those, never the current ones. Everything else follows the deal (the deal page, the business's
+link, the lists). No backfill is needed, since until a change the deal's own places are the issued ones. Checked against the
+points above:
+- **Nothing in the tax or the totals moves:** the freeze touches words only; the amount, the tax and the ledger lines are
+  untouched, and a places change is still not a reduction, so no credit note.
+- **A revised invoice is a new paper (a call made while building, for the owner to overturn):** revising the amount or tax
+  re-issues the invoice with "Revised {date}" and emails it again, so the kept places are dropped and the revised copy lists the
+  deal's places as they are then. Keeping the old ones would hand the business a revised invoice naming places its link no
+  longer shows. The first invoice's places are not kept after a revision (the original figures are, per recommendation 2).
+- **The credit note** carries no places (SOR/91-44 s.3 asks for none), so it is unchanged.
+- Not frozen, on purpose: the offer email and the business's link (they are the live offer), and the Stripe line name of a card
+  payment (named at the moment of payment).
+
 ## Sources
 - Stripe, [Create direct charges](https://docs.stripe.com/connect/direct-charges.md?platform=web&ui=stripe-hosted) (application fees not automatically refunded; refunds debit the connected account), [Disputes on Connect platforms](https://docs.stripe.com/connect/disputes) (no automatic application-fee refund on a dispute), [Refund and cancel payments](https://docs.stripe.com/refunds) (processing fees not returned; pending up to 45 days; failures; `charge_for_pending_refund_disputed`), [How disputes work](https://docs.stripe.com/disputes/how-disputes-work) (no refund while a dispute is open) — read 2026-11-25
 - RC4022 and Memo 12.2 as read in `GST_HST_RETURN_LINES.md` (2026-11-06); `GST_HST_ON_SUBSCRIPTIONS_CANADA.md` (tiers, verified 2026-11-05)
