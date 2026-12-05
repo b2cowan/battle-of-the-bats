@@ -218,4 +218,4 @@ case next to its one-place case; a one-place deal must read exactly as today.
   deal read gained `staffOnly` (the gone places that still exist) so the callout reads "is shown to club staff only", "Change this deal"
   hints "Shown to club staff only. Show it to everyone, or take it off this deal.", and the link's pause lifts when the event is shown
   to everyone again. The club-wide sponsor save check (`targetsBelong`) is unchanged. Production: mig 603 after 599 and 600, before the promote.
-  Tests: two new blocks in `sponsor-deal-several-places.test.ts`. Help: two notes on "A deal on several places". No re-walk (owner, 2026-12-05).
+  Tests: two new blocks in `sponsor-deal-several-places.test.ts`. Help: two notes on "A deal on several places". No re-walk (owner, 2026-12-05). **Committed `b80d5f973`** (reviewed first: no defect found; the commit left out another session's `PlacePicker` change in `DealPlaceFields.tsx`).
