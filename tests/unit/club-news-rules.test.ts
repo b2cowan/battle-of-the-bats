@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  NEWS_HOME_ROWS, cleanNewsLink, comingUpShows, findRosteredName, homeNewsCut, inReadyWindow, nameWords, newsPageCut, newsWinFails,
+  NEWS_HOME_ROWS, cleanNewsLink, comingUpShows, instagramFrameSrc, instagramPostOf, findRosteredName, homeNewsCut, inReadyWindow, nameWords, newsPageCut, newsWinFails,
   spotsFact, teamNewsCut, winPostsItself, type NewsCut, type NewsGameFacts,
 } from '../../lib/club-news-rules.ts';
 import {
@@ -11,9 +11,24 @@ import {
 } from '../../lib/club-news-words.ts';
 
 describe('the link (N14; /legal: https, exact hosts, one post, tracking stripped, nothing fetched)', () => {
-  it('keeps one Instagram post or reel, without its tracking part', () => {
+  it('keeps one Instagram post or reel, without its tracking part, tidied to www and a closing slash', () => {
     assert.deepEqual(cleanNewsLink('https://www.instagram.com/p/C9xYz_12/?igsh=abc123'), { ok: true, url: 'https://www.instagram.com/p/C9xYz_12/', network: 'instagram' });
-    assert.deepEqual(cleanNewsLink(' https://instagram.com/reel/AbC-1 '), { ok: true, url: 'https://instagram.com/reel/AbC-1', network: 'instagram' });
+    assert.deepEqual(cleanNewsLink(' https://instagram.com/reel/AbC-1 '), { ok: true, url: 'https://www.instagram.com/reel/AbC-1/', network: 'instagram' });
+  });
+  it('accepts the account form Instagram’s pages now use and tidies it to /p|reel/{code}/ (owner 2026-12-04; the spike: untidied it builds an empty box)', () => {
+    assert.deepEqual(cleanNewsLink('https://www.instagram.com/kestrel.bay_softball/p/DCx4kQ2vL9a/'), { ok: true, url: 'https://www.instagram.com/p/DCx4kQ2vL9a/', network: 'instagram' });
+    assert.deepEqual(cleanNewsLink('https://instagram.com/kestrelbay/reel/C1a-B2_c3?igsh=MXd4&utm_source=ig_web_copy_link'), { ok: true, url: 'https://www.instagram.com/reel/C1a-B2_c3/', network: 'instagram' });
+    assert.deepEqual(instagramPostOf('https://www.instagram.com/kestrelbay/p/DCx4kQ2vL9a/?igsh=x'), { kind: 'p', code: 'DCx4kQ2vL9a' });
+    assert.equal(instagramPostOf('https://www.facebook.com/reel/987'), null);
+    assert.equal(instagramPostOf(null), null);
+    assert.equal(instagramFrameSrc({ kind: 'reel', code: 'C1a-B2_c3' }), 'https://www.instagram.com/reel/C1a-B2_c3/embed/');
+  });
+  it('still refuses Instagram pages that are not one post', () => {
+    for (const u of [
+      'https://www.instagram.com/kestrelbay/', 'https://www.instagram.com/stories/kestrelbay/3012/', 'https://www.instagram.com/explore/tags/softball/',
+      'https://www.instagram.com/a/b/p/abc/', 'https://www.instagram.com/kestrelbay/tv/abc/', 'https://www.instagram.com/p/abc/embed/',
+      'https://www.instagram.com/p/a.b/',
+    ]) assert.deepEqual(cleanNewsLink(u), { ok: false }, u);
   });
   it('keeps one Facebook post or video', () => {
     for (const u of ['https://www.facebook.com/KestrelBay/posts/pfbid0abc', 'https://facebook.com/KestrelBay/videos/123', 'https://www.facebook.com/share/p/1AbC/', 'https://www.facebook.com/reel/987']) {

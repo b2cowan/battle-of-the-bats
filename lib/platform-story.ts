@@ -336,6 +336,18 @@ export async function buildClubStory(orgId: string, opts: { money?: boolean; lea
       entries.push({ key, at: r.created_at, kind: 'staff', title, sub, who, ...whyFields(r, true) });
       continue;
     }
+    // Our staff's step for an Instagram post a club shows on a news post (Stage 4 add-on, call 9; MUST 14): the values carry the
+    // news post's id and the Instagram post's code, never a person.
+    if (r.action === 'news_instagram_told' || r.action === 'news_instagram_switched_off' || r.action === 'news_instagram_switched_on') {
+      const v = obj(r.new_value);
+      const title = r.action === 'news_instagram_told' ? 'Instagram post take-down: club told'
+        : r.action === 'news_instagram_switched_off' ? 'Instagram post switched off on the club’s site'
+        : 'Instagram post switched back on';
+      const code = str(v?.code);
+      const sub = `${code ? `Instagram post ${code}` : 'An Instagram post'}${r.action === 'news_instagram_switched_off' && v?.urgent === true ? '. It couldn’t wait.' : ''}`;
+      entries.push({ key, at: r.created_at, kind: 'staff', title, sub, who, ...whyFields(r, true) });
+      continue;
+    }
     if (r.action === 'cancel_subscription') {
       // Plans end at renewal (Stage 1): a cancel on a paying subscription waits for the renewal date.
       if (str(obj(r.new_value)?.status) === 'ends_at_renewal') {

@@ -20,7 +20,7 @@ import { NEWS_CLUB_WORDS as W, kindsOn, sentFromGame } from '@/lib/club-news-wor
 import type { DeskReady, DeskRow, NewsDesk } from '@/lib/club-news-desk';
 import { day } from '../photos/club-photos-client';
 import { newsApi } from './news-client';
-import { PostWindow, PostedWindow, SwitchesWindow, WinWindow, type Opened } from './NewsWindows';
+import { InstagramToldNotices, PostWindow, PostedWindow, SwitchesWindow, WinWindow, type Opened } from './NewsWindows';
 import css from './News.module.css';
 
 export type DeskRead = NewsDesk & { switches: boolean; club: string };
@@ -85,6 +85,7 @@ export default function ClubNews({ orgSlug, club, onChanged }: { orgSlug: string
         : !desk ? <LoadingState label={W.loading} />
         : (
           <div className={css.stack}>
+            <InstagramToldNotices notices={desk.instagram} />
             <Ready ready={desk.ready} autoOn={desk.settings.winsAutoOn} onOpen={w => setOpen({ kind: 'win', eventId: w.eventId, photoIds: [] })} />
             <ClubSection title={W.onSite}>
               <p className={ck.hint}>{W.onSiteSub}</p>
@@ -106,6 +107,7 @@ export default function ClubNews({ orgSlug, club, onChanged }: { orgSlug: string
         ? <WinWindow orgSlug={orgSlug} opened={open} onClose={() => setOpen(null)} onChanged={changed} />
         : open ? (
           <PostWindow orgSlug={orgSlug} club={club} opened={open} onClose={() => setOpen(null)} onChanged={changed}
+            instagram={desk?.instagram ?? []}
             onWin={postId => setOpen({ kind: 'win_post', postId })}
             onPosted={p => { setOpen(null); setPosted(p); changed(); }} />
         ) : null}

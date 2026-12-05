@@ -23,6 +23,15 @@ describe('security headers on every response', () => {
     assert.equal(h['x-frame-options'], 'SAMEORIGIN');
   });
 
+  it('the frames our pages may load are named, report-only, with nowhere to send a report (Instagram add-on, 2026-12-04)', async () => {
+    const h = await everyPathHeaders();
+    assert.equal(h['content-security-policy-report-only'], "frame-src 'self' https://www.instagram.com");
+    // The enforced policy stays the framing rule alone: the frame list only reports until an owner call enforces it.
+    assert.doesNotMatch(h['content-security-policy'] ?? '', /frame-src/);
+    // A report endpoint would collect visitors' page addresses (/legal): none.
+    for (const v of Object.values(h)) assert.doesNotMatch(v, /report-uri|report-to/);
+  });
+
   it('browsers are told to stay on HTTPS for at least a year, on this host only', async () => {
     const h = await everyPathHeaders();
     const hsts = h['strict-transport-security'] ?? '';

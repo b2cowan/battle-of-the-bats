@@ -297,6 +297,53 @@ export const ownPostTick = (club: string): string => `This is ${possessive(club)
 export const OWN_POST_SMALL =
   'Only link to your own posts. Players in it may have said no to photos here; check before you post it.';
 
+// ── A club's own Instagram post shown in place, behind a tap (Stage 4 add-on; drawing CLUB_WEBSITE_INSTAGRAM_EMBED_DRAWINGS.html
+//    tab 7). Lines marked Legal are /legal's words verbatim (CLUB_WEBSITE_INSTAGRAM_EMBED_REVIEW.md) and change only through
+//    /legal; the others went through /marketing (2026-12-04). ⚠ MUST 11: nothing here says the roster check reads Instagram.
+
+/** The words version BOTH boxes record for an Instagram link (the trimmed tick and the second box; /legal addendum). A change to
+ *  either line, or to the second box, moves it, and the page then offers the box only after the club ticks again. */
+export const NEWS_INSTAGRAM_VERSION = 'instagram-embed 2026-12-04';
+/** The tick's small line for an Instagram link only (Legal, addendum 2026-12-04: the second box says the rest). */
+export const OWN_POST_SMALL_INSTAGRAM = 'Only link to your own posts.';
+/** The second box (Legal, MUST 8). */
+export const NOBODY_SAID_NO = 'Nobody in this post has said no to photos on our website.';
+/** Instagram's own privacy policy, linked from the notice line (MUST 2). */
+export const INSTAGRAM_POLICY_URL = 'https://privacycenter.instagram.com/policy/';
+export const INSTAGRAM_WORDS = {
+  /** Post page · the button (Legal, MUST 1). */
+  show: 'Show this Instagram post',
+  /** Post page · the notice above the button (Legal, MUST 2); "Instagram's policy ↗" follows it. */
+  noticePage: 'Showing this post loads it from Instagram. Instagram can see that you opened this page and can set its own cookies.',
+  /** Add window · the notice beside "Check how it looks" (Legal, addendum 2026-12-04: "you opened it"). */
+  noticeWindow: 'Showing this post loads it from Instagram. Instagram can see that you opened it and can set its own cookies.',
+  policy: 'Instagram’s policy',
+  /** The frame's own name for a screen reader. */
+  frameTitle: 'Instagram post',
+  loading: 'Loading from Instagram…',
+  /** Post page · nothing arrived within 10 seconds (never says why; never says the post exists, MUST 10). */
+  failedPage: 'Instagram didn’t load here. You can try the link below to open it on Instagram.',
+  /** Add window. */
+  check: 'Check how it looks',
+  checkAgain: 'Check again',
+  failedWindow: 'Instagram didn’t load here.',
+  blankHint: 'If the box stays blank, Instagram may not be showing this post on other sites. Check that the post is public, or take the link out.',
+  /** The window's foot, boxes not both ticked (call 6). */
+  tickBoth: 'Tick both to show the post itself on your site. Until then, your post shows a link to it.',
+  /** Under a Facebook link (call 6). */
+  facebookLine: 'Facebook posts show as a link on your site.',
+  /** MUST 14: the add window, once our staff switched this Instagram post off here (the switch-off is sticky). */
+  switchedOff: 'Our staff have switched off this Instagram post here. To ask about it, email support.',
+} as const;
+/** (new, /marketing 2026-12-04: "News post" capitalised as the club side writes it; "the Instagram link" named) Our staff told the club that a parent asked for an Instagram post to come down (call 9, the photo notice's
+ *  shape, `lib/club-photo-words.ts` staffNotice*): the News tab and the post's window. */
+export const instagramToldLead = (headline: string | null): string =>
+  headline
+    ? `A parent or guardian asked FieldLogicHQ to stop your News post “${headline}” from showing its Instagram post.`
+    : 'A parent or guardian asked FieldLogicHQ to stop one of your News posts from showing its Instagram post.';
+export const instagramToldBody = (by: string): string =>
+  `Take the News post down, or take the Instagram link out of it. If the Instagram post still shows on your site after ${by}, FieldLogicHQ will switch it off there. It stays on Instagram until you take it down there.`;
+
 /** Why a win came down by itself (c2). The score sentence is the drawing's; the rest are new (/marketing). */
 export function takenDownWhy(why: { reason: 'not_a_win' | 'not_public'; cancelled: boolean; scrimmage: boolean; copied: boolean;
   teamScore: number | null; opponentScore: number | null }): string {

@@ -1,0 +1,533 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Club Website · Instagram post in place</title>
+<style>
+/* Layout: sticky numbered tabs, one decision per tab; true-size product frames on a neutral desk; today beside the drawing. */
+:root{
+  --pg:#eef0f2; --pg-card:#fff; --pg-ink:#1a1e24; --pg-soft:#566070; --pg-line:#d6dbe2; --pg-acc:#2f5bd3; --desk:#d9dde3; --pg-rec:#e7edfb; --pg-warn:#9a3412;
+  /* product frames keep the product's own light colours in both page themes */
+  --cg:#F6F5F2; --cc:#fff; --ct:#1F1B16; --cs:#4E473D; --cd:#6F675B; --cl:#E4E0D8; --cl2:#D6D0C4; --cf:#948B7D; --club:#1F5E6B; --gold:#C9A227;
+  --paper:#F8F4ED; --card:#fff; --ink:#241E15; --sec:#4A4235; --ter:#615A54; --olive:#57651E; --olive-soft:#E6EBCF; --lime:#D9F99D;
+  --line:rgba(70,55,30,.12); --line2:rgba(70,55,30,.20); --bad:#B03A22;
+  --title:'Barlow Condensed','Arial Narrow',sans-serif; --body:Inter,system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}}
+:root[data-theme="dark"]{--pg:#14171c;--pg-card:#1d2128;--pg-ink:#e8ebf0;--pg-soft:#a3adbb;--pg-line:#323945;--pg-acc:#8aabff;--desk:#0d0f13;--pg-rec:#222d47;--pg-warn:#fdba74;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--pg-ink);font:14px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pg);z-index:10}
+.wrap{max-width:2040px;margin:0 auto;padding-block:0 48px}
+header.top{padding-block:18px 8px}
+header.top h1{font-size:20px;margin:0 0 4px;text-wrap:balance}
+header.top p{margin:0;color:var(--pg-soft);max-width:80ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pg);z-index:9;padding-block:8px;border-bottom:1px solid var(--pg-line)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:600 13px var(--body);padding:7px 11px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pg-acc);border-color:var(--pg-acc);color:var(--pg-card)}
+.viewrow{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px;font-size:12px;color:var(--pg-soft)}
+.track{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--pg-line);border-radius:18px;background:var(--pg-card)}
+.track button{border:0;background:none;color:var(--pg-soft);font:600 12px var(--body);padding:5px 11px;border-radius:999px;cursor:pointer}
+.track button[aria-pressed="true"]{background:var(--pg-rec);color:var(--pg-ink)}
+section{padding-top:16px}
+h2{font-size:17px;margin:0 0 6px;text-wrap:balance}
+h3.sub{font-size:14px;margin:24px 0 8px;text-wrap:balance}
+.say{max-width:80ch;margin:0 0 12px}
+.say.soft{color:var(--pg-soft)}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:18px}
+.spec{min-width:0;max-width:100%;margin-bottom:16px}
+.cap{font:700 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--pg-soft);margin:0 0 6px}
+.tag{font:700 10px var(--mono);border-radius:4px;padding:1px 5px;margin-left:6px;border:1px solid currentColor;text-transform:uppercase;letter-spacing:.05em;display:inline-block}
+.tag.new{color:#1f7a3a}.tag.chg{color:#9a5b00}.tag.same{color:var(--pg-soft)}
+.askm{font:700 10px var(--mono);border-radius:999px;padding:1px 7px;margin-left:6px;border:0;background:var(--pg-acc);color:var(--pg-card);cursor:pointer;vertical-align:1px}
+.desk{background:var(--desk);border-radius:10px;padding:12px;overflow-x:auto;max-width:100%}
+.note{max-width:80ch;background:var(--pg-card);border:1px solid var(--pg-line);border-left:3px solid var(--pg-acc);border-radius:0 8px 8px 0;padding:10px 14px;margin:0 0 14px}
+.note.warn{border-left-color:var(--pg-warn)}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.note ul{margin:4px 0 0;padding-left:18px}
+table.facts{border-collapse:collapse;max-width:1200px;width:100%;background:var(--pg-card);border:1px solid var(--pg-line);font-size:13px}
+table.facts th,table.facts td{text-align:left;vertical-align:top;padding:7px 10px;border-top:1px solid var(--pg-line)}
+table.facts th{font:700 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--pg-soft);border-top:0}
+.tblwrap{overflow-x:auto;max-width:100%;margin-bottom:14px}
+code{font:500 12px var(--mono)}
+button:focus-visible{outline:2px solid var(--pg-acc);outline-offset:1px}
+body.differs .same{opacity:.2}
+
+/* ── frames ── */
+.phone{width:402px;border-radius:24px;border:6px solid #20242b;overflow:hidden;background:var(--cg);position:relative;flex:0 0 auto}
+.phone.fixed{height:844px}
+.phone .scr{height:100%;overflow:hidden}
+.fold{position:absolute;left:0;right:0;top:832px;border-top:2px dashed #b42318;z-index:3;pointer-events:none}
+.fold span{position:absolute;right:6px;top:-19px;font:700 10px var(--mono);color:#b42318;background:#fff;padding:0 4px;border-radius:3px}
+
+/* ── product: the public club site, as shipped (Kestrel Bay, teal and gold, the default type) ── */
+.pub{width:1280px;background:var(--cg);color:var(--ct);font:16px/1.55 var(--body)}
+.phone .pub{width:390px}
+.cb{background:var(--club);color:#fff;border-bottom:3px solid var(--gold);height:72px;display:flex;align-items:center;gap:28px;padding:0 32px}
+.cb .id{display:flex;align-items:center;gap:12px;min-width:0}
+.cb .lg{width:44px;height:44px;border-radius:10px;background:#fff;color:var(--club);display:grid;place-items:center;font:700 16px var(--title);flex:0 0 auto}
+.cb b{display:block;font:700 24px/1.1 var(--title)}
+.cb small{display:block;font:500 12px var(--body);opacity:.95}
+.cb nav{display:flex;gap:4px}
+.cb nav span{font:600 16px var(--body);height:44px;display:flex;align-items:center;padding:0 10px}
+.cb nav span.on{box-shadow:inset 0 -3px 0 #fff}
+.cb .si{margin-left:auto;font:600 14px var(--body)}
+.phone .cb{padding:0 16px;gap:10px;border-bottom:0}
+.phone .cb b{font-size:20px}
+.phone .cb nav{display:none}
+.ptabs{display:flex;gap:16px;background:#fff;border-top:3px solid var(--gold);border-bottom:1px solid var(--cl);padding:0 16px;white-space:nowrap;overflow:hidden}
+.ptabs span{font:600 14px var(--body);color:var(--cs);height:44px;display:flex;align-items:center}
+.ptabs span.on{color:var(--ct);box-shadow:inset 0 -3px 0 var(--club)}
+.pcol{padding:28px 64px 40px}
+.phone .pcol{padding:16px 16px 32px}
+.art{max-width:720px;display:flex;flex-direction:column;gap:14px}
+.art > *{margin:0}
+.back{font:600 14px var(--body);color:var(--club);height:44px;display:flex;align-items:center;margin-block:-10px -4px!important}
+.pday{font:400 14px/1.4 var(--body);color:var(--cd)}
+.art h1{font:700 24px/1.15 var(--title);color:var(--ct)}
+.pics{display:flex;flex-direction:column;gap:10px}
+.pic{display:block;width:100%;height:auto;border-radius:8px;background:var(--cg)}
+.words{font:400 16px/1.55 var(--body)}
+.out{font:650 16px var(--body);color:var(--club);text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start}
+.filed{font-size:14px;color:var(--cs);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{padding:4px 10px;border-radius:20px;background:var(--cg);font:650 12px var(--body);color:var(--ct)}
+.ask{font:13px/1.45 var(--body);color:var(--cs);border-top:1px solid var(--cl);padding-top:10px}
+.ask b{color:var(--ct)}
+.foot{background:var(--club);color:#fff;border-top:3px solid var(--gold);padding:28px 32px 22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
+.phone .foot{flex-direction:column;align-items:flex-start;gap:14px;padding:22px 16px 18px}
+.foot .fn{font:700 20px var(--title)}
+.foot .q{font:500 12px var(--body)}
+.foot .em{font:600 16px var(--body);text-decoration:underline}
+.foot .soc{display:flex;gap:8px}
+.foot .soc span{width:44px;height:44px;border:1px solid currentColor;border-radius:10px;display:grid;place-items:center;font:700 13px var(--body)}
+.foot .cd{font:600 14px var(--body);text-decoration:underline}
+.foot .bo{flex-basis:100%;border-top:1px solid rgba(255,255,255,.35);padding-top:10px;font-size:12px}
+
+/* NEW · the Instagram block */
+.igp{max-width:540px;background:transparent;border:1px solid var(--cl2);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.nt{font:400 14px/1.5 var(--body);color:var(--cs)}
+.nt a,.nt u{color:var(--club);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.kbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:#fff;border:1px solid var(--cf);border-radius:8px;font:600 16px var(--body);color:var(--ct);white-space:nowrap;flex:0 0 auto;align-self:flex-start}
+.phone .igp{align-items:stretch}
+.phone .kbtn{width:100%;align-self:stretch}
+.igwait{max-width:540px;min-height:120px;border:1px dashed var(--cl2);border-radius:8px;display:grid;place-items:center;font:400 14px var(--body);color:var(--cd)}
+.igfail{max-width:540px;border:1px solid var(--cl);border-radius:8px;background:var(--cc);padding:14px 16px;font:400 14px/1.5 var(--body);color:var(--cs)}
+
+/* Instagram's own box: a SKETCH, dashed and labelled, because we do not control its look */
+.igx{max-width:560px;border:2px dashed #7d8592;border-radius:8px;padding:26px 8px 8px;position:relative;background:repeating-linear-gradient(135deg,#f7f7f8 0 8px,#eeeff1 8px 16px)}
+.igx::before{content:"Instagram's own box · not ours to style";position:absolute;top:5px;left:9px;font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#5c6370}
+.igi{background:#fff;border:1px solid #dbdbdb;border-radius:3px;font:13px/1.4 system-ui,sans-serif;color:#262626}
+.igi .h{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.igi .h i{width:30px;height:30px;border-radius:50%;background:#d8d8d8;flex:0 0 auto}
+.igi .h b{font-weight:600}.igi .h span{margin-left:auto;color:#0a66c2;font-weight:600;font-size:12px}
+.igi svg{display:block;width:100%;height:auto}
+.igi .f{padding:8px 12px 12px;display:flex;flex-direction:column;gap:5px}
+.igi .vm{color:#0a66c2;font-weight:600;font-size:12.5px;border-bottom:1px solid #efefef;padding-bottom:7px}
+.igi .ic{display:flex;gap:10px}.igi .ic i{width:20px;height:20px;border:2px solid #262626;border-radius:50%}
+.igi .ic i:last-child{margin-left:auto;border-radius:3px}
+.igi .lk{font-weight:600}
+.igi .cp b{font-weight:600}
+.igi .ac{color:#8e8e8e;border-top:1px solid #efefef;padding-top:7px}
+.igblank{background:#fff;border:1px solid #dbdbdb;border-radius:3px;min-height:200px;display:grid;place-items:center;color:#9aa0a6;font:12px var(--mono);text-align:center;padding:12px}
+
+/* News page and card, as shipped */
+.ncols{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:start;max-width:960px}
+.phone .ncols{grid-template-columns:1fr}
+.secrow{font:700 16px var(--body);height:44px;display:flex;align-items:center}
+.ncard{background:var(--cc);border:1px solid var(--cl);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.ncard .d{font:400 12px/1.4 var(--body);color:var(--cd)}
+.ncard h3{margin:0;font:700 20px/1.15 var(--title)}
+.ncard svg{width:100%;max-height:360px;border-radius:8px;display:block}
+.ncard .n{font-size:12px;color:var(--cd)}
+.ncard p{margin:0;font:400 14px/1.5 var(--body);color:var(--cs);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.side .box{background:var(--cc);border:1px solid var(--cl);border-radius:8px;margin-bottom:14px}
+.side .row{padding:12px 40px 12px 16px;border-top:1px solid var(--cl);position:relative;min-height:60px}
+.side .row:first-child{border-top:0}
+.side .row b{display:block;font:600 16px var(--body)}.side .row small{display:block;font-size:12px;color:var(--cd)}
+.side .row::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--cd);font-weight:700}
+
+/* ── product: the club admin, as shipped (warm kit) ── */
+.adm{display:grid;grid-template-columns:240px 1fr;width:1280px;height:900px;background:var(--paper);color:var(--sec);font:14px/1.5 var(--body);position:relative;overflow:hidden}
+.side2{background:var(--card);border-right:1px solid var(--line);padding:14px 0;font-size:14px}
+.side2 .brand{display:flex;gap:8px;align-items:center;padding:0 18px 12px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink);font-size:13.5px;line-height:1.2}
+.side2 .brand i{width:26px;height:26px;border-radius:50%;background:var(--club);flex:0 0 auto}
+.side2 .grp{font:700 11.5px var(--title);letter-spacing:.09em;color:var(--ter);padding:16px 20px 6px;text-transform:uppercase}
+.side2 .it{padding:7px 20px}
+.side2 .it.on{background:var(--olive-soft);color:var(--olive);font-weight:650}
+.atop{padding:12px 32px;border-bottom:1px solid var(--line);background:var(--card);font:700 17px var(--body);color:var(--ink)}
+.atabs{display:flex;gap:24px;border-bottom:1px solid var(--line);background:var(--card);padding:0 32px;font-weight:600}
+.atabs span{padding:10px 0 9px}.atabs span.on{color:var(--olive);box-shadow:inset 0 -2px 0 var(--olive)}
+.abody{padding:20px 32px}
+.abox{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:14px}
+.abox .r{padding:9px 14px;border-top:1px solid var(--line);color:var(--ink)}.abox .r:first-child{border-top:0}
+.abox .r small{display:block;color:var(--ter);font-size:12.5px}
+.scrim{position:absolute;inset:0;background:rgba(36,30,21,.34);display:flex;justify-content:center;align-items:flex-start;padding-top:40px}
+.win{width:520px;background:var(--card);border:1px solid rgba(87,101,30,.3);border-radius:12px;display:flex;flex-direction:column;max-height:820px;color:var(--sec);font:14px/1.5 var(--body)}
+.wh{display:flex;align-items:center;gap:8px;padding:17.6px 24px 6.4px;font:700 16px var(--body);color:var(--ink)}
+.wh .x{margin-left:auto;width:32px;height:32px;display:grid;place-items:center;color:var(--ter);font-weight:400;font-size:18px}
+.wh .bk{width:44px;height:44px;display:grid;place-items:center;margin-left:-12px;font-size:18px;color:var(--sec)}
+.wb{padding:9.6px 24px 16px;overflow:hidden;flex:1;display:flex;flex-direction:column}
+.wf{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:13.6px 24px;border-top:1px solid var(--line)}
+.wf .fs{margin-right:auto;color:var(--bad);font-size:12px;max-width:260px}
+.fld{display:flex;flex-direction:column;gap:4.8px;margin-bottom:14.4px}
+.lbl{font:650 12px var(--body);color:var(--sec)}
+.lbl i{font-style:normal;font-weight:400;color:var(--ter)}
+.inp{background:var(--paper);border:1px solid var(--line2);border-radius:6px;min-height:36px;padding:7px 10px;color:var(--ink);font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.inp.ph{color:var(--ter)}.inp.ta{min-height:80px;white-space:normal}
+.inp.bad{border-color:var(--bad)}
+.hint{font-size:12px;color:var(--ter);margin:0 0 14.4px}
+.err{font-size:12px;color:var(--bad)}
+.abtn{font:650 14px/1.25 var(--body);padding:.45rem .9rem;border-radius:6px;min-height:36px;border:1px solid var(--line2);background:var(--card);color:var(--sec);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;align-self:flex-start}
+.abtn.lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.abtn.dim{opacity:.5}
+.tick{display:flex;gap:9.6px;align-items:flex-start;margin:6.4px 0 10px;color:var(--ink)}
+.tick small{display:block;font-size:12px;color:var(--sec)}
+.cb2{width:18px;height:18px;flex:0 0 18px;margin-top:2px;border:1.5px solid rgba(36,30,21,.5);border-radius:3px;background:rgba(36,30,21,.05);position:relative}
+.cb2.on{background:var(--lime);border-color:#0f1123}
+.cb2.on::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #0f1123;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.prev{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
+.prev .nt{font-size:12.5px;color:var(--sec)}.prev .nt u{color:var(--olive)}
+.prev .igx{max-width:none;padding-top:24px}
+.newline{outline:2px dashed #1f7a3a;outline-offset:3px;border-radius:4px}
+.phone .win{width:100%;max-height:none;height:832px;border:0;border-radius:0}
+.phone .wb{padding:4px 20px 12px}
+.phone .wh{padding:6px 20px 6px}
+.phone .wf{padding:10px 20px 18px;flex-wrap:wrap}.phone .wf .abtn{flex:1;min-height:44px}
+.wf .fs.quiet{color:var(--ter)}
+.phone .wf .fs{flex-basis:100%;max-width:none;margin:0}
+.phone .tick{min-height:44px;padding:4px 0;margin:0 0 8px;align-items:center}
+.phone .inp{min-height:44px;padding:11px 10px}
+.phone .abtn{min-height:44px}
+
+/* asks */
+.askc{background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:12px 14px;margin-bottom:10px;max-width:900px;scroll-margin-top:120px}
+.askc h3{margin:0 0 4px;font-size:14px}
+.askc .why{margin:0 0 8px;color:var(--pg-soft);font-size:13px}
+.askc ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.askc li{padding:5px 8px;border-radius:6px;cursor:pointer}
+.askc li.rec{background:var(--pg-rec)}
+.askc.flash{outline:3px solid var(--pg-acc)}
+.ruled{max-width:900px;border:1px dashed var(--pg-line);border-radius:10px;padding:10px 14px;margin-bottom:14px;color:var(--pg-soft)}
+.ruled b{color:var(--pg-ink)}
+.paste{max-width:900px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pg-card);border:1px solid var(--pg-line);border-radius:10px;padding:10px 14px;margin:10px 0 18px}
+.paste code{flex:1 1 300px;min-width:0;overflow-wrap:anywhere;font-size:12.5px}
+.paste button{font:600 13px var(--body);padding:6px 14px;border-radius:7px;border:1px solid var(--pg-line);background:var(--pg);color:var(--pg-ink);cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="scene" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9cc0d6"/><rect y="118" width="320" height="82" fill="#79a05a"/><path d="M160 122 L236 158 L160 196 L84 158Z" fill="#c9a77a"/><g fill="#1F5E6B"><circle cx="96" cy="88" r="9"/><rect x="86" y="98" width="20" height="34" rx="6"/><circle cx="132" cy="84" r="9"/><rect x="122" y="94" width="20" height="38" rx="6"/><circle cx="168" cy="86" r="9"/><rect x="158" y="96" width="20" height="36" rx="6"/><circle cx="204" cy="84" r="9"/><rect x="194" y="94" width="20" height="38" rx="6"/></g><g fill="#C9A227"><circle cx="240" cy="90" r="9"/><rect x="230" y="100" width="20" height="32" rx="6"/></g></symbol>
+  <symbol id="scene2" viewBox="0 0 320 200"><rect width="320" height="200" fill="#cfd9c2"/><rect y="140" width="320" height="60" fill="#a7b48d"/><rect x="40" y="70" width="240" height="70" rx="4" fill="#8f7f6a"/><g fill="#1F5E6B"><circle cx="90" cy="60" r="10"/><circle cx="130" cy="56" r="10"/><circle cx="170" cy="58" r="10"/><circle cx="210" cy="56" r="10"/><circle cx="250" cy="60" r="10"/></g></symbol>
+  <symbol id="igpic" viewBox="0 0 320 320"><rect width="320" height="320" fill="#c3cbd6"/><rect y="200" width="320" height="120" fill="#a9b39c"/><rect x="60" y="120" width="200" height="40" rx="4" fill="#9b8c78"/><g fill="#6d7686"><circle cx="100" cy="110" r="13"/><rect x="88" y="124" width="24" height="60" rx="8"/><circle cx="160" cy="104" r="13"/><rect x="148" y="118" width="24" height="66" rx="8"/><circle cx="220" cy="110" r="13"/><rect x="208" y="124" width="24" height="60" rx="8"/></g><rect x="128" y="186" width="64" height="40" rx="4" fill="#d9c27a"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+<header class="top">
+  <h1>Club Website · a club's own Instagram post, shown in place behind a tap</h1>
+  <p>Stage 4 (News) add-on. Drawn 2026-12-04 to the owner's rulings of the same day. Whole screens, today beside the drawing, at true size: open this page on a phone to judge the 390 frames. Nothing is built.</p>
+</header>
+<div class="bar">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="viewrow"><span>View</span><span class="track" id="dif"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></span><span>Faded = unchanged from today · green dashed outline = new in this drawing · the grey dashed frame around Instagram's box is the drawing's label, not something the product draws</span></div>
+</div>
+
+<!-- ───────── START ───────── -->
+<section data-tab="start" data-label="Start">
+  <h2>What this drawing settles</h2>
+  <p class="say">A club pastes the link to one of its own Instagram posts. On that News post's own page, a visitor sees a line telling them that showing it loads it from Instagram, then a <b>Show this Instagram post</b> button. Nothing reaches Instagram until they press it. Pressing it shows Instagram's own box inside the page. The plain <b>See this post on Instagram ↗</b> link stays under it, before and after. Cards, the home page, share previews, emails and everything else are unchanged.</p>
+  <div class="ruled"><b>Drawn to, not asked again (ruled 2026-12-04):</b> always a tap, one rule in every province · per post, never remembered · the post's own page only · no call to Meta from our server, nothing of Meta's stored, no count of taps · Instagram first, Facebook later · the second confirmation is its own box · a new dated Privacy version · no account-holder email while production has no customers · caption hidden by default if the build spike proves hiding works.<br><b>Build spike, 2026-12-04:</b> hiding works, so the caption is hidden · <b>frame only</b> (ruled after the spike): we add Instagram's own post frame ourselves and never put Instagram's script on our page, because that script can't be unloaded · Instagram's box is at most 540 px wide · a deleted post gets "Instagram didn't load here" · the address form <code>instagram.com/{account}/p/{code}/</code> is accepted and tidied to <code>/p/{code}/</code>.</div>
+  <div class="note warn">
+    <p><b>Where I read the brief differently, out loud.</b> Each one is drawn my way and has an ask on the last tab.</p>
+    <ul>
+      <li><b>The "own post" tick is not enforced today.</b> A post with an unticked link goes up, and its link shows. For the embed I drew: <b>the button shows only when both boxes are ticked</b>. Otherwise the post shows today's plain link and nothing loads. <button type="button" class="askm" data-ask="6">Call 6</button></li>
+      <li><b>The second box and "Check how it looks" are for Instagram links only.</b> A Facebook link stays a plain link. Asking "nobody in this post has said no" about a page we don't show is the claim the Stage 4 legal review dropped.</li>
+      <li><b>Picture 3, the card, needs no change.</b> The shipped card already never shows the link or anything from Meta. I read MUST 6's "no picture" as "no Instagram picture": a post that also has the club's own photos keeps its photo on the card, under our photo rule. <button type="button" class="askm" data-ask="8">Call 8</button></li>
+      <li><b>The "Want a photo taken down?" line</b> shows today only under a post with the club's own photos. The new Data Terms sentence says the club takes an Instagram post down, so I drew the line under an Instagram post too. <button type="button" class="askm" data-ask="7">Call 7</button></li>
+    </ul>
+  </div>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Tab</th><th>Picture</th><th>What changes</th></tr>
+    <tr><td>1</td><td>The post, before the tap</td><td>The plain link gains a panel above it: the notice line and the button. With and without the club's own photos, at 1280 and 390.</td></tr>
+    <tr><td>2</td><td>After the tap</td><td>Instagram's box replaces the button. Loading, loaded, Instagram not loading, and a blank box.</td></tr>
+    <tr><td>3</td><td>The News card</td><td>Nothing. Drawn once to prove it.</td></tr>
+    <tr><td>4</td><td>The add window</td><td>"Check how it looks", the second box, and one hint when the boxes are unticked.</td></tr>
+    <tr><td>5</td><td>The caption</td><td><b>Hidden.</b> The build spike (2026-12-04) proved hiding works.</td></tr>
+    <tr><td>6</td><td>Empty and error cases</td><td>Every shipped state kept; one new state (the preview comes back blank).</td></tr>
+    <tr><td>7</td><td>Words</td><td>Every line on the drawing and where it comes from. Legal lines are verbatim.</td></tr>
+    <tr><td>8</td><td>Asks</td><td>Call 5 (from the brief) and three of mine.</td></tr>
+  </table></div>
+</section>
+
+<!-- ───────── 1 · BEFORE THE TAP ───────── -->
+<section data-tab="before" data-label="1 · Before the tap" hidden>
+  <h2>The post page before anyone taps: a notice, a button, and the link that was always there</h2>
+  <p class="say">The panel sits where today's link sits: after the club's words, before "Filed under". The notice sits above the button at every width, so a visitor reads it before pressing (the standing rule: a line that must be read comes before its button). It is 14 px, the size of the date and "Filed under", not footnote size. The button is the club kit's secondary button, the one "Show older news" uses, full width on a phone: loading another company's box is never the page's main action. It keeps its words on a phone, because what it loads has to be said. The panel has a line edge and no fill, so the white button stands off it. It is capped at 540 px, the widest Instagram's box gets (measured by the build spike), so nothing jumps sideways after the tap.</p>
+  <div class="spec"><p class="cap">Today · 1280 · a post with no photos of the club's own and an Instagram link <span class="tag same">shipped</span></p><div class="desk" data-f="d-today"></div></div>
+  <div class="spec"><p class="cap">Proposed · 1280 · the same post <span class="tag new">new panel</span><button type="button" class="askm" data-ask="7">Call 7</button></p><div class="desk" data-f="d-before"></div></div>
+  <h3 class="sub">On a phone: today, the same post proposed, and a post with three photos of the club's own</h3>
+  <div class="desk"><div class="pair" style="margin:0;flex-wrap:nowrap">
+    <div class="spec"><p class="cap">Today · 390 <span class="tag same">shipped</span></p><div data-f="p-today"></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · no photos <span class="tag new">new panel</span></p><div data-f="p-before"></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · three photos <span class="tag new">new panel</span></p><div data-f="p-before-photos"></div></div>
+  </div></div>
+  <div class="note"><p><b>What the third phone shows.</b> With photos of its own, the club's post already fills the first screen, so the panel is below the fold. That is fine: a visitor who scrolls past the club's own photos finds Instagram's version under them. Nothing about Instagram shows above the club's own content.</p></div>
+  <div class="spec"><p class="cap">Proposed · 1280 · the post with three photos of the club's own <span class="tag new">new panel</span></p><div class="desk" data-f="d-before-photos"></div></div>
+</section>
+
+<!-- ───────── 2 · AFTER THE TAP ───────── -->
+<section data-tab="after" data-label="2 · After the tap" hidden>
+  <h2>After the tap: Instagram's box in place, and what a visitor sees when it doesn't come</h2>
+  <p class="say">Pressing the button swaps the panel for Instagram's box. The notice line stays above it, still true and now naming what the box is. The plain link stays under it. <b>Everything inside the dashed box is Instagram's</b>, including its like, comment and "View more on Instagram" controls, which all lead to Instagram. It is drawn as a sketch because we do not control its look. <b>The grey dashed frame and its label are this drawing's marker</b>; on the real page Instagram's box sits bare, with its own edge. The box takes the whole column up to 540 px: the whole 358 px column on a 390 phone, 540 px in the 720 px column on a desk (both measured by the build spike). Its height is only known once it loads.</p>
+  <div class="desk"><div class="pair" style="margin:0;flex-wrap:nowrap">
+    <div class="spec"><p class="cap">Proposed · 390 · the moment after the tap <span class="tag new">new words</span></p><div data-f="p-loading"></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · the box has loaded (caption hidden) <span class="tag new">Instagram's box</span></p><div data-f="p-loaded"></div></div>
+  </div></div>
+  <div class="spec"><p class="cap">Proposed · 1280 · the box has loaded <span class="tag new">Instagram's box</span></p><div class="desk" data-f="d-loaded"></div></div>
+  <h3 class="sub">When it does not come: we never say the post exists</h3>
+  <p class="say">Two different failures, and we can only see one of them. <b>Instagram's code didn't arrive</b> (a blocker, a bad connection, Instagram down): after a wait, we say so in our own words and point at the link. <b>The box arrived blank or says the post is unavailable</b> (deleted, made private, embedding turned off): that happens inside Instagram's box, where we can't see, so we say nothing and the link stays. Neither case breaks the page (MUST 10). <b>Build spike, 2026-12-04:</b> a deleted or made-up post never tells our page its size, so it gets the first state, "Instagram didn't load here", which still never says why. The second picture stays for any box that arrives and shows Instagram's own "unavailable" words.</p>
+  <div class="desk"><div class="pair" style="margin:0;flex-wrap:nowrap">
+    <div class="spec"><p class="cap">Proposed · 390 · Instagram's code didn't load <span class="tag new">new words</span></p><div data-f="p-failed"></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · Instagram's box came back blank <span class="tag new">nothing of ours</span></p><div data-f="p-blank"></div></div>
+  </div></div>
+  <div class="note"><p><b>For the build.</b></p><ul>
+    <li><b>Focus and screen readers:</b> the place where the box will go is a polite status area under the notice. Pressing the button moves focus there and it says "Loading from Instagram…". Focus is never pushed into Instagram's box. The box's surround is named "Instagram post". The order on the page is notice, button, link at every width.</li>
+    <li><b>The wait:</b> "Instagram didn't load here" shows after about 10 seconds with no box, and the button comes back so a visitor can try again without reloading.</li>
+    <li><b>"Instagram's policy ↗"</b> is a 14 px link inside the notice; give it a 44 px tall tap area on a phone.</li>
+    <li>On a 320 phone (an original iPhone SE) the box shrinks to the column; the build spike showed Instagram's box drawing cleanly at 270 px. The page never scrolls sideways.</li>
+    <li>Leaving the page (a move to another page inside the site) removes Instagram's frame, and with it everything of Instagram's (MUST 5). <b>Ruled after the spike:</b> we add Instagram's own post frame ourselves and never put Instagram's script on our page, because that script stays in the tab until a full reload. The next visit starts at the button again: nothing is remembered.</li>
+  </ul></div>
+</section>
+
+<!-- ───────── 3 · THE CARD ───────── -->
+<section data-tab="card" data-label="3 · The News card" hidden>
+  <h2>The News card: unchanged, because it already shows only our own words</h2>
+  <p class="say">The shipped card never carries the link and never loads anything from Meta. A post whose only picture lives on Instagram is a card with our words and no picture, as today. The home page and a team page list News as rows with no picture at all. Nothing here changes. <b>One reading to confirm:</b> a post with photos of the club's own <i>and</i> an Instagram post keeps its own first photo on the card, governed by the photo rule. <button type="button" class="askm" data-ask="8">Call 8</button></p>
+  <div class="spec"><p class="cap">Today = proposed · 1280 · News <span class="tag same">unchanged</span></p><div class="desk" data-f="d-news"></div></div>
+  <div class="desk"><div class="pair" style="margin:0;flex-wrap:nowrap">
+    <div class="spec"><p class="cap">Today = proposed · 390 · News <span class="tag same">unchanged</span></p><div data-f="p-news"></div></div>
+  </div></div>
+</section>
+
+<!-- ───────── 4 · THE ADD WINDOW ───────── -->
+<section data-tab="window" data-label="4 · The add window" hidden>
+  <h2>The add window: look at it, then confirm two things in the club's name</h2>
+  <p class="say">Nothing moves in the shipped window until the admin pastes a link to one Instagram post. Then three things appear under the link field, in this order: <b>the same notice line and a "Check how it looks" button</b> (it loads the box here, in the admin's own browser, on their tap), the shipped <b>own-post tick</b>, and the <b>second box</b>. Look first, then confirm: the second box asks about who is in the post, so the admin should see it before ticking. Both boxes are recorded with the date and a new words version. Without both ticks the post still saves and shows the plain link only. The window says so in its foot, beside Post, where a tall Instagram box can't push it out of sight. <button type="button" class="askm" data-ask="5">Call 5</button><button type="button" class="askm" data-ask="6">Call 6</button></p>
+  <div class="spec"><p class="cap">Today · 1280 · Write a post, an Instagram link pasted <span class="tag same">shipped</span></p><div class="desk" data-f="a-today"></div></div>
+  <div class="spec"><p class="cap">Proposed · 1280 · the same, before checking or ticking <span class="tag new">preview + second box + hint</span></p><div class="desk" data-f="a-idle"></div></div>
+  <div class="spec"><p class="cap">Proposed · 1280 · after "Check how it looks", both ticked <span class="tag new">Instagram's box in the window</span></p><div class="desk" data-f="a-loaded"></div></div>
+  <h3 class="sub">On a phone, and a Facebook link</h3>
+  <div class="desk"><div class="pair" style="margin:0;flex-wrap:nowrap">
+    <div class="spec"><p class="cap">Proposed · 390 · before checking <span class="tag new">new</span></p><div data-f="ap-idle"></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · checked, scrolled to the box <span class="tag new">new</span></p><div data-f="ap-loaded"></div></div>
+    <div class="spec"><p class="cap">Proposed · 390 · a Facebook link <span class="tag same">as today</span></p><div data-f="ap-fb"></div></div>
+  </div></div>
+  <div class="note"><p><b>Notes for the build.</b></p><ul>
+    <li>The second box is new words, so the recorded words version changes with it (both boxes carry one new version; the shipped tick's date rules are kept: a changed link is stamped again).</li>
+    <li>"Check how it looks" loads nothing until pressed (MUST 5 covers the admin's window and the News list too). Closing the window removes the box. After it loads, the button stays as "Check again"; editing the link puts the preview back to its button.</li>
+    <li>Instagram's box is about 600 px tall (measured by the build spike). Once it loads, the window scrolls so the two boxes are in view.</li>
+    <li>On a phone each tick row is at least 44 px tall and the whole sentence is the tap, with 8 px between rows (the shipped row has no floor; this fixes it for both).</li>
+    <li>A Facebook link gets one quiet line saying it shows as a link, so the admin isn't left wondering where the preview went.</li>
+    <li>The admin's News list gains nothing: no badge, no picture, as today.</li>
+    <li>The shipped hint under Details ("We check your roster for full names…") is about the club's own words. Nothing in the window says or implies that the check reads Instagram's caption (MUST 11).</li>
+  </ul></div>
+</section>
+
+<!-- ───────── 5 · CAPTION ───────── -->
+<section data-tab="caption" data-label="5 · The caption" hidden>
+  <h2>The caption: hidden. The build spike proved hiding works</h2>
+  <div class="ruled"><b>Picked by the build spike, 2026-12-04: the left picture.</b> With the caption left out, Instagram's box carries no caption at all (checked on four posts, and on the owner's phone). The right picture is not built.</div>
+  <p class="say">Ruled: the build spike tests whether Instagram honours "no caption" when the box is built from the post's address. <b>If it works, the caption is hidden, always, with no setting</b> (left). If it does not, Instagram's caption shows as Instagram writes it (right). The caption is where a player's name usually is, and our roster check never sees it. That is why hidden is the ruled default. There is no switch for the club in either case: one fewer thing to decide, and nothing to explain.</p>
+  <div class="desk"><div class="pair" style="margin:0;flex-wrap:nowrap">
+    <div class="spec"><p class="cap">Picked · caption hidden <span class="tag new">the build</span></p><div data-f="p-loaded"></div></div>
+    <div class="spec" style="opacity:.45"><p class="cap">Not used · Instagram's caption shows <span class="tag same">not built</span></p><div data-f="p-caption"></div></div>
+  </div></div>
+</section>
+
+<!-- ───────── 6 · EMPTY + ERRORS ───────── -->
+<section data-tab="errors" data-label="6 · Empty and errors" hidden>
+  <h2>The window's empty and error cases: every shipped one kept, one new</h2>
+  <p class="say">The four phones are the shipped window. The only new state is the third: Instagram's code doesn't arrive in the preview. A box that loads but is blank can't be told apart from one that worked, so the line "If the box stays blank…" sits under every loaded preview (tab 4) and says what the admin can do, never that the post is missing. <b>Build spike, 2026-12-04:</b> a deleted or made-up post never sends its size, so it lands in the third state, "Instagram didn't load here."</p>
+  <div class="desk"><div class="pair" style="margin:0;flex-wrap:nowrap">
+    <div class="spec"><p class="cap">No link · nothing extra shows <span class="tag same">as today</span></p><div data-f="ap-empty"></div></div>
+    <div class="spec"><p class="cap">Not one post · refused <span class="tag same">shipped words</span></p><div data-f="ap-bad"></div></div>
+    <div class="spec"><p class="cap">The preview didn't load <span class="tag new">new words</span></p><div data-f="ap-blank"></div></div>
+    <div class="spec"><p class="cap">It names a player · the shipped ask <span class="tag same">as today</span></p><div data-f="ap-name"></div></div>
+  </div></div>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Case</th><th>What the admin sees</th><th>Change</th></tr>
+    <tr><td>Link left empty</td><td>No tick, no box, no preview</td><td>None</td></tr>
+    <tr><td>A profile, a story, another site</td><td>"That doesn't look like a link to one Instagram or Facebook post. Open the post, tap Share, tap Copy link, then paste it here." Post dims. No "Check how it looks".</td><td>None (the button needs a valid Instagram link)</td></tr>
+    <tr><td>A Facebook post</td><td>The shipped tick, then "Facebook posts show as a link on your site."; a plain link on the page</td><td>One quiet line</td></tr>
+    <tr><td>Instagram link, boxes not both ticked</td><td>The post saves; the window's foot says it will show as a link</td><td>New line <button type="button" class="askm" data-ask="6">Call 6</button></td></tr>
+    <tr><td>The preview loads but is blank</td><td>The line under every loaded preview: what to check · Check again</td><td>New words</td></tr>
+    <tr><td>The preview's code doesn't load</td><td>"Instagram didn't load here." · Check again</td><td>New words</td></tr>
+    <tr><td>Names a player</td><td>The shipped "Post it with a player's name?" window, reading only the club's own words</td><td>None</td></tr>
+    <tr><td>Save failed · changed by someone else</td><td>"That didn't go through. Try again." · "This post changed since you opened it…"</td><td>None</td></tr>
+    <tr><td>News list empty · couldn't load</td><td>"No posts on your site yet…" · "News couldn't load. Try again in a moment."</td><td>None</td></tr>
+  </table></div>
+</section>
+
+<!-- ───────── 7 · WORDS ───────── -->
+<section data-tab="words" data-label="7 · Words" hidden>
+  <h2>Every line on this drawing, and where it comes from</h2>
+  <p class="say"><b>Legal</b> lines are copied from the /legal review word for word and do not change without /legal. <b>New</b> lines are mine and have been through /marketing (2026-12-04: two replaced so neither claims the post exists or why a box is blank; "Check again" taken from its suggestion). <b>Shipped</b> lines are unchanged.</p>
+  <div class="tblwrap"><table class="facts">
+    <tr><th>Where</th><th>Words</th><th>Source</th></tr>
+    <tr><td>Post page · button</td><td>Show this Instagram post</td><td>Legal (MUST 1)</td></tr>
+    <tr><td>Post page · beside the button</td><td>Showing this post loads it from Instagram. Instagram can see that you opened this page and can set its own cookies. Instagram's policy ↗</td><td>Legal (MUST 2)</td></tr>
+    <tr><td>Add window · beside "Check how it looks"</td><td>Showing this post loads it from Instagram. Instagram can see that you opened it and can set its own cookies. Instagram's policy ↗</td><td>Legal (addendum 2026-12-04)</td></tr>
+    <tr><td>Post page · under it, always</td><td>See this post on Instagram ↗</td><td>Shipped; Legal (MUST 3)</td></tr>
+    <tr><td>Add window · second box</td><td>Nobody in this post has said no to photos on our website.</td><td>Legal (MUST 8)</td></tr>
+    <tr><td>Add window · first box, Instagram link</td><td>This is Kestrel Bay Softball Association's own post · Only link to your own posts.</td><td>Shipped, trimmed by /legal (addendum 2026-12-04); new words version for both boxes</td></tr>
+    <tr><td>Add window · first box, Facebook link</td><td>This is Kestrel Bay Softball Association's own post · Only link to your own posts. Players in it may have said no to photos here; check before you post it.</td><td>Shipped, unchanged</td></tr>
+    <tr><td>Post page · while loading</td><td>Loading from Instagram…</td><td>New</td></tr>
+    <tr><td>Post page · code didn't load</td><td>Instagram didn't load here. You can try the link below to open it on Instagram.</td><td>New</td></tr>
+    <tr><td>Add window · preview button</td><td>Check how it looks</td><td>From the brief; New</td></tr>
+    <tr><td>Add window · under the preview</td><td>If the box stays blank, Instagram may not be showing this post on other sites. Check that the post is public, or take the link out.</td><td>New</td></tr>
+    <tr><td>Add window · foot, boxes not both ticked</td><td>Tick both to show the post itself on your site. Until then, your post shows a link to it.</td><td>New <button type="button" class="askm" data-ask="6">Call 6</button></td></tr>
+    <tr><td>Add window · after a preview, or when it didn't load</td><td>Check again · Instagram didn't load here.</td><td>New</td></tr>
+    <tr><td>Add window · under a Facebook link</td><td>Facebook posts show as a link on your site.</td><td>New</td></tr>
+    <tr><td>Post page · take-down line</td><td>Want a photo taken down? Email Kestrel Bay Softball Association at info@kestrel-bay.example.test</td><td>Shipped; shown in one more place <button type="button" class="askm" data-ask="7">Call 7</button></td></tr>
+  </table></div>
+  <div class="note"><p><b>/legal, 2026-12-04, after the calls:</b> the tick's small line is trimmed to "Only link to your own posts." for an Instagram link only (the second box says the rest); a Facebook link keeps the full line. The window's notice says "you opened it". The take-down line shows only where the button is offered or the club's own photos show, never under a plain link; and with no families' email there is no button, as with photos today.</p></div>
+</section>
+
+<!-- ───────── 8 · ASKS ───────── -->
+<section data-tab="asks" data-label="8 · Asks" hidden>
+  <h2>Asks: one from the brief, three of mine</h2>
+  <div class="ruled"><b>Ruled 2026-12-04 by the owner: 5 A · 6 A · 7 A · 8 A.</b> All four as recommended. The rulings are written out in the plan's ladder item; this page is not the record.</div>
+  <p class="say">Recommendations are shaded. Tap another option to change your pick. The line at the bottom copies your answers.</p>
+  <div id="asklist"></div>
+  <div class="paste"><code id="paste"></code><button type="button" id="copy">Copy</button></div>
+  <div class="note"><p><b>After you rule:</b> /legal confirms the words for calls 7 and 8 if you take them; /marketing on the new lines (tab 7); then the build spike's four questions (does the box build from the address alone, does hiding the caption work, do videos and Reels play in place with sound, which outside hosts a page must allow, plus a report-only policy), then the build prompt.</p><p><b>Done 2026-12-04:</b> call 9 ruled (our staff's 10-day step switches off a post's Instagram box) and /legal's words redrafted; the build spike run (results on the Start tab and tab 5; the record is the plan's ladder item and the /legal review); the build prompt written.</p></div>
+</section>
+</div>
+
+<script>
+const CLUB='Kestrel Bay Softball Association', TAG='House league softball for Kestrel Bay, ages 6 to 15', MAIL='info@kestrel-bay.example.test';
+const NOTICE=`Showing this post loads it from Instagram. Instagram can see that you opened this page and can set its own cookies. <u>Instagram's policy ↗</u>`;
+const NOTICE_ADMIN=`Showing this post loads it from Instagram. Instagram can see that you opened it and can set its own cookies. <u>Instagram's policy ↗</u>`;
+const head=()=>`<div class="cb same"><div class="id"><span class="lg">KB</span><div><b>${CLUB}</b><small>${TAG}</small></div></div><nav><span>Home</span><span class="on">News</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></nav><span class="si">Sign in</span></div>`;
+const headP=()=>`<div class="same"><div class="cb"><div class="id"><span class="lg">KB</span><div><b>${CLUB}</b></div></div><span class="si">Sign in</span></div><div class="ptabs"><span>Home</span><span class="on">News</span><span>Teams</span><span>Tryouts</span><span>House league</span></div></div>`;
+const foot=()=>`<div class="foot same"><div class="fn">${CLUB}</div><div><div class="q">Questions? Email the club</div><div class="em">${MAIL}</div></div><div class="soc"><span>IG</span><span>FB</span></div><div class="cd">Contacts and documents</div><div class="bo">Built on FieldLogicHQ</div></div>`;
+const igbox=(cap)=>`<div class="igx"><div class="igi"><div class="h"><i></i><b>kestrelbaysoftball</b><span>View profile</span></div><svg viewBox="0 0 320 320"><use href="#igpic"/></svg><div class="f"><div class="vm">View more on Instagram</div><div class="ic"><i></i><i></i><i></i><i></i></div><div class="lk">48 likes</div>${cap?`<div class="cp"><b>kestrelbaysoftball</b> Our U15 Kites at the provincial banquet. Congratulations to Maya F., season MVP, and to every family who drove up.</div>`:''}<div class="ac">Add a comment…</div></div></div></div>`;
+function ig(state,cap){
+  const link=`<a class="out">See this post on Instagram ↗</a>`;
+  if(state==='today') return `<a class="out same">See this post on Instagram ↗</a>`;
+  if(state==='before') return `<div class="igp"><p class="nt">${NOTICE}</p><span class="kbtn">Show this Instagram post</span></div>${link}`;
+  const nt=`<p class="nt">${NOTICE}</p>`;
+  if(state==='loading') return `${nt}<div class="igwait">Loading from Instagram…</div>${link}`;
+  if(state==='loaded') return `${nt}${igbox(cap)}${link}`;
+  if(state==='failed') return `${nt}<div class="igfail">Instagram didn't load here. You can try the link below to open it on Instagram.</div><span class="kbtn">Show this Instagram post</span>${link}`;
+  if(state==='blank') return `${nt}<div class="igx"><div class="igblank">Instagram's box, blank or "unavailable".<br>Its words, not ours. We can't see inside it.</div></div>${link}`;
+  return '';
+}
+const POSTA={day:'Sun, Nov 22',title:'U15 Kites at the provincial banquet',words:['A big night for our U15 Kites. Thank you to the coaches, the parents who drove, and the banquet volunteers.'],photos:0};
+const POSTB={day:'Sun, Nov 22',title:'U15 Kites at the provincial banquet',words:['A big night for our U15 Kites. Thank you to the coaches, the parents who drove, and the banquet volunteers.'],photos:3};
+function article(p,state,cap){
+  const pics=p.photos?`<div class="pics same">${Array.from({length:p.photos},(_,i)=>`<svg class="pic" viewBox="0 0 320 200"><use href="#${i%2?'scene2':'scene'}"/></svg>`).join('')}</div>`:'';
+  const takedown=(p.photos||(state&&state!=='today'))?`<p class="ask ${p.photos?'same':'newline'}">Want a photo taken down? Email ${CLUB} at <b>${MAIL}</b></p>`:'';
+  return `<article class="art"><a class="back same">‹ News</a><p class="pday same">${p.day}</p><h1 class="same">${p.title}</h1>${pics}${p.words.map(w=>`<p class="words same">${w}</p>`).join('')}${ig(state,cap)}<p class="filed same">Filed under <span class="pill">Kestrel Bay U15 Kites</span></p>${takedown}</article>`;
+}
+const desk=body=>`<div class="pub">${head()}<div class="pcol">${body}</div>${foot()}</div>`;
+const phone=(body,fold=true)=>`<div class="phone"><div class="pub">${headP()}<div class="pcol">${body}</div>${foot()}</div>${fold?'<div class="fold"><span>END OF FIRST SCREEN · 844</span></div>':''}</div>`;
+
+/* News page */
+const cards=`<div class="secrow same">Latest news</div>
+ <div class="ncard same"><span class="d">Sun, Nov 22</span><h3>U15 Kites at the provincial banquet</h3><p>A big night for our U15 Kites. Thank you to the coaches, the parents who drove, and the banquet volunteers.</p></div>
+ <div class="ncard same"><span class="d">Sat, Nov 21</span><h3>Fall Classic: thank you, volunteers</h3><svg viewBox="0 0 320 200"><use href="#scene"/></svg><span class="n">4 photos</span><p>Forty-one volunteers ran the gate, the canteen and the scoreboard across two parks. Thank you all.</p></div>
+ <div class="ncard same"><span class="d">Fri, Nov 20</span><h3>3 spots left in U11</h3><p>2026 House League. Sign up by Jan 1, 2027.</p></div>`;
+const sidecol=`<div class="side same"><div class="secrow">Coming up</div><div class="box"><div class="row"><b>Picture day</b><small>Sat, Dec 5 · Harbourview Park</small></div><div class="row"><b>U13 Ospreys tryouts</b><small>Sat, Dec 12 · 9:00 a.m.</small></div></div></div>`;
+const newsD=`<div class="ncols"><div>${cards}</div>${sidecol}</div>`;
+const newsP=`<div class="ncols">${sidecol}<div>${cards}</div></div>`;
+
+/* Admin window */
+function win(o){
+  const ph=!!o.phone;
+  const ticks=o.link&&o.kind!=='bad'||o.kind==='bad';
+  let link='';
+  if(o.link!==undefined){
+    link+=`<div class="fld"><span class="lbl">Link to your Instagram or Facebook post <i>optional</i></span><div class="inp ${o.link?'':'ph'} ${o.kind==='bad'?'bad':''}">${o.link||'Paste the post’s link'}</div>${o.kind==='bad'?`<span class="err">That doesn’t look like a link to one Instagram or Facebook post. Open the post, tap Share, tap Copy link, then paste it here.</span>`:''}</div>`;
+  }
+  let prev='';const NOTICE=NOTICE_ADMIN; /* /legal 12-04: the window's line says "you opened it" */
+  if(o.kind==='ig'&&!o.today){
+    if(o.preview==='idle') prev=`<div class="prev newline"><p class="nt">${NOTICE}</p><span class="abtn">Check how it looks</span></div>`;
+    if(o.preview==='loaded') prev=`<div class="prev newline"><p class="nt">${NOTICE}</p>${igbox(false)}<p class="nt">If the box stays blank, Instagram may not be showing this post on other sites. Check that the post is public, or take the link out.</p><span class="abtn">Check again</span></div>`;
+    if(o.preview==='failed') prev=`<div class="prev newline"><p class="nt">${NOTICE}</p><p class="nt" style="color:var(--ink)">Instagram didn't load here.</p><span class="abtn">Check again</span></div>`;
+  }
+  let tk='';
+  if(o.link){
+    const igNew=o.kind==='ig'&&!o.today;
+    tk+=`<div class="tick ${igNew?'newline':o.today?'':'same'}"><span class="cb2 ${o.own?'on':''}"></span><span>This is ${CLUB}'s own post<small>${igNew?'Only link to your own posts.':'Only link to your own posts. Players in it may have said no to photos here; check before you post it.'}</small></span></div>`;
+    if(o.kind==='ig'&&!o.today){
+      tk+=`<div class="tick newline"><span class="cb2 ${o.nobody?'on':''}"></span><span>Nobody in this post has said no to photos on our website.</span></div>`;
+    }
+    if(o.kind==='fb') tk+=`<p class="hint newline">Facebook posts show as a link on your site.</p>`;
+  }
+  const fhint=o.kind==='ig'&&!o.today&&o.link&&!(o.own&&o.nobody)?`<span class="fs quiet newline">Tick both to show the post itself on your site. Until then, your post shows a link to it.</span>`:'';
+  const top=o.compact?'':`<div class="fld same"><span class="lbl">Headline</span><div class="inp">U15 Kites at the provincial banquet</div><span class="hint" style="margin:0">34 of 80</span></div>
+    <div class="fld same"><span class="lbl">Details <i>optional</i></span><div class="inp ta">A big night for our U15 Kites. Thank you to the coaches, the parents who drove, and the banquet volunteers.</div></div>
+    <p class="hint same">Don’t name a player, and don’t point at one (a number, “our goalie”). We check your roster for full names; we can’t catch a nickname or a first name alone.</p>
+    <div class="fld same"><span class="lbl">Photos <i>optional</i></span><span class="abtn" style="min-height:${ph?44:36}px">Add from Photos</span></div>`;
+  const postDim=(o.kind==='bad')?'dim':'';
+  return `<div class="win"><div class="wh">${ph?'<span class="bk">←</span>':''}Write a post${ph?'':'<span class="x">×</span>'}</div><div class="wb" ${o.scroll?`style="justify-content:flex-end"`:''}>${top}${link}${prev}${tk}</div><div class="wf">${o.fail?`<span class="fs">${o.fail}</span>`:fhint}<span class="abtn">Save as a draft</span><span class="abtn lime ${postDim}">Post</span></div></div>`;
+}
+const admDesk=w=>`<div class="adm"><div class="side2"><div class="brand"><i></i>${CLUB}</div><div class="grp">Programs</div><div class="it">Rep teams</div><div class="it">House league</div><div class="it">Events</div><div class="grp">Club</div><div class="it">Accounting</div><div class="it">Families</div><div class="it">Communications</div><div class="it">Sponsorships</div><div class="it on">Public site</div><div class="it">Organization</div></div><div><div class="atop">Public site</div><div class="atabs"><span>Site editor</span><span class="on">News</span><span>Photos</span></div><div class="abody"><div class="abox"><div class="r">Fall Classic: thank you, volunteers<small>4 photos</small></div><div class="r">3 spots left in U11<small>Changes with every sign-up</small></div></div></div></div><div class="scrim">${w}</div></div>`;
+const admPhone=w=>`<div class="phone fixed">${w}</div>`;
+const nameAsk=`<div class="win"><div class="wh"><span class="bk">←</span>Write a post</div><div class="wb" style="position:relative"><div style="position:absolute;inset:0;background:rgba(36,30,21,.34);display:grid;place-items:center;padding:16px"><div class="win" style="height:auto;border-radius:12px;max-width:340px;border:1px solid rgba(87,101,30,.3)"><div class="wh">Post it with a player’s name?</div><div class="wb"><p style="margin:0">This post names Maya Fenwick, who is on your U15 Kites roster. A name on the open web can’t be taken back.</p></div><div class="wf"><span class="abtn">Go back</span><span class="abtn lime">Post it anyway</span></div></div></div></div></div>`;
+
+const IGL='https://www.instagram.com/p/DCx4kQ2vL9a/';
+const F={
+  'd-today':()=>desk(article(POSTA,'today')),
+  'd-before':()=>desk(article(POSTA,'before')),
+  'd-before-photos':()=>desk(article(POSTB,'before')),
+  'p-today':()=>phone(article(POSTA,'today')),
+  'p-before':()=>phone(article(POSTA,'before')),
+  'p-before-photos':()=>phone(article(POSTB,'before')),
+  'p-loading':()=>phone(article(POSTA,'loading')),
+  'p-loaded':()=>phone(article(POSTA,'loaded',false)),
+  'p-caption':()=>phone(article(POSTA,'loaded',true)),
+  'p-failed':()=>phone(article(POSTA,'failed')),
+  'p-blank':()=>phone(article(POSTA,'blank')),
+  'd-loaded':()=>desk(article(POSTA,'loaded',false)),
+  'd-news':()=>desk(newsD),
+  'p-news':()=>phone(newsP),
+  'a-today':()=>admDesk(win({link:IGL,kind:'ig',own:true,today:true})),
+  'a-idle':()=>admDesk(win({link:IGL,kind:'ig',preview:'idle'})),
+  'a-loaded':()=>admDesk(win({link:IGL,kind:'ig',preview:'loaded',own:true,nobody:true,compact:true,scroll:1})),
+  'ap-idle':()=>admPhone(win({phone:1,link:IGL,kind:'ig',preview:'idle',compact:true})),
+  'ap-loaded':()=>admPhone(win({phone:1,link:IGL,kind:'ig',preview:'loaded',own:true,nobody:true,compact:true,scroll:1})),
+  'ap-fb':()=>admPhone(win({phone:1,link:'https://www.facebook.com/kestrelbaysoftball/posts/1029384756',kind:'fb',own:true})),
+  'ap-empty':()=>admPhone(win({phone:1,link:''})),
+  'ap-bad':()=>admPhone(win({phone:1,link:'instagram.com/kestrelbaysoftball',kind:'bad'})),
+  'ap-blank':()=>admPhone(win({phone:1,link:IGL,kind:'ig',preview:'failed',compact:true})),
+  'ap-name':()=>admPhone(nameAsk),
+};
+document.querySelectorAll('[data-f]').forEach(el=>{const f=F[el.dataset.f];if(f)el.innerHTML=f()});
+
+/* tabs */
+const tabs=document.getElementById('tabs'),secs=[...document.querySelectorAll('section[data-tab]')];
+function show(k){secs.forEach(s=>s.hidden=s.dataset.tab!==k);[...tabs.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));try{localStorage.setItem('igtab',k)}catch(e){}if(location.hash!=='#'+k)history.replaceState(null,'','#'+k)}
+secs.forEach(s=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.k=s.dataset.tab;b.textContent=s.dataset.label;b.onclick=()=>show(s.dataset.tab);tabs.appendChild(b)});
+let start=(location.hash||'').slice(1);if(!secs.some(s=>s.dataset.tab===start)){try{start=localStorage.getItem('igtab')||'start'}catch(e){start='start'}}
+if(!secs.some(s=>s.dataset.tab===start))start='start';show(start);
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(secs.some(s=>s.dataset.tab===k))show(k)});
+document.getElementById('dif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('differs',b.dataset.v==='diff')});
+
+/* asks */
+const ASKS=[
+ {id:'5',t:'The add window\'s "Check how it looks" tap: worth its extra tap?',why:'From the brief, the one call left open. We never ask Meta whether a post still exists, so this is the only way a club sees a dead, private or embedding-off post before it saves. It loads Instagram in the admin\'s own browser, on their tap, with the same notice line.',o:['<b>A · Yes, as drawn.</b> It is how a club catches a blank post before families do. Recommended.','B · No. The window stays as today, plus the second box. A blank post is found by a visitor.'],r:0},
+ {id:'6',t:'An Instagram link without both boxes ticked',why:'Today the own-post tick is asked but not enforced: a post with an unticked link goes up and shows its link. The embed needs the club\'s confirmation (MUST 8), so something has to happen when it is missing.',o:['<b>A · The post saves and shows the plain link only, as today; the button never appears.</b> A hint in the window says so. Nothing the club can do today is taken away. Recommended.','B · Post is refused until both are ticked (Save as a draft still works). Stricter, but it also blocks a plain link that is fine today.'],r:0},
+ {id:'7',t:'"Want a photo taken down?" under a post that shows an Instagram post',why:'Today the line shows only under a post with the club\'s own photos. The new Data Terms sentence says an Instagram post does not come down when a family says no: the club takes it down. This line is how a family reaches the club. Same shipped words; /legal confirms they still fit.',o:['<b>A · Show it under any post with an Instagram post, as drawn.</b> Recommended.','B · Keep it to posts with the club\'s own photos, as today.'],r:0},
+ {id:'8',t:'The card for a post with photos of its own AND an Instagram post',why:'MUST 6 says the card for an embed post shows "our own words only (no picture)". I read that as "no Instagram picture": the club\'s own photo is under our photo rule and shows on cards today. /legal confirms the reading.',o:['<b>A · The card keeps the club\'s own first photo, never Instagram\'s.</b> No change to the card. Recommended.','B · No picture at all on the card of any post that carries an Instagram link.'],r:0},
+];
+const pick={},list=document.getElementById('asklist');
+ASKS.forEach(a=>{pick[a.id]=a.r;const d=document.createElement('div');d.className='askc';d.id='ask-'+a.id;
+ d.innerHTML=`<h3>Call ${a.id} · ${a.t}</h3><p class="why">${a.why}</p><ul>${a.o.map((o,i)=>`<li role="radio" tabindex="0" aria-checked="${i===a.r}" data-i="${i}" class="${i===a.r?'rec':''}">${o}</li>`).join('')}</ul>`;
+ const ch=li=>{pick[a.id]=+li.dataset.i;[...d.querySelectorAll('li')].forEach(x=>{const on=x===li;x.classList.toggle('rec',on);x.setAttribute('aria-checked',on)});paste()};
+ d.addEventListener('click',e=>{const li=e.target.closest('li');if(li)ch(li)});
+ d.addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ch(li)}});
+ list.appendChild(d)});
+function paste(){document.getElementById('paste').textContent='Instagram embed calls: '+ASKS.map(a=>a.id+' '+'AB'[pick[a.id]]).join(' · ')}
+paste();
+document.getElementById('copy').onclick=()=>{const t=document.getElementById('paste').textContent;const sel=()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('paste'));const s=getSelection();s.removeAllRanges();s.addRange(r)};try{navigator.clipboard.writeText(t).then(()=>{document.getElementById('copy').textContent='Copied'},sel)}catch(e){sel()}};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(!a)return;e.preventDefault();show('asks');const el=document.getElementById('ask-'+a.dataset.ask);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}});
+</script>

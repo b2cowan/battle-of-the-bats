@@ -41,16 +41,21 @@ const NEWS_LINK_HOSTS: Readonly<Record<string, NewsLinkNetwork>> = {
   'facebook.com': 'facebook', 'www.facebook.com': 'facebook',
 };
 const ID = '[A-Za-z0-9_.-]+';
-/** One post: Instagram's /p/{code} or /reel/{code}; Facebook's /{page}/posts/{id}, /{page}/videos/{id}, /reel/{id} and the
- *  Share button's /share/p|v|r/{id}. A profile, a page, a group or a search is a whole page, not one post. */
-const NEWS_LINK_PATHS: Readonly<Record<NewsLinkNetwork, readonly RegExp[]>> = {
-  instagram: [new RegExp(`^/(p|reel)/${ID}/?$`)],
-  facebook: [new RegExp(`^/${ID}/(posts|videos)/${ID}/?$`), new RegExp(`^/reel/${ID}/?$`), new RegExp(`^/share/(p|v|r)/${ID}/?$`)],
-};
+/** An Instagram post's code (letters, digits, "_" and "-"); an account name may also hold "." (Instagram's own rule). */
+const IG_CODE = '[A-Za-z0-9_-]{1,64}'; // a real code is about 11; 64 is the staff record's own cap (mig 601)
+/** Instagram's one post, in the two forms its pages use: /p|reel/{code}/ and, since 2026, /{account}/p|reel/{code}/. */
+const IG_POST = new RegExp(`^/(?:${ID}/)?(p|reel)/(${IG_CODE})/?$`);
+/** One post: Instagram's (above); Facebook's /{page}/posts/{id}, /{page}/videos/{id}, /reel/{id} and the Share button's
+ *  /share/p|v|r/{id}. A profile, a page, a group or a search is a whole page, not one post. */
+const FACEBOOK_PATHS: readonly RegExp[] = [
+  new RegExp(`^/${ID}/(posts|videos)/${ID}/?$`), new RegExp(`^/reel/${ID}/?$`), new RegExp(`^/share/(p|v|r)/${ID}/?$`),
+];
 
 /**
  * The pasted link, checked by its address alone (nothing is fetched): https, an exact Instagram or Facebook host, one post's
  * path. Saved without its query and fragment (Instagram's Copy link adds a tracking part). Not ok: Post stays dimmed.
+ * An Instagram post is TIDIED to `https://www.instagram.com/{p|reel}/{code}/` (owner ruling 2026-12-04, "accept and tidy"):
+ * the build spike found the account form (`/{account}/p/{code}/`) builds an EMPTY box, so the tidy is required, not cosmetic.
  */
 export function cleanNewsLink(raw: string): NewsLinkCheck {
   const text = raw.trim();
@@ -60,8 +65,32 @@ export function cleanNewsLink(raw: string): NewsLinkCheck {
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return { ok: false };
   const network = NEWS_LINK_HOSTS[url.hostname.toLowerCase()];
   if (!network) return { ok: false };
-  if (!NEWS_LINK_PATHS[network].some(re => re.test(url.pathname))) return { ok: false };
+  if (network === 'instagram') {
+    const m = IG_POST.exec(url.pathname);
+    return m ? { ok: true, url: `https://www.instagram.com/${m[1]}/${m[2]}/`, network } : { ok: false };
+  }
+  if (!FACEBOOK_PATHS.some(re => re.test(url.pathname))) return { ok: false };
   return { ok: true, url: `https://${url.hostname.toLowerCase()}${url.pathname}`, network };
+}
+
+/** The Instagram post a stored or pasted link names: its kind and code. Null for anything that is not one Instagram post. */
+export function instagramPostOf(link: string | null | undefined): { kind: 'p' | 'reel'; code: string } | null {
+  if (!link) return null;
+  const c = cleanNewsLink(link);
+  if (!c.ok || c.network !== 'instagram') return null;
+  const m = IG_POST.exec(new URL(c.url).pathname);
+  return m ? { kind: m[1] as 'p' | 'reel', code: m[2] } : null;
+}
+
+/**
+ * Instagram's own post frame for one post. ⚠ This address is NOT documented by Meta (the documented route is Instagram's
+ * script, which we never load: it cannot be unloaded and it listens for our page's errors; owner ruling 2026-12-04, "frame
+ * only"). If Meta changes it, the frame never sends its size, every box falls back to "Instagram didn't load here" with the
+ * plain link under it: nothing breaks and nothing untrue is said. No `captioned/` (the caption stays hidden, ruled) and no
+ * query string (Instagram's `rd`/`rp` would tell it our page's path).
+ */
+export function instagramFrameSrc(post: { kind: 'p' | 'reel'; code: string }): string {
+  return `https://www.instagram.com/${post.kind}/${post.code}/embed/`;
 }
 
 // ── The name check (N13; /legal MUST) ─────────────────────────────────────────────────────────────────────────────

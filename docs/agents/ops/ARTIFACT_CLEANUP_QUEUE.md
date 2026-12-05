@@ -9,14 +9,10 @@ Dates are last activity, not creation. Filled 2026-11-30, when the account held 
 entry that reads on its own no longer keeps a drawing. The three kept that morning went back to the top of the queue.)
 
 - 2026-08-03 [A1 — Retiring the roster switch](https://claude.ai/artifact/4tWPYWssZZavtuZxDSst3T) — kept 2026-12-02 (owner): the decisions log entry says "ruled from mockups… as recommended", so it leans on the picture.
+- 2026-08-16 [Coach Money Build Order](https://claude.ai/artifact/5csLw3kjY9GAGHyGLYoRuM) — kept 2026-12-04 (owner): the Claude memory note `project_coach_club_money_screens.md` says only "Build order + all 15 rulings: [link]"; the 15 rulings are written nowhere else. Restating them in that note would free it.
 
 ## Queue
 
-- 2026-08-16 [The Money Form, Reconsidered](https://claude.ai/artifact/PVCChW3s2wrfG2P1Y5gc2S)
-- 2026-08-16 [The Money Screens, Split](https://claude.ai/artifact/YXbptRP2gpYXdvMt7pi66u)
-- 2026-08-16 [Money In or Income](https://claude.ai/artifact/WDztHT1mZQnQMZsc57ihqU)
-- 2026-08-16 [The Practice Plans Shelf](https://claude.ai/artifact/X9n5ucfgSSWEwBkBpLdSSr)
-- 2026-08-17 [Follows the Pill](https://claude.ai/artifact/Ldc4st34GXHiz8jpzafNb3)
 - 2026-08-17 [Same Word, Different Rows](https://claude.ai/artifact/9vn9Hh8yVsQAGfjcKRBV6y)
 - 2026-08-17 [Named But Not Known](https://claude.ai/artifact/UhzhxAM7GKnyzBuoeN9wSh)
 - 2026-08-17 [The Families Book](https://claude.ai/artifact/WhjhF5vbigHp5y5AJVJA8A)

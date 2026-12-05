@@ -13,9 +13,11 @@ import {
 import { names, newsPickStates, type NewsPickState } from './club-photos-club';
 import {
   NEWS_DETAILS_MAX, NEWS_HEADLINE_MAX, NEWS_OWN_LINE_MAX, NEWS_PHOTOS_MAX, cleanNewsLink, findRosteredName, inReadyWindow,
-  type NewsRosterName,
+  instagramPostOf, type NewsRosterName,
 } from './club-news-rules';
-import { NEWS_CLUB_WORDS as W, NEWS_OWN_POST_VERSION, clubPhotoCount, takenDownWhy } from './club-news-words';
+import { NEWS_CLUB_WORDS as W, NEWS_INSTAGRAM_VERSION, NEWS_OWN_POST_VERSION, clubPhotoCount, takenDownWhy } from './club-news-words';
+import { instagramNotices } from './club-news-instagram-server';
+import { linkRecords, type InstagramStaffNotice, type LinkRecordRow } from './club-news-instagram';
 import type { Organization } from './types';
 
 /**
@@ -56,6 +58,9 @@ export interface NewsDesk {
   ready: DeskReady[];
   onSite: DeskRow[];
   down: DeskRow[];
+  /** Our staff's step for the club's Instagram posts (call 9): told ones the club has not acted on, and switched-off ones (the
+   *  window names those to a new post that pastes the same link, MUST 14). `headline`: the news post's, when it still has one. */
+  instagram: (InstagramStaffNotice & { headline: string | null })[];
 }
 
 const ddmm = (iso: string | null | undefined, fallback: string): string => (iso ? orgDayKey(iso) : fallback);
@@ -74,11 +79,12 @@ export async function readNewsDesk(org: Organization, today: string): Promise<Ne
   const core = await readNewsCore(org, today);
   const up = new Set(core.posts.map(p => p.id));
   const photoPostIds = core.rows.filter(r => (r.kind === 'club' || r.kind === 'win') && up.has(r.id)).map(r => r.id);
-  const [placed, showing, sent, people] = await Promise.all([
+  const [placed, showing, sent, people, instagram] = await Promise.all([
     postPhotos(org.id, photoPostIds),
     postPhotosShowing(org.id, photoPostIds),
     photosSentFromGames(org.id, core.ready.map(r => r.eventId)),
     names(org.id, core.rows.flatMap(r => [r.posted_by, r.created_by, r.edited_by, r.taken_down_by])),
+    instagramNotices(org.id),
   ]);
   const person = (id: string | null): string => (id ? people[id] ?? '' : '');
 
@@ -115,6 +121,7 @@ export async function readNewsDesk(org: Organization, today: string): Promise<Ne
     ready: core.ready.map(w => ({ ...w, sent: sent.get(w.eventId) ?? 0 })).sort((a, b) => b.day.localeCompare(a.day)),
     onSite: onSite.sort(newest),
     down: down.sort(newest),
+    instagram: instagram.map(n => ({ ...n, headline: n.postId ? core.titles[n.postId]?.headline ?? null : null })),
   };
 }
 
@@ -132,6 +139,10 @@ export interface DeskPost {
   ownLine: string | null;
   link: string | null;
   ownPost: boolean;
+  /** The second box ("Nobody in this post has said no…"), an Instagram link only (mig 601). */
+  nobodySaidNo: boolean;
+  /** Our staff's step for this post's Instagram post: told (with the last day of the 10) or switched off (sticky, MUST 14). */
+  instagramStaff: InstagramStaffNotice | null;
   photos: DeskPhoto[];
   /** The game a win is from (its photos are offered first). */
   eventId: string | null;
@@ -156,15 +167,24 @@ export async function readDeskPost(org: Organization, today: string, postId: str
   if (!row || !title) return null;
   // The confirm record is read here only (never in the cached core the public pages share): it is the club's, never public.
   const { data: confirmRow, error: confirmError } = await supabaseAdmin.from('news_posts')
-    .select('names_player_confirmed_by, names_player_confirmed_at').eq('org_id', org.id).eq('id', row.id).maybeSingle();
+    .select('names_player_confirmed_by, names_player_confirmed_at, link_own_post_version, link_nobody_said_no_at, link_nobody_said_no_version')
+    .eq('org_id', org.id).eq('id', row.id).maybeSingle();
   if (confirmError) throw confirmError;
+  const ig = instagramPostOf(row.link_url);
+  // A box shows ticked only when it was ticked under the words the window shows now (/review 2026-12-04): a post saved before
+  // the Instagram build (the Facebook-era words on its tick) opens unticked, so an unrelated edit never re-attests it silently.
+  const ownWords = ig ? NEWS_INSTAGRAM_VERSION : NEWS_OWN_POST_VERSION;
+  const ownPost = !!row.link_own_post_at && confirmRow?.link_own_post_version === ownWords;
+  const nobodySaidNo = !!ig && !!confirmRow?.link_nobody_said_no_at && confirmRow?.link_nobody_said_no_version === NEWS_INSTAGRAM_VERSION;
   const confirmedAt: string | null = confirmRow?.names_player_confirmed_at ?? null;
   const confirmedBy: string | null = confirmRow?.names_player_confirmed_by ?? null;
-  const [placed, showing, people] = await Promise.all([
+  const [placed, showing, people, notices] = await Promise.all([
     postPhotos(org.id, [row.id]),
     postPhotosShowing(org.id, [row.id]),
     names(org.id, [row.posted_by, row.created_by, row.edited_by, row.taken_down_by, confirmedBy]),
+    ig ? instagramNotices(org.id) : Promise.resolve<InstagramStaffNotice[]>([]),
   ]);
+  const instagramStaff = ig ? notices.find(n => n.code === ig.code) ?? null : null;
   const list = placed.get(row.id) ?? [];
   const shown = new Set((showing.get(row.id) ?? []).map(p => p.photoId));
   const states = await newsPickStates(org.id, list.map(p => p.photoId));
@@ -177,7 +197,7 @@ export async function readDeskPost(org: Organization, today: string, postId: str
   const auto = row.taken_down_reason === 'not_a_win' || row.taken_down_reason === 'not_public';
   return {
     id: row.id, kind: row.kind, state: row.state, headline: title.headline, line: title.line,
-    details: row.details, ownLine: row.own_line, link: row.link_url, ownPost: !!row.link_own_post_at,
+    details: row.details, ownLine: row.own_line, link: row.link_url, ownPost, nobodySaidNo, instagramStaff,
     photos: list.map(p => ({ id: p.photoId, state: states.get(p.photoId)?.state ?? 'refused', waiting: states.get(p.photoId)?.waiting ?? 0, showing: shown.has(p.photoId) })),
     eventId: row.source_event_id, since,
     // A draft shows no such line: its words may have been edited since, and the next Post re-checks them and rewrites the record.
@@ -263,18 +283,6 @@ const clean = (v: unknown, max: number): string | null | 'too_long' => {
   if (s === '') return null;
   return s.length > max ? 'too_long' : s;
 };
-/** The "our own post" tick's record (time and words' version): kept as it was while the same link stays ticked, so an edit never
- *  re-dates the club's attestation; stamped when the tick is newly given or the link changes. */
-function ownPostRecord(
-  url: string | null, ticked: boolean,
-  existing: Pick<NewsPostRow, 'link_url' | 'link_own_post_at'> & { link_own_post_version?: string | null } | null, now: string,
-): { link_own_post_at: string | null; link_own_post_version: string | null } {
-  if (!url || !ticked) return { link_own_post_at: null, link_own_post_version: null };
-  if (existing?.link_own_post_at && existing.link_url === url) {
-    return { link_own_post_at: existing.link_own_post_at, link_own_post_version: existing.link_own_post_version ?? NEWS_OWN_POST_VERSION };
-  }
-  return { link_own_post_at: now, link_own_post_version: NEWS_OWN_POST_VERSION };
-}
 const photoList = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter(isUuid))].slice(0, NEWS_PHOTOS_MAX) : []);
 
 /** Make a post's live photos exactly `want`, in that order: out what is not wanted, in what is new, then the order. */
@@ -298,7 +306,7 @@ async function syncPhotos(orgId: string, postId: string, userId: string, want: r
  */
 export async function saveClubPost(org: Organization, userId: string, input: {
   postId?: unknown; action: 'draft' | 'post' | 'save'; headline?: unknown; details?: unknown; link?: unknown; ownPost?: unknown;
-  photoIds?: unknown; allowName?: unknown;
+  nobodySaidNo?: unknown; photoIds?: unknown; allowName?: unknown;
 }, seesLeague: boolean): Promise<DeskSaved | DeskRefusal> {
   const headline = clean(input.headline, NEWS_HEADLINE_MAX);
   const details = clean(input.details, NEWS_DETAILS_MAX);
@@ -312,7 +320,8 @@ export async function saveClubPost(org: Organization, userId: string, input: {
   let existing: NewsPostRow | null = null;
   if (input.postId !== undefined) {
     if (!isUuid(input.postId)) return { ok: false, code: 'gone' };
-    const { data, error } = await supabaseAdmin.from('news_posts').select('id, kind, state, posted_at, link_url, link_own_post_at, link_own_post_version')
+    const { data, error } = await supabaseAdmin.from('news_posts')
+      .select('id, kind, state, posted_at, link_url, link_own_post_at, link_own_post_version, link_nobody_said_no_at, link_nobody_said_no_version')
       .eq('org_id', org.id).eq('id', input.postId).maybeSingle();
     if (error) throw error;
     existing = data as NewsPostRow | null;
@@ -333,7 +342,7 @@ export async function saveClubPost(org: Organization, userId: string, input: {
 
   const words = {
     headline, details, link_url: link?.ok ? link.url : null,
-    ...ownPostRecord(link?.ok ? link.url : null, input.ownPost === true, existing, now),
+    ...linkRecords(link, input.ownPost === true, input.nobodySaidNo === true, existing as LinkRecordRow | null, now),
     ...confirmed, // a draft save is never checked, so it leaves the record as it was
   };
   let postId: string;

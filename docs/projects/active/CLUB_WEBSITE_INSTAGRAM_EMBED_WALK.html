@@ -1,0 +1,602 @@
+<title>Instagram Post In Place Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Club Website · Stage 4 add-on · a club’s own Instagram post in place</span>
+    <h1>A club’s own Instagram post, shown on its News post behind a tap</h1>
+    <p class="lead">A pasted Instagram post now shows on the News post’s own page, behind “Show this Instagram post”: nothing goes to Instagram until the tap, the plain link stays, and only a post with both of the club’s ticks gets it. Our staff can switch one off, and it stays off.</p>
+    <p class="lead">Eight short walks, 35 steps, <b>in order</b>. Written Dec 4, 2026. It runs on this computer on one made-up club (UAT Rep Club), with real public Instagram posts from the @instagram account and one made-up post address. Nothing is emailed. Five questions for you sit at the bottom and are not steps.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>The owner (walks A, C, D, E, G, H)</dt><dd><code>uat-club-owner@uat-rep-club.local</code>, owner of UAT Rep Club, in your <b>normal window</b> at <code>http://localhost:3000/auth/login</code>. Password <code>UATPassword2026!</code>. About 1280 wide.</dd>
+      <dt>The visitor (walks B to G)</dt><dd><b>Nobody.</b> A <b>private (incognito) window</b> that has never signed in, about <b>1280</b> wide (walk F makes it 320).</dd>
+      <dt>Our staff (walk G)</dt><dd><code>support@dev.local</code>, password <code>devpass123</code>, at <code>http://localhost:3000/platform-admin/login</code>, in <b>Edge</b> (or a Chrome guest window), so the visitor’s window stays signed out.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private. Every address below is on <code>http://localhost:3000</code>, <b>this computer</b>, not the staging site.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Step zero (not a box)</h2>
+    <p class="note"><b>These are not boxes.</b> If one thing below is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b> (<code>npm run dev</code>), restarted on Dec 4, 2026 after the build (the login page answered 200).</li>
+      <li><b>UAT Rep Club shows a families’ email</b> (<code>info@uat-rep-club.local</code>): without one, the button is never offered (MUST 13 b).</li>
+      <li><b>The box is on for dev.</b> Dev runs on a test payment key, so the policy switch is open here; production waits for the new dated policies.</li>
+      <li><b>You need the internet</b>: the box comes from Instagram itself. A blocker (an ad blocker, a work network) gives “Instagram didn’t load here”, which is the honest answer, not a failure of the walk; say so in the notes.</li>
+      <li><b>What stays afterwards:</b> four posts named “Instagram walk: …” on UAT Rep Club and two staff records. They are dev data.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls2-h">
+    <h2 id="calls2-h">Questions for the owner (not steps)</h2>
+    <p class="lead">Tick one answer for each, or none and say it in the notes. These are not counted in the steps.</p>
+
+    <div class="opts">
+      <p><b>1. The box is on at once on dev and staging.</b> The policy switch follows the photo switch: with a test payment key it is open now; on production it opens only when the new Privacy, Data Terms and Terms versions (dated Dec 5, provisional) are in force. Built strictly, nobody could walk it before a release.</p>
+      <label><input type="checkbox" data-call="q1" value="a"> Keep it (recommended).</label>
+      <label><input type="checkbox" data-call="q1" value="b"> Keep it off everywhere until the versions are in force.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>2. Email the club’s owners when our staff switch a post off?</b> /legal’s second addendum suggested it; the photo take-down emails nobody, by design, and this was built the same way (the club sees the notice and the switched-off line on its own screens).</p>
+      <label><input type="checkbox" data-call="q2" value="a"> No email, as photos (recommended for now).</label>
+      <label><input type="checkbox" data-call="q2" value="b"> Add an email to the owners (new words through /marketing and /legal).</label>
+    </div>
+
+    <div class="opts">
+      <p><b>3. The switched-off line’s words.</b> Built as /legal wrote it: “Our staff have switched off this Instagram post here. To ask about it, email support.” /marketing offered: “FieldLogicHQ switched off this Instagram post on your site. To ask about it, email FieldLogicHQ support.” (matches the photo notice’s voice).</p>
+      <label><input type="checkbox" data-call="q3" value="a"> Keep the built line.</label>
+      <label><input type="checkbox" data-call="q3" value="b"> Take /marketing’s line (a /legal look first) (recommended).</label>
+    </div>
+
+    <div class="opts">
+      <p><b>4. Lock Instagram’s box down further.</b> The review found the box could, in principle, move the club’s page if a visitor taps inside it. A browser setting can stop that, but it was never tested against Instagram’s box (sizing, Reels, carousels).</p>
+      <label><input type="checkbox" data-call="q4" value="a"> Try it in a follow-up and walk the box again before production (recommended).</label>
+      <label><input type="checkbox" data-call="q4" value="b"> Leave it as built (the spike’s tested settings).</label>
+    </div>
+
+    <div class="opts">
+      <p><b>5. Two placements in the new policy texts</b> (/legal followed its anchors literally): the admin’s “Check how it looks” sentence sits between “Nothing is loaded…” and “When you do…”, so “When you do” could read as the admin; and the Data Terms Instagram sentences sit inside the photo half of a bullet.</p>
+      <label><input type="checkbox" data-call="q5" value="a"> Have /legal move both for clarity before they are frozen for good (recommended).</label>
+      <label><input type="checkbox" data-call="q5" value="b"> Leave them as approved.</label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Anything else (not a walk step)</h2>
+    <label for="notes-calls"><h3>Notes</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "club-website-instagram-embed-walk-v1";
+  var PAGE = "Club Website Stage 4 add-on · a club’s own Instagram post in place";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The club adds an Instagram post, looks, then ticks both",
+  "job": "Owner · normal window · 1280 wide",
+  "forText": "Write a post: pasting a link to one Instagram post brings the notice and “Check how it looks”, the shipped tick (its small line trimmed) and a second box. Only both ticks give the site the post itself.",
+  "passes": "The account-form link is accepted and saved tidied; nothing loads until “Check how it looks”; the foot line shows until both are ticked; Post works.",
+  "notIn": "What a visitor sees (walk B), Facebook (walk E), our staff (walk G).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, at http://localhost:3000/auth/login.",
+  "where": "Start at http://localhost:3000/uat-rep-club/admin/public-site/news",
+  "steps": [
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/public-site/news</code> and press <b>Write a post</b>.",
+    "s": "The window <b>Write a post</b> with <b>Headline</b>, <b>Details</b>, <b>Photos</b> and <b>Link to your Instagram or Facebook post</b> <b>optional</b>. Nothing about Instagram shows yet."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Type the headline <b>Instagram walk: a photo</b>, then paste <code>https://www.instagram.com/instagram/p/DgdB5BjNPp0/?igsh=walk</code> into the link field (the form Instagram's own pages now give).",
+    "s": "No red line under the field. Under it, in a framed box: <b>Showing this post loads it from Instagram. Instagram can see that you opened it and can set its own cookies. Instagram’s policy ↗</b> and a <b>Check how it looks</b> button. Then a tick <b>This is UAT Rep Club’s own post</b> with the small line <b>Only link to your own posts.</b>, then a second tick <b>Nobody in this post has said no to photos on our website.</b>. Both unticked."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Read the bottom of the window, left of the buttons.",
+    "s": "<b>Tick both to show the post itself on your site. Until then, your post shows a link to it.</b> in grey (not red), beside <b>Save as a draft</b> and <b>Post</b>."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Press <b>Check how it looks</b>.",
+    "s": "For a moment a dashed box says <b>Loading from Instagram…</b>; then Instagram's own box appears in the window (the @instagram account's photo, Instagram's own edge and buttons, <b>no caption text</b>), the line <b>If the box stays blank, Instagram may not be showing this post on other sites. Check that the post is public, or take the link out.</b> and a <b>Check again</b> button. The window scrolls so the box is in view."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Tick <b>This is UAT Rep Club’s own post</b> only.",
+    "s": "The foot line “Tick both to show the post itself…” is still there."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Tick <b>Nobody in this post has said no to photos on our website.</b> too.",
+    "s": "The foot line is gone."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Press <b>Post</b>, read the window that opens, then close it. Open <b>Instagram walk: a photo</b> again from <b>On the site</b>.",
+    "s": "First <b>“Instagram walk: a photo” is on your site now, in News and on your home page.</b> Reopened: the link now reads <code>https://www.instagram.com/p/DgdB5BjNPp0/</code> (tidied: no account name, no <code>?igsh</code>), both boxes ticked, and the preview is back to its <b>Check how it looks</b> button (nothing loaded). Close the window."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A visitor sees the notice, taps, and the box comes",
+  "job": "Visitor · private window · 1280 wide",
+  "forText": "On the post’s own page: the notice, then “Show this Instagram post”, then the plain link that was always there. Nothing goes to Instagram until the tap.",
+  "passes": "The card is unchanged; the page reads notice → button → link → take-down line; the tap brings Instagram’s box; leaving and coming back starts at the button.",
+  "notIn": "A phone (walk F).",
+  "who": "Nobody. A private (incognito) window that has never signed in.",
+  "where": "Start at http://localhost:3000/uat-rep-club/news",
+  "steps": [
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/news</code> and find the card <b>Instagram walk: a photo</b>.",
+    "s": "The card shows the day and the headline only: no picture, no Instagram name, no link inside it (unchanged)."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Press the card.",
+    "s": "The post page: the day, the headline, then a framed panel (a thin line, no fill) holding <b>Showing this post loads it from Instagram. Instagram can see that you opened this page and can set its own cookies. Instagram’s policy ↗</b> and a white <b>Show this Instagram post</b> button. Under the panel <b>See this post on Instagram ↗</b>, then <b>Want a photo taken down? Email UAT Rep Club at</b> <b>info@uat-rep-club.local</b>."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Press <b>Show this Instagram post</b>.",
+    "s": "<b>Loading from Instagram…</b> in a dashed box, then Instagram's own box, at most about the width of the panel (540), no caption. The notice line stays above it; <b>See this post on Instagram ↗</b> stays below it; the button is gone."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Press <b>‹ News</b> at the top, then the browser's Back arrow.",
+    "s": "The post page is back at the button: notice, <b>Show this Instagram post</b>, link. No box until you press it again (nothing remembered)."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Press <b>Instagram’s policy ↗</b> in the notice.",
+    "s": "Instagram’s privacy policy opens in a new tab (any Instagram policy page is fine). The post page is unchanged in the first tab. Close the new tab."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A Reel plays in place; a new post clears the ticks",
+  "job": "Owner · normal window · 1280 wide, then Visitor · private window · 1280 wide",
+  "forText": "Pasting a different Instagram post clears both boxes (a tick given for one post is never recorded for another). A Reel plays inside the box.",
+  "passes": "Both ticks clear when the link changes to another post; the Reel plays with sound after the tap.",
+  "notIn": "",
+  "who": "Owner as in walk A; the visitor window as in walk B.",
+  "where": "Start at http://localhost:3000/uat-rep-club/admin/public-site/news",
+  "steps": [
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Open <b>Instagram walk: a photo</b>, select the whole link and paste <code>https://www.instagram.com/reel/DgdXP7MBPFz/</code> over it.",
+    "s": "Both ticks clear by themselves, the preview is at <b>Check how it looks</b>, and the grey foot line is back."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Tick both boxes and press <b>Save changes</b>.",
+    "s": "The window closes and <b>Changes saved.</b> shows."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Reload the post page, press <b>Show this Instagram post</b>, then press play inside Instagram's box.",
+    "s": "The Reel plays inside the box, with sound (Instagram’s own player; your volume up)."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "One box only shows the plain link",
+  "job": "Owner · normal window · 1280 wide, then Visitor · private window · 1280 wide",
+  "forText": "The page decides from what is saved: without both ticks the post shows today’s plain link and no take-down line.",
+  "passes": "Unticking one box removes the panel and the take-down line; ticking it again brings them back.",
+  "notIn": "",
+  "who": "Owner as in walk A; the visitor window as in walk B.",
+  "where": "Start at http://localhost:3000/uat-rep-club/admin/public-site/news",
+  "steps": [
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Open <b>Instagram walk: a photo</b>, untick <b>Nobody in this post has said no to photos on our website.</b> and press <b>Save changes</b>.",
+    "s": "Before saving the grey foot line is back; after, <b>Changes saved.</b>."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Reload the post page.",
+    "s": "No panel and no button: only <b>See this post on Instagram ↗</b>, and <b>no</b> “Want a photo taken down?” line."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Open it again, tick the second box, press <b>Save changes</b>; then reload the visitor's page.",
+    "s": "The panel, the button and the take-down line are back."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "A Facebook link, and a post that will not load",
+  "job": "Owner · normal window · 1280 wide, then Visitor · private window · 1280 wide",
+  "forText": "A Facebook link stays a plain link with one quiet line. A dead Instagram post never says it exists: after about 10 seconds it says Instagram didn’t load here.",
+  "passes": "Facebook: the full small line, the quiet line, no preview, no second box. Dead post: “Instagram didn’t load here.” in the window and on the page, with the button back.",
+  "notIn": "",
+  "who": "Owner as in walk A; the visitor window as in walk B.",
+  "where": "Start at http://localhost:3000/uat-rep-club/admin/public-site/news",
+  "steps": [
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Press <b>Write a post</b>, type a headline <b>Instagram walk: Facebook</b>, and paste <code>https://www.facebook.com/UATRepClub/posts/123456</code>.",
+    "s": "The tick <b>This is UAT Rep Club’s own post</b> with the full small line <b>Only link to your own posts. Players in it may have said no to photos here; check before you post it.</b>, then <b>Facebook posts show as a link on your site.</b>. No notice, no <b>Check how it looks</b>, no second box, no foot line."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Replace the link with <code>https://www.instagram.com/p/ZZq9xQ7wLmN/</code> (a post that does not exist), change the headline to <b>Instagram walk: a post that will not load</b>, and press <b>Check how it looks</b>. Wait about 10 seconds.",
+    "s": "<b>Loading from Instagram…</b>, then <b>Instagram didn’t load here.</b> and a <b>Check again</b> button. Nothing says the post is missing."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Tick both boxes and press <b>Post</b>; close the window that opens.",
+    "s": "It posts like any other."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/news</code>, open <b>Instagram walk: a post that will not load</b> and press <b>Show this Instagram post</b>. Wait about 10 seconds.",
+    "s": "<b>Loading from Instagram…</b>, then <b>Instagram didn’t load here. You can try the link below to open it on Instagram.</b> with the <b>Show this Instagram post</b> button back under it and the link still below. The page around it is fine."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "On a small phone",
+  "job": "Visitor · the private window made 320 wide (F12, the phone icon, width 320)",
+  "forText": "The original iPhone SE is 320 wide. Instagram’s box shrinks to the column; the page never scrolls sideways.",
+  "passes": "Notice above a full-width button; the box fits; no sideways scroll.",
+  "notIn": "",
+  "who": "The visitor window as in walk B.",
+  "where": "The page of Instagram walk: a photo",
+  "steps": [
+   {
+    "who": "Visitor · 320 wide",
+    "d": "Open <b>Instagram walk: a photo</b> at 320 wide.",
+    "s": "The notice sits above the button at full width; <b>Show this Instagram post</b> runs the width of the panel; <b>Instagram’s policy ↗</b> is easy to press."
+   },
+   {
+    "who": "Visitor · 320 wide",
+    "d": "Press the button and, once the box is there, try to scroll the page sideways.",
+    "s": "Instagram’s box fits the column (its play controls work); the page does not move sideways."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "Our staff switch an Instagram post off, and it stays off",
+  "job": "Our staff · Edge (or a Chrome guest window) · 1280 wide; the owner and visitor windows as before",
+  "forText": "A parent wrote to FieldLogicHQ. Staff tell the club (it has 10 days) or, when it can’t wait, switch the post off at once. Once off, only staff turn it back on: re-ticking, re-saving or pasting the same link in a new post does nothing.",
+  "passes": "The urgent switch-off takes the box away at once; it sticks through a re-save and a new post with the same link; a told post shows the club a dated notice; switching back on restores both posts; the Story records each step.",
+  "notIn": "The step that opens after 10 days (it can only be seen on Dec 15).",
+  "who": "support@dev.local, password devpass123, at http://localhost:3000/platform-admin/login, in Edge (or a Chrome guest window) so it never signs the visitor in.",
+  "where": "Start at http://localhost:3000/platform-admin/orgs/54726fc1-a7a1-4b4d-8b28-8155e21f6c33?tab=access",
+  "steps": [
+   {
+    "who": "Our staff · Edge (or a Chrome guest window) · 1280 wide",
+    "d": "Open <code>http://localhost:3000/platform-admin/orgs/54726fc1-a7a1-4b4d-8b28-8155e21f6c33?tab=access</code> and look at the red doors at the bottom of the Access tab.",
+    "s": "<b>Switch off an Instagram post on the club’s site</b>, beside the other red doors."
+   },
+   {
+    "who": "Our staff · Edge (or a Chrome guest window) · 1280 wide",
+    "d": "Press it. Pick <b>“Instagram walk: a photo”</b>, leave the day as today, type the Why <b>Walk: a parent asked</b>, tick <b>This can’t wait: we were told a child’s safety is at risk.</b> and press <b>Tell the club and switch it off</b>.",
+    "s": "The window was titled <b>Switch off an Instagram post on UAT Rep Club’s site</b> with <b>Step 1 of 2: tell the club</b>; the button turned red when you ticked; the window closes."
+   },
+   {
+    "who": "Visitor · private window · 1280 wide",
+    "d": "Reload <b>Instagram walk: a photo</b>.",
+    "s": "No panel, no button, no take-down line: only <b>See this post on Instagram ↗</b>."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Open <b>Instagram walk: a photo</b> in Public site › News.",
+    "s": "A notice <b>Our staff have switched off this Instagram post here. To ask about it, email support.</b>; no <b>Check how it looks</b> and no grey foot line; the two ticks are still there."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Untick and re-tick both boxes, press <b>Save changes</b>, then reload the visitor's page.",
+    "s": "Still only the plain link: re-saving does not bring it back."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Press <b>Write a post</b>, headline <b>Instagram walk: same link</b>, paste <code>https://www.instagram.com/reel/DgdXP7MBPFz/</code>, tick both, press <b>Post</b>; open it on the visitor's News page.",
+    "s": "The switched-off notice shows in the window as soon as the link is pasted. The visitor's page for <b>Instagram walk: same link</b> shows only the plain link."
+   },
+   {
+    "who": "Our staff · Edge (or a Chrome guest window) · 1280 wide",
+    "d": "Reload the record, press the door, then <b>Tell the club about another Instagram post</b> if it opens elsewhere. Pick <b>“Instagram walk: a post that will not load”</b>, Why <b>Walk: told only</b>, leave the urgent box unticked, press <b>Tell the club</b>. Press the door again.",
+    "s": "It now opens on <b>Step 2 of 2: switch it off</b> with <b>You can switch it off after Dec 14, 10 days after the club was told.</b> (ten days from today if you walk on another day) and only <b>Close</b>: no switch-off button yet. Close."
+   },
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Reload Public site › News.",
+    "s": "A yellow notice at the top: <b>A parent or guardian asked FieldLogicHQ to stop your News post “Instagram walk: a post that will not load” from showing its Instagram post.</b> <b>Take the News post down, or take the Instagram link out of it. If the Instagram post still shows on your site after Dec 14, FieldLogicHQ will switch it off there. It stays on Instagram until you take it down there.</b> and <b>If you think this is a mistake, contact FieldLogicHQ support.</b>"
+   },
+   {
+    "who": "Our staff · Edge (or a Chrome guest window) · 1280 wide",
+    "d": "In the window, press <b>Switch back on an Instagram post we switched off (1)</b>, type the Why <b>Walk: the family withdrew</b> and press <b>Switch it back on</b>. Then reload the visitor's pages for <b>Instagram walk: a photo</b> and <b>Instagram walk: same link</b>.",
+    "s": "Both show the notice and <b>Show this Instagram post</b> again (the box was switched back on for that Instagram post, everywhere in the club)."
+   },
+   {
+    "who": "Our staff · Edge (or a Chrome guest window) · 1280 wide",
+    "d": "Open the record's <b>Story</b> tab.",
+    "s": "Newest first: <b>Instagram post switched back on</b>, <b>Instagram post take-down: club told</b>, <b>Instagram post switched off on the club’s site</b> (its line ends <b>It couldn’t wait.</b>) and <b>Instagram post take-down: club told</b>, each with its Why and support@dev.local."
+   }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "The help",
+  "job": "Owner · normal window · 1280 wide",
+  "forText": "The help says what the box is, the two ticks, what a visitor sees, and how a take-down works. It never says the name check reads Instagram.",
+  "passes": "The article exists and reads right.",
+  "notIn": "",
+  "who": "Owner as in walk A.",
+  "where": "The help (the ? at the top of the admin)",
+  "steps": [
+   {
+    "who": "Owner · normal window · 1280 wide",
+    "d": "Open the help, search <b>Instagram</b> and open <b>Show your Instagram post on a News post</b>.",
+    "s": "Six steps (paste, read the notice, Check how it looks, the two ticks, Post), what families see, that it shows on the post’s own page only, and a note that the name check reads only the words you type, not an Instagram post or its caption."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Questions for the owner and anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Question " + id.replace("q", "") + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>

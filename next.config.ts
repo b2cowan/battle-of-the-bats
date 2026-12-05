@@ -105,6 +105,14 @@ const nextConfig: NextConfig = {
           { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
+          // REPORT-ONLY, enforces nothing (Club Website Stage 4 add-on, a club's own Instagram post behind a tap, 2026-12-04):
+          // the frames our pages may load. Census 2026-12-04: every frame the product makes is same-origin ('self': the
+          // public-site preview) or an about:srcdoc shell (the email and phone previews, which inherit this page's policy and
+          // need no entry); no Stripe.js, map, video or PDF frame exists. Instagram's own post frame is the one outside one
+          // (frame only, never Instagram's script: our page loads nothing from Instagram). A browser that sees a frame from
+          // anywhere else writes a line in ITS OWN console. No report-uri/report-to on purpose: an endpoint would collect
+          // visitors' page addresses (a /legal question). A new outside frame adds its origin here; enforcing is a later call.
+          { key: 'Content-Security-Policy-Report-Only', value: "frame-src 'self' https://www.instagram.com" },
         ],
       },
     ];

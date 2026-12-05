@@ -29,6 +29,31 @@
 .addButton { align-self: flex-start; min-height: 44px; }
 .tickRow { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0.4rem 0 0.9rem; }
 .tickRow input { margin-top: 0.2rem; width: 18px; height: 18px; flex: none; }
+/* The Instagram drawing's tab 4: on a phone each tick row is at least 44 px tall and the whole sentence is the tap, 8 px apart
+   (the shipped row had no floor; this fixes it for both rows). */
+@media (max-width: 640px) {
+  .tickRow { min-height: 44px; align-items: center; margin: 0 0 8px; padding: 4px 0; }
+  .tickRow input { margin-top: 0; }
+}
+/* "Check how it looks": the notice, the button, then Instagram's own box (the frame) and the line under it. */
+.preview {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem;
+  border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.65rem 0.75rem; margin: 0.2rem 0 0.75rem;
+}
+.preview > iframe { align-self: stretch; }
+.previewNote { margin: 0; font-size: var(--type-support); color: var(--text-secondary); overflow-wrap: anywhere; }
+.previewNote a { color: inherit; font-weight: 600; text-decoration: underline; }
+.previewFailed { margin: 0; font-size: var(--type-support); color: var(--text-primary); }
+.previewQuiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.previewWait {
+  align-self: stretch; min-height: 120px; display: grid; place-items: center; text-align: center; padding: 0.75rem;
+  border: 1px dashed var(--border-subtle); border-radius: 8px; font-size: var(--type-support); color: var(--text-tertiary);
+}
+.previewWait:focus, .previewFailed:focus, .previewQuiet:focus { outline: none; }
+.preview > button { min-height: 36px; }
+/* The window foot's left slot, boxes not both ticked (call 6): a quiet line, never the error colour. */
+.footQuiet { font-size: var(--type-support); color: var(--text-tertiary); }
+@media (max-width: 640px) { .preview > button { min-height: 44px; } }
 .rareDoor { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
 .danger { color: var(--danger-strong, var(--danger)); }
 

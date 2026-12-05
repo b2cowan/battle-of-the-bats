@@ -1,0 +1,74 @@
+/* A News post's Instagram panel (Club Website Stage 4 add-on; drawing CLUB_WEBSITE_INSTAGRAM_EMBED_DRAWINGS.html tabs 1–2).
+   Capped at 540 px, the widest Instagram's box gets (the build spike), so nothing jumps sideways after the tap. Before the tap
+   the panel has a line edge and no fill, so the white button stands off it; after it the notice sits bare above the box. */
+.panel,
+.open {
+  position: relative;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.panel {
+  border: 1px solid var(--club-line-2);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.open { align-items: stretch; }
+.open > button { align-self: flex-start; }
+@media (max-width: 640px) {
+  .panel { align-items: stretch; }
+  .open > button { align-self: stretch; }
+}
+
+/* MUST 2: the notice is the size of the date and "Filed under", never footnote size. */
+.notice {
+  margin: 0;
+  font: 400 0.875rem/1.5 var(--club-text-face);
+  color: var(--club-soft);
+  overflow-wrap: anywhere;
+}
+.policy {
+  color: var(--club-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* A 44 px tall tap on a phone without moving the lines (the take-down line's own trick). */
+@media (max-width: 640px) {
+  .policy { padding: 12px 0; }
+}
+
+/* The polite status area: out of the flow but still in the page while quiet (so focus stays put once the box arrives); then
+   "Loading from Instagram…" or the failure line. */
+.quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.quiet:focus,
+.wait:focus,
+.failed:focus { outline: none; }
+.wait {
+  min-height: 120px;
+  border: 1px dashed var(--club-line-2);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  font: 400 0.875rem/1.5 var(--club-text-face);
+  color: var(--club-dim);
+  text-align: center;
+}
+.failed {
+  border: 1px solid var(--club-line);
+  border-radius: 8px;
+  background: var(--club-card);
+  padding: 14px 16px;
+  font: 400 0.875rem/1.5 var(--club-text-face);
+  color: var(--club-soft);
+}

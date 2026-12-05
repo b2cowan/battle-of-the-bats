@@ -99,6 +99,15 @@ of the site editor. House league coaches send with News (Stage 4), because their
 looks like: a rep coach sends from the field in a few taps, the club picks in a minute, and no child shows on the site
 unless their family said yes.
 
+**A club's own Instagram post in place (Stage 4 add-on, built on dev 2026-12-04).** A News post that links one of the
+club's Instagram posts can show that post on its own page, behind a "Show this Instagram post" button: nothing reaches
+Instagram until a visitor taps, the caption is hidden, Reels play in place, and the plain link always stays. The club gets
+it only by ticking two boxes (its own post; nobody in it said no to photos), after a "Check how it looks" preview. Our
+staff can switch one off when a family writes to us and the club hasn't acted in 10 days; it stays off until staff turn it
+back on. Cards, the home page, share previews and emails are unchanged; Facebook stays a link. Why: the club doesn't post
+twice, and Instagram carries the video. Success looks like: a club shows its Reel on its site the day it posts it, and a
+family's "no" can always be acted on. Goes live with new dated Privacy, Data Terms and Terms versions.
+
 **News (Stage 4, ruled 2026-12-01; the club's side built and walked 2026-12-02; the public side built on dev 2026-12-02).**
 The club writes short posts (a headline, a few lines, up to six photos, a link to its own Instagram or Facebook post), posts
 a rep team's win in two taps, and the site writes "Tryouts open" and "3 spots left" by itself. Families see a News part on

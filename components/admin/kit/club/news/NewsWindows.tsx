@@ -19,14 +19,18 @@ import SwitchRow from '../sponsorships/SwitchRow';
 import { useCopyToClipboard } from '@/lib/hooks/useCopyToClipboard';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { publicHref, useClubPublicOrigin } from '@/lib/use-club-public-origin';
-import { NEWS_HEADLINE_MAX, NEWS_PHOTOS_MAX, cleanNewsLink } from '@/lib/club-news-rules';
+import { NEWS_HEADLINE_MAX, NEWS_PHOTOS_MAX, cleanNewsLink, instagramFrameSrc, instagramPostOf } from '@/lib/club-news-rules';
 import {
+  INSTAGRAM_WORDS as IW, NOBODY_SAID_NO, OWN_POST_SMALL_INSTAGRAM, instagramToldBody, instagramToldLead,
   LINK_REFUSED, NAME_ASK_ANON, NAME_ASK_BACK, NAME_ASK_POST, NAME_ASK_TITLE, nameAskAnonPhotos,
   NEWS_CLUB_WORDS as W, NEWS_NAME_HINT, NEWS_WIN_LINE_HINT, OWN_POST_SMALL, addPhotosButton, autoHint, autoTakeDownHint, downSince,
   draftSince, headlineCount, nameAskBody, namesPlayerConfirmed, ownPostTick, photosWaitLine, pickChosen, pickShowMore, pickWaitingFromGame, pickWaits, postedBody,
   upSince,
 } from '@/lib/club-news-words';
 import type { DeskPhoto, DeskPost, NameHit } from '@/lib/club-news-desk';
+import type { InstagramStaffNotice } from '@/lib/club-news-instagram';
+import { CLUB_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
+import InstagramPreview from './InstagramPreview';
 import type { NewsPickItem, NewsPickPage, ClubPhotoTeam } from '@/lib/club-photos-club';
 import { pickDetail } from '@/lib/club-news-pick';
 import type { NewsSettings } from '@/lib/club-news-server';
@@ -51,6 +55,22 @@ const askText = (r: Refusal | null | undefined): string => {
   const photos = r?.photos ?? 0;
   return r?.hit?.name && r.hit.team ? nameAskBody(r.hit.name, r.hit.team, photos) : photos > 0 ? nameAskAnonPhotos(photos) : NAME_ASK_ANON;
 };
+
+/** Our staff told the club that a parent asked for an Instagram post to stop showing (call 9; the photo notice's shape). Only
+ *  told ones the club has not acted on; a switched-off one is said in the post's window (MUST 14). */
+export function InstagramToldNotices({ notices }: { notices: readonly (InstagramStaffNotice & { headline?: string | null })[] }) {
+  return (
+    <>
+      {notices.filter(n => n.state === 'told').map(n => (
+        <Callout key={n.code} tone="warn" role="status">
+          <b>{instagramToldLead(n.headline ?? null)}</b>{' '}
+          {instagramToldBody(day(n.deadline))}
+          <span className={css.small}>{PW.staffNoticeMistake}</span>
+        </Callout>
+      ))}
+    </>
+  );
+}
 
 /** The quiet line under "On the site since…": who confirmed that the post names a player, and the day. Nothing when none did. */
 function NamesConfirmedLine({ post }: { post: Pick<DeskPost, 'namesConfirmed'> | null | undefined }) {
@@ -260,10 +280,12 @@ function UploadOver({ orgSlug, onClose, onDone }: { orgSlug: string; onClose: ()
 
 // ── The post window ───────────────────────────────────────────────────────────────────────────────────────────────
 
-export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted, onWin }: {
+export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted, onWin, instagram = [] }: {
   orgSlug: string; club: string; opened: Extract<Opened, { kind: 'write' | 'post' }>;
   onClose: () => void; onChanged: (message?: string) => void;
   onPosted: (p: { postId: string; headline: string }) => void; onWin: (postId: string) => void;
+  /** Our staff's step for the club's Instagram posts (the News page's read): a pasted link our staff switched off says so. */
+  instagram?: readonly InstagramStaffNotice[];
 }) {
   const phone = useIsPhone();
   const postId = opened.kind === 'post' ? opened.postId : null;
@@ -275,6 +297,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
   const [details, setDetails] = useState('');
   const [link, setLink] = useState('');
   const [ownPost, setOwnPost] = useState(false);
+  const [nobodySaidNo, setNobodySaidNo] = useState(false);
   const [photoIds, setPhotoIds] = useState<string[]>(opened.kind === 'write' ? opened.photoIds : []);
   const [dirty, setDirty] = useState(false);
   const [level, setLevel] = useState<'form' | 'pick'>('form');
@@ -299,7 +322,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
         if (!live) return;
         if (d.kind === 'win') { onWinRef.current(d.id); return; }
         setPost(d); setHeadline(d.kind === 'club' ? d.headline : ''); setDetails(d.details ?? ''); setLink(d.link ?? '');
-        setOwnPost(d.ownPost); setPhotoIds(d.photos.map(p => p.id));
+        setOwnPost(d.ownPost); setNobodySaidNo(d.nobodySaidNo); setPhotoIds(d.photos.map(p => p.id));
       })
       .catch(() => { if (live) setLoadFailed(true); });
     return () => { live = false; };
@@ -308,6 +331,20 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
   const photos: Photo[] = photoIds.map(id => post?.photos.find(p => p.id === id) ?? stateOf(id));
   const linkCheck = link.trim() ? cleanNewsLink(link) : null;
   const linkBad = !!linkCheck && !linkCheck.ok;
+  // The Instagram post in place (Stage 4 add-on): an Instagram link brings "Check how it looks" and the second box; a Facebook
+  // link stays a plain link with one quiet line (call 6). A post our staff switched off stays off (MUST 14, sticky by code).
+  const igPost = instagramPostOf(link);
+  const igStaff = igPost
+    ? (post?.instagramStaff?.code === igPost.code ? post.instagramStaff : instagram.find(n => n.code === igPost.code) ?? null)
+    : null;
+  /** A different Instagram post pasted: both boxes clear, so a tick given for one post is never recorded for another (MUST 8,
+   *  12; /review 2026-12-04). Pure edits of the same post's link keep them. */
+  const igKey = (raw: string) => { const p = instagramPostOf(raw); return p ? `${p.kind}/${p.code}` : null; };
+  const changeLink = (next: string) => {
+    if (igKey(next) !== igKey(link)) { setOwnPost(false); setNobodySaidNo(false); }
+    setLink(next);
+  };
+  const igOff = igStaff?.state === 'switched_off';
   const edit = (f: () => void) => { f(); setDirty(true); setError(null); };
 
   const isNew = !postId;
@@ -321,7 +358,8 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
     setBusy(true); setError(null);
     try {
       const r = await postJson(newsApi(orgSlug), {
-        action, ...(postId ? { postId } : {}), headline, details, link, ownPost: !!link.trim() && ownPost, photoIds, allowName,
+        action, ...(postId ? { postId } : {}), headline, details, link, ownPost: !!link.trim() && ownPost,
+        nobodySaidNo: !!igPost && nobodySaidNo, photoIds, allowName,
       });
       const code = (r.data as Refusal).code;
       if (r.ok) {
@@ -403,7 +441,9 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
     <>
       <KitDialog kind="form" title={title} onClose={close} busy={busy} levelKey={level}
         back={level === 'pick' ? { label: isNew ? W.write : W.headline, onBack: () => { setTicked(new Set()); setLevel('form'); } } : undefined}
-        footerStart={level === 'pick' ? pickFoot(ticked.size, room, phone) : error ? <span role="alert">{error}</span> : undefined}
+        footerStart={level === 'pick' ? pickFoot(ticked.size, room, phone) : error ? <span role="alert">{error}</span>
+          // Call 6: beside Post, where a tall Instagram box can't push it out of sight. An error wins the slot.
+          : editable && igPost && !igOff && !(ownPost && nobodySaidNo) ? <span className={css.footQuiet}>{IW.tickBoth}</span> : undefined}
         footer={foot}>
         {loadFailed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
         {level === 'pick' ? (
@@ -446,20 +486,32 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
                 <label className={ck.field}>
                   <span className={ck.label}>{W.linkLabel} <span className={css.optional}>{W.optional}</span></span>
                   <input className={ck.input} value={link} placeholder={W.linkPlaceholder} inputMode="url" disabled={busy} aria-invalid={linkBad}
-                    onChange={e => edit(() => setLink(e.target.value))} />
+                    onChange={e => edit(() => changeLink(e.target.value))} />
                   {linkBad && <span className={css.error}>{LINK_REFUSED}</span>}
                 </label>
                 {link.trim() && (
                   <label className={css.tickRow}>
                     <input type="checkbox" checked={ownPost} disabled={busy} onChange={e => edit(() => setOwnPost(e.target.checked))} />
-                    <span><span>{ownPostTick(club)}</span><span className={css.small}>{OWN_POST_SMALL}</span></span>
+                    <span><span>{ownPostTick(club)}</span><span className={css.small}>{igPost ? OWN_POST_SMALL_INSTAGRAM : OWN_POST_SMALL}</span></span>
                   </label>
+                {/* Look first, then confirm (tab 4): the preview, the shipped tick, the second box. Keyed by the link, so
+                    editing the link puts the preview back to its button; closing the window removes it. */}
+                {igPost && !igOff && <InstagramPreview key={`${igPost.kind}/${igPost.code}`} src={instagramFrameSrc(igPost)} />}
                 )}
               </>
             ) : post ? (
               <>
                 <span className={ck.label}>{W.headline}</span>
                 <div className={css.locked}>{post.headline}</div>
+                {igPost && (
+                  <label className={css.tickRow}>
+                    <input type="checkbox" checked={nobodySaidNo} disabled={busy} onChange={e => edit(() => setNobodySaidNo(e.target.checked))} />
+                    <span>{NOBODY_SAID_NO}</span>
+                  </label>
+                )}
+                {igOff && <Callout tone="warn" role="status">{IW.switchedOff}</Callout>}
+                {igStaff?.state === 'told' && <InstagramToldNotices notices={[{ ...igStaff, headline: post?.headline ?? null }]} />}
+                {linkCheck?.ok && linkCheck.network === 'facebook' && <p className={ck.hint}>{IW.facebookLine}</p>}
                 {post.details && <p>{post.details}</p>}
                 <PhotoStrip orgSlug={orgSlug} photos={post.photos} />
               </>
