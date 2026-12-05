@@ -714,7 +714,7 @@ Each item is its own drawing and asks before any build.
   email (keeps Privacy §12 true); **S8·5 (e)** a coach's own hand-back and take-back send the same summary in this build
   (a hand-back that asks for money back tells families only when the club accepts). The Send windows' and help's "no
   family is emailed" sentences change in the same commit.
-  **Built 2026-12-04 (Session H, steps 1 to 5 committed `ad272e509`; the close's edits are uncommitted).** A rep team's row in Send the
+  **Built 2026-12-04 (Session H, steps 1 to 5 committed `ad272e509`; the close committed `6175b2ae0`).** A rep team's row in Send the
   changes says how many family members are emailed (or that it is closed to families, or that none is to email), an amber box counts
   the children with no connected parent, and a second link opens the family's email; the lime and the Send log count coaches plus
   family members emailed. Only a `changes` send tells families; the first final hand-out, a review and a late bill tell none. A
