@@ -921,7 +921,21 @@ export async function getGames(tournamentId?: string, options: ReadOptions & { s
     if (error) console.error('getGames error', error);
     return [];
   }
-  return data.map((g: any) => ({
+  return data.map(mapGameRow);
+}
+
+/** One game by id, the same client and shape as `getGames`. The save path reads the game it just wrote this way: a read
+ *  of every game on the platform is capped at 1,000 rows, oldest first, so past that the newest games drop out and a
+ *  bracket advance would be silently skipped (Club Website Stage 6, S11). */
+export async function getGameById(id: string, options: ReadOptions = {}): Promise<Game | null> {
+  const client = options.admin ? supabaseAdmin : supabase;
+  const { data, error } = await client.from('games').select('*').eq('id', id).maybeSingle();
+  if (error) console.error('getGameById error', error);
+  return data ? mapGameRow(data) : null;
+}
+
+function mapGameRow(g: any): Game {
+  return {
     id: g.id,
     tournamentId: g.tournament_id,
     divisionId: g.division_id,
@@ -948,7 +962,7 @@ export async function getGames(tournamentId?: string, options: ReadOptions & { s
     homeSlotId: g.home_slot_id,
     awaySlotId: g.away_slot_id,
     notes: g.notes
-  }));
+  };
 }
 
 export async function saveGame(g: Omit<Game, 'id'>): Promise<void> {
@@ -1035,7 +1049,7 @@ export async function updateGame(id: string, g: Partial<Game>, options: GameWrit
   // leave the downstream slot stuck on a placeholder (J1-091).
   if (g.status === 'completed' || g.status === 'forfeit'
     || (g.homeScore !== undefined && g.awayScore !== undefined)) {
-    const fullGame = (await getGames(undefined, options)).find(x => x.id === id);
+    const fullGame = await getGameById(id, options);
     if (fullGame?.status === 'completed' || fullGame?.status === 'forfeit') {
       await advancePlayoffs(fullGame, options);
     }
