@@ -14,11 +14,16 @@
 --   4. (#7) a yes for everyone while a withdrawal refund is still on its way is refused (ES049) and leaves nothing behind; once the
 --      refund lands, the same yes takes the family off;
 --   5. (#6) a yes for everyone after the payment was taken back is refused (ES050); the no closes the request;
---   6. (#6) a yes for everyone on a sign-up that is no longer coming is refused (ES050).
+--   6. (#6) a yes for everyone on a sign-up that is no longer coming is refused (ES050);
+--   7. (#1, review 2026-12-05) an EXEMPT family-paid sign-up (no tax on the fee, so the landing booked no processing cost): a withdrawal
+--      with the fee ticked, then a lost dispute: the processing cost lines total the fee ONCE ($4.00), never the refunded share twice;
+--   8. (#1b, review 2026-12-05) a withdrawal refund still pending when the dispute is lost, then it lands: it books no lines (the loss
+--      already took the whole amount), so the money-in lines stay at $0.00 and the refund still stands as succeeded with its note.
 do $fixture$
 declare
   v_org uuid; v_ev uuid; v_s uuid; v_m public.club_event_payments%rowtype; v_r public.club_event_refunds%rowtype;
-  v_q uuid; v_q2 uuid; v_res jsonb; v_pay uuid; v_ids uuid[]; v_k uuid; v_amt numeric;
+  v_q uuid; v_q2 uuid; v_res jsonb; v_pay uuid; v_ids uuid[]; v_k uuid; v_amt numeric; v_ex uuid; v_n int;
+  v_two jsonb := '[{"firstName":"Ada","lastName":"O","child":false},{"firstName":"Tobi","lastName":"O","child":false}]';
   v_ok int := 0; v_total int := 0;
   v_today date := (now() at time zone 'America/Toronto')::date;
   v_five jsonb := '[{"firstName":"Daniel","lastName":"O","child":false},{"firstName":"Ngozi","lastName":"O","child":false},{"firstName":"Ada","lastName":"O","child":true},{"firstName":"Tobi","lastName":"O","child":true},{"firstName":"Kemi","lastName":"O","child":true}]';
@@ -180,6 +185,57 @@ begin
   exception when sqlstate 'ES050' then null; end;
   if exists (select 1 from club_event_refunds where payment_id = v_m.id) then
     raise exception 'CLUB EVENT A2 FIXTURE FAIL 6b: the refused yes opened a refund';
+  end if;
+  v_ok := v_ok + 1;
+
+  -- ── 7 · (review 2026-12-05) an exempt family-paid sign-up: a part refund with the fee, then a lost dispute ──
+  v_total := v_total + 1;
+  insert into club_events (org_id, name, kind, starts_on, ends_on, start_time, location, shown_to, signups_on, price_kind, price_cents,
+                           tax_class, hold_days)
+  values (v_org, 'A2 exempt fixture', 'agm', v_today + 30, v_today + 30, '18:00', 'Hall', 'everyone', true, 'one', 2000, 'exempt', 7)
+  returning id into v_ex;
+  v_s := club_event_signup_place(v_org, v_ex, 'ATWO0007', v_contact, v_two, '[]'::jsonb,
+    '{"taxRateBp": 1300, "taxName": "HST", "rail": "card", "feePayer": "family", "feeCents": 400, "expectCharge": 4400, "expectTotal": 4000, "expectTax": 0}'::jsonb);
+  select * into v_m from club_event_payments where signup_id = v_s;
+  v_pay := club_event_online_open(gen_random_uuid(), v_org, v_m.id, 'acct_fixture', 'x', null, 1.00, 3.5, 1.5, false, 'cs_fixture_a2_7');
+  perform club_event_online_land(v_pay, now(), 'pi_fixture_a2_7', 'ch_fixture_a2_7', 'visa', '4242');
+  update org_payment_accounts set fees_collector = 'stripe', stripe_account_id = 'acct_fixture' where org_id = v_org;
+  get diagnostics v_n = row_count;
+  if v_n = 0 then raise exception 'CLUB EVENT A2 FIXTURE FAIL 7: the club has no payouts row on dev to read as Stripe-owned'; end if;
+  select id into v_k from club_event_signup_people where signup_id = v_s and first_name = 'Tobi';
+  v_q := club_event_withdraw_ask(v_org, v_s, 0, array[v_k]);
+  v_res := club_event_withdraw_answer(v_org, v_q, true, true, null, 'Fixture Owner');
+  perform club_event_refund_answer((v_res->>'refundId')::uuid, 're_fixture_a2_7', 'succeeded', null, v_today);
+  v_res := online_payment_reverse(v_pay, 'dp_fixture_a2_7', null, null);
+  select coalesce(sum(e.amount), 0) into v_amt from accounting_entries e
+   where e.status = 'posted' and (e.id = (v_res->>'feeEntryId')::uuid or e.id in (select r.cost_entry_id from club_event_refunds r where r.payment_id = v_m.id));
+  if v_amt <> 4.00 or (select amount from accounting_entries where id = (v_res->>'feeEntryId')::uuid) <> 2.00 then
+    raise exception 'CLUB EVENT A2 FIXTURE FAIL 7: the processing cost lines total % (the dispute line %), not 4.00 (2.00 + 2.00)', v_amt,
+      (select amount from accounting_entries where id = (v_res->>'feeEntryId')::uuid);
+  end if;
+  v_ok := v_ok + 1;
+
+  -- ── 8 · (review 2026-12-05) a withdrawal refund still pending when the dispute is lost, then it lands ──
+  v_total := v_total + 1;
+  v_s := club_event_signup_place(v_org, v_ev, 'ATWO0008', v_contact, v_five, '[]'::jsonb, v_card);
+  select * into v_m from club_event_payments where signup_id = v_s;
+  v_pay := club_event_online_open(gen_random_uuid(), v_org, v_m.id, 'acct_fixture', 'x', null, 1.78, 3.5, 1.5, false, 'cs_fixture_a2_8');
+  perform club_event_online_land(v_pay, now(), 'pi_fixture_a2_8', 'ch_fixture_a2_8', 'visa', '4242');
+  select id into v_k from club_event_signup_people where signup_id = v_s and first_name = 'Kemi';
+  v_q := club_event_withdraw_ask(v_org, v_s, 0, array[v_k]);
+  v_res := club_event_withdraw_answer(v_org, v_q, true, true, null, 'Fixture Owner');
+  select * into v_r from club_event_refunds where id = (v_res->>'refundId')::uuid;
+  if v_r.status <> 'pending' then raise exception 'CLUB EVENT A2 FIXTURE FAIL 8a: the refund is % not pending', v_r.status; end if;
+  perform online_payment_reverse(v_pay, 'dp_fixture_a2_8', null, null);
+  perform club_event_refund_answer(v_r.id, 're_fixture_a2_8', 'succeeded', null, v_today);
+  select * into v_r from club_event_refunds where id = v_r.id;
+  select coalesce(sum(case when entry_type = 'income' then amount else -amount end), 0) into v_amt
+    from accounting_entries where source_module = 'club_event' and source_entity_id = v_m.id and status = 'posted'
+     and category in ('event_tickets', 'gst_hst_collected');
+  if v_amt <> 0 or v_r.status <> 'succeeded' or v_r.tickets_entry_id is not null or v_r.tax_entry_id is not null
+     or not exists (select 1 from club_event_credit_notes n where n.refund_id = v_r.id) then
+    raise exception 'CLUB EVENT A2 FIXTURE FAIL 8: after the late refund the money-in lines net %, the refund is % (lines %), its note %', v_amt,
+      v_r.status, v_r.tickets_entry_id, exists (select 1 from club_event_credit_notes n where n.refund_id = v_r.id);
   end if;
   v_ok := v_ok + 1;
 

@@ -5,11 +5,15 @@
 --      fee income and the GST/HST-back line). It now takes back only what the books still hold: the payment's posted lines less every
 --      posted line of that payment's refunds. Only the event arm changes; the league, sponsorship and tournament arms are 584's,
 --      copied verbatim (shared payment code live today). The 584 guard for a whole refund stays as it was. The family's processing
---      fee block (mig 501) is untouched: an event payment books its processing cost at landing (processing_cost_entry_id), so it
---      never runs for events.
+--      fee block (mig 501) DOES run for an event whose family-paid fee carried no tax (an exempt or unregistered club books the tickets
+--      alone, so processing_cost_entry_id is empty); it now counts the fee shares the club's own refunds already returned (and costed),
+--      not the league's refunds table, so a part refund and then a lost dispute costs the fee once.
+--   #1b club_event_refund_done(): a refund that lands AFTER the payment was taken back (a withdrawal still pending when the dispute was
+--      lost) books no lines: the loss already took the whole amount out of the books, so its lines would take that share out again.
+--      The credit note, the receipt and the payment's status are as before.
 --   #6 and #7 club_event_withdraw_answer(): the "nothing left to refund" guard (ES050) and the "a refund is still on its way" guard
 --      (ES049) stood after the everyone branch. A yes for everyone now meets both. Same words to the club as a part yes.
--- Each body is the live one (584 / 594) with exactly the marked ▶ 597 changes.
+-- Each body is the live one (584 / 592 / 594) with exactly the marked ▶ 597 changes.
 -- Applies to dev only until the owner says; production takes it in order after 594 (MANUAL_PROD_STEPS.json).
 
 begin;
@@ -127,9 +131,15 @@ BEGIN
   -- ▶ 501 (f): the family's fee went back with the payment; Stripe and we keep our parts, so it is the club's cost.
   IF v_taken > 0 AND v_op.fee_payer = 'family' AND v_op.fee_amount > 0 AND v_op.processing_cost_entry_id IS NULL
      AND v_op.reversal_fee_entry_id IS NULL AND online_payment_stripe_owned(v_op.stripe_account_id) THEN
-    SELECT v_op.fee_amount - coalesce(sum(r.fee_refunded), 0) INTO v_fee_left
-      FROM online_payment_refunds r
-     WHERE r.online_payment_id = v_op.id AND (r.booked_at IS NOT NULL OR r.status = 'succeeded');
+    IF v_op.flow = 'event' THEN -- ▶ 597: an event's refunds are the club's own, in club_event_refunds (online_payment_refunds is empty for it)
+      SELECT v_op.fee_amount - coalesce(sum(r.fee_back_cents), 0) / 100.0 INTO v_fee_left
+        FROM club_event_refunds r
+       WHERE r.payment_id = v_op.club_event_payment_id AND r.status = 'succeeded' AND r.reason <> 'late_payment';
+    ELSE
+      SELECT v_op.fee_amount - coalesce(sum(r.fee_refunded), 0) INTO v_fee_left
+        FROM online_payment_refunds r
+       WHERE r.online_payment_id = v_op.id AND (r.booked_at IS NOT NULL OR r.status = 'succeeded');
+    END IF;
     IF v_fee_left > 0 THEN
       v_fee_entry := online_payment_cost_out(v_op.id, v_today, 'Payment processing · ' || v_op.description, v_fee_left);
     END IF;
@@ -146,6 +156,65 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.online_payment_reverse(uuid, text, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.online_payment_reverse(uuid, text, text, text) TO service_role;
+
+-- Mig 592's settled refund; only the taken-back case changes (no lines).
+create or replace function public.club_event_refund_done(p_refund uuid, p_day date, p_method text)
+returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_r public.club_event_refunds%rowtype; v_m public.club_event_payments%rowtype; v_l record;
+  v_seq int; v_number text; v_note uuid; v_today date := (now() at time zone 'America/Toronto')::date;
+  v_charge int; v_before int;
+  v_event_day date; v_moved_from date;                                                                     -- ▶ 592
+begin
+  select * into v_r from club_event_refunds where id = p_refund;
+  select * into v_m from club_event_payments where id = v_r.payment_id;
+  v_charge := v_m.total_cents + case when v_m.fee_payer = 'family' and v_m.rail is not null and v_m.received_again_at is null then v_m.fee_cents else 0 end;
+  -- ▶ 589: every refund of a Taxable sign-up gets its note — part, fee-only and $0.00-tax included (/accounting 4B MUST 4).
+  if v_m.tax_class = 'taxable' then
+    select coalesce(max(n.seq), 0) + 1 into v_seq from club_event_credit_notes n where n.payment_id = v_m.id;
+    v_number := v_m.ref || '-C' || v_seq;
+  end if;
+  -- ▶ 597 (review 2026-12-05): a refund that lands after the payment was taken back (a lost dispute, a returned debit) books no lines; the
+  -- loss already took the whole amount out of the books, so its lines would take this share out a second time.
+  if v_m.reversed_at is not null and v_m.received_again_at is null then
+    select null::uuid as tickets_entry, null::uuid as fee_entry, null::uuid as tax_entry, null::uuid as cost_entry into v_l;
+  else
+    select * into v_l from club_event_refund_lines(v_m, v_r, p_day, p_method,
+      case when v_number is not null then 'credit note ' || v_number end);
+  end if;
+  update club_event_refunds set status = 'succeeded', succeeded_at = now(), refunded_on = club_sponsor_book_day(v_m.org_id, p_day),
+         tickets_entry_id = v_l.tickets_entry, fee_entry_id = v_l.fee_entry, tax_entry_id = v_l.tax_entry,
+         cost_entry_id = coalesce(v_l.cost_entry, cost_entry_id), failure_reason = null
+   where id = v_r.id;
+  select coalesce(sum(r.amount_cents), 0) into v_before from club_event_refunds r
+   where r.payment_id = v_m.id and r.status = 'succeeded' and r.reason <> 'late_payment' and r.id <> v_r.id;
+  if v_number is not null then
+    -- ▶ 592 (/accounting 4B SHOULD 3): after a move that changed the day, the note names the day the event is now held.
+    v_event_day := v_m.event_starts_on;
+    if v_m.moved_at is not null then
+      select e.starts_on into v_event_day from club_events e where e.id = v_m.event_id;
+      v_event_day := coalesce(v_event_day, v_m.event_starts_on);
+      if v_event_day <> v_m.event_starts_on then v_moved_from := v_m.event_starts_on; end if;
+    end if;
+    insert into club_event_credit_notes(org_id, payment_id, refund_id, seq, number, issued_on, seller_name, tax_number, payer_name,
+      ref, event_name, event_starts_on, event_moved_from, paid_on, amount_cents, tax_cents, fee_cents, fee_tax_cents, tax_name,
+      tax_rate_bp, stands_paid_cents)
+    values (v_m.org_id, v_m.id, v_r.id, v_seq, v_number, v_today, v_m.seller_name, v_m.tax_number, v_m.contact_name,
+      v_m.ref, v_m.event_name, v_event_day, v_moved_from, v_m.paid_on, v_r.amount_cents, v_r.tax_back_cents, v_r.fee_back_cents,
+      v_r.fee_tax_cents, v_m.tax_name, v_m.tax_rate_bp, greatest(v_charge - v_before - v_r.amount_cents, 0))
+    returning id into v_note;
+  end if;
+  if v_r.online_payment_id is not null then
+    perform set_config('flhq.online_payment_write', 'on', true);
+    update online_payments set status = case when v_before + v_r.amount_cents >= v_charge then 'refunded' else 'partly_refunded' end,
+           updated_at = now()
+     where id = v_r.online_payment_id and status in ('paid', 'partly_refunded');
+    perform set_config('flhq.online_payment_write', 'off', true);
+  end if;
+  perform club_event_receipt_reissue(v_m.id, v_r.id);                                                -- ▶ 589
+  return v_note;
+end $$;
+revoke all on function public.club_event_refund_done(uuid, date, text) from public, anon, authenticated;
 
 -- Mig 594's answer to a request; only the two guards move.
 create or replace function public.club_event_withdraw_answer(p_org uuid, p_request uuid, p_yes boolean, p_fee boolean,

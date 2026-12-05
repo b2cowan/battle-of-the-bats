@@ -33,17 +33,56 @@ describe('a lost dispute after a part refund (#1)', () => {
   });
 
   it('every other arm (league, sponsorship, tournament team) is 584’s body unchanged: shared payment code live today', () => {
-    const strip = (s: string) => s.replace(/\r/g, '');
-    const added = strip(rev).split('\n').filter((l) => !strip(old).split('\n').includes(l));
-    // only the ▶ 597 block is new; nothing else in the function moved
-    assert.ok(added.length > 0 && added.length <= 10, `only the event arm's block is new (${added.length} lines)`);
-    assert.ok(added.every((l) => /597|v_in|v_tax|JOIN accounting_entries|WHERE r\.payment_id|share back|never that share/.test(l)),
-      `an unexpected line changed:\n${added.join('\n')}`);
+    // Take the two marked 597 changes OUT of the new body and put 584's text back: what is left must be 584's body, line for line,
+    // so a line removed, moved or edited anywhere else fails (an earlier check looked only at lines that were added).
+    const NL = String.fromCharCode(10);
+    const floor = 'v_in := greatest(v_in, 0); v_tax := greatest(v_tax, 0);' + NL;
+    const subtract = rev.indexOf('      -- ▶ 597 (review 2026-12-02, fix #1)');
+    const subtractEnd = rev.indexOf(floor) + floor.length;
+    assert.ok(subtract > 0 && subtractEnd > subtract, 'the event arm’s block is there');
+    const feeStart = rev.indexOf("    IF v_op.flow = 'event' THEN -- ▶ 597");
+    const endIf = '    END IF;' + NL;
+    const feeEnd = rev.indexOf(endIf, rev.indexOf('    ELSE' + NL, feeStart)) + endIf.length;
+    assert.ok(feeStart > subtractEnd && feeEnd > feeStart, 'the fee block’s event branch is there');
+    const oldFee = old.slice(old.indexOf('    SELECT v_op.fee_amount - coalesce(sum(r.fee_refunded), 0) INTO v_fee_left'),
+      old.indexOf('    IF v_fee_left > 0 THEN'));
+    assert.ok(oldFee.length > 0, '584’s fee lines are found');
+    assert.equal(rev.slice(0, subtract) + rev.slice(subtractEnd, feeStart) + oldFee + rev.slice(feeEnd), old);
+  });
+
+  it('the fee block counts an event’s own refunds, not the league’s empty refunds table', () => {
+    assert.match(rev, /IF v_op\.flow = 'event' THEN -- ▶ 597[^\n]*\n\s+SELECT v_op\.fee_amount - coalesce\(sum\(r\.fee_back_cents\), 0\) \/ 100\.0 INTO v_fee_left\s+FROM club_event_refunds r\s+WHERE r\.payment_id = v_op\.club_event_payment_id AND r\.status = 'succeeded' AND r\.reason <> 'late_payment';/);
   });
 
   it('no later migration re-creates the reversal over it', () => {
     const later = readdirSync('supabase/migrations').filter((f) => /^\d{3}_/.test(f) && f >= '598');
-    for (const f of later) assert.doesNotMatch(readSource(`supabase/migrations/${f}`), /FUNCTION public\.online_payment_reverse\(/i, f);
+    for (const f of later) assert.doesNotMatch(readSource(`supabase/migrations/${f}`), /FUNCTION\s+(public\.)?online_payment_reverse\s*\(/i, f);
+  });
+});
+
+describe('a refund that lands after the payment was taken back books no lines (#1b)', () => {
+  const DONE_END = 'revoke all on function public.club_event_refund_done(uuid, date, text)';
+  const done = fnBody(MIG, 'create or replace function public.club_event_refund_done(', DONE_END);
+  const was = fnBody(readSource('supabase/migrations/592_a_paid_event_moves_through_one_door.sql'),
+    'create or replace function public.club_event_refund_done(', DONE_END);
+
+  it('skips the lines only when the payment is taken back and not received again', () => {
+    assert.match(done, /if v_m\.reversed_at is not null and v_m\.received_again_at is null then\s+select null::uuid as tickets_entry, null::uuid as fee_entry, null::uuid as tax_entry, null::uuid as cost_entry into v_l;\s+else\s+select \* into v_l from club_event_refund_lines\(/);
+  });
+
+  it('is 592’s body otherwise: the credit note, the status and the receipt are as before', () => {
+    const NL = String.fromCharCode(10);
+    const a = done.indexOf('  -- ▶ 597 (review 2026-12-05)');
+    const endIf = '  end if;' + NL;
+    const b = done.indexOf(endIf, a) + endIf.length;
+    assert.ok(a > 0 && b > a, 'the 597 block is there');
+    const original = was.slice(was.indexOf('  select * into v_l from club_event_refund_lines('), was.indexOf('  update club_event_refunds set status'));
+    assert.equal(done.slice(0, a) + original + done.slice(b), was);
+  });
+
+  it('no later migration re-creates it over this one', () => {
+    for (const f of readdirSync('supabase/migrations').filter((x) => /^\d{3}_/.test(x) && x >= '598'))
+      assert.doesNotMatch(readSource(`supabase/migrations/${f}`), /FUNCTION\s+(public\.)?club_event_refund_done\s*\(/i, f);
   });
 });
 
