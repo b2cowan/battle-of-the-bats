@@ -29925,7 +29925,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Checked before writing:** typecheck clean; the unit suite in full (21,702 pass; 4 failures in other sessions’ open files: the delete-door guard, schedule parts, the Stripe key check, PrintedPage table sizes); `check:layout` on Communications and Manage member at three widths, clean; `/marketing`, `/simplify`, `/review` (6 findings fixed: a limited league seat reading board mail, a coach’s other-level team line, a lead without Rep teams, the lead’s cap words, two nobody wordings), `/docs`, `/legal` (five conditions hold, no policy version).
 
-**Left out:** a real phone; production; the Organization › Group email tab (not built, by ruling). No migration.
+**Left out:** a real phone; production; the Organization › Group email tab (not built, by ruling). No migration. **Committed 4a75256df 2026-12-05** (at the owner's word, before the walk).
 
 **Two calls for the owner (on the walk’s last card):** (1) family emails are not listed in Members › Audit log (they are recorded; Communications lists every send by sender): leave it (recommended); (2) the window counts families, not players as the drawing said: keep families (recommended).
 <!-- /§628 -->

@@ -168,4 +168,4 @@ promote.
 
 - [x] calls 1 to 3 ruled · [x] 1 level audience · [x] 2 the lead's door · [x] 3 sending, log, allowance · [x] 4 level's coaches
 - [x] 5 windows · [x] 6 Manage member · [x] 7 leaks · [x] tests · [x] `/marketing` · [x] `/simplify` · [x] `/review` · [x] `/docs`
-- [x] `/legal` · [x] walk + ledger (§628) · [x] board and plan — built 2026-12-05, uncommitted at writing; the record is the plan's Stage 2b entry.
+- [x] `/legal` · [x] walk + ledger (§628) · [x] board and plan — built and committed 4a75256df 2026-12-05; the record is the plan's Stage 2b entry.

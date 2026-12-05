@@ -406,7 +406,7 @@
       "files": ["TEAM_STRUCTURE_PLAN.md","TEAM_STRUCTURE_PM_BRIEF.md"], "ledger": ["Team structure"],
       "goals": ["after"], "lane": "later", "order": 54, "phase": "Walk owed",
       "stage": "Now: Stage 2b built on dev 5 Dec, walk §628 published (owner or admin emails a level; someone who runs a level, with Communications on, emails their level as the club) → Next: you walk it",
-      "next": "Walk §628 (33 boxes, two calls), then say commit. Stage 2b needs no migration. Stage 2a is committed 1d9b0f200; migration 598 goes to production with the promote.",
+      "next": "Walk §628 (33 boxes, two calls). Stage 2b is committed 4a75256df (5 Dec), no migration. Stage 2a is committed 1d9b0f200; migration 598 goes to production with the promote.",
       "remains": "Stage 3 every admin list in one order (with the “No group” words, one shared age line, and “limited” as its own fact, ruled); Stage 4 the public pages with the website project. Chore: consent IP off the Coaches Portal tryout check-in. Migrations 596 and 598 go to production with the promote. The Milton seed runs at your go.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": ["Walk §628 (email a level) and rule its two calls", "Ask Milton Bats how their VP of Rep and VP of Select split the work, and whether a team keeps its players and moves up each season", "Say when the Milton seed may run on dev with its new age list and labels (never mid-walk)", "Add a team on Milton, then read Members › Audit log for “Added the team”"] },

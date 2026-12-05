@@ -183,7 +183,7 @@ says → `/docs` → one walk.
     (written 2026-12-04 at the owner's ask, the go). **Calls 1–3 ruled 2026-12-04, all the recommendation:** (1) a lead needs
     BOTH Run the teams and the Communications switch; (2) a lead reads the sends to their own levels by anyone (date, who,
     subject, counts), never a family name; (3) the level's coaches email stays outside the family allowance.
-    **Built on dev 2026-12-05 (uncommitted at writing); walk §628 published** (https://claude.ai/artifact/7KrQ4KDqme4pLyK86y6tk8,
+    **Built on dev and committed 4a75256df 2026-12-05; walk §628 published** (https://claude.ai/artifact/7KrQ4KDqme4pLyK86y6tk8,
     33 boxes, two calls). **No migration.** A `level` family scope (`lib/families-audience.ts`) resolved on the server to the
     `teams` scope over the level's LIVE teams (`resolveLevelScope`, `offeredEmailLevels` in `lib/families-email.ts`; one rule
     for "the levels a seat may pick", `offeredLevels` in `lib/club-group-email-rules.ts`); stored as the `teams` send it became,
