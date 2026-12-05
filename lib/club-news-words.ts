@@ -332,8 +332,9 @@ export const INSTAGRAM_WORDS = {
   tickBoth: 'Tick both to show the post itself on your site. Until then, your post shows a link to it.',
   /** Under a Facebook link (call 6). */
   facebookLine: 'Facebook posts show as a link on your site.',
-  /** MUST 14: the add window, once our staff switched this Instagram post off here (the switch-off is sticky). */
-  switchedOff: 'Our staff have switched off this Instagram post here. To ask about it, email support.',
+  /** MUST 14: the add window, once our staff switched this Instagram post off here (the switch-off is sticky). The photo
+   *  notice's voice (owner call 3, 2026-12-04: /marketing's line, read by /legal, no promise changed). */
+  switchedOff: 'FieldLogicHQ switched off this Instagram post on your site. To ask about it, email FieldLogicHQ support.',
 } as const;
 /** (new, /marketing 2026-12-04: "News post" capitalised as the club side writes it; "the Instagram link" named) Our staff told the club that a parent asked for an Instagram post to come down (call 9, the photo notice's
  *  shape, `lib/club-photo-words.ts` staffNotice*): the News tab and the post's window. */

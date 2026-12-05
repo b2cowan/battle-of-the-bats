@@ -118,7 +118,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       // owner 2026-12-03 "fold into the Dec 2 version": one release, one version; re-frozen while production had not served it)
       { version: '2026-12-02', sha256: '170205f47a972a7367df6d343d99dc66e254f515e46cbe52e58ae2f5d11f26f3' },
       // UPCOMING — the Instagram post in place version (Club Website Stage 4 add-on). PROVISIONAL date: the release that promotes it renames it to its own promote day; minor, no notice email while production has no customers (owner 2026-12-04).
-      { version: '2026-12-05', sha256: 'e4378671b9b3cbc9ae36d260d749fe000b44a152fa49ccca56bb4eb046d74365' },
+      { version: '2026-12-05', sha256: 'e728674792706e9d2ed454fb5600888c98bca066f88990623045ba00f171fe90' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -158,7 +158,7 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-28', sha256: 'b19c83f15ee4cfafe14250164a6be8c994cca3569920a3f81747e0611b42387d' },
   { version: '2026-12-01', sha256: 'b51e8503f3cc46635dc2adc754a168c8777c4679595d5fcc30a324507bac09c8' }, // the Terms' date, its promote day
   { version: '2026-12-02', sha256: '41076288a313b92ff7708c77f9c405cc500a256aff443fd698575413561772b9' }, // the club's own words + event take-offs
-  { version: '2026-12-05', sha256: 'fb62cddc1a3f67c88da823f8aa4a4334ea42aede1847c6062f31da86b1f9c124' }, // UPCOMING: the Instagram post in place version, the Terms' date (provisional; minor, no notice email, owner 2026-12-04)
+  { version: '2026-12-05', sha256: '8adaf2077d362971b8f7507264bac6013faac31b12008576a25d24683f351844' }, // UPCOMING: the Instagram post in place version, the Terms' date (provisional; minor, no notice email, owner 2026-12-04)
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },
