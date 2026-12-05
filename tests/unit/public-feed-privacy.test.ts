@@ -81,7 +81,10 @@ function feed(setup: Setup = {}) {
   const db = {
     getOrganizationBySlug: async () => ({ id: 'org', name: 'Club', slug: 'club', planId: 'tournament_plus', subscriptionStatus: 'active', contactEmail: 'club@public.test', requireScoreFinalization: true }),
     getTournamentsByOrg: async () => [t, other],
-    resolveTournamentContactEmail: async () => (setup.contact === undefined ? null : setup.contact),
+    // The contact chain as lib/db.ts reads it: a string = shown (as the typed address), otherwise switched off.
+    readTournamentContactChain: async () => (typeof setup.contact === 'string'
+      ? { showToCoaches: true, showOnPublic: true, memberEmail: null, typedEmail: setup.contact }
+      : { showToCoaches: true, showOnPublic: false, memberEmail: null, typedEmail: 'HIDDEN_CONTACT@private.test' }),
     getDivisions: async () => divisions, getTeams: async () => teams, getGames: async () => setup.games ?? games, getVenues: async () => venues,
     getAnnouncements: async () => announcements,
     getRules: async () => [
@@ -362,10 +365,10 @@ describe('the public data route itself (behaviour)', () => {
       assert.equal(r.status, 400); assert.equal(r.seen.length, 0);
     });
   }
-  it('a published-only section is answered, with exactly (org, tournament, section) — a caller can never ask for the look', async () => {
+  it('a published-only section is answered, with exactly (org, tournament, section) and the live check’s memory —a caller can never ask for the look', async () => {
     const r = await call(`${base}&section=schedule-preview&look=true`);
     assert.equal(r.status, 200);
-    assert.deepEqual(r.seen, [['club', 'cup', 'schedule-preview']]);
+    assert.deepEqual(r.seen, [['club', 'cup', 'schedule-preview', { remembered: true }]]);
   });
 });
 

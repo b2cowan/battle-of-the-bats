@@ -10,8 +10,8 @@ import {
   getTeams,
   getTournamentsByOrg,
   getAnnouncements,
-  resolveTournamentContactEmail,
 } from './db';
+import { publicContactEmail, readPublicContactEmail } from './public-contact-email';
 import { hasPlanFeature } from './plan-features';
 import { getPublicStandingsByDivision, onlyPublishedGames } from './public-games';
 import { isPublicPageEnabled, isPublicBracketVisible, isPublicTournamentStatus, withInviteOnlyPages, type PublicPageKey } from './public-pages';
@@ -124,16 +124,68 @@ function publicOrganization(org: Organization, tournament?: Tournament | null): 
   };
 }
 
-async function getPublicContext(orgSlug: string, tournamentSlug: string | null) {
-  const org = await getOrganizationBySlug(orgSlug);
+/**
+ * How long the live check may remember the three slow-changing lookups that run one after another before every check: the
+ * club by its slug, its tournament list, and the event's public contact (Club Website Stage 6B, owner ruling 2026-12-05:
+ * "at most 5 seconds"). A tournament switched to draft, a club cancelled or a contact switched off is gone within this plus
+ * one check. NOTHING else is remembered: games, teams, which divisions are published, venues and news are read fresh on
+ * every check. Per server instance, and only for the HTTP live check (`remembered`): a page the server builds reads fresh,
+ * so an organizer who saves a setting sees it on their public page at once.
+ */
+export const PUBLIC_CHECK_REMEMBER_MS = 5_000;
+
+/**
+ * One remembered lookup. The time is taken when the read STARTS, so an answer is never older than the limit; a read still
+ * running is shared rather than repeated; a failed read, or an answer `keep` refuses, is dropped at once. The maps hold only
+ * real clubs and tournaments (a missing club is never kept), so they stay as small as the clubs that are being checked.
+ */
+function rememberedLookup<T>(keep: (value: T) => boolean = () => true) {
+  const held = new Map<string, { at: number; value: Promise<T> }>();
+  return (key: string, read: () => Promise<T>): Promise<T> => {
+    const now = Date.now();
+    const hit = held.get(key);
+    if (hit && now - hit.at < PUBLIC_CHECK_REMEMBER_MS) return hit.value;
+    const entry = { at: now, value: read() };
+    held.set(key, entry);
+    const forget = () => { if (held.get(key) === entry) held.delete(key); };
+    entry.value.then(value => { if (!keep(value)) forget(); }, forget);
+    return entry.value;
+  };
+}
+
+/** A club's public events, newest year first — what every public read picks its tournament from. */
+const publicEventsByYear = (list: Tournament[]) => list.filter(isPublicStatus).sort((a, b) => b.year - a.year);
+
+/** The serial start of every read, as a page the server builds does it: fresh each time. */
+const FRESH_READS = {
+  org: (slug: string) => getOrganizationBySlug(slug),
+  eventList: async (orgId: string) => publicEventsByYear(await getTournamentsByOrg(orgId, { admin: true })),
+  contact: (tournamentId: string, orgFallback: string | null) => publicContactEmail(tournamentId, orgFallback),
+};
+
+// `getOrganizationBySlug` answers a read error as "no club", so a missing club is never kept (it cannot become a remembered
+// 404). The list and the contact are read STRICTLY here, so a failure rejects and is never kept; their answers always are.
+const rememberedOrg = rememberedLookup<Organization | null>(org => !!org);
+const rememberedEvents = rememberedLookup<Tournament[]>();
+const rememberedContact = rememberedLookup<string | null>();
+
+/** The same three lookups for the HTTP live check, each remembered for {@link PUBLIC_CHECK_REMEMBER_MS}. */
+const REMEMBERED_READS: typeof FRESH_READS = {
+  org: slug => rememberedOrg(slug, () => getOrganizationBySlug(slug)),
+  eventList: orgId => rememberedEvents(orgId, async () => publicEventsByYear(await getTournamentsByOrg(orgId, { admin: true, strict: true }))),
+  // A failed contact read rejects (so it is never kept) and then shows no contact: it fails closed.
+  contact: (tournamentId, orgFallback) =>
+    rememberedContact(`${tournamentId}\n${orgFallback ?? ''}`, () => readPublicContactEmail(tournamentId, orgFallback)).catch(() => null),
+};
+
+async function getPublicContext(orgSlug: string, tournamentSlug: string | null, reads: typeof FRESH_READS) {
+  const org = await reads.org(orgSlug);
   // Tournament public pages are independent of the org's public-profile setting.
   // org.isPublic gates the org home/league pages (League/Club only), NOT tournament pages —
   // Tournament Plus organizers have no org profile but their tournaments must still be public.
   if (!org || org.subscriptionStatus === 'canceled') return null;
 
-  const tournaments = (await getTournamentsByOrg(org.id, { admin: true }))
-    .filter(isPublicStatus)
-    .sort((a, b) => b.year - a.year);
+  const tournaments = await reads.eventList(org.id);
   const tournament = tournamentSlug
     ? tournaments.find(t => t.slug === tournamentSlug) ?? null
     : tournaments.find(t => t.status === 'active') ?? tournaments[0] ?? null;
@@ -153,9 +205,12 @@ export async function getPublicTournamentPageData(
     /** Server-only callers that read the games and never send them on (the share image's champion card): keep the
      *  Teams section's games even while the Schedule page is switched off. The HTTP route never passes it. */
     keepGames?: boolean;
+    /** The HTTP live check only: remember the club, its tournament list and the contact for {@link PUBLIC_CHECK_REMEMBER_MS}. */
+    remembered?: boolean;
   } = {},
 ): Promise<PublicTournamentPageData | null> {
-  const context = await getPublicContext(orgSlug, tournamentSlug);
+  const reads = load.remembered === true ? REMEMBERED_READS : FRESH_READS;
+  const context = await getPublicContext(orgSlug, tournamentSlug, reads);
   if (!context) return null;
 
   const { org, tournament } = context;
@@ -168,17 +223,17 @@ export async function getPublicTournamentPageData(
   // Resolve the contact email shown on public pages, honoring the per-tournament
   // `contact_show_on_public` toggle (migration 120). Override BOTH the tournament and org
   // contact fields so the components' `tournament.contactEmail ?? organization.contactEmail`
-  // fallback can never leak an address the organizer chose to hide.
-  const publicContactEmail = tournament
-    ? await resolveTournamentContactEmail(tournament.id, org.contactEmail ?? null, 'public')
+  // fallback can never leak an address the organizer chose to hide — not even when the lookup fails (it then shows none).
+  const shownContactEmail = tournament
+    ? await reads.contact(tournament.id, org.contactEmail ?? null)
     : (org.contactEmail ?? null);
 
   // The event as the public sees it: a fixed list of fields, never the record (lib/public-tournament-shape.ts).
   // The fee schedule and how-to-pay text travel only on the Register section, as far as the organizer shows them — and
   // not at all while the organizer has the Register page off (an invite-only event always does).
   const base: PublicTournamentPageData = {
-    organization: { ...publicOrganization(org, tournament), contactEmail: publicContactEmail },
-    tournament: tournament ? publicTournament(tournament, publicContactEmail ?? undefined, { register: section === 'register' && pageEnabled, look: load.look }) : null,
+    organization: { ...publicOrganization(org, tournament), contactEmail: shownContactEmail },
+    tournament: tournament ? publicTournament(tournament, shownContactEmail ?? undefined, { register: section === 'register' && pageEnabled, look: load.look }) : null,
     pageEnabled,
     divisions: [],
     venues: [],

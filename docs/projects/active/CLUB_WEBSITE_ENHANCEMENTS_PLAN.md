@@ -3328,6 +3328,60 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   unit suite 21,706 pass, 4 fail, all in other sessions' uncommitted files (the game window's doors, a Milton seed
   script twice, the printed page's table sizes); my two files lint with no errors; the later chain's failures are other
   sessions' too; `tsc --noEmit` clean (it needed an 8 GB heap: the default ran out of memory).
+- 2026-12-05 — **Stage 6 Session 6B built on dev: a cheaper check (S3 first half; nothing anyone sees).** **The mechanism
+  changed from the build prompt's, with the owner's yes** ("go ahead", 2026-12-05, after the push-back and `/db`'s sign-off):
+  no separate quick-check section and no second fetch. **The summary is the public answer itself:** the route
+  (`app/api/public/tournament-data/route.ts`) hashes the exact JSON a stranger receives (sha1, a strong `ETag`), answers
+  `304` with no body when `If-None-Match` matches, and sends `Cache-Control: no-store` on every answer, refusals included.
+  Because the hash is of the public bytes, a held-back division, team, opponent or notice cannot move it (proven, below),
+  and every visible change does; a narrow fingerprint would still have read games, teams and divisions (saving at most the
+  venues read) and every column it skipped would have been a stale page. No new section, no new query parameter, the
+  whitelist unchanged. **The tab** (`lib/public-tournament-client.ts`, the one function every reader goes through, its
+  signature unchanged) holds the last answer per address, sends its tag, and on a 304 hands back the SAME object, so every
+  caller gets exactly what an unchanged 30 s check always gave it; readers asking at once share one request, never one
+  older than 15 s (a stalled request must not freeze the next check — found at `/review`). **The 5-second memory**
+  (`PUBLIC_CHECK_REMEMBER_MS`, private to `lib/public-tournament-data.ts`, per server instance, ONLY for the HTTP check via
+  `{ remembered: true }`; pages the server builds read fresh so an organizer sees a saved setting at once): the club by
+  slug (a missing club never kept), its public tournament list (read strictly: a failed read rejects, is never kept, and the
+  check answers 500 rather than a 404), the public contact. Timed from the read's start; a running read is shared. Games,
+  teams, divisions' publish state, venues and news are read fresh every check. ⚠ The list carries the WHOLE tournament
+  row, so a Schedule page switched off, coach names hidden, or the invite-only flag also take up to 5 s + one check (within
+  the ruling; said to the owner). **Contact fails closed** (owner yes, same answer; new `lib/public-contact-email.ts`, used
+  by the feed AND the public frame's footer, `lib/public-frame-server.ts`): found at `/db` — the old public lookup turned a
+  failed read into the club's address even when the organizer had hidden the contact. Now the chain is read strictly; on a
+  throw it is read once more plainly, and if the show/hide switch comes back the allowed fallbacks apply as before (a
+  contact member whose login is gone still shows the typed or club address — found at `/review`), otherwise no contact.
+  **Pushed back, not built:** the first summary from the server render (only Playoffs and the game page render server data;
+  one full answer per page open is not worth threading a tag through them). **Reads per check** (unit test, fake database
+  counting calls; the contact is 1 to 3 round trips): schedule 8 cold → 5 warm, standings and playoffs 7 → 4, teams 6 → 3,
+  all warm reads in parallel; the cold serial start (3 to 6 round trips) goes only when a tournament gets more than one
+  check per 5 s on a server, so a lone visitor saves bytes and phone work, a crowd saves reads. A truly tiny check needs a
+  "last changed" mark on games (a migration; not proposed). **Tests:** `tests/unit/club-website-stage6b-check.test.ts`
+  (99): through the REAL route and feed, eight held-back changes × four sections leave the tag still, and every `/db` blind
+  spot moves it (a correction, reschedule, cancel, delete, a bracket slot filled, publish, unpublish, a team renamed or
+  withdrawn, news, a venue or field renamed, the event renamed); 304 / weak tag / tag list / stale tag / `*`; refusals
+  never held and never 304; the memory's limit, its expiry, fresh reads for server pages, draft gone within 5 s, publish
+  state never remembered, failures never kept; the contact's three failure cases; the tab's held answer, a failure keeping
+  it, a stripped tag, a stalled request, shared requests; the live hook hands EVERY answer to its page; no reader changes
+  the shared answer in place. `public-feed-privacy.test.ts` updated (the fake contact chain; the route passes the memory
+  flag). **Found and fixed at `/simplify`:** my first build skipped an unchanged answer in the live hook, which would have
+  frozen the schedule, standings, playoffs and teams pages' clocks (upcoming → live, the up-next marker) until a score
+  changed; reverted, and guarded. **Measured on dev** (`.probe/stage6-latency.mjs`, `stage6-hidden.mjs`, new
+  `stage6b-quiet.mjs`; the three old probes now look the semifinal ids up through `liveDemoIds()` in `stage6-lib.mjs`):
+  a fingerprint is steady for unchanged data on all four sections, and a repeat check is 304 with 0 bytes against about
+  10 KB; two quiet tabs over 125 s: after the page loads (3 full answers, 5 before requests were shared) every check was a
+  304; a hidden tab makes no requests and its catch-up showed the score in 1.7 s; latency (eight tries on the final code, the interval still 30 s): every score showed 0.3 to 0.7 s after the first check following its save — send to seen 4.5 s fastest, 17.6 s median, 27.3 s slowest, set only by where in the 30 s cycle each save fell (baseline 4.3 / 10.2 / 25.0; the median moved with the random save times, not the check). Not slower. **Not proven:**
+  whether Amplify/CloudFront passes `If-None-Match` through — if it strips it, every check is a full answer, exactly as
+  before (6C's walk, on staging). **Reviews:** `/db` signed off with conditions before code and confirmed the final shape;
+  `/simplify` (4 lenses) and `/review` (high-risk, 4 lenses) as above; also noted, not changed: expired memory entries are
+  replaced rather than swept (bounded by real clubs), the in-place-change guard is a pattern sweep, a derived "play left
+  after the crown" flag rides the 5 s list but never reaches the public answer. **Follow-up for `/plan`:** the COACH
+  audience's contact lookup (`resolveTournamentContactEmail(…, 'coach')`, `lib/db.ts`, nine callers, Reply-To and the
+  coach portal) still turns a failed read into the owner's address while the organizer has coach contact switched off —
+  the same bug; not changed here (another session is editing `lib/db.ts`). **Checks:** 6B and privacy tests 160 pass; the
+  public and club-website suites 1,425 pass; the full unit suite 21,801 pass, 10 fail, all in other sessions' files; my
+  files lint clean; `tsc --noEmit` clean; the `verify:changed` chain's red checks (lint in another session's account page,
+  type ladders, schema parity, manual prod steps, index coverage, CSS selectors, dot joins) name none of my files.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
-import { getAnnouncements, getDivisions, getResources, getRules, getTeams, resolveTournamentContactEmail } from './db';
+import { getAnnouncements, getDivisions, getResources, getRules, getTeams } from './db';
+import { publicContactEmail } from './public-contact-email';
 import { getRegistrationState } from './registration-state';
 import { tournamentFrameTabContent, type FrameTabContent } from './tournament-page-tabs';
 import { publicPosts } from './public-tournament-shape';
@@ -9,10 +10,10 @@ import type { Tournament } from './types';
 /**
  * The tournament's public contact, looked up once per request. The frame's footer (the layout) asks for it on every page
  * and the Overview, Rules and News ask again with the same inputs; without this each one ran the whole lookup (the
- * tournament row, the contact member, then the auth service).
+ * tournament row, the contact member, then the auth service). A failed lookup shows no contact (lib/public-contact-email.ts).
  */
 export const publicTournamentContactEmail = cache((tournamentId: string, orgFallbackEmail: string | null) =>
-  resolveTournamentContactEmail(tournamentId, orgFallbackEmail, 'public'),
+  publicContactEmail(tournamentId, orgFallbackEmail),
 );
 
 /**

@@ -192,6 +192,19 @@ final shape, then `npm run verify:changed`, `npm run typecheck`, the commit (its
 
 ## Session 6C — Pass 1b: one shared check, 15 seconds, the refreshes, the wider window (S1–S4, S7, S10)
 
+**Carried from 6B (2026-12-05; plan Progress "Session 6B built on dev").** 6B's mechanism is NOT the one §6B above describes
+(owner yes): there is no quick-check section. The route answers `304` against an `ETag` of its exact public JSON, and
+`fetchPublicTournamentData` holds the last answer per address, sends the tag, returns the SAME object on a 304, and shares
+an in-flight request (never one older than 15 s). Build 6C on that: (1) **the live hook must keep handing EVERY answer to
+its page** — the schedule, standings, playoffs and teams pages move their clock on each one (a skip froze them; guarded in
+`club-website-stage6b-check.test.ts`); (2) that test also pins the hook's `intervalMs = 30_000` — **change it with the
+stage 3 guard** when the interval moves; (3) a 15 s check against the 5 s server memory means a lone tab never hits the
+memory (only a crowd does); re-count reads with the test's `[6B] reads per check` line; (4) whether the edge passes
+`If-None-Match` through is unproven — put "a quiet tab's checks come back 304" in the staging walk; (5) the probes look the
+semifinal ids up (`liveDemoIds()` in `.probe/stage6-lib.mjs`), and `.probe/stage6b-quiet.mjs` counts 200 vs 304; (6) the
+contact read still waits before the section reads on a cold check (1 to 3 round trips, serial) — starting it alongside
+them is a free saving if 6C touches the feed.
+
 **Goal.** A score reaches a parent's phone in about half the time (average about 8 seconds, worst about 16), the same for every
 plan, on every score surface, with the pages that never refreshed now refreshing. Nothing new appears on any page.
 
