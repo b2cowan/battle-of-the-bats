@@ -13,6 +13,7 @@ import { maskSuffix } from './field-parts';
 import { billSlotsOf, computeBill, liveSlots, loadSchedule, readBillTerms, readClubTeams, schedulePrices, type ScheduleRow } from './club-schedule-server';
 import { readClubPlaces } from './permit-lookup';
 import { tellBuilders } from './club-schedule-send';
+import { tellFamiliesOfPractices } from './club-schedule-family-tell';
 import { practiceHandBacks, waitingAsksOfTeam, type PracticeHandBack } from './club-hand-back-reads';
 import { dayRange } from './club-hand-back-words';
 import { TRADE_WORDS } from './club-schedule-trade-words';
@@ -364,5 +365,12 @@ export async function handBack(p: {
   if (!r.ok || !r.slots.length) return { ok: false, status: 409, code: 'not_the_clubs', error: R.handBackNothing };
   const words = SCHEDULE_NOTICES.handedBack({ teamName: p.teamName, scheduleName: found.scheduleName, practices: r.slots.length, first: utcToZonedInputs(p.event.startsAt).date || tournamentToday() });
   await tellBuilders({ orgId: p.orgId, orgSlug: p.orgSlug, scheduleId: found.scheduleId, actorUserId: p.actorUserId, eventType: 'club_schedule_handed_back', ...words });
+  // ⚖ Stage 8 (S8·5): the team's families hear that those practices are off — only when and which, never the club's side. It never
+  // throws; the hand-back has landed.
+  const handed = new Set(r.slots);
+  await tellFamiliesOfPractices({
+    orgId: p.orgId, teamId: p.teamId, teamName: p.teamName, actorUserId: p.actorUserId, kind: 'cancelled',
+    startsAt: practices.filter(x => handed.has(x.club_schedule_slot_id)).map(x => x.starts_at),
+  });
   return { ok: true, handedBack: r.slots.length, cancelled: r.cancelled, deleted: r.deleted, handBackId: r.handBackId };
 }

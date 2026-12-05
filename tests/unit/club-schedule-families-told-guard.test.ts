@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { SCHEDULE_WORDS as W, SCHEDULE_SCREEN_WORDS as S } from '../../lib/club-schedule-words.ts';
+import { readCode } from './_source-code.ts';
+
+/**
+ * ⚖ REP FAMILIES TOLD OF A CLUB'S CHANGE (Scheduling end to end Stage 8, S8·1 to S8·5; /legal
+ * REP_FAMILIES_TOLD_CLUB_PRACTICE_CHANGE_REVIEW.md). Source guards: the order of the send, who may trigger a notice, and that
+ * nothing about a child, a coach, the club's reason or money can reach one.
+ */
+
+const send = readCode('lib/club-schedule-send.ts');
+const sendBody = send.slice(send.indexOf('export async function sendSchedule'), send.indexOf('async function stepFor'));
+
+describe('the send tells families only after the step, and only for Send the changes', () => {
+  it('the families’ notice comes after every step and after the coaches’ bells', () => {
+    const lastStep = sendBody.lastIndexOf('stepFor(');
+    const bells = sendBody.indexOf('await tellTeams(');
+    const families = sendBody.indexOf('tellFamilies(');
+    assert.ok(lastStep > 0 && bells > lastStep, 'the bells come after the steps');
+    assert.ok(families > bells, 'the families are told after the coaches');
+  });
+  it('only kind changes calls it — the first final hand-out, a review and a late bill tell no family', () => {
+    assert.match(sendBody, /kind === 'changes' \? await tellFamilies\(/);
+    assert.equal(sendBody.match(/tellFamilies\(/g)?.length, 1);
+  });
+  it('the notice never throws into a landed send, and reads only the landed teams', () => {
+    const fn = send.slice(send.indexOf('async function tellFamilies('));
+    assert.match(fn.slice(0, 1400), /try \{[\s\S]*catch \(e\)/);
+    assert.match(sendBody, /const teams = toldTeams\.filter\(t => confirmed\.has\(t\.teamId\)\)/);
+    assert.match(sendBody, /tellFamilies\(sctx, teams,/);
+  });
+  it('the send log counts the families emailed, so the log and the lime say one number', () => {
+    assert.match(sendBody, /families\.byTeam/);
+    assert.match(sendBody, /people_count: .*mineFamilies\.emailed/);
+    assert.match(send, /t\.recipients\.length \+ \(t\.families\?\.emailed \?\? 0\)/);
+  });
+});
+
+describe('no path to a family reads a name, a reason, a note or money', () => {
+  const files = ['lib/club-schedule-family-tell.ts', 'lib/club-schedule-family-words.ts', 'lib/club-schedule-family-reach.ts'];
+  for (const f of files) {
+    it(`${f} reads no child, coach or club-typed words`, () => {
+      const code = readCode(f);
+      assert.ok(!/first_name|last_name|display_name|full_name|player_name|child_name|\.name\b.*coach/.test(code), 'a name is read');
+      assert.ok(!/\breason\b(?!:)|\bnotes?\b|cents|billed|\bmoney\b/i.test(code.replace(/reason: `you follow/g, '')), 'a reason, note or money is read');
+    });
+  }
+  it('a hand-back, a take-back and an accepted ask pass only WHEN, never a reason or a figure', () => {
+    const tell = readCode('lib/club-schedule-family-tell.ts');
+    const params = tell.slice(tell.indexOf('export async function tellFamiliesOfPractices'), tell.indexOf('}): Promise<FamiliesTold> {', tell.indexOf('export async function tellFamiliesOfPractices')));
+    assert.ok(!/reason|cents|answer|note/i.test(params), 'the helper takes a reason or a figure');
+    for (const [file, marker] of [['lib/club-schedule-coach.ts', "kind: 'cancelled'"], ['lib/club-hand-back.ts', "kind: 'back_on'"]] as const) {
+      assert.match(readCode(file), new RegExp(`tellFamiliesOfPractices\\([\\s\\S]{0,300}${marker}`));
+    }
+  });
+  it('an accepted money-back ask tells families only when it opens practices, never a late ask', () => {
+    const code = readCode('lib/club-hand-back.ts');
+    assert.match(code, /if \(!late && r\.slots\?\.length\) \{[\s\S]{0,400}tellFamiliesOfPractices\(/);
+  });
+  it('the person who acted is never given the bell', () => {
+    assert.match(readCode('lib/club-schedule-family-tell.ts'), /skipBellUserIds: \[p\.actorUserId\]/);
+    assert.match(sendBody + readCode('lib/club-schedule-send.ts'), /skipBellUserIds: \[sctx\.ctx\.user\.id,/);
+  });
+});
+
+describe('the words say what is now true', () => {
+  it('“Nothing is emailed to a family” belongs only to the first hand-out, and says later changes are', () => {
+    assert.match(W.finalStatement(48, 6), /Nothing is emailed to a family\. Later changes are\.$/);
+    for (const [name, text] of [
+      ['changes', W.changesStatement(2, [], 0, 0)], ['changes+league', W.changesStatement(2, [], 2, 1)],
+      ['review', W.reviewStatement('2027-03-01')], ['late bill', W.lateBillStatement(2, '$100.00')],
+    ] as const) assert.ok(!/Nothing is emailed to a family/.test(text), `${name} says no family is emailed`);
+    const words = readCode('lib/club-schedule-words.ts');
+    assert.equal(words.match(/Nothing is emailed to a family/g)?.length, 1);
+  });
+  it('“Only those teams’ coaches are told” is gone from any send that has a rep team in it', () => {
+    for (const rep of [1, 2, 9]) assert.ok(!/Only those teams/.test(W.changesStatement(rep, [], 0, 0)));
+    assert.match(W.changesStatement(2, [], 0, 0), /so are the families of teams whose schedule is open to families/);
+    // ...and it survives only where no rep team changes and nothing else does.
+    assert.match(W.changesStatement(0, [], 0, 0), /Only those teams’ coaches are told/);
+  });
+  it('the hint and the row say what a family gets', () => {
+    assert.match(S.changesHint, /Each family gets one email listing what changed for its team\.$/);
+    assert.equal(S.familiesEmailed(1), '1 family is emailed');
+    assert.equal(S.familiesEmailed(14), '14 families are emailed');
+    assert.equal(S.familiesClosed, 'Its schedule is closed to families, so none is emailed');
+    assert.equal(S.familiesMissed(3, '13U AA'), '3 families on 13U AA have not connected an account. They see the change when they do.');
+    assert.equal(S.familiesMissed(1, '13U AA'), '1 family on 13U AA has not connected an account. They see the change when they do.');
+  });
+});
+
+describe('the Send window draws the families on the team’s own row', () => {
+  const win = readCode('components/admin/kit/club/schedules/SendWindow.tsx');
+  it('one tick for coaches and families, the lime counts both, and the door opens the shipped email level', () => {
+    assert.match(win, /t\.recipients\.length \+ \(t\.families\?\.emailed \?\? 0\)/);
+    assert.match(win, /setVariant\('family'\); lv\.open\('email'\)/);
+    assert.ok(!/familyTicked|families.*checked|checked.*families/.test(win), 'families have their own tick');
+  });
+  it('the unconnected are counted in the shipped warn callout, never named', () => {
+    assert.match(win, /<Callout tone="warn" role="note"[\s\S]{0,200}familiesMissedHead/);
+    assert.match(win, /t\.families!\.unconnected, t\.teamName/);
+  });
+  it('only Send the changes shows any of it', () => {
+    assert.match(win, /if \(kind !== 'changes' \|\| !t\.families\) return null/);
+    assert.match(win, /const missed = kind === 'changes'/);
+  });
+});

@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { changeGroups, labelGroup, linesAsGroups, type TeamChange } from '../../lib/club-schedule-words.ts';
+import { FAMILY_LINES_MAX, familyRuns, familySummary, runsAs } from '../../lib/club-schedule-family-words.ts';
+import { readCode } from './_source-code.ts';
+
+/**
+ * ⚖ WHAT A REP FAMILY IS TOLD (Scheduling end to end Stage 8, S8·1 to S8·5; /legal REP_FAMILIES_TOLD_CLUB_PRACTICE_CHANGE_REVIEW.md):
+ * the team, the day, the time and the place — never a child, a coach, the club's reason, a part's label or money.
+ */
+
+// The test's clock is UTC: 2027-04-08T18:00Z is "Thu, Apr 8, 6:00 p.m.".
+const clockOf = (ms: number) => { const d = new Date(ms).toISOString(); return { day: d.slice(0, 10), time: d.slice(11, 16) }; };
+const at = (day: string, time = '18:00') => Date.parse(`${day}T${time}:00Z`);
+const move = (from: string, to: string, o: { fromPlace?: string; toPlace?: string; fromTime?: string; toTime?: string } = {}): TeamChange => ({
+  kind: 'moved', fromStartMs: at(from, o.fromTime ?? '18:00'), fromPlace: o.fromPlace ?? 'Field 3',
+  toStartMs: at(to, o.toTime ?? '19:15'), toEndMs: at(to, o.toTime ?? '19:15') + 5400000, toPlace: o.toPlace ?? 'Field 3',
+});
+const cancel = (day: string, kind: 'loses' | 'handed_back' = 'loses', time = '18:00'): TeamChange => ({ kind, startMs: at(day, time), endMs: at(day, time) + 5400000, place: 'Field 3' });
+const add = (day: string, time = '09:00', place = 'Field 1'): TeamChange => ({ kind: 'gains', startMs: at(day, time), endMs: at(day, time) + 5400000, place });
+const thursdays = (n: number) => Array.from({ length: n }, (_, i) => new Date(Date.parse('2027-04-08T12:00:00Z') + i * 7 * 86_400_000).toISOString().slice(0, 10));
+const summary = (list: TeamChange[], team = '13U AA') => familySummary(team, familyRuns(changeGroups(list, clockOf)));
+
+describe('a family notice names the team, the day, the time and the place', () => {
+  it('a run of moved practices reads once, with its first and last day', () => {
+    const days = thursdays(12);
+    const s = summary(days.map(d => move(d, d)))!;
+    assert.equal(s.title, '13U AA — practices changed');
+    assert.deepEqual(s.lines, ['12 Thursday practices move to 7:15 p.m., from Apr 8 to Jun 24.']);
+  });
+  it('a move to another field says the field', () => {
+    const days = thursdays(3);
+    assert.deepEqual(summary(days.map(d => move(d, d, { toPlace: 'Field 5' })))!.lines, ['3 Thursday practices move to 7:15 p.m. at Field 5, from Apr 8 to Apr 22.']);
+    assert.deepEqual(summary(days.map(d => move(d, d, { toTime: '18:00', toPlace: 'Field 5' })))!.lines, ['3 Thursday practices move to Field 5, from Apr 8 to Apr 22.']);
+  });
+  it('a move to another weekday says the weekday', () => {
+    const lines = summary([move('2027-04-08', '2027-04-09'), move('2027-04-15', '2027-04-16')])!.lines;
+    assert.deepEqual(lines, ['2 Thursday practices move to Fridays at 7:15 p.m., from Apr 8 to Apr 15.']);
+  });
+  it('one moved practice reads by its day, then and now', () => {
+    assert.deepEqual(summary([move('2027-05-13', '2027-05-14', { toPlace: 'Field 1' })])!.lines,
+      ['The Thu, May 13, 6:00 p.m. practice moves to Fri, May 14, 7:15 p.m. at Field 1.']);
+  });
+  it('a cancelled practice reads by its day, and a run of them reads once', () => {
+    const one = summary([cancel('2027-05-25')])!;
+    assert.equal(one.title, '13U AA — practice cancelled');
+    assert.deepEqual(one.lines, ['The Tue, May 25 practice at 6:00 p.m. is cancelled.']);
+    assert.deepEqual(summary([cancel('2027-05-25', 'handed_back'), cancel('2027-06-01', 'handed_back')])!.lines,
+      ['2 Tuesday practices at 6:00 p.m. are cancelled, from May 25 to Jun 1.']);
+  });
+  it('an addition says where and when; a take-back says it is back on', () => {
+    const added = summary([add('2027-05-15')])!;
+    assert.equal(added.title, '13U AA — practice added');
+    assert.deepEqual(added.lines, ['A practice is added on Sat, May 15 for 9:00 a.m. at Field 1.']);
+    const back = familySummary('13U AA', runsAs('back_on', changeGroups([cancel('2027-05-25'), cancel('2027-06-01')], clockOf)))!;
+    assert.equal(back.title, '13U AA — practices back on');
+    assert.deepEqual(back.lines, ['2 Tuesday practices at 6:00 p.m. are back on, from May 25 to Jun 1.']);
+  });
+  it('a mix is one notice: runs soonest first, the bell reads the same sentences as one paragraph', () => {
+    const days = thursdays(12);
+    const s = summary([...days.map(d => move(d, d)), cancel('2027-05-25')])!;
+    assert.equal(s.lines.length, 2);
+    assert.match(s.lines[0], /^12 Thursday practices move to 7:15 p\.m\./);
+    assert.equal(s.lines[1], 'The Tue, May 25 practice at 6:00 p.m. is cancelled.');
+    assert.equal(s.body, s.lines.join(' '));
+    assert.equal(s.title, '13U AA — practices changed');
+  });
+  it('a long list is cut and says how many more', () => {
+    const many = Array.from({ length: FAMILY_LINES_MAX + 3 }, (_, i) => cancel(`2027-06-${String(i + 1).padStart(2, '0')}`, 'loses', `${String(8 + i % 12).padStart(2, '0')}:00`));
+    const s = summary(many)!;
+    assert.ok(s.lines.length <= FAMILY_LINES_MAX + 1);
+    assert.match(s.lines[s.lines.length - 1], /^And \d+ other changes?\./);
+  });
+  it('a carried line (house league) and an empty list are no family notice', () => {
+    assert.equal(familySummary('13U AA', familyRuns(linesAsGroups(['Sundays from Nov 8: Field 1 → Field 3']))), null);
+    assert.equal(familySummary('13U AA', []), null);
+  });
+});
+
+describe('nothing but the team, the day, the time and the place can reach a family', () => {
+  it('a part’s label and the club’s words never appear', () => {
+    const groups = changeGroups([...thursdays(4).map(d => move(d, d)), cancel('2027-05-25')], clockOf).map(g => labelGroup(g, 'Time added Nov 16'));
+    const s = summary([...thursdays(4).map(d => move(d, d)), cancel('2027-05-25')])!;
+    const fromLabelled = familySummary('13U AA', familyRuns(groups))!;
+    assert.deepEqual(fromLabelled, s);
+    const all = JSON.stringify(fromLabelled);
+    for (const word of ['Time added', 'Gains', 'Loses', 'Moves', 'Handed back', 'No longer', '$', 'bill', 'credit', 'owe', 'reason', 'coach', 'Coach']) {
+      assert.ok(!all.includes(word), `${word} reached a family`);
+    }
+  });
+  it('the module reads no child, coach or money anywhere', () => {
+    const code = readCode('lib/club-schedule-family-words.ts');
+    for (const word of ['child', 'coach', 'player', 'cents', 'billed', 'reason', 'note']) {
+      assert.ok(!new RegExp(`\\b${word}`, 'i').test(code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')), `${word} is read in the family words`);
+    }
+  });
+});

@@ -6,20 +6,20 @@ import { CHANGES_TO_SEND_WORDS } from '../../lib/league-schedule-words.ts';
 
 describe('the change statement audiences (settled 2026-10-29)', () => {
   const cases: [string, number, number, number, string][] = [
-    ['rep teams only', 2, 0, 0, 'The changes reach 2 teams’ schedules. Only those teams’ coaches are told. Nothing else on the schedule moves.'],
-    ['rep teams and one division’s games', 2, 0, 1, 'The changes reach 2 teams’ schedules and 1 house-league division’s games. Those teams’ coaches are told, and so are the division’s league admins. Nothing else on the schedule moves.'],
-    ['rep teams and several divisions’ games', 2, 0, 2, 'The changes reach 2 teams’ schedules and 2 house-league divisions’ games. Those teams’ coaches are told, and so are the divisions’ league admins. Nothing else on the schedule moves.'],
+    ['rep teams only', 2, 0, 0, 'The changes reach 2 teams’ schedules. Their coaches are told, and so are the families of teams whose schedule is open to families. Nothing else on the schedule moves.'],
+    ['rep teams and one division’s games', 2, 0, 1, 'The changes reach 2 teams’ schedules and 1 house-league division’s games. Their coaches are told, and so are the families of teams whose schedule is open to families and the division’s league admins. Nothing else on the schedule moves.'],
+    ['rep teams and several divisions’ games', 2, 0, 2, 'The changes reach 2 teams’ schedules and 2 house-league divisions’ games. Their coaches are told, and so are the families of teams whose schedule is open to families and the divisions’ league admins. Nothing else on the schedule moves.'],
     ['games only', 0, 0, 1, 'The changes reach 1 house-league division’s games. Their league admins are told, and families hear from them. Nothing else on the schedule moves.'],
     ['one house-league team, no games', 0, 1, 0, 'The changes reach 1 house-league team’s practices. Their coaches are told, and so are the house-league team’s families. Nothing else on the schedule moves.'],
-    ['rep and house-league teams, no games', 2, 2, 0, 'The changes reach 2 teams’ schedules and 2 house-league teams’ practices. Their coaches are told, and so are the house-league teams’ families. Nothing else on the schedule moves.'],
+    ['rep and house-league teams, no games', 2, 2, 0, 'The changes reach 2 teams’ schedules and 2 house-league teams’ practices. Their coaches are told, and so are the families of teams whose schedule is open to families and the house-league teams’ families. Nothing else on the schedule moves.'],
     ['house-league teams and one division’s games', 0, 1, 1, 'The changes reach 1 house-league team’s practices and 1 house-league division’s games. Their coaches are told, and so are the house-league team’s families and the division’s league admins. Nothing else on the schedule moves.'],
-    ['all audiences, several divisions', 2, 2, 2, 'The changes reach 2 teams’ schedules, 2 house-league teams’ practices and 2 house-league divisions’ games. Their coaches are told, and so are the house-league teams’ families and the divisions’ league admins. Nothing else on the schedule moves.'],
+    ['all audiences, several divisions', 2, 2, 2, 'The changes reach 2 teams’ schedules, 2 house-league teams’ practices and 2 house-league divisions’ games. Their coaches are told, and so are the families of teams whose schedule is open to families, the house-league teams’ families and the divisions’ league admins. Nothing else on the schedule moves.'],
   ];
   for (const [name, rep, teams, divisions, expected] of cases) {
     it(name, () => assert.equal(W.changesStatement(rep, [], teams, divisions), expected));
   }
   it('keeps the hand-back clause', () => {
-    assert.equal(W.changesStatement(1, ['Reds'], 0, 1), 'The changes reach 1 team’s schedules and 1 house-league division’s games. Those teams’ coaches are told, and so are the division’s league admins; Reds handed its slot back itself. Nothing else on the schedule moves.');
+    assert.equal(W.changesStatement(1, ['Reds'], 0, 1), 'The changes reach 1 team’s schedules and 1 house-league division’s games. Their coaches are told, and so are the families of teams whose schedule is open to families and the division’s league admins; Reds handed its slot back itself. Nothing else on the schedule moves.');
   });
 });
 

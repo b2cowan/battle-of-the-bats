@@ -11,7 +11,10 @@ drawing and its asks; its nine asks were ruled the same day, all A ("I agree wit
 build prompt"), which is the go to build them. **Stage 7:** "get me the prompt for scheduling end to end stage 7"
 (2026-12-03) is the go for Session G, on the same terms: its redrawn specimens and asks first; its ten asks were ruled the
 same day, all A ("I agree with your recommendations, go ahead with the build prompt"), which is the go to build them.
-Stage 8 has no go.
+**Stage 8:** only item 1 (rep families told, ruling 17) has started, as **Session H**: "run Stage 8, item 1" (2026-12-04) was the
+go for its drawing and asks; its five asks were ruled all A the same day and "get me the build prompt" is the go to build
+them. The other three Stage 8 items
+(a game length per division, rep home games, a Schedules permission) have no go.
 **Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md). Read §2, §2.1, §2.2, §4, the stage you
 are running in §5, and §6 before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
 **Drawings (binding as far as they go):** https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G, source
@@ -1425,9 +1428,172 @@ committing.
 
 ---
 
+## Session H — Stage 8 item 1: rep families told of a club's change
+
+Plan §5 Stage 8 (ruling 17; findings F25 and F26 are its neighbours, not its target). **Go:** the owner's "run Stage 8,
+item 1" (2026-12-04) started the gate: the code read, `/legal`, the drawing and its asks. **No go to build yet.** Done when a
+club's change to a rep team's practice reaches that team's connected families, the Send windows say so truthfully, and a
+family who should not be emailed is not.
+
+**Out of this session, and why:** a game length per division (needs `/dba` first), rep home games (waits on ask 15a, how
+Milton's rep teams get their home diamonds), a Schedules permission (waits until a club asks). Do not touch them here.
+
+### What the person sees and does differently (as drawn; nothing ruled)
+
+- **A club admin**, in Send the changes: each rep team's row also says how many families are emailed, under the same tick
+  (a ticked team tells its coaches and its families, no second switch). A team whose schedule is closed to families says so
+  in its row. An amber callout counts, never names, the families on a roster who have not connected. A second door, "See a
+  family's email", opens the shipped email level. The lime counts everyone ("Send to 29 people").
+- **A coach** gets the club's email and bell as today, and their team's families now hear too.
+- **A family** with a connected account gets one bell and one email per send, per team their child is on, listing only that
+  team's changes (the team, the day, the time and the place; never a child's name, a coach's name, the club's reason or
+  money). A family who unsubscribed from the club's emails still gets the bell, not the email.
+
+### What the code does today (read 2026-12-04; ✓ = opened by the session that wrote this, the rest are leads)
+
+- ✓ **A coach's own change tells families**: `notifyFamiliesOfGameUpdate` (`lib/family-notify.ts:113`), called only from the
+  coach events routes and the coach trades (`lib/club-schedule-trade-coach.ts:230, 286, 292`). It gates on the team's schedule
+  being open to families (`:141`), mails the verified family links of children on the team's non-call-up roster
+  (`lib/family-access.ts:474`, `verifiedLinksReachingRepTeam`), through `sendFamilyEmail` (suppression list, unsubscribe link,
+  the club's face and reply line). It describes **one** practice (`describe()`, `:49`).
+- ✓ **The club's send tells coaches only for rep teams**: `sendSchedule` (`lib/club-schedule-send.ts:1143`) emails staff
+  (`:1226-1230`) and bells them (`tellTeams`, `:1498`; audience `scheduleUserIds`, `:272`, staff only). No call to the family
+  notice. The words say so: `finalStatement` "Nothing is emailed to a family." (`lib/club-schedule-words.ts:56`) and
+  `changesStatement` "Only those teams' coaches are told" (`:77`); the hints at `:813`, `:1573`; the help article in
+  `lib/help-content/org.tsx` (≈ 1690, "No family is emailed").
+- ✓ **House league's half already tells its families** (`tellHouseLeague`, `club-schedule-send.ts:1406`;
+  `sendPracticeChangeNotices`, `lib/club-schedule-league-mail.ts:79`): one service email per household, no unsubscribe link,
+  to the registration's guardian email. Different sender, different rule; do not copy it for rep (see /legal below).
+- Lead (a helper's census, 2026-12-04; open each before building): other paths that cancel a rep practice with no family
+  message: the club accepting a money-back hand-back (`lib/club-hand-back.ts:360`), a coach's plain hand-back and take-back
+  (`lib/club-schedule-coach.ts:344`, `lib/club-hand-back.ts:544`). The club's "change one team's practice" is slot edits then
+  Send the changes (`club_schedule_apply_changes`, migration 583), so the one send covers it.
+- Lead: coach events routes refuse to edit a club-slot practice (`CLUB_SLOT_REFUSALS`, `lib/club-slot-event.ts:29`).
+
+### The gate is closed (2026-12-04)
+
+**Go to build:** the owner's "get me the build prompt" (2026-12-04), after "I agree with your recommendations, go ahead"
+ruled the five asks, all A. Do not re-ask them or the 17 rulings. Read S8·1 to S8·5 in the plan (§5 Stage 8) first.
+
+- ✓ **`/legal` ran first** (2026-12-04): [REP_FAMILIES_TOLD_CLUB_PRACTICE_CHANGE_REVIEW.md](../../agents/legal/REP_FAMILIES_TOLD_CLUB_PRACTICE_CHANGE_REVIEW.md).
+  No MUST against the idea; the same message class as a coach's move (CASL: most likely not a commercial message, s.6(6) as
+  the fallback; the club is the identified sender). Keep the **family sender with its unsubscribe link** (Privacy 2026-12-02
+  §12 says a rep team's schedule-change emails can be unsubscribed from; the house league service sender would make that
+  false); **verified connected links only**, never unconnected roster addresses; **one notice per person per send**; send
+  **after the step commits** and only for what landed. **MUST with the build:** the two sentences above (and the hints and
+  help article) change in the same commit. No new Privacy, Data Terms or Terms version; no notice email (production has no
+  families).
+- ✓ **The drawing is published** (https://claude.ai/artifact/Ez9rRuAMFkZenGTVu2y28E, source
+  `SCHEDULING_STAGE8_REP_FAMILIES_DRAWINGS.html` beside this file), through `/design` (the statement box, the amber callout,
+  the changes lines and the "Who is told" label were redrawn from the shipped components; a before-window that dimmed what
+  differs was fixed; the phone frame set to 844px). **Its five asks were ruled 2026-12-04, all A** ("I agree with your
+  recommendations, go ahead"; recorded in the plan, §5 Stage 8, S8·1 to S8·5; **that is the ruling, not yet the go to build**,
+  so ask once): (a) the first final hand-out stays quiet, later changes email families; (b) one email per family per send,
+  the team's tick deciding coaches and families together; (c) connected, verified families only, with a count of the
+  unconnected; (d) a family who unsubscribed gets the bell, not the email; (e) a coach's own hand-back and take-back send
+  the same summary in this build. **The plan's sentence "through the notice a
+  coach's own change already sends" is narrower than the job:** that notice describes one practice, so the build keeps its
+  sender and recipients and writes **one new summary per team**.
+
+### Before the build starts
+
+Give the owner the plain-language summary with the rulings applied (what a club admin, a coach and a family see; what is
+not changing: the first hand-out, house league's family email, the Privacy Policy), then open the leads below and say out
+loud anything the code makes different from the drawing. **No migration is expected and no stored mark is needed: if a ruled
+shape turns out to need one, stop and say so.** Re-read this file before you publish or hand off.
+
+**Leads to open before building on them (✓ = opened by the session that wrote this):**
+- ✓ `PreviewTeam` (`lib/club-schedule-send.ts:97`) already carries each team's `groups` (the changes as the window shows them)
+  and `lines`. The family summary reads **those**, so a family is told what the club confirmed in the window, never a second
+  reading of the schedule. The row's new facts (families emailed, closed, unconnected) join this shape.
+- ✓ The recipient rule exists once: `verifiedLinksReachingRepTeam` (`lib/family-access.ts:474`) and `isVisibleToFamilies`;
+  the suppression list is `getFamilySuppressionList` (`lib/family-email.ts`); the sender is `sendFamilyEmail`. **Reuse them;
+  write no second copy of who counts.** `notifyFamiliesOfGameUpdate` carries a MIRRORED comment (`lib/family-notify.ts:139`):
+  the coach events route sends the same test as `familiesSeeSchedule`. Say whether the new reader joins that comment.
+- ✓ `sendSchedule` (`:1143`) runs the step, then emails and bells staff, then house league's half. The family notices go
+  **after** the step has committed and only for the landed members of a part-way send (`toldTeams`, `:1221`), in their own
+  try, never throwing: a failed notice must not turn a landed send into an error (the house league half's rule).
+- Lead: **the unconnected count's unit.** The roster is children; links are parents. Count players on the team's non-call-up
+  roster with no verified link, and decide the word ("3 families" in the drawing; a child with no connected parent). Say which.
+- Lead: **a `changes` send that gives a team its first practices** (a team that had none). S8·1 is about the first FINAL
+  hand-out. Build: `final` tells no family, `changes` always does. Say so in the summary to the owner.
+- Lead: the coach hand-back (`lib/club-schedule-coach.ts:344`, which tells the builders) and take-back (`lib/club-hand-back.ts:535`),
+  and the club's accepted money-back hand-back (`acceptAsk`, `:355`). Each returns what it cancelled or restored; open them
+  and use that, not a second read. The actor is never told (the coach's own notice rule), and a coach who is also a linked
+  parent gets the coach copy and no second bell (`skipBellUserIds`).
+- Lead: `club_schedule_sends` and the send log count people (`:1267`): decide whether families join `people_count`, and keep
+  the lime's count and the log's count the same number.
+- Lead: the family app's notification kind `family_game_update` (`lib/notification-labels.ts:35, 150`): the line that describes
+  it gains "or the club sets or moves one".
+
+### The build, in order
+
+1. **The family summary, as one function that takes plain values.** A team's name, its `groups`, the kind (changed,
+   cancelled, back on) and the org's time zone in; a title and a list out. It names only the team, the day, the time and the
+   place: never a child, a coach, the club's reason, a note or money. A run reads once ("12 Thursday practices move to
+   7:15 p.m. at Field 3, from Apr 8 to Jun 17"), a cancelled one by its day. Times read "7:15 p.m." Test it on a run, a
+   cancel, an addition, a mix, and on a string search that no name or money word can reach it.
+2. **Who is reached, as one reader per send.** For the ticked rep teams: connected verified families (de-duplicated, one
+   person once however many children on the team), minus a closed schedule, minus the club-email suppression list for the
+   email (the bell still goes), plus the unconnected count. Returns per team `emailed`, `unconnected`, `closed`. Test closed,
+   suppressed, call-ups, a parent with two children on one team, and no connected family.
+3. **The Send window** (S8·2, S8·3, S8·4). The row gains "N families are emailed" or "Its schedule is closed to families, so
+   none is emailed"; the amber callout (the shipped `Callout`, warn) counts the unconnected; the head and the lime count coaches
+   plus families; the door "See a family's email" opens the shipped email level with a real sample. The two sentences and the
+   hints change (`finalStatement` keeps "Nothing is emailed to a family. Later changes are."). House league's rows, the
+   phone's 44px rows and every other kind of send are unchanged. One lime per window.
+4. **The send** (S8·1, S8·2). After the step commits, for each ticked landed team: one bell and one email per person, through
+   the one family sender; `kind: 'changes'` only. `final`, `review` and `bill` tell no family. The send log counts them.
+5. **A coach's hand-back and take-back, and the club's accepted money-back hand-back** (S8·5). The same summary, kind
+   cancelled or back on, to the same people through the same reader; never the club's answer, a figure or the coach's
+   reason; a hand-back that asks for money back tells families only when the club accepts.
+6. **The words and the records.** `/marketing` on every new sentence; the help articles that say "No family is emailed" and
+   "Only the club's coaches are told" (`lib/help-content/org.tsx` ≈ 1690 to 1700, and the coach Schedule article) via `/docs`;
+   the notification setting's line; the Owner QA Ledger walk; the board line; the plan's Stage 8 record.
+
+### Tests and checks
+
+- Steps 1 and 2 as named. A source guard that `sendSchedule` calls the family notice only for `changes` and only after the
+  step, and that no path in the family notice reads a child's or a coach's name. A words test that "Nothing is emailed to a
+  family" appears only on the first hand-out and nowhere else.
+- `npm run verify:changed` and `npm run typecheck` (shared modules and a data contract change). `npm run check:layout --
+  --only=` the club schedule page and its Send window at 390px and a desk (ask before repairing a sign-in). Not a whole sweep.
+- Family email is unlogged and dev sends none (`reference_family_emails_are_unlogged_probes_cant_see_them`): the walk reads the
+  window's counts, the send's answer and the server log; the words are proved by the unit tests, not a mailbox.
+- Restart the dev server before the owner's browser pass (files were added).
+
+### Not in this session
+
+The other three Stage 8 items; a game length per division; a direct "adjust one team's handed-out practice" (G16); a
+second parent's copy; push (the coach notice has none, and the delivery runbook is open).
+
+### Close
+
+`/simplify`, `/review`, `/design` on the built window at 390px and a desk, `/marketing` on every new sentence, `/legal`
+again on the built words, `/docs` (the Schedules articles), the owner's walk as a checkable artifact with its ledger
+section, the board line and the plan's Stage 8 record. Commit only our files, by explicit path, and ask first.
+
+### Progress
+
+- [x] Code read, the gap reported, `/legal` run (2026-12-04)
+- [x] Drawing published, `/design` run, 5 asks listed (2026-12-04): https://claude.ai/artifact/Ez9rRuAMFkZenGTVu2y28E
+- [x] Asks ruled by the owner, all A (2026-12-04); plan and board line updated (uncommitted)
+- [x] Build go given: "get me the build prompt" (2026-12-04)
+- [x] Summary given to the owner; leads opened (2026-12-04). Said out loud: a `changes` send that gives a team its first practices DOES tell families (only the first final hand-out is quiet); the unconnected count is CHILDREN with no connected parent; the lime and the send log count coaches plus families actually emailed (a bell-only family is not counted); a late money-back ask opens no practice, so it tells no family; a team with no reachable coach is not a row, so its families are not told in this build.
+- [x] 1 the family summary (`lib/club-schedule-family-words.ts`; `ChangeGroup` gained plain `facts`, which only this reads) · [x] 2 who is reached (`lib/club-schedule-family-reach.ts` pure rule + `lib/club-schedule-family-tell.ts` reader and sender; the family email envelope gained an optional list) · [x] 3 the Send window (row line, amber callout, "See a family's email", counts; two statement sentences, the hint and the notification line changed) · [x] 4 the send (after the step and the coaches' bells, own try, log counts families) · [x] 5 hand-back, take-back, accepted money-back (`tellFamiliesOfPractices`)
+- [ ] 6 words and records: DONE the Schedules and coach help articles and the notification line (by hand); OWED `/marketing` on every new sentence, `/docs` pass, the walk as a checkable artifact with its ledger section, the plan's Stage 8 record
+- [x] Checks run 2026-12-04: `tsc --noEmit` clean (needs `NODE_OPTIONS=--max-old-space-size=10240`); new tests pass (family words, reach, told guard) and the statement-audience test now carries the ruled words; spelling, date, org-context checks clean. **Layout check NOT run**: `admin-schedule-send` needs the `repClubOwner` sign-in repaired and the UAT club's onboarding mark cleared on dev (the sign-in repair signs every session out: owner's call). Four unit failures belong to other sessions' uncommitted work (a KitDialog rule, `seed-milton-followup-extras.mjs` twice, PrintedPage font sizes).
+- [ ] Close: `/simplify`, `/review`, `/design` on the built window at 390px and a desk, `/legal` again on the built words, the walk and ledger, the board line is already moved, commit by explicit path after asking
+
+---
+
 ## To start a session
 
 Paste one of these into a fresh chat.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run the **build of Session H** (Stage 8 item 1: rep
+> families told of a club's change). Its drawing is published and its five asks are ruled, all A: go to "Before the build
+> starts", give me the summary, open its leads, then build. Only start once I have given the go.
 
 > Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run the **build of Session G** (Stage 7: the path on
 > the screen). Its drawing is published and all ten asks are ruled, all A: go to "Before the build starts", give me the
@@ -1503,3 +1669,22 @@ Paste one of these into a fresh chat.
 > build stands" and build what is left in its order (4 the write route, 5 House league's time, the rest of 9, 10, 11).
 > If the context runs deep, stop at a numbered step and record where the build stands. Follow its Close, and ask me
 > before committing.
+
+> Read `docs/projects/active/SCHEDULING_END_TO_END_BUILD_PROMPT.md` and run the **close of Session H** (Stage 8 item 1:
+> rep families told of a club's change). Steps 1 to 5 are built and committed on dev; read Session H's Progress first. Five
+> items are owed, in this order, and the last one gates the first: (1) `/marketing` on every new sentence and fold what it
+> says into the code, the tests and the help text (the new family row and callout words, the door, the family email's title
+> and body lines, the statement sentence for every audience mix, the hint, the notification setting's line, the help and
+> coach articles I edited by hand); (2) `/docs` on the Schedules help (Send the changes, Changes after it's sent, handing a
+> practice back) and the coach Schedule article, which also carry search keywords; (3) the owner's walk as a checkable
+> Artifact with its Owner QA Ledger section (find the next free § number, never sort the numbers; name the exact logins and
+> use the standard fixture password; the family email is unlogged and dev sends none, so the walk reads the window's counts,
+> the send's answer and the server log, and the words are proved by the unit tests); (4) the plan's Stage 8 record
+> (SCHEDULING_END_TO_END_PLAN.md §5: what was built, the commit, the date) and the board line; (5) the close checks:
+> `/simplify`, `/review`, `/design` on the built Send window at 390px and a desk, and `/legal` again on the built words
+> (REP_FAMILIES_TOLD_CLUB_PRACTICE_CHANGE_REVIEW.md). Say out loud, before you start, whether the layout check can run
+> (`admin-schedule-send` needs the repClubOwner sign-in repaired, which signs every session out, and the UAT club's
+> onboarding mark cleared on dev: ask me first). Also put to me, as a decision, the one gap the build left: a rep team with
+> no reachable coach has no row in the window, so its families are not told. Restart the dev server before my browser pass.
+> Four unit failures belong to other sessions (a KitDialog rule, seed-milton-followup-extras twice, PrintedPage font sizes):
+> leave them. Stage explicit paths only and ask me before committing.

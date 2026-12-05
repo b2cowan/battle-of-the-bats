@@ -53,7 +53,7 @@ export const SCHEDULE_WORDS = {
   saveStatement: (name: string) =>
     `Saving keeps ${name} as a draft. Nothing reaches a team until you send it. On its page you can read every week, export it, change these settings and adjust it by hand.`,
   finalStatement: (slots: number, teams: number) =>
-    `Sending makes ${pluralize(slots, 'slot')} real bookings: on ${pluralize(teams, 'team')}’ schedules, on the club calendar and in the clash check. Nothing is emailed to a family.`,
+    `Sending makes ${pluralize(slots, 'slot')} real bookings: on ${pluralize(teams, 'team')}’ schedules, on the club calendar and in the clash check. Nothing is emailed to a family. Later changes are.`,
   // [marketing] Owner 2026-11-13: the bill goes only to the coaches who can open Money.
   reviewStatement: (replyBy: string | null) =>
     `Each team’s coaches see their slots, and the ones who can open Money see the bill too.${replyBy ? ` Replies are due by ${formatShortWeekdayDate(replyBy)}.` : ''} Nothing is booked or billed yet. You finalize when you’re ready, whether or not every team has replied.`,
@@ -71,10 +71,15 @@ export const SCHEDULE_WORDS = {
       leagueDivisions ? `${possessive(pluralize(leagueDivisions, 'house-league division'))} games` : '',
     ].filter(Boolean);
     const admins = leagueDivisions ? `the ${possessive(leagueDivisions === 1 ? 'division' : 'divisions')} league admins` : '';
-    const told = leagueTeams
-      ? `Their coaches are told, and so are the ${possessive(leagueTeams === 1 ? 'house-league team' : 'house-league teams')} families${admins ? ` and ${admins}` : ''}`
-      : changedTeams || !leagueDivisions
-        ? admins ? `Those ${possessive('teams')} coaches are told, and so are ${admins}` : 'Only those teams’ coaches are told'
+    // Stage 8 (S8·1): a rep team's families hear too, when its schedule is open to families — so "Only those teams' coaches are
+    // told" is false the day families are emailed. Each rep team's row says how many.
+    const repFamilies = changedTeams ? 'the families of teams whose schedule is open to families' : '';
+    const leagueFamilies = leagueTeams ? `the ${possessive(leagueTeams === 1 ? 'house-league team' : 'house-league teams')} families` : '';
+    const also = joinWithAnd([repFamilies, leagueFamilies, admins].filter(Boolean));
+    const told = changedTeams || leagueTeams
+      ? `Their coaches are told, and so are ${also}`
+      : !leagueDivisions
+        ? 'Only those teams’ coaches are told'
         : 'Their league admins are told, and families hear from them';
     return `The changes reach ${joinWithAnd(reach)}. ${told}${handedBack.length ? `; ${joinWithAnd(handedBack)} handed ${handedBack.length === 1 ? 'its slot' : 'their slots'} back ${handedBack.length === 1 ? 'itself' : 'themselves'}` : ''}. Nothing else on the schedule moves.`;
   },
@@ -586,6 +591,20 @@ export interface ChangeGroup {
   months: { month: string; days: string }[];
   /** The first club day it touches (YYYY-MM-DD). */
   firstDay: string;
+  /** The run's plain values, for the one reader that must not use the club's words — a rep family's notice (Scheduling end to
+   *  end Stage 8, S8·1). No screen of the club's reads it. Absent on a carried line (house league's rows, a division's games). */
+  facts?: GroupFacts;
+}
+
+/** What a run is, said without words: the club days it moves from or touches (sorted), the time and place it had, and — a move
+ *  only — the days, time and place it has now. Times are the club's wall clock ("18:00"); the sorted days line up one to one. */
+export interface GroupFacts {
+  days: string[];
+  time: string;
+  place: string;
+  toDays: string[];
+  toTime: string;
+  toPlace: string;
 }
 
 /** A run's head ("Gains 17 practices") and the one-line total's word for it ("17 gained") — /marketing settled 2026-11-17. */
@@ -634,8 +653,12 @@ export function changeGroups(list: readonly TeamChange[], clockOf: (ms: number) 
     const order = run.days.map((d, i) => i).sort((a, b) => run.days[a].localeCompare(run.days[b]));
     const days = order.map(i => run.days[i]);
     const first = run.changes[order[0]];
+    const toDays = [...run.toDays].sort();
+    const facts: GroupFacts = first.kind === 'moved'
+      ? { days, time: clockOf(first.fromStartMs).time, place: first.fromPlace, toDays, toTime: clockOf(first.toStartMs).time, toPlace: first.toPlace }
+      : { days, time: clockOf(first.startMs).time, place: first.place, toDays: [], toTime: '', toPlace: '' };
     if (run.changes.length === 1) {
-      groups.push({ kind: run.kind, count: 1, head: `${changeLine(first, clockOf)}`, pattern: null, months: [], firstDay: soonest(days[0], run.toDays) });
+      groups.push({ kind: run.kind, count: 1, head: `${changeLine(first, clockOf)}`, pattern: null, months: [], firstDay: soonest(days[0], run.toDays), facts });
       continue;
     }
     const range = formatWeekRange(days[0], days[days.length - 1], false);
@@ -652,7 +675,7 @@ export function changeGroups(list: readonly TeamChange[], clockOf: (ms: number) 
     } else {
       pattern = [weekdays, formatTime(clockOf(first.startMs).time), first.place, range].filter(Boolean).join(' · ');
     }
-    groups.push({ kind: run.kind, count: run.changes.length, head: GROUP_WORDS[run.kind].head(run.changes.length), pattern, months: monthRows(days), firstDay: soonest(days[0], run.toDays) });
+    groups.push({ kind: run.kind, count: run.changes.length, head: GROUP_WORDS[run.kind].head(run.changes.length), pattern, months: monthRows(days), firstDay: soonest(days[0], run.toDays), facts });
   }
   return groups.sort((a, b) => a.firstDay.localeCompare(b.firstDay));
 }
@@ -1568,7 +1591,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   emailHint: 'Each team’s coaches get one email listing that team’s slots; a reply comes to you.',
   // [marketing] Owner 2026-11-13: the bill goes only to the coaches who can open Money.
   reviewHint: 'Each team’s coaches get one email with their slots, and the bill too if they can open Money; a reply comes to you.',
-  changesHint: 'Each team’s coaches get one email listing what changed for that team; a reply comes to you.',
+  changesHint: 'Each team’s coaches get one email listing what changed for that team; a reply comes to you. Each family gets one email listing what changed for its team.',
   // Stage 11b Part 5 (h4, settled): the sentence changesHint gains when house league is in the send.
   changesHintLeague: `A house-league team’s families get one email too. ${GAME_CHANGES_HINT}`,
   /** 9d-2b Part 5: only a division's games in the send — its second sentence alone (no house-league family hears here). */
@@ -1580,6 +1603,14 @@ export const SCHEDULE_SCREEN_WORDS = {
   // (The team's row no longer names them; only this door to the plain email remains.)
   // Owner 2026-11-13: a team's row names its head coach only; the rest of the staff is a small count under it.
   alsoTold: (n: number) => `+ ${n} more ${n === 1 ? 'coach' : 'coaches'} on the team`,
+  // Stage 8 (S8·2 to S8·4; words await /marketing): a rep team's families, on its row — counts only, never a name.
+  familiesEmailed: (n: number) => (n === 1 ? '1 family is emailed' : `${n} families are emailed`),
+  familiesNoneEmailed: 'No family is emailed',
+  familiesClosed: 'Its schedule is closed to families, so none is emailed',
+  familiesMissedHead: 'Some families will not be emailed',
+  familiesMissed: (n: number, team: string) => `${pluralize(n, 'family', 'families')} on ${team} ${n === 1 ? 'has' : 'have'} not connected an account. They see the change when they do.`,
+  seeFamilyEmail: 'See a family’s email',
+  familyEmailTo: (n: number, team: string) => `${pluralize(n, 'family', 'families')} on ${team}`,
   seePlainEmail: (who: string) => `See the email ${who} gets, without the bill`,
   /** /design 2026-11-13: beside the door above, the first door says it is the one with the bill. */
   seeMoneyEmail: (who: string) => `See ${possessive(who)} email, with the bill`,

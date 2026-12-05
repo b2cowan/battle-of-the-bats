@@ -7067,7 +7067,7 @@ const coachesHelp: HelpPageContent = {
           title: 'A practice from the club’s schedule',
           content: (
             <>
-              <p>Each practice the club gives your team shows on your Schedule, marked <strong>From</strong> its schedule&rsquo;s name &middot; <strong>the club&rsquo;s schedule</strong>. Its time and place are the club&rsquo;s: you can&rsquo;t edit, cancel or delete it yourself, so it has no Cancel or Delete. Where the club allows it, you can trade it with another team or give it to one. The rest is yours, as with any practice: your notes, the arrival time, the uniform, what to bring, attendance, and your practice plan.</p>
+              <p>Each practice the club gives your team shows on your Schedule, marked <strong>From</strong> its schedule&rsquo;s name &middot; <strong>the club&rsquo;s schedule</strong>. Its time and place are the club&rsquo;s: you can&rsquo;t edit, cancel or delete it yourself, so it has no Cancel or Delete. Where the club allows it, you can trade it with another team or give it to one. When the club moves or adds your team&rsquo;s practices and sends the changes, your team&rsquo;s connected families are emailed what changed, along with you, so you don&rsquo;t need to tell them. The rest is yours, as with any practice: your notes, the arrival time, the uniform, what to bring, attendance, and your practice plan.</p>
               <p>On a field the club has split, the place says the part: <em>Diamond 1, side A</em>.</p>
             </>
           ),
@@ -7078,7 +7078,7 @@ const coachesHelp: HelpPageContent = {
           content: (
             <>
               <p>Can&rsquo;t use a practice? Open it and choose <strong>Hand back this practice</strong>, then which: <strong>This practice only</strong>, <strong>This &amp; future</strong>, or <strong>All practices</strong> from that schedule. It asks first, and the window says what happens: <em>The club can give the time to another team. Until the club gives it away, you can take it back.</em></p>
-              <p>Every practice you hand back stays on your schedule, its title struck through with a grey <strong>Handed back</strong> pill beside it, and nothing on it is lost. The time goes back to the club, which is told.</p>
+              <p>Every practice you hand back stays on your schedule, its title struck through with a grey <strong>Handed back</strong> pill beside it, and nothing on it is lost. The time goes back to the club, which is told. Your team&rsquo;s connected families are told too, with the day and time of each practice that came off (not why), and again if you take one back. If you ask the club for money back in the same step, they are told only once the club accepts.</p>
               <p>A practice your team is offering to another team can&rsquo;t be handed back until the offer is answered, withdrawn or ends, and <strong>This &amp; future</strong> and <strong>All practices</strong> leave it out. A practice another team has asked you for in a trade can be handed back, and that ends their offer (see <a href="#club-practice-trades-t-after">When an offer goes through, or ends</a>).</p>
               <p>When the club billed your team for that time, you can ask for the money back in the same step (see <a href="#club-schedule-practices-t-money-back">Asking the club for money back</a>), or later from the practice (see <a href="#club-schedule-practices-t-changed">Changed your mind?</a>).</p>
             </>

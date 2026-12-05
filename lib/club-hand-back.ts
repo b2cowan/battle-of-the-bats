@@ -19,6 +19,7 @@ import { formatShortWeekdayDate, tournamentToday, utcToZonedInputs } from './tim
 import { readClubPlaces } from './permit-lookup';
 import { SCHEDULE_NOTICES, clubPlaceWords } from './club-schedule-words';
 import { tellBuilders } from './club-schedule-send';
+import { tellFamiliesOfPractices } from './club-schedule-family-tell';
 import { TRADE_WORDS } from './club-schedule-trade-words';
 import { HAND_BACK_WORDS as W, dayRange, namePractices, type CreditMove, type PracticesNamed } from './club-hand-back-words';
 import {
@@ -378,6 +379,15 @@ export async function acceptAsk(ctx: AuthContextWithRole, handBackId: string): P
   });
   // Needs attention clears itself (owner 2026-10-16): every copy of what this settles leaves Needs attention now.
   await clearSettled({ orgIds: [ctx.org.id], kinds: ['club_hand_back_asked', 'team_request_holding_payout'] });
+  // ⚖ Stage 8 (S8·5): an accepted ask OPENS the practices, so the team's families hear they are off — and only now, never when the
+  // coach asked. A late ask opens nothing (its practices were off and told at the hand-back), so it tells nobody. Never the money.
+  if (!late && r.slots?.length) {
+    const nowIso = new Date().toISOString();
+    await tellFamiliesOfPractices({
+      orgId: ctx.org.id, teamId: view.teamId, teamName: view.teamName, actorUserId: ctx.user.id, kind: 'cancelled',
+      startsAt: view.sundays.map(s => s.startsAt).filter(at => at >= nowIso),
+    });
+  }
   return { ok: true, creditCents, payCents, count, teamName: view.teamName, what: namePractices(Math.max(1, count), view.weekday), late };
 }
 
@@ -550,6 +560,8 @@ export async function takeBack(p: {
   const back = chosen.filter(x => r.slots!.includes(x.slotId));
   const words = SCHEDULE_NOTICES.takenBack({ teamName: p.teamName, scheduleName: plan.choices.scheduleName, practices: r.slots.length, first: back[0]?.day ?? tournamentToday() });
   await tellBuilders({ orgId: p.orgId, orgSlug: p.orgSlug, scheduleId: plan.choices.scheduleId, actorUserId: p.actorUserId, eventType: 'club_schedule_taken_back', ...words });
+  // ⚖ Stage 8 (S8·5): the practices are back on, so the team's families who were told they were off are told. Only when and which.
+  await tellFamiliesOfPractices({ orgId: p.orgId, teamId: p.teamId, teamName: p.teamName, actorUserId: p.actorUserId, kind: 'back_on', startsAt: back.map(x => x.startsAt) });
   // Needs attention clears itself (owner 2026-10-16): every copy of what this settles leaves Needs attention now.
   await clearSettled({ orgIds: [p.orgId], kinds: ['club_hand_back_unasked'] });
   return { ok: true, takenBack: r.slots.length };

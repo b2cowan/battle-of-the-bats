@@ -55,6 +55,10 @@ interface PreviewTeam {
   sample: EmailWords | null;
   /** A mixed team's email for the coaches who can't open Money — the same words without the bill. */
   plainSample: EmailWords | null;
+  /** Send the changes (Stage 8): this team's families as counts — closed, how many are emailed, how many children are not
+   *  connected — and the email a family reads. Null when no family is told of this send. */
+  families: { closed: boolean; emailed: number; unconnected: number } | null;
+  familySample: EmailWords | null;
 }
 interface Preview {
   kind: SendKind; version: number; statement: string; teams: PreviewTeam[];
@@ -156,7 +160,7 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
   const leagueTicked = league.filter(t => !unticked.has(t.teamId));
   const gamesOnly = kind === 'changes' && ticked.length === 0 && leagueTicked.length === 0 && leagueGames.length > 0;
   // A family with children on two ticked teams gets one email: households are counted once (opaque keys from the server).
-  const people = ticked.reduce((n, t) => n + t.recipients.length, 0) + leagueTicked.reduce((n, t) => n + t.coaches.length, 0)
+  const people = ticked.reduce((n, t) => n + t.recipients.length + (t.families?.emailed ?? 0), 0) + leagueTicked.reduce((n, t) => n + t.coaches.length, 0)
     + new Set(leagueTicked.flatMap(t => t.households)).size;
   const oneWeekday = oneWeekdayOf(view.slots);
   // A one-weekday schedule counts each team's DAYS ("25 Sundays" — a team can hold two slots a Sunday).
@@ -169,7 +173,7 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
   const sample: PreviewTeam | null = teams[0] ?? (league[0] ? {
     teamId: league[0].teamId, teamName: league[0].teamName, slots: 0, lines: league[0].lines, groups: [], bill: null, billedCents: null, lost: null,
     recipients: league[0].coaches.map(c => ({ userId: c.userId ?? '', name: c.name, email: c.email, isHeadCoach: false, money: true })),
-    sample: league[0].sample, plainSample: null,
+    sample: league[0].sample, plainSample: null, families: null, familySample: null,
   } : null);
   // ⚖ Who gets which email (owner 2026-11-13): on a mixed team the bill's email goes only to the coaches who can open Money,
   // and the rest get the same words without it — the door names someone who actually gets the email it opens.
@@ -182,7 +186,11 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
   const doorTeam = plainTeam ?? ticked.find(t => t.sample) ?? sample;
   const sampleName = doorTeam ? (getsSample(doorTeam).find(r => r.isHeadCoach)?.name ?? getsSample(doorTeam)[0]?.name ?? doorTeam.teamName) : null;
   const plainName = plainTeam ? (getsPlain(plainTeam)[0]?.name ?? getsPlain(plainTeam)[0]?.email ?? plainTeam.teamName) : null;
-  const [variant, setVariant] = useState<'money' | 'plain'>('money');
+  const [variant, setVariant] = useState<'money' | 'plain' | 'family'>('money');
+  // Stage 8: the families' email, opened from the ticked team that has one (an unticked team tells nobody).
+  const familyTeam = kind === 'changes' ? ticked.find(t => t.familySample) ?? null : null;
+  // Stage 8: the children not connected, counted on each ticked team, never named — information, never a blocker.
+  const missed = kind === 'changes' ? ticked.filter(t => t.families && !t.families.closed && t.families.unconnected > 0) : [];
   const firstParts = (shown?.parts ?? []).filter(p => p.first);
   // A part's bill line, under its figure: what the time is, and — for a sender without the club's Accounting, whose Send is held
   // while a bill is set — who sends this one, said before they press (owner 2026-11-17, walk §538 call C4).
@@ -223,9 +231,11 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
   // Only the head coach answers a review (owner 2026-11-14, Q-E): an email that goes only to others reads without the reply.
   const forThem = (to: readonly { isHeadCoach: boolean }[], words: EmailWords) =>
     kind === 'review' && to.length > 0 && !to.some(r => r.isHeadCoach) ? withoutReviewReply(words, shown?.replyBy ?? null) : words;
+  const names = (to: readonly { name: string | null; email: string }[]) => to.map(r => r.name ?? r.email).join(', ');
   const mail = lv.level !== 'email' ? null
-    : variant === 'plain' && plainTeam?.plainSample ? { to: getsPlain(plainTeam), words: forThem(getsPlain(plainTeam), plainTeam.plainSample) }
-    : doorTeam?.sample ? { to: getsSample(doorTeam), words: forThem(getsSample(doorTeam), doorTeam.sample) } : null;
+    : variant === 'family' && familyTeam?.familySample ? { to: W.familyEmailTo(familyTeam.families?.emailed ?? 0, familyTeam.teamName), words: familyTeam.familySample }
+    : variant === 'plain' && plainTeam?.plainSample ? { to: names(getsPlain(plainTeam)), words: forThem(getsPlain(plainTeam), plainTeam.plainSample) }
+    : doorTeam?.sample ? { to: names(getsSample(doorTeam)), words: forThem(getsSample(doorTeam), doorTeam.sample) } : null;
   const lime = !shown ? W.sendTo(0)
     : kind === 'bill' ? W.billSendGo(people)
     : kind === 'review' ? W.sendToCoaches(people)
@@ -263,10 +273,19 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
       </div>
     );
   };
+  /** Stage 8: the families on the team's own row — one tick decides coaches and families together. A closed schedule says so
+   *  rather than showing a zero, which would read like a fault. */
+  const familiesLine = (t: PreviewTeam) => {
+    if (kind !== 'changes' || !t.families) return null;
+    if (t.families.closed) return W.familiesClosed;
+    return t.families.emailed ? <b>{W.familiesEmailed(t.families.emailed)}</b> : W.familiesNoneEmailed;
+  };
   const teamSub = (t: PreviewTeam, i: number) => {
     const line = teamLine(t, i);
     const more = t.recipients.length - leads(t).length;
-    return more > 0 ? <>{line}{line && <br />}{W.alsoTold(more)}</> : line;
+    const own = more > 0 ? <>{line}{line && <br />}{W.alsoTold(more)}</> : line;
+    const fam = familiesLine(t);
+    return fam ? <>{own}{own && <br />}{fam}</> : own;
   };
 
   return (
@@ -300,7 +319,7 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
       ) : !shown ? (
         <LoadingState inline label="Loading the preview…" />
       ) : mail ? (
-        <MailView to={mail.to.map(r => r.name ?? r.email).join(', ')} subject={mail.words.subject}>
+        <MailView to={mail.to} subject={mail.words.subject}>
           <EmailWordsSample w={mail.words} />
         </MailView>
       ) : (
@@ -360,6 +379,12 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
               </SendRows>
             </>
           )}
+          {missed.length > 0 && (
+            <Callout tone="warn" role="note" icon={<AlertTriangle size={16} aria-hidden />}>
+              <b>{W.familiesMissedHead}</b>
+              {missed.map(t => <span key={t.teamId} className={repKit.calloutSub}>{W.familiesMissed(t.families!.unconnected, t.teamName)}</span>)}
+            </Callout>
+          )}
           {shown.unreachable.length > 0 && (
             <Callout tone="warn" role="note" icon={<AlertTriangle size={16} aria-hidden />}>
               <b>{W.nobodyHead(shown.unreachable.length)}</b>
@@ -410,7 +435,7 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
             {shown.lastSent ? W.lastSent(formatStoredDate(shown.lastSent.at), shown.lastSent.by) : W.notSentYet}
           </p>
           {/* The email door, and — for a mixed team — the door to the email its coaches without Money get. A lone door stays left. */}
-          {(doorTeam?.sample || plainName) && (
+          {(doorTeam?.sample || plainName || familyTeam) && (
             <SendDoors>
               {doorTeam?.sample && (
                 <SendDoor onOpen={() => { setVariant('money'); lv.open('email'); }}>
@@ -418,6 +443,7 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
                 </SendDoor>
               )}
               {plainName && <SendDoor onOpen={() => { setVariant('plain'); lv.open('email'); }}>{W.seePlainEmail(plainName)}</SendDoor>}
+              {familyTeam && <SendDoor onOpen={() => { setVariant('family'); lv.open('email'); }}>{W.seeFamilyEmail}</SendDoor>}
             </SendDoors>
           )}
         </>

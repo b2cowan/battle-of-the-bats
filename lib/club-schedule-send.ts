@@ -53,6 +53,9 @@ import { coachTeamPath } from './house-league-coach-invites';
 import { formatVenueLocation } from './venue-label';
 import { maskProp } from './field-parts';
 import { weekdayOf } from './permit-time';
+import { familyRuns, familySummary } from './club-schedule-family-words';
+import { familySample, readRepFamilies, tellRepFamilies, type FamiliesTold, type ToldTeam } from './club-schedule-family-tell';
+import type { TeamFamilies } from './club-schedule-family-reach';
 import {
   isEmptyLeagueStep, leagueFingerprint, leagueRows, planLeagueChanges,
   type LeagueSlot, type LeagueSlotGame, type LeagueStepArg, type PracticeFace,
@@ -118,6 +121,11 @@ export interface PreviewTeam {
   sample: EmailWords;
   /** A MIXED team's email for the recipients who can't open Money — the same words with every money line off. */
   plainSample: EmailWords | null;
+  /** Send the changes (Stage 8, S8·2 to S8·4): what this team's families will hear, said as counts — never a name. Null when
+   *  no family is told of this send (any other kind, a team whose changes are no rep practice's, or a read that failed). */
+  families: { closed: boolean; emailed: number; unconnected: number } | null;
+  /** "See a family's email": the email a family reads. Null with no family to email. */
+  familySample: EmailWords | null;
 }
 
 /** A team's lost time at Send the changes, and how it settles (Ask 8). */
@@ -195,6 +203,8 @@ export type FullPreview = SendPreview & {
   /** Phase 8: the added parts sent with this Send the changes (each its own preview, its own step), and the team rows told
    *  again for the members whose steps landed (a later member refused tells no coach of practices that did not land). */
   family?: { subs: FamilySub[]; teamsFor: (landed: ReadonlySet<string>) => PreviewTeam[] };
+  /** Send the changes: each audience team's families as read for this preview (the send tells the same people). */
+  familyRead?: { byTeam: Map<string, TeamFamilies>; suppressed: Set<string> } | null;
 };
 
 /** One added part, sent with its schedule's changes: its loaded row, the send it makes and that send's own preview. */
@@ -977,7 +987,14 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
   const subAudience = subs.flatMap(s => [...s.preview.teams.map(t => t.teamId), ...s.preview.unreachable.map(u => u.teamId)]);
   const audienceIds = new Set(kind === 'changes' ? [...(plan?.byTeam.keys() ?? []), ...subAudience] : kind === 'bill' ? billedSplits.map(s => s.teamId) : scheduled.map(t => t.id));
   const audience = c.teams.filter(t => audienceIds.has(t.id));
-  const people = await schedulePeople(c.orgId, audience.map(t => t.id), c.senderId, kind);
+  const [people, familyRead] = await Promise.all([
+    schedulePeople(c.orgId, audience.map(t => t.id), c.senderId, kind),
+    // ⚖ STAGE 8 (S8·1): only Send the changes tells a rep team's families. The first final hand-out, a review and a late bill
+    // tell none. A failed read is no families and a logged line, never a failed preview.
+    kind === 'changes'
+      ? readRepFamilies(c.orgId, audience.map(t => t.id)).catch(e => { console.error('[club-schedule-send] the families could not be read for the send:', e); return null; })
+      : Promise.resolve(null),
+  ]);
   const toldCorrections = opts.corrections !== false;
   const replyBy = kind === 'review' ? (opts.replyBy && isCalendarDate(opts.replyBy) ? opts.replyBy : row.reply_by ?? addCalendarDays(tournamentToday(), 7)) : null;
   // A review lands on the Overview's list of the club's proposals (`#club-proposals`, components/coaches/ClubReviewCard.tsx):
@@ -1039,7 +1056,15 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
         link: scheduleLink(t.id), moneyLink: moneySectionHref(`/${c.orgSlug}/coaches/teams/${t.id}`, 'club'),
       });
       if (told.billNotTold) billNotTold.push({ teamId: t.id, teamName: t.name, sentence: billNotToldSentence(t.name, !teamBill && !billedCents && !partBills.length) });
-      teams.push({ teamId: t.id, teamName: t.name, recipients: p.people, slots, lines, groups, bill: teamBill, billedCents, lost: teamLost, partBills, sample: told.sample, plainSample: told.plainSample });
+      // Stage 8: the team's families, said as counts, and the email they read — from the SAME groups the coaches' email lists.
+      const reach = familyRead?.byTeam.get(t.id);
+      const summary = reach ? familySummary(t.name, familyRuns(groups)) : null;
+      const emailed = reach && !reach.closed ? reach.emails.length : 0;
+      teams.push({
+        teamId: t.id, teamName: t.name, recipients: p.people, slots, lines, groups, bill: teamBill, billedCents, lost: teamLost, partBills, sample: told.sample, plainSample: told.plainSample,
+        families: reach && summary ? { closed: reach.closed, emailed, unconnected: reach.unconnected } : null,
+        familySample: reach && summary && emailed ? familySample({ orgName: c.orgName, teamName: t.name, summary, families: emailed }) : null,
+      });
     }
     return { teams, unreachable, billNotTold };
   };
@@ -1081,7 +1106,8 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
     lastSent: last ? { at: last.sent_at, by: nameOf(last.sent_by), kind: last.kind } : null,
     handedBack,
     // People who'd be emailed: the rep teams' coaches, and each house-league team's coaches and households (9d2·2).
-    recipientCount: teams.reduce((n, t) => n + t.recipients.length, 0) + leagueTeams.reduce((n, t) => n + t.coaches.length, 0)
+    // Stage 8: and each rep team's families who will be emailed (the lime counts the same people).
+    recipientCount: teams.reduce((n, t) => n + t.recipients.length + (t.families?.emailed ?? 0), 0) + leagueTeams.reduce((n, t) => n + t.coaches.length, 0)
       + new Set(leagueTeams.flatMap(t => t.households)).size,
     league: halves.some(Boolean) ? { teams: leagueTeams, games: leagueGames, seen: halves.map(h => h?.seen ?? '').join('|') } : null,
     leagueTime: timeHandoff?.told?.line ?? subs.find(s => s.preview.leagueTime)?.preview.leagueTime ?? null,
@@ -1092,6 +1118,7 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
     partLine,
     plan, finalRows, splits, rate, rates, teamValues, correction, lost, half, billTerms, timeHandoff,
     family: subs.length ? { subs, teamsFor: landed => tell(landed).teams } : undefined,
+    familyRead,
   };
 }
 
@@ -1235,6 +1262,10 @@ export async function sendSchedule(sctx: SchedulerCtx, loaded: LoadedSchedule, k
   // notice per bill (a part's bill of its own is its own notice, named as the coach's charge is).
   await tellTeams(sctx, row.name, kind, teams.map(t => t.teamId), { ...preview, teams: toldTeams });
 
+  // ⚖ STAGE 8 (S8·1 to S8·5): the confirmed teams' FAMILIES — after the step committed, only for what landed (`teams` is the
+  // landed members' news), in their own try. Only Send the changes; the first final hand-out, a review and a late bill tell none.
+  const families = kind === 'changes' ? await tellFamilies(sctx, teams, preview.familyRead ?? null) : NO_FAMILIES_TOLD;
+
   let league = { people: 0, failed: 0, teams: 0 };
   // What house league's half told, per member (its coaches and families, and what failed) — the member's own log row counts it.
   const leagueTold = new Map<string, { people: number; failed: number }>();
@@ -1262,10 +1293,12 @@ export async function sendSchedule(sctx: SchedulerCtx, loaded: LoadedSchedule, k
       ...[...(l.preview.plan?.byTeam ?? new Map<string, TeamChange[]>())].map(([teamId, list]) => ({ teamId, changes: list.length })),
       ...mineLeague.map(t => ({ leagueTeamId: t.teamId, teamName: t.teamName, changes: t.lines.length })),
     ] : [];
+    // Stage 8: the families emailed for this member's teams count as people, so the log and the lime say the same number.
+    const mineFamilies = [...mineTeams].reduce((n, t) => ({ emailed: n.emailed + (families.byTeam.get(t)?.emailed ?? 0), failed: n.failed + (families.byTeam.get(t)?.failed ?? 0) }), { emailed: 0, failed: 0 });
     const { error: logError } = await supabaseAdmin.from('club_schedule_sends').update({
-      team_ids: reached.filter(t => mineTeams.has(t)),
-      people_count: mineSends.filter(x => x.ok).length + (leagueTold.get(l.sendId)?.people ?? 0),
-      failed_count: mineSends.filter(x => !x.ok).length + (leagueTold.get(l.sendId)?.failed ?? 0),
+      team_ids: [...new Set([...reached, ...[...families.byTeam].filter(([, f]) => f.emailed > 0).map(([t]) => t)])].filter(t => mineTeams.has(t)),
+      people_count: mineSends.filter(x => x.ok).length + (leagueTold.get(l.sendId)?.people ?? 0) + mineFamilies.emailed,
+      failed_count: mineSends.filter(x => !x.ok).length + (leagueTold.get(l.sendId)?.failed ?? 0) + mineFamilies.failed,
       reply_by: preview.replyBy, changes: changesLog,
       // Stage 13d (mig 486): house league's slots as this send left them — the next Send the changes' "given / taken back".
       // From the schedule itself, never from the bell's read: a failed read costs a bell, never the next send's baseline.
@@ -1276,7 +1309,7 @@ export async function sendSchedule(sctx: SchedulerCtx, loaded: LoadedSchedule, k
 
   const own = landed.find(l => l.loaded.row.id === row.id) ?? null;
   return {
-    ok: true, teams: reached.length + league.teams, people: sent + league.people, failed: results.length - sent + league.failed,
+    ok: true, teams: reached.length + league.teams, people: sent + league.people + families.emailed, failed: results.length - sent + league.failed + families.failed,
     allocationId: own?.allocationId ?? null, version: own?.version ?? row.version, checks,
     ...(notAll ? { notAll } : {}),
   };
@@ -1460,6 +1493,33 @@ async function tellHouseLeague(sctx: SchedulerCtx, scheduleName: string, half: L
     failed: (results.length - coachesSent) + families.failed,
     teams: told.size,
   };
+}
+
+const NO_FAMILIES_TOLD: FamiliesTold = { emailed: 0, failed: 0, byTeam: new Map() };
+
+/**
+ * ⚖ A REP TEAM'S FAMILIES, told of what the club changed (Scheduling end to end Stage 8, S8·1 to S8·5): one bell and one email
+ * per person, the team's tick deciding coaches and families together. `teams` are the confirmed teams of the members that
+ * LANDED — the news a coach was told — so a family is never told of a practice that did not land. Best-effort and never
+ * throwing: a failed notice must not turn a landed send into an error (the house-league half's rule). A coach who is also a
+ * linked parent is told as a coach and gets no second bell; the person sending is never told.
+ */
+async function tellFamilies(sctx: SchedulerCtx, teams: readonly PreviewTeam[], read: FullPreview['familyRead']): Promise<FamiliesTold> {
+  if (!read || !teams.length) return NO_FAMILIES_TOLD;
+  try {
+    const staff = await scheduleUserIds(teams.map(t => t.teamId));
+    const told: ToldTeam[] = teams.flatMap(t => {
+      const families = read.byTeam.get(t.teamId);
+      return families ? [{
+        teamId: t.teamId, teamName: t.teamName, runs: familyRuns(t.groups), families,
+        skipBellUserIds: [sctx.ctx.user.id, ...(staff.get(t.teamId) ?? []).map(s => s.userId)],
+      }] : [];
+    });
+    return await tellRepFamilies({ org: sctx.ctx.org, teams: told, suppressed: read.suppressed });
+  } catch (e) {
+    console.error('[club-schedule-send] the families’ notice failed (the send went):', e);
+    return NO_FAMILIES_TOLD;
+  }
 }
 
 /** The practices a send wrote, checked by the one clash rule (and the permit's answer) in one read — never fatal. */

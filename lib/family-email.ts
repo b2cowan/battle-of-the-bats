@@ -128,6 +128,8 @@ export interface FamilyEmailContent {
   title: string;
   /** Plain text. Escaped and newline-converted here — callers never hand-build HTML. */
   body: string;
+  /** Optional bulleted lines under the body (a club's practice changes, one line a run — Scheduling end to end Stage 8). Escaped here. */
+  list?: readonly string[];
   /** Optional call to action, e.g. "See the full schedule →". */
   cta?: { href: string; label: string };
   /** The family's "Your sign-up" button, by the recipient's normalized address (the club's own Email families, when that
@@ -161,7 +163,7 @@ function familyEmailHtml(content: FamilyEmailContent, orgId: string, recipientEm
   return warmEmailDocument(`
 ${eyebrow}${warmEmailHeading(escapeHtml(content.title))}
 <div style="${WARM_EMAIL_STYLE.paragraph}">${escapeHtml(content.body)}</div>
-${signup}${cta}
+${content.list?.length ? `<ul style="${WARM_EMAIL_STYLE.list}">${content.list.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}${signup}${cta}
 ${warmEmailFootnote(`${footer.sentBy}<br>
 ${reply}${unsubscribeUrl ? `<a href="${unsubscribeUrl}" style="${WARM_EMAIL_STYLE.finePrintLink}">${footer.unsubscribe}</a>` : ''}`)}`, content.club);
 }
