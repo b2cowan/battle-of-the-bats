@@ -3328,7 +3328,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   unit suite 21,706 pass, 4 fail, all in other sessions' uncommitted files (the game window's doors, a Milton seed
   script twice, the printed page's table sizes); my two files lint with no errors; the later chain's failures are other
   sessions' too; `tsc --noEmit` clean (it needed an 8 GB heap: the default ran out of memory).
-- 2026-12-05 — **Stage 6 Session 6B built on dev: a cheaper check (S3 first half; nothing anyone sees).** **The mechanism
+- 2026-12-05 — **Stage 6 Session 6B committed 43c4937fa: a cheaper check (S3 first half; nothing anyone sees).** **The mechanism
   changed from the build prompt's, with the owner's yes** ("go ahead", 2026-12-05, after the push-back and `/db`'s sign-off):
   no separate quick-check section and no second fetch. **The summary is the public answer itself:** the route
   (`app/api/public/tournament-data/route.ts`) hashes the exact JSON a stranger receives (sha1, a strong `ETag`), answers
