@@ -28,7 +28,8 @@ import { useOrg } from '@/lib/org-context';
 import { DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-sponsorships-words';
 import { checklistOpen, DEAL_BANDS, deliveryCount, type DealBand } from '@/lib/club-sponsorship-deals';
-import { placeLabel, useDeals, type ListedDeal } from './deals-api';
+import { useDeals, type ListedDeal } from './deals-api';
+import { placesLabel } from '@/lib/club-sponsorship-deals';
 import OfferDealWindow from './OfferDealWindow';
 import OfferAgainWindow from './OfferAgainWindow';
 import PageNotice, { useNotice } from '../PageNotice';
@@ -135,7 +136,7 @@ export default function DealsList() {
                       <span className={css.rowCaption}>{subLine(d)}</span>
                     </td>
                     <td>{d.packageName}</td>
-                    <td>{placeLabel(d)}</td>
+                    <td>{placesLabel(d)}</td>
                     <td className={repKit.num}>{money(d.amount)}</td>
                     <td>{itemsDone(d) ?? '—'}</td>
                     <td className={repKit.go}><ChevronRight size={16} aria-hidden /></td>
@@ -156,7 +157,7 @@ export default function DealsList() {
           <ClubRowBand count={FOLDED.has(g.band) ? undefined : g.deals.length}>{bandLabel(g.band, g.deals.length, FOLDED.has(g.band))}</ClubRowBand>
           {open(g.band) && g.deals.map(d => (
             <ClubRow key={d.id} as="link" href={`${base}/${d.id}`} chevron title={d.businessName}
-              caption={[d.packageName, placeLabel(d), money(d.amount), itemsDone(d, true)].filter(Boolean).join(' · ')} />
+              caption={[d.packageName, placesLabel(d), money(d.amount), itemsDone(d, true)].filter(Boolean).join(' · ')} />
           ))}
         </ClubRowList>
       ))}

@@ -157,6 +157,11 @@
    it level with the Package select beside it; no bottom padding, so the grey line under it sits right under it and reads
    as ITS line, not the next field's. */
 .placeFixed { margin: 0; padding: 0.6rem 0 0; display: flex; gap: 0.75rem; align-items: center; color: var(--text-primary); }
+/* The same in a place list's row: a field's height, so its ✕ sits level with it (drawing tab 3: 36px, 44 on touch). */
+.placeFixedRow { margin: 0; padding: 0; min-height: 36px; display: flex; align-items: center; color: var(--text-primary); }
+@media (max-width: 768px) { .placeFixedRow { min-height: var(--tap-min, 44px); } }
+/* "Shows on" over a place list: room above the first row (drawing tab 3: 10px). */
+.groupHead { margin-bottom: 0.3rem; }
 /* The note to a business is a few lines at most (1,000 characters): a fixed box, no drag handle. */
 textarea.noteBox { resize: none; } /* element + class: outranks the kit's `.textarea { resize: vertical }` whatever order the sheets load */
 .placeFixedMain { flex: 1; min-width: 0; display: grid; gap: 0.15rem; }
@@ -180,6 +185,8 @@ textarea.noteBox { resize: none; } /* element + class: outranks the kit's `.text
 .pageFacts dt { color: var(--text-tertiary); }
 .pageFacts dd { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
 .pageFacts .factSub { margin-top: 0.1rem; }
+/* Several places on the deal page, each a name and its caption: a row-gap between them (drawing tab 4: 8px), so the pairs read apart. */
+.pageFacts .factLine + .factLine { margin-top: 0.5rem; }
 @media (max-width: 640px) {
   .pageFacts { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
   .pageFacts dd { margin-bottom: 0.5rem; }

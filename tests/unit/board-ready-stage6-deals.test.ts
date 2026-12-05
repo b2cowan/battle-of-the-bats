@@ -408,7 +408,9 @@ describe('the business’s page can only act on what it was shown (/review 2026-
     assert.match(route, /placesExist\(org\.id, deal\.places\)/);
     const view = readFileSync('lib/sponsor-deal-view.ts', 'utf8');
     assert.match(view, /export async function placesExist[\s\S]*?const found = await targetsFound\(orgId, places\);[\s\S]*?places\.every\(p => p\.kind === 'club' \|\| \(!!p\.targetId && found\.has\(targetKey\(p\.kind, p\.targetId\)\)\)\)/);
-    assert.match(view, /if \(open && !\(await placesExist\(org\.id, deal\.places\)\)\) return \{ state: 'closed', club \};/);
+    // Session C (P4 A; owner 2026-12-04, one place too): a gone place PAUSES the link rather than reading as withdrawn.
+    assert.match(view, /const placesOk = open \? placesExist\(org\.id, deal\.places\) : Promise\.resolve\(true\);/);
+    assert.match(view, /if \(!lapsed && !\(await placesOk\)\) return \{ state: 'closed', club, paused: true \};/);
     assert.match(route, /body\.expectedTotal/);
     assert.match(route, /code: 'terms_changed'/);
   });

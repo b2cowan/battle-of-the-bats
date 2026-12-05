@@ -503,14 +503,17 @@ export async function markDealOpened(dealId: string): Promise<void> {
 /**
  * Where it shows and its last day — on the deal, at any state but withdrawn (ask 1: "A deal's place changes on the deal";
  * P2 A: places added or taken off for this business). One transaction (mig 600 `club_sponsor_deal_places_set`); the
- * money is never touched, so the money guard has nothing to say. Then the public site follows (`syncDealPlace`).
+ * money is never touched, so the money guard has nothing to say. Then the public site follows (`syncDealPlace`). False when the
+ * deal was withdrawn (or is gone) by the time of the write: nothing changed, and the route must not say it did (/review 2026-12-04).
  */
-export async function changeDealPlace(orgId: string, dealId: string, p: { places: readonly DealPlace[]; endsOn: string | null }): Promise<void> {
-  const { error } = await supabaseAdmin.rpc('club_sponsor_deal_places_set', {
+export async function changeDealPlace(orgId: string, dealId: string, p: { places: readonly DealPlace[]; endsOn: string | null }): Promise<boolean> {
+  const { data, error } = await supabaseAdmin.rpc('club_sponsor_deal_places_set', {
     p_org: orgId, p_deal: dealId, p_places: placesArg(p.places), p_ends_on: p.endsOn,
   });
   if (error) throw error;
+  if (data !== true) return false;
   await syncDealPlace(orgId, dealId);
+  return true;
 }
 
 /** The amount and the tax switch — only while the offer is open (an issued invoice's figures wait for Part 3's revision). */
@@ -626,11 +629,13 @@ export async function setDealItem(orgId: string, dealId: string, itemId: string,
 export async function syncDealPlace(orgId: string, dealId: string): Promise<void> {
   const deal = await readDeal(orgId, dealId);
   if (!deal) return;
-  const { data: existing, error } = await supabaseAdmin.from('club_sponsor_places').select('id, kind, target_id').eq('org_id', orgId).eq('deal_id', dealId);
+  const up = dealPlaceUp(deal);
+  const [{ data: existing, error }, found] = await Promise.all([
+    supabaseAdmin.from('club_sponsor_places').select('id, kind, target_id').eq('org_id', orgId).eq('deal_id', dealId),
+    up ? targetsFound(orgId, deal.places) : Promise.resolve(new Set<string>()),
+  ]);
   if (error) throw error;
   const rows = (existing ?? []) as { id: string; kind: SponsorPlaceKind; target_id: string | null }[];
-  const up = dealPlaceUp(deal);
-  const found = up ? await targetsFound(orgId, deal.places) : new Set<string>();
   const { remove, keep, add } = dealPlacesToSync(deal.places, up, found, rows);
   if (remove.length) {
     const del = await supabaseAdmin.from('club_sponsor_places').delete().eq('org_id', orgId).eq('deal_id', dealId).in('id', remove);

@@ -19,9 +19,10 @@ import ck from '../ClubKit.module.css';
 import { ADD_DOOR_CLASS, FieldRow, FieldRows } from '../FieldRows';
 import { DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W } from '@/lib/club-sponsorships-words';
-import { DEAL_PLACES_MAX, holdersOf } from '@/lib/club-sponsorship-deals';
-import { eventDates, SPONSOR_PLACE_KINDS, tournamentDates, type PlaceTargets, type SponsorPlaceKind } from '@/lib/club-sponsorships';
-import { placeLabel, placeSubLine, takenWords, type DealHold } from './deals-api';
+import { DEAL_PLACES_MAX, holdersOf, placeLabel, type DealHold } from '@/lib/club-sponsorship-deals';
+import { eventDates, SPONSOR_PLACE_KINDS, targetKey, tournamentDates, type PlaceTargets, type SponsorPlaceKind } from '@/lib/club-sponsorships';
+import { joinWithAnd } from '@/lib/utils';
+import { placeSubLine, takenWords } from './deals-api';
 import type { PlaceRow } from './places';
 import css from './Sponsorships.module.css';
 
@@ -42,10 +43,13 @@ function choicesOf(t: PlaceTargets, kind: Kind, look: PlaceLook): Choice[] {
   return t.events.map(x => ({ id: x.id, label: x.name, sub: eventDates(x), group: '', live: x.live }));
 }
 
-/** Is this place's division, team, tournament or event gone (deleted since the deal was made)? */
-export function placeGone(t: PlaceTargets, r: PlaceRow): boolean {
-  return r.kind !== 'club' && !!r.targetId && !choicesOf(t, r.kind, 'edit').some(x => x.id === r.targetId);
-}
+/**
+ * Is this place deleted since the deal was made? Read from the deal's `gone` ("kind:<id>", the deal route's `targetsFound`):
+ * the same answer the business's link pauses on, never worked out again from the pick list (which leaves out a staff-only
+ * event that still exists).
+ */
+export const placeGone = (gone: ReadonlySet<string> | undefined, r: PlaceRow): boolean =>
+  r.kind !== 'club' && !!r.targetId && !!gone?.has(targetKey(r.kind, r.targetId));
 
 function optionsFor(t: PlaceTargets, rows: readonly PlaceRow[], index: number, look: PlaceLook, holds: readonly DealHold[]): SublinedOption<string>[] {
   const row = rows[index];
@@ -63,7 +67,7 @@ function optionsFor(t: PlaceTargets, rows: readonly PlaceRow[], index: number, l
     return live.map(x => mark({ value: x.id, name: x.label, sub: placeSubLine(x.sub, takenWords(holds, kind, x.id)), group: grouped ? x.group : undefined }));
   }
   const gone = row.targetId && !all.some(x => x.id === row.targetId)
-    ? [{ value: row.targetId, name: placeLabel({ placeKind: kind, targetName: row.name ?? null }), sub: '', disabled: true }] : [];
+    ? [{ value: row.targetId, name: placeLabel({ kind, targetName: row.name ?? null }), sub: '', disabled: true }] : [];
   return [...gone, ...all.filter(x => x.live || x.id === row.targetId).map(x => {
     const h = holdersOf(holds, kind, x.id)[0];
     return mark({ value: x.id, name: x.label, sub: placeSubLine(x.sub, h ? D.offer.taken(h.name, '') : '') });
@@ -76,7 +80,7 @@ function PlaceField({ id, rows, index, look, targets, holds, disabled, placehold
   disabled?: boolean; placeholder?: string; onPick: (index: number, targetId: string) => void;
 }) {
   const row = rows[index];
-  if (row.kind === 'club') return <p className={css.placeFixed}>{D.list.theClub}</p>;
+  if (row.kind === 'club') return <p className={css.placeFixedRow}>{D.list.theClub}</p>;
   return (
     <SublinedChoice id={id} label={W.pkg.kindLabel[row.kind]} variant="toolbar" disabled={disabled}
       triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
@@ -90,16 +94,18 @@ function takenDivisionsHint(t: PlaceTargets, holds: readonly DealHold[], row: Pl
   if (row.kind !== 'division' || row.targetId) return null;
   const names = t.divisions.filter(x => x.live && takenWords(holds, 'division', x.id)).map(x => x.name);
   if (!names.length) return null;
-  return D.offer.takenHint(names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]);
+  return D.offer.takenHint(joinWithAnd(names));
 }
 
 /**
  * The deal's ONE place, as each window shipped it (a one-place deal reads exactly as before): the Offer window's "Shows on *"
- * with its taken line, "Last year: …", the taken divisions and the error; Change this deal's "Shows on" with the rule alone.
+ * with its taken line, "Last year: …", the taken divisions and the error; Change this deal's "Shows on" with the rule alone
+ * (and "Deleted. Pick another …" while its place has gone: a paused link, owner 2026-12-04).
  * A club place is the plain "Your home page" (the Offer window's with "Set by the package.").
  */
-export function PlaceSingle({ id, look, rows, targets, holds, disabled, error, showLastYear, onPick }: {
-  id: string; look: PlaceLook; rows: readonly PlaceRow[]; targets: PlaceTargets; holds: readonly DealHold[]; disabled?: boolean;
+export function PlaceSingle({ id, look, rows, targets, holds, gone, disabled, error, showLastYear, onPick }: {
+  id: string; look: PlaceLook; rows: readonly PlaceRow[]; targets: PlaceTargets; holds: readonly DealHold[];
+  /** Change this deal: the deal's deleted places (`DealRead.gone`). */ gone?: ReadonlySet<string>; disabled?: boolean;
   error: string | null; showLastYear?: boolean; onPick: (index: number, targetId: string) => void;
 }) {
   const row = rows[0];
@@ -119,6 +125,7 @@ export function PlaceSingle({ id, look, rows, targets, holds, disabled, error, s
       <label className={ck.label} htmlFor={id}>{D.offer.showsOn}{look === 'offer' && <> <span className={ck.required} aria-hidden>*</span></>}</label>
       <PlaceField id={id} rows={rows} index={0} look={look} targets={targets} holds={holds} disabled={disabled}
         placeholder={look === 'offer' ? D.offer.showsOn : undefined} onPick={onPick} />
+      {look === 'edit' && !error && placeGone(gone, row) && <p className={ck.hint}>{D.deal.placeGone(row.kind as Kind, false)}</p>}
       {taken && <p className={ck.hint}>{look === 'offer' ? `${taken}. ${D.offer.takenRule}` : D.offer.takenRule}</p>}
       {showLastYear && row.lastYear && <p className={ck.hint}>{D.again.lastYearPlace(row.lastYear)}</p>}
       {others && <p className={`${ck.hint} ${css.deskOnly}`}>{others}</p>}
@@ -150,24 +157,25 @@ export function AddPlaceMenu({ id, rows, disabled, onAdd }: {
  * labelled with its kind, its ✕ (none on the last), and what is said under it; the rule sentence once; the changed line;
  * the door. `errorAt` is the place the window's error belongs under.
  */
-export function PlaceList({ idPrefix, look, rows, targets, holds, disabled, errorAt, error, changedLine, showLastYear, onPick, onRemove, onAdd }: {
-  idPrefix: string; look: PlaceLook; rows: readonly PlaceRow[]; targets: PlaceTargets; holds: readonly DealHold[]; disabled?: boolean;
+export function PlaceList({ idPrefix, look, rows, targets, holds, gone: goneSet, disabled, errorAt, error, changedLine, showLastYear, onPick, onRemove, onAdd }: {
+  idPrefix: string; look: PlaceLook; rows: readonly PlaceRow[]; targets: PlaceTargets; holds: readonly DealHold[];
+  /** Change this deal: the deal's deleted places (`DealRead.gone`). */ gone?: ReadonlySet<string>; disabled?: boolean;
   errorAt: number | null; error: string | null; changedLine: string | null; showLastYear?: boolean;
   onPick: (index: number, targetId: string) => void; onRemove: (index: number) => void; onAdd: (kind: SponsorPlaceKind) => void;
 }) {
   const anyTaken = rows.some(r => r.kind !== 'club' && !!r.targetId && !!takenWords(holds, r.kind, r.targetId));
   return (
     <div className={ck.field}>
-      <span className={ck.label}>{D.offer.showsOn}</span>
+      <span className={`${ck.label} ${css.groupHead}`}>{D.offer.showsOn}</span>
       <FieldRows label={D.offer.showsOn}>
         {rows.map((r, i) => {
           const fieldId = `${idPrefix}-place-${i}`;
           const taken = r.kind !== 'club' && r.targetId ? takenWords(holds, r.kind, r.targetId) : '';
-          const gone = look === 'edit' && placeGone(targets, r);
+          const gone = look === 'edit' && placeGone(goneSet, r);
           const others = look === 'offer' ? takenDivisionsHint(targets, holds, r) : null;
           // The ✕'s name for a screen reader: the place picked, else its kind ("Take U11 division off this deal").
           const picked = r.kind !== 'club' && r.targetId
-            ? choicesOf(targets, r.kind, 'edit').find(x => x.id === r.targetId)?.label ?? placeLabel({ placeKind: r.kind, targetName: r.name ?? null })
+            ? choicesOf(targets, r.kind, 'edit').find(x => x.id === r.targetId)?.label ?? placeLabel({ kind: r.kind, targetName: r.name ?? null })
             : null;
           const said = r.kind === 'club' ? D.list.theClub : picked ?? W.pkg.kindLabel[r.kind];
           const under = (

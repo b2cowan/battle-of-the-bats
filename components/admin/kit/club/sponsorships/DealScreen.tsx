@@ -14,7 +14,7 @@
  *   · Send the link again reads the kept reason against today (owner 3A): run out, the new link is made, nothing is emailed,
  *     and the notice at the top of the page says why (/design's open point: the shipped PageNotice, said once).
  */
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Ban, Copy, Mail, Pencil, RefreshCw, X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
@@ -32,23 +32,28 @@ import { copyWhenReady, OfferAgainOneWindow } from './OfferDealWindow';
 import LoadingState from '@/components/shared/LoadingState';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { daysBetweenDateStrings, formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
-import { barSentence, DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
+import { barSentence, DEAL_WORDS as D, logoWhereAll } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-sponsorships-words';
-import type { SponsorPlaceKind } from '@/lib/club-sponsorships';
-import { canRecordPayment, canRevise, canWithdraw, checklistOf, checklistOpen, deliveryCount, isOverdue, linkTakesForm, LOGO_ITEM, reasonHasClock } from '@/lib/club-sponsorship-deals';
+import { placesSaid, targetKey, type SponsorPlaceKind } from '@/lib/club-sponsorships';
+import { canRecordPayment, canRevise, canWithdraw, checklistOf, checklistOpen, deliveryCount, endsDealWords, isOverdue, linkTakesForm, LOGO_ITEM, placeLabel, placesLabel, reasonHasClock, type DealPlace } from '@/lib/club-sponsorship-deals';
 import { paymentMethodInSentence } from '@/lib/types';
 import { refundsEndedDeal, invoiceStanding, paymentHow, refundCounts, refundDay, refundedTotal, refundEndsDeal, refundMadeOn, refundToFinish, type DealPayment, type DealRefund } from '@/lib/club-sponsor-invoice';
 import { DealPayments, FinishRefundQuestion, PaymentWindow, RecordPaymentWindow, RefundWindow, VoidPaymentQuestion } from './DealPaymentWindows';
 import { send, sponsorshipsApi } from './api';
 import { endsOnAfterPlacePick, firstUnpicked, placesBody, type PlaceRow } from './places';
 import { AddPlaceMenu, PlaceList, PlaceSingle, placeGone } from './DealPlaceFields';
-import { placeLabel, useDeal, type DealRead } from './deals-api';
+import { useDeal, type DealRead } from './deals-api';
 import css from './Sponsorships.module.css';
 
 const day = (d: string) => formatStoredDate(d, { withYear: false });
 
+type Kind = Exclude<SponsorPlaceKind, 'club'>;
+
+/** Is one of the deal's places deleted since? The deal read's `gone`: the same answer the business's link pauses on. */
+const isGone = (r: Pick<DealRead, 'gone'>, p: DealPlace): boolean => p.kind !== 'club' && r.gone.includes(targetKey(p.kind, p.targetId ?? ''));
+
 /** The callout (round 1 tab 5's table, ask 4): the state, then what the club does next. */
-function callout(r: DealRead): { title?: string; text: string; tone: 'olive' | 'warn'; finish?: DealRefund } {
+function callout(r: DealRead): { title?: string; text: string; tone: 'olive' | 'warn'; finish?: DealRefund; change?: true } {
   const d = r.deal;
   // A refund made in Stripe that is in the books and still needs the club (Part A, tab 1): said first, whatever the deal's state,
   // with "Finish the refund" — the money already left, and only the club can say why.
@@ -70,6 +75,20 @@ function callout(r: DealRead): { title?: string; text: string; tone: 'olive' | '
   }
   if (r.unrecordedCard && d.state !== 'paid') return { title: D.card.unrecordedTitle, text: D.card.calloutUnrecorded(d.businessName, r.unrecordedCard.amount, r.unrecordedCard.reason), tone: 'warn' };
   if (r.lapsed) return { text: D.callout.lapsed, tone: 'warn' };
+  // P4 A (drawing tab 6; owner 2026-12-04): an open offer holding a deleted place has its link paused, a one-place deal too.
+  // Ranked above Copy the link and Send the invoice (owner 2026-12-04): the link only shows the pause, and an invoice would
+  // list the deleted place. One action, Change this deal.
+  const gone = linkTakesForm(d) ? d.places.filter(p => isGone(r, p)) : [];
+  if (gone.length) {
+    const many = gone.length > 1;
+    const U = D.deal.pausedUntil;
+    // The last place has no ✕: one place picks another, and a deal whose every place has gone changes them.
+    const until = d.places.length === 1 ? U.pick(d.places[0].kind as Kind) : gone.length === d.places.length ? U.change : many ? U.takeThem : U.takeIt;
+    return {
+      title: D.deal.pausedTitle(placesSaid(gone.map(p => placeLabel(p))), many),
+      text: D.deal.pausedText(d.businessName, until), tone: 'warn', change: true,
+    };
+  }
   if (d.band === 'delivered') return { text: D.callout.delivered, tone: 'olive' };
   if (d.state === 'paid') { const c = deliveryCount(d); return { text: D.callout.paid(d.paidOn ?? d.invoice?.issuedOn ?? d.offeredOn, c.done, c.of), tone: 'olive' }; }
   if (d.state === 'invoiced' && d.invoice) {
@@ -110,7 +129,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
   const dl = data?.deal;
   useHandNamedPlace(dl ? {
     title: dl.businessName,
-    detail: [dl.packageName, placeLabel(dl), dl.offeredOn.slice(0, 4)].join(' · '),
+    detail: [dl.packageName, placesLabel(dl), dl.offeredOn.slice(0, 4)].join(' · '),
     chip: <span className={ck.chip}>{D.list.band[dl.band]}</span>,
   } : null);
   usePageTitle(dl ? `${dl.businessName} · ${W.place}` : null);
@@ -136,16 +155,19 @@ export default function DealScreen({ dealId }: { dealId: string }) {
   const b = data.business;
   const api = (path: string) => sponsorshipsApi(slug, `/deals/${d.id}${path}`);
   const c = callout(data);
+  /** The ✎ (Change this deal) is there: not withdrawn, not an earlier year's lapsed offer. */
+  const changeable = d.state !== 'withdrawn' && !data.lapsed;
   const stopped = data.bar && (data.bar.kind === 'do_not_offer' || data.bar.kind === 'unsubscribed') ? data.bar.on : null;
   const delivery = deliveryCount(d);
   const lines = checklistOf(d);
   /** Made as a link only: nothing was ever emailed (call (c)). */
   const linkMade = !d.emailedAt && d.state !== 'withdrawn';
   // Email the offer: only on a link made only, while the offer is open; absent with its reason where it would be.
-  const emailBlock = !linkMade || !linkTakesForm(d) || !data.link ? null
+  const emailBlock = !linkMade || !linkTakesForm(d) || !data.link || c.change ? null
     : !data.hasMailingAddress ? D.offer.needsAddress : !data.hasContact ? D.offer.needsContact
       : data.bar?.kind === 'family_opt_out' ? barSentence(data.bar, club) : null;
-  const canEmail = linkMade && linkTakesForm(d) && !!data.link && !emailBlock && !stopped;
+  // Not while the link is paused (a deleted place): an email would hand the business a page that says so (/review 2026-12-04).
+  const canEmail = linkMade && linkTakesForm(d) && !!data.link && !emailBlock && !stopped && !c.change;
 
   async function act(path: string, body?: unknown) {
     setBusy(true); setSaid(null);
@@ -249,6 +271,8 @@ export default function DealScreen({ dealId }: { dealId: string }) {
             // (owner 2026-11-27, walk §576 call A). The question waits a frame: two windows' Back steps must not mount in one
             // commit (`useBackStep`).
             ? <button type="button" className="btn btn-lime" aria-haspopup="dialog" onClick={() => { const r = c.finish!; setOpened(r.paymentId); window.requestAnimationFrame(() => raiseFinish(r)); }}>{D.card.finishButton}</button>
+            : c.change
+            ? <button type="button" className="btn btn-lime" aria-haspopup="dialog" onClick={() => setAsking('edit')}>{D.deal.edit}</button>
             : linkMade && d.state === 'offered' && data.link
             ? <button type="button" className="btn btn-lime" onClick={() => void copy()}>{copied ? D.deal.copied : D.deal.copy}</button>
             : recordable
@@ -265,13 +289,20 @@ export default function DealScreen({ dealId }: { dealId: string }) {
 
         {/* The pencil edits what this block lists: it sits in the block's head, as a season's Registration block's does. */}
         <ClubSection id="deal-block" className={css.flushSection} title={D.deal.cardDeal}
-          actions={d.state !== 'withdrawn' && !data.lapsed ? (
+          actions={changeable ? (
             <button type="button" className={css.iconBtn} aria-label={D.deal.edit} aria-haspopup="dialog" onClick={() => setAsking('edit')}><Pencil size={16} aria-hidden /></button>
           ) : undefined}>
           <dl className={css.pageFacts}>
             <dt>{D.deal.package}</dt><dd>{d.packageName}</dd>
             <dt>{D.deal.showsOn}</dt>
-            <dd>{placeLabel(d)}<span className={css.factSub}>{d.placeKind !== 'club' && !d.targetId ? D.deal.targetGone : D.deal.showsOnSub[d.placeKind](d.endsOn)}</span></dd>
+            {/* Every place, a line each with its own caption (drawing tab 4 marker 1); a deleted one says what to do, while the deal can still change. */}
+            <dd>{d.places.map((p, i) => {
+              const sub = changeable && isGone(data, p)
+                ? D.deal.placeGone(p.kind as Kind, d.places.length > 1)
+                : D.deal.showsOnSub[p.kind](d.endsOn);
+              const said = <>{placeLabel(p)}<span className={css.factSub}>{sub}</span></>;
+              return d.places.length === 1 ? <Fragment key={i}>{said}</Fragment> : <span key={i} className={css.factLine}>{said}</span>;
+            })}</dd>
             <dt>{D.deal.amount}</dt><dd>{money(d.amount)}</dd>
             {data.registered && (
               <>
@@ -297,7 +328,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
                     onChange={e => void act('/items', { itemId: l.id, on: e.target.checked })} />
                   <span className={css.checkMain}>
                     <span>{l.logo ? D.deal.logoLine : l.text}</span>
-                    {l.id === LOGO_ITEM && !done && !isPhone && d.state !== 'withdrawn' && <span className={ck.hint}>{D.deal.logoHintUp(D.deal.logoWhere[d.placeKind])}</span>}
+                    {l.id === LOGO_ITEM && !done && !isPhone && d.state !== 'withdrawn' && <span className={ck.hint}>{D.deal.logoHintUp(logoWhereAll(d.places.map(p => p.kind)))}</span>}
                     {l.id === LOGO_ITEM && endedByRefund && <span className={ck.hint}>{D.card.logoCameDown(orgDayKey(endedByRefund))}</span>}
                     {done && !isPhone && <span className={ck.hint}>{D.deal.tickedBy(done.byName)}</span>}
                   </span>
@@ -359,7 +390,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
             <button type="button" className={css.linkButton} aria-haspopup="dialog" disabled={busy} onClick={() => setAsking('email')}><Mail size={14} aria-hidden />{D.deal.emailOffer}</button>
           )}
           {emailBlock && <span className={ck.hint}>{emailBlock}</span>}
-          {d.state !== 'withdrawn' && data.link && (
+          {d.state !== 'withdrawn' && data.link && !c.change && (
             <button type="button" className={css.linkButton} aria-haspopup="dialog" disabled={busy} onClick={() => setAsking('again')}>
               <RefreshCw size={14} aria-hidden />{data.againEmails ? D.deal.again : D.deal.newLink}
             </button>
@@ -445,7 +476,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
       {openedPayment?.card && refunding && d.invoice && (
         <RefundWindow url={api(`/payments/${openedPayment.id}/refund`)} payment={openedPayment} refunds={data.refunds}
           endsDeal={refundEndsDeal(data.payments, data.refunds, openedPayment.id)} number={d.invoice.number} taxKind={d.invoice.taxKind}
-          business={d.businessName} businessEmail={b?.email ?? null} place={d.placeKind === 'club' ? null : placeLabel(d)}
+          business={d.businessName} businessEmail={b?.email ?? null} endsWords={endsDealWords(d)}
           onClose={() => setRefunding(false)}
           onStale={async text => { setRefunding(false); setNotice({ tone: 'bad', text }); await reload(); }}
           onDone={async r => {
@@ -575,6 +606,7 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
   // A revised invoice can't turn tax on when the business left its address blank: the rate is its province (owner 2026-11-23).
   const taxBlocked = revising && !d.chargeTax && !read.business?.address;
   const t = read.targets;
+  const gone = useMemo(() => new Set(read.gone), [read.gone]);
   const pickPlace = (i: number, id: string) => {
     setEndsOn(endsOnAfterPlacePick(t, rows, i, id, endsOn));
     setRows(rs => rs.map((r, j) => (j === i ? { ...r, targetId: id, name: null } : r)));
@@ -590,8 +622,11 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
       // Said under the place: an empty one, or one deleted since (the server refuses both).
       const empty = firstUnpicked(rows);
       if (empty >= 0) { setPlaceError({ at: empty, text: D.offer.errTarget }); return; }
-      const gone = rows.findIndex(r => placeGone(t, r));
-      if (gone >= 0) { setPlaceError({ at: gone, text: D.deal.placeGone(rows[gone].kind as Exclude<SponsorPlaceKind, 'club'>) }); return; }
+      const at = rows.findIndex(r => placeGone(gone, r));
+      if (at >= 0) { setPlaceError({ at, text: D.deal.placeGone(rows[at].kind as Kind) }); return; }
+    } else if (placeGone(gone, rows[0])) {
+      // One place, deleted since (a paused link's deal; owner 2026-12-04): said under the field, before the server refuses it.
+      setPlaceError({ at: 0, text: D.deal.placeGone(rows[0].kind as Kind, false) }); return;
     }
     const body: Record<string, unknown> = { endsOn: endsOn || null, places: placesBody(rows) };
     if (open) { body.amount = amount; body.chargeTax = chargeTax; }
@@ -604,13 +639,13 @@ function DealEditWindow({ read, busy, onClose, onSave }: {
       footer={<><DialogCancel /><button type="button" className="btn btn-lime" disabled={busy} onClick={() => void save()}>{W.pkg.done}</button></>}>
       <div className={css.form}>
         {rows.length > 1 ? (
-          <PlaceList idPrefix="deal" look="edit" rows={rows} targets={t} holds={read.holds} disabled={busy}
+          <PlaceList idPrefix="deal" look="edit" rows={rows} targets={t} holds={read.holds} gone={gone} disabled={busy}
             errorAt={placeError?.at ?? null} error={placeError?.text ?? null} changedLine={null}
             onPick={pickPlace} onRemove={removePlace} onAdd={addPlace} />
         ) : (
           <>
             {/* One place: the shipped field, then the one quiet door under it. */}
-            <PlaceSingle id="deal-target" look="edit" rows={rows} targets={t} holds={read.holds} disabled={busy} error={null} onPick={pickPlace} />
+            <PlaceSingle id="deal-target" look="edit" rows={rows} targets={t} holds={read.holds} gone={gone} disabled={busy} error={placeError?.text ?? null} onPick={pickPlace} />
             <AddPlaceMenu id="deal-add-place" rows={rows} disabled={busy} onAdd={addPlace} />
           </>
         )}

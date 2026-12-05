@@ -3,9 +3,8 @@ import { withObservability } from '@/lib/observability';
 import { requireSponsorships } from '@/lib/club-sponsorships-auth';
 import { readPackages, readPlaceTargets, readSettings, readSponsors } from '@/lib/club-sponsorships-server';
 import { readDeals } from '@/lib/club-sponsorship-deals-server';
-import { dealPlacesSaid } from '@/lib/club-sponsorship-deal-actions';
 import { sponsorshipFormQuestionCount } from '@/lib/club-form-server';
-import { holdingDeals, takenOf } from '@/lib/club-sponsorship-deals';
+import { holdingDeals, placesLabel, takenOf } from '@/lib/club-sponsorship-deals';
 import { loadFiscalSetting } from '@/lib/club-fiscal-year-server';
 import { fiscalYearOf } from '@/lib/club-fiscal-year';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
@@ -47,7 +46,7 @@ export const GET = withObservability(async (req: Request) => {
       takenBy: live.filter(d => d.packageId === p.id).map(d => ({
         id: d.id, name: d.businessName,
         // dot-join-ok: a quiet caption of two items, the band and the places (drawing tab 2 marker 4, "Invoiced · 3 places").
-        caption: [DEAL_WORDS.list.band[d.state], dealPlacesSaid(d)].join(' · '),
+        caption: [DEAL_WORDS.list.band[d.state], placesLabel(d)].join(' · '),
       })),
     })),
     sponsors,

@@ -10,6 +10,10 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 - 2026-08-03 [A1 — Retiring the roster switch](https://claude.ai/artifact/4tWPYWssZZavtuZxDSst3T) — kept 2026-12-02 (owner): the decisions log entry says "ruled from mockups… as recommended", so it leans on the picture.
 - 2026-08-16 [Coach Money Build Order](https://claude.ai/artifact/5csLw3kjY9GAGHyGLYoRuM) — kept 2026-12-04 (owner): the Claude memory note `project_coach_club_money_screens.md` says only "Build order + all 15 rulings: [link]"; the 15 rulings are written nowhere else. Restating them in that note would free it.
+- 2026-08-17 [Tryout Setup Checklist](https://claude.ai/artifact/GEPNgELr6qmakGerbVDgfz) — kept 2026-12-04 (owner): the Claude memory note `project_coach_tryout_setup_checklist.md` calls the drawing "the spec" (§1–§5) rather than writing its decisions out.
+- 2026-08-17 [The Month Cell's Dead Link](https://claude.ai/artifact/HqZMqJwznXWuithYC3DK4d) — kept 2026-12-04 (owner): the approved drawing of the still-open `COACH_MONEY_ONE_ARITHMETIC_PLAN.md` (§ Mockup).
+- 2026-08-17 [Three Feeds, One Number](https://claude.ai/artifact/QM9pgfBQyw2dNVwpfHax1D) — kept 2026-12-04 (owner): the evidence the open One-arithmetic plan, its build prompt and PM brief cite.
+- 2026-08-17 [The Families Book, Phase Two](https://claude.ai/artifact/VdAN36uYh8mg4hyCYRNJm6) — kept 2026-12-04 (owner): the "binding spec" of the open `CLUB_FAMILIES_BOOK_PLAN.md` and its P3 prompt.
 
 ## Queue
 
@@ -18,11 +22,6 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-08-17 [The Families Book](https://claude.ai/artifact/WhjhF5vbigHp5y5AJVJA8A)
 - 2026-08-17 [Two Doors Left Open](https://claude.ai/artifact/CkmB2BQZyVzqcqEh5UhUqk)
 - 2026-08-17 [Standing With The Club](https://claude.ai/artifact/9NezErNcCsEeA8ZgUyQkps)
-- 2026-08-17 [Tryout Setup Checklist](https://claude.ai/artifact/GEPNgELr6qmakGerbVDgfz)
-- 2026-08-17 [The Month Cell's Dead Link](https://claude.ai/artifact/HqZMqJwznXWuithYC3DK4d)
-- 2026-08-17 [Three Feeds, One Number](https://claude.ai/artifact/QM9pgfBQyw2dNVwpfHax1D)
-- 2026-08-17 [The Families Book, Phase Two](https://claude.ai/artifact/VdAN36uYh8mg4hyCYRNJm6)
-- 2026-08-17 [Families Book Phase One](https://claude.ai/artifact/RpkpLHB81KYQy96DpdUxDk)
 - 2026-08-17 [The Closed Money Book](https://claude.ai/artifact/8VyWT7tH7Xt367y6BjpEZd)
 - 2026-08-17 [Scorecard Weights That Read](https://claude.ai/artifact/MGxKymjkwr2wvGrQJrrpm2)
 - 2026-08-18 [Families Book Readiness](https://claude.ai/artifact/Gvicmmz3CnSo1WDGWk3s5c)

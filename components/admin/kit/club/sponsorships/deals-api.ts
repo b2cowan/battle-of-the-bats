@@ -5,7 +5,8 @@
  * refusal is always the server's sentence.
  */
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
-import { holdersOf, type ClubDeal, type DealBand, type DealState, type EmailBar, type OfferReason } from '@/lib/club-sponsorship-deals';
+import { holdersOf, type ClubDeal, type DealBand, type DealHold, type EmailBar, type OfferReason } from '@/lib/club-sponsorship-deals';
+export type { DealHold };
 import type { PackageTaken, PlaceTargets, SponsorPlaceKind, SponsorshipPackage } from '@/lib/club-sponsorships';
 import type { FiscalYearOption } from '@/lib/club-fiscal-year';
 import type { GstHstRate } from '@/lib/gst-hst-rates';
@@ -16,7 +17,6 @@ import { sponsorshipsApi, useRead, withYear } from './api';
 export type { OfferPrefill };
 export type ListedDeal = ClubDeal & { band: DealBand };
 export type Figure = { amount: number; count: number };
-export type DealHold = { id: string; state: DealState; placeKind: SponsorPlaceKind; targetId: string | null; businessName: string };
 export type OfferSponsor = {
   id: string; name: string; contactName: string | null; email: string | null; province: string | null; bar: EmailBar; caption: string | null;
 };
@@ -81,6 +81,8 @@ export interface DealRead {
   hasContact: boolean;
   rate: GstHstRate | null;
   targets: PlaceTargets;
+  /** The deal's places deleted since, as "kind:<id>" (`targetKey`): the answer the business's link pauses on. */
+  gone: string[];
   holds: DealHold[];
   /** Offer again on this old deal (12A), or null when it isn't offered: not paid, this year's, held this year, or can't be emailed. */
   offerAgain: OfferPrefill | null;
@@ -115,9 +117,3 @@ export function takenWords(holds: readonly DealHold[], kind: SponsorPlaceKind, t
 // dot-join-ok: a quiet caption beneath a name, two items at most
 export const placeSubLine = (fact: string, held: string): string => [fact, held].filter(Boolean).join(' · ');
 
-/** "U9 division", "U11 Lions", "Spring Classic 2027", "Your home page" — how a deal's place reads in the list and on its page. */
-export function placeLabel(d: Pick<ClubDeal, 'placeKind' | 'targetName'>): string {
-  if (d.placeKind === 'club') return DEAL_WORDS.list.theClub;
-  if (!d.targetName) return d.placeKind === 'division' ? 'A division' : d.placeKind === 'team' ? 'A team' : d.placeKind === 'event' ? 'An event' : 'A tournament';
-  return d.placeKind === 'division' ? `${d.targetName} division` : d.targetName;
-}

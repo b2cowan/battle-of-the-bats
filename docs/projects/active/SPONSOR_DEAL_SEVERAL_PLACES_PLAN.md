@@ -3,7 +3,7 @@
 **Project:** Board Ready (board line `board-ready`), a follow-up to Stage 6 Sponsorships.
 **PM brief:** [SPONSOR_DEAL_SEVERAL_PLACES_PM_BRIEF.md](SPONSOR_DEAL_SEVERAL_PLACES_PM_BRIEF.md)
 **Drawing:** `SPONSOR_DEAL_SEVERAL_PLACES_DRAWINGS.html` (published as an Artifact; asks P1–P6 on its last tab)
-**State:** planned and drawn 2026-12-04; Session A committed 2026-12-04; Session B committed 2026-12-04 (see Progress). Session C to build.
+**State:** planned and drawn 2026-12-04; Session A committed 2026-12-04; Session B committed 2026-12-04; Session C built and through its gates 2026-12-04 (see Progress); owner walk §626.
 
 ## 0. Why
 
@@ -182,3 +182,26 @@ case next to its one-place case; a one-place deal must read exactly as today.
   it — a defect found on the way, fixed by `findPlaces`' "held" rule). Tests: the Session B section of
   `sponsor-deal-several-places.test.ts` and several-place cases in `-deals` (parser, findPlaces, the link check), `-full`
   (one slot, Taken per place), `-offer-again` (rows, matching, the press), `club-sponsor-event-place` (P3 A).
+- 2026-12-04 — **Session C built 2026-12-04 (what it prints, the paused link, the close).** No migration. **Owner calls in this
+  session:** (1) a ONE-place open offer whose place is deleted pauses too (the old "This offer was withdrawn" page was false;
+  Change this deal can now re-pick its place); (2) the deal page's paused callout ranks below a refund to finish, withdrawn, an
+  unrecorded card payment and a lapsed offer, and ABOVE everything else, its one lime "Change this deal" outranking Copy the
+  link and Send the invoice. Code: `dealHeadPlace` (the heading's place: a one-place non-club deal's, else none), `logoBullets`
+  / `dealBullets` (a logo bullet per place) feed the link, the offer email (one place keeps `logoRead`), the invoice / receipt /
+  credit note (`placeName` = `dealHeadPlace`, so several read "Sponsorship: Gold · {period}") and both Stripe line names;
+  `placeLabel` / `placesLabel` (P6, one home in the rules file; Taken by, Deals cell and phone caption, the deal bar);
+  `endsDealWords` (refund window); `logoWhereAll` (logo hint). The link's closed view gained `paused` (only an offer the club
+  can change: never a lapsed one); the deal GET returns `gone` from the link's own `targetsFound` check, so the deal page's
+  callout, its Shows on lines ("Deleted. Take it off this deal, or pick another …" / "Deleted. Pick another …") and Change this
+  deal never disagree with the link; while paused, Email the offer and Send the link again are hidden. Found on the way: the
+  deal page's old "removed" line tested a column a delete never empties, so it could never show (replaced). Gates:
+  `/accounting` (no change needed; owner question: freeze an issued invoice's words, since a places change rebuilds the PDF —
+  pre-existing for one place; `CLUB_SPONSOR_INVOICE_REVIEW.md` addendum 2026-12-04), `/docs` (Sponsorships help: "Shows on",
+  one price, one slot, a new "A deal on several places" page), `/simplify` (four lenses; the shared label, one "Deleted"
+  sentence, server-side `gone`, two reads in parallel), `/review` high-risk (four lenses; four fixed: a no-op place change
+  said "saved", a lapsed offer could pause, "take them off" when every place had gone, emailing a paused link), `/design`
+  (see below). `/legal` not needed: nothing new collected or promised. Not run: `check:layout` (the UAT fixture is
+  mid-onboarding and the probe sign-in has lapsed; its repair signs every session out, so it waits for the owner's word).
+  **Open for the owner** (on the walk's calls card): the issued-invoice freeze; a staff-only event on a deal is not "deleted"
+  (the link stays open) yet Change this deal refuses to save with it; Session B's five calls. Out of scope, recorded: the Deals
+  phone caption still joins four items.

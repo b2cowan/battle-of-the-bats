@@ -65,7 +65,7 @@ export function FieldRow({ children, remove, under }: {
 }) {
   return (
     <div className={css.row}>
-      <div>{children}</div>
+      <div className={css.cell}>{children}</div>
       {remove ? <RowRemove label={remove.label} onClick={remove.onClick} disabled={remove.disabled} /> : <span className={css.noRemove} aria-hidden />}
       {under && <div className={css.under}>{under}</div>}
     </div>

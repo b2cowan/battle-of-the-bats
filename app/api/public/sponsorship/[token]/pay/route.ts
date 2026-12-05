@@ -11,6 +11,7 @@ import { invoiceStanding } from '@/lib/club-sponsor-invoice';
 import { readDealBusiness, readDealPayments } from '@/lib/club-sponsorship-deals-server';
 import { openSponsorCheckout, sponsorCardFacts, sponsorFeeFor } from '@/lib/sponsor-card-server';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
+import { dealHeadPlace } from '@/lib/club-sponsorship-deals';
 import { refundWordsChanged } from '@/lib/refund-words-server';
 
 export const runtime = 'nodejs';
@@ -54,7 +55,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   const business = await readDealBusiness(org.id, deal.id);
   const opened = await openSponsorCheckout({
     origin: resolveTrustedAppOrigin(req), orgId: org.id, orgSlug: org.slug, token, dealId: deal.id, facts, fee, plan: null,
-    taxKind: deal.invoice.taxKind, lineName: `Invoice ${deal.invoice.number} · ${DEAL_WORDS.email.title(deal.packageName, deal.placeKind === 'club' ? null : deal.targetName)}`,
+    taxKind: deal.invoice.taxKind, lineName: `Invoice ${deal.invoice.number} · ${DEAL_WORDS.email.title(deal.packageName, dealHeadPlace(deal))}`,
     email: business?.email ?? null,
   });
   if (!opened.ok) return NextResponse.json({ error: opened.error, ...(opened.code === 'paid' ? { changed: true } : {}) }, { status: opened.status });

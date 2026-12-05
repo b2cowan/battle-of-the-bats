@@ -8,10 +8,12 @@ import 'server-only';
  * never another deal, another business, or anything about the club's other sponsors.
  *
  *   · a link we did not sign, or for another club's address → notFound (no club, no deal named);
- *   · a replaced link, a withdrawn offer, or an open offer with any place whose division, team, tournament or event has been
- *     removed (`placesExist`, the club's own only) → closed, which says
- *     only "This offer was withdrawn. Contact {club}." with the club's contact (round 1 tab 4) — no business details;
+ *   · a replaced link, or a withdrawn offer → closed, which says only "This offer was withdrawn. Contact {club}." with the
+ *     club's contact (round 1 tab 4) — no business details;
  *   · an earlier year's open offer whose place has gone back → closed, "This offer has ended." (owner 2026-11-25);
+ *   · an open offer with any place whose division, team, tournament or event has been deleted (`placesExist`, the club's
+ *     own only) → closed and PAUSED (P4 A; owner 2026-12-04, a one-place deal too): "{club} is changing this offer. Open
+ *     this link again later, or contact {club}." It opens again by itself once the club changes the deal;
  *   · offered / form received → the form; invoiced / paid → the thank-you view: the invoice, how to pay, its PDF, and once
  *     money arrives the payments received — paid in full, the receipt (Part 3a; the paid invoice IS the receipt, ask 10).
  */
@@ -24,7 +26,7 @@ import { CLUB_FORM_BUCKET, signupFormView, sponsorshipFormId } from './club-form
 import { dealLinkFormState, type DealLinkAnswer } from './club-form-deal';
 import { readPackage, readSettings, targetsFound } from './club-sponsorships-server';
 import { markDealOpened, newerLinkEmailed, readDeal } from './club-sponsorship-deals-server';
-import { dealBullets, linkTakesForm, linkTakesLogo, type DealInvoice, type DealPlace } from './club-sponsorship-deals';
+import { dealBullets, dealHeadPlace, linkTakesForm, linkTakesLogo, type DealInvoice, type DealPlace } from './club-sponsorship-deals';
 import { clubCanEmailInvoice, invoiceStanding, owingAgain, refundCounts, refundNoteCancelled, refundedAway, type OwingAgain } from './club-sponsor-invoice';
 import { sponsorCardFacts, unrecordedCardPayment } from './sponsor-card-server';
 import { cardLabel } from './online-payment-words';
@@ -32,7 +34,7 @@ import { tournamentToday } from './timezone';
 import { payLinkSecret, readSponsorDealToken } from './sponsor-deal-link';
 import { offerLapsedNow } from './club-sponsorship-offer-lapsed';
 import type { SignupFormView } from './club-form-signup';
-import { targetKey, type SponsorPlaceKind } from './club-sponsorships';
+import { targetKey } from './club-sponsorships';
 import type { Organization } from './types';
 
 // ── The one door ───────────────────────────────────────────────────────────────────────────────────
@@ -76,7 +78,7 @@ export interface SponsorClubFace {
 
 export interface SponsorDealFace {
   packageName: string;
-  placeKind: SponsorPlaceKind;
+  /** The heading's place after the package: a one-place deal's (`dealHeadPlace`); several places name none (P5 A). */
   placeName: string | null;
   /** "Offered to {name}". */
   offeredTo: string;
@@ -97,7 +99,8 @@ export interface SponsorBusinessPrefill {
 export type SponsorPageView =
   | { state: 'notFound' }
   /** `newerEmail`: a replaced link whose newer one was emailed. */
-  | { state: 'closed'; club: SponsorClubFace; replaced?: true; newerEmail?: boolean; ended?: true }
+  /** `paused`: an open offer holds a deleted place until the club changes the deal (P4 A). */
+  | { state: 'closed'; club: SponsorClubFace; replaced?: true; newerEmail?: boolean; ended?: true; paused?: true }
   | {
     state: 'form' | 'done';
     token: string;
@@ -178,9 +181,16 @@ export async function buildSponsorPageView(orgSlug: string, token: string, opts:
   // A deal refunded away (Part 3b) still shows its invoice and refund to the business that paid it, with no way to pay.
   if (!deal || (deal.state === 'withdrawn' && !refundedAway(deal))) return { state: 'closed', club };
   const open = linkTakesForm(deal);
-  if (open && !(await placesExist(org.id, deal.places))) return { state: 'closed', club };
+  // Asked beside the lapsed check (its verdict still comes after it); a failure is still thrown at the await below, and the
+  // catch only keeps an early "ended" return from leaving it unhandled.
+  const placesOk = open ? placesExist(org.id, deal.places) : Promise.resolve(true);
+  placesOk.catch(() => undefined);
   // Money already taken by card and not yet recorded keeps the page open: it says the payment was received, whatever the year.
-  if (await offerLapsedNow(org.id, deal) && !(await unrecordedCardPayment(org.id, deal.id).catch(() => null))) return { state: 'closed', club, ended: true };
+  const lapsed = await offerLapsedNow(org.id, deal);
+  if (lapsed && !(await unrecordedCardPayment(org.id, deal.id).catch(() => null))) return { state: 'closed', club, ended: true };
+  // Only an offer the club can change pauses: an earlier year's can't be (Change this deal refuses it), so it has ended, or —
+  // kept open for a card payment not yet recorded — it says that payment was received (/review 2026-12-04).
+  if (!lapsed && !(await placesOk)) return { state: 'closed', club, paused: true };
 
   const [pkg, formId, biz] = await Promise.all([
     readPackage(org.id, deal.packageId),
@@ -213,7 +223,7 @@ export async function buildSponsorPageView(orgSlug: string, token: string, opts:
   ]);
   if (open && opts.markOpened && !deal.openedAt) await markDealOpened(deal.id).catch(() => undefined);
 
-  const placeName = deal.placeKind === 'club' ? null : deal.targetName;
+  const placeName = dealHeadPlace(deal);
   const bullets = dealBullets(deal);
   const standing = deal.invoice ? invoiceStanding(deal.invoice.total, deal.payments) : null;
   const ended = deal.state === 'withdrawn';
@@ -228,7 +238,7 @@ export async function buildSponsorPageView(orgSlug: string, token: string, opts:
     today: tournamentToday(),
     club,
     deal: {
-      packageName: deal.packageName, placeKind: deal.placeKind, placeName, offeredTo: business.name || deal.businessName,
+      packageName: deal.packageName, placeName, offeredTo: business.name || deal.businessName,
       amount: deal.amount, taxed: settings.registered && deal.chargeTax, endsOn: deal.endsOn, bullets,
       hasDocument: !!pkg?.documentPath, documentSize: pkg?.document?.size ?? null,
     },

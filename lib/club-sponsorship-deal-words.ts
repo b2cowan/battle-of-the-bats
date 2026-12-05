@@ -9,7 +9,7 @@ import { money } from './online-payment-words';
 import { formatStoredDate } from './timezone';
 import { joinWithAnd, possessive } from './utils';
 import type { DealBand, EmailBar, OfferReason } from './club-sponsorship-deals';
-import type { SponsorPlaceKind } from './club-sponsorships';
+import { kindsOf, type SponsorPlaceKind } from './club-sponsorships';
 
 const day = (d: string) => formatStoredDate(d, { withYear: false });
 const dayYear = (d: string) => formatStoredDate(d, { withYear: true });
@@ -66,6 +66,10 @@ export const DEAL_WORDS = {
     empty: 'No deals for this year yet. Offer one to a business you’ve dealt with.', // /marketing 2026-11-22
     noMatch: 'No deal matches that search.', // DRAFT
     theClub: 'Your home page', // where a club-wide deal shows (was "The club", which a reader had to decode)
+    /** The same, inside a sentence ("The logo comes down from your home page and U11 division"). */
+    theClubInLine: 'your home page',
+    /** A place whose name was never kept (shipped words, moved here from the Deals tab's reads). */
+    placeUnnamed: { division: 'A division', team: 'A team', tournament: 'A tournament', event: 'An event' } satisfies Record<Exclude<SponsorPlaceKind, 'club'>, string>,
     phoneBarSub: (year: string) => `Deals · ${year}`,
   },
 
@@ -261,9 +265,20 @@ export const DEAL_WORDS = {
       tournament: (until: string | null) => `The tournament’s page${until ? `, until ${dayYear(until)}` : ''}`, // §7a ruling 9
       event: (until: string | null) => `The event’s page${until ? `, until ${dayYear(until)}` : ''}`, // DRAFT (Stage 5D)
     } satisfies Record<SponsorPlaceKind, (until: string | null) => string>,
-    targetGone: 'The division or team it was for has been removed', // DRAFT
-    // A deal of several places, one deleted (drawing tab 6, P4 A): under its field in Change this deal. DRAFT.
-    placeGone: (kind: Exclude<SponsorPlaceKind, 'club'>) => `Deleted. Take it off this deal, or pick another ${PLACE_NOUN[kind]}.`,
+    // A deal of several places, one deleted (drawing tab 6, P4 A): under its field in Change this deal and on the deal page
+    // (replaces "The division or team it was for has been removed", which tested a column a delete never empties). DRAFT.
+    // `canTakeOff` false on a ONE-place deal, which can't take its only place off (owner 2026-12-04: it pauses too): "Deleted.
+    // Pick another tournament." DRAFT.
+    placeGone: (kind: Exclude<SponsorPlaceKind, 'club'>, canTakeOff = true) =>
+      `Deleted. ${canTakeOff ? 'Take it off this deal, or pick' : 'Pick'} another ${PLACE_NOUN[kind]}.`,
+    /** P4 A (drawing tab 6, owner 2026-12-04): the deal page's callout while an open offer holds a deleted place. DRAFT. */
+    pausedTitle: (gone: string, many: boolean) => `${gone} ${many ? 'were' : 'was'} deleted.`,
+    pausedText: (business: string, until: string) => `${possessive(business)} link is paused until you ${until}.`,
+    /** What lifts the pause: a one-place deal picks another; several take the gone ones off; every place gone changes them. */
+    pausedUntil: {
+      pick: (kind: Exclude<SponsorPlaceKind, 'club'>) => `pick another ${PLACE_NOUN[kind]}`,
+      takeIt: 'take it off this deal', takeThem: 'take them off this deal', change: 'change its places',
+    },
     amount: 'Amount',
     chargeTax: 'Charge HST',
     taxYes: (kind: string, rate: number) => `Yes, ${rate}%${kind === 'GST' ? ' GST' : ''}`,
@@ -281,6 +296,10 @@ export const DEAL_WORDS = {
     logoHintUp: (where: string) => `Goes up on ${where} by itself when the deal is paid. Tick it to put it up now.`,
     logoWhere: {
       club: 'your home page', division: 'the division’s pages', team: 'your About page', tournament: 'the tournament’s page', event: 'the event’s page',
+    } satisfies Record<SponsorPlaceKind, string>,
+    /** Two or more of one kind on a deal ("the divisions’ pages"). DRAFT. */
+    logoWhereMany: {
+      club: 'your home page', division: 'the divisions’ pages', team: 'your About page', tournament: 'the tournaments’ pages', event: 'the events’ pages',
     } satisfies Record<SponsorPlaceKind, string>,
     tickedBy: (name: string) => `Ticked by ${name}`,
     checklistClosed: 'The checklist opens once the deal is invoiced.', // DRAFT
@@ -585,6 +604,8 @@ export const DEAL_WORDS = {
     // When the newer link was not emailed (B-2, owner 2026-11-25): there is no newer email to look for.
     replacedNoEmail: (club: string) => `This link has been replaced. Contact ${club}.`, // DRAFT
     ended: (club: string) => `This offer has ended. Contact ${club}.`, // DRAFT
+    // P4 A (drawing tab 6): an open offer holding a deleted place pauses until the club changes the deal. DRAFT.
+    paused: (club: string) => `${club} is changing this offer. Open this link again later, or contact ${club}.`,
     goneTitle: 'Sponsorship', // DRAFT
     notFound: 'This link doesn’t work. Ask the club for a new one.', // DRAFT (a forged or mangled token)
     // The Stage 4 global error box's words are the family form's (FAMILY_FORM_WORDS); these are the fixed fields'.
@@ -696,6 +717,8 @@ export const DEAL_WORDS = {
     choiceAll: 'All of it',
     endsDeal: (place: string) => `This ends the deal. The logo comes down from ${place} and the place is free for another sponsor.`,
     endsDealClub: 'This ends the deal. The logo comes down from your website and the place is free for another sponsor.',
+    /** A deal of several places (P6 A: "your home page and U11 division", "3 places"). DRAFT. */
+    endsDealSeveral: (places: string) => `This ends the deal. The logo comes down from ${places} and the places are free for other sponsors.`,
     partRest: (rest: number, tax: number, of: number, kind: string) =>
       tax > 0 ? `${money(rest)} stays paid. ${money(tax)} of the ${money(of)} is ${kind}.` : `${money(rest)} stays paid.`,
     reason: 'Reason',
@@ -863,3 +886,10 @@ export function barSentence(bar: EmailBar, club: string): string | null {
   if (bar.kind === 'do_not_offer') return DEAL_WORDS.offer.barDoNotOffer(bar.on);
   return DEAL_WORDS.offer.barFamily(club);
 }
+
+/**
+ * Where a deal's logo goes up, each kind once in the deal's order (drawing tab 4: "your home page, the division’s pages and
+ * the tournament’s page"); two of a kind say it in the plural. One place reads exactly as `deal.logoWhere` always has.
+ */
+export const logoWhereAll = (kinds: readonly SponsorPlaceKind[]): string =>
+  joinWithAnd(kindsOf(kinds).map(({ kind, many }) => (many ? DEAL_WORDS.deal.logoWhereMany : DEAL_WORDS.deal.logoWhere)[kind]));

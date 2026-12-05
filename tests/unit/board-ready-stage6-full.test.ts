@@ -87,7 +87,8 @@ describe('an offer whose place has gone back takes no answers (owner 2026-11-25)
     const dealRoute = read('app/api/admin/sponsorships/deals/[dealId]/route.ts');
     assert.match(dealRoute, /link: deal\.state === 'withdrawn' \|\| lapsed \? null :/);
     assert.match(dealRoute.slice(dealRoute.indexOf('export const PATCH')), /offerLapsedNow\(org\.id, deal\)/, 'editing can’t revive it');
-    assert.match(read('lib/sponsor-deal-view.ts'), /offerLapsedNow\(org\.id, deal\) && !\(await unrecordedCardPayment/, 'a card payment taken still shows');
+    // Session C of several places named the lapsed answer so the pause can ask it too (a lapsed offer never pauses).
+    assert.match(read('lib/sponsor-deal-view.ts'), /const lapsed = await offerLapsedNow\(org\.id, deal\);\s*if \(lapsed && !\(await unrecordedCardPayment/, 'a card payment taken still shows');
   });
 });
 

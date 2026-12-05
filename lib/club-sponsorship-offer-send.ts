@@ -12,7 +12,7 @@ import { sendOfferEmail } from './sponsor-offer-email';
 import { payLinkSecret } from './sponsor-deal-link';
 import { createDeal, deleteUnsentDeal, readDeal, readOfferBars, readStandingPaidOn, sponsorHasPayment, type DealOfferRead, type NewDeal } from './club-sponsorship-deals-server';
 import { dealLinkUrl, offerContactOf, recordOfferSafely } from './club-sponsorship-deal-actions';
-import { checklistOf, emailBarFor, linkTakesForm, reasonHolds, type ClubDeal, type OfferReason } from './club-sponsorship-deals';
+import { checklistOf, dealHeadPlace, emailBarFor, linkTakesForm, logoBullets, reasonHolds, type ClubDeal, type OfferReason } from './club-sponsorship-deals';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS } from './club-sponsorships-words';
 import type { SponsorshipSettings } from './club-sponsorships';
@@ -102,10 +102,14 @@ export async function sendOffer(input: {
   const url = dealLinkUrl(input.orgSlug, deal.id, deal.linkVersion);
   if (!url) throw new Error('no link secret');
   const rate = settings.registered && deal.chargeTax ? gstHstRateOn(input.province, input.today) : null;
-  const items = checklistOf(deal).map(l => (l.logo ? SPONSORSHIPS_WORDS.pkg.logoRead[deal.placeKind] : l.text ?? '')).filter(Boolean);
+  // The logo line: one place reads as it always has (the package's `logoRead`, deliberately not the link's bullet — a one-place
+  // email must not change); several are one item per place, the link's own bullets (drawing tab 5: "the offer email's list
+  // changes the same way").
+  const logo = deal.places.length === 1 ? [SPONSORSHIPS_WORDS.pkg.logoRead[deal.places[0].kind]] : logoBullets(deal);
+  const items = checklistOf(deal).flatMap(l => (l.logo ? logo : [l.text ?? ''])).filter(Boolean);
   const delivery = await sendOfferEmail({
     orgId: input.orgId, to: input.to, mailingAddress: settings.mailingAddress ?? '', note: input.note,
-    packageName: deal.packageName, placeName: deal.placeKind === 'club' ? null : deal.targetName, amount: deal.amount,
+    packageName: deal.packageName, placeName: dealHeadPlace(deal), amount: deal.amount,
     taxKind: rate?.kind ?? (settings.registered && deal.chargeTax ? 'GST/HST' : null), endsOn: deal.endsOn, items, url, reason: input.reason,
     contactName: settings.contactEmail ? settings.contactName : null, contactEmail: input.contactEmail,
   });

@@ -10,10 +10,9 @@ import { canonicalAppOrigin } from './app-origin';
 import { clubPublicContact } from './club-email-context';
 import { recordOfferEmail } from './club-sponsorship-deals-server';
 import { payLinkSecret, sponsorDealUrl } from './sponsor-deal-link';
-import type { ClubDeal } from './club-sponsorship-deals';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import type { AuthContextWithRole } from './api-auth';
-import { placesSaid, type SponsorshipSettings } from './club-sponsorships';
+import type { SponsorshipSettings } from './club-sponsorships';
 
 const O = DEAL_WORDS.offer;
 
@@ -57,17 +56,3 @@ export const appOrigin = canonicalAppOrigin;
 export const dealLinkUrl = (orgSlug: string, dealId: string, version: number): string | null =>
   sponsorDealUrl(appOrigin(), { orgSlug, dealId, version }, payLinkSecret());
 
-/** "U9 division", "U11 Lions", "Spring Classic 2027", or null for the club — how the deal's place reads on the club side. */
-export function dealPlaceLabel(d: Pick<ClubDeal, 'placeKind' | 'targetName'>): string | null {
-  if (d.placeKind === 'club') return null;
-  if (!d.targetName) return null;
-  return d.placeKind === 'division' ? `${d.targetName} division` : d.targetName;
-}
-
-/**
- * A deal's places on ONE line (P6 A): one or two by name ("Your home page and U11 division"), three or more counted
- * ("3 places") — the Sponsors tab's rule (`placesSaid`). A one-place deal reads exactly as `dealPlaceLabel` always has.
- */
-export function dealPlacesSaid(d: Pick<ClubDeal, 'places'>): string {
-  return placesSaid(d.places.map(p => dealPlaceLabel({ placeKind: p.kind, targetName: p.targetName }) ?? DEAL_WORDS.list.theClub));
-}

@@ -25,6 +25,7 @@ import { DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS as W, sponsorshipMoney as money } from '@/lib/club-sponsorships-words';
 import { AGAIN_MAX_ROWS, placesForPress, type AgainGroup, type AgainRow } from '@/lib/club-sponsorship-offer-again';
 import { placesSaid } from '@/lib/club-sponsorships';
+import { placeLabel } from '@/lib/club-sponsorship-deals';
 import { send, sponsorshipsApi } from './api';
 import { placeSubLine, takenWords, useAgain, type AgainRead } from './deals-api';
 import css from './Sponsorships.module.css';
@@ -42,7 +43,7 @@ function matchedPlaces(r: AgainRow): string | null {
   const ok = r.places.flatMap(p => (p.place.status === 'ok' ? [{ kind: p.kind, place: p.place }] : []));
   if (!ok.length) return null;
   if (r.places.length === 1) return ok[0].kind === 'club' ? D.list.theClub : ok[0].place.label;
-  return placesSaid(ok.map(({ kind, place }) => (kind === 'club' ? D.list.theClub : kind === 'division' ? `${place.targetName} division` : place.targetName ?? '')));
+  return placesSaid(ok.map(({ kind, place }) => placeLabel({ kind, targetName: place.targetName })));
 }
 
 export default function OfferAgainWindow({ slug, onDone, onClose }: {

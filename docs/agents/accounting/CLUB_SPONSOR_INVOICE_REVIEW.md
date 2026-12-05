@@ -122,6 +122,24 @@ The invoice is never revised, so its tax (line 103, by invoice date) is unchange
 
 **A professional could look at:** the line 107 timing if the fee is dropped after the period was filed; for `/legal`, asking a cheque payer for a card processing fee (card network surcharge rules, notice). No gate.
 
+## Addendum 2026-12-04: a deal on several places (answered from this file and `CREDIT_NOTES_ON_REFUNDS.md`, not re-researched)
+**Change:** one price covers every place (owner ruling 1), so the amount, the tax and the ledger's money lines do not move. Only
+the words do: a several-place invoice reads "Sponsorship: {package} · {period}" with one logo bullet per place, then the items; a
+one-place deal keeps "{package}, {place}". Credit note "Refund of the sponsorship: {package}"; ledger "{business} · {package},
+3 places".
+- **The invoice line meets the $500+ tier.** "A description sufficient to identify the supply" is met by the line plus its
+  bullets, which name every place. No finding.
+- **(b) Credit note: no change.** SOR/91-44 s.3 asks for no description of the supply at all; the note's invoice number and date
+  tie it to the invoice that lists every place. "Refund of the sponsorship: Gold" is enough, and matches the invoice line.
+- **(a) Places changed after the invoice was issued: not a tax problem, a records one, and it existed before this change.** A
+  change of places moves no consideration, so it is not a reduction (s.232) and needs no credit note. But the PDF is rebuilt from
+  the deal on every download, so a reprint of invoice N can list different places from the copy the sponsor received, with
+  nothing on the page to say so. That was already true of a one-place deal (Change this deal could swap its one place after
+  invoicing); several places make it likelier. **Recommendation (owner question, not a hand-off blocker):** freeze what an issued
+  invoice says: keep its line and bullets as issued, beside recommendation 2 (keep the original figures) and 3 (keep the
+  GST/HST number). The revised-invoice path is the second-best answer: it marks "Revised {date}" and resends, but a places change
+  is not a revision of the bill, and sending one for a moved logo is noise. Ledger description words: internal, fine.
+
 ## Sources
 - Stripe, [Create direct charges](https://docs.stripe.com/connect/direct-charges.md?platform=web&ui=stripe-hosted) (application fees not automatically refunded; refunds debit the connected account), [Disputes on Connect platforms](https://docs.stripe.com/connect/disputes) (no automatic application-fee refund on a dispute), [Refund and cancel payments](https://docs.stripe.com/refunds) (processing fees not returned; pending up to 45 days; failures; `charge_for_pending_refund_disputed`), [How disputes work](https://docs.stripe.com/disputes/how-disputes-work) (no refund while a dispute is open) — read 2026-11-25
 - RC4022 and Memo 12.2 as read in `GST_HST_RETURN_LINES.md` (2026-11-06); `GST_HST_ON_SUBSCRIPTIONS_CANADA.md` (tiers, verified 2026-11-05)

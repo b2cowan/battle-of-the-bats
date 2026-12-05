@@ -411,9 +411,11 @@ function QuestionError({ error }: { error: { text: string; field: boolean } | nu
  * with an amount; a reason either way, which the business reads in the refund email. Never a fee box: a sponsorship refund
  * never returns the fee. When all of it would give back the last of the deal's money, the window says the deal ends.
  */
-export function RefundWindow({ url, payment, refunds, endsDeal, number, taxKind, business, businessEmail, place, onClose, onStale, onDone }: {
+export function RefundWindow({ url, payment, refunds, endsDeal, number, taxKind, business, businessEmail, endsWords, onClose, onStale, onDone }: {
   url: string; payment: DealPayment; refunds: readonly DealRefund[]; endsDeal: boolean; number: string; taxKind: string | null; business: string;
-  businessEmail: string | null; place: string | null; onClose: () => void;
+  businessEmail: string | null;
+  /** "This ends the deal. The logo comes down from …": the deal page words it from the deal's places (`endsDealWords`). */
+  endsWords: string; onClose: () => void;
   /** Nothing is left to give back now (another window refunded it): the page re-reads and says so, rather than leaving a stale amount. */
   onStale: (text: string) => Promise<void>;
   onDone: (r: { state: 'succeeded' | 'pending' | 'failed'; amount: number; endsDeal: boolean; emailedTo: string | null; message?: string }) => Promise<void>;
@@ -480,7 +482,7 @@ export function RefundWindow({ url, payment, refunds, endsDeal, number, taxKind,
             <span className={ck.hint}>{C.allBack(left)}</span>
           </span>
         </label>
-        {choice === 'all' && endsDeal && <p className={css.choiceNote}>{place ? C.endsDeal(place) : C.endsDealClub}</p>}
+        {choice === 'all' && endsDeal && <p className={css.choiceNote}>{endsWords}</p>}
         <label className={css.choiceRow}>
           <input type="radio" name="deal-refund" checked={choice === 'part'} onChange={() => setChoice('part')} />
           <span>
@@ -493,7 +495,7 @@ export function RefundWindow({ url, payment, refunds, endsDeal, number, taxKind,
         <TextField id="deal-refund-amount" label={RW_ROOT.partAmount} required value={amount} onChange={setAmount} maxLength={12}
           hint={partOk ? C.partRest(Math.round((p.amount - already - typed!) * 100) / 100, tax, typed!, taxKind ?? 'GST/HST') : RW_ROOT.partLimit(money(left))} />
       )}
-      {partEnds && <p className={css.choiceNote}>{place ? C.endsDeal(place) : C.endsDealClub}</p>}
+      {partEnds && <p className={css.choiceNote}>{endsWords}</p>}
       {choice && (
         <TextField id="deal-refund-reason" label={C.reason} required value={reason} onChange={setReason} maxLength={300} hint={C.reasonHint(business)} />
       )}

@@ -1,0 +1,721 @@
+<title>Several Places Deal Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Board Ready · Sponsorship deals on several places · Sessions A to C</span>
+    <h1>A package and a deal can now show on several places</h1>
+    <p class="lead">One package, Gold, shows on the home page, a house-league division and a tournament, for one price and one slot of How many. You make it, offer it to a business (with the tournament already taken by another deal), change its places for that business, send it, read the business’s link, invoice and email, pay it by cheque, and watch the logo go up in three places. Then a place is deleted on an open one-place offer and the business’s link pauses until the club fixes it. One-place packages and deals, and a deal made before the change, are read to prove nothing moved.</p>
+    <p class="lead">Nine short walks, <span id="nsteps">50</span> steps, <b>in order</b>. Written Dec 4, 2026. It runs on this computer on one made-up club (UAT Rep Club). Seven questions for you sit at the bottom and are not steps.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>The club (owner)</dt><dd><code>uat-club-owner@uat-rep-club.local</code>, owner of UAT Rep Club, in your <b>normal window</b> at <code>http://localhost:3000/auth/login</code>. Password <code>UATPassword2026!</code>. Computer width (about 1280). Used in walks A, B, C, D (step 1), E (steps 3 and 4), F, G (steps 1 to 4, 6 to 8, 10 and 11) and H.</dd>
+      <dt>The business</dt><dd><b>Nobody.</b> A <b>private (incognito) window</b> that has never signed in, about 1280 wide. It reads the business’s own link: the page has no account. Used in walks A (step 4), D (step 2), E (steps 1 and 2) and G (steps 5, 9 and 12).</dd>
+      <dt>The public pages</dt><dd><b>Nobody.</b> The same private window, for walk E steps 5 to 7. <b>Never open the club’s admin in it</b>: that browser would then be left out of the counts.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private. Every address below is on <code>http://localhost:3000</code>, <b>this computer</b>, not the staging site.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start (not boxes)</h2>
+    <p class="note"><b>These are not boxes.</b> Everything below was read from the dev database on Dec 4, 2026. If one thing below is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b> (<code>npm run dev</code>), restarted after the last code change. Walk A step 1 is the stop check: if the Packages heading still reads <i>For</i>, restart it.</li>
+      <li><b>Already on UAT Rep Club:</b> the package <i>Tournament weekend partner</i> ($500.00, shows on <i>A tournament</i>); an open one-place offer on it to <i>Lakeview Insurance</i> for the tournament <i>UAT Rep Club Invitational 2026</i> (this is the taken tournament); the invoiced deal <i>Walk Pizza</i> on the package <i>Walk club partner</i> (made Nov 23, before this change); the business <i>Walk Event Cafe</i> (an example.com address on file) and the package <i>Walk Event Package</i> ($250.00, shows on <i>A club event</i>); the division <i>R2 Walk</i> in <i>2026 Fall House League</i>; the venue <i>Lions Park</i>; the event <i>Walk family picnic</i> (Dec 12, 2026).</li>
+      <li><b>The email box in walk C step 3.</b> You type an address for the new business. <b>Pick one now.</b> (1) A mailbox you can read (your own inbox with a <code>+gold</code> added works): a mail key is set on this computer, so the offer email and the invoice email go to it, and walk D step 3 can be ticked. (2) <code>walk-gold-dental@example.com</code>: nothing is delivered to an example.com address, so the emails are not checked; tick walk D step 3 and write <i>not checked</i> in its notes. The business’s <i>link</i> works either way.</li>
+      <li><b>What stays on this computer afterwards:</b> the package <i>Gold</i>, the business <i>Walk Gold Dental</i> and its paid $1,500.00 deal, the deleted event <i>Walk gold picnic</i> (it is gone), and a deal for <i>Walk Event Cafe</i> on <i>Walk family picnic</i>. They are dev data; nothing is removed for you. Opening the two links in walk A step 4 and walk G step 5 marks those deals as opened.</li>
+      <li><b>The date.</b> Written on Dec 4, 2026. After Dec 12, 2026 <i>Walk family picnic</i> is over and cannot be picked (walk G step 11): pick any other coming event. After Dec 23, 2026 the Walk Pizza callout also says <i>Overdue since Dec 23.</i></li>
+      <li><b>Card payment is not walked.</b> The business pays by cheque or e-transfer. If its page offers a card button too, ignore it.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="left-h">
+    <h2 id="left-h">Left out, and why (not steps)</h2>
+    <ul class="plain">
+      <li><b>Offer again, next year (the batch window and the one-deal “Offer again…”).</b> UAT Rep Club’s fiscal year starts in September, and every deal on dev is dated Nov 2026 or later, so none is “last year’s”: neither door shows. It needs deals dated in the earlier fiscal year. Owner calls 5 and 6 below are about it for that reason.</li>
+      <li><b>The paused callout for a deal on SEVERAL places</b> (“…until you take it off this deal” and “…until you change its places”, with a ✕ to fix it). Dev has no second several-place deal on an event; walking it would add about five boxes. Walk G reads the one-place wording only.</li>
+      <li><b>An invoiced or paid deal is not paused.</b> It would need a second event deleted under a paid deal. Walk G reads an open offer only.</li>
+      <li><b>The receipt PDF, credit notes and the refund window</b> (“This ends the deal. The logo comes down from …”), and <b>the card payment</b> (the Stripe line names). The paid invoice is the receipt and is drawn by the same function as the invoice read in walk E step 2; cheque only here.</li>
+      <li><b>A phone.</b> The Offer window’s full-screen sheet and its 44 px ✕ are not walked; everything is at computer width.</li>
+      <li><b>Tax.</b> The Charge HST switch stays off, so every amount is checked as typed. Changing a deal’s places never changes its amount or tax; walk H step 3 only looks at the window.</li>
+      <li><b>The email when you pick example.com</b> (walk D step 3).</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="calls2-h">
+    <h2 id="calls2-h">Questions for the owner (not steps)</h2>
+    <p class="lead">Tick one answer for each, or none and say it in the notes. These are not counted in the steps. Each has my recommendation.</p>
+
+    <div class="opts">
+      <p><b>1. After an invoice is issued, changing a deal’s places changes the PDF (from /accounting).</b> The invoice PDF is drawn from the deal each time it is downloaded, so if the club adds or takes off a place on an invoiced deal, the same invoice number now lists the new places, and nothing on the paper says it changed. The amount and tax cannot change without a revised invoice, but the bullets can.</p>
+      <label><input type="checkbox" data-call="q1" value="a"> Freeze an issued invoice’s words (a later change): the paper keeps the places it was issued with. Recommended.</label>
+      <label><input type="checkbox" data-call="q1" value="b"> Leave it: the PDF always follows the deal.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>2. A club event shown to Club staff only.</b> A deal can hold one. It is not “deleted”, so the business’s link stays open, but Change this deal refuses to save a deal that holds it (its pick list leaves staff-only events out). The club cannot edit that deal at all, and the business is offered a logo on a page nobody can open.</p>
+      <label><input type="checkbox" data-call="q2" value="a"> Treat a staff-only event like a deleted one: the link pauses and the callout names it. Recommended.</label>
+      <label><input type="checkbox" data-call="q2" value="b"> Leave it as it is.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>3. Session B’s call 1 of 5: Change this deal keeps its amount and tax switch.</b> The drawing’s window showed only places and Shows until. Walk H step 3 shows the window as built, with Amount and the tax switch still in it for an invoiced deal.</p>
+      <label><input type="checkbox" data-call="q3" value="a"> Keep it (recommended): taking a shipped control away was never ruled.</label>
+      <label><input type="checkbox" data-call="q3" value="b"> Overturn: Change this deal shows places and Shows until only.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>4. Session B’s call 2 of 5: a one-place CLUB deal’s Change this deal shows “Shows on · Your home page”.</b> It showed no place before; it does now so the “Add a place” door has something to sit under (walk H step 3).</p>
+      <label><input type="checkbox" data-call="q4" value="a"> Keep it (recommended).</label>
+      <label><input type="checkbox" data-call="q4" value="b"> Overturn: hide the home page line, and the door with it.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>5. Session B’s call 3 of 5: Offer again offers last year’s places</b>, except a one-place deal on a one-place package, which keeps today’s rule (the package’s current kind). Not walked: dev has no last-year deals (see Left out).</p>
+      <label><input type="checkbox" data-call="q5" value="a"> Keep it (recommended).</label>
+      <label><input type="checkbox" data-call="q5" value="b"> Overturn: say what you want in the notes.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>6. Session B’s call 4 of 5: “Your home page” is capitalised in the Offer again caption</b>, as the Deals list shows it, where the drawing wrote “your home page”. Not walked, for the same reason.</p>
+      <label><input type="checkbox" data-call="q6" value="a"> Keep it (recommended).</label>
+      <label><input type="checkbox" data-call="q6" value="b"> Overturn: lower-case in the caption.</label>
+    </div>
+
+    <div class="opts">
+      <p><b>7. Session B’s call 5 of 5: Change this deal no longer refuses a last-day change on a deal whose division’s season has finished.</b> The old one-place check demanded a live place even to keep it; that was a defect found on the way and fixed. Not walked here.</p>
+      <label><input type="checkbox" data-call="q7" value="a"> Keep it (recommended).</label>
+      <label><input type="checkbox" data-call="q7" value="b"> Overturn: say what you want in the notes.</label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Anything else (not a walk step)</h2>
+    <label for="notes-calls"><h3>Notes</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "sponsor-deal-several-places-walk-v1";
+  var PAGE = "Sponsorship deals on several places, Sessions A to C";
+  var OWN = "Owner · normal window · computer width";
+  var BIZ = "The business · private window · computer width";
+  var VIS = "Visitor · private window · computer width";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "One place, exactly as before",
+  "job": "Owner in your normal window; one step in a private window",
+  "forText": "Gold comes with several places, but a package and a deal on ONE place must read exactly as they always did. You look at the one-place package Tournament weekend partner and the one-place deal on it (to Lakeview Insurance) that were made before this change.",
+  "passes": "The Packages row, the package, the Deals row, the deal page, the business’s link and the Offer window all show one place the old way: a name (never “1 place”), no list of places, no per-place lines.",
+  "notIn": "Anything several-place (walks B to G). A phone.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, in your normal window at http://localhost:3000/auth/login. Step 4 is in a private window.",
+  "where": "http://localhost:3000/uat-rep-club/admin/sponsorships/packages",
+  "steps": [
+   {
+    "stop": true,
+    "who": OWN,
+    "d": "Sign in, then open <code>http://localhost:3000/uat-rep-club/admin/sponsorships/packages</code>. Find the row <b>Tournament weekend partner</b>.",
+    "s": "The table’s headings are <b>Package</b>, <b>Shows on</b>, <b>Price</b> and <b>Taken</b> (the second one used to read <i>For</i>: <b>stop if it still does, and restart the app</b>). The row reads <b>A tournament</b> under Shows on, <b>$500.00</b>, and <b>1 taken</b>, with the grey line <b>Logo on the tournament’s page</b> under its name."
+   },
+   {
+    "who": OWN,
+    "d": "Press the <b>Tournament weekend partner</b> row. Look at the window, then close it.",
+    "s": "The window <b>Tournament weekend partner</b> reads <b>Shows on</b> <b>A tournament</b> (one line), <b>How many</b> <b>No limit</b>, <b>Shows until</b> <b>No last day</b>, and under <b>What’s included</b> <b>Your logo on our website (the tournament’s page)</b>. Under <b>Taken by</b> one row: <b>Lakeview Insurance</b> with the grey line <b>Offered · UAT Rep Club Invitational 2026</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships</code> (the Deals tab), find the row <b>Lakeview Insurance</b> and press it.",
+    "s": "In the list the row reads <b>Tournament weekend partner</b>, <b>UAT Rep Club Invitational 2026</b> under Shows on (a name, not “1 place”) and <b>$500.00</b>. The deal page: the top bar names <b>Lakeview Insurance</b> with the line <b>Tournament weekend partner · UAT Rep Club Invitational 2026 · 2026</b> and the chip <b>Offered</b>; a callout <b>Waiting for Lakeview Insurance</b> <b>The link was made, not emailed. Copy it and give it to them in person.</b> with a lime <b>Copy the link</b>; in <b>The deal</b>, <b>Shows on</b> is one line, <b>UAT Rep Club Invitational 2026</b> with the grey <b>The tournament’s page</b> under it."
+   },
+   {
+    "who": BIZ,
+    "d": "Press <b>Copy the link</b>, open a <b>private window</b>, paste the address and press Enter. Do not press Send.",
+    "s": "The business’s page: the word <b>Sponsorship</b>, then the heading <b>Tournament weekend partner, UAT Rep Club Invitational 2026</b>, <b>Offered to Lakeview Insurance</b>, and a box <b>Your package</b> with <b>$500.00</b> and ONE bullet: <b>Your logo on UAT Rep Club Invitational 2026’s page on our website</b>. (Opening it marks the deal as opened.)"
+   },
+   {
+    "who": OWN,
+    "d": "Back in your normal window press <b>Deals</b> (top left), press <b>Offer a deal</b>, open <b>Package</b> and pick <b>Tournament weekend partner</b>. Then press <b>Cancel</b>.",
+    "s": "Before Cancel: <b>Package</b> and <b>Shows on</b> sit side by side in one row, <b>Shows on</b> is starred and says <b>Shows on</b> until you pick; under them one quiet <b>Add a place</b> and nothing else (no list of places, no “Changed for this business” line). Cancel closes the window and nothing was made."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Make Gold, a package on three places",
+  "job": "Owner · normal window · computer width",
+  "forText": "A package’s old “For” box is now “Shows on”: one field per place, with “Add a place”. You make Gold: the home page, a house-league division and a tournament, $1,500.00, two slots, last day Dec 31, 2027.",
+  "passes": "Gold saves with three places in that order; the hint and the logo switch’s words follow the places; the Packages list says 3 places and Taken 0 of 2.",
+  "notIn": "Offering Gold (walk C). A document or items on the package.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, in your normal window.",
+  "where": "http://localhost:3000/uat-rep-club/admin/sponsorships/packages",
+  "steps": [
+   {
+    "who": OWN,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships/packages</code> and press <b>Add a package</b>.",
+    "s": "A window <b>Add a package</b> (<b>Packages</b> above it) with <b>Name</b>, <b>Price</b> (<b>Before GST/HST.</b>), <b>How many</b> (<b>Leave it empty for no limit.</b>), then <b>Shows on</b> with ONE field reading <b>A house-league division</b>, under it <b>Each deal picks which division.</b>, a door <b>Add a place</b>, and <b>Shows until</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Type <b>Gold</b> in <b>Name</b>, <b>1500</b> in <b>Price</b>, <b>2</b> in <b>How many</b> and <b>Dec 31, 2027</b> in <b>Shows until</b> (press Enter after the date).",
+    "s": "All four are filled; <b>Shows until</b> reads <b>Dec 31, 2027</b> with <b>Each deal starts with this last day.</b> under it. Nothing is saved yet: this window holds everything until <b>Add package</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Change the <b>Shows on</b> field to <b>The club</b>.",
+    "s": "The hint under it becomes <b>Every deal is for the whole club.</b> and the switch <b>Your logo on our website</b> reads <b>On your home page, from the day the deal is paid until its last day.</b>"
+   },
+   {
+    "who": OWN,
+    "d": "Press <b>Add a place</b> twice.",
+    "s": "<b>Shows on</b> is now three fields in a column: <b>The club</b>, <b>A house-league division</b>, <b>A house-league division</b>, each with a plain ✕ beside it, and the door <b>Add a place</b> under them. The hint reads <b>Each deal picks which divisions. A change here applies to new offers only.</b>"
+   },
+   {
+    "who": OWN,
+    "d": "Change the third field to <b>A tournament</b>.",
+    "s": "The hint reads <b>Each deal picks which division and which tournament. A change here applies to new offers only.</b> and the logo switch reads <b>On your home page, the division’s pages and at the foot of the tournament’s Overview, from the day the deal is paid until its last day.</b>"
+   },
+   {
+    "who": OWN,
+    "d": "Press <b>Add package</b>.",
+    "s": "The window closes. The Packages list has a row <b>Gold</b>: <b>3 places</b> under Shows on, <b>$1,500.00</b>, <b>0 of 2</b> under Taken, and the grey line <b>Logo on 3 places</b> under its name."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Offer Gold: a taken place warns, one place changes",
+  "job": "Owner · normal window · computer width",
+  "forText": "The Offer window starts with the package’s places. The tournament is already held by Lakeview Insurance’s open offer, so it warns and never blocks. You take a place off and add another for this one business, the amount stays, and you send it.",
+  "passes": "Gold’s three places show as a list under Package; the taken tournament says so; the “Changed for this business” line shows while the kinds differ from the package’s and the amount never moves; the offer goes out.",
+  "notIn": "The phone sheet. Offer again (Left out).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, in your normal window.",
+  "where": "http://localhost:3000/uat-rep-club/admin/sponsorships",
+  "steps": [
+   {
+    "who": OWN,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships</code> (the Deals tab) and press <b>Offer a deal</b>.",
+    "s": "A window <b>Offer a deal</b> with <b>Business</b> and <b>Package</b> to fill, and <b>Cancel</b> and the offer buttons (<b>Make the link only</b>, <b>Send the offer</b>) at the foot."
+   },
+   {
+    "who": OWN,
+    "d": "In <b>Business</b> type <b>Walk Gold Dental</b> and pick the line <b>New business “Walk Gold Dental”</b>.",
+    "s": "An <b>Email</b> field appears under it, with <b>Where the offer and the invoice go.</b> beneath."
+   },
+   {
+    "who": OWN,
+    "d": "In <b>Email</b> type the address you picked in “Before you start”.",
+    "s": "The address is in the box. (A mailbox you can read, or <code>walk-gold-dental@example.com</code>.)"
+   },
+   {
+    "who": OWN,
+    "d": "Open <b>Package</b> and pick <b>Gold</b> (its grey line reads <b>2 left</b>).",
+    "s": "<b>Shows on</b> is now a list UNDER Package, three fields in Gold’s order: <b>The club</b> with the plain words <b>Your home page</b>; <b>A house-league division</b> starred, saying <b>Pick which division</b>; <b>A tournament</b> starred, saying <b>Pick which tournament</b>. A plain ✕ sits beside each, and the door <b>Add a place</b> is under the list. <b>Amount</b> reads <b>1500.00</b> and <b>Shows until</b> <b>Dec 31, 2027</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Open the tournament field and pick <b>UAT Rep Club Invitational 2026</b>.",
+    "s": "It is picked, and the grey line under the field reads <b>Offered to Lakeview Insurance.</b> Once, under the whole list: <b>A taken place can still be picked. It warns, and never blocks: some clubs sell two team sponsors.</b> (This is the taken warning.)"
+   },
+   {
+    "who": OWN,
+    "d": "Press the ✕ beside the (still empty) division field.",
+    "s": "That field goes; two are left (<b>The club</b>, <b>A tournament</b>). Under the list one quiet line: <b>Changed for this business. Gold comes with the home page, a division and a tournament.</b> <b>Amount</b> still reads <b>1500.00</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Press <b>Add a place</b> and choose <b>A house-league division</b>.",
+    "s": "The menu listed <b>The club</b> (greyed, with <b>Already on this deal</b>), <b>A house-league division</b>, <b>A house-league team</b>, <b>A tournament</b> and <b>A club event</b>. A third field <b>A house-league division</b> (starred, empty) is now last, and the “Changed for this business” line is gone, because the places are the package’s kinds again."
+   },
+   {
+    "who": OWN,
+    "d": "Open the new division field and pick <b>R2 Walk division</b>.",
+    "s": "It is picked (its list groups divisions under their season, <b>2026 Fall House League</b> among them). No “Offered to” line under it. <b>Amount</b> still <b>1500.00</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Under <b>The email</b>, open <b>Why you can email them</b> and pick <b>They gave us this address</b>.",
+    "s": "It is picked, with <b>Kept with the offer, with today’s date.</b> under it."
+   },
+   {
+    "who": OWN,
+    "d": "Press <b>Send the offer</b>.",
+    "s": "The window leaves and the deal for <b>Walk Gold Dental</b> opens, with the callout <b>Waiting for Walk Gold Dental. They haven’t opened the link yet.</b> The taken tournament did not stop it."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "What the deal page, the link and the email list",
+  "job": "Owner in your normal window; the business in a private window",
+  "forText": "A deal on several places lists every place on the deal page, and the business’s link and the offer email head it with the package name alone and give one “Your logo on…” bullet per place.",
+  "passes": "The deal page has three Shows on lines and ONE logo line; the link is headed “Gold” with three bullets in the deal’s order; the email says the same.",
+  "notIn": "The invoice and paying (walk E).",
+  "who": "uat-club-owner@uat-rep-club.local in your normal window; a private window for the business’s link.",
+  "where": "The Walk Gold Dental deal page, where walk C ended.",
+  "steps": [
+   {
+    "who": OWN,
+    "d": "On the Walk Gold Dental deal page, look at the top bar and at the blocks <b>The deal</b> and <b>Delivery</b>.",
+    "s": "Bar line <b>Gold · 3 places · 2026</b> with the chip <b>Offered</b>. <b>The deal</b>: <b>Package</b> <b>Gold</b>; <b>Shows on</b> is three lines, in this order, each with its own grey line: <b>Your home page</b> (its grey line ends <b>until Dec 31, 2027</b>); <b>UAT Rep Club Invitational 2026</b> (<b>The tournament’s page, until Dec 31, 2027</b>); <b>R2 Walk division</b> (<b>Its schedule and standings pages, until Dec 31, 2027</b>); <b>Amount</b> <b>$1,500.00</b>. <b>Delivery</b> (<b>0 of 1 delivered</b>) has ONE line <b>Your logo on our website</b>, <b>The checklist opens once the deal is invoiced.</b>, and the hint <b>Goes up on your home page, the tournament’s page and the division’s pages by itself when the deal is paid. Tick it to put it up now.</b>"
+   },
+   {
+    "who": BIZ,
+    "d": "Press <b>Copy the link</b> (at the foot of the deal page), open a <b>private window</b>, paste the address and press Enter. Do not press Send yet.",
+    "s": "The word <b>Sponsorship</b>, then the heading <b>Gold</b> (the package name alone: no place after it), <b>Offered to Walk Gold Dental</b>, and a box <b>Your package</b> with <b>$1,500.00</b>, <b>until Dec 31, 2027</b> and three bullets, in the deal’s order: <b>Your logo on our website’s home page</b>; <b>Your logo on UAT Rep Club Invitational 2026’s page on our website</b>; <b>Your logo on the R2 Walk division’s pages on our website</b>."
+   },
+   {
+    "who": "Your mailbox · only if you typed one in walk C",
+    "d": "Open the email <b>Sponsorship with UAT Rep Club: Gold</b>. (If you used example.com nothing was delivered: tick this box and write <i>not checked</i> in the notes.)",
+    "s": "In bold <b>Gold</b>, under it <b>$1,500.00, until Dec 31, 2027</b>, then <b>It includes your logo on our website’s home page, your logo on UAT Rep Club Invitational 2026’s page on our website and your logo on the R2 Walk division’s pages on our website.</b> and a button <b>See the package</b> that opens the same link."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "The business pays by cheque, and the logo goes up in three places",
+  "job": "The business in a private window, then the club, then the public pages",
+  "forText": "The business sends its form and gets its invoice; the club records the cheque; the business’s name goes up on the home page, the division’s schedule and the tournament’s Overview.",
+  "passes": "The invoice PDF’s one line reads “Sponsorship: Gold · {period}” with one bullet per place; after payment the business shows in all three places.",
+  "notIn": "The receipt PDF and card payment (Left out).",
+  "who": "The private window from walk D, then uat-club-owner@uat-rep-club.local in your normal window, then the private window again for the public pages (never the admin in it).",
+  "where": "The business’s link from walk D.",
+  "steps": [
+   {
+    "who": BIZ,
+    "d": "On the link, under <b>About your business</b> type a <b>Contact name</b> (any name) if it is empty, leave the rest, and press <b>Send</b> (or <b>Send and get my invoice</b> if the page shows that).",
+    "s": "The page changes to <b>Thank you, Walk Gold Dental</b> with <b>Invoice … · $1,500.00</b>, <b>Issued</b> and <b>Due</b> days, <b>Download the invoice (PDF)</b> and <b>How to pay</b> (<b>E-transfer</b>, <b>Cheque</b>). (If the page asks for an address, fill street, town, province and postal code first.)"
+   },
+   {
+    "who": BIZ,
+    "d": "Press <b>Download the invoice (PDF)</b> and open the file.",
+    "s": "ONE invoice line <b>Sponsorship: Gold · </b> then <b>today’s date with its year</b> <b>to Dec 31, 2027</b> (no place after Gold), <b>$1,500.00</b>, and beneath it three lines in the deal’s order: <b>Your logo on our website’s home page</b>; <b>Your logo on UAT Rep Club Invitational 2026’s page on our website</b>; <b>Your logo on the R2 Walk division’s pages on our website</b>."
+   },
+   {
+    "who": OWN,
+    "d": "In your normal window reload the Walk Gold Dental deal and press <b>Record a payment</b> in the callout.",
+    "s": "The chip reads <b>Invoiced</b> and the callout <b>Waiting for payment</b>. A window <b>Record a payment</b> with <b>Amount received</b>, <b>Date received</b> (today) and <b>How it was paid</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Pick <b>Cheque</b> in <b>How it was paid</b> and press <b>Record payment</b>.",
+    "s": "A notice starting <b>Paid in full.</b> and the callout <b>Paid</b> then today’s day, <b>0 of 1 delivered. Tick each one as it happens.</b>"
+   },
+   {
+    "who": VIS,
+    "d": "In the private window open <code>http://localhost:3000/uat-rep-club</code> and scroll to the very foot, above the footer.",
+    "s": "A heading <b>Sponsors</b> with tiles under it, and one of them <b>Walk Gold Dental</b> (no logo was sent, so its name is written out)."
+   },
+   {
+    "who": VIS,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/league/2026-fall-house-league/schedule?d=47dafabe-09b3-4a2f-84e8-b1d2191b131e</code> (the R2 Walk division’s schedule).",
+    "s": "The heading <b>Schedule</b> with the division tabs and <b>R2 Walk</b> chosen. Under the tabs one quiet line <b>Sponsored by</b> then <b>Walk Gold Dental</b>."
+   },
+   {
+    "who": VIS,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/uat-rep-club-invitational-2026</code> (the tournament’s Overview) and scroll to the very foot.",
+    "s": "Under both columns a heading <b>Sponsors</b> and the tiles, among them <b>Walk Gold Dental</b>."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "The lists say 3 places and Gold is 1 of 2",
+  "job": "Owner · normal window · computer width",
+  "forText": "Wherever one line names a deal’s places, one or two are named and three or more are counted.",
+  "passes": "Deals and Packages say 3 places; Gold’s Taken reads 1 of 2; Taken by names the deal with its band and the count.",
+  "notIn": "The phone captions.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, in your normal window.",
+  "where": "http://localhost:3000/uat-rep-club/admin/sponsorships",
+  "steps": [
+   {
+    "who": OWN,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships</code> (the Deals tab) and find the row <b>Walk Gold Dental</b>.",
+    "s": "In the Paid group: <b>Gold</b> under Package, <b>3 places</b> under Shows on, <b>$1,500.00</b> under Amount. (Not three names, and not “1 place”.)"
+   },
+   {
+    "who": OWN,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships/packages</code> and find the row <b>Gold</b>.",
+    "s": "<b>3 places</b> under Shows on, <b>$1,500.00</b>, <b>1 of 2</b> under Taken (the one deal is one slot, however many places it holds), and the grey line <b>Logo on 3 places</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Press the <b>Gold</b> row. Look at the window, then close it.",
+    "s": "<b>Shows on</b> is three lines: <b>The club</b>, <b>A house-league division</b>, <b>A tournament</b>. <b>How many</b> <b>2</b>, <b>Shows until</b> <b>Dec 31, 2027</b>, and under <b>What’s included</b> <b>Your logo on our website (the home page, the division’s pages and the tournament’s page)</b>. Under <b>Taken by</b> one row: <b>Walk Gold Dental</b> with the grey line <b>Paid · 3 places</b>."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "A deleted place pauses the link until the club fixes it",
+  "job": "Owner in your normal window; the business in a private window",
+  "forText": "When a division, team, tournament or event on an OPEN offer is deleted, the business’s link pauses and the deal page says which place went, with one lime button, Change this deal. Picking another place opens the link again by itself. You use a one-place deal on a club event you make and then delete.",
+  "passes": "The deal page callout names the deleted event with one lime Change this deal; Email the offer and the new-link line are gone while paused; the link shows one sentence and no form; after the fix the link opens again.",
+  "notIn": "The several-place wordings, a paid deal, a staff-only event (Left out, owner call 2).",
+  "who": "uat-club-owner@uat-rep-club.local in your normal window; the private window for the business (steps 5, 9 and 12).",
+  "where": "http://localhost:3000/uat-rep-club/admin/events",
+  "steps": [
+   {
+    "who": OWN + " · setup",
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/events</code>, press <b>Add an event</b>, type <b>Walk gold picnic</b> as <b>Name</b>, leave <b>Kind</b> as Banquet, pick <b>Dec 20, 2026</b> as <b>Day</b>, tick <b>All day</b>, pick <b>Lions Park</b> as <b>Venue</b>, pick <b>Everyone</b> under <b>Shown to</b> and press <b>Add event</b>.",
+    "s": "The notice <b>Event added.</b> and the new event’s own page."
+   },
+   {
+    "who": OWN,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/sponsorships</code>, press <b>Offer a deal</b>, pick <b>Walk Event Cafe</b> in <b>Business</b> and <b>Walk Event Package</b> in <b>Package</b>.",
+    "s": "<b>Package</b> and <b>Shows on</b> sit side by side (a one-place package, the window as before) with one quiet <b>Add a place</b> under them. <b>Amount</b> reads <b>250.00</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Open <b>Shows on</b> and pick <b>Walk gold picnic</b>.",
+    "s": "It is picked (its dates on the grey line). <b>Shows until</b> now reads <b>Dec 20, 2026</b>: the event’s own day fills it, because every place on the deal is an event."
+   },
+   {
+    "who": OWN,
+    "d": "Press <b>Make the link only</b>, then <b>Close</b> in the window that appears.",
+    "s": "The window said <b>The link is copied</b> (or <b>The link is made</b> with a <b>Copy the link</b> button). The deal page opens with the callout <b>Waiting for Walk Event Cafe</b> <b>The link was made, not emailed. Copy it and give it to them in person.</b>; at its foot <b>Copy the link</b>, <b>Email the offer</b> and <b>Make a new link (the old link stops working)</b>."
+   },
+   {
+    "who": BIZ,
+    "d": "Press <b>Copy the link</b> on the deal, open a <b>private window</b>, paste the address and press Enter. Leave that window open.",
+    "s": "The heading <b>Walk Event Package, Walk gold picnic</b>, <b>Offered to Walk Event Cafe</b>, and a box <b>Your package</b> with <b>$250.00</b> and one bullet <b>Your logo on the Walk gold picnic page on our website</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/events</code>, open <b>Walk gold picnic</b> and press <b>Delete this event</b>.",
+    "s": "A question <b>Delete “Walk gold picnic”?</b> saying <b>It comes off your events list for good.</b>, with <b>Keep it</b> and <b>Delete the event</b>."
+   },
+   {
+    "who": OWN,
+    "d": "Press <b>Delete the event</b>.",
+    "s": "The notice <b>Event deleted.</b> and the event is no longer in the list."
+   },
+   {
+    "who": OWN,
+    "d": "Open the Deals tab and press the <b>Walk Event Cafe</b> row whose Shows on reads <b>Walk gold picnic</b> (not the paid one).",
+    "s": "A warning callout: in bold <b>Walk gold picnic was deleted.</b> then <b>Walk Event Cafe’s link is paused until you pick another event.</b>, with ONE lime button <b>Change this deal</b>. In <b>The deal</b>, <b>Shows on</b> reads <b>Walk gold picnic</b> with the grey line <b>Deleted. Pick another event.</b> At the foot of the page <b>Copy the link</b> is still there, but <b>Email the offer</b> and <b>Make a new link (the old link stops working)</b> are gone."
+   },
+   {
+    "who": BIZ,
+    "d": "In the private window from step 5, reload the page.",
+    "s": "Only one sentence: <b>UAT Rep Club is changing this offer. Open this link again later, or contact UAT Rep Club.</b> No form, no price, no bullets."
+   },
+   {
+    "who": OWN,
+    "d": "On the deal page press the lime <b>Change this deal</b>.",
+    "s": "A window <b>Change this deal</b> (<b>Walk Event Cafe</b> above it): <b>Shows on</b> names <b>Walk gold picnic</b> with <b>Deleted. Pick another event.</b> beneath, a quiet <b>Add a place</b>, <b>Shows until</b>, <b>Amount</b> and the tax switch, and <b>Cancel</b> and <b>Done</b> at the foot."
+   },
+   {
+    "who": OWN,
+    "d": "Open <b>Shows on</b>, pick <b>Walk family picnic</b> and press <b>Done</b>.",
+    "s": "The window closes. The callout is back to the ordinary <b>Waiting for Walk Event Cafe…</b> (no “deleted”, no Change this deal button), <b>Shows on</b> reads <b>Walk family picnic</b>, and <b>Email the offer</b> and <b>Make a new link (the old link stops working)</b> are back at the foot. (If Walk family picnic is over, pick any coming event.)"
+   },
+   {
+    "who": BIZ,
+    "d": "In the private window reload the page again.",
+    "s": "The form is back, by itself: the heading <b>Walk Event Package, Walk family picnic</b>, <b>Offered to Walk Event Cafe</b> and the bullet <b>Your logo on the Walk family picnic page on our website</b>. Do not press Send."
+   }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "A deal made before this change reads as before",
+  "job": "Owner · normal window · computer width",
+  "forText": "Walk Pizza’s deal was made on Nov 23, with one place, the home page, before this change. Each deal’s place was copied into the new table when the change went in. It must read as it always did.",
+  "passes": "Walk Pizza’s deal page, invoice PDF and Change this deal window show one place and no several-place wording.",
+  "notIn": "Changing it: nothing is saved here.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, in your normal window.",
+  "where": "http://localhost:3000/uat-rep-club/admin/sponsorships",
+  "steps": [
+   {
+    "who": OWN,
+    "d": "Open the Deals tab, find the row <b>Walk Pizza</b> (Walk club partner, $500.00) and press it.",
+    "s": "In the list <b>Your home page</b> under Shows on. The page: the top bar line <b>Walk club partner · Your home page · 2026</b> with the chip <b>Invoiced</b>; the callout <b>Waiting for payment</b> <b>Invoice … for $500.00 was emailed Nov 23 and is due Dec 23. Record the cheque or e-transfer when it arrives.</b>; in <b>The deal</b>, <b>Shows on</b> is ONE line, <b>Your home page</b>; no list, no “places”."
+   },
+   {
+    "who": OWN,
+    "d": "In <b>The deal</b>, under <b>Invoice</b>, press the invoice number (it ends with ↗) and open the file.",
+    "s": "The invoice line reads <b>Sponsorship: Walk club partner</b> (no period: it has no last day) with <b>$500.00</b>, and beneath it two lines: <b>Your logo on our website’s home page</b> and <b>A thank-you at the banquet</b>."
+   },
+   {
+    "who": OWN,
+    "d": "On the deal press the pencil in the heading of <b>The deal</b> (<b>Change this deal</b>). Look at the window, then press <b>Cancel</b>.",
+    "s": "A window <b>Change this deal</b> (<b>Walk Pizza</b> above it): <b>Shows on</b> <b>Your home page</b> as plain words with a quiet <b>Add a place</b> under it, <b>Shows until</b>, <b>Amount</b> <b>500.00</b>, the switch <b>Charge HST</b> and <b>Changing it now sends a revised invoice.</b> Cancel closes it; nothing was saved."
+   }
+  ]
+ },
+ {
+  "id": "I",
+  "title": "The help article",
+  "job": "Owner · normal window",
+  "forText": "The Sponsorships help has an article for this change.",
+  "passes": "The article says what the screens do.",
+  "notIn": "The other Sponsorships articles.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!, in your normal window.",
+  "where": "http://localhost:3000/uat-rep-club/admin/help/org#club-sponsorships-t-places",
+  "steps": [
+   {
+    "who": OWN,
+    "d": "Open <a href=\"http://localhost:3000/uat-rep-club/admin/help/org#club-sponsorships-t-places\" target=\"_blank\" rel=\"noopener\">the help article <b>A deal on several places</b></a>.",
+    "s": "It says one price covers every place and the deal takes one place on the package however many it shows on; the deal page lists each place on its own line; Deals and a package’s <b>Taken by</b> count three or more as <b>3 places</b>; a deal on several places is headed by its package alone with a <b>Your logo on…</b> line for each place; one <b>Shows until</b>; and a note <b>A place on an open offer was deleted</b> that quotes the paused link’s sentence and says an invoiced or paid deal does not pause."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+  var totalSteps = 0; WALKS.forEach(function (w) { totalSteps += w.steps.length; });
+  document.getElementById("nsteps").textContent = String(totalSteps);
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Questions for the owner and anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Question " + id.replace("q", "") + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>

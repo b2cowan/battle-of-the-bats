@@ -21,9 +21,10 @@ import { isUuid } from './utils';
 import { checkEmail, checkLink } from './site-field-checks';
 import { isCalendarDate, addCalendarDays, addCalendarMonths } from './timezone';
 import {
-  PACKAGE_PLACES_MAX, parsePrice, SPONSOR_PLACE_KINDS, targetKey, type PackageItem, type PackageTaken, type PlaceTargets, type SponsorPlaceKind,
+  PACKAGE_PLACES_MAX, parsePrice, placesSaid, SPONSOR_PLACE_KINDS, targetKey, type PackageItem, type PackageTaken, type PlaceTargets, type SponsorPlaceKind,
 } from './club-sponsorships';
 import { SPONSOR_LINK_WORDS } from './sponsor-link-words';
+import { DEAL_WORDS } from './club-sponsorship-deal-words';
 
 export type DealState = 'offered' | 'form_received' | 'invoiced' | 'paid' | 'withdrawn';
 /** The list's bands, in the drawn order (round 1 tab 5); Delivered and Withdrawn start folded. */
@@ -157,10 +158,44 @@ export function deliveryCount(d: Pick<ClubDeal, 'logoOnSite' | 'items' | 'done'>
   return { done: lines.filter(l => d.done[l.id]).length, of: lines.length };
 }
 
-/** What the business gets, as the link, the email and the invoice list it: the logo line first when it is on. */
-export function dealBullets(d: Pick<ClubDeal, 'logoOnSite' | 'items' | 'placeKind' | 'targetName'>): string[] {
-  const place = d.placeKind === 'club' ? null : d.targetName;
-  return [...(d.logoOnSite ? [SPONSOR_LINK_WORDS.logoBullet(d.placeKind, place)] : []), ...d.items.map(i => i.text)];
+/** A deal's logo bullets, one per place in order (P5 A, drawing tab 5): "Your logo on our website’s home page", … */
+export const logoBullets = (d: Pick<ClubDeal, 'places'>): string[] =>
+  d.places.map(p => SPONSOR_LINK_WORDS.logoBullet(p.kind, p.kind === 'club' ? null : p.targetName));
+
+/** What the business gets, as the link, the email and the invoice list it: the logo line(s) first when it is on. */
+export function dealBullets(d: Pick<ClubDeal, 'logoOnSite' | 'items' | 'places'>): string[] {
+  return [...(d.logoOnSite ? logoBullets(d) : []), ...d.items.map(i => i.text)];
+}
+
+/**
+ * The place a heading names after the package ("Division sponsor, U11 division" — the link, the email, the invoice line, the
+ * card page): a one-place deal's division, team, tournament or event. The club, or several places, name none: the heading is
+ * the package alone and the bullets list every place (P5 A).
+ */
+export const dealHeadPlace = (d: Pick<ClubDeal, 'places'>): string | null =>
+  d.places.length === 1 && d.places[0].kind !== 'club' ? d.places[0].targetName : null;
+
+/** "U9 division", "U11 Lions", "Spring Classic 2027", "Your home page" — how one of a deal's places reads on the club side. */
+export function placeLabel(p: Pick<DealPlace, 'kind' | 'targetName'>, club: string = DEAL_WORDS.list.theClub): string {
+  if (p.kind === 'club') return club;
+  if (!p.targetName) return DEAL_WORDS.list.placeUnnamed[p.kind];
+  return p.kind === 'division' ? `${p.targetName} division` : p.targetName;
+}
+
+/**
+ * A deal's places on ONE line (P6 A): one or two by name ("Your home page and U11 division"), three or more counted
+ * ("3 places"), the Sponsors tab's rule. A one-place deal reads exactly as `placeLabel` always has. `club` words the home
+ * page inside a sentence ("your home page").
+ */
+export const placesLabel = (d: Pick<ClubDeal, 'places'>, club?: string): string =>
+  placesSaid(d.places.map(p => placeLabel(p, club)));
+
+/** The refund window's "This ends the deal. The logo comes down from …": one place as shipped; several by P6's short form. */
+export function endsDealWords(d: Pick<ClubDeal, 'places'>): string {
+  const C = DEAL_WORDS.card;
+  if (d.places.length > 1) return C.endsDealSeveral(placesLabel(d, DEAL_WORDS.list.theClubInLine));
+  const p = d.places[0];
+  return !p || p.kind === 'club' ? C.endsDealClub : C.endsDeal(placeLabel(p));
 }
 
 /** Nothing can be delivered on an open offer: the checklist opens once the deal is invoiced ("Items done" is a dash before). */
@@ -279,14 +314,16 @@ export function takenOf(deals: readonly Pick<ClubDeal, 'state' | 'packageId'>[],
  * warns on each of its three. Full is not this: `takenOf` counts deals, one slot each (ruling 2). Hand it `holdingDeals(…)`,
  * never every deal (ruling 1A).
  */
-export const dealHolds = (deals: readonly Pick<ClubDeal, 'id' | 'state' | 'places' | 'businessName'>[]) =>
+/** One place a deal holds (`dealHolds`): what the Taken warnings read. */
+export type DealHold = { id: string; state: DealState; placeKind: SponsorPlaceKind; targetId: string | null; businessName: string };
+
+export const dealHolds = (deals: readonly Pick<ClubDeal, 'id' | 'state' | 'places' | 'businessName'>[]): DealHold[] =>
   deals.flatMap(d => d.places.map(p => ({ id: d.id, state: d.state, placeKind: p.kind, targetId: p.targetId, businessName: d.businessName })));
 
 /** Who holds a place (the Offer window's "Taken: Kowalski Plumbing, invoiced" — it warns, never blocks, ask 6). Hand it
  *  `dealHolds(…)`: one entry per place, so a place held second on a deal is found as surely as one held first. */
 export function holdersOf(
-  deals: readonly Pick<ClubDeal, 'state' | 'placeKind' | 'targetId' | 'businessName' | 'id'>[],
-  kind: SponsorPlaceKind, targetId: string | null, exceptDealId?: string,
+  deals: readonly DealHold[], kind: SponsorPlaceKind, targetId: string | null, exceptDealId?: string,
 ): { name: string; state: DealState }[] {
   return deals
     .filter(d => d.id !== exceptDealId && d.state !== 'withdrawn' && d.placeKind === kind && (d.targetId ?? null) === (targetId ?? null))

@@ -311,8 +311,8 @@ export function parsePackagePlaces(raw: unknown): Ok<SponsorPlaceKind[]> {
 
 // ── A package's places in words (P1 A; drawing tab 2). One place reads exactly as before. ──
 
-/** Each kind once, in the order first added, with how many of it. */
-function kindsOf(places: readonly SponsorPlaceKind[]): { kind: SponsorPlaceKind; many: boolean }[] {
+/** Each kind once, in the order first added, with whether it repeats. */
+export function kindsOf(places: readonly SponsorPlaceKind[]): { kind: SponsorPlaceKind; many: boolean }[] {
   const seen = new Map<SponsorPlaceKind, number>();
   for (const k of places) seen.set(k, (seen.get(k) ?? 0) + 1);
   return [...seen].map(([kind, n]) => ({ kind, many: n > 1 }));

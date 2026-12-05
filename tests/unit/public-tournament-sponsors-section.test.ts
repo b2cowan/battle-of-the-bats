@@ -7,7 +7,8 @@ import {
 import { alsoOnOf, pickerCaption, rowCaption, sponsorDay } from '../../lib/tournament-sponsors.ts';
 import { placeOptions } from '../../components/admin/kit/club/sponsorships/places.ts';
 import { SPONSORSHIPS_WORDS } from '../../lib/club-sponsorships-words.ts';
-import { DEAL_WORDS } from '../../lib/club-sponsorship-deal-words.ts';
+import { DEAL_WORDS, logoWhereAll } from '../../lib/club-sponsorship-deal-words.ts';
+import { logoBullets } from '../../lib/club-sponsorship-deals.ts';
 import { SPONSOR_LINK_WORDS } from '../../lib/sponsor-link-words.ts';
 import { functionBody, readCode, readSource } from './_source-code.ts';
 
@@ -280,5 +281,19 @@ describe('the Sponsors tab at a dozen tournaments (Part 4, rulings 7–9)', () =
     assert.equal(DEAL_WORDS.deal.logoWhere.tournament, 'the tournament’s page');
     assert.equal(SPONSOR_LINK_WORDS.logoBullet('tournament', 'Spring Classic 2026'), 'Your logo on Spring Classic 2026’s page on our website');
     assert.equal(SPONSOR_LINK_WORDS.logoBullet('tournament', null), 'Your logo on the tournament’s page on our website');
+  });
+  it('a deal on three places: a bullet each, the tournament’s the same words; the hint joins the kinds (P5 A)', () => {
+    const places = [
+      { kind: 'club' as const, targetId: null, targetName: null },
+      { kind: 'division' as const, targetId: 'd1', targetName: 'U11' },
+      { kind: 'tournament' as const, targetId: T, targetName: 'Spring Classic 2026' },
+    ];
+    assert.deepEqual(logoBullets({ places }), [
+      'Your logo on our website’s home page',
+      'Your logo on the U11 division’s pages on our website',
+      'Your logo on Spring Classic 2026’s page on our website',
+    ]);
+    assert.equal(logoWhereAll(places.map(p => p.kind)), 'your home page, the division’s pages and the tournament’s page');
+    assert.equal(logoWhereAll(['tournament']), DEAL_WORDS.deal.logoWhere.tournament, 'one place as shipped');
   });
 });

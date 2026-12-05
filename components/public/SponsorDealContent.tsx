@@ -8,7 +8,9 @@
  * issued at once (ask 4).
  * The tax row shows only when the club is registered AND the deal's switch is on, at the rate of the province typed
  * (ask 9). After sending: the thank-you with the invoice and how to pay. A withdrawn offer shows only "This offer was
- * withdrawn. Contact {club}."; a replaced link its own sentence (owner call (f)); neither shows any business details. The Stage 4 error box: the count, the first named, focus to it, Go to it.
+ * withdrawn. Contact {club}."; a replaced link its own sentence (owner call (f)); an open offer holding a deleted place
+ * "{club} is changing this offer…" (P4 A, paused); none shows any business details. A deal on several places is headed by
+ * its package alone, each place a bullet (P5 A). The Stage 4 error box: the count, the first named, focus to it, Go to it.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -74,7 +76,7 @@ export default function SponsorDealContent({ initial }: { initial: SponsorPageVi
     return (
       <div className={css.closed}>
         {/* The club's address is in the frame's own foot below: one place, not two. */}
-        <p>{view.replaced ? (view.newerEmail ? P.replaced : P.replacedNoEmail)(view.club.name) : view.ended ? P.ended(view.club.name) : P.withdrawn(view.club.name)}</p>
+        <p>{view.replaced ? (view.newerEmail ? P.replaced : P.replacedNoEmail)(view.club.name) : view.ended ? P.ended(view.club.name) : view.paused ? P.paused(view.club.name) : P.withdrawn(view.club.name)}</p>
       </div>
     );
   }

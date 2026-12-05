@@ -10,7 +10,7 @@ import { handoversFrom } from '@/lib/club-form-family';
 import { SPONSOR_LINK_WORDS as L } from '@/lib/sponsor-link-words';
 import { answersIn, checkAnswers, type SignupQuestion } from '@/lib/club-form-signup';
 import { readSettings } from '@/lib/club-sponsorships-server';
-import { dealFigures, invoiceArg, linkTakesForm, parseBusinessInput } from '@/lib/club-sponsorship-deals';
+import { dealFigures, dealHeadPlace, invoiceArg, linkTakesForm, parseBusinessInput } from '@/lib/club-sponsorship-deals';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
 import { CANADIAN_PROVINCES } from '@/lib/canadian-provinces';
 import { supabaseAdmin } from '@/lib/supabase-admin';
@@ -160,7 +160,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     const opened = await openSponsorCheckout({
       origin: resolveTrustedAppOrigin(req), orgId: org.id, orgSlug: org.slug, token, dealId: deal.id, facts: card, fee: cardFee,
       plan: { amount: deal.amount, taxKind: fig.rate?.kind ?? null, taxRate: fig.rate?.rate ?? null, tax: fig.tax, total: fig.total, dueDays: settings.paymentDueDays },
-      taxKind: fig.rate?.kind ?? null, lineName: DEAL_WORDS.email.title(deal.packageName, deal.placeKind === 'club' ? null : deal.targetName),
+      taxKind: fig.rate?.kind ?? null, lineName: DEAL_WORDS.email.title(deal.packageName, dealHeadPlace(deal)),
       email: business.value.email,
     });
     if (!opened.ok) return NextResponse.json({ error: opened.error, code: 'card_failed', view: await fresh() }, { status: opened.status });

@@ -3,7 +3,7 @@ import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { withObservability } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { refused, requireSponsorships } from '@/lib/club-sponsorships-auth';
-import { readPlaceTargets, readSettings } from '@/lib/club-sponsorships-server';
+import { readPlaceTargets, readSettings, targetsFound } from '@/lib/club-sponsorships-server';
 import {
   changeDealPlace, changeDealTerms, readDeal, readDealBusiness, readDealOffers, readDealProvince, readDeals, readOfferBars,
   reviseDealInvoice,
@@ -19,7 +19,7 @@ import { fiscalYearOf } from '@/lib/club-fiscal-year';
 import { offerAgainFill } from '@/lib/club-sponsorship-offer-again-server';
 import { offerLapsedNow } from '@/lib/club-sponsorship-offer-lapsed';
 import { againPlan } from '@/lib/club-sponsorship-offer-send';
-import { parsePrice } from '@/lib/club-sponsorships';
+import { parsePrice, targetKey } from '@/lib/club-sponsorships';
 import { DEAL_WORDS } from '@/lib/club-sponsorship-deal-words';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import { gstHstRateOn } from '@/lib/gst-hst-rates';
@@ -51,9 +51,9 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   const deal = await readDeal(org.id, dealId);
   if (!deal) return notFound();
   const today = tournamentToday(new Date());
-  const [business, offers, answers, bars, settings, targets, all, fiscal] = await Promise.all([
+  const [business, offers, answers, bars, settings, targets, all, fiscal, found] = await Promise.all([
     readDealBusiness(org.id, dealId), readDealOffers(org.id, dealId), readDealAnswers(org.id, dealId), readOfferBars(org.id),
-    readSettings(org.id), readPlaceTargets(org.id), readDeals(org.id), loadFiscalSetting(org.id),
+    readSettings(org.id), readPlaceTargets(org.id), readDeals(org.id), loadFiscalSetting(org.id), targetsFound(org.id, deal.places),
   ]);
   const address = deal.offeredTo ?? business?.email ?? null;
   const offerAgain = await offerAgainFill(org, deal, { today, fiscal, deals: all, targets, bars, registered: settings.registered });
@@ -85,6 +85,9 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     hasContact: !!(await offerContactOf(org.id, settings)),
     rate,
     targets,
+    // The deal's places deleted since ("division:<id>"): the SAME answer the business's link pauses on (`placesExist`), so the
+    // deal page's callout, its Shows on lines and Change this deal never disagree with the link (P4 A).
+    gone: deal.places.filter(p => p.kind !== 'club' && !(p.targetId && found.has(targetKey(p.kind, p.targetId)))).map(p => targetKey(p.kind, p.targetId ?? '')),
     // Change place's "Taken: …" counts what holds a place today (Part 4a ruling 1A), as the Offer window does.
     holds: dealHolds(holdingDeals(all, today, fiscalYearOf(today, fiscal)).filter(d => d.id !== deal.id)),
     offerAgain,
@@ -165,6 +168,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     }
     revised = (await emailDealInvoice(org.id, org.slug, dealId, 'revised')) ? 'emailed' : 'not_emailed';
   }
-  if (place) await changeDealPlace(org.id, dealId, place);
+  // Withdrawn in another tab since the read above: nothing was changed, so it is said as the read would have said it.
+  if (place && !(await changeDealPlace(org.id, dealId, place))) return notFound();
   return NextResponse.json({ ok: true, revised });
 }, { route: '/api/admin/sponsorships/deals/[dealId]' });

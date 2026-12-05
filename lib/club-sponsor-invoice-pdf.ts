@@ -11,7 +11,7 @@ import { buildClubSponsorInvoiceDoc } from './export/pdf';
 import { readSettings } from './club-sponsorships-server';
 import { readDeal, readDealBusiness } from './club-sponsorship-deals-server';
 import { clubInvoiceLayout, creditNoteFilename, creditNoteLayout, invoiceFilename, refundHasNote, type ClubInvoiceInput } from './club-sponsor-invoice';
-import { dealBullets } from './club-sponsorship-deals';
+import { dealBullets, dealHeadPlace } from './club-sponsorship-deals';
 import type { Organization } from './types';
 
 type PdfOrg = Pick<Organization, 'id' | 'name' | 'planId' | 'logoUrl'>;
@@ -62,7 +62,8 @@ async function invoiceInput(org: PdfOrg, dealId: string): Promise<{ input: ClubI
     club: { name: org.name, mailingAddress: settings.mailingAddress, gstHstNumber: settings.gstHstNumber, contactName: settings.contactName, contactEmail: settings.contactEmail },
     howToPay: { etransferTo: settings.etransferTo, chequesPayableTo: settings.chequesPayableTo },
     deal: {
-      packageName: deal.packageName, placeName: deal.placeKind === 'club' ? null : deal.targetName,
+      // P5 A: one place keeps "Sponsorship: {package}, {place}"; several read "Sponsorship: {package}", each place a bullet.
+      packageName: deal.packageName, placeName: dealHeadPlace(deal),
       bullets: dealBullets(deal), endsOn: deal.endsOn, revisedOn: deal.revisedOn,
       withdrawnAt: deal.state === 'withdrawn' ? deal.withdrawn?.at ?? null : null,
     },
