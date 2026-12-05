@@ -29912,3 +29912,20 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Six calls for the owner (on the walk's last card, each with a recommendation):** (1) draw the club's look in the family-email sample, as a follow-up; (2) cut the amber box short past three teams, as a follow-up; (3) a coach who is also a parent gets two messages: keep; (4) no cool-down on repeated hand-back and take-back: keep for now; (5) a take-back always says "back on": keep; (6) the two email links opening the same team: done.
 <!-- /§627 -->
+
+## §628 · Team structure · Stage 2b · Email a level — **the owner or an admin emails a whole level ("A level" in Email families, "A level’s coaches" in Email coaches: the same families as ticking every team in the level, each once); someone who runs a level AND has Communications switched on in Manage member gets Communications with two fixed choices per level they run, "Select’s families" and "Select’s coaches", sent as the club (replies to the club, the club’s unsubscribe), with the club’s one allowance of 3 family emails shared with the owner (coach email outside it); their list shows every email to their level by anyone, counts only, never a family’s name; Look only or Communications off = no email; every other audience, level and one-family send is refused on the server**
+<!-- §628 -->
+**Walk published 2026-12-05.** [Interactive walk](https://claude.ai/artifact/7KrQ4KDqme4pLyK86y6tk8) (33 boxes, walks A–G, two owner calls on its last card) · [repository HTML](TEAM_STRUCTURE_STAGE2B_WALK.html).
+
+**Where:** this computer, `http://localhost:3000` (dev data), Milton Bats. **Sign in:** `b2cowan+owner@gmail.com` (the Milton demo password, `MILTON_DEMO_PASSWORD` in .env.local) for walks A, B, E, F; `b2cowan+selectlead@gmail.com` (Dana Whitfield, Staff, runs Select; `UATPassword2026!`, a private window) for C and D.
+
+**Step zero:** none for the walker. Dana starts limited to Select, Run the teams, Communications off (Staff default); walk A switches it on (call 1: both are needed). Select 10 live teams, Rep 11. Milton’s family addresses on dev are all `miltonfamilies.local` except the owner’s own `+parent` alias, so the walk’s sends reach no real family. Dev server restarted 2026-12-05 after the build (200).
+
+**Walked in it:** A the owner’s Manage member lines and switch (4) · B the owner’s A level, its count against ticking the 10 teams by hand, a send, A level’s coaches (7) · C Dana: the nav, her list, the two choices, the window, the shared allowance, a family and a coach send (13) · D the server refuses Every family, Rep and a made-up level alike (3) · E the owner reads Dana’s sends and the shared count (3) · F Look only closes it, then restore (2) · G the help part (1).
+
+**Checked before writing:** typecheck clean; the unit suite in full (21,702 pass; 4 failures in other sessions’ open files: the delete-door guard, schedule parts, the Stripe key check, PrintedPage table sizes); `check:layout` on Communications and Manage member at three widths, clean; `/marketing`, `/simplify`, `/review` (6 findings fixed: a limited league seat reading board mail, a coach’s other-level team line, a lead without Rep teams, the lead’s cap words, two nobody wordings), `/docs`, `/legal` (five conditions hold, no policy version).
+
+**Left out:** a real phone; production; the Organization › Group email tab (not built, by ruling). No migration.
+
+**Two calls for the owner (on the walk’s last card):** (1) family emails are not listed in Members › Audit log (they are recorded; Communications lists every send by sender): leave it (recommended); (2) the window counts families, not players as the drawing said: keep families (recommended).
+<!-- /§628 -->

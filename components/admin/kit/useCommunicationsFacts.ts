@@ -5,12 +5,14 @@
  * switch off = those buttons are ABSENT; each route refuses on its own too (`lib/club-communications-auth.ts`).
  */
 import { useOrg } from '@/lib/org-context';
-import { familyDoor, placeFacts, seasonDoorOpen, type PlaceFacts } from '@/lib/club-communications-place';
+import { familyDoor, memberPlaceFacts, seasonDoorOpen, type PlaceFacts } from '@/lib/club-communications-place';
 
+/** The facts as the browser can build them — the routes' own builder (`memberPlaceFacts`), so a level lead (Team Structure
+ *  Stage 2b) reads the same here. They only DRAW: every route asks the server's facts again (whose level it is included). */
 export function useCommunicationsFacts(): PlaceFacts | null {
-  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups } = useOrg();
+  const { currentOrg, userRole, userCapabilities, repGroupIds, runsRepGroups } = useOrg();
   if (!currentOrg || !userRole) return null;
-  return placeFacts({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }, currentOrg);
+  return memberPlaceFacts({ role: userRole, capabilities: userCapabilities, repGroupIds: repGroupIds ?? null, runsRepGroups }, currentOrg);
 }
 
 /** May this person email a season's families from the season's own screens? (The house-league `email` right AND the switch.) */

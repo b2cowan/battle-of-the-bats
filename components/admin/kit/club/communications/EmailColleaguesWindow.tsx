@@ -26,7 +26,7 @@ import { FormError, jsonInit, moneyFetch, refusalText } from '../money/MoneyKit'
 import LoadingState from '@/components/shared/LoadingState';
 import SublinedChoice from '@/components/coaches/SublinedChoice';
 import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
-import { FAMILY_EMAIL_WORDS as W, SEND_VIEW_WORDS as VW, inThisYear } from '@/lib/families-words';
+import { ALLOWANCE_WORDS, FAMILY_EMAIL_WORDS as W, SEND_VIEW_WORDS as VW, inThisYear } from '@/lib/families-words';
 import { GROUP, RECORD, SAY, WINDOW as CW, type ColleagueKind, type ReplyChoices } from '@/lib/club-group-email-words';
 import { formatStoredDate } from '@/lib/timezone';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
@@ -42,7 +42,11 @@ interface Options {
   pick: Person[];
   copy: boolean;
   // coaches
-  groups?: { all: { count: number } | null; rep: { count: number; headCount: number } | null; league: LeagueSeason[] | null };
+  groups?: {
+    all: { count: number } | null; rep: { count: number; headCount: number } | null; league: LeagueSeason[] | null;
+    /** Team Structure Stage 2b: the levels this seat may email, each with its coaches (null: not offered). */
+    levels?: { id: string; name: string; count: number }[] | null;
+  };
   tournament?: { name: string } | null;
   // board
   offered?: boolean;
@@ -51,18 +55,21 @@ interface Options {
 interface Audience {
   count: number; people: Person[]; noAddress: number; invited: string[]; pending: number; pendingNamed: Person[] | null;
 }
-type Choice = 'all' | 'rep' | 'league' | 'picked' | 'board_all' | 'board_picked';
+type Choice = 'all' | 'rep' | 'level' | 'league' | 'picked' | 'board_all' | 'board_picked';
 
 /** "Send again to these people" (a record's door): the window opens on the pick, with the subject copied and no message. */
 export interface SendAgain { keys: string[]; subject: string | null; dropped: number }
 
 const WHO_SEARCH_FROM = 8;
 
-export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, onClose, onSent }: {
+export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, level, onClose, onSent }: {
   kind: ColleagueKind;
   /** `orgSlug=…` */
   q: string;
   slug: string;
+  /** Team Structure Stage 2b: a LEVEL LEAD's window, fixed to the level they picked in New email (the server decides
+   *  whether it is theirs, on every count and the send). */
+  level?: { id: string; name: string };
   /** The small line above the title: "Communications" when opened there. */
   eyebrow: string;
   again?: SendAgain;
@@ -75,8 +82,9 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, o
 
   const [options, setOptions] = useState<Options | null>(null);
   const [failed, setFailed] = useState(false);
-  const [choice, setChoice] = useState<Choice | null>(again ? (board ? 'board_picked' : 'picked') : null);
+  const [choice, setChoice] = useState<Choice | null>(again ? (board ? 'board_picked' : 'picked') : level ? 'level' : null);
   const [repHead, setRepHead] = useState(false);
+  const [levelId, setLevelId] = useState(level?.id ?? '');
   const [seasonId, setSeasonId] = useState('');
   const [divisionId, setDivisionId] = useState('');
   const [pickKeys, setPickKeys] = useState<string[]>(again?.keys ?? []);
@@ -115,6 +123,8 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, o
   const first: Choice | null = !options ? null : board ? 'board_all' : g?.all ? 'all' : g?.rep ? 'rep' : seasons.length > 0 ? 'league' : 'picked';
   const chosen: Choice | null = choice ?? first;
   const season = seasons.find(s => s.id === seasonId) ?? seasons[0] ?? null;
+  const levels = g?.levels ?? [];
+  const levelPicked = levels.find(l => l.id === levelId) ?? (level ? null : levels[0] ?? null);
 
   /** The group as the server reads it, or null while the sender has not picked yet (the foot then asks for a pick). */
   const groupBody = useMemo((): Record<string, unknown> | null => {
@@ -124,11 +134,15 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, o
       case 'board_picked': return pickKeys.length > 0 ? { kind, group: 'board_picked', keys: pickKeys } : null;
       case 'all': return { kind, group: 'coaches_all' };
       case 'rep': return { kind, group: repHead ? 'rep_head' : 'rep_staff' };
+      case 'level': {
+        const id = levelPicked?.id ?? level?.id;
+        return id ? { kind, group: 'level_coaches', levelId: id } : null;
+      }
       case 'league': return season ? (divisionId && season.divisions.some(d => d.id === divisionId)
         ? { kind, group: 'league_division', seasonId: season.id, divisionId } : { kind, group: 'league_season', seasonId: season.id }) : null;
       case 'picked': return pickKeys.length > 0 ? { kind, group: 'coaches_picked', keys: pickKeys } : null;
     }
-  }, [options, chosen, kind, repHead, season, divisionId, pickKeys]);
+  }, [options, chosen, kind, repHead, season, divisionId, pickKeys, levelPicked, level]);
   const whoKey = JSON.stringify(groupBody);
   const picking = chosen === 'picked' || chosen === 'board_picked';
 
@@ -231,7 +245,7 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, o
 
   const last = options?.lastSent ?? null;
   const lastDate = last ? formatStoredDate(last.at, { withYear: !inThisYear(last.at) }) : '';
-  const title = board ? CW.boardTitle : CW.coachTitle;
+  const title = board ? CW.boardTitle : level ? GROUP.levelCoachesTitle(level.name) : CW.coachTitle;
   const toggleKey = (key: string) => { setPickKeys(ks => ks.includes(key) ? ks.filter(k => k !== key) : [...ks, key]); setStanding(null); setError(''); };
   const pickOf = (c: Choice) => { setChoice(c); setStanding(null); setError(''); };
 
@@ -334,11 +348,26 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, o
     const row = (c: Choice, title: React.ReactNode, sub: React.ReactNode, off?: boolean) => (
       <SendRow key={c} title={title} sub={sub} off={off} pick={{ checked: chosen === c, onChange: on => on && pickOf(c), radio: 'email-colleagues-who' }} />
     );
+    // A level lead (Stage 2b): their level's coaches, nothing to choose; coach email doesn't spend the club's allowance (call 3).
+    if (level) {
+      // `levelPicked` is the lead's own level here (the window opened on it and offers no other).
+      return (
+        <>
+          <SendRows>
+            <SendRow title={<>{GROUP.levelCoachesOf(level.name)}{GROUP.count(levelPicked?.count ?? 0)}</>} sub={GROUP.levelCoachesSub} off={(levelPicked?.count ?? 0) === 0} />
+          </SendRows>
+          <p className={ck.hint}>{ALLOWANCE_WORDS.coachesNotCounted}</p>
+        </>
+      );
+    }
     return (
       <>
         <SendRows group={{ radio: true, labelledBy: 'email-colleagues-who-label' }}>
           {g.all && row('all', <>{GROUP.coachesAll}{GROUP.count(g.all.count)}</>, GROUP.coachesAllSub, g.all.count === 0)}
           {g.rep && row('rep', <>{GROUP.repStaff}{GROUP.count(repHead ? g.rep.headCount : g.rep.count)}</>, GROUP.repStaffSub, g.rep.count === 0)}
+          {/* A level's coaches, beside the rep coaches (Stage 2b, ruling k's second send). */}
+          {levels.length > 0 && row('level', <>{GROUP.levelCoaches}{GROUP.count(levelPicked?.count ?? 0)}</>,
+            levels.length === 1 ? levels[0].name : GROUP.levelCoachesSub, (levelPicked?.count ?? 0) === 0)}
           {seasons.length > 0 && row('league', <>{GROUP.league}{GROUP.count(leagueCount)}</>, season?.name, leagueCount === 0)}
           {row('picked', GROUP.picked, GROUP.pickedSub)}
         </SendRows>
@@ -349,6 +378,16 @@ export default function EmailColleaguesWindow({ kind, q, slug, eyebrow, again, o
             <SendRow title={<>{GROUP.repHeadOnly}{GROUP.count(g.rep.headCount)}</>}
               pick={{ checked: repHead, onChange: on => { if (on) { setRepHead(true); setStanding(null); } }, radio: 'email-colleagues-rep' }} />
           </SendRows>
+        )}
+        {chosen === 'level' && levels.length > 1 && (
+          <div className={ck.field}>
+            <label className={ck.label} htmlFor="email-colleagues-level">{GROUP.levelPick}</label>
+            <SublinedChoice id="email-colleagues-level" label={GROUP.levelPick} variant="toolbar"
+              triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
+              options={levels.map(l => ({ value: l.id, name: l.name, sub: l.count === 0 ? GROUP.noCoachesYet : String(l.count) }))}
+              value={levelPicked?.id ?? null}
+              onChange={v => { setLevelId(v); setStanding(null); }} />
+          </div>
         )}
         {chosen === 'league' && season && (
           <>

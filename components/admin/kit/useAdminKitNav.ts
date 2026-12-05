@@ -21,7 +21,8 @@ import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrd
 import { deskTournamentGroups, kitTournamentGroups } from './kit-tournament-groups';
 import type { TourGroup } from '../admin-nav-config';
 import { useClubBrief, useSitePhotos } from './club/ClubBriefProvider';
-import { opensCommunications, placeFacts } from '@/lib/club-communications-place';
+import { opensCommunications } from '@/lib/club-communications-place';
+import { useCommunicationsFacts } from './useCommunicationsFacts';
 import { opensSponsorships, opensTournamentSponsorList } from '@/lib/club-sponsorships-place';
 import { opensEvents } from '@/lib/club-events-place';
 
@@ -95,10 +96,11 @@ export function usePermitsLink() {
 /** Communications' row (Club Communications Stage 1) or null — the rail, the More sheet and the bar's place read this one
  *  answer, which is the one the page's layout and its routes ask (`opensCommunications`). */
 export function useCommunicationsLink() {
-  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups } = useOrg();
+  const { currentOrg } = useOrg();
   const { base, isCanceled } = useOrgLinks();
-  const opens = !!currentOrg && !!userRole
-    && opensCommunications(placeFacts({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }, currentOrg));
+  // The same facts every Communications button reads (a level lead included, Team Structure Stage 2b).
+  const facts = useCommunicationsFacts();
+  const opens = !!facts && opensCommunications(facts);
   return kitCommunicationsLink({ base, opens, isCanceled, tournamentTier: isTournamentTier(currentOrg?.planId) });
 }
 

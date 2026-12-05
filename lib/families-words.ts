@@ -386,6 +386,26 @@ export const FAMILY_EMAIL_WORDS = {
   list: 'Families from a list',
   listSub: 'The same lists as on Families',
   listLabel: 'List',
+  /** A level (Team Structure Stage 2b, ruling k): the families of the level's teams this season, each once. */
+  level: 'A level',
+  levelSub: 'Families on the level’s teams this season, each once',
+  levelLabel: 'Level',
+  /** The picker's second line under each level's name. */
+  levelPickSub: (families: number) => pluralize(families, 'family', 'families'),
+  /** A club with one level: the row names it (no picker). */
+  levelOption: (level: string, families: number) => `${level} · ${pluralize(families, 'family', 'families')}`,
+  pickLevel: 'Pick a level.',
+  /** A level with nobody to send to: said in the window (no Send) and by the route. */
+  levelNobody: (level: string) => `Nobody to send to: no family has a player on ${possessive(level)} teams this season.`,
+  /** The log's To for a level's send (it is stored as the teams it went to; this names the level). */
+  audienceLevel: (level: string) => `Families · ${level}`,
+  /** A level lead's window (Stage 2b): the level is fixed, the email is the club's. */
+  leadTitle: (level: string) => `Email ${possessive(level)} families`,
+  leadStatement: (level: string, club: string) =>
+    `Sends one email to each family on ${possessive(level)} teams this season, from ${club}. Replies go to the club’s address. A family that opted out of club email is skipped.`,
+  leadNoClubContact: 'The club has no contact email on its public site, so this can’t go out from the club. Ask an owner or admin to add one.',
+  leadCapReason: (nextAt: string | null) =>
+    closed(`The club has sent ${CLUB_EMAIL_CAP} emails to families in the last 24 hours. The next can go ${whenNext(nextAt)}`),
   count: (n: number) => pluralize(n, 'family', 'families'),
   copyCoaches: (n: number) => `Copy each team’s head coach · ${pluralize(n, 'coach', 'coaches')}, as colleagues`,
   subject: 'Subject',
@@ -514,6 +534,8 @@ export const ALLOWANCE_WORDS = {
       ? `${who} can send ${CLUB_EMAIL_CAP} emails in any 24 hours.`
       : `${who} has sent ${used} of its ${CLUB_EMAIL_CAP} emails in the last 24 hours.`;
   },
+  /** A level lead's coach window (Team Structure Stage 2b, call 3): coach email spends none of the club's family allowance. */
+  coachesNotCounted: `Emails to coaches don’t count toward the club’s ${CLUB_EMAIL_CAP} emails to families.`,
   /** The season page's subtitle, after "{Season} · " (the phone drops the season name). */
   subtitle: (used: number, nextAt: string | null) =>
     used === 0 ? `up to ${CLUB_EMAIL_CAP} emails in any 24 hours`

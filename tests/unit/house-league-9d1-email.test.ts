@@ -191,7 +191,8 @@ describe('9d-1 · the season’s door (shape)', () => {
 
   it('the Families door never takes a season’s divisions, teams or statuses (9d1·6)', () => {
     assert.match(readCode('app/api/admin/families/email/route.ts'), /isSeasonDoorScope\(scope\)/);
-    assert.match(functionBody(engine, 'sendFamilyEmailToClub'), /isSeasonDoorScope\(scope\)/);
+    // Team Structure Stage 2b: the press names what was asked `asked` (a level is resolved to its teams after this check).
+    assert.match(functionBody(engine, 'sendFamilyEmailToClub'), /if \(!asked \|\| isSeasonDoorScope\(asked\)\) return refuse\(400, W\.failed, 'kind'\);/);
   });
 });
 

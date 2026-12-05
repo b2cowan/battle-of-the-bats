@@ -39,7 +39,9 @@ import fam from '../families/Families.module.css';
 
 type Writing =
   | { door: 'club' } | { door: 'season'; id: string; name: string }
-  | { door: ColleagueKind; again?: SendAgain };
+  /** Team Structure Stage 2b: a level lead's families window, fixed to one of their levels. */
+  | { door: 'level'; id: string; name: string }
+  | { door: ColleagueKind; again?: SendAgain; level?: { id: string; name: string } };
 const KIND_WORD: Record<CommsKind, string> = { families: PLACE.filterFamilies, coaches: PLACE.filterCoaches, board: PLACE.filterBoard };
 
 export default function CommunicationsScreen() {
@@ -66,6 +68,17 @@ export default function CommunicationsScreen() {
   // from its own tab. Between seasons there is nothing to write to yet, so no button (owner 2026-11-17: the list stays).
   const seasons = useHouseLeagueSeasons(door === 'season')
     .filter(s => s.status !== 'draft' && !(FINISHED_LEAGUE_SEASON_STATUSES as readonly string[]).includes(s.status));
+  // A level lead's levels, by name (Stage 2b): the levels read the server narrows to the member's own. It only names the
+  // choices; every window's read and send asks the server whether the level is theirs.
+  const [ledLevels, setLedLevels] = useState<{ id: string; name: string }[] | null>(null);
+  useEffect(() => {
+    if (!slug || door !== 'level') return;
+    let live = true;
+    void moneyFetch<{ groups?: { id: string; name: string }[] }>(`/api/admin/rep-teams/groups?${q}`)
+      .then(r => { if (live) setLedLevels(r.ok ? (r.data.groups ?? []).map(x => ({ id: x.id, name: x.name })) : []); })
+      .catch(() => { if (live) setLedLevels([]); });
+    return () => { live = false; };
+  }, [slug, q, door]);
 
   const [rows, setRows] = useState<CommsRow[] | null>(null);
   const [total, setTotal] = useState(0);
@@ -124,7 +137,11 @@ export default function CommunicationsScreen() {
   // carries its second line for THIS seat (drawing tab 2): a league seat's families are its season, its coaches the
   // house league's; the owner's are the whole club's.
   interface Choice { key: string; writing: Writing; menu: string; sub: string; named: string }
-  const choices: Choice[] = [
+  const choices: Choice[] = door === 'level' ? (ledLevels ?? []).flatMap(l => [
+    // A level lead (Stage 2b): their level's families and its coaches, two fixed choices per level they run.
+    { key: `level:${l.id}`, writing: { door: 'level', id: l.id, name: l.name } as Writing, menu: PLACE.toLevelFamilies(l.name), sub: PLACE.toLevelFamiliesSub, named: PLACE.toLevelFamilies(l.name) },
+    { key: `level-coaches:${l.id}`, writing: { door: 'coaches', level: l } as Writing, menu: PLACE.toLevelCoaches(l.name), sub: PLACE.toLevelCoachesSub, named: PLACE.toLevelCoaches(l.name) },
+  ]) : [
     ...(door === 'club' ? [{ key: 'families', writing: { door: 'club' } as Writing, menu: PLACE.toFamilies, sub: PLACE.toFamiliesSub, named: PLACE.emailFamilies }]
       : seasons.map(s => ({ key: `season:${s.id}`, writing: { door: 'season', id: s.id, name: s.name } as Writing, menu: PLACE.toFamilies, sub: s.name, named: PLACE.emailFamilies }))),
     ...(seat?.coaches ? [{ key: 'coaches', writing: { door: 'coaches' } as Writing, menu: PLACE.toCoaches,
@@ -157,6 +174,13 @@ export default function CommunicationsScreen() {
           onShowNoFamily={() => { setWriting(null); router.push(`/${slug}/admin/families?show=nofamily`); }}
           onSent={sentDone} />
       )}
+      {writing?.door === 'level' && (
+        <EmailFamiliesWindow q={q} eyebrow={PLACE.eyebrow} level={{ id: writing.id, name: writing.name }}
+          onClose={() => setWriting(null)}
+          // A lead has no Families book, so the window never draws "Show them"; nothing to open.
+          onShowNoFamily={() => setWriting(null)}
+          onSent={sentDone} />
+      )}
       {writing?.door === 'season' && (
         <EmailFamiliesWindow q={q}
           season={{ id: writing.id, name: writing.name, registrationsHref: `${seasonHref(writing.id)}/registrations`, teamsHref: `${seasonHref(writing.id)}/teams` }}
@@ -165,7 +189,7 @@ export default function CommunicationsScreen() {
           onSent={sentDone} />
       )}
       {(writing?.door === 'coaches' || writing?.door === 'board') && (
-        <EmailColleaguesWindow kind={writing.door} q={q} slug={slug} eyebrow={PLACE.eyebrow} again={writing.again}
+        <EmailColleaguesWindow kind={writing.door} q={q} slug={slug} eyebrow={PLACE.eyebrow} again={writing.again} level={writing.level}
           onClose={() => setWriting(null)}
           onSent={sentDone} />
       )}

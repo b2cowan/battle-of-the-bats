@@ -12,7 +12,8 @@
  */
 import { canOpenModule } from './member-access';
 import { hasModuleEntitlement, isTournamentOnlyWorkspace, type EntitlementOrg } from './module-entitlements';
-import { seatOf, type Seat } from './club-group-email-rules';
+import { isLevelLead, seatOf, type Seat } from './club-group-email-rules';
+import { runsSomeLevel } from './club-team-access';
 import type { Capability } from './roles';
 import type { OrgRole } from './types';
 import { isUuid } from './utils';
@@ -32,11 +33,17 @@ export interface PlaceFacts {
   runsLeague: boolean;
   /** The person may open the Families book (the grant and not team-limited): "Families from a list" and one-family rows. */
   holdsBook: boolean;
-  /** The coach and board groups this person may write to (`seatOf`, the one answer the colleague routes ask too). */
+  /** The coach and board groups this person may write to (`seatOf`, the one answer the colleague routes ask too). Since
+   *  Team Structure Stage 2b it also says which levels they may email (`seat.levels`): a LEVEL LEAD's own, rechecked by the
+   *  server on every request. */
   seat: Seat;
 }
 
-type FamilyDoor = 'club' | 'season' | null;
+/**
+ * Which family window "To families" opens: the club's (owner, admin), a season's own (a league seat, ask 2), or — Team
+ * Structure Stage 2b — a LEVEL's (a lead: their own level's families only, no other audience, no one-family send).
+ */
+type FamilyDoor = 'club' | 'season' | 'level' | null;
 
 const LEAGUE_DESK: readonly OrgRole[] = ['owner', 'admin', 'league_admin', 'league_registrar'];
 
@@ -45,8 +52,10 @@ function emailSwitchOn(f: Pick<PlaceFacts, 'switchOn' | 'teamLimited' | 'tournam
   return f.switchOn && !f.teamLimited && !f.tournamentOnly;
 }
 
-/** Which family window "To families" opens: the club's (owner, admin) or a season's own (a league seat, ask 2). */
 export function familyDoor(f: PlaceFacts): FamilyDoor {
+  // A lead is limited, so the switch rule below refuses them; their door is the seat's own answer (`seatOf`: limited, runs
+  // their levels, the switch on, the plan carries Families and Rep teams).
+  if (isLevelLead(f.seat)) return 'level';
   if (!emailSwitchOn(f)) return null;
   if ((f.role === 'owner' || f.role === 'admin') && f.planFamilies) return 'club';
   if (LEAGUE_DESK.includes(f.role) && f.runsLeague) return 'season';
@@ -68,9 +77,12 @@ export function opensCommunications(f: PlaceFacts): boolean {
  *   · 'all'    — owner and admins: every family email; a one-family message only with the book (ask 13);
  *   · 'league' — a league seat: every email to a house-league season, every "Every family" email (no names, ask 4), and a
  *                one-family message only when it was sent from a season.
+ *   · 'level'  — a level lead (Stage 2b, call 2): the family emails to their own levels' teams, by anyone, as counts with
+ *                no family named; never a one-family message. Which teams are "theirs" is the server's read (the log reader).
  */
-export type FamilyReader = { scope: 'all'; oneFamily: boolean } | { scope: 'league' };
+export type FamilyReader = { scope: 'all'; oneFamily: boolean } | { scope: 'league' } | { scope: 'level' };
 export function familyReader(f: PlaceFacts): FamilyReader | null {
+  if (isLevelLead(f.seat)) return { scope: 'level' };
   if (!emailSwitchOn(f)) return null;
   if (f.role === 'owner' || f.role === 'admin') return { scope: 'all', oneFamily: f.holdsBook };
   if (LEAGUE_DESK.includes(f.role) && f.runsLeague) return { scope: 'league' };
@@ -79,24 +91,48 @@ export function familyReader(f: PlaceFacts): FamilyReader | null {
 
 /** The facts, from a member and their club — the one way the server and the browser build them. */
 export function placeFacts(
-  member: { role: OrgRole; capabilities: Record<string, boolean> | null; limited: boolean },
+  member: {
+    role: OrgRole; capabilities: Record<string, boolean> | null; limited: boolean;
+    /** Stage 2b: runs the levels they are limited to (`runsSomeLevel`). */
+    runsLevel?: boolean;
+    /** Their levels as read on this request. The browser's copy (from its own context) only draws; every route asks the
+     *  server's read again before anything is counted or sent. */
+    ledLevelIds?: readonly string[];
+  },
   org: EntitlementOrg,
 ): PlaceFacts {
   const can = (cap: Capability) => canOpenModule(member, org, cap);
+  const planFamilies = hasModuleEntitlement(org, 'module_families');
   return {
     role: member.role,
     switchOn: can('module_communications'),
     teamLimited: member.limited,
     tournamentOnly: isTournamentOnlyWorkspace(org),
-    planFamilies: hasModuleEntitlement(org, 'module_families'),
+    planFamilies,
     runsLeague: can('module_house_league'),
     holdsBook: can('module_families') && !member.limited,
     seat: seatOf({
       role: member.role, switchOn: can('module_communications'), teamLimited: member.limited, tournamentOnly: isTournamentOnlyWorkspace(org),
       planRep: hasModuleEntitlement(org, 'module_rep_teams'), planLeague: hasModuleEntitlement(org, 'module_house_league'),
       leagueModule: can('module_house_league'),
+      runsLevel: !!member.runsLevel, planFamilies, repModule: can('module_rep_teams'), ledLevelIds: member.ledLevelIds ?? [],
     }),
   };
+}
+
+/**
+ * The facts for a member as they are read on THIS request (the server's `AuthContextWithRole`, or the browser's copy of the
+ * same fields) — the one builder the routes, the page's layout and the browser all use. A level lead's levels are their limit
+ * as read now (legal condition 3); the browser's copy only ever draws, and every route asks the server's again.
+ */
+export function memberPlaceFacts(
+  member: { role: OrgRole; capabilities: Record<string, boolean> | null; repGroupIds: readonly string[] | null; runsRepGroups: boolean },
+  org: EntitlementOrg,
+): PlaceFacts {
+  return placeFacts({
+    role: member.role, capabilities: member.capabilities, limited: !!member.repGroupIds,
+    runsLevel: runsSomeLevel(member), ledLevelIds: member.repGroupIds ?? [],
+  }, org);
 }
 
 // ── Communications' Filter (owner 2026-11-20) ────────────────────────────────────────────────────────────────────────

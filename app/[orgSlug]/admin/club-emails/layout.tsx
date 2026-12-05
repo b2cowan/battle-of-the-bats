@@ -3,7 +3,7 @@ import { getAuthContextWithRole } from '@/lib/api-auth';
 import { isTeamWorkspaceOrg } from '@/lib/team-workspace-entitlements';
 import { hasModuleEntitlement, isTournamentOnlyWorkspace } from '@/lib/module-entitlements';
 import { BOARD_ROLES } from '@/lib/board-people';
-import { opensCommunications, placeFacts } from '@/lib/club-communications-place';
+import { memberPlaceFacts, opensCommunications } from '@/lib/club-communications-place';
 import { notYoursScreenProps } from '@/lib/not-yours-server';
 import CommunicationsFrame from '@/components/admin/kit/club/communications/CommunicationsFrame';
 import { NotYoursScreen } from '@/components/admin/kit/club/NotYoursScreen';
@@ -33,7 +33,8 @@ export default async function CommunicationsLayout({ children, params }: {
   if (isTeamWorkspaceOrg(ctx.org)) redirect(`/${ctx.org.slug}/coaches`);
   if (isTournamentOnlyWorkspace(ctx.org)) redirect(`/${ctx.org.slug}/admin/tournaments`);
   if (!hasModuleEntitlement(ctx.org, 'module_communications')) redirect(`/${ctx.org.slug}/admin`);
-  const facts = placeFacts({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }, ctx.org);
+  // A level lead opens it too (Team Structure Stage 2b): the same facts the routes build (`memberPlaceFacts`).
+  const facts = memberPlaceFacts(ctx, ctx.org);
   if (!opensCommunications(facts)) {
     const page = (BOARD_ROLES as readonly string[]).includes(ctx.role) && !ctx.repGroupIds ? 'communications' : 'communicationsBoard';
     return <NotYoursScreen {...await notYoursScreenProps(ctx, page)} />;

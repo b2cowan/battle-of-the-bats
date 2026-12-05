@@ -1,7 +1,8 @@
 # Team Structure Stage 2 — level leads and the level email, against Stage 0's conditions (gate, nothing built)
-**Last verified:** 2026-12-04 (the gate, nothing built) · **2026-12-04, the Stage 2a build re-checked against the code (last section)**
-**Re-verify by:** ~~the Stage 2a build prompt~~ (done, last section); the Stage 2b build prompt (the level email, a full re-read); the first
-production club with a limited member; family accounts ship.
+**Last verified:** 2026-12-04 (the gate, nothing built) · 2026-12-04, the Stage 2a build re-checked · **2026-12-05, the Stage 2b
+build (the level email) re-checked against the code (last section)**
+**Re-verify by:** ~~the Stage 2a build prompt~~ (done); ~~the Stage 2b build~~ (done, last section); the first production club with a
+limited member; family accounts ship; any change to Privacy §10's "Emails a club sends" paragraph.
 **Depends on facts:** `LEGAL_FACTS.md` § FieldLogicHQ's two privacy roles; § Who the customers are. Production on
 2026-12-04 (counts only): 0 members limited to a level, 0 active staff.
 
@@ -166,3 +167,44 @@ No. Nothing here is a clause with real exposure: the audit log is the club's own
 owner only, and the IP point is a display choice, not a collection. The one legal-adjacent question (whether the IP belongs in
 a family's access export) is answered by PIPEDA Schedule 1 principle 4.9 as already read in `PRIVACY_POLICY_REQUIREMENTS_PIPEDA.md`
 (not re-fetched), and a lawyer could confirm it if the owner ever wants to drop it. Not a gate.
+
+## Stage 2b build re-check (2026-12-05) — the level email
+The build (uncommitted on dev at writing) read against the five conditions, CASL and the published Privacy Policy
+(`lib/legal-documents/privacy/2026-12-05.md`). Owner calls ruled before the build (2026-12-04): a lead needs BOTH Run the teams
+AND the Communications switch; a lead reads the sends to their own levels by anyone, as counts; the level's coaches email stays
+outside the family allowance.
+
+### Verdicts
+| # | Condition | Verdict |
+|---|---|---|
+| 1 | Envelope: the club's family send | **Holds.** A level send is the existing family send: `sendFamilyEmailToClub` → `deliverFamilyEmail` → the unchanged `family_email_claim` and `sendFamilyEmailBatch` (`kind: 'family_club_email'`): one message per address, suppression across a person's addresses, the family unsubscribe footer. A lead's reply mode is forced to the club (`familyReplyChoice(ctx, { ...body, replyTo: 'club' })`), and with no public contact the send is refused 409, never sent as the lead (`lib/families-email.ts`, the lead branch). |
+| 2 | Audience: this season's rostered guardians, the `teams` audience over the level's teams, nothing wider | **Holds.** `resolveLevelScope` turns a level into the `teams` scope over the level's LIVE, non-archived teams (`offeredEmailLevels`: `rep_teams` `is_archived = false`, `group_id` not null, this org). An unresolved level reaches nobody (`inScope` returns false). The `teams` audience is unchanged (current roster rows, no call-ups, verified co-guardians, opted-out counted not sent, the sender dropped). |
+| 3 | The lead's level from their own limit, rechecked | **Holds.** Every route rebuilds the seat from `getAuthContextWithRole` on that request (`memberPlaceFacts`; the coach sender's `seatFor`); a level not offered is the same 403 whether it exists or not; a lead is refused every other family scope and every one-family send (the message route stays behind the Families book, which a limited member never holds). The empty-limit trap is closed: zero scope rows is an unlimited member, never a lead (`runsSomeLevel`). |
+| 4 | No registration answers | **Holds.** Nothing new is read or shown. |
+| 5 | Every change audited | **Holds.** The send writes `families_emailed` (counts, the level named, `lead`); the resend too; a coach send writes `club_coaches_emailed` with its group. Counts only, never words or addresses. |
+
+**CASL:** unchanged. The email is the club's (the club's name, its public contact as the reply line, its unsubscribe); a
+lead sends for the club as any staff member does. The club-email CASL position (`CASL_LATE_BILL_EMAIL.md`) applies as is.
+
+**What a lead reads** (call 2): the club-wide rep-team sends whose teams are all in their levels, by anyone — date, sender,
+subject, the message, counts. Never a family's name or address: the preview, the send and resend answers, the list and the
+record all withhold them for a lead (`familyNamesShown` false; recipients read status-only). Their coach records name the
+coaches, as any coach sender's do, each with their team line from that level only. This matches Privacy §10 as published:
+"Only the club's people the club has allowed to use Communications can read it … someone who runs one program sees only the
+emails that reached that program's people." A lead is exactly that.
+
+### Policy versions
+**None for 2b.** The record is the existing family-send record: "which group it went to" (the label "Families · Select"),
+the last names kept (and never shown to a lead), the coaches' name and team. No new data, use, reader class or
+subprocessor; the Data Terms and Terms are unaffected.
+
+### Findings the owner decides
+1. **A lead sees an owner's email to their level, words included.** As ruled (call 2), and inside Privacy §10. Said so the
+   owner knows the VP of Select reads the owner's message to Select's families, not only the count.
+2. **Visibility follows a team's current level.** A team moved into a lead's level brings its old level emails into their
+   list (it "reached that program's people", so still inside §10). Recommend: keep; no wording change.
+3. **The members' audit screen does not list family sends** (the rows are written; Members › Audit log shows member and team
+   actions only). Not a legal gap: §3 promises a record, and the record exists. Whether to list it is a product call.
+
+### Lawyer's eye needed?
+No. The club reading its own email record inside the roles it chose is the club's choice; no new collection or disclosure.

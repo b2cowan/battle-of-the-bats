@@ -3,6 +3,7 @@ import { TC_HISTORY } from './house-league-team-changes-words';
 import { supabaseAdmin } from './supabase-admin';
 import { getLeagueEmailLog, resolvePersonNamer } from './db';
 import type { ColleagueKind } from './club-group-email-words';
+import { isLevelLead, type Seat } from './club-group-email-rules';
 import { CLUB_EMAIL_STOPPED_AFTER_MS, FAMILY_EMAILS_TAB_WORDS as W, SEASON_EMAIL_WORDS as SW, familiesNamed } from './families-words';
 import { PRACTICES_CHANGED_NOTICE } from './club-schedule-league-words';
 import { PRACTICES_SENT_NOTICE } from './league-practice-tell';
@@ -65,6 +66,8 @@ export interface EmailLogRow {
   state: 'sending' | 'stopped' | 'done';
   /** A typed email's audience kind as sent (every · teams · season · list): who may finish it follows it (ask 14). */
   audienceKind?: string;
+  /** A level lead's reading only (Stage 2b): the lead sent it, so it is theirs to finish. */
+  mine?: boolean;
 }
 
 export type NoticeKind = 'teams_published' | 'practices_changed' | 'schedule_published' | 'games_changed' | 'practices_sent' | 'team_changes';
@@ -123,7 +126,7 @@ export interface EmailLogPage {
 /** The Season filter: every email, the club-wide ones, or the emails of the seasons ticked (Communications' Filter). */
 export type EmailLogFilter = 'all' | 'club' | { seasonIds: readonly string[] };
 
-const CLUB_COLS = 'id, sent_at, sent_by, subject, audience_kind, audience_label, season_id, family_count, reached_count, opted_out_count, failed_count, coach_count, status, retried_at';
+const CLUB_COLS = 'id, sent_at, sent_by, subject, audience_kind, audience_label, season_id, team_ids, family_count, reached_count, opted_out_count, failed_count, coach_count, status, retried_at';
 
 /** One typed email's row. "Stopped" is one still unfinished past the grace period (the server died mid-send); a resend
  *  ("Send to the N it missed") restarts the grace period. */
@@ -150,26 +153,56 @@ async function seasonNames(orgId: string, ids: readonly string[]): Promise<Map<s
  *   · league — a league seat: a season's emails (from either door) and "Every family"; a one-family message only when it
  *              was sent from a season. Never a rep team's, a Families list's, or a message to one family sent from Families.
  */
-export type FamilyLogReader = { scope: 'all'; oneFamily: boolean } | { scope: 'league' };
+export type FamilyLogReader = { scope: 'all'; oneFamily: boolean } | { scope: 'league' } | LevelLogReader;
+/**
+ *   · level — a LEVEL LEAD (Team Structure Stage 2b, call 2): the club's emails to rep teams ALL of which are in a level they
+ *             run (`teamIds`: every team of those levels as this request read them, archived ones too, so a send's history
+ *             stays theirs after a team is archived). By anyone, as date, sender, subject and counts: never a family named,
+ *             never a one-family message, never a season's or a list's or "Every family". `viewerId`: which rows are theirs
+ *             to finish.
+ */
+export interface LevelLogReader { scope: 'level'; teamIds: readonly string[]; viewerId: string }
 const EVERY_READER: FamilyLogReader = { scope: 'all', oneFamily: true };
 
-/** A typed email this reader may read (the league rule, as one predicate on a row). */
-export function familySendReadable(reader: FamilyLogReader, row: { season_id: string | null; audience_kind: string }): boolean {
+/** A level lead's reader: every team of the levels they run, archived ones too (a send's history stays theirs; the SEND
+ *  reads live teams only), as this request reads their limit. Null for anyone who is not a lead. */
+export async function levelLogReaderFor(orgId: string, seat: Pick<Seat, 'levels'>, viewerId: string): Promise<LevelLogReader | null> {
+  if (!isLevelLead(seat)) return null;
+  const { data, error } = await supabaseAdmin.from('rep_teams').select('id').eq('org_id', orgId).in('group_id', [...seat.levels.own]);
+  if (error) throw error;
+  return { scope: 'level', teamIds: (data ?? []).map(t => t.id as string), viewerId };
+}
+
+/** THE ONE "a level lead's sends" query (the list and the resend both ask it): club-wide rep-team sends whose teams are ALL
+ *  in the lead's levels — `familySendReadable`'s level rule as a query. An empty set of teams reads nothing. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- a PostgREST builder, as `readEmailLog`'s `narrow`
+export const levelSendsOnly = (q: any, teamIds: readonly string[]) =>
+  q.eq('audience_kind', 'teams').is('season_id', null).neq('team_ids', '{}').containedBy('team_ids', [...teamIds]);
+
+/** A typed email this reader may read (the league and level rules, as one predicate on a row). */
+export function familySendReadable(reader: FamilyLogReader, row: { season_id: string | null; audience_kind: string; team_ids?: readonly string[] | null }): boolean {
+  if (reader.scope === 'level') {
+    const ids = row.team_ids ?? [];
+    return row.audience_kind === 'teams' && !row.season_id && ids.length > 0 && ids.every(id => reader.teamIds.includes(id));
+  }
   return reader.scope === 'all' || !!row.season_id || row.audience_kind === 'every';
 }
 /** A league seat reading a club-wide family email sees its message and counts and NO names (ask 4): the record can't tell
- *  which of its named families are house-league ones. */
+ *  which of its named families are house-league ones. A level lead never sees a family named (ask l). */
 export function familyNamesShown(reader: FamilyLogReader, row: { season_id: string | null }): boolean {
+  if (reader.scope === 'level') return false;
   return reader.scope === 'all' || !!row.season_id;
 }
 
 export async function readEmailLog(orgId: string, before: string | null, filter: EmailLogFilter = 'all', reader: FamilyLogReader = EVERY_READER): Promise<EmailLogPage> {
   // The Season filter, on any of the three reads below (each a query on a table with season_id).
   const narrow = (q: any) => (filter === 'all' ? q : filter === 'club' ? q.is('season_id', null) : q.in('season_id', [...filter.seasonIds]));
-  // The reader's own rows (legal §2c), on top of the filter.
-  const sendsFor = (q: any) => (reader.scope === 'league' ? q.or('season_id.not.is.null,audience_kind.eq.every') : q);
+  // The reader's own rows (legal §2c), on top of the filter. A level lead: a club-wide rep-team send whose teams are all in
+  // their levels (`familySendReadable`'s level rule, as a query; an empty set of teams reads nothing).
+  const sendsFor = (q: any) => (reader.scope === 'league' ? q.or('season_id.not.is.null,audience_kind.eq.every')
+    : reader.scope === 'level' ? levelSendsOnly(q, reader.teamIds) : q);
   const messagesFor = (q: any) => (reader.scope === 'league' ? q.not('season_id', 'is', null) : q);
-  const readsMessages = reader.scope === 'league' || reader.oneFamily;
+  const readsMessages = reader.scope === 'league' || (reader.scope === 'all' && reader.oneFamily);
   const none = { data: [] as any[], count: 0, error: null };
   const club = sendsFor(narrow(supabaseAdmin.from('family_email_sends').select(CLUB_COLS).eq('org_id', orgId)));
   const family = messagesFor(narrow(supabaseAdmin.from('family_messages').select('id, sent_at, sent_by, person_id, season_id').eq('org_id', orgId)));
@@ -178,7 +211,8 @@ export async function readEmailLog(orgId: string, before: string | null, filter:
     ? Promise.resolve({ count: 0, error: null })
     : (table === 'family_email_sends' ? sendsFor : messagesFor)(narrow(supabaseAdmin.from(table).select('id', { count: 'exact', head: true }).eq('org_id', orgId)));
   // The filter's seasons: every season the club has emailed (first page only; one column, bounded).
-  const withSeason = (table: 'family_email_sends' | 'family_messages') => before
+  // A level lead's rows have no season, and the club's seasons are not theirs to list.
+  const withSeason = (table: 'family_email_sends' | 'family_messages') => before || reader.scope === 'level'
     ? Promise.resolve({ data: [] as { season_id: string }[], error: null })
     : supabaseAdmin.from(table).select('season_id').eq('org_id', orgId).not('season_id', 'is', null).limit(2000);
   const [clubRows, familyRows, clubTotal, familyTotal, sendSeasons, messageSeasons] = await Promise.all([
@@ -218,8 +252,9 @@ export async function readEmailLog(orgId: string, before: string | null, filter:
     const s = seasonId ? seasons.get(seasonId) : null;
     return s ? SW.seasonTo(s, to) : to;
   };
+  const mineFor = (sentBy: string | null) => (reader.scope === 'level' ? { mine: sentBy === reader.viewerId } : {});
   const rows: EmailLogRow[] = merged.map(m => m.kind === 'club'
-    ? clubRow(m.r, nameOf(m.r.sent_by), now, named(m.r.season_id, m.r.audience_label))
+    ? { ...clubRow(m.r, nameOf(m.r.sent_by), now, named(m.r.season_id, m.r.audience_label)), ...mineFor(m.r.sent_by) }
     : {
       key: `family:${m.r.id}`, kind: 'family', id: m.r.id, sentAt: m.r.sent_at, subject: null, seasonId: m.r.season_id ?? null,
       to: named(m.r.season_id, familyName.get(m.r.person_id) ?? W.nameless), by: nameOf(m.r.sent_by), counts: null, state: 'done',
@@ -270,6 +305,7 @@ export async function readClubEmail(orgId: string, sendId: string, reader: Famil
   const season = data.season_id ? seasons.get(data.season_id) : null;
   return {
     ...clubRow(data, nameOf(data.sent_by), Date.now(), season ? SW.seasonTo(season, data.audience_label) : data.audience_label),
+    ...(reader.scope === 'level' ? { mine: data.sent_by === reader.viewerId } : {}),
     body: data.body ?? '',
     wordsCleared: !!data.words_cleared_at,
     missed: missed.length,

@@ -179,7 +179,28 @@ says → `/docs` → one walk.
     `manage_members` as Off wherever a gate opens (`capabilitiesForLimited` in `getAuthContextWithRole` and
     `requireCapability`), not only where a grant is refused; the member PATCH writes in a fail-closed order; the permits
     dates-taken notice no longer names another level's team.
-  - [ ] **Stage 2b** — email a level (rulings k, af); its prompt is written after 2a, and `/legal` re-reads it.
+  - [ ] **Stage 2b** — email a level (rulings k, af); build prompt [TEAM_STRUCTURE_STAGE2B_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE2B_BUILD_PROMPT.md)
+    (written 2026-12-04 at the owner's ask, the go). **Calls 1–3 ruled 2026-12-04, all the recommendation:** (1) a lead needs
+    BOTH Run the teams and the Communications switch; (2) a lead reads the sends to their own levels by anyone (date, who,
+    subject, counts), never a family name; (3) the level's coaches email stays outside the family allowance.
+    **Built on dev 2026-12-05 (uncommitted at writing); walk §628 published** (https://claude.ai/artifact/7KrQ4KDqme4pLyK86y6tk8,
+    33 boxes, two calls). **No migration.** A `level` family scope (`lib/families-audience.ts`) resolved on the server to the
+    `teams` scope over the level's LIVE teams (`resolveLevelScope`, `offeredEmailLevels` in `lib/families-email.ts`; one rule
+    for "the levels a seat may pick", `offeredLevels` in `lib/club-group-email-rules.ts`); stored as the `teams` send it became,
+    label "Families · Select". The lead is a fourth seat (`Seat.levels: 'any' | { own } | null`, `seatOf`): limited, runs
+    their levels (`runsSomeLevel`), the switch on, Rep teams open to them, the plan carries Families and Rep teams; every
+    route builds it from this request's member (`memberPlaceFacts`; the coach sender's `seatFor`). Family route: a lead is held
+    to `level` (403 for every other scope, the same 403 for a level not theirs or invented), replies forced to the club (409
+    with no public contact), names withheld from every answer, resend only their own send through the list's own query
+    (`levelSendsOnly`). Coach side: group `level_coaches` ({levelId} in `group_params`), each coach recorded with their
+    team line from that level only. A lead's list: club-wide `teams` sends wholly inside their levels' teams (archived
+    included), no one-family message, no season. Windows: the owner's "A level" row and picker, "A level’s coaches";
+    the lead's two fixed choices per level, their families window (no Who, no reply switch, the club's allowance line) and
+    one coach row. Manage member: Communications offerable to a limited member, amber reason, no On for Look only; the Run
+    line names email. **Found in the build:** Members › Audit log does not list family sends (the prompt's "you'll find it
+    there" was wrong; owner call on the walk). `/review` added: a limited league seat who runs a level read board mail it
+    received (closed); a coach's other-level team line in an owner's level send (narrowed); a lead without Rep teams (no lead).
+    `/legal`: five conditions hold, no policy version (`TEAM_STRUCTURE_STAGE2_LEVEL_LEADS_REVIEW.md`, last section).
   - [ ] What a level lead can open and change (O5), drawn as one table of rights by area.
   - [ ] The write guard admits a level lead on their own level's teams (`lib/club-team-route.ts:39` and every route
     that copies its rule; census in Stage 0).
@@ -373,6 +394,15 @@ https://claude.ai/artifact/AE3jjHuf7HcgGLzouB7MAk):
   older rows "Levels limit changed", legacy label "Member’s levels changed"; one invite action renamed `withdrawn` (the
   log's guard keeps "cancel" for billing). The team page line is "What the team owes the club" (the pass proposed "Owed to
   the club by this team"; the list it sits in is noun phrases). Everything else kept as written.
+- [x] **Stage 2b, settled 2026-12-05** (one `/marketing` pass; strings in `lib/families-words.ts`, `lib/club-group-email-words.ts`,
+  `lib/level-lead-words.ts`). Changed by the pass: the lead's statement opens "Sends one email to each family on Select’s
+  teams this season, from …" (was "Goes to the families on …"); the sent list's To reads "Families · Select" (was "Level ·
+  Select") and "Coaches · Select" (was "Select coaches", which a level named Rep would have made "Rep coaches"); Manage
+  member's lines "Can email the families and coaches of the levels they run, from the club, and read the emails sent to those
+  levels. With Communications off, they can’t email anyone." and "With Look only, they can’t email families or coaches.
+  Choose Run the teams under Rep teams to let them email their levels."; the Run line gains "With Communications on, email
+  their families and coaches." (the session's wording: call 1 makes a bare "Email Select’s families" untrue). "Pick a level."
+  (family window) and "Choose a level." (coach route) each keep their own file's verb. Everything else kept as written.
 
 ## Progress
 
@@ -383,6 +413,9 @@ https://claude.ai/artifact/AE3jjHuf7HcgGLzouB7MAk):
 - 2026-12-04: Stage 2a built on dev (Session B): migration 598, the one change rule, Manage member's Run or Look only, a lead's
   screens, the leaks, 21 audit actions, the consent IP out; the level-delete hole found and closed; `/marketing`, `/legal`,
   `/docs`, `/simplify`, `/review`; walk published.
+- 2026-12-05: Stage 2b built on dev: calls 1–3 ruled (all the recommendation), the level audience, the lead's seat and
+  door, a level's coaches, the windows, Manage member; `/marketing`, `/simplify`, `/review`, `/docs`, `/legal`; walk §628
+  published. No migration.
 - 2026-12-04: Stage 2 gate (Session A): who a lead is, the 59-copy census, leaks, carried items, the level email and
   money reads, `/legal`, live captures as a limited member on dev; one drawing, eight asks (x to af). Nothing built.
 - 2026-12-03: Stage 0 drawn (walk of Milton on dev at 390 and 1280, code census, end state of every surface, 21 asks).

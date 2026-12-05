@@ -28,10 +28,11 @@ import {
   GROUP, LINES, MAIL, SAY, renderColleagueEmail, renderInboxCopy, type BoardSeat, type ColleagueBasis, type ColleagueKind, type ReplyMode,
 } from './club-group-email-words';
 import {
-  canFinish, chooseBoard, chooseCoaches, cleanName, coachBasis, coachLine, displayName, groupKey, groupOffered, isSender, namesPending,
-  parseColleagueGroup, pickable, recount, replyTarget, seatOf, seatSeesEveryMissed, unionCoaches, type BoardMember, type CoachGroup, type ColleagueGroup, type CoachPerson,
-  type Seat, type Seen,
+  canFinish, chooseBoard, chooseCoaches, cleanName, coachBasis, coachLine, displayName, groupKey, groupOffered, isLevelLead, isSender, namesPending,
+  offeredLevels, parseColleagueGroup, pickable, recount, replyTarget, seatOf, seatSeesEveryMissed, unionCoaches, type BoardMember,
+  type CoachGroup, type ColleagueGroup, type CoachPerson, type Seat, type Seen,
 } from './club-group-email-rules';
+import { runsSomeLevel } from './club-team-access';
 import { loadCoachRows, type CoachRows } from './club-group-email-people';
 import { loadBoardMembers } from './club-group-email-board';
 import { lastColleagueSend, loadReadableSend, STOPPED_AFTER_MS, type ReadableSend } from './club-group-email-read';
@@ -53,6 +54,11 @@ export function seatFor(ctx: AuthContextWithRole): Seat {
     planRep: hasModuleEntitlement(ctx.org, 'module_rep_teams'),
     planLeague: hasModuleEntitlement(ctx.org, 'module_house_league'),
     leagueModule: canOpenModule(ctx, ctx.org, 'module_house_league'),
+    // Stage 2b: the levels this member runs, read from their limit on THIS request (legal condition 3).
+    runsLevel: runsSomeLevel(ctx),
+    planFamilies: hasModuleEntitlement(ctx.org, 'module_families'),
+    repModule: canOpenModule(ctx, ctx.org, 'module_rep_teams'),
+    ledLevelIds: ctx.repGroupIds ?? [],
   });
 }
 
@@ -92,7 +98,11 @@ function replyTargetOf(mode: ReplyMode, senderEmail: string | null, clubContact:
 interface CoachWorld { rows: CoachRows; people: CoachPerson[] }
 async function coachWorld(ctx: AuthContextWithRole, seat: Seat): Promise<CoachWorld> {
   const c = seat.coaches ?? { rep: false, league: false };
-  const rows = await loadCoachRows(ctx.org.id, c);
+  // A seat that emails a level reads the rep staff (a level's coaches are rep staff), even with no coach group of its own; a
+  // lead reads only their own levels' (nothing else is theirs to count).
+  const rows = await loadCoachRows(ctx.org.id, {
+    rep: c.rep || seat.levels !== null, league: c.league, ...(isLevelLead(seat) ? { levelIds: seat.levels.own } : {}),
+  });
   return { rows, people: unionCoaches(rows.rep, rows.league) };
 }
 const liveSeasonsOf = (w: CoachWorld) => w.rows.seasons.map(s => ({ id: s.id, divisionIds: s.divisions.map(d => d.id) }));
@@ -117,7 +127,7 @@ export async function colleagueOptions(ctx: AuthContextWithRole, seat: Seat, kin
   const [clubContact, name, lastSent, boardRead, coachRead] = await Promise.all([
     clubPublicContact(ctx.org.id), senderNameOf(ctx.org.id, ctx.user), lastColleagueSend(ctx, seat, kind),
     kind === 'board' && seat.board ? loadBoardMembers(ctx.org.id) : null,
-    kind === 'coaches' && seat.coaches ? Promise.all([coachWorld(ctx, seat), seat.coaches.rep ? runningTournament(ctx.org.id) : null]) : null,
+    kind === 'coaches' && (seat.coaches || seat.levels) ? Promise.all([coachWorld(ctx, seat), seat.coaches?.rep ? runningTournament(ctx.org.id) : null]) : null,
   ]);
   const replies = replyChoicesFrom(ctx.org.name, clubContact, ctx.user.email);
   const common = { kind, replies, senderNamed: !!name, lastSent };
@@ -136,12 +146,24 @@ export async function colleagueOptions(ctx: AuthContextWithRole, seat: Seat, kin
     });
   }
 
-  if (!seat.coaches || !coachRead) return refuse(403, 'not_offered', SAY.notOffered);
+  if ((!seat.coaches && !seat.levels) || !coachRead) return refuse(403, 'not_offered', SAY.notOffered);
   const [w, tournament] = coachRead;
   const count = (group: CoachGroup) => { const r = chooseCoaches(w.people, group, seat, sender, liveSeasonsOf(w)); return r.ok ? r.people.length : 0; };
+  // Stage 2b: the levels this seat may email, each with its coaches — the owner and admins every level with a live team, a
+  // lead their own (an empty one too: the window says there is nobody to send to).
+  const levels = seat.levels === null ? null : offeredLevels(seat, w.rows.levels, l => l.hasTeams)
+    .map(l => ({ id: l.id, name: l.name, count: count({ kind: 'coaches', group: 'level_coaches', levelId: l.id }) }));
+  const coachGroups = seat.coaches;
+  if (!coachGroups) {
+    // A lead: their level's coaches and nothing else — no pick, no other group, no invitations named outside their level.
+    return okay({
+      ...common, groups: { all: null, rep: null, league: null, levels }, pick: [], tournament: null, invited: [], invitedHead: [], copy: !!clubContact,
+    });
+  }
   return okay({
     ...common,
     groups: {
+      levels,
       all: groupOffered(seat, 'coaches_all') ? { count: count({ kind: 'coaches', group: 'coaches_all' }) } : null,
       rep: groupOffered(seat, 'rep_staff') ? {
         count: count({ kind: 'coaches', group: 'rep_staff' }), headCount: count({ kind: 'coaches', group: 'rep_head' }),
@@ -157,8 +179,8 @@ export async function colleagueOptions(ctx: AuthContextWithRole, seat: Seat, kin
     tournament,
     // Invited rep coaches are left out and named by team (coach ask 8), to the seats that may see rep names; the head-coach
     // ones alone for "Head coaches only".
-    invited: seat.coaches.rep ? w.rows.invited.map(i => i.line) : [],
-    invitedHead: seat.coaches.rep ? w.rows.invited.filter(i => i.head).map(i => i.line) : [],
+    invited: coachGroups.rep ? w.rows.invited.map(i => i.line) : [],
+    invitedHead: coachGroups.rep ? w.rows.invited.filter(i => i.head).map(i => i.line) : [],
     copy: !!clubContact,
   });
 }
@@ -197,7 +219,11 @@ const peopleOf = (a: Audience) => a.coaches ? a.coaches.map(shownCoach) : (a.mem
 
 /** The rep invitations a group leaves out (coach ask 8): All coaches and Rep coaches every one, Head coaches only the head ones. */
 function invitedFor(a: Audience, seat: Seat): string[] {
-  if (a.group.kind !== 'coaches' || !seat.coaches?.rep || !a.world) return [];
+  if (a.group.kind !== 'coaches' || !a.world) return [];
+  // A level's coaches: that level's invitations only (the group was already checked against the seat).
+  const g = a.group;
+  if (g.group === 'level_coaches') return a.world.rows.invited.filter(i => i.levelId === g.levelId).map(i => i.line);
+  if (!seat.coaches?.rep) return [];
   if (a.group.group === 'coaches_all' || a.group.group === 'rep_staff') return a.world.rows.invited.map(i => i.line);
   if (a.group.group === 'rep_head') return a.world.rows.invited.filter(i => i.head).map(i => i.line);
   return [];
@@ -258,6 +284,7 @@ function groupLabelOf(a: Audience): string {
       return GROUP.leagueLabel(s?.name ?? '', d);
     }
     case 'coaches_picked': return GROUP.pickedLabel(a.coaches?.length ?? 0);
+    case 'level_coaches': return GROUP.levelLabel(a.world?.rows.levels.find(l => l.id === g.levelId)?.name ?? '');
     case 'board_all': return GROUP.boardLabel;
     case 'board_picked': return GROUP.boardPickedLabel(a.members?.length ?? 0);
   }
@@ -398,6 +425,8 @@ function paramsOf(g: ColleagueGroup): Record<string, unknown> {
   switch (g.group) {
     case 'league_season': return { seasonId: g.seasonId };
     case 'league_division': return { seasonId: g.seasonId, divisionId: g.divisionId };
+    // The level the email went to: a lead's list and the finish read it back (`storedLevelId`).
+    case 'level_coaches': return { levelId: g.levelId };
     case 'coaches_picked': case 'board_picked': return { picked: g.keys.length };
     default: return {};
   }
@@ -557,6 +586,7 @@ async function stillInTheGroup(ctx: AuthContextWithRole, seat: Seat, send: Reada
     const p = send.params as { seasonId?: string; divisionId?: string };
     const g = (send.groupKind === 'league_division' ? { kind: 'coaches', group: 'league_division', seasonId: p.seasonId ?? '', divisionId: p.divisionId ?? '' }
       : send.groupKind === 'league_season' ? { kind: 'coaches', group: 'league_season', seasonId: p.seasonId ?? '' }
+      : send.groupKind === 'level_coaches' ? { kind: 'coaches', group: 'level_coaches', levelId: send.levelId ?? '' }
       : { kind: 'coaches', group: send.groupKind }) as CoachGroup;
     const r = chooseCoaches(w.people, g, seat, { userId: send.sentBy ?? '', email: null }, liveSeasonsOf(w));
     if (!r.ok) return refuse(r.status, r.code, r.error);

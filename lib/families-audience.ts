@@ -76,7 +76,33 @@ export type FamilyAudienceScope =
   | { kind: 'season_divisions'; seasonId: string; divisionIds: readonly string[] }
   | { kind: 'season_teams'; seasonId: string; teamIds: readonly string[] }
   | { kind: 'season_statuses'; seasonId: string; statuses: readonly SeasonStatusKey[] }
-  | { kind: 'season_families'; seasonId: string; registrationIds: readonly string[] };
+  | { kind: 'season_families'; seasonId: string; registrationIds: readonly string[] }
+  /**
+   * A LEVEL (Team Structure Stage 2b, ruling k; legal condition 2): the families of the level's live teams, nothing wider. It
+   * is a REQUEST, never an audience: the server turns it into the `teams` scope over the level's live, non-archived teams
+   * (`levelAsTeams`) before anything is counted or sent. Unresolved, it reaches nobody (`inScope` below), so a level scope that
+   * slipped past the resolver can never widen into anyone. It is stored as the `teams` send it became.
+   */
+  | { kind: 'level'; levelId: string };
+
+/** A club's level as the family send needs it: its live teams (never an archived one) and its name. */
+export interface EmailLevel { id: string; name: string; teamIds: readonly string[] }
+
+/**
+ * Any scope as the audience reads it: a `level` request becomes the `teams` scope over that level's live teams, each once
+ * (legal condition 2) — but only a level in `offered` (the levels THIS sender may pick, read on this request). Anything else
+ * passes through unchanged. `not_offered` is one answer for another club's level, an invented id and a level a lead doesn't
+ * run, so the refusal never confirms that a level exists. A level with no live team is `teams` with none, which the route
+ * refuses as "nobody to send to".
+ */
+export function resolveLevelScope(scope: FamilyAudienceScope, offered: readonly EmailLevel[]):
+  { scope: FamilyAudienceScope; level: EmailLevel | null } | { refuse: 'level_required' | 'not_offered' } {
+  if (scope.kind !== 'level') return { scope, level: null };
+  if (!scope.levelId) return { refuse: 'level_required' };
+  const level = offered.find(l => l.id === scope.levelId);
+  if (!level) return { refuse: 'not_offered' };
+  return { scope: { kind: 'teams', teamIds: [...new Set(level.teamIds)].sort() }, level };
+}
 
 /** The season a scope counts toward (the claim's bucket and the footer's season), or null for a club-wide one. */
 export function scopeSeasonId(scope: FamilyAudienceScope): string | null {
@@ -91,14 +117,21 @@ const uuidList = (raw: unknown): string[] => {
   return [...new Set(list.filter((x): x is string => typeof x === 'string').map(x => x.trim()).filter(isUuid))].sort();
 };
 
-/** Who, as sent by the window: `kind`, then `teamIds` (comma-separated in a query), `seasonId` or `list`; a season's door
- *  adds `divisionIds`, `statuses` or `registrationIds`. */
+/** Who, as sent by the window: `kind`, then `teamIds` (comma-separated in a query), `seasonId`, `list` or `levelId`; a
+ *  season's door adds `divisionIds`, `statuses` or `registrationIds`. */
 export function parseScope(input: {
   kind?: unknown; teamIds?: unknown; seasonId?: unknown; list?: unknown; divisionIds?: unknown; statuses?: unknown; registrationIds?: unknown;
+  levelId?: unknown;
 } | null): FamilyAudienceScope | null {
   // A body that is valid JSON but no object (null, a number) is no scope — a 400, not a thrown read of null.kind.
   if (!input || typeof input !== 'object') return null;
   if (input.kind === 'every') return { kind: 'every' };
+  // A level not picked yet is "Pick a level." (an empty id); anything that is not an id is no scope at all (a 400).
+  if (input.kind === 'level') {
+    if (input.levelId !== undefined && typeof input.levelId !== 'string') return null;
+    const levelId = typeof input.levelId === 'string' ? input.levelId.trim() : '';
+    return levelId === '' || isUuid(levelId) ? { kind: 'level', levelId } : null;
+  }
   // A list the Families tab does not know is no scope at all (a 400), never an empty send.
   if (input.kind === 'list') return isFamilyListKey(input.list) ? { kind: 'list', list: input.list } : null;
   if (input.kind === 'teams') return { kind: 'teams', teamIds: uuidList(input.teamIds) };
@@ -118,7 +151,8 @@ export function parseScope(input: {
 }
 
 /** The scope's own picks are empty ("Pick a team."): the window's prompt, the route's 400. */
-export function scopeNeedsPick(scope: FamilyAudienceScope): 'teams' | 'season' | 'divisions' | 'statuses' | 'families' | null {
+export function scopeNeedsPick(scope: FamilyAudienceScope): 'teams' | 'season' | 'divisions' | 'statuses' | 'families' | 'level' | null {
+  if (scope.kind === 'level') return scope.levelId ? null : 'level';
   if (scope.kind === 'teams' || scope.kind === 'season_teams') return scope.teamIds.length === 0 ? 'teams' : null;
   if ('seasonId' in scope && !scope.seasonId) return 'season';
   if (scope.kind === 'season_divisions') return scope.divisionIds.length === 0 ? 'divisions' : null;
@@ -214,6 +248,8 @@ function inScope(p: AudiencePerson, scope: FamilyAudienceScope, picked: Readonly
   if (scope.kind === 'every') return p.roster.some(r => r.current) || p.league.some(l => l.current);
   if (scope.kind === 'teams') return p.roster.some(r => r.current && picked.has(r.teamId));
   if (scope.kind === 'list') return p.lists.includes(scope.list);
+  // An unresolved level reaches nobody: only the `teams` scope it stands for (`levelAsTeams`) has an audience.
+  if (scope.kind === 'level') return false;
   return seasonRowsIn(p, scope, picked).length > 0;
 }
 
@@ -320,11 +356,19 @@ export interface AudienceChoices {
   /** The Families lists with a family on them, with the families in each (those who get it and those opted out). Empty:
    *  the window offers no "Families from a list" (also empty when the read was made without lists). */
   lists: { list: FamilyListKey; families: number }[];
+  /** The levels the sender may pick (Team Structure Stage 2b): every level with a live team for the owner and admins, a
+   *  lead's own. Unlike the others, a level with no family stays (the window says so and offers no Send). */
+  levels: { levelId: string; name: string; families: number }[];
 }
 
-/** What the window's Who offers: which choices exist comes from what the club runs, never from a plan flag alone. */
-export function audienceChoices(people: readonly AudiencePerson[], suppressed: ReadonlySet<string>, senderEmail: string | null): AudienceChoices {
+/** What the window's Who offers: which choices exist comes from what the club runs, never from a plan flag alone. `levels`:
+ *  the levels this sender may pick, each already its live teams. `levelsOnly` (a level lead): the levels and nothing else —
+ *  no other choice is counted, so none of its names or numbers is ever in hand. */
+export function audienceChoices(people: readonly AudiencePerson[], suppressed: ReadonlySet<string>, senderEmail: string | null,
+  levels: readonly EmailLevel[] = [], opts: { levelsOnly?: boolean } = {}): AudienceChoices {
   const size = (a: FamilyAudience) => a.families.length + a.optedOut;
+  const levelCounts = levels.map(l => ({ levelId: l.id, name: l.name, families: size(familyAudience(people, { kind: 'teams', teamIds: l.teamIds }, suppressed, senderEmail)) }));
+  if (opts.levelsOnly) return { every: 0, teams: [], seasons: [], lists: [], levels: levelCounts };
   const teams = new Map<string, string>();
   const seasons = new Map<string, { name: string; status: string }>();
   for (const p of people) {
@@ -340,6 +384,7 @@ export function audienceChoices(people: readonly AudiencePerson[], suppressed: R
     lists: FAMILY_LIST_KEYS
       .map(list => ({ list, families: size(familyAudience(people, { kind: 'list', list }, suppressed, senderEmail)) }))
       .filter(l => l.families > 0),
+    levels: levelCounts,
   };
 }
 

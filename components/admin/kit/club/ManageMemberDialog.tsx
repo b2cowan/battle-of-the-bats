@@ -566,7 +566,13 @@ export default function ManageMemberDialog({
                     // refuses each; the row says why, where it is, and offers no "On".
                     const barred = programBarredFor(a.module, role, draftLimited);
                     const photosOnly = a.module === 'module_public_site' && photosOn && !draftOpens('module_public_site') && capOn('news_photos');
+                    // ⚖ Team Structure Stage 2b, call 1: a member limited to some levels writes group email only when they RUN
+                    // their levels AND hold this switch. Look only: why, and no "On" (unless it is on now, so it can go off).
+                    const commsLimited = a.module === 'module_communications' && draftLimited;
+                    const commsLookOnly = commsLimited && !runs;
                     const sentence = barred ? BARRED_ROW[a.module] ?? null
+                      : commsLookOnly ? LL.commsLookOnlyRow
+                      : commsLimited ? LL.commsLeadRow
                       : photosOnly ? CLUB_PHOTO_WORDS.memberPhotosOnly(first)
                       // The Communications switch says what it covers, always, so turning it off never surprises (tab 4, ask 5).
                       : consequence(a.module, saved.get(a.module) ?? false, a.canOpen, first, noun) ?? (a.module === 'module_communications' ? PLACE.switchLine : null);
@@ -580,7 +586,7 @@ export default function ManageMemberDialog({
                         access={a}
                         who={who}
                         // Barred: no "On" to offer (absent beats disabled) — unless it is on now, so it can be turned off.
-                        editable={canChangeAccess && (!barred || a.canOpen)}
+                        editable={canChangeAccess && (!barred || a.canOpen) && (!commsLookOnly || a.canOpen)}
                         // An owner, admin or treasurer opens every level: no fold, no picker, one quiet line (tab 4 note 4).
                         note={a.module === 'module_rep_teams' && a.canOpen && draftNeverLimited && !targetIsOwner
                           ? LL.everyLevelForRole(roleLabel(role)) : null}

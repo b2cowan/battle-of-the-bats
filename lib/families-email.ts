@@ -1,19 +1,22 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import type { AuthContextWithRole } from './api-auth';
-import { resolvePersonNamer } from './db';
+import { getRepTeamGroups, resolvePersonNamer } from './db';
 import { sendFamilyEmail, sendFamilyEmailBatch, type FamilySendResult } from './family-email';
 import { loadFamilyAudience, loadHouseholdReach, type FamilyAudienceWorld } from './families-read';
+import { levelSendsOnly, type LevelLogReader } from './families-emails-log';
 import {
-  audienceChoices, familyAudience, familyCounts, isLiveRegStatus, isSeasonDoorScope, parseScope, scopeNeedsPick, scopeSeasonId,
-  type AudienceChoices, type AudienceFamily, type AudiencePerson, type FamilyAudience, type FamilyAudienceScope,
+  audienceChoices, familyAudience, familyCounts, isLiveRegStatus, isSeasonDoorScope, parseScope, resolveLevelScope, scopeNeedsPick, scopeSeasonId,
+  type AudienceChoices, type AudienceFamily, type AudiencePerson, type EmailLevel, type FamilyAudience, type FamilyAudienceScope,
 } from './families-audience';
+import { isLevelLead, offeredLevels, type Seat } from './club-group-email-rules';
 import { coachCopyWords, headCoachesToCopy, sendClubInboxCopy, sendCoachCopies, type CopiedCoach } from './families-email-coaches';
 import { senderName } from './families-coach-ask';
 import { clubEmailFacts, clubPublicContact } from './club-email-context';
 import { replyFacts } from './club-reply-choices';
 import { SAY as CW, type ReplyChoices } from './club-group-email-words';
 import { namesColleagueAudience } from './club-group-email-rules';
+export type { EmailLevel } from './families-audience';
 import { familyReplyPlan, type ClubEmailFacts } from './email-club-identity';
 import {
   CLUB_EMAIL_CAP, CLUB_EMAIL_STOPPED_AFTER_MS, FAMILY_EMAIL_WORDS as W, FAMILY_MESSAGE_REASON, FAMILY_MESSAGE_WORDS as MW,
@@ -86,6 +89,10 @@ export interface FamilyEmailPreview {
   reason: string;
   /** The sender may open the Families book: "Families from a list" and the "Show them" link are theirs (Communications ask 3). */
   holdsBook?: boolean;
+  /** Stage 2b: the level picked (a `level` choice), with how many live teams it has. */
+  level?: { id: string; name: string; teams: number } | null;
+  /** Stage 2b: the sender is a level lead — their window offers their level(s) only and always replies to the club. */
+  lead?: boolean;
   /** The club's face and the reply line the email will carry (S3b): the sample draws its band and foot from these. */
   club: ClubEmailFacts | null;
   replyLine: string;
@@ -163,19 +170,62 @@ export async function lastFamilyEmail(orgId: string, seasonId?: string): Promise
   return { at: row.sent_at, by: nameOf(row.sent_by), subject: row.subject, families: row.reached_count };
 }
 
+// ── A level as an audience (Team Structure Stage 2b, ruling k; legal conditions 2 and 3) ─────────────────────────────────
+
+/**
+ * The levels THIS seat may pick (`offeredLevels`, the one rule the coach window asks too), each with its LIVE teams (never an
+ * archived one), in the club's order — read on this request, so a lead's level and its teams are the server's answer every
+ * time (legal condition 3). A seat that emails no level reads nothing; a lead reads only their own levels' teams.
+ */
+export async function offeredEmailLevels(orgId: string, seat: Seat): Promise<EmailLevel[]> {
+  if (seat.levels === null) return [];
+  let teamsRead = supabaseAdmin.from('rep_teams').select('id, group_id').eq('org_id', orgId).eq('is_archived', false).not('group_id', 'is', null);
+  if (isLevelLead(seat)) teamsRead = teamsRead.in('group_id', [...seat.levels.own]);
+  const [groups, teams] = await Promise.all([getRepTeamGroups(orgId), teamsRead]);
+  if (teams.error) throw teams.error;
+  const levels = groups.map(g => ({
+    id: g.id, name: g.name, teamIds: (teams.data ?? []).filter(t => t.group_id === g.id).map(t => t.id as string).sort(),
+  }));
+  return offeredLevels(seat, levels, l => l.teamIds.length > 0);
+}
+
+type Refusal = { status: number; body: Record<string, unknown> };
+
+/** A `level` request as the `teams` scope it stands for, or the refusal. A level that is not offered to this seat — another
+ *  club's, an invented id, one a lead doesn't run — is the same 403, which never confirms that the level exists. */
+function resolveLevel(scope: FamilyAudienceScope, offered: readonly EmailLevel[]):
+  { scope: FamilyAudienceScope; level: EmailLevel | null } | Refusal {
+  const r = resolveLevelScope(scope, offered);
+  if (!('refuse' in r)) return r;
+  return r.refuse === 'level_required'
+    ? { status: 400, body: { error: W.pickLevel, code: 'level_required' } }
+    : { status: 403, body: { error: CW.notOffered, code: 'not_offered' } };
+}
+
 /** The reason a family is getting it, completing "Sent by {club} because …": a season's email names the season. */
 export const reasonFor = (seasonName: string | null) => (seasonName ? seasonEmailReason(seasonName) : FAMILY_MESSAGE_REASON);
 
 /** `holdsBook`: the sender may open the Families book. Only then are its lists offered (Communications ask 3) and the
- *  window's "Show them" link drawn (it lands in Families). */
-export async function familyEmailPreview(ctx: AuthContextWithRole, scope: FamilyAudienceScope, opts: { holdsBook: boolean } = { holdsBook: true }): Promise<FamilyEmailPreview> {
-  const seasonId = scopeSeasonId(scope);
-  const [world, lastSent, cap, club, sender, clubContact] = await Promise.all([
-    loadFamilyAudience(ctx.org.id, ctx.org.slug, { lists: opts.holdsBook }), lastFamilyEmail(ctx.org.id), emailAllowance(ctx.org.id, seasonId || null),
+ *  window's "Show them" link drawn (it lands in Families). `seat` (Stage 2b): which levels this sender may pick; a LEVEL LEAD's
+ *  answer is counts only — no other choice, no family named, no club-wide Last sent. A `level` choice not offered is refused. */
+export async function familyEmailPreview(ctx: AuthContextWithRole, asked: FamilyAudienceScope, opts: {
+  holdsBook: boolean;
+  seat?: Seat;
+} = { holdsBook: true }): Promise<FamilyEmailPreview | Refusal> {
+  const lead = !!opts.seat && isLevelLead(opts.seat);
+  const seasonId = scopeSeasonId(asked);
+  const [world, lastSent, cap, club, sender, clubContact, levels] = await Promise.all([
+    loadFamilyAudience(ctx.org.id, ctx.org.slug, { lists: opts.holdsBook && !lead }), lead ? null : lastFamilyEmail(ctx.org.id),
+    emailAllowance(ctx.org.id, seasonId || null),
     clubEmailFacts(ctx.org), senderName(ctx).catch(() => null), clubPublicContact(ctx.org.id),
+    opts.seat ? offeredEmailLevels(ctx.org.id, opts.seat) : [],
   ]);
+  const resolved = resolveLevel(asked, levels);
+  if ('status' in resolved) return resolved;
+  const { scope, level } = resolved;
   const senderEmail = ctx.user.email ?? null;
-  const choices = audienceChoices(world.people, world.suppressed, senderEmail);
+  // A lead is offered their level and nothing else: no other choice is counted, so no count or team name leaves the server.
+  const choices = audienceChoices(world.people, world.suppressed, senderEmail, levels, { levelsOnly: lead });
   const audience = familyAudience(world.people, scope, world.suppressed, senderEmail);
   // A house-league season copies no head coach: its audience names no rep team, so this reads nobody.
   const coaches = await headCoachesToCopy(ctx.org.id, audience.coachTeamIds, ctx.user.id, familyAddresses(audience));
@@ -198,13 +248,19 @@ export async function familyEmailPreview(ctx: AuthContextWithRole, scope: Family
     });
   }
   return {
-    choices, scope,
+    // The scope as asked (a level stays a level, so the window keeps its row), and the level it named.
+    choices, scope: asked,
+    level: level ? { id: level.id, name: level.name, teams: level.teamIds.length } : null,
     families: audience.families.length, optedOut: audience.optedOut,
-    optedOutNamed: familiesNamed(audience.optedOutFamilies.map(f => f.familyName)), senderSkipped: audience.senderSkipped,
+    // A lead has no Families book (ask l): a number, never a family.
+    optedOutNamed: lead ? null : familiesNamed(audience.optedOutFamilies.map(f => f.familyName)), senderSkipped: audience.senderSkipped,
     coaches: coaches.length, noFamily: noFamilyIn(world, scope),
     lastSent, cap, season: seasonId && seasonName ? { id: seasonId, name: seasonName } : null,
-    orgName: ctx.org.name, reason: reasonFor(seasonName), holdsBook: opts.holdsBook,
-    club, replyLine: familyReplyPlan({ kind: 'person', clubName: ctx.org.name, senderEmail, senderName: sender }).line,
+    orgName: ctx.org.name, reason: reasonFor(seasonName), holdsBook: opts.holdsBook && !lead, lead,
+    // A lead sends as the club (ruling k): their sample carries the club's reply line, never their own.
+    club, replyLine: lead
+      ? familyReplyPlan({ kind: 'system', clubName: ctx.org.name, clubContact }).line
+      : familyReplyPlan({ kind: 'person', clubName: ctx.org.name, senderEmail, senderName: sender }).line,
     ...replyFacts(ctx.org.name, clubContact, senderEmail),
   };
 }
@@ -216,6 +272,8 @@ export type FamilyEmailResult =
     sendId: string | null;
     /** The families it couldn't reach, named when one to three ("the Rossi and Nguyen families"). */
     missedNamed: string | null;
+    /** Stage 2b: the level it went to, when a level was picked. */
+    level?: { id: string; name: string };
   }
   | { ok: false; status: number; body: Record<string, unknown> };
 
@@ -288,25 +346,40 @@ export function emailWords(body: Record<string, unknown>): { subject: string; me
  * and nothing goes. A season picked here counts toward THAT season's three (9d1·6); its divisions, teams and statuses
  * stay on the season's own door.
  */
-export async function sendFamilyEmailToClub(ctx: AuthContextWithRole, body: Record<string, unknown>): Promise<FamilyEmailResult> {
+export async function sendFamilyEmailToClub(ctx: AuthContextWithRole, body: Record<string, unknown>, opts: {
+  /** Stage 2b: the sender's seat — which levels they may pick, and whether they are a level lead. */
+  seat?: Seat;
+} = {}): Promise<FamilyEmailResult> {
+  const lead = !!opts.seat && isLevelLead(opts.seat);
   // Two paths, never one message down both (legal §2a.1, T7): a family send naming a coach or board audience is refused.
   if (namesColleagueAudience(body)) return refuse(400, CW.bothPaths, 'both_paths');
-  const scope = parseScope(body);
-  if (!scope || isSeasonDoorScope(scope)) return refuse(400, W.failed, 'kind');
+  const asked = parseScope(body);
+  if (!asked || isSeasonDoorScope(asked)) return refuse(400, W.failed, 'kind');
+  // A level lead sends to a level they run and to nothing else (legal condition 3; ask l: no one-family send, no list).
+  if (lead && asked.kind !== 'level') return refuse(403, CW.notOffered, 'not_offered');
+  // The level, as its live teams, from this request's own read of the levels this seat may pick.
+  const resolved = resolveLevel(asked, asked.kind === 'level' && opts.seat ? await offeredEmailLevels(ctx.org.id, opts.seat) : []);
+  if ('status' in resolved) return { ok: false, status: resolved.status, body: resolved.body };
+  const { scope, level } = resolved;
   const pick = scopeNeedsPick(scope);
+  // A level with no live team is nobody to send to (the window's words), never "Pick a team".
+  if (level && pick === 'teams') return refuse(400, W.levelNobody(level.name), 'nobody');
   if (pick === 'teams') return refuse(400, W.pickTeams, 'teams_required');
   if (pick === 'season') return refuse(400, W.pickSeason, 'season_required');
   const words = emailWords(body);
   if ('error' in words) return refuse(400, words.error, words.code);
   const expected = typeof body.expected === 'number' ? body.expected : -1;
-  const reply = await familyReplyChoice(ctx, body);
-  if ('ok' in reply) return reply;
+  // A lead sends as the club (ruling k): replies go to the club's public contact, and with none it is refused, never sent
+  // as them (legal condition 1).
+  const reply = lead ? await familyReplyChoice(ctx, { ...body, replyTo: 'club' }) : await familyReplyChoice(ctx, body);
+  if ('ok' in reply) return lead && !reply.ok && reply.body.code === 'no_club_contact' ? refuse(409, W.leadNoClubContact, 'no_club_contact') : reply;
 
   // A send is an ACTION: it attaches first, so a registration whose person was minted since the window opened is in the
   // re-count — and the re-count then has to match what the sender saw.
   const world = await loadFamilyAudience(ctx.org.id, ctx.org.slug, { attach: true, lists: scope.kind === 'list' });
   const audience = familyAudience(world.people, scope, world.suppressed, ctx.user.email ?? null);
   if (audience.families.length === 0) {
+    if (level && audience.optedOut === 0) return refuse(400, W.levelNobody(level.name), 'nobody');
     return refuse(409, audience.optedOut > 0 ? W.nobodyOptedOut : W.nobodyAtAll, 'nobody');
   }
   if (audience.families.length !== expected) {
@@ -314,15 +387,21 @@ export async function sendFamilyEmailToClub(ctx: AuthContextWithRole, body: Reco
   }
   const seasonId = scopeSeasonId(scope);
   const seasonName = seasonId ? seasonNameIn(world.people, seasonId) : null;
-  return deliverFamilyEmail({
-    ctx, scope, world, audience, label: audienceLabel(world.people, scope), seasonName, ...words, reply,
+  const sent = await deliverFamilyEmail({
+    // A level is recorded as the `teams` send it became, its label naming the level (no new column: Stage 2b record).
+    ctx, scope, world, audience, label: level ? W.audienceLevel(level.name) : audienceLabel(world.people, scope), seasonName, ...words, reply,
     copy: body.copyCoaches === true && audience.coachTeamIds.length > 0
       ? { league: false, coaches: addresses => headCoachesToCopy(ctx.org.id, audience.coachTeamIds, ctx.user.id, addresses) }
       : null,
     words: seasonName
       ? { capReason: nextAt => SW.capReason(seasonName, nextAt), sentNoneDelivered: SW.sentNoneDelivered }
-      : { capReason: W.capReason, sentNoneDelivered: W.sentNoneDelivered },
+      // A lead can't pick a season's own allowance, so their refusal doesn't point them at one.
+      : { capReason: lead ? W.leadCapReason : W.capReason, sentNoneDelivered: W.sentNoneDelivered },
   });
+  if (!sent.ok) return sent;
+  // The level, named, for the route's audit row (counts only, no words, no address). A lead is never told which families it
+  // missed (ask l: no Families book), only how many.
+  return { ...sent, ...(level ? { level: { id: level.id, name: level.name } } : {}), ...(lead ? { missedNamed: null } : {}) };
 }
 
 /** The house-league coaches of a season team audience, found by the caller (9d1·9): never counted as families. */
@@ -470,8 +549,15 @@ export async function deliverFamilyEmail(d: {
  * only its own; the Families door any of the club's.
  */
 /** `noLists`: the sender doesn't hold the Families book, so an email to a Families list is not theirs to finish (asks 3, 14). */
-export async function resendMissedFamilies(ctx: AuthContextWithRole, sendId: string, opts: { seasonId?: string; noLists?: boolean } = {}): Promise<FamilyEmailResult> {
+/** `lead` (Team Structure Stage 2b): a level lead's reader — they finish only their OWN email, and only while every team it
+ *  went to is in a level they run (`levelSendsOnly`, the same query their list reads). */
+export async function resendMissedFamilies(ctx: AuthContextWithRole, sendId: string, opts: {
+  seasonId?: string; noLists?: boolean; lead?: LevelLogReader | null;
+} = {}): Promise<FamilyEmailResult> {
   const cutoff = new Date(Date.now() - CLUB_EMAIL_STOPPED_AFTER_MS).toISOString();
+  // A lead's own level send, nothing else: anything outside it reads as not stopped, as another season's row does.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- one narrowing for two PostgREST builders (as families-emails-log's `narrow`)
+  const leadOnly = (q: any) => (opts.lead ? levelSendsOnly(q.eq('sent_by', ctx.user.id), opts.lead.teamIds) : q);
   // Before taking the row: words the clock deleted can't be sent (T25), and a club-mode send whose club contact is gone
   // can't keep its promise (one mode per send: never switched to the sender part-way).
   // Only a row this door may resend (the season's own; still sending) is judged here; anything else falls through to the
@@ -480,6 +566,7 @@ export async function resendMissedFamilies(ctx: AuthContextWithRole, sendId: str
     .select('words_cleared_at, reply_to').eq('id', sendId).eq('org_id', ctx.org.id).eq('status', 'sending');
   if (opts.seasonId) pre = pre.eq('season_id', opts.seasonId);
   if (opts.noLists) pre = pre.neq('audience_kind', 'list');
+  pre = leadOnly(pre);
   const { data: before, error: bErr } = await pre.maybeSingle();
   if (bErr) throw bErr;
   if (before?.words_cleared_at) return refuse(409, CW.wordsGone, 'words_gone');
@@ -492,6 +579,7 @@ export async function resendMissedFamilies(ctx: AuthContextWithRole, sendId: str
     .or(`retried_at.is.null,retried_at.lt.${cutoff}`).is('words_cleared_at', null);
   if (opts.seasonId) q = q.eq('season_id', opts.seasonId);
   if (opts.noLists) q = q.neq('audience_kind', 'list');
+  q = leadOnly(q);
   // Taking the row is the press's claim: a second press finds it already taken, and nothing goes twice.
   const { data: taken, error } = await q.select('id, subject, body, season_id, family_count, audience_kind').maybeSingle();
   if (error) throw error;
@@ -572,7 +660,8 @@ export async function resendMissedFamilies(ctx: AuthContextWithRole, sendId: str
   const stillMissed = families.filter((_, i) => known[i] !== 'sent');
   return {
     ok: true, families: taken.family_count, reached, failed: failedNow, optedOut: decided.get('opted_out')!.length, coaches: 0, sendId,
-    missedNamed: stillMissed.length ? familiesNamed(stillMissed.map(f => f.familyName)) : null,
+    // A lead learns how many, never which families (ask l).
+    missedNamed: stillMissed.length && !opts.lead ? familiesNamed(stillMissed.map(f => f.familyName)) : null,
   };
 }
 

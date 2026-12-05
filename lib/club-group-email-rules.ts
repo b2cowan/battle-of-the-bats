@@ -24,7 +24,29 @@ export interface SeatFacts {
   planLeague: boolean;
   /** The person may open House league (a league seat reaches house-league coaches only when it runs the house league). */
   leagueModule: boolean;
+  /**
+   * Team Structure Stage 2b: the member is limited to some levels and RUNS them (`runsSomeLevel`, lib/club-team-access.ts —
+   * a scope row exists AND the Run choice; never "no levels listed", which reads as EVERY level elsewhere). Optional so a
+   * caller that predates the level lead reads as no lead.
+   */
+  runsLevel?: boolean;
+  /** The plan carries Families (a lead's family send reads the Families book's world, as the club door does). */
+  planFamilies?: boolean;
+  /** The person may open Rep teams (`module_rep_teams`): a lead with the program switched off runs nothing they can open,
+   *  so they are no lead (/review 2026-12-05: their New email would have had no level to name). */
+  repModule?: boolean;
+  /** The levels the lead runs, as the SERVER read them on this request (the recheck, legal condition 3). The browser never
+   *  knows them and passes none: it only asks whether the person is a lead. */
+  ledLevelIds?: readonly string[];
 }
+
+/**
+ * The levels a seat may email (Team Structure Stage 2b, ruling k, calls 1 to 3 ruled 2026-12-04): `'any'` for the owner and
+ * admins on a plan with Rep teams; `{ own }` for a LEVEL LEAD — limited to some levels, running them, the Communications
+ * switch on (call 1: both), the plan carrying Families and Rep teams; null for everyone else. `own` is the server's read of
+ * their limit on this request; the browser's copy is empty and decides nothing.
+ */
+export type SeatLevels = 'any' | { own: readonly string[] } | null;
 
 export interface Seat {
   role: OrgRole;
@@ -32,23 +54,52 @@ export interface Seat {
   coaches: { rep: boolean; league: boolean } | null;
   /** May email the board (every board seat, ask 16). Whether anyone ELSE is on the board is the audience's question. */
   board: boolean;
+  /** The levels whose families and coaches this seat may email (Stage 2b). */
+  levels: SeatLevels;
   /** Has any group at all: reads the place's rows (each still filtered by `canReadSend`). */
   any: boolean;
 }
+
+/** May this seat email this level (its families or its coaches)? The one answer every level door asks, per request. */
+export function seatMayEmailLevel(seat: Pick<Seat, 'levels'>, levelId: string): boolean {
+  if (seat.levels === 'any') return true;
+  return !!seat.levels && !!levelId && seat.levels.own.includes(levelId);
+}
+
+/**
+ * The levels a seat may pick, from the club's (in its order) — the ONE rule both the family and the coach windows ask: the
+ * owner and admins every level with a live team; a lead their own whatever they hold (an empty one says so); nobody else
+ * any. `hasTeams` says whether a level has a live team (each side reads its teams its own way).
+ */
+export function offeredLevels<T extends { id: string }>(seat: Pick<Seat, 'levels'>, levels: readonly T[], hasTeams: (l: T) => boolean): T[] {
+  if (seat.levels === 'any') return levels.filter(hasTeams);
+  return levels.filter(l => seatMayEmailLevel(seat, l.id));
+}
+
+/** The seat is a level lead (their own levels only). */
+export const isLevelLead = (seat: Pick<Seat, 'levels'>): seat is Seat & { levels: { own: readonly string[] } } =>
+  !!seat.levels && seat.levels !== 'any';
 
 const LEAGUE_SEATS: readonly OrgRole[] = ['league_admin', 'league_registrar'];
 const isBoardSeat = (role: string): role is BoardSeat => (BOARD_SEATS as readonly string[]).includes(role);
 
 /** Coach ask 1 + board ask 16 + legal §2c's common refusals (switch, limited, plan). */
 export function seatOf(f: SeatFacts): Seat {
-  const none: Seat = { role: f.role, coaches: null, board: false, any: false };
-  if (!f.switchOn || f.teamLimited || f.tournamentOnly) return none;
+  const none: Seat = { role: f.role, coaches: null, board: false, levels: null, any: false };
+  if (!f.switchOn || f.tournamentOnly) return none;
+  // A member limited to some levels: a LEVEL LEAD (a fourth kind of seat, not a widening of owner or admin) or nothing. They
+  // write to their own levels' families and coaches only — never a coach group, never the board.
+  if (f.teamLimited) {
+    const lead = !!f.runsLevel && f.planRep && !!f.planFamilies && !!f.repModule;
+    return lead ? { ...none, levels: { own: f.ledLevelIds ?? [] }, any: true } : none;
+  }
   let coaches: Seat['coaches'] = null;
   if (f.role === 'owner' || f.role === 'admin') coaches = { rep: f.planRep, league: f.planLeague };
   else if (LEAGUE_SEATS.includes(f.role)) coaches = { rep: false, league: f.planLeague && f.leagueModule };
   if (coaches && !coaches.rep && !coaches.league) coaches = null;
   const board = isBoardSeat(f.role);
-  return { role: f.role, coaches, board, any: !!coaches || board };
+  const levels: SeatLevels = (f.role === 'owner' || f.role === 'admin') && f.planRep ? 'any' : null;
+  return { role: f.role, coaches, board, levels, any: !!coaches || board };
 }
 
 // ── Groups ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -59,7 +110,10 @@ export type CoachGroup =
   | { kind: 'coaches'; group: 'rep_head' }
   | { kind: 'coaches'; group: 'league_season'; seasonId: string }
   | { kind: 'coaches'; group: 'league_division'; seasonId: string; divisionId: string }
-  | { kind: 'coaches'; group: 'coaches_picked'; keys: string[] };
+  | { kind: 'coaches'; group: 'coaches_picked'; keys: string[] }
+  /** A level's coaches (Team Structure Stage 2b, ruling k's second send): the staff of the level's live rep teams, as
+   *  `rep_staff` reads them. Offered to the owner and admins (any level) and to a lead (their own). */
+  | { kind: 'coaches'; group: 'level_coaches'; levelId: string };
 export type BoardGroup = { kind: 'board'; group: 'board_all' } | { kind: 'board'; group: 'board_picked'; keys: string[] };
 export type ColleagueGroup = CoachGroup | BoardGroup;
 type GroupKind = ColleagueGroup['group'];
@@ -72,13 +126,16 @@ export function groupOffered(seat: Seat, group: GroupKind): boolean {
     case 'rep_staff': case 'rep_head': return !!c && c.rep;
     case 'league_season': case 'league_division': return !!c && c.league;
     case 'coaches_picked': return !!c;
+    // Which level is the audience's question (`seatMayEmailLevel`, asked by `chooseCoaches` with the level named).
+    case 'level_coaches': return seat.levels !== null;
     case 'board_all': case 'board_picked': return seat.board;
   }
 }
 
-/** The fields only a family send carries: a request holding any of them is not colleague mail (legal §2a.1, T7). */
+/** The fields only a family send carries: a request holding any of them is not colleague mail (legal §2a.1, T7). A level id
+ *  is NOT one: "a level's coaches" names it too, and the family `level` kind below is what marks a family request. */
 const FAMILY_ONLY_FIELDS = ['teamIds', 'list', 'personId', 'personIds', 'divisionIds', 'statuses', 'copyCoaches', 'families'];
-const FAMILY_KINDS = ['every', 'teams', 'season', 'list', 'season_divisions', 'season_teams', 'season_statuses', 'season_families'];
+const FAMILY_KINDS = ['every', 'teams', 'season', 'list', 'season_divisions', 'season_teams', 'season_statuses', 'season_families', 'level'];
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
 const isKey = (v: unknown): v is string => typeof v === 'string' && /^[uc]:[0-9a-f-]{36}$/i.test(v);
 
@@ -115,6 +172,8 @@ export function parseColleagueGroup(body: Record<string, unknown>): Parsed<Colle
     case 'coaches_picked':
       if (!keys || !keys.every(isKey) || keys.length === 0) return no(400, 'pick_required', SAY.pickCoaches);
       return { ok: true, value: { kind: 'coaches', group: 'coaches_picked', keys: [...new Set(keys as string[])] } };
+    case 'level_coaches':
+      return isId(body.levelId) ? { ok: true, value: { kind: 'coaches', group: 'level_coaches', levelId: body.levelId.toLowerCase() } } : no(400, 'level_required', SAY.pickLevel);
   }
   return no(400, 'group', SAY.failed);
 }
@@ -131,6 +190,7 @@ export function groupKey(g: ColleagueGroup): string {
   switch (g.group) {
     case 'league_season': return `league_season:${g.seasonId}`;
     case 'league_division': return `league_division:${g.seasonId}:${g.divisionId}`;
+    case 'level_coaches': return `level_coaches:${g.levelId}`;
     case 'coaches_picked': case 'board_picked': return `${g.group}:${pickPrint(g.keys)}`;
     default: return g.group;
   }
@@ -138,7 +198,11 @@ export function groupKey(g: ColleagueGroup): string {
 
 // ── People ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export interface RepRow { userId: string; teamId: string; teamName: string; word: string; head: boolean; name: string | null; email: string | null }
+export interface RepRow {
+  userId: string; teamId: string; teamName: string; word: string; head: boolean; name: string | null; email: string | null;
+  /** The team's level (`rep_teams.group_id`), or null for an ungrouped team: "a level's coaches" reads it (Stage 2b). */
+  levelId?: string | null;
+}
 export interface LeagueRow {
   leagueCoachId: string; userId: string | null; seasonId: string; seasonName: string; divisionId: string | null;
   divisionName: string | null; teamName: string; name: string | null; email: string | null;
@@ -238,6 +302,13 @@ export function chooseCoaches(people: readonly CoachPerson[], g: CoachGroup, sea
       chosen = people.filter(p => p.league.some(l => l.seasonId === g.seasonId && (g.group === 'league_season' || l.divisionId === g.divisionId)));
       break;
     }
+    case 'level_coaches':
+      // A level not this seat's is refused as a group not offered: the same answer whether the level exists or not.
+      if (!seatMayEmailLevel(seat, g.levelId)) return no(403, 'not_offered', SAY.notOffered);
+      // Each person as THIS level knows them: their team line is one of the level's teams, never another level's (a lead
+      // reads the record of an owner's send to their level: /review 2026-12-05).
+      chosen = people.filter(p => p.rep.some(r => r.levelId === g.levelId)).map(p => ({ ...p, rep: p.rep.filter(r => r.levelId === g.levelId) }));
+      break;
     case 'coaches_picked': {
       const byAlias = new Map<string, CoachPerson>();
       for (const p of people) for (const a of p.aliases) if (!byAlias.has(a)) byAlias.set(a, p);
@@ -297,7 +368,17 @@ export function recount(expected: readonly Seen[], now: readonly { key: string; 
 
 // ── Reading ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export interface SendFacts { kind: ColleagueKind; groupKind: string; reachesRep: boolean; sentBy: string | null }
+export interface SendFacts {
+  kind: ColleagueKind; groupKind: string; reachesRep: boolean; sentBy: string | null;
+  /** A level's coaches: the level it went to (`group_params.levelId`). */
+  levelId?: string | null;
+}
+
+/** The level a stored send names, from its parameters (never trusted beyond being a string). */
+export const storedLevelId = (params: unknown): string | null => {
+  const v = (params as { levelId?: unknown } | null)?.levelId;
+  return typeof v === 'string' && v ? v : null;
+};
 
 /** Coach rows a league seat reads: All coaches, any house-league group, a pick made only from house-league coaches. */
 function leagueSeatReadsCoachRow(row: SendFacts): boolean {
@@ -311,6 +392,9 @@ function leagueSeatReadsCoachRow(row: SendFacts): boolean {
  */
 export function canReadSend(seat: Seat, viewerId: string, row: SendFacts, isRecipient: boolean): boolean {
   if (!seat.any) return false;
+  // A level lead (call 2): the coach emails to their own levels, by anyone — and nothing else, the board included (a limited
+  // member never has the board, even a league seat who is on it: /review 2026-12-05). Asked first, so no role rule applies.
+  if (isLevelLead(seat)) return row.kind === 'coaches' && row.groupKind === 'level_coaches' && !!row.levelId && seatMayEmailLevel(seat, row.levelId);
   if (row.kind === 'board') return row.sentBy === viewerId || isRecipient || seat.role === 'owner' || seat.role === 'admin';
   if (seat.role === 'owner' || seat.role === 'admin') return true;
   if (LEAGUE_SEATS.includes(seat.role)) return !!seat.coaches?.league && leagueSeatReadsCoachRow(row);
@@ -320,6 +404,7 @@ export function canReadSend(seat: Seat, viewerId: string, row: SendFacts, isReci
 /** Ask 14 + the board's narrower rule: anyone who may send to that group NOW; a board email its sender, the owner, an admin. */
 export function canFinish(seat: Seat, viewerId: string, row: SendFacts): boolean {
   if (row.kind === 'board') return seat.board && (row.sentBy === viewerId || seat.role === 'owner' || seat.role === 'admin');
+  if (row.groupKind === 'level_coaches') return !!row.levelId && seatMayEmailLevel(seat, row.levelId);
   const c = seat.coaches;
   if (!c) return false;
   if (row.groupKind === 'coaches_all') return c.rep && c.league;

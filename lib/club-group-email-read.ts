@@ -11,7 +11,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { fetchAllIn } from './supabase-paging';
 import type { AuthContextWithRole } from './api-auth';
 import { RECORD, SAY, type ColleagueKind, type ReplyMode } from './club-group-email-words';
-import { canFinish, canReadSend, seatSeesEveryMissed, shapeRecipients, type Seat, type SendFacts, type StoredRecipient } from './club-group-email-rules';
+import { canFinish, canReadSend, isLevelLead, seatSeesEveryMissed, shapeRecipients, storedLevelId, type Seat, type SendFacts, type StoredRecipient } from './club-group-email-rules';
 
 /** A send still `sending` this long after it started (or was last retried) reads as Stopped — the family send's length. */
 export const STOPPED_AFTER_MS = 15 * 60 * 1000;
@@ -33,7 +33,7 @@ function stateOf(r: Row): ReadableSend['state'] {
 }
 function toSend(r: Row, subject: string | null): ReadableSend {
   return {
-    id: r.id as string, kind: r.kind as ColleagueKind, groupKind: r.group_kind as string, reachesRep: !!r.reaches_rep,
+    id: r.id as string, kind: r.kind as ColleagueKind, groupKind: r.group_kind as string, reachesRep: !!r.reaches_rep, levelId: storedLevelId(r.group_params),
     sentBy: (r.sent_by as string | null) ?? null, label: r.group_label as string, params: (r.group_params as Record<string, unknown>) ?? {}, senderName: (r.sender_name as string | null) ?? null,
     senderRole: (r.sender_role as string | null) ?? null, replyTo: r.reply_to as ReplyMode, clubCopy: (r.club_copy as string | null) ?? null,
     sentAt: r.sent_at as string, retriedAt: (r.retried_at as string | null) ?? null, count: r.recipient_count as number,
@@ -41,6 +41,12 @@ function toSend(r: Row, subject: string | null): ReadableSend {
     wordsClearedAt: (r.words_cleared_at as string | null) ?? null, namesClearedAt: (r.names_cleared_at as string | null) ?? null, subject,
   };
 }
+
+/** A stored row as the read rule judges it (the list, a record and the count all use this one shape). */
+const factsOf = (r: Row): SendFacts => ({
+  kind: r.kind as ColleagueKind, groupKind: r.group_kind as string, reachesRep: !!r.reaches_rep, sentBy: (r.sent_by as string | null) ?? null,
+  levelId: storedLevelId(r.group_params),
+});
 
 /** Which of these sends the viewer was a recipient of (the board's read rule asks it). */
 async function recipientOf(viewerId: string, sendIds: readonly string[]): Promise<Set<string>> {
@@ -62,9 +68,7 @@ async function subjectsOf(sendIds: readonly string[]): Promise<Map<string, strin
 async function readable(ctx: AuthContextWithRole, seat: Seat, rows: Row[]): Promise<ReadableSend[]> {
   const boardIds = rows.filter(r => r.kind === 'board').map(r => r.id as string);
   const mine = await recipientOf(ctx.user.id, boardIds);
-  const kept = rows.filter(r => canReadSend(seat, ctx.user.id, {
-    kind: r.kind as ColleagueKind, groupKind: r.group_kind as string, reachesRep: !!r.reaches_rep, sentBy: (r.sent_by as string | null) ?? null,
-  }, mine.has(r.id as string)));
+  const kept = rows.filter(r => canReadSend(seat, ctx.user.id, factsOf(r), mine.has(r.id as string)));
   const subjects = await subjectsOf(kept.map(r => r.id as string));
   const sends = kept.map(r => toSend(r, subjects.get(r.id as string) ?? null));
   // A send that never finished wrote no counts: its people say how far it got (/review 2026-11-17).
@@ -199,13 +203,12 @@ export async function readColleagueEmail(ctx: AuthContextWithRole, seat: Seat, s
  */
 export async function colleagueSummary(ctx: AuthContextWithRole, seat: Seat): Promise<Record<ColleagueKind, number>> {
   if (!seat.any) return { coaches: 0, board: 0 };
-  const { data, error } = await supabaseAdmin.from('club_group_email_sends').select('id, kind, group_kind, reaches_rep, sent_by')
-    .eq('org_id', ctx.org.id).limit(5000);
+  // Only a level lead's read rule looks at a send's level (Stage 2b), so only their count reads the parameters.
+  const cols = isLevelLead(seat) ? 'id, kind, group_kind, group_params, reaches_rep, sent_by' : 'id, kind, group_kind, reaches_rep, sent_by';
+  const { data, error } = await supabaseAdmin.from('club_group_email_sends').select(cols).eq('org_id', ctx.org.id).limit(5000);
   if (error) throw error;
   const rows = (data ?? []) as unknown as Row[];
   const mine = await recipientOf(ctx.user.id, rows.filter(r => r.kind === 'board').map(r => r.id as string));
-  const kept = rows.filter(r => canReadSend(seat, ctx.user.id, {
-    kind: r.kind as ColleagueKind, groupKind: r.group_kind as string, reachesRep: !!r.reaches_rep, sentBy: (r.sent_by as string | null) ?? null,
-  }, mine.has(r.id as string)));
+  const kept = rows.filter(r => canReadSend(seat, ctx.user.id, factsOf(r), mine.has(r.id as string)));
   return { coaches: kept.filter(r => r.kind === 'coaches').length, board: kept.filter(r => r.kind === 'board').length };
 }

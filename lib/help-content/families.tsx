@@ -616,7 +616,7 @@ const familiesHelp: HelpPageContent = {
       heading: 'Emailing many families, and the list of what was sent',
       summary: 'Emailing many families, and the list of what was sent, live in Communications.',
       keywords: ['email families', 'email these families', 'communications', 'new email', 'to families', 'email every family', 'sent emails', 'send to the ones it missed', 'stopped', 'opted out'],
-      searchText: 'communications new email to families emails tab moved from families every family some rep teams a house league season families from a list owes money the list of what was sent filter three emails in any 24 hours replies copy to the club inbox',
+      searchText: 'communications new email to families emails tab moved from families every family some rep teams a level a house league season families from a list owes money the list of what was sent filter three emails in any 24 hours replies copy to the club inbox',
       content: (
         <p>
           Writing to many families at once, and the list of what the club has sent, moved to <strong>Communications</strong>, in the Club group of the sidebar. On a Families list that names families, <strong>Email these families</strong> opens the same window with that list chosen. See the <a href="../help/communications">Communications guide</a> (<a href="../help/communications#comms-t-families">Email families</a>).

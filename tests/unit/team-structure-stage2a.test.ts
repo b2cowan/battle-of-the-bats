@@ -187,7 +187,8 @@ describe('Manage member: the limit, Run or Look only, and the programs a limited
     assert.match(src, /initiallyOpen=\{fold === 'rep-teams'\}/);
     assert.match(src, /const canScopeGroups = [^;]*&& !draftNeverLimited;/);
     assert.match(src, /if \(groupsChanged \|\| runsChanged\) body\.runsRepGroups = draftLimit\.length > 0 && runs;/);
-    assert.match(src, /editable=\{canChangeAccess && \(!barred \|\| a\.canOpen\)\}/, 'no "On" to offer a barred program');
+    // Stage 2b (call 1) adds the same "absent beats disabled" for Communications on a Look only member.
+    assert.match(src, /editable=\{canChangeAccess && \(!barred \|\| a\.canOpen\) && \(!commsLookOnly \|\| a\.canOpen\)\}/, 'no "On" to offer a barred program');
   });
   it('the Members row says who runs or sees which levels', () => {
     assert.equal(LL.runsLevels(['Select']), 'Runs Select');

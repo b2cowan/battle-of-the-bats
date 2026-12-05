@@ -40,7 +40,8 @@ describe('R2–R4 · the reply choice, the same in all three windows', () => {
   it('every window draws the one ReplyChoice and sends its fields', () => {
     assert.match(family, /<ReplyChoice idBase="email-families"/);
     assert.match(colleague, /<ReplyChoice idBase="email-colleagues"/);
-    assert.equal((family.match(/\.\.\.reply\.fields|\.\.\.\(one \? \{\} : reply\.fields\)/g) ?? []).length, 2, 'the club door and the season door both carry it');
+    // The club door carries it (a level lead's send is always the club's: `{ replyTo: 'club' }`, Team Structure Stage 2b).
+    assert.equal((family.match(/\.\.\.reply\.fields|\.\.\.\(one \? \{\} : reply\.fields\)|\.\.\.\(lead \? \{ replyTo: 'club' \} : reply\.fields\)/g) ?? []).length, 2, 'the club door and the season door both carry it');
     assert.match(colleague, /\.\.\.reply\.fields/);
   });
   it('the inbox copy is offered on the family and coach windows and never on the board’s (legal addendum 6a)', () => {
@@ -57,7 +58,8 @@ describe('R2–R4 · the reply choice, the same in all three windows', () => {
     assert.match(reply, /if \(!club\) return null;/);
   });
   it('a message to one family keeps its own rule: no switch, no fields (the one-family send ignores them)', () => {
-    assert.match(family, /!one && replies &&/);
+    // A level lead has no switch either: their email replies to the club (Team Structure Stage 2b).
+    assert.match(family, /!one && !lead && replies &&/);
     assert.match(family, /\.\.\.\(one \? \{\} : reply\.fields\)/);
   });
   it('each window states where replies go in both modes (the addendum’s table)', () => {

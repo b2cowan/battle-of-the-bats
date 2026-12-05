@@ -55,7 +55,7 @@ import { joinWithAnd } from '@/lib/utils';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { ReplyChoice, useReplyChoice } from '../communications/ReplyParts';
 
-type ClubKind = 'every' | 'teams' | 'season' | 'list';
+type ClubKind = 'every' | 'teams' | 'season' | 'list' | 'level';
 type SeasonKind = 'season' | 'season_divisions' | 'season_teams' | 'season_statuses' | 'season_families';
 
 /** What a send said, for the page that opened the window (its pill, and "Open the email" on the history). */
@@ -72,11 +72,14 @@ export interface SeasonDoor {
   teamsHref: string;
 }
 
-export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, onClose, onShowNoFamily, onSent }: {
+export default function EmailFamiliesWindow({ q, initialList, level, season, eyebrow, onClose, onShowNoFamily, onSent }: {
   /** `orgSlug=…` */
   q: string;
   /** Opened from a Families list ("Email these families"): Who starts on that list. */
   initialList?: FamilyListKey;
+  /** Team Structure Stage 2b: a LEVEL LEAD's window, fixed to the level they picked in New email. The server decides whether
+   *  it is theirs (every read and the send); this only says which one to ask for. */
+  level?: { id: string; name: string };
   /** Opened from a house-league season: its own Who list (9d1·1). */
   season?: SeasonDoor;
   /** The small line above the title for the club's window: "Communications" when opened there (Communications ask 9). A
@@ -91,8 +94,9 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
   const phone = useIsPhone();
   const ticked = season?.ticked && season.ticked.length > 0 ? [...season.ticked] : null;
   // Families' Who
-  const [kind, setKind] = useState<ClubKind>(initialList ? 'list' : 'every');
+  const [kind, setKind] = useState<ClubKind>(level ? 'level' : initialList ? 'list' : 'every');
   const [teamIds, setTeamIds] = useState<string[]>([]);
+  const [levelId, setLevelId] = useState(level?.id ?? '');
   const [seasonId, setSeasonId] = useState('');
   const [list, setList] = useState<FamilyListKey | ''>(initialList ?? '');
   // A season's Who
@@ -134,7 +138,8 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
   ) : '';
   const scopeQuery = kind === 'teams' ? `&kind=teams&teamIds=${encodeURIComponent(sorted(teamIds))}`
     : kind === 'season' ? `&kind=season&seasonId=${encodeURIComponent(seasonId)}`
-      : kind === 'list' ? `&kind=list&list=${encodeURIComponent(list)}` : '&kind=every';
+      : kind === 'list' ? `&kind=list&list=${encodeURIComponent(list)}`
+        : kind === 'level' ? `&kind=level&levelId=${encodeURIComponent(levelId)}` : '&kind=every';
 
   const beginRead = useLatestRead();
   // The opener passes a fresh `season` object every render; the read only needs to know whether there is one (`base` and
@@ -177,6 +182,9 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
   useEffect(() => {
     if (kind === 'list' && choices && !list && choices.lists[0]) setList(choices.lists[0].list);
   }, [kind, list, choices]);
+  // A level lead (Stage 2b): their level, sent as the club; no other choice, no reply switch, no family named.
+  const lead = !!level || !!preview?.lead;
+  const levelName = choices?.levels.find(l => l.levelId === levelId)?.name ?? level?.name ?? '';
 
   const typed = subject.trim() !== '' || message.trim() !== '';
 
@@ -190,7 +198,8 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
         : true)
     : !!sc && sc.kind === kind && (sc.kind === 'teams' ? sorted(sc.teamIds) === sorted(teamIds)
       : sc.kind === 'season' ? !!seasonId && sc.seasonId === seasonId
-      : sc.kind === 'list' ? !!list && sc.list === list : true);
+      : sc.kind === 'list' ? !!list && sc.list === list
+      : sc.kind === 'level' ? !!levelId && sc.levelId === levelId : true);
   // A season's chips with nothing picked: the foot asks for a pick, and no count is read for it.
   const pickedNone = sKind === 'season_divisions' ? divisionIds.length === 0
     : sKind === 'season_teams' ? leagueTeamIds.length === 0
@@ -205,7 +214,9 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
   const owner: AllowanceOwner = season ? { kind: 'season', name: season.name, here: true }
     : preview?.season ? { kind: 'season', name: preview.season.name, here: false } : { kind: 'club' };
   const capReason = (nextAt: string | null) => (owner.kind === 'season'
-    ? (phone && owner.here ? SW.capReasonPhone(nextAt) : SW.capReason(owner.name, nextAt)) : W.capReason(nextAt));
+    ? (phone && owner.here ? SW.capReasonPhone(nextAt) : SW.capReason(owner.name, nextAt))
+    // A lead can't pick a season's own allowance, so their words don't point them at one (the server's own refusal too).
+    : lead ? W.leadCapReason(nextAt) : W.capReason(nextAt));
   // A one-family message never counts toward the season's three (9d1·5): its own limit is the family's.
   const capHeld = one ? (one.state.capped ? SW.oneCap(one.familyName, one.state.nextAt) : null)
     : allowance?.capped && ready ? capReason(allowance.nextAt) : null;
@@ -215,6 +226,8 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
     ? sKind === 'season_divisions' ? SW.pickDivision : sKind === 'season_teams' ? SW.pickTeam : SW.pickStatus : null;
   const nobody = pickSay ?? (ready && families === 0 && !one
     ? !season && kind === 'teams' && teamIds.length === 0 ? W.pickTeams
+      // A level with nobody on it says so by name, and offers no Send (Stage 2b).
+      : !season && kind === 'level' && preview!.optedOut === 0 && preview!.noFamily === 0 ? W.levelNobody(levelName)
       : (season ? sPreview!.optedOut : preview!.optedOut) > 0
         ? season && sPreview!.optedOutNamed ? SW.nobodyOptedOutNamed(sPreview!.optedOutNamed) : W.nobodyOptedOut
         : season && sPreview!.noFamily > 0 ? SW.noAddress(sPreview!.noFamily) : W.nobodyAtAll
@@ -223,7 +236,7 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
   const held = standing ?? capHeld ?? oneNobody ?? nobody;
   const whoKey = season
     ? `${sKind}:${sorted(divisionIds)}:${sorted(leagueTeamIds)}:${statuses.join(',')}`
-    : `${kind}:${sorted(teamIds)}:${seasonId}:${list}`;
+    : `${kind}:${sorted(teamIds)}:${seasonId}:${list}:${levelId}`;
 
   async function send() {
     if (busy || !ready || held) return;
@@ -239,9 +252,10 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
         }
         : {
           kind, teamIds: kind === 'teams' ? teamIds : undefined, seasonId: kind === 'season' ? seasonId : undefined,
-          list: kind === 'list' ? list : undefined,
+          list: kind === 'list' ? list : undefined, levelId: kind === 'level' ? levelId : undefined,
           subject, body: message, copyCoaches: copyCoaches && preview!.coaches > 0, expected: families,
-          ...reply.fields,
+          // A lead's email is the club's: replies to the club, always (the server holds it to that too).
+          ...(lead ? { replyTo: 'club' } : reply.fields),
         };
       const r = await moneyFetch<{
         reached?: number; families?: number; coaches?: number; sendId?: string | null; missedNamed?: string | null;
@@ -276,7 +290,11 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
   }
 
   const clearRefusal = () => { setStanding(null); setError(''); };
-  const pickKind = (next: ClubKind) => { setKind(next); clearRefusal(); };
+  const pickKind = (next: ClubKind) => {
+    // "A level" starts on the first level offered, in the same change, so its first read already names it (one read, not two).
+    if (next === 'level' && !levelId && choices?.levels[0]) setLevelId(choices.levels[0].levelId);
+    setKind(next); clearRefusal();
+  };
   const pickSeasonKind = (next: SeasonKind) => { setSKind(next); clearRefusal(); };
   const toggle = <T extends string>(set: (f: (xs: T[]) => T[]) => void, id: T) => {
     set(xs => (xs.includes(id) ? xs.filter(x => x !== id) : [...xs, id]));
@@ -292,7 +310,9 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
   const club = season ? sPreview?.club ?? null : preview?.club ?? null;
   // The envelope's reply line follows the mode the send will use: the club's (the shipped system variant) or the sender's.
   // A message to one family always replies to its sender (the server's rule), whatever the switch says.
-  const replyLine = reply.mode === 'club' && !one ? (season ? sPreview?.replyLineClub : preview?.replyLineClub) ?? undefined : season ? sPreview?.replyLine : preview?.replyLine;
+  // A lead's sample carries the club's line, which is what the server sends them as `replyLine`.
+  const replyLine = lead ? preview?.replyLine
+    : reply.mode === 'club' && !one ? (season ? sPreview?.replyLineClub : preview?.replyLineClub) ?? undefined : season ? sPreview?.replyLine : preview?.replyLine;
   const seasonStatement = (name: string) => phone ? SW.statementPhone : reply.mode === 'club' ? CW.familyStatementSeasonClub(name) : SW.statement(name);
   const footer = reason && orgName ? familyEnvelopeFooterWords(orgName, reason) : null;
   const last = (season ? sPreview?.lastSent : preview?.lastSent) ?? null;
@@ -307,7 +327,8 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
       : [W.reach(families, preview!.optedOut), preview!.senderSkipped ? W.youNotCounted : null, ALLOWANCE_WORDS.foot(owner, used)].filter(Boolean).join(' ');
   const counting = loaded && !fresh && !pickSay ? SW.counting : null;
 
-  const title = season ? (one ? SW.oneTitle : ticked ? SW.tickedTitle(families + (sPreview?.optedOut ?? 0)) : W.title) : W.title;
+  const title = season ? (one ? SW.oneTitle : ticked ? SW.tickedTitle(families + (sPreview?.optedOut ?? 0)) : W.title)
+    : lead && levelName ? W.leadTitle(levelName) : W.title;
 
   // The two levels behind the form (SendParts `useSendLevel`): drawn instead of it, the form's state kept in this window.
   const canSeeWho = !!season && ready && !one && (sPreview?.who.length ?? 0) > 0;
@@ -361,7 +382,7 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
           const teams = [...new Set(f.children.map(k => k.team).filter((t): t is string => !!t))].join(', ');
           return { title: `${`${firsts} ${last}`.trim()}${teams ? ` · ${teams}` : ''}`, sub: f.optedOut ? W.optedOutTag : undefined, off: f.optedOut };
         })} />
-      ) : season ? seasonWho() : clubWho()}
+      ) : season ? seasonWho() : lead ? leadWho() : clubWho()}
       {loaded && showForm && (
         <>
           <label className={ck.field} htmlFor="email-families-subject" style={{ marginTop: '0.9rem' }}>
@@ -379,7 +400,7 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
           {/* Who can read this afterwards (Communications ask 11; the wording /legal corrected, C7: it promises a registrar no names). */}
           <p className={ck.hint}>{CW.readers}</p>
           {/* Where replies go, and a copy to the club's inbox (R2–R4). A message to one family keeps its own rule: nothing here. */}
-          {!one && replies && (
+          {!one && !lead && replies && (
             <ReplyChoice idBase="email-families" replies={replies} state={reply} offerCopy />
           )}
           {ready && (season ? sPreview!.noFamily > 0 && families > 0 : preview!.noFamily > 0) && (
@@ -420,6 +441,14 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
             title={<>{W.every} · {choices.every}</>}
             sub={W.everySub(hasRep, hasLeague)}
           />
+          {/* A level, beside Some rep teams (Team Structure Stage 2b, ruling k): every level with a live team. */}
+          {choices.levels.length > 0 && (
+            <SendRow
+              pick={{ checked: kind === 'level', onChange: on => on && pickKind('level'), radio: 'email-families-who' }}
+              title={W.level}
+              sub={choices.levels.length === 1 ? W.levelOption(choices.levels[0].name, choices.levels[0].families) : W.levelSub}
+            />
+          )}
           {hasRep && (
             <SendRow
               pick={{ checked: kind === 'teams', onChange: on => on && pickKind('teams'), radio: 'email-families-who' }}
@@ -442,6 +471,7 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
             />
           )}
         </SendRows>
+        {kind === 'level' && levelPicker()}
         {kind === 'teams' && (
           <SendRows group={{ label: W.teams }}>
             {choices.teams.map(t => (
@@ -480,6 +510,36 @@ export default function EmailFamiliesWindow({ q, initialList, season, eyebrow, o
               onChange={v => { setList(v); setStanding(null); }} />
           </div>
         )}
+        {ready && preview.coaches > 0 && (
+          <SendRows>
+            <SendRow title={W.copyCoaches(preview.coaches)} pick={{ checked: copyCoaches, onChange: setCopyCoaches }} />
+          </SendRows>
+        )}
+      </>
+    );
+  }
+
+  // ── A level's picker (Stage 2b): the owner's and admins', every level with a live team ──
+  function levelPicker() {
+    if (!choices || choices.levels.length < 2) return null;
+    return (
+      <div className={ck.field}>
+        <label className={ck.label} htmlFor="email-families-level">{W.levelLabel}</label>
+        <SublinedChoice id="email-families-level" label={W.levelLabel} variant="toolbar"
+          triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
+          options={choices.levels.map(l => ({ value: l.levelId, name: l.name, sub: W.levelPickSub(l.families) }))}
+          value={levelId || null}
+          onChange={v => { setLevelId(v); setStanding(null); }} />
+      </div>
+    );
+  }
+
+  // ── A level lead's Who (Stage 2b): nothing to choose — the level was picked in New email (one row per level they run) ──
+  function leadWho() {
+    if (!choices || !preview) return null;
+    return (
+      <>
+        <Statement lead={W.leadStatement(levelName, preview.orgName)} />
         {ready && preview.coaches > 0 && (
           <SendRows>
             <SendRow title={W.copyCoaches(preview.coaches)} pick={{ checked: copyCoaches, onChange: setCopyCoaches }} />

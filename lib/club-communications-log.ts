@@ -41,7 +41,9 @@ function colleagueRow(x: ListedSend): CommsRow {
 }
 
 /** Who may finish a stopped family email (ask 14): anyone who may send to that same group now, by its own door. */
-export function familyFinish(g: Pick<CommunicationsGate, 'facts'>, row: Pick<EmailLogRow, 'seasonId' | 'audienceKind' | 'by'>): CommsFinish {
+export function familyFinish(g: Pick<CommunicationsGate, 'facts'>, row: Pick<EmailLogRow, 'seasonId' | 'audienceKind' | 'by' | 'mine'>): CommsFinish {
+  // A level lead finishes their own level email only, down the club's window (which holds them to it, Stage 2b).
+  if (familyDoor(g.facts) === 'level') return row.mine ? { door: 'club' } : { line: SAY.finishWho('coaches', row.by) };
   // A season's email goes back down its season's door; an owner or admin without the house league finishes it from the
   // club's, which admits every row but a list's (/review 2026-11-17: the screen and the route said different things).
   if (row.seasonId && seasonDoorOpen(g.facts)) return { door: 'season', seasonId: row.seasonId };
@@ -51,15 +53,16 @@ export function familyFinish(g: Pick<CommunicationsGate, 'facts'>, row: Pick<Ema
 }
 
 export async function readCommunications(g: CommunicationsGate, before: string | null, filter: CommsFilter): Promise<CommsPage> {
-  const fam = g.families ? familyFilter(filter) : null;
+  const reader = g.families;
+  const fam = reader ? familyFilter(filter) : null;
   const col = g.seat.any ? colleagueFilter(filter) : null;
   const first = !before;
   const [family, colleague, counts, everything] = await Promise.all([
-    fam ? readEmailLog(g.ctx.org.id, before, fam, g.families!) : null,
+    fam ? readEmailLog(g.ctx.org.id, before, fam, reader!) : null,
     col ? listColleagueEmails(g.ctx, g.seat, before, col === 'all' ? undefined : col) : null,
     first && g.seat.any ? colleagueSummary(g.ctx, g.seat) : null,
     // The filter's choices come from the reader's whole log, whatever is filtered now (first page only).
-    first && g.families && !commsFilterOff(filter) ? readEmailLog(g.ctx.org.id, null, 'all', g.families) : null,
+    first && reader && !commsFilterOff(filter) ? readEmailLog(g.ctx.org.id, null, 'all', reader) : null,
   ]);
 
   const familyRows: CommsRow[] = (family?.rows ?? []).map(r => r.kind === 'club' && r.state === 'stopped' ? { ...r, finish: familyFinish(g, r) } : r);

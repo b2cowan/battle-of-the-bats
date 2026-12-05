@@ -55,8 +55,8 @@ export const LEVEL_LEAD_WORDS = {
   inLevelsCan: (first: string, levels: readonly string[]) =>
     levels.length ? `In ${levelList(levels)}, ${first} can` : `In the levels you tick, ${first} can`,
   runTeams: 'Run the teams',
-  // Stage 2b adds "Email Select’s families and coaches." once email a level is built; not before.
-  runTeamsLine: 'Team details, seasons, coaches, tryouts and documents.',
+  // Stage 2b (call 1): running a level emails it only WITH the Communications switch, so the line names the switch.
+  runTeamsLine: 'Team details, seasons, coaches, tryouts and documents. With Communications on, email their families and coaches.',
   lookOnly: 'Look only',
   lookOnlyLine: (levels: readonly string[]) =>
     levels.length ? `Open ${theirTeams(levels)} and change nothing.` : 'Open their teams and change nothing.',
@@ -66,6 +66,9 @@ export const LEVEL_LEAD_WORDS = {
   /** The two programs ruling aa adds to Families and Sponsorships. Row reasons, then the server's refusals. */
   accountingLimitedRow: 'Can’t be given to a member limited to some teams: the club’s books and bank accounts belong to the whole club.',
   membersLimitedRow: 'Can’t be given to a member limited to some teams: it lists everyone in the club.',
+  /** Communications for a member limited to some levels (Stage 2b, call 1: they must run the levels AND hold the switch). */
+  commsLeadRow: 'Can email the families and coaches of the levels they run, from the club, and read the emails sent to those levels. With Communications off, they can’t email anyone.',
+  commsLookOnlyRow: 'With Look only, they can’t email families or coaches. Choose Run the teams under Rep teams to let them email their levels.',
   accountingRefusal: 'Accounting can’t be given to a member limited to some teams, because the club’s books and bank accounts belong to the whole club. Remove the team limit first.',
   membersRefusal: 'Members can’t be given to a member limited to some teams, because it lists everyone in the club. Remove the team limit first.',
   /** Saving a limit on someone who holds one of the four (tab 4 note 3): what turns off. */

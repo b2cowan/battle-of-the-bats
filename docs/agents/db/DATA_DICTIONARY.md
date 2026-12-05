@@ -7801,7 +7801,10 @@ child** (on a finished season, active when it finished) from BOTH doors (owner, 
 
 <!-- dict:col:family_email_sends.audience_label -->
 **`audience_label`** (text NOT NULL, 1–500) — who it went to, in words, as the Emails tab's To shows it ("Every family",
-"15U AAA · 14U AA", "Fall 2026"), frozen at the send.
+"15U AAA · 14U AA", "Fall 2026"), frozen at the send. ⚖ **A LEVEL's send** (Team Structure Stage 2b, 2026-12-04, no
+migration) is stored as the `teams` send it became — `audience_kind = 'teams'`, `team_ids` = the level's live teams at the
+send — with this label naming the level ("Families · Select"). A level lead's Communications list reads the club-wide `teams`
+sends whose `team_ids` are ALL in a level they run (`containedBy`), as counts, never a family named.
 
 <!-- dict:col:family_email_sends.team_ids -->
 <!-- dict:col:family_email_sends.season_id -->
@@ -8859,11 +8862,13 @@ address** — not the sender's, the club's contact or a recipient's. **Service-r
 <!-- dict:col:club_group_email_sends.group_params -->
 **`kind`** (text NOT NULL: `coaches` · `board`) — which colleague path. **`group_kind`** (text NOT NULL, 1–40, **open-ended**
 so Stage 3 adds a value, never a rewire): `coaches_all` · `rep_staff` · `rep_head` · `league_season` · `league_division` ·
-`coaches_picked` · `board_all` · `board_picked`. **`group_key`** (text NOT NULL, 1–200) — the group with its parameters
-(`league_division:<season>:<division>`, a pick's fingerprint); the just-sent check compares it (index
+`coaches_picked` · `board_all` · `board_picked` · **`level_coaches`** (Team Structure Stage 2b, 2026-12-04, no migration: the
+staff of one level's live rep teams; sent by the owner, an admin, or that level's lead). **`group_key`** (text NOT NULL, 1–200) — the group with its parameters
+(`league_division:<season>:<division>`, `level_coaches:<level>`, a pick's fingerprint); the just-sent check compares it (index
 `club_group_email_sends_group_idx` on org, kind, group_key, sent_at DESC). **`group_label`** (text NOT NULL, 1–500) — the To
 in words, frozen ("All coaches", "House-league coaches · 2026 Fall House League · U9 Rookie", "3 coaches you picked").
-**`group_params`** (jsonb NOT NULL, default `{}`) — `seasonId`, `divisionId`, or a pick's size; never a person.
+**`group_params`** (jsonb NOT NULL, default `{}`) — `seasonId`, `divisionId`, `levelId` (a `level_coaches` send: a level
+lead reads and finishes only the sends whose `levelId` is a level they run), or a pick's size; never a person.
 
 <!-- dict:col:club_group_email_sends.reaches_rep -->
 <!-- dict:col:club_group_email_sends.reaches_house_league -->

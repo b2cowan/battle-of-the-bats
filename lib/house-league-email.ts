@@ -198,7 +198,8 @@ export async function sendSeasonEmail(ctx: AuthContextWithRole, season: LeagueSe
   if (namesColleagueAudience(body)) return no(400, CW.bothPaths, 'both_paths');
   const pick = scopeNeedsPick(scope);
   if (pick) {
-    const say = { teams: SW.pickTeam, divisions: SW.pickDivision, statuses: SW.pickStatus, families: SW.pickFamilies, season: W.pickSeason }[pick];
+    // `level` never reaches a season's door (its route admits season scopes only); named so the map stays whole.
+    const say = { teams: SW.pickTeam, divisions: SW.pickDivision, statuses: SW.pickStatus, families: SW.pickFamilies, season: W.pickSeason, level: W.pickLevel }[pick];
     return no(400, say, `${pick}_required`);
   }
   const words = emailWords(body);

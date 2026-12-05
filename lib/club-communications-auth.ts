@@ -1,7 +1,8 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, unauthorized, type AuthContextWithRole } from './api-auth';
-import { familyDoor, familyReader, placeFacts, seasonDoorOpen, type FamilyReader, type PlaceFacts } from './club-communications-place';
+import { familyDoor, familyReader, memberPlaceFacts, seasonDoorOpen, type PlaceFacts } from './club-communications-place';
+import { levelLogReaderFor, type FamilyLogReader } from './families-emails-log';
 import type { Seat } from './club-group-email-rules';
 import { SAY } from './club-group-email-words';
 
@@ -16,9 +17,9 @@ import { SAY } from './club-group-email-words';
  *   · `seasonEmailSwitch` — the season door asks the switch too (ask 5: off = no group email from any screen).
  */
 
-function placeFactsFor(ctx: AuthContextWithRole): PlaceFacts {
-  return placeFacts({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }, ctx.org);
-}
+/** The facts for this request's member. A level lead's levels are their limit as read on THIS request (legal condition 3):
+ *  never from the page, never remembered. */
+const placeFactsFor = (ctx: AuthContextWithRole): PlaceFacts => memberPlaceFacts(ctx, ctx.org);
 
 const refused = () => NextResponse.json({ error: SAY.noPlace, code: 'no_place' }, { status: 403 });
 
@@ -27,15 +28,22 @@ async function contextOf(req: Request): Promise<AuthContextWithRole | null> {
   return getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
 }
 
+/**
+ * The club's family window: the owner and admins (the `club` door), and since Team Structure Stage 2b a LEVEL LEAD (the
+ * `level` door, `isLevelLead(facts.seat)`) — whom the route then holds to the `level` audience of a level they run.
+ */
 export async function requireClubFamilyEmail(req: Request): Promise<{ ctx: AuthContextWithRole; facts: PlaceFacts } | { failure: Response }> {
   const ctx = await contextOf(req);
   if (!ctx) return { failure: unauthorized() };
   const facts = placeFactsFor(ctx);
-  if (familyDoor(facts) !== 'club') return { failure: refused() };
+  const door = familyDoor(facts);
+  if (door !== 'club' && door !== 'level') return { failure: refused() };
   return { ctx, facts };
 }
 
-export interface CommunicationsGate { ctx: AuthContextWithRole; facts: PlaceFacts; seat: Seat; families: FamilyReader | null }
+/** `families`: the family log's reader for this seat, ready to read — a level lead's is their levels' teams as THIS request
+ *  reads them (Stage 2b), so no reader of the list or a record has to complete it. */
+export interface CommunicationsGate { ctx: AuthContextWithRole; facts: PlaceFacts; seat: Seat; families: FamilyLogReader | null }
 
 /** The list and the records: any seat with a group to write to (each row then filtered by its own read rule). */
 export async function requireCommunications(req: Request): Promise<CommunicationsGate | { failure: Response }> {
@@ -43,8 +51,9 @@ export async function requireCommunications(req: Request): Promise<Communication
   if (!ctx) return { failure: unauthorized() };
   const facts = placeFactsFor(ctx);
   const { seat } = facts;
-  const families = familyReader(facts);
-  if (!families && !seat.any) return { failure: refused() };
+  const reader = familyReader(facts);
+  if (!reader && !seat.any) return { failure: refused() };
+  const families = reader?.scope === 'level' ? await levelLogReaderFor(ctx.org.id, seat, ctx.user.id) : reader;
   return { ctx, facts, seat, families };
 }
 

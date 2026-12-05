@@ -93,7 +93,7 @@ const repTeamsHelp: HelpPageContent = {
               <ol>
                 <li>Open <strong>Members</strong>, then <strong>Manage</strong> on the person&apos;s row. They need <strong>Rep teams</strong> on, as a member of staff.</li>
                 <li>In the <strong>Rep teams</strong> row, choose <strong>Every level</strong> or <strong>Only these levels</strong>. For the second, tick the levels; each shows its team count.</li>
-                <li>For a limited person, choose <strong>Run the teams</strong> (Team details, seasons, coaches, tryouts and documents) or <strong>Look only</strong> (open the teams and change nothing).</li>
+                <li>For a limited person, choose <strong>Run the teams</strong> (Team details, seasons, coaches, tryouts and documents. With Communications on, email their families and coaches.) or <strong>Look only</strong> (open the teams and change nothing).</li>
                 <li>Name the role in <strong>Title</strong>, like <em>VP of Select</em>. The Members list reads <strong>Runs Select</strong> or <strong>Sees Select</strong> on its own line.</li>
               </ol>
               <p>Owners, admins and treasurers have no level picker: <em>Admins open every level.</em> A limit can&apos;t be set on them, and changing someone&apos;s role to one of them clears their limit. <strong>Families</strong>, <strong>Sponsorships</strong>, <strong>Accounting</strong> and <strong>Members</strong> can&apos;t be given to a member limited to some teams; limiting someone who holds one turns it off, and Manage says so first (<em>Limiting them to some levels turns off Accounting.</em>).</p>

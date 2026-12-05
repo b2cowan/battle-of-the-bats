@@ -146,6 +146,15 @@ export const GROUP = {
   pickedSub: 'Tick the people',
   pickNote: "For this email only. The pick isn't saved.",
   pickedLabel: (n: number) => `${pluralize(n, 'coach', 'coaches')} you picked`,
+  /** A level's coaches (Team Structure Stage 2b): the window's row, its second line, the picker and the log's To. */
+  levelCoaches: 'A level’s coaches',
+  levelCoachesSub: 'Head coaches, assistants and managers of the level’s teams',
+  levelPick: 'Level',
+  /** A lead's fixed choice: "Select’s coaches". */
+  levelCoachesOf: (level: string) => `${possessive(level)} coaches`,
+  levelLabel: (level: string) => `Coaches · ${level}`,
+  /** A lead's window title: "Email Select’s coaches". */
+  levelCoachesTitle: (level: string) => `Email ${possessive(level)} coaches`,
   boardAll: 'Everyone on the board',
   boardAllSub: 'Everyone on Organization › The board: owner, admins, league admins, league registrars and treasurer. People with an account only.',
   boardPicked: 'Board members you pick',
@@ -246,6 +255,7 @@ export const SAY = {
   pickCoaches: 'Tick at least one coach.',
   pickMembers: 'Tick at least one board member.',
   pickSeason: 'Choose a season.',
+  pickLevel: 'Choose a level.',
   seasonGone: "That season isn't under way any more, so its coaches can't be emailed from here. Nothing was sent.",
   nobodyCoaches: 'Nobody to send to. Pick a group with coaches.',
   nobodyBoard: 'Nobody else is on the board yet, so there is nobody to send this to.',
@@ -354,6 +364,11 @@ export const PLACE = {
   toCoaches: 'To coaches',
   toCoachesSub: 'All coaches, or the ones you choose',
   toCoachesSubLeague: 'House-league coaches',
+  /** A level lead's two choices per level (Team Structure Stage 2b): "Select’s families", "Select’s coaches". */
+  toLevelFamilies: (level: string) => `${possessive(level)} families`,
+  toLevelFamiliesSub: 'Families on the level’s teams this season',
+  toLevelCoaches: GROUP.levelCoachesOf,
+  toLevelCoachesSub: 'Coaches of the level’s teams',
   emailBoard: 'Email the board',
   toBoard: 'To the board',
   toBoardSub: 'Everyone on the board, or the ones you choose',

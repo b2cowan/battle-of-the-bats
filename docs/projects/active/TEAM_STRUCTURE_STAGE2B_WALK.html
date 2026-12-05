@@ -1,0 +1,203 @@
+<title>Email a Level Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column, a sticky progress bar, walks as sections of tickable steps. */
+:root {
+  --bg: #f6f7f4; --surface: #ffffff; --ink: #1d2320; --muted: #56605a; --line: #d9ded8;
+  --accent: #2f6b4f; --accent-soft: #e3efe8; --warn: #8a5a00; --warn-soft: #fbf1dc;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141816; --surface: #1c221f; --ink: #e6ebe7; --muted: #a3aea7; --line: #313a35;
+  --accent: #7cc6a0; --accent-soft: #23362c; --warn: #f0c36a; --warn-soft: #3a3020; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141816; --surface: #1c221f; --ink: #e6ebe7; --muted: #a3aea7; --line: #313a35;
+  --accent: #7cc6a0; --accent-soft: #23362c; --warn: #f0c36a; --warn-soft: #3a3020; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 46rem; margin: 0 auto; padding-block: 1.5rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: 1.9rem; font-weight: 800; }
+h2 { font-size: 1.2rem; font-weight: 700; }
+.lede { color: var(--muted); margin: .5rem 0 0; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .in { max-width: 46rem; margin: 0 auto; padding-block: .6rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.track { flex: 1 1 10rem; height: .5rem; background: var(--line); border-radius: 99px; overflow: hidden; min-width: 0; }
+.fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.count { font-family: var(--mono); font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.reset { font: 600 .85rem var(--body); color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 6px; padding: .25rem .6rem; cursor: pointer; }
+.reset:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.facts { display: grid; gap: .75rem; margin: 1.5rem 0; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; }
+.fact h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .3rem; font-weight: 700; }
+.fact p { margin: .2rem 0; }
+.fact.warn { background: var(--warn-soft); border-color: transparent; }
+.fact.warn h3 { color: var(--warn); }
+code, .mono { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
+section.walk { margin-top: 2rem; }
+section.walk header { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: .35rem; }
+.who { font-size: .85rem; color: var(--muted); }
+ol.steps { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .25rem; }
+ol.steps li { display: grid; grid-template-columns: 1.6rem 2.6rem 1fr; gap: .4rem; align-items: start; padding: .55rem .4rem; border-radius: 6px; }
+ol.steps li:has(input:checked) { background: var(--accent-soft); }
+ol.steps li:has(input:checked) .say { color: var(--muted); }
+ol.steps input { width: 1.15rem; height: 1.15rem; margin-top: .2rem; accent-color: var(--accent); }
+.id { font-family: var(--mono); font-size: .8rem; color: var(--muted); padding-top: .2rem; }
+.say { min-width: 0; }
+.say q { quotes: "“" "”"; font-style: normal; }
+.see { display: block; color: var(--muted); font-size: .92rem; margin-top: .15rem; }
+pre { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: .5rem .7rem; overflow-x: auto; margin: .35rem 0 0; font: .8rem/1.45 var(--mono); }
+.calls { margin-top: 2.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.2rem; }
+.calls ol { margin: .6rem 0 0; padding-left: 1.3rem; display: grid; gap: .8rem; }
+.rec { color: var(--accent); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+
+<div class="bar"><div class="in">
+  <strong style="font-family:var(--display)">§628</strong>
+  <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+  <span class="count" id="count">0 of 33</span>
+  <button class="reset" id="reset" type="button">Clear ticks</button>
+</div></div>
+
+<div class="wrap">
+  <h1>Email a level</h1>
+  <p class="lede">Team Structure, Stage 2b. The owner can email a whole level, and the VP who runs Select can email Select’s families and coaches as the club, and nothing else. One box per action; tick it when the screen matches.</p>
+
+  <div class="facts">
+    <div class="fact">
+      <h3>Where and who</h3>
+      <p>This computer, <code>http://localhost:3000</code>, club <strong>Milton Bats Softball Association</strong> (dev data). The dev server was restarted after the build.</p>
+      <p><strong>Owner:</strong> <code>b2cowan+owner@gmail.com</code>, the Milton demo password (<code>MILTON_DEMO_PASSWORD</code> in <code>.env.local</code>). Walks A, B, E, F.</p>
+      <p><strong>Dana Whitfield, VP of Select:</strong> <code>b2cowan+selectlead@gmail.com</code>, password <code>UATPassword2026!</code>, in a <strong>private window</strong>. Walks C, D.</p>
+    </div>
+    <div class="fact">
+      <h3>Starting state</h3>
+      <p>Dana is Staff, limited to Select, set to Run the teams (walk §624), with Communications <strong>off</strong>. Select has 10 live teams, Rep has 11. The club has a contact email on its public site, so replies can go to the club.</p>
+    </div>
+    <div class="fact warn">
+      <h3>Who the test emails reach</h3>
+      <p>Every Milton family address on dev is on a made-up domain (<code>miltonfamilies.local</code>) except one, the owner’s own <code>+parent</code> alias. Sends here reach no real family. Family emails are not logged in the platform’s email table: check “it went” on the Communications list and the notice, not there.</p>
+    </div>
+  </div>
+
+  <section class="walk" data-walk="A">
+    <header><h2>A · The owner lets Dana email Select</h2><span class="who">Owner</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="A1"><span class="id">A1</span><span class="say">Organization › Members › Dana Whitfield › Manage member. Under Communications the amber line reads <q>Can email the families and coaches of the levels they run, from the club, and read the emails sent to those levels. With Communications off, they can’t email anyone.</q></span></li>
+      <li><input type="checkbox" id="A2"><span class="id">A2</span><span class="say">Under Rep teams, Run the teams says <q>Team details, seasons, coaches, tryouts and documents. With Communications on, email their families and coaches.</q></span></li>
+      <li><input type="checkbox" id="A3"><span class="id">A3</span><span class="say">Choose Look only (don’t save). The Communications line changes to <q>With Look only, they can’t email families or coaches. Choose Run the teams under Rep teams to let them email their levels.</q> and offers no On.<span class="see">Choose Run the teams again before the next step.</span></span></li>
+      <li><input type="checkbox" id="A4"><span class="id">A4</span><span class="say">Set Communications to On and save. The window closes with no error.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="B">
+    <header><h2>B · The owner emails a level</h2><span class="who">Owner</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="B1"><span class="id">B1</span><span class="say">Communications › New email › To families. Under Who, <strong>A level</strong> sits between Every family and Some rep teams, with <q>Families on the level’s teams this season, each once</q>.</span></li>
+      <li><input type="checkbox" id="B2"><span class="id">B2</span><span class="say">Choose A level. A Level picker shows Rep and Select, each with its families. Pick Select; the foot names how many families get it and the lime says <q>Send to</q> that number.<span class="see">Write the number down: N = ____</span></span></li>
+      <li><input type="checkbox" id="B3"><span class="id">B3</span><span class="say">Choose Some rep teams and tick all 10 Select teams. The lime shows the same N as B2.</span></li>
+      <li><input type="checkbox" id="B4"><span class="id">B4</span><span class="say">Back on A level › Select, the <q>Copy each team’s head coach</q> box is there.</span></li>
+      <li><input type="checkbox" id="B5"><span class="id">B5</span><span class="say">Subject <code>Owner test to Select</code>, any message, Send. The notice says it was sent and reached families.</span></li>
+      <li><input type="checkbox" id="B6"><span class="id">B6</span><span class="say">The list has the new email at the top: To <q>Families · Select</q>, By you.</span></li>
+      <li><input type="checkbox" id="B7"><span class="id">B7</span><span class="say">New email › To coaches. A row <strong>A level’s coaches</strong> is there; choose it and pick Select. It counts Select’s coaches. Cancel.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="C">
+    <header><h2>C · Dana, who runs Select</h2><span class="who">Dana, private window</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="C1"><span class="id">C1</span><span class="say">Sign in as Dana. She still lands on Rep teams, and <strong>Communications</strong> is now in her sidebar.</span></li>
+      <li><input type="checkbox" id="C2"><span class="id">C2</span><span class="say">At 390 wide (devtools), Communications is in the phone bar’s More sheet.</span></li>
+      <li><input type="checkbox" id="C3"><span class="id">C3</span><span class="say">Open Communications. The list holds the owner’s <q>Owner test to Select</q> (To <q>Families · Select</q>) and no email to every family, to Rep, to a season or to one family.</span></li>
+      <li><input type="checkbox" id="C4"><span class="id">C4</span><span class="say">Open that email. It shows the subject, the message and the counts, and names no family.</span></li>
+      <li><input type="checkbox" id="C5"><span class="id">C5</span><span class="say">New email offers exactly two choices: <q>Select’s families</q> and <q>Select’s coaches</q>.</span></li>
+      <li><input type="checkbox" id="C6"><span class="id">C6</span><span class="say">Choose Select’s families. Title <q>Email Select’s families</q>; the first line reads <q>Sends one email to each family on Select’s teams this season, from Milton Bats Softball Association. Replies go to the club’s address. A family that opted out of club email is skipped.</q> There is no Who list and no reply switch.</span></li>
+      <li><input type="checkbox" id="C7"><span class="id">C7</span><span class="say">The foot ends <q>The club has sent 1 of its 3 emails in the last 24 hours.</q> (the owner’s B5 counted: one allowance for the club).</span></li>
+      <li><input type="checkbox" id="C8"><span class="id">C8</span><span class="say">The lime says <q>Send to N</q>, the same N as B2.</span></li>
+      <li><input type="checkbox" id="C9"><span class="id">C9</span><span class="say">See the email: its foot says replies reach Milton Bats Softball Association, not Dana.</span></li>
+      <li><input type="checkbox" id="C10"><span class="id">C10</span><span class="say">Back, subject <code>Dana test</code>, any message, Send. The notice says it went; the list shows it By Dana, To <q>Families · Select</q>.</span></li>
+      <li><input type="checkbox" id="C11"><span class="id">C11</span><span class="say">New email › Select’s coaches. One row, <q>Select’s coaches</q> with a count, and the line <q>Emails to coaches don’t count toward the club’s 3 emails to families.</q></span></li>
+      <li><input type="checkbox" id="C12"><span class="id">C12</span><span class="say">Subject <code>Dana coach test</code>, Send. The list shows it To <q>Coaches · Select</q>.</span></li>
+      <li><input type="checkbox" id="C13"><span class="id">C13</span><span class="say">New email › Select’s families again: the foot now says <q>2 of its 3</q> (the coach email didn’t count). Cancel.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="D">
+    <header><h2>D · The server holds the line</h2><span class="who">Dana, devtools console on any admin page</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="D1"><span class="id">D1</span><span class="say">Every family is refused: the answer is <code>403</code>.
+        <pre>fetch('/api/admin/families/email?orgSlug=milton-bats&amp;kind=every').then(r =&gt; r.status)</pre></span></li>
+      <li><input type="checkbox" id="D2"><span class="id">D2</span><span class="say">Rep, a real level she doesn’t run, is refused: <code>403</code>.
+        <pre>fetch('/api/admin/families/email?orgSlug=milton-bats&amp;kind=level&amp;levelId=4dfd1357-6450-4e69-8ac7-801cd43b3b7f').then(r =&gt; r.json())</pre>
+        <span class="see">The error is <q>You can’t email this group.</q></span></span></li>
+      <li><input type="checkbox" id="D3"><span class="id">D3</span><span class="say">A made-up level gets the very same answer as D2, so it never tells her whether a level exists.
+        <pre>fetch('/api/admin/families/email?orgSlug=milton-bats&amp;kind=level&amp;levelId=00000000-0000-4000-8000-000000000000').then(r =&gt; r.json())</pre></span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="E">
+    <header><h2>E · The owner sees what Dana sent</h2><span class="who">Owner</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="E1"><span class="id">E1</span><span class="say">Communications lists <q>Dana test</q> (Families · Select) and <q>Dana coach test</q> (Coaches · Select), both By Dana.</span></li>
+      <li><input type="checkbox" id="E2"><span class="id">E2</span><span class="say">New email › To families: the foot says the club has sent 2 of its 3 emails. Cancel.</span></li>
+      <li><input type="checkbox" id="E3"><span class="id">E3</span><span class="say">Open <q>Dana coach test</q>: it names Select’s coaches, each with a Select team.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="F">
+    <header><h2>F · Look only closes it again</h2><span class="who">Owner, then Dana</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="F1"><span class="id">F1</span><span class="say">Owner: Manage member › Dana › Look only, save. Dana reloads: Communications is gone from her sidebar, and <code>/milton-bats/admin/club-emails</code> shows the “not yours” screen.</span></li>
+      <li><input type="checkbox" id="F2"><span class="id">F2</span><span class="say">Owner: set Dana back to Run the teams and save, so the dev data is as it was.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="G">
+    <header><h2>G · Help</h2><span class="who">Either</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="G1"><span class="id">G1</span><span class="say">Help › Communications has a part <q>If you run a level</q> that says both Run the teams and Communications are needed, and that the club has one allowance.</span></li>
+    </ol>
+  </section>
+
+  <div class="calls">
+    <h2>Two calls for you</h2>
+    <ol>
+      <li><strong>Family emails are not in Members › Audit log.</strong> The build prompt said you’d find level sends in its “families emailed” row, but that screen lists member and team changes only; every family send is recorded, just not listed there. Communications already lists every send with who sent it. <span class="rec">Recommend: leave the audit screen as it is; Communications is where you read sends.</span></li>
+      <li><strong>The window counts families, not players.</strong> The drawing said “Families of 115 players”; the product counts and sends one email per family, so it says “N families”, as every other family email does. <span class="rec">Recommend: keep families.</span></li>
+    </ol>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'walk-628-ticks';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('ol.steps input[type=checkbox]'));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  function paint() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById('count').textContent = n + ' of ' + boxes.length;
+    document.getElementById('fill').style.width = (100 * n / boxes.length) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', function () {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      paint();
+    });
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    boxes.forEach(function (b) { b.checked = false; });
+    saved = {};
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>

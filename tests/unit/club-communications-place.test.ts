@@ -81,13 +81,16 @@ describe('T9 · the seat table (legal §2c, drawing tab 4)', () => {
 describe('T10 · a group not offered, posted by hand (the family half)', () => {
   const club = readCode('app/api/admin/families/email/route.ts');
   it('"Families from a list" without the book is refused at preview and at send', () => {
-    assert.match(club, /scope\.kind === 'list' && !gate\.facts\.holdsBook\) return NextResponse\.json\(\{ error: SAY\.notOffered/);
-    assert.match(club, /body\.kind === 'list' && !facts\.holdsBook\) return NextResponse\.json\(\{ error: SAY\.notOffered/);
+    // Team Structure Stage 2b: the refusal is one helper (`notOffered`, SAY.notOffered), asked at the preview and the send.
+    assert.match(club, /const notOffered = \(\) => NextResponse\.json\(\{ error: SAY\.notOffered, code: 'not_offered' \}, \{ status: 403 \}\);/);
+    assert.match(club, /scope\.kind === 'list' && !facts\.holdsBook\) return notOffered\(\);/);
+    assert.match(club, /body\.kind === 'list' && !facts\.holdsBook\) return notOffered\(\);/);
   });
   it('without the book the lists are never read for the preview, and a list email is not theirs to finish', () => {
-    assert.match(club, /familyEmailPreview\(gate\.ctx, scope, \{ holdsBook: gate\.facts\.holdsBook \}\)/);
-    assert.match(club, /resendMissedFamilies\(ctx, body\.sendId, \{ noLists: !facts\.holdsBook \}\)/);
-    assert.match(readCode('lib/families-email.ts'), /loadFamilyAudience\(ctx\.org\.id, ctx\.org\.slug, \{ lists: opts\.holdsBook \}\)/);
+    assert.match(club, /familyEmailPreview\(ctx, scope, \{ holdsBook: facts\.holdsBook, /);
+    assert.match(club, /resendMissedFamilies\(ctx, body\.sendId, \{ noLists: !facts\.holdsBook, /);
+    // A level lead never holds the book, and their preview never reads the lists either way.
+    assert.match(readCode('lib/families-email.ts'), /loadFamilyAudience\(ctx\.org\.id, ctx\.org\.slug, \{ lists: opts\.holdsBook && !lead \}\)/);
   });
   it('a league seat and every other seat is refused the club door (it is the owner’s and admins’)', () => {
     for (const r of ['league_admin', 'league_registrar', 'treasurer', 'staff', 'official', 'coach'] as OrgRole[]) {
@@ -122,7 +125,7 @@ describe('T11 · the switch off: no group email from any screen; board mail stil
 describe('T12 · a wider family email shows a league seat its message and counts and NO names (ask 4)', () => {
   const log = readCode('lib/families-emails-log.ts');
   it('a league seat reads a season’s rows and Every family, never a rep team’s or a list’s', () => {
-    assert.match(log, /reader\.scope === 'league' \? q\.or\('season_id\.not\.is\.null,audience_kind\.eq\.every'\) : q/);
+    assert.match(log, /reader\.scope === 'league' \? q\.or\('season_id\.not\.is\.null,audience_kind\.eq\.every'\)/);
     assert.match(log, /return reader\.scope === 'all' \|\| !!row\.season_id \|\| row\.audience_kind === 'every';/);
   });
   it('the names are never READ for that reader, and the record carries no named-lines key at all', () => {
