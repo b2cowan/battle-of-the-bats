@@ -10,8 +10,8 @@
  * A run reads once ("12 Thursday practices move to 7:15 p.m. at Field 3, from Apr 8 to Jun 17"), never one line per date. A
  * cancelled practice reads by its day. Times are built only with `formatTime` ("7:15 p.m.").
  */
-import { formatTime, pluralize } from './utils';
-import { formatShortWeekdayDate, formatStoredDate } from './timezone';
+import { formatTime, joinWithAnd, pluralize } from './utils';
+import { daysBetweenDateStrings, formatShortWeekdayDate, formatStoredDate } from './timezone';
 import { weekdayOf } from './permit-time';
 import { weekdayOne, weekdayPlural } from './permit-words';
 import type { ChangeGroup, GroupFacts } from './club-schedule-words';
@@ -43,39 +43,46 @@ export function familyRuns(groups: readonly ChangeGroup[]): FamilyRun[] {
 }
 
 const at = (place: string) => (place ? ` at ${place}` : '');
-const dayName = (days: readonly string[]) => {
-  const set = [...new Set(days.map(weekdayOf))].sort((a, b) => a - b);
-  return set.map(weekdayOne).join(' and ');
-};
-const dayPlural = (days: readonly string[]) => {
-  const set = [...new Set(days.map(weekdayOf))].sort((a, b) => a - b);
-  return set.map(weekdayPlural).join(' and ');
-};
+const weekdaysOf = (days: readonly string[]) => [...new Set(days.map(weekdayOf))].sort((a, b) => a - b);
+const dayName = (days: readonly string[]) => weekdaysOf(days).map(weekdayOne).join(' and ');
+const dayPlural = (days: readonly string[]) => weekdaysOf(days).map(weekdayPlural).join(' and ');
 const sameDays = (a: readonly string[], b: readonly string[]) => dayName(a) === dayName(b);
 const monthDay = (day: string) => formatStoredDate(day, { withYear: false });
 
 /** "Thursday practices" / "12 Thursday practices" — the run's weekdays, said once. */
 const runNoun = (f: GroupFacts) => `${f.days.length} ${dayName(f.days)} practices`;
-/** ", from Apr 8 to Jun 17" — a run's first and last day; nothing for a single practice. */
-const range = (f: GroupFacts) => (f.days.length > 1 ? `, from ${monthDay(f.days[0])} to ${monthDay(f.days[f.days.length - 1])}` : '');
+/** Every weekday in the run recurs every 7 days, so "from the first to the last" says exactly the days it holds. A run is keyed on
+ *  time and place only, so a skipped week (a holiday) still merges into it: "from Jun 3 to Jun 24" would then read as the skipped
+ *  week too. */
+const everyWeek = (days: readonly string[]) => {
+  const byWeekday = new Map<number, string[]>();
+  for (const d of days) (byWeekday.get(weekdayOf(d)) ?? byWeekday.set(weekdayOf(d), []).get(weekdayOf(d))!).push(d);
+  return [...byWeekday.values()].every(ds => ds.every((d, i) => i === 0 || daysBetweenDateStrings(ds[i - 1], d) === 7));
+};
+/** ", from Apr 8 to Jun 17" — a run's first and last day; nothing for a single practice. A run with a gap names its days
+ *  (", on Jun 3, Jun 10 and Jun 24"), or, past six, says it is not every week. */
+const range = (f: GroupFacts) => {
+  if (f.days.length < 2) return '';
+  const first = monthDay(f.days[0]), last = monthDay(f.days[f.days.length - 1]);
+  if (everyWeek(f.days)) return `, from ${first} to ${last}`;
+  return f.days.length <= 6 ? `, on ${joinWithAnd(f.days.map(monthDay))}` : `, from ${first} to ${last}, not every week`;
+};
 
 function sentence(run: FamilyRun): string {
   const f = run.facts;
   const n = f.days.length;
   const day = formatShortWeekdayDate(f.days[0]);
   const time = formatTime(f.time);
-  if (run.kind === 'cancelled') {
-    return n === 1 ? `The ${day} practice at ${time} is cancelled.` : `${runNoun(f)} at ${time} are cancelled${range(f)}.`;
-  }
-  if (run.kind === 'back_on') {
-    return n === 1 ? `The ${day} practice at ${time} is back on.` : `${runNoun(f)} at ${time} are back on${range(f)}.`;
+  if (run.kind === 'cancelled' || run.kind === 'back_on') {
+    const state = run.kind === 'cancelled' ? 'cancelled' : 'back on';
+    return n === 1 ? `The ${day} practice at ${time} is ${state}.` : `${runNoun(f)} at ${time} are ${state}${range(f)}.`;
   }
   if (run.kind === 'added') {
     return n === 1 ? `A practice is added on ${day} for ${time}${at(f.place)}.` : `${runNoun(f)} are added for ${time}${at(f.place)}${range(f)}.`;
   }
   // moved
   const toTime = formatTime(f.toTime);
-  if (n === 1) return `The ${day}, ${time} practice moves to ${formatShortWeekdayDate(f.toDays[0] ?? f.days[0])}, ${toTime}${at(f.toPlace)}.`;
+  if (n === 1) return `The ${day} practice at ${time} moves to ${formatShortWeekdayDate(f.toDays[0] ?? f.days[0])} at ${toTime}${at(f.toPlace)}.`;
   const dayChanged = !sameDays(f.days, f.toDays.length ? f.toDays : f.days);
   const timeChanged = f.time !== f.toTime;
   const placeChanged = f.place !== f.toPlace;
@@ -94,7 +101,7 @@ export function familySummary(teamName: string, runs: readonly FamilyRun[]): Fam
   const title = `${teamName} — ${total === 1 ? 'practice' : 'practices'} ${what}`;
   const all = runs.map(sentence);
   const lines = all.length > FAMILY_LINES_MAX
-    ? [...all.slice(0, FAMILY_LINES_MAX), `And ${pluralize(all.length - FAMILY_LINES_MAX, 'other change')}. The full schedule has every one.`]
+    ? [...all.slice(0, FAMILY_LINES_MAX), `And ${pluralize(all.length - FAMILY_LINES_MAX, 'more change')}. The full schedule lists every one.`]
     : all;
   return { title, lines, body: lines.join(' ') };
 }

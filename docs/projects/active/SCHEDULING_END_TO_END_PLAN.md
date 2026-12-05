@@ -702,7 +702,29 @@ Each item is its own drawing and asks before any build.
 - **Rep home games** (15): waits on ask 15a.
 - **A Schedules permission** (16): the gate is `lib/club-schedule-gate.ts`; every door that reads it follows.
 - **Rep families told** (17): through the family notice a coach's change sends (`lib/family-notify.ts`). `/legal` before
-  the drawing, as it changes what the product emails people.
+  the drawing, as it changes what the product emails people. **Drawn and asks ruled 2026-12-04 (Session H, all five A; no
+  go to build yet).** Drawing https://claude.ai/artifact/Ez9rRuAMFkZenGTVu2y28E (source
+  `SCHEDULING_STAGE8_REP_FAMILIES_DRAWINGS.html`); `/legal`: `docs/agents/legal/REP_FAMILIES_TOLD_CLUB_PRACTICE_CHANGE_REVIEW.md`.
+  **The sentence above is narrower than the job:** the coach's notice describes one practice, so the build reuses its
+  sender and recipients and writes one new summary per team. Ruled: **S8·1 (a)** the first final hand-out stays quiet, only
+  later changes email families (the window says "Nothing is emailed to a family. Later changes are."); **S8·2 (b)** one email
+  per family per send, per team their child is on, listing that team's changes, the team's tick deciding coaches and
+  families together (no second switch); **S8·3 (c)** connected, verified families only, with a count (never names) of the
+  unconnected on the row's callout; **S8·4 (d)** a family who unsubscribed from the club's emails gets the bell, not the
+  email (keeps Privacy §12 true); **S8·5 (e)** a coach's own hand-back and take-back send the same summary in this build
+  (a hand-back that asks for money back tells families only when the club accepts). The Send windows' and help's "no
+  family is emailed" sentences change in the same commit.
+  **Built 2026-12-04 (Session H, steps 1 to 5 committed `ad272e509`; the close's edits are uncommitted).** A rep team's row in Send the
+  changes says how many family members are emailed (or that it is closed to families, or that none is to email), an amber box counts
+  the children with no connected parent, and a second link opens the family's email; the lime and the Send log count coaches plus
+  family members emailed. Only a `changes` send tells families; the first final hand-out, a review and a late bill tell none. A
+  coach's hand-back, take-back and a club-accepted money-back hand-back send the same summary. **Known limit, ruled 2026-12-04:**
+  a rep team with no reachable coach has no row, so its families are not told; the window and the help say so plainly. No
+  migration; no new Privacy, Data Terms or Terms version (`/legal`, built-words re-review: no MUST outstanding). Close: `/marketing`,
+  `/docs`, `/simplify`, `/review` (one defect fixed: a run with a skipped week now names its days), `/design`, layout check clean.
+  Walk §627 (`SCHEDULING_STAGE8_REP_FAMILIES_WALK.html`), six owner calls on its last card. **Still owed:** the walk, the follow-ups the
+  calls name (the club's look in the family sample; the amber box cut short past three teams), a rendered look at the Send window with
+  a closed team and five or more teams ticked (dev has no such pending change), then the three other items.
 - From the walk, not yet asked: practices in a weather closure (F16; plan it with "Cancel a day across programs" in the
   ideas backlog), a check for a coach with two teams (F17), swapping two games (G15), adjusting one team's handed-out
   practice (G16), the house league coach copied at publish (F23).

@@ -1,0 +1,189 @@
+<title>Rep Families Told Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a sign-in card, then walks as cards of Do / You should see steps with a tick; owner calls last. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.step:first-of-type { border-top: 0; }
+.step input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .do { font-weight: 600; }
+.step .see { grid-column: 2; color: var(--muted); }
+.step .see b { color: var(--ink); font-weight: 600; }
+.step.done .do { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.count { font: 600 13px/1 var(--font-mono); color: var(--accent); }
+button.act { font: inherit; font-weight: 600; background: var(--accent); color: var(--surface); border: 0; border-radius: 8px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+button.act:focus-visible, .step input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+textarea { width: 100%; min-height: 84px; font: 13px/1.5 var(--font-mono); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; box-sizing: border-box; }
+.call { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--line); }
+.call:first-of-type { border-top: 0; }
+.rec { color: var(--accent); font-weight: 600; }
+@media (max-width: 520px) { h1 { font-size: 25px; } .kv { grid-template-columns: 1fr; gap: 0 0; } .kv dt { margin-top: 6px; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <div class="eyebrow">Scheduling end to end · Stage 8 · item 1</div>
+    <h1>Rep families told of a club's change</h1>
+    <p class="lead">When the club sends changes to a rep team's practices, the team's connected families now get a bell and an email too. Tick each box as you see it. Your ticks stay on this page if you reload.</p>
+  </header>
+
+  <section class="card signin" aria-label="Where and who">
+    <h2>Before you start</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd>This computer, <span class="mono">http://localhost:3000</span> (dev data). Use Edge or Chrome.</dd>
+      <dt>Sign in</dt><dd><span class="mono">uat-club-owner@uat-rep-club.local</span> · <span class="mono">UATPassword2026!</span> (UAT Rep Club)</dd>
+      <dt>Open</dt><dd>Admin → Schedules → <b>Winter dome · Sundays</b> (a final schedule)</dd>
+    </dl>
+    <p class="note"><b>Everyone was signed out today</b> (the test sign-ins were renewed so the layout could be checked), so sign in again. <b>Walk D sends the change for real</b> on dev: the schedule's one unsent change (15U AAA's Dec 13 practice moved from 8:00 to 9:30 a.m.) is used up. Dev sends no family email, so no mailbox is involved: you read the window, the answer to the send and the Send log. The family's words are proved by the unit tests.</p>
+  </section>
+
+  <div id="walks" style="display:grid;gap:20px"></div>
+
+  <section class="card" aria-label="Your results">
+    <div class="head"><h2>Your results</h2><span class="count" id="total">0 of 0</span></div>
+    <p class="lead">When you finish, copy this and paste it back to me with anything that looked wrong.</p>
+    <textarea id="out" readonly aria-label="Results to paste back"></textarea>
+    <div><button class="act" id="copy" type="button">Copy my results</button> <span id="copied" class="lead" role="status"></span></div>
+  </section>
+
+  <section class="card" aria-label="Calls for you">
+    <h2>Calls for you</h2>
+    <p class="lead">Each has my recommendation. Answer in a line, or say "all as recommended".</p>
+    <div id="calls"></div>
+  </section>
+
+  <section class="card" aria-label="Left out">
+    <h2>Left out of this walk</h2>
+    <ul class="plain">
+      <li>A rep team with <b>no reachable coach</b> has no row, so its families are not told. You ruled this on 2026-12-04 (a known limit, now said plainly in the window and the help). Walk E reads the words.</li>
+      <li>A coach's own hand-back and take-back, and a club-accepted money-back hand-back, tell families the same summary. They are proved by the unit tests, not walked: dev has one team with connected families and its coach's hand-back needs a fixture of its own.</li>
+      <li>A family opening its bell in the family app (the three connected people's logins are not in this walk). Closed teams and a sender with five or more teams ticked (the dev data has no such change pending). A real phone. Production.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+var WALKS = [
+ { id: 'A', title: 'A · The Send the changes window at a desk', steps: [
+  ['Sign in and open Admin → Schedules → Winter dome · Sundays.', 'The page shows <b>Final</b> and an amber <b>Changed since sent</b>. Under Needs attention, <b>Unsent change</b> reads 15U AAA, Sun, Dec 13, 8:00 a.m. to 9:30 a.m.'],
+  ['Press <b>Send the changes</b> (in the Unsent change card).', 'The window opens. The grey statement reads: "The changes reach 1 team’s schedules. Their coaches are told, and so are the <b>connected families</b> of teams whose schedule is open to families. Nothing else on the schedule moves."'],
+  ['Read the head over the list.', '<b>Who is told · 6 people</b>.'],
+  ['Read the 15U AAA row.', 'The tick is on. Under the head coach and "+ 2 more coaches on the team" a bold line reads <b>3 family members are emailed</b>, then the change.'],
+  ['Read the amber box under the row.', '<b>Some families won’t be told</b>. "19 children on 15U AAA have no parent connected. Their families see the new schedule once a parent connects." No child is named.'],
+  ['Read the grey paragraph under the amber box.', 'It says each team’s connected families get one email listing what changed for their team, unless its schedule is closed to families.'],
+  ['Look at the two links under it.', '<b>See Jordan Reyes’ email</b> on the left and <b>See a family’s email</b> on the right.'],
+  ['Look at the bottom of the window.', 'One green button, <b>Send to 6 people</b> (3 coaches and 3 family members), and Cancel. No second green button anywhere.'],
+  ['Untick 15U AAA.', 'The amber box goes away and the green button’s count drops. Tick it again and both come back.']
+ ]},
+ { id: 'B', title: 'B · See a family’s email', steps: [
+  ['Press <b>See a family’s email</b>.', 'A second level opens, with a back arrow. The To line reads <b>3 family members on 15U AAA</b>.'],
+  ['Read the subject and the list.', 'The subject is <b>15U AAA — practice changed</b>. One line: "The Sun, Dec 13 practice at 8:00 a.m. moves to Sun, Dec 13 at 9:30 a.m." and the place. Times read "8:00 a.m.".'],
+  ['Look for names and money in it.', 'No child’s name, no coach’s name, no reason, no note and no dollar amount anywhere in the email.'],
+  ['Read the foot of the email.', '"Sent by UAT Rep Club because you follow 15U AAA. Unsubscribe from UAT Rep Club emails." and a <b>See the full schedule</b> link.'],
+  ['Press the back arrow.', 'You are back on the window and 15U AAA is still ticked.']
+ ]},
+ { id: 'C', title: 'C · The same window on a phone width', steps: [
+  ['Press F12, turn on the device toolbar and set the width to 390, then reload and open Send the changes again.', 'The window fills the screen with a back arrow at the top.'],
+  ['Scroll the window up and down.', 'Nothing scrolls sideways. The family line, the amber box and the paragraph wrap inside the window.'],
+  ['Look at the two links.', 'Both sit on one line, and each is easy to tap (about a finger tall).'],
+  ['Look at the bottom bar.', '<b>Cancel</b> and one green <b>Send to 6 people</b> stay in view.']
+ ]},
+ { id: 'D', title: 'D · Send it', steps: [
+  ['Back at a desk width, press <b>Send to 6 people</b>.', 'The window closes with no error. The Unsent change card and the amber <b>Changed since sent</b> pill are gone; the pill reads <b>Final</b> alone.'],
+  ['Open Tools → <b>Send log</b>.', 'The newest row is today, by you, naming 15U AAA.'],
+  ['Read that row’s count of people.', 'Dev sends no real mail, and the log counts only emails that went, so it may read less than the window’s 6. Tell me what it reads; either number is fine, I only want to know.'],
+  ['Open the bell (top right).', 'No red error and nothing about a failed email. (Dev sends no family email, so there is nothing to find in a mailbox.)']
+ ]},
+ { id: 'E', title: 'E · The words in the help', steps: [
+  ['Open the help (the ? at the top right), find the Schedules guide and open <b>Changes after it’s sent</b>.', 'It says a rep team’s connected families are emailed when its schedule is open to families, and that a family member who unsubscribed still gets the bell but not the email.'],
+  ['Find the sentence about a team the club can’t email.', '"A rep team the club can’t email (no head coach, an invitation nobody has accepted, nobody with schedule access but you, or no email address on file) is listed under <b>Nobody to send to</b> and has no row of its own. Its changes still land on its schedule, but its families aren’t told, now or later."'],
+  ['Open the article before it, <b>Send for review, and Finalize</b>.', 'It says only the club’s coaches are told by that send and "No family is emailed for this first hand-out; later changes are".'],
+  ['Search the help for <b>family members emailed</b>.', 'The Changes after it’s sent article is a result.']
+ ]},
+ { id: 'F', title: 'F · The first hand-out stays quiet', steps: [
+  ['Open Schedules → <b>Winter dome 2026–27</b> (in review) and press <b>Finalize and send</b>. Only read the window, then press Cancel.', 'The statement ends: "Nothing is emailed to a family. Later changes are emailed to the families who’ve connected." There is no family row, no amber box and no family link in that window.'],
+  ['Press Cancel.', 'The schedule is unchanged.']
+ ]}
+];
+var CALLS = [
+ ['The sample under "See a family’s email" is a plain mail page: the team, a bold heading, bullets and a small foot. A family’s real email wears the club’s band and an Unsubscribe link at the bottom. Draw the club’s look in the sample too?', 'Yes, as a follow-up. The sample under-shows the real email today, which is the wrong way round.'],
+ ['With many teams ticked, each team with unconnected children adds its own two-line sentence to the amber box. A club of 30 teams makes a tall amber block. Cut it short?', 'Yes in a follow-up: show the first three teams, then "and N more teams".'],
+ ['A coach who is also a linked parent gets the coach email and a family email for the same send (one bell only). Keep it?', 'Keep. Two roles, two messages; a coach’s own change already works this way.'],
+ ['A coach who hands a practice back and takes it back again tells families twice each time ("cancelled", then "back on"). Add a cool-down?', 'Keep for now, as a coach’s own edits already do. Revisit if a club complains.'],
+ ['A take-back always tells families "back on", even if they were never told it was cancelled (the hand-back came before this build, or the family connected later). Keep?', 'Keep. A true message that is rarely redundant.'],
+ ['The two email links can open different teams when several are ticked, one of them with no families. Fixed in this pass: the family link now opens the same team as the coach link when that team has families. Any objection?', 'None. Recorded.']
+];
+var KEY = 'rep-families-walk-v1', state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+var root = document.getElementById('walks'), all = [];
+WALKS.forEach(function (w) {
+  var sec = document.createElement('section'); sec.className = 'card';
+  var head = document.createElement('div'); head.className = 'head';
+  head.innerHTML = '<h2></h2><span class="count"></span>'; head.firstChild.textContent = w.title; sec.appendChild(head);
+  w.steps.forEach(function (s, i) {
+    var id = w.id + (i + 1), row = document.createElement('div'); row.className = 'step';
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'c' + id; cb.checked = !!state[id];
+    var lab = document.createElement('label'); lab.setAttribute('for', cb.id); lab.className = 'do'; lab.innerHTML = '<span class="mono">' + id + '</span> ' + s[0];
+    var see = document.createElement('div'); see.className = 'see'; see.innerHTML = 'You should see: ' + s[1];
+    row.appendChild(cb); row.appendChild(lab); row.appendChild(see); sec.appendChild(row);
+    all.push({ id: id, cb: cb, row: row, w: w });
+    cb.addEventListener('change', function () { state[id] = cb.checked; save(); refresh(); });
+  });
+  root.appendChild(sec); w.count = head.lastChild;
+});
+var calls = document.getElementById('calls');
+CALLS.forEach(function (c, i) {
+  var d = document.createElement('div'); d.className = 'call';
+  var q = document.createElement('div'); q.innerHTML = '<b>' + (i + 1) + '.</b> ' + c[0];
+  var r = document.createElement('div'); r.className = 'rec'; r.textContent = 'Recommended: ' + c[1];
+  d.appendChild(q); d.appendChild(r); calls.appendChild(d);
+});
+function refresh() {
+  var done = 0, per = {};
+  all.forEach(function (s) { per[s.w.id] = per[s.w.id] || [0, 0]; per[s.w.id][1]++; if (s.cb.checked) { done++; per[s.w.id][0]++; } s.row.classList.toggle('done', s.cb.checked); });
+  WALKS.forEach(function (w) { w.count.textContent = per[w.id][0] + ' of ' + per[w.id][1]; });
+  document.getElementById('total').textContent = done + ' of ' + all.length;
+  var lines = ['Rep families told walk: ' + done + ' of ' + all.length];
+  WALKS.forEach(function (w) { lines.push(w.id + ' ' + per[w.id][0] + '/' + per[w.id][1]); });
+  var open = all.filter(function (s) { return !s.cb.checked; }).map(function (s) { return s.id; });
+  lines.push(open.length ? 'Not ticked: ' + open.join(', ') : 'All ticked');
+  document.getElementById('out').value = lines.join('\n');
+}
+document.getElementById('copy').addEventListener('click', function () {
+  var t = document.getElementById('out'), msg = document.getElementById('copied');
+  function ok() { msg.textContent = 'Copied.'; } function no() { t.select(); msg.textContent = 'Select the text above and copy it.'; }
+  try { navigator.clipboard.writeText(t.value).then(ok, no); } catch (e) { no(); }
+});
+refresh();
+</script>

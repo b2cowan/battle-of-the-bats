@@ -54,7 +54,7 @@ import { formatVenueLocation } from './venue-label';
 import { maskProp } from './field-parts';
 import { weekdayOf } from './permit-time';
 import { familyRuns, familySummary } from './club-schedule-family-words';
-import { familySample, readRepFamilies, tellRepFamilies, type FamiliesTold, type ToldTeam } from './club-schedule-family-tell';
+import { familySample, noneTold, readRepFamilies, tellRepFamilies, type FamiliesTold, type ToldTeam } from './club-schedule-family-tell';
 import type { TeamFamilies } from './club-schedule-family-reach';
 import {
   isEmptyLeagueStep, leagueFingerprint, leagueRows, planLeagueChanges,
@@ -1063,7 +1063,7 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
       teams.push({
         teamId: t.id, teamName: t.name, recipients: p.people, slots, lines, groups, bill: teamBill, billedCents, lost: teamLost, partBills, sample: told.sample, plainSample: told.plainSample,
         families: reach && summary ? { closed: reach.closed, emailed, unconnected: reach.unconnected } : null,
-        familySample: reach && summary && emailed ? familySample({ orgName: c.orgName, teamName: t.name, summary, families: emailed }) : null,
+        familySample: reach && summary && emailed ? familySample({ orgName: c.orgName, teamName: t.name, summary }) : null,
       });
     }
     return { teams, unreachable, billNotTold };
@@ -1264,7 +1264,7 @@ export async function sendSchedule(sctx: SchedulerCtx, loaded: LoadedSchedule, k
 
   // ⚖ STAGE 8 (S8·1 to S8·5): the confirmed teams' FAMILIES — after the step committed, only for what landed (`teams` is the
   // landed members' news), in their own try. Only Send the changes; the first final hand-out, a review and a late bill tell none.
-  const families = kind === 'changes' ? await tellFamilies(sctx, teams, preview.familyRead ?? null) : NO_FAMILIES_TOLD;
+  const families = kind === 'changes' ? await tellFamilies(sctx, teams, preview.familyRead ?? null) : noneTold();
 
   let league = { people: 0, failed: 0, teams: 0 };
   // What house league's half told, per member (its coaches and families, and what failed) — the member's own log row counts it.
@@ -1495,7 +1495,6 @@ async function tellHouseLeague(sctx: SchedulerCtx, scheduleName: string, half: L
   };
 }
 
-const NO_FAMILIES_TOLD: FamiliesTold = { emailed: 0, failed: 0, byTeam: new Map() };
 
 /**
  * ⚖ A REP TEAM'S FAMILIES, told of what the club changed (Scheduling end to end Stage 8, S8·1 to S8·5): one bell and one email
@@ -1505,7 +1504,7 @@ const NO_FAMILIES_TOLD: FamiliesTold = { emailed: 0, failed: 0, byTeam: new Map(
  * linked parent is told as a coach and gets no second bell; the person sending is never told.
  */
 async function tellFamilies(sctx: SchedulerCtx, teams: readonly PreviewTeam[], read: FullPreview['familyRead']): Promise<FamiliesTold> {
-  if (!read || !teams.length) return NO_FAMILIES_TOLD;
+  if (!read || !teams.length) return noneTold();
   try {
     const staff = await scheduleUserIds(teams.map(t => t.teamId));
     const told: ToldTeam[] = teams.flatMap(t => {
@@ -1518,7 +1517,7 @@ async function tellFamilies(sctx: SchedulerCtx, teams: readonly PreviewTeam[], r
     return await tellRepFamilies({ org: sctx.ctx.org, teams: told, suppressed: read.suppressed });
   } catch (e) {
     console.error('[club-schedule-send] the families’ notice failed (the send went):', e);
-    return NO_FAMILIES_TOLD;
+    return noneTold();
   }
 }
 

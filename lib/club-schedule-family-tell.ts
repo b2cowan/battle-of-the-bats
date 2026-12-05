@@ -3,6 +3,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { notify } from './notify';
 import { getFamilySuppressionList, sendFamilyEmail } from './family-email';
 import { readClubEmailOrg, systemMailFace, type ClubEmailOrg } from './club-email-context';
+import { familyEnvelopeFooterWords } from './family-mail-footer';
 import { utcToZonedInputs } from './timezone';
 import { isVisibleToFamilies, verifiedLinksReachingRepTeam } from './family-access';
 import { fetchAllIn, inParallel } from './supabase-paging';
@@ -61,17 +62,29 @@ export async function readRepFamilies(orgId: string, teamIds: readonly string[])
 }
 
 /** The family's email as the Send window's email level shows it: the same words the real email carries. */
-export function familySample(p: { orgName: string; teamName: string; summary: FamilySummary; families: number }): EmailWords {
+export function familySample(p: { orgName: string; teamName: string; summary: FamilySummary }): EmailWords {
+  // The footer is the real email's own words (`familyEnvelopeFooterWords`), unsubscribe line included: a sample must never
+  // promise a footer the email does not carry, nor hide the one it does (/legal, Privacy §12).
+  const footer = familyEnvelopeFooterWords(p.orgName, noticeReason(p.teamName));
   return {
     subject: p.summary.title,
     greeting: p.teamName,
     paragraphs: [],
-    lists: [{ title: 'Practice changes', items: p.summary.lines }],
-    link: { label: 'See the full schedule', path: '' },
+    lists: [{ title: NOTICE_INTRO, items: p.summary.lines }],
+    link: { label: NOTICE_CTA, path: '' },
     outro: null,
-    foot: `Sent by ${p.orgName} because you follow ${p.teamName}.`,
+    foot: `${footer.sentBy} ${footer.unsubscribe}.`,
   };
 }
+
+/** The notice's fixed words, once: the real email and the window's sample both read them, so the sample can never differ. */
+const NOTICE_INTRO = 'Practice changes';
+const NOTICE_CTA = 'See the full schedule';
+const noticeReason = (teamName: string) => `you follow ${teamName}`;
+const teamLink = (teamId: string) => `/family/teams/${teamId}`;
+
+/** An empty tally; a function because `tellRepFamilies` fills the one it makes. */
+export const noneTold = (): FamiliesTold => ({ emailed: 0, failed: 0, byTeam: new Map() });
 
 export interface FamiliesTold { emailed: number; failed: number; byTeam: Map<string, { emailed: number; failed: number }> }
 
@@ -84,14 +97,14 @@ export async function tellRepFamilies(p: {
   teams: readonly ToldTeam[];
   suppressed: Set<string>;
 }): Promise<FamiliesTold> {
-  const told: FamiliesTold = { emailed: 0, failed: 0, byTeam: new Map() };
+  const told = noneTold();
   try {
     const mine = p.teams.map(t => ({ t, summary: familySummary(t.teamName, t.runs) })).filter((x): x is { t: ToldTeam; summary: FamilySummary } => !!x.summary && !x.t.families.closed);
     if (!mine.length) return told;
     const face = await systemMailFace(p.org);
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? '';
     for (const { t, summary } of mine) {
-      const link = `/family/teams/${t.teamId}`;
+      const link = teamLink(t.teamId);
       const userIds = t.families.bellUserIds.filter(id => !t.skipBellUserIds.includes(id));
       if (userIds.length) {
         await notify({ orgId: p.org.id, eventType: 'family_game_update', title: summary.title, body: summary.body, link, userIds })
@@ -102,9 +115,9 @@ export async function tellRepFamilies(p: {
     const results = await inParallel(sends, 8, s => sendFamilyEmail({
       kind: 'family_game_update', orgId: p.org.id, to: s.to, subject: s.summary.title, suppressed: p.suppressed,
       content: {
-        teamName: s.t.teamName, orgName: p.org.name, title: s.summary.title, body: 'Practice changes', list: s.summary.lines,
-        cta: { href: `${appUrl}/family/teams/${s.t.teamId}`, label: 'See the full schedule' },
-        reason: `you follow ${s.t.teamName}`, club: face?.club, replyLine: face?.replyLine,
+        teamName: s.t.teamName, orgName: p.org.name, title: s.summary.title, body: NOTICE_INTRO, list: s.summary.lines,
+        cta: { href: `${appUrl}${teamLink(s.t.teamId)}`, label: NOTICE_CTA },
+        reason: noticeReason(s.t.teamName), club: face?.club, replyLine: face?.replyLine,
       },
       replyTo: face?.replyTo,
     }).catch(err => { console.error('[club-schedule-family-tell] one family’s email failed:', err); return { status: 'provider_error' as const }; }));
@@ -134,22 +147,21 @@ export async function tellFamiliesOfPractices(p: {
   /** The practices' start instants (ISO). */
   startsAt: readonly string[];
 }): Promise<FamiliesTold> {
-  const none: FamiliesTold = { emailed: 0, failed: 0, byTeam: new Map() };
-  try {
+    try {
     const when = p.startsAt.map(iso => Date.parse(iso)).filter(ms => Number.isFinite(ms));
-    if (!when.length) return none;
+    if (!when.length) return noneTold();
     const clockOf = (ms: number) => { const z = utcToZonedInputs(new Date(ms).toISOString()); return { day: z.date, time: z.time }; };
     // A cancelled or restored practice is said by its day and time, so the place is left out and runs merge on the time alone.
     const groups = changeGroups(when.map(ms => ({ kind: 'handed_back' as const, startMs: ms, endMs: ms, place: '' })), clockOf);
     const [org, read] = await Promise.all([readClubEmailOrg(p.orgId), readRepFamilies(p.orgId, [p.teamId])]);
     const families = read.byTeam.get(p.teamId);
-    if (!families) return none;
+    if (!families) return noneTold();
     return await tellRepFamilies({
       org, suppressed: read.suppressed,
       teams: [{ teamId: p.teamId, teamName: p.teamName, runs: runsAs(p.kind, groups), families, skipBellUserIds: [p.actorUserId] }],
     });
   } catch (err) {
     console.error('[club-schedule-family-tell] the families’ notice of a hand-back failed (it went through):', err);
-    return none;
+    return noneTold();
   }
 }

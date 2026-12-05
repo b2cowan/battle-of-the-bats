@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SCHEDULE_WORDS as W, SCHEDULE_SCREEN_WORDS as S } from '../../lib/club-schedule-words.ts';
+import { SCHEDULE_WORDS as W, SCHEDULE_SCREEN_WORDS as S, unreachableSentence } from '../../lib/club-schedule-words.ts';
 import { readCode } from './_source-code.ts';
 
 /**
@@ -66,7 +66,7 @@ describe('no path to a family reads a name, a reason, a note or money', () => {
 
 describe('the words say what is now true', () => {
   it('“Nothing is emailed to a family” belongs only to the first hand-out, and says later changes are', () => {
-    assert.match(W.finalStatement(48, 6), /Nothing is emailed to a family\. Later changes are\.$/);
+    assert.match(W.finalStatement(48, 6), /Nothing is emailed to a family\. Later changes are emailed to the families who’ve connected\.$/);
     for (const [name, text] of [
       ['changes', W.changesStatement(2, [], 0, 0)], ['changes+league', W.changesStatement(2, [], 2, 1)],
       ['review', W.reviewStatement('2027-03-01')], ['late bill', W.lateBillStatement(2, '$100.00')],
@@ -76,17 +76,24 @@ describe('the words say what is now true', () => {
   });
   it('“Only those teams’ coaches are told” is gone from any send that has a rep team in it', () => {
     for (const rep of [1, 2, 9]) assert.ok(!/Only those teams/.test(W.changesStatement(rep, [], 0, 0)));
-    assert.match(W.changesStatement(2, [], 0, 0), /so are the families of teams whose schedule is open to families/);
+    assert.match(W.changesStatement(2, [], 0, 0), /so are the connected families of teams whose schedule is open to families/);
     // ...and it survives only where no rep team changes and nothing else does.
     assert.match(W.changesStatement(0, [], 0, 0), /Only those teams’ coaches are told/);
   });
   it('the hint and the row say what a family gets', () => {
-    assert.match(S.changesHint, /Each family gets one email listing what changed for its team\.$/);
-    assert.equal(S.familiesEmailed(1), '1 family is emailed');
-    assert.equal(S.familiesEmailed(14), '14 families are emailed');
-    assert.equal(S.familiesClosed, 'Its schedule is closed to families, so none is emailed');
-    assert.equal(S.familiesMissed(3, '13U AA'), '3 families on 13U AA have not connected an account. They see the change when they do.');
-    assert.equal(S.familiesMissed(1, '13U AA'), '1 family on 13U AA has not connected an account. They see the change when they do.');
+    assert.match(S.changesHint, /Each team’s connected families get one email listing what changed for their team, unless its schedule is closed to families\.$/);
+    // The count is people with a connected account (two parents on one child read as two), so the unit is "family members".
+    assert.equal(S.familiesEmailed(1), '1 family member is emailed');
+    assert.equal(S.familiesEmailed(14), '14 family members are emailed');
+    assert.equal(S.familiesNoneEmailed, 'No family to email');
+    assert.equal(S.familiesClosed, 'Closed to families, so none is emailed');
+    assert.equal(S.familyEmailTo(2, '13U AA'), '2 family members on 13U AA');
+    // The callout counts CHILDREN with no connected parent, never names one.
+    assert.equal(S.familiesMissed(3, '13U AA'), '3 children on 13U AA have no parent connected. Their families see the new schedule once a parent connects.');
+    assert.equal(S.familiesMissed(1, '13U AA'), '1 child on 13U AA has no parent connected. Their family sees the new schedule once a parent connects.');
+  });
+  it('a rep team with no reachable coach says plainly that its families are not told (owner 2026-12-04, a known limit)', () => {
+    assert.match(unreachableSentence('12U AA', 'no_head_coach', 4, 'changes'), /nobody is emailed about them, and its families are not told\./);
   });
 });
 

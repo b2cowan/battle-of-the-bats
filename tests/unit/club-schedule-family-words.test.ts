@@ -39,7 +39,7 @@ describe('a family notice names the team, the day, the time and the place', () =
   });
   it('one moved practice reads by its day, then and now', () => {
     assert.deepEqual(summary([move('2027-05-13', '2027-05-14', { toPlace: 'Field 1' })])!.lines,
-      ['The Thu, May 13, 6:00 p.m. practice moves to Fri, May 14, 7:15 p.m. at Field 1.']);
+      ['The Thu, May 13 practice at 6:00 p.m. moves to Fri, May 14 at 7:15 p.m. at Field 1.']);
   });
   it('a cancelled practice reads by its day, and a run of them reads once', () => {
     const one = summary([cancel('2027-05-25')])!;
@@ -47,6 +47,14 @@ describe('a family notice names the team, the day, the time and the place', () =
     assert.deepEqual(one.lines, ['The Tue, May 25 practice at 6:00 p.m. is cancelled.']);
     assert.deepEqual(summary([cancel('2027-05-25', 'handed_back'), cancel('2027-06-01', 'handed_back')])!.lines,
       ['2 Tuesday practices at 6:00 p.m. are cancelled, from May 25 to Jun 1.']);
+  });
+  it('a run with a skipped week names its days, so "from Jun 3 to Jun 24" never reads as the skipped week too', () => {
+    assert.deepEqual(summary([cancel('2027-06-03'), cancel('2027-06-10'), cancel('2027-06-24')])!.lines,
+      ['3 Thursday practices at 6:00 p.m. are cancelled, on Jun 3, Jun 10 and Jun 24.']);
+    const weekly = ['2027-06-03', '2027-06-10', '2027-06-17', '2027-06-24'].map(d => cancel(d));
+    assert.deepEqual(summary(weekly)!.lines, ['4 Thursday practices at 6:00 p.m. are cancelled, from Jun 3 to Jun 24.']);
+    const sparse = ['2027-04-01', '2027-04-08', '2027-04-15', '2027-04-22', '2027-05-06', '2027-05-13', '2027-05-20'].map(d => cancel(d));
+    assert.deepEqual(summary(sparse)!.lines, ['7 Thursday practices at 6:00 p.m. are cancelled, from Apr 1 to May 20, not every week.']);
   });
   it('an addition says where and when; a take-back says it is back on', () => {
     const added = summary([add('2027-05-15')])!;
@@ -69,7 +77,7 @@ describe('a family notice names the team, the day, the time and the place', () =
     const many = Array.from({ length: FAMILY_LINES_MAX + 3 }, (_, i) => cancel(`2027-06-${String(i + 1).padStart(2, '0')}`, 'loses', `${String(8 + i % 12).padStart(2, '0')}:00`));
     const s = summary(many)!;
     assert.ok(s.lines.length <= FAMILY_LINES_MAX + 1);
-    assert.match(s.lines[s.lines.length - 1], /^And \d+ other changes?\./);
+    assert.match(s.lines[s.lines.length - 1], /^And \d+ more changes?\. The full schedule lists every one\.$/);
   });
   it('a carried line (house league) and an empty list are no family notice', () => {
     assert.equal(familySummary('13U AA', familyRuns(linesAsGroups(['Sundays from Nov 8: Field 1 → Field 3']))), null);

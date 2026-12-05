@@ -24,8 +24,6 @@ export interface TeamFamilies {
   unconnected: number;
 }
 
-export const NO_FAMILIES: TeamFamilies = { closed: false, emails: [], bellUserIds: [], unconnected: 0 };
-
 export function reachFamilies(p: {
   /** `isVisibleToFamilies` of the team's schedule visibility, read once by the caller. */
   open: boolean;

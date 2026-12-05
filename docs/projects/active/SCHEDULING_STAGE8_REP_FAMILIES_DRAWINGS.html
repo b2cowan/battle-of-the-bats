@@ -1,0 +1,824 @@
+<title>Scheduling Stage 8 item 1 Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings sheet (owner 2026-10-28). Sticky numbered tabs, one section on screen at a time, a View row
+   where a tab compares, product frames at true size in the shipped warm theme with clickable numbered notes. Cool slate
+   chrome so the warm frames read as specimens, not as the page. Controls drawn from the components that ship. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --new: #2D5B86; --re: #7A4E12; --same: #6B7480; --gone: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* the product's shipped warm tokens (fixed: a specimen looks the same in either theme) */
+  --p-paper: #F8F4ED; --p-card: #FFFFFF; --p-ink: #241E15; --p-ink2: #4A4235; --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12); --p-line2: rgba(70, 55, 30, 0.20); --p-fill: rgba(70, 55, 30, 0.06);
+  --p-olive: #57651E; --p-olive-soft: rgba(87, 101, 30, 0.10); --p-olive-08: rgba(87, 101, 30, 0.08); --p-olive-40: rgba(87, 101, 30, 0.40);
+  --p-lime: #D9F99D; --p-amber: #6B4105; --p-good: #2F6B3A; --p-good-soft: rgba(47, 107, 58, 0.12); --p-scrim: rgba(36, 30, 21, 0.28);
+  --p-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --p-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.doc { max-width: 1680px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.dochead { display: grid; gap: 4px; margin-bottom: 12px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dochead h1 { margin: 0; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.dochead p { margin: 0; color: var(--muted); max-width: 92ch; }
+.stabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { border: 0; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; font: 600 14px/1 var(--doc-font); padding: 14px 12px 12px; border-bottom: 2px solid transparent; }
+.stabs button:hover { color: var(--fg); }
+.stabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewrow { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 0 4px; }
+.vgroup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vgroup > span { font: 600 11px/1 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--muted); cursor: pointer; font: 600 13px/1 var(--doc-font); padding: 8px 11px; border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.lede { margin: 14px 0; max-width: 96ch; }
+.lede b { font-weight: 600; }
+.h2 { margin: 26px 0 8px; font-size: 17px; line-height: 1.3; }
+.tip { background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; max-width: 96ch; margin: 12px 0; }
+.stage { display: grid; gap: 18px; align-items: start; }
+.fscroll { overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.notes { min-width: 0; display: grid; gap: 8px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.nt { text-align: left; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font: 14px/1.5 var(--doc-font); }
+.nt:hover { border-color: var(--accent); }
+.nt.flash { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.nn { grid-row: span 3; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--doc-mono); color: #fff; background: var(--same); }
+.nt.new .nn { background: var(--new); } .nt.re .nn { background: var(--re); } .nt.gone .nn { background: var(--gone); }
+:root[data-theme="dark"] .nn, :root[data-theme="dark"] .pin { color: #14171A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nn, :root:not([data-theme="light"]) .pin { color: #14171A; } }
+.nt b { font-weight: 600; }
+.nt .tx { color: var(--muted); font-size: 13.5px; }
+.tag { justify-self: start; font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--same); }
+.nt.new .tag { color: var(--new); border-color: var(--new); } .nt.re .tag { color: var(--re); border-color: var(--re); } .nt.gone .tag { color: var(--gone); border-color: var(--gone); }
+.pin { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer; vertical-align: middle;
+  font: 700 11px/1 var(--doc-mono); color: #fff; background: var(--new); margin: 0 4px; flex: none; }
+.pin.re { background: var(--re); } .pin.same { background: var(--same); } .pin.gone { background: var(--gone); }
+.lbl { font: 600 11px/1.4 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.lbl.after { color: var(--new); } .lbl.before { color: var(--gone); }
+.cap { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 80ch; }
+.row2 { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.row2 > div { min-width: 0; }
+
+/* ── the product frame (shipped warm theme) ── */
+.fr { font: 14px/1.45 var(--p-sans); color: var(--p-ink); background: var(--p-paper); border: 1px solid var(--p-line2); border-radius: 10px; overflow: hidden; position: relative; }
+.fr.desk { width: 1280px; }
+.fr.phone { width: 390px; border-radius: 22px; }
+.fr b { font-weight: 700; }
+.ic { width: 15px; height: 15px; flex: none; vertical-align: -3px; }
+/* pinned bar + tabs (SeasonFrame) */
+.pbar { display: flex; align-items: center; gap: 14px; padding: 14px 28px 0; background: var(--p-card); }
+.pbar .back { font-weight: 600; color: var(--p-ink2); padding-right: 14px; border-right: 1px solid var(--p-line); white-space: nowrap; }
+.pbar h2 { margin: 0; font: 700 20px/1.2 var(--p-sans); white-space: nowrap; }
+.pbar h2 small { font-size: 13px; color: var(--p-dim); }
+.pbar .facts { color: var(--p-dim); font-size: 13px; }
+.stab { display: flex; gap: 22px; padding: 12px 28px 0; background: var(--p-card); border-bottom: 1px solid var(--p-line); font-weight: 600; color: var(--p-dim); white-space: nowrap; overflow: hidden; }
+.stab span { padding-bottom: 10px; border-bottom: 2px solid transparent; }
+.stab .on { color: var(--p-ink); border-bottom-color: var(--p-olive); }
+.pg { padding: 16px 28px 22px; display: grid; gap: 12px; }
+.lockl { font-size: 12px; color: var(--p-ink2); }
+/* chips (RepChip) */
+.chip { display: inline-flex; align-items: center; font: 700 10.5px/1 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: var(--p-fill); border: 1px solid var(--p-line2); color: var(--p-ink2); white-space: nowrap; }
+.chip.good { background: var(--p-good-soft); border-color: rgba(47, 107, 58, 0.30); color: var(--p-good); }
+/* rows */
+.ta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+.sp { flex: 1; }
+/* admin buttons */
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 14px; font: 700 13px/1 var(--p-sans); background: var(--p-card); color: var(--p-ink); white-space: nowrap; }
+.btn.lime { background: var(--p-lime); border-color: transparent; }
+.btn .ic { color: var(--p-dim); }
+.btn .score { font-variant-numeric: tabular-nums; }
+.btn .badge { min-width: 18px; height: 18px; border-radius: 999px; background: rgba(107, 65, 5, 0.12); color: var(--p-amber); font: 700 11px/18px var(--p-sans); text-align: center; padding: 0 5px; }
+.btn.sq { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.btn.sq.lime { font-size: 20px; font-weight: 600; }
+.tline { color: var(--p-ink2); font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.tline .ic { color: var(--p-dim); }
+.udoor { color: var(--p-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* SingleSelectDropdown, lead (Division, View, Team once picked) */
+.pl { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 10px; font-size: 12px; border: 1px solid var(--p-olive-40); background: var(--p-olive-08); white-space: nowrap; position: relative; }
+.pl .k { color: var(--p-olive); }
+.pl b { font-weight: 600; color: var(--p-ink); }
+.pl .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.pl.open { border-color: var(--p-olive); }
+.pl.rest { border-color: var(--p-line2); background: var(--p-card); }
+.pl.rest .k { color: var(--p-ink2); font-weight: 600; }
+.pl.tall { min-height: 44px; padding: 0 12px; font-size: 13px; }
+/* the white view switch (ViewSwitch) */
+.sw { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--p-line2); border-radius: 999px; background: var(--p-card); }
+.sw span { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; font: 600 12px/1 var(--p-sans); color: var(--p-ink2); }
+.sw .on { background: var(--p-olive-soft); color: var(--p-olive); }
+/* a narrowing pill (MultiSelectDropdown restQuiet / FilterGroup): white, 8px corners at rest; olive tint once set */
+.ms { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 10px; font-size: 12px; border: 1px solid var(--p-line); background: var(--p-card); color: var(--p-ink2); white-space: nowrap; }
+.ms b { font-weight: 600; color: var(--p-ink); }
+.ms .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.ms.on { border-color: var(--p-olive-40); background: var(--p-olive-08); }
+.ms.on .k { color: var(--p-olive); }
+.ms.open { border-color: var(--p-olive); }
+.ms.tall { min-height: 44px; padding: 0 12px; font-size: 13px; }
+.ms .cnt { font-weight: 700; color: var(--p-ink); }
+/* the dropdown panel (FilterPill panel) */
+.dd { position: absolute; z-index: 2; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 6px; min-width: 190px; display: grid; gap: 1px; }
+.dd span { position: relative; padding: 5px 8px 5px 22px; border-radius: 6px; font-size: 14px; color: var(--p-ink2); }
+.dd span.on { color: var(--p-ink); font-weight: 600; }
+.dd span.on::before { content: ""; position: absolute; left: 8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--p-olive); }
+/* the joined band (JoinedBand, across) */
+.jb { display: inline-grid; grid-template-columns: repeat(4, auto); background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; justify-self: start; }
+.jb > div { min-width: 144px; padding: 8px 16px 8px 12px; border-left: 1px solid var(--p-line); display: grid; gap: 2px; }
+.jb > div:first-child { border-left: 0; }
+.jb .lab { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-dim); white-space: nowrap; }
+.jb .val { font: 750 16.8px/1.3 var(--p-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jb .val.amb { color: var(--p-amber); }
+.jb .val.q { color: var(--p-ink2); font-weight: 600; }
+.jb .door .lab::after { content: " \2192"; color: var(--p-olive); opacity: 0.55; }
+.jb .door { cursor: pointer; }
+/* the kit table (RepKit) */
+.tw { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+table.kt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kt th { text-align: left; font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 16px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.kt td { padding: 8px 16px; border-bottom: 1px solid var(--p-line); vertical-align: middle; white-space: nowrap; }
+.kt tr:last-child td { border-bottom: 0; }
+.kt th[rowspan] { vertical-align: bottom; }
+.kt th.grp { text-align: center; border-bottom: 1px solid var(--p-line); padding-bottom: 4px; }
+.kt th.t2 { text-transform: none; letter-spacing: 0; padding-top: 4px; }
+.kt .num { text-align: right; font-variant-numeric: tabular-nums; }
+.kt .amb { color: var(--p-amber); font-weight: 650; }
+.kt .dim { color: var(--p-dim); }
+.kt .nm { font-weight: 650; }
+.kt .go { width: 44px; text-align: right; color: var(--p-dim); }
+.kt .go .ic { width: 16px; height: 16px; }
+.kt tr.hov td { background: var(--p-olive-soft); }
+.kt.mx td, .kt.mx th { text-align: center; }
+.kt.mx td:first-child, .kt.mx th:first-child { text-align: left; }
+.kt.mx .self { color: var(--p-dim); }
+/* the club kit table (the Overview's Divisions) */
+table.ct { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ct th { text-align: left; font: 650 12px/1.25 var(--p-sans); color: var(--p-dim); padding: 9px 14px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.ct td { padding: 10px 14px; border-bottom: 1px solid var(--p-line); color: var(--p-ink2); vertical-align: middle; white-space: nowrap; }
+.ct tr:last-child td { border-bottom: 0; }
+.ct.up th { font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); }
+.ct .ttl { color: var(--p-ink); font-weight: 650; }
+.ct .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ct .amb { color: var(--p-amber); font-weight: 650; }
+.ct .note { display: block; font-size: 12px; color: var(--p-dim); }
+.ct .go { width: 40px; text-align: right; color: var(--p-dim); }
+.ct .go .ic { width: 16px; height: 16px; }
+.meter { display: inline-block; width: 46px; height: 5px; border-radius: 3px; background: var(--p-fill); vertical-align: middle; margin-right: 8px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--p-olive); }
+/* ClubSection */
+.sect { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; }
+.sect > .sh { display: flex; align-items: center; gap: 10px; padding: 13px 18px 6px; }
+.sect > .sh h3 { margin: 0 auto 0 0; font: 700 16px/1.25 var(--p-sans); }
+.sect > .sb { padding: 6px 18px 17px; }
+.sect .hint { font-size: 12px; color: var(--p-dim); margin: 8px 0 0; }
+.facts2 { display: grid; grid-template-columns: 190px 1fr; gap: 7px 16px; font-size: 14px; }
+.facts2 span:nth-child(odd) { color: var(--p-dim); }
+.btn-o { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 10px; font: 700 12px/1 var(--p-sans); background: var(--p-card); }
+/* the season's figures band (LeagueSeason .band) */
+.sband { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; }
+.sband > div { padding: 12px 16px; border-left: 1px solid var(--p-line); display: grid; gap: 2px; }
+.sband > div:first-child { border-left: 0; }
+.sband .lab { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.sband .val { font: 700 22px/1.2 var(--p-sans); font-variant-numeric: tabular-nums; }
+.sband .val.amb { color: var(--p-amber); }
+.sband .hn { font-size: 12px; color: var(--p-dim); }
+/* the season list (List view) */
+.tf { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+.wk { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 14px; background: var(--p-fill); }
+.gr { display: grid; grid-template-columns: 120px 90px 1fr 220px; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--p-line); align-items: center; }
+.gr .dim { color: var(--p-ink2); }
+.gr .pr { color: var(--p-ink2); }
+.fold { display: inline-flex; align-items: center; gap: 6px; color: var(--p-olive); font-weight: 650; font-size: 14px; }
+.fold .ic { width: 14px; height: 14px; }
+.ecard { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 24px 22px; display: grid; gap: 8px; justify-items: start; }
+.ecard .ei { width: 28px; height: 28px; color: var(--p-dim); }
+.ecard .et { font: 700 16px/1.3 var(--p-sans); }
+.ecard p { margin: 0; color: var(--p-ink2); max-width: 62ch; }
+/* windows (KitDialog) */
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.win.med { width: 640px; }
+.whd { display: flex; align-items: flex-start; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .x { margin-left: auto; color: var(--p-dim); font-size: 20px; line-height: 1; }
+.wbd { padding: 16px 22px 18px; display: grid; gap: 12px; }
+.wbd p { margin: 0; }
+.wft { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--p-line); }
+.wft .fs { flex: 1; color: var(--p-ink2); font-size: 13px; min-width: 0; }
+.hint { color: var(--p-ink2); font-size: 13.5px; }
+/* phone parts */
+.php { display: grid; gap: 10px; padding: 12px 14px 18px; }
+.phbar { display: flex; align-items: center; gap: 10px; padding: 12px 14px 0; background: var(--p-card); }
+.phbar .bk { width: 32px; height: 32px; display: grid; place-items: center; color: var(--p-ink2); }
+.phbar h2 { margin: 0; font: 700 18px/1.2 var(--p-sans); flex: 1; }
+.phtab { display: flex; gap: 18px; padding: 10px 14px 0; background: var(--p-card); border-bottom: 1px solid var(--p-line); font-weight: 600; font-size: 13.5px; color: var(--p-dim); white-space: nowrap; overflow: hidden; }
+.phtab span { padding-bottom: 9px; border-bottom: 2px solid transparent; }
+.phtab .on { color: var(--p-ink); border-bottom-color: var(--p-olive); }
+.glyph { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; color: var(--p-ink2); }
+.glyph .ic { width: 20px; height: 20px; }
+.hbp { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border: 1px solid var(--p-line2); border-radius: 6px; background: var(--p-card); font-weight: 700; font-size: 13px; }
+.hbp .ic { color: var(--p-dim); }
+.btn.ph { min-height: 44px; }
+.frows { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.frows > div { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 14px 7px 18px; border-top: 1px solid var(--p-line); }
+.frows > div:first-child { border-top: 0; }
+.frows .t { font-weight: 600; flex: 1; }
+.frows .f { font-weight: 700; font-variant-numeric: tabular-nums; }
+.frows .f.amb { color: var(--p-amber); }
+.frows .ch { width: 16px; color: var(--p-dim); display: grid; place-items: center; }
+.frows .ch .ic { width: 15px; height: 15px; }
+.trows { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.trow { padding: 8px 14px 10px 18px; border-top: 1px solid var(--p-line); display: grid; gap: 4px; }
+.trow:first-child { border-top: 0; }
+.trow .hd { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px; }
+.trow .hd .ic { color: var(--p-dim); width: 16px; height: 16px; }
+.fg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 8px; }
+.fg div { display: grid; gap: 0; }
+.fg .l { font: 600 11px/1.25 var(--p-sans); color: var(--p-dim); white-space: nowrap; }
+.fg .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.trow .nx { font-size: 13px; color: var(--p-ink2); }
+.trow .nx b { color: var(--p-ink); font-weight: 600; }
+.dnav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border: 1px solid var(--p-line2); border-radius: 999px; background: var(--p-card); padding: 0 6px; font-weight: 600; font-size: 13.5px; }
+.dnav span:first-child, .dnav span:last-child { width: 36px; display: grid; place-items: center; color: var(--p-ink2); }
+.dayf { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.dayf .dh { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 9px 14px; border-bottom: 1px solid var(--p-line); }
+.dayf .dr { display: grid; grid-template-columns: 70px 1fr; gap: 2px 10px; padding: 9px 14px; border-top: 1px solid var(--p-line); font-size: 13.5px; }
+.dayf .dh + .dr { border-top: 0; }
+.dayf .dr .pl2 { grid-column: 2; color: var(--p-ink2); font-size: 12.5px; }
+.foldline { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--gone); z-index: 3; }
+.foldline span { position: absolute; right: 8px; top: -22px; font: 700 10.5px/1 var(--doc-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--gone); background: var(--p-paper); padding: 4px 6px; border-radius: 4px; border: 1px solid var(--gone); }
+.scrim { position: absolute; inset: 0; background: var(--p-scrim); z-index: 2; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--p-card); border: 1px solid var(--p-line2); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 6px 8px 14px; }
+.sheet .grab { width: 38px; height: 4px; border-radius: 2px; background: var(--p-line2); margin: 4px auto 8px; }
+.sheet .sh2 { font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 4px 10px 8px; }
+.sheet .mi { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 10px; border-radius: 9px; }
+.sheet .mi .ic { color: var(--p-olive); width: 16px; height: 16px; }
+.sheet .mi .ml { flex: 1; font-weight: 650; }
+.sheet .mi .mv { color: var(--p-ink2); font-size: 13px; }
+.sheet .mi .ck { color: var(--p-olive); width: 15px; height: 15px; }
+.sheet .sub { display: grid; padding: 0 6px 4px 30px; }
+.sheet .sub span { position: relative; min-height: 44px; display: flex; align-items: center; padding-left: 16px; color: var(--p-ink2); }
+.sheet .sub span.on { color: var(--p-ink); font-weight: 600; }
+.sheet .sub span.on::before { content: ""; position: absolute; left: 2px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--p-olive); }
+.sheet .rule { border-top: 1px solid var(--p-line); margin: 4px 6px; }
+/* the Overview, reordered by the toggle (ask 8) */
+.ov { display: flex; flex-direction: column; gap: 12px; padding: 16px 28px 22px; }
+.ov > * { order: 10; }
+.ov .o-sub { order: 1; } .ov .o-band { order: 2; } .ov .o-season { order: 3; } .ov .o-reg { order: 4; } .ov .o-div { order: 5; } .ov .o-sch { order: 6; } .ov .o-doors { order: 7; }
+.ov[data-ord="rec"] .o-sch { order: 3; } .ov[data-ord="rec"] .o-season { order: 4; } .ov[data-ord="rec"] .o-reg { order: 5; } .ov[data-ord="rec"] .o-div { order: 6; }
+.o-sch { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+.rare { color: var(--p-ink2); font-size: 13.5px; }
+.rare .lk { color: var(--p-olive); font-weight: 650; }
+.phsec .rw { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px 8px 18px; border-top: 1px solid var(--p-line); }
+.phsec .rw:first-child { border-top: 0; }
+.phsec .rw .tt { flex: 1; display: grid; }
+.phsec .rw .tt b { font-weight: 650; }
+.phsec .rw .tt span { font-size: 12px; color: var(--p-dim); }
+.phsec .rw .tr { font-size: 13px; font-weight: 600; color: var(--p-ink2); white-space: nowrap; }
+.phsec .rw .tr.amb { color: var(--p-amber); }
+.phsec .rw .ic { color: var(--p-dim); width: 15px; height: 15px; }
+.xl { border: 1px solid var(--p-line2); border-radius: 8px; overflow: hidden; background: #fff; font: 12px/1.3 Calibri, "Segoe UI", system-ui, sans-serif; color: #222; width: 620px; }
+.xl table { border-collapse: collapse; width: 100%; }
+.xl td, .xl th { border: 1px solid #DADCE0; padding: 4px 6px; text-align: left; white-space: nowrap; }
+.xl th { background: #F3F4F6; font-weight: 700; }
+.xl .tabs { display: flex; gap: 2px; background: #F3F4F6; border-top: 1px solid #DADCE0; padding: 0 6px; }
+.xl .tabs span { padding: 5px 12px; color: #555; }
+.xl .tabs .on { background: #fff; color: #1D6F42; font-weight: 700; border-bottom: 2px solid #1D6F42; }
+/* asks */
+.asks { display: grid; gap: 12px; max-width: 1000px; }
+.ask { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.ask h3 { margin: 0; font-size: 16px; }
+.ask p { margin: 0; color: var(--muted); }
+.ask p b { color: var(--fg); font-weight: 600; }
+.ask label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.ask label input { margin-top: 4px; flex: none; accent-color: var(--accent); }
+.ask label b { font-weight: 600; }
+.ask .rc { font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--new); margin-left: 6px; }
+.ask .see { justify-self: start; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 6px; padding: 5px 10px; font: 600 12.5px var(--doc-font); cursor: pointer; }
+.ask textarea { width: 100%; min-height: 52px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--doc-font); padding: 8px 10px; resize: vertical; }
+.copyrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+#out { width: 100%; min-height: 150px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+dialog { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--fg); max-width: 560px; padding: 18px 20px; }
+dialog::backdrop { background: rgba(10, 15, 20, 0.45); }
+dialog h3 { margin: 0 0 6px; font-size: 17px; }
+dialog p { margin: 0 0 10px; color: var(--muted); }
+dialog .close { margin-top: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 7px 14px; font: 600 13px var(--doc-font); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ── Stage 7 additions ── */
+.fr.mid { width: 700px; }
+.fr.narrow { width: 560px; }
+.sect .meta { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-dim); white-space: nowrap; }
+.stl .row.dn .t { color: var(--p-dim); font-weight: 500; }
+.cap2 { font-size: 12.5px; color: var(--p-dim); }
+.ck { list-style: none; margin: 0; padding: 4px 18px 16px; display: grid; gap: 10px; }
+.ck li { display: flex; align-items: center; gap: 10px; }
+.tk { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(70, 55, 30, 0.30); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; }
+.tk.done { background: var(--p-olive); border-color: var(--p-olive); }
+.tk .ic { width: 12px; height: 12px; }
+.ck .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ck .ti { font-weight: 650; color: var(--p-ink); }
+.ck .ln { font-size: 12.5px; color: var(--p-ink2); }
+.ck li.later .ti { color: var(--p-ink2); font-weight: 600; }
+.ck li.later .ln { color: var(--p-dim); }
+.ck .lk { font-size: 12.5px; color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.ck .foot { font-size: 12.5px; color: var(--p-dim); padding: 2px 0 0 30px; }
+.fr.phone .ck li { flex-wrap: wrap; }
+.fr.phone .ck .btn { margin-left: 30px; min-height: 44px; }
+.fr.phone .ck .lk { display: inline-flex; align-items: center; min-height: 44px; }
+.fr.phone .ck .tx { flex-basis: calc(100% - 40px); }
+.fr.phone .ck .foot { padding-left: 30px; }
+.fr.phone .pg { padding: 12px 14px 18px; }
+.tline.q { display: block; }
+.tline.q .ic { margin-right: 6px; }
+.tline.q .udoor { margin-left: 8px; }
+.rarel { color: var(--p-ink2); font-size: 13.5px; }
+.sp2 { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(700px, 1fr)); align-items: start; }
+.cell { min-width: 0; }
+.emptyl { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 22px; display: grid; gap: 4px; }
+.emptyl b { font-weight: 700; }
+.emptyl span { color: var(--p-ink2); }
+.menu { position: absolute; right: 0; top: 40px; z-index: 3; display: grid; gap: 1px; width: 230px; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 6px; }
+.menu span { padding: 7px 10px; border-radius: 6px; font-size: 14px; color: var(--p-ink2); }
+/* setup page (ClubSetupKit) */
+.setup { background: var(--p-paper); padding: 22px 28px 26px; display: grid; gap: 14px; }
+.setup .ey { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.setup h3 { margin: 0; font: 700 22px/1.25 var(--p-sans); }
+.steps { list-style: none; margin: 0; padding: 0; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; }
+.steps li { display: grid; grid-template-columns: 2rem 1fr auto; gap: 4px 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--p-line); }
+.steps li:first-child { border-top: 0; }
+.mk { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(70, 55, 30, 0.30); display: grid; place-items: center; font: 700 12px/1 var(--p-sans); color: var(--p-ink2); }
+.mk.done { background: var(--p-olive); border-color: var(--p-olive); color: #fff; }
+.mk .ic { width: 14px; height: 14px; }
+.steps .bd { display: grid; gap: 1px; min-width: 0; }
+.steps .bd b { font: 700 15px/1.3 var(--p-sans); }
+.steps .bd .as { font-size: 13px; color: var(--p-ink2); }
+.steps .bd .fa { font-size: 12.5px; color: var(--p-dim); }
+.steps .bd .fa.amb { color: var(--p-amber); }
+.steps li.isnew { outline: 2px solid var(--new); outline-offset: -2px; }
+.fr.phone .setup { padding: 14px; }
+.fr.phone .setup h3 { font-size: 19px; }
+.fr.phone .steps li { grid-template-columns: 2rem 1fr; padding: 12px 14px; }
+.fr.phone .steps li > .btn { grid-column: 2; justify-self: start; min-height: 44px; }
+/* Overview rows */
+.quiet { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--p-ink2); }
+.quiet .ic { width: 14px; height: 14px; color: var(--p-dim); }
+.quiet .lk { color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.stl .row { display: flex; align-items: center; gap: 10px; padding: 9px 18px; border-top: 1px solid var(--p-line); min-height: 40px; }
+.stl .row:first-of-type { border-top: 0; }
+.stl .row .ic { width: 16px; height: 16px; color: var(--p-olive); }
+.stl .row .ic.o { color: var(--p-dim); }
+.stl .row .t { flex: 1; font-weight: 600; }
+.stl .row .r { color: var(--p-dim); font-size: 13px; }
+.stl .row .lkb { color: var(--p-olive); font-weight: 650; font-size: 13.5px; text-decoration: underline; text-underline-offset: 2px; }
+.stl .eyr { display: flex; justify-content: space-between; padding: 13px 18px 6px; }
+.stl .eyr b { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.stl .eyr span { font-size: 13px; color: var(--p-dim); }
+.stl .ft { font-size: 12.5px; color: var(--p-dim); padding: 8px 18px 14px; }
+.holder { border: 2px dashed var(--p-line2); border-radius: 8px; padding: 18px; color: var(--p-dim); font-size: 13px; text-align: center; background: var(--p-fill); }
+.newbox { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+.finds { display: grid; gap: 10px; max-width: 1000px; }
+.find { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--re); border-radius: 8px; padding: 12px 16px; display: grid; gap: 4px; }
+.find h3 { margin: 0; font-size: 15.5px; }
+.find p { margin: 0; color: var(--muted); font-size: 14px; }
+.find p b { color: var(--fg); font-weight: 600; }
+.pathrow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; max-width: 900px; margin: 6px 0 14px; }
+.pathrow span { font: 600 12px/1.3 var(--doc-font); text-align: center; padding: 8px 4px; border: 1px solid var(--rule); background: var(--surface); }
+.pathrow span.here { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.pathrow span.gone { color: var(--muted); background: var(--bg); }
+
+/* ── Stage 8 item 1 additions: the club's Send window (KitDialog form + SendParts), the family's email, the phone bell ── */
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); width: 640px; display: flex; flex-direction: column; }
+.win b { font-weight: 650; }
+.whd { display: flex; align-items: flex-start; gap: 8px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .sp { flex: 1; }
+.hb { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--p-dim); flex: none; font-size: 20px; }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--p-ink2); font-weight: 650; font-size: 13px; margin-bottom: 4px; }
+.wbd { padding: 14px 24px 18px; min-height: 0; display: grid; gap: 10px; }
+.wft { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--p-line); }
+.hint { color: var(--p-dim); font-size: 12px; margin: 0; }
+.stt { margin: 0; font: 700 11px/1.3 var(--p-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-ink2); }
+.stmt { margin: 0; font-size: 14px; padding: 0.75rem 0.9rem; border: 1px solid var(--p-line); border-left: 3px solid var(--p-olive); border-radius: 8px; background: var(--p-card); }
+.stmt b { font-weight: 650; }
+/* SendRows / SendRow */
+.srows { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); }
+.srow { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.55rem 0.75rem; border-top: 1px solid var(--p-line); }
+.srow:first-child { border-top: 0; }
+.cb { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--p-olive); background: var(--p-olive); color: #fff; display: grid; place-items: center; flex: none; margin-top: 3px; }
+.cb .ic { width: 12px; height: 12px; vertical-align: 0; }
+.cb.off { background: var(--p-card); }
+.srow .m { flex: 1; min-width: 0; font-size: 14px; }
+.srow .m small { display: block; margin-top: 2px; font-size: 12px; color: var(--p-dim); }
+.srow .m small.fam { color: var(--p-ink2); }
+.srow .m small.fam b { font-weight: 650; color: var(--p-ink); }
+.chs { display: grid; gap: 2px; margin-top: 6px; font-size: 14px; }
+.g { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; padding: 4px 0; }
+.g .gt { position: relative; padding-left: 14px; }
+.g.run .gt::before { content: "▸"; position: absolute; left: 0; color: var(--p-olive); }
+.g .tg { color: var(--p-olive); font-weight: 700; font-size: 12.5px; }
+.g .gp { grid-column: 1 / -1; padding-left: 14px; color: var(--p-ink2); font-size: 12.5px; line-height: 1.4; }
+.cal { display: flex; gap: 0.65rem; align-items: flex-start; border: 1px solid var(--p-line); border-left: 3px solid #B8741A; background: var(--p-card); border-radius: 8px; padding: 0.8rem 1rem; font-size: 14px; color: var(--p-ink); }
+.cal .ic { color: #B8741A; margin-top: 2px; }
+.cal .t { display: grid; gap: 3px; }
+.cal .t span { font-size: 13px; color: var(--p-ink2); }
+.doors { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.lk { color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; font-size: 14px; }
+/* MailView */
+.mail { border: 1px solid var(--p-line); border-radius: 8px; background: #FBF9F4; overflow: hidden; }
+.mailh { padding: 6px 14px; border-bottom: 1px solid var(--p-line); background: var(--p-card); font-size: 12.5px; }
+.mailh div { display: flex; gap: 12px; padding: 4px 0; }
+.mailh dt { flex: none; width: 68px; color: var(--p-dim); }
+.mailh dd { margin: 0; flex: 1; }
+.mailb { padding: 0 0 14px; font-size: 14px; color: var(--p-ink2); }
+.mailb p { margin: 0 0 8px; padding: 0 16px; }
+.band { display: flex; align-items: center; gap: 12px; padding: 11px 16px; background: #1F3A5F; color: #fff; border-bottom: 3px solid #D9B44A; margin-bottom: 12px; }
+.band .tile { width: 44px; height: 44px; border-radius: 10px; background: #fff; color: #1F3A5F; display: grid; place-items: center; font: 700 16px/1 var(--p-sans); }
+.band .nm { font: 700 18px/1.25 var(--p-sans); }
+.kick { display: block; padding: 0 16px; margin: 0 0 6px; font: 800 11px/1.2 var(--p-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--p-dim); }
+.mailb ul { margin: 0 0 8px; padding: 0 16px 0 34px; }
+.mailb li { margin-bottom: 4px; }
+.mailb .cta { display: inline-block; margin: 2px 16px 10px; padding: 9px 16px; border-radius: 6px; background: var(--p-olive); color: #fff; font-weight: 700; font-size: 14px; }
+.mailb small { display: block; padding: 0 16px; color: var(--p-dim); font-size: 12px; margin-top: 4px; }
+.mailb small u { color: var(--p-ink2); }
+/* a phone bell row (the family app's notifications) */
+.bell { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; padding: 12px 14px; border-top: 1px solid var(--p-line); background: var(--p-card); }
+.bell:first-child { border-top: 0; }
+.bell .gl { grid-row: span 3; font-size: 20px; line-height: 1.2; }
+.bell b { font-weight: 700; }
+.bell .bd { color: var(--p-ink2); font-size: 13.5px; }
+.bell .tm { color: var(--p-dim); font-size: 12px; }
+.phw { width: 390px; min-height: 844px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.phd { display: flex; gap: 4px; align-items: flex-start; padding: 12px 10px 10px 16px; border-bottom: 1px solid var(--p-line); }
+.phd h4 { margin: 0; font: 700 17px/1.25 var(--p-sans); }
+.phd .sp { flex: 1; }
+.phd .hb { width: 44px; height: 44px; }
+.phb { padding: 14px 20px; display: grid; gap: 10px; flex: 1; align-content: start; }
+.phw .srow { min-height: 56px; }
+.phw .btn.lime { min-height: 44px; width: 100%; justify-content: center; }
+.phw .wft { padding: 12px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; justify-content: stretch; }
+.phw .wft .btn { min-height: 44px; justify-content: center; }
+/* the census table */
+.cen { border-collapse: collapse; width: 100%; max-width: 1000px; background: var(--surface); border: 1px solid var(--rule); font-size: 14px; }
+.cen th { text-align: left; font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+.cen td { padding: 9px 12px; border-top: 1px solid var(--rule); vertical-align: top; }
+.cen tr:first-child td { border-top: 0; }
+.cen .yes { color: #2F6B3A; font-weight: 600; }
+:root[data-theme="dark"] .cen .yes { color: #8FD39A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cen .yes { color: #8FD39A; } }
+.cen .no { color: var(--gone); font-weight: 600; }
+.cen tr.gap td { background: var(--accent-soft); }
+.vs { display: grid; gap: 22px; align-items: start; }
+.diffdim [data-same] { opacity: 0.22; }
+.sub-h { margin: 22px 0 8px; font: 600 12px/1.3 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mini { width: 640px; }
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<div class="doc">
+  <header class="dochead">
+    <span class="eyebrow">Scheduling, end to end · Stage 8 item 1 · ruling 17 · drawings for ruling</span>
+    <h1>When the club changes a rep team’s practice, its families hear</h1>
+    <p>Ruling 17 is settled and not asked again. This draws it against the code, which is wider than the ruling’s sentence: a club’s send changes many practices per team, so the message is a summary, not the coach’s one-practice notice. The club is Milton Softball; the schedule is “Spring 2027 practices”. Five asks are on the last tab. Nothing is built.</p>
+  </header>
+  <nav class="stabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="today" aria-selected="true">1 · Who hears today</button>
+    <button type="button" role="tab" data-tab="send" aria-selected="false">2 · The Send window</button>
+    <button type="button" role="tab" data-tab="mail" aria-selected="false">3 · The family’s email and bell</button>
+    <button type="button" role="tab" data-tab="first" aria-selected="false">4 · The first hand-out</button>
+    <button type="button" role="tab" data-tab="phone" aria-selected="false">5 · On a phone</button>
+    <button type="button" role="tab" data-tab="words" aria-selected="false">6 · Words that change</button>
+    <button type="button" role="tab" data-tab="found" aria-selected="false">7 · What the code and /legal say</button>
+    <button type="button" role="tab" data-tab="asks" aria-selected="false">8 · Asks</button>
+  </nav>
+
+  <!-- 1 -->
+  <section data-panel="today">
+    <p class="lede">Who is told when a rep practice changes, read from the code on 2026-12-04. A coach’s own change tells the team’s families. <b>Nothing the club does to a rep practice does.</b> House league’s families are told by the same club send, which is the contrast that makes this a gap.</p>
+    <table class="cen">
+      <thead><tr><th>What changes the practice</th><th>Who does it</th><th>Coaches told</th><th>Families told</th></tr></thead>
+      <tbody>
+        <tr><td>A coach moves or cancels a practice they made</td><td>Coach</td><td>They did it</td><td class="yes">Yes, where the schedule is open to families</td></tr>
+        <tr><td>A coach trade or give is accepted</td><td>Coach</td><td>Yes</td><td class="yes">Yes, once per team per run</td></tr>
+        <tr class="gap"><td><b>The club hands out a final schedule</b> (practices are created)</td><td>Club</td><td>Yes, email and bell</td><td class="no">No. The window says “Nothing is emailed to a family”</td></tr>
+        <tr class="gap"><td><b>The club sends changes</b> (moved, cancelled, new, team swapped)</td><td>Club</td><td>Yes, email and bell</td><td class="no">No. The window says “Only those teams’ coaches are told”</td></tr>
+        <tr class="gap"><td><b>The club accepts a hand-back that asks for money back</b> (the practices are cancelled)</td><td>Club</td><td>Money people only</td><td class="no">No</td></tr>
+        <tr class="gap"><td><b>A coach hands a practice back</b> (it is cancelled)</td><td>Coach</td><td>The club, by bell</td><td class="no">No. Not the club’s change, found on the way</td></tr>
+        <tr><td>The club sends changes to a house league team’s practices</td><td>Club</td><td>Yes</td><td class="yes">Yes, one email per household</td></tr>
+      </tbody>
+    </table>
+    <p class="cap">The tinted rows are the gap. A club’s weather closure marks games, never practices, so it is not here.</p>
+    <h2 class="h2">What the code says about the ruling’s own sentence</h2>
+    <div class="tip">Ruling 17 says the club’s change reaches families “through the notice a coach’s own change already sends”. <b>The who and the how carry over exactly</b> (connected families only, only where the schedule is open to families, the club’s name and reply line, an unsubscribe link). <b>The message does not.</b> The coach’s notice describes one practice; a club send moves a whole run, cancels two, adds one, and does it for a dozen teams. So the drawing keeps the sender and the recipients and writes one new summary per team.</div>
+  </section>
+
+  <!-- 2 -->
+  <section data-panel="send" hidden>
+    <p class="lede">The club’s <b>Send the changes</b> window, drawn from the shipped window at true size. The families join the same row that already lists the coaches, under the same tick: <b>a team that is ticked tells its coaches and its families, and nothing else is chosen.</b> The club’s other changes in the same send stay as they are.</p>
+    <div class="viewrow"><div class="vgroup"><span>View</span><div class="seg" data-grp="v2" role="group" aria-label="View"><button type="button" data-val="all" aria-pressed="true">Everything</button><button type="button" data-val="diff" aria-pressed="false">Show only what differs</button></div></div></div>
+    <div class="vs" id="vs2">
+      <div>
+        <div class="lbl before">Before · today</div>
+        <div class="fscroll"><div class="win">
+          <div class="whd"><div><span class="weye">Spring 2027 practices</span><h4>Send the changes</h4></div><span class="sp"></span><span class="hb"><svg class="ic"><use href="#x"/></svg></span></div>
+          <div class="wbd">
+            <p class="stmt"><b>The changes reach 3 teams’ schedules.</b> Only those teams’ coaches are told. Nothing else on the schedule moves.</p>
+            <p class="stt">Who is told · 6 people</p>
+            <div class="srows">
+              <div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m" data-same><b>13U AA</b> · Taylor Brooks<small>+ 2 more coaches on the team</small>
+                <span class="chs"><span class="g run"><span class="gt">Moves 12 practices</span><span class="tg">Show dates</span><span class="gp">Thursdays 6:00 p.m., Field 3 → Thursdays 7:15 p.m., Field 3</span></span><span class="g"><span class="gt">Loses 1 practice</span></span></span></span></div>
+              <div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m" data-same><b>15U AA</b> · Sam Whitford<small>+ 1 more coach on the team</small>
+                <span class="chs"><span class="g run"><span class="gt">Gains 1 practice</span><span class="tg">Show dates</span><span class="gp">Sat, May 15, 9:00 a.m., Field 1</span></span></span></span></div>
+              <div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m" data-same><b>11U AA</b> · Priya Nair
+                <span class="chs"><span class="g run"><span class="gt">Moves 8 practices</span><span class="tg">Show dates</span><span class="gp">Mondays 5:30 p.m., Field 2 → Mondays 6:00 p.m., Field 2</span></span></span></span></div>
+            </div>
+            <p class="hint">Each team’s coaches get one email listing what changed for that team; a reply comes to you. Last sent Mar 1 by Morgan Ellis.</p>
+            <div class="doors" data-same><span class="lk">See 13U AA’s email</span></div>
+          </div>
+          <div class="wft"><span class="btn">Cancel</span><span class="btn lime">Send to 6 people</span></div>
+        </div></div>
+      </div>
+      <div>
+        <div class="lbl after">After · ruling 17</div>
+        <div class="fscroll"><div class="win">
+          <div class="whd"><div><span class="weye">Spring 2027 practices</span><h4>Send the changes</h4></div><span class="sp"></span><span class="hb"><svg class="ic"><use href="#x"/></svg></span></div>
+          <div class="wbd">
+            <p class="stmt"><b>The changes reach 3 teams’ schedules.</b> Their coaches are told, and so are the families of teams whose schedule is open to families<button type="button" class="pin" data-goto="n1">1</button>. Nothing else on the schedule moves.</p>
+            <p class="stt">Who is told · 29 people</p>
+            <div class="srows">
+              <div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m"><b>13U AA</b> · Taylor Brooks<small>+ 2 more coaches on the team</small><small class="fam"><b>14 families</b> are emailed<button type="button" class="pin" data-goto="n2">2</button></small>
+                <span class="chs" data-same><span class="g run"><span class="gt">Moves 12 practices</span><span class="tg">Show dates</span><span class="gp">Thursdays 6:00 p.m., Field 3 → Thursdays 7:15 p.m., Field 3</span></span><span class="g"><span class="gt">Loses 1 practice</span></span></span></span></div>
+              <div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m"><b>15U AA</b> · Sam Whitford<small>+ 1 more coach on the team</small><small class="fam"><b>9 families</b> are emailed</small>
+                <span class="chs" data-same><span class="g run"><span class="gt">Gains 1 practice</span><span class="tg">Show dates</span><span class="gp">Sat, May 15, 9:00 a.m., Field 1</span></span></span></span></div>
+              <div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m"><b>11U AA</b> · Priya Nair<small class="fam">Its schedule is closed to families, so none is emailed<button type="button" class="pin" data-goto="n3">3</button></small>
+                <span class="chs" data-same><span class="g run"><span class="gt">Moves 8 practices</span><span class="tg">Show dates</span><span class="gp">Mondays 5:30 p.m., Field 2 → Mondays 6:00 p.m., Field 2</span></span></span></span></div>
+            </div>
+            <div class="cal"><svg class="ic"><use href="#warn"/></svg><span class="t"><b>Some families will not be emailed<button type="button" class="pin" data-goto="n4">4</button></b><span>3 families on 13U AA have not connected an account. They see the change when they do.</span></span></div>
+            <p class="hint">Each team’s coaches get one email listing what changed for that team; a reply comes to you. <b>Each family gets one email listing what changed for its team.</b> Last sent Mar 1 by Morgan Ellis.</p>
+            <div class="doors"><span class="lk" data-same>See 13U AA’s email</span><span class="lk">See a family’s email<button type="button" class="pin" data-goto="n5">5</button></span></div>
+          </div>
+          <div class="wft"><span class="btn">Cancel</span><span class="btn lime">Send to 29 people</span></div>
+        </div></div>
+      </div>
+    </div>
+    <ol class="notes" style="margin-top:16px;padding:0;list-style:none">
+      <li><button class="nt new" id="n1" type="button"><span class="nn">1</span><b>The statement says what is true</b><span class="tag">Restyled</span><span class="tx">Today’s sentence, “Only those teams’ coaches are told”, would be false for a rep team once families are emailed. The sentence names who: the families of teams whose schedule is open to families. Words are placeholders for /marketing.</span></button></li>
+      <li><button class="nt new" id="n2" type="button"><span class="nn">2</span><b>Families are a line on the team’s own row</b><span class="tag">New</span><span class="tx">No second tick and no second list. The team’s tick decides both. The count is the families who would be emailed: a connected account, a child on the team’s roster, the schedule open to families. Not the ones who unsubscribed from the club’s emails, who still get the bell in the app. Ask b.</span></button></li>
+      <li><button class="nt new" id="n3" type="button"><span class="nn">3</span><b>A closed schedule says so, in the row</b><span class="tag">New</span><span class="tx">When the coach keeps a team’s schedule to staff, a family could not open a link in the email, so none is sent. The row says it instead of showing a zero, which would read like a fault.</span></button></li>
+      <li><button class="nt new" id="n4" type="button"><span class="nn">4</span><b>Families who cannot hear are counted, never named</b><span class="tag">New</span><span class="tx">An information callout in the shipped amber, the same one “Nobody to send to” uses. It never blocks the send. It gives a number so the club knows the email will miss people, and nothing about who they are (/legal). Ask c.</span></button></li>
+      <li><button class="nt new" id="n5" type="button"><span class="nn">5</span><b>The same “See the email” door, for a family</b><span class="tag">New</span><span class="tx">It opens the shipped email level (tab 3), so the club confirms exactly what a family reads before pressing Send. Two doors on one line, as the window already draws two when a team has a money email and a plain one.</span></button></li>
+    </ol>
+  </section>
+
+  <!-- 3 -->
+  <section data-panel="mail" hidden>
+    <p class="lede"><b>One message per family per send, for each team their child is on, listing only that team’s changes.</b> The shipped family email, drawn as the Send window’s email level shows it. It carries the team, the day, the time and the place and nothing else: no child’s name, no coach’s name, no reason, no money, nothing the club typed (/legal).</p>
+    <div class="row2">
+      <div>
+        <div class="lbl after">The email level, opened from “See a family’s email”</div>
+        <div class="fscroll"><div class="win">
+          <div class="whd"><div><span class="back"><svg class="ic"><use href="#left"/></svg>Back to the send</span><span class="weye">Spring 2027 practices</span><h4>A family’s email</h4></div><span class="sp"></span><span class="hb"><svg class="ic"><use href="#x"/></svg></span></div>
+          <div class="wbd">
+            <p class="hint">This is how it will arrive. Nothing has been sent.</p>
+            <div class="mail">
+              <dl class="mailh" style="margin:0"><div><dt>To</dt><dd>14 families on 13U AA</dd></div><div><dt>Subject</dt><dd><b>13U AA — practices changed</b></dd></div></dl>
+              <div class="mailb">
+                <div class="band"><span class="tile">MS</span><span class="nm">Milton Softball</span></div>
+                <span class="kick">13U AA</span>
+                <p><b>Practice changes</b></p>
+                <ul>
+                  <li>12 Thursday practices move to 7:15 p.m. at Field 3, from Apr 8 to Jun 17.</li>
+                  <li>The Tue, May 25 practice at 6:00 p.m. is cancelled.</li>
+                </ul>
+                <span class="cta">See the full schedule</span>
+                <small>Sent by Milton Softball because you follow 13U AA. Replies go to Milton Softball.</small>
+                <small><u>Unsubscribe from Milton Softball emails</u></small>
+                <small>Sent through FieldLogicHQ, the software Milton Softball uses.</small>
+              </div>
+            </div>
+          </div>
+          <div class="wft"><span class="btn">Cancel</span><span class="btn lime">Send to 29 people</span></div>
+        </div></div>
+        <p class="cap"><b>Ships:</b> the club’s band, the team kicker, the button, the footer and the unsubscribe link. <b>New:</b> the list in place of the coach notice’s one-sentence body. The first line names the run once (“12 Thursday practices … from Apr 8 to Jun 17”), the way a weekly coach trade says “every week after, until”. It never lists twenty emails’ worth of dates.</p>
+      </div>
+      <div>
+        <div class="lbl after">The bell in the family app, at 390px</div>
+        <div class="fscroll"><div class="phw" style="width:390px">
+          <div class="phd"><h4>Notifications</h4><span class="sp"></span></div>
+          <div class="bell"><span class="gl">🗓️</span><b>13U AA — practices changed</b><span class="bd">12 Thursday practices move to 7:15 p.m. at Field 3, from Apr 8 to Jun 17. The Tue, May 25 practice is cancelled.</span><span class="tm">Just now · Team schedule update</span></div>
+          <div class="bell"><span class="gl">🗓️</span><b>13U AA — schedule change</b><span class="bd">Practice is now Sat, May 8, 9:00 a.m. at Field 1.</span><span class="tm">Apr 21 · Team schedule update</span></div>
+        </div></div>
+        <p class="cap">Approximate: the family app’s notification list is drawn from its row kind, not from a screenshot. The bell is the same kind as today’s (“Team schedule update”). A family who unsubscribed from the club’s emails still gets it. A coach who is also a parent gets the coach’s copy and no second bell.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section data-panel="first" hidden>
+    <p class="lede">The window for a <b>first final hand-out</b> is drawn as it ships. Ask a decides whether it changes. A coach’s own new practice tells no family today, so the first hand-out stays quiet by the same rule: nobody has an earlier time in their head, and the practices show in the family app. The danger the ruling is about is someone turning up to the wrong place, and that is a change.</p>
+    <div class="row2">
+      <div>
+        <div class="lbl after">A · the recommendation: the first hand-out stays quiet, its words say so</div>
+        <div class="fscroll"><div class="win mini">
+          <div class="whd"><div><span class="weye">Spring 2027 practices</span><h4>Send the schedule</h4></div><span class="sp"></span><span class="hb"><svg class="ic"><use href="#x"/></svg></span></div>
+          <div class="wbd">
+            <p class="stmt"><b>Sending makes 48 slots real bookings: on 6 teams’ schedules, on the club calendar and in the clash check.</b> Families see a team’s practices once its coach shares the schedule<button type="button" class="pin" data-goto="n6">6</button>. Nothing is emailed to a family. Later changes are.</p>
+            <p class="stt">Who is told · 9 coaches</p>
+            <div class="srows"><div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m"><b>13U AA</b> · Taylor Brooks<small>Head coach and staff with schedule access, Thursdays 6:00 p.m.</small></span></div></div>
+          </div>
+          <div class="wft"><span class="btn">Cancel</span><span class="btn lime">Send to 9 people</span></div>
+        </div></div>
+      </div>
+      <div>
+        <div class="lbl before">B · the alternative: one “practices are set” email to every family</div>
+        <div class="fscroll"><div class="win mini">
+          <div class="whd"><div><span class="weye">Spring 2027 practices</span><h4>Send the schedule</h4></div><span class="sp"></span><span class="hb"><svg class="ic"><use href="#x"/></svg></span></div>
+          <div class="wbd">
+            <p class="stmt"><b>Sending makes 48 slots real bookings: on 6 teams’ schedules, on the club calendar and in the clash check.</b> The families of teams whose schedule is open to families are emailed their team’s practices.</p>
+            <p class="stt">Who is told · 83 people</p>
+            <div class="srows"><div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m"><b>13U AA</b> · Taylor Brooks<small>Head coach and staff with schedule access</small><small class="fam"><b>14 families</b> are emailed their practices</small></span></div></div>
+          </div>
+          <div class="wft"><span class="btn">Cancel</span><span class="btn lime">Send to 83 people</span></div>
+        </div></div>
+      </div>
+    </div>
+    <ol class="notes" style="margin-top:16px;padding:0;list-style:none">
+      <li><button class="nt new" id="n6" type="button"><span class="nn">6</span><b>Why A</b><span class="tag">Ask a</span><span class="tx">B emails every rep family on first hand-out, often before a coach has decided to share a schedule or a roster is final, and it is a new kind of message (“your practices”, not “your practices changed”). A mirrors what a coach’s own new practice does. If you choose B, it is a different, softer email and gets its own words.</span></button></li>
+    </ol>
+  </section>
+
+  <!-- 5 -->
+  <section data-panel="phone" hidden>
+    <p class="lede">The Send window on a phone, true size at 390px. Rows keep the 44px floor; the families’ line wraps under the team’s coaches. The email level is the same shipped level.</p>
+    <div class="row2">
+      <div>
+        <div class="lbl after">Send the changes · after</div>
+        <div class="phw">
+          <div class="phd"><span class="hb"><svg class="ic"><use href="#left"/></svg></span><div><span class="weye" style="margin-bottom:2px">Spring 2027 practices</span><h4>Send the changes</h4></div><span class="sp"></span></div>
+          <div class="phb">
+            <p class="stmt"><b>The changes reach 3 teams’ schedules.</b> Their coaches are told, and so are the families of teams whose schedule is open to families.</p>
+            <p class="stt">Who is told · 29 people</p>
+            <div class="srows">
+              <div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m"><b>13U AA</b> · Taylor Brooks<small>+ 2 more coaches on the team</small><small class="fam"><b>14 families</b> are emailed</small>
+                <span class="chs"><span class="g run"><span class="gt">Moves 12 practices</span><span class="tg">Show dates</span><span class="gp">Thursdays 6:00 p.m., Field 3 → Thursdays 7:15 p.m., Field 3</span></span></span></span></div>
+              <div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m"><b>11U AA</b> · Priya Nair<small class="fam">Its schedule is closed to families, so none is emailed</small></span></div>
+            </div>
+            <div class="cal"><svg class="ic"><use href="#warn"/></svg><span class="t"><b>Some families will not be emailed</b><span>3 families on 13U AA have not connected an account.</span></span></div>
+            <span class="lk" style="min-height:44px;display:flex;align-items:center">See a family’s email</span>
+          </div>
+          <div class="wft"><span class="btn">Cancel</span><span class="btn lime">Send to 29 people</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section data-panel="words" hidden>
+    <p class="lede">Every sentence below is a placeholder until /marketing reads it. The first two are the ones that become <b>false</b> the day this ships, which is why they change in the same commit.</p>
+    <table class="cen">
+      <thead><tr><th>Where</th><th>Today</th><th>Proposed</th></tr></thead>
+      <tbody>
+        <tr><td>Send the changes, the statement</td><td>“Only those teams’ coaches are told.”</td><td>“Their coaches are told, and so are the families of teams whose schedule is open to families.”</td></tr>
+        <tr><td>Send the schedule, the statement (first hand-out)</td><td>“Nothing is emailed to a family.”</td><td>Ask a A: “Nothing is emailed to a family. Later changes are.” Ask a B: “The families of teams whose schedule is open to families are emailed their team’s practices.”</td></tr>
+        <tr><td>The hint under the rows</td><td>“Each team’s coaches get one email listing what changed for that team; a reply comes to you.”</td><td>Adds: “Each family gets one email listing what changed for its team.”</td></tr>
+        <tr><td>A row for a team the coach keeps to staff</td><td>none</td><td>“Its schedule is closed to families, so none is emailed”</td></tr>
+        <tr><td>The callout for unconnected families</td><td>none</td><td>“Some families will not be emailed” over “3 families on 13U AA have not connected an account.”</td></tr>
+        <tr><td>Help articles on Schedules (“No family is emailed”, “Only the club’s coaches are told”)</td><td>As quoted</td><td>Rewritten by /docs after the build</td></tr>
+        <tr><td>The notification setting’s line</td><td>“…or gets a practice from another team.”</td><td>Adds “…or when the club sets or moves one.”</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 7 -->
+  <section data-panel="found" hidden>
+    <p class="lede">What the code says that the plan does not, and what /legal found before this was drawn. Full text: <code>REP_FAMILIES_TOLD_CLUB_PRACTICE_CHANGE_REVIEW.md</code>.</p>
+    <div class="finds">
+      <div class="find"><h3>1 · The ruling’s sentence is narrower than the job</h3><p>A coach’s notice describes <b>one</b> practice. A club send changes a run, cancels, adds and swaps for many teams at once. Reusing that notice would mean one email per practice, or a message that says “a practice changed” with no day. The drawing writes one summary per family per send and reuses everything else (who, how, gate, unsubscribe).</p></div>
+      <div class="find"><h3>2 · Two sentences on the club’s own screens become false</h3><p>“Nothing is emailed to a family” and “Only those teams’ coaches are told” are in the Send windows and the help. They change in the same commit as the send.</p></div>
+      <div class="find"><h3>3 · “The families” are signed-in connected parents, not roster email addresses</h3><p>The coach’s notice reaches parents whose link to the team is verified. A roster contact who never connected gets nothing, which matches the ruled end state (everyone signs in; no no-login stopgaps). The club is told how many that is, never who (ask c).</p></div>
+      <div class="find"><h3>4 · /legal: no MUST against the idea</h3><p>Same message class as a coach’s move, not a commercial message; the club is the named sender. Keep the family sender with its unsubscribe link: Privacy §12 already says a rep team’s schedule-change emails can be unsubscribed from, and the house-league sender (no unsubscribe) would make that false. No new policy version and no notice email are needed. Never copy the club’s reason, a name or a figure into it; send after the step commits; one notice per person per send.</p></div>
+      <div class="find"><h3>5 · A coach’s own hand-back cancels a practice and tells no family</h3><p>Not the club’s change, so outside ruling 17, but the same harm: a family turns up to a cancelled practice. Asked once on the last tab (ask e).</p></div>
+      <div class="find"><h3>6 · The club’s “change one team’s practice” already exists</h3><p>It is slot edits and then Send the changes, so this drawing covers it. A direct “adjust one team’s handed-out practice” (G16) is a separate Stage 8 leftover and is not drawn here.</p></div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section data-panel="asks" hidden>
+    <p class="lede"><b>Ruled 2026-12-04, all five as recommended (A).</b> The owner said “I agree with your recommendations, go ahead”. That rules the asks; it is not yet the go to build. The 17 rulings stay settled; ruling 17 is not reopened. The calls are kept below as asked.</p>
+    <div class="asks">
+      <div class="ask" data-ask="1"><h3>a · Does the first hand-out email families?</h3><p>Tab 4. A first final hand-out creates the practices. Later changes always tell families.</p>
+        <label><input type="radio" name="a1" value="A"><span><b>A.</b> <b>No, only later changes.</b> A coach’s own new practice tells no family today either, and the practices show in the family app. The window says so: “Nothing is emailed to a family. Later changes are.”<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a1" value="B"><span><b>B.</b> <b>Yes, one “practices are set” email</b> to every connected family of a team open to families. A new kind of message with its own words.</span></label></div>
+      <div class="ask" data-ask="2"><h3>b · What one message is, and who chooses</h3><p>Tabs 2 and 3.</p>
+        <label><input type="radio" name="a2" value="A"><span><b>A.</b> <b>One email per family per send, per team their child is on, listing that team’s changes; the team’s tick decides coaches and families together.</b> No separate family switch. A parent with two children on one team gets one email.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a2" value="B"><span><b>B.</b> One email per practice changed, as a coach’s notice does. A run of 12 practices is 12 emails to every family.</span></label>
+        <label><input type="radio" name="a2" value="C"><span><b>C.</b> As A, with a second tick per team for “tell families” so the club can tell coaches only.</span></label></div>
+      <div class="ask" data-ask="3"><h3>c · Who “the families” are, and the unconnected count</h3><p>Tab 2, notes 3 and 4.</p>
+        <label><input type="radio" name="a3" value="A"><span><b>A.</b> <b>Connected, verified families only,</b> as a coach’s notice does, with a count (never names) of the families on the roster who are not connected. A family who unsubscribed from the club’s emails still gets the bell, not the email.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a3" value="B"><span><b>B.</b> Also email the roster’s guardian address for families who never connected. This is a new use of an address collected for tryouts and the roster, and it goes against the “everyone signs in” end state. Not recommended.</span></label></div>
+      <div class="ask" data-ask="4"><h3>d · A family who unsubscribed from the club’s emails</h3><p>/legal: the rep schedule emails carry an unsubscribe link today, and the published policy says unsubscribing stops them.</p>
+        <label><input type="radio" name="a4" value="A"><span><b>A.</b> <b>Keep it: the email is not sent to them, the bell still is,</b> and the count on the row leaves them out.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a4" value="B"><span><b>B.</b> Send it to them anyway as house league’s hand-out email does. The policy’s sentence would then be false for rep and needs a new policy version first.</span></label></div>
+      <div class="ask" data-ask="5"><h3>e · A coach’s own hand-back, which cancels a practice and tells no family</h3><p>Tab 7, finding 5. Outside ruling 17 because the coach does it, not the club.</p>
+        <label><input type="radio" name="a5" value="A"><span><b>A.</b> <b>Tell the families in this build too:</b> a plain hand-back and a take-back send the same summary. A hand-back that asks the club for money back tells them only when the club accepts.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="a5" value="B"><span><b>B.</b> Leave it for a later item and record it on the board as a known gap.</span></label></div>
+      <div class="ask"><h3>Anything else</h3><textarea id="nx" aria-label="Other notes"></textarea></div>
+      <div class="ask"><h3>About these drawings</h3><p>Drawn from the shipped Send window, its rows and email level (the club’s send parts), and the shipped family email, at true size. Words are placeholders until /marketing reads them. /design has been run on this page; its changes are listed in the hand-off. Open the artifact on a phone to judge tab 5 at its real size.</p>
+        <div class="copyrow"><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" style="color:var(--muted)"></span></div>
+        <textarea id="out" readonly aria-label="Your answers, to paste back" hidden></textarea></div>
+    </div>
+  </section>
+</div>
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button type="button" class="close" id="dlgC">Close</button></dialog>
+
+<script>
+(function () {
+  var KEY = "sched-s8-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var tabs = document.querySelectorAll(".stabs [data-tab]");
+  function show(name, keep) {
+    if (!document.querySelector('[data-panel="' + name + '"]')) return;
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (!keep) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    put("tab", name);
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.tab); window.scrollTo(0, 0); }); });
+  var start = (location.hash || "").slice(1) || get("tab");
+  if (start) show(start, true);
+  window.addEventListener("hashchange", function () { show((location.hash || "").slice(1), true); });
+  document.querySelectorAll(".seg[data-grp]").forEach(function (seg) {
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      document.getElementById("vs2").classList.toggle("diffdim", b.dataset.val === "diff");
+    });
+  });
+  var dlg = document.getElementById("dlg");
+  document.getElementById("dlgC").addEventListener("click", function () { dlg.close(); });
+  function openNote(n) {
+    document.getElementById("dlgT").textContent = n.querySelector("b").textContent + " · " + n.querySelector(".tag").textContent;
+    document.getElementById("dlgB").textContent = n.querySelector(".tx").textContent;
+    if (dlg.showModal) dlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest("[data-goto]");
+    if (pin) {
+      e.preventDefault(); e.stopPropagation();
+      var n = document.getElementById(pin.dataset.goto); if (!n) return;
+      openNote(n);
+      n.classList.add("flash"); setTimeout(function () { n.classList.remove("flash"); }, 1400);
+      return;
+    }
+    var nt = e.target.closest(".nt");
+    if (nt) openNote(nt);
+  });
+  document.querySelectorAll(".asks input[type=radio]").forEach(function (r) {
+    var v = get(r.name); if (v === r.value) r.checked = true;
+    r.addEventListener("change", function () { if (r.checked) put(r.name, r.value); });
+  });
+  var nx = document.getElementById("nx"); var nv = get("nx"); if (nv) nx.value = nv;
+  nx.addEventListener("input", function () { put("nx", nx.value); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Scheduling Stage 8 item 1 drawings: my answers", ""];
+    document.querySelectorAll("[data-ask]").forEach(function (a) {
+      var picks = [].map.call(a.querySelectorAll("input:checked"), function (c) { return c.value; });
+      lines.push(a.querySelector("h3").textContent + ": " + (picks.length ? picks.join(", ") : "(not answered)"));
+    });
+    var other = nx.value.trim();
+    if (other) { lines.push(""); lines.push("Notes: " + other); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

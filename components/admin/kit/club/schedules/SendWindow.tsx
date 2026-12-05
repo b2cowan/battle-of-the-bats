@@ -187,8 +187,9 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
   const sampleName = doorTeam ? (getsSample(doorTeam).find(r => r.isHeadCoach)?.name ?? getsSample(doorTeam)[0]?.name ?? doorTeam.teamName) : null;
   const plainName = plainTeam ? (getsPlain(plainTeam)[0]?.name ?? getsPlain(plainTeam)[0]?.email ?? plainTeam.teamName) : null;
   const [variant, setVariant] = useState<'money' | 'plain' | 'family'>('money');
-  // Stage 8: the families' email, opened from the ticked team that has one (an unticked team tells nobody).
-  const familyTeam = kind === 'changes' ? ticked.find(t => t.familySample) ?? null : null;
+  // Stage 8: the families' email, opened from the ticked team that has one (an unticked team tells nobody). The coach door's team
+  // first, so the two doors compare like with like (the 2026-11-13 ruling above); another ticked team only when that one has none.
+  const familyTeam = kind === 'changes' ? (doorTeam?.familySample ? doorTeam : ticked.find(t => t.familySample)) ?? null : null;
   // Stage 8: the children not connected, counted on each ticked team, never named — information, never a blocker.
   const missed = kind === 'changes' ? ticked.filter(t => t.families && !t.families.closed && t.families.unconnected > 0) : [];
   const firstParts = (shown?.parts ?? []).filter(p => p.first);
