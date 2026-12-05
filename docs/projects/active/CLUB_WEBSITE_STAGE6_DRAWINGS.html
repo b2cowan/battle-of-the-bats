@@ -1,0 +1,783 @@
+<title>Scores That Land Faster</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky numbered tabs, one section per tab, a View row (Motion + Show only what differs), the asks last.
+   Document chrome is cool grey; the product frames (.pf) keep the public site's own fixed light look so they read as specimens. */
+:root{
+  --bg:#e6e9ee; --panel:#f6f7f9; --ink:#14171c; --mute:#4a5361; --line:#c9cfd8; --mark:#c2410c; --mark-bg:#ffedd5;
+  --ok:#14663a; --warn:#9a5b00; --bad:#a32020; --soft:#dfe3ea; --mkink:#fff;
+  --f-doc:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --f-head:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116; --panel:#171b23; --ink:#e7eaf0; --mute:#9aa4b2; --line:#2b313c; --mark:#fb923c; --mark-bg:#3a2210;
+  --ok:#5ed08a; --warn:#f0b04a; --bad:#ff8a8a; --soft:#202632; --mkink:#14171c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --panel:#171b23; --ink:#e7eaf0; --mute:#9aa4b2; --line:#2b313c; --mark:#fb923c; --mark-bg:#3a2210;
+  --ok:#5ed08a; --warn:#f0b04a; --bad:#ff8a8a; --soft:#202632; --mkink:#14171c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.55 var(--f-doc);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15} h2{font-size:20px;margin-bottom:6px} h3{font-size:15px;margin:22px 0 6px}
+p{margin:0 0 10px;max-width:70ch} ul,ol{margin:0 0 12px;padding-left:20px;max-width:72ch} li{margin-bottom:4px}
+.wrap{max-width:1040px;margin:0 auto}
+.top{padding:22px 0 10px} .top p{color:var(--mute)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:8px 0 0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tabs button{flex:none;border:0;background:none;color:var(--mute);font:600 13px/1 var(--f-doc);padding:11px 12px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--mark)}
+.tabs button:focus-visible,.view button:focus-visible,.btn:focus-visible,.mk:focus-visible,.ask input:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.view{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 0;font-size:12px;color:var(--mute);background:var(--bg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px}
+.seg button{border:0;background:none;color:var(--mute);font:600 12px/1 var(--f-doc);padding:8px 10px;min-height:44px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+.tab{display:none;padding-top:14px} .tab.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.card.ok{border-left:4px solid var(--ok)} .card.warn{border-left:4px solid var(--warn)} .card.bad{border-left:4px solid var(--bad)}
+.grid{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.grid>*{min-width:0}
+.cap{font-size:12px;color:var(--mute);margin:6px 0 0;max-width:390px}
+.tag{display:inline-block;font:700 10px/1 var(--f-doc);letter-spacing:.06em;padding:3px 6px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.tag.new{background:#dcf1e3;color:#14663a}.tag.res{background:#fff1cc;color:#8a5a00}.tag.same{background:#e3e6ec;color:#3b4350}
+.scroll{overflow-x:auto;max-width:100%}
+table.doc{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+table.doc th,table.doc td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.doc th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+table.doc td.n,table.doc th.n{text-align:right;font-variant-numeric:tabular-nums}
+.rec{background:var(--mark-bg)}
+.mk{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;border:0;background:var(--mark);color:var(--mkink);font:700 12px/1 var(--f-doc);cursor:pointer;vertical-align:middle}
+.mk::after{content:"";position:absolute;inset:-10px -6px}
+.pfw{position:relative;width:390px;max-width:100%;overflow-x:auto;flex:none}
+@media (max-width:422px){.pfw:not([style]){max-width:none;margin-inline:-16px}}
+.grid>*{max-width:100%}
+figure{max-width:100%}.cap-img{max-width:100%;height:auto;display:block}
+.pfw .mk{position:absolute;z-index:5}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 13px/1 var(--f-doc);padding:10px 14px;min-height:44px;border-radius:8px;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.note{font-size:12px;color:var(--mute);min-height:18px;margin:4px 0}
+.diff-on [data-same]{opacity:.22}
+.film{display:flex;flex-wrap:wrap;gap:12px}
+.film figure{margin:0;width:358px;flex:none}
+.film figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.chk input{width:20px;height:20px}
+.ask{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;margin:0 0 12px;scroll-margin-top:84px}
+.ask.flash{outline:3px solid var(--mark)}
+.ask h3{margin:0 0 4px;display:flex;gap:8px;align-items:center}
+.ask label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;min-height:44px;border-radius:6px;cursor:pointer}
+.ask label:hover{background:var(--soft)}
+.ask input{margin-top:3px;width:18px;height:18px;flex:none}
+.ask .why{font-size:12px;color:var(--mute);margin:2px 0 6px}
+.line{font:500 13px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);border-radius:8px;padding:10px 12px;word-break:break-word}
+svg text{fill:var(--mute);font:11px var(--f-doc)}
+.bars{display:grid;grid-template-columns:130px minmax(60px,1fr) 52px;gap:6px 10px;align-items:center;font-size:13px;max-width:640px}
+.bars i{display:block;height:14px;min-width:4px;border-radius:3px;background:var(--mark)}
+.bars i.g{background:#7b8696}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* ===== PRODUCT FRAME (the public site's own tokens, fixed light) ===== */
+.pf{--g:#F6F5F2;--c:#fff;--ln:#E4E0D8;--ln2:#d3cec1;--tx:#1F1B16;--sf:#4E473D;--dm:#6F675B;--ed:#1f3a8a;--okc:#2C6A2A;--okb:#E6F0E2;--wr:#9a5b00;--wash:color-mix(in srgb,var(--ed) 15%,#fff);
+  width:390px;flex:none;background:var(--g);color:var(--tx);font:400 15px/1.4 'Inter',system-ui,sans-serif;border:1px solid var(--ln2);border-radius:6px;overflow:hidden;position:relative}
+.pf *{box-sizing:border-box}
+.pf-head{background:var(--ed);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 16px;height:76px}
+.pf-logo{width:44px;height:44px;border-radius:10px;background:#fff;color:var(--ed);display:grid;place-items:center;font:700 15px 'Barlow Condensed',sans-serif;flex:none}
+.pf-ttl{flex:1;min-width:0}.pf-ttl b{display:block;font:700 20px/1.1 'Barlow Condensed',sans-serif}.pf-ttl span{font-size:12px;opacity:.9}
+.pf-sign{font-weight:600;font-size:14px}
+.pf-tabs{display:flex;background:#fff;border-bottom:1px solid var(--ln);height:48px;overflow:hidden;white-space:nowrap}
+.pf-tabs span{padding:14px 12px;font-weight:500;font-size:14px;color:var(--sf)}
+.pf-tabs span.a{color:var(--tx);font-weight:600;border-bottom:3px solid var(--ed)}
+.pf-body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.pf-sel{height:44px;border:1px solid var(--ln2);border-radius:8px;background:#fff;display:flex;align-items:center;padding:0 12px;font-size:16px}
+.pf-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ln2);border-radius:8px;background:#fff;padding:3px;gap:3px}
+.pf-seg span{height:38px;display:grid;place-items:center;border-radius:6px;font-weight:600;font-size:14px;color:var(--sf)}.pf-seg span.a{background:var(--ed);color:#fff}
+.pf-day{font:600 15px 'Inter',sans-serif;margin-top:4px}
+.pf-card{background:var(--c);border:1px solid var(--ln);border-radius:8px;position:relative}
+.pf-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 12px 0}
+.pf-ch .ctx{color:var(--dm);font-size:14px;line-height:1.25;padding-top:4px}
+.pf-pill{padding:4px 8px;border:1px solid var(--ln);border-radius:20px;background:var(--g);color:var(--sf);white-space:nowrap;font:600 12px/1.2 'Inter',sans-serif;transition:background .4s,color .4s,border-color .4s}
+.pf-pill[data-s="live"]{color:var(--okc);background:var(--okb);border-color:var(--okb)}
+.pf-pill.settle{animation:settle .3s ease-out}
+@keyframes settle{0%{transform:scale(.92);opacity:.4}100%{transform:scale(1);opacity:1}}
+.pf-t{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 12px;min-height:30px}
+.pf-t:last-child{padding-bottom:10px}
+.pf-t .nm{min-width:0;overflow-wrap:anywhere;font:500 16px/1.35 'Inter',sans-serif}.pf-t .sc{min-width:28px;text-align:right;font:700 20px/1.08 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.pf-card[data-s="live"]::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:3px;background:var(--okc);border-radius:8px 0 0 8px}
+.pf-card[data-s="sched"] .pf-t{padding-right:84px}
+.pf-time{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:600 14px 'Inter',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-tm{font:600 14px 'Inter',sans-serif;font-variant-numeric:tabular-nums;padding-top:4px}
+.pf-group{border:1px solid var(--ln);border-radius:8px;background:#fff}
+.pf-group .pf-card{border:0;border-radius:0}.pf-group .pf-card+.pf-card{border-top:1px solid var(--ln)}
+.rm .pf-pill{transition:none}.rm .pf-pill.settle{animation:none}
+.pf-card[data-s="final"] .pf-t:not(.win) .nm{color:var(--sf)}
+.pf-card[data-s="final"] .pf-t.win .nm{font-weight:700}
+.pf-card[data-s="final"] .pf-t:not(.win) .sc{color:var(--sf)}
+.pf-card.flip{animation:scoreFlip 1.6s ease-out}
+@keyframes scoreFlip{0%,35%{box-shadow:0 0 0 2px var(--ed)}100%{box-shadow:0 0 0 0 var(--g)}}
+.pf-card.mark{box-shadow:0 0 0 2px var(--ed)}
+.roll{position:relative;display:inline-grid;font-variant-numeric:tabular-nums;line-height:1}
+.roll .rv.hid{visibility:hidden}
+.roll .vp{position:absolute;inset:0;overflow:hidden}
+.roll .o,.roll .i{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end}
+.roll .o{animation:rollOut .38s cubic-bezier(.4,0,.2,1) both}.roll .i{animation:rollIn .38s cubic-bezier(.4,0,.2,1) both}
+@keyframes rollOut{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-90%);opacity:0}}
+@keyframes rollIn{0%{transform:translateY(90%);opacity:0}60%{opacity:1}100%{transform:translateY(0);opacity:1}}
+.pf-foot{background:var(--ed);color:#fff;padding:20px 16px;margin-top:8px;font-size:14px}
+.pf-foot b{font:700 20px 'Barlow Condensed',sans-serif;display:block;margin-bottom:10px}
+.pf-foot u{display:inline-block;margin-right:12px;font-weight:600}
+.pf-strip{display:flex;justify-content:space-between;align-items:center;background:#fff;border-bottom:1px solid var(--ln);padding:0 16px;height:44px;font-size:13px;color:var(--sf)}
+.pf-strip b{color:var(--tx)}
+.pf-sub{color:var(--sf);font-size:14px}
+.pf-pooltitle{font:600 16px 'Inter',sans-serif;margin-top:6px}
+.tf{overflow-x:auto;border:1px solid var(--ln2);border-radius:8px;background:#fff}
+.tf table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:376px;min-width:100%;font-variant-numeric:tabular-nums;font-size:14px;color:var(--tx)}
+.tf th,.tf td{height:52px;padding:8px 6px;border-bottom:1px solid var(--ln);background:#fff;text-align:center;vertical-align:middle;font:inherit}
+.tf thead th{height:40px;color:var(--sf);font-size:13px;font-weight:600}
+.tf tbody tr:last-child>*{border-bottom:0}
+.tf .tc{position:sticky;left:0;z-index:1;width:150px;min-width:150px;max-width:150px;padding-inline:8px;border-right:1px solid var(--ln);text-align:left;font-weight:600}
+.tf .tc small{display:block;color:var(--dm);font-size:12px;font-weight:400}
+.tf td.w1{width:70px}.tf col.c2{width:70px}.tf col.c3{width:44px}.tf col.c4,.tf col.c5{width:36px}.tf col.c6{width:40px}
+.tf td.pts{font-weight:700}
+.tf tr[data-top]>*{background:var(--g)}
+.tf .tc{position:sticky}.tf .gl{position:absolute;right:6px;top:6px;font-size:12px;line-height:1;color:var(--sf)}
+.tf tbody tr{position:relative}
+.tf tr.wash>*{animation:washCell 1.6s ease-out}
+@keyframes washCell{0%,30%{background:var(--wash)}100%{background:#fff}}
+.tf tr[data-top].wash>*{animation-name:washCellTop}
+@keyframes washCellTop{0%,30%{background:var(--wash)}100%{background:var(--g)}}
+.tf tr.steady>*{background:var(--wash)!important}
+.tf.desk table{width:100%}.tf.desk .tc{width:240px;min-width:240px;max-width:240px}
+.pf.d{width:960px}
+.pf-slot{display:flex;justify-content:space-between;gap:8px;padding:6px 12px;min-height:34px;align-items:center}
+.pf-slot .ph{color:var(--dm);font-style:italic}
+.pf-slot.wash{animation:washSlot 1.6s ease-out}
+@keyframes washSlot{0%,30%{background:var(--wash)}100%{background:transparent}}
+.pf-slot.steady{background:var(--wash)}
+.pf-slot.steady .nm{font-weight:700}
+.pf-note{font-size:12px;color:var(--dm);padding:0 12px 8px}
+.pf-bd{padding:2px 12px 8px;color:var(--dm);font-size:12px}
+</style>
+
+<div class="wrap">
+<div class="top">
+  <h1>Scores That Land Faster</h1>
+  <p>Club Website Enhancements · Stage 6 drawings · 4 Dec 2026 · <b>nothing is built</b>. Every phone frame is true size (390 px wide, 1:1); open this page on your phone to judge it there. Numbered orange badges are asks: tap one to jump to it.</p>
+</div>
+
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div>
+<div class="view" id="viewrow">
+    <span>Motion</span>
+    <span class="seg" id="motionSeg"><button data-m="normal" aria-pressed="true">Normal</button><button data-m="reduced" aria-pressed="false">Reduced</button></span>
+    <span>View</span>
+    <span class="seg" id="diffSeg"><button data-d="all" aria-pressed="true">Everything</button><button data-d="diff" aria-pressed="false">Show only what differs</button></span>
+</div>
+
+<!-- ============ 1 · WHAT WE FOUND ============ -->
+<section class="tab" id="t-found">
+<h2>1 · What we found</h2>
+<div class="card ok"><p><b>In one breath.</b> In eight tries on a tournament’s schedule page, a score took 4 to 25 seconds to reach a second phone (median 10). The true worst case is the whole 30-second cycle plus a second, and the club home can be slower (tab 2). The wait is almost entirely the 30-second check, not the save (about 1 second). Checking every 15 seconds while a game is live halves the wait, adds no outside service and no new way to read anything, and costs the database twice as many reads unless each check is made cheaper first. The number that already rolls is the only motion that ships today; everything else on a score page changes with no signal at all.</p></div>
+
+<h3>The scoreboard of today (from the code; every surface, every check)</h3>
+<div class="scroll"><table class="doc">
+<tr><th>Surface</th><th>Checks</th><th>What moves today</th><th>What does not move</th></tr>
+<tr><td>Club home, games part</td><td>30 s inside the day’s window; the answer may be held up to 20 s before it reaches the database</td><td>Score rolls</td><td>A game going Live to Final jumps to another band, no marker</td></tr>
+<tr><td>Tournament schedule</td><td>30 s</td><td>Score rolls; the row gets a ring for 1.6 s</td><td>Live to Final: the card is replaced, no roll</td></tr>
+<tr><td>Tournament standings</td><td>30 s</td><td>A ▲ / ▼ arrow for 2.4 s</td><td>Rows reorder with no signal; numbers just change</td></tr>
+<tr><td>Bracket (Playoffs)</td><td>30 s</td><td>Score rolls</td><td>A slot filling, the champion banner</td></tr>
+<tr><td>A game’s own page</td><td>30 s, then a full re-render</td><td>Score rolls</td><td>The Live / Final pill</td></tr>
+<tr><td>Public team page</td><td>30 s, even outside the event’s dates</td><td>Score rolls</td><td>Nothing else</td></tr>
+<tr><td>My Team dock (installed app)</td><td>30 s</td><td>Score rolls, live dot pulses</td><td>Next to Live</td></tr>
+<tr><td>Ticker line</td><td>30 s, some pages only</td><td>Fades between games, a “New” tag</td><td>Scores are plain text</td></tr>
+<tr><td>House league schedule, standings, season</td><td>30 s inside the season’s window</td><td>Score rolls on the schedule</td><td>Standings reorder</td></tr>
+<tr class="rec"><td><b>Never refresh at all</b></td><td>none</td><td>—</td><td>Champions page · Tournament Overview · desktop My Team card · league team page · rep team page</td></tr>
+</table></div>
+<p class="cap" style="max-width:none">One roll (380 ms) does all the score motion everywhere. <b>Under “reduce motion” today a changed score has no marker at all</b>: the roll becomes an instant swap and the ring is switched off, so a visitor who asked for less motion is told nothing.</p>
+
+<h3>What a parent sees today (captured on dev, 390 px, 1:1)</h3>
+<div class="grid">
+  <figure style="margin:0"><img class="cap-img" src="cap/01-schedule.png" width="390" alt="Today: the schedule, Playoffs view"><p class="cap">Schedule, Playoffs view. Two finals and a coming game. Nothing on this screen says anything changed.</p></figure>
+  <figure style="margin:0"><img class="cap-img" src="cap/02-standings.png" width="390" alt="Today: standings"><p class="cap">Standings. The table is wider than the card: the team name stays pinned and the points column is cut off at the right edge. A row that changes rank sits inside this.</p></figure>
+  <figure style="margin:0"><img class="cap-img" src="cap/03-game-page.png" width="390" alt="Today: a game's own page"><p class="cap">A game’s own page. The Final pill and the score are the whole story.</p></figure>
+</div>
+
+<h3>Where the plan was wrong (the code wins)</h3>
+<ul>
+<li>“Three checks every tick” is the installed-app worst case only. A browser visitor on the schedule page makes one; on standings, two different ones. The My Team dock exists only in the installed app.</li>
+<li>“House league pages do not refresh” is out of date: they do, inside the season’s window.</li>
+<li>“The champions page is a score surface to speed up”: it has no refresh at all today, so there is nothing to speed up until one is added.</li>
+<li>“Faster scores must wait for a database review”: Stage 0 already overturned this; it is a choice. The review has now been done (tab 2).</li>
+</ul>
+</section>
+
+<!-- ============ 2 · SPEED ============ -->
+<section class="tab" id="t-speed">
+<h2>2 · How fast <button class="mk" data-ask="S1">1</button> <button class="mk" data-ask="S2">2</button> <button class="mk" data-ask="S3">3</button> <button class="mk" data-ask="S4">4</button></h2>
+<div class="card"><p><b>Measured on dev, a coach’s Save to a second browser showing it, eight tries spread across the check cycle:</b> fastest 4.3 s, median 10.2 s, slowest 25.0 s. The score is readable the instant the save lands (nothing caches it); the visitor simply waits for the next check. Each dot is one try.</p>
+<div class="scroll"><svg id="lat" viewBox="0 0 360 214" width="360" height="214" role="img" aria-label="Wait against where in the check cycle the save landed"></svg></div>
+<p class="cap" style="max-width:none">Grey line: today’s 30-second check. Orange dashed: a 15-second check, which resets halfway through. The shape is the whole story: the later in the cycle you save, the sooner it shows.</p></div>
+
+<div class="grid">
+<div class="card" style="flex:1 1 320px"><h3 style="margin-top:0">Where the time goes</h3>
+<div class="bars">
+<span>Next check (avg)</span><i class="g" style="width:100%"></i><span>15 s</span>
+<span>The check itself</span><i class="g" style="width:3.4%"></i><span>0.5 s</span>
+<span>The save</span><i class="g" style="width:6.7%"></i><span>~1 s</span>
+</div><p class="cap" style="max-width:none">The wait is the interval. The save and the check are rounding.</p></div>
+<div class="card" style="flex:1 1 320px"><h3 style="margin-top:0">Wait by interval</h3>
+<div class="scroll"><table class="doc" style="min-width:300px"><tr><th>Check every</th><th class="n">Average</th><th class="n">Worst</th></tr>
+<tr><td>30 s (today)</td><td class="n">15 s</td><td class="n">30 s</td></tr>
+<tr class="rec"><td>15 s while live</td><td class="n">7.5 s</td><td class="n">15 s</td></tr>
+<tr><td>10 s</td><td class="n">5 s</td><td class="n">10 s</td></tr></table></div>
+<p class="cap" style="max-width:none">Plus about 1.5 s of save and check. Measured today: median 10 s, slowest 25 s in eight tries.</p></div>
+</div>
+
+<h3>What a faster check costs (one open tab, one hour; a schedule check is about 9 database reads)</h3>
+<div class="scroll"><table class="doc">
+<tr><th>Check every</th><th class="n">Checks / hour</th><th class="n">Reads / tab-hour</th><th class="n">100 tabs open (assumed)</th></tr>
+<tr><td>30 s (today)</td><td class="n">120</td><td class="n">1,080</td><td class="n">30 reads a second</td></tr>
+<tr class="rec"><td>15 s</td><td class="n">240</td><td class="n">2,160</td><td class="n">60 a second</td></tr>
+<tr><td>10 s</td><td class="n">360</td><td class="n">3,240</td><td class="n">90 a second</td></tr>
+<tr class="rec"><td>15 s with a cheaper check <i>(estimate)</i></td><td class="n">240</td><td class="n">~1,100</td><td class="n">~30 a second (today’s load, twice as fast)</td></tr>
+</table></div>
+<p class="cap" style="max-width:none">The crowd is an assumption (no page-view count exists; the query for the platform’s own counts is in the plan). The last row is the database review’s cheaper check: three or four tiny reads (the games’ visible columns, which divisions are published, team status, news) boiled down to one summary, with the full page fetched only when that summary changed. It needs no database change. I assumed about 15 score changes an hour across a tournament. Today’s check makes eight to thirteen separate calls to the database; the review found the data itself is cheap to read and the number of calls is the cost, and that the organization and its tournament list (which rarely change mid-event) could be remembered for a few seconds.</p>
+
+<h3>Why not just keep the answer for a few seconds (cache it)?</h3>
+<div class="card warn"><p>A held answer is also a delayed answer. Hold it H seconds and the average wait grows by about H/2 and the worst by H. To keep a 15-second check worth having, the hold would have to be about 5 seconds, which saves little. The club home already holds its answer 20 s, so <b>today’s club-home worst case is 20 + 30 = 50 s</b> if that hold works (nobody has proved the web host honours it). Recommendation: speed up by making each check cheaper, not by caching it; shorten the club home’s hold when its check speeds up.</p></div>
+
+<h3>The ways to get “instant” (priced)</h3>
+<div class="scroll"><table class="doc">
+<tr><th></th><th>A · Faster checking <span class="tag new">REC</span></th><th>B · A “check now” nudge, no score in it</th><th>C · Scores themselves over the open games feed</th><th>D · A hosted push service</th></tr>
+<tr><td><b>Wait</b></td><td>avg 7.5 s, worst 15</td><td>~1–2 s</td><td>~1 s</td><td>~1 s</td></tr>
+<tr><td><b>What a visitor can learn that they cannot today</b></td><td>nothing</td><td>that something changed (nothing they cannot already read)</td><td>nothing new: the feed carries the same bare ids, scores and times anyone holding the public key can already read. Not names.</td><td>nothing, but the service sees every visitor</td></tr>
+<tr><td><b>New supplier</b></td><td>none</td><td>none (Supabase is already named)</td><td>none</td><td><b>yes</b>: the Privacy page and the published list of outside services must name it first</td></tr>
+<tr><td><b>If it fails</b></td><td>n/a</td><td>falls back to ordinary checking</td><td>needs the same fallback</td><td>needs the same fallback</td></tr>
+<tr><td><b>Cost</b></td><td>2× reads per open tab (offset by the cheaper check)</td><td>a standing connection per open tab (the plan allows 10,000 at once; dev allows 200); every save makes every open tab re-read at once unless each waits a random 0–2 s. Two ways to build it, see below.</td><td>a standing connection per open tab, and the database checks each subscriber on every change</td><td>a monthly fee per connection</td></tr>
+<tr><td><b>Verdict</b></td><td>Do it</td><td>A later pass, only if A proves not enough</td><td><b>Not workable alone</b>: the feed has ids only, so the page still needs the ordinary read for names and for what is published</td><td><b>No</b></td></tr>
+</table></div>
+
+<h3>What the database review found</h3>
+<div id="dbfind" class="card">
+<p><b>The open read is narrower than the plan feared.</b> Anyone holding the public key can read 27 of the 30 columns of every game on the platform (tested on dev: 757 games across 49 tournaments came back, including 139 in unpublished divisions and all 5 awaiting approval). What they get is bare ids, scores, times and places. The same key cannot read teams, divisions or tournaments, so a stranger cannot tell which games are held back or name a team. Production holds 53 games today, all in finished tournaments, so what is open there now is already public.</p>
+<p><b>An instant feed adds no new data.</b> Tested on dev: the live feed carries the same 27 columns and none of the three kept private (notes, who submitted). But because it carries ids only, a page cannot build itself from it: it would still read the ordinary way for names and for what is published. So the feed can only ever be a nudge.</p>
+<p><b>Two ways to build a nudge.</b> (a) Listen to the existing games feed for the tournament and ignore what it carries: nothing to build in the database, cannot be forged (only a real change makes an event), works for a stranger today. (b) A private channel the server posts to after each save: needs a database change, was not tested, and a public channel (tested) lets any visitor send fake nudges. Either way every open tab re-reads at once when a score lands, so each should wait a random 0 to 2 seconds and the answer should be shared for a few seconds.</p>
+<p><b>The cheaper check.</b> No game has a “last changed” time, and nothing is cached today. A one-line summary of the games’ visible columns plus which divisions are published, team status and news is three or four tiny reads and needs no database change; one call that returns it all at once would need a database change later.</p>
+<p class="cap" style="max-width:none">The standing question for later: the “check now” nudge also exposes a stranger’s ability to listen to the whole platform’s game feed. That already exists today, whether or not we use it.</p>
+</div>
+
+<h3>Is speed a plan gate? (the pricing review)</h3>
+<div class="card ok"><p><b>No.</b> The pricing facts list the public site with live scores under the free plan, and the log calls live scores the free plan’s shop window. Slowing a free tournament would hold information back from families, who are the free plan’s audience and not the buyer, and a gate would add a plan lookup to the very check being made cheaper. Fan alerts stay a Tournament Plus feature as already ruled; this does not touch them. What would change the answer: real measured crowds that push the database toward a ceiling. Even then, the first move is a narrower fast check (the live game’s own page), not a paid tier.</p></div>
+</section>
+
+<!-- ============ 3 · A SCORE LANDS ============ -->
+<section class="tab" id="t-lands">
+<h2>3 · The moment a score lands <button class="mk" data-ask="S5">5</button> <button class="mk" data-ask="S8">8</button></h2>
+<p>Press the button to play it. “Reduced” in the View row shows the same moment for a visitor who asked for less motion. Nothing here makes a screen taller or shorter: the motion lives inside the boxes that already exist.</p>
+
+<h3>The whole screen, before and after (phone)</h3>
+<div class="grid">
+<div><span class="tag same">TODAY</span><div class="pfw" id="wsB"></div><p class="cap">Today, the instant a Lions score lands (a frozen frame at 0.19 s). The number rolls and the card has its ring. When the game ends the live card is replaced by a row in the day’s list with no signal. Nothing to press: this side shows how it behaves now.</p></div>
+<div><span class="tag new">STAGE 6</span><div class="pfw" id="wsA"></div><p class="cap">After <button class="mk" data-ask="S5">5</button>. Same screen, same height. The score rolls and rings as today (frozen at the same 0.19 s), and when the game ends the Live pill settles into Final instead of the card being swapped. Press Play to run it. <b>Build note:</b> today a live game is its own card with a green left edge and a final is a row in the day’s list, so they are different pieces; showing the pill settle means keeping one piece mounted through the change (the green edge fades, the card joins the list). That is real work in pass 2, not free.</p>
+<div class="btns"><button class="btn pri" id="wsPlay">▶ A goal, then the final whistle</button><button class="btn" id="wsReset">Reset</button></div></div>
+</div>
+
+<h3>Frame by frame: a score changes on a schedule row</h3>
+<div class="film" id="film1"></div>
+<p class="cap" style="max-width:none"><span class="tag same">UNCHANGED</span> The roll (380 ms) and the ring (1.6 s) are what ships. They are right: the number moves, the card is marked, then everything is still. Stage 6 adds no motion to this moment; it only makes it arrive sooner.</p>
+
+<h3>The game ends: Live becomes Final <span class="tag new">NEW</span></h3>
+<div class="film" id="film2"></div>
+<p class="cap" style="max-width:none">Today the live card and the final row are different pieces, so the whole card is replaced in one frame and nothing says what happened. Drawn: the pill eases from green to grey over 0.4 s with a 0.3 s settle, the winner’s name goes bold, the green left edge fades, the ring marks it. No sound, no confetti. <b>Build note:</b> this needs one piece kept mounted through the change (see tab 3); it is the one motion here that is more than a style.</p>
+
+<h3>Club home: a game leaves “Live now” for “Final” <span class="tag res">RESTYLED</span></h3>
+<div class="grid">
+<div><div class="pfw" id="chB"></div><p class="cap">Today: the row disappears from the Live band and appears in Final, a jump of a few rows with no marker.</p></div>
+<div><div class="pfw" id="chA"></div><p class="cap">Drawn: the row still changes band (the bands are the page’s structure and already do), but it lands at the top of Final with its ring and a settled pill, so a visitor can find where it went. The count above updates in place. Nothing slides.</p><div class="btns"><button class="btn pri" id="chPlay">▶ The game ends</button><button class="btn" id="chReset">Reset</button></div></div>
+</div>
+
+<h3>Reduced motion: the information still arrives <span class="tag new">NEW</span></h3>
+<div class="card"><p>Today a visitor who asked for less motion gets nothing: the roll is an instant swap and the ring is switched off. Drawn: the swap stays instant (no roll, no fade), and the changed card keeps a <b>steady</b> ring, not a fading one, for 3 seconds and then drops it at once. A steady outline is a state, not an animation. Switch “Motion” to “Reduced” above and press any Play to see it.</p></div>
+
+<h3>The computer</h3>
+<div class="card"><p>The same rows are used on a computer (stacked in the 540 column), so every moment above is the same there. The one place the computer differs is the standings table (next tab), because it does not scroll sideways at that width.</p></div>
+</section>
+
+<!-- ============ 4 · STANDINGS ============ -->
+<section class="tab" id="t-standings">
+<h2>4 · A standings row changes rank <button class="mk" data-ask="S6">6</button></h2>
+<p>Milton beats Lions 7–3. Milton moves up past Lions: two rows swap at once. Both options are playable. The phone table is wider than its card (the points column is cut off) and the team name is pinned, which is what makes a slide hard there.</p>
+<div class="grid">
+<div><span class="tag new">A · STAYS PUT <i>(recommended)</i></span><div class="pfw" id="stB"></div>
+<div class="btns"><button class="btn pri" id="stPlayB">▶ A final lands</button><button class="btn" id="stResetB">Reset</button></div>
+<p class="note" id="stNoteB"></p><p class="cap">The order changes in place, the two changed rows wash for 1.6 s, and each gets the existing ▲ / ▼ arrow for 2.4 s. Nothing travels, so a pinned column, a thumb on a row and a table scrolled sideways cannot matter. <span class="tag res">RESTYLED</span> Two small changes to what ships: the arrow sits in the cell’s top-right corner (today it sits before the name, so showing it pushes the name over and the table grew 16 px in my measurement); and the wash is the club’s own accent colour at 15% (a new colour role, so a red club gets a red wash, not blue).</p></div>
+<div><span class="tag res">B · CALM SLIDE</span><div class="pfw" id="stA"></div>
+<div class="btns"><button class="btn pri" id="stPlayA">▶ A final lands</button><button class="btn" id="stResetA">Reset</button></div>
+<label class="chk"><input type="checkbox" id="finger"> A finger is on the table</label>
+<p class="note" id="stNoteA">Scroll the table sideways, or tick the box, then play: the slide steps aside.</p>
+<p class="cap">Whole rows (the pinned team cell and the numbers together) travel 0.28 s to their new place, then wash and arrow as in A. It <b>only</b> plays when the table is not scrolled sideways, no finger is on it, no more than two rows moved, the tab was not just hidden, and motion is allowed. Any other time it falls back to A, so the slide is A plus extra code, not a different design.</p></div>
+</div>
+<h3>The computer (960 column, no sideways scroll)</h3>
+<div class="scroll"><div class="pfw" style="width:960px" id="stD"></div></div>
+<div class="btns"><button class="btn pri" id="stPlayD">▶ A final lands</button><button class="btn" id="stResetD">Reset</button></div>
+<p class="cap" style="max-width:none">Here a slide is safe and cheap, and it is the only place I would offer one. My recommendation is still to ship the wash and arrow first everywhere and add the computer’s slide only if the quiet version feels like it is missing something.</p>
+<div class="card warn"><p><b>Pushing back on the plan.</b> The plan’s idea 9 says “standings rows slide”. On a phone that is the worst place for it: a table wider than the screen with a pinned column, read with a thumb. The wash tells a parent which two teams moved, which is all a slide would add.</p></div>
+<h3>Many changes at once</h3>
+<p>When three or more rows change in one check (a round of finals landing together), nothing slides in either option: only the changed numbers’ rows wash, once.</p>
+</section>
+
+<!-- ============ 5 · BRACKET ============ -->
+<section class="tab" id="t-bracket">
+<h2>5 · A bracket slot fills <button class="mk" data-ask="S5">5</button></h2>
+<p>A winner advances. The save does this inside the same request, so the next check normally shows the semifinal’s Final <i>and</i> the Championship slot together. (If a check lands in the second or two between them, the slot fills on the next check; no catch-up replay.)</p>
+<div class="grid">
+<div><div class="pfw" id="bkB"></div><p class="cap">Today: nothing at all marks the slot. The placeholder text is simply replaced.</p></div>
+<div><div class="pfw" id="bkA"></div><p class="cap"><span class="tag new">NEW</span> The slot washes light blue for 1.6 s, the name appears with a 0.2 s fade, and the semifinal carries its usual ring. The placeholder never slides or flips.</p><div class="btns"><button class="btn pri" id="bkPlay">▶ Semifinal 1 ends</button><button class="btn" id="bkReset">Reset</button></div></div>
+</div>
+<div class="card warn"><p><b>Found while measuring.</b> Taking a finished semifinal’s score back does not take the winner back out of the Championship: the slot keeps its teams. Drawn honestly (next tab), the semifinal goes back to “coming” and the slot stays filled. That is the product’s behaviour today, not a drawing choice. Whether it should un-advance is a separate question for the scheduling stages.</p></div>
+</section>
+
+<!-- ============ 6 · QUIET MOMENTS ============ -->
+<section class="tab" id="t-quiet">
+<h2>6 · Quiet moments <button class="mk" data-ask="S8">8</button> <button class="mk" data-ask="S9">9</button></h2>
+<p>The cases where the right answer is almost nothing.</p>
+<div class="grid">
+<div><h3 style="margin-top:0">A check that finds nothing new</h3><div class="pfw" id="qNone"></div>
+<div class="btns"><button class="btn" id="qNonePlay">Run 3 checks</button></div><p class="note" id="qNoneNote"></p>
+<p class="cap">Nothing changes: no roll, no ring, no flicker, no re-render. The score only rolls when its own number changed; this is already how the roll works, and the new shared check keeps it that way.</p></div>
+<div><h3 style="margin-top:0">The tab comes back after being hidden</h3><div class="pfw" id="qBack"></div>
+<div class="btns"><button class="btn pri" id="qBackPlay">▶ Come back after 4 minutes</button><button class="btn" id="qBackReset">Reset</button></div>
+<p class="cap">While hidden it asks for nothing (measured: zero requests). On return it makes <b>one</b> check at once (measured: 3 ms later, shown within half a second) and each changed game rolls once and rings once, together. The in-between scores are not replayed; the page only knows now.</p></div>
+<div><h3 style="margin-top:0">A score the staff corrected</h3><div class="pfw" id="qFix"></div>
+<div class="btns"><button class="btn pri" id="qFixPlay">▶ 5–3 corrected to 4–3</button><button class="btn" id="qFixReset">Reset</button></div>
+<p class="cap">A lower number does not roll upward as if someone scored. It swaps at once and the card rings, which says only “this changed”. No new word. (A higher number rolls as always.)</p></div>
+<div><h3 style="margin-top:0">A game goes back to “coming”</h3><div class="pfw" id="qBack2"></div>
+<div class="btns"><button class="btn pri" id="qB2Play">▶ The result is taken back</button><button class="btn" id="qB2Reset">Reset</button></div>
+<p class="cap">The scores go, the pill returns to the start time, the card rings. Nothing celebrates, nothing apologises. On the bracket the next round keeps its teams (see tab 5).</p></div>
+<div><h3 style="margin-top:0">The connection is lost</h3><div class="pfw" id="qLost"></div>
+<div class="btns"><button class="btn" id="qLostPlay">Fail the next 4 minutes of checks</button></div><p class="note" id="qLostNote"></p>
+<p class="cap">A failed check says nothing and the page keeps what it shows (you ruled that in Stage 1; I have kept to it). With a 15-second check the longest silent stretch is a minute or two of nothing new, which looks the same as a quiet game. Optional B on the asks tab: a small “Last checked 10:15 a.m.” line after 3 minutes without an answer. It reopens your Stage 1 ruling, so it is your call.</p></div>
+</div>
+</section>
+
+<!-- ============ 7 · ADMIN ============ -->
+<section class="tab" id="t-admin">
+<h2>7 · The coach’s own screen and the director’s board</h2>
+<div class="card"><p><b>The coach who just saved.</b> The Results screen re-reads the games straight after the save returns, so the coach sees their own number at once (about 1 second of save, plus the re-read). Finalizing or forfeiting also shows the “See it live” prompt. This is already fast and Stage 6 changes nothing here. <i>I read this in the code; I did not time it in a browser (the admin pages did not compile on dev while another session’s edit was unfinished).</i></p></div>
+<div class="card"><p><b>The director’s board and every other staff screen</b> (Results, board, check-in) check every 30 seconds, like the public pages. Another coach’s save therefore shows up for the director up to 30 seconds later. They should join the same live check: 15 seconds while a game is live. No new look, no animation; admin screens stay quiet.</p></div>
+<h3>One save, who sees it when (at 15 s)</h3>
+<div class="scroll"><svg viewBox="0 0 640 170" width="640" height="170" role="img" aria-label="Timeline of who sees a saved score and when">
+<line x1="150" y1="20" x2="620" y2="20" stroke="currentColor" opacity=".25"/>
+<text x="150" y="14">Save</text><text x="163" y="14">1 s</text><text x="257" y="14">8 s (avg)</text><text x="364" y="14">16 s (worst)</text>
+<text x="0" y="48">Coach’s own screen</text><rect x="150" y="38" width="13" height="14" fill="#7b8696"/><text x="170" y="49">about 1 s</text>
+<text x="0" y="88">Director’s board</text><rect x="150" y="78" width="208" height="14" fill="#7b8696" opacity=".55"/><text x="364" y="89">0 to 15 s after, then 0.5 s</text>
+<text x="0" y="128">Parent’s phone</text><rect x="150" y="118" width="208" height="14" fill="#c2410c" opacity=".75"/><text x="364" y="129">0 to 15 s after, then 0.5 s</text>
+</svg></div>
+<p class="cap" style="max-width:none">Both sit on the same check, so the director never sees a score later than the parent does.</p>
+</section>
+
+<!-- ============ 8 · BUILD SHAPE ============ -->
+<section class="tab" id="t-build">
+<h2>8 · The build’s shape <button class="mk" data-ask="S3">3</button> <button class="mk" data-ask="S7">7</button> <button class="mk" data-ask="S10">10</button> <button class="mk" data-ask="S11">11</button></h2>
+<div class="card ok"><p><b>Two passes.</b> Pass 1 is all speed and shows nothing new on any page (you have liked this shape). Pass 2 is the motion. A score page must never be a worse page after pass 1 than before.</p></div>
+<h3>Before pass 1, on its own</h3>
+<ol><li><b>The save reads every game on the platform</b> whenever a game is completed, to find one. The database’s 1,000-row limit is confirmed on dev and production; production has 53 games (5% of it), so nothing is being skipped today, but the newest games fall off first once it crosses 1,000. Fix it as its own small change, unrelated to speed, before the platform grows into it. <button class="mk" data-ask="S11">11</button></li></ol>
+<h3>Pass 1 · Speed, nothing new on any page</h3>
+<ol>
+<li><b>Make each tournament check cheaper:</b> remember the organization, its tournament list and the contact for a few seconds (they rarely change mid-event) and replace the full read with a quick check of three or four tiny reads, fetching the whole page only when something changed. No database change. <button class="mk" data-ask="S3">3</button></li>
+<li><b>One shared check</b> for the page, the My Team dock, the ticker and the team page (the installed app’s duplicates, small); the team page stops checking outside the event’s dates; the two clock timers pause when hidden.</li>
+<li><b>15 seconds while a game is live, 60 seconds on an event day between games</b> (a live window for tournaments like the club’s: from 30 minutes before the first game to 30 minutes after the last), for everyone. <button class="mk" data-ask="S2">2</button></li>
+<li><b>Widen the games check’s close</b> so a long final or a house league score entered after the game still lands: the check stays on until every game today has its result, capped at 2 hours past the last scheduled end. <button class="mk" data-ask="S7">7</button></li>
+<li><b>Shorten the club home’s hold</b> (the 20 seconds its answer is kept before it reaches the database) to match the faster check, or drop it, once the web host’s behaviour is proved on the staging site.</li>
+<li><b>Add a refresh</b> to the champions page, the Tournament Overview and the desktop My Team card. <button class="mk" data-ask="S10">10</button></li>
+<li>Admin screens join the same live check.</li>
+</ol>
+<h3>Pass 2 · Motion (the drawings in tabs 3 to 6)</h3>
+<ol><li>The Final pill settle (needs one piece kept mounted from live to final, today they are two); the ring on the club home’s Final; the standings wash and arrow; the bracket slot wash; the steady ring for reduced motion; a corrected score swaps without a roll. <button class="mk" data-ask="S5">5</button> <button class="mk" data-ask="S6">6</button> <button class="mk" data-ask="S8">8</button></li></ol>
+<h3>Guard tests the build adds</h3>
+<ul>
+<li>No public score surface owns its own timer: every one goes through the shared check (today only three are pinned).</li>
+<li>The live and idle intervals are pinned; a faster number needs a decision.</li>
+<li>Every surface pauses when hidden and checks once when it returns.</li>
+<li>Every motion class has a reduced-motion twin that is a steady marker, not nothing.</li>
+<li>No public page opens a browser database connection (already pinned for the club home; widened to all public pages).</li>
+</ul>
+<h3>Help, words, walk</h3>
+<ul>
+<li><b>Help articles:</b> three places say “30 seconds” (house league help, the director’s Results and Check-in help). Pass 1 changes the numbers they quote.</li>
+<li><b>Words:</b> none new in the recommended set. “Corrected” and “Last checked” appear only if you choose them.</li>
+<li><b>Privacy and legal:</b> nothing new in pass 1 and 2: no new outside service, no stored visitor signal. If the nudge is ever built, re-check the standing connection.</li>
+<li><b>A walk on two real phones:</b> save a score from one, watch the other (screen on, then screen off and back on); the standings with a thumb resting on a row; reduced motion switched on in the phone’s settings; the club home as a game ends.</li>
+</ul>
+<h3>Reviews heard</h3>
+<ul><li>Pricing review: no gate (tab 2). Database review: tab 2. Design review: 26 findings; the must-fix and should-fix ones are applied here (true size on a phone, the real colours and type of the shipped site, an unplayed game’s layout, the arrow’s place, reduced motion, tap sizes, wording). Legal and words: nothing new in the recommended set.</li></ul>
+</section>
+
+<!-- ============ 9 · ASKS ============ -->
+<section class="tab" id="t-asks">
+<h2>9 · Asks</h2>
+<p>Option A is my recommendation on each. Tap a different one to change it; the line at the bottom updates for pasting back. I recommend this order: S11 on its own, then pass 1 (S1 to S4, S7, S10), then pass 2 (S5, S6, S8, S9).</p>
+<div id="asklist"></div>
+<h3>Paste-back</h3>
+<div class="line" id="pasteline"></div>
+<div class="btns"><button class="btn pri" id="copyline">Copy the line</button><span class="note" id="copynote"></span></div>
+</section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var motion="normal";
+var TABS=[["found","1 · What we found"],["speed","2 · How fast"],["lands","3 · A score lands"],["standings","4 · Standings"],["bracket","5 · Bracket"],["quiet","6 · Quiet moments"],["admin","7 · Admin side"],["build","8 · Build shape"],["asks","9 · Asks"]];
+var tabsEl=$("#tabs");
+TABS.forEach(function(t){var b=document.createElement("button");b.setAttribute("role","tab");b.dataset.t=t[0];b.textContent=t[1];b.addEventListener("click",function(){go(t[0])});tabsEl.appendChild(b)});
+function go(name,after){
+  if(!TABS.some(function(t){return t[0]===name}))name="found";
+  $$(".tab").forEach(function(s){s.classList.toggle("on",s.id==="t-"+name)});
+  $$("#tabs button").forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.t===name))});
+  try{history.replaceState(null,"","#"+name)}catch(e){}
+  window.scrollTo(0,0);
+  if(after)after();
+}
+window.addEventListener("hashchange",function(){go(location.hash.slice(1))});
+function setMotion(m){motion=m;document.body.classList.toggle("rm",m==="reduced");$$("#motionSeg button").forEach(function(x){x.setAttribute("aria-pressed",String(x.dataset.m===m))})}
+$$("#motionSeg button").forEach(function(b){b.addEventListener("click",function(){setMotion(b.dataset.m)})});
+try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)setMotion("reduced")}catch(e){}
+$$("#diffSeg button").forEach(function(b){b.addEventListener("click",function(){document.body.classList.toggle("diff-on",b.dataset.d==="diff");$$("#diffSeg button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))})})});
+document.addEventListener("click",function(e){
+  var m=e.target.closest&&e.target.closest(".mk");if(!m)return;
+  var id="ask-"+m.dataset.ask;
+  go("asks",function(){var el=document.getElementById(id);if(el){el.scrollIntoView({block:"start"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1800)}});
+});
+
+/* ---------- product builders ---------- */
+function head(active,strip){
+  var tabs=["Overview","Schedule","Standings","Playoffs","Teams"].map(function(t){return "<span"+(t===active?" class=a":"")+">"+t+"</span>"}).join("");
+  return "<div class=pf-head><div class=pf-logo>LD</div><div class=pf-ttl><b>Live Demo — Game Day</b><span>Dec 3–5 · ● Live now</span></div><div class=pf-sign>Sign in</div></div><div class=pf-tabs>"+tabs+"</div>"+(strip||"");
+}
+function foot(){return "<div class=pf-foot><b>Live Demo — Game Day</b><u>Schedule</u><u>Standings</u><u>Playoffs</u><u>Teams</u></div>"}
+function pill(s,t){return "<span class=pf-pill data-s="+s+">"+t+"</span>"}
+function roll(v){return "<span class=roll><span class=rv>"+v+"</span></span>"}
+function trow(n,sc,win){return "<div class=\"pf-t"+(win?" win":"")+"\"><span class=nm>"+n+"</span><b class=sc>"+(sc===null?"":roll(sc))+"</b></div>"}
+function card(o){
+  var sched=o.s==="sched";
+  return "<div class=pf-card id=\""+o.id+"\" data-s="+o.s+"><div class=pf-ch><span class=ctx>"+o.ctx+"</span>"+(sched?"":pill(o.ps||o.s,o.pt))+"</div>"+
+   trow(o.a[0],o.a[1],o.win===1)+trow(o.b[0],o.b[1],o.win===2)+(sched?"<span class=pf-time>"+o.pt+"</span>":"")+"</div>";
+}
+function putRoll(el,v){var r=el.querySelector(".roll");if(r){r.querySelector(".rv").textContent=v}}
+function doRoll(rollEl,to){
+  var rv=rollEl.querySelector(".rv");var from=rv.textContent;if(String(from)===String(to))return;
+  var old=rollEl.querySelector(".vp");if(old)old.remove();
+  if(motion==="reduced"){rv.textContent=to;return}
+  rollEl.insertAdjacentHTML("beforeend","<span class=vp><span class=o>"+from+"</span><span class=i>"+to+"</span></span>");
+  rv.textContent=to;rv.classList.add("hid");
+  setTimeout(function(){var v=rollEl.querySelector(".vp");if(v)v.remove();rv.classList.remove("hid")},380);
+}
+function ring(el){
+  el.classList.remove("flip","mark");
+  if(motion==="reduced"){el.classList.add("mark");setTimeout(function(){el.classList.remove("mark")},3000)}
+  else{void el.offsetWidth;el.classList.add("flip");setTimeout(function(){el.classList.remove("flip")},1700)}
+}
+function setPill(cardEl,s,t,anim){
+  var ch=cardEl.querySelector(".pf-ch"),p=cardEl.querySelector(".pf-pill"),tm=cardEl.querySelector(".pf-time");
+  cardEl.dataset.s=s;
+  if(s==="sched"){
+    if(p)p.remove();
+    if(!tm){tm=document.createElement("span");tm.className="pf-time";cardEl.appendChild(tm)}
+    tm.textContent=t;return;
+  }
+  if(tm)tm.remove();
+  if(!p){p=document.createElement("span");p.className="pf-pill";ch.appendChild(p)}
+  p.dataset.s=s;p.textContent=t;
+  if(motion!=="reduced"&&anim!==false){p.classList.remove("settle");void p.offsetWidth;p.classList.add("settle")}
+}
+/* frozen frame helpers: a real render paused at time t */
+function freezeRoll(cardEl,side,from,to,t){
+  var r=cardEl.querySelectorAll(".roll")[side];var rv=r.querySelector(".rv");
+  if(t<=0){rv.textContent=from;return}
+  if(t>=0.38){rv.textContent=to;return}
+  rv.textContent=to;rv.classList.add("hid");
+  r.insertAdjacentHTML("beforeend","<span class=vp><span class=o style=\"animation-delay:-"+t+"s;animation-play-state:paused\">"+from+"</span><span class=i style=\"animation-delay:-"+t+"s;animation-play-state:paused\">"+to+"</span></span>");
+}
+function freezeRing(cardEl,t){
+  if(t<0){return}
+  cardEl.style.animation="scoreFlip 1.6s ease-out both";cardEl.style.animationDelay="-"+t+"s";cardEl.style.animationPlayState="paused";
+}
+
+/* ---------- the schedule screen (whole-screen) ---------- */
+function scheduleScreen(prefix){
+  var g1=card({id:prefix+"g1",ctx:"U11 · Pool A · Semifinal",s:"live",pt:"Live now",a:["Lions U11",6],b:["Milton Bats U11 Purple (Jackson)",5]});
+  var g2=card({id:prefix+"g2",ctx:"U11 · Pool A · Semifinal",s:"final",pt:"Final",a:["Halton Hawks U11 Jr (Johnstone)",13],b:["Bears U11",2],win:1});
+  var g3=card({id:prefix+"g3",ctx:"U11 · Championship",s:"sched",pt:"2:15 p.m.",a:["Winner of SF1",null],b:["Winner of SF2",null]});
+  return head("Schedule")+"<div class=pf-body><div class=pf-sel>All divisions</div><div class=pf-seg><span>Pool play</span><span class=a>Playoffs</span></div><div class=pf-day>Sat, Dec 5</div>"+g1+"<div class=pf-group>"+g2+g3+"</div></div>"+foot();
+}
+function mountWs(id,prefix,frozen){
+  var w=$(id);w.innerHTML="<div class=pf>"+scheduleScreen(prefix)+"</div>";
+  var c=w.querySelector("#"+prefix+"g1");
+  if(frozen){freezeRoll(c,0,6,7,0.19);freezeRing(c,0.19)}
+  return w;
+}
+var wsB=mountWs("#wsB","wb",true);
+var wsA;
+function resetWsA(frozen){wsA=mountWs("#wsA","wa",!!frozen)}
+resetWsA(true);
+$("#wsPlay").addEventListener("click",function(){
+  resetWsA(false);var c=$("#wsA").querySelector("#wag1");
+  setTimeout(function(){doRoll(c.querySelectorAll(".roll")[0],7);ring(c)},300);
+  /* the game ends: scores settle, then the pill (0.1 s), the winner goes bold (0.3 s), the ring marks it (0.4 s) */
+  setTimeout(function(){doRoll(c.querySelectorAll(".roll")[0],9);doRoll(c.querySelectorAll(".roll")[1],5)},2400);
+  setTimeout(function(){setPill(c,"final","Final")},2500);
+  setTimeout(function(){c.querySelector(".pf-t").classList.add("win")},2700);
+  setTimeout(function(){ring(c)},2800);
+});
+$("#wsReset").addEventListener("click",function(){resetWsA(true)});
+
+/* ---------- film strips ---------- */
+function filmCards(id,times,labels,build,apply){
+  var f=$(id);f.innerHTML="";
+  times.forEach(function(t,i){
+    var fig=document.createElement("figure");
+    fig.innerHTML="<div class=pf style=\"width:358px;border:0;background:#f5f3ee;padding:6px\">"+build()+"</div><figcaption>"+labels[i]+"</figcaption>";
+    f.appendChild(fig);apply(fig.querySelector(".pf-card"),t);
+  });
+}
+filmCards("#film1",[-1,0,0.19,0.38,1.0,1.6],
+  ["Before: Lions 6, Milton 5","0.00 s: the check lands","0.19 s: halfway through the roll","0.38 s: rolled; ring at full strength","1.00 s: the ring fades","1.60 s: settled, nothing moves"],
+  function(){return card({id:"x",ctx:"U11 · Pool A · Semifinal",s:"live",pt:"Live now",a:["Lions U11",6],b:["Milton Bats U11 Purple (Jackson)",5]})},
+  function(c,t){if(t<0)return;freezeRoll(c,0,6,7,t);freezeRing(c,Math.max(t,0.001))});
+function endBuild(){return card({id:"y",ctx:"U11 · Pool A · Semifinal",s:"live",pt:"Live now",a:["Lions U11",8],b:["Milton Bats U11 Purple (Jackson)",5]})}
+filmCards("#film2",[0,0.1,0.3,0.45,1.0],
+  ["Before: live, 8–5","0.1 s: pill starts to ease","0.3 s: pill settling, winner going bold","0.45 s: Final, ring at full strength","1.0 s: ring fading"],
+  endBuild,
+  function(c,t){
+    if(t===0)return;
+    var p=c.querySelector(".pf-pill");
+    c.dataset.s=t>=0.3?"final":"live";p.dataset.s=t>=0.1?"final":"live";p.textContent=t>=0.1?"Final":"Live now";
+    if(t>=0.1){p.style.animation="settle .3s ease-out both";p.style.animationDelay="-"+Math.min(t-0.1,0.3)+"s";p.style.animationPlayState="paused"}
+    if(t>=0.3)c.querySelector(".pf-t").classList.add("win");
+    if(t>=0.4)freezeRing(c,t-0.4);
+  });
+
+/* ---------- club home ---------- */
+function clubHome(prefix,afterState){
+  var live=afterState?"":card({id:prefix+"l",ctx:"U11 Rep · Field 2",s:"live",pt:"Live now",a:["Milton Bats",3],b:["Oakville Storm",2]});
+  var fin=afterState?"":"";
+  return head("Overview")+"<div class=pf-body><div class=pf-day>Games today</div><div class=pf-sub id="+prefix+"cnt>1 live now</div>"+
+   "<div class=pf-pooltitle>Live now</div><div id="+prefix+"bandL>"+live+"</div>"+
+   "<div class=pf-pooltitle>Final</div><div id="+prefix+"bandF style=\"display:flex;flex-direction:column;gap:12px\">"+card({id:prefix+"f1",ctx:"U9 Rep · Field 1",s:"final",pt:"Final",a:["Milton Bats",5],b:["Burlington",1],win:1})+"</div>"+
+   "<div class=pf-pooltitle>Coming</div>"+card({id:prefix+"c1",ctx:"U13 Rep · Field 3",s:"sched",pt:"4:30 p.m.",a:["Milton Bats",null],b:["Georgetown",null]})+"</div>";
+}
+function mountCh(){
+  $("#chB").innerHTML="<div class=pf>"+clubHome("hb",false)+"</div>";
+  $("#chA").innerHTML="<div class=pf>"+clubHome("ha",false)+"</div>";
+}
+mountCh();
+$("#chPlay").addEventListener("click",function(){
+  mountCh();
+  var game=function(id){return card({id:id,ctx:"U11 Rep · Field 2",s:"final",pt:"Final",a:["Milton Bats",4],b:["Oakville Storm",2],win:1})};
+  setTimeout(function(){
+    /* today: the row leaves Live and appears in Final with no marker */
+    $("#hbl").remove();$("#hbbandF").insertAdjacentHTML("afterbegin",game("hb2"));$("#hbcnt").textContent="0 live now";
+    /* drawn: the same move, and the row lands with its ring and a settled pill; the count settles too */
+    $("#hal").remove();$("#habandF").insertAdjacentHTML("afterbegin",game("ha2"));$("#hacnt").textContent="0 live now";
+    var c=$("#ha2");ring(c);var p=c.querySelector(".pf-pill");if(motion!=="reduced"){p.classList.add("settle")}
+  },300);
+});
+$("#chReset").addEventListener("click",mountCh);
+
+/* ---------- standings ---------- */
+var BASE=[
+ {k:"hal",n:"Halton Hawks U11 Jr",s:"Johnstone",rec:"2-0-0",rd:"+6",rf:12,ra:6,pts:4},
+ {k:"lio",n:"Lions U11",s:"",rec:"1-1-0",rd:"+1",rf:9,ra:8,pts:2},
+ {k:"mil",n:"Milton Bats U11 Purple",s:"Jackson",rec:"1-1-0",rd:"-1",rf:8,ra:9,pts:2},
+ {k:"bea",n:"Bears U11",s:"",rec:"0-2-0",rd:"-6",rf:6,ra:12,pts:0}];
+var AFTER=[BASE[0],{k:"mil",n:"Milton Bats U11 Purple",s:"Jackson",rec:"2-1-0",rd:"+3",rf:15,ra:12,pts:4},{k:"lio",n:"Lions U11",s:"",rec:"1-2-0",rd:"-3",rf:12,ra:15,pts:2},BASE[3]];
+function tableHtml(rows,desk,prefix){
+  var body=rows.map(function(r,i){
+    return "<tr data-k="+r.k+(i===0?" data-top":"")+"><th class=tc scope=row>"+r.n+(r.s?"<small>"+r.s+"</small>":"")+"<span class=gl></span></th><td class=w1>"+r.rec+"</td><td>"+r.rd+"</td><td>"+r.rf+"</td><td>"+r.ra+"</td><td class=pts>"+r.pts+"</td></tr>";
+  }).join("");
+  return "<div class=\"tf"+(desk?" desk":"")+"\" id="+prefix+"tf><table><colgroup><col><col class=c2><col class=c3><col class=c4><col class=c5><col class=c6></colgroup><thead><tr><th class=tc>Team</th><th>REC</th><th>RD</th><th>RF</th><th>RA</th><th>PTS</th></tr></thead><tbody>"+body+"</tbody></table></div>";
+}
+function stScreen(prefix,desk){
+  var strip="<div class=pf-strip><span>Final · <b>Halton Hawks U11 Jr 7-3</b> Bears U11</span><span>✕</span></div>";
+  return head("Standings",strip)+"<div class=pf-body><div class=pf-sel>U11</div><div class=pf-sub>Top 4 advance · 4 games final</div><div class=pf-pooltitle>A Pool</div>"+tableHtml(BASE,desk,prefix)+"</div>";
+}
+function mountSt(id,prefix,desk){
+  var w=$(id);w.innerHTML="<div class=\"pf"+(desk?" d":"")+"\">"+stScreen(prefix,desk)+"</div>";
+}
+var STMAP={sb:["#stB",false],sa:["#stA",false],sd:["#stD",true]};
+function applyOrder(prefix,slide,noteEl){
+  /* every press starts from the same starting table, keeping how far the visitor had scrolled it sideways */
+  var tf0=$("#"+prefix+"tf");var keep=tf0.scrollLeft;
+  mountSt(STMAP[prefix][0],prefix,STMAP[prefix][1]);
+  var tf=$("#"+prefix+"tf");tf.scrollLeft=keep;var tb=tf.querySelector("tbody");
+  var finger=$("#finger")&&$("#finger").checked&&prefix==="sa";
+  var scrolled=tf.scrollLeft>2;
+  var canSlide=slide&&motion==="normal"&&!finger&&!scrolled;
+  if(slide&&noteEl){noteEl.textContent=canSlide?"Slid: nothing was blocking it.":("Slide skipped, washed in place instead: "+(motion==="reduced"?"reduced motion":finger?"a finger is on the table":"the table is scrolled sideways")+".")}
+  var rowsBefore={};$$("tr[data-k]",tb).forEach(function(tr){rowsBefore[tr.dataset.k]=tr.getBoundingClientRect().top});
+  tb.innerHTML=tableHtml(AFTER,false,"zz").replace(/^[\s\S]*<tbody>/,"").replace(/<\/tbody>[\s\S]*$/,"");
+  var changed=["mil","lio"];
+  $$("tr[data-k]",tb).forEach(function(tr){
+    if(changed.indexOf(tr.dataset.k)<0)return;
+    var gl=tr.querySelector(".gl");gl.textContent=tr.dataset.k==="mil"?"▲":"▼";setTimeout(function(){gl.textContent=""},2400);
+    tr.classList.add(motion==="reduced"?"steady":"wash");setTimeout(function(){tr.classList.remove("wash","steady")},motion==="reduced"?3000:1700);
+    if(canSlide){
+      var dy=rowsBefore[tr.dataset.k]-tr.getBoundingClientRect().top;
+      tr.style.transition="none";tr.style.transform="translateY("+dy+"px)";tr.style.zIndex=2;
+      requestAnimationFrame(function(){requestAnimationFrame(function(){tr.style.transition="transform .28s ease-out";tr.style.transform="translateY(0)";setTimeout(function(){tr.style.transition="";tr.style.transform="";tr.style.zIndex=""},320)})});
+    }
+  });
+}
+mountSt("#stB","sb",false);mountSt("#stA","sa",false);mountSt("#stD","sd",true);
+function bindSt(play,reset,id,prefix,desk,slide,note){
+  $(play).addEventListener("click",function(){applyOrder(prefix,slide,note&&$(note))});
+  $(reset).addEventListener("click",function(){mountSt(id,prefix,desk);if(note)$(note).textContent=""});
+}
+bindSt("#stPlayB","#stResetB","#stB","sb",false,false,"#stNoteB");
+bindSt("#stPlayA","#stResetA","#stA","sa",false,true,"#stNoteA");
+bindSt("#stPlayD","#stResetD","#stD","sd",true,true,null);
+
+/* ---------- bracket ---------- */
+function bracket(prefix){
+  var s1=card({id:prefix+"s1",ctx:"U11 · Semifinal 1",s:"live",pt:"Live now",a:["Halton Hawks U11 Jr",12],b:["Bears U11",2]});
+  var s2=card({id:prefix+"s2",ctx:"U11 · Semifinal 2",s:"final",pt:"Final",a:["Lions U11",9],b:["Milton Bats U11 Purple",6],win:1});
+  var ch="<div class=pf-card id="+prefix+"ch><div class=pf-ch><span class=ctx>U11 · Championship</span><span class=pf-tm>2:15 p.m.</span></div><div class=pf-slot id="+prefix+"sa><span class=\"nm ph\">Winner of Semifinal 1</span></div><div class=pf-slot id="+prefix+"sb><span class=nm>Lions U11</span></div></div>";
+  return head("Playoffs")+"<div class=pf-body><div class=pf-day>Sat, Dec 5</div>"+s1+s2+"<div class=pf-pooltitle>Championship</div>"+ch+"</div>";
+}
+function mountBk(){$("#bkB").innerHTML="<div class=pf>"+bracket("kb")+"</div>";$("#bkA").innerHTML="<div class=pf>"+bracket("ka")+"</div>"}
+mountBk();
+$("#bkPlay").addEventListener("click",function(){
+  mountBk();
+  setTimeout(function(){
+    var c=$("#kas1");doRoll(c.querySelectorAll(".roll")[0],13);setPill(c,"final","Final");c.querySelector(".pf-t").classList.add("win");ring(c);
+    var sl=$("#kasa");sl.innerHTML="<span class=nm style=\"opacity:"+(motion==="reduced"?1:0)+";transition:"+(motion==="reduced"?"none":"opacity .2s")+"\">Halton Hawks U11 Jr</span>";
+    var nm=sl.firstChild;requestAnimationFrame(function(){requestAnimationFrame(function(){nm.style.opacity=1})});
+    sl.classList.remove("wash","steady");void sl.offsetWidth;sl.classList.add(motion==="reduced"?"steady":"wash");setTimeout(function(){sl.classList.remove("wash","steady")},motion==="reduced"?3000:1700);
+    var b=$("#kbs1");doRoll(b.querySelectorAll(".roll")[0],13);setPill(b,"final","Final",false);b.querySelector(".pf-t").classList.add("win");
+    $("#kbsa").innerHTML="<span class=nm>Halton Hawks U11 Jr</span>";
+  },300);
+});
+$("#bkReset").addEventListener("click",mountBk);
+
+/* ---------- quiet moments ---------- */
+function mini(prefix,rows){return "<div class=pf style=\"background:#f5f3ee\"><div class=pf-body>"+rows.join("")+"</div></div>"}
+function r3(prefix){return [
+ card({id:prefix+"1",ctx:"U11 · Pool A",s:"live",pt:"Live now",a:["Lions U11",4],b:["Bears U11",1]}),
+ card({id:prefix+"2",ctx:"U13 · Pool B",s:"live",pt:"Live now",a:["Eagles U13",2],b:["Hawks U13",2]}),
+ card({id:prefix+"3",ctx:"U11 · Pool B",s:"sched",pt:"3:15 p.m.",a:["Milton Bats",null],b:["Georgetown",null]})]}
+function mQN(){$("#qNone").innerHTML=mini("qn",r3("qn"));$("#qNoneNote").textContent=""}
+mQN();
+var qnT=null;
+$("#qNonePlay").addEventListener("click",function(){
+  clearInterval(qnT);var n=0;$("#qNoneNote").textContent="check 1 · nothing new · nothing moves";
+  qnT=setInterval(function(){n++;$("#qNoneNote").textContent="check "+(n+1)+" · nothing new · nothing moves";if(n>=2)clearInterval(qnT)},900);
+});
+function mQB(){$("#qBack").innerHTML=mini("qb",r3("qb"))}
+mQB();
+$("#qBackPlay").addEventListener("click",function(){
+  mQB();setTimeout(function(){
+    var a=$("#qb1"),b=$("#qb2");
+    doRoll(a.querySelectorAll(".roll")[0],6);ring(a);doRoll(b.querySelectorAll(".roll")[1],4);ring(b);
+    var c=$("#qb3");setPill(c,"live","Live now");ring(c);
+  },400);
+});
+$("#qBackReset").addEventListener("click",mQB);
+function mQF(){$("#qFix").innerHTML=mini("qf",[card({id:"qf1",ctx:"U11 · Pool A",s:"final",pt:"Final",a:["Lions U11",5],b:["Bears U11",3],win:1})])}
+mQF();
+$("#qFixPlay").addEventListener("click",function(){
+  mQF();setTimeout(function(){
+    var c=$("#qf1");var r=c.querySelectorAll(".roll")[0].querySelector(".rv");r.textContent=4;ring(c);
+  },300);
+});
+$("#qFixReset").addEventListener("click",mQF);
+function mQ2(){$("#qBack2").innerHTML=mini("q2",[card({id:"q21",ctx:"U11 · Pool A",s:"final",pt:"Final",a:["Lions U11",3],b:["Bears U11",2],win:1})])}
+mQ2();
+$("#qB2Play").addEventListener("click",function(){
+  mQ2();setTimeout(function(){
+    var c=$("#q21");c.querySelectorAll(".pf-t").forEach(function(t){t.classList.remove("win");t.querySelector(".sc").innerHTML=""});
+    setPill(c,"sched","9:00 a.m.");ring(c);
+  },300);
+});
+$("#qB2Reset").addEventListener("click",mQ2);
+function mQL(){$("#qLost").innerHTML=mini("ql",[card({id:"ql1",ctx:"U11 · Pool A",s:"live",pt:"Live now",a:["Lions U11",4],b:["Bears U11",1]})]);$("#qLostNote").textContent=""}
+mQL();
+var qlT=null;
+$("#qLostPlay").addEventListener("click",function(){
+  clearInterval(qlT);var s=0;qlT=setInterval(function(){s+=60;$("#qLostNote").textContent="no answer for "+(s/60)+" min · the page still shows the last score · nothing moved, nothing was said";if(s>=240)clearInterval(qlT)},700);
+});
+
+/* ---------- latency chart ---------- */
+(function(){
+  var W=360,H=214,L=38,B=34,T=12,R=12,pw=W-L-R,ph=H-T-B,vmax=32;
+  var X=function(f){return L+pw*f},Y=function(v){return T+ph*(1-v/vmax)};
+  var s="";
+  [0,10,20,30].forEach(function(v){s+="<line x1="+L+" x2="+(W-R)+" y1="+Y(v)+" y2="+Y(v)+" stroke=\"currentColor\" opacity=.15 /><text x="+(L-6)+" y="+(Y(v)+4)+" text-anchor=end>"+v+" s</text>"});
+  s+="<text x="+L+" y="+(H-18)+">just after a check</text><text x="+(W-R)+" y="+(H-18)+" text-anchor=end>just before the next</text><text x="+(L+pw/2)+" y="+(H-4)+" text-anchor=middle>where in the cycle the save landed</text>";
+  s+="<line x1="+X(0)+" y1="+Y(30.6)+" x2="+X(1)+" y2="+Y(0.5)+" stroke=#7b8696 stroke-width=2 />";
+  /* a 15 s check is a sawtooth: two ramps across the same 30.6 s cycle */
+  s+="<line x1="+X(0)+" y1="+Y(15.6)+" x2="+X(0.5)+" y2="+Y(0.5)+" stroke=#c2410c stroke-width=2 stroke-dasharray=5,4 />";
+  s+="<line x1="+X(0.5)+" y1="+Y(15.6)+" x2="+X(1)+" y2="+Y(0.5)+" stroke=#c2410c stroke-width=2 stroke-dasharray=5,4 />";
+  var pts=[[14.5,16.6],[21.3,9.3],[13.8,17.2],[19.4,11.0],[24.4,6.0],[5.5,25.0],[25.7,4.9],[26.0,4.3]];
+  pts.forEach(function(p){s+="<circle cx="+X(p[0]/30.6)+" cy="+Y(p[1])+" r=4.5 fill=#14171c stroke=#fff stroke-width=1.5 />"});
+  $("#lat").innerHTML=s;
+})();
+
+/* ---------- asks ---------- */
+var ASKS=[
+ ["S1","The speed answer","Faster checking while a game is live. No new supplier, no new way to read anything.",
+  ["A · Faster checking while live (recommended)","B · Faster checking now, and the “check now” nudge as a later pass if real crowds need it","C · A hosted push service (not recommended: a new supplier that sees every visitor)"]],
+ ["S2","How often","Average wait falls from 15 s to 7.5 s; the cost doubles per open tab (and drops back if the check gets cheaper).",
+  ["A · 15 s while a game is live; 60 s on an event day between games; everyone the same","B · 10 s live, 30 s otherwise","C · Keep 30 s (motion only)"]],
+ ["S3","What the build does first","Merging the three checks only saves the installed app’s tabs. Making each check cheaper helps everyone.",
+  ["A · Make each check cheaper first, then one shared check, then the faster interval","B · Merge the three checks first (the plan’s order)","C · Just change the interval"]],
+ ["S4","Same speed for a free tournament","Pricing review: live scores are the free plan’s shop window; a gate adds a plan lookup to the cheapest path.",
+  ["A · Yes, the same for every plan (no gate)","B · Faster on a paid plan only"]],
+ ["S5","Which motion ships first","The quiet set: Final pill settles, club-home row rings, standings wash and arrow, bracket slot wash, a steady ring for reduced motion.",
+  ["A · The quiet set, no slides","B · The quiet set plus a row slide on the computer's standings","C · Scores only (what ships today)"]],
+ ["S6","A standings row on a phone","The table is wider than the screen with a pinned team name.",
+  ["A · Stays put with a wash and an arrow (recommended)","B · A calm slide when it is safe, else the wash","C · Always slide"]],
+ ["S7","A long final, or a house league score entered late","Today the check stops 30 minutes after the last scheduled end. House league scores arrive after the game.",
+  ["A · Widen in the same build: stay on until every game today has its result, capped at 2 hours","B · Later, as its own change"]],
+ ["S8","A corrected score (a lower number)","Rolling down would look like a goal in reverse.",
+  ["A · Swap at once and ring the card, no new word","B · Roll like any change","C · Swap and add a small word, “Corrected” (a new word, so it goes through the wording review)"]],
+ ["S9","A lost connection","You ruled in Stage 1 that a failed check says nothing.",
+  ["A · Stay silent, as ruled","B · After 3 minutes without an answer, a quiet “Last checked 10:15 a.m.” line (reopens your Stage 1 ruling)"]],
+ ["S10","The surfaces with no refresh today","Champions page, Tournament Overview, the desktop My Team card.",
+  ["A · Add all three to the check in pass 1","B · The champions page only (the one already ruled)","C · Leave them"]],
+ ["S11","The save that reads every game on the platform","Not a speed item. The database returns at most 1,000 rows and sorts oldest first, so once the platform passes 1,000 games the newest ones fall off and a bracket winner silently stops advancing. Production has 53 today; dev has 757.",
+  ["A · Fix it on its own, first, as a small separate change","B · Fold it into pass 1","C · Leave it"]]
+];
+var al=$("#asklist");
+ASKS.forEach(function(a){
+  var d=document.createElement("div");d.className="ask";d.id="ask-"+a[0];
+  var h="<h3><span class=mk style=\"cursor:default\">"+a[0].slice(1)+"</span>"+a[1]+"</h3><p class=why>"+a[2]+"</p>";
+  a[3].forEach(function(o,i){var L=String.fromCharCode(65+i);h+="<label><input type=radio name="+a[0]+" value="+L+(i===0?" checked":"")+"><span>"+o+"</span></label>"});
+  d.innerHTML=h;al.appendChild(d);
+});
+function line(){
+  var out=ASKS.map(function(a){var c=$("input[name="+a[0]+"]:checked");return a[0]+" "+(c?c.value:"?")});
+  $("#pasteline").textContent="Stage 6 · "+out.join(" · ");
+}
+al.addEventListener("change",line);line();
+$("#copyline").addEventListener("click",function(){
+  var t=$("#pasteline").textContent;
+  var done=function(){$("#copynote").textContent="Copied."};
+  var fail=function(){var r=document.createRange();r.selectNodeContents($("#pasteline"));var s=getSelection();s.removeAllRanges();s.addRange(r);$("#copynote").textContent="Select and copy the line above."};
+  try{navigator.clipboard.writeText(t).then(done,fail)}catch(e){fail()}
+});
+
+/* "Show only what differs": everything that is the same in both frames (header, tabs, filters, footer) is tagged so the View toggle can dim it */
+var SAME=".pf-head,.pf-tabs,.pf-strip,.pf-sel,.pf-seg,.pf-day,.pf-pooltitle,.pf-sub,.pf-foot,.tf thead";
+var tagTimer=null;
+function tagSame(){$$(SAME).forEach(function(e){e.setAttribute("data-same","")})}
+tagSame();
+new MutationObserver(function(){clearTimeout(tagTimer);tagTimer=setTimeout(tagSame,30)}).observe(document.body,{childList:true,subtree:true});
+
+go(location.hash.slice(1)||"found");
+})();
+</script>
