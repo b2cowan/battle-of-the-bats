@@ -91,7 +91,7 @@ describe('over by part, over by all (ask 10, words §2.2)', () => {
 
 describe('a replayed landing raises the item once', () => {
   it('raised after every landing of a team payment, a replay included, read from the row', () => {
-    const land = functionBody(LANDING, 'landCheckoutSession');
+    const land = functionBody(LANDING, 'landCheckoutSessionInner');
     assert.match(land, /if \(op\.flow === 'league_signup'\) await raiseLeagueUnrecorded\(op\);\s*else await raiseOverpaid\(op\.id\);/);
     assert.match(land, /await raiseOverpaid\(op\.id\);\s*if \(!\(landed as/);
     // Never throws: it runs before steps a replay owes (the receipt, a clearing answer, dashboard refunds).

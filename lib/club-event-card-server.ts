@@ -18,13 +18,14 @@ import { randomUUID } from 'crypto';
 import { cache } from 'react';
 import type Stripe from 'stripe';
 import { supabaseAdmin } from './supabase-admin';
+import { captureError } from './observability/capture';
 import { hasPlanFeature } from './plan-features';
 import { effectiveOrgFactsForId } from './entitlement-grants';
 import type { OrgPlan } from './types';
 import { onlinePaymentsOn } from './online-payments-switch';
 import { factsFromRow, takesBankDebit, takesPayments, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from './online-payment-account';
 import { canOpen, toDollars, type OnlineFeePayer } from './online-payment-fee';
-import { createCheckout, expireCheckout, listRefunds, refundToCard, retrieveChargeWithFee } from './stripe-connect';
+import { createCheckout, expireCheckout, listRefunds, readApplicationFeeReturn, refundToCard, retrieveChargeWithFee } from './stripe-connect';
 import { stripeFeeCents } from './online-payment-stripe-fees';
 import { eventCharge, eventTermsAgreed, lateBecauseCancelled, stripeLine, type PayRail } from './club-event-card';
 import { eventSignupPath, eventSignupToken } from './club-event-signup-link';
@@ -489,6 +490,30 @@ export async function refundLatePayment(refundId: string, payerEmail: string | n
   await tellOwnersOnce(r.id, true);
 }
 
+/**
+ * What Stripe says came back of OUR application fee on a succeeded late refund. Looks twice (the fee's return may not show for a
+ * few seconds after the refund). Never throws and never invents a figure: no figure means no credit record, a note on the refund,
+ * and a line on the owner's fee-record page (/accounting F3).
+ */
+async function readFeeReturn(op: { stripe_account_id: unknown; stripe_charge_id: unknown; application_fee_amount: unknown }):
+  Promise<{ cents: number | null; refundId: string | null; note: string | null }> {
+  // A payment that took no application fee has nothing to return (the record never wrote one): 0 is the true answer, and no credit is made.
+  if (!(Number(op.application_fee_amount ?? 0) > 0)) return { cents: 0, refundId: null, note: null };
+  if (!op.stripe_charge_id) return { cents: null, refundId: null, note: 'The charge was not recorded, so Stripe was not asked about our fee' };
+  const read = () => readApplicationFeeReturn(op.stripe_account_id as string, op.stripe_charge_id as string);
+  try {
+    let back = await read();
+    if (back && back.returnedCents <= 0) { await new Promise(r => setTimeout(r, 4000)); back = (await read()) ?? back; }
+    if (!back) return { cents: null, refundId: null, note: 'The charge carries no application fee' };
+    if (back.returnedCents <= 0) return { cents: null, refundId: null, note: 'Stripe shows none of our fee returned on this refund' };
+    const stored = Math.round(Number(op.application_fee_amount ?? 0) * 100);
+    return { cents: back.returnedCents, refundId: back.refundId, note: back.returnedCents !== stored ? `Stripe returned ${back.returnedCents} of ${stored} cents` : null };
+  } catch (error) {
+    void captureError(error, { route: 'club-event-card' });
+    return { cents: null, refundId: null, note: 'Stripe could not be read about our fee' };
+  }
+}
+
 /** Stripe's answer on a late refund (its create, or a later refund event). Stripe's kept fee is the club's cost on success. */
 async function settleFromStripe(refundId: string, refund: Stripe.Refund,
   op: { stripe_account_id: unknown; stripe_charge_id: unknown; fee_amount: unknown; application_fee_amount: unknown }): Promise<void> {
@@ -500,10 +525,18 @@ async function settleFromStripe(refundId: string, refund: Stripe.Refund,
     kept = stripeFeeCents(charge?.balance_transaction as Stripe.BalanceTransaction | null)
       ?? Math.round((Number(op.fee_amount ?? 0) - Number(op.application_fee_amount ?? 0)) * 100);
   }
+  // Our fee's return is read from Stripe BEFORE the refund is marked done (/review: after the mark nothing ever looks at a succeeded
+  // row again, so a process that stopped in this window lost the credit for good; before it, the row is still pending and the sweep
+  // retries). Only what STRIPE says came back is recorded, never the stored figure (/accounting M7).
+  const feeReturn = status === 'succeeded' ? await readFeeReturn(op) : null;
   await settle(refundId, refund.id, status, status === 'failed' ? 'Stripe could not complete the refund' : null, kept);
-  // Only the late-payment refund returns our fee (ruling 13), and only a refund Stripe made returned it.
-  if (status === 'succeeded') {
-    await supabaseAdmin.from('club_event_refunds').update({ fee_returned_cents: Math.round(Number(op.application_fee_amount ?? 0) * 100) })
+  // Only the late-payment refund returns our fee (ruling 13), and only a refund Stripe made returned it. The credit record (mig 604)
+  // is written by the database when fee_returned_cents is first set, with Stripe's fee-refund id copied from the same update.
+  if (feeReturn) {
+    await supabaseAdmin.from('club_event_refunds')
+      .update(feeReturn.cents != null
+        ? { fee_returned_cents: feeReturn.cents, ...(feeReturn.refundId ? { stripe_fee_refund_id: feeReturn.refundId } : {}), fee_return_error: feeReturn.note }
+        : { fee_return_error: feeReturn.note })
       .eq('id', refundId).is('fee_returned_cents', null);
   }
   if (status === 'failed') {

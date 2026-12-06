@@ -63,6 +63,9 @@ export default async function OnlinePaymentsHealthPage() {
           )}
         </div>
       </section>
+      <section className={kit.section}>
+        <p className={kit.caption}><Link href="/platform-admin/online-payments/fees">{H.feeRecord}</Link></p>
+      </section>
     </>
   );
 }

@@ -37,6 +37,7 @@
 - Once a year (after December 31) export the year's Stripe invoices, charges, refunds, disputes and payouts, plus the
   owner's Bookkeeping, to storage **in Canada** (the owner's own machine/drive in Ontario is enough), and keep each
   year's export for six full years after that year ends.
+- **Added 2026-12-05 (our per-fee record, mig 604):** the yearly export also takes `online_payment_fee_records` and `online_payment_fee_credit_records` (the owner's page, Online payments › Our fee record, downloads the year; plain ids and copies, no personal information). Six years from the end of the calendar year of the charge; a credit's six years run from its own day. A live row cannot be deleted by the app.
 - Do not prune the app's billing event log or change log on a schedule shorter than six years without asking this agent.
 - Ask the accountant one question: is a yearly in-Canada export enough, or should FieldLogicHQ ask CRA for written
   permission to keep records outside Canada (Stripe; the Bookkeeping store chosen 2026-10-23 is AWS us-east-2)?

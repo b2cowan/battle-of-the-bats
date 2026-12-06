@@ -204,6 +204,21 @@ export async function retrieveChargeWithFee(accountId: string, chargeId: string)
   return getStripe().charges.retrieve(chargeId, { expand: ['balance_transaction'] }, on(accountId));
 }
 
+/**
+ * FieldLogicHQ's application fee on a club's charge and what has come back of it (our fee record, ruling 12/13): the charge is the
+ * club's (read as the connected account), the application fee object is ours (read on the platform). Null when the charge carries
+ * no application fee. Read only; never throws a Stripe "not found" as anything but null.
+ */
+export async function readApplicationFeeReturn(accountId: string, chargeId: string):
+  Promise<{ feeId: string; feeCents: number; returnedCents: number; refundId: string | null } | null> {
+  const charge = await getStripe().charges.retrieve(chargeId, {}, on(accountId));
+  const feeId = typeof charge.application_fee === 'string' ? charge.application_fee : (charge.application_fee?.id ?? null);
+  if (!feeId) return null;
+  const fee = await getStripe().applicationFees.retrieve(feeId);
+  const refunds = fee.amount_refunded > 0 ? await getStripe().applicationFees.listRefunds(feeId, { limit: 10 }) : { data: [] };
+  return { feeId, feeCents: fee.amount, returnedCents: fee.amount_refunded, refundId: refunds.data[0]?.id ?? null };
+}
+
 /** The club's stand-alone Stripe fee lines made since `gte` (Stage 3, ruling (d)): `stripe_fee` balance transactions,
  *  which Stripe bills later with no source. Read only. */
 export async function listStripeFeeLines(accountId: string, gte: number): Promise<Stripe.BalanceTransaction[]> {

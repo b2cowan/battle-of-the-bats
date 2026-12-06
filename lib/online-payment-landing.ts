@@ -1,6 +1,7 @@
 import 'server-only';
 import type Stripe from 'stripe';
 import { supabaseAdmin } from './supabase-admin';
+import { checkFeeRecordAfterLanding } from './our-fee-record-server';
 import { hasRecentNotification } from './db';
 import { notify } from './notify';
 import { clearSettled } from './needs-attention';
@@ -986,7 +987,20 @@ export async function settleDecisionAfterSave(onlinePaymentId: string): Promise<
  * PAID and numbered, with the reason, and raises "isn't in the team's record" for whoever may refund. Stripe has the
  * money either way; nothing is lost.
  */
-export async function landCheckoutSession(stripeAccountId: string, sessionId: string): Promise<'landed' | 'already' | 'not_paid' | 'unknown' | 'not_recorded' | 'clearing' | 'returned'> {
+type LandOutcome = 'landed' | 'already' | 'not_paid' | 'unknown' | 'not_recorded' | 'clearing' | 'returned';
+
+/**
+ * Lands a Checkout the payer finished. Our fee record is written by the DATABASE in the same transaction as the paid stamp (mig 604);
+ * this wrapper only CONFIRMS it afterwards (a missing or needs-review record is reported to the owner, never refused: the money is
+ * already taken, Q3) and never changes what the landing answers.
+ */
+export async function landCheckoutSession(stripeAccountId: string, sessionId: string): Promise<LandOutcome> {
+  const outcome = await landCheckoutSessionInner(stripeAccountId, sessionId);
+  if (outcome === 'landed' || outcome === 'not_recorded') await checkFeeRecordAfterLanding(stripeAccountId, sessionId);
+  return outcome;
+}
+
+async function landCheckoutSessionInner(stripeAccountId: string, sessionId: string): Promise<LandOutcome> {
   const { data } = await supabaseAdmin
     .from('online_payments')
     .select('id, org_id, flow, team_id, tournament_id, season_id, status, landed_at, stripe_account_id, stripe_checkout_session_id, description, total_amount, rail')

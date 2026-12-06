@@ -1526,5 +1526,6 @@ export const PA_WORDS = {
     terms: 'Not on the current payments terms',
     empty: 'Nothing needs a look.',
     readFailed: 'The list could not be read. Try again.',
+    feeRecord: 'Our fee record: the fee we keep on each payment, with its tax',
   },
 } as const;
