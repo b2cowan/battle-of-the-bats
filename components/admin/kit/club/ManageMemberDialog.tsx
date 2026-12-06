@@ -331,6 +331,8 @@ export default function ManageMemberDialog({
         { role: member.role, capabilities: member.capabilities },
         { role: canChangeRole ? role : member.role, capabilities: nextCaps !== undefined ? nextCaps : member.capabilities },
         org,
+        // The same limited-before/after the server reads, so a level lead's Communications switch counts (walk §628 A1).
+        { limited: { before: wasLimited && !GROUP_UNSCOPED_ROLES.includes(member.role), after: draftLimited } },
       ).length > 0;
       await onChanged(`${possessive(name)} changes are saved.${emailed ? ` We’ve emailed ${first === 'They' ? 'them' : first} what changed.` : ''}`, true);
     } catch {

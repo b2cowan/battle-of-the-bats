@@ -123,6 +123,37 @@ describe('whatTheyCanOpen — the screen can never disagree with the gate', () =
 describe('describeAccessChange — the J10-020 email says exactly what changed', () => {
   const club = orgs('club')[0];
 
+  it('a level lead\'s Communications switch is named when it turns on or off (walk 628 A1, /review 2026-12-06)', () => {
+    const off = { role: 'staff' as OrgRole, capabilities: null };
+    const on = { role: 'staff' as OrgRole, capabilities: { module_communications: true } };
+    const limited = { before: true, after: true };
+    assert.deepEqual(describeAccessChange(off, on, club, { limited }), ['You can now open Communications.']);
+    assert.deepEqual(describeAccessChange(on, off, club, { limited }), ['You can no longer open Communications.']);
+    // Blind to the limit (no opts): the row does not exist for Staff, so nothing is said — the gap this closes.
+    assert.deepEqual(describeAccessChange(off, on, club), []);
+    // Not limited on either side: Staff has no Communications row to switch.
+    assert.deepEqual(describeAccessChange(off, on, club, { limited: { before: false, after: false } }), []);
+  });
+
+  it('limiting or freeing a Staff member who holds the switch says so, and an unrelated limited change says nothing', () => {
+    const on = { role: 'staff' as OrgRole, capabilities: { module_communications: true } };
+    assert.ok(describeAccessChange(on, on, club, { limited: { before: false, after: true } }).some(l => /Communications/.test(l)));
+    assert.deepEqual(describeAccessChange(on, on, club, { limited: { before: true, after: true } }), []);
+  });
+
+  it('a level lead with the switch on who becomes a league admin keeps Communications, so it is not announced as new', () => {
+    const lead = { role: 'staff' as OrgRole, capabilities: { module_communications: true } };
+    const lines = describeAccessChange(lead, { role: 'league_admin', capabilities: null }, club, { limited: { before: true, after: false } });
+    assert.ok(!lines.some(l => /now open[^.]*Communications/.test(l)), lines.join(' | '));
+    assert.ok(!lines.some(l => /no longer open[^.]*Communications/.test(l)), lines.join(' | '));
+  });
+
+  it('a level lead with the switch on who becomes a coach loses Communications, and is told', () => {
+    const lead = { role: 'staff' as OrgRole, capabilities: { module_communications: true } };
+    const lines = describeAccessChange(lead, { role: 'coach', capabilities: null }, club, { limited: { before: true, after: false } });
+    assert.ok(lines.some(l => /no longer open[^.]*Communications/.test(l)), lines.join(' | '));
+  });
+
   it('a role change names the new and old roles, and the programs gained or lost', () => {
     const lines = describeAccessChange({ role: 'staff', capabilities: null }, { role: 'treasurer', capabilities: null }, club);
     assert.equal(lines[0], 'Your role is now Treasurer (it was Staff).');

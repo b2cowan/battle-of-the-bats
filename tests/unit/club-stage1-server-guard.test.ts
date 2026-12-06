@@ -85,7 +85,9 @@ describe('Members — the board endpoints (A02, A13, S1-03, J10-006, J10-022)', 
   });
 
   it('a member whose access changed is emailed what changed (J10-020)', () => {
-    assert.match(patch, /describeAccessChange\(before, after, org, \{ photosOn: clubPhotosOn\(\) \}\)/);
+    assert.match(patch, /describeAccessChange\(before, after, org, \{\s*photosOn: clubPhotosOn\(\), limited: \{ before: limitedBeforeSave, after: limitedAfterSave \},?\s*\}\)/);
+    // The before-state is read ahead of every write, so a level lead's Communications switch is named (walk §628 A1).
+    assert.ok(patch.indexOf('const limitedBeforeSave') > 0 && patch.indexOf('const limitedBeforeSave') < patch.indexOf('const clearsLimit'));
     assert.match(patch, /memberAccessChangedHtml\(/);
   });
 

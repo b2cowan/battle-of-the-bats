@@ -218,17 +218,24 @@ export function describeAccessChange(
   /**
    * `photosOn` is the server's photo switch (`clubPhotosOn()`, an env var the browser never sees). Only the member route passes
    * it; the Members window reads this for whether an email goes at all, which the switch never changes.
+   * `limited`: whether the member is limited to some levels BEFORE and AFTER the change (Team Structure walk §628 A1 /
+   * `/review` 2026-12-06). Staff so limited is a level lead, who has a Communications row only while limited, so a diff that is
+   * blind to it said nothing when the owner turned their switch on or off. Omitted = not limited on either side.
    */
-  opts: { photosOn?: boolean } = {},
+  opts: { photosOn?: boolean; limited?: { before: boolean; after: boolean } } = {},
 ): string[] {
   const lines: string[] = [];
   if (before.role !== after.role) {
     lines.push(`Your role is now ${roleLabel(after.role)} (it was ${roleLabel(before.role)}).`);
   }
-  const was = new Map(whatTheyCanOpen(before, org).map(r => [r.module, r.canOpen]));
-  const now = whatTheyCanOpen(after, org);
+  const wasRows = whatTheyCanOpen(before, org, { limited: opts.limited?.before });
+  const was = new Map(wasRows.map(r => [r.module, r.canOpen]));
+  const now = whatTheyCanOpen(after, org, { limited: opts.limited?.after });
+  const nowOpen = new Map(now.map(r => [r.module, r.canOpen]));
   const gained = now.filter(r => r.canOpen && !was.get(r.module)).map(r => r.label);
-  const lost = now.filter(r => !r.canOpen && was.get(r.module)).map(r => r.label);
+  // A row can leave the list altogether (Communications has no row for a coach), so "lost" is read from the BEFORE list:
+  // open before and not open now, whether the row is Off or gone.
+  const lost = wasRows.filter(r => r.canOpen && !nowOpen.get(r.module)).map(r => r.label);
   // Public site off, News and Photos still held: the person still opens Photos, under Public site (lib/club-photos-access.ts),
   // so "no longer open Public site" would be untrue. Words only; who opens what is unchanged.
   const publicSiteLost = lost.includes(PUBLIC_SITE_LABEL);

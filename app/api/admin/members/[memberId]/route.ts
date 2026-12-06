@@ -554,6 +554,11 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   // A role change into OR out of one a limit never narrows takes the limit and the Run choice with it (Stage 2a): stale rows
   // used to survive a promotion to admin and come back into force on a later demotion. (A limit for the new role is set in
   // the same save, or after it.)
+  // For the access-change email (walk §628 A1): was the person limited BEFORE this save writes anything. A role a limit never
+  // narrows is never limited, whatever stale rows say. Only read when an email can go.
+  const limitedBeforeSave = (roleChanging || hasCapabilitiesUpdate)
+    && !GROUP_UNSCOPED_ROLES.includes(target.role as OrgRole)
+    && await limitedToSomeGroups(memberId);
   const clearsLimit = roleChanging && !hasRepGroupIdsUpdate
     && (GROUP_UNSCOPED_ROLES.includes(resultingRole) || GROUP_UNSCOPED_ROLES.includes(target.role as OrgRole))
     && await limitedToSomeGroups(memberId);
@@ -762,7 +767,13 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       capabilities: 'capabilities' in update ? ((update.capabilities as Record<string, boolean> | null) ?? null) : before.capabilities,
     };
     // `photosOn`: the email says Photos stays under Public site only while the club's photos are on (the server's switch).
-    const changes = describeAccessChange(before, after, org, { photosOn: clubPhotosOn() });
+    // Limited before and after, so a level lead's Communications switch is named (walk §628 A1). A failed read after the save
+    // keeps the "before" answer: the email is best-effort and must never turn a saved change into an error.
+    const limitedAfterSave = !GROUP_UNSCOPED_ROLES.includes(after.role)
+      && await limitedToSomeGroups(memberId).catch(() => limitedBeforeSave);
+    const changes = describeAccessChange(before, after, org, {
+      photosOn: clubPhotosOn(), limited: { before: limitedBeforeSave, after: limitedAfterSave },
+    });
     if (changes.length > 0) {
       void (async () => {
         try {
