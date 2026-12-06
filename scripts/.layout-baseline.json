@@ -4957,6 +4957,30 @@
     "admin-events-add|768|tap-floor|input·<input>": {
       "reason": "Accepted for the 2026-12-01 release (owner 2026-12-01: \"accept both\"). The Add an event window's tick boxes: each sits in a .tick label that is the 44px tap target at phone and tablet widths (components/admin/kit/club/events/Events.module.css), the same case as the shared filter pill's option checkbox.",
       "detail": "16px tall (floor 44)"
+    },
+    "club-event-sign-up|320|tap-floor|input·<input>": {
+      "reason": "The public event sign-up form’s radio and tick buttons: each sits in a choice row at least 44px tall and the whole row is its tap target (the 22px control is the mark inside it). Not measured before 2026-12-05 because the sweep’s event picker chose a priced event. Accepted on the owner’s word, 2026-12-05 (release sweep).",
+      "detail": "22px tall (floor 44)"
+    },
+    "club-event-sign-up|361|tap-floor|input·<input>": {
+      "reason": "The public event sign-up form’s radio and tick buttons: each sits in a choice row at least 44px tall and the whole row is its tap target (the 22px control is the mark inside it). Not measured before 2026-12-05 because the sweep’s event picker chose a priced event. Accepted on the owner’s word, 2026-12-05 (release sweep).",
+      "detail": "22px tall (floor 44)"
+    },
+    "club-event-sign-up|768|tap-floor|input·<input>": {
+      "reason": "The public event sign-up form’s radio and tick buttons: each sits in a choice row at least 44px tall and the whole row is its tap target (the 22px control is the mark inside it). Not measured before 2026-12-05 because the sweep’s event picker chose a priced event. Accepted on the owner’s word, 2026-12-05 (release sweep).",
+      "detail": "22px tall (floor 44)"
+    },
+    "admin-rep-teams|361|tap-floor|input·<input>": {
+      "reason": "The Check your age groups window’s start choice (it opens by itself once for an owner or admin): a radio inside a bordered row that is at least 44px tall, and the whole row is its tap target. Accepted on the owner’s word, 2026-12-05 (release sweep).",
+      "detail": "13px tall (floor 44)"
+    },
+    "admin-rep-teams|768|tap-floor|input·<input>": {
+      "reason": "The Check your age groups window’s start choice (it opens by itself once for an owner or admin): a radio inside a bordered row that is at least 44px tall, and the whole row is its tap target. Accepted on the owner’s word, 2026-12-05 (release sweep).",
+      "detail": "13px tall (floor 44)"
+    },
+    "admin-help-drawer|768|tap-floor|a·Changing a playoff result after the next": {
+      "reason": "A link inside a help sentence that wraps onto two lines (39px). The drawer already holds other in-sentence help links accepted the same way (for example “Confirm all scores are final”); restyling every in-text help link is a separate piece of work. Accepted on the owner’s word, 2026-12-05 (release sweep).",
+      "detail": "39px tall (floor 44)"
     }
   }
 }
