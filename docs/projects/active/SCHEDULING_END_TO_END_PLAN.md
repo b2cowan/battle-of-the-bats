@@ -722,9 +722,16 @@ Each item is its own drawing and asks before any build.
   a rep team with no reachable coach has no row, so its families are not told; the window and the help say so plainly. No
   migration; no new Privacy, Data Terms or Terms version (`/legal`, built-words re-review: no MUST outstanding). Close: `/marketing`,
   `/docs`, `/simplify`, `/review` (one defect fixed: a run with a skipped week now names its days), `/design`, layout check clean.
-  Walk §627 (`SCHEDULING_STAGE8_REP_FAMILIES_WALK.html`), six owner calls on its last card. **Still owed:** the walk, the follow-ups the
-  calls name (the club's look in the family sample; the amber box cut short past three teams), a rendered look at the Send window with
-  a closed team and five or more teams ticked (dev has no such pending change), then the three other items.
+  Walk §627 (`SCHEDULING_STAGE8_REP_FAMILIES_WALK.html`) **passed 28 of 28 on 2026-12-05; all six calls ruled as recommended**
+  (calls 3 to 5 keep as built; call 6 recorded). **Both follow-ups the calls ruled yes built on dev 2026-12-06, no migration:** the
+  family-email sample now wears the club's band, the real email's footer with its Unsubscribe line, the reply line and the platform
+  line (read from the same face the real send reads, once per preview, only when some family is emailed); the amber box names the
+  first three teams, then "and N more teams". Committed `3443e9d8c` (the two follow-ups; `/simplify` and `/review` run, no defect
+  found) and `c7320a8e1` (the cleanup: one shared family-email sample, `FamilyEnvelopeSample` in `SendParts.tsx`, now drawn by Email
+  families, Message a family and Send the changes alike). **The owner skipped the on-screen look at both on 2026-12-06**: they are
+  proved by the unit tests and the review, not seen. Stage 8 item 1 is closed. **Still owed:** the three other items. **A game length
+  per division** has its gate prompt written: [SCHEDULING_STAGE8_GAME_LENGTH_GATE_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_GATE_PROMPT.md)
+  (`/dba` first; the code gives a game the whole slot, so the first ask is whether a length cuts a slot or only shortens a game).
 - From the walk, not yet asked: practices in a weather closure (F16; plan it with "Cancel a day across programs" in the
   ideas backlog), a check for a coach with two teams (F17), swapping two games (G15), adjusting one team's handed-out
   practice (G16), the house league coach copied at publish (F23).
