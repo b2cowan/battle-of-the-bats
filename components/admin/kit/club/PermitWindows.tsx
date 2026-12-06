@@ -84,6 +84,11 @@ export function facilitiesOf(venues: readonly LibraryVenue[]): VenueFacilities {
 
 // ── The multi-pick field: a block's facilities, its days ────────────────────────────────────────────
 
+/** A list longer than this opens with a search row on top (the Days list, seven, never does). */
+const PICK_SEARCH_FROM = 7;
+const PICK_SEARCH_PLACEHOLDER = 'Type to find…';
+const PICK_SEARCH_NONE = 'Nothing matches that.';
+
 export function PickField({ id, label, required, options, selected, onChange, everyLabel, everyValue, labelAside, placeholder, disabled, inlineLabel, valueWords }: {
   id: string;
   label: string;
@@ -110,10 +115,16 @@ export function PickField({ id, label, required, options, selected, onChange, ev
   valueWords?: (selected: readonly string[]) => string;
 }) {
   const [open, setOpen] = useState(false);
+  /** What is typed in the list's search row; only a long list has one. */
+  const [find, setFind] = useState('');
   const wrap = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  useDismissable(open, wrap, () => setOpen(false));
-  useFieldMenu(open, wrap, menu, () => setOpen(false));
+  const close = () => { setOpen(false); setFind(''); };
+  useDismissable(open, wrap, close);
+  useFieldMenu(open, wrap, menu, close);
+  const searchable = options.length > PICK_SEARCH_FROM;
+  const words = find.trim().toLowerCase();
+  const shown = searchable && words ? options.filter(o => `${o.label} ${o.detail ?? ''}`.toLowerCase().includes(words)) : options;
   const chosen = options.filter(o => selected.includes(o.id));
   const value = chosen.length
     ? (valueWords ? valueWords(chosen.map(o => o.id)) : everyLabel ? facilityListWords(chosen.map(o => o.label)) : chosen.map(o => o.label).join(', '))
@@ -127,14 +138,30 @@ export function PickField({ id, label, required, options, selected, onChange, ev
         : labelSpan}
       <div className={own.pick} ref={wrap}>
         <button type="button" id={id} className={own.pickButton} aria-haspopup="listbox" aria-expanded={open}
-          aria-labelledby={`${id}-label${labelAside && !inlineLabel ? ` ${id}-aside` : ''} ${id}`} disabled={disabled} onClick={() => setOpen(o => !o)}>
+          aria-labelledby={`${id}-label${labelAside && !inlineLabel ? ` ${id}-aside` : ''} ${id}`} disabled={disabled} onClick={() => (open ? close() : setOpen(true))}>
           {inlineLabel && <span className={own.pickKey} aria-hidden>{label}</span>}
           <span className={`${own.pickValue}${value ? '' : ` ${own.pickPlaceholder}`}`}>{value || placeholder || 'Choose'}</span>
           <ChevronDown size={15} aria-hidden />
         </button>
         {open && (
           <div className={own.pickMenu} ref={menu} role="listbox" aria-multiselectable="true" aria-labelledby={`${id}-label`}>
-            {everyLabel && (
+            {searchable && (
+              // Ticking stays in the list: the box keeps the keyboard, Enter ticks the first match, ↓ walks into the rows.
+              <div className={own.pickSearch}>
+                <input type="text" className={own.pickSearchInput} value={find} placeholder={PICK_SEARCH_PLACEHOLDER} autoComplete="off" autoFocus
+                  aria-label={`${label}: ${PICK_SEARCH_PLACEHOLDER}`}
+                  onChange={e => setFind(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.nativeEvent.isComposing) return;
+                    if (e.key === 'Enter') { e.preventDefault(); if (shown[0]) toggle(shown[0].id); }
+                    else if (e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      menu.current?.querySelector<HTMLButtonElement>('[role="option"]')?.focus();
+                    }
+                  }} />
+              </div>
+            )}
+            {everyLabel && !words && (
               <>
                 <button type="button" role="option" aria-selected={selected.length === 0} className={own.pickOption} onClick={() => onChange([])}>
                   <span className={`${own.pickTick}${selected.length === 0 ? ` ${own.pickTickOn}` : ''}`}>{selected.length === 0 && <Check size={11} aria-hidden />}</span>
@@ -143,7 +170,8 @@ export function PickField({ id, label, required, options, selected, onChange, ev
                 <div className={own.pickSep} />
               </>
             )}
-            {options.map(o => {
+            {searchable && words && shown.length === 0 && <p className={own.pickNone} role="status">{PICK_SEARCH_NONE}</p>}
+            {shown.map(o => {
               const on = selected.includes(o.id);
               return (
                 <button key={o.id} type="button" role="option" aria-selected={on} className={`${own.pickOption}${o.detail ? ` ${own.pickOptionTwo}` : ''}`} onClick={() => toggle(o.id)}>
