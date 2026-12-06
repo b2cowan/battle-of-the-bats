@@ -693,6 +693,13 @@ export async function runEventSignupSweep(): Promise<number> {
   return Number(data ?? 0);
 }
 
+/** Mig 606 `club_event_unpaid_email_sweep`: how many unpaid payment pages' email addresses it emptied (90 days after the page opened). */
+export async function runUnpaidEmailSweep(): Promise<number> {
+  const { data, error } = await supabaseAdmin.rpc('club_event_unpaid_email_sweep');
+  if (error) throw error;
+  return Number(data ?? 0);
+}
+
 // ─── The club's side (Session 3B; drawing tab 7, rulings 5, 6 and 11) ─────────────────────────────────────────────────────
 // For anyone who opens Events (the routes ask `requireEvents`). Health answers never ride the list: they open only for
 // someone who also opens Registrations (the published Data Terms §12), read apart (`readSignupHealth`), and an export of

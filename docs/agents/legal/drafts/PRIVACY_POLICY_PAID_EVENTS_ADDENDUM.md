@@ -9,6 +9,9 @@
 | **Seller** | the owner, trading as FieldLogicHQ, Ontario (`docs/agents/accounting/ACCOUNTING_FACTS.md`) |
 
 **Change log**
+- 0.4 (2026-12-06, owner: "build the 90-day clean-up first"): the unpaid payment page's email address is "deleted 90 days after
+  the page was opened" (mig 606); the "stays" wording is gone. Still owed from the third read: rebase onto the 2026-12-06 base
+  and the 90-day sign-up sentence's paid exception (`BOARD_READY_STAGE5_P4_S5_POLICY_ROUND_REVIEW.md` § Third read).
 - 0.3 (2026-12-05, `/legal` on the voice review, `BOARD_READY_STAGE5_P4_S5_VOICE_REVIEW_HANDOFF.md`, every claim opened in
   the code): A1, A2 and the Stripe sentence in plainer words; the "only" in §5 restored for an event with no price (the
   old "none once it has passed" too) and the paid emails listed in their own paragraph, by press; the credit-note sentence
@@ -91,8 +94,8 @@ event with any spots held or paid for can't be deleted; the club cancels it inst
 
 - **Unpaid payment pages.** If you leave a club's payment page, or its time runs out, we delete the names and answers you
   typed, usually within the hour and always within about a day and a half, and we send nothing to someone who did not
-  finish. The email address the page was opened with stays in our record of that payment attempt, with the club's
-  payment records. Stripe's own record of the page is Stripe's.
+  finish. The email address the page was opened with is deleted 90 days after the page was opened. Stripe's own record of
+  the page is Stripe's.
 
 ## §11 (adds one sentence after "For information **a club** holds about you or your child, see §5 — contact the club first.")
 
@@ -109,9 +112,11 @@ the reference) stays with its accounts.
    2026-12-04 production's six-hourly clean-up job reported "retention failed" on every one of its 48 runs since
    2026-11-23 (counts only). Its audit row keeps only the first error, so a held-spot release failure would be hidden behind
    it. Fix the retention step (route to `/debug`), then count one run whose error is null, before freezing.
-2. **Owner call carried from Session 3 (card review item 12, SHOULD 5):** the email address an unpaid payment page was
-   opened with stays with the payment record. This draft says so. If a clean-up of that address is built before the
-   switch, the §9 bullet's third sentence becomes "…is deleted 90 days later."
+2. **Owner call from Session 3 (card review item 12, SHOULD 5): RULED 2026-12-06, build the clean-up first.** Built as
+   migration 606 (`club_event_unpaid_email_sweep`, its own step of the six-hourly job); the §9 bullet now says "deleted 90
+   days after the page was opened". **The sentence is true only once 606 is applied to production AND the route that calls it
+   is serving**; freeze it only after both, and after one run of the new route shows `unpaidEmails` and no
+   `unpaid-email-cleanup` in its errors.
 3. Re-read against the code at the switch commit (`/legal` third pass), since paid events keep changing on `dev`.
 4. Freeze with the Data Terms and Terms addenda as one dated version (the switch's promote day), registered in
    `lib/legal-documents.ts`; `oldestAccepted` stays 2026-11-22 (minor under §13); no notice email (owner 2026-12-04).
@@ -121,5 +126,5 @@ the reference) stays with its accounts.
 - §9 "stay … for as long as the organization exists": a payer's name and email kept indefinitely by the club; tax-record
   retention supports six years, the open-ended period rests on the club as the decider.
 - §5 Paying row: a not-yet-paying family's names shown to staff before payment (owner 2026-12-04 kept the names).
-- §9 an unpaid page's email address kept with the payment records.
+- §9 an unpaid page's email address deleted 90 days after the page opened (not with the payment's own record: the record's amounts and ids stay).
 - §11: a deletion request that leaves a payment record standing, and names that wait for the sign-up's date.

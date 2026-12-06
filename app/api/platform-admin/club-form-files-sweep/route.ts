@@ -5,7 +5,7 @@ import { withObservability } from '@/lib/observability';
 import { scheduledCall } from '@/lib/cron-auth';
 import { sweepWaitingFiles } from '@/lib/club-form-family';
 import { clearStorageRemovals, runRetentionSweep, REMOVALS_PER_ROUND } from '@/lib/club-form-staff';
-import { runEventSignupSweep, runHeldSpotRelease } from '@/lib/club-event-signup-server';
+import { runEventSignupSweep, runHeldSpotRelease, runUnpaidEmailSweep } from '@/lib/club-event-signup-server';
 
 /**
  * FAMILY FILES THAT NEVER JOINED A SIGN-UP, DELETED (Board Ready Stage 4 Part 2; ruling 9: "a file never attached to a
@@ -21,6 +21,8 @@ import { runEventSignupSweep, runHeldSpotRelease } from '@/lib/club-event-signup
  *   - Board Ready Stage 5 Part 3 ruling 6 (mig 569 `club_event_signup_sweep`): a club event's free sign-ups (the people, the
  *     contact and every answer) are removed 90 days after the event's last day and 30 days after a cancel not put back; the
  *     event keeps the count. Its own part, so a failure elsewhere never keeps a sign-up past its day.
+ *   - Board Ready Stage 5 Part 4 (mig 606 `club_event_unpaid_email_sweep`): the email address a club event's payment page was
+ *     opened with is emptied 90 days after the page opened when nobody paid (the paid and clearing records keep their payer).
  * Until the schedule runs, nothing is removed by the clock: the Privacy Policy carries no retention sentence until then.
  *
  * Callers: the pg_cron scheduler (via x-cron-secret; the schedule is its own migration, created only on the owner's yes)
@@ -91,9 +93,18 @@ export const POST = withObservability(async (req: Request) => {
     console.error('[club-form-files-sweep] the event sign-up clean-up failed:', (e as { code?: string })?.code ?? 'no code');
     miss('event-signup-cleanup', e);
   }
+  // Mig 606: the email address an unpaid event payment page was opened with is emptied 90 days after the page opened. Its own
+  // step, so a failure above never keeps an address past its day (and this one never holds up the others).
+  let unpaidEmails = 0;
+  try {
+    unpaidEmails = await runUnpaidEmailSweep();
+  } catch (e) {
+    console.error('[club-form-files-sweep] the unpaid payment page email clean-up failed:', (e as { code?: string })?.code ?? 'no code');
+    miss('unpaid-email-cleanup', e);
+  }
   // Counts only: never a path, a name or a club. `error` is the first failing step, for a reader who wants one word.
   const error = errors[0]?.step ?? null;
-  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, signups, released, error, errors });
+  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, signups, released, unpaidEmails, error, errors });
   const ok = errors.length === 0 && failed === 0;
-  return NextResponse.json({ ok, removed, failed, retained, cleared, signups, released, error, errors }, { status: ok ? 200 : 207 });
+  return NextResponse.json({ ok, removed, failed, retained, cleared, signups, released, unpaidEmails, error, errors }, { status: ok ? 200 : 207 });
 }, { route: '/api/platform-admin/club-form-files-sweep' });

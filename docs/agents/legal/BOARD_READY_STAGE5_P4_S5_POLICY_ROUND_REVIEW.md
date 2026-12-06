@@ -98,6 +98,59 @@ bullets; a third `/legal` read at the switch commit.
 **Owner call carried (Session 3 SHOULD 5):** clear an unpaid page's email after 90 days, or keep the §9 sentence as drafted.
 Recommendation: build the clean-up before the switch (one small migration), and change the sentence to "is deleted 90 days later".
 
+## Third read (2026-12-06, drafts Privacy 0.3, Data Terms 0.3, Terms 0.1, Payments Terms 0.3 against `dev`; production counts not read)
+Report only: nothing frozen, renamed, published or flipped. Census by a helper; the cited lines below were opened by `/legal`.
+The two earlier "still owed" items now read: the clean-up fix is built and on production (mig 602, applied 2026-12-05; one clean
+production run not yet seen), and our fee record is built and on production (mig 604). No drafted sentence is FALSE against the
+code. Four things must change before freezing:
+
+**Must-fix**
+1. **The base text has moved.** The Privacy, Data Terms and Terms drafts say "addendum to frozen 2026-12-02", but the newest
+   registered texts are **2026-12-06** (`lib/legal-documents.ts:105, 121, 161`, the Instagram-in-place version, upcoming and
+   provisional, never rename it again). Freeze the paid version from the 2026-12-06 files, not 2026-12-02, or the Instagram
+   sentences drop out. Re-check every anchor quote (one wraps a line break, so match whitespace-tolerantly). The paid version
+   needs its own date, different from 2026-12-06; the tests also need Privacy at least as new as the Payments Terms date and a
+   Data Terms version only on a Terms date, so the three share one date.
+2. **The base's 90-day sentence contradicts the paid exception.** `privacy/2026-12-06.md:386-387` says a sign-up "(the names,
+   the contact and every answer)" is deleted 90 days after the event; the code keeps a paid payer's contact (mig 581:1267-1268,
+   `state <> 'paid'`). In the paid version change it to "(the names, every answer, and the contact except the person who paid for
+   a paid sign-up)". "Deleted at once when the club deletes the event" stays true: an event with a held or paid spot can't be deleted.
+3. **`/accounting` has not read the Payments Terms tax and late-refund bullets** (owed since the 2026-12-04 round; no record of it).
+4. **One clean production run is unseen.** Mig 602 fixed a bare `DELETE` that the API login's `safeupdate` refused (every run since
+   2026-11-23). Before freezing read the latest `club_form_files_sweep` audit rows (counts/fields only): `error` null and an empty
+   `errors` list. The route's new per-step error list serves only after the promote that carries it (it has).
+
+**Should-fix**
+5. **"We return our fee" is stated flatly** (Payments draft §6 line 47, §7 line 86). The code asks Stripe to return it
+   (`lib/club-event-card-server.ts:475`, `refundApplicationFee: true`) and records only what Stripe reports back (`:498-539`);
+   if Stripe shows none returned, no credit record is written and only `fee_return_error` is stored, and the owner's Fees page
+   lists the gap. Soften to "we ask Stripe to return our part of the fee", or keep it and make chasing a "refund with no
+   credit" an ops step. Note for `/plan`: that gap also blocks the Fees CSV export (`fees/export/route.ts:26-31`).
+6. **Payments Terms are silent on our own six-year record of each fee and any fee we give back** (mig 604: club name and account,
+   billing country, region and postal code, payout and card country, the fee and the tax inside it, Stripe ids; no payer name,
+   email or attendee). Privacy 2026-12-06 §9 already says we keep a tax record per sale for six years that deleting an
+   organization doesn't remove, and the fields match, so no privacy sentence is owed; one sentence in Payments Terms §4 is cheap.
+7. **The held-spot release has never run through the API on production** (no priced events). Mig 602 doesn't touch it and a
+   heuristic found a WHERE on every write in it (569, 578, 581, 586), but that is not proof. Watch the first sweep after the switch.
+
+**The owner's open call: clear an unpaid page's email address after 90 days, or keep the sentence as drafted?** Still unbuilt:
+the address is written when the payment page opens (`581:914-917`) and nothing clears it (the release nulls only the sign-up's
+contact). Recommendation unchanged and now firmer: **build it before the switch** (one small migration that clears only an
+unpaid payment's address; never a paid or marked-received payer's), and say "deleted 90 days later". The drafted sentence is
+true, but it promises to keep a stranger's email for ever from a page they abandoned, the weakest line in the set under the
+limiting-retention principle; it costs nothing to fix while nothing is on production, and changing a published sentence later
+costs another version. Not a gate: if the owner keeps it as drafted, the policy is accurate.
+
+**What the freeze touches (verified in the code, 2026-12-06):** four new frozen files (privacy, data-terms, terms, payments) built
+from the newest base; `lib/legal-documents.ts` rows and header; `lib/online-payment-words.ts:76` (`PAYMENTS_TERMS_VERSION`, now
+`2026-11-28`) and `:81` (`PAYMENTS_TERMS_SUMMARY`, now empty); `lib/club-event-card.ts:18` (`EVENT_TICKETS_TERMS_VERSION`, now null);
+`lib/paid-events-open.ts:28`; the release note; delete the four drafts. Tests that pin it: `paid-events-switch-guard`
+(asserts the constant is null: rewrite), `online-payments-terms`, `legal-documents`, `legal-data-terms-and-list`, `events-switch-guard`,
+`club-news-instagram-guard`, `policy-notice` (a new hash with no new-use words refuses a notice send: matches "no notice email").
+**Notice rule:** no notice email (owner 2026-12-04). But moving `PAYMENTS_TERMS_VERSION` makes the daily job email every connected
+club's owners and flag them to agree again (`lib/online-payment-owner-notices.ts`), minor or not: with 0 connected clubs nothing
+happens, so recount `payments_terms_agreements` and `org_payment_accounts` on the day; any agreement means 30 days' notice first (ruling 11).
+
 ## Sources
 - The product code and frozen policy files cited above (no new law researched: the reviews this round rests on carry it).
 

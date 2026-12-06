@@ -121,7 +121,13 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
   and puts nothing on the deal page (S12 A). The paper carries only that sponsor's own page opens and clicks per page, the
   club's name, the club's counting start day, and a byline contact (Setup's contact for sponsors, else the club's public
   contact). Topic: `SPONSOR_VISIT_COUNTING.md` § Session 5C.
-- **Sign-up form clean-up is running on production** (`club_form_files_sweep` last ran `ok` 2026-11-25): health answers
+- **Our own fee record** (migration 604, on production 2026-12-05; read in the 2026-12-06 third read): a record per paid online payment
+  with an application fee (all flows, late event payments included): the club's name and Stripe account, its billing country, region
+  and postal code, payout and card country, the fee and the GST/HST inside it, the rate, Stripe ids; **no payer name, email or attendee**.
+  A credit record only for a late-payment refund (the fee given back, the tax reversed, a receipt reference). Neither can be deleted;
+  kept six years, outliving a deleted club; read by platform staff only (Fees page, CSV). Covered by Privacy §9's tax-record sentence;
+  Payments Terms are silent (one sentence owed, should-fix). Topic: `BOARD_READY_STAGE5_P4_S5_POLICY_ROUND_REVIEW.md` § Third read.
+- **Sign-up form clean-up is running on production** (`club_form_files_sweep` last ran `ok` 2026-11-25; its 2026-11-23 to 2026-12-05 failures were a bare DELETE refused by the API login, fixed by mig 602, applied 2026-12-05; a clean run is still to be read): health answers
   and file answers removed 90 days after the season is finished or 120 days after its last day (a reopened season waits);
   never-attached uploads older than 12 hours removed. Said in Privacy Policy §9 and Data Terms §11, version 2026-11-28.
 - No public sharing of a child's data (`BUSINESS_DECISIONS.md` ~L2871); no one-to-one adult–minor

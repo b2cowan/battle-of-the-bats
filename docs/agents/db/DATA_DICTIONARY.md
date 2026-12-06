@@ -10750,7 +10750,7 @@ one test-mode invoice was voided in Stripe before the drop. Historical tax recor
 **`description`** (text, NOT NULL) — the frozen line (event, team, what it paid) shown on the receipt, the Stripe line and the ledger lines, so they survive a deleted team.
 
 <!-- dict:col:online_payments.payer_email -->
-**`payer_email`** (text, nullable) — the email Checkout collected; the receipt goes here.
+**`payer_email`** (text, nullable) — the email Checkout collected; the receipt goes here. **A club event payment that never took money (flow `event`, status `open` or `expired`, no `paid_at`, no payment intent) has it emptied 90 days after the page opened (`created_at`) by `club_event_unpaid_email_sweep()` (mig 606), run as its own step of the six-hourly `club-form-files-sweep` job; a paid, clearing, returned or refunded record keeps its payer, and so does every other flow.** The row, its ids and amounts stay.
 
 <!-- dict:col:online_payments.base_amount -->
 <!-- dict:col:online_payments.fee_amount -->

@@ -62,10 +62,10 @@ describe('no bare DELETE or UPDATE in a migration function (safeupdate, SQLSTATE
 describe('the sweep route says which step failed', () => {
   test('every step records its own Postgres code, and the audit row carries the list', () => {
     const src = readCode('app/api/platform-admin/club-form-files-sweep/route.ts');
-    for (const step of ['waiting-files', 'retention', 'storage-removal', 'held-spot-release', 'event-signup-cleanup']) {
+    for (const step of ['waiting-files', 'retention', 'storage-removal', 'held-spot-release', 'event-signup-cleanup', 'unpaid-email-cleanup']) {
       assert.match(src, new RegExp(`miss\\('${step}', e\\)`), step);
     }
-    assert.match(src, /signups, released, error, errors \}\);/);
+    assert.match(src, /signups, released, unpaidEmails, error, errors \}\);/);
     assert.doesNotMatch(src, /\.message\b/, 'a code only, never a message (a message can carry a value)');
   });
 });
