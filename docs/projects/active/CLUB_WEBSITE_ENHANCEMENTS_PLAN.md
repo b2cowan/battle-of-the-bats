@@ -3388,7 +3388,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   public and club-website suites 1,425 pass; the full unit suite 21,801 pass, 10 fail, all in other sessions' files; my
   files lint clean; `tsc --noEmit` clean; the `verify:changed` chain's red checks (lint in another session's account page,
   type ladders, schema parity, manual prod steps, index coverage, CSS selectors, dot joins) name none of my files.
-- 2026-12-05 — **Stage 6 Session 6C built on dev: one shared check, 15 seconds, the refreshes, the wider close (S1–S4, S7,
+- 2026-12-05 — **Stage 6 Session 6C built on dev, committed 2e03047ef: one shared check, 15 seconds, the refreshes, the wider close (S1–S4, S7,
   S10; Pass 1 ends here, walk §629 owed).** **One home for the numbers:** `lib/public-score-check.ts` (`LIVE_MS` 15 s,
   `IDLE_MS` 60 s, `BEFORE_EVENT_MS` 2 min for the coaches portal before the event, `FOLLOWING_IDLE_MS` 5 min for the
   installed app's Scores and Following tabs); `GAME_DAY_POLL_MS` and every caller's `intervalMs`/`pollIntervalMs` are
