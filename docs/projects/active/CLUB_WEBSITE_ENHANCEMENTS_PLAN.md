@@ -3461,11 +3461,20 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   `stage6d-standings.mjs`, `stage6d-hold-shot.mjs`): up rolls and rings 1.6 s; DOWN rings with NO roll; a game ending keeps the same card
   element, Final + bold winner + pill settle + ring, joins the list 1.6 s later; reduced motion: ring held 3.0 s, no roll, pill animation
   off, the filled slot a steady tint; the table is 230 / 196 px tall with and without the arrow and the name does not move. Tab return
-  unchanged (`stage6-hidden.mjs`). **Checks:** typecheck and lint clean; `club-website-stage6d-motion.test.ts` (21 checks) and 241 related tests;
+  unchanged (`stage6-hidden.mjs`). **Checks:** typecheck and lint clean; `club-website-stage6d-motion.test.ts` (21 checks at the build, 23 after the reviews) and 241 related tests;
   two older guards updated for behaviour-preserving changes (the 6B clock-read pattern `setClock(now)`; the pill's file imports nothing from
   the game row, as the Stage 2 shared-parts rule requires); spelling and tokens clean. **Not run, said plainly:** `check:layout` (it counted
   other sessions' uncommitted shared files as "touched", asked for a 384-screen sweep, and needs sign-ins that re-signing would clear for every
-  session); `/simplify`, `/review`, `/design` offered, not yet run. `/legal`: not applicable (no service, nothing stored, no words). `/docs`: no help
+  session). **`/simplify`, `/review`, `/design` run 2026-12-06, before the commit:** simplify: the status pill is now a render-time latch (no
+  timer or hook on every pill), the bracket uses one marker set, `clear` and `WASH_MS` removed; review (high-risk): one real bug fixed (a
+  score corrected down inside 0.38 s of a roll left `RollingNumber` stuck rolling: the early-return branch now also `setRolling(false)`),
+  a no-score game is never held (`justEndedGameIds`), a game that ends by its time window alone now rings; the other attacks held (newest
+  `onData` always called, two games ending in one answer, hidden tab, standings two changes inside 2.4 s unreachable at the 15 s pace,
+  bracket division switch, club home first read, keys stable across Live to Final); design at 390 and 1280 (screens in `.probe/design6d/`; no
+  ruling contradicted): the standings ▲ / ▼ sat on the last letters of a long team name on a phone, now `top: 0; right: 4px; 0.625rem`
+  in the cell's 8 px top padding (walk step C4 updated, page and repository copy); left as notes: the winner moves to the first line when
+  the held card joins the list (inside call 1), a red club's wash reads pink, the club home's first-row ring corners are shaved by the
+  frame's rounding, the bracket wash sits close to the placeholder text above. The guard test is 23 checks. `/legal`: not applicable (no service, nothing stored, no words). `/docs`: no help
   article describes motion. No migration. **Left as notes:** the Playoffs page's "Live now" section has no settle (a game that ends just leaves
   it); undoing a bracket advance when a result is taken back is still the separate question found in Part 1 (dev's Final keeps a slot a
   reverted semifinal filled until the demo is re-seeded). Four calls on the walk's last card.
