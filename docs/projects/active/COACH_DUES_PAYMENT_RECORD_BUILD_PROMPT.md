@@ -127,8 +127,8 @@ payment exists.
   the player has already paid more than the new total.
 - **The Generate Installments basis picker is a SEPARATE, parallel project** and does not block this
   one. It is about *setting* what is owed; this is about *collecting* it. Its plan and mockup:
-  `COACH_INSTALLMENT_BASIS_MOCKUP.html` /
-  `claude.ai/code/artifact/1177bcf0-1103-41e9-891f-cb39c063bbd4`. Coordinate on the paid-player rule
+  `COACH_INSTALLMENT_BASIS_MOCKUP.html` (in `docs/projects/archive/`; the published
+  page was deleted 2026-12-04). Coordinate on the paid-player rule
   above and nothing else.
 
 ## The traps, stated so you don't rediscover them

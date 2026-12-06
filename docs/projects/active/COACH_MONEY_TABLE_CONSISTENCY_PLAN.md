@@ -2,7 +2,7 @@
 
 **Status:** **Built 2026-08-13 — all four passes, owner-approved in full · ON PROD 2026-08-14 (Amplify job 256).** Owner QA pending
 (`OWNER_QA_LEDGER.md` §12, Group 1C).
-**Binding visual spec (once approved):** `claude.ai/code/artifact/14181bd3-93b2-4cb6-bb11-5f5eb28b14be`
+**Binding visual spec (once approved):** `COACH_MONEY_TABLE_CONSISTENCY_MOCKUP.html` (the saved copy of the drawing; the published page was deleted 2026-12-04)
 (source: `docs/projects/active/COACH_MONEY_TABLE_CONSISTENCY_MOCKUP.html`)
 **PM brief:** `COACH_MONEY_TABLE_CONSISTENCY_PM_BRIEF.md`
 **Extends (does not reopen):** the 2026-08-13 action ruling and the two 2026-08-13 export rulings in
