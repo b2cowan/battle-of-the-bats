@@ -235,7 +235,7 @@ says → `/docs` → one walk.
     [TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md) (written 2026-12-06 at the owner's ask,
     the go). Its own session and its own `/review`, first. No visible change.
     **Built on dev 2026-12-06; walk §630 published** (https://claude.ai/artifact/Qzdx3bZ6iRq4uAakTCKkSn, 14 boxes,
-    [TEAM_STRUCTURE_STAGE3A_WALK.html](TEAM_STRUCTURE_STAGE3A_WALK.html)); **walk §630 PASSED 14/14 2026-12-06, no calls.** **Migration 605** (dev only;
+    [TEAM_STRUCTURE_STAGE3A_WALK.html](TEAM_STRUCTURE_STAGE3A_WALK.html)); **walk §630 PASSED 14/14 2026-12-06, no calls; committed 1d5610ff9 2026-12-06 with the §628 A1 hunks (Staff limited to levels is offered the Communications switch) that shared its files.** **Migration 605** (dev only;
     production with the promote, BEFORE the code, `MANUAL_PROD_STEPS.json` pending): `organization_members.limited_to_levels`,
     backfilled from the level rows (dev 1, production 0), two CHECKs (owner/admin/treasurer never limited, equal to
     `GROUP_UNSCOPED_ROLES` by a guard test; Run only while limited). **One rule** `isLimitedToLevels` (lib/member-access.ts):

@@ -29987,7 +29987,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** production (migration 605 goes with the promote, before the code); concurrency (two saves at once can leave someone limited to none: narrower, a retry fixes it).
 
-**✅ RESULT 2026-12-06 — PASSED, 14 of 14 (A 3/3, B 5/5, C 5/5, D 1/1); no owner calls, nothing flagged, nothing to paste back.** Nothing in the build changes. Stage 3a commits after the other session's §628 A1 hunks land (shared files); Stage 3b is next.
+**✅ RESULT 2026-12-06 — PASSED, 14 of 14 (A 3/3, B 5/5, C 5/5, D 1/1); no owner calls, nothing flagged, nothing to paste back.** Nothing in the build changes. Stage 3a committed 1d5610ff9 2026-12-06 together with the §628 A1 hunks that shared its files; Stage 3b is next.
 <!-- /§630 -->
 
 ## §631 · Club Website · Stage 6 Session 6D · Scores land quietly — **a change on a score page now tells a parent what changed, once, without sliding anything: a number rolls UP (a corrected, lower number swaps at once and the card rings), a changed card rings softly, a game that ends settles into Final on the same card (pill eases green to grey, winner bold, green edge fades), a standings row whose rank moved tints with the ▲ / ▼ in its corner, a bracket slot a team just filled tints and the name fades in, the club home's row lands in Final with a ring; with Reduce Motion on the same changes show as a steady ring or tint for 3 seconds, where before there was no marker at all**
