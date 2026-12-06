@@ -72,7 +72,7 @@ export default function CoinTossRecorder({ orgSlug, toss, onClose, onRecorded }:
       const res = await fetch(`/api/admin/divisions?orgSlug=${encodeURIComponent(orgSlug)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'record-coin-toss', id: toss.divisionId, groupKey: toss.groupKey, orderedTeamIds: order }),
+        body: JSON.stringify({ action: 'record-coin-toss', id: toss.divisionId, data: { groupKey: toss.groupKey, orderedTeamIds: order } }),
       });
       if (!res.ok) throw new Error(await readRefusal(res, CT.failed));
       onRecorded(order);

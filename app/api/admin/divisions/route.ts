@@ -354,7 +354,7 @@ export const POST = withObservability(async (req: Request) => {
 
     else if (action === 'record-coin-toss' && id) {
       // Record (or clear) an admin coin-toss result for a tied group in this division.
-      // Body: { action, id: divisionId, groupKey, orderedTeamIds: string[] }
+      // Body: { action, id: divisionId, data: { groupKey, orderedTeamIds: string[] } }
       // orderedTeamIds = the organizer's finishing order (best → worst) for the tied set;
       // an empty array clears the recorded result. Stored in playoff_config.coinTossResults.
       const { groupKey, orderedTeamIds } = (data ?? {}) as { groupKey?: string; orderedTeamIds?: unknown };
