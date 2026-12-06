@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SCHEDULE_WORDS as W, SCHEDULE_SCREEN_WORDS as S, unreachableSentence } from '../../lib/club-schedule-words.ts';
 import { readCode } from './_source-code.ts';
+import { familyNoticeReason } from '../../lib/club-schedule-family-words.ts';
+import { familyEnvelopeFooterWords } from '../../lib/family-mail-footer.ts';
 
 /**
  * ⚖ REP FAMILIES TOLD OF A CLUB'S CHANGE (Scheduling end to end Stage 8, S8·1 to S8·5; /legal
@@ -92,6 +94,11 @@ describe('the words say what is now true', () => {
     assert.equal(S.familiesMissed(3, '13U AA'), '3 children on 13U AA have no parent connected. Their families see the new schedule once a parent connects.');
     assert.equal(S.familiesMissed(1, '13U AA'), '1 child on 13U AA has no parent connected. Their family sees the new schedule once a parent connects.');
   });
+  it('the amber box names three teams, then counts the rest (owner 2026-12-05, walk §627 call 2)', () => {
+    assert.equal(S.familiesMissedShown, 3);
+    assert.equal(S.familiesMissedMore(27), 'and 27 more teams');
+    assert.equal(S.familiesMissedMore(1), 'and 1 more team');
+  });
   it('a rep team with no reachable coach says plainly that its families are not told (owner 2026-12-04, a known limit)', () => {
     assert.match(unreachableSentence('12U AA', 'no_head_coach', 4, 'changes'), /nobody is emailed about them, and its families are not told\./);
   });
@@ -107,6 +114,34 @@ describe('the Send window draws the families on the team’s own row', () => {
   it('the unconnected are counted in the shipped warn callout, never named', () => {
     assert.match(win, /<Callout tone="warn" role="note"[\s\S]{0,200}familiesMissedHead/);
     assert.match(win, /t\.families!\.unconnected, t\.teamName/);
+  });
+  it('the amber box lists only the first teams and counts the rest, so thirty teams never make a tall block', () => {
+    assert.ok(win.includes('missed.slice(0, W.familiesMissedShown).map'));
+    assert.ok(win.includes('missed.length > W.familiesMissedShown &&'));
+    assert.ok(win.includes('W.familiesMissedMore(missed.length - W.familiesMissedShown)'));
+  });
+  it('the family email sample wears the club: its band, the real footer with the unsubscribe line, and the platform line', () => {
+    assert.ok(win.includes('<SampleBand club={mail.family.face.club} />'));
+    assert.ok(win.includes('familyEnvelopeFooterWords(face.orgName, familyNoticeReason(familyTeam.teamName))'));
+    assert.ok(win.includes('<u>{mail.family.foot.unsubscribe}</u>'));
+    assert.ok(win.includes('<SamplePlatformLine clubName={mail.family.face.club.name} />'));
+    assert.ok(win.includes('familySenderName(mail.family.face.orgName)'));
+  });
+  it('the footer a family reads, said once: who sent it, why they got it, and the unsubscribe line', () => {
+    const f = familyEnvelopeFooterWords('Milton Bats', familyNoticeReason('15U AAA'));
+    assert.equal(f.sentBy, 'Sent by Milton Bats because you follow 15U AAA.');
+    assert.equal(f.unsubscribe, 'Unsubscribe from Milton Bats emails');
+  });
+  it('the sample and the real email read ONE reason, and the sample no longer carries a footer of its own', () => {
+    const tell = readCode('lib/club-schedule-family-tell.ts');
+    assert.ok(tell.includes('reason: familyNoticeReason(s.t.teamName)'));
+    assert.ok(!tell.includes('const noticeReason'), 'the reason lives in the family words, once');
+    assert.ok(!/foot:/.test(tell), 'the footer is drawn from the real email’s own words, not stored in the sample');
+  });
+  it('the face is read only for the Send window, only when some family is emailed, from the club row the send already holds', () => {
+    assert.ok(send.includes('opts.withFamilyFace && teams.some(t => t.familySample) ? familyEmailFace(sctx.ctx.org)'));
+    assert.ok(readCode('app/api/admin/schedules/[scheduleId]/send/route.ts').includes('withFamilyFace: true'));
+    assert.ok(readCode('app/api/admin/schedules/[scheduleId]/send/route.ts').includes('familyFace: p.familyFace'));
   });
   it('only Send the changes shows any of it', () => {
     assert.match(win, /if \(kind !== 'changes' \|\| !t\.families\) return null/);

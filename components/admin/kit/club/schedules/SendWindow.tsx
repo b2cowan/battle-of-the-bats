@@ -37,7 +37,10 @@ import { TIME_HANDOFF_WORDS, type LeagueTimeLine } from '@/lib/league-time-hando
 import { hoursOf } from '@/lib/league-time';
 import { Statement } from './ScheduleParts';
 import { ChangeTeamBlock } from './ChangeGroups';
-import { EmailWordsSample, MailView, SendDoor, SendDoors, SendRow, SendRows, useSendLevel } from '../SendParts';
+import { EmailWordsSample, MailView, SampleBand, SamplePlatformLine, SendDoor, SendDoors, SendRow, SendRows, sendEnvelope, useSendLevel } from '../SendParts';
+import { familyEnvelopeFooterWords } from '@/lib/family-mail-footer';
+import { familyNoticeReason } from '@/lib/club-schedule-family-words';
+import { familySenderName, type FamilyEmailFace } from '@/lib/email-club-identity';
 import sch from './Schedules.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import DateInput from '@/components/shared/DateInput';
@@ -87,6 +90,8 @@ interface Preview {
   /** Phase 8 (Session 3, drawing tab 5): each added part this Send the changes takes with it — a first send carries its bill
    *  line (its bill's figure to a money reader only). */
   parts?: PartToSend[];
+  /** Send the changes: the club band and reply line a family's email wears (the sample's look). */
+  familyFace?: FamilyEmailFace | null;
 }
 
 
@@ -233,8 +238,12 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
   const forThem = (to: readonly { isHeadCoach: boolean }[], words: EmailWords) =>
     kind === 'review' && to.length > 0 && !to.some(r => r.isHeadCoach) ? withoutReviewReply(words, shown?.replyBy ?? null) : words;
   const names = (to: readonly { name: string | null; email: string }[]) => to.map(r => r.name ?? r.email).join(', ');
+  const face = shown?.familyFace ?? null;
   const mail = lv.level !== 'email' ? null
-    : variant === 'family' && familyTeam?.familySample ? { to: W.familyEmailTo(familyTeam.families?.emailed ?? 0, familyTeam.teamName), words: familyTeam.familySample }
+    : variant === 'family' && familyTeam?.familySample ? { to: W.familyEmailTo(familyTeam.families?.emailed ?? 0, familyTeam.teamName), words: familyTeam.familySample,
+      // A family's email wears the club's band, then its words, then the footer the real email carries (unsubscribe line included)
+      // and the platform line — the same parts the Email families window draws (owner 2026-12-05, walk §627 call 1).
+      family: face ? { face, foot: familyEnvelopeFooterWords(face.orgName, familyNoticeReason(familyTeam.teamName)) } : null }
     : variant === 'plain' && plainTeam?.plainSample ? { to: names(getsPlain(plainTeam)), words: forThem(getsPlain(plainTeam), plainTeam.plainSample) }
     : doorTeam?.sample ? { to: names(getsSample(doorTeam)), words: forThem(getsSample(doorTeam), doorTeam.sample) } : null;
   const lime = !shown ? W.sendTo(0)
@@ -320,8 +329,15 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
       ) : !shown ? (
         <LoadingState inline label="Loading the preview…" />
       ) : mail ? (
-        <MailView to={mail.to} subject={mail.words.subject}>
-          <EmailWordsSample w={mail.words} />
+        <MailView from={mail.family ? familySenderName(mail.family.face.orgName) : undefined} to={mail.to} subject={mail.words.subject}>
+          {mail.family ? (
+            <>
+              {mail.family.face.club ? <SampleBand club={mail.family.face.club} /> : <span className={sendEnvelope.kicker}>{mail.family.face.orgName}</span>}
+              <EmailWordsSample w={mail.words} />
+              <p className={sendEnvelope.foot}>{mail.family.foot.sentBy}<br />{mail.family.face.replyLine && <>{mail.family.face.replyLine}<br /></>}<u>{mail.family.foot.unsubscribe}</u></p>
+              {mail.family.face.club && <SamplePlatformLine clubName={mail.family.face.club.name} />}
+            </>
+          ) : <EmailWordsSample w={mail.words} />}
         </MailView>
       ) : (
         <>
@@ -383,7 +399,8 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
           {missed.length > 0 && (
             <Callout tone="warn" role="note" icon={<AlertTriangle size={16} aria-hidden />}>
               <b>{W.familiesMissedHead}</b>
-              {missed.map(t => <span key={t.teamId} className={repKit.calloutSub}>{W.familiesMissed(t.families!.unconnected, t.teamName)}</span>)}
+              {missed.slice(0, W.familiesMissedShown).map(t => <span key={t.teamId} className={repKit.calloutSub}>{W.familiesMissed(t.families!.unconnected, t.teamName)}</span>)}
+              {missed.length > W.familiesMissedShown && <span className={repKit.calloutSub}>{W.familiesMissedMore(missed.length - W.familiesMissedShown)}</span>}
             </Callout>
           )}
           {shown.unreachable.length > 0 && (

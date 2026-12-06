@@ -1611,6 +1611,10 @@ export const SCHEDULE_SCREEN_WORDS = {
   familiesClosed: 'Closed to families, so none is emailed',
   familiesMissedHead: 'Some families won’t be told',
   familiesMissed: (n: number, team: string) => `${pluralize(n, 'child', 'children')} on ${team} ${n === 1 ? 'has' : 'have'} no parent connected. ${n === 1 ? 'Their family sees' : 'Their families see'} the new schedule once a parent connects.`,
+  /** The amber box names this many teams, then counts the rest (owner 2026-12-05, walk §627 call 2): a club of 30 teams gets
+   *  three lines and "and 27 more teams", never a tall block. */
+  familiesMissedShown: 3,
+  familiesMissedMore: (n: number) => `and ${pluralize(n, 'more team', 'more teams')}`,
   seeFamilyEmail: 'See a family’s email',
   familyEmailTo: (n: number, team: string) => `${pluralize(n, 'family member')} on ${team}`,
   seePlainEmail: (who: string) => `See the email ${who} gets, without the bill`,

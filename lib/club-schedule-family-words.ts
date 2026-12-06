@@ -21,6 +21,10 @@ export type FamilyRunKind = 'moved' | 'added' | 'cancelled' | 'back_on';
 
 export interface FamilyRun { kind: FamilyRunKind; facts: GroupFacts }
 
+/** Why a family is told, as the email's footer says it ("Sent by {club} because you follow 15U AAA."). One home: the real
+ *  email and the Send window's sample both read it, so the sample can never promise a footer the email does not carry. */
+export const familyNoticeReason = (teamName: string) => `you follow ${teamName}`;
+
 /** The most lines one notice lists; the rest are counted and the full schedule is one tap away. */
 export const FAMILY_LINES_MAX = 10;
 

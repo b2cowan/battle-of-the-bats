@@ -51,7 +51,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
   }
   // Send the changes' "Bill the corrections" switch (`corrections=0` when off): the preview's emails and lines then say no
   // correction and no credit, as the send will (owner 2026-11-13, Q-D).
-  const p = await previewSend(r, loaded, kind, { replyBy: url.searchParams.get('replyBy'), bill, corrections: url.searchParams.get('corrections') !== '0' });
+  const p = await previewSend(r, loaded, kind, { replyBy: url.searchParams.get('replyBy'), bill, corrections: url.searchParams.get('corrections') !== '0', withFamilyFace: true });
   // The step's own rows and the money's working stay on the server; the screen gets what it says. A bill's figures read
   // only to a money reader (as the schedule's page strips them): for anyone else a team's bill, its correction and an
   // email that carries money are left out (/review 2026-10-11). A mixed team's `plainSample` carries no money, so it
@@ -76,6 +76,8 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     league: p.league,
     // Stage 13d (A2): WHO IS TOLD's house league line — who hears the time-given bell and the week's hours (no money).
     leagueTime: p.leagueTime,
+    // Stage 8 follow-up: the club's band and reply line a family's email wears (the sample's look; no money, no name).
+    familyFace: p.familyFace,
     // Stage 11d, Ask 8: a loss is settled at the send (credited, or owed back) — never "owed back: its coach asks".
     correction: money && p.correction ? { billed: Object.fromEntries(p.correction.gains), lost: Object.fromEntries(p.correction.losses) } : null,
     // Phase 8: each added part this send takes with it, and a first send's bill line — its bill's figure is money's.

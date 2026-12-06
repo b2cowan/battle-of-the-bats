@@ -3,12 +3,12 @@ import { supabaseAdmin } from './supabase-admin';
 import { notify } from './notify';
 import { getFamilySuppressionList, sendFamilyEmail } from './family-email';
 import { readClubEmailOrg, systemMailFace, type ClubEmailOrg } from './club-email-context';
-import { familyEnvelopeFooterWords } from './family-mail-footer';
+import type { FamilyEmailFace } from './email-club-identity';
 import { utcToZonedInputs } from './timezone';
 import { isVisibleToFamilies, verifiedLinksReachingRepTeam } from './family-access';
 import { fetchAllIn, inParallel } from './supabase-paging';
 import { reachFamilies, type TeamFamilies } from './club-schedule-family-reach';
-import { familySummary, runsAs, type FamilyRun, type FamilyRunKind, type FamilySummary } from './club-schedule-family-words';
+import { familyNoticeReason, familySummary, runsAs, type FamilyRun, type FamilyRunKind, type FamilySummary } from './club-schedule-family-words';
 import { changeGroups, type EmailWords } from './club-schedule-words';
 
 /**
@@ -61,11 +61,13 @@ export async function readRepFamilies(orgId: string, teamIds: readonly string[])
   return { byTeam, suppressed };
 }
 
-/** The family's email as the Send window's email level shows it: the same words the real email carries. */
-export function familySample(p: { orgName: string; teamName: string; summary: FamilySummary }): EmailWords {
-  // The footer is the real email's own words (`familyEnvelopeFooterWords`), unsubscribe line included: a sample must never
-  // promise a footer the email does not carry, nor hide the one it does (/legal, Privacy §12).
-  const footer = familyEnvelopeFooterWords(p.orgName, noticeReason(p.teamName));
+/**
+ * The family's email as the Send window's email level shows it: the same words the real email carries. The footer is NOT in
+ * these words: the window draws it under the club's band from the real email's own words (`familyEnvelopeFooterWords` with
+ * `familyNoticeReason`), unsubscribe line included — a sample must never promise a footer the email does not carry, nor hide
+ * the one it does (/legal, Privacy §12).
+ */
+export function familySample(p: { teamName: string; summary: FamilySummary }): EmailWords {
   return {
     subject: p.summary.title,
     greeting: p.teamName,
@@ -73,14 +75,27 @@ export function familySample(p: { orgName: string; teamName: string; summary: Fa
     lists: [{ title: NOTICE_INTRO, items: p.summary.lines }],
     link: { label: NOTICE_CTA, path: '' },
     outro: null,
-    foot: `${footer.sentBy} ${footer.unsubscribe}.`,
   };
+}
+
+/**
+ * What the family email wears around its words, read once for the Send window's sample: the club's band (null when the email
+ * would go plain) and the club's reply line — from the same face the real send reads. Never throws: a face that can't be built
+ * is the plain look, as the email goes.
+ */
+export async function familyEmailFace(org: ClubEmailOrg): Promise<FamilyEmailFace> {
+  try {
+    const face = await systemMailFace(org);
+    return { orgName: org.name, club: face?.club ?? null, replyLine: face?.replyLine ?? null };
+  } catch (err) {
+    console.error('[club-schedule-family-tell] the family email’s look could not be read (the sample shows it plain):', err);
+    return { orgName: org.name, club: null, replyLine: null };
+  }
 }
 
 /** The notice's fixed words, once: the real email and the window's sample both read them, so the sample can never differ. */
 const NOTICE_INTRO = 'Practice changes';
 const NOTICE_CTA = 'See the full schedule';
-const noticeReason = (teamName: string) => `you follow ${teamName}`;
 const teamLink = (teamId: string) => `/family/teams/${teamId}`;
 
 /** An empty tally; a function because `tellRepFamilies` fills the one it makes. */
@@ -117,7 +132,7 @@ export async function tellRepFamilies(p: {
       content: {
         teamName: s.t.teamName, orgName: p.org.name, title: s.summary.title, body: NOTICE_INTRO, list: s.summary.lines,
         cta: { href: `${appUrl}${teamLink(s.t.teamId)}`, label: NOTICE_CTA },
-        reason: noticeReason(s.t.teamName), club: face?.club, replyLine: face?.replyLine,
+        reason: familyNoticeReason(s.t.teamName), club: face?.club, replyLine: face?.replyLine,
       },
       replyTo: face?.replyTo,
     }).catch(err => { console.error('[club-schedule-family-tell] one family’s email failed:', err); return { status: 'provider_error' as const }; }));

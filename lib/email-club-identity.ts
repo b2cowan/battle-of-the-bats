@@ -30,6 +30,10 @@ export interface ClubEmailFacts {
   organizerName?: string | null;
 }
 
+/** What a family's email wears around its words, as a Send window's sample needs it: the club's name, its band (null when the
+ *  email would go plain) and its reply line. */
+export interface FamilyEmailFace { orgName: string; club: ClubEmailFacts | null; replyLine: string | null }
+
 export interface ClubBand {
   name: string;
   /** The name the foot line reads: the organizer's, else the band's own (every club family email). */

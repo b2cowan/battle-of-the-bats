@@ -54,7 +54,8 @@ import { formatVenueLocation } from './venue-label';
 import { maskProp } from './field-parts';
 import { weekdayOf } from './permit-time';
 import { familyRuns, familySummary } from './club-schedule-family-words';
-import { familySample, noneTold, readRepFamilies, tellRepFamilies, type FamiliesTold, type ToldTeam } from './club-schedule-family-tell';
+import { familyEmailFace, familySample, noneTold, readRepFamilies, tellRepFamilies, type FamiliesTold, type ToldTeam } from './club-schedule-family-tell';
+import type { FamilyEmailFace } from './email-club-identity';
 import type { TeamFamilies } from './club-schedule-family-reach';
 import {
   isEmptyLeagueStep, leagueFingerprint, leagueRows, planLeagueChanges,
@@ -172,6 +173,9 @@ export interface SendPreview {
   /** Phase 8 (Session 3, drawing tab 5): Send the changes on a schedule with added parts sends each part that has something
    *  to send with it — empty on every other send. */
   parts: PartToSend[];
+  /** Stage 8 follow-up: what a family's email wears around its words (the club's band, its reply line), for the sample. Null
+   *  when no family is emailed by this send. */
+  familyFace: FamilyEmailFace | null;
 }
 
 /** An added part in its schedule's Send the changes: its first send (with its bill line) or its own changes. */
@@ -831,6 +835,9 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
    *  its credit (the emails, the correction bell, the window's line) — the step already skips them itself under the same
    *  switch. ⚠ Only what is told: the plan, the splits, the baseline and the `lost` map the step reads are untouched. */
   corrections?: boolean;
+  /** Only the Send window's read asks for this: the club's band and reply line, for the family email's sample. The send, a part's
+   *  preview and house league's own-time read never show the sample, so they skip its reads. */
+  withFamilyFace?: boolean;
 } = {}): Promise<FullPreview> {
   // ⚖ A FINAL SCHEDULE'S FIRST BILL, MADE LATER (mig 481): its terms ride with the REQUEST, not the schedule — nothing is
   // stored until the send lands, so a window closed halfway leaves nothing half-billed. The schedule is read as if it
@@ -1063,7 +1070,7 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
       teams.push({
         teamId: t.id, teamName: t.name, recipients: p.people, slots, lines, groups, bill: teamBill, billedCents, lost: teamLost, partBills, sample: told.sample, plainSample: told.plainSample,
         families: reach && summary ? { closed: reach.closed, emailed, unconnected: reach.unconnected } : null,
-        familySample: reach && summary && emailed ? familySample({ orgName: c.orgName, teamName: t.name, summary }) : null,
+        familySample: reach && summary && emailed ? familySample({ teamName: t.name, summary }) : null,
       });
     }
     return { teams, unreachable, billNotTold };
@@ -1084,12 +1091,14 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
   // the bells read this one answer. A failed read is no line and no bell, never a failed preview.
   // ⚖ A season's OWN time tells no one (Scheduling end to end Stage 6, S6·6): its send has no handoff, so no
   // `house_league_time_given` bell rings and no open ask is cleared. The club's time from a permit (S6·9) keeps both.
-  const [half, timeHandoff] = await Promise.all([
+  const [half, timeHandoff, familyFace] = await Promise.all([
     kind === 'changes' && row.state === 'final' ? leagueHalf(c) : Promise.resolve(null),
     row.league_season_id
       ? Promise.resolve({ told: null })
       : timeHandoffFor({ orgId: c.orgId, kind, state: row.state, senderId: c.senderId, slots: c.loaded.slots, places: c.places, lastTold: practicesTold })
         .catch(e => { console.error('[club-schedule-send] house league’s time could not be read for the send:', e); return null; }),
+    // Stage 8 follow-up: the family email's band and reply line, read only when some family is emailed by this send.
+    opts.withFamilyFace && teams.some(t => t.familySample) ? familyEmailFace(sctx.ctx.org) : Promise.resolve(null),
   ]);
   // House league's half of every member (a part's own changes can move its league practices too): one list in the window,
   // one fingerprint the press must find; each member's step and its families' notices take its own half.
@@ -1119,6 +1128,7 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
     plan, finalRows, splits, rate, rates, teamValues, correction, lost, half, billTerms, timeHandoff,
     family: subs.length ? { subs, teamsFor: landed => tell(landed).teams } : undefined,
     familyRead,
+    familyFace,
   };
 }
 
