@@ -16,7 +16,7 @@ import path from 'node:path';
 import { gstHstRateOn } from '../../lib/gst-hst-rates';
 import { taxInside } from '../../lib/club-event-price';
 import {
-  centsText, effectiveFee, exportBlockedBy, feeRecordsCsv, placeOf, summariseFeeRecords, type FeeCreditRow, type FeeRecordRow,
+  centsText, feeAsRecorded, exportBlockedBy, feeRecordsCsv, placeOf, summariseFeeRecords, type FeeCreditRow, type FeeRecordRow,
 } from '../../lib/our-fee-record';
 
 const ROOT = process.cwd();
@@ -147,7 +147,7 @@ describe('the figures the return is made from', () => {
     assert.equal(placeOf(open), 'Needs review');
     const resolved = { ...open, resolved_at: '2027-03-10T00:00:00Z', resolved_country: 'CA', resolved_region: 'ON', resolved_tax_kind: 'HST' as const, resolved_rate_bps: 1300, resolved_tax_cents: 20, resolved_net_cents: 158 };
     assert.equal(exportBlockedBy(summariseFeeRecords([resolved], [], 2027, true)), 0);
-    assert.equal(effectiveFee(resolved).taxCents, 20);
+    assert.equal(feeAsRecorded(resolved).taxCents, 20);
     assert.equal(open.tax_cents, 0, 'the first record is not rewritten');
   });
 

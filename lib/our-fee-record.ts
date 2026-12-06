@@ -62,7 +62,7 @@ export interface FeeCreditRow {
 }
 
 /** What a record counts as: its resolution, when it was given one, else what it recorded at the charge. */
-export function effectiveFee(r: FeeRecordRow): {
+export function feeAsRecorded(r: FeeRecordRow): {
   country: string | null; region: string | null; kind: 'GST' | 'HST' | 'none'; rateBps: number; taxCents: number; netCents: number; unresolved: boolean;
 } {
   const resolved = r.resolved_at != null && r.resolved_tax_cents != null;
@@ -79,7 +79,7 @@ export function effectiveFee(r: FeeRecordRow): {
 
 /** The place a fee is reported under: a province code, 'US', or 'Needs review' while it has no usable address. */
 export function placeOf(r: FeeRecordRow): string {
-  const e = effectiveFee(r);
+  const e = feeAsRecorded(r);
   if (e.unresolved) return 'Needs review';
   if (e.country === 'US') return 'US';
   return e.region ?? 'Needs review';
@@ -135,7 +135,7 @@ export function summariseFeeRecords(
   for (const r of records) {
     placeOfRecord.set(r.id, placeOf(r));
     if (r.livemode !== livemode || yearOfDay(r.charge_day) !== year) continue;
-    const e = effectiveFee(r);
+    const e = feeAsRecorded(r);
     if (e.unresolved) unresolved.push(r);
     if (r.debit_started_at && torontoYearOf(r.debit_started_at) !== year) straddles.push(r);
     const month = r.charge_day.slice(0, 7);
@@ -146,7 +146,7 @@ export function summariseFeeRecords(
     byFee.set(key, line);
   }
   const byCredit = new Map<string, CreditMonthLine>();
-  const unresolvedIds = new Set(records.filter(r => effectiveFee(r).unresolved).map(r => r.id));
+  const unresolvedIds = new Set(records.filter(r => feeAsRecorded(r).unresolved).map(r => r.id));
   const creditsOfUnresolved: FeeCreditRow[] = [];
   for (const c of credits) {
     if (c.livemode !== livemode || yearOfDay(c.credited_day) !== year) continue;
@@ -162,18 +162,18 @@ export function summariseFeeRecords(
   const order = (a: { month: string; place: string }, b: { month: string; place: string }) =>
     a.month === b.month ? a.place.localeCompare(b.place) : a.month.localeCompare(b.month);
   const fees = [...byFee.values()].sort(order);
-  const creditLines = [...byCredit.values()].sort(order);
+  const reversalLines = [...byCredit.values()].sort(order);
   return {
-    year, livemode, fees, credits: creditLines,
+    year, livemode, fees, credits: reversalLines,
     totals: {
       count: fees.reduce((s, l) => s + l.count, 0),
       feeCents: fees.reduce((s, l) => s + l.feeCents, 0),
       netCents: fees.reduce((s, l) => s + l.netCents, 0),
       taxCents: fees.reduce((s, l) => s + l.taxCents, 0),
-      creditFeeCents: creditLines.reduce((s, l) => s + l.feeCents, 0),
-      creditTaxCents: creditLines.reduce((s, l) => s + l.taxCents, 0),
-      creditToldTaxCents: creditLines.reduce((s, l) => s + l.toldTaxCents, 0),
-      creditUntoldCount: creditLines.reduce((s, l) => s + (l.count - l.toldCount), 0),
+      creditFeeCents: reversalLines.reduce((s, l) => s + l.feeCents, 0),
+      creditTaxCents: reversalLines.reduce((s, l) => s + l.taxCents, 0),
+      creditToldTaxCents: reversalLines.reduce((s, l) => s + l.toldTaxCents, 0),
+      creditUntoldCount: reversalLines.reduce((s, l) => s + (l.count - l.toldCount), 0),
     },
     unresolved, creditsOfUnresolved, straddles,
   };
@@ -218,7 +218,7 @@ export function feeRecordsCsv(records: readonly FeeRecordRow[], credits: readonl
   const place = new Map(records.map(r => [r.id, placeOf(r)] as const));
   for (const r of records) {
     if (r.livemode !== livemode || yearOfDay(r.charge_day) !== year) continue;
-    const e = effectiveFee(r);
+    const e = feeAsRecorded(r);
     lines.push([
       'Fee', r.charge_day, r.source, placeOf(r), dollars(r.fee_cents), dollars(e.netCents), dollars(e.taxCents), e.kind,
       rateText(e.rateBps), '', '', '', '', r.stripe_charge_id ?? '', r.online_payment_id,

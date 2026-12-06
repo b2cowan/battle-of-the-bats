@@ -66,6 +66,9 @@ const STAYS: Record<string, string> = {
   online_payment_clear_decisions: 'what happens to a club’s clearing bank debit when it clears, answered at an ending (online payments exclude the coach portal)',
   // Club Tier 12d-1 (mig 390): both follow online payments, which exclude the coach portal.
   online_payment_disputes: 'a card dispute on a payment taken on the account’s own Stripe account (online payments exclude the coach portal)',
+  // Our fee record (mig 604): FieldLogicHQ's own record of the fee it took on a payment, with the tax inside it.
+  online_payment_fee_records: 'our own record of the fee on a payment taken on the account’s own Stripe account (online payments exclude the coach portal); it stays with the account that paid it',
+  online_payment_fee_credit_records: 'our own record of a fee given back on such a payment (online payments exclude the coach portal); it stays with the account that paid it',
   stripe_connect_events: 'a log of Stripe’s events, kept for audit; its org_id is a plain label with no foreign key',
   // Support console (mig 380, 389): FieldLogicHQ's own records about the account, read only in the console.
   platform_refunds: 'a refund FieldLogicHQ staff made on the account’s own subscription charge (Support console Stage 3)',
