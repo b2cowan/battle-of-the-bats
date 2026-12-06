@@ -8,3 +8,7 @@
 .door {
   margin-left: 0.6rem; color: var(--text-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap;
 }
+/* The tablet band (641-768, K-12: it takes the phone's floor; a phone never mounts this line). */
+@media (max-width: 768px) {
+  .door { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}
