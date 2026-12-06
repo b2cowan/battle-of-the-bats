@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.2 (an addendum to the published Payments Terms version 2026-11-28; becomes a whole new frozen text) |
+| **Version** | 0.3 (an addendum to the published Payments Terms version 2026-11-28; becomes a whole new frozen text) |
 | **Status** | draft for the owner, 2026-12-04. Not reviewed by a lawyer. `PAYMENTS_TERMS_VERSION` and `EVENT_TICKETS_TERMS_VERSION` are untouched. |
 | **Effective date** | none yet: the day paid events open (owner 2026-12-04, its own version at the switch), the same date as the paid-events Privacy Policy version. |
 | **Last reviewed** | 2026-12-04 (`/legal`, against the code on `dev`) |
@@ -10,6 +10,11 @@
 | **Notice** | **None owed.** Production count 2026-12-04: 0 Payments Terms agreements, 0 connected clubs, 0 priced events. If any club agrees to 2026-11-28 on production before this version is in force, it gets 30 days' email notice first (ruling 11). `/release` counts again on the day. |
 
 **Change log**
+- 0.3 (2026-12-05, `/legal` on the voice review, every claim opened in the code): A3 to A6 in plainer words (the hold
+  sentence split card from bank debit; the refund bullet split into one sentence each; "venue" for "place", the word the
+  product uses; "does not let you say no" (the code refuses a no on a moved event's request while the payment stands, so
+  this is the stronger and truer line); "less" for "net of"); "beside the Pay button" is gone because a paid event's
+  sign-up page shows the refund policy above its pay buttons ("Sign up and pay"), not beside a "Pay" button.
 - 0.2 (2026-12-04, `/legal` second pass against the code): **camps dropped** (ruling 11 named them, but the product offers no
   camp to create; a camp, once built, is a club event, so "event ticket" covers it without a promise the product can't keep
   today); a bank debit holds spots until it goes through or fails (no five-day cap in the product); a refund Stripe can't
@@ -44,8 +49,8 @@ automatically; and when we refund an event payment that arrived too late (§6), 
 ## §5 or §4, holds (adds one bullet after "How it is paid.")
 
 - **Spots held while a payer pays.** For an event, the spots are held for about half an hour while the payer is on the
-  card page, and while a bank debit clears, until it goes through or fails (the bank usually takes up to five business
-  days). If the debit fails, the spots are released.
+  card page. For a bank debit, they are held while it clears, until it goes through or fails; the bank usually takes up
+  to five business days. If the debit fails, the spots are released.
 
 ## §6, first bullet (replaces "We do not decide refunds or make them on your behalf.")
 
@@ -54,23 +59,24 @@ We do not decide refunds or make them on your behalf, with one exception for eve
 ## §6, "Your refund policy" (replaces the bullet)
 
 - **Your refund policy.** Your owners write your refund policy in Settings, before online payments start, and payers can
-  read it beside the Pay button before they pay.
+  read it on the page where they pay, before they pay.
 
 ## §6 (adds four bullets after "Refunding a sponsor" and its bullets)
 
-- **Refunding an event ticket.** Your organization decides each refund of an event payment, and makes it in FieldLogicHQ
-  (taking a sign-up off the list, cancelling the event, or saying yes to a payer's request to withdraw some or all of
-  their people) or in its own Stripe account. A refund of a card or bank payment goes back to the card or bank account
-  that paid; if Stripe can't send it there, or the payer paid your organization directly, your organization sends it
-  another way and marks it refunded. Taking a whole
-  sign-up off the list, or cancelling the event, refunds everything the payer paid, the processing fee included; for a
-  request to withdraw some of the people, you choose whether their share of the processing fee goes back. Either way,
-  neither part of the processing fee comes back to your organization (§4).
-- **If you move an event.** If your organization changes an event's day, start time or place after a payer has paid, or
+- **Refunding an event ticket.** Your organization decides each refund of an event payment. It makes the refund in
+  FieldLogicHQ (taking a sign-up off the list, cancelling the event, or saying yes to a payer's request to withdraw some
+  or all of their people) or in its own Stripe account.
+  - A refund of a card or bank payment goes back to the card or bank account that paid.
+  - If Stripe can't send it there, or the payer paid your organization directly, your organization sends it another way
+    and marks it refunded.
+  - Taking a whole sign-up off the list, or cancelling the event, refunds everything the payer paid, the processing fee
+    included.
+  - For a request to withdraw some of the people, you choose whether their share of the processing fee goes back.
+  - Either way, neither part of the processing fee comes back to your organization (§4).
+- **If you move an event.** If your organization changes an event's day, start time or venue after a payer has paid, or
   while they are on the payment page, and the payer then asks to withdraw, your organization refunds what they paid for
   the people withdrawn, including their share of the processing fee (from its Stripe balance for a card or bank payment).
-  FieldLogicHQ does not offer
-  a no to that request while there is money to refund.
+  FieldLogicHQ does not let you say no to that request while there is money to refund.
 - **A refund made in your Stripe account for an event** is recorded on the sign-up and in your books when Stripe confirms
   it, and we email the payer; when your organization charges GST/HST, we issue a credit note in your organization's name.
 - **A payment for spots that are no longer held.** If a card or bank payment for an event arrives after the spots it paid
@@ -84,7 +90,7 @@ We do not decide refunds or make them on your behalf, with one exception for eve
 
 - **An event payment taken back.** An event has no pay link, so a payment the payer's bank takes back after it cleared,
   or a card dispute your organization loses, leaves the sign-up on your list for your organization to decide what to do.
-  We take the money out of your books once, net of anything already refunded.
+  We take the money out of your books once, less anything already refunded.
 
 ## §8, second bullet (replaces "when an event is cancelled, changed or not delivered")
 

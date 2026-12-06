@@ -2,13 +2,21 @@
 
 | | |
 |---|---|
-| **Version** | 0.2 (an addendum to the frozen Privacy Policy version 2026-12-02; becomes a whole new frozen text) |
+| **Version** | 0.3 (an addendum to the frozen Privacy Policy version 2026-12-02; becomes a whole new frozen text) |
 | **Status** | draft for the owner, 2026-12-04. Not reviewed by a lawyer. The live Privacy page and every version constant are untouched. |
 | **Effective date** | none yet. Owner ruling 2026-12-04: its **own version, dated the day paid events open** (the switch's release), never folded into 2026-12-02, which ships unchanged with the next release. |
 | **Last reviewed** | 2026-12-04 (`/legal` second pass: every sentence checked against the code on `dev`, `BOARD_READY_STAGE5_P4_S5_POLICY_ROUND_REVIEW.md` § Second pass) |
 | **Seller** | the owner, trading as FieldLogicHQ, Ontario (`docs/agents/accounting/ACCOUNTING_FACTS.md`) |
 
 **Change log**
+- 0.3 (2026-12-05, `/legal` on the voice review, `BOARD_READY_STAGE5_P4_S5_VOICE_REVIEW_HANDOFF.md`, every claim opened in
+  the code): A1, A2 and the Stripe sentence in plainer words; the "only" in §5 restored for an event with no price (the
+  old "none once it has passed" too) and the paid emails listed in their own paragraph, by press; the credit-note sentence
+  no longer promises a note on the late-payment refund or on a refund that did not reach the card (the code writes none
+  until the club marks it refunded); the late-payment refund can go to the address typed on Stripe's page; the seven-day
+  reminder says "a request about a moved event"; "the sign-up's own date" replaced by "the same days" (§9) and "the days in
+  §9" (§11); §9 gains the last four digits and the staff reference (§5 already said the club keeps them); the payer is
+  named once as "the contact (the person who paid)"; button names match the product.
 - 0.2 (2026-12-04, `/legal` second pass): the email list is the code's (the automatic emails from Stripe and the clean-up are
   their own sentence; held, released and taken-off emails added; the payer-naming emails say so); no "reason the club gave"
   (a refund's reason is a fixed kind, never typed); the bank account's last four digits and the reference staff type on
@@ -34,44 +42,50 @@ received, answered a request, refunded a sign-up or moved the event.
 
 ## §5, the paragraph "Event sign-ups" (replaces its last sentence, from "We email the contact again only when" to its end)
 
-We email the contact again when someone presses a button about their own sign-up: the club's **Send the link again**
-(the same link); the club **cancelling or moving the event, putting it back, taking the sign-up off the list, or
-answering a request to withdraw** (one email each time, naming no one coming, with no message typed by the club); or the
-contact's own **Email me my link** (the link to each sign-up under the address typed, sent only to that address, or a
-note that the links have stopped; the same answer shows on screen whether or not that address has a sign-up).
+For an event with no price, we email the contact again only when someone presses a button about the sign-up: the club's
+**Send the link again** (the same link), or its **cancelling the event or putting it back** (one email each time, naming
+no one coming, with no message typed by the club, and none once the event has passed); or the contact's own **Email me my
+link** (the link to each sign-up under the address typed, sent only to that address, or a note that the links have
+stopped; the same answer shows on screen whether or not that address has a sign-up). An event with a price has more
+emails, below.
 
 ## §5, after the paragraph "Event sign-ups" (adds one paragraph)
 
-**Paid event sign-ups.** When an event has a price, the contact also gets the emails about the payment. Some follow a
-press by the club: spots held for paying the club directly, **Mark refunded** (with its credit note) and **Email the
-receipt**. The others are sent when Stripe or our clean-up tells us something happened: a copy of what was paid, a bank
-debit clearing, going through, failing or being taken back after it cleared, held spots released because they were not
-paid for, each refund (including one the club makes in its own Stripe account, and the one we make for a payment that
-arrived too late) and a refund that did not reach the card, each with a credit note when the club charges GST/HST, and, if
-the club moves the event, what changed and how to withdraw. These emails can name the person who paid, never anyone else
-coming, and hold none of the answers; they can carry the club's own refund policy and payment instructions. The last four
+**Paid event sign-ups.** When an event has a price, the contact (the person who paid) also gets the emails about the
+payment. Some follow a press: the family's **Hold my spots** (spots held for paying the club directly), or the club's
+**Mark refunded** (an email only when it carries a credit note), **Email the receipt to the family**, cancelling the
+event or putting it back, moving it (what changed, and how to withdraw), taking the sign-up off the list, answering a
+request to withdraw, or **Send the link again**. The others are sent when Stripe or our clean-up tells us something
+happened: a copy of what was paid, a bank debit clearing, going through, failing or being taken back after it cleared,
+held spots released because they were not paid for, and each refund (including one the club makes in its own Stripe
+account, a refund that did not reach the card or account, and the one we make for a payment that arrived too late,
+which goes to the address typed on Stripe's page when there is one). When the sign-up charged GST/HST, a refund comes
+with a credit note, except the refund we make for a late payment (it has none) and one that did not reach the card or
+account (its note follows once the club marks it refunded). These emails can name the person who paid, never anyone
+else coming, and hold none of the answers; they can carry the club's own refund policy and payment instructions. The last four
 digits of the card or bank account appear only in the copy of what was paid. The private link also opens the sign-up's
 receipt, which names the person who paid and shows the counts, amounts and tax. While a family is on the payment page,
 the club's staff who open Events see that sign-up in the list, marked as paying, with the names typed and the amount,
 but not its answers or email address. A family's request to withdraw shows on that list, and the club's owners are told
-in their Needs attention, naming only the contact (once more after seven days, for a request nobody answered after the
-club moved the event).
+in their Needs attention, naming only the contact (and once more, seven days later, for a request about a moved event that
+nobody has answered).
 
 ## §6, the paragraph "When a club takes payments online" (adds two sentences at its end)
 
 For a paid club event, we send Stripe the event's name, the number of adults and children, the contact's email address,
-and the sign-up's private link as the address to return to; we send no one's name. The payer types their own name and card
+and the sign-up's private link, so Stripe can send the payer back to it; we send no one's name. The payer types their own name and card
 or bank details on Stripe's page, and Stripe keeps its own record of it.
 
 ## §9, the bullet "Event sign-ups" (adds four sentences before "A copy the club downloaded is its own.")
 
-When a sign-up was paid for, the name and email address of the person who paid, how many spots were paid for and their
-prices, and the payment (the amount, how and when it was paid, each refund, the receipt and its versions, and any credit
-note) stay with the club's payment records for as long as the organization exists, with the names of the staff members
-who marked, answered, refunded or moved it; the names of the people coming and their answers are deleted on the same
+When a sign-up was paid for, these stay with the club's payment records for as long as the organization exists: the name
+and email address of the person who paid; how many spots were paid for and their prices; the payment (the amount, how
+and when it was paid, the last four digits of the card or bank account, any reference the club's staff typed when they
+marked it received, each refund, the receipt and its versions, and any credit note); and the names of the staff members
+who marked, answered, refunded or moved it. The names of the people coming and their answers are deleted on the same
 days as for any other sign-up. When the club agrees to a request to withdraw some of the people on a sign-up, their
-answers are deleted at once and their names stay until the sign-up's own date; the request itself keeps only how many.
-An event with any spots held or paid for can't be deleted; the club cancels it instead.
+answers are deleted at once and their names stay until those same days; the request itself keeps only how many. An
+event with any spots held or paid for can't be deleted; the club cancels it instead.
 
 ## §9 (adds one bullet after "Event sign-ups")
 
@@ -83,8 +97,9 @@ An event with any spots held or paid for can't be deleted; the club cancels it i
 ## §11 (adds one sentence after "For information **a club** holds about you or your child, see §5 — contact the club first.")
 
 If you paid a club for an event and ask it to delete your information, the club can take your sign-up off its list,
-which deletes the answers at once; the names go on the sign-up's date (§9), and the club's payment record (your name and
-email address, how many spots and their prices, the amounts, the date and the reference) stays with its accounts.
+which deletes the answers at once; the names are deleted on the days in §9, and the club's payment record (your name and
+email address, how many spots and their prices, the amounts, the date, the last four digits of the card or account and
+the reference) stays with its accounts.
 
 ---
 
