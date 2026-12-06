@@ -2981,9 +2981,10 @@ Stage 6 session, then `/simplify` and `/review` run over the whole project inclu
       38 boxes, four walks A to D; repository copy `SCHEDULE_FIELDS_CLOSE_STAGE6_WALK.html`; Walk B holds only until
       Saturday, Dec 5, 2026); the board line replaced; the data dictionary needs no change (no column or meaning changed);
       no dev server restart was needed (a server was already running, and nothing added a file the app loads).
-- [ ] Owed: the owner's walk of §616; the long Coach trades list (a browser look; no seed script exists: it needs a final
+- [x] The owner's walk of §616: PASSED 38 of 38 on 2026-12-03 (committed `2020333ff`).
+- [ ] Owed: the long Coach trades list (a browser look; no seed script exists: it needs a final
       schedule with trades on, at least 8 rep teams on a weekly practice, 20 or more made trades and 4 open offers, made
-      through `lib/club-schedule-trade.ts` from a dev-only script); the commit at the owner's word; the owner's word to
+      through `lib/club-schedule-trade.ts` from a dev-only script); the owner's word to
       close the project (then the plan and PM brief move to the archive and the TODO line to the completed archive).
 
 ## 5. Architectural decisions (open until `/dba` and the drawings)

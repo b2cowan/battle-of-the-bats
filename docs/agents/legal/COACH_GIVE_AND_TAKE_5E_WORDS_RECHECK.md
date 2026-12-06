@@ -1,7 +1,7 @@
 # Coach give and take, Session 5E: the built words and family messages, rechecked
 **Last verified:** 2026-11-30
 **Re-verify by:** an amount, due date or person's name added to a notice title or body; a new fact in the give list, pick list or a refusal; a change to who receives a family schedule message
-**Depends on facts:** `COACH_TRADES_4E_WORDS_RECHECK.md`; the Stage 5 build rules in `docs/projects/active/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md` (Sessions 5A to 5D); the CASL position in `CASL_PRIVACY_TEAM_CHANGE_EMAILS.md`
+**Depends on facts:** `COACH_TRADES_4E_WORDS_RECHECK.md`; the Stage 5 build rules in `docs/projects/archive/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md` (Sessions 5A to 5D); the CASL position in `CASL_PRIVACY_TEAM_CHANGE_EMAILS.md`
 
 ## Question(s) this answers
 Do the built words and family messages of "a coach gives a practice or makes an uneven trade; the club bill follows" keep

@@ -1,7 +1,7 @@
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * COACHES TRADE PRACTICES LIKE FOR LIKE — THE RULES (Club schedules Stage 4, Session 4B; plan
- * docs/projects/active/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md, "Stage 4 build prompt, Sessions 4B–4E": §2b T1–T9 and the
+ * docs/projects/archive/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md, "Stage 4 build prompt, Sessions 4B–4E": §2b T1–T9 and the
  * 13 asks of Session 4A, all ruled as recommended 2026-11-28). Pure: no database, so every rule is unit-tested
  * (tests/unit/club-schedule-trade.test.ts). The server half, which reads a schedule into a `TradeWorld` and calls the
  * locked step (mig 567), is lib/club-schedule-trade.ts.
