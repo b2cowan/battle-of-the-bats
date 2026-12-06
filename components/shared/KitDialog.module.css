@@ -117,6 +117,10 @@
   text-transform: none;
   color: var(--text-primary);
 }
+/* A title that opens the head sits on the ✕'s centre line: the head aligns to the top and the ✕ is 2rem tall, so a
+   one-line title (1.25 line height) rode ~6px above it. Only when nothing sits above it (an eyebrow or "← Back" line
+   has its own line to align to). The pad is the difference, so a taller title size needs no re-tune. */
+.titleBlock > .title:first-child { padding-top: max(0px, calc((2rem - 1.25em) / 2)); }
 .identity { margin: 0.2rem 0 0; font-size: var(--type-support); color: var(--text-tertiary); }
 /* The record a window is about, ABOVE its title (Club Stage 2's season and coach windows: "9U A" over
    "Start the 2027 Season?") — a card's eyebrow, secondary ink (Ask 8 ruling 8). */
@@ -364,6 +368,9 @@
 @media (min-width: 769px) {
   .bodyWrap[data-has-status] > .body:has(> :last-child > [data-record-doors]:only-child) { padding-bottom: 1rem; }
   .bodyWrap[data-has-status]:has(> .body > :last-child > [data-record-doors]:only-child) > .status { max-width: 50%; }
+  /* A quiet line UNDER that row (the game window's "Last round-robin game still to play"): the pill can no longer ride on
+     the doors' line, so the reserve shrinks to just clear it (pill: 0.75rem up + ~1.75rem tall) instead of 3.75rem. */
+  .bodyWrap[data-has-status] > .body:has(> :last-child > [data-record-doors] ~ *) { padding-bottom: 2.75rem; }
 }
 .status {
   position: absolute;

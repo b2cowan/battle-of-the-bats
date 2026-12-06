@@ -478,9 +478,13 @@ export default function GameWindow({
             {game.status === 'cancelled' && <button type="button" className={screenParts.plainButton} onClick={() => leave(() => onReinstate(game))}>{G.reinstateGame}</button>}
             <RecordDelete onClick={() => leave(() => onDelete(game))}>{G.deleteGame}</RecordDelete>
           </div>
-          {reinstateRefusal && <WhereLine tone="refuse" lead={reinstateRefusal.lead} rest={reinstateRefusal.rest} />}
-          {lastLine && <WhereLine tone="quiet" mark="info" lead={G.lastPoolGame.lead} rest={G.lastPoolGame.rest(divisionName, lastLine.tell)} />}
-          {playoffTeamsPutIn && game.status === 'cancelled' && <WhereLine tone="quiet" mark="info" rest={G.playoffTeamsPutIn(divisionName)} />}
+          {(reinstateRefusal || lastLine || (playoffTeamsPutIn && game.status === 'cancelled')) && (
+            <div className={gw.exitNotes}>
+              {reinstateRefusal && <WhereLine tone="refuse" lead={reinstateRefusal.lead} rest={reinstateRefusal.rest} />}
+              {lastLine && <WhereLine tone="quiet" mark="info" lead={G.lastPoolGame.lead} rest={G.lastPoolGame.rest(divisionName, lastLine.tell)} />}
+              {playoffTeamsPutIn && game.status === 'cancelled' && <WhereLine tone="quiet" mark="info" rest={G.playoffTeamsPutIn(divisionName)} />}
+            </div>
+          )}
         </RecordSection>
       )}
     </>

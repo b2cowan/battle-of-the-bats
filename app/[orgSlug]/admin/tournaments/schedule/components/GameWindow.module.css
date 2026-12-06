@@ -44,6 +44,9 @@
 .amber { color: var(--badge-warning-ink); }
 /* Cancel (or Reinstate) and Delete, one row: Delete's red words a clear step from the button (the venue's record end). */
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+/* The quiet lines under that row (the last round-robin game, the playoff teams put in): a clear step below the buttons. */
+.exitNotes { margin-top: 0.75rem; }
+.exitNotes > p + p { margin-top: 0.5rem; }
 
 /* The form the pencil opens. Two short fields side by side; on a phone every field stacks at the 44px floor. */
 .form { display: block; }
