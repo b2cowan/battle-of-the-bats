@@ -124,7 +124,8 @@ export default function SublinedChoice<T extends string>({
   listWidth?: number;
   /**
    * `variant="menu"` only, with `caret={false}`: a menu whose trigger is a list's "+ Add …" door (FieldRows' `AddDoor` look,
-   * a deal's "+ Add a place", 2026-12-04) draws its icon before the word and no caret — a door, not a field.
+   * a deal's "+ Add a place", 2026-12-04) draws its icon before the word and no caret — a door, not a field. Its list
+   * hangs from the door's LEFT edge (a link at the start of its row), not the right edge a row-end "Change" word uses.
    */
   leading?: ReactNode;
   caret?: boolean;
@@ -207,7 +208,10 @@ export default function SublinedChoice<T extends string>({
               let width = r.width;
               if (variant === 'menu') {
                 width = Math.min(listWidth, window.innerWidth - gutter * 2);
-                left = Math.max(gutter, Math.min(r.right - width, window.innerWidth - width - gutter));
+                // A "+ Add …" door (no caret) is a left-aligned link under its list, so its list hangs from the
+                // LEFT edge, under the link; a row-end "Change" word keeps the right-edge hang.
+                const hangFrom = caret ? r.right - width : r.left;
+                left = Math.max(gutter, Math.min(hangFrom, window.innerWidth - width - gutter));
               }
               const below = window.innerHeight - r.bottom - 4 - gutter;
               const above = r.top - 4 - gutter;

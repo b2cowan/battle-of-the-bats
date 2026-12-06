@@ -14,7 +14,6 @@
  */
 import { Plus } from 'lucide-react';
 import SublinedChoice, { type SublinedOption } from '@/components/coaches/SublinedChoice';
-import shared from '@/app/[orgSlug]/coaches/coaches.module.css';
 import ck from '../ClubKit.module.css';
 import { ADD_DOOR_CLASS, FieldRow, FieldRows } from '../FieldRows';
 import { DEAL_WORDS as D } from '@/lib/club-sponsorship-deal-words';
@@ -23,6 +22,7 @@ import { DEAL_PLACES_MAX, holdersOf, placeLabel, type DealHold } from '@/lib/clu
 import { eventDates, SPONSOR_PLACE_KINDS, targetKey, tournamentDates, type PlaceTargets, type SponsorPlaceKind } from '@/lib/club-sponsorships';
 import { joinWithAnd } from '@/lib/utils';
 import { placeSubLine, takenWords } from './deals-api';
+import PlacePicker from './PlacePicker';
 import type { PlaceRow } from './places';
 import css from './Sponsorships.module.css';
 
@@ -82,8 +82,7 @@ function PlaceField({ id, rows, index, look, targets, holds, disabled, placehold
   const row = rows[index];
   if (row.kind === 'club') return <p className={css.placeFixedRow}>{D.list.theClub}</p>;
   return (
-    <SublinedChoice id={id} label={W.pkg.kindLabel[row.kind]} variant="toolbar" disabled={disabled}
-      triggerClassName={`${ck.select} ${shared.convChoiceToolbarField}`}
+    <PlacePicker id={id} label={W.pkg.kindLabel[row.kind]} disabled={disabled}
       placeholder={placeholder ?? D.offer.placePick(row.kind)} value={row.targetId || null}
       onChange={v => onPick(index, v)} options={optionsFor(targets, rows, index, look, holds)} />
   );

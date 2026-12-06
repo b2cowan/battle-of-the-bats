@@ -173,6 +173,8 @@ textarea.noteBox { resize: none; } /* element + class: outranks the kit's `.text
 /* ── Part 2: Deals, the Offer window and one deal (round 1 tabs 3 and 5) ── */
 .foldCount { color: var(--text-tertiary); font-weight: 400; }
 .pickerSub { display: block; font-size: var(--type-support); color: var(--text-tertiary); font-weight: 400; }
+/* A place already on the deal: listed, greyed, not pressable (the shared option's `wait` cursor is for a save in flight). */
+.pickerOff { opacity: 0.55; cursor: not-allowed; }
 .pickerBarred { display: block; font-size: var(--type-support); color: var(--home-live); font-weight: 400; }
 .rule { margin: 0; font-size: var(--type-support); color: var(--text-secondary); line-height: 1.5; }
 .footLine { font-size: var(--type-support); color: var(--text-tertiary); }
