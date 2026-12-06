@@ -62,8 +62,6 @@ interface Props {
   teamId: string;
   /** Poll for schedule changes + live scores — from schedule publication until the event is over. */
   pollEnabled: boolean;
-  /** Poll cadence. Game day stays 30s; the pre-event run-up is deliberately slower. */
-  pollIntervalMs?: number;
   /** When set, the change bar is hoisted into that DOM node (above the heading). */
   alertSlotId?: string;
   initialGames: CoachScheduleGame[];
@@ -109,7 +107,6 @@ export default function CoachLiveSchedule({
   tournamentSlug,
   teamId,
   pollEnabled,
-  pollIntervalMs,
   alertSlotId,
   initialGames,
 }: Props) {
@@ -129,8 +126,9 @@ export default function CoachLiveSchedule({
     tournamentSlug,
     // Published-only: this reads scores, status, date, time and place. The plain section also carried game notes.
     section: 'schedule-preview',
+    // The cadence is the public one (lib/public-score-check.ts): 15 s while today's games are on, a minute between
+    // them, two minutes before the event (Club Website Stage 6C; it was 30 s on game day and 2 minutes before).
     enabled: pollEnabled,
-    intervalMs: pollIntervalMs,
     onData: data => {
       const patches = new Map<string, LivePatch>();
       for (const g of data.games ?? []) {

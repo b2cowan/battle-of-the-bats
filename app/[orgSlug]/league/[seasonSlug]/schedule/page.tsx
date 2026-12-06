@@ -150,7 +150,7 @@ export default async function PublicSchedulePage({
   // The club page column (club round C2 + C5): on the logo edge, 960 at most (it was 800), 24 between sections.
   return (
     <PublicPage frame="club">
-      {/* G6: checks every 30 seconds while a game of the season is on today; draws nothing. */}
+      {/* G6: checks every 15 seconds while a game of the season is on today; draws nothing. */}
       <LeagueScoresRefresher orgSlug={orgSlug} seasonSlug={seasonSlug} renderedAt={renderedAt.toISOString()}
         window={leagueCheckWindow(games, nowMs)} />
       <div>

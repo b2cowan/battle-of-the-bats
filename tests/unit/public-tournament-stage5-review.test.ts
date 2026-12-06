@@ -62,7 +62,10 @@ describe('Stage 5 review: the page clock works without a replacement feed', () =
       },
       'next/navigation': {useRouter:()=>({refresh(){}})},
       '@/lib/use-public-pathname': {useOrgHref:()=> (path:string)=>`/club${path}`},
-      '@/lib/follow': {},
+      '@/lib/follow': {isTournamentInProgress:()=>false},
+      // Stage 6C: the page joins the tab's one check (stubbed: this exercises the local clock alone).
+      '@/components/OrgNavContext': {useOrgNav:()=>({tournamentStartDate:null,tournamentEndDate:null,tournamentStatus:null})},
+      '@/lib/hooks/usePublicTournamentLive': {usePublicTournamentLive(){}},
     });
     try {
       class ClockDate extends OriginalDate {

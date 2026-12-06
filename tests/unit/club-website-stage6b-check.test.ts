@@ -436,16 +436,20 @@ describe('the tab: one held answer per address, the same object back when unchan
     await t.get();
     assert.deepEqual(t.sent, [null, null]);
   });
-  it('the live hook hands EVERY answer to its page, changed or not, and still checks every 30 s in this session', () => {
+  it('the live hook hands EVERY answer to its page, changed or not, on the one rhythm (Stage 6C)', () => {
     // The schedule, standings, playoffs and teams pages move their clock on every check (upcoming → live, the up-next
     // marker): skipping an unchanged answer would freeze them until a score changed (found at /simplify, 2026-12-05).
+    // Since Stage 6C the hook is one shared check per tab: every answer goes to every subscriber (behaviour proven in
+    // tests/unit/club-website-stage6c-check.test.ts), and the pace is lib/public-score-check.ts's, never a local number.
     const hook = readCode('lib/hooks/usePublicTournamentLive.ts');
-    assert.match(hook, /if \(!cancelled && data\) onDataRef\.current\(data\);/);
+    assert.match(hook, /if \(!data \|\| sent < check\.delivered\) return;\s+check\.delivered = sent;\s+check\.paceMs = tournamentCheckMs\(data, tournamentToday\(\)\);\s+schedule\(check\);\s+for \(const listener of \[\.\.\.check\.listeners\]\) \{\s+try \{ listener\(data\); \}/);
+    assert.match(hook, /subscribePublicTournamentCheck\(orgSlug, tournamentSlug, section, data => onDataRef\.current\(data\)\)/);
     assert.doesNotMatch(hook, /lastDelivered|!== last/);
     for (const page of ['PublicSchedule', 'PublicStandings', 'PublicPlayoffs', 'PublicTeams']) {
       assert.match(readCode(`components/public/${page}.tsx`), /setClock\(new Date\(\)\)/, page);
     }
-    assert.match(hook, /intervalMs = 30_000/);
+    assert.match(hook, /check\.timer = setTimeout\(\(\) => \{ void run\(check\); \}, check\.paceMs\);/);
+    assert.doesNotMatch(hook, /intervalMs|_000/);
   });
   it('no reader of the shared answer changes it in place (they copy before they sort)', () => {
     const readers = [...filesUnder('components', '.tsx'), ...filesUnder('lib', '.ts')]

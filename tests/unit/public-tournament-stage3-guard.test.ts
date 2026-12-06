@@ -132,15 +132,18 @@ describe('a game\'s page and desktop (Part 3)', () => {
     assert.match(schedule, /upNextToday && !upNextShown && state === 'upcoming' && \(gameStartMs\(g\) \?\? 0\) > clock\.getTime\(\)/);
     assert.match(schedule, /groupPoolPlayoffs\(input, selection\.poolTags\)/);
   });
-  it('the 30-second refresher tracks score, state and removal — its old score-only mode left with the old page', () => {
+  it('the refresher tracks score, state and removal — its old score-only mode left with the old page', () => {
     const refresh = readCode('components/public/GameDetailLiveRefresher.tsx');
-    assert.match(refresh, /intervalMs = 30_000/);
+    // Stage 6C: no timer of its own — it joins the tab's one schedule check (the dock's and the results strip's), on the
+    // one rhythm in lib/public-score-check.ts; the hidden-tab pause and the catch-up are that check's.
+    assert.doesNotMatch(refresh, /intervalMs|setInterval|_000/);
     assert.match(refresh, /requireFinalization: boolean;/, 'required: there is no caller without it');
-    assert.match(refresh, /fetchPublicTournamentData\(orgSlug, tournamentSlug, 'schedule-preview'\)/);
-    assert.match(refresh, /const signature = publicGameRefreshSignature\(data\.games\.find\(g => g\.id === gameId\) \?\? null, requireFinalization\)/);
+    // The shared refresh (lib/hooks/useRefreshOnChange.ts, the Overview's and Champions' too) on the schedule check.
+    assert.match(refresh, /useRefreshOnChange\(\{\n\s+orgSlug, tournamentSlug, enabled, initialSignature,\n\s+sign: data => publicGameRefreshSignature\(data\.games\.find\(g => g\.id === gameId\) \?\? null, requireFinalization\),/);
     assert.doesNotMatch(refresh, /requireFinalization !== undefined|game\.homeScore/);
-    assert.match(refresh, /document.visibilityState === 'hidden'/);
-    assert.match(refresh, /signature !== signatureRef.current/);
+    const hook = readCode('lib/hooks/useRefreshOnChange.ts');
+    assert.match(hook, /usePublicTournamentLive\(\{\n\s+orgSlug,\n\s+tournamentSlug,\n\s+section: 'schedule-preview',\n\s+enabled,/);
+    assert.match(hook, /if \(signature !== signatureRef\.current\) \{\n\s+signatureRef\.current = signature;\n\s+router\.refresh\(\);/);
     assert.match(readCode('components/public/PublicGameDetails.tsx'), /requireFinalization=\{requireFinalization\} \/>/);
   });
   it('desktop presentation starts at 1024; installed-app controls keep their display-mode gate', () => {

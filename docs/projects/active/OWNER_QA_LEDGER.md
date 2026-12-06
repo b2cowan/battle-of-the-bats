@@ -29930,3 +29930,22 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Two calls for the owner (on the walk’s last card):** (1) family emails are not listed in Members › Audit log (they are recorded; Communications lists every send by sender): leave it (recommended); (2) the window counts families, not players as the drawing said: keep families (recommended).
 <!-- /§628 -->
+
+## §629 · Club Website · Stage 6 Session 6C · Scores land faster — **a score saved on one phone shows on another in about 8 seconds on average and about 16 at worst (was about 15 and 30), on every score page, for every plan: the tournament schedule, standings, playoffs, teams, a game's own page, the team page, the installed app's game bar and results line, the club home and the house league pages, the Scores and Following tabs, the coaches portal's live schedule and the director's board, Results and Check-in; once a minute between games on an event day, never while a tab is hidden, one catch-up on return; the Overview, the Champions recap and the desktop My Team card now refresh (they never did); a house league score entered up to two hours after the game still lands on an open page; nothing on any page looks different**
+<!-- §629 -->
+**Walk published 2026-12-05.** [Interactive walk](https://claude.ai/artifact/JD6FKUmNBYrRZEjXaQvNXz) (27 boxes, walks A–H, four owner calls on its last card) · [repository HTML](CLUB_WEBSITE_STAGE6C_WALK.html). Built on dev 2026-12-05 from [CLUB_WEBSITE_STAGE6_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE6_BUILD_PROMPT.md) Session 6C; the plan's Progress entry "Stage 6 Session 6C built on dev" holds the build, the measurement and the reviews.
+
+**Where:** two real phones and this computer on the **staging site** `https://dev.fieldlogichq.ca` (dev data), once the 6B and 6C commits are pushed to staging (phones can't reach this computer's server). **Sign in:** `admin@dev.local` / `devpass123` (Dev Test Org, the Live Demo tournament) on Phone A and this computer; `league@kestrel-bay.example.test` / `UATPassword2026!` (Kestrel Bay's house league admin) on Phone A for walk E; Phone B not signed in.
+
+**Step zero (Claude, the morning of the walk):** re-seed the Live Demo tournament for today (`scripts/seed-live-tournament.mjs`: semifinals 9:00 a.m., final 2:15 p.m., no score), and move one Kestrel Bay house league game so it ended about 40 minutes before walk E, with no score. Walk A–D while a game is on (8:30 to 11:00 a.m. or 1:45 to 4:15 p.m.).
+
+**Walked in it:** A a score reaching the parent's phone, a change, a locked phone (6) · B a game's page, standings reorder, the Final filling (5) · C the Overview, the Champions recap, the desktop My Team card in the installed app (3) · D the installed app's game bar and results line together (3) · E a house league score entered 40 minutes after the game (4) · F the director's board and Results (2) · G quiet checks on the real hosting: 304s, 15 s vs a minute, nothing hidden (3) · H help (1).
+
+**Measured on dev before writing:** send to seen 1.1 s fastest, 7.8 s median, 11.9 s slowest over 10 tries, 15.3 to 15.5 s for a save landing just after a check (baseline 4.3 / 10.2 / 25.0 s); one request per 15.4 s while a game is live, per 60.5 s between games, none hidden, the score 0.4 s after return; the club home's edge hold proven on staging (same `Date`, rising `Age`).
+
+**Checked before writing:** typecheck and lint clean; 1,111 related unit tests pass (the new `club-website-stage6c-check.test.ts` and ten updated guards); the full suite's 9 failures are all in other sessions' files; spelling clean; `/simplify` (4 lenses) and `/review` high-risk (4 lenses) applied, privacy lens clean; `/legal` not applicable (no new service, nothing stored about a visitor); `check:layout` not run (nothing visible). No migration.
+
+**Left out:** production; the coaches portal's live schedule on a phone (unit-tested; it shares the check); the Scores and Following tabs (unit-tested pace); a crowd's effect on database reads (worked out, not measured: about 31 reads a minute per open schedule tab while a game is live, 8 between games).
+
+**Four calls for the owner (on the walk's last card, each with a recommendation):** (1) "between games" read per game on tournament pages: keep; (2) the club home keeps one window per day: keep; (3) the director's screens check every 15 s whenever open: keep; (4) the club home's edge hold 5 s, not 20: keep, and watch the read counts after release.
+<!-- /§629 -->

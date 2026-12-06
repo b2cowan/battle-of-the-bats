@@ -7,7 +7,7 @@ import { useClubGamesCheck } from '@/lib/hooks/useClubGamesCheck';
 
 /**
  * THE HOUSE LEAGUE PAGES' REFRESH (Club Website Stage 1, G6; drawing tab 5): the schedule, the standings and the season
- * page mount this. It draws nothing. Inside the season's game window it runs the 30-second games-only check and, when
+ * page mount this. It draws nothing. Inside the season's game window it runs the games-only check (every 15 seconds, lib/public-score-check.ts) and, when
  * the season's games in it changed (a score, a Final, a game turning live), asks the server for a fresh render of the
  * page — `router.refresh()`, which keeps what the visitor opened (the schedule's "Show earlier weeks" is a native fold the
  * refresh does not remount) and redraws the score, the pill and the standings' order in place, once per check. The page

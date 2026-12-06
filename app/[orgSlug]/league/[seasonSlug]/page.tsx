@@ -108,7 +108,7 @@ export default async function LeagueSeasonPage({
       Promise.all(listed.map(d => computeStandings(d.id, season.sport))),
       // The club's seasons only where the card can show: an old season's page.
       isOldSeason(season, today) ? getLeagueSeasons(org.id) : Promise.resolve([]),
-      // G6: the standings blocks update on the 30-second check while a game of the season is on today.
+      // G6: the standings blocks update on the 15-second check while a game of the season is on today.
       publicSeasonCheckWindow(season, rawDivisions, renderedAt),
     ]);
     // No table before the first score anywhere: the band is absent and Schedule is the one button.

@@ -420,6 +420,12 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 ## 7. Owner calls open
 
 - [x] **Stage 6 (Scores that land faster) — 11 asks S1–S11, DRAWN 2026-12-04, RULED 2026-12-05: all eleven A, as recommended, no notes** (owner: "i agree with your recommendations"). Build prompt written 2026-12-05 at the owner's request: `CLUB_WEBSITE_STAGE6_BUILD_PROMPT.md` (four sessions: 6A the save's whole-platform read, 6B the cheaper check, 6C one shared check at 15 s plus the refreshes and the wider window, 6D the motion); nothing is built. Drawings: https://claude.ai/artifact/Uz5ysuszP2McAo6hzCcWvS (9 tabs; asks on tab 9 with a paste-back line). What A means on each: **S1** speed: faster checking while a game is live (the nudge as a later pass only if real crowds need it; a hosted push service and scores over the open feed are not wanted). **S2** interval: 15 s while a game is live, 60 s on an event day between games, everyone the same. **S3** build order: make each check cheaper first (remember the organization and tournament list a few seconds; a quick check of 3 or 4 tiny reads), then one shared check, then the interval (pushes back on the plan's "merge the three checks first": that saves only the installed app). **S4** no plan gate (`/strategy`). **S5** motion first pass: the quiet set (the Final pill settles, a ring on the club home's Final, standings wash + arrow, bracket slot wash, a steady ring for reduced motion), no slides. **S6** a standings row on a phone: stays put with a wash and an arrow (a calm slide only when safe is drawn as B; pushes back on idea 9's "rows slide"). **S7** widen the games check's close in the same build (stay on until every game today has its result, capped at 2 hours past the last scheduled end). **S8** a corrected (lower) score swaps at once and rings, no new word. **S9** a lost connection stays silent as G11 ruled (the "Last checked" line is B, reopens G11). **S10** add a refresh to the champions page, the Tournament Overview and the desktop My Team card in pass 1. **S11** fix the save's whole-platform games read on its own, first (prod 53 of the 1,000-row limit; nothing skipped today). Two passes: 1 = speed, nothing new on a page; 2 = motion. A walk on two real phones follows each pass.
+- [ ] **Stage 6 Session 6C calls, OPEN (on walk §629's last card, each with a recommendation; Progress "Session 6C built").**
+  (1) "Between games" read per game on tournament pages (the prompt's one window per day checked every 15 s through a gap):
+  keep. (2) The club home keeps one window per day (no slow pace, only on or off): keep. (3) The director's screens check
+  every 15 s whenever open, even before the event: keep. (4) The club home's edge hold 5 s, not 20 (more edge-to-origin
+  reads): keep, and watch after release. Ruled already in this session: the Scores and Following tabs and the coaches'
+  live schedule join the 15 s rule (owner, "All three join").
 - [x] **Stage 5 Session 5B asks, RULED 2026-12-03 (both as recommended).** (1) **Where the privacy sentence goes:** folded into
   the not-yet-served privacy version 2026-12-02 (provisional; the release dates it its promote day), re-frozen with the sponsor
   counts sentence — one release, one version (owner 2026-11-30). (2) **How "a signed-in admin's page sends nothing" (S4) is
@@ -3382,6 +3388,57 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   public and club-website suites 1,425 pass; the full unit suite 21,801 pass, 10 fail, all in other sessions' files; my
   files lint clean; `tsc --noEmit` clean; the `verify:changed` chain's red checks (lint in another session's account page,
   type ladders, schema parity, manual prod steps, index coverage, CSS selectors, dot joins) name none of my files.
+- 2026-12-05 — **Stage 6 Session 6C built on dev: one shared check, 15 seconds, the refreshes, the wider close (S1–S4, S7,
+  S10; Pass 1 ends here, walk §629 owed).** **One home for the numbers:** `lib/public-score-check.ts` (`LIVE_MS` 15 s,
+  `IDLE_MS` 60 s, `BEFORE_EVENT_MS` 2 min for the coaches portal before the event, `FOLLOWING_IDLE_MS` 5 min for the
+  installed app's Scores and Following tabs); `GAME_DAY_POLL_MS` and every caller's `intervalMs`/`pollIntervalMs` are
+  gone; `tests/unit/club-website-stage6c-check.test.ts` pins the numbers and fails a surface that keeps its own.
+  **⚠ Four corrections to this plan and the build prompt, said to the owner:** (1) **"Between games" is per game**: the
+  ruling reads "15 s while a game is live, 60 s on an event day between games", and the prompt's one window per day
+  checked every 15 s through a three-hour semifinal-to-final gap (found measuring); tournament pages are fast from 30
+  minutes before ANY game to the end of its own window, and S7 holds a game still owed its result fast to two hours past
+  ITS end; the club home and house league keep one window per day (they have no slow pace, only on or off, Stage 1 G6),
+  widened to two hours past the day's last scheduled end while a game owes its result (the ruling's words); (2) **the
+  census missed three surfaces** with their own timers: the installed app's Scores and Following tabs and the coaches
+  portal's live schedule; the owner chose "all three join" (15 s live; 5 min and 2 min idle kept); (3) the desktop My Team
+  card renders only in the installed app (`PublicAppOnly`), not a desktop browser; (4) the team page reads
+  `/api/public/team-profile`, not the tournament feed, so it cannot share the request — it shares the CHECK and re-reads its
+  profile only when its own games, its division's games and teams, the divisions or the event's settings change.
+  **Built:** the shared check (`usePublicTournamentLive`: one timer per tab per org/tournament/section; every answer to
+  every part; hidden = no timer, return = one catch-up; the next check set before the request and again from the answer;
+  stops for good once the event is over or unpublished; a late, older answer is dropped; one part failing never starves
+  the others); the dock, results strip, game page, team page (now only during the event; it read all year), rail card and
+  coaches' live schedule on it; display clocks (dock, strip, countdown, the coaches' minute clock) pause while hidden
+  (`useVisibleClock`); S10 refreshes on the Overview and the Champions recap (`TournamentScoresRefresher` /
+  `useRefreshOnChange`, mounted only while the event is on and the Schedule page is on; the server signs its own read in
+  the check's exact shape, `serverScoresSignature`, so an open page is never re-read for nothing; the recap only on a
+  playoff game) and the rail card; S7 in `lib/club-games-read.ts` (each tournament game's own length now, not the booking
+  length) and the house league windows; the club home's edge hold `s-maxage` 20 → 5 after staging proved the edge honours
+  it (same `Date`, rising `Age` on repeat requests); the admin board, Results and Check-in at 15 s (`useVisiblePoll`);
+  `isTournamentInProgress` moved to `lib/tournament-phase.ts` (server-safe; `lib/follow.ts` re-exports it); four help
+  lines say 15 seconds (house league, the club public site, tournament Check-in and Results, with their search words).
+  **Measured on dev** (`.probe/stage6-latency.mjs`, 10 tries, a game live; the first semifinal moved to start 20 minutes
+  earlier for the run, then put back): send to seen **1.1 s fastest, 7.8 s median, 11.9 s slowest**; the ten reverts,
+  each saved 0.4 s after a check (the worst moment), 15.3 to 15.5 s — against the baseline 4.3 / 10.2 / 25.0 s at a 30.6 s
+  check. **One request per 15.4 s** live (24 in 5.9 min), **per 60.5 s** between games (`.probe/stage6c-cadence.mjs`), **none
+  while hidden** and the score shown 0.4 s after return (`stage6-hidden.mjs`); repeat checks answer 304. **Database reads
+  for one open Schedule tab** (worked from the 6B per-check count, not counted live: a lone tab at 15 s never hits the
+  5-second memory, 8 reads per check): about 16 a minute at the old 30 s, about **31 a minute** while a game is live, about
+  **8** between games, **0** hidden. Staging: the 6B tag (`If-None-Match`) is not on staging yet (6B unpushed), so "a quiet
+  tab's checks come back 304 on the real hosting" stays a walk step (G1). **Reviews:** `/simplify` (4 lenses; applied:
+  one refresh hook for the game page, Overview and Champions; per-game window built from the one window rule; spans passed
+  straight, no ISO round trip; the server signature in the check's shape — it re-rendered twice per change before; the
+  recap scoped to playoff games; the team page scoped to its own games; the rail card no re-render on an unchanged answer;
+  a check that stops after the event); `/review` high-risk (4 lenses; applied: the Scores and Following tabs really ran
+  every 30 s — timed from the answer, every other tick read "too soon"; a late older answer dropped; one failing part
+  isolated; the team page's "change arrived mid-read" re-read and a 15 s give-up; the event's own finalization rule;
+  privacy lens clean). **Left as notes:** a final running past midnight on the last day stops refreshing at midnight (as
+  before); a desktop card opened the day before the event starts refreshing only after a reload; the director's screens
+  check every 15 s even weeks before the event; the club home's 5 s hold means more edge-to-origin reads — watch after
+  release; `layout.tsx`'s inline in-progress copy could now import the shared one. **Checks:** typecheck and lint clean;
+  1,111 related tests pass; the full suite's 9 failures are all other sessions' files (sponsorship picker, fee records, a
+  seed script, a printed-page style, team-move coverage); spelling clean; `check:layout` not run (nothing visible).
+  `/legal`: not applicable (no new service, nothing stored about a visitor, no new words). No migration.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

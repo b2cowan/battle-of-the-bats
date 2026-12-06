@@ -24,10 +24,12 @@ describe('1 · the check runs only inside a game window and pauses while hidden'
   it('a check that never answers gives up, so it cannot hold the rest', () => {
     assert.match(code, /signal: AbortSignal\.timeout\(15_000\)/);
   });
-  it('the game-day rhythm: every 30 seconds while visible, at once when the tab comes back, never while hidden', () => {
+  it('the game-day rhythm: every LIVE_MS (15 s since Stage 6C) while visible, at once when the tab comes back, never while hidden', () => {
     assert.match(code, /useVisiblePoll\(/);
     const poll = readCode('lib/hooks/useVisiblePoll.ts');
-    assert.match(poll, /GAME_DAY_POLL_MS = 30_000/);
+    // Stage 6C moved the number to its one home; tests/unit/club-website-stage6c-check.test.ts pins its value.
+    assert.match(poll, /import \{ LIVE_MS \} from '@\/lib\/public-score-check';/);
+    assert.match(poll, /window\.setInterval\(tick, LIVE_MS\)/);
     assert.match(poll, /document\.visibilityState === 'visible'/);
     assert.match(poll, /visibilitychange/);
   });

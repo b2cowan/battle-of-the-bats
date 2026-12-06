@@ -3,8 +3,9 @@ import { publicClubRefusal, type PublicClubAccessOrg } from './public-club-acces
 import { publicLeagueGamesBetween } from './league-game-changes-server';
 import { getPublicTeamGamesBetween } from './public-team-schedule';
 import { publicTournamentGamesBetween } from './public-tournament-data';
-import { gameDayCheckWindow, isoWindow, leagueGamePhase } from './club-game-live';
+import { clubGameSpan, isoWindow, leagueGamePhase } from './club-game-live';
 import { publicGameState } from './game-status';
+import { checkWindowOf, tournamentDaySpans } from './public-score-check';
 import { addCalendarDays, orgDayKey, tournamentToday, zonedWallClockToUtc } from './timezone';
 import type { Organization } from './types';
 import { parkFieldWords } from './field-parts';
@@ -12,7 +13,7 @@ import { parkFieldWords } from './field-parts';
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * THE ONE GAMES READ (Club Website Stage 1, Pass 1; drawing tab 7). What the club home's games part shows, and what its
- * 30-second check and the house league pages' check fetch: a club's games for today and the two days before (G2).
+ * 15-second check and the house league pages' check fetch: a club's games for today and the two days before (G2).
  *
  * Each program's games come through THAT program's own public rule, called and never copied (Stage 0's lesson D1: a draft
  * schedule reached families once):
@@ -240,16 +241,12 @@ export async function readClubGames(
   });
 
   // Today's timed games, every program, decide when a page checks again (a game postponed, cancelled or moved away
-  // keeps no window). A tournament's last game runs the platform's booking length (its own length is the tournament's).
-  const played = rows.filter(r => r.day === today && r.state !== 'cancelled' && r.state !== 'postponed' && r.state !== 'moved' && r.state !== 'placeClosed');
-  const tournamentEnds = tournamentDays.flatMap(t => {
-    const d = t.days[today];
-    return d?.first && d.last ? [
-      { startsAt: zonedWallClockToUtc(today, d.first), endsAt: null },
-      { startsAt: zonedWallClockToUtc(today, d.last), endsAt: null },
-    ] : [];
-  });
-  const check = gameDayCheckWindow([...played, ...tournamentEnds]);
+  // keeps no window). A game not yet Final holds the close open, up to two hours past the last scheduled end (S7, owner
+  // 2026-12-05): a house league score typed in after the game still reaches an open page. Each tournament game runs its
+  // own length (Stage 6C: the day's last game used to run the platform's booking length).
+  const played = rows.filter(r => r.day === today && r.state !== 'cancelled' && r.state !== 'postponed' && r.state !== 'moved' && r.state !== 'placeClosed')
+    .map(r => ({ startsAt: r.startsAt, endsAt: r.endsAt, owed: r.state !== 'final' }));
+  const check = checkWindowOf([...played.flatMap(clubGameSpan), ...tournaments.flatMap(t => tournamentDaySpans(t.games, today))]);
 
   return {
     asOf: now.toISOString(),

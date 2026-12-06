@@ -24,7 +24,7 @@ import styles from './ClubGamesPart.module.css';
 /**
  * THE CLUB HOME'S GAMES PART (Club Website Stage 1, Pass 2; drawing tabs 2, 3 and 6; Stage 0 A1–A3, G1–G11). It sits
  * right under Open now. The page renders it from the one games read (`lib/club-games-read.ts`); while a game window is
- * open it checks every 30 seconds (`useClubGamesCheck`) and redraws from the newer answer — never from an older one held
+ * open it checks every 15 seconds (`useClubGamesCheck`, lib/public-score-check.ts) and redraws from the newer answer — never from an older one held
  * at the edge (`isNewerGamesRead`). What it says is `homeGamesView`'s (lib/club-games-home.ts); this only draws it.
  *
  *   · Every game row is the shipped stacked row (`ScheduleMatchup`, R6) and every tournament row the shipped link row
@@ -32,7 +32,7 @@ import styles from './ClubGamesPart.module.css';
  *     (R9); the edge is the status green, never the club's colour.
  *   · Four rows a band, then one row opening the rest in place; "Show fewer" closes it and brings its heading back.
  *   · `initial === null`: the first read failed (G11 · A) — titled "Games", one line and Try again. All or nothing: the
- *     read never hands over a partial day. A failed 30-second check says nothing and keeps what is on screen.
+ *     read never hands over a partial day. A failed check says nothing and keeps what is on screen.
  */
 export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }: {
   orgSlug: string;

@@ -21,8 +21,9 @@
  * (components/admin/TournamentCreationPreview.tsx) — same component, so the
  * countdown an organizer watches while typing is literally the one fans get.
  */
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { formatCountdownDuration } from '@/lib/tournament-hero-copy';
+import { useVisibleClock } from '@/lib/hooks/useVisibleClock';
 
 interface Props {
   /** ISO datetime to count down to. */
@@ -41,12 +42,8 @@ function subscribeHydrated() {
 
 export default function Countdown({ target, prefix, className, whenPast = null }: Props) {
   const hydrated = useSyncExternalStore(subscribeHydrated, () => true, () => false);
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
+  // Re-read every 30 s while the tab is visible, at once when it comes back, never while hidden (Stage 6C).
+  const now = useVisibleClock(30_000);
 
   if (!hydrated) return <span className={className} aria-hidden="true">{' '}</span>;
 

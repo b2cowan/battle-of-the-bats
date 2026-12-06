@@ -273,7 +273,7 @@ describe('every surface that can show a marked rep game shows the mark', () => {
     assert.match(batch, /entry: \{ \.\.\.entry, mark: markShown\(marks\[entry\.id\], entry\) \}/);
     const readCode = read('lib/club-games-read.ts');
     assert.match(readCode, /: closedPlace \? 'placeClosed'/);
-    assert.match(readCode, /r\.state !== 'placeClosed'\);/, 'a closed game keeps no check window open');
+    assert.match(readCode, /r\.state !== 'placeClosed'\)\n\s+\.map\(r => \(\{ startsAt: r\.startsAt/, 'a closed game keeps no check window open');
     assert.match(read('components/public/ClubGamesPart.tsx'), /MARK_WORDS\.line\(\{ place: row\.closedPlace \}\)/);
     assert.match(read('components/public/PublicGameRow.tsx'), /placeClosed: MARK_WORDS\.pill/);
   });

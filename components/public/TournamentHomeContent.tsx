@@ -21,6 +21,9 @@ import { directionsHref } from '@/lib/family-schedule-format';
 import { tournamentSponsorsFor } from '@/lib/club-sponsorships-server';
 import { sponsorsWithoutLinks } from '@/lib/club-sponsorships';
 import TournamentOverview from '@/components/public/TournamentOverview';
+import TournamentScoresRefresher from '@/components/public/TournamentScoresRefresher';
+import { serverScoresSignature } from '@/lib/public-game-detail';
+import { isTournamentInProgress } from '@/lib/tournament-phase';
 
 /**
  * The Overview's one loader, shared by the public page and the organizer's admin preview (`isPreview`). All three
@@ -137,8 +140,17 @@ export default async function TournamentHomeContent({
     openNow, logoUrl: org.logoUrl ?? null, isPreview, clubHref: href(),
   });
   const clubRoles = clubColourRoles(org.themePreset, org.themePrimary, org.themeAccent);
+  // The event's own finalization rule first, as the public answer resolves it (lib/public-tournament-data.ts).
+  const requireFinalization = tournament.requireScoreFinalization ?? org.requireScoreFinalization ?? true;
 
   return (
+    <>
+    {/* S10 (Stage 6C): Live now / Latest results stay current while the event is on (not while the Schedule page is off:
+        the check then carries no games to watch); draws nothing. */}
+    {!isPreview && showSchedulePage && isTournamentInProgress(tournament) && <TournamentScoresRefresher orgSlug={orgSlug}
+      tournamentSlug={tournamentSlug} requireFinalization={requireFinalization}
+      initialSignature={serverScoresSignature({ games: allGames, acceptedTeams: teams, divisions, scheduleShown: true },
+        requireFinalization)} />}
     <TournamentOverview
       orgSlug={orgSlug}
       tournamentSlug={tournamentSlug}
@@ -167,5 +179,6 @@ export default async function TournamentHomeContent({
       sponsors={sponsors}
       hostColours={{ fill: clubRoles.fill, onFill: clubRoles.onFill, edge: clubRoles.edge }}
     />
+    </>
   );
 }

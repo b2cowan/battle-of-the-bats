@@ -9,7 +9,10 @@ import { teamProfilePreview, type PreviewTeamProfile } from '../../lib/public-te
 const load = billingTestLoader({
   'next/navigation': { useRouter: () => ({ refresh() {} }) },
   '@/lib/use-public-pathname': { useOrgHref: () => (path: string) => `/club${path}` },
-  '@/lib/follow': { useFollowedTeam: () => ({ followedTeamId:'me',follow(){} }),useAccountFollowedTeamIds:()=>new Set(),unfollowTeamEverywhere(){} },
+  '@/lib/follow': { useFollowedTeam: () => ({ followedTeamId:'me',follow(){} }),useAccountFollowedTeamIds:()=>new Set(),unfollowTeamEverywhere(){},isTournamentInProgress:()=>false },
+  // Stage 6C: the page joins the tab's one check (off here: no event on) and reads the event's dates from the frame.
+  '@/components/OrgNavContext': { useOrgNav: () => ({ tournamentStartDate:null,tournamentEndDate:null,tournamentStatus:null }) },
+  '@/lib/hooks/usePublicTournamentLive': { usePublicTournamentLive(){} },
   './SharePageButton': { __esModule:true,default:({ariaLabel}: {ariaLabel:string})=>createElement('button',{'aria-label':ariaLabel}) },
   './UnfollowConfirmSheet': { __esModule:true,default:()=>null },
 });

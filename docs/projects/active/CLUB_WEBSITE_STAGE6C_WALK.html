@@ -1,0 +1,201 @@
+<title>Scores Land Faster Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column, a sticky progress bar, walks as sections of tickable steps. */
+:root {
+  --bg: #f6f7f4; --surface: #ffffff; --ink: #1d2320; --muted: #56605a; --line: #d9ded8;
+  --accent: #2f6b4f; --accent-soft: #e3efe8; --warn: #8a5a00; --warn-soft: #fbf1dc;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141816; --surface: #1c221f; --ink: #e6ebe7; --muted: #a3aea7; --line: #313a35;
+  --accent: #7cc6a0; --accent-soft: #23362c; --warn: #f0c36a; --warn-soft: #3a3020; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141816; --surface: #1c221f; --ink: #e6ebe7; --muted: #a3aea7; --line: #313a35;
+  --accent: #7cc6a0; --accent-soft: #23362c; --warn: #f0c36a; --warn-soft: #3a3020; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 46rem; margin: 0 auto; padding-block: 1.5rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: 1.9rem; font-weight: 800; }
+h2 { font-size: 1.2rem; font-weight: 700; }
+.lede { color: var(--muted); margin: .5rem 0 0; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .in { max-width: 46rem; margin: 0 auto; padding-block: .6rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.track { flex: 1 1 10rem; height: .5rem; background: var(--line); border-radius: 99px; overflow: hidden; min-width: 0; }
+.fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.count { font-family: var(--mono); font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.reset { font: 600 .85rem var(--body); color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 6px; padding: .25rem .6rem; cursor: pointer; }
+.reset:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.facts { display: grid; gap: .75rem; margin: 1.5rem 0; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; }
+.fact h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .3rem; font-weight: 700; }
+.fact p { margin: .2rem 0; }
+.fact.warn { background: var(--warn-soft); border-color: transparent; }
+.fact.warn h3 { color: var(--warn); }
+code, .mono { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
+section.walk { margin-top: 2rem; }
+section.walk header { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: .35rem; }
+.who { font-size: .85rem; color: var(--muted); }
+ol.steps { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .25rem; }
+ol.steps li { display: grid; grid-template-columns: 1.6rem 2.6rem 1fr; gap: .4rem; align-items: start; padding: .55rem .4rem; border-radius: 6px; }
+ol.steps li:has(input:checked) { background: var(--accent-soft); }
+ol.steps li:has(input:checked) .say { color: var(--muted); }
+ol.steps input { width: 1.15rem; height: 1.15rem; margin-top: .2rem; accent-color: var(--accent); }
+.id { font-family: var(--mono); font-size: .8rem; color: var(--muted); padding-top: .2rem; }
+.say { min-width: 0; }
+.say q { quotes: "“" "”"; font-style: normal; }
+.see { display: block; color: var(--muted); font-size: .92rem; margin-top: .15rem; }
+.calls { margin-top: 2.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.2rem; }
+.calls ol { margin: .6rem 0 0; padding-left: 1.3rem; display: grid; gap: .8rem; }
+.rec { color: var(--accent); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+
+<div class="bar"><div class="in">
+  <strong style="font-family:var(--display)">§629</strong>
+  <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+  <span class="count" id="count">0 of 27</span>
+  <button class="reset" id="reset" type="button">Clear ticks</button>
+</div></div>
+
+<div class="wrap">
+  <h1>Scores land faster</h1>
+  <p class="lede">Club Website Stage 6, Session 6C. A score saved on one phone shows on another in about 8 seconds on average and about 16 at worst, on every score page, for every plan; three pages that never refreshed now do. Nothing on any page looks different. One box per action; tick it when the screen matches.</p>
+
+  <div class="facts">
+    <div class="fact">
+      <h3>Where</h3>
+      <p>Two real phones and this computer, on the <strong>staging site</strong> <code>https://dev.fieldlogichq.ca</code> (dev data), once this session’s commit is pushed to staging. Phones can’t reach this computer’s own server.</p>
+      <p><strong>When:</strong> while a game is on. The Live Demo semifinals start at 9:00 a.m. and the final at 2:15 p.m., so walk A to D between 8:30 a.m. and 11:00 a.m. or between 1:45 p.m. and 4:15 p.m.; between games a page checks once a minute (that is by design, step G2).</p>
+    </div>
+    <div class="fact">
+      <h3>Who</h3>
+      <p><strong>Phone A, the scorer:</strong> <code>admin@dev.local</code>, password <code>devpass123</code> (Dev Test Org, the Live Demo tournament). For walk E: <code>league@kestrel-bay.example.test</code>, password <code>UATPassword2026!</code> (Kestrel Bay’s house league admin).</p>
+      <p><strong>Phone B, the parent:</strong> not signed in. A private tab, screen on.</p>
+      <p><strong>This computer, the director:</strong> <code>admin@dev.local</code>, <code>devpass123</code>, for walks C3 and F.</p>
+    </div>
+    <div class="fact warn">
+      <h3>Before you start: ask Claude to “set up the 6C walk”</h3>
+      <p>It re-seeds the Live Demo tournament so its semifinals and final are <strong>today</strong>, with no score, and moves one Kestrel Bay house league game so it <strong>ended about 40 minutes before you start walk E</strong>, with no score. Both are dev data; nothing reaches a real family.</p>
+    </div>
+  </div>
+
+  <section class="walk" data-walk="A">
+    <header><h2>A · A score reaches the parent’s phone</h2><span class="who">Phone A scores, Phone B watches</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="A1"><span class="id">A1</span><span class="say">Phone B: open <code>dev.fieldlogichq.ca/dev-test-org/live-demo/schedule</code> and choose Playoffs. Semifinal 1 shows no score.</span></li>
+      <li><input type="checkbox" id="A2"><span class="id">A2</span><span class="say">Phone A: Tournaments › Results &amp; scoring, Semifinal 1, enter 2–1 and save.</span></li>
+      <li><input type="checkbox" id="A3"><span class="id">A3</span><span class="say">Phone B, without touching it: Semifinal 1 shows 2–1 within about 15 seconds.<span class="see">Seconds from save to seen: ____</span></span></li>
+      <li><input type="checkbox" id="A4"><span class="id">A4</span><span class="say">Phone A: change Semifinal 1 to 3–1 and save. Phone B shows 3–1 within about 15 seconds.<span class="see">Seconds: ____</span></span></li>
+      <li><input type="checkbox" id="A5"><span class="id">A5</span><span class="say">Lock Phone B (screen off) for a minute. Meanwhile, Phone A changes Semifinal 1 to 4–1 and saves.</span></li>
+      <li><input type="checkbox" id="A6"><span class="id">A6</span><span class="say">Unlock Phone B: the page shows 4–1 within a second or two, without a reload.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="B">
+    <header><h2>B · The other score pages</h2><span class="who">Phone A scores, Phone B watches</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="B1"><span class="id">B1</span><span class="say">Phone B: open Semifinal 2’s own page (tap it on the schedule).</span></li>
+      <li><input type="checkbox" id="B2"><span class="id">B2</span><span class="say">Phone A: enter a score for Semifinal 2 and save. Phone B’s game page shows it within about 15 seconds.</span></li>
+      <li><input type="checkbox" id="B3"><span class="id">B3</span><span class="say">Phone B: open Standings and note the order in one division.</span></li>
+      <li><input type="checkbox" id="B4"><span class="id">B4</span><span class="say">Phone A: in that division, swap the score of a finished pool game between its top two teams (for example 5–4 becomes 4–5) and save. Phone B’s table reorders within about 15 seconds.<span class="see">Put the score back afterwards (or the re-seed does it).</span></span></li>
+      <li><input type="checkbox" id="B5"><span class="id">B5</span><span class="say">Phone A: finalize both semifinals. Phone B on Playoffs: the Final shows both winners within about 15 seconds.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="C">
+    <header><h2>C · The three pages that never refreshed</h2><span class="who">Phone A scores; Phone B and this computer watch</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="C1"><span class="id">C1</span><span class="say">Phone B: open the Overview, <code>dev.fieldlogichq.ca/dev-test-org/live-demo</code>. Phone A changes a semifinal’s score. Live now / Latest results shows the new score within about 15 seconds, no reload.</span></li>
+      <li><input type="checkbox" id="C2"><span class="id">C2</span><span class="say">Phone B: open <code>…/live-demo/champions</code>: no champion yet. Phone A enters the Final’s score and finalizes it. Within about 15 seconds the page crowns the winner, no reload.</span></li>
+      <li><input type="checkbox" id="C3"><span class="id">C3</span><span class="say">This computer: install the Live Demo tournament as an app (Chrome’s install icon in the address bar), open it 1280 or wider and follow a team with the star. Phone A changes that team’s score; the My Team card in the side rail shows it within about 15 seconds.<span class="see">The card only appears in the installed app, as before.</span></span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="D">
+    <header><h2>D · The installed app</h2><span class="who">Phone B</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="D1"><span class="id">D1</span><span class="say">Phone B: add the Live Demo tournament to the home screen, open it from the icon, and follow a team playing today.</span></li>
+      <li><input type="checkbox" id="D2"><span class="id">D2</span><span class="say">Phone A changes that team’s score. The game bar at the bottom (a small pill on the Schedule page) shows the new score within about 15 seconds.</span></li>
+      <li><input type="checkbox" id="D3"><span class="id">D3</span><span class="say">The results line at the top of the page changes at the same moment as the bar (one check, not two).</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="E">
+    <header><h2>E · A house league score entered after the game</h2><span class="who">Phone A as Kestrel Bay’s league admin, Phone B watches</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="E1"><span class="id">E1</span><span class="say">Phone B: open <code>dev.fieldlogichq.ca/kestrel-bay</code>. Today’s house league game that ended about 40 minutes ago reads <q>No score yet</q>.</span></li>
+      <li><input type="checkbox" id="E2"><span class="id">E2</span><span class="say">Phone A (<code>league@kestrel-bay.example.test</code>): the season’s Schedule, that game, the pencil, enter both scores and press ✓.</span></li>
+      <li><input type="checkbox" id="E3"><span class="id">E3</span><span class="say">Phone B, without touching it: the game moves to Final with its score within about 20 seconds.<span class="see">Before this build, the club home stopped checking 30 minutes after the game, so this score never appeared on an open page.</span></span></li>
+      <li><input type="checkbox" id="E4"><span class="id">E4</span><span class="say">Phone B: the season’s schedule page (tap the game) shows the same Final.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="F">
+    <header><h2>F · The director sees it as fast as a parent</h2><span class="who">This computer, Phone A</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="F1"><span class="id">F1</span><span class="say">This computer: open the Live Demo game-day board. Phone A enters or changes a score; the board shows it within about 15 seconds.</span></li>
+      <li><input type="checkbox" id="F2"><span class="id">F2</span><span class="say">This computer: open Results &amp; scoring. Phone A changes a score; the page shows it within about 15 seconds.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="G">
+    <header><h2>G · Quiet checks on the real hosting</h2><span class="who">This computer, Chrome DevTools › Network, filter <code>tournament-data</code></span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="G1"><span class="id">G1</span><span class="say">Open the Live Demo schedule and change nothing for a minute. After the first request, the checks come back as <code>304</code> (the edge passes the “nothing changed” tag through).</span></li>
+      <li><input type="checkbox" id="G2"><span class="id">G2</span><span class="say">The checks are about 15 seconds apart while a game is on, and about a minute apart between games.</span></li>
+      <li><input type="checkbox" id="G3"><span class="id">G3</span><span class="say">Switch to another tab for a minute and back: no request while you were away, one as you return.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="H">
+    <header><h2>H · Help</h2><span class="who">Either</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="H1"><span class="id">H1</span><span class="say">Help › House league, the game-day part: it says the pages check every 15 seconds and a score reaches families within about 15 seconds, even one entered after the game.</span></li>
+    </ol>
+  </section>
+
+  <div class="calls">
+    <h2>Four calls for you</h2>
+    <ol>
+      <li><strong>“Between games” is per game on tournament pages.</strong> Your ruling: 15 s while a game is live, 60 s between games. The build prompt made one window per day, which would have checked every 15 s through a three-hour gap between the semifinals and the final. Built per game: fast from half an hour before a game to the end of its window, once a minute otherwise. <span class="rec">Recommend: keep.</span></li>
+      <li><strong>The club home keeps one window per day.</strong> It has no slow pace, only on or off (Stage 1’s rule), so between two games it keeps checking every 15 s. Splitting it would stop checks mid-day. <span class="rec">Recommend: keep; revisit only if real crowds need it.</span></li>
+      <li><strong>The director’s screens check every 15 s whenever they are open</strong>, even weeks before the event (they were every 30 s). A handful of directors, so the cost is small. <span class="rec">Recommend: keep.</span></li>
+      <li><strong>The club home’s answer is held at the edge 5 seconds, not 20.</strong> Proven on staging that the edge honours the hold; the worst case drops from about 35 s to about 20 s, at the price of up to four times as many reads at each edge location while games are on. <span class="rec">Recommend: keep, and watch the read counts after release.</span></li>
+    </ol>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'walk-629-ticks';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('ol.steps input[type=checkbox]'));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  function paint() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById('count').textContent = n + ' of ' + boxes.length;
+    document.getElementById('fill').style.width = (100 * n / boxes.length) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', function () {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      paint();
+    });
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    boxes.forEach(function (b) { b.checked = false; });
+    saved = {};
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>

@@ -12,8 +12,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSession } from './auth';
 import { createClient } from './supabase-browser';
-import { tournamentToday } from './timezone';
-import type { Team, Tournament } from './types';
+import type { Team } from './types';
 
 /**
  * Who a device follow belongs to (Follow Ownership & Session Partition, Phase 2).
@@ -850,20 +849,5 @@ export function unfollowTeamEverywhere(orgSlug: string, tournamentSlug: string, 
   else unfollowAccountTeam(orgSlug, tournamentSlug, teamId);
 }
 
-/**
- * A tournament is "in progress" when today falls within its event window.
- * Used to gate live polling so we only refresh on game day. Mirrors the
- * `isInProgress` check in TournamentHomeContent.
- */
-export function isTournamentInProgress(
-  tournament: Pick<Tournament, 'startDate' | 'endDate' | 'status'> | null | undefined,
-): boolean {
-  if (!tournament) return false;
-  if (tournament.status !== 'active') return false;
-  const { startDate, endDate } = tournament;
-  if (!startDate || !endDate) return false;
-  // Tournament-local date, not UTC — otherwise this flips false after ~8 PM Eastern on
-  // the final evening, killing the dock + live polling during championship play (J6-056).
-  const today = tournamentToday();
-  return today >= startDate && today <= endDate;
-}
+/** The one "is the event on" gate; it lives in lib/tournament-phase.ts so server pages share it (Stage 6C). */
+export { isTournamentInProgress } from './tournament-phase';

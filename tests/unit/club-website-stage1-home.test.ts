@@ -169,17 +169,30 @@ describe('a rainout is one row per season (tab 2, Rained out)', () => {
 });
 
 describe('the house league pages\' check (G6)', () => {
-  it('the window runs from half an hour before the first game to the last game\'s end plus 30 minutes', () => {
+  const scored = { status: 'completed', homeScore: 3, awayScore: 1 };
+  const unscored = { status: 'scheduled', homeScore: null, awayScore: null };
+  it('the window runs from half an hour before the first game to the last game\'s end plus 30 minutes, once every score is in', () => {
     const w = leagueCheckWindow([
-      { scheduledAt: at(TODAY, '09:00'), endsAt: at(TODAY, '10:30'), status: 'scheduled' },
-      { scheduledAt: at(TODAY, '11:00'), endsAt: at(TODAY, '12:30'), status: 'scheduled' },
-      { scheduledAt: at(TODAY, '15:00'), endsAt: at(TODAY, '16:30'), status: 'postponed' },
-      { scheduledAt: at('2026-12-05', '09:00'), endsAt: null, status: 'scheduled' },
+      { scheduledAt: at(TODAY, '09:00'), endsAt: at(TODAY, '10:30'), ...scored },
+      { scheduledAt: at(TODAY, '11:00'), endsAt: at(TODAY, '12:30'), ...scored },
+      { scheduledAt: at(TODAY, '15:00'), endsAt: at(TODAY, '16:30'), ...unscored, status: 'postponed' },
+      { scheduledAt: at('2026-12-05', '09:00'), endsAt: null, ...unscored },
     ], NOW);
     assert.deepEqual(w, { from: at(TODAY, '08:30'), to: at(TODAY, '13:00') });
   });
+  it('S7 (Stage 6C): while a game of the day still has no score, the close holds to two hours past the last scheduled end', () => {
+    const games = [
+      { scheduledAt: at(TODAY, '09:00'), endsAt: at(TODAY, '10:30'), ...unscored },
+      { scheduledAt: at(TODAY, '11:00'), endsAt: at(TODAY, '12:30'), ...scored },
+    ];
+    assert.deepEqual(leagueCheckWindow(games, NOW), { from: at(TODAY, '08:30'), to: at(TODAY, '14:30') });
+    // A score on only one side is not a result yet.
+    assert.equal(leagueCheckWindow([{ ...games[0], status: 'completed', homeScore: 2 }, games[1]], NOW)?.to, at(TODAY, '14:30'));
+    // Every score in: the close is the ordinary one again.
+    assert.equal(leagueCheckWindow([{ ...games[0], ...scored }, games[1]], NOW)?.to, at(TODAY, '13:00'));
+  });
   it('a day with no game never checks', () => {
-    assert.equal(leagueCheckWindow([{ scheduledAt: at('2026-12-05', '09:00'), endsAt: null, status: 'scheduled' }], NOW), null);
+    assert.equal(leagueCheckWindow([{ scheduledAt: at('2026-12-05', '09:00'), endsAt: null, ...unscored }], NOW), null);
   });
   it('the season\'s fingerprint changes with a score or a state, and ignores other seasons and the order', () => {
     const a = row({ state: 'live' });

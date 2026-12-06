@@ -1,13 +1,15 @@
 'use client';
 /**
- * lib/hooks/useClubGamesCheck.ts — THE 30-SECOND CHECK on a club's game day (Club Website Stage 1, G6, owner 2026-11-25).
+ * lib/hooks/useClubGamesCheck.ts — THE CHECK on a club's game day (Club Website Stage 1, G6, owner 2026-11-25; every 15
+ * seconds since Stage 6C, the one rhythm in lib/public-score-check.ts).
  * The club home's games part and the house league schedule, standings and season page call it; each decides what to do
  * with the answer (the home redraws its bands; a house league page asks the server for a fresh render only when its
  * season's games changed).
  *
- * The rhythm is the game-day screens' own (`useVisiblePoll`): every 30 seconds while the tab is visible, at once when it
+ * The rhythm is the game-day screens' own (`useVisiblePoll`): every `LIVE_MS` while the tab is visible, at once when it
  * comes back, never while hidden. What this adds is WHEN: only from half an hour before the day's first game to the end
- * of the last game's window (`isGameDayCheckOn`), and past the close only until the page has seen an answer made after it,
+ * of the last game's window, held open while a game of the day still owes its result (S7; the window comes with each
+ * answer) (`isGameDayCheckOn`), and past the close only until the page has seen an answer made after it,
  * so a game whose window just ended stops reading as live (even through an answer the edge held, or a tab hidden through
  * the close). A day with no window never checks. A check gives up after 15 seconds, so a hung one cannot stop the rest. A failed check is swallowed (G11: it says nothing and the page
  * keeps what it shows). It fetches the games-only check (`/api/public/club-games/{club}`), never the page.
@@ -21,7 +23,7 @@ import { useVisiblePoll } from '@/lib/hooks/useVisiblePoll';
  *  address takes no query: the route refuses one. */
 export async function fetchClubGames(orgSlug: string): Promise<ClubGamesRead | null> {
   try {
-    // A check that never answers must not hold every later one: it gives up well inside the 30 seconds.
+    // A check that never answers must not hold every later one: it gives up after 15 seconds (one skipped check at most).
     const res = await fetch(`/api/public/club-games/${encodeURIComponent(orgSlug)}`, {
       headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15_000),
     });

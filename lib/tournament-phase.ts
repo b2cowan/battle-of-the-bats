@@ -137,6 +137,19 @@ export function isWithinEventDates(
   return today >= startDate && today <= endDate;
 }
 
+/**
+ * A tournament is "in progress": published (`active`) and today, in the tournament's own zone, falls within its event
+ * dates. THE gate for live checking on every public score surface, server pages and browser parts alike (moved here from
+ * lib/follow.ts in Club Website Stage 6C so the server pages stop restating it). Tournament-local date, not UTC —
+ * otherwise this flips false after ~8 PM Eastern on the final evening, killing the dock + live checking during
+ * championship play (J6-056).
+ */
+export function isTournamentInProgress(
+  tournament: { startDate?: string | null; endDate?: string | null; status?: string | null } | null | undefined,
+): boolean {
+  return !!tournament && tournament.status === 'active' && isWithinEventDates(tournament.startDate, tournament.endDate);
+}
+
 /** The one fact about a game the game-day rule reads — each caller maps its own rows onto it. */
 export type GameStartFact = { status: string | null; date: string | null; time: string | null };
 

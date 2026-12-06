@@ -4,23 +4,46 @@
  * Persistent desktop "my team" card for the tournament side rail (J6-042): keeps the
  * followed team's live score / next game / alerts in view on EVERY page, not just
  * home + schedule. Self-gating — fetches only when a team is followed; the rail is
- * already desktop-only (CSS), so this rides that gate. Uses the shared live engine.
+ * already desktop-only (CSS), so this rides that gate. While the event is on it joins the
+ * tab's one schedule check (Club Website Stage 6C, S10: it used to read once and never
+ * again), and reads the clock every 30 s like the dock, so a game turning live by time shows.
  */
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Star } from 'lucide-react';
 import type { Game, PublicTeam } from '@/lib/types';
-import { useFollowedTeam } from '@/lib/follow';
+import { isTournamentInProgress, useFollowedTeam } from '@/lib/follow';
 import { isGameLive, gameStartMs, isGameUpcoming, hasNoScoreYet, NO_SCORE_YET, DEFAULT_GAME_DURATION_MINUTES } from '@/lib/game-status';
 import { tournamentToday } from '@/lib/timezone';
 import { fetchPublicTournamentData } from '@/lib/public-tournament-client';
+import { usePublicTournamentLive } from '@/lib/hooks/usePublicTournamentLive';
+import { useVisibleClock } from '@/lib/hooks/useVisibleClock';
+import type { PublicTournamentPageData } from '@/lib/public-tournament-data';
 import { formatTime } from '@/lib/utils';
 import { useOrgHref } from '@/lib/use-public-pathname';
 import FollowAlertsToggle from '@/components/public/FollowAlertsToggle';
 import styles from './DesktopMyTeamRailCard.module.css';
 
 import { hideOnClubOwnHost } from '@/components/public/hideOnClubOwnHost';
+
+type CardFeed = {
+  teams: PublicTeam[]; games: Game[]; tournamentId: string; alertsEnabled: boolean; tournamentCompleted: boolean;
+  inProgress: boolean;
+  /** The answer this was read from: an unchanged check hands back the very same one (Stage 6B) and changes nothing. */
+  source: PublicTournamentPageData;
+};
+
+const readCard = (data: PublicTournamentPageData): CardFeed => ({
+  teams: data.teams ?? [],
+  games: data.games ?? [],
+  tournamentId: data.tournament?.id ?? '',
+  alertsEnabled: !!data.fanAlertsEnabled,
+  tournamentCompleted: data.tournament?.status === 'completed',
+  inProgress: isTournamentInProgress(data.tournament),
+  source: data,
+});
+
 function DesktopMyTeamRailCard() {
   const params = useParams();
   const orgSlug = (params?.orgSlug as string) || '';
@@ -28,29 +51,30 @@ function DesktopMyTeamRailCard() {
   const href = useOrgHref(orgSlug);
   const { followedTeamId } = useFollowedTeam(orgSlug, tournamentSlug);
 
-  const [teams, setTeams] = useState<PublicTeam[]>([]);
-  const [games, setGames] = useState<Game[]>([]);
-  const [tournamentId, setTournamentId] = useState('');
-  const [alertsEnabled, setAlertsEnabled] = useState(false);
-  const [tournamentCompleted, setTournamentCompleted] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [feed, setFeed] = useState<CardFeed | null>(null);
 
   useEffect(() => {
     if (!followedTeamId || !orgSlug || !tournamentSlug) return;
     let cancelled = false;
     void fetchPublicTournamentData(orgSlug, tournamentSlug, 'schedule-preview').then(data => {
       if (cancelled || !data) return;
-      setTeams(data.teams ?? []);
-      setGames(data.games ?? []);
-      setTournamentId(data.tournament?.id ?? '');
-      setAlertsEnabled(!!data.fanAlertsEnabled);
-      setTournamentCompleted(data.tournament?.status === 'completed');
-      setLoaded(true);
+      setFeed(readCard(data));
     });
     return () => { cancelled = true; };
   }, [followedTeamId, orgSlug, tournamentSlug]);
 
-  if (!followedTeamId || !loaded) return null;
+  usePublicTournamentLive({
+    orgSlug,
+    tournamentSlug,
+    section: 'schedule-preview',
+    enabled: !!followedTeamId && !!feed?.inProgress,
+    onData: data => setFeed(previous => previous?.source === data ? previous : readCard(data)),
+  });
+  // Live and next by the clock (kickoff, the end of the window), re-read every 30 s like the dock's, never while hidden.
+  const now = new Date(useVisibleClock(30_000, !!followedTeamId && !!feed?.inProgress));
+
+  if (!followedTeamId || !feed) return null;
+  const { teams, games, tournamentId, alertsEnabled, tournamentCompleted } = feed;
   const team = teams.find(t => t.id === followedTeamId) ?? null;
   if (!team) return null;
 
@@ -58,9 +82,9 @@ function DesktopMyTeamRailCard() {
     .filter(g => g.status !== 'cancelled' && (g.homeTeamId === team.id || g.awayTeamId === team.id))
     .sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''));
   const today = tournamentToday();
-  const liveGame = teamGames.find(g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES)) ?? null;
+  const liveGame = teamGames.find(g => isGameLive(g, g.durationMinutes ?? DEFAULT_GAME_DURATION_MINUTES, now)) ?? null;
   const nextGame = !liveGame
-    ? teamGames.find(g => g.status === 'scheduled' && (gameStartMs(g) == null ? g.date >= today : isGameUpcoming(g))) ?? null
+    ? teamGames.find(g => g.status === 'scheduled' && (gameStartMs(g) == null ? g.date >= today : isGameUpcoming(g, now))) ?? null
     : null;
 
   const opponentName = (g: Game) => {

@@ -7,6 +7,7 @@ import { directionsHref } from './family-schedule-format';
 import { resolveGameFieldLabel, resolveGameVenueLabel } from './venue-label';
 import { formatShortWeekdayDate } from './timezone';
 import { formatTime } from './utils';
+import { publishedGameTeams } from './public-standings';
 
 export function publicGameRound(game: Game): string {
   if (!game.isPlayoff) return 'Pool play';
@@ -39,6 +40,41 @@ const faceSignature = (game: Game, state: string) => `${game.homeScore ?? ''}:${
 export function publicGameRefreshSignature(game: Game | null, requireFinalization: boolean, now: Date = new Date()): string {
   if (!game) return 'missing';
   return faceSignature(game, publicGameState(game, requireFinalization, now));
+}
+
+/** Which games a page's signature covers: every game (the Overview), or only the playoffs (the Champions recap draws
+ *  nothing until the last final, so a pool score must not re-render it). */
+export type ScoresScope = 'all' | 'playoffs';
+
+/** Every visible game's face, its pairing and its time, as one string: a page drawn from these games (the Overview's
+ *  "Live now / Latest results", the Champions recap) has something new to show exactly when it changes — a score, a
+ *  Final, a game turning live, a bracket slot filled, a reschedule, a game added or withheld (Club Website Stage 6C, S10).
+ *  Order-free. Takes the games in the public answer's shape (`schedule-preview`); a server page signs its own read
+ *  through `serverScoresSignature`, so the two never differ when nothing changed. */
+export function publicScoresSignature(games: readonly Game[], requireFinalization: boolean, scope: ScoresScope = 'all', now: Date = new Date()): string {
+  return games
+    .filter(g => scope === 'all' || g.isPlayoff)
+    .map(g => `${g.id}=${publicGameRefreshSignature(g, requireFinalization, now)}:${g.homeTeamId ?? ''}:${g.awayTeamId ?? ''}:${g.date ?? ''}:${g.time ?? ''}`)
+    .sort()
+    .join('|');
+}
+
+/**
+ * `publicScoresSignature` of a server page's own read, put in the public answer's shape first (`schedule-preview`,
+ * lib/public-tournament-data.ts): no games while the Schedule page is off; only published divisions' games; a side whose
+ * team is not an accepted team of a published division blanked (`publishedGameTeams` — an unfilled slot, a withdrawn
+ * team, a held-back crossover). Otherwise the first check after every open would read as a change.
+ */
+export function serverScoresSignature(
+  read: { games: readonly Game[]; acceptedTeams: readonly { id: string; divisionId: string }[]; divisions: readonly Division[]; scheduleShown: boolean },
+  requireFinalization: boolean,
+  scope: ScoresScope = 'all',
+): string {
+  if (!read.scheduleShown) return publicScoresSignature([], requireFinalization, scope);
+  const published = new Set(read.divisions.filter(d => d.scheduleVisibility === 'published').map(d => d.id));
+  const teamIds = new Set(read.acceptedTeams.filter(t => published.has(t.divisionId)).map(t => t.id));
+  return publicScoresSignature(read.games.filter(g => published.has(g.divisionId)).map(g => publishedGameTeams(g, teamIds)),
+    requireFinalization, scope);
 }
 
 /** Where "Directions" opens: the venue's address, else its name; null when the game has no location at all. */

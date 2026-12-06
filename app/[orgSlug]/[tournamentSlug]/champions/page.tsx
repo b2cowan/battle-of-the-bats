@@ -13,6 +13,9 @@ import { deriveTierChampions, isTournamentPlayoffsComplete } from '@/lib/champio
 import { championCards } from '@/lib/public-host-card';
 import { isPublicPageEnabled, isPublicBracketVisible } from '@/lib/public-pages';
 import PublicChampionsPage from '@/components/public/PublicChampionsPage';
+import TournamentScoresRefresher from '@/components/public/TournamentScoresRefresher';
+import { serverScoresSignature } from '@/lib/public-game-detail';
+import { isTournamentInProgress } from '@/lib/tournament-phase';
 import { orgLinks } from '@/lib/org-links';
 
 export const dynamic = 'force-dynamic';
@@ -60,10 +63,17 @@ export default async function ChampionsPage({
   const playoffsComplete = allGames.length === rawGames.length && isTournamentPlayoffsComplete(allGames, sortedDivisions);
   const resultsWithheld = divisions.some(division => division.scheduleVisibility !== 'published');
   const showPlayoffs = isPublicBracketVisible(tournament);
-  if (!playoffsComplete || tierChampions.length === 0 || resultsWithheld) {
-    return <PublicChampionsPage standingsHidden={false} cards={[]} homeHref={publicBase} showPlayoffs={showPlayoffs} />;
-  }
-
-  return <PublicChampionsPage standingsHidden={false} cards={championCards(tierChampions, sortedDivisions.length > 1)}
-    homeHref={publicBase} showPlayoffs={showPlayoffs} />;
+  // S10 (Stage 6C): while the event is on, the recap crowns the champions the moment the last final lands, without a
+  // reload — it re-renders on a playoff game's change only; draws nothing. Not while the Schedule page is off: the check
+  // then carries no games to watch. The event's own finalization rule first, as the public answer resolves it.
+  const requireFinalization = tournament.requireScoreFinalization ?? org.requireScoreFinalization ?? true;
+  const crowned = playoffsComplete && tierChampions.length > 0 && !resultsWithheld;
+  return <>
+    {isTournamentInProgress(tournament) && isPublicPageEnabled(tournament, 'schedule') && <TournamentScoresRefresher
+      orgSlug={orgSlug} tournamentSlug={tournamentSlug} requireFinalization={requireFinalization} scope="playoffs"
+      initialSignature={serverScoresSignature({ games: allGames, acceptedTeams: teams, divisions, scheduleShown: true },
+        requireFinalization, 'playoffs')} />}
+    <PublicChampionsPage standingsHidden={false} cards={crowned ? championCards(tierChampions, sortedDivisions.length > 1) : []}
+      homeHref={publicBase} showPlayoffs={showPlayoffs} />
+  </>;
 }

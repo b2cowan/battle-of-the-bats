@@ -69,7 +69,7 @@ export default async function PublicStandingsPage({
   const renderedAt = new Date();
   const [standings, checkWindow, sponsors] = await Promise.all([
     active && active.showStandings && published ? computeStandings(active.id, season.sport) : null,
-    // G6: the table updates on the 30-second check while a game of the season is on today.
+    // G6: the table updates on the 15-second check while a game of the season is on today.
     publicSeasonCheckWindow(season, divisions, renderedAt),
     // Board Ready Stage 6 (ask 1): the active division's sponsors, a quiet line under its tab. A failed read draws no line.
     active ? divisionSponsorsFor(org.id, [active.id]).catch((): Record<string, never[]> => ({})) : null,

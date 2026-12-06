@@ -132,7 +132,9 @@ describe('game day (Part 2): the new body is the Overview\'s only body', () => {
     assert.match(home, /moment=\{moment\.moment\}/);
     assert.equal(home.split('<TournamentOverview').length, 2, 'one hand-over');
     assert.doesNotMatch(home, /isPublicFrameOn|frameOn|moment\.moment === 'gameDay'/, 'no switch, and no moment falls back to an old body');
-    assert.doesNotMatch(home, /<(?!TournamentOverview\b)[A-Za-z][\w.]*[\s/>]|Home\.module\.css/, 'the loader draws no markup of its own; the old body\'s sheet is gone');
+    // Stage 6C (S10): the refresher beside it draws nothing (it returns null) — it keeps Live now / Latest results current.
+    assert.doesNotMatch(home, /<(?!TournamentOverview\b|TournamentScoresRefresher\b)[A-Za-z][\w.]*[\s/>]|Home\.module\.css/, 'the loader draws no markup of its own; the old body\'s sheet is gone');
+    assert.match(readCode('components/public/TournamentScoresRefresher.tsx'), /\n {2}return null;\n\}/);
   });
   it('Up next, Latest results and Live now come from the games families can see (a held-back division never, D1)', () => {
     const home = readCode(HOME);

@@ -3,7 +3,8 @@
  * lib/hooks/useScoresFeed.ts
  * Fetches the Scores tab's two-lane payload from /api/consumer/scores and keeps the LIVE
  * section fresh with a light foreground poll (Unified Home Phase 3). Same visibility-aware,
- * live-backoff cadence as useFollowFeed: ~30s while anything is live, a slow idle cadence
+ * live-backoff cadence as useFollowFeed: LIVE_MS while anything is live, FOLLOWING_IDLE_MS otherwise (their one
+ * home is lib/public-score-check.ts — Club Website Stage 6C, S2: 15 s live, for every score surface), a slow idle cadence
  * otherwise, and an immediate refetch when the tab regains focus — so an idle Scores tab
  * outside game windows isn't re-fetching every tick.
  *
@@ -14,6 +15,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { ScoresPayload } from '@/lib/scores-view';
+import { FOLLOWING_IDLE_MS, LIVE_MS } from '@/lib/public-score-check';
 
 export interface DeviceFollowTeam {
   teamId: string;
@@ -33,10 +35,6 @@ interface Options {
   deviceOrgs?: DeviceFollowOrg[];
   /** True once localStorage device follows have resolved (avoids a premature empty POST). */
   deviceReady: boolean;
-  /** Poll cadence (ms) while something is live. Default 30s. */
-  intervalMs?: number;
-  /** Poll cadence (ms) while nothing is live. Default 5 min. */
-  idleIntervalMs?: number;
 }
 
 async function fetchSession(): Promise<ScoresPayload | null> {
@@ -70,8 +68,6 @@ export function useScoresFeed({
   deviceTournaments = [],
   deviceOrgs = [],
   deviceReady,
-  intervalMs = 30_000,
-  idleIntervalMs = 5 * 60_000,
 }: Options) {
   const [payload, setPayload] = useState<ScoresPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -112,6 +108,7 @@ export function useScoresFeed({
         return;
       }
       const seq = ++requestSeq;
+      const startedAt = Date.now();
       if (showLoading) setLoading(true);
       let data = mode === 'device' ? await fetchDevice(deviceTeams, deviceTournaments, deviceOrgs) : await fetchSession();
       if (cancelled || seq !== requestSeq) return;
@@ -129,7 +126,7 @@ export function useScoresFeed({
       if (data) {
         setPayload(data);
         lastHadLive = data.liveCount > 0;
-        lastFetchAt = Date.now();
+        lastFetchAt = startedAt;
       }
       if (showLoading) setLoading(false);
     }
@@ -140,9 +137,11 @@ export function useScoresFeed({
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
-      const due = lastHadLive ? intervalMs : idleIntervalMs;
-      if (Date.now() - lastFetchAt >= due) void tick(false);
-    }, intervalMs);
+      const due = lastHadLive ? LIVE_MS : FOLLOWING_IDLE_MS;
+      // Timed from when the last read STARTED, with half a tick of slack (Stage 6C /review): timed from its answer, or
+      // to the millisecond, every other 15-second tick read as "too soon" and the live pace was really 30 seconds.
+      if (Date.now() - lastFetchAt >= due - LIVE_MS / 2) void tick(false);
+    }, LIVE_MS);
     const onVisible = () => { if (document.visibilityState === 'visible') void tick(false); };
     document.addEventListener('visibilitychange', onVisible);
 
@@ -152,7 +151,7 @@ export function useScoresFeed({
       document.removeEventListener('visibilitychange', onVisible);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- teamsKey (derived from deviceTeams) + deviceReady are the intentional deps; the effect re-closes over fresh values when they change
-  }, [teamsKey, deviceReady, intervalMs, idleIntervalMs]);
+  }, [teamsKey, deviceReady]);
 
   return { payload, loading };
 }

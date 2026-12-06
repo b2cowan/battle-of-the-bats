@@ -40,7 +40,9 @@ function loader(data: Fixture) {
     getGames: async () => data.games, getTeams: async () => data.teams, getDivisions: async () => data.divisions,
   };
   const unused = Object.fromEntries(['PublicSchedule', 'PublicStandings',
-    'PublicTeams', 'NewsContent', 'PublicRules', 'RegisterContent']
+    'PublicTeams', 'NewsContent', 'PublicRules', 'RegisterContent',
+    // Stage 6C (S10): the live recap's refresher draws nothing (tests/unit/club-website-stage6c-check.test.ts covers it).
+    'TournamentScoresRefresher']
     .map(name => [`@/components/public/${name}`, { __esModule: true, default: () => null }]));
   return componentLoader({
     ...unused,
@@ -135,9 +137,12 @@ describe('Stage 6 Part 3: the live and preview Champions readers use the existin
     const page = readCode('app/[orgSlug]/[tournamentSlug]/champions/page.tsx');
     const forward = page.indexOf('await forwardToOwnAddress(orgSlug, `/${tournamentSlug}/champions`)');
     assert.ok(forward > -1 && forward < page.indexOf('getOrganizationBySlug(orgSlug)'));
-    const returns = page.match(/return <\w+/g) ?? [];
-    assert.equal(returns.length, 3);
-    assert.ok(returns.every(r => r === 'return <PublicChampionsPage'), returns.join(', '));
+    // Stage 6C (S10): one live answer — the body, with the refresher (it draws nothing) beside it while the event is on;
+    // the hidden-Standings answer has nothing to refresh.
+    assert.equal((page.match(/\breturn </g) ?? []).length, 2);
+    assert.match(page, /return <PublicChampionsPage standingsHidden /);
+    assert.match(page, /return <>\s*\{isTournamentInProgress\(tournament\) && isPublicPageEnabled\(tournament, 'schedule'\) && <TournamentScoresRefresher[^]*?\/>\}\s*<PublicChampionsPage standingsHidden=\{false\} cards=\{crowned \? championCards\(tierChampions, sortedDivisions\.length > 1\) : \[\]\}/);
+    assert.match(page, /const crowned = playoffsComplete && tierChampions\.length > 0 && !resultsWithheld;/);
     const preview = between(readCode('app/[orgSlug]/admin/tournaments/preview/[tournamentSlug]/[section]/page.tsx'),
       "if (section === 'champions')", 'const [registerDivisions');
     assert.doesNotMatch(preview, /isPublicFrameOn|notFound/);

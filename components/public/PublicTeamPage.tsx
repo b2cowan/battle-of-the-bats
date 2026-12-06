@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { CalendarPlus, Star } from 'lucide-react';
 import { TEAM_SCHEDULE_WITHHELD, type WithheldTeamProfile } from '@/lib/public-teams';
 import { teamProfileNextChange, teamProfileView, type PreviewTeamProfile } from '@/lib/public-team-profile';
-import { useFollowedTeam, useAccountFollowedTeamIds, unfollowTeamEverywhere } from '@/lib/follow';
+import { isTournamentInProgress, useFollowedTeam, useAccountFollowedTeamIds, unfollowTeamEverywhere } from '@/lib/follow';
+import { useOrgNav } from '@/components/OrgNavContext';
+import { usePublicTournamentLive } from '@/lib/hooks/usePublicTournamentLive';
 import { isStandalonePWA } from '@/lib/device';
 import { useOrgHref } from '@/lib/use-public-pathname';
 import { downloadTeamScheduleICS } from '@/lib/team-calendar';
@@ -126,7 +128,14 @@ export function PublicTeamBody({ data, now, orgSlug, tournamentSlug }: {
   </PublicPage>;
 }
 
-/** One profile request every 30 seconds, with hidden-tab pause, catch-up and no overlapping requests. */
+/**
+ * The profile, read once on open and then again only when the tab's one schedule check finds the tournament changed
+ * (Club Website Stage 6C: the page no longer keeps its own 30-second timer) — the team's games, or its division's games or
+ * teams. The check is the one the dock and the results strip share, on the rhythm in lib/public-score-check.ts, only while
+ * the event is on (it used to read all year); a hidden tab makes no request and coming back checks once. The first answer
+ * always re-reads the profile once, so nothing that landed between the page's read and the first check is missed. No
+ * overlapping requests.
+ */
 export default function PublicTeamPage({ orgSlug, tournamentSlug, teamId }: {
   orgSlug: string; tournamentSlug: string; teamId: string;
 }) {
@@ -135,16 +144,44 @@ export default function PublicTeamPage({ orgSlug, tournamentSlug, teamId }: {
   const [entry, setEntry] = useState<{ key: string; data: Profile | null; error: 'missing' | 'failed' | null; now: Date } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const previous = useRef<string | null>(null);
+  const reload = useRef<(() => void) | null>(null);
+  const division = useRef<string | null>(null);
+  const lastCheck = useRef<string | null>(null);
+  const { tournamentStartDate, tournamentEndDate, tournamentStatus } = useOrgNav();
+  const eventOn = isTournamentInProgress({ startDate: tournamentStartDate, endDate: tournamentEndDate, status: tournamentStatus });
+  usePublicTournamentLive({
+    orgSlug,
+    tournamentSlug,
+    section: 'schedule-preview',
+    enabled: eventOn,
+    // Only what this page can show re-reads the profile: everything about the team's own games and its division's (its
+    // standings) — scores, times, places, slots — the teams in them (a crossover opponent too), the divisions' publish
+    // state and the event's own settings (the crown, a page switched off). Another division's score, or an answer that
+    // merely came back whole, costs nothing. The page's own clock moves live and final by time.
+    onData: data => {
+      const mine = (g: Game) => g.homeTeamId === teamId || g.awayTeamId === teamId || g.divisionId === division.current;
+      const games = (data.games ?? []).filter(mine);
+      const named = new Set([teamId, ...games.flatMap(g => [g.homeTeamId, g.awayTeamId])]);
+      const signature = JSON.stringify([games, (data.teams ?? []).filter(t => named.has(t.id) || t.divisionId === division.current),
+        data.divisions, data.tournament, data.organization?.requireScoreFinalization]);
+      const seen = lastCheck.current;
+      lastCheck.current = signature;
+      if (signature !== seen) reload.current?.();
+    },
+  });
   useEffect(() => {
     let cancelled = false;
     let inFlight = false;
+    // A change reported while a read is out is read again once it lands (Stage 6C /review): never lost.
+    let again = false;
     let received = false;
     async function load() {
-      if (inFlight) return;
+      if (inFlight) { again = true; return; }
       inFlight = true;
       try {
         const query = new URLSearchParams({ orgSlug, tournamentSlug, teamId });
-        const response = await fetch(`/api/public/team-profile?${query}`);
+        // A read that never answers gives up, so it cannot hold every later one.
+        const response = await fetch(`/api/public/team-profile?${query}`, { signal: AbortSignal.timeout(15_000) });
         if (cancelled) return;
         if (response.status === 404) { received = true; setEntry({ key, data: null, error: 'missing', now: new Date() }); return; }
         if (!response.ok) throw new Error('Profile read failed');
@@ -152,6 +189,7 @@ export default function PublicTeamPage({ orgSlug, tournamentSlug, teamId }: {
         if (next.team?.id !== teamId || (!withheld(next) && !next.preview)) throw new Error('Incomplete profile');
         if (!cancelled) {
           received = true;
+          division.current = (next.team as Partial<PublicTeam> | undefined)?.divisionId ?? null;
           const signature = withheld(next) ? 'withheld' : `${next.preview.champion}:${next.preview.crownStamp}:${next.preview.standingsShown}`;
           if (previous.current !== null && previous.current !== signature) router.refresh();
           previous.current = signature;
@@ -160,13 +198,14 @@ export default function PublicTeamPage({ orgSlug, tournamentSlug, teamId }: {
       } catch {
         if (!cancelled && !received) setEntry({ key, data: null, error: 'failed', now: new Date() });
       }
-      finally { inFlight = false; }
+      finally {
+        inFlight = false;
+        if (again && !cancelled) { again = false; void load(); }
+      }
     }
     void load();
-    const visible = () => { if (document.visibilityState === 'visible') void load(); };
-    const timer = setInterval(visible, 30_000);
-    document.addEventListener('visibilitychange', visible);
-    return () => { cancelled = true; clearInterval(timer); document.removeEventListener('visibilitychange', visible); };
+    reload.current = () => { void load(); };
+    return () => { cancelled = true; reload.current = null; };
   }, [orgSlug, tournamentSlug, teamId, key, router, attempt]);
   const current = entry?.key === key ? entry : null;
   useEffect(() => {

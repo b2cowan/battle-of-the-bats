@@ -38,7 +38,8 @@ function entry(over: Partial<RepGameFacts>, now: number): FamilyScheduleEntry {
 
 describe('the live window is the tournament one (G7)', () => {
   it('runs from the start to the scheduled end plus the tournament grace', () => {
-    assert.deepEqual(clubGameWindow(game()), { startMs: START, endMs: END + LIVE_GRACE_MINUTES * MIN });
+    // Stage 6C: it also carries the scheduled end itself, which the check window reads (lib/public-score-check.ts).
+    assert.deepEqual(clubGameWindow(game()), { startMs: START, endMs: END + LIVE_GRACE_MINUTES * MIN, scheduledEndMs: END });
   });
   it('a game with no end time runs the platform booking length', () => {
     assert.equal(clubGameWindow(game({ endsAt: null }))!.endMs, START + (DEFAULT_GAME_DURATION_MINUTES + LIVE_GRACE_MINUTES) * MIN);

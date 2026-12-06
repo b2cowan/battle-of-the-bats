@@ -614,7 +614,6 @@ export default async function CoachTournamentRecord({
                       teamId={teamId}
                       // B2.1 window: from schedule publication until the event is over.
                       pollEnabled={canLinkPublic && !isResultPhase}
-                      pollIntervalMs={coachPhase === 'game_day' ? 30_000 : 120_000}
                       alertSlotId={SCHEDULE_ALERT_SLOT_ID}
                       initialGames={initialGames}
                     />

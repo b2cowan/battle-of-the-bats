@@ -60,15 +60,19 @@ describe('Stage 5 Part 1: one body per page (the old halves left in Stage 8 Part
         && readCode(f).includes('/api/public/team-profile')); // raw text first: strip comments only on the few hits
     assert.deepEqual(callers, ['components/public/PublicTeamPage.tsx']);
   });
-  it('the new profile owns one non-overlapping 30-second poll with hidden-tab pause and catch-up', () => {
+  it('the profile keeps no timer of its own: it re-reads only when the tab\'s one check finds a change (Stage 6C)', () => {
+    // Was: one non-overlapping 30-second poll, all year. Since Stage 6C it joins the schedule check the dock and the
+    // results strip share (hidden-tab pause and catch-up are that check's), only while the event is on, and re-reads the
+    // profile only when what the page shows changed in that answer (its games, its division's games and teams).
     const body = readCode('components/public/PublicTeamPage.tsx');
-    assert.equal((body.match(/setInterval\(/g) ?? []).length, 1);
-    assert.match(body, /setInterval\(visible, 30_000\)/);
-    assert.match(body, /if \(inFlight\) return/);
-    assert.match(body, /document.visibilityState === 'visible'/);
-    assert.match(body, /document.addEventListener\('visibilitychange', visible\)/);
+    assert.equal((body.match(/setInterval\(/g) ?? []).length, 0);
+    assert.match(body, /usePublicTournamentLive\(\{\n\s+orgSlug,\n\s+tournamentSlug,\n\s+section: 'schedule-preview',\n\s+enabled: eventOn,/);
+    assert.match(body, /const eventOn = isTournamentInProgress\(/);
+    assert.match(body, /if \(signature !== seen\) reload\.current\?\.\(\);/);
+    assert.match(body, /const mine = \(g: Game\) => g\.homeTeamId === teamId \|\| g\.awayTeamId === teamId \|\| g\.divisionId === division\.current;/);
+    assert.match(body, /if \(inFlight\) \{ again = true; return; \}/, 'no overlap, and a change reported mid-read is read again');
     assert.match(body, /setEntry\(\{ key, data: next/);
-    assert.doesNotMatch(body, /usePublicTournamentLive|LegacyTeamProfile|localStorage/);
+    assert.doesNotMatch(body, /LegacyTeamProfile|localStorage/);
   });
 });
 
@@ -186,7 +190,8 @@ describe('Stage 5 Part 3: the team page and installed-app mounts', () => {
       const code=readCode(f);
       const args=[...code.matchAll(/fetchPublicTournamentData\(\s*[^,()]+,\s*[^,()]+,\s*([^)]+?)\s*\)/g),...code.matchAll(/\bsection:\s*([^,;}\n]+?)\s*[,;}\n]/g)].map(m=>m[1]);
       // The live hook itself only forwards its caller's section (each caller is in this sweep).
-      const passThrough=f==='lib/hooks/usePublicTournamentLive.ts'?['section','PublicTournamentSection']:[];
+      // Stage 6C: the tab's one shared check forwards the section its subscribers joined with.
+      const passThrough=f==='lib/hooks/usePublicTournamentLive.ts'?['section','PublicTournamentSection','check.section']:[];
       for(const a of args) if(!SAFE.test(a)&&!passThrough.includes(a)) offenders.push(`${f}: ${a}`);
     }
     assert.deepEqual(offenders,[],'a public browser reader asks for a feed that is not published-only');

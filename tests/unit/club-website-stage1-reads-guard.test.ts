@@ -21,9 +21,10 @@ import { filesUnder, readCode, reachableFrom } from './_source-code.ts';
 import { lastSentInWindow } from '../../lib/league-game-changes.ts';
 import type { HeldChange } from '../../lib/league-game-changes.ts';
 import {
-  CHECK_OPENS_BEFORE_MINUTES, gameDayCheckWindow, isGameDayCheckOn, isNewerGamesRead, leagueGamePhase,
+  gameDayCheckWindow, isGameDayCheckOn, isNewerGamesRead, leagueGamePhase,
 } from '../../lib/club-game-live.ts';
 import { DEFAULT_GAME_DURATION_MINUTES, LIVE_GRACE_MINUTES } from '../../lib/game-status.ts';
+import { CHECK_OPENS_BEFORE_MINUTES } from '../../lib/public-score-check.ts';
 
 const READ = 'lib/club-games-read.ts';
 const ROUTE = 'app/api/public/club-games/[orgSlug]/route.ts';
@@ -55,6 +56,8 @@ describe('1 · the read imports exactly its list', () => {
       './public-tournament-data',
       './club-game-live',
       './game-status',
+      // Stage 6C: each tournament game's own length and result in the check window (pure, imports only game-status).
+      './public-score-check',
       './timezone',
       './types',
       // Club schedules Stage 2, 2E part 2: a game's part in words (pure, imports nothing).
@@ -311,7 +314,7 @@ describe('8 · no house league page or route tests "draft" or "schedule publishe
   });
 });
 
-describe('9 · the 30-second check request', () => {
+describe('9 · the check request (every 15 seconds since Stage 6C)', () => {
   const code = readCode(ROUTE);
   it('asks the club’s site and plan (the home’s door) before reading', () => {
     assert.match(code, /const org = await resolvePublicClub\(orgSlug, 'home'\);\n\s+if \(!org\) return/);
@@ -326,10 +329,12 @@ describe('9 · the 30-second check request', () => {
     assert.doesNotMatch(code, /cookies\(|next\/headers|supabase-server|createServerClient|Set-Cookie|realtime|channel\(/i);
     assert.doesNotMatch(readCode(READ), /cookies\(|next\/headers|supabase-server|realtime|channel\(/i);
   });
-  it('held at the edge 15 to 30 seconds, with no serve-stale allowance and no tag cache', () => {
+  it('held at the edge 3 to 5 seconds, with no serve-stale allowance and no tag cache', () => {
+    // Stage 6C (owner 2026-12-05): was 20, shortened to match the 15-second check once staging proved the edge honours
+    // the hold (the same Date and a rising Age on repeat requests). Never zero: a crowd shares one read per few seconds.
     const held = /s-maxage=(\d+)/.exec(code);
     assert.ok(held, 'an edge hold');
-    assert.ok(Number(held![1]) >= 15 && Number(held![1]) <= 30, `s-maxage=${held![1]}`);
+    assert.ok(Number(held![1]) >= 3 && Number(held![1]) <= 5, `s-maxage=${held![1]}`);
     assert.doesNotMatch(code, /stale-while-revalidate|stale-if-error/);
     assert.doesNotMatch(code + readCode(READ), /unstable_cache|revalidateTag|cacheTag|'use cache'/);
   });

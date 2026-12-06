@@ -11,13 +11,10 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { FollowFeedEntry, FollowFeedInput } from '@/lib/follow-feed';
+import { FOLLOWING_IDLE_MS, LIVE_MS } from '@/lib/public-score-check';
 
 interface Options {
   teams: FollowFeedInput[];
-  /** Poll cadence in ms while at least one followed team is live. Default 30s. */
-  intervalMs?: number;
-  /** Poll cadence in ms while nothing is live. Default 5 min. */
-  idleIntervalMs?: number;
   /** Seed the hook with server-computed entries so the first paint has no flash. */
   initialEntries?: FollowFeedEntry[];
 }
@@ -37,7 +34,9 @@ async function fetchFeed(teams: FollowFeedInput[]): Promise<FollowFeedEntry[] | 
   }
 }
 
-export function useFollowFeed({ teams, intervalMs = 30_000, idleIntervalMs = 5 * 60_000, initialEntries }: Options) {
+/** Cadence: LIVE_MS while a followed team is live, FOLLOWING_IDLE_MS otherwise — their one home is lib/public-score-check.ts
+ *  (Club Website Stage 6C, S2). */
+export function useFollowFeed({ teams, initialEntries }: Options) {
   const hasTeams = teams.length > 0;
   const [entries, setEntries] = useState<FollowFeedEntry[]>(initialEntries ?? []);
   const [loading, setLoading] = useState(!initialEntries);
@@ -79,6 +78,7 @@ export function useFollowFeed({ teams, intervalMs = 30_000, idleIntervalMs = 5 *
 
     async function tick(showLoading: boolean) {
       const seq = ++requestSeq;
+      const startedAt = Date.now();
       if (showLoading) setLoading(true);
       const data = await fetchFeed(teams);
       if (!cancelled && seq === requestSeq) {
@@ -88,7 +88,7 @@ export function useFollowFeed({ teams, intervalMs = 30_000, idleIntervalMs = 5 *
           lastHadLive = data.some(e => e.group === 'live');
         }
         if (showLoading) setLoading(false);
-        lastFetchAt = Date.now();
+        lastFetchAt = startedAt;
       }
     }
 
@@ -98,9 +98,11 @@ export function useFollowFeed({ teams, intervalMs = 30_000, idleIntervalMs = 5 *
     // once the applicable cadence (fast while live, idle otherwise) has elapsed.
     const intervalId = window.setInterval(() => {
       if (document.visibilityState !== 'visible') return;
-      const dueDelay = lastHadLive ? intervalMs : idleIntervalMs;
-      if (Date.now() - lastFetchAt >= dueDelay) void tick(false);
-    }, intervalMs);
+      const dueDelay = lastHadLive ? LIVE_MS : FOLLOWING_IDLE_MS;
+      // Timed from when the last read STARTED, with half a tick of slack (Stage 6C /review): timed from its answer, or
+      // to the millisecond, every other 15-second tick read as "too soon" and the live pace was really 30 seconds.
+      if (Date.now() - lastFetchAt >= dueDelay - LIVE_MS / 2) void tick(false);
+    }, LIVE_MS);
     // Regaining focus is a natural "give me fresh data now" moment — always
     // refetch immediately rather than waiting out the idle backoff.
     const onVisible = () => {
@@ -114,7 +116,7 @@ export function useFollowFeed({ teams, intervalMs = 30_000, idleIntervalMs = 5 *
       document.removeEventListener('visibilitychange', onVisible);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- teamsKey (derived from teams) and initialEntries are the intentional deps; the effect re-closes over fresh values whenever teamsKey actually changes
-  }, [teamsKey, hasTeams, intervalMs, idleIntervalMs]);
+  }, [teamsKey, hasTeams]);
 
   if (!hasTeams) return { entries: [] as FollowFeedEntry[], loading: false, updatedAt: null };
   return { entries, loading, updatedAt };

@@ -20,6 +20,7 @@ import { formatTime } from '@/lib/utils';
 import { publicGameStatus, isGameUpcoming, DEFAULT_GAME_DURATION_MINUTES } from '@/lib/game-status';
 import { bracketRoundLabel } from '@/lib/playoff-bracket';
 import { useTodaysTournamentGames, teamShort, isPendingPlayoffSlot } from '@/lib/hooks/useTodaysTournamentGames';
+import { useVisibleClock } from '@/lib/hooks/useVisibleClock';
 import { useParams } from 'next/navigation';
 import { usePublicPathname } from '@/lib/use-public-pathname';
 import { pageCarriesTicker } from '@/lib/public-ticker-pages';
@@ -94,13 +95,8 @@ function ResultsLine() {
   const hiddenToday = hiddenOn === today;
 
   // Re-sort once a minute so a game that starts moves from its time to Live without waiting for a score (not while the
-  // family has put the line away for the day).
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (todayGames.length === 0 || hiddenToday) return;
-    const t = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(t);
-  }, [todayGames.length, hiddenToday]);
+  // family has put the line away for the day), and never while the tab is hidden (Stage 6C).
+  const now = useVisibleClock(60_000, todayGames.length > 0 && !hiddenToday);
 
   // Today's results, newest first; then every game on now; then the next to start. A score waiting for the organizer's
   // confirmation is not in the reel (the state words are three); it joins as Final once confirmed.

@@ -23,6 +23,7 @@ import { isGameLive, gameStartMs, hasNoScoreYet, NO_SCORE_YET, DEFAULT_GAME_DURA
 import { tournamentToday } from '@/lib/timezone';
 import { fetchPublicTournamentData } from '@/lib/public-tournament-client';
 import { usePublicTournamentLive } from '@/lib/hooks/usePublicTournamentLive';
+import { useVisibleClock } from '@/lib/hooks/useVisibleClock';
 import RollingNumber from '@/components/public/RollingNumber';
 import LocationLink from '@/components/LocationLink';
 import FollowAlertsToggle from '@/components/public/FollowAlertsToggle';
@@ -59,7 +60,6 @@ function MyTeamDock({ orgSlug, tournamentSlug, inProgress, fanAlertsEnabled }: P
   const [venues, setVenues] = useState<Venue[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [nowMs, setNowMs] = useState(() => Date.now());
   const [confirmUnfollow, setConfirmUnfollow] = useState(false);
 
   // G1 (owner-decided 2026-07-16): on the two routes that already tell the same
@@ -114,12 +114,8 @@ function MyTeamDock({ orgSlug, tournamentSlug, inProgress, fanAlertsEnabled }: P
     },
   });
 
-  // Countdown ticker (also re-evaluates live/next selection every 30s).
-  useEffect(() => {
-    if (!active) return;
-    const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, [active]);
+  // Countdown ticker (also re-evaluates live/next selection every 30s), paused while the tab is hidden (Stage 6C).
+  const nowMs = useVisibleClock(30_000, active);
 
   const team = followedTeamId ? teams.find(t => t.id === followedTeamId) ?? null : null;
   const today = tournamentToday();
