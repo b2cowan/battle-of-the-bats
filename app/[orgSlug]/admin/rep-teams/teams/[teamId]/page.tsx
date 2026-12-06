@@ -804,7 +804,6 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
             <span className={ck.label}>Public address</span>
             <span className={repKit.readonlyValue}>{orgSlug}/teams/{team.slug}</span>
             <span className={ck.hint}>
-              Rename team URLs on Rep teams changes it.{' '}
               <a href={publicHref} target="_blank" rel="noopener noreferrer" className={repKit.inlineLink}>
                 Open the public page <ExternalLink size={12} aria-hidden />
               </a>

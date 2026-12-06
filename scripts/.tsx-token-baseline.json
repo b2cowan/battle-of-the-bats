@@ -75,10 +75,6 @@
     "hex": 11,
     "rgba": 0
   },
-  "app/[orgSlug]/admin/rep-teams/rename-slugs/page.tsx": {
-    "hex": 1,
-    "rgba": 0
-  },
   "app/[orgSlug]/admin/rep-teams/teams/[teamId]/history/[yearId]/page.tsx": {
     "hex": 4,
     "rgba": 0

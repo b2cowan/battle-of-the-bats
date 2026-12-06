@@ -341,10 +341,6 @@
       "reason": null,
       "detail": "20px tall (floor 44)"
     },
-    "admin-rep-rename-slugs|361|tap-floor|input·<input>": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
     "admin-rep-shared-library|361|tap-floor|input·<input>": {
       "reason": null,
       "detail": "16px tall (floor 44)"
@@ -441,22 +437,6 @@
       "reason": null,
       "detail": "32px tall (floor 44)"
     },
-    "admin-rep-rename-slugs|390|tap-floor|a·Public site": {
-      "reason": null,
-      "detail": "30px tall (floor 44)"
-    },
-    "admin-rep-rename-slugs|390|tap-floor|a·Rep teams": {
-      "reason": null,
-      "detail": "14px tall (floor 44)"
-    },
-    "admin-rep-rename-slugs|390|tap-floor|input·<input>": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
-    },
-    "admin-rep-rename-slugs|390|tap-floor|button·Save All Renames": {
-      "reason": null,
-      "detail": "37px tall (floor 44)"
-    },
     "admin-rep-shared-library|390|tap-floor|a·Public site": {
       "reason": null,
       "detail": "30px tall (floor 44)"
@@ -532,10 +512,6 @@
     "admin-rep-past|768|tap-floor|a·Full history →": {
       "reason": null,
       "detail": "20px tall (floor 44)"
-    },
-    "admin-rep-rename-slugs|768|tap-floor|input·<input>": {
-      "reason": null,
-      "detail": "35px tall (floor 44)"
     },
     "admin-rep-shared-library|768|tap-floor|input·<input>": {
       "reason": null,

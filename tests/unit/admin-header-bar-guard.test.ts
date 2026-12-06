@@ -272,7 +272,7 @@ describe('Phase 3 · one title per screen: a screen the header names has no pape
   const named = [
     `${A}/calendar/page.tsx`, `${A}/schedules/page.tsx`, `${A}/schedules/[scheduleId]/page.tsx`,
     'components/notifications/NotificationsPageContent.tsx', `${A}/house-league/page.tsx`, `${A}/public-site/page.tsx`,
-    'components/admin/kit/club/BillingKit.tsx', `${A}/rep-teams/rename-slugs/page.tsx`, `${A}/rep-teams/teams/[teamId]/history/page.tsx`,
+    'components/admin/kit/club/BillingKit.tsx', `${A}/rep-teams/teams/[teamId]/history/page.tsx`,
     `${A}/rep-teams/teams/[teamId]/history/[yearId]/page.tsx`, `${A}/house-league/seasons/[seasonId]/club-schedule/[scheduleId]/page.tsx`,
     'components/admin/kit/club/families/ChildPage.tsx',
   ];

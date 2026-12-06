@@ -62,7 +62,6 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'rep-teams/rt-shared-library': rep(['shared-library'], 'Shared library'),
   'rep-teams/rt-past': rep(['team-urls-past'], 'Past seasons'),
   'rep-teams/rt-bring-in': rep(['recipe-bring-in-coach-team'], 'Bring in a coach’s team'),
-  'rep-rename-slugs': rep(['team-urls-past'], 'Rename team URLs'),
   // ── A rep team (five tabs) and its two record pages ──
   'team/team': rep(['team-page', 'recipe-seasons'], 'Team page'),
   'team/roster': rep(['team-roster-read', 'recipe-accept-player-to-roster'], 'Roster'),

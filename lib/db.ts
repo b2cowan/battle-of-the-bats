@@ -3381,63 +3381,6 @@ export async function getNonArchivedRepTeamCount(orgId: string): Promise<number>
   return count ?? 0;
 }
 
-export async function bulkRenameTeamSlugs(
-  orgId: string,
-  renames: Array<{ teamId: string; newSlug: string }>,
-): Promise<void> {
-  if (renames.length === 0) return;
-
-  // Snapshot current slugs for best-effort rollback on failure
-  const { data: snapshot } = await supabaseAdmin
-    .from('rep_teams')
-    .select('id, slug')
-    .in('id', renames.map(r => r.teamId))
-    .eq('org_id', orgId);
-  const original = new Map((snapshot ?? []).map(r => [r.id as string, r.slug as string]));
-
-  try {
-    // Phase 1: move every changing team to a guaranteed-unique temp slug.
-    // This resolves any circular dependency (A→B, B→C, C→A) by vacating
-    // all "departing" slugs before any "arriving" ones are written.
-    for (const { teamId } of renames) {
-      const { error } = await supabaseAdmin
-        .from('rep_teams')
-        .update({ slug: `__tmp_${teamId}` })
-        .eq('id', teamId)
-        .eq('org_id', orgId);
-      if (error) throw error;
-    }
-
-    // Phase 2: apply final slugs — all target slots are now free
-    for (const { teamId, newSlug } of renames) {
-      const { error } = await supabaseAdmin
-        .from('rep_teams')
-        .update({ slug: newSlug, updated_at: new Date().toISOString() })
-        .eq('id', teamId)
-        .eq('org_id', orgId);
-      if (error) throw error;
-    }
-  } catch (err) {
-    // Best-effort rollback: restore original slugs so no team is stuck with a __tmp_ slug
-    for (const { teamId } of renames) {
-      const prev = original.get(teamId);
-      if (prev) {
-        try {
-          await supabaseAdmin
-            .from('rep_teams')
-            .update({ slug: prev })
-            .eq('id', teamId)
-            .eq('org_id', orgId);
-        } catch {
-          // ignore rollback errors — the admin will see teams with __tmp_ slugs
-          // and can re-run the rename to recover
-        }
-      }
-    }
-    throw err;
-  }
-}
-
 // Program Years
 
 function mapRepProgramYear(r: any): RepProgramYear {

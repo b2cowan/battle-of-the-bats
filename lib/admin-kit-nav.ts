@@ -889,7 +889,7 @@ const EVERY_SEASON_PAGE = { read: true, readMoney: true, email: true } as const;
  * ⚖ PHASE 3 (round 5, owner 2026-11-08, Q1–Q6 as recommended): THE SCREENS WITH NO PLACE OF THEIR OWN name themselves too.
  * A screen with a fixed name (Calendar, Schedules, Notifications, House league's Seasons, the Public site, Plan & billing) is
  * a NAMED SCREEN: a title, no tabs, nothing to hand off. A RECORD PAGE one level down (a schedule, a team's History, one past
- * season, a club schedule read from a season, Rename team URLs, a child's page) is one too, with its way back; the address
+ * season, a club schedule read from a season, a child's page) is one too, with its way back; the address
  * gives a placeholder ("Schedule", "Child") and the page hands over its live name, facts and chip (`useHandNamedPlace`).
  * Each carries ITS PAGE'S OWN REFUSAL RULE in `ClubPlaceAccess`: someone the page refuses keeps the club's name over the
  * refusal (Q5), and the page keeps its paper heading wherever this answers null (`TabPageHeader`). Not here: Club setup (Q1,
@@ -1081,10 +1081,6 @@ export function clubPlaceAt(pathname: string, base: string, {
   }
   if (isAtOrUnder(pathname, `${base}/rep-teams`)) {
     if (!canUse(PROGRAM_CAPABILITY['rep-teams'])) return null;
-    // Rename team URLs (A9): a page of Rep teams that is no tab, with "← Rep teams" (its only way back was the eyebrow).
-    if (pathname === `${base}/rep-teams/rename-slugs`) {
-      return namedScreen('rep-rename-slugs', 'Rename team URLs', { back: { href: `${base}/rep-teams`, label: 'Rep teams' } });
-    }
     const tabs = repTeamsTabs(base, { clubWide: !limitedToLevels });
     return flatPlace('rep-teams', 'Rep teams', tabs, placeTabFor(tabs, pathname));
   }

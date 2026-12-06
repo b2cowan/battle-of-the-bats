@@ -7,7 +7,7 @@
  *
  * Built to the Coaches Portal benchmark (plan §6 "Across every stage — formatting"):
  *   · Add team is the toolbar's last control (lime), with the team-cap window (Stage 1b; 13i);
- *   · the toolbar: a lede that is a count, never a verdict; Levels and age groups, Rename team URLs and the
+ *   · the toolbar: a lede that is a count, never a verdict; Levels and age groups and the
  *     level filter (with No level — B06, fixed in Stage 0) pinned right. The five door tiles are gone:
  *     the rail carries every one of them;
  *   · the table: display-face uppercase headings in secondary ink (NOT the admin restyle's S2-06
@@ -30,7 +30,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronRight, Layers, Link2, Plus, Users } from 'lucide-react';
+import { ChevronRight, Layers, Plus, Users } from 'lucide-react';
 import { useOrg } from '@/lib/org-context';
 import { usePageTitle } from '@/lib/usePageTitle';
 import PageNotice, { useNotice } from '@/components/admin/kit/club/PageNotice';
@@ -232,11 +232,6 @@ export default function RepTeamsBoardPage() {
                   aria-haspopup="dialog" aria-label={TW.levelsButton}>
                   <Layers size={14} aria-hidden /><span className={ck.btnWord}>{TW.levelsButton}</span>
                 </button>
-              )}
-              {canWrite && (
-                <Link href={`${base}/rename-slugs`} className={`btn btn-ghost ${ck.iconOnlyPhone}`} aria-label="Rename team URLs">
-                  <Link2 size={14} aria-hidden /><span className={ck.btnWord}>Rename team URLs</span>
-                </Link>
               )}
               {/* Someone limited to one level has no level pill; with two, it lists only theirs, never No level (tab 3 note 2). */}
               {(limited ? groups.length > 1 || hasArchived : groups.length > 0 || hasArchived) && (

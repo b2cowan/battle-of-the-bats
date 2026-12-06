@@ -45,7 +45,6 @@ describe('1 · one list of tabs per place', () => {
     assert.equal(placeTabFor(rt, `${BASE}/rep-teams`), 'rt-teams');
     assert.equal(placeTabFor(rt, `${BASE}/rep-teams/bring-in`), 'rt-bring-in');
     assert.equal(placeTabFor(rt, `${TEAM}/roster`), null, 'a team is its own place: Rep teams’ row is absent under it');
-    assert.equal(placeTabFor(rt, `${BASE}/rep-teams/rename-slugs`), null, 'Rename team addresses is a record page');
     const tt = teamTabs(TEAM);
     assert.equal(placeTabFor(tt, TEAM), 'team');
     assert.equal(placeTabFor(tt, `${TEAM}/roster`), 'roster');
@@ -142,14 +141,14 @@ describe('3 · a page its tab row reaches has no title or back link of its own',
     assert.match(frame, /if \(!inPlace && !named\) return <AdminPageHeader \{\.\.\.props\} \/>;/, 'outside a place it is the full header');
   });
   // ⚖ Admin header Phase 3 (A8, A9; round 5): the record pages' way back moved INTO the header ("← Schedules", "← {team}",
-  // "← History", "← House league's time", "← Rep teams", "← {household}"), from the address and the page's hand-off. The
+  // "← History", "← House league's time", "← {household}"), from the address and the page's hand-off. The
   // paper's back arrow stays only where the header keeps the club's name (a refusal), through `TabPageHeader`.
   it('the record pages’ way back is the header’s; the paper keeps it only where the header names no place', () => {
     const nav = readCode('lib/admin-kit-nav.ts');
     for (const back of [
       /back: \{ href: schedules, label: 'Schedules' \}/, /back: \{ href: teamPath, label: 'Team' \}/,
       /back: \{ href: `\$\{teamPath\}\/history`, label: 'History' \}/, /back: \{ href: `\$\{seasonPath\}\/schedule\?time=1`, label: LEAGUE_TIME_WORDS\.club\.back \}/,
-      /back: \{ href: `\$\{base\}\/rep-teams`, label: 'Rep teams' \}/, /back: \{ href: `\$\{base\}\/families`, label: 'Families' \}/,
+      /back: \{ href: `\$\{base\}\/families`, label: 'Families' \}/,
     ]) assert.match(nav, back);
     for (const f of [`${A}/rep-teams/teams/[teamId]/history/page.tsx`, `${A}/rep-teams/teams/[teamId]/history/[yearId]/page.tsx`,
       `${A}/house-league/seasons/[seasonId]/club-schedule/[scheduleId]/page.tsx`, `${A}/schedules/[scheduleId]/page.tsx`]) {

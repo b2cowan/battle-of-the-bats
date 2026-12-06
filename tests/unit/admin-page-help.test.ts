@@ -78,7 +78,7 @@ describe('a place’s tabs are all covered or none are (T3/T5: never half)', () 
     assert.ok(at('permits', 'permits'));
   });
   it('the screens with no tab row, the record pages, and the club’s Overview', () => {
-    for (const k of ['calendar', 'schedules', 'schedule:x', 'public-site', 'billing', 'notifications', 'hl-seasons', 'rep-rename-slugs', 'team-history:t1', 'team-year:y1', 'club-schedule:x', 'child:c1']) {
+    for (const k of ['calendar', 'schedules', 'schedule:x', 'public-site', 'billing', 'notifications', 'hl-seasons', 'team-history:t1', 'team-year:y1', 'club-schedule:x', 'child:c1']) {
       assert.ok(at(k, ''), k);
     }
     assert.ok(adminPageTopicAt(BASE, BASE, null, true), 'the club’s Overview');

@@ -88,12 +88,6 @@
 .badgeDraft     { background: var(--home-olive-soft); color: var(--text-secondary); border: 1px solid var(--home-line-strong); }
 .badgeCompleted { background: var(--home-olive-soft); color: var(--text-secondary); border: 1px solid var(--home-line-strong); }
 .badgeArchived  { background: var(--home-olive-soft); color: var(--text-secondary); border: 1px solid var(--home-line-strong); }
-.badgeDivision {
-  /* The light blue as ink — the reason sits on `.badge-info`'s kit rule in app/globals.css. */
-  background: rgba(var(--info-rgb), 0.08);
-  color: var(--info-light);
-  border: 1px solid rgba(var(--info-rgb), 0.3);
-}
 .badgeActive    { background: rgba(var(--success-rgb), 0.08); color: var(--badge-success-ink); border: 1px solid rgba(var(--success-rgb), 0.28); }
 .badgeOverdue   { color: var(--badge-warning-ink); background: rgba(var(--warning-rgb), 0.08); border-color: rgba(var(--warning-rgb), 0.3); }
 
@@ -109,6 +103,7 @@
 .field { display: flex; flex-direction: column; gap: 0.35rem; }
 
 .label { composes: fieldLabel from '../../../../components/shared/FieldLabel.module.css'; }
+
 
 .input, .select, .textarea {
   font-family: var(--font-sans, system-ui, sans-serif);
@@ -126,11 +121,6 @@
   outline: none;
   border-color: var(--home-olive);
 }
-/* The invalid state the rename-slugs form asked for from the day it was written and never got —
-   it drew the red border INLINE with a raw hex beside a `styles.inputError ?? ''` hedge (found by
-   `check:css-selectors` direction C, 2026-09-21). The rule now exists on the module's own danger
-   token; the hedge and the inline colour are gone. */
-.inputError, .inputError:focus { border-color: rgba(var(--danger-rgb), 0.6); }
 .select option { background: var(--home-card); color: var(--text-primary); }
 .textarea { resize: vertical; min-height: 70px; }
 
@@ -229,95 +219,6 @@
   letter-spacing: normal;
   color: var(--text-primary);
   margin: 0 0 1rem;
-}
-
-/* ── Rename slugs page ────────────────────────────────────────────────────── */
-.renameList { display: flex; flex-direction: column; gap: 0.5rem; }
-
-.renameRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
-  align-items: center;
-  padding: 1rem 1.25rem;
-  border-radius: 8px;
-  border: 1px solid var(--home-line);
-  background: var(--card-bg);
-  transition: border-color 0.15s, background 0.15s;
-}
-@media (max-width: 600px) { .renameRow { grid-template-columns: 1fr; } }
-
-/* A rename in progress: the kit's olive selection; one that will not save: the danger edge. */
-.renameRowChanged {
-  border-color: var(--home-olive);
-  background: var(--home-olive-soft);
-}
-.renameRowError {
-  border-color: rgba(var(--danger-rgb), 0.45);
-  background: rgba(var(--danger-rgb), 0.05);
-}
-
-.renameTeamInfo { display: flex; flex-direction: column; gap: 0.25rem; }
-.renameTeamName {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.renameCurrentSlug {
-  font-size: 0.75rem;
-  color: var(--text-tertiary);
-  font-family: var(--font-data); /* type-ok: an address */
-}
-
-.renameInputGroup { display: flex; flex-direction: column; gap: 0.3rem; }
-.renamePreview {
-  font-size: 0.72rem;
-  color: var(--text-tertiary);
-  font-family: var(--font-data); /* type-ok: an address */
-}
-.renamePreviewChanged { color: var(--home-olive); }
-.renameInputError { font-size: 0.75rem; color: var(--danger-light); margin: 0; }
-
-/* A band heading (A4) with its rule line. */
-.renameSectionLabel {
-  font-family: var(--font-display); /* type-ok: band heading */
-  font-size: var(--type-support);
-  font-weight: 700;
-  text-transform: uppercase; /* type-ok: band heading */
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 1.25rem 0 0.5rem;
-}
-.renameSectionLabel::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--home-line);
-}
-
-.saveBar {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--home-line);
-  flex-wrap: wrap;
-}
-.changeCount { font-size: 0.85rem; color: var(--text-tertiary); }
-
-.introNote {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  margin: 0 0 1.75rem;
-  max-width: 640px;
 }
 
 /* ── Breadcrumb (the money pages' own; the kit header replaces the rest) ──── */

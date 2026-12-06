@@ -1715,13 +1715,12 @@ export const SCREENS = [
   // The board's Upcoming bills panel (and its identity masks) left with Club Tier Stage 3a: a team's
   // bills are read on Accounting › Allocations › Coming due now.
   // ⚠ Rep teams' and a season's tab pages wait for the place's BODY, not 'h1': since the Admin header bar's Phase 2 (2026-11-07)
-  // their <h1> is the pinned bar's name, drawn from the address before the place's frame mounts. Rename team URLs (a record page)
-  // and a team (its own place, still on the paper) keep their own heading, so 'h1' still serves them.
+  // their <h1> is the pinned bar's name, drawn from the address before the place's frame mounts. A team
+  // (its own place, still on the paper) keeps its own heading, so 'h1' still serves it.
   { id: 'admin-rep-teams',             area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams` },
   { id: 'admin-rep-assistant-coaches', area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/assistant-coaches` },
   { id: 'admin-rep-documents',         area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/documents` },
   { id: 'admin-rep-past',              area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/past` },
-  { id: 'admin-rep-rename-slugs',      area: 'rep-teams', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/rep-teams/rename-slugs` },
   { id: 'admin-rep-shared-library',    area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/shared-library` },
   // Club Tier Stage 2 · session 3: the TEAM is the unit — its page, its Coaches · Tryouts · Roster ·
   // Schedule, and the season windows. The old season ("program year") pages are one redirect now,

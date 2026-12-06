@@ -741,17 +741,13 @@ const repTeamsHelp: HelpPageContent = {
     {
       id: 'team-urls-past',
       group: 'Org-level tools',
-      heading: 'Team URLs and past seasons',
-      summary: 'Rename team URLs in bulk, and review archived program years from past seasons.',
-      keywords: ['rename team url', 'slug', 'past teams', 'archived', 'history'],
-      searchText: 'rename team url slug bulk rename past teams archived program years past seasons tab history previous seasons',
+      heading: 'Past seasons',
+      summary: 'Review archived program years from past seasons.',
+      keywords: ['past teams', 'archived', 'history'],
+      searchText: 'past teams archived program years past seasons tab history previous seasons',
       content: (
         <>
-          <p>Two housekeeping tools sit with the team list:</p>
-          <ul>
-            <li><strong>Rename team URLs</strong>, in the Teams tab&rsquo;s toolbar — update team URL slugs (in bulk) when names or branding change, so public links stay tidy.</li>
-            <li><strong>Past seasons</strong>, a tab of Rep teams — review closed seasons. Completed and archived seasons keep their rosters, schedules, and finances as history. On a past season&rsquo;s roster, a player&rsquo;s name opens the child&rsquo;s page for anyone who can open Families.</li>
-          </ul>
+          <p><strong>Past seasons</strong> is a tab of Rep teams — review closed seasons. Completed and archived seasons keep their rosters, schedules, and finances as history. On a past season&rsquo;s roster, a player&rsquo;s name opens the child&rsquo;s page for anyone who can open Families.</p>
         </>
       ),
     },

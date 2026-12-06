@@ -666,7 +666,6 @@ describe('the place an address is in (the pinned bar, Phase 2)', () => {
       assert.equal(named(`${B}/house-league`, { ...open, seasonAccess: null }), null, 'before the member is known: no place');
       const club = `${B}/house-league/seasons/se1/club-schedule/cs1`;
       assert.equal(named(club, { ...open, seasonAccess: { read: false, readMoney: true, email: false } }), null);
-      assert.equal(named(`${B}/rep-teams/rename-slugs`, { ...open, canUse: () => false }), null);
       assert.equal(named(`${B}/rep-teams/teams/t1/history`, { ...open, canUse: () => false }), null);
       assert.equal(named(familiesChildHref(B, 'c1'), { ...open, opensFamilies: false }), null, 'a group-limited member: refused');
       assert.equal(named(`${B}/notifications`, accessFor('league_registrar'))?.key, 'notifications', 'Notifications is everyone’s');
@@ -683,8 +682,6 @@ describe('the place an address is in (the pinned bar, Phase 2)', () => {
       const year = named(`${B}/rep-teams/teams/t1/history/y1`);
       assert.equal(year?.key, 'team-year:y1');
       assert.deepEqual(year?.back, { href: `${B}/rep-teams/teams/t1/history`, label: 'History' });
-      const rename = named(`${B}/rep-teams/rename-slugs`);
-      assert.deepEqual(rename?.back, { href: `${B}/rep-teams`, label: 'Rep teams' }, 'A9: "← Rep teams"');
       const club = named(`${B}/house-league/seasons/se1/club-schedule/cs1`);
       assert.equal(club?.key, 'club-schedule:cs1');
       assert.deepEqual(club?.back, { href: `${B}/house-league/seasons/se1/schedule?time=1`, label: 'House league’s time' });
