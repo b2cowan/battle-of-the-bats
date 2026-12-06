@@ -120,6 +120,12 @@ describe('every public place reads posts only through the one checked read', () 
     assert.match(body, /postPhotosShowing\(org\.id, \[up\.id\]\)/);
     assert.match(body, /r\.posted_at !== null/, 'only a post that went up reads "no longer on the site"');
   });
+  it('a post page asks the database about a post the cached copy lacks, so "View it" right after "Posted" is never "not found"', () => {
+    const src = readCode('lib/club-news-server.ts');
+    const body = src.slice(src.indexOf('export async function readClubNewsPost'), src.indexOf('export async function newsPostTitles'));
+    assert.match(body, /\.from\('news_posts'\)\.select\('id'\)[\s\S]*\.eq\('state', 'on_site'\)/, 'one small check of this post, on this club, on the site');
+    assert.match(body, /core = await readNewsCore\(org, today\)/, 'a post that is on the site reads the News fresh, once');
+  });
   it('the home leaves out what Open now shows (N2)', () => {
     const src = readCode('lib/club-home-data.ts');
     assert.match(src, /openNowTryoutSeasonIds: openNowTryoutSeasonIds\(clubTryouts\.teams\)/);

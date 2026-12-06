@@ -354,8 +354,20 @@ export async function readClubNews(org: Organization, today: string, href: (path
 export async function readClubNewsPost(org: Organization, today: string, href: (path: string) => string, postId: string):
   Promise<{ post: NewsPost; teams: string[] } | { gone: true } | null> {
   if (!isUuid(postId)) return null;
-  const core = await cachedNewsCore(org, today);
-  const up = core.posts.find(p => p.id === postId);
+  let core = await cachedNewsCore(org, today);
+  let up = core.posts.find(p => p.id === postId);
+  // A post that was posted a moment ago can be missing from a server's cached copy (the "forget it" after a post reaches only
+  // the server that took the write, and the copy lives up to a minute elsewhere): "View it" right after "Posted" read "we
+  // couldn't find that page". Before saying so, ask the database about THIS one post; when it is on the site, read the News
+  // fresh once. An address that is not an on-site post of this club costs one small read, never the full News read.
+  if (!up && !core.rows.some(r => r.id === postId && r.state === 'taken_down' && r.posted_at !== null)) {
+    const { data: onSite } = await supabaseAdmin.from('news_posts').select('id')
+      .eq('id', postId).eq('org_id', org.id).eq('state', 'on_site').maybeSingle();
+    if (onSite) {
+      core = await readNewsCore(org, today);
+      up = core.posts.find(p => p.id === postId);
+    }
+  }
   // "No longer on the site" is a post that went up and is DOWN. A club post reopened as a draft keeps its first day (mig 587) but is
   // a draft again: not found, like any draft (/review 2026-12-02).
   if (!up) return core.rows.some(r => r.id === postId && r.state === 'taken_down' && r.posted_at !== null) ? { gone: true } : null;
