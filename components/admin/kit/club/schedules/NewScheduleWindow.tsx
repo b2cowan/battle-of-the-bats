@@ -49,6 +49,8 @@ import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { ClubRow, ClubRowList, RecordAction, repKit } from '../RepKit';
 import { PickField } from '../PermitWindows';
+import VenuePicker from '../events/VenuePicker';
+import type { ClubVenueOption } from '@/lib/types';
 import { FormError, jsonInit, moneyFetch, refusalText } from '../money/MoneyKit';
 import mk from '../money/Money.module.css';
 import own from '../Permits.module.css';
@@ -116,6 +118,8 @@ export interface NewInputs {
   groups: { id: string; name: string }[];
   teams: InputTeam[];
   places: InputPlace[];
+  /** The club's active venues as the Venue box lists them (name, address, field count). */
+  venues?: ClubVenueOption[];
   permits: InputPermit[];
   /** Newest first; `venues` is said as the row says it ("Lions Park and Kinsmen Park"). */
   schedules: { id: string; name: string; startsOn: string; endsOn: string; venues: string }[];
@@ -1227,14 +1231,15 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
         </>
       ) : (
         <>
-          <label className={ck.field} htmlFor="ns-venue">
-            <span className={ck.label}>{W.venue}<span className={repKit.req} aria-hidden>*</span></span>
-            <select id="ns-venue" className={ck.select} value={draft.venueId}
-              onChange={e => { const venueId = e.target.value; setDraft(d => fieldsInTime({ ...d, venueId, facilityIds: places.find(p => p.venueId === venueId)?.facilities.map(f => f.id) ?? [], facilityParts: undefined }, places)); }}>
-              <option value="">{W.chooseVenue}</option>
-              {places.map(p => <option key={p.venueId} value={p.venueId}>{p.venueName}</option>)}
-            </select>
-          </label>
+          {/* The library Venue box every other window wears: type to find by name or address. Not a <label> around it, which
+              would forward a press inside the picker's list to its box. A venue archived since that the draft still holds
+              shows as chosen. */}
+          <div className={ck.field}>
+            <label className={ck.label} htmlFor="ns-venue">{W.venue}<span className={repKit.req} aria-hidden>*</span></label>
+            <VenuePicker id="ns-venue" venues={inputs?.venues ?? []} value={draft.venueId}
+              current={venue && !(inputs?.venues ?? []).some(v => v.id === venue.venueId) ? { id: venue.venueId, name: venue.venueName } : null}
+              onChange={venueId => setDraft(d => fieldsInTime({ ...d, venueId, facilityIds: places.find(p => p.venueId === venueId)?.facilities.map(f => f.id) ?? [], facilityParts: undefined }, places))} />
+          </div>
           {venue && venue.facilities.length > 0 && (
             <div className={ck.field}>
               <span className={sch.labelLine}>

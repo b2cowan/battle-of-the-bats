@@ -4,6 +4,7 @@ import { withObservability } from '@/lib/observability';
 import { fetchAll, fetchAllIn } from '@/lib/supabase-paging';
 import { andList } from '@/lib/tournament-board-words';
 import { readClubPlaces, readPermitTimes } from '@/lib/permit-lookup';
+import { readEventVenues } from '@/lib/club-events-server';
 import { isUuid } from '@/lib/utils';
 import {
   buildEngineInput, draftToSave, hasPartOf, loadSchedule, nextPartLabel, partParent, partTimeRefusal, readClubTeams, readName, readRequestPrices,
@@ -55,8 +56,10 @@ export const GET = withObservability(async (req: Request) => {
     return NextResponse.json({ schedules, nothingToSchedule, canMoney: r.canMoney, leaguePlan: r.leaguePlan, repTeams: r.repTeams });
   }
 
-  const [places, permits, schedules, groups] = await Promise.all([
+  const [places, venues, permits, schedules, groups] = await Promise.all([
     readClubPlaces(orgId),
+    // The Venue box's list: the club's active venues with address and field count, the one list every Venue box reads.
+    readEventVenues(orgId),
     readPermitTimes(orgId, {}),
     fetchAll<{ id: string; name: string; starts_on: string; ends_on: string }>((a, b) => supabaseAdmin.from('club_schedules')
       // An added part (Phase 8) is never a schedule to start from: its parent is. Nor is a house league season's own time
@@ -79,6 +82,7 @@ export const GET = withObservability(async (req: Request) => {
     leaguePlan: r.leaguePlan,
     groups: groups.map(g => ({ id: g.id, name: g.name })),
     teams: teams.map(t => ({ id: t.id, name: t.name, groupId: t.groupId, groupName: t.groupName, color: t.color, season: t.season, program: t.program ?? null })),
+    venues,
     places: [...places.venueName].map(([venueId, venueName]) => ({
       // Each facility with how it splits (Club schedules Stage 2): the row's tick list offers a split field's parts.
       venueId, venueName, facilities: (places.byVenue.get(venueId) ?? []).map(id => ({ id, name: places.facilityName.get(id) ?? '', sections: places.sectionsOf.get(id) ?? 1 })),
