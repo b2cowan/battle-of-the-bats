@@ -16,7 +16,12 @@ export interface KitMember {
   acceptedAt: string | null;
   lastSignIn: string | null;
   assignedTournamentIds: string[];
+  /** The levels a limited member is limited to; empty when unlimited — and, rarely, when limited to NO levels: ask
+   *  `limitedToLevels` for which (Team Structure Stage 3a). */
   repGroupIds: string[];
+  /** Team Structure Stage 3a: limited to some levels (`isLimitedToLevels`: the fact, or any level row), possibly none.
+   *  Absent from an older answer: then read it from `repGroupIds`. */
+  limitedToLevels?: boolean;
   /** Team Structure Stage 2a: the levels by name, in the club's order (empty when unlimited or unread). */
   repGroupNames?: string[];
   /** Team Structure Stage 2a: a limited member Runs the teams (true) or Looks only (false). */

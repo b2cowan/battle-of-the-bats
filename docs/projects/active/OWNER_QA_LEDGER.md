@@ -29971,6 +29971,25 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **✅ RESULT 2026-12-06 — PASSED (owner: "tested and checked all, nothing to copy and paste back"; no step flagged, no other notes).** **Calls ruled 2026-12-06, all four as recommended:** (1) "between games" is per game on tournament pages; (2) the club home keeps one window per day; (3) the director's screens check every 15 s whenever open; (4) the club home's edge hold stays 5 s, and the read counts are watched after release. Nothing in the build changes.
 <!-- /§629 -->
 
+## §630 · Team structure · Stage 3a · "Limited" is a fact the club sets — **whether someone is limited to some levels is now stored on the person when the club sets it, not guessed from their levels; someone limited with no levels left sees NO teams (before: every team); nothing on a screen changes: Dana still runs Select and nothing else, Manage member reads the same, Every level and back saves, deleting Select is still refused by name**
+<!-- §630 -->
+**Walk published 2026-12-06.** [Interactive walk](https://claude.ai/artifact/Qzdx3bZ6iRq4uAakTCKkSn) (14 boxes, walks A–D, no owner calls) · [repository HTML](TEAM_STRUCTURE_STAGE3A_WALK.html).
+
+**Where:** this computer, `http://localhost:3000` (dev data), Milton Bats. **Sign in:** `b2cowan+owner@gmail.com` (the Milton demo password, `MILTON_DEMO_PASSWORD` in .env.local) for walks A, C, D; `b2cowan+selectlead@gmail.com` (Dana Whitfield, Staff, `UATPassword2026!`, a private window) for walks B, C.
+
+**Step zero:** none for the walker. Dana starts limited to Select and runs it. Rep 10 live teams, Select 10.
+
+**Walked in it:** A Manage member reads the same for Dana (3) · B Dana lands on Select's 10 teams, saves a Select team, the "is in Rep" card, Past seasons Select only (5) · C Every level and back to Only these levels, Select, Run the teams, from both windows (5) · D deleting Select refused by name (1).
+
+**Checked before writing:** typecheck clean; 188 related unit tests pass (the new `team-structure-stage3a.test.ts`, 24, and five updated guards); the full suite's other failures are in other sessions' files; spelling and dictionary clean; `/db` (column, backfill, two CHECKs, counted clean on dev and production); `/review` high-risk, 3 lenses: no widening found, two confirmed defects fixed (an admin made Staff with levels in one save failed; a Run-only save on rows without the fact failed), four small fixes. Migration 605 applied to dev; schema parity reports it dev-only until the promote (not re-baselined). `check:layout` not run (nothing visible). No `/marketing`, `/docs`, `/legal` (no new words, no screen change, nothing new kept about a person).
+
+**Not walkable, proven by the tests:** someone limited with no levels left (no screen can make it) sees no teams, no level, no team money, no sponsor-payment notice and nothing in a picker; sign-in gives every level for an unlimited member, the levels for a limited one, none for a limited member with none and none for a failed read.
+
+**Left out:** production (migration 605 goes with the promote, before the code); concurrency (two saves at once can leave someone limited to none: narrower, a retry fixes it).
+
+**✅ RESULT 2026-12-06 — PASSED, 14 of 14 (A 3/3, B 5/5, C 5/5, D 1/1); no owner calls, nothing flagged, nothing to paste back.** Nothing in the build changes. Stage 3a commits after the other session's §628 A1 hunks land (shared files); Stage 3b is next.
+<!-- /§630 -->
+
 ## §631 · Club Website · Stage 6 Session 6D · Scores land quietly — **a change on a score page now tells a parent what changed, once, without sliding anything: a number rolls UP (a corrected, lower number swaps at once and the card rings), a changed card rings softly, a game that ends settles into Final on the same card (pill eases green to grey, winner bold, green edge fades), a standings row whose rank moved tints with the ▲ / ▼ in its corner, a bracket slot a team just filled tints and the name fades in, the club home's row lands in Final with a ring; with Reduce Motion on the same changes show as a steady ring or tint for 3 seconds, where before there was no marker at all**
 <!-- §631 -->
 **Walk published 2026-12-06.** [Interactive walk](https://claude.ai/artifact/4xf6AZVfpsGYk65uXX9EEo) (35 boxes, walks A–H, four owner calls on its last card) · [repository HTML](CLUB_WEBSITE_STAGE6D_WALK.html). Built on dev 2026-12-06 from [CLUB_WEBSITE_STAGE6_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE6_BUILD_PROMPT.md) Session 6D; the plan's Progress entry "Stage 6 Session 6D built on dev" holds the build and its measurements.

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requirePlatformPower } from '@/lib/platform-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { WAITING_ROLE_CLEARED } from '@/lib/waiting-board-role';
+import { LEVEL_LIMIT_CLEARED } from '@/lib/member-access';
 import { writePlatformAuditLog } from '@/lib/platform-audit';
 import { withObservability } from '@/lib/observability';
 import { requireFreshCode } from '@/lib/two-step-fresh';
@@ -70,7 +71,8 @@ export const POST = withObservability(async (req: NextRequest,
   // close-out 13 P2b, mig 503) is moot once they own the club, and the row's CHECK allows a waiting role on a coach row only.
   const { error: promoteError } = await supabaseAdmin
     .from('organization_members')
-    .update({ role: 'owner', ...WAITING_ROLE_CLEARED })
+    // An owner is never limited to some levels (mig 605's CHECK refuses it): the limit goes in the same write (Stage 3a).
+    .update({ role: 'owner', ...WAITING_ROLE_CLEARED, ...LEVEL_LIMIT_CLEARED })
     .eq('organization_id', id)
     .eq('user_id', newOwnerUserId);
 

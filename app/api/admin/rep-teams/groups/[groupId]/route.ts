@@ -70,9 +70,11 @@ export const DELETE = withObservability(async (_req: Request,
 
   const before = (await getRepTeamGroups(ctx!.org.id)).find(g => g.id === groupId);
   // ⚖ Team Structure Stage 2a: a level someone is limited to is never deleted. Their limit rows go with the level (the
-  // scope's foreign key cascades), and a member with no rows reads as UNLIMITED — deleting a lead's only level would hand
-  // them every level. So it is refused by name, and the owner changes their levels in Manage member first. A failed read
-  // refuses too (fail closed). The drawing (tab 6) asked for a warning; a refusal is the honest form of it.
+  // scope's foreign key cascades). It is refused by name, and the owner changes their levels in Manage member first. A failed
+  // read refuses too (fail closed). The drawing (tab 6) asked for a warning; a refusal is the honest form of it.
+  // ⚖ KEPT on purpose (walk §624 call 1), though since Stage 3a it is no longer the only thing between a delete and a
+  // widening: "limited" is its own fact (`limited_to_levels`, mig 605), so a lead whose only level went would see NO teams,
+  // not every team. The refusal now keeps a lead from silently losing their level, rather than from gaining the club.
   if (before) {
     const { data: scoped, error: scopedErr } = await supabaseAdmin
       .from('org_member_rep_group_scopes').select('member_id').eq('group_id', groupId);

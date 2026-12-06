@@ -3129,7 +3129,8 @@ export async function getRepTeams(orgId: string, groupId?: string | null, scopeG
     .select('*, rep_team_groups(name)')
     .eq('org_id', orgId)
     .order('name');
-  if (scopeGroupIds && scopeGroupIds.length > 0) {
+  // A level limit is a list, possibly EMPTY = no teams (Team Structure Stage 3a): any list filters, an empty one to nothing.
+  if (scopeGroupIds) {
     query = query.in('group_id', scopeGroupIds);
   } else if (groupId !== undefined && groupId !== null) {
     query = query.eq('group_id', groupId);
@@ -14580,7 +14581,8 @@ export async function getRepPastProgramYears(orgId: string, scopeTeamIds?: strin
     .eq('org_id', orgId)
     .in('status', ['completed', 'archived'])
     .order('year', { ascending: false });
-  if (scopeTeamIds && scopeTeamIds.length > 0) yearsQuery = yearsQuery.in('team_id', scopeTeamIds);
+  // Any list filters, an empty one to nothing (a limited member whose levels have no teams sees no past season; Stage 3a).
+  if (scopeTeamIds) yearsQuery = yearsQuery.in('team_id', scopeTeamIds);
   const { data: years, error: yErr } = await yearsQuery;
   if (yErr) throw yErr;
   if (!years?.length) return [];

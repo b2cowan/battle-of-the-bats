@@ -23132,6 +23132,15 @@
         "column_default": "false"
       },
       {
+        "table_name": "organization_members",
+        "pos": 16,
+        "column_name": "limited_to_levels",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
         "table_name": "organization_previews",
         "pos": 1,
         "column_name": "org_id",
@@ -61817,8 +61826,20 @@
       {
         "kind": "CHECK",
         "table_name": "organization_members",
+        "detail": "organization_members_runs_only_when_limited",
+        "check_clause": "(limited_to_levels OR (NOT runs_rep_groups))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "organization_members",
         "detail": "organization_members_status_check",
         "check_clause": "(status = ANY (ARRAY['invited'::text, 'active'::text, 'suspended'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "organization_members",
+        "detail": "organization_members_unscoped_roles_never_limited",
+        "check_clause": "(NOT (limited_to_levels AND (role = ANY (ARRAY['owner'::text, 'admin'::text, 'treasurer'::text]))))"
       },
       {
         "kind": "RLS",

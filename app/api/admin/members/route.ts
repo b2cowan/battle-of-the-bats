@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthContext, unauthorized, requireCapability } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
-import { memberSection, whatTheyCanOpen } from '@/lib/member-access';
+import { GROUP_UNSCOPED_ROLES, isLimitedToLevels, memberSection, whatTheyCanOpen } from '@/lib/member-access';
 import { waitingBoardRole } from '@/lib/waiting-board-role';
 import { invitationHasLapsed } from '@/lib/invitation-lapse';
 import type { OrgRole } from '@/lib/types';
@@ -25,7 +25,7 @@ export const GET = withObservability(async (req: Request) => {
 
   const { data: members, error: membersError } = await supabaseAdmin
     .from('organization_members')
-    .select('id, user_id, role, capabilities, invited_at, accepted_at, status, display_name, title, pending_role, pending_capabilities, pending_invited_at')
+    .select('id, user_id, role, capabilities, invited_at, accepted_at, status, display_name, title, pending_role, pending_capabilities, pending_invited_at, limited_to_levels, runs_rep_groups')
     .eq('organization_id', org.id);
 
   if (membersError) {
@@ -89,18 +89,18 @@ export const GET = withObservability(async (req: Request) => {
     repGroupScopeMap.set(s.member_id, arr);
   }
 
+  // Team Structure Stage 3a: limited is ONE rule — the fact the club set, or any level row (`isLimitedToLevels`); never for
+  // owner, admin or treasurer. Possibly limited to NO levels (`limitedToLevels` true, `repGroupIds` empty).
+  const limitedOf = (m: { id: string; role: string; limited_to_levels?: boolean | null }) =>
+    !GROUP_UNSCOPED_ROLES.includes(m.role as OrgRole)
+    && isLimitedToLevels(m.limited_to_levels, (repGroupScopeMap.get(m.id) ?? []).length);
   // Team Structure Stage 2a: a limited member's row says "Runs Select" or "Sees Select" (drawing tab 4 note 5). The level
-  // names and the Run choice are read only when someone is limited, each on its own: a failed read leaves the line off
-  // (`repGroupNames` empty) and reads the choice as Look only — never a wider claim.
-  const limitedIds = [...repGroupScopeMap.keys()];
-  const [levelNames, runsOf] = limitedIds.length === 0
-    ? [new Map<string, string>(), new Set<string>()]
-    : await Promise.all([
-      supabaseAdmin.from('rep_team_groups').select('id, name, display_order').eq('org_id', org.id).order('display_order')
-        .then(({ data }) => new Map((data ?? []).map(g => [g.id as string, g.name as string]))),
-      supabaseAdmin.from('organization_members').select('id, runs_rep_groups').eq('organization_id', org.id).in('id', limitedIds)
-        .then(({ data, error }) => new Set(error ? [] : (data ?? []).filter(r => r.runs_rep_groups === true).map(r => r.id as string))),
-    ]);
+  // names are read only when someone is limited: a failed read leaves the line off (`repGroupNames` empty), never a wider
+  // claim. The Run choice comes with the member row, and counts only while limited.
+  const levelNames = !members.some(limitedOf)
+    ? new Map<string, string>()
+    : await supabaseAdmin.from('rep_team_groups').select('id, name, display_order').eq('org_id', org.id).order('display_order')
+      .then(({ data }) => new Map((data ?? []).map(g => [g.id as string, g.name as string])));
   const namesInOrder = (ids: string[]) => [...levelNames.entries()].filter(([id]) => ids.includes(id)).map(([, name]) => name);
 
   const asOf = new Date(now);
@@ -131,7 +131,7 @@ export const GET = withObservability(async (req: Request) => {
       //   access  — "what they can open": one row per program the plan carries, computed by the SAME
       //             `canOpenModule` every gate asks (A13 / J10-024), with the override chip's state.
       section:               memberSection(role),
-      access:                whatTheyCanOpen({ role, capabilities }, org),
+      access:                whatTheyCanOpen({ role, capabilities }, org, { limited: limitedOf(m) }),
       id:                    m.id,
       userId:                m.user_id,
       email:                 authUser?.email ?? '(unknown)',
@@ -145,9 +145,10 @@ export const GET = withObservability(async (req: Request) => {
       lastSignIn:            authUser?.lastSignInAt ?? null,
       assignedTournamentIds: assignmentMap.get(m.id) ?? [],
       repGroupIds:           repGroupScopeMap.get(m.id) ?? [],
+      limitedToLevels:       limitedOf(m),
       // Team Structure Stage 2a: the levels by name (the club's order) and Run the teams (true) or Look only (false).
       repGroupNames:         namesInOrder(repGroupScopeMap.get(m.id) ?? []),
-      runsRepGroups:         runsOf.has(m.id),
+      runsRepGroups:         limitedOf(m) && m.runs_rep_groups === true,
       ...(waiting ? { coachInvite: true } : {}),
       ...(lapsed ? { lapsed: true } : {}),
       // Part 4: present (possibly null) only for an owner or admin viewer; absent for everyone else.

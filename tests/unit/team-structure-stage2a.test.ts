@@ -340,7 +340,8 @@ describe('/review fixes (2026-12-04)', () => {
     assert.match(src, /code: 'bad_levels'/, 'a limit that is not a list is refused before any write');
     assert.match(src, /\(GROUP_UNSCOPED_ROLES\.includes\(resultingRole\) \|\| GROUP_UNSCOPED_ROLES\.includes\(target\.role as OrgRole\)\)/,
       'a role change into OR out of owner/admin/treasurer clears a stale limit');
-    assert.match(src, /const runsWrite = runsReadable && runsAfter !== runsBefore \? runsAfter : undefined;/, 'an unreadable Run choice is never written');
+    // Stage 3a: the Run choice is read with the level fact, and a failed read stops the save before any write.
+    assert.match(src, /if \(limitErr\) return NextResponse\.json\(\{ error: limitErr\.message \}, \{ status: 500 \}\);/, 'an unreadable Run choice is never written');
   });
   it('the permits "dates taken" notice never names another level’s team', () => {
     assert.match(functionBody(readCode('lib/permit-dates-off.ts'), 'describeDatesOffTaken'), /\{ \.\.\.b, ownerName: 'A team' \}/);

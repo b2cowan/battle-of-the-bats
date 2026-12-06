@@ -31,7 +31,7 @@ import type { NoticeFacts } from './notification-facts';
 import { formatShortWeekdayDate, formatStoredDate, orgDayKey } from './timezone';
 import type { Organization, OrgRole } from './types';
 import { opensSponsorships } from './club-sponsorships-place';
-import { GROUP_UNSCOPED_ROLES } from './member-access';
+import { GROUP_UNSCOPED_ROLES, isLimitedToLevels } from './member-access';
 import { syncDealPlace } from './club-sponsorship-deals-server';
 import { emailDealInvoice, emailDealRefund, emailDealRefundCancelled } from './sponsor-invoice-email';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
@@ -2112,17 +2112,20 @@ const dealHref = (org: Organization, dealId: string | null): string =>
 
 /** Whoever opens Sponsorships (`opensSponsorships`): who hears that a sponsor's card payment or refund needs a hand. */
 async function sponsorshipPeople(org: Organization): Promise<string[]> {
-  const { data, error } = await supabaseAdmin.from('organization_members').select('id, user_id, role, capabilities')
+  const { data, error } = await supabaseAdmin.from('organization_members').select('id, user_id, role, capabilities, limited_to_levels')
     .eq('organization_id', org.id).eq('status', 'active');
   if (error) throw error;
-  const rows = ((data ?? []) as (MemberRow & { id: string })[]).filter(m => m.user_id);
+  type Row = MemberRow & { id: string; limited_to_levels: boolean | null };
+  const rows = ((data ?? []) as Row[]).filter(m => m.user_id);
   const { data: scoped, error: scopedErr } = rows.length
     ? await supabaseAdmin.from('org_member_rep_group_scopes').select('member_id').in('member_id', rows.map(m => m.id))
     : { data: [] as { member_id: string }[], error: null };
   const limited = new Set(((scoped ?? []) as { member_id: string }[]).map(x => x.member_id));
   // A failed read of the team-group limits fails CLOSED (owner ruling 2026-11-27): only the roles a group never limits hear
   // it this time, never everyone as "not limited". It does not throw: this runs while a sponsor's card payment lands.
-  const isLimited = (m: MemberRow & { id: string }) => !GROUP_UNSCOPED_ROLES.includes(m.role) && (!!scopedErr || limited.has(m.id));
+  // Limited = the fact OR any level row (Team Structure Stage 3a).
+  const isLimited = (m: Row) => !GROUP_UNSCOPED_ROLES.includes(m.role)
+    && (!!scopedErr || isLimitedToLevels(m.limited_to_levels, limited.has(m.id) ? 1 : 0));
   return [...new Set(rows.filter(m => opensSponsorships({
     role: m.role, capabilities: m.capabilities, limited: isLimited(m),
   }, org)).map(m => m.user_id))];

@@ -164,7 +164,8 @@ describe('6. a club\'s own coach given a board role accepts it too (P2b, owner 2
     const decline = between(accept, "if (action === 'decline') {", '} else {');
     assert.match(decline, /if \(waiting\) \{[\s\S]*\.update\(WAITING_ROLE_CLEARED\)/);
     assert.doesNotMatch(decline, /\.delete\(\)/, 'a decline deletes their coaching row');
-    assert.match(accept, /\? \{ role: waiting, capabilities: member\.pending_capabilities \?\? null, accepted_at: new Date\(\)\.toISOString\(\), \.\.\.WAITING_ROLE_CLEARED \}/);
+    // Team Structure Stage 3a: into owner, admin or treasurer, the level limit is cleared in the same write (mig 605's CHECK).
+    assert.match(accept, /\? \{\s*role: waiting, capabilities: member\.pending_capabilities \?\? null, accepted_at: new Date\(\)\.toISOString\(\), \.\.\.WAITING_ROLE_CLEARED,\s*\.\.\.\(\(GROUP_UNSCOPED_ROLES as readonly string\[\]\)\.includes\(waiting\) \? LEVEL_LIMIT_CLEARED : \{\}\),\s*\}/);
     assert.match(accept, /write\.eq\('role', 'coach'\)\.eq\('pending_role', waiting\)/);
     assert.match(accept, /startTwoStepGrace\(user\.id, member\.organization_id, offeredRole\)/);
   });

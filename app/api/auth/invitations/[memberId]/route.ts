@@ -9,7 +9,7 @@ import { getSignedInUser } from '@/lib/two-step-session';
 import { startTwoStepGrace } from '@/lib/two-step-grace';
 import { PENDING_INVITATION_FILTER, WAITING_ROLE_CLEARED, waitingBoardRole } from '@/lib/waiting-board-role';
 import { invitationSender } from '@/lib/member-names';
-import { roleLabel } from '@/lib/member-access';
+import { GROUP_UNSCOPED_ROLES, LEVEL_LIMIT_CLEARED, roleLabel } from '@/lib/member-access';
 import { accountNameOf } from '@/lib/family-invitation';
 import { notify } from '@/lib/notify';
 import { invitationHasLapsed, invitationLapseCutoff, lapsedInvitationMessage } from '@/lib/invitation-lapse';
@@ -202,7 +202,11 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
 
   // A coach's waiting board role moves onto their (already active) row and is cleared; a pending row turns active.
   const memberUpdate: Record<string, unknown> = waiting
-    ? { role: waiting, capabilities: member.pending_capabilities ?? null, accepted_at: new Date().toISOString(), ...WAITING_ROLE_CLEARED }
+    ? {
+      role: waiting, capabilities: member.pending_capabilities ?? null, accepted_at: new Date().toISOString(), ...WAITING_ROLE_CLEARED,
+      // Owner, admin and treasurer are never limited to some levels (mig 605's CHECK refuses it; Team Structure Stage 3a).
+      ...((GROUP_UNSCOPED_ROLES as readonly string[]).includes(waiting) ? LEVEL_LIMIT_CLEARED : {}),
+    }
     : { accepted_at: new Date().toISOString(), status: 'active' };
   if (!member.display_name && metaName) memberUpdate.display_name = metaName;
 

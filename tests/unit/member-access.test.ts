@@ -95,6 +95,25 @@ describe('whatTheyCanOpen — the screen can never disagree with the gate', () =
     assert.equal(at(null, 'module_rep_teams').override, null);
   });
 
+  it('Communications is offered to Staff only when limited to some levels (a level lead; walk 628 A1)', () => {
+    const club = orgs('club')[0];
+    const has = (limited?: boolean, caps: Record<string, boolean> | null = null) =>
+      whatTheyCanOpen({ role: 'staff', capabilities: caps }, club, { limited }).find(r => r.module === 'module_communications');
+    assert.equal(has(), undefined, 'staff with no level limit has nobody to write to');
+    assert.equal(has(false), undefined);
+    const row = has(true);
+    assert.ok(row, 'a limited staff member gets the switch row');
+    assert.equal(row.canOpen, false, 'off until the owner turns it on');
+    assert.equal(has(true, { module_communications: true })!.canOpen, true);
+    // Other non-board roles stay without it, limited or not.
+    for (const role of ['official', 'coach', 'volunteer'] as OrgRole[]) {
+      if (!ROLES.includes(role)) continue;
+      assert.ok(!whatTheyCanOpen({ role, capabilities: null }, club, { limited: true }).some(r => r.module === 'module_communications'), role);
+    }
+    // Never on a tournament-only plan.
+    assert.ok(!whatTheyCanOpen({ role: 'staff', capabilities: null }, orgs('tournament')[0], { limited: true }).some(r => r.module === 'module_communications'));
+  });
+
   it('the owner has no overrides and opens everything the plan carries', () => {
     const rows = whatTheyCanOpen({ role: 'owner', capabilities: { module_accounting: false } }, orgs('club')[0]);
     assert.ok(rows.every(r => r.canOpen && r.roleDefault && r.override === null));

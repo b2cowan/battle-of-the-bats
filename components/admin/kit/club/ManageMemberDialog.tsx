@@ -140,7 +140,10 @@ export default function ManageMemberDialog({
   const [groupIds, setGroupIds] = useState<string[]>(() => [...member.repGroupIds]);
   // Team Structure Stage 2a (tab 4): "Only these levels" is its own choice, so it can be picked before a level is ticked
   // (saving it with none ticked is refused in words); and Run the teams or Look only, one choice covering every level ticked.
-  const [onlySome, setOnlySome] = useState(member.repGroupIds.length > 0);
+  // Team Structure Stage 3a: limited is the fact the club set (possibly with NO levels left), not "has levels". A member
+  // limited to none opens on "Only some levels" with nothing ticked — never on All levels, which they do not have.
+  const wasLimited = member.limitedToLevels ?? member.repGroupIds.length > 0;
+  const [onlySome, setOnlySome] = useState(wasLimited);
   const [runs, setRuns] = useState(member.runsRepGroups === true);
   const [saving, setSaving] = useState(false);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
@@ -171,8 +174,9 @@ export default function ManageMemberDialog({
   // ⚖ A limit only for a role it can narrow (Stage 2a): an owner, admin or treasurer opens every level, so the fold is absent
   // for them (the server refuses a limit sent for them, and a role change into one clears it).
   const draftNeverLimited = GROUP_UNSCOPED_ROLES.includes(role);
-  const canScopeGroups = (viewerRole === 'owner' || viewerRole === 'admin') && !targetIsOwner && repGroups.length > 0
-    && !draftNeverLimited;
+  // A member limited to NO levels (Stage 3a) keeps the choice even in a club with no levels left, so Every level can free them.
+  const canScopeGroups = (viewerRole === 'owner' || viewerRole === 'admin') && !targetIsOwner
+    && (repGroups.length > 0 || (wasLimited && member.repGroupIds.length === 0)) && !draftNeverLimited;
   const canScopeTournaments = canManage && !targetIsOwner && tournaments.length > 0;
 
   // A volunteer's access is their job (P1): "Helping with", for anyone who may invite.
@@ -183,10 +187,16 @@ export default function ManageMemberDialog({
   const titleChanged = title.trim() !== (member.title ?? '');
   const nameChanged = displayName.trim() !== (member.displayName ?? '');
   const draftLimit = onlySome ? groupIds : [];
-  const draftLimited = canScopeGroups ? draftLimit.length > 0 : member.repGroupIds.length > 0 && !draftNeverLimited;
-  const groupsChanged = canScopeGroups && !sameSet(draftLimit, member.repGroupIds);
+  // A member limited to NO levels reads as limited until All levels is chosen (Stage 3a); otherwise from the first level ticked.
+  const limitedToNone = wasLimited && member.repGroupIds.length === 0;
+  const draftLimited = canScopeGroups
+    ? draftLimit.length > 0 || (limitedToNone && onlySome)
+    : wasLimited && !draftNeverLimited;
+  // Choosing All levels for a member limited to none sends `[]` too: the change is the choice, not the list.
+  const groupsChanged = canScopeGroups && (!sameSet(draftLimit, member.repGroupIds) || (limitedToNone && !onlySome));
   const runsChanged = canScopeGroups && draftLimit.length > 0 && runs !== (member.runsRepGroups === true);
-  const pickALevel = canScopeGroups && onlySome && groupIds.length === 0;
+  // Limited to none and left that way is no change (nothing about levels is sent), so their other changes still save.
+  const pickALevel = canScopeGroups && onlySome && groupIds.length === 0 && !limitedToNone;
   const tickedNames = repGroups.filter(g => groupIds.includes(g.id)).map(g => g.name);
   // Saving a limit on someone who holds a program a limited member never has says what turns off (tab 4 note 3): the owner's
   // draft reads them Off from the first level ticked (derived, never written into `caps`, so unticking every level brings
@@ -209,8 +219,8 @@ export default function ManageMemberDialog({
   }, [caps, draftLimited, canChangeAccess, role]);
   // The saved answer and the draft's answer, from the ONE computation the gates use.
   const draftAccess: ProgramAccess[] = useMemo(
-    () => whatTheyCanOpen({ role, capabilities: Object.keys(draftCaps).length ? draftCaps : null }, org),
-    [role, draftCaps, org],
+    () => whatTheyCanOpen({ role, capabilities: Object.keys(draftCaps).length ? draftCaps : null }, org, { limited: draftLimited }),
+    [role, draftCaps, org, draftLimited],
   );
   const draftOpens = (cap: Capability) => draftAccess.find(a => a.module === cap)?.canOpen ?? false;
   // Team Structure Stage 2 tab 4: for a member limited to some levels, the programs they can never have sit together

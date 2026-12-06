@@ -110,6 +110,6 @@ before committing. Prod: the migration goes with the promote, before the code.
 
 ### Progress (tick as you go)
 
-- [ ] 1 the fact (`/db`, migration, dictionary, snapshots) · [ ] 2 sign-in · [ ] 3 every reader (census in the plan)
-- [ ] 4 the writes · [ ] 5 delete refusal comment · [ ] 6 member records · [ ] tests · [ ] `/review` · [ ] walk + ledger
-- [ ] board and plan
+- [x] 1 the fact (`/db`, migration, dictionary, snapshots) · [x] 2 sign-in · [x] 3 every reader (census in the plan)
+- [x] 4 the writes · [x] 5 delete refusal comment · [x] 6 member records · [x] tests · [x] `/review` · [x] walk + ledger
+- [x] board and plan (built 2026-12-06; walk §630 owed; see the plan's Stage 3a record)

@@ -3,7 +3,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { GROUP_UNSCOPED_ROLES } from './api-auth';
 import { isTeamMoneyMember, listActiveStaffForTeams } from './coach-membership';
 import { resolveCoachUserIdentities } from './db';
-import { canOpenModule } from './member-access';
+import { canOpenModule, isLimitedToLevels } from './member-access';
 import { moneySectionHref } from './coach-money-links';
 import { notify } from './notify';
 import type { NotificationEventType, OrgRole, Organization } from './types';
@@ -70,11 +70,13 @@ export async function clubModuleUserIds(
 ): Promise<string[]> {
   const { data, error } = await supabaseAdmin
     .from('organization_members')
-    .select('id, user_id, role, capabilities')
+    .select('id, user_id, role, capabilities, limited_to_levels')
     .eq('organization_id', org.id)   // ⚠ organization_id, not org_id — this table predates the convention
     .eq('status', 'active');
   if (error) throw error;
-  const members = (data ?? []) as { id: string; user_id: string; role: OrgRole; capabilities: Record<string, boolean> | null }[];
+  const members = (data ?? []) as {
+    id: string; user_id: string; role: OrgRole; capabilities: Record<string, boolean> | null; limited_to_levels: boolean | null;
+  }[];
   const holders = members.filter(m => m.user_id && canOpenModule(m, org, module));
   if (holders.length === 0) return [];
 
@@ -96,9 +98,11 @@ export async function clubModuleUserIds(
   }
   return holders
     .filter(m => {
+      if (GROUP_UNSCOPED_ROLES.includes(m.role)) return true;
       const groups = scopes.get(m.id);
-      if (!groups || groups.size === 0) return true;
-      return !!teamGroupId && groups.has(teamGroupId);
+      // Limited = the fact OR any level row (Team Structure Stage 3a): limited with no levels hears about NO team.
+      if (!isLimitedToLevels(m.limited_to_levels, groups?.size ?? 0)) return true;
+      return !!teamGroupId && !!groups?.has(teamGroupId);
     })
     .map(m => m.user_id);
 }

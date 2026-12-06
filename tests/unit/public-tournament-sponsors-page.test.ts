@@ -147,15 +147,15 @@ describe('the tournament-ticks read fails closed on every scoped route (owner ru
   it('team groups fail closed the same way (owner ruling 2026-11-27: "team groups get the same ruling")', () => {
     const auth = readCode('lib/api-auth.ts');
     const role = auth.slice(auth.indexOf('export async function getAuthContextWithRole'), auth.indexOf('export function repGroupScopeGuard'));
-    // Team Structure Stage 2a: the Run choice is read only for a limited member; only the limit's failure throws (a failed
-    // Run read is "Look only", less access).
-    assert.match(role, /const \{ data: scopes, error: scopesErr \} = await supabaseAdmin\s*\.from\('org_member_rep_group_scopes'\)/);
-    assert.match(role, /const runsRepGroups = !!runs && !runs\.error && runs\.data\?\.runs_rep_groups === true;/);
-    assert.match(role, /if \(scopesErr\) throw scopesErr;/, 'a failed read of a member’s team groups is never "every group"');
+    // Team Structure Stage 3a: the limit is ONE read (`readLevelLimit`): a failed read of the rows throws, a failed read of the
+    // fact is limited with no levels (tests/unit/team-structure-stage3a.test.ts proves the decision).
+    assert.match(role, /const limit = await readLevelLimit\(member\.id as string\);/);
+    assert.match(role, /const repGroupIds = limit\.limited \? limit\.groupIds : null;/);
+    assert.match(role, /if \(scopes\.error\) throw scopes\.error;/, 'a failed read of a member’s team groups is never "every group"');
     assert.doesNotMatch(role, /\.catch\(/);
 
     const member = readCode('app/api/admin/members/[memberId]/route.ts');
-    assert.match(member, /async function limitedToSomeGroups\(memberId: string\): Promise<boolean> \{[\s\S]*?if \(error\) throw error;/);
+    assert.match(member, /async function limitedToSomeGroups\(memberId: string\): Promise<boolean> \{\s*return \(await readLevelLimit\(memberId\)\)\.limited;/);
     // Team Structure Stage 2a: Families, Sponsorships, Accounting, Members and the Members power ask it once, in one loop
     // (LIMIT_BARRED_CAPS).
     assert.equal((member.match(/: await limitedToSomeGroups\(memberId\);/g) ?? []).length, 1, 'the barred programs ask it, in one place');
@@ -168,7 +168,7 @@ describe('the tournament-ticks read fails closed on every scoped route (owner ru
     assert.match(member, /if \(offErr\) return NextResponse\.json\(\{ error: offErr\.message \}, \{ status: 500 \}\);/, 'a failed write is an error, never a success');
 
     const landing = readCode('lib/online-payment-landing.ts');
-    assert.match(landing, /!GROUP_UNSCOPED_ROLES\.includes\(m\.role\) && \(!!scopedErr \|\| limited\.has\(m\.id\)\)/, 'a failed read: only the never-limited roles hear a sponsor payment');
+    assert.match(landing, /!GROUP_UNSCOPED_ROLES\.includes\(m\.role\)\s*&& \(!!scopedErr \|\| isLimitedToLevels\(m\.limited_to_levels, limited\.has\(m\.id\) \? 1 : 0\)\)/,'a failed read: only the never-limited roles hear a sponsor payment');
     assert.match(readCode('app/api/admin/org/permits/route.ts'), /const scoped = await limitedCtx\(\);\s*if \(!scoped\) return forbidden\(\);/, 'the permits team list: no answer is a refusal, never every group');
   });
 });

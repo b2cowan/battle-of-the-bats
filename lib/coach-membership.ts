@@ -1,6 +1,7 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { WAITING_ROLE_CLEARED } from './waiting-board-role';
+import { GROUP_UNSCOPED_ROLES, LEVEL_LIMIT_CLEARED } from './member-access';
 import { getAuthContext, unauthorized, forbidden } from './api-auth';
 import { NextResponse } from 'next/server';
 import {
@@ -1020,6 +1021,8 @@ async function cleanupOrphanedGuestOrgMembership(orgId: string, userId: string):
       // The mark of an invitation to the person's own account (isInvitationToOwnAccount): a later Cancel keeps it.
       invited_email: null,
       ...WAITING_ROLE_CLEARED,
+      // Owner, admin and treasurer are never limited to some levels (mig 605's CHECK refuses it; Team Structure Stage 3a).
+      ...((GROUP_UNSCOPED_ROLES as readonly string[]).includes(kept.pending_role as string) ? LEVEL_LIMIT_CLEARED : {}),
     })
     .eq('id', kept.id)
     .eq('role', 'coach')

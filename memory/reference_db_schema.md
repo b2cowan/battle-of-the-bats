@@ -619,7 +619,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, tagline, description, co
 - Indexes: org_public_site_content_org_id_key
 
 ### organization_members
-id (uuid), organization_id (uuid) → organizations.id NOT NULL, user_id (uuid) NOT NULL, role, invited_at, accepted_at, capabilities (jsonb), status, display_name, title, invited_email, pending_role, pending_capabilities (jsonb), pending_invited_at, runs_rep_groups (boolean)
+id (uuid), organization_id (uuid) → organizations.id NOT NULL, user_id (uuid) NOT NULL, role, invited_at, accepted_at, capabilities (jsonb), status, display_name, title, invited_email, pending_role, pending_capabilities (jsonb), pending_invited_at, runs_rep_groups (boolean), limited_to_levels (boolean)
 - Indexes: organization_members_invited_email_idx, organization_members_organization_id_user_id_key
 
 ### organizations

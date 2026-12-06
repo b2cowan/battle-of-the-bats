@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES } from '@/lib/api-auth';
+import { getAuthContextWithRole, unauthorized, forbidden, GROUP_UNSCOPED_ROLES, readLevelLimit } from '@/lib/api-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { ALL_CAPABILITY_KEYS, hasCapability, countsAsSeat, seatRowsFilter } from '@/lib/roles';
 import { checkCrossOrgJoin, crossOrgJoinRefusalForAdmin } from '@/lib/org-membership-policy';
-import { describeAccessChange, isOwnerOnlyCapability, LIMIT_BARRED_CAPS } from '@/lib/member-access';
+import { describeAccessChange, isOwnerOnlyCapability, LEVEL_LIMIT_CLEARED, LIMIT_BARRED_CAPS } from '@/lib/member-access';
 import { LEVEL_LEAD_WORDS } from '@/lib/level-lead-words';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { coachingStaffRowRefusal, isAssignableRole } from '@/lib/board-roles';
@@ -43,13 +43,11 @@ async function ownerCount(orgId: string): Promise<number> {
   return count ?? 0;
 }
 
-/** Whether a member is limited to some team groups. A failed read THROWS (fails closed, owner ruling 2026-11-27): a grant a
- *  limited member may never hold (Families, Sponsorships) is refused by an error, never let through as "not limited". */
+/** Whether a member is limited to some levels — the fact the club set or any level row (Team Structure Stage 3a,
+ *  `readLevelLimit`), so limited to NO levels still counts. A failed read of the rows THROWS and of the fact reads as
+ *  limited (fails closed, owner ruling 2026-11-27): a grant a limited member may never hold is refused, never let through. */
 async function limitedToSomeGroups(memberId: string): Promise<boolean> {
-  const { count, error } = await supabaseAdmin.from('org_member_rep_group_scopes')
-    .select('group_id', { count: 'exact', head: true }).eq('member_id', memberId);
-  if (error) throw error;
-  return (count ?? 0) > 0;
+  return (await readLevelLimit(memberId)).limited;
 }
 
 /** The levels a member is limited to now (Team Structure Stage 2a: a Run choice saved on its own). Throws on a failed read. */
@@ -513,7 +511,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     return NextResponse.json({ error: VOLUNTEER_REFUSAL.noJob, code: 'volunteer_no_job' }, { status: 400 });
   }
 
-  // A limit is a list of levels (empty = every level); anything else is refused before any write (/review 2026-12-04: a
+  // A limit is a list of levels (empty = All levels: the person is no longer limited, Stage 3a); anything else is refused before any write (/review 2026-12-04: a
   // null used to clear every row and then fail).
   if (hasRepGroupIdsUpdate && !Array.isArray(body.repGroupIds)) {
     return NextResponse.json({ error: 'Choose the levels as a list, or none.', code: 'bad_levels' }, { status: 400 });
@@ -563,24 +561,41 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   const newGroupIds: string[] = clearsLimit || !hasRepGroupIdsUpdate
     ? []
     : (body.repGroupIds as unknown[]).filter((id): id is string => typeof id === 'string');
+  // ⚖ Owner, admin and treasurer are never limited (mig 605's CHECKs refuse the fact and the Run choice on them): a role change
+  // into one clears both in the SAME write as the role (Team Structure Stage 3a).
+  const intoUnscoped = roleChanging && GROUP_UNSCOPED_ROLES.includes(resultingRole);
+  if (intoUnscoped) Object.assign(update, LEVEL_LIMIT_CLEARED);
 
   // ⚖ Run the teams or Look only (Team Structure Stage 2a, ruling m; `runs_rep_groups`, mig 598). One choice per person,
   // covering every level they are limited to; it means something only while they are limited, and never for a role a limit
-  // can't narrow. A failed read of it (a database without mig 598) writes nothing to it, so the save never fails on it.
+  // can't narrow.
+  // ⚖ Limited to some levels is its own fact (Team Structure Stage 3a, `limited_to_levels`, mig 605): levels chosen → true;
+  // All levels, or a role a limit never narrows → false. Read with the Run choice; a failed read stops the save (nothing
+  // written), since the order below depends on it.
   let runsBefore = false;
   let runsAfter = false;
-  let runsReadable = false;
+  let factBefore = false;
   let levelIds = newGroupIds;
   if (scopeWrite || hasRunsUpdate) {
     if (!scopeWrite) levelIds = await groupIdsOf(memberId);
-    const { data: runsRow, error: runsErr } = await supabaseAdmin.from('organization_members').select('runs_rep_groups')
-      .eq('id', memberId).eq('organization_id', org.id).maybeSingle<{ runs_rep_groups: boolean }>();
-    runsReadable = !runsErr;
-    runsBefore = runsRow?.runs_rep_groups === true;
+    const { data: limitRow, error: limitErr } = await supabaseAdmin.from('organization_members')
+      .select('runs_rep_groups, limited_to_levels')
+      .eq('id', memberId).eq('organization_id', org.id).maybeSingle<{ runs_rep_groups: boolean; limited_to_levels: boolean }>();
+    if (limitErr) return NextResponse.json({ error: limitErr.message }, { status: 500 });
+    runsBefore = limitRow?.runs_rep_groups === true;
+    factBefore = limitRow?.limited_to_levels === true;
     runsAfter = levelIds.length > 0 && !GROUP_UNSCOPED_ROLES.includes(resultingRole)
       && (hasRunsUpdate ? body.runsRepGroups === true : runsBefore);
   }
-  const runsWrite = runsReadable && runsAfter !== runsBefore ? runsAfter : undefined;
+  const runsWrite = (scopeWrite || hasRunsUpdate) && runsAfter !== runsBefore ? runsAfter : undefined;
+  // Without a levels save the fact stays — or is SET when level rows exist without it (a script, code from before mig 605):
+  // the rows already limit the person, and a Run of true needs the fact (the runs CHECK), so the save heals it (/review).
+  const factAfter = !GROUP_UNSCOPED_ROLES.includes(resultingRole)
+    && (scopeWrite ? newGroupIds.length > 0 : factBefore || levelIds.length > 0);
+  // Out of owner/admin/treasurer AND limited in one save (/review 2026-12-06): the fact can't land before the role (the CHECK
+  // refuses it on an admin), so it goes in the SAME write as the role — never an unlimited Staff member in between.
+  const factWithRole = factAfter && !factBefore && roleChanging && GROUP_UNSCOPED_ROLES.includes(target.role as OrgRole);
+  if (factWithRole) update.limited_to_levels = true;
 
   if (scopeWrite) {
     // Validate each ID belongs to this org
@@ -598,14 +613,23 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     }
   }
 
-  // ⚖ THE WRITE ORDER FAILS CLOSED (/review 2026-12-04): a failure part-way leaves LESS access, never more.
+  // ⚖ THE WRITE ORDER FAILS CLOSED (/review 2026-12-04; Stage 3a): a failure part-way leaves LESS access, never more.
+  //   0. "limited" turned ON — first (from here the person sees only the levels written so far, possibly none); for someone
+  //      leaving owner/admin/treasurer, in step 2's write with the role instead;
   //   1. the Run choice when it is turned OFF (a look-only member never runs new levels in between);
-  //   2. the member row (role, access, title, name) — before the limit, so a limit never lands on someone still holding a
-  //      program a limited member never has, and a role into owner/admin/treasurer is saved before its limit is cleared;
+  //   2. the member row (role, access, title, name) — before the levels (a limited member's barred programs read Off from
+  //      step 0 anyway, `capabilitiesForLimited`), and a role into owner/admin/treasurer is saved before its levels are
+  //      cleared, with the fact and the Run choice cleared in that same write;
   //   3. the levels;
-  //   4. the Run choice when it is turned ON — last.
-  const writeRuns = async (on: boolean) => (await supabaseAdmin.from('organization_members')
-    .update({ runs_rep_groups: on }).eq('id', memberId).eq('organization_id', org.id)).error;
+  //   4. "limited" turned OFF (All levels) — after the levels are gone, so a failure in between leaves NO levels, not all;
+  //   5. the Run choice when it is turned ON — last.
+  const writeMember = async (cols: Record<string, boolean>) => (await supabaseAdmin.from('organization_members')
+    .update(cols).eq('id', memberId).eq('organization_id', org.id)).error;
+  const writeRuns = (on: boolean) => writeMember({ runs_rep_groups: on });
+  if (factAfter && !factBefore && !factWithRole) {
+    const factErr = await writeMember({ limited_to_levels: true });
+    if (factErr) return NextResponse.json({ error: factErr.message }, { status: 500 });
+  }
   if (runsWrite === false) {
     const runsErr = await writeRuns(false);
     if (runsErr) return NextResponse.json({ error: runsErr.message }, { status: 500 });
@@ -625,8 +649,8 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
   if (scopeWrite) {
     // The order that can never leave the person unlimited (owner ruling 2026-11-27, fail closed, as the tournament ticks):
     // the new groups go in first, then the others come off, then the new ones again (two saves at once could each take the
-    // other's away). A failure part-way leaves the old groups, or old plus new — never none ("every group") — and is an
-    // error, never a success. (It used to delete first, check neither write and answer success.)
+    // other's away). A failure part-way leaves the old groups, or old plus new, and is an error, never a success. (Since
+    // Stage 3a none is "no levels", not "every group": the fact says limited until step 4.)
     const rows = newGroupIds.map(gid => ({ member_id: memberId, group_id: gid }));
     const putGroups = async () => rows.length === 0 ? null : (await supabaseAdmin
       .from('org_member_rep_group_scopes')
@@ -639,6 +663,11 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
     if (offErr) return NextResponse.json({ error: offErr.message }, { status: 500 });
     const againErr = await putGroups();
     if (againErr) return NextResponse.json({ error: againErr.message }, { status: 500 });
+  }
+
+  if (!factAfter && factBefore && !intoUnscoped) {
+    const factErr = await writeMember({ limited_to_levels: false });
+    if (factErr) return NextResponse.json({ error: factErr.message }, { status: 500 });
   }
 
   if (runsWrite === true) {

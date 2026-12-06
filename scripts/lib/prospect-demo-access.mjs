@@ -201,14 +201,16 @@ export async function restoreAccess(ctx, saved) {
     if (await tried(label, db.from('league_team_coaches').insert(group.map(c => ({ ...c.row, team_id: team.id }))), owe)) coaches += group.length;
   }
 
-  // Limits on a club member. No limit means "sees everything", so each one that cannot return is named and fails the run.
+  // Limits on a club member. A tournament limit that cannot return means "sees everything", so it is named and fails the run.
+  // A level limit is its own fact on the member row since Team Structure Stage 3a (limited_to_levels, mig 605), which the reset
+  // keeps: a level that cannot return leaves the person with FEWER levels (possibly none), never more, so it is only noted.
   const members = await idsOf('organization_members', 'organization_id');
   const repGroups = await idsOf('rep_team_groups');
   const tournaments = await one('tournaments', db.from('tournaments').select('id, slug').eq('org_id', ORG));
   let limits = 0;
   for (const s of saved.groupScopes) {
     if (!members.has(s.member_id)) continue; // no seat, nothing to limit
-    if (!repGroups.has(s.group_id)) { widened.push(`${who(s.member_id)} was limited to the rep group "${s.name ?? s.group_id}", which is no longer in the demo`); continue; }
+    if (!repGroups.has(s.group_id)) { skipped.push(`${who(s.member_id)}'s level "${s.name ?? s.group_id}" (no longer in the demo): they lose that level (if it was their only one, they see no teams until it is set again)`); continue; }
     if (await tried(`rep-group limit for ${who(s.member_id)}`, db.from('org_member_rep_group_scopes').upsert({ member_id: s.member_id, group_id: s.group_id }, { onConflict: 'member_id,group_id', ignoreDuplicates: true }), { groupScopes: [s] })) limits++;
   }
   for (const t of saved.tournamentLimits) {

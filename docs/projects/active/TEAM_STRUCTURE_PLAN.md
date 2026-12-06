@@ -234,6 +234,39 @@ says → `/docs` → one walk.
   - [ ] **Stage 3a — "limited" as its own fact** (ruling ap; walk §624 call 2). Build prompt
     [TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md) (written 2026-12-06 at the owner's ask,
     the go). Its own session and its own `/review`, first. No visible change.
+    **Built on dev 2026-12-06; walk §630 published** (https://claude.ai/artifact/Qzdx3bZ6iRq4uAakTCKkSn, 14 boxes,
+    [TEAM_STRUCTURE_STAGE3A_WALK.html](TEAM_STRUCTURE_STAGE3A_WALK.html)); **walk §630 PASSED 14/14 2026-12-06, no calls.** **Migration 605** (dev only;
+    production with the promote, BEFORE the code, `MANUAL_PROD_STEPS.json` pending): `organization_members.limited_to_levels`,
+    backfilled from the level rows (dev 1, production 0), two CHECKs (owner/admin/treasurer never limited, equal to
+    `GROUP_UNSCOPED_ROLES` by a guard test; Run only while limited). **One rule** `isLimitedToLevels` (lib/member-access.ts):
+    the fact is not false OR any level row. **⚖ Departure from the prompt, argued at the `/db` call:** the prompt said read
+    the fact "instead" of the rows; reading the fact alone would make rows written without it (a script, code from before
+    605 still serving) UNLIMITED, so either one narrows and neither widens. Sign-in reads both through `readLevelLimit`
+    (a failed row read throws; a failed fact read is limited, no levels, Look only; not in `getAcceptedMember`); `[]` is
+    a real answer (no teams). Writes (the member PATCH): limited ON first, Run off, the member row, the levels, limited OFF
+    after the rows are gone, Run on last; a role into owner/admin/treasurer clears the fact and Run in the role's own write
+    (also support's ownership transfer, a coach's waiting board role, the coach-row conversion); a role OUT of one with levels
+    in the same save carries the fact in the role's write (`/review`: the CHECK refused it otherwise). Probe on dev:
+    `.in('group_id', [])` returns 0 rows, no error. **Census (every "limited" reader, 2026-12-06):** changed:
+    `getAuthContextWithRole`, `requireCapability`, the member PATCH's `limitedToSomeGroups` and writes, the Members list
+    (`limitedOf`, new `limitedToLevels`, Run from the row), Manage member (opens a limited-to-none member on Only these
+    levels; Every level frees them, even with no levels left; their other edits still save), `getRepTeams` and
+    `getRepPastProgramYears` (**leaked**: an empty list skipped the filter and returned every team; Past seasons leaked
+    TODAY for a lead whose levels had no teams, and ignored a failed read), `clubModuleUserIds` (team money notices: no rows
+    read as every team), the sponsor-payment landing's `isLimited`, the prospect-demo restore (a lost level is now "fewer",
+    not "may see more"). Already right (`!!repGroupIds`, `=== null`, or `.in` with `[]`): `repGroupScopeGuard`,
+    `runsSomeLevel` (needs a level to run), `runsALevel` (lands on the hub), the levels GET, the admin layout and nav
+    (`limitedToTeamGroups`), permits, `club-team-route`, `club-own-teams-entry`, `league-club-schedule-server`,
+    assistant coaches, rep-team links, accounting team options, attention summary, club brief, `club-band-read`, Families,
+    Sponsorships, the level email, the member removal (the fact keeps a half-removed member limited), the level-delete
+    refusal (kept, ruling §624 call 1; comment says it is no longer the only guard). No SQL function, view or policy reads
+    the scope table. **Left, recorded:** the Members row shows no "Runs/Sees" line for someone limited to NO levels (no
+    words for it; no screen can make the state); a member with rows but no fact who is removed while the removal fails
+    half-way reads unlimited (only a script or pre-605 code makes that state); team money notices read stored Accounting,
+    not `capabilitiesForLimited` (a lead holding a pre-ruling grant hears their own levels' money; pre-existing, not
+    widening); two saves at once can leave a member limited to none (narrower; a retry fixes it). `/review` high-risk, 3
+    lenses (widening, write order and CHECKs, contract): no widening; 2 confirmed and fixed, 4 small fixes, the rest above.
+    Tests: `tests/unit/team-structure-stage3a.test.ts` (24) plus five guards updated.
   - [ ] **Stage 3b — every admin team list in one order** (rulings ag–ao). Build prompt
     [TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md) (written 2026-12-06, runs after 3a is
     committed).
@@ -462,6 +495,9 @@ on https://claude.ai/artifact/EAmzUZZVPvSodqMyBYcSSu):
 
 ## Progress
 
+- 2026-12-06: Stage 3a built on dev: migration 605 ("limited" is a fact the club sets, read with the rows), sign-in and
+  every reader (two list leaks closed, one live), the writes in a fail-closed order, three other role paths; `/review`
+  (no widening; 2 fixed); walk §630 published, PASSED 14/14 the same day. No visible change.
 - 2026-11-24: logged from the Milton demo. §2 checked against the code. Nothing drawn, nothing built.
 - 2026-12-04: Stage 1 gate (Session A): items settled in code, `/db`, gate drawings; asks 4, v, w ruled A. Stage 1 built on
   dev (Session B): migration 596, the age read, the two windows, Add team's first season, the roll's landing, every reader;

@@ -24,11 +24,14 @@ export const GET = withObservability(async (req: Request) => {
 
   let scopeTeamIds: string[] | undefined;
   if (ctx!.repGroupIds) {
-    const { data: scopedTeams } = await supabaseAdmin
+    // An empty list (a limited member whose levels have no teams, or none at all) filters to NO past season (Stage 3a); a
+    // failed read is an error, never "no teams, so every season".
+    const { data: scopedTeams, error: scopedErr } = await supabaseAdmin
       .from('rep_teams')
       .select('id')
       .eq('org_id', ctx!.org.id)
       .in('group_id', ctx!.repGroupIds);
+    if (scopedErr) throw scopedErr;
     scopeTeamIds = (scopedTeams ?? []).map((t: any) => t.id as string);
   }
 

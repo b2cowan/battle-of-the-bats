@@ -12,7 +12,7 @@ import { getEffectiveTournamentLimit, getEffectiveTeamLimit } from './plan-confi
 import { applyEntitlementGrants } from './entitlement-grants';
 import { isOrgBillingSuspended, OrgBillingSuspendedError } from './org-billing-access';
 import { LOCKED_RESULTS } from './tournament-status-words';
-import { GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, capabilitiesForLimited } from './member-access';
+import { GROUP_UNSCOPED_ROLES, LIMIT_BARRED_CAPS, capabilitiesForLimited, levelLimitFrom, type LevelLimit } from './member-access';
 import { storedCutoffs } from './born-years';
 import { sanitizeCoachNamesPolicy } from './coach-names-policy';
 import { sanitizeTournamentLookPolicy } from './tournament-look';
@@ -332,7 +332,8 @@ export async function getAuthContext(options: AuthContextOptions = {}): Promise<
 export interface AuthContextWithRole extends AuthContext {
   role: OrgRole;
   capabilities: Record<string, boolean> | null;
-  /** null = unrestricted (no scope rows); array = restricted to those group IDs */
+  /** null = every level (not limited); an array = limited to those levels — ⚠ possibly EMPTY, which means NO teams (Team
+   *  Structure Stage 3a, `readLevelLimit`). Ask "limited?" as `!!repGroupIds` (`[]` is truthy), never by its length. */
   repGroupIds: string[] | null;
   /**
    * The limited member RUNS their levels' teams ("Run the teams" in Manage member, Team Structure Stage 2a, rulings j and
@@ -384,26 +385,37 @@ export async function getAuthContextWithRole(options: AuthContextOptions = {}): 
     return { ...ctx, role, capabilities, repGroupIds: null, runsRepGroups: false };
   }
 
-  const { data: scopes, error: scopesErr } = await supabaseAdmin
-    .from('org_member_rep_group_scopes').select('group_id').eq('member_id', member.id);
-  // A failed read THROWS (fails closed, owner ruling 2026-11-27, as the tournament ticks): never read as "every group". A
-  // caller that catches it must answer with an error or with LESS access — never a 401 or a login.
-  if (scopesErr) throw scopesErr;
-
-  const repGroupIds = scopes?.length ? scopes.map(s => s.group_id as string) : null;
-  // The Run choice (Team Structure Stage 2a) is read only for a LIMITED member — it means nothing for anyone else, so an
-  // unlimited member's request pays no second read. Read here, NOT in `getAcceptedMember` (every gate's read): code that
-  // reached a database without mig 598 must not fail every sign-in. A failed read is "Look only" (less access, never an error).
-  const runs = repGroupIds
-    ? await supabaseAdmin.from('organization_members').select('runs_rep_groups').eq('id', member.id).maybeSingle()
-    : null;
-  const runsRepGroups = !!runs && !runs.error && runs.data?.runs_rep_groups === true;
+  // A failed read of the level rows THROWS (fails closed, owner ruling 2026-11-27): a caller that catches it answers with an
+  // error or with LESS access — never a 401 or a login. A failed read of the fact is "limited, no levels" (`readLevelLimit`).
+  const limit = await readLevelLimit(member.id as string);
+  // ⚠ `[]` is a real answer since Stage 3a: limited, NO teams. Never turn it into null.
+  const repGroupIds = limit.limited ? limit.groupIds : null;
+  const runsRepGroups = limit.runs;
 
   // ⚖ Ruling aa, where a program OPENS: a limited member never holds Accounting, Members, Families, Sponsorships or the
   // Members power, whatever their stored row says (`capabilitiesForLimited`).
   return {
     ...ctx, role, capabilities: repGroupIds ? capabilitiesForLimited(capabilities) : capabilities, repGroupIds, runsRepGroups,
   };
+}
+
+export type { LevelLimit };
+
+/**
+ * ⚖ The ONE read of a member's level limit (Team Structure Stage 3a; `organization_members.limited_to_levels`, mig 605, and
+ * the `org_member_rep_group_scopes` rows). Limited = `isLimitedToLevels` (the fact, or any row). For a role a limit can
+ * narrow: ask `GROUP_UNSCOPED_ROLES` first. Fails CLOSED both ways: a failed read of the ROWS throws (never "no levels,
+ * so every level"); a failed read of the FACT is limited with NO levels and Look only — less access, never an error, and
+ * not in `getAcceptedMember` (every gate's read), so code that reached a database without mig 605 never fails a sign-in.
+ */
+export async function readLevelLimit(memberId: string): Promise<LevelLimit> {
+  const [fact, scopes] = await Promise.all([
+    supabaseAdmin.from('organization_members').select('limited_to_levels, runs_rep_groups').eq('id', memberId)
+      .maybeSingle<{ limited_to_levels: boolean; runs_rep_groups: boolean }>(),
+    supabaseAdmin.from('org_member_rep_group_scopes').select('group_id').eq('member_id', memberId),
+  ]);
+  if (scopes.error) throw scopes.error;
+  return levelLimitFrom({ failed: !!fact.error, ...fact.data }, (scopes.data ?? []).map(s => s.group_id as string));
 }
 
 /**
@@ -484,9 +496,9 @@ export async function requireCapability(ctx: AuthContext, cap: Capability): Prom
   // says — the same rule `getAuthContextWithRole` applies. Asked only for those capabilities, only of a role a limit can
   // narrow; a failed read refuses (fail closed).
   if (LIMIT_BARRED_CAPS.includes(cap) && !GROUP_UNSCOPED_ROLES.includes(data.role as OrgRole)) {
-    const { count, error } = await supabaseAdmin.from('org_member_rep_group_scopes')
-      .select('group_id', { count: 'exact', head: true }).eq('member_id', data.id);
-    if (error || (count ?? 0) > 0) return forbidden();
+    // Limited = the fact OR any level row (Stage 3a): a limited member with no levels left is still refused.
+    const limited = await readLevelLimit(data.id as string).then(l => l.limited, () => true);
+    if (limited) return forbidden();
   }
   return null;
 }

@@ -31,6 +31,39 @@ export type MemberAccessInput = {
 export const GROUP_UNSCOPED_ROLES: readonly OrgRole[] = ['owner', 'admin', 'treasurer'];
 
 /**
+ * ⚖ "LIMITED TO SOME LEVELS" IS ONE RULE (Team Structure Stage 3a, walk §624 call 2; `organization_members.limited_to_levels`,
+ * mig 605). The club SETS it on the person; the level rows say which levels. Limited = the fact is not false (true, or a read
+ * that failed or found nothing: `null`/`undefined`) OR the person has any level row. Either one narrows and neither widens,
+ * so a limited person with no levels left sees NO teams, never every team, and rows written without the fact still limit.
+ * Never for owner, admin or treasurer (`GROUP_UNSCOPED_ROLES`): ask that first, as every caller does.
+ */
+export function isLimitedToLevels(fact: boolean | null | undefined, levelRowCount: number): boolean {
+  return fact !== false || levelRowCount > 0;
+}
+
+/** A member's level limit as access reads it (Team Structure Stage 3a). `groupIds` may be EMPTY while `limited`: NO teams.
+ *  `runs` (Run the teams) is false unless limited. */
+export type LevelLimit = { limited: boolean; groupIds: string[]; runs: boolean };
+
+/**
+ * The decision `readLevelLimit` (lib/api-auth.ts) makes from its two reads, kept pure so it is tested without a database.
+ * `fact`: the member row's read of `limited_to_levels` and `runs_rep_groups` (`failed` when the read errored). A failed fact
+ * read is limited, NO levels, Look only — never "unlimited", never an error. (A failed read of the rows throws, in the caller.)
+ */
+export function levelLimitFrom(
+  fact: { failed: boolean; limited_to_levels?: boolean | null; runs_rep_groups?: boolean | null },
+  groupIds: string[],
+): LevelLimit {
+  if (fact.failed) return { limited: true, groupIds: [], runs: false };
+  if (!isLimitedToLevels(fact.limited_to_levels, groupIds.length)) return { limited: false, groupIds: [], runs: false };
+  return { limited: true, groupIds, runs: fact.runs_rep_groups === true };
+}
+
+/** The member-row columns a role change INTO owner, admin or treasurer clears in the SAME update: the database refuses
+ *  either one on those roles (mig 605's CHECKs), so a path that forgets fails instead of saving a limit nobody keeps. */
+export const LEVEL_LIMIT_CLEARED = { limited_to_levels: false, runs_rep_groups: false } as const;
+
+/**
  * ⚖ Families is never given to a member limited to some teams (Club Tier Stage 5a, Ask 12): a family's record spans every
  * team its children play on. A limit binds only a role that can carry one. The Members grant refuses it on the server
  * (app/api/admin/members/[memberId]/route.ts) and the Members screen says why on the row (Stage 5b).
@@ -150,12 +183,20 @@ export type ProgramAccess = {
  */
 const COMMUNICATIONS_SEATS: readonly OrgRole[] = ['owner', 'admin', 'league_admin', 'league_registrar', 'treasurer'];
 
-export function whatTheyCanOpen(member: MemberAccessInput, org: EntitlementOrg): ProgramAccess[] {
+export function whatTheyCanOpen(
+  member: MemberAccessInput,
+  org: EntitlementOrg,
+  /** `limited`: the member is limited to some levels (Team Structure Stage 2). Staff so limited is a level lead, who emails
+   *  their own levels only with this switch on, so the row must be offered to them (walk §628 A1). */
+  opts?: { limited?: boolean },
+): ProgramAccess[] {
   return MEMBER_PROGRAMS
     // Communications is a board seat's switch (asks 5, 16): staff, a volunteer or a coach has nobody to write to, so the
-    // row would switch nothing (/review 2026-11-17). Never on a tournament-only plan.
+    // row would switch nothing (/review 2026-11-17) — except staff limited to some levels, who write to their own levels
+    // (Stage 2b, call 1). Never on a tournament-only plan.
     .filter(p => planCarriesModule(org, p.module) && (p.module !== 'module_communications'
-      || (!isTournamentOnlyWorkspace(org) && COMMUNICATIONS_SEATS.includes(member.role))))
+      || (!isTournamentOnlyWorkspace(org)
+        && (COMMUNICATIONS_SEATS.includes(member.role) || (member.role === 'staff' && opts?.limited === true)))))
     .map(p => {
       const roleDefault = member.role === 'owner' || ROLE_DEFAULTS[member.role]?.has(p.module) === true;
       const explicit = member.role === 'owner' ? undefined : member.capabilities?.[p.module];
