@@ -16,6 +16,10 @@
 > payments through its own plan; Coaches Portal and Tournament Plus are already selling — launch-together ruled out 2026-10-31)** → 7 Plans & pricing program.
 > **Expansion reference:** [original Canada/U.S. roadmap](REVENUE_ACCOUNTING_EXPANSION_BACKLOG.md). Its broader requirements and estimates are historical, not the current launch checklist.
 
+## Closed by the owner, 2026-12-03
+
+The owner closed the project on 2026-12-03 **with R1 and R2 below not started** (a deliberate close, not a completion). They are now **standing items**, tracked as a Chore in `TODO.md`: the D06, D18 and D24 decisions, the stale progress register rewrite, the cross-province subscription proof (R2) and, after the first sales, R3. Nothing here was built or decided by the close. The PM brief (dated 2026-10-23) is stale in the same way as the progress register and should be refreshed with it.
+
 ## Scope after the 2026-10-31 hand-off (owner ruling)
 
 Owner rulings, 2026-10-31: **(a)** every outstanding piece of work has a home stage in its plan; **(b)** Revenue readiness

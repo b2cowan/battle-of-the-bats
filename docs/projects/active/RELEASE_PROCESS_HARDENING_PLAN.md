@@ -177,7 +177,7 @@ because the runner calls the same gate steps. 3 is independent of 2.
 |---|---|---|---|
 | **1A · The sweep finishes** | §5.1 | none | items 1–10 BUILT 2026-11-15; COMMITTED 2026-11-18 on the owner's approval ("Yes, commit it (Recommended)", in conversation, after the 15 unit tests passed and every script loaded); slice acceptance tests passed (§5.1 "Measured"); whole-product run owed after the prefetch-loop fix reaches staging and the test sign-ins are refreshed |
 | **1B · One gate, both routes** | §5.2 | `.claude/settings.json` (A1), `.githooks/pre-commit` (A5) | gate committed `f78f53a79` 2026-12-01; A1 push lock committed `e47c4353e` 2026-12-01; A5 commit-time secret scan committed `bae299d13` 2026-12-01 (not yet closed by the owner's word) |
-| **2 · The checks leave the PC** | §6.1 | none expected; new workflow files | needs A2 |
+| **2 · The checks leave the PC** | §6.1 | none expected; new workflow files | needs A2. **Owner ruling 2026-12-02 (his words: "stage 2 should not hold the canadian launch"): Stage 2 does not hold the Canadian launch.** It moved to its own board project, "Release checks on GitHub", under Ongoing quality only; Release safety (1A, 1B, the gate green, Stage 3) stays under the launch goal |
 | **3 · The safety net** | §6.2 | `check-manual-prod-migrations.mjs`, `refresh-db-snapshots.mjs`, `stack-health.mjs` | needs A4 |
 
 ## 5. Stage 1
@@ -361,6 +361,12 @@ names every check `/release master` names.
   (never the key); with a clean file staged it exited 0. The shared index was never touched.
 - **Guard (item 5):** `tests/unit/release-gate.test.ts` fails while `next.config.ts` skips the build's type check unless the
   gate has a type-check step and both routes in `release.md` call `npm run release:gate`.
+- **Re-run 2026-12-02 (promote route, `origin/dev` 06c8d153d, after the Next.js upgrade went live): RED in 11 min 7 s, 4 of 10 steps.**
+  Passed: scope, staging build (job 432), type check (316 s), document check, audit (0 critical, 0 high; was 5 critical and 22 high), secret scan.
+  Red: **tests** (21,056 of 21,063 pass; the one failure is the Stripe-mode guard, which flags `scripts/seed-event-refund-walk.mjs` for
+  reading a key prefix itself); **migrations** and **manual-steps** (production is behind dev by 584, 585, 586, 587: applied before the
+  release that carries them, 586 only in the promote that dates the new privacy and data terms); **sweep** (the 1 Dec result is older
+  than staging build 432). Record: `.probe/release-2026-12-02/gate.json`.
 - **Adversarial review before the commit (2026-12-01, high-risk tier): three defects found and fixed, each with a test that says why; no check was loosened.**
   1. **The audit step could read a failed audit as a clean one.** `pnpm audit --json` prints `{"error":…}` with no advisories list
      when it cannot reach the registry; the old reader took "no list" as "no advisories" and passed. An answer without an

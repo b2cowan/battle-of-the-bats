@@ -2205,7 +2205,8 @@ card payment sends a receipt with the kept words, as its own item; the event che
 built 2026-12-01:** a sponsor card payment already sent the "Paid in full" receipt with the kept words; the new part is that it
 also goes to the address typed on Stripe's card page when the sponsor's link has none. A club with no mailing address or no
 sponsorship contact still sends none, on `/legal`'s advice (`SPONSOR_RECEIPT_WITHOUT_CLUB_DETAILS.md`); warning that club where
-sponsor cards are switched on is a `/plan` item, not built. One browser walk step is owed. Migration **580**, on dev:
+sponsor cards are switched on is planned below, not built. Walk F (six steps, same page) was added to §607 the same day and is
+owed. Migration **580**, on dev:
 `club_refund_source_words`, `online_payments.refund_policy` (frozen by the guard), the house-league open's new optional
 argument, `club_event_payments.refund_fixed_line`, and the paid sign-up resolving and comparing the events words inside its
 lock (ES015); `tests/sql/refund-words-fixture.sql` 9/9 and the paid-event fixture 18/18 on dev. One rule,
@@ -2219,13 +2220,39 @@ loses a source, or drops to a tournament plan, shows payers the club policy; sav
 changed line reads "press Hold my spots again" (its button), not the drawn "press Pay again"; an open card page that kept
 no words, or other words, is closed and a new one opened; the box placeholders other than the sponsorship one are not drawn.
 **A sponsor card payment can leave no receipt email** (no club mailing address or sponsor contact, no business email, the
-deal not paid in full, or the payment not recorded); none was invented. /legal recommends sending one every time (walk
-call 1; older than this change).
+deal not paid in full, or the payment not recorded); none was invented in this build. **Walk call 1 ruled A, 2026-12-01:** see
+"Sponsor receipt follow-ups" below for what was built and what is planned.
 **Owed to /release:** (a) mig 580 is applied on production BEFORE the release that carries this code, after 578 (578 is
 already owed); (b) the Settings Refund policy card now appears on production with it, paid events open or not; (c) recount
 production online payments (counts only) for /legal M3; (d) the paid events switch stays closed.
 **For Part 4 Session 3** (/legal): the acceptance sentence and a "changed" line naming the check step's button come with the
 card buttons; event receipts and dispute facts quote the kept fixed line with the words.
+
+**Sponsor receipt follow-ups (planned 2026-12-01 on the owner's "yes"; NOT built; no migration; PM brief: `BOARD_READY_PM_BRIEF.md`).**
+Built already (commit `8fe88f583`): the "Paid in full" receipt also goes to the address typed on Stripe's card page when the
+sponsor's link has none (kept on `online_payments.payer_email`). `/legal` (2026-12-01, `SPONSOR_RECEIPT_WITHOUT_CLUB_DETAILS.md`)
+kept the rule that **no receipt goes without the club's mailing address and a sponsorship contact**: CASL s.6(6) lifts consent
+only, and that address is what keeps the receipt safe if a regulator reads it as a CEM. Two small items follow, in this order:
+1. **Tell the club where it switches sponsor cards on.** Today a club learns this only in the "Send the invoice" finish window
+   (Part 3b finding 4), after a sponsor has been sent a link. Show it earlier, quietly: where the club turns sponsor card
+   payments on, and on a deal's screen while it is invoiced and card-payable, say a sponsor will get no emailed receipt until
+   the **Mailing address** and a **Contact for sponsors** are set, with the link to set them. It only reads
+   (`clubCanEmailInvoice(mailingAddress, contactEmail)` is the one rule; `lib/sponsor-deal-view.ts` already carries
+   `clubCanEmail`); it blocks nothing and touches no money. **Needs a drawing first** (house layout; start from the finish
+   window's existing line so one fact is said one way). Asks for the drawing: where on the Payouts card and the deal screen;
+   the words; gone once both are set; what an admin who cannot change the settings sees.
+   - [ ] Drawing, owner rulings, `/design` check · [ ] build (no migration) · [ ] `/marketing` words pass · [ ] `/docs`
+     (`lib/help-content/org.tsx` "If they don't go" already says the rule; add where the warning shows) · [ ] walk.
+2. **A refund email goes to the same address.** `emailDealRefund` and `emailDealRefundCancelled`
+   (`lib/sponsor-invoice-email.ts`, `refundEmailInputs`) send only to the deal's own address, so a sponsor with no email on their
+   link would get the receipt but never the refund notice. Use the same fallback: the newest standing card payment's
+   `payer_email`, for the refund of that payment only. **`/legal` reads it first:** the refund email prints the club's free-text
+   reason (the Part 3b soft spot), so the address it now reaches must be the person who paid.
+   - [ ] `/legal` read · [ ] build + a source-guard test beside the receipt's · [ ] one help sentence · [ ] add to walk F.
+3. **Rides the next Privacy version, not a version of its own:** "or on the card page" after "the email typed on its sponsor
+   form" (Privacy 2026-11-28, the sponsor sentence, not re-read for its section; same data kind, same purpose, no new use). Record it in the next draft's change list.
+**Open question for the owner (with the drawing):** whether the warning should also show on the club's own sponsorship
+settings page, or only where cards are switched on and on a deal.
 
 **⚖ Part 4 Session 3 started 2026-12-01; three asks RULED as recommended the same day** (owner, in the build chat):
 1. **Testing card before the new Payments Terms exist:** on the local dev server only, the terms check treats a connected club as
@@ -2235,6 +2262,15 @@ card buttons; event receipts and dispute facts quote the kept fixed line with th
    clears, a one-line "Payment cleared: {event}"; a failed one sends its release email.
 3. **While a family is on the card page:** Spots left counts them, and one quiet line under Who's coming's figures reads
    "{n} sign-up paying now". They join the list only once paid; the line goes if they leave.
+   **⚖ CHANGED by the owner 2026-12-04 (he asked why it was a line and not a row; ruled in the build chat):** the line is gone. A
+   family on the card or bank page is a **row in Coming** with a quiet **Paying** pill (names, People and Amount; Signed up and the
+   club's answers a dash), no arrow and no window (nothing to mark, take off or send until it pays). Spots left still counts it;
+   **Held, unpaid** does not; the files and the cancel's list of people to tell leave it out (it is not a sign-up yet, and is never
+   emailed); a cancelled event lists none. The row turns Paid or Clearing when it pays, and is gone if the family leaves. On a
+   phone it is a plain row ("2 people, paying now"). Unchanged: the family still makes no sign-up until it pays, and the Move
+   window's "{n} sign-ups are paying now" sentence (Session 5 section A) stays. **Owner question left open:** /legal was not
+   re-run; the row shows a not-yet-paid family's names on the club's own staff screen, which the club already reads the moment a
+   payment lands. Say if a lawyer should look.
 **Build choices said to the owner:** the late-payment refund returns our application fee through Stripe (ruling 13); our own
 credit record of it waits for ruling 12's fee record, which paid events can't open without. "Receipt for event tickets" stays
 Session 4; until then the paid email is the family's copy, and it is the only email at landing (no second receipt). The card
@@ -2262,15 +2298,6 @@ line; Payment processing = the whole fee when the club pays it or the fee was bo
 by visible expense lines and a win books them back; a late refund books Stripe's kept fee as the club's one Payment processing line.
 **§603 calls built:** the Club events heading is made at a club's first priced save; a GST/HST change is on the owner's activity log from
 Settings and from Sponsorships' Invoice details.
-   **⚖ CHANGED by the owner 2026-12-04 (he asked why it was a line and not a row; ruled in the build chat):** the line is gone. A
-   family on the card or bank page is a **row in Coming** with a quiet **Paying** pill (names, People and Amount; Signed up and the
-   club's answers a dash), no arrow and no window (nothing to mark, take off or send until it pays). Spots left still counts it;
-   **Held, unpaid** does not; the files and the cancel's list of people to tell leave it out (it is not a sign-up yet, and is never
-   emailed); a cancelled event lists none. The row turns Paid or Clearing when it pays, and is gone if the family leaves. On a
-   phone it is a plain row ("2 people, paying now"). Unchanged: the family still makes no sign-up until it pays, and the Move
-   window's "{n} sign-ups are paying now" sentence (Session 5 section A) stays. **Owner question left open:** /legal was not
-   re-run; the row shows a not-yet-paid family's names on the club's own staff screen, which the club already reads the moment a
-   payment lands. Say if a lawyer should look.
 **Shared payment code live today, made safe (owed to /release as (b)):** every flow-dependent step names the event branch first — the
 landing, a debit's clearing and return, the receipt email (never claims an event payment), refunds, disputes and their reminders, the
 page's end, the payout lines, the platform admin's dispute list; `createCheckout` takes an optional expiry and `refundToCard` an optional

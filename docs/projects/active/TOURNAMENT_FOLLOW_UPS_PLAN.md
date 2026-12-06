@@ -1,6 +1,7 @@
 # Tournament follow-up fixes — Implementation Plan
 
-> **Status:** on the board (Owner Morning Brief). This plan holds the steps.
+> **Status:** on the board (Owner Morning Brief). This plan holds the steps. On hold by the owner 2026-12-02 (stays in the Later lane) until the
+> club site updates and the club events work are finished; A3 onward resume then.
 > **Created:** 2026-11-30 · **Branch:** dev
 > **Comes from:** Public tournament pages, closed by the owner 2026-11-30. Everything below was open when it closed
 > (a closing sweep of its records against that day's code).
@@ -18,12 +19,12 @@ facts in the contact plan. The rest come from a helper's sweep that cited code: 
 building or ranking any of them** (this project already had one recorded defect that was wrong).
 
 ## A — Results can be wrong
-- [ ] **A1 · Re-scoring a semifinal rewrites a played final** (High, confirmed). Changing a semifinal so the winner
+- [x] **A1 · Re-scoring a semifinal rewrites a played final** (High, confirmed). Changing a semifinal so the winner
       changes writes the new team into the next game even when it has been played, and it keeps its score.
       `lib/db.ts:1135-1152` (`advancePlayoffs` step 1 has no status guard; the seed fill at `:1217` and GF2 at `:1166`
       do). Recorded as `BRACKET_GAME_ORDER_RULE_PLAN.md` (archive) wider finding 3. Needs a ruling: refuse, warn, or
       leave the played game. **Ruled 2026-12-01: B, all six asks as recommended — see "A1 · plan" below. Built on dev
-      2026-12-01 (commit "Tournament follow-ups A1 built"); the owner's browser check is owed — see "A1 · as built".**
+      2026-12-01 (commit "Tournament follow-ups A1 built"); the owner's browser check (walk §611 G) passed 14 of 14 on 2026-12-02 — see "A1 · as built".**
 
 ### A1 · plan (RULED by the owner 2026-12-01)
 
@@ -159,9 +160,9 @@ caption (worked out from the games, not stored) will explain them too.
 > champion correction notice, and the suspended-contact fix.
 > **After:** `/review`; `/docs` for the Results help (a new step a customer follows); a QA walk only when the owner asks.
 > Update this project's board line in the same commit as the work.
-- [ ] **A2 · A cancelled pool game holds playoff seeding forever** (Medium, confirmed 2026-12-01; the gate is now
+- [x] **A2 · A cancelled pool game holds playoff seeding forever** (Medium, confirmed 2026-12-01; the gate is now
       `lib/db.ts:1211`). **Ruled 2026-12-01: C, all five asks as recommended — see "A2 · plan" below. Built on dev
-      2026-12-01 (commit "Tournament follow-ups A2 built"); the owner's browser check is owed — see "A2 · as built".**
+      2026-12-01 (commit "Tournament follow-ups A2 built"); the owner's browser check (walk §611 A–F) passed 40 of 40 on 2026-12-02 — see "A2 · as built".**
 
 ### A2 · plan (RULED by the owner 2026-12-01)
 
@@ -349,7 +350,7 @@ ends it).
   make the line promise an announcement that never goes; deleting a played pool game re-seeds unstarted playoff games
   (as a corrected score does); after a rain delay, "Playoffs are set" can reach followers before the held rain-out
   notices.
-- **Walk:** owner QA ledger §611, https://claude.ai/artifact/FJnfQ8PxmqWhjq81EobSG7 (40 boxes; data `scripts/seed-a2-walk.mjs`).
+- **Walk:** owner QA ledger §611, https://claude.ai/artifact/FJnfQ8PxmqWhjq81EobSG7 (54 boxes, walks A–F for A2 and walk G for A1, added 2026-12-02; data `scripts/seed-a2-walk.mjs`).
 - **Production count, 2026-12-01 (counts only):** 0 unfinished tournaments with a division stuck this way (every pool
   game settled, one cancelled, a standings slot still empty). Nothing fills on release.
 - [ ] A3 · The bracket editor's save is not all-or-nothing (Medium; `app/api/admin/games/route.ts:636-695`).

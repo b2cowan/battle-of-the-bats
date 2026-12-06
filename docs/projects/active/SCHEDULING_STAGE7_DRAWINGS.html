@@ -1,0 +1,678 @@
+<title>Scheduling Stage 7 Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings sheet (owner 2026-10-28). Sticky numbered tabs, one section on screen at a time, a View row
+   where a tab compares, product frames at true size in the shipped warm theme with clickable numbered notes. Cool slate
+   chrome so the warm frames read as specimens, not as the page. Controls drawn from the components that ship. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --new: #2D5B86; --re: #7A4E12; --same: #6B7480; --gone: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* the product's shipped warm tokens (fixed: a specimen looks the same in either theme) */
+  --p-paper: #F8F4ED; --p-card: #FFFFFF; --p-ink: #241E15; --p-ink2: #4A4235; --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12); --p-line2: rgba(70, 55, 30, 0.20); --p-fill: rgba(70, 55, 30, 0.06);
+  --p-olive: #57651E; --p-olive-soft: rgba(87, 101, 30, 0.10); --p-olive-08: rgba(87, 101, 30, 0.08); --p-olive-40: rgba(87, 101, 30, 0.40);
+  --p-lime: #D9F99D; --p-amber: #6B4105; --p-good: #2F6B3A; --p-good-soft: rgba(47, 107, 58, 0.12); --p-scrim: rgba(36, 30, 21, 0.28);
+  --p-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --p-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.doc { max-width: 1680px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.dochead { display: grid; gap: 4px; margin-bottom: 12px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dochead h1 { margin: 0; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.dochead p { margin: 0; color: var(--muted); max-width: 92ch; }
+.stabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { border: 0; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; font: 600 14px/1 var(--doc-font); padding: 14px 12px 12px; border-bottom: 2px solid transparent; }
+.stabs button:hover { color: var(--fg); }
+.stabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewrow { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 0 4px; }
+.vgroup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vgroup > span { font: 600 11px/1 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--muted); cursor: pointer; font: 600 13px/1 var(--doc-font); padding: 8px 11px; border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.lede { margin: 14px 0; max-width: 96ch; }
+.lede b { font-weight: 600; }
+.h2 { margin: 26px 0 8px; font-size: 17px; line-height: 1.3; }
+.tip { background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; max-width: 96ch; margin: 12px 0; }
+.stage { display: grid; gap: 18px; align-items: start; }
+.fscroll { overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.notes { min-width: 0; display: grid; gap: 8px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.nt { text-align: left; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font: 14px/1.5 var(--doc-font); }
+.nt:hover { border-color: var(--accent); }
+.nt.flash { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.nn { grid-row: span 3; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--doc-mono); color: #fff; background: var(--same); }
+.nt.new .nn { background: var(--new); } .nt.re .nn { background: var(--re); } .nt.gone .nn { background: var(--gone); }
+:root[data-theme="dark"] .nn, :root[data-theme="dark"] .pin { color: #14171A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nn, :root:not([data-theme="light"]) .pin { color: #14171A; } }
+.nt b { font-weight: 600; }
+.nt .tx { color: var(--muted); font-size: 13.5px; }
+.tag { justify-self: start; font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--same); }
+.nt.new .tag { color: var(--new); border-color: var(--new); } .nt.re .tag { color: var(--re); border-color: var(--re); } .nt.gone .tag { color: var(--gone); border-color: var(--gone); }
+.pin { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer; vertical-align: middle;
+  font: 700 11px/1 var(--doc-mono); color: #fff; background: var(--new); margin: 0 4px; flex: none; }
+.pin.re { background: var(--re); } .pin.same { background: var(--same); } .pin.gone { background: var(--gone); }
+.lbl { font: 600 11px/1.4 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.lbl.after { color: var(--new); } .lbl.before { color: var(--gone); }
+.cap { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 80ch; }
+.row2 { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.row2 > div { min-width: 0; }
+
+/* ── the product frame (shipped warm theme) ── */
+.fr { font: 14px/1.45 var(--p-sans); color: var(--p-ink); background: var(--p-paper); border: 1px solid var(--p-line2); border-radius: 10px; overflow: hidden; position: relative; }
+.fr.desk { width: 1280px; }
+.fr.phone { width: 390px; border-radius: 22px; }
+.fr b { font-weight: 700; }
+.ic { width: 15px; height: 15px; flex: none; vertical-align: -3px; }
+/* pinned bar + tabs (SeasonFrame) */
+.pbar { display: flex; align-items: center; gap: 14px; padding: 14px 28px 0; background: var(--p-card); }
+.pbar .back { font-weight: 600; color: var(--p-ink2); padding-right: 14px; border-right: 1px solid var(--p-line); white-space: nowrap; }
+.pbar h2 { margin: 0; font: 700 20px/1.2 var(--p-sans); white-space: nowrap; }
+.pbar h2 small { font-size: 13px; color: var(--p-dim); }
+.pbar .facts { color: var(--p-dim); font-size: 13px; }
+.stab { display: flex; gap: 22px; padding: 12px 28px 0; background: var(--p-card); border-bottom: 1px solid var(--p-line); font-weight: 600; color: var(--p-dim); white-space: nowrap; overflow: hidden; }
+.stab span { padding-bottom: 10px; border-bottom: 2px solid transparent; }
+.stab .on { color: var(--p-ink); border-bottom-color: var(--p-olive); }
+.pg { padding: 16px 28px 22px; display: grid; gap: 12px; }
+.lockl { font-size: 12px; color: var(--p-ink2); }
+/* chips (RepChip) */
+.chip { display: inline-flex; align-items: center; font: 700 10.5px/1 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: var(--p-fill); border: 1px solid var(--p-line2); color: var(--p-ink2); white-space: nowrap; }
+.chip.good { background: var(--p-good-soft); border-color: rgba(47, 107, 58, 0.30); color: var(--p-good); }
+/* rows */
+.ta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+.sp { flex: 1; }
+/* admin buttons */
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 14px; font: 700 13px/1 var(--p-sans); background: var(--p-card); color: var(--p-ink); white-space: nowrap; }
+.btn.lime { background: var(--p-lime); border-color: transparent; }
+.btn .ic { color: var(--p-dim); }
+.btn .score { font-variant-numeric: tabular-nums; }
+.btn .badge { min-width: 18px; height: 18px; border-radius: 999px; background: rgba(107, 65, 5, 0.12); color: var(--p-amber); font: 700 11px/18px var(--p-sans); text-align: center; padding: 0 5px; }
+.btn.sq { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.btn.sq.lime { font-size: 20px; font-weight: 600; }
+.tline { color: var(--p-ink2); font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.tline .ic { color: var(--p-dim); }
+.udoor { color: var(--p-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* SingleSelectDropdown, lead (Division, View, Team once picked) */
+.pl { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 10px; font-size: 12px; border: 1px solid var(--p-olive-40); background: var(--p-olive-08); white-space: nowrap; position: relative; }
+.pl .k { color: var(--p-olive); }
+.pl b { font-weight: 600; color: var(--p-ink); }
+.pl .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.pl.open { border-color: var(--p-olive); }
+.pl.rest { border-color: var(--p-line2); background: var(--p-card); }
+.pl.rest .k { color: var(--p-ink2); font-weight: 600; }
+.pl.tall { min-height: 44px; padding: 0 12px; font-size: 13px; }
+/* the white view switch (ViewSwitch) */
+.sw { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--p-line2); border-radius: 999px; background: var(--p-card); }
+.sw span { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; font: 600 12px/1 var(--p-sans); color: var(--p-ink2); }
+.sw .on { background: var(--p-olive-soft); color: var(--p-olive); }
+/* a narrowing pill (MultiSelectDropdown restQuiet / FilterGroup): white, 8px corners at rest; olive tint once set */
+.ms { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 10px; font-size: 12px; border: 1px solid var(--p-line); background: var(--p-card); color: var(--p-ink2); white-space: nowrap; }
+.ms b { font-weight: 600; color: var(--p-ink); }
+.ms .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.ms.on { border-color: var(--p-olive-40); background: var(--p-olive-08); }
+.ms.on .k { color: var(--p-olive); }
+.ms.open { border-color: var(--p-olive); }
+.ms.tall { min-height: 44px; padding: 0 12px; font-size: 13px; }
+.ms .cnt { font-weight: 700; color: var(--p-ink); }
+/* the dropdown panel (FilterPill panel) */
+.dd { position: absolute; z-index: 2; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 6px; min-width: 190px; display: grid; gap: 1px; }
+.dd span { position: relative; padding: 5px 8px 5px 22px; border-radius: 6px; font-size: 14px; color: var(--p-ink2); }
+.dd span.on { color: var(--p-ink); font-weight: 600; }
+.dd span.on::before { content: ""; position: absolute; left: 8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--p-olive); }
+/* the joined band (JoinedBand, across) */
+.jb { display: inline-grid; grid-template-columns: repeat(4, auto); background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; justify-self: start; }
+.jb > div { min-width: 144px; padding: 8px 16px 8px 12px; border-left: 1px solid var(--p-line); display: grid; gap: 2px; }
+.jb > div:first-child { border-left: 0; }
+.jb .lab { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-dim); white-space: nowrap; }
+.jb .val { font: 750 16.8px/1.3 var(--p-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jb .val.amb { color: var(--p-amber); }
+.jb .val.q { color: var(--p-ink2); font-weight: 600; }
+.jb .door .lab::after { content: " \2192"; color: var(--p-olive); opacity: 0.55; }
+.jb .door { cursor: pointer; }
+/* the kit table (RepKit) */
+.tw { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+table.kt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kt th { text-align: left; font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 16px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.kt td { padding: 8px 16px; border-bottom: 1px solid var(--p-line); vertical-align: middle; white-space: nowrap; }
+.kt tr:last-child td { border-bottom: 0; }
+.kt th[rowspan] { vertical-align: bottom; }
+.kt th.grp { text-align: center; border-bottom: 1px solid var(--p-line); padding-bottom: 4px; }
+.kt th.t2 { text-transform: none; letter-spacing: 0; padding-top: 4px; }
+.kt .num { text-align: right; font-variant-numeric: tabular-nums; }
+.kt .amb { color: var(--p-amber); font-weight: 650; }
+.kt .dim { color: var(--p-dim); }
+.kt .nm { font-weight: 650; }
+.kt .go { width: 44px; text-align: right; color: var(--p-dim); }
+.kt .go .ic { width: 16px; height: 16px; }
+.kt tr.hov td { background: var(--p-olive-soft); }
+.kt.mx td, .kt.mx th { text-align: center; }
+.kt.mx td:first-child, .kt.mx th:first-child { text-align: left; }
+.kt.mx .self { color: var(--p-dim); }
+/* the club kit table (the Overview's Divisions) */
+table.ct { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ct th { text-align: left; font: 650 12px/1.25 var(--p-sans); color: var(--p-dim); padding: 9px 14px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.ct td { padding: 10px 14px; border-bottom: 1px solid var(--p-line); color: var(--p-ink2); vertical-align: middle; white-space: nowrap; }
+.ct tr:last-child td { border-bottom: 0; }
+.ct.up th { font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); }
+.ct .ttl { color: var(--p-ink); font-weight: 650; }
+.ct .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ct .amb { color: var(--p-amber); font-weight: 650; }
+.ct .note { display: block; font-size: 12px; color: var(--p-dim); }
+.ct .go { width: 40px; text-align: right; color: var(--p-dim); }
+.ct .go .ic { width: 16px; height: 16px; }
+.meter { display: inline-block; width: 46px; height: 5px; border-radius: 3px; background: var(--p-fill); vertical-align: middle; margin-right: 8px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--p-olive); }
+/* ClubSection */
+.sect { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; }
+.sect > .sh { display: flex; align-items: center; gap: 10px; padding: 13px 18px 6px; }
+.sect > .sh h3 { margin: 0 auto 0 0; font: 700 16px/1.25 var(--p-sans); }
+.sect > .sb { padding: 6px 18px 17px; }
+.sect .hint { font-size: 12px; color: var(--p-dim); margin: 8px 0 0; }
+.facts2 { display: grid; grid-template-columns: 190px 1fr; gap: 7px 16px; font-size: 14px; }
+.facts2 span:nth-child(odd) { color: var(--p-dim); }
+.btn-o { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 10px; font: 700 12px/1 var(--p-sans); background: var(--p-card); }
+/* the season's figures band (LeagueSeason .band) */
+.sband { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; }
+.sband > div { padding: 12px 16px; border-left: 1px solid var(--p-line); display: grid; gap: 2px; }
+.sband > div:first-child { border-left: 0; }
+.sband .lab { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.sband .val { font: 700 22px/1.2 var(--p-sans); font-variant-numeric: tabular-nums; }
+.sband .val.amb { color: var(--p-amber); }
+.sband .hn { font-size: 12px; color: var(--p-dim); }
+/* the season list (List view) */
+.tf { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+.wk { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 14px; background: var(--p-fill); }
+.gr { display: grid; grid-template-columns: 120px 90px 1fr 220px; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--p-line); align-items: center; }
+.gr .dim { color: var(--p-ink2); }
+.gr .pr { color: var(--p-ink2); }
+.fold { display: inline-flex; align-items: center; gap: 6px; color: var(--p-olive); font-weight: 650; font-size: 14px; }
+.fold .ic { width: 14px; height: 14px; }
+.ecard { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 24px 22px; display: grid; gap: 8px; justify-items: start; }
+.ecard .ei { width: 28px; height: 28px; color: var(--p-dim); }
+.ecard .et { font: 700 16px/1.3 var(--p-sans); }
+.ecard p { margin: 0; color: var(--p-ink2); max-width: 62ch; }
+/* windows (KitDialog) */
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.win.med { width: 640px; }
+.whd { display: flex; align-items: flex-start; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .x { margin-left: auto; color: var(--p-dim); font-size: 20px; line-height: 1; }
+.wbd { padding: 16px 22px 18px; display: grid; gap: 12px; }
+.wbd p { margin: 0; }
+.wft { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--p-line); }
+.wft .fs { flex: 1; color: var(--p-ink2); font-size: 13px; min-width: 0; }
+.hint { color: var(--p-ink2); font-size: 13.5px; }
+/* phone parts */
+.php { display: grid; gap: 10px; padding: 12px 14px 18px; }
+.phbar { display: flex; align-items: center; gap: 10px; padding: 12px 14px 0; background: var(--p-card); }
+.phbar .bk { width: 32px; height: 32px; display: grid; place-items: center; color: var(--p-ink2); }
+.phbar h2 { margin: 0; font: 700 18px/1.2 var(--p-sans); flex: 1; }
+.phtab { display: flex; gap: 18px; padding: 10px 14px 0; background: var(--p-card); border-bottom: 1px solid var(--p-line); font-weight: 600; font-size: 13.5px; color: var(--p-dim); white-space: nowrap; overflow: hidden; }
+.phtab span { padding-bottom: 9px; border-bottom: 2px solid transparent; }
+.phtab .on { color: var(--p-ink); border-bottom-color: var(--p-olive); }
+.glyph { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; color: var(--p-ink2); }
+.glyph .ic { width: 20px; height: 20px; }
+.hbp { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border: 1px solid var(--p-line2); border-radius: 6px; background: var(--p-card); font-weight: 700; font-size: 13px; }
+.hbp .ic { color: var(--p-dim); }
+.btn.ph { min-height: 44px; }
+.frows { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.frows > div { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 14px 7px 18px; border-top: 1px solid var(--p-line); }
+.frows > div:first-child { border-top: 0; }
+.frows .t { font-weight: 600; flex: 1; }
+.frows .f { font-weight: 700; font-variant-numeric: tabular-nums; }
+.frows .f.amb { color: var(--p-amber); }
+.frows .ch { width: 16px; color: var(--p-dim); display: grid; place-items: center; }
+.frows .ch .ic { width: 15px; height: 15px; }
+.trows { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.trow { padding: 8px 14px 10px 18px; border-top: 1px solid var(--p-line); display: grid; gap: 4px; }
+.trow:first-child { border-top: 0; }
+.trow .hd { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px; }
+.trow .hd .ic { color: var(--p-dim); width: 16px; height: 16px; }
+.fg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 8px; }
+.fg div { display: grid; gap: 0; }
+.fg .l { font: 600 11px/1.25 var(--p-sans); color: var(--p-dim); white-space: nowrap; }
+.fg .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.trow .nx { font-size: 13px; color: var(--p-ink2); }
+.trow .nx b { color: var(--p-ink); font-weight: 600; }
+.dnav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border: 1px solid var(--p-line2); border-radius: 999px; background: var(--p-card); padding: 0 6px; font-weight: 600; font-size: 13.5px; }
+.dnav span:first-child, .dnav span:last-child { width: 36px; display: grid; place-items: center; color: var(--p-ink2); }
+.dayf { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.dayf .dh { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 9px 14px; border-bottom: 1px solid var(--p-line); }
+.dayf .dr { display: grid; grid-template-columns: 70px 1fr; gap: 2px 10px; padding: 9px 14px; border-top: 1px solid var(--p-line); font-size: 13.5px; }
+.dayf .dh + .dr { border-top: 0; }
+.dayf .dr .pl2 { grid-column: 2; color: var(--p-ink2); font-size: 12.5px; }
+.foldline { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--gone); z-index: 3; }
+.foldline span { position: absolute; right: 8px; top: -22px; font: 700 10.5px/1 var(--doc-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--gone); background: var(--p-paper); padding: 4px 6px; border-radius: 4px; border: 1px solid var(--gone); }
+.scrim { position: absolute; inset: 0; background: var(--p-scrim); z-index: 2; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--p-card); border: 1px solid var(--p-line2); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 6px 8px 14px; }
+.sheet .grab { width: 38px; height: 4px; border-radius: 2px; background: var(--p-line2); margin: 4px auto 8px; }
+.sheet .sh2 { font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 4px 10px 8px; }
+.sheet .mi { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 10px; border-radius: 9px; }
+.sheet .mi .ic { color: var(--p-olive); width: 16px; height: 16px; }
+.sheet .mi .ml { flex: 1; font-weight: 650; }
+.sheet .mi .mv { color: var(--p-ink2); font-size: 13px; }
+.sheet .mi .ck { color: var(--p-olive); width: 15px; height: 15px; }
+.sheet .sub { display: grid; padding: 0 6px 4px 30px; }
+.sheet .sub span { position: relative; min-height: 44px; display: flex; align-items: center; padding-left: 16px; color: var(--p-ink2); }
+.sheet .sub span.on { color: var(--p-ink); font-weight: 600; }
+.sheet .sub span.on::before { content: ""; position: absolute; left: 2px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--p-olive); }
+.sheet .rule { border-top: 1px solid var(--p-line); margin: 4px 6px; }
+/* the Overview, reordered by the toggle (ask 8) */
+.ov { display: flex; flex-direction: column; gap: 12px; padding: 16px 28px 22px; }
+.ov > * { order: 10; }
+.ov .o-sub { order: 1; } .ov .o-band { order: 2; } .ov .o-season { order: 3; } .ov .o-reg { order: 4; } .ov .o-div { order: 5; } .ov .o-sch { order: 6; } .ov .o-doors { order: 7; }
+.ov[data-ord="rec"] .o-sch { order: 3; } .ov[data-ord="rec"] .o-season { order: 4; } .ov[data-ord="rec"] .o-reg { order: 5; } .ov[data-ord="rec"] .o-div { order: 6; }
+.o-sch { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+.rare { color: var(--p-ink2); font-size: 13.5px; }
+.rare .lk { color: var(--p-olive); font-weight: 650; }
+.phsec .rw { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px 8px 18px; border-top: 1px solid var(--p-line); }
+.phsec .rw:first-child { border-top: 0; }
+.phsec .rw .tt { flex: 1; display: grid; }
+.phsec .rw .tt b { font-weight: 650; }
+.phsec .rw .tt span { font-size: 12px; color: var(--p-dim); }
+.phsec .rw .tr { font-size: 13px; font-weight: 600; color: var(--p-ink2); white-space: nowrap; }
+.phsec .rw .tr.amb { color: var(--p-amber); }
+.phsec .rw .ic { color: var(--p-dim); width: 15px; height: 15px; }
+.xl { border: 1px solid var(--p-line2); border-radius: 8px; overflow: hidden; background: #fff; font: 12px/1.3 Calibri, "Segoe UI", system-ui, sans-serif; color: #222; width: 620px; }
+.xl table { border-collapse: collapse; width: 100%; }
+.xl td, .xl th { border: 1px solid #DADCE0; padding: 4px 6px; text-align: left; white-space: nowrap; }
+.xl th { background: #F3F4F6; font-weight: 700; }
+.xl .tabs { display: flex; gap: 2px; background: #F3F4F6; border-top: 1px solid #DADCE0; padding: 0 6px; }
+.xl .tabs span { padding: 5px 12px; color: #555; }
+.xl .tabs .on { background: #fff; color: #1D6F42; font-weight: 700; border-bottom: 2px solid #1D6F42; }
+/* asks */
+.asks { display: grid; gap: 12px; max-width: 1000px; }
+.ask { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.ask h3 { margin: 0; font-size: 16px; }
+.ask p { margin: 0; color: var(--muted); }
+.ask p b { color: var(--fg); font-weight: 600; }
+.ask label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.ask label input { margin-top: 4px; flex: none; accent-color: var(--accent); }
+.ask label b { font-weight: 600; }
+.ask .rc { font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--new); margin-left: 6px; }
+.ask .see { justify-self: start; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 6px; padding: 5px 10px; font: 600 12.5px var(--doc-font); cursor: pointer; }
+.ask textarea { width: 100%; min-height: 52px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--doc-font); padding: 8px 10px; resize: vertical; }
+.copyrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+#out { width: 100%; min-height: 150px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+dialog { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--fg); max-width: 560px; padding: 18px 20px; }
+dialog::backdrop { background: rgba(10, 15, 20, 0.45); }
+dialog h3 { margin: 0 0 6px; font-size: 17px; }
+dialog p { margin: 0 0 10px; color: var(--muted); }
+dialog .close { margin-top: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 7px 14px; font: 600 13px var(--doc-font); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ── Stage 7 additions ── */
+.fr.mid { width: 700px; }
+.fr.narrow { width: 560px; }
+.sect .meta { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-dim); white-space: nowrap; }
+.stl .row.dn .t { color: var(--p-dim); font-weight: 500; }
+.cap2 { font-size: 12.5px; color: var(--p-dim); }
+.ck { list-style: none; margin: 0; padding: 4px 18px 16px; display: grid; gap: 10px; }
+.ck li { display: flex; align-items: center; gap: 10px; }
+.tk { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(70, 55, 30, 0.30); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; }
+.tk.done { background: var(--p-olive); border-color: var(--p-olive); }
+.tk .ic { width: 12px; height: 12px; }
+.ck .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ck .ti { font-weight: 650; color: var(--p-ink); }
+.ck .ln { font-size: 12.5px; color: var(--p-ink2); }
+.ck li.later .ti { color: var(--p-ink2); font-weight: 600; }
+.ck li.later .ln { color: var(--p-dim); }
+.ck .lk { font-size: 12.5px; color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.ck .foot { font-size: 12.5px; color: var(--p-dim); padding: 2px 0 0 30px; }
+.fr.phone .ck li { flex-wrap: wrap; }
+.fr.phone .ck .btn { margin-left: 30px; min-height: 44px; }
+.fr.phone .ck .lk { display: inline-flex; align-items: center; min-height: 44px; }
+.fr.phone .ck .tx { flex-basis: calc(100% - 40px); }
+.fr.phone .ck .foot { padding-left: 30px; }
+.fr.phone .pg { padding: 12px 14px 18px; }
+.tline.q { display: block; }
+.tline.q .ic { margin-right: 6px; }
+.tline.q .udoor { margin-left: 8px; }
+.rarel { color: var(--p-ink2); font-size: 13.5px; }
+.sp2 { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(700px, 1fr)); align-items: start; }
+.cell { min-width: 0; }
+.emptyl { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 22px; display: grid; gap: 4px; }
+.emptyl b { font-weight: 700; }
+.emptyl span { color: var(--p-ink2); }
+.menu { position: absolute; right: 0; top: 40px; z-index: 3; display: grid; gap: 1px; width: 230px; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 6px; }
+.menu span { padding: 7px 10px; border-radius: 6px; font-size: 14px; color: var(--p-ink2); }
+/* setup page (ClubSetupKit) */
+.setup { background: var(--p-paper); padding: 22px 28px 26px; display: grid; gap: 14px; }
+.setup .ey { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.setup h3 { margin: 0; font: 700 22px/1.25 var(--p-sans); }
+.steps { list-style: none; margin: 0; padding: 0; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; }
+.steps li { display: grid; grid-template-columns: 2rem 1fr auto; gap: 4px 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--p-line); }
+.steps li:first-child { border-top: 0; }
+.mk { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(70, 55, 30, 0.30); display: grid; place-items: center; font: 700 12px/1 var(--p-sans); color: var(--p-ink2); }
+.mk.done { background: var(--p-olive); border-color: var(--p-olive); color: #fff; }
+.mk .ic { width: 14px; height: 14px; }
+.steps .bd { display: grid; gap: 1px; min-width: 0; }
+.steps .bd b { font: 700 15px/1.3 var(--p-sans); }
+.steps .bd .as { font-size: 13px; color: var(--p-ink2); }
+.steps .bd .fa { font-size: 12.5px; color: var(--p-dim); }
+.steps .bd .fa.amb { color: var(--p-amber); }
+.steps li.isnew { outline: 2px solid var(--new); outline-offset: -2px; }
+.fr.phone .setup { padding: 14px; }
+.fr.phone .setup h3 { font-size: 19px; }
+.fr.phone .steps li { grid-template-columns: 2rem 1fr; padding: 12px 14px; }
+.fr.phone .steps li > .btn { grid-column: 2; justify-self: start; min-height: 44px; }
+/* Overview rows */
+.quiet { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--p-ink2); }
+.quiet .ic { width: 14px; height: 14px; color: var(--p-dim); }
+.quiet .lk { color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.stl .row { display: flex; align-items: center; gap: 10px; padding: 9px 18px; border-top: 1px solid var(--p-line); min-height: 40px; }
+.stl .row:first-of-type { border-top: 0; }
+.stl .row .ic { width: 16px; height: 16px; color: var(--p-olive); }
+.stl .row .ic.o { color: var(--p-dim); }
+.stl .row .t { flex: 1; font-weight: 600; }
+.stl .row .r { color: var(--p-dim); font-size: 13px; }
+.stl .row .lkb { color: var(--p-olive); font-weight: 650; font-size: 13.5px; text-decoration: underline; text-underline-offset: 2px; }
+.stl .eyr { display: flex; justify-content: space-between; padding: 13px 18px 6px; }
+.stl .eyr b { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.stl .eyr span { font-size: 13px; color: var(--p-dim); }
+.stl .ft { font-size: 12.5px; color: var(--p-dim); padding: 8px 18px 14px; }
+.holder { border: 2px dashed var(--p-line2); border-radius: 8px; padding: 18px; color: var(--p-dim); font-size: 13px; text-align: center; background: var(--p-fill); }
+.newbox { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+.finds { display: grid; gap: 10px; max-width: 1000px; }
+.find { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--re); border-radius: 8px; padding: 12px 16px; display: grid; gap: 4px; }
+.find h3 { margin: 0; font-size: 15.5px; }
+.find p { margin: 0; color: var(--muted); font-size: 14px; }
+.find p b { color: var(--fg); font-weight: 600; }
+.pathrow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; max-width: 900px; margin: 6px 0 14px; }
+.pathrow span { font: 600 12px/1.3 var(--doc-font); text-align: center; padding: 8px 4px; border: 1px solid var(--rule); background: var(--surface); }
+.pathrow span.here { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.pathrow span.gone { color: var(--muted); background: var(--bg); }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="range" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM16 2v4M8 2v4M3 10h18M17 14h-6M13 18H7M7 14h.01M17 18h.01"/></symbol>
+  <symbol id="act" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="dl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path fill="currentColor" d="M5 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm7 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+<symbol id="circ" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></symbol></svg>
+
+<div class="doc">
+  <header class="dochead">
+    <span class="eyebrow">Scheduling, end to end · Stage 7 · the path on the screen · drawings for ruling</span>
+    <h1>What comes next, on the screen, for a club’s first schedule</h1>
+    <p>Ruling 14 is settled and not asked again. These redraw its screens against what Stages 3 and 6 built, because the 11-27 drawing predates both. Summer 2027 is a house league season with U10 and U12; the club is Milton Softball. Ten asks are on the last tab: a to d are the four the brief set, e to j came from the code and from the design check. The code found six things the plan did not say (tab 7). Nothing is built. Every sentence is a placeholder until /marketing reads it.</p>
+  </header>
+  <nav class="stabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="one" aria-selected="true">1 · Step one</button>
+    <button type="button" role="tab" data-tab="screen" aria-selected="false">2 · The Schedule tab</button>
+    <button type="button" role="tab" data-tab="path" aria-selected="false">3 · Every place on the path</button>
+    <button type="button" role="tab" data-tab="setup" aria-selected="false">4 · The setup page</button>
+    <button type="button" role="tab" data-tab="phone" aria-selected="false">5 · On a phone</button>
+    <button type="button" role="tab" data-tab="line" aria-selected="false">6 · The club schedule’s line</button>
+    <button type="button" role="tab" data-tab="found" aria-selected="false">7 · What the code says</button>
+    <button type="button" role="tab" data-tab="asks" aria-selected="false">8 · Asks</button>
+  </nav>
+  <section data-panel="one">
+<p class="lede">The first step names who is waiting on whom. The 11-27 drawing had two rows; Stage 6 has since added a door of the season’s own, so both are redrawn from the real <b>House league’s time</b> window, which already holds both doors. Each frame is the section as it sits on the Schedule tab, for U12. Done steps now stay in the list with the shipped olive check (see ask g), so the count can be read.</p>
+<div class="sp2">
+  <div class="cell"><div class="lbl after">A league admin · nothing asked yet<button type="button" class="pin" data-goto="p1">1</button></div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">0 of 4 done</span></div><ul class="ck"><li><span class="tk"></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">The club hasn’t given this season any time yet.</span><span class="lk">Add your own time</span></span><span class="btn">Ask for time</span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">House league has 78 slots to divide. None is given to U12’s games yet.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">Once U12 has game time.</span></span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div><p class="cap">Ask for time is today’s button and today’s words. “Add your own time” is the text door that ends House league’s time for a league admin.</p></div>
+  <div class="cell"><div class="lbl after">A league admin · after asking<button type="button" class="pin" data-goto="p2">2</button></div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">0 of 4 done</span></div><ul class="ck"><li><span class="tk"></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">Asked Nov 13. The owner and admins see it on their Overview.</span><span class="lk">Add your own time</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">House league has 78 slots to divide. None is given to U12’s games yet.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">Once U12 has game time.</span></span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div><p class="cap">Today’s words after an ask. The button is gone for seven days, then “Ask again” returns.</p></div>
+  <div class="cell"><div class="lbl after">An owner or admin · the club<button type="button" class="pin" data-goto="p3">3</button></div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">0 of 4 done</span></div><ul class="ck"><li><span class="tk"></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">This season has no time yet. Give it some of the club’s time, or time at a place of your own.</span></span><span class="btn">Give house league time</span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">House league has 78 slots to divide. None is given to U12’s games yet.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">Once U12 has game time.</span></span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div><p class="cap">One button. It opens House league’s time on the form that offers both the club’s permits and a place of their own.</p></div>
+  <div class="cell"><div class="lbl after">The league admin added their own time<button type="button" class="pin" data-goto="p4">4</button></div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">1 of 4 done</span></div><ul class="ck"><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">You added 39 slots of your own at St. Anne School.</span></span></li><li><span class="tk"></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">You added 39 slots of your own at St. Anne School. None is given to U12’s games yet.</span></span><span class="btn">House league’s time</span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">Once U12 has game time.</span></span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div><p class="cap">Step one has its check. Own time counts as time given to the season, so the next step is dividing it.</p></div>
+  <div class="cell"><div class="lbl after">Variant for ask a · one door for everyone<button type="button" class="pin" data-goto="p5">5</button></div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">0 of 4 done</span></div><ul class="ck"><li><span class="tk"></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">The club hasn’t given this season any time yet. You can ask for it there, or add time of your own.</span></span><span class="btn">House league’s time</span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">House league has 78 slots to divide. None is given to U12’s games yet.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">Once U12 has game time.</span></span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div><p class="cap">Every role gets a single door, House league’s time, where Ask for time and the own-time form already live. One door per row, as the shipped checklist has. The cost is one more click for a league admin who wants to ask.</p></div>
+</div>
+<div class="notes" style="margin-top:16px">
+<button type="button" class="nt new" id="p1"><span class="nn">1</span><b>The league admin keeps Ask for time</b><span class="tag">Restyled</span><span class="tx">The button and its sentence are today’s. The 11-27 drawing had only Ask for time because own time did not exist. Now the window has “Add your own time”, so the step offers it as a text door under the sentence. That is two doors in one row, which the shipped checklist never has: the variant at the bottom draws the one-door alternative.</span></button>
+<button type="button" class="nt new" id="p2"><span class="nn">2</span><b>After asking, the row tells the truth</b><span class="tag">Unchanged</span><span class="tx">“Asked Nov 13. The owner and admins see it on their Overview.” is what the window says today. Seven days on, the button returns as “Ask again”.</span></button>
+<button type="button" class="nt new" id="p3"><span class="nn">3</span><b>An owner or admin is not told to wait for the club</b><span class="tag">Restyled</span><span class="tx">They are the club. The button is the one the Generate games window already shows them, “Give house league time”. It no longer needs a trip through Schedules: Stage 6 made the short form live in House league’s time, on a phone as well.</span></button>
+<button type="button" class="nt new" id="p4"><span class="nn">4</span><b>Own time moves the step on</b><span class="tag">New</span><span class="tx">A school field the league books itself counts as time. The step after it is giving U12 a share, in House league’s time, exactly as for the club’s time.</span></button>
+<button type="button" class="nt re" id="p5"><span class="nn">5</span><b>One door for everyone</b><span class="tag">New</span><span class="tx">The sentence says where Ask for time lives and the one button opens it. Simpler row, one more click.</span></button>
+</div></section>
+  <section data-panel="screen" hidden>
+<div class="viewrow"><div class="vgroup"><span>View</span><div class="seg" data-grp="v2"><button type="button" aria-pressed="true" data-val="all">Before and after</button><button type="button" aria-pressed="false" data-val="after">Only the new screen</button></div></div></div>
+<p class="lede">The whole tab at a computer’s width (1,280px, true size), a league admin’s first visit: <b>Thursday, May 27, 2027</b>. Summer 2027 holds the club’s time, U12 has its game share and six teams, the teams are not published, and there are no games. With every step still open on day one the section is about 270px tall and the toolbar sits lower. The page’s one lime stays the toolbar’s Add Event (Publish schedule appears once there are games). The steps stay outline buttons.</p>
+<div data-in="v2" data-on="all"><div class="lbl before">Before · as it ships today, Tools open</div><div class="fscroll"><div class="fr desk"><div class="pbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="facts">House league</span><span class="chip good">Playing now</span></div>
+<div class="stab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div><div class="pg"><div class="ta"><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">—</span> Schedule health</span></div><div class="tline"><svg class="ic"><use href="#cal"/></svg><span>U12 plays Tue, 6:00–7:30 p.m. It has practice time Mon, 6:00–7:30 p.m. It comes from <b>Summer diamonds 2027</b>.</span><span class="udoor">House league’s time →</span></div><div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>List</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="ms"><span class="k">Show</span><b>Games and practices</b><svg class="ic"><use href="#down"/></svg></span><span class="btn lime"><svg class="ic"><use href="#plus"/></svg>Add Event<svg class="ic"><use href="#down"/></svg></span><span class="btn" style="position:relative">Tools<svg class="ic"><use href="#down"/></svg><div class="menu"><span>House league’s time</span><span>Practice time</span><span>Generate games</span></div></span></div><div class="emptyl"><b>U12 has no games or practices yet.</b><span>Add one, or generate the season’s games.</span></div></div></div></div></div>
+<div style="margin-top:18px"><div class="lbl after">After · the steps<button type="button" class="pin" data-goto="q1">1</button><button type="button" class="pin" data-goto="q2">2</button><button type="button" class="pin" data-goto="q3">3</button></div><div class="fscroll"><div class="fr desk"><div class="pbar"><span class="back">← Seasons</span><h2>Summer 2027 <small>▾</small></h2><span class="facts">House league</span><span class="chip good">Playing now</span></div>
+<div class="stab"><span>Overview</span><span>Registrations</span><span>Teams &amp; draft</span><span class="on">Schedule</span><span>Standings</span><span>Money</span><span>Email families</span></div><div class="pg"><div class="ta"><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">—</span> Schedule health</span></div><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">2 of 4 done</span></div><ul class="ck"><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">The club gave house league 78 slots.</span></span></li><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">U12 has 39 game slots.</span></span></li><li><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span><span class="btn">Open Teams &amp; draft</span></li><li><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">27 game slots are open for U12. Every team plays every other team.</span></span><span class="btn">Generate games</span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div><div class="tline"><svg class="ic"><use href="#cal"/></svg><span>U12 plays Tue, 6:00–7:30 p.m. It has practice time Mon, 6:00–7:30 p.m. It comes from <b>Summer diamonds 2027</b>.</span><span class="udoor">House league’s time →</span></div><div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="pl"><span class="k">View</span><b>List</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="ms"><span class="k">Show</span><b>Games and practices</b><svg class="ic"><use href="#down"/></svg></span><span class="btn lime"><svg class="ic"><use href="#plus"/></svg>Add Event<svg class="ic"><use href="#down"/></svg></span><span class="btn">Tools<svg class="ic"><use href="#down"/></svg></span></div><div class="emptyl"><b>U12 has no games or practices yet.</b></div></div></div></div></div>
+<div class="notes" style="margin-top:16px">
+<button type="button" class="nt new" id="q1"><span class="nn">1</span><b>The steps sit above the toolbar, below the actions row</b><span class="tag">New</span><span class="tx">Drawn from the shipped “Before you open registration” checklist on the season’s Overview: a section with its title and a count, a ring that becomes an olive check, a bold title, a line, an outline button. Done steps stay, so “2 of 4 done” reads. The 11-27 drawing hid them; ask g.</span></button>
+<button type="button" class="nt new" id="q2"><span class="nn">2</span><b>Both open steps carry a button</b><span class="tag">Restyled</span><span class="tx">Making games does not need the teams published (only publishing the schedule does), so a button here would not be refused. The 11-27 drawing gave a button to the next step only. Ask f.</span></button>
+<button type="button" class="nt re" id="q3"><span class="nn">3</span><b>The empty block drops its second sentence while steps show</b><span class="tag">Restyled</span><span class="tx">It would say the same act three times: the step, this sentence, and Tools. The first sentence stays. Adding one game by hand is still in Add Event. Ask i.</span></button>
+<button type="button" class="nt " id="q4"><span class="nn">4</span><b>The toolbar, the time line and Tools</b><span class="tag">Unchanged</span><span class="tx">A league admin in week nine still opens House league’s time and Practice time from Tools. The steps are for getting started; the menu is for coming back. Nothing in Tools moves.</span></button>
+</div></section>
+  <section data-panel="path" hidden>
+<p class="lede">The same section at each place on the path, and a season with two divisions in different places. The path bar shows where each frame sits. A division with games shows no steps: the figures band takes its place, as ruled.</p>
+<div class="pathrow"><span class="here">Time from the club</span><span>U12’s game time</span><span>Teams published</span><span>Games</span><span class="gone">Publish</span><span class="gone">Practices</span><span class="gone">Tell families</span></div>
+<p class="cap" style="margin-top:-6px">The last three are never on this screen: they come after games exist, when the figures band and the publish line already carry them. That is why the count is “of 4” (ask b).</p>
+<div class="sp2">
+  <div class="cell"><div class="lbl after">A · no time at all</div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U10’s schedule started</h3><span class="meta">0 of 4 done</span></div><ul class="ck"><li><span class="tk"></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">This season has no time yet. Give it some of the club’s time, or time at a place of your own.</span></span><span class="btn">Give house league time</span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U10’s game time</span><span class="ln">Once the season has time.</span></span></li><li><span class="tk"></span><span class="tx"><span class="ti">Publish U10’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span><span class="btn">Open Teams &amp; draft</span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U10’s games</span><span class="ln">Once U10 has game time.</span></span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div><p class="cap">The teams step does not wait for time, so it carries its button.</p></div>
+  <div class="cell"><div class="lbl after">B · the season has time, U12 has none of it</div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">1 of 4 done</span></div><ul class="ck"><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">The club gave house league 78 slots.</span></span></li><li><span class="tk"></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">House league has 78 slots to divide. None is given to U12’s games yet.</span></span><span class="btn">House league’s time</span></li><li><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span><span class="btn">Open Teams &amp; draft</span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">Once U12 has game time.</span></span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div></div>
+  <div class="cell"><div class="lbl after">C · game share given, teams not published</div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">2 of 4 done</span></div><ul class="ck"><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">The club gave house league 78 slots.</span></span></li><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">U12 has 39 game slots.</span></span></li><li><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span><span class="btn">Open Teams &amp; draft</span></li><li><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">27 game slots are open for U12. Every team plays every other team.</span></span><span class="btn">Generate games</span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div></div>
+  <div class="cell"><div class="lbl after">D · ready for games</div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">3 of 4 done</span></div><ul class="ck"><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">The club gave house league 78 slots.</span></span></li><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">U12 has 39 game slots.</span></span></li><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">The teams are published.</span></span></li><li><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">27 game slots are open for U12. Every team plays every other team.</span></span><span class="btn">Generate games</span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div></div>
+  <div class="cell"><div class="lbl after">E · fewer than 2 teams</div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">2 of 4 done</span></div><ul class="ck"><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">The club gave house league 78 slots.</span></span></li><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">U12 has 39 game slots.</span></span></li><li><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span><span class="btn">Open Teams &amp; draft</span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">U12 needs at least 2 teams.</span></span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div><p class="cap">A step that cannot start says why and has no button.</p></div>
+  <div class="cell"><div class="lbl after">F · games saved: the band, no steps<button type="button" class="pin" data-goto="r1">1</button></div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="tb"><div class="jb"><div><span class="lab">Games</span><span class="val">39</span></div><div><span class="lab">Each team</span><span class="val">13</span></div><div class="door"><span class="lab">Open game slots</span><span class="val">26</span></div><div class="door"><span class="lab">Practices</span><span class="val q">None yet</span></div></div></div></div></div></div><p class="cap">Stage 2’s band, as built. Publish schedule is the actions row’s lime; practices and telling families reach their own door through the band’s Practices tile and the existing reminder lines.</p></div>
+</div>
+<div class="lbl after" style="margin-top:18px">A season with two divisions · what the picker changes<button type="button" class="pin" data-goto="r2">2</button></div>
+<div class="sp2">
+  <div class="cell"><div class="lbl">Division U10 picked</div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="tb"><span class="pl"><span class="k">Division</span><b>U10</b><svg class="ic"><use href="#down"/></svg></span></div><div class="sect"><div class="sh"><h3>Getting U10’s schedule started</h3><span class="meta">2 of 4 done</span></div><ul class="ck"><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">The club gave house league 78 slots.</span></span></li><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">U10’s game time</span><span class="ln">U10 has 39 game slots.</span></span></li><li><span class="tk"></span><span class="tx"><span class="ti">Publish U10’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span><span class="btn">Open Teams &amp; draft</span></li><li><span class="tk"></span><span class="tx"><span class="ti">U10’s games</span><span class="ln">27 game slots are open for U10. Every team plays every other team.</span></span><span class="btn">Generate games</span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div></div></div></div></div>
+  <div class="cell"><div class="lbl">Division U12 picked</div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="tb"><span class="pl"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span></div><div class="tb"><div class="jb"><div><span class="lab">Games</span><span class="val">39</span></div><div><span class="lab">Each team</span><span class="val">13</span></div><div class="door"><span class="lab">Open game slots</span><span class="val">26</span></div><div class="door"><span class="lab">Practices</span><span class="val q">None yet</span></div></div></div></div></div></div></div>
+</div>
+<div class="notes" style="margin-top:16px">
+<button type="button" class="nt new" id="r1"><span class="nn">1</span><b>The band takes over at the first game</b><span class="tag">Unchanged</span><span class="tx">The moment a division has any game, the steps leave and the band appears. A division with only one hand-made game has the band, not the steps. That is the ruling’s own line (“until the division has games”).</span></button>
+<button type="button" class="nt new" id="r2"><span class="nn">2</span><b>Each division is read for itself</b><span class="tag">New</span><span class="tx">The steps follow the division picked, the same way the time line does. Nothing on the tab says U12 is ahead of U10; the Overview’s Schedules table (Stage 2) is where every division is read side by side.</span></button>
+</div></section>
+  <section data-panel="setup" hidden>
+<p class="lede">Three steps join the five that ship: <b>Add your venues</b>, <b>Add your permits</b>, <b>Hand out the time</b>, between “Name a head coach” and “Put your club online”. Frames are the page as it ships (owner only). It puts a lime button on every step still open and an outline on a step done, which means three or four limes on one screen: that is today’s page, not this change, and ask h asks whether to fix it while the rows are being added. The three new rows are outlined in blue here only so you can find them.</p>
+<div class="lbl after">The setup page · a club that has staffed, added teams and coaches, and put itself online<button type="button" class="pin" data-goto="s1">1</button></div>
+<div class="fscroll"><div class="fr" style="width:860px"><div class="setup"><span class="ey">Set up your club</span><h3>Get Milton Softball ready for the season</h3><ol class="steps">
+<li><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Staff your board</b><span class="as">Invite an admin and a treasurer so the work isn’t all yours.</span><span class="fa">Jordan Lee (Admin), Sam Park have joined</span></span><span class="btn">Members</span></li>
+<li><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Add your teams</b><span class="as">Each team and the season it is playing.</span><span class="fa">8 teams</span></span><span class="btn">Rep teams</span></li>
+<li><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Name a head coach for every team</b><span class="as">Each coach gets the Premium Coaches Portal, included in your plan.</span><span class="fa">8 of 8 teams have a head coach</span></span><span class="btn">Invite a coach</span></li>
+<li class="isnew"><span class="mk">4</span><span class="bd"><b>Add your venues</b><span class="as">The parks and gyms you play at, with their diamonds or courts.</span></span><span class="btn lime">Venue library</span></li>
+<li class="isnew"><span class="mk">5</span><span class="bd"><b>Add your permits</b><span class="as">The time the club holds at each venue.</span></span><span class="btn lime">Permits</span></li>
+<li class="isnew"><span class="mk">6</span><span class="bd"><b>Hand out the time</b><span class="as">A schedule gives that time to your teams and to house league.</span></span><span class="btn lime">Schedules</span></li>
+<li><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Put your club online</b><span class="as">Add a tagline and a contact email to your public page.</span><span class="fa">Your tagline and contact email are saved</span></span><span class="btn">Public site</span></li>
+<li><span class="mk">8</span><span class="bd"><b>Plan the club’s budget</b><span class="as">What the season costs, and what each team contributes.</span></span><span class="btn lime">Budget</span></li>
+</ol></div></div></div>
+<div class="lbl after" style="margin-top:20px">The same page after a venue was added from inside House league’s time<button type="button" class="pin" data-goto="s2">2</button></div>
+<div class="fscroll"><div class="fr" style="width:860px"><div class="setup"><span class="ey">Set up your club</span><h3>Get Milton Softball ready for the season</h3><ol class="steps">
+<li><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Staff your board</b><span class="as">Invite an admin and a treasurer so the work isn’t all yours.</span><span class="fa">Jordan Lee (Admin), Sam Park have joined</span></span><span class="btn">Members</span></li>
+<li><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Add your teams</b><span class="as">Each team and the season it is playing.</span><span class="fa">8 teams</span></span><span class="btn">Rep teams</span></li>
+<li><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Name a head coach for every team</b><span class="as">Each coach gets the Premium Coaches Portal, included in your plan.</span><span class="fa">8 of 8 teams have a head coach</span></span><span class="btn">Invite a coach</span></li>
+<li class="isnew"><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Add your venues</b><span class="as">The parks and gyms you play at, with their diamonds or courts.</span><span class="fa">3 venues</span></span><span class="btn">Venue library</span></li>
+<li class="isnew"><span class="mk">5</span><span class="bd"><b>Add your permits</b><span class="as">The time the club holds at each venue.</span></span><span class="btn lime">Permits</span></li>
+<li class="isnew"><span class="mk">6</span><span class="bd"><b>Hand out the time</b><span class="as">A schedule gives that time to your teams and to house league.</span></span><span class="btn lime">Schedules</span></li>
+<li><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Put your club online</b><span class="as">Add a tagline and a contact email to your public page.</span><span class="fa">Your tagline and contact email are saved</span></span><span class="btn">Public site</span></li>
+<li><span class="mk">8</span><span class="bd"><b>Plan the club’s budget</b><span class="as">What the season costs, and what each team contributes.</span></span><span class="btn lime">Budget</span></li>
+</ol></div></div></div>
+<div class="sp2" style="margin-top:20px">
+  <div class="cell"><div class="lbl after">The owner’s Overview, a club that finished setup before this change<button type="button" class="pin" data-goto="s3">3</button></div><div class="fscroll"><div class="fr narrow"><div class="pg"><div class="quiet"><svg class="ic"><use href="#act"/></svg>Setup: 5 of 8 steps done · <span class="lk">Continue setup</span></div></div></div></div><p class="cap">Today this line is absent for a club whose five steps are done. With eight steps it returns for any club missing a venue, a permit or a sent schedule. Ask e.</p></div>
+  <div class="cell"><div class="lbl after">An admin’s “Still to do”<button type="button" class="pin" data-goto="s4">4</button></div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="sect stl"><div class="eyr"><b>Still to do</b><span>Jordan started this · 5 of 8 done</span></div>
+<div class="row dn"><svg class="ic"><use href="#check"/></svg><span class="t">Staff your board</span><span class="r">Done</span></div>
+<div class="row dn"><svg class="ic"><use href="#check"/></svg><span class="t">Add your teams</span><span class="r">Done</span></div>
+<div class="row dn"><svg class="ic"><use href="#check"/></svg><span class="t">Name a head coach for every team</span><span class="r">Done</span></div>
+<div class="row"><svg class="ic o"><use href="#circ"/></svg><span class="t">Add your venues</span><span class="lkb">Venue library</span></div>
+<div class="row"><svg class="ic o"><use href="#circ"/></svg><span class="t">Add your permits</span><span class="r">Ask the owner</span></div>
+<div class="row"><svg class="ic o"><use href="#circ"/></svg><span class="t">Hand out the time</span><span class="lkb">Schedules</span></div>
+<div class="row dn"><svg class="ic"><use href="#check"/></svg><span class="t">Put your club online</span><span class="r">Done</span></div>
+<div class="row"><svg class="ic o"><use href="#circ"/></svg><span class="t">Plan the club’s budget</span><span class="lkb">Budget</span></div>
+<div class="ft">The steps with a button are yours to do too.</div></div></div></div></div><p class="cap">Read-only, as it ships. “Ask the owner” is the shipped answer when an admin cannot open that page (here, Permits).</p></div>
+</div>
+<div class="lbl after" style="margin-top:20px">What the third step says, by what the club runs<button type="button" class="pin" data-goto="s5">5</button></div>
+<div class="sp2">
+<div class="cell"><div class="lbl after">A club with rep teams and a house league</div><div class="fscroll"><div class="fr narrow"><div class="setup" style="padding:14px"><ol class="steps"><li><span class="mk">6</span><span class="bd"><b>Hand out the time</b><span class="as">A schedule gives that time to your teams and to house league.</span></span><span class="btn lime">Schedules</span></li></ol></div></div></div></div>
+<div class="cell"><div class="lbl after">Rep teams only</div><div class="fscroll"><div class="fr narrow"><div class="setup" style="padding:14px"><ol class="steps"><li><span class="mk">6</span><span class="bd"><b>Hand out the time</b><span class="as">A schedule gives that time to your teams.</span></span><span class="btn lime">Schedules</span></li></ol></div></div></div></div>
+<div class="cell"><div class="lbl after">House league only</div><div class="fscroll"><div class="fr narrow"><div class="setup" style="padding:14px"><ol class="steps"><li><span class="mk">6</span><span class="bd"><b>Hand out the time</b><span class="as">A schedule gives that time to house league.</span></span><span class="btn lime">Schedules</span></li></ol></div></div></div></div>
+</div>
+<div class="notes" style="margin-top:16px">
+<button type="button" class="nt new" id="s1"><span class="nn">1</span><b>Three rows in the shipped shape</b><span class="tag">New</span><span class="tx">Same number-to-tick, title, line and button. A venue step done: the club has at least one active venue. A permit step done: the club has a permit. Hand out done: a club schedule has been sent. A schedule that is only a house league season’s own time does not count, because the club did not hand it out.</span></button>
+<button type="button" class="nt new" id="s2"><span class="nn">2</span><b>A venue added anywhere counts</b><span class="tag">New</span><span class="tx">The venue library has one table. The Add permit form and House league’s own-time form both add to it, so a venue added from either ticks step 4. Add Event’s “add a venue” goes through a different door, which I have not traced yet and will confirm before the build.</span></button>
+<button type="button" class="nt gone" id="s3"><span class="nn">3</span><b>Existing clubs get the line back</b><span class="tag">New</span><span class="tx">The Overview’s setup line shows whenever any step is open. Adding three steps reopens it for every club that has not yet done them, including a club that completed setup last month. Ask e.</span></button>
+<button type="button" class="nt new" id="s4"><span class="nn">4</span><b>The admin’s list grows too</b><span class="tag">New</span><span class="tx">The same three rows. Each new key needs its own “can this admin open the page” rule or it falls into the rep-teams rule. Permits needs the venue-library role, so a plain admin may see “Ask the owner” there.</span></button>
+<button type="button" class="nt new" id="s5"><span class="nn">5</span><b>The sentence names only what the club runs</b><span class="tag">New</span><span class="tx">Hand out the time speaks to rep teams, house league or both, from what the club actually has. The setup page already assumes rep teams in its first steps; that is untouched.</span></button>
+</div></section>
+  <section data-panel="phone" hidden>
+<p class="lede">The steps on a phone, true size (390px). <b>Open this page on your phone to judge it.</b> The button drops under its text at 44px, as the setup page does; every door lands on a page that works on a phone (House league’s time, Teams, Generate games all do). The steps push the toolbar down by about the height of the list, so the section shows only while a division has no games.</p>
+<div class="row2">
+  <div><div class="lbl after">The Schedule tab with the steps<button type="button" class="pin" data-goto="u1">1</button></div><div class="fscroll"><div class="fr phone"><div class="phbar"><span class="bk"><svg class="ic"><use href="#left"/></svg></span><h2>Summer 2027</h2></div><div class="phtab"><span>Overview</span><span>Teams</span><span class="on">Schedule</span><span>Standings</span></div><div class="pg"><div class="ta"><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">—</span></span></div><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">2 of 4 done</span></div><ul class="ck"><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">The club gave house league 78 slots.</span></span></li><li><span class="tk done"><svg class="ic"><use href="#check"/></svg></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">U12 has 39 game slots.</span></span></li><li><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span><span class="btn">Open Teams &amp; draft</span></li><li><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">27 game slots are open for U12. Every team plays every other team.</span></span><span class="btn">Generate games</span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div><div class="tline"><span>From the club’s schedule · <span class="udoor">House league’s time →</span></span></div><div class="tb"><span class="pl tall"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="glyph"><svg class="ic"><use href="#cal"/></svg></span><span class="btn sq lime">+</span><span class="glyph"><svg class="ic"><use href="#more"/></svg></span></div><div class="emptyl"><b>U12 has no games or practices yet.</b></div></div></div></div></div>
+  <div><div class="lbl after">An owner, nothing given yet<button type="button" class="pin" data-goto="u2">2</button></div><div class="fscroll"><div class="fr phone"><div class="phbar"><span class="bk"><svg class="ic"><use href="#left"/></svg></span><h2>Summer 2027</h2></div><div class="phtab"><span>Overview</span><span>Teams</span><span class="on">Schedule</span><span>Standings</span></div><div class="pg"><div class="ta"><span class="sp"></span><span class="btn"><svg class="ic"><use href="#act"/></svg><span class="score">—</span></span></div><div class="sect"><div class="sh"><h3>Getting U12’s schedule started</h3><span class="meta">0 of 4 done</span></div><ul class="ck"><li><span class="tk"></span><span class="tx"><span class="ti">Time from the club</span><span class="ln">This season has no time yet. Give it some of the club’s time, or time at a place of your own.</span></span><span class="btn">Give house league time</span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s game time</span><span class="ln">House league has 78 slots to divide. None is given to U12’s games yet.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">Publish U12’s teams</span><span class="ln">Families see their child’s team once the teams are published.</span></span></li><li class="later"><span class="tk"></span><span class="tx"><span class="ti">U12’s games</span><span class="ln">Once U12 has game time.</span></span></li><li class="foot" style="display:block">After the games are saved, you publish the schedule, then hand out practices and tell the families.</li></ul></div><div class="tline"><span>From the club’s schedule · <span class="udoor">House league’s time →</span></span></div><div class="tb"><span class="pl tall"><span class="k">Division</span><b>U12</b><svg class="ic"><use href="#down"/></svg></span><span class="sp"></span><span class="glyph"><svg class="ic"><use href="#cal"/></svg></span><span class="btn sq lime">+</span><span class="glyph"><svg class="ic"><use href="#more"/></svg></span></div><div class="emptyl"><b>U12 has no games or practices yet.</b></div></div></div></div></div>
+  <div><div class="lbl after">The setup page on a phone<button type="button" class="pin" data-goto="u3">3</button></div><div class="fscroll"><div class="fr phone"><div class="phbar"><span class="bk"><svg class="ic"><use href="#left"/></svg></span><h2>Set up your club</h2></div><div class="setup">
+<ol class="steps">
+<li><span class="mk done"><svg class="ic"><use href="#check"/></svg></span><span class="bd"><b>Name a head coach for every team</b><span class="as">Each coach gets the Premium Coaches Portal, included in your plan.</span></span><span class="btn">Invite a coach</span></li>
+<li class="isnew"><span class="mk">4</span><span class="bd"><b>Add your venues</b><span class="as">The parks and gyms you play at, with their diamonds or courts.</span></span><span class="btn lime">Venue library</span></li>
+<li class="isnew"><span class="mk">5</span><span class="bd"><b>Add your permits</b><span class="as">The time the club holds at each venue.</span></span><span class="btn lime">Permits</span></li>
+<li class="isnew"><span class="mk">6</span><span class="bd"><b>Hand out the time</b><span class="as">A schedule gives that time to your teams and to house league.</span></span><span class="btn lime">Schedules</span></li>
+</ol></div></div></div></div>
+</div>
+<div class="notes" style="margin-top:16px">
+<button type="button" class="nt new" id="u1"><span class="nn">1</span><b>Steps above the toolbar, in the shipped phone shape</b><span class="tag">New</span><span class="tx">The ring and text keep their row; the button drops under the text at 44px. The time line is already one line on a phone. Add Event is already the bare plus. Nothing in the toolbar changes.</span></button>
+<button type="button" class="nt new" id="u2"><span class="nn">2</span><b>The owner’s first step on a phone</b><span class="tag">New</span><span class="tx">Give house league time opens House league’s time, which fits a phone since Stage 6. Longer sentences wrap under the ring.</span></button>
+<button type="button" class="nt new" id="u3"><span class="nn">3</span><b>The setup page on a phone</b><span class="tag">New</span><span class="tx">Rows keep the shipped phone shape: the button drops under the text at 44px. Hand out the time opens Schedules, where New schedule says it opens on a computer. Ask h also asks whether the open steps should each be lime.</span></button>
+</div></section>
+  <section data-panel="line" hidden>
+<p class="lede">One quiet line on the club schedule’s page, under its figures, once the schedule is final and holds house league time. Today the page never says what house league did with the time it was given. The grey boxes are today’s Needs attention card, fair shares band and grid, which I have not redrawn: the line sits under the band and never above Needs attention, so it cannot read as a third notice. The two frames below are the same line later.</p>
+<div class="lbl before">Before · today’s page, the line in its header is as it ships</div>
+<div class="fscroll"><div class="fr desk"><div class="pbar" style="padding-bottom:12px"><span class="back">← Schedules</span><h2>Summer diamonds 2027</h2><span class="chip good">Final</span></div><div class="pg"><div class="tline"><span>From the permit <b>Summer diamonds 2027 ›</b> · Lions Park, Diamonds 1 and 2 · May 3 to Sep 30 · Final, sent May 3 by Jordan Lee.</span></div><div class="holder">Needs attention · as it ships, not redrawn, present only when it has rows</div><div class="holder" style="padding:12px">Fair shares band · as it ships, not redrawn</div><div class="holder" style="padding:28px">The schedule grid and its toolbar · as they ship, not redrawn</div></div></div></div>
+<div class="lbl after" style="margin-top:20px">After · just after the club sends<button type="button" class="pin" data-goto="t1">1</button></div>
+<div class="fscroll"><div class="fr desk"><div class="pbar" style="padding-bottom:12px"><span class="back">← Schedules</span><h2>Summer diamonds 2027</h2><span class="chip good">Final</span></div><div class="pg"><div class="tline"><span>From the permit <b>Summer diamonds 2027 ›</b> · Lions Park, Diamonds 1 and 2 · May 3 to Sep 30 · Final, sent May 3 by Jordan Lee.</span></div><div class="holder">Needs attention · as it ships, not redrawn, present only when it has rows</div><div class="holder" style="padding:12px">Fair shares band · as it ships, not redrawn</div><div class="tline q newbox" style="padding:8px 10px"><svg class="ic"><use href="#cal"/></svg><span><b>House league holds 30 slots.</b> None is divided into games or practices yet. Its league admins were notified.</span><span class="udoor">Open Summer 2027 →</span></div><div class="holder" style="padding:28px">The schedule grid and its toolbar · as they ship, not redrawn</div></div></div></div>
+<div class="sp2" style="margin-top:20px">
+  <div class="cell"><div class="lbl after">A few weeks in · part of it divided<button type="button" class="pin" data-goto="t2">2</button></div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="tline q newbox" style="padding:8px 10px"><svg class="ic"><use href="#cal"/></svg><span><b>House league holds 30 slots.</b> 24 are divided into games or practices. 6 are not given to a division yet.</span><span class="udoor">Open Summer 2027 →</span></div></div></div></div></div>
+  <div class="cell"><div class="lbl after">All of it divided</div><div class="fscroll"><div class="fr mid"><div class="pg"><div class="tline q newbox" style="padding:8px 10px"><svg class="ic"><use href="#cal"/></svg><span><b>House league holds 30 slots.</b> All are divided, and U10 and U12 have published games.</span><span class="udoor">Open Summer 2027 →</span></div></div></div></div></div>
+</div>
+<div class="lbl after" style="margin-top:20px">On a phone · the page, no line<button type="button" class="pin" data-goto="t3">3</button></div>
+<div class="fscroll"><div class="fr phone"><div class="phbar"><span class="bk"><svg class="ic"><use href="#left"/></svg></span><h2>Summer diamonds 2027</h2></div><div class="pg"><div class="tline"><span>From <b>Summer diamonds 2027 ›</b> · Final, sent May 3.</span></div><div class="holder" style="padding:14px">The day list · as it ships, not redrawn. No house league line here.</div></div></div></div>
+<div class="notes" style="margin-top:16px">
+<button type="button" class="nt new" id="t1"><span class="nn">1</span><b>The club sees its time being picked up</b><span class="tag">New</span><span class="tx">It is the mirror of the league admin’s step one. A quiet line, not an amber warning: nothing is wrong. Shown only to someone who can open house league, and only on a schedule the club itself made (a season’s own time has its own callout and no line).</span></button>
+<button type="button" class="nt new" id="t2"><span class="nn">2</span><b>The numbers are slots, not hours</b><span class="tag">Restyled</span><span class="tx">The 11-27 drawing said “4.5 hours a week”. The page’s own data counts slots, so the line says slots: how many house league holds, and how many a division has been given. Slots in the past are not counted, because a slot that has started is history. Ask d.</span></button>
+<button type="button" class="nt new" id="t3"><span class="nn">3</span><b>Computer only</b><span class="tag">New</span><span class="tx">Absent on a phone, as the fair shares band beside it is. That is a hiding decision, so it is ask j, not a note.</span></button>
+</div></section>
+  <section data-panel="found" hidden>
+<p class="lede">What the code says that the plan and the 11-27 drawing do not. None changes a ruling; each changes a drawing or an ask.</p>
+<div class="finds">
+<div class="find"><h3>1 · The section can never show seven steps, so “3 of 7” cannot be right</h3><p>The ruling says the steps show until the division has games, then the band takes over. Steps five to seven (publish, practices, tell the families) only become doable <b>after</b> games exist, which is exactly when the section is gone. So the heading can never read past 4 of 7, and the last three are never on the screen. The plan’s own Stage 7 text lists four steps; the build prompt and the 11-27 drawing list seven. I have drawn four (ask b).</p></div>
+<div class="find"><h3>2 · Adding three setup steps reopens “Setup” for every club that has finished it</h3><p>The owner’s Overview shows “Setup: n of m” whenever a step is open, and the admin’s “Still to do” returns the same way. Both read the count straight off the list, so no code is needed to make it come back, and no code stops it. A club that completed five of five steps last month becomes 5 of 8 the day this ships (ask e).</p></div>
+<div class="find"><h3>3 · “Shown only on a plan that has permits” is a test that never fires here</h3><p>The setup page exists only for the Club plans, and every Club plan has the venue library and permits. There is nothing to hide the three steps from, so I have not drawn a second state. The real question is a club that holds no permits at all (ask c).</p></div>
+<div class="find"><h3>4 · The setup page already assumes rep teams</h3><p>Its first steps (teams, head coach) are about rep teams. A house-league-only club on a Club plan sees them today. Stage 7 does not change this; I am naming it so “only rep teams, or only house league” is not read as new (ask c).</p></div>
+<div class="find"><h3>5 · The Schedule page has no place that says “publish the teams” as a step</h3><p>The only words are the sentence “Publish U12’s teams first” under the games, with no door. The door is Publish teams in the Teams &amp; draft tab’s head, absent until the teams are drafted. The step’s button opens that tab; it cannot offer Publish itself.</p></div>
+<div class="find"><h3>7 · The setup page already breaks the one-lime rule</h3><p>It puts a lime button on every open step, so adding three rows takes it from two limes to four on the same screen, and to five at its worst. The rows are drawn as shipped so the drawing matches the page; whether to fix it is ask h.</p></div>
+<div class="find"><h3>8 · Done steps are drawn, not hidden</h3><p>The shipped checklist lists every step and turns the ring into an olive check when it is done. The 11-27 drawing hid done steps and kept a count, which reads as “2 of 4 done” beside two rows. The frames now keep them (ask g).</p></div>
+<div class="find"><h3>6 · Telling league admins is still a notification, not an email</h3><p>Still true (F11): the club’s Send tells a league admin by notification. Stage 6’s own time does not change it, because a league admin who adds their own time is not waiting on anyone. The only wait left is the one the step draws: for the club’s time, after Ask for time.</p></div>
+</div></section>
+  <section data-panel="asks" hidden>
+<p class="lede"><b>Nothing is ruled on this page yet.</b> The 17 rulings stay settled; ruling 14 (steps until games, then the band) is not reopened. These are the calls the redrawing needs, each with my recommendation first.</p>
+<div class="asks">
+<div class="ask" data-ask="1"><h3>a · Step one’s door, now that a season can add its own time</h3><p>Tab 1. The first option puts two doors in one row (a button and a text link), which the shipped checklist never does; the second is the one-door alternative.</p><label><input type="radio" name="a1" value="A"><span><b>A.</b> <b>A league admin:</b> Ask for time as the button, “Add your own time” as a text door under the sentence. <b>An owner or admin:</b> one button, “Give house league time”. Never two buttons in one row.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a1" value="B"><span><b>B.</b> <b>One door for everyone:</b> the step’s single button opens House league’s time, where Ask for time and the own-time form already live. One door per row, as the shipped checklist has. One more click to ask.</span></label><label><input type="radio" name="a1" value="C"><span><b>C.</b> A league admin sees only Ask for time. Own time stays inside House league’s time.</span></label><textarea id="n1" aria-label="Notes on ask 1"></textarea></div>
+<div class="ask" data-ask="2"><h3>b · How many steps, and what the count says</h3><p>Tab 3 and finding 1. The practice steps and telling families are optional and only become possible after games exist.</p><label><input type="radio" name="a2" value="A"><span><b>A.</b> <b>Four steps</b> (time, the division’s share, teams published, games). The heading counts them (“2 of 4 done”) and one quiet line names what comes after the games. The optional steps are not counted.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a2" value="B"><span><b>B.</b> Seven steps as drawn on 11-27 (the last three shown as sentences with no button). The count could never pass 4 of 7 while the list is on screen.</span></label><label><input type="radio" name="a2" value="C"><span><b>C.</b> No count at all.</span></label><textarea id="n2" aria-label="Notes on ask 2"></textarea></div>
+<div class="ask" data-ask="3"><h3>c · The setup page’s three steps for each kind of club</h3><p>Tab 4 and findings 3 and 4. Two parts: what each club sees, and a club that holds no permits.</p><label><input type="radio" name="a3" value="A"><span><b>A.</b> <b>Every club sees all three.</b> The third step’s sentence names only what the club runs (teams, house league, or both). <b>The permit step also ticks once the club has sent a schedule</b>, so a club that hands out time it typed in is not stuck at 7 of 8.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a3" value="B"><span><b>B.</b> Every club sees all three with one sentence. A club with no permits stays at 7 of 8 until it adds one.</span></label><label><input type="radio" name="a3" value="C"><span><b>C.</b> A “We don’t hold permits” door on the permit step that stores a mark (needs a small stored setting).</span></label><textarea id="n3" aria-label="Notes on ask 3"></textarea></div>
+<div class="ask" data-ask="4"><h3>d · What the club schedule’s quiet line says when house league used part of the time</h3><p>Tab 5.</p><label><input type="radio" name="a4" value="A"><span><b>A.</b> <b>One plain fact in slots:</b> how many it holds, how many are divided, how many are not given to a division yet. No colour, no deadline.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a4" value="B"><span><b>B.</b> The same, naming the divisions that have published games.</span></label><label><input type="radio" name="a4" value="C"><span><b>C.</b> Turn amber if slots stay undivided past a date the club picks.</span></label><textarea id="n4" aria-label="Notes on ask 4"></textarea></div>
+<div class="ask" data-ask="5"><h3>e · Clubs that already finished setup</h3><p>Tab 4 and finding 2.</p><label><input type="radio" name="a5" value="A"><span><b>A.</b> <b>Let the three steps tick from what the club already has.</b> A club with a venue, a permit and a sent schedule stays done. A club missing one sees “Setup: 5 of 8” and the admin’s “Still to do” returns. No special case.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a5" value="B"><span><b>B.</b> Only clubs created after this ships see the new steps (needs a stored “setup version” on each club).</span></label><textarea id="n5" aria-label="Notes on ask 5"></textarea></div>
+<div class="ask" data-ask="6"><h3>f · A button on every step that can be done now, or only on the next one</h3><p>Tab 2. Making games does not need the teams published.</p><label><input type="radio" name="a6" value="A"><span><b>A.</b> <b>Every step that would work carries its button.</b> A step that would be refused says why and has none.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a6" value="B"><span><b>B.</b> Only the first open step carries a button, as the 11-27 drawing had it.</span></label><textarea id="n6" aria-label="Notes on ask 6"></textarea></div>
+<div class="ask" data-ask="7"><h3>g · Done steps: kept in the list with a check, or hidden</h3><p>Tab 2 and finding 8. The shipped checklist keeps them; the 11-27 drawing hid them.</p><label><input type="radio" name="a7" value="A"><span><b>A.</b> <b>Keep them,</b> each with the shipped olive check and one line saying what is done. The count reads against the rows.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a7" value="B"><span><b>B.</b> Hide them, as the 11-27 drawing did, and let the count stand alone.</span></label><textarea id="n7" aria-label="Notes on ask 7"></textarea></div>
+<div class="ask" data-ask="8"><h3>h · The setup page’s open steps are all lime today</h3><p>Tab 4 and finding 7. Today’s page, not this change.</p><label><input type="radio" name="a8" value="A"><span><b>A.</b> <b>Lime on the first open step only,</b> outline on the rest, while the three rows are added. The steps are a sequence, so the first open one is the next thing to do.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a8" value="B"><span><b>B.</b> Leave it as shipped and take it up separately.</span></label><textarea id="n8" aria-label="Notes on ask 8"></textarea></div>
+<div class="ask" data-ask="9"><h3>i · The empty block under the steps</h3><p>Tab 2. It says “Add one, or generate the season’s games”, which repeats the Generate games step and Tools.</p><label><input type="radio" name="a9" value="A"><span><b>A.</b> <b>Keep its first sentence only</b> while the steps show. Add Event still adds one game by hand.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a9" value="B"><span><b>B.</b> Leave it unchanged.</span></label><textarea id="n9" aria-label="Notes on ask 9"></textarea></div>
+<div class="ask" data-ask="10"><h3>j · The quiet line on the club schedule: where it sits, and the phone</h3><p>Tab 6. It is hidden on a phone, as the fair shares band beside it is.</p><label><input type="radio" name="a10" value="A"><span><b>A.</b> <b>Under the band, computer only,</b> and never above Needs attention.<span class="rc">Recommended</span></span></label><label><input type="radio" name="a10" value="B"><span><b>B.</b> Show it on a phone too, as a single sentence under the permit line.</span></label><textarea id="n10" aria-label="Notes on ask 10"></textarea></div>
+<div class="ask"><h3>Anything else</h3><textarea id="nx" aria-label="Other notes"></textarea></div>
+<div class="ask"><h3>About these drawings</h3><p>Drawn from the shipped Schedule tab, the season Overview’s checklist, the club setup page and the club schedule page, at true size. Words are placeholders until /marketing reads them. The /design check has been run on this page. It changed: done steps now show with their check (ask g); a phone specimen of the Schedule tab was added (tab 5); the unit is slots throughout; the setup page’s lime rule and the two-doors row are now asks (h, a); the club schedule’s line is shown against a before; the Still to do list uses the shipped open circle; and the tags are the house three.</p><p id="designnote"></p></div>
+<div class="copyrow"><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" style="color:var(--muted)"></span></div>
+<textarea id="out" readonly aria-label="Your answers, to paste back" hidden></textarea>
+</div></section>
+</div>
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button type="button" class="close" id="dlgC">Close</button></dialog>
+
+<script>
+(function () {
+  var KEY = "sched-s7-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var tabs = document.querySelectorAll(".stabs [data-tab]");
+  function show(name, keep) {
+    if (!document.querySelector('[data-panel="' + name + '"]')) return;
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (!keep) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    put("tab", name);
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.tab); window.scrollTo(0, 0); }); });
+  var start = (location.hash || "").slice(1) || get("tab");
+  if (start) show(start, true);
+  window.addEventListener("hashchange", function () { show((location.hash || "").slice(1), true); });
+  function filterIn(grp, val) { document.querySelectorAll('[data-in="' + grp + '"]').forEach(function (el) { el.hidden = el.dataset.on.split(" ").indexOf(val) < 0; }); }
+  document.querySelectorAll(".seg[data-grp]").forEach(function (seg) {
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      filterIn(seg.dataset.grp, b.dataset.val);
+    });
+  });
+  filterIn("v2", "all");
+  var dlg = document.getElementById("dlg");
+  document.getElementById("dlgC").addEventListener("click", function () { dlg.close(); });
+  function openNote(n) {
+    document.getElementById("dlgT").textContent = n.querySelector("b").textContent + " · " + n.querySelector(".tag").textContent;
+    document.getElementById("dlgB").textContent = n.querySelector(".tx").textContent;
+    if (dlg.showModal) dlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest("[data-goto]");
+    if (pin) {
+      e.preventDefault(); e.stopPropagation();
+      var n = document.getElementById(pin.dataset.goto); if (!n) return;
+      openNote(n);
+      n.classList.add("flash"); setTimeout(function () { n.classList.remove("flash"); }, 1400);
+      return;
+    }
+    var nt = e.target.closest(".nt");
+    if (nt) openNote(nt);
+  });
+  document.querySelectorAll(".asks input[type=radio]").forEach(function (r) {
+    var v = get(r.name); if (v === r.value) r.checked = true;
+    r.addEventListener("change", function () { if (r.checked) put(r.name, r.value); });
+  });
+  ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "nx"].forEach(function (id) {
+    var t = document.getElementById(id); if (!t) return; var v = get(id); if (v) t.value = v;
+    t.addEventListener("input", function () { put(id, t.value); });
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Scheduling Stage 7 drawings: my answers", ""];
+    document.querySelectorAll("[data-ask]").forEach(function (a) {
+      var picks = [].map.call(a.querySelectorAll("input:checked"), function (c) { return c.value; });
+      var note = a.querySelector("textarea");
+      lines.push(a.querySelector("h3").textContent + ": " + (picks.length ? picks.join(", ") : "(not answered)") + (note && note.value.trim() ? " | " + note.value.trim() : ""));
+    });
+    var other = document.getElementById("nx").value.trim();
+    if (other) { lines.push(""); lines.push("Notes: " + other); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

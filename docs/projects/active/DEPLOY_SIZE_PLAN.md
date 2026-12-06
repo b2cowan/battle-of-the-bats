@@ -185,7 +185,7 @@ Stages 1–2 land.**
 |---|---|---:|---|---|---|---|
 | C1 | **Correct the client-list defect** (§3.3) | **36.3 MB** now; lists then grow ~3.6 instead of ~16 MB a month | A screen missing a component would error loudly at render; the correction depends on Next internals | Nothing | §5 ladder; build-time assertion that the correction ran | **Do: Stage 1** (owner ask A1) |
 | C2 | **Share small server helpers instead of copying them** (lower webpack's server `minSize`, lift the per-entry cap) | **19.7 MB** on top of C1: route and screen code 38.8 → 17.4 MB, shared chunks 22.1 → 17.9; trace lists +5.9 because routes list more shared files; 0 repeat copies left | More, smaller server files (474 → 1,606); slightly more file reads on a cold start | Nothing (a cold start may differ by milliseconds; measured in Stage 2) | §5 ladder plus a cold-start timing | **Built 2026-12-02 (Stage 2)**: −19.4 MB under the Amplify rule, §8 |
-| C3 | Remove API routes nothing calls | ~1 MB (15–20 routes of ~54 KB; census 2026-12-02) | An outside caller (an old email link, a webhook) breaks | Nothing, if the census is right | Per-route confirmation; the endpoint guard tests | **Do, low priority** (Stage 3, housekeeping) |
+| C3 | Remove API routes nothing calls | ~1 MB (15–20 routes of ~54 KB; census 2026-12-02) | An outside caller (an old email link, a webhook) breaks | Nothing, if the census is right | Per-route confirmation; the endpoint guard tests | ~~Do, low priority~~ **Skipped 2026-12-03**: ~0.6 MB after Stage 2 |
 | C4 | Flat (`hoisted`) package layout, which shortens every path in the trace lists | 12.4 MB (simulated) | Changes how every package is installed: phantom dependencies, sharp, Amplify's own bundling (pnpm symlinks have broken Amplify builds before) | Nothing | Full ladder | **Reserve**, revisit if room falls under 25 MB after Stage 2 |
 | C5 | Shorter package-store folder names | 3.8 MB (simulated) | Install layout change, small gain | Nothing | Full ladder | Reserve (weaker C4) |
 | C6 | Merge rarely used API routes into fewer handlers | ~50 KB per route merged | Large refactor; access-check regressions | Nothing, if right | Full ladder plus every endpoint's tests | Reserve, only if the trend demands it |
@@ -301,10 +301,14 @@ Every stage that changes the build runs the whole ladder on the stage's commit. 
 
 ### Stage 3 — Housekeeping (no ask)
 
-- [ ] Remove the API routes with no caller, after per-route confirmation from the 2026-12-02 census list (in §8).
-  Keep anything that could be an outside entry point (webhooks, emailed links, scheduled jobs).
+- [x] **Skipped, owner ruling 2026-12-03: not worth doing at the current size.** Nothing was deleted and no route was
+  proved or disproved. The 16 routes in §8 stay.
+  - **Why:** the "~1 MB" was measured before Stage 2. After Stage 2 a route costs about 12 KB of code plus ~29 KB of
+    trace list, so all 16 are about 0.6 MB, under 2% of the 32 MB of room left. The only gain is less surface to keep
+    secure; the only risk is deleting a route something still calls.
+  - **For the next census:** do not offer these 16 again for size. Reopen only as a security-surface cleanup, and then
+    each route needs the full proof (code callers, `pg_cron`, outside callers, traffic, guard tests).
   - Confirmed separately: `connect-account-events` is a live Stripe webhook, not dead.
-  - Expected ~1 MB.
 
 ### Stage 4 — Trend checkpoint (after two months of readings)
 
@@ -489,7 +493,8 @@ module`, 0 `sharp`, 0 `heic`, 0 `ERROR` , and the same five at 0 for the full ho
     and locally a fresh start is identical. The ~10 s itself is Amplify starting an instance, not our chunk count. Stage 2
     was put back with a RETRY of job 438 (job 440).
 
-**Uncalled API routes** (census 2026-12-02, helper; each to be confirmed by hand in Stage 3):
+**Uncalled API routes** (census 2026-12-02, helper; **a lead, not evidence, and not acted on: Stage 3 was skipped
+2026-12-03 because 16 routes are about 0.6 MB after Stage 2**; see §6 Stage 3):
 
 - `platform-admin/orgs/[id]/addons`
 - `platform-admin/orgs/[id]/identity`

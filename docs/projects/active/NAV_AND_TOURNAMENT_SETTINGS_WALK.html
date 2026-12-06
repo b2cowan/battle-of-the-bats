@@ -1,0 +1,586 @@
+<title>Settings and Navigation Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); overflow-wrap: anywhere; }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+table.logins { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.logins th, table.logins td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.logins th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Navigation · Tournament plan’s missing settings · one shared walk</span>
+    <h1>Settings and navigation, across the plans</h1>
+    <p class="lead">Three things shipped in November and have never been walked together. A Premium coach’s team settings (name, web address, birthday date, print options, and a request to delete) now live in the Coaches Portal. A Tournament or Tournament Plus organization can rename itself and ask to be deleted. And the old tournament-only menu is gone, so its old addresses forward to the new ones. Two small navigation fixes ride along.</p>
+    <p class="lead">Seven walks, 50 steps, <b>in order</b>. Written Dec 2, 2026. It runs on this computer (<code>http://localhost:3000</code>), on dev data. It changes a few things and puts each back: a rename, a birthday date, a print option, and three deletion requests (the last walk withdraws them).</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <p class="lead">Every login below uses the password <code>UATPassword2026!</code>. Sign in at <code>http://localhost:3000/auth/login</code>. A few of these people belong to several organizations, so the page you land on can differ: every step names the address to type. Keep this page private.</p>
+    <div class="tablewrap">
+      <table class="logins">
+        <thead><tr><th>Who</th><th>Email</th><th>Walks</th></tr></thead>
+        <tbody>
+          <tr><td>Premium coach, the team’s owner</td><td><code>uat-coach@uat-test-org.local</code></td><td>A, B, C, F</td></tr>
+          <tr><td>Tournament Plus owner</td><td><code>uat-owner@uat-test-org.local</code></td><td>D</td></tr>
+          <tr><td>Free Tournament owner</td><td><code>uat-sponsors-free-owner@uat-test-org.local</code></td><td>D</td></tr>
+          <tr><td>Admin who is not the owner (Tournament Plus)</td><td><code>uat-admin@uat-test-org.local</code></td><td>D</td></tr>
+          <tr><td>Club owner</td><td><code>uat-club-owner@uat-rep-club.local</code></td><td>E</td></tr>
+          <tr><td>Assistant coach who may not see contacts</td><td><code>uat-asst-nomoney@uat-test-org.local</code></td><td>F</td></tr>
+          <tr><td>Platform admin (for the put-backs)</td><td><code>uat-platform@fieldlogichq.ca</code>, at <code>http://localhost:3000/platform-admin/login</code></td><td>G</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer.</b> Nothing needs seeding: every login above already exists on dev.</li>
+      <li><b>Plan names on dev are not what the fixture notes say.</b> “UAT Test Org” is a <b>Tournament Plus</b> organization and “UAT Sponsors Free Org” is the <b>free Tournament</b> one. The steps tell you which plan name the Plan &amp; billing page should read.</li>
+      <li><b>Dev has every plan on sale.</b> If a step’s “Join a club” row or the sentence about a club bringing your team in is missing, a leftover dev-only plan-gates cookie in your browser is hiding it: stop and tell me.</li>
+      <li><b>Computer width</b> means a browser window at least 1,280 pixels wide. <b>Phone width</b> means Chrome’s device view: press <b>F12</b>, then <b>Ctrl+Shift+M</b>, pick <b>iPhone 12 Pro</b> (390 wide) and <b>reload</b>.</li>
+      <li class="note"><b>Each “Send deletion request” does two things on dev.</b> It records a request (one open request per organization), and it probably sends one real email to the privacy mailbox if the dev email key is live. The three requests are withdrawn in walk G. Do not press Send anywhere the walk does not ask.</li>
+      <li><b>Never confirm a web address change.</b> Other test scripts use these addresses, and every link breaks until it is changed back. The walk opens the window, reads the warning and cancels.</li>
+      <li><b>The dates in the “Request sent” lines are today’s date</b>, whenever you walk this.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="left-h">
+    <h2 id="left-h">Left out of this walk</h2>
+    <ul class="plain">
+      <li><b>“Who can enter” on a tournament</b> and <b>a closed Premium season’s settings door</b>: neither is built.</li>
+      <li><b>Confirming a web address change</b>, on either workspace (see above).</li>
+      <li><b>The other old addresses that forward a Premium coach home</b> (venue library, house league, schedules, public site, the Audit log): held by an automated test, one address each; the walk checks the board and the settings and Staff ones, which had been working pages.</li>
+      <li><b>The doubled “Coaches Portal” name on a Premium team’s public pages</b> (call C5): a call for you in the board’s list, not a step.</li>
+      <li><b>A real phone</b>: this computer’s address does not reach one, so the walk uses Chrome’s device view.</li>
+      <li><b>The email itself</b> that a deletion request sends: its words were read by /legal; the walk checks the screens only.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "settings-and-navigation-shared-walk-v1";
+  var PAGE = "Settings and navigation: the shared walk (Navigation + the Tournament plan’s missing settings)";
+  var T = "b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1";
+  var TEAM = "http://localhost:3000/uat-standalone/coaches/teams/" + T;
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "A Premium team’s own settings",
+  "job": "uat-coach · computer width",
+  "forText": "A Premium coach who owns a team changes its name, web address, birthday date and print look from Team settings, with no trip to an organization page.",
+  "passes": "Each setting has a plain row and a window of its own, names the owner only, and every change you make can be put back.",
+  "notIn": "Changing the web address for real; the request to delete (walk B).",
+  "who": "uat-coach@uat-test-org.local, password UATPassword2026!.",
+  "where": "UAT Standalone Team’s Team settings, at computer width.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Sign in as <b>uat-coach</b>, then type <code>" + TEAM + "/settings</code> in the address bar.",
+    "s": "The top bar names the page <b>Settings</b>, with <b>Settings</b> lit in the left sidebar, and below it a closed section <b>Organization</b> reading “UAT Standalone Team · not in a club”. <b>Stop</b> if it is a different team or a different workspace: this coach is in several organizations, and the address above is the one to use."
+   },
+   {
+    "d": "Press the <b>Organization</b> header to open it.",
+    "s": "First the line “The owner changes these. If a club asks to bring your team in, you’ll see it on your Overview and on Join a club.” Then four rows in this order: <b>Team name</b>, <b>Web address</b>, <b>When birthdays count from</b>, <b>Join a club</b>."
+   },
+   {
+    "d": "On the <b>Team name</b> row, press <b>Rename</b>.",
+    "s": "The row first reads “UAT Standalone Team. On every page, printout and your team’s public page.” The window is titled <b>Team name</b> with “UAT Standalone Team · only the owner can change it” under it. The field is <b>Team name</b>, with a hint that includes “Your web address stays the same.” and a character count. The footer has <b>Cancel</b> and <b>Save name</b>, and Save name is greyed until you change the text."
+   },
+   {
+    "d": "Replace the text with <b>UAT Standalone Team Walk</b> and press <b>Save name</b>.",
+    "s": "The window closes. The row now reads “UAT Standalone Team Walk. On every page, printout and your team’s public page.” and the team’s name at the top of the page follows."
+   },
+   {
+    "d": "<b>Put it back.</b> Press <b>Rename</b>, type exactly <b>UAT Standalone Team</b>, and press <b>Save name</b>.",
+    "s": "The row reads “UAT Standalone Team. On every page…” again."
+   },
+   {
+    "d": "On the <b>Web address</b> row, press <b>Change the address</b>.",
+    "s": "The row first reads “fieldlogichq.ca/uat-standalone — the start of your team’s public page and your tournaments’ links.” The window is titled <b>Web address</b>, with “UAT Standalone Team · only the owner can change it” under it, and a field <b>Address</b> that starts with “fieldlogichq.ca/”."
+   },
+   {
+    "d": "Type <b>-x</b> at the end of the address. <b>Do not press the lime button.</b>",
+    "s": "An amber warning appears: “Changing your web address breaks every existing link to your team’s public page and the tournaments you run — shared links, bookmarks and links in past emails.” The lime <b>Change the address</b> button, greyed until now, can be pressed. Close the window with <b>Cancel</b>; the row still reads <code>fieldlogichq.ca/uat-standalone</code>."
+   },
+   {
+    "d": "On the <b>When birthdays count from</b> row, press <b>Change</b>.",
+    "s": "The row first reads “Baseball · January 1. Next season’s birth years and tryout ages count from this date.” The window is titled <b>When birthdays count from</b>, with “Baseball · only the owner can change it” under it, a Month and a Day list, and <b>Save date</b> greyed until you change one."
+   },
+   {
+    "d": "Pick <b>March</b> and <b>1</b>, then press <b>Save date</b>.",
+    "s": "The row reads “Baseball · March 1. Next season’s birth years and tryout ages count from this date.”"
+   },
+   {
+    "d": "<b>Put it back.</b> Press <b>Change</b>, pick <b>January</b> and <b>1</b>, and press <b>Save date</b>.",
+    "s": "The row reads “Baseball · January 1.” again."
+   },
+   {
+    "d": "Type <code>" + TEAM + "/settings?section=documents</code> in the address bar.",
+    "s": "The section <b>How your documents look</b> is open, with a closed fold <b>More print options</b>. A one-line summary reads “Page numbers on · FieldLogicHQ mark on · Portrait”."
+   },
+   {
+    "d": "Press <b>More print options</b>.",
+    "s": "<b>Six</b> rows: <b>Page numbers</b>, <b>Date printed</b>, <b>FieldLogicHQ mark</b>, <b>Page direction</b> (Portrait or Landscape), <b>Spacing</b> (Readable or Compact) and <b>Guardian contacts</b>. There is no row for player notes."
+   },
+   {
+    "d": "Choose <b>Landscape</b> under Page direction, then press <b>Save look</b>.",
+    "s": "“Saved — your next document carries this look.” and the summary line now ends “Landscape”."
+   },
+   {
+    "d": "<b>Put it back.</b> Choose <b>Portrait</b> and press <b>Save look</b>.",
+    "s": "The summary line ends “Portrait” again."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Asking to delete, and the old addresses",
+  "job": "uat-coach · computer width",
+  "forText": "The request to delete a team’s Coaches Portal sits at the end of Plan & billing, and every address the old menu used now lands on a page that exists today.",
+  "passes": "The request is recorded and shown as sent; each old address forwards without an error page; the tournaments list shows no Account heading or Settings & access row.",
+  "notIn": "Withdrawing the request (walk G).",
+  "who": "uat-coach@uat-test-org.local, still signed in.",
+  "where": "UAT Standalone Team, at computer width. Addresses start with http://localhost:3000.",
+  "steps": [
+   {
+    "d": "Press <b>Plan &amp; billing</b> at the foot of the left sidebar, then scroll to the bottom of the page.",
+    "s": "The last section is titled <b>Delete UAT Standalone Team</b>: “Ask us to delete this team’s Coaches Portal and everything in it. Nothing is deleted until you confirm by email.” with a white button reading <b>Request deletion…</b> in red words."
+   },
+   {
+    "d": "Press <b>Request deletion…</b>.",
+    "s": "A window titled <b>Ask us to delete UAT Standalone Team?</b> The first line: “We’ll reply by email to uat-coach@uat-test-org.local within 30 days. Nothing is deleted until you confirm.” Then <b>What is deleted</b> (“The team’s Coaches Portal and everything in it: every season, the roster and families’ contact details, money records, documents, and the tournaments you run.” followed by “Download or print anything you need to keep first.”) and <b>What isn’t</b> with three bullets. A <b>Why are you leaving?</b> box marked optional. The footer has <b>Don’t send</b> and a red <b>Send deletion request</b>. No “paid until” paragraph."
+   },
+   {
+    "d": "Type <b>Walk test</b> in the box and press <b>Send deletion request</b>. <b>This records a request and may send a real email (see Before you start).</b>",
+    "s": "The window closes and the button is replaced by an olive line: “Request sent {today’s date}. We’ll reply to uat-coach@uat-test-org.local within 30 days.” Reload the page: the line is still there."
+   },
+   {
+    "d": "Type <code>http://localhost:3000/uat-standalone/admin/org/members</code> in the address bar.",
+    "s": "It forwards to the team’s <b>Staff</b> page: the top bar reads <b>Staff</b> and Staff is lit in the left sidebar. Not an error page, not the old Members page."
+   },
+   {
+    "d": "Type <code>http://localhost:3000/uat-standalone/admin/org/settings</code>.",
+    "s": "It forwards to the team’s <b>Settings</b> page (the top bar reads Settings) with the <b>Organization</b> section open."
+   },
+   {
+    "d": "Type <code>http://localhost:3000/uat-standalone/admin/org/settings/pdf</code>.",
+    "s": "It forwards to the team’s <b>Settings</b> page with <b>How your documents look</b> open."
+   },
+   {
+    "d": "Type <code>http://localhost:3000/uat-standalone/admin/org</code>.",
+    "s": "It forwards to the team’s <b>Overview</b>."
+   },
+   {
+    "d": "Type <code>http://localhost:3000/uat-standalone/admin/org/board</code>.",
+    "s": "It forwards to the team’s <b>Overview</b>, not a board page and not a refusal."
+   },
+   {
+    "d": "Press <b>Tournaments you run</b> at the foot of the left sidebar.",
+    "s": "The tournaments list (the address ends <code>/admin/tournaments/manage</code>). The left side shows a <b>Tournaments</b> row and, at its foot, <b>Plan &amp; billing</b> and <b>Coaches Portal</b>. <b>No heading “Account” and no “Settings &amp; access” row.</b>"
+   },
+   {
+    "d": "Type <code>http://localhost:3000/uat-standalone/admin/org/tournaments?create=1</code>.",
+    "s": "The address bar changes to <code>/uat-standalone/admin/tournaments/manage?create=1</code> and the tournaments list shows. No window opens, because this team’s one tournament slot is in use. (The window is checked on the Plus organization in walk D.)"
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "The same coach on a phone",
+  "job": "uat-coach · phone width",
+  "forText": "A coach changing team settings and checking billing from a phone, where the left sidebar becomes a bottom bar and a More sheet.",
+  "passes": "Settings is two taps away, billing shows the request as sent, and the tournament side has no Settings & access row.",
+  "notIn": "Phone checks for the other roles.",
+  "who": "uat-coach@uat-test-org.local, still signed in.",
+  "where": "UAT Standalone Team, at phone width (Chrome’s device view, iPhone 12 Pro). Reload after switching.",
+  "steps": [
+   {
+    "d": "Switch to phone width, reload, and type <code>" + TEAM + "</code>. Tap <b>More</b> in the bottom bar.",
+    "s": "A sheet with a <b>Team</b> group whose rows include <b>Tryouts</b>, <b>Staff</b>, <b>Documents</b> and <b>Settings</b>."
+   },
+   {
+    "d": "Tap <b>Settings</b>, then the <b>Organization</b> header.",
+    "s": "The page named <b>Settings</b>, with the same four rows as walk A, each readable and tappable at this width: Team name, Web address, When birthdays count from, Join a club."
+   },
+   {
+    "d": "Tap <b>More</b>, then <b>Plan &amp; billing</b>, and scroll to the end.",
+    "s": "The last section, <b>Delete UAT Standalone Team</b>, shows the olive line “Request sent {today’s date}. We’ll reply to uat-coach@uat-test-org.local within 30 days.” at full width, with no button. (A row called “Account” in the sheet is your own account page; it is not the old menu’s Account group.)"
+   },
+   {
+    "d": "Type <code>http://localhost:3000/uat-standalone/admin/tournaments</code> and tap <b>More</b>.",
+    "s": "The sheet has an <b>Admin</b> group with <b>Tournaments</b> and <b>Your notifications</b>. There is <b>no “Settings &amp; access” row</b>."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "Tournament plans: name, address and asking to delete",
+  "job": "Three owners and an admin · computer width",
+  "forText": "A Tournament or Tournament Plus organization can now rename itself and ask to be deleted from pages its plan reaches. Before this, neither was possible anywhere.",
+  "passes": "The owner sees Rename and Change the address on one Name & address tab and a deletion request at the end of Plan & billing; an admin sees “Owner only”.",
+  "notIn": "Confirming a web address change.",
+  "who": "Each step names its login. Sign out between logins.",
+  "where": "Computer width. Plus: UAT Test Org (/uat-test-org). Free: UAT Sponsors Free Org (/uat-sponsors-free).",
+  "steps": [
+   {
+    "who": "uat-owner@uat-test-org.local (Tournament Plus)",
+    "d": "Sign in and type <code>http://localhost:3000/uat-test-org/admin/org/tournaments?create=1</code>.",
+    "s": "The address bar changes to <code>/uat-test-org/admin/tournaments/manage?create=1</code> and a <b>New tournament</b> window opens, headed “Step 1 of 3 · The tournament”. Close it without creating anything."
+   },
+   {
+    "d": "Type <code>http://localhost:3000/uat-test-org/admin/tournaments</code>, press <b>Settings &amp; access</b> at the foot of the left sidebar, then the tab <b>Name &amp; address</b>.",
+    "s": "The left sidebar has <b>no heading “Account”</b>, and Settings &amp; access is a row of its own at its foot. The tab holds one card with two rows: <b>Name</b> (“UAT Test Org”, “Shown in the navigation bar and on your public pages.”, a white <b>Rename</b>) and <b>Web address</b> (“fieldlogichq.ca/uat-test-org”, “The start of every link to your tournaments.”, a white <b>Change the address</b>). Both buttons are white: no lime button on this tab."
+   },
+   {
+    "d": "Press <b>Rename</b>.",
+    "s": "A window titled <b>Name</b> with “UAT Test Org · only the owner can change it” under it. Field <b>Name</b>, hint “Shown in the navigation bar and on your public pages. Your web address stays the same.” Footer: <b>Cancel</b> and <b>Save name</b>."
+   },
+   {
+    "d": "Replace the text with <b>UAT Test Org Walk</b> and press <b>Save name</b>.",
+    "s": "The window closes and the card’s name reads “UAT Test Org Walk”."
+   },
+   {
+    "d": "<b>Put it back.</b> Press <b>Rename</b>, type exactly <b>UAT Test Org</b>, and press <b>Save name</b>.",
+    "s": "The card reads “UAT Test Org” again."
+   },
+   {
+    "d": "Press <b>Plan &amp; billing</b> at the foot of the left sidebar and scroll to the bottom.",
+    "s": "The plan card names <b>Tournament Plus</b>. The last section, under Reduce or cancel, is <b>Delete UAT Test Org</b>: “Ask us to delete UAT Test Org and everything in it. Nothing is deleted until you confirm by email.” with <b>Request deletion…</b>."
+   },
+   {
+    "d": "Press <b>Request deletion…</b>.",
+    "s": "The window <b>Ask us to delete UAT Test Org?</b> “We’ll reply by email to uat-owner@uat-test-org.local within 30 days…” <b>What is deleted</b> reads “The organization and everything in it: every tournament with its teams, schedule, results and registrations, your staff list, and the payment records here.” Because this plan is paid, a paragraph beginning “Tournament Plus is paid until” (with a date) says “We can delete UAT Test Org then, or now. Deleting now ends Tournament Plus early, and the time left isn’t refunded.”"
+   },
+   {
+    "d": "Press <b>Send deletion request</b>. <b>This records a request and may send a real email.</b>",
+    "s": "The window closes and the section shows “Request sent {today’s date}. We’ll reply to uat-owner@uat-test-org.local within 30 days.”"
+   },
+   {
+    "who": "uat-sponsors-free-owner@uat-test-org.local (free Tournament)",
+    "d": "Sign out, sign in as this owner, and type <code>http://localhost:3000/uat-sponsors-free/admin/tournaments/settings/subscription</code>. Scroll to the bottom and press <b>Request deletion…</b>.",
+    "s": "The plan reads <b>Tournament</b> at <b>Free</b>. After the section “Managing more than tournaments?” the last section is <b>Delete UAT Sponsors Free Org</b>. The window has the same words as before but <b>no “paid until” paragraph</b>."
+   },
+   {
+    "d": "Press <b>Send deletion request</b>. <b>This records a request and may send a real email.</b>",
+    "s": "“Request sent {today’s date}. We’ll reply to uat-sponsors-free-owner@uat-test-org.local within 30 days.”"
+   },
+   {
+    "who": "uat-admin@uat-test-org.local (admin, not the owner, on Tournament Plus)",
+    "d": "Sign out, sign in as the admin, and type <code>http://localhost:3000/uat-test-org/admin/tournaments/settings/web-address</code>.",
+    "s": "The <b>Name &amp; address</b> tab shows the same two rows, but where the buttons were each row reads <b>Owner only</b>. No <b>Rename</b>, no <b>Change the address</b>."
+   },
+   {
+    "d": "Type <code>http://localhost:3000/uat-test-org/admin/tournaments/settings/subscription</code>.",
+    "s": "Not the billing page: a lock icon, the heading “Plan &amp; billing isn’t one of your pages”, the line “It holds the club’s plan, its subscription and how it’s paid. Only {the owner’s name}, the owner, opens it.” and a lime button reading “Back to …”. There is no deletion section here for an admin."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "A club’s Settings page",
+  "job": "uat-club-owner · computer width",
+  "forText": "The club’s own Settings page should still work the way it did. Its delete card now shares the new deletion window with the other workspaces, so its sentence changed.",
+  "passes": "The page keeps its cards and places; only the delete card’s sentence and window are new, and pressing Don’t send leaves nothing behind.",
+  "notIn": "Sending a request (the club has none to withdraw, so don’t add one).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "UAT Rep Club (/uat-rep-club), at computer width.",
+  "steps": [
+   {
+    "d": "Sign in as the club owner and type <code>http://localhost:3000/uat-rep-club/admin/org/settings</code>.",
+    "s": "Eyebrow <b>Organization</b>, title <b>Settings</b>. The first card is <b>Organization details</b> (Organization name, Web address, Save changes). Further down: <b>Two-step sign-in</b>, <b>Your public site</b>, and last <b>Delete organization</b>. The Delete organization card reads “Ask us to delete UAT Rep Club and everything in it. Nothing is deleted until you confirm by email.” (it used to say “Permanently remove your organization…”) with a button <b>Request account deletion…</b>."
+   },
+   {
+    "d": "Press <b>Request account deletion…</b>.",
+    "s": "The window <b>Ask us to delete UAT Rep Club?</b> with the same blocks as the other workspaces, plus one extra bullet under What isn’t: “A coach’s own Coaches Portal stays theirs; it loses its link to UAT Rep Club.”"
+   },
+   {
+    "d": "Press <b>Don’t send</b>.",
+    "s": "The window closes. The Delete organization card is unchanged: no “Request sent” line."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "The two small navigation fixes",
+  "job": "Signed out, then two coaches",
+  "forText": "A made-up address should end on a calm 404 with no bar of tournament doors, and a coach who may not see families’ contact details should not be told the family left none.",
+  "passes": "The 404 has one door and no bottom bar; the Family figure says “Not shared” to the assistant and “No contact” to the head coach.",
+  "notIn": "Other pages’ bottom bars.",
+  "who": "Each step names its login.",
+  "where": "Step 1 at phone width; step 2 and 3 at computer width; step 4 at phone width. Player: Casey Test on UAT Standalone Team.",
+  "steps": [
+   {
+    "who": "Signed out, phone width",
+    "d": "Open <code>http://localhost:3000/no-such-club/no-such-event</code> in a private window at phone width.",
+    "s": "The eyebrow “404 · Page not found”, the title “We can’t find that page”, “The link may be old, or the address may have a typo. Start from Home and look for it there.”, and one button <b>Go to Home</b>. <b>No bottom bar</b> (no row of Home, Scores, Account)."
+   },
+   {
+    "who": "uat-coach@uat-test-org.local, computer width",
+    "d": "Sign in and type <code>" + TEAM + "/roster/caf62b25-13ec-416c-839f-91ad0ac4d5db</code>. Look at the row of tiles at the top of the player’s page.",
+    "s": "The <b>Family</b> tile reads <b>No contact</b> with <b>Add a contact</b> under it. (The head coach may see contacts, and Casey has none saved.)"
+   },
+   {
+    "who": "uat-asst-nomoney@uat-test-org.local, computer width",
+    "d": "Sign out, sign in as the assistant, and type the same player address.",
+    "s": "The <b>Family</b> tile reads <b>Not shared</b> with <b>Kept to the head coach</b> under it, not “No contact”. <b>Stop and tell me</b> if the page refuses this assistant: I did not check that their access reaches the player page."
+   },
+   {
+    "d": "Switch to phone width, reload the same page.",
+    "s": "The tiles become rows, and the Family row reads <b>Not shared</b> with <b>Kept to the head coach</b> as its caption."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "Put it back",
+  "job": "uat-platform · computer width",
+  "forText": "Three deletion requests are open on dev. Each organization can have only one, and a recorded request would block the next walk.",
+  "passes": "All three organizations show no open deletion request.",
+  "notIn": "Anything else.",
+  "who": "uat-platform@fieldlogichq.ca, password UATPassword2026!.",
+  "where": "http://localhost:3000/platform-admin/login, then each organization’s page below.",
+  "steps": [
+   {
+    "who": "UAT Standalone",
+    "d": "Sign in as the platform admin and open <code>http://localhost:3000/platform-admin/orgs/da8619e5-6c9c-45bb-8a4b-272d0e737819</code>. In the “Deletion requested.” notice press <b>Mark withdrawn</b>, type a reason, and confirm with <b>Mark withdrawn</b>.",
+    "s": "The notice is gone. (If you see no Mark withdrawn button, tell me: I expect it for this login but did not trace it.)"
+   },
+   {
+    "who": "UAT Test Org",
+    "d": "Open <code>http://localhost:3000/platform-admin/orgs/4b59ca15-2f0b-4d0d-acce-05f68e6f09e3</code> and withdraw its request the same way.",
+    "s": "The “Deletion requested.” notice is gone."
+   },
+   {
+    "who": "UAT Sponsors Free Org",
+    "d": "Open <code>http://localhost:3000/platform-admin/orgs/38438e48-1f61-4eea-95ec-15214e7ff6d9</code> and withdraw its request the same way.",
+    "s": "The “Deletion requested.” notice is gone. All three organizations are back to no open request."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary)).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, open: "A" }; save();
+    render();
+  });
+  render();
+})();
+</script>

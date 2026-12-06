@@ -78,7 +78,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <span class="eyebrow">Board Ready · Refund wording per source · walk §607</span>
     <h1>Refund wording by source</h1>
     <p class="lead">A club keeps one refund policy and can now write different words for tournaments, house league, sponsorships and club events. Payers read the words for what they are paying for before they pay, and each payment keeps them.</p>
-    <p class="lead">Five walks, 45 steps, <b>in order</b>. Two owner calls at the foot. Written Dec 1, 2026. It runs on this computer, on test data and test cards. Walks A to D can be done now; walk E waits for the staging push.</p>
+    <p class="lead">Six walks, 51 steps, <b>in order</b>. Walks A to E passed on Dec 1, 2026 (45 of 45); <b>walk F is new</b> and is the only one left to do. Both owner calls are ruled. It runs on this computer, on test data and test cards.</p>
     <p class="progress" id="progress">Checked 0 of 0</p>
   </header>
 
@@ -102,6 +102,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
       <li><b>The setup has run.</b> It set Dev Club Org’s refund policy to “Full refund until 14 days before it starts. After that, ask us.” (this replaces the wording that club had), cleared any per-source words, and made the three pay links used below. Running it again resets them, except a team or child you have already paid.
         <pre>node scripts/seed-refund-words-walk.mjs</pre></li>
       <li>Keep the owner signed in on your normal window and open payer pages in a private window.</li>
+      <li><b>Walk F needs its own setup</b>, run just before it (it is a step in the walk). It pays the Probe 542 Bakery invoice for good.
+        <pre>node scripts/seed-sponsor-receipt-walk.mjs</pre></li>
     </ul>
   </section>
 
@@ -118,7 +120,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <div class="card">
       <h3>Call 1</h3>
       <p><b>Some sponsor card payments get no receipt email</b></p>
-      <p>None goes when the club has no mailing address or sponsor contact email, when the business has no email, when the payment doesn’t pay the deal in full, or when it couldn’t be recorded. This is older than this change, and our payments terms say we send the receipt. Nothing new was built for it.</p>
+      <p><b>Ruled A on Dec 1, 2026.</b> Built as its own item: a sponsor whose link has no email gets the receipt at the address typed on the card page (walk F). A club with no mailing address or sponsor contact still sends none, on legal advice; a warning for that club is a separate plan item. Your ticks below stay as you made them.</p>
       <div class="opts">
         <label><input type="checkbox" data-call="1" value="A"> <span>A. Make it its own item: every sponsor card payment sends a receipt, with the kept words (recommended)</span></label>
         <label><input type="checkbox" data-call="1" value="B"> <span>B. Leave it as it is</span></label>
@@ -128,7 +130,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <div class="card">
       <h3>Call 2</h3>
       <p><b>The “changed” line on the event check step</b></p>
-      <p>The drawn line ends “press Pay again”, but that screen’s button is Hold my spots and nothing is paid there, so it was built as “press Hold my spots again” (walk C, step 6).</p>
+      <p><b>Ruled A on Dec 1, 2026: kept as built.</b> The drawn line ends “press Pay again”, but that screen’s button is Hold my spots and nothing is paid there, so it was built as “press Hold my spots again” (walk C, step 6).</p>
       <div class="opts">
         <label><input type="checkbox" data-call="2" value="A"> <span>A. Keep it as built (recommended)</span></label>
         <label><input type="checkbox" data-call="2" value="B"> <span>B. Use the drawn words, “press Pay again”</span></label>
@@ -407,6 +409,43 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     "who": "Owner window",
     "d": "On Settings change <b>Club policy</b> back to “Full refund until 14 days before it starts. After that, ask us.” and click outside.",
     "s": "<b>Saved</b>."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "A sponsor with no email on their link",
+  "job": "Added Dec 1, 2026 · the sponsor’s card receipt",
+  "forText": "A sponsor who pays by card gets the “Paid in full” receipt. When the club’s link for them has no email address, it now goes to the address they typed on Stripe’s card page.",
+  "passes": "The receipt arrives at the address typed on the card page and carries the refund words the sponsor saw.",
+  "notIn": "A club with no mailing address or sponsor contact (it sends no receipt, by design, on legal advice). The refund email for a sponsor with no email on their link (not built).",
+  "who": "A private window for the sponsor. This pays the Probe 542 Bakery invoice for good: the walk B setup will then report that deal as paid and leave it.",
+  "where": "The sponsor’s link below, with the setup step run first.",
+  "steps": [
+   {
+    "stop": true,
+    "d": "Check with me that the setup for this walk has run: <code>node scripts/seed-sponsor-receipt-walk.mjs</code>.",
+    "s": "It took the email off the Probe 542 Bakery deal and its sponsor, printed the sponsor’s link and listed no “Stops”. <b>Stop if it listed one.</b>"
+   },
+   {
+    "d": "In a private window open <code>http://localhost:3000/dev-club-org/sponsorship/EjrdrT_sQGa8fdCRWIaRgg.ejNA309QlZwlfBYZfLgRqQ</code>.",
+    "s": "The invoice for <b>Probe 542 Bakery</b> shows $1,176.39 owing, the refund words open above the card button, and <b>Pay $1,176.39 by card</b>."
+   },
+   {
+    "d": "Press <b>Pay $1,176.39 by card</b>. On Stripe’s page type <b>your own email address</b> and pay with card <code>4242 4242 4242 4242</code> (any future date, any three digits).",
+    "s": "Stripe asks for an email address (<b>if it does not, mark this walk Needs a call</b>). Then you come back to the sponsor’s page, which shows the payment received and the invoice <b>paid in full</b>."
+   },
+   {
+    "d": "Open the email at the address you typed.",
+    "s": "A <b>Paid in full</b> receipt from Dev Club Org, with <b>Refund policy:</b> Full refund until 14 days before it starts. After that, ask us. If nothing arrives after a few minutes, mark this walk <b>Issue</b>."
+   },
+   {
+    "d": "Press the button in the email.",
+    "s": "It opens the sponsor’s page for the paid invoice, showing the receipt."
+   },
+   {
+    "d": "Put the emails back: <code>node scripts/seed-sponsor-receipt-walk.mjs --restore</code>.",
+    "s": "It prints <b>Restored the deal and sponsor emails</b>."
    }
   ]
  }

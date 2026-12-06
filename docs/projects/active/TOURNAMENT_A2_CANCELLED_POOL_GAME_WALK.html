@@ -76,10 +76,10 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
 
 <div class="wrap">
   <header class="card" style="gap:8px">
-    <span class="eyebrow">Walk §611 · Tournament follow-up A2</span>
-    <h1>A cancelled round-robin game counts as done</h1>
-    <p class="lead">One purpose: when a division’s last round-robin game is cancelled or deleted, its playoff teams go in from the standings, and the game window says so before you press.</p>
-    <p class="lead">6 walks, 40 steps, <b>in order</b>. Written Dec 1, 2026. This computer, test data.</p>
+    <span class="eyebrow">Walk §611 · Tournament follow-ups A2 and A1</span>
+    <h1>A cancelled round-robin game counts as done, and a re-scored semifinal asks who played the Final</h1>
+    <p class="lead">Two checks on the same event. Walks A to F: when a division’s last round-robin game is cancelled or deleted, its playoff teams go in from the standings, and the game window says so before you press. Walk G (added Dec 2): changing a semifinal’s winner after the Final was played asks you who played the Final.</p>
+    <p class="lead">7 walks, 54 steps, <b>in order</b>. Written Dec 1, 2026; walk G added Dec 2. This computer, test data.</p>
     <p class="progress" id="progress">Checked 0 of 0</p>
   </header>
 
@@ -142,7 +142,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
 (function () {
   "use strict";
   var KEY = "tournament-a2-cancelled-pool-game-walk-v1";
-  var PAGE = "Tournament follow-up A2 · a cancelled round-robin game counts as done (§611)";
+  var PAGE = "Tournament follow-ups A2 and A1 · a cancelled round-robin game counts as done; a re-scored semifinal asks who played the Final (§611)";
   var WALKS = [
   {
    "id": "A",
@@ -375,10 +375,82 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
      "s": "The title <b>Seed 1 vs Seed 4</b>. <b>In the bracket</b>: both read “Not decided yet”."
     }
    ]
+  },
+  {
+   "id": "G",
+   "title": "U11 · Re-score a semifinal after the Final was played (A1)",
+   "job": "Owner · computer width",
+   "forText": "Changing who won a semifinal, after the Final was already played, asks you who played the Final instead of quietly swapping the team into it.",
+   "passes": "The question appears and waits for a choice; Keep leaves the Final as played with a quiet line; Swap moves the teams and keeps the score; a same-winner fix asks nothing.",
+   "notIn": "Finalize, Forfeit and the phone scorekeeper (they never ask), the admin’s bracket view, phone width, and any push or email about a changed champion (none is sent).",
+   "who": "Owner, uat-owner@uat-test-org.local, password UATPassword2026!. The owner can change a final result; that is why the question reaches you.",
+   "where": "Start with <b>walk C done</b>: U11’s semifinals must read <b>Burlington Bolts vs Halton Storm</b> and <b>Milton Thunder vs Oakville Hawks</b>. Same schedule address as walk A, Wed, Dec 2. If C was skipped, run the seed again and do walks A to C first.",
+   "steps": [
+    {
+     "d": "Open the 12:00 p.m. U11 game (Burlington Bolts vs Halton Storm) and press <b>Enter the score ›</b>. Set <b>Burlington Bolts 5</b>, <b>Halton Storm 2</b> and press <b>Save score</b>.",
+     "s": "It saves straight away with no question: nothing after it has been played. The door now reads <b>Edit the score ›</b>."
+    },
+    {
+     "d": "Close the window. Open the 1:45 p.m. U11 game (Milton Thunder vs Oakville Hawks) and score it <b>Milton Thunder 3</b>, <b>Oakville Hawks 1</b>.",
+     "s": "It saves with no question. Burlington Bolts and Milton Thunder have won the semifinals."
+    },
+    {
+     "d": "Close the window. Open the 4:00 p.m. U11 game, the Final, and score it <b>Burlington Bolts 4</b>, <b>Milton Thunder 2</b>.",
+     "s": "The title <b>Burlington Bolts vs Milton Thunder</b>. It saves with no question, and the Final is played."
+    },
+    {
+     "d": "Close the window. Open the 12:00 p.m. game again and press <b>Edit the score ›</b>. Set <b>Burlington Bolts 2</b> and <b>Halton Storm 5</b>. Do not press anything else yet.",
+     "s": "The two score boxes hold 2 and 5, with <b>Save score</b> and <b>Discard</b>."
+    },
+    {
+     "d": "Press <b>Save score</b>.",
+     "s": "The score boxes are replaced by a question. The lead: “This makes Halton Storm the winner of Semifinal 1. One game after it has already been played.” The Final sits below it as a card with Burlington Bolts <b>4</b> over Milton Thunder <b>2</b>."
+    },
+    {
+     "d": "Read the choices under <b>Who played the Final?</b> Do not tick either.",
+     "s": "Two plain choices. <b>Burlington Bolts</b>: “Keep it as it was played. Only Semifinal 1 changes.” <b>Halton Storm</b>: “The game was entered under the wrong team. It swaps teams and keeps its score, so Halton Storm won the Final 4–2.” Neither is ticked, and <b>Save score</b> is faded. A <b>Back</b> button sits beside it."
+    },
+    {
+     "d": "Press <b>Back</b>.",
+     "s": "The score boxes return with <b>2</b> and <b>5</b> still typed. Nothing was saved."
+    },
+    {
+     "d": "Press <b>Save score</b> again, tick <b>Burlington Bolts</b>, and press <b>Save score</b>.",
+     "s": "The editor closes. The semifinal now reads Halton Storm <b>5</b>, Burlington Bolts <b>2</b>, with no error."
+    },
+    {
+     "d": "Close the window and open the 4:00 p.m. Final.",
+     "s": "Still <b>Burlington Bolts vs Milton Thunder</b>, 4 to 2. A quiet line on the game: “<b>Played before Semifinal 1 was changed.</b>”"
+    },
+    {
+     "d": "Open <b>Results</b> in the sidebar and find U11’s Final.",
+     "s": "The same quiet line on the Final’s row, and Semifinal 1 shows Halton Storm as the winner. The line is for you, the organizer; the public pages show only what was played."
+    },
+    {
+     "d": "Back on the schedule, open the 12:00 p.m. game, press <b>Edit the score ›</b>, set <b>Burlington Bolts 5</b>, <b>Halton Storm 2</b>, and press <b>Save score</b>.",
+     "s": "It saves with <b>no question</b>: the Final already holds Burlington Bolts. Open the Final: the quiet line is <b>gone</b>."
+    },
+    {
+     "d": "Edit the 12:00 p.m. score again to <b>Burlington Bolts 2</b>, <b>Halton Storm 5</b> and press <b>Save score</b>. Tick <b>Halton Storm</b> and press <b>Save score</b>.",
+     "s": "The question is asked again (the Final still holds Burlington Bolts). After your answer the window closes with no error."
+    },
+    {
+     "d": "Open the 4:00 p.m. Final.",
+     "s": "<b>Halton Storm vs Milton Thunder</b>, still 4 to 2: the teams swapped and the score stayed. <b>No</b> quiet line. Results shows Halton Storm as the Final’s winner."
+    },
+    {
+     "d": "Open the 12:00 p.m. game and fix its margin: <b>Burlington Bolts 1</b>, <b>Halton Storm 6</b>, <b>Save score</b>.",
+     "s": "It saves with <b>no question</b>: the winner did not change. The Final is untouched."
+    }
+   ]
   }
  ];
   var CALLS = [];
   var NOTIN = [
+  "A1: Finalize on a pending score, Forfeit and the phone scorekeeper never ask who played; they leave played games as played. Re-scoring from the editor is how you move them.",
+  "A1: a person who cannot change a final result is not asked; their save leaves played games as played. Not walked here (no such sign-in is set up).",
+  "A1: the admin bracket’s own quiet line, phone width, and the 3rd Place game (this event has none). The automatic tests hold the 3rd Place and the two-round carry.",
+  "A1: a changed champion sends no push and no email. That is ruled, not a gap.",
   "Followers’ phone alerts, and email: there is no phone or inbox on this computer.",
   "Generating a published division’s round robin again, and a schedule import: both now fill the same way; the automatic tests and the review hold them.",
   "The public site: the bracket door on the Overview now also opens after a forfeited pool game. A unit test holds it.",
