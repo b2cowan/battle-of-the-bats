@@ -48,6 +48,7 @@ const ACTION_LABELS: Record<string, string> = {
   rep_labels_reordered:   'Labels reordered',
   rep_group_scope_changed: 'Member’s levels changed',
   // Team Structure Stage 2a (ruling z): every club-side team change.
+  club_team_added:              'Team added',
   club_team_details_changed:    'Team details changed',
   club_team_archived:           'Team archived',
   club_team_restored:           'Team brought back',

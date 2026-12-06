@@ -15,6 +15,7 @@ import {
   isAgeListChecked, readClubTeamAges, refuseLabel, type TeamAgeRow,
 } from '@/lib/team-age-group-server';
 import { startFirstSeason, firstSeasonName, type FirstSeasonResult } from '@/lib/rep-first-season';
+import { auditClubTeam } from '@/lib/club-team-audit';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
@@ -218,6 +219,9 @@ export const POST = withObservability(async (req: Request) => {
     }
     throw e;
   }
+
+  // Walk §624 call 5 (owner 2026-12-04): adding a team is on the owner's Audit log too (owner and admins only reach here).
+  await auditClubTeam(ctx!, team, 'club_team_added');
 
   if (!firstSeason) return NextResponse.json({ team, seasonStarted: false }, { status: 201 });
 

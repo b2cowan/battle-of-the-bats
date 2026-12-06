@@ -179,6 +179,9 @@ says → `/docs` → one walk.
     `manage_members` as Off wherever a gate opens (`capabilitiesForLimited` in `getAuthContextWithRole` and
     `requireCapability`), not only where a grant is refused; the member PATCH writes in a fail-closed order; the permits
     dates-taken notice no longer names another level's team.
+    **Walk §624 passed 2026-12-04, 30 of 30; calls ruled, all the recommendation:** keep the by-name refusal; "limited" as
+    its own fact **with Stage 3**; consent IP off the Coaches Portal tryout check-in as a TODO chore; reword the Privacy
+    Policy line in the next version (no notice); "Added the team" recorded now (built same day, uncommitted at writing; browser look owed).
   - [ ] **Stage 2b** — email a level (rulings k, af); build prompt [TEAM_STRUCTURE_STAGE2B_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE2B_BUILD_PROMPT.md)
     (written 2026-12-04 at the owner's ask, the go). **Calls 1–3 ruled 2026-12-04, all the recommendation:** (1) a lead needs
     BOTH Run the teams and the Communications switch; (2) a lead reads the sends to their own levels by anyone (date, who,

@@ -231,3 +231,7 @@ Carried here when the project closed (2026-12-01, closed without the browser wal
 - **A silent move shows on the family's status page ("moved from") and in practice-time emails before the family is told.** Matches TC·1; recorded so it is not a surprise.
 - **Reword the family app's no-team line "The club will email you when teams are set."** It can now be untrue (/legal, `CASL_PRIVACY_TEAM_CHANGE_EMAILS.md`). Owner call after the family app walk.
 - **Owed with the project: the Family App walk and the 9c walk still say "Place and email" and "ignore these three emails".** Rewrite when those walks are next opened.
+
+## Team structure (2026-12-03)
+
+- **One tryout for a whole age group** (Team Structure Stage 0, ruling o: backlog, not that project). One U13 Rep tryout that fills both U13 Rep teams (Purple and White), instead of one tryout per team. The level/age group structure does not make it harder. Plan: `docs/projects/active/TEAM_STRUCTURE_PLAN.md`.

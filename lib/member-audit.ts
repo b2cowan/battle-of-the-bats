@@ -90,7 +90,7 @@ export function teamStructureAuditTarget(action: string): string {
  * (never a person), and the payload's `team` is its name at the time, which is the row's "To" (`clubTeamAuditTarget`).
  */
 export const CLUB_TEAM_AUDIT_ACTIONS = [
-  'club_team_details_changed', 'club_team_archived', 'club_team_restored',
+  'club_team_added', 'club_team_details_changed', 'club_team_archived', 'club_team_restored',
   'club_team_season_started', 'club_team_season_changed', 'club_team_season_closed', 'club_team_season_reopened',
   'club_team_coach_invited', 'club_team_coach_removed', 'club_team_invite_resent', 'club_team_invite_withdrawn',
   'club_team_assistant_approved', 'club_team_assistant_declined',
@@ -155,6 +155,7 @@ function clubTeamSentence(action: string, p: Record<string, unknown>): string | 
   const season = asText(p.season);
   const changed = Array.isArray(p.changed) ? p.changed.filter((x): x is string => typeof x === 'string') : [];
   switch (action) {
+    case 'club_team_added': return 'Added the team';
     case 'club_team_details_changed': {
       const from = asText(p.renamedFrom);
       const to = asText(p.team);

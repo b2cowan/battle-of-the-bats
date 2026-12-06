@@ -53,11 +53,12 @@ import { CLUB_PHOTO_WORDS } from '@/lib/club-photo-words';
 import { useSitePhotos } from './ClubBriefProvider';
 
 /** Why a program a limited member never has is off, on its row (`LIMIT_BARRED_PROGRAMS`, lib/member-access.ts). */
+// Its order is the rows' order under Rep teams for a limited member (Stage 2 tab 4).
 const BARRED_ROW: Partial<Record<Capability, string>> = {
   module_accounting: LL.accountingLimitedRow,
+  module_members: LL.membersLimitedRow,
   module_sponsorships: SPONSORSHIPS_WORDS.limitedRow,
   module_families: FAMILIES_LIMITED_ROW,
-  module_members: LL.membersLimitedRow,
 };
 
 /** The tournament fine-grained controls, folded under "Tournaments ›" (specimen 5). */
@@ -212,6 +213,18 @@ export default function ManageMemberDialog({
     [role, draftCaps, org],
   );
   const draftOpens = (cap: Capability) => draftAccess.find(a => a.module === cap)?.canOpen ?? false;
+  // Team Structure Stage 2 tab 4: for a member limited to some levels, the programs they can never have sit together
+  // straight after Rep teams (BARRED_ROW's order), next to the choice that closes them. Everyone else keeps program order.
+  const accessRows: ProgramAccess[] = (() => {
+    if (!draftLimited) return draftAccess;
+    const isBarred = (a: ProgramAccess) => programBarredFor(a.module, role, true);
+    const order = Object.keys(BARRED_ROW);
+    const rank = (a: ProgramAccess) => (order.indexOf(a.module) + order.length + 1) % (order.length + 1);
+    const barred = draftAccess.filter(isBarred).sort((x, y) => rank(x) - rank(y));
+    const rest = draftAccess.filter(a => !isBarred(a));
+    const at = rest.findIndex(a => a.module === 'module_rep_teams');
+    return at < 0 ? draftAccess : [...rest.slice(0, at + 1), ...barred, ...rest.slice(at + 1)];
+  })();
   const capsChanged = !isVolunteer && canChangeAccess && !sameCaps(member.capabilities, draftCaps);
   const jobChanged = canChangeJob && job !== null && job !== volunteerJobOf(member.capabilities);
   // The access this save writes — the owner's program table, or a volunteer's job; undefined when neither moved.
@@ -556,11 +569,11 @@ export default function ManageMemberDialog({
                 <thead>
                   <tr>
                     <th scope="col">Program</th>
-                    <th scope="col">For {who}</th>
+                    <th scope="col" className={styles.valueCell}>For {who}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {draftAccess.map(a => {
+                  {accessRows.map(a => {
                     // ⚖ The programs never given to a member limited to some teams (`LIMIT_BARRED_PROGRAMS`): Families (Ask 12),
                     // Sponsorships (Board Ready Stage 6), Accounting and Members (Team Structure Stage 2a, ruling aa). The server
                     // refuses each; the row says why, where it is, and offers no "On".
@@ -635,11 +648,11 @@ export default function ManageMemberDialog({
                           <div className={`${styles.foldList} ${styles.levelFold}`}>
                             {/* Team Structure Stage 2a (tab 4): which levels, then Run the teams or Look only. */}
                             <div role="radiogroup" aria-label={`Levels for ${who}`} className={styles.choiceList}>
-                              <label className={styles.checkRow}>
+                              <label className={styles.choiceRow}>
                                 <input type="radio" name="level-scope" checked={!onlySome} onChange={() => setOnlySome(false)} />
                                 <span>{LL.everyLevel}</span>
                               </label>
-                              <label className={styles.checkRow}>
+                              <label className={styles.choiceRow}>
                                 <input type="radio" name="level-scope" checked={onlySome} onChange={() => setOnlySome(true)} />
                                 <span>{LL.onlyTheseLevels}</span>
                               </label>
@@ -653,24 +666,28 @@ export default function ManageMemberDialog({
                                       checked={groupIds.includes(g.id)}
                                       onChange={() => setGroupIds(prev => (prev.includes(g.id) ? prev.filter(id => id !== g.id) : [...prev, g.id]))}
                                     />
-                                    <span>{g.name}</span>
-                                    {g.teamCount !== undefined && <span className={`${ck.hint} ${styles.levelCount}`}>{LL.levelTeams(g.teamCount)}</span>}
+                                    <span>
+                                      {g.name}
+                                      {g.teamCount !== undefined && <span className={styles.levelCount}> {LL.levelTeams(g.teamCount)}</span>}
+                                    </span>
                                   </label>
                                 ))}
                                 {pickALevel && <p className={ck.hint}>{LL.pickALevel}</p>}
                               </div>
                             )}
                             {onlySome && (
-                              <div role="radiogroup" aria-label={LL.inLevelsCan(first, tickedNames)} className={styles.choiceList}>
-                                <span className={styles.choiceHead}>{LL.inLevelsCan(first, tickedNames)}</span>
-                                <label className={styles.choiceRow}>
-                                  <input type="radio" name="level-run" checked={runs} onChange={() => setRuns(true)} />
-                                  <span><b>{LL.runTeams}</b><span className={ck.hint}>{LL.runTeamsLine}</span></span>
-                                </label>
-                                <label className={styles.choiceRow}>
-                                  <input type="radio" name="level-run" checked={!runs} onChange={() => setRuns(false)} />
-                                  <span><b>{LL.lookOnly}</b><span className={ck.hint}>{LL.lookOnlyLine(tickedNames)}</span></span>
-                                </label>
+                              <div className={styles.choiceGroup}>
+                                <span className={styles.choiceHead} aria-hidden>{LL.inLevelsCan(first, tickedNames)}</span>
+                                <div role="radiogroup" aria-label={LL.inLevelsCan(first, tickedNames)} className={styles.choiceList}>
+                                  <label className={styles.choiceRow}>
+                                    <input type="radio" name="level-run" checked={runs} onChange={() => setRuns(true)} />
+                                    <span><b>{LL.runTeams}</b><span className={ck.hint}>{LL.runTeamsLine}</span></span>
+                                  </label>
+                                  <label className={styles.choiceRow}>
+                                    <input type="radio" name="level-run" checked={!runs} onChange={() => setRuns(false)} />
+                                    <span><b>{LL.lookOnly}</b><span className={ck.hint}>{LL.lookOnlyLine(tickedNames)}</span></span>
+                                  </label>
+                                </div>
                               </div>
                             )}
                             {turnsOff.length > 0 && (
@@ -909,7 +926,7 @@ function AccessRow({
           {changed && <span className={styles.changedLine}>Changed for {who}</span>}
           {note && <span className={`${ck.hint} ${styles.rowNote}`}>{note}</span>}
         </td>
-        <td>
+        <td className={styles.valueCell}>
           {editable ? (
             <OnOffSelect className={`${ck.select} ${styles.accessSelect}`} on={on} onChange={onChange} label={`${access.label} for ${who}`} />
           ) : (

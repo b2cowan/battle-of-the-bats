@@ -44,6 +44,8 @@
 .accessTable td { padding: 0.5rem 0.5rem; }
 .accessTable th:first-child,
 .accessTable td:first-child { padding-left: 0; }
+/* The answer column hugs the right edge, so a plain "On"/"Off" ends where the dropdowns do (Stage 2 tab 4). */
+.accessTable .valueCell { text-align: right; padding-right: 0; }
 .accessSelect { height: 34px; min-height: 34px; padding: 0.3rem 0.45rem; width: auto; min-width: 5.5rem; }
 /* A row that differs from the role says so under its name (owner, 2026-10-19): the few marked, never the many. */
 .changedLine { display: block; font-size: var(--type-support); font-weight: 600; color: var(--home-olive); line-height: 1.35; }
@@ -91,11 +93,22 @@
 /* Team Structure Stage 2a (tab 4): the Rep teams fold — which levels, then Run the teams or Look only. It holds two choices
    and a list, so it is not capped like a tick list. */
 .levelFold { max-height: none; gap: 0.6rem; }
-.levelTicks { display: flex; flex-direction: column; gap: 0.15rem; padding-left: 1.5rem; }
-.levelCount { margin-left: auto; }
-.choiceList { display: flex; flex-direction: column; gap: 0.25rem; }
+/* The ticks sit level with the choices above them, each level's team count right after its name (tab 4). */
+.levelTicks { display: flex; flex-direction: column; gap: 0.15rem; }
+.levelCount { color: var(--text-tertiary); }
+/* Each choice is a boxed list, a hairline between its rows (tab 4's radio list); a choice's heading sits above its box. */
+.choiceGroup { display: flex; flex-direction: column; gap: 0.4rem; }
+.choiceList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--home-line-strong);
+  border-radius: var(--radius-md, 8px);
+  background: var(--card-bg);
+  overflow: hidden;
+}
 .choiceHead { font-size: var(--type-support); font-weight: 650; color: var(--text-primary); }
-.choiceRow { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--type-support); color: var(--text-primary); cursor: pointer; }
+.choiceRow { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--home-line); font-size: var(--type-support); color: var(--text-primary); cursor: pointer; }
+.choiceRow:last-child { border-bottom: 0; }
 .choiceRow input { margin-top: 0.2rem; }
 .choiceRow > span { display: flex; flex-direction: column; gap: 0.1rem; }
 .rowNote { display: block; font-weight: 400; }

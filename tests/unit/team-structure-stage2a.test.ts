@@ -223,6 +223,7 @@ describe('every club-side team change is audited (ruling z)', () => {
   it('the sentences say what changed', () => {
     assert.equal(auditChangeSentence('club_team_details_changed', { team: 'B', renamedFrom: 'A', changed: ['name', 'label'] }), 'Renamed the team A → B; changed its label');
     assert.equal(auditChangeSentence('club_team_details_changed', { team: 'A', changed: ['level', 'colour'] }), 'Changed the team’s level and colour');
+    assert.equal(auditChangeSentence('club_team_added', { team: 'U13 Select Purple' }), 'Added the team');
     assert.equal(auditChangeSentence('club_team_season_started', { season: '2027 Season' }), 'Started the 2027 Season');
     assert.equal(auditChangeSentence('club_team_tryout_changed', { status: 'accepted' }), 'Tryout sign-up accepted onto the roster');
     assert.equal(auditChangeSentence('club_team_coach_invited', { coachRole: 'head_coach' }), 'Invited a head coach');
@@ -232,6 +233,7 @@ describe('every club-side team change is audited (ruling z)', () => {
   });
   it('each change route writes its row', () => {
     const want: [string, string[]][] = [
+      ['app/api/admin/rep-teams/teams/route.ts', ['club_team_added']],
       ['app/api/admin/rep-teams/teams/[teamId]/route.ts', ['club_team_details_changed', 'club_team_archived', 'club_team_restored']],
       ['app/api/admin/rep-teams/teams/[teamId]/seasons/route.ts', ['club_team_season_started', 'club_team_season_closed', 'club_team_season_reopened']],
       ['app/api/admin/rep-teams/teams/[teamId]/program-years/route.ts', ['club_team_season_started']],
