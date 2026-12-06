@@ -6,6 +6,10 @@ Everything below was moved out of TODO.md verbatim on 2026-10-26. Add new comple
 
 (Newest additions go here.)
 
+- [x] **Revenue readiness** — closed by the owner 2026-12-03 with R1 (the three decisions and the progress-record rewrite) and R2 (the cross-province subscription proof) not started; both predecessors (GST/HST, Stripe from our admin) were already closed 2026-11-22; the leftovers stand as a Chore in TODO.md · plan [REVENUE_ACCOUNTING_READINESS_PLAN.md](../active/REVENUE_ACCOUNTING_READINESS_PLAN.md) (stays in active/ for its standing items)
+
+- [x] **Club schedules: part of a permit, teams at the same time, coach trades** — closed by the owner 2026-12-03 after the Stage 6 close walk §616 passed 38/38 (committed `2020333ff`); Stages 1 to 5 on production since 2026-12-01 (job 298), the Stage 6 close goes out with the next promote; closed WITHOUT the long Coach trades list browser look (owner call, no seed script) · plan [SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md](SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md)
+
 - [x] **Upgrade Next.js to a patched version** — closed by the owner 2026-12-02: Next 16.4.6 live on production (job 299, `08f3642f5`, tag release/2026-12-02), released alone with four owner waivers; 5 critical and 22 high advisories closed, nothing accepted · plan [NEXTJS_UPGRADE_PLAN.md](docs/projects/archive/NEXTJS_UPGRADE_PLAN.md)
 
 - [x] **House league** — closed by the owner 2026-12-01: the last piece, team-change emails after publishing (moves save at once and email nobody; one banner, one email per family; Don't email recorded), is built, reviewed and on production (database change applied 2026-11-15; committed cdc1eea19); closed WITHOUT the browser walk (owner call). Open calls moved to the ideas backlog · plan [HOUSE_LEAGUE_STAGE9_PLAN.md](../active/HOUSE_LEAGUE_STAGE9_PLAN.md), team-change plan [HOUSE_LEAGUE_TEAM_CHANGE_EMAILS_PLAN.md](HOUSE_LEAGUE_TEAM_CHANGE_EMAILS_PLAN.md)

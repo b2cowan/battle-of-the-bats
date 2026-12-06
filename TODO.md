@@ -15,13 +15,14 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **Families pay online** — status on the board · plan [CLUB_TIER_STAGE12_PAYMENTS_PLAN.md](docs/projects/active/CLUB_TIER_STAGE12_PAYMENTS_PLAN.md) · [STRIPE_OWNED_PRICING_PLAN.md](docs/projects/active/STRIPE_OWNED_PRICING_PLAN.md)
 - [ ] **Club release** — status on the board · plan [CLUB_TIER_PRODUCTION_READINESS_PLAN.md](docs/projects/active/CLUB_TIER_PRODUCTION_READINESS_PLAN.md)
 - [ ] **Board Ready** — status on the board · plan [BOARD_READY_PLAN.md](docs/projects/active/BOARD_READY_PLAN.md)
+- [ ] **Our fee record (the tax inside every online-payment fee)** — built on dev 2026-12-05, committed 682bdcfb1 (mig 604 dev); its board line is still to be added · plan [OUR_FEE_RECORD_PLAN.md](docs/projects/active/OUR_FEE_RECORD_PLAN.md)
 - [ ] **Release safety** — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
+- [ ] **Release checks on GitHub** (Release safety's Stage 2) — status on the board · plan [RELEASE_PROCESS_HARDENING_PLAN.md](docs/projects/active/RELEASE_PROCESS_HARDENING_PLAN.md)
 - [ ] **Shrink the deployed build** — status on the board · plan [DEPLOY_SIZE_PLAN.md](docs/projects/active/DEPLOY_SIZE_PLAN.md)
 - [ ] **Morning stack health check** — status on the board · plan [STACK_HEALTH_CHECK_PLAN.md](docs/projects/active/STACK_HEALTH_CHECK_PLAN.md)
 - [ ] **One board (this page)** — status on the board · plan [ONE_BOARD_PLAN.md](docs/projects/active/ONE_BOARD_PLAN.md)
 - [ ] **Product roadmap (the version shown to the board)** — status on the board · record [PRODUCT_ROADMAP.md](docs/agents/strategy/PRODUCT_ROADMAP.md)
 - [ ] **Business email addresses** — status on the board · plan [BUSINESS_EMAIL_ADDRESSES_PLAN.md](docs/projects/active/BUSINESS_EMAIL_ADDRESSES_PLAN.md)
-- [ ] **Revenue readiness** — status on the board · plan [REVENUE_ACCOUNTING_READINESS_PLAN.md](docs/projects/active/REVENUE_ACCOUNTING_READINESS_PLAN.md)
 - [ ] **Platform support console** — status on the board · plan [PLATFORM_ADMIN_SUPPORT_CONSOLE_PLAN.md](docs/projects/active/PLATFORM_ADMIN_SUPPORT_CONSOLE_PLAN.md)
 - [ ] **Tournament follow-up fixes** — status on the board · plan [TOURNAMENT_FOLLOW_UPS_PLAN.md](docs/projects/active/TOURNAMENT_FOLLOW_UPS_PLAN.md)
 - [ ] **Owner bookkeeping** — status on the board · plan [BOOKKEEPING_OWNER_EXPERIENCE_PLAN.md](docs/projects/active/BOOKKEEPING_OWNER_EXPERIENCE_PLAN.md)
@@ -38,10 +39,13 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **Every tournament game on a real venue** — status on the board · plan [TOURNAMENT_REAL_VENUES_ONLY_PLAN.md](docs/projects/active/TOURNAMENT_REAL_VENUES_ONLY_PLAN.md)
 - [ ] **Club Website Enhancements** — status on the board · plan [CLUB_WEBSITE_ENHANCEMENTS_PLAN.md](docs/projects/active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md)
 - [ ] **Team structure (levels, age groups, who runs each)** — status on the board · plan [TEAM_STRUCTURE_PLAN.md](docs/projects/active/TEAM_STRUCTURE_PLAN.md)
-- [ ] **Club schedules: part of a permit, teams at the same time, coach trades** — status on the board · plan [SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md](docs/projects/active/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md)
 - [ ] **Scheduling, end to end: building a house league schedule** — status on the board · plan [SCHEDULING_END_TO_END_PLAN.md](docs/projects/active/SCHEDULING_END_TO_END_PLAN.md)
 
 ## Chores
+
+- [ ] **Consent IP off the Coaches Portal tryout check-in** — the club's tryout list no longer shows it; take it off the head coach's check-in too (`/legal` F2, walk §624 call 3, owner 2026-12-04) · plan [TEAM_STRUCTURE_PLAN.md](docs/projects/active/TEAM_STRUCTURE_PLAN.md)
+
+- [ ] **Revenue readiness leftovers (project closed 2026-12-03)** — the owner's three decisions (CAD payout and bank, who owns the monthly books and filing deadlines, operating budget and fee margin), the cross-province subscription proof with a referral walk-through, and rewriting the out-of-date progress record; the first monthly close follows the first sales · plan [REVENUE_ACCOUNTING_READINESS_PLAN.md](docs/projects/active/REVENUE_ACCOUNTING_READINESS_PLAN.md)
 
 - [ ] **Layout check counts a closed menu's rows** — the sweep reports the rows of a closed season switcher as "off screen" and keys each by the season's name, so every new season makes new findings to accept (20 accepted at the 2026-12-01 release, the same false alarm as 2026-11-27). Teach the check to skip a closed menu, then drop those entries; a change to a release gate, its own commit (owner 2026-12-01).
 
