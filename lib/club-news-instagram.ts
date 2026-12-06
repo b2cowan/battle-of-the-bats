@@ -17,7 +17,7 @@ import { NEWS_INSTAGRAM_VERSION, NEWS_OWN_POST_VERSION } from './club-news-words
  * renames them to its own promote day, and THIS CONSTANT MOVES IN THE SAME COMMIT (the guard test fails while it names a date
  * that is not a registered version of all three). null = not frozen: no button anywhere, dev included (a test proves it).
  */
-export const INSTAGRAM_POLICY_VERSION: string | null = '2026-12-05';
+export const INSTAGRAM_POLICY_VERSION: string | null = '2026-12-06';
 
 type Env = Record<string, string | undefined>;
 

@@ -46,7 +46,7 @@ export const CATEGORY_LABELS: Record<ReleaseCategory, string> = {
  */
 export const RELEASE_ENTRIES: ReleaseEntry[] = [
   {
-    date: '2026-12-05',
+    date: '2026-12-06',
     title: "News on your club site, club events and photos, sponsor reports, and team levels and age groups",
     highlights: [
       {
