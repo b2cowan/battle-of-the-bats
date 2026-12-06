@@ -2,18 +2,18 @@
 
 **Generated:** 2026-12-05 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 400 divergence(s)** across dev/prod.
+**⚠️ 502 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 12 | 0 | — |
-| Columns | 185 | 0 | 1 |
-| Indexes | 54 | 1 | 2 |
-| Constraints | 59 | 0 | — |
-| RLS / CHECK | 76 | 0 | 0 (RLS state) |
+| Tables | 14 | 0 | — |
+| Columns | 246 | 0 | 1 |
+| Indexes | 64 | 1 | 2 |
+| Constraints | 61 | 0 | — |
+| RLS / CHECK | 103 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (12)
+### Only in DEV (14)
 - `club_event_credit_notes`
 - `club_event_moves`
 - `club_event_receipts`
@@ -24,6 +24,8 @@
 - `news_instagram_staff_requests`
 - `news_posts`
 - `news_settings`
+- `online_payment_fee_credit_records`
+- `online_payment_fee_records`
 - `rep_age_groups`
 - `rep_team_labels`
 
@@ -31,7 +33,7 @@
 _none_
 
 ## Columns
-### Only in DEV (185)
+### Only in DEV (246)
 - `club_event_credit_notes.amount_cents`
 - `club_event_credit_notes.cancelled_at`
 - `club_event_credit_notes.created_at`
@@ -151,6 +153,7 @@ _none_
 - `club_sponsor_deal_places.position`
 - `club_sponsor_deal_places.target_id`
 - `club_sponsor_deal_places.target_name`
+- `club_sponsor_deals.invoice_places`
 - `club_sponsorship_packages.places`
 - `news_instagram_staff_requests.id`
 - `news_instagram_staff_requests.instagram_code`
@@ -201,6 +204,66 @@ _none_
 - `news_settings.updated_by`
 - `news_settings.wins_auto_on`
 - `news_settings.wins_auto_on_at`
+- `online_payment_fee_credit_records.created_at`
+- `online_payment_fee_credit_records.credited_at`
+- `online_payment_fee_credit_records.credited_day`
+- `online_payment_fee_credit_records.fee_cents`
+- `online_payment_fee_credit_records.fee_record_id`
+- `online_payment_fee_credit_records.id`
+- `online_payment_fee_credit_records.kind`
+- `online_payment_fee_credit_records.livemode`
+- `online_payment_fee_credit_records.net_cents`
+- `online_payment_fee_credit_records.online_payment_id`
+- `online_payment_fee_credit_records.org_id`
+- `online_payment_fee_credit_records.rate_bps`
+- `online_payment_fee_credit_records.recipient_name`
+- `online_payment_fee_credit_records.reference`
+- `online_payment_fee_credit_records.source_refund_id`
+- `online_payment_fee_credit_records.stripe_charge_id`
+- `online_payment_fee_credit_records.stripe_fee_refund_id`
+- `online_payment_fee_credit_records.stripe_payment_intent_id`
+- `online_payment_fee_credit_records.stripe_refund_id`
+- `online_payment_fee_credit_records.tax_cents`
+- `online_payment_fee_credit_records.tax_kind`
+- `online_payment_fee_credit_records.told_at`
+- `online_payment_fee_records.card_country`
+- `online_payment_fee_records.charge_day`
+- `online_payment_fee_records.country`
+- `online_payment_fee_records.created_at`
+- `online_payment_fee_records.currency`
+- `online_payment_fee_records.debit_started_at`
+- `online_payment_fee_records.evidence_confirmed_at`
+- `online_payment_fee_records.evidence_review`
+- `online_payment_fee_records.fee_cents`
+- `online_payment_fee_records.how_recorded`
+- `online_payment_fee_records.id`
+- `online_payment_fee_records.livemode`
+- `online_payment_fee_records.needs_review`
+- `online_payment_fee_records.net_cents`
+- `online_payment_fee_records.online_payment_id`
+- `online_payment_fee_records.org_id`
+- `online_payment_fee_records.org_name`
+- `online_payment_fee_records.paid_at`
+- `online_payment_fee_records.payout_country`
+- `online_payment_fee_records.postal_code`
+- `online_payment_fee_records.rate_bps`
+- `online_payment_fee_records.region_code`
+- `online_payment_fee_records.resolved_at`
+- `online_payment_fee_records.resolved_country`
+- `online_payment_fee_records.resolved_net_cents`
+- `online_payment_fee_records.resolved_note`
+- `online_payment_fee_records.resolved_rate_bps`
+- `online_payment_fee_records.resolved_region`
+- `online_payment_fee_records.resolved_tax_cents`
+- `online_payment_fee_records.resolved_tax_kind`
+- `online_payment_fee_records.review_reason`
+- `online_payment_fee_records.source`
+- `online_payment_fee_records.stripe_account_id`
+- `online_payment_fee_records.stripe_charge_id`
+- `online_payment_fee_records.stripe_payment_intent_id`
+- `online_payment_fee_records.tax_cents`
+- `online_payment_fee_records.tax_kind`
+- `online_payment_fee_records.tax_position`
 - `organization_members.runs_rep_groups`
 - `organizations.age_groups_checked_at`
 - `photo_placements.position`
@@ -225,7 +288,7 @@ _none_
 - `club_event_refunds.online_payment_id` — dev: `uuid|uuid|YES|` | prod: `uuid|uuid|NO|`
 
 ## Indexes
-### Only in DEV (54)
+### Only in DEV (64)
 - `club_event_credit_notes_live_uniq`
 - `club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes_org_idx`
@@ -273,6 +336,16 @@ _none_
 - `news_posts_taken_down_by_idx`
 - `news_settings_pkey`
 - `news_settings_updated_by_idx`
+- `online_payment_fee_credit_records_fee_idx`
+- `online_payment_fee_credit_records_org_id_idx`
+- `online_payment_fee_credit_records_period_idx`
+- `online_payment_fee_credit_records_pkey`
+- `online_payment_fee_credit_records_refund_uniq`
+- `online_payment_fee_records_org_idx`
+- `online_payment_fee_records_payment_uniq`
+- `online_payment_fee_records_period_idx`
+- `online_payment_fee_records_pkey`
+- `online_payment_fee_records_review_idx`
 - `photo_placements_one_per_post`
 - `photo_placements_post_idx`
 - `rep_age_groups_no_overlap`
@@ -293,7 +366,7 @@ _none_
   - prod: `CREATE INDEX notifications_user_needs_attention_idx ON public.notifications USING btree (user_id, event_type) WHERE ((cleared_at IS NULL) AND (event_type = ANY (ARRAY['assistant_coach_approval_requested'::text, 'card_dispute_lost'::text, 'card_disputed'::text, 'card_refund_failed'::text, 'card_refund_still_enrolled'::text, 'card_refund_unmatched'::text, 'card_refund_whose'::text, 'club_hand_back_asked'::text, 'club_hand_back_unasked'::text, 'club_payment_handed_off'::text, 'club_schedule_review'::text, 'club_schedule_trade_offered'::text, 'club_schedule_trade_owed'::text, 'debit_returned'::text, 'debit_reversed'::text, 'house_league_withdraw_request'::text, 'online_payment_not_recorded'::text, 'online_payment_over'::text, 'payment_failed'::text, 'payments_ending'::text, 'payments_terms_changed'::text, 'payouts_need_attention'::text, 'sponsor_refund_to_finish'::text, 'sponsor_refund_twice'::text, 'team_coach_payment_reminder'::text, 'team_money_sent'::text, 'team_move_requested'::text, 'team_no_show'::text, 'team_request_filed'::text, 'team_request_holding_payout'::text])))`
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (59)
+### Only in DEV (61)
 - `club_event_credit_notes.club_event_credit_notes_org_id_fkey`
 - `club_event_credit_notes.club_event_credit_notes_org_id_number_key`
 - `club_event_credit_notes.club_event_credit_notes_payment_id_fkey`
@@ -347,6 +420,8 @@ _none_
 - `news_settings.news_settings_org_id_fkey`
 - `news_settings.news_settings_pkey`
 - `news_settings.news_settings_updated_by_fkey`
+- `online_payment_fee_credit_records.online_payment_fee_credit_records_pkey`
+- `online_payment_fee_records.online_payment_fee_records_pkey`
 - `photo_placements.photo_placements_post_id_fkey`
 - `rep_age_groups.rep_age_groups_org_id_fkey`
 - `rep_age_groups.rep_age_groups_pkey`
@@ -361,7 +436,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (76)
+### CHECK only in DEV (103)
 - `club_event_credit_notes.club_event_credit_notes_amount_cents_check`
 - `club_event_credit_notes.club_event_credit_notes_check`
 - `club_event_credit_notes.club_event_credit_notes_check1`
@@ -403,6 +478,7 @@ _none_
 - `club_sponsor_deal_places.club_sponsor_deal_places_position_check`
 - `club_sponsor_deal_places.club_sponsor_deal_places_target`
 - `club_sponsor_deal_places.club_sponsor_deal_places_target_name_check`
+- `club_sponsor_deals.club_sponsor_deals_invoice_places_shape`
 - `club_sponsorship_packages.club_sponsorship_packages_places_check`
 - `news_instagram_staff_requests.news_instagram_staff_requests_instagram_code_check`
 - `news_instagram_staff_requests.news_instagram_staff_requests_put_back_by_email_check`
@@ -435,6 +511,32 @@ _none_
 - `news_posts.news_posts_taken_down_reason_check`
 - `news_posts.news_posts_words_fit_kind`
 - `news_settings.news_settings_wins_on_has_its_day`
+- `online_payment_fee_credit_records.online_payment_fee_credit_records_fee_cents_check`
+- `online_payment_fee_credit_records.online_payment_fee_credit_records_kind_check`
+- `online_payment_fee_credit_records.online_payment_fee_credit_records_net_cents_check`
+- `online_payment_fee_credit_records.online_payment_fee_credit_records_rate_bps_check`
+- `online_payment_fee_credit_records.online_payment_fee_credit_records_sum`
+- `online_payment_fee_credit_records.online_payment_fee_credit_records_tax_cents_check`
+- `online_payment_fee_credit_records.online_payment_fee_credit_records_tax_kind_check`
+- `online_payment_fee_records.online_payment_fee_records_country_check`
+- `online_payment_fee_records.online_payment_fee_records_fee_cents_check`
+- `online_payment_fee_records.online_payment_fee_records_how_recorded_check`
+- `online_payment_fee_records.online_payment_fee_records_net_cents_check`
+- `online_payment_fee_records.online_payment_fee_records_rate_bps_check`
+- `online_payment_fee_records.online_payment_fee_records_resolved_net_cents_check`
+- `online_payment_fee_records.online_payment_fee_records_resolved_note_check`
+- `online_payment_fee_records.online_payment_fee_records_resolved_rate_bps_check`
+- `online_payment_fee_records.online_payment_fee_records_resolved_shape`
+- `online_payment_fee_records.online_payment_fee_records_resolved_tax_cents_check`
+- `online_payment_fee_records.online_payment_fee_records_resolved_tax_kind_check`
+- `online_payment_fee_records.online_payment_fee_records_review_reason_check`
+- `online_payment_fee_records.online_payment_fee_records_review_shape`
+- `online_payment_fee_records.online_payment_fee_records_review_taxless`
+- `online_payment_fee_records.online_payment_fee_records_source_check`
+- `online_payment_fee_records.online_payment_fee_records_sum`
+- `online_payment_fee_records.online_payment_fee_records_tax_cents_check`
+- `online_payment_fee_records.online_payment_fee_records_tax_kind_check`
+- `online_payment_fee_records.online_payment_fee_records_tax_position_check`
 - `rep_age_groups.rep_age_groups_ages_check`
 - `rep_age_groups.rep_age_groups_name_check`
 - `rep_team_labels.rep_team_labels_name_check`

@@ -46,7 +46,7 @@ copy (dev 2026-11-25: 0 of 456 slot-made rows sit off their slot's field). Repla
 `section_range(mask)` and the time range (dev: 0 overlapping pairs in 1,516 slots; prod: no slots). Triggers keep the
 legal-for-`sections` check, the permit-block refusal and the split lock. Map SQLSTATE 23P01 in the schedule save's
 refusal mapping, check the save paths' insert/delete order (deferrable if needed), and add `ends_at > starts_at` first.
-Full text: `docs/projects/active/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md` §5.
+Full text: `docs/projects/archive/SCHEDULE_FIELDS_SAME_TIME_TRADES_PLAN.md` §5.
 **Status:** Open (proposed; the migration session reviews it again with the migration)
 
 ### [2026-11-25] — Finding #56: A gained shared slot's hours are recorded at the full slot

@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-04 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-05 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-04
+# DB Schema Reference — 2026-12-05
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -1031,7 +1031,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, deal_id (uuid) → club_
 - Indexes: club_sponsor_deal_refunds_credit_uniq, club_sponsor_deal_refunds_deal_idx, club_sponsor_deal_refunds_payment_idx, club_sponsor_deal_refunds_stripe_uniq, club_sponsor_deal_refunds_unfinished_idx
 
 ### club_sponsor_deals
-id (uuid), org_id (uuid) → organizations.id NOT NULL, sponsor_id (uuid) → club_sponsors.id NOT NULL, package_id (uuid) → club_sponsorship_packages.id NOT NULL, package_name NOT NULL, package_items (jsonb), logo_on_site (boolean) NOT NULL, place_kind NOT NULL, target_id (uuid), target_name, ends_on, amount (numeric) NOT NULL, charge_tax (boolean), state, link_version (integer), offered_on NOT NULL, offered_at, offered_by (uuid), offered_by_name NOT NULL, offered_to, emailed_at, opened_at, form_at, business_name, contact_name, contact_email, phone, website, invoice_street, invoice_city, invoice_province, invoice_postal, logo_path, logo_sent_at, pay_method, invoice_year (integer), invoice_seq (integer), invoiced_at, invoiced_on, due_on, tax_kind, tax_rate (numeric), tax_amount (numeric), total (numeric), withdrawn_at, withdrawn_by (uuid), withdrawn_by_name, withdrawn_reason, created_at, updated_at, link_unsent_at, revised_on, invoice_emailed_at, receipt_emailed_at, paid_on, original_amount (numeric), original_charge_tax (boolean), original_tax_kind, original_tax_rate (numeric), original_tax_amount (numeric), original_total (numeric), card_fee (numeric), card_fee_tax (numeric)
+id (uuid), org_id (uuid) → organizations.id NOT NULL, sponsor_id (uuid) → club_sponsors.id NOT NULL, package_id (uuid) → club_sponsorship_packages.id NOT NULL, package_name NOT NULL, package_items (jsonb), logo_on_site (boolean) NOT NULL, place_kind NOT NULL, target_id (uuid), target_name, ends_on, amount (numeric) NOT NULL, charge_tax (boolean), state, link_version (integer), offered_on NOT NULL, offered_at, offered_by (uuid), offered_by_name NOT NULL, offered_to, emailed_at, opened_at, form_at, business_name, contact_name, contact_email, phone, website, invoice_street, invoice_city, invoice_province, invoice_postal, logo_path, logo_sent_at, pay_method, invoice_year (integer), invoice_seq (integer), invoiced_at, invoiced_on, due_on, tax_kind, tax_rate (numeric), tax_amount (numeric), total (numeric), withdrawn_at, withdrawn_by (uuid), withdrawn_by_name, withdrawn_reason, created_at, updated_at, link_unsent_at, revised_on, invoice_emailed_at, receipt_emailed_at, paid_on, original_amount (numeric), original_charge_tax (boolean), original_tax_kind, original_tax_rate (numeric), original_tax_amount (numeric), original_total (numeric), card_fee (numeric), card_fee_tax (numeric), invoice_places (jsonb)
 - Indexes: club_sponsor_deals_invoice_uniq, club_sponsor_deals_org_idx, club_sponsor_deals_package_idx, club_sponsor_deals_sponsor_idx, club_sponsor_deals_target_idx
 
 ### club_sponsor_invoice_counters
@@ -1184,6 +1184,14 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, online_payment_id (uuid)
 ### online_payment_disputes
 id (uuid), org_id (uuid) → organizations.id NOT NULL, online_payment_id (uuid) → online_payments.id NOT NULL, stripe_dispute_id NOT NULL, status NOT NULL, reason, amount (numeric) NOT NULL, held (numeric), due_by, answered (boolean), answered_at, stripe_fee (numeric), fee_paid_from, livemode (boolean), opened_at NOT NULL, closed_at, read_at, lost_booked_at, taken_back (jsonb), won_back_at, won_back (jsonb), opened_emailed_at, reminder_emailed_at, created_at, updated_at
 - Indexes: online_payment_disputes_open_idx, online_payment_disputes_org_idx, online_payment_disputes_payment_idx, online_payment_disputes_stripe_key
+
+### online_payment_fee_credit_records
+id (uuid), created_at, fee_record_id (uuid) NOT NULL, online_payment_id (uuid) NOT NULL, org_id (uuid) NOT NULL, livemode (boolean) NOT NULL, kind NOT NULL, source_refund_id (uuid) NOT NULL, credited_at NOT NULL, credited_day NOT NULL, fee_cents (integer) NOT NULL, tax_cents (integer) NOT NULL, net_cents (integer) NOT NULL, rate_bps (integer) NOT NULL, tax_kind NOT NULL, recipient_name, reference, stripe_refund_id, stripe_fee_refund_id, stripe_charge_id, stripe_payment_intent_id, told_at
+- Indexes: online_payment_fee_credit_records_fee_idx, online_payment_fee_credit_records_org_id_idx, online_payment_fee_credit_records_period_idx, online_payment_fee_credit_records_refund_uniq
+
+### online_payment_fee_records
+id (uuid), created_at, online_payment_id (uuid) NOT NULL, org_id (uuid) NOT NULL, source NOT NULL, livemode (boolean) NOT NULL, paid_at NOT NULL, charge_day NOT NULL, debit_started_at, currency NOT NULL, fee_cents (integer) NOT NULL, country, region_code, postal_code, evidence_confirmed_at, evidence_review, payout_country, card_country, tax_position NOT NULL, tax_kind NOT NULL, rate_bps (integer) NOT NULL, tax_cents (integer) NOT NULL, net_cents (integer) NOT NULL, needs_review (boolean) NOT NULL, review_reason, how_recorded, stripe_charge_id, stripe_payment_intent_id, resolved_at, resolved_country, resolved_region, resolved_tax_kind, resolved_rate_bps (integer), resolved_tax_cents (integer), resolved_net_cents (integer), resolved_note, org_name, stripe_account_id
+- Indexes: online_payment_fee_records_org_idx, online_payment_fee_records_payment_uniq, online_payment_fee_records_period_idx, online_payment_fee_records_review_idx
 
 ### online_payment_items
 id (uuid), online_payment_id (uuid) → online_payments.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, registration_id (uuid) → league_registrations.id, description NOT NULL, amount (numeric) NOT NULL, fee_share (numeric), entry_id (uuid) → accounting_entries.id, land_error, created_at, updated_at
@@ -1413,7 +1421,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **350 tables** across 10 modules.
+Total: **352 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1424,4 +1432,4 @@ Total: **350 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 163 tables
+- Other: 165 tables

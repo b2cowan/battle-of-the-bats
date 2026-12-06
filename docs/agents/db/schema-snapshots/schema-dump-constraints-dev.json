@@ -7230,6 +7230,26 @@
     "update_rule": null
   },
   {
+    "table_name": "online_payment_fee_credit_records",
+    "constraint_name": "online_payment_fee_credit_records_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "online_payment_fee_records",
+    "constraint_name": "online_payment_fee_records_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
     "table_name": "online_payment_items",
     "constraint_name": "online_payment_items_entry_fk",
     "constraint_type": "FOREIGN KEY",

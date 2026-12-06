@@ -3500,7 +3500,7 @@ The **franchise / rep-team module**: a club's competitive ("rep"/travel) teams, 
 1. **No season or billing state on this table.** The plan's team limit counts **every non-archived team** (`getNonArchivedRepTeamCount` in `lib/db.ts`, via `billingActiveTeamCount` in `lib/billing-usage.ts`), whatever its seasons (corrected 2026-12-04: this line described the retired `getActiveRepTeamCount`, which counted teams with a `draft`/`active` year and no longer exists). A level or a label never changes what a team counts as (BD 2026-11-19).
 2. **`is_archived` is a soft-hide for the admin list only** — independent of billing and of program-year status. Archiving does **not** complete/archive program years and does **not** trigger a Stripe sync.
 3. **No hard-delete from the UI.** `deleteRepTeam` ([lib/db.ts:3848](../../../lib/db.ts#L3848)) does a hard `DELETE` but is wired to **no HTTP route**; the only user-facing removal is `is_archived=true` via PATCH. Rows otherwise die only by FK CASCADE.
-4. **`slug` is the PUBLIC URL key, addressed internally by UUID `teamId`.** Public team + tryout pages resolve `getRepTeamBySlug` ([lib/db.ts:3785](../../../lib/db.ts#L3785)); the coach portal never uses it. Create slugifies the name with **no min length**, but `bulkRenameTeamSlugs` enforces 3–80 chars, lowercase alphanumeric with internal hyphens (no leading/trailing hyphen) — so existing slugs can violate the bulk-rename rule.
+4. **`slug` is the PUBLIC URL key, addressed internally by UUID `teamId`.** Public team + tryout pages resolve `getRepTeamBySlug` ([lib/db.ts:3785](../../../lib/db.ts#L3785)); the coach portal never uses it. Create slugifies the name with **no min length**. **Nothing in the product changes a team's slug afterwards** (the bulk "Rename team URLs" page and `bulkRenameTeamSlugs` were removed 2026-12-04, owner ruling) — a name change leaves the address as it was.
 5. **No billing sync on create (Club Repackaging, 2026-06-22).** The per-team `$19/team beyond 3` Stripe meter and `syncRepTeamBilling` are **retired** — a Club / Club · Association subscription includes its whole coaching staff up to the plan's team cap. Create now enforces a **capacity cap** instead: it blocks the (cap+1)th non-archived team via `getNonArchivedRepTeamCount` vs the effective `teamLimit` ([app/api/admin/rep-teams/teams/route.ts](../../../app/api/admin/rep-teams/teams/route.ts)). The same cap is enforced on the ownership-transfer adoption path ([lib/team-ownership-transfer.ts](../../../lib/team-ownership-transfer.ts)).
 
 **Fields** (boilerplate `id`, `created_at`, `updated_at` omitted):
@@ -7959,7 +7959,7 @@ is read as stopped after the grace period (gotcha 4).
 **Gotchas (read first):**
 1. **Read only behind the Registrations read** (ruling 6: owner, admin, league_admin, league_registrar and per-member house-league grants); every other seat gets nothing. Health answers never leave in a list column, the filter, the board, an email, push or bell line, or an export but the opt-in.
 2. **One answer per question per subject** (`club_form_answers_subject_uniq`) or per sign-up (`…_submission_uniq`).
-3. **`removed_at`**: the retention clock (ruling 10, Part 3, mig 518 `club_form_retention_sweep`) empties every HEALTH answer and every FILE answer of a season finished 90 days ago (`league_seasons.finished_at`), or whose last day was 120 days ago when it never finished (`public.league_season_last_day`, mig 518: the end date, else a year after the start, else a year after it was made), and stamps it; the file row goes to `removed` and its `file_name` to "removed" (a family's own name can carry health words, /legal Part 3 F1). The record reads "Removed {date}" / "File removed {date}"; the form page "answers removed {date}" / "files removed {date}". Every other answer stays with the registration. Run by the six-hourly sweep route (mig 516's schedule, on the owner's yes); nothing else calls it.
+3. **`removed_at`**: the retention clock (ruling 10, Part 3, mig 518 `club_form_retention_sweep`) empties every HEALTH answer and every FILE answer of a season finished 90 days ago (`league_seasons.finished_at`), or whose last day was 120 days ago when it never finished (`public.league_season_last_day`, mig 518: the end date, else a year after the start, else a year after it was made), and stamps it; the file row goes to `removed` and its `file_name` to "removed" (a family's own name can carry health words, /legal Part 3 F1). The record reads "Removed {date}" / "File removed {date}"; the form page "answers removed {date}" / "files removed {date}". Every other answer stays with the registration. Run by the six-hourly sweep route (mig 516's schedule, on the owner's yes); nothing else calls it. Mig 602 (2026-12-05) re-made the function with `WHERE true` on its one scratch-list DELETE: the API's database login (authenticator) preloads `safeupdate`, which refuses a DELETE or UPDATE with no WHERE (SQLSTATE 21000), and the bare DELETE had failed all 49 production runs since 2026-11-23. A function the app calls over the API may not hold a bare DELETE or UPDATE (`tests/unit/migration-bare-write-guard.test.ts`).
 4. **Written only two ways (Part 2, mig 515):** inside the child's locked placement, `club_form_place_signup` (the sign-up page: the child's answers, and the sign-up's own on the first child placed — a failure rolls the placement back), and `club_form_family_answers` (Your sign-up's Change, until the child's division has its teams made; a cleared answer is deleted). Both re-check that the question is this form's, live, and asked for that kind of subject. A health answer's words are never sent to Your sign-up (it reads "Answered").
 5. **The sign-up's own answers go with its last child**: `club_form_subject_gone` (re-made by mig 515) deletes them, and their files' rows, when the last registration of the sign-up is deleted.
 6. **Every row is a real answer.** A cleared answer is deleted (mig 515). When the question is a HEALTH one, mig 518 records the clear and its date in `club_form_answer_clears` instead, so no reader of this table ever filters a "cleared" row.
@@ -12336,6 +12336,127 @@ The **platform control plane** — the tables behind `/platform-admin/` that Fie
 
 <!-- dict:col:platform_refunds.completed_at -->
 **`completed_at`** (timestamptz, nullable) — when Stripe's answer (or recovery) completed the row.
+
+### `online_payment_fee_records`
+<!-- dict:table:online_payment_fee_records -->
+
+**Purpose (mig 604, Club Stage 12 ruling 12; plan [OUR_FEE_RECORD_PLAN.md](../../projects/active/OUR_FEE_RECORD_PLAN.md); `/accounting` [OUR_FEE_RECORD_PLAN_REVIEW.md](../accounting/OUR_FEE_RECORD_PLAN_REVIEW.md)):** FieldLogicHQ's **own record of every application fee it keeps on an online payment**, with the province or country the club's billing address named, the rate, the GST/HST **inside** the fee (R1: tax inside, never on top) and the fee less that tax. Stripe Tax does not see application fees, so this is the **only source** for GST/HST return lines 101 and 103 for the fee. One row per payment, **written by the database in the same transaction that stamps the payment paid**.
+
+**Gotchas (read first):**
+1. **Written by a trigger, not by the landing code.** `online_payments_fee_record` (AFTER UPDATE OF status, when it becomes `paid`) and `online_payments_fee_record_insert` (a row inserted already paid) call `online_payment_fee_record_write()`, so every landing (`online_payment_land`, `online_payment_league_land`, `club_sponsor_card_land`, `club_event_online_land` including its **late branch**) and `online_payment_land_failed` are covered and a future flow (camp) cannot forget. One record per payment (unique `online_payment_id`, `ON CONFLICT DO NOTHING`): a replay, or a refund undone back to paid, writes no second. No fee (`application_fee_amount` = 0) = no row.
+2. **A payment that never lands never has one (Q1, ruled A).** A bank debit is recorded when it **clears** (`paid_at` = the clearing day; `debit_started_at` keeps `clearing_at` beside it so a December start and a January clearing can be seen). A debit that fails before it clears (`online_payment_returned`) is never paid, gets **no record and no credit**: no fee was ever in net tax. Stripe creates our fee on a pending debit (test mode: about three minutes in) and returns it whole when the debit fails (probe 2026-12-05); the owner's Stripe comparison counts those pairs apart.
+3. **Never blocks a landing (Q3).** The money is already taken. No billing address, Québec, an unknown province, or a non-CAD payment writes the row **`needs_review`** with tax 0 and the reason; a fault in the insert writes a minimal `record_error` row, and if even that fails the landing completes and the safety count `online_payment_fee_records_missing()` lists the gap. After a landing the app confirms the record and emails the owner once per payment (`checkFeeRecordAfterLanding`, live payments only).
+4. **The tax.** `online_payment_fee_tax(fee, rate)` = fee x rate / (100 + rate), half-up, **one rounding per fee**; rate from `online_payment_fee_rate(region, charge_day)`, whose VALUES list is held equal to `lib/gst-hst-rates.ts` by `tests/unit/our-fee-record-guard.test.ts` (QC is left out on purpose). US club = 0, zero-rated. The base is **our application fee only**, never the club's HST on a sponsor-paid card fee (`online_payments.sponsor_fee_tax`) and never Stripe's cost. The return takes the **sum of the recorded tax**, never 13/113 of a monthly total.
+5. **Immutable.** Trigger `online_payment_fee_records_guard`: a live row cannot be deleted (six years); after the insert only the `resolved_*` columns can change, **once**, and only on a `needs_review` row, through `online_payment_fee_record_resolve()` (it never overwrites the first record; the report reads `resolved_*` first). Test-mode rows can be deleted.
+6. **Kept: no foreign key, on purpose.** `online_payment_id` and `org_id` are plain ids; `online_payments` cascades with the club and our six-year record must not. The evidence is a **copy** of `billing_locations` as it stood (province, country, postal code, confirmed day, review reason, payout country, card country) because that row is the CURRENT address and deletes with the club. The street address is deliberately not copied (a club's address can be a volunteer's home; `/legal`).
+7. **Service role reads only.** RLS on, no policies, `anon`/`authenticated` hold nothing; writes only through the definer functions above. Read by `lib/our-fee-record-server.ts` for Platform admin › Online payments › Our fee record and its yearly export.
+
+<!-- dict:col:online_payment_fee_records.id -->
+<!-- dict:col:online_payment_fee_records.created_at -->
+**`id`** (uuid PK) / **`created_at`** (timestamptz, default now).
+
+<!-- dict:col:online_payment_fee_records.online_payment_id -->
+<!-- dict:col:online_payment_fee_records.org_id -->
+<!-- dict:col:online_payment_fee_records.source -->
+<!-- dict:col:online_payment_fee_records.org_name -->
+<!-- dict:col:online_payment_fee_records.stripe_account_id -->
+**`org_name`** (text, nullable) — the club's name when the fee was taken, and **`stripe_account_id`** (text, nullable) — its connected Stripe account: who the fee was charged to, kept so a deleted club leaves a readable record (`/accounting` F4). **`online_payment_id`** (uuid, NOT NULL, UNIQUE, **no FK**) — the payment the fee was taken on. **`org_id`** (uuid, NOT NULL, **no FK**) — the club. **`source`** (text, NOT NULL; `tournament_team` / `league_signup` / `sponsorship` / `event` / `camp`) — copies `online_payments.flow` (the same spellings, so `sponsorship`, not `sponsor`); `camp` is reserved so Stage 7 needs no change.
+
+<!-- dict:col:online_payment_fee_records.livemode -->
+<!-- dict:col:online_payment_fee_records.paid_at -->
+<!-- dict:col:online_payment_fee_records.charge_day -->
+<!-- dict:col:online_payment_fee_records.debit_started_at -->
+**`livemode`** (boolean, NOT NULL) — only live rows ever reach a return. **`paid_at`** (timestamptz, NOT NULL) — when the payment was stamped paid (a card's charge time; a bank debit's clearing time). **`charge_day`** (date, NOT NULL) — the **Toronto** day of `paid_at`: the tax point and the return period. Never `online_payments.paid_on` (the club's book day, clamped and moved by fiscal-year closes). **`debit_started_at`** (timestamptz, nullable) — a bank debit's start, a copy of `clearing_at` (M1).
+
+<!-- dict:col:online_payment_fee_records.currency -->
+<!-- dict:col:online_payment_fee_records.fee_cents -->
+**`currency`** (text, NOT NULL, lower case) — the payment's currency; anything but `cad` is written `needs_review` (`not_cad`). **`fee_cents`** (integer, NOT NULL, > 0) — our application fee, `application_fee_amount` x 100.
+
+<!-- dict:col:online_payment_fee_records.country -->
+<!-- dict:col:online_payment_fee_records.region_code -->
+<!-- dict:col:online_payment_fee_records.postal_code -->
+<!-- dict:col:online_payment_fee_records.evidence_confirmed_at -->
+<!-- dict:col:online_payment_fee_records.evidence_review -->
+<!-- dict:col:online_payment_fee_records.payout_country -->
+<!-- dict:col:online_payment_fee_records.card_country -->
+**The evidence, copied as it stood** (all nullable; NULL when the club had no `billing_locations` row): **`country`** (two letters), **`region_code`**, **`postal_code`**, **`evidence_confirmed_at`** (when the club last confirmed its address), **`evidence_review`** (the stored review reason), **`payout_country`** (`org_payment_accounts.country`), **`card_country`** (the club's card's issuing country).
+
+<!-- dict:col:online_payment_fee_records.tax_position -->
+<!-- dict:col:online_payment_fee_records.tax_kind -->
+<!-- dict:col:online_payment_fee_records.rate_bps -->
+<!-- dict:col:online_payment_fee_records.tax_cents -->
+<!-- dict:col:online_payment_fee_records.net_cents -->
+**`tax_position`** (text, NOT NULL; `taxable_ca` / `zero_rated_us` / `needs_review`). **`tax_kind`** (`GST` / `HST` / `none`). **`rate_bps`** (integer, hundredths of a percent: 1300 = 13%; 0 when none). **`tax_cents`** (the GST/HST inside the fee) and **`net_cents`** (the fee less it; CHECK `net + tax = fee`). A `needs_review` row is always tax 0 / kind `none` / rate 0 (CHECK).
+
+<!-- dict:col:online_payment_fee_records.needs_review -->
+<!-- dict:col:online_payment_fee_records.review_reason -->
+**`needs_review`** (boolean, NOT NULL; equals `tax_position = 'needs_review'`) / **`review_reason`** (`no_billing_location` · `quebec` · `unknown_region` · `not_cad` · `record_error`; set exactly when the row needs review). An unresolved row closes the owner's export for the return (M4).
+
+<!-- dict:col:online_payment_fee_records.how_recorded -->
+**`how_recorded`** (text, NOT NULL, default `at_landing`; `at_landing` / `reconstructed`) — `reconstructed` is reserved for a flagged repair of a payment taken before the record existed ("reconstructed from the address on file on {date}"); nothing writes it today (production had 0 payments when this was built).
+
+<!-- dict:col:online_payment_fee_records.stripe_charge_id -->
+<!-- dict:col:online_payment_fee_records.stripe_payment_intent_id -->
+**`stripe_charge_id`** / **`stripe_payment_intent_id`** (text, nullable) — copies from the payment, the keys the owner's comparison with Stripe's application-fee list matches on (M7).
+
+<!-- dict:col:online_payment_fee_records.resolved_at -->
+<!-- dict:col:online_payment_fee_records.resolved_country -->
+<!-- dict:col:online_payment_fee_records.resolved_region -->
+<!-- dict:col:online_payment_fee_records.resolved_tax_kind -->
+<!-- dict:col:online_payment_fee_records.resolved_rate_bps -->
+<!-- dict:col:online_payment_fee_records.resolved_tax_cents -->
+<!-- dict:col:online_payment_fee_records.resolved_net_cents -->
+<!-- dict:col:online_payment_fee_records.resolved_note -->
+**The one resolution of a `needs_review` row** (all NULL until `online_payment_fee_record_resolve()` runs, set together, once; CHECK `resolved_net + resolved_tax = fee`): the country and province used (the address on file NOW, said so in **`resolved_note`**, 300 characters), the kind, rate and tax, by the **original** charge day's rate. The first record stays readable; reports take `resolved_*` when present.
+
+### `online_payment_fee_credit_records`
+<!-- dict:table:online_payment_fee_credit_records -->
+
+**Purpose (mig 604, ruling 13):** **one row each time FieldLogicHQ gave an application fee back**, with its **own** date and the tax it reverses. Today only the late club-event payment's refund returns our fee (`refundApplicationFee: true`, held by `tests/unit/our-fee-record-guard.test.ts`; every club refund, dispute and dashboard refund keeps our fee and its tax). Return line 107 takes the tax of a credit **only once the club has been told its fee came back** (`told_at`, `/accounting` M2); until then claim nothing for it.
+
+**Gotchas (read first):**
+1. **Written by a trigger on `club_event_refunds`** (`club_event_refunds_fee_credit`) when `fee_returned_cents` first goes from NULL to a value above 0, which the app does only once Stripe says the refund succeeded, from what **Stripe's own application-fee object says came back** (`readApplicationFeeReturn`), with Stripe's fee-refund id copied from `stripe_fee_refund_id`. One credit per refund (unique `source_refund_id`).
+2. **Tax reversed** = cumulative fee returned x rate / (100 + rate) at the **stored** rate (never today's), minus tax already credited; the last credit takes the remaining cents; never above the recorded tax. Today there is one full credit per payment.
+3. **A pre-clearing failed debit has no credit** because it never had a fee record (Q1, ruled A).
+4. **Kept: no foreign key**; a live row cannot be deleted; only `told_at` can be added, once. Service role reads only.
+
+<!-- dict:col:online_payment_fee_credit_records.id -->
+<!-- dict:col:online_payment_fee_credit_records.created_at -->
+**`id`** (uuid PK) / **`created_at`**.
+
+<!-- dict:col:online_payment_fee_credit_records.fee_record_id -->
+<!-- dict:col:online_payment_fee_credit_records.online_payment_id -->
+<!-- dict:col:online_payment_fee_credit_records.org_id -->
+<!-- dict:col:online_payment_fee_credit_records.livemode -->
+**`fee_record_id`** (uuid, NOT NULL, no FK) — the fee it gives back. **`online_payment_id`** / **`org_id`** (uuid, NOT NULL, no FK). **`livemode`** (boolean, NOT NULL).
+
+<!-- dict:col:online_payment_fee_credit_records.kind -->
+<!-- dict:col:online_payment_fee_credit_records.source_refund_id -->
+**`kind`** (text, NOT NULL; `late_payment_refund` only) / **`source_refund_id`** (uuid, NOT NULL, UNIQUE, no FK) — the `club_event_refunds` row that made it.
+
+<!-- dict:col:online_payment_fee_credit_records.credited_at -->
+<!-- dict:col:online_payment_fee_credit_records.credited_day -->
+**`credited_at`** (timestamptz, NOT NULL) — when Stripe made the refund (`club_event_refunds.succeeded_at`); **`credited_day`** (date, NOT NULL) — its **Toronto** day. Its own date, **never backdated** to the fee's day; a credit may land in a later period than its fee.
+
+<!-- dict:col:online_payment_fee_credit_records.fee_cents -->
+<!-- dict:col:online_payment_fee_credit_records.tax_cents -->
+<!-- dict:col:online_payment_fee_credit_records.net_cents -->
+<!-- dict:col:online_payment_fee_credit_records.rate_bps -->
+<!-- dict:col:online_payment_fee_credit_records.tax_kind -->
+**`fee_cents`** (integer, > 0) given back; **`tax_cents`** (>= 0) the GST/HST inside it reversed; **`net_cents`** the rest (CHECK `net + tax = fee`); **`rate_bps`** / **`tax_kind`** copied from the fee record (its resolution when it had one).
+
+<!-- dict:col:online_payment_fee_credit_records.recipient_name -->
+<!-- dict:col:online_payment_fee_credit_records.reference -->
+**The credit-note fields** the club's notice or the monthly statement prints (M2): **`recipient_name`** (the club's name as it stood) and **`reference`** (the payment's receipt number `R{n}`, else its id). FieldLogicHQ's own name and GST/HST number are printed from configuration, never stored here.
+
+<!-- dict:col:online_payment_fee_credit_records.stripe_refund_id -->
+<!-- dict:col:online_payment_fee_credit_records.stripe_fee_refund_id -->
+<!-- dict:col:online_payment_fee_credit_records.stripe_charge_id -->
+<!-- dict:col:online_payment_fee_credit_records.stripe_payment_intent_id -->
+**`stripe_refund_id`** (the refund of the payment), **`stripe_fee_refund_id`** (Stripe's own application-fee refund, `fr_...`), **`stripe_charge_id`** / **`stripe_payment_intent_id`** (copies): the keys for the comparison with Stripe.
+
+<!-- dict:col:online_payment_fee_credit_records.told_at -->
+**`told_at`** (timestamptz, nullable, set once) — the day the club was told its fee came back (the one-line notice or the fee statement; **neither is built yet**). NULL = no line 107 claim for this credit.
 
 ### `platform_charge_tax_records`
 <!-- dict:table:platform_charge_tax_records -->

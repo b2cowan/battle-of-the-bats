@@ -3310,6 +3310,56 @@
     "indexdef": "CREATE UNIQUE INDEX online_payment_disputes_stripe_key ON public.online_payment_disputes USING btree (stripe_dispute_id)"
   },
   {
+    "tablename": "online_payment_fee_credit_records",
+    "indexname": "online_payment_fee_credit_records_fee_idx",
+    "indexdef": "CREATE INDEX online_payment_fee_credit_records_fee_idx ON public.online_payment_fee_credit_records USING btree (fee_record_id)"
+  },
+  {
+    "tablename": "online_payment_fee_credit_records",
+    "indexname": "online_payment_fee_credit_records_org_id_idx",
+    "indexdef": "CREATE INDEX online_payment_fee_credit_records_org_id_idx ON public.online_payment_fee_credit_records USING btree (org_id)"
+  },
+  {
+    "tablename": "online_payment_fee_credit_records",
+    "indexname": "online_payment_fee_credit_records_period_idx",
+    "indexdef": "CREATE INDEX online_payment_fee_credit_records_period_idx ON public.online_payment_fee_credit_records USING btree (livemode, credited_day)"
+  },
+  {
+    "tablename": "online_payment_fee_credit_records",
+    "indexname": "online_payment_fee_credit_records_pkey",
+    "indexdef": "CREATE UNIQUE INDEX online_payment_fee_credit_records_pkey ON public.online_payment_fee_credit_records USING btree (id)"
+  },
+  {
+    "tablename": "online_payment_fee_credit_records",
+    "indexname": "online_payment_fee_credit_records_refund_uniq",
+    "indexdef": "CREATE UNIQUE INDEX online_payment_fee_credit_records_refund_uniq ON public.online_payment_fee_credit_records USING btree (source_refund_id)"
+  },
+  {
+    "tablename": "online_payment_fee_records",
+    "indexname": "online_payment_fee_records_org_idx",
+    "indexdef": "CREATE INDEX online_payment_fee_records_org_idx ON public.online_payment_fee_records USING btree (org_id, charge_day)"
+  },
+  {
+    "tablename": "online_payment_fee_records",
+    "indexname": "online_payment_fee_records_payment_uniq",
+    "indexdef": "CREATE UNIQUE INDEX online_payment_fee_records_payment_uniq ON public.online_payment_fee_records USING btree (online_payment_id)"
+  },
+  {
+    "tablename": "online_payment_fee_records",
+    "indexname": "online_payment_fee_records_period_idx",
+    "indexdef": "CREATE INDEX online_payment_fee_records_period_idx ON public.online_payment_fee_records USING btree (livemode, charge_day)"
+  },
+  {
+    "tablename": "online_payment_fee_records",
+    "indexname": "online_payment_fee_records_pkey",
+    "indexdef": "CREATE UNIQUE INDEX online_payment_fee_records_pkey ON public.online_payment_fee_records USING btree (id)"
+  },
+  {
+    "tablename": "online_payment_fee_records",
+    "indexname": "online_payment_fee_records_review_idx",
+    "indexdef": "CREATE INDEX online_payment_fee_records_review_idx ON public.online_payment_fee_records USING btree (livemode) WHERE (needs_review AND (resolved_at IS NULL))"
+  },
+  {
     "tablename": "online_payment_items",
     "indexname": "online_payment_items_entry_key",
     "indexdef": "CREATE UNIQUE INDEX online_payment_items_entry_key ON public.online_payment_items USING btree (entry_id) WHERE (entry_id IS NOT NULL)"

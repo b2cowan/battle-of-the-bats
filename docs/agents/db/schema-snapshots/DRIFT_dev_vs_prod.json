@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-05",
-  "total": 400,
+  "total": 502,
   "counts": {
-    "tables": 12,
-    "columns": 186,
-    "indexes": 57,
-    "constraints": 59,
-    "rls": 86
+    "tables": 14,
+    "columns": 247,
+    "indexes": 67,
+    "constraints": 61,
+    "rls": 113
   },
   "items": [
     {
@@ -214,6 +214,10 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:club_sponsor_deals.club_sponsor_deals_invoice_places_shape",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:club_sponsorship_packages.club_sponsorship_packages_places_check",
       "sig": ""
     },
@@ -339,6 +343,110 @@
     },
     {
       "key": "check:only-dev:news_settings.news_settings_wins_on_has_its_day",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_credit_records.online_payment_fee_credit_records_fee_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_credit_records.online_payment_fee_credit_records_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_credit_records.online_payment_fee_credit_records_net_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_credit_records.online_payment_fee_credit_records_rate_bps_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_credit_records.online_payment_fee_credit_records_sum",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_credit_records.online_payment_fee_credit_records_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_credit_records.online_payment_fee_credit_records_tax_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_country_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_fee_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_how_recorded_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_net_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_rate_bps_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_resolved_net_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_resolved_note_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_resolved_rate_bps_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_resolved_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_resolved_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_resolved_tax_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_review_reason_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_review_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_review_taxless",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_source_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_sum",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_tax_cents_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_tax_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:online_payment_fee_records.online_payment_fee_records_tax_position_check",
       "sig": ""
     },
     {
@@ -834,6 +942,10 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_sponsor_deals.invoice_places",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_sponsorship_packages.places",
       "sig": ""
     },
@@ -1031,6 +1143,246 @@
     },
     {
       "key": "column:only-dev:news_settings.wins_auto_on_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.credited_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.credited_day",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.fee_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.fee_record_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.livemode",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.net_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.online_payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.rate_bps",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.recipient_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.reference",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.source_refund_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.stripe_charge_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.stripe_fee_refund_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.stripe_payment_intent_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.stripe_refund_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.tax_kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_credit_records.told_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.card_country",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.charge_day",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.country",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.currency",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.debit_started_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.evidence_confirmed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.evidence_review",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.fee_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.how_recorded",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.livemode",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.needs_review",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.net_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.online_payment_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.org_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.paid_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.payout_country",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.postal_code",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.rate_bps",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.region_code",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.resolved_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.resolved_country",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.resolved_net_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.resolved_note",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.resolved_rate_bps",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.resolved_region",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.resolved_tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.resolved_tax_kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.review_reason",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.source",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.stripe_account_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.stripe_charge_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.stripe_payment_intent_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.tax_cents",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.tax_kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:online_payment_fee_records.tax_position",
       "sig": ""
     },
     {
@@ -1310,6 +1662,14 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:online_payment_fee_credit_records.online_payment_fee_credit_records_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:online_payment_fee_records.online_payment_fee_records_pkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:photo_placements.photo_placements_post_id_fkey",
       "sig": ""
     },
@@ -1530,6 +1890,46 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:online_payment_fee_credit_records_fee_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_fee_credit_records_org_id_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_fee_credit_records_period_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_fee_credit_records_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_fee_credit_records_refund_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_fee_records_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_fee_records_payment_uniq",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_fee_records_period_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_fee_records_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:online_payment_fee_records_review_idx",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:photo_placements_one_per_post",
       "sig": ""
     },
@@ -1599,6 +1999,14 @@
     },
     {
       "key": "table:only-dev:news_settings",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:online_payment_fee_credit_records",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:online_payment_fee_records",
       "sig": ""
     },
     {

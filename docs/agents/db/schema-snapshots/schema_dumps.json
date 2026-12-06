@@ -9614,6 +9614,15 @@
         "column_default": null
       },
       {
+        "table_name": "club_sponsor_deals",
+        "pos": 64,
+        "column_name": "invoice_places",
+        "data_type": "jsonb",
+        "udt_name": "jsonb",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_sponsor_invoice_counters",
         "pos": 1,
         "column_name": "org_id",
@@ -18378,6 +18387,546 @@
         "udt_name": "timestamptz",
         "is_nullable": "NO",
         "column_default": "now()"
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 2,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 3,
+        "column_name": "fee_record_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 4,
+        "column_name": "online_payment_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 5,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 6,
+        "column_name": "livemode",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 7,
+        "column_name": "kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 8,
+        "column_name": "source_refund_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 9,
+        "column_name": "credited_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 10,
+        "column_name": "credited_day",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 11,
+        "column_name": "fee_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 12,
+        "column_name": "tax_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 13,
+        "column_name": "net_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 14,
+        "column_name": "rate_bps",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 15,
+        "column_name": "tax_kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 16,
+        "column_name": "recipient_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 17,
+        "column_name": "reference",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 18,
+        "column_name": "stripe_refund_id",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 19,
+        "column_name": "stripe_fee_refund_id",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 20,
+        "column_name": "stripe_charge_id",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 21,
+        "column_name": "stripe_payment_intent_id",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_credit_records",
+        "pos": 22,
+        "column_name": "told_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 2,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 3,
+        "column_name": "online_payment_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 4,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 5,
+        "column_name": "source",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 6,
+        "column_name": "livemode",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 7,
+        "column_name": "paid_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 8,
+        "column_name": "charge_day",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 9,
+        "column_name": "debit_started_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 10,
+        "column_name": "currency",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 11,
+        "column_name": "fee_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 12,
+        "column_name": "country",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 13,
+        "column_name": "region_code",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 14,
+        "column_name": "postal_code",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 15,
+        "column_name": "evidence_confirmed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 16,
+        "column_name": "evidence_review",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 17,
+        "column_name": "payout_country",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 18,
+        "column_name": "card_country",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 19,
+        "column_name": "tax_position",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 20,
+        "column_name": "tax_kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 21,
+        "column_name": "rate_bps",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 22,
+        "column_name": "tax_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 23,
+        "column_name": "net_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 24,
+        "column_name": "needs_review",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 25,
+        "column_name": "review_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 26,
+        "column_name": "how_recorded",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'at_landing'::text"
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 27,
+        "column_name": "stripe_charge_id",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 28,
+        "column_name": "stripe_payment_intent_id",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 29,
+        "column_name": "resolved_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 30,
+        "column_name": "resolved_country",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 31,
+        "column_name": "resolved_region",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 32,
+        "column_name": "resolved_tax_kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 33,
+        "column_name": "resolved_rate_bps",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 34,
+        "column_name": "resolved_tax_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 35,
+        "column_name": "resolved_net_cents",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 36,
+        "column_name": "resolved_note",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 37,
+        "column_name": "org_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "online_payment_fee_records",
+        "pos": 38,
+        "column_name": "stripe_account_id",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "online_payment_items",
@@ -51252,6 +51801,56 @@
         "indexdef": "CREATE UNIQUE INDEX online_payment_disputes_stripe_key ON public.online_payment_disputes USING btree (stripe_dispute_id)"
       },
       {
+        "tablename": "online_payment_fee_credit_records",
+        "indexname": "online_payment_fee_credit_records_fee_idx",
+        "indexdef": "CREATE INDEX online_payment_fee_credit_records_fee_idx ON public.online_payment_fee_credit_records USING btree (fee_record_id)"
+      },
+      {
+        "tablename": "online_payment_fee_credit_records",
+        "indexname": "online_payment_fee_credit_records_org_id_idx",
+        "indexdef": "CREATE INDEX online_payment_fee_credit_records_org_id_idx ON public.online_payment_fee_credit_records USING btree (org_id)"
+      },
+      {
+        "tablename": "online_payment_fee_credit_records",
+        "indexname": "online_payment_fee_credit_records_period_idx",
+        "indexdef": "CREATE INDEX online_payment_fee_credit_records_period_idx ON public.online_payment_fee_credit_records USING btree (livemode, credited_day)"
+      },
+      {
+        "tablename": "online_payment_fee_credit_records",
+        "indexname": "online_payment_fee_credit_records_pkey",
+        "indexdef": "CREATE UNIQUE INDEX online_payment_fee_credit_records_pkey ON public.online_payment_fee_credit_records USING btree (id)"
+      },
+      {
+        "tablename": "online_payment_fee_credit_records",
+        "indexname": "online_payment_fee_credit_records_refund_uniq",
+        "indexdef": "CREATE UNIQUE INDEX online_payment_fee_credit_records_refund_uniq ON public.online_payment_fee_credit_records USING btree (source_refund_id)"
+      },
+      {
+        "tablename": "online_payment_fee_records",
+        "indexname": "online_payment_fee_records_org_idx",
+        "indexdef": "CREATE INDEX online_payment_fee_records_org_idx ON public.online_payment_fee_records USING btree (org_id, charge_day)"
+      },
+      {
+        "tablename": "online_payment_fee_records",
+        "indexname": "online_payment_fee_records_payment_uniq",
+        "indexdef": "CREATE UNIQUE INDEX online_payment_fee_records_payment_uniq ON public.online_payment_fee_records USING btree (online_payment_id)"
+      },
+      {
+        "tablename": "online_payment_fee_records",
+        "indexname": "online_payment_fee_records_period_idx",
+        "indexdef": "CREATE INDEX online_payment_fee_records_period_idx ON public.online_payment_fee_records USING btree (livemode, charge_day)"
+      },
+      {
+        "tablename": "online_payment_fee_records",
+        "indexname": "online_payment_fee_records_pkey",
+        "indexdef": "CREATE UNIQUE INDEX online_payment_fee_records_pkey ON public.online_payment_fee_records USING btree (id)"
+      },
+      {
+        "tablename": "online_payment_fee_records",
+        "indexname": "online_payment_fee_records_review_idx",
+        "indexdef": "CREATE INDEX online_payment_fee_records_review_idx ON public.online_payment_fee_records USING btree (livemode) WHERE (needs_review AND (resolved_at IS NULL))"
+      },
+      {
         "tablename": "online_payment_items",
         "indexname": "online_payment_items_entry_key",
         "indexdef": "CREATE UNIQUE INDEX online_payment_items_entry_key ON public.online_payment_items USING btree (entry_id) WHERE (entry_id IS NOT NULL)"
@@ -58068,6 +58667,12 @@
       {
         "kind": "CHECK",
         "table_name": "club_sponsor_deals",
+        "detail": "club_sponsor_deals_invoice_places_shape",
+        "check_clause": "((invoice_places IS NULL) OR ((jsonb_typeof(invoice_places) = 'array'::text) AND ((jsonb_array_length(invoice_places) >= 1) AND (jsonb_array_length(invoice_places) <= 10)) AND (invoice_seq IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_sponsor_deals",
         "detail": "club_sponsor_deals_invoice_postal_check",
         "check_clause": "((invoice_postal IS NULL) OR ((char_length(btrim(invoice_postal)) >= 1) AND (char_length(btrim(invoice_postal)) <= 20)))"
       },
@@ -60162,6 +60767,174 @@
       {
         "kind": "RLS",
         "table_name": "online_payment_disputes",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_credit_records",
+        "detail": "online_payment_fee_credit_records_fee_cents_check",
+        "check_clause": "(fee_cents > 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_credit_records",
+        "detail": "online_payment_fee_credit_records_kind_check",
+        "check_clause": "(kind = 'late_payment_refund'::text)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_credit_records",
+        "detail": "online_payment_fee_credit_records_net_cents_check",
+        "check_clause": "(net_cents >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_credit_records",
+        "detail": "online_payment_fee_credit_records_rate_bps_check",
+        "check_clause": "(rate_bps >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_credit_records",
+        "detail": "online_payment_fee_credit_records_sum",
+        "check_clause": "((net_cents + tax_cents) = fee_cents)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_credit_records",
+        "detail": "online_payment_fee_credit_records_tax_cents_check",
+        "check_clause": "(tax_cents >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_credit_records",
+        "detail": "online_payment_fee_credit_records_tax_kind_check",
+        "check_clause": "(tax_kind = ANY (ARRAY['GST'::text, 'HST'::text, 'none'::text]))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "online_payment_fee_credit_records",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_country_check",
+        "check_clause": "((country IS NULL) OR (char_length(country) = 2))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_fee_cents_check",
+        "check_clause": "(fee_cents > 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_how_recorded_check",
+        "check_clause": "(how_recorded = ANY (ARRAY['at_landing'::text, 'reconstructed'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_net_cents_check",
+        "check_clause": "(net_cents >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_rate_bps_check",
+        "check_clause": "(rate_bps >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_resolved_net_cents_check",
+        "check_clause": "((resolved_net_cents IS NULL) OR (resolved_net_cents >= 0))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_resolved_note_check",
+        "check_clause": "((resolved_note IS NULL) OR (char_length(resolved_note) <= 300))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_resolved_rate_bps_check",
+        "check_clause": "((resolved_rate_bps IS NULL) OR (resolved_rate_bps >= 0))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_resolved_shape",
+        "check_clause": "(((resolved_at IS NULL) = (resolved_tax_cents IS NULL)) AND ((resolved_at IS NOT NULL) OR ((resolved_country IS NULL) AND (resolved_region IS NULL) AND (resolved_tax_kind IS NULL) AND (resolved_rate_bps IS NULL) AND (resolved_net_cents IS NULL) AND (resolved_note IS NULL))) AND ((resolved_at IS NULL) OR needs_review) AND ((resolved_tax_cents IS NULL) OR ((resolved_net_cents + resolved_tax_cents) = fee_cents)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_resolved_tax_cents_check",
+        "check_clause": "((resolved_tax_cents IS NULL) OR (resolved_tax_cents >= 0))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_resolved_tax_kind_check",
+        "check_clause": "((resolved_tax_kind IS NULL) OR (resolved_tax_kind = ANY (ARRAY['GST'::text, 'HST'::text, 'none'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_review_reason_check",
+        "check_clause": "((review_reason IS NULL) OR (review_reason = ANY (ARRAY['no_billing_location'::text, 'quebec'::text, 'unknown_region'::text, 'not_cad'::text, 'record_error'::text])))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_review_shape",
+        "check_clause": "((needs_review = (tax_position = 'needs_review'::text)) AND (needs_review = (review_reason IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_review_taxless",
+        "check_clause": "((NOT needs_review) OR ((tax_cents = 0) AND (tax_kind = 'none'::text) AND (rate_bps = 0)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_source_check",
+        "check_clause": "(source = ANY (ARRAY['tournament_team'::text, 'league_signup'::text, 'sponsorship'::text, 'event'::text, 'camp'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_sum",
+        "check_clause": "((net_cents + tax_cents) = fee_cents)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_tax_cents_check",
+        "check_clause": "(tax_cents >= 0)"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_tax_kind_check",
+        "check_clause": "(tax_kind = ANY (ARRAY['GST'::text, 'HST'::text, 'none'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "online_payment_fee_records",
+        "detail": "online_payment_fee_records_tax_position_check",
+        "check_clause": "(tax_position = ANY (ARRAY['taxable_ca'::text, 'zero_rated_us'::text, 'needs_review'::text]))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "online_payment_fee_records",
         "detail": "ENABLED",
         "check_clause": null
       },
