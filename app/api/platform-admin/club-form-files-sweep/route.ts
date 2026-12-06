@@ -37,7 +37,13 @@ export const POST = withObservability(async (req: Request) => {
     if (auth.response) return auth.response;
     actor = auth.user.email ?? 'platform-admin';
   }
-  let removed = 0, failed = 0, error: string | null = null;
+  let removed = 0, failed = 0;
+  // Every failing step and its Postgres code, never a message (a message can carry a value).
+  const errors: { step: string; code: string }[] = [];
+  const miss = (step: string, e: unknown) => {
+    const code = (e as { code?: unknown })?.code;
+    errors.push({ step, code: typeof code === 'string' ? code.slice(0, 32) : 'no code' });
+  };
   try {
     // A backlog clears in bounded rounds within one call.
     for (let round = 0; round < 10; round++) {
@@ -48,7 +54,7 @@ export const POST = withObservability(async (req: Request) => {
     }
   } catch (e) {
     console.error('[club-form-files-sweep] failed:', (e as { code?: string })?.code ?? 'no code');
-    error = e instanceof Error ? e.message : 'failed';
+    miss('waiting-files', e);
   }
   // Each part runs even when an earlier one failed: a stuck upload must not keep a health answer past its day.
   let retained = 0, cleared = 0;
@@ -56,7 +62,7 @@ export const POST = withObservability(async (req: Request) => {
     retained = await runRetentionSweep();
   } catch (e) {
     console.error('[club-form-files-sweep] the retention clock failed:', (e as { code?: string })?.code ?? 'no code');
-    error = error ?? (e instanceof Error ? e.message : 'retention failed');
+    miss('retention', e);
   }
   try {
     for (let round = 0; round < 10; round++) {
@@ -66,7 +72,7 @@ export const POST = withObservability(async (req: Request) => {
     }
   } catch (e) {
     console.error('[club-form-files-sweep] stored files were not deleted:', (e as { code?: string })?.code ?? 'no code');
-    error = error ?? (e instanceof Error ? e.message : 'storage removal failed');
+    miss('storage-removal', e);
   }
   // Board Ready Stage 5 Part 4 (ruling 7): unpaid holds that ran out are released, each with its one email, BEFORE the
   // clean-up (so a sign-up the clean-up removes was released and told first). Paid events only exist where they were open;
@@ -76,17 +82,18 @@ export const POST = withObservability(async (req: Request) => {
     released = (await runHeldSpotRelease()).released;
   } catch (e) {
     console.error('[club-form-files-sweep] the held-spot release failed:', (e as { code?: string })?.code ?? 'no code');
-    error = error ?? (e instanceof Error ? e.message : 'held-spot release failed');
+    miss('held-spot-release', e);
   }
   let signups = 0;
   try {
     signups = await runEventSignupSweep();
   } catch (e) {
     console.error('[club-form-files-sweep] the event sign-up clean-up failed:', (e as { code?: string })?.code ?? 'no code');
-    error = error ?? (e instanceof Error ? e.message : 'event sign-up clean-up failed');
+    miss('event-signup-cleanup', e);
   }
-  // Counts only: never a path, a name or a club.
-  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, signups, released, error });
-  const ok = !error && failed === 0;
-  return NextResponse.json({ ok, removed, failed, retained, cleared, signups, released, error }, { status: ok ? 200 : 207 });
+  // Counts only: never a path, a name or a club. `error` is the first failing step, for a reader who wants one word.
+  const error = errors[0]?.step ?? null;
+  await writePlatformAuditLog(actor, null, 'club_form_files_sweep', 'result', null, { removed, failed, retained, cleared, signups, released, error, errors });
+  const ok = errors.length === 0 && failed === 0;
+  return NextResponse.json({ ok, removed, failed, retained, cleared, signups, released, error, errors }, { status: ok ? 200 : 207 });
 }, { route: '/api/platform-admin/club-form-files-sweep' });
