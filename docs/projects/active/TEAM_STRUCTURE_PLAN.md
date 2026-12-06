@@ -215,6 +215,28 @@ says → `/docs` → one walk.
 - [ ] **Stage 3 — Every admin screen that lists teams, as one set.** The Rep Teams board as a grid (level → age group
   → teams side by side), and the same order everywhere else: Accounting's filter, the budget report, the dome bill,
   Families, the club schedule, permits and tryouts. One shared ordering helper replaces `boardBands()` and its copies.
+  - [x] **Gate drawn 2026-12-05** (nothing built): [TEAM_STRUCTURE_STAGE3_GATE_DRAWINGS.html](TEAM_STRUCTURE_STAGE3_GATE_DRAWINGS.html),
+    https://claude.ai/artifact/EAmzUZZVPvSodqMyBYcSSu (source and build `.probe/team-structure-s3/`: src.html, gen3.cjs,
+    build.cjs, extra4.css; captures there). `/design` and `/ux` run and applied before hand-off; `/legal` not needed (no
+    list shows a person it didn't, except ask ao's "Run by" line, in-club). **Census corrects this list:** ~26 admin readers,
+    **nine different orders, none by age group**: every list orders by the team's NAME (`getRepTeams` `.order('name')`,
+    text order, so "U9" lists after "U17"; `readClubTeams` computes `age` and never sorts on it, against its own comment;
+    `teamsByGroup` level A to Z). Rulings c and e are not built (every board row says "2027 · LIVE"). No club-wide admin
+    tryouts list (public only, Stage 4); Budget and BvA list no teams; Families lists families (its team lists are the
+    Email families picker and the no-family worklist). Added: New allocation, fair shares and the bill, the permit's use
+    strip (its own order), Document templates, Calendar/Payment-requests/permits held-for filters, Past seasons (no stable
+    order), tournament registrations. The Teams export and board report order overdue-first with a "Group" column. Ten
+    hand-made "checked ? age group : Division" choices (4 admin, 3 public, 2 coach, 1 entry); ~10 copies of the banding;
+    ~30 "group" strings (`lib/club-money-words.ts`, `lib/club-schedule-words.ts`, two export headings, help). "Limited"
+    is inferred in ~7 functions plus ~20 inline `!!repGroupIds` tests (37 files). Archived teams ARE listed today, behind
+    the board pill's "Archived" (the way back to Bring back).
+  - [x] Asks **ag–ap** RULED 2026-12-06, all A as recommended (§7). The stage splits in two (ap):
+  - [ ] **Stage 3a — "limited" as its own fact** (ruling ap; walk §624 call 2). Build prompt
+    [TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md) (written 2026-12-06 at the owner's ask,
+    the go). Its own session and its own `/review`, first. No visible change.
+  - [ ] **Stage 3b — every admin team list in one order** (rulings ag–ao). Build prompt
+    [TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md) (written 2026-12-06, runs after 3a is
+    committed).
 - [ ] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
   Enhancements whole-site pass, using Stage 0's end state as a fixed input. Built here, because it reads this
   structure, or there if that project reaches it first. Either way it is drawn once.
@@ -284,6 +306,37 @@ https://claude.ai/artifact/AE3jjHuf7HcgGLzouB7MAk):
 - **ad = A** field time is read-only for a lead (their teams' time and the club's permit list).
 - **af = A** (2b) one email allowance for the whole club, shared with leads; a lead's window says how many the club
   has sent today.
+
+**Stage 3 gate asks — RULED 2026-12-06, all A as recommended** (owner: "i agree with your recommendations in the drawing",
+on https://claude.ai/artifact/EAmzUZZVPvSodqMyBYcSSu):
+- **ag = A** ONE order for teams, decided on the server and used by every admin list, picker, filter and export: level
+  (the club's order; two in the same place by name; No level last), then age group (youngest first; Age not set last in
+  its level), then label (the club's order; no label last), then name (numbers in order, so U9 before U17). Accounting's
+  A to Z goes. Lists whose order means something else keep it (Gaps by date, the money worklists by shortfall). The
+  screens call the same rule as the server, and the build fails when a list sorts teams on its own.
+- **ah = A** before a club checks its age groups, every list uses the same order without the age and label steps: level,
+  then name with numbers in order. No Age column, Division as today, nothing else new until the club checks. (Ruling r's
+  "lists keep today's order" is read as "nothing NEW appears", not "nine orders stay".)
+- **ai = A** "No level" everywhere a team has no level, and every customer-facing "group" that means a level becomes
+  "level" in the same build (about 30 strings, the help articles, the two export headings), through `/marketing`.
+  Owner call 5 on walk §623 lands here.
+- **aj = A** on a phone: the level bands, as on a computer, with the Level pill to narrow. The pill remembers its choice
+  per club and per person, on that device, each screen its own; a remembered level that has gone shows All levels
+  without a word; No level and Archived are never remembered; the count line says when the list is narrowed ("Select,
+  10 of 20 teams"); Add team starts in the pill's level.
+- **ak = A** a 40-team list: nothing folds and nothing pages; the Level pill narrows. Revisit with a real 40-team club.
+- **al = A** the Teams export and the board report list teams in the screen's order, with "Level" and "Age group"
+  columns and full names; the file keeps its Owing and Overdue columns.
+- **am = A** Document templates' Applies to: order only (the level as a heading, teams in the one order, full names). A
+  template for a whole level or age group goes to `IDEAS_BACKLOG.md`.
+- **an = A** one shared "age group or Division" answer for all ten places that decide it by hand (admin, public, coach,
+  tournament entry), with no visible change on the coach and public ones (the same words come out).
+- **ao = A** "Run by" on a level's band, shown to anyone who can open Rep teams: "Run by Chris Navarro, VP of Rep" (name
+  and Title); two people both named; three or more "Run by Chris Navarro and 2 others"; no Title = the name alone;
+  someone who may only look, or whose invite is waiting, is never named; a level nobody runs says nothing; a lead sees
+  nothing on their own band.
+- **ap = A** "limited" becomes its own fact in its own session FIRST (Stage 3a, its own `/review`), the lists after
+  (Stage 3b). Visible change: none (Manage member and the Members row read the same as today).
 
 <details><summary>The seven calls as first written (2026-11-24), kept for the reasoning</summary>
 

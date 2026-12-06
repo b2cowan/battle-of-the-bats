@@ -15,13 +15,10 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-08-17 [Three Feeds, One Number](https://claude.ai/artifact/QM9pgfBQyw2dNVwpfHax1D) — kept 2026-12-04 (owner): the evidence the open One-arithmetic plan, its build prompt and PM brief cite.
 - 2026-08-17 [The Families Book, Phase Two](https://claude.ai/artifact/VdAN36uYh8mg4hyCYRNJm6) — kept 2026-12-04 (owner): the "binding spec" of the open `CLUB_FAMILIES_BOOK_PLAN.md` and its P3 prompt.
 
+- 2026-08-20 [The Pitch Library](https://claude.ai/artifact/MUvvkCpNg1QBAX6E4Uut8D) — kept 2026-12-06 (owner): the binding spec of the unbuilt club deck (P4).
+
 ## Queue
 
-- 2026-08-20 [The Missing Middle](https://claude.ai/artifact/EidQhVC9wMMt5TVyLpZrFv)
-- 2026-08-20 [Three Ways to Show the Product](https://claude.ai/artifact/SnWQSu2coTMuAmtLTei9Kg)
-- 2026-08-20 [The Slide Format](https://claude.ai/artifact/NuqRS9bFaktiuvkyK6YXkr)
-- 2026-08-20 [The Pitch Library](https://claude.ai/artifact/MUvvkCpNg1QBAX6E4Uut8D)
-- 2026-08-21 [The Five Drawings](https://claude.ai/artifact/MFf1spGuTvLStquMAPZwdE)
 - 2026-08-21 [The Unreadable Three](https://claude.ai/artifact/JRoFGYy2rA7ruaybwrAVQK)
 - 2026-08-21 [Get Started, Off the Edge](https://claude.ai/artifact/8rSZZTUJScrgJ9uRfMpS5u)
 - 2026-08-21 [Three Answers Owed](https://claude.ai/artifact/MGPLE2NSL8mUzTVwMZkMVj)

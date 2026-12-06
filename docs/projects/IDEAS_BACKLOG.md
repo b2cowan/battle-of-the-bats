@@ -235,3 +235,6 @@ Carried here when the project closed (2026-12-01, closed without the browser wal
 ## Team structure (2026-12-03)
 
 - **One tryout for a whole age group** (Team Structure Stage 0, ruling o: backlog, not that project). One U13 Rep tryout that fills both U13 Rep teams (Purple and White), instead of one tryout per team. The level/age group structure does not make it harder. Plan: `docs/projects/active/TEAM_STRUCTURE_PLAN.md`.
+- **A document template for a whole level or age group** (Team Structure Stage 3, ruling am 2026-12-06: backlog). Today a
+  template applies to every team or to one team; a club could set one for "all of Select" or "every U13 team", and new
+  teams in it would pick it up. A new kind of template, needing its own drawing. Plan: `docs/projects/active/TEAM_STRUCTURE_PLAN.md`.

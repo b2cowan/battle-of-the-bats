@@ -54,7 +54,12 @@ Teams section, so it should be drawn before that project draws the Teams page.
    Select and changes Select's teams; money, Families, Accounting, Members and club-wide settings stay with the owner and
    admins; every club-side team change is in the Audit log. The owner's walk (§624) comes before it is committed. **2b**
    (email a level) follows.
-4. **Every admin list (Stage 3).**
+4. **Every admin list (Stage 3).** Drawn and ruled 2026-12-06 (all ten calls as recommended). Today the club's lists
+   sort teams nine different ways, all by the team's name, so U9 lands after U17. After: one order everywhere (level,
+   age group youngest first, label, name), "No level" and "level" in place of "group", the age group said once, the
+   season said once, "Run by" on each level's band, exports in the same order. Built in two parts: **3a** makes
+   "limited to some levels" a fact the club sets rather than one the product guesses (no visible change, safer), then
+   **3b** the lists.
 5. **The public pages (Stage 4).** Done with the website project.
 
 The owner's 21 calls are recorded in the plan (§7). The main ones: a level is called "Level"; boys and girls go in a
