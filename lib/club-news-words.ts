@@ -129,6 +129,8 @@ export const NEWS_CLUB_WORDS = {
   posted: 'Posted',
   copyLink: 'Copy its link',
   viewIt: 'View it',
+  /** In the window of a post that is up: the way back to its public page after the "Posted" window has closed. */
+  viewOnSite: 'View it on your site',
   keepDraft: 'Keep this as a draft?',
   winsItself: 'Post every win by itself',
   spotsSub: 'Changes with every sign-up',

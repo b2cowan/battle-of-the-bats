@@ -308,6 +308,8 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const pick = usePick(orgSlug, null, photoIds);
+  // The post's public page (same address the "Posted" window gives), kept in the window so it isn't a one-time link.
+  const siteOrigin = useClubPublicOrigin(orgSlug);
   const { reload: reloadPick, reset: openPick, stateOf } = pick;
   const room = NEWS_PHOTOS_MAX - photoIds.length;
 
@@ -424,8 +426,13 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
         <button type="button" className="btn btn-outline" disabled={busy || !headline.trim()} onClick={() => void send('draft')}>{W.saveDraft}</button>
         <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad} onClick={() => void send('post')}>{W.post}</button>
       </>
-    ) : editable && isUp ? (
-      <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad} onClick={() => void send('save')}>{W.saveChanges}</button>
+    ) : post && isUp ? (
+      <>
+        <button type="button" className={`btn btn-outline ${css.danger}`} disabled={busy} onClick={() => void act('take_down')}>{W.takeDown}</button>
+        {editable
+          ? <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad} onClick={() => void send('save')}>{W.saveChanges}</button>
+          : !phone && <DialogCancel>{W.done}</DialogCancel>}
+      </>
     ) : isDown && post?.canPutBack ? (
       <>
         {post.canReopen && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void reopen()}>{W.editIt}</button>}
@@ -452,6 +459,11 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
         ) : (postId && !post) ? null : (
           <div className={css.form}>
             {hint && <p className={ck.hint}>{hint}</p>}
+            {postId && isUp && siteOrigin && (
+              <p className={ck.hint}>
+                <a href={publicHref(siteOrigin, orgSlug, `/news/${postId}`)} target="_blank" rel="noopener noreferrer">{W.viewOnSite} ↗</a>
+              </p>
+            )}
             <NamesConfirmedLine post={post} />
             {auto && post ? (
               <>
@@ -489,20 +501,15 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
                     onChange={e => edit(() => changeLink(e.target.value))} />
                   {linkBad && <span className={css.error}>{LINK_REFUSED}</span>}
                 </label>
+                {/* Look first, then confirm (tab 4): the preview, the shipped tick, the second box. Keyed by the link, so
+                    editing the link puts the preview back to its button; closing the window removes it. */}
+                {igPost && !igOff && <InstagramPreview key={`${igPost.kind}/${igPost.code}`} src={instagramFrameSrc(igPost)} />}
                 {link.trim() && (
                   <label className={css.tickRow}>
                     <input type="checkbox" checked={ownPost} disabled={busy} onChange={e => edit(() => setOwnPost(e.target.checked))} />
                     <span><span>{ownPostTick(club)}</span><span className={css.small}>{igPost ? OWN_POST_SMALL_INSTAGRAM : OWN_POST_SMALL}</span></span>
                   </label>
-                {/* Look first, then confirm (tab 4): the preview, the shipped tick, the second box. Keyed by the link, so
-                    editing the link puts the preview back to its button; closing the window removes it. */}
-                {igPost && !igOff && <InstagramPreview key={`${igPost.kind}/${igPost.code}`} src={instagramFrameSrc(igPost)} />}
                 )}
-              </>
-            ) : post ? (
-              <>
-                <span className={ck.label}>{W.headline}</span>
-                <div className={css.locked}>{post.headline}</div>
                 {igPost && (
                   <label className={css.tickRow}>
                     <input type="checkbox" checked={nobodySaidNo} disabled={busy} onChange={e => edit(() => setNobodySaidNo(e.target.checked))} />
@@ -512,17 +519,17 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
                 {igOff && <Callout tone="warn" role="status">{IW.switchedOff}</Callout>}
                 {igStaff?.state === 'told' && <InstagramToldNotices notices={[{ ...igStaff, headline: post?.headline ?? null }]} />}
                 {linkCheck?.ok && linkCheck.network === 'facebook' && <p className={ck.hint}>{IW.facebookLine}</p>}
+              </>
+            ) : post ? (
+              <>
+                <span className={ck.label}>{W.headline}</span>
+                <div className={css.locked}>{post.headline}</div>
                 {post.details && <p>{post.details}</p>}
                 <PhotoStrip orgSlug={orgSlug} photos={post.photos} />
               </>
             ) : null}
 
-            {post && isUp && (
-              <div className={css.rareDoor}>
-                <button type="button" className={`btn btn-outline ${css.danger}`} disabled={busy} onClick={() => void act('take_down')}>{W.takeDown}</button>
-                {auto && <p className={ck.hint}>{autoTakeDownHint(post.kind as 'tryouts' | 'spots')}</p>}
-              </div>
-            )}
+            {post && isUp && auto && <p className={ck.hint}>{autoTakeDownHint(post.kind as 'tryouts' | 'spots')}</p>}
             {post && isDown && post.canDelete && (
               <div className={css.rareDoor}>
                 <RecordDelete onClick={() => setAsk('delete')} disabled={busy}>{W.delete}</RecordDelete>
@@ -655,7 +662,11 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
         <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void send()}>{W.post}</button>
       </>
     ) : isUp ? (
-      <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void send()}>{W.saveChanges}</button>
+      <>
+        <button type="button" className={`btn btn-outline ${css.danger}`} disabled={busy}
+          onClick={() => void act({ action: 'take_down', postId: post.id }, W.takenDownToast)}>{W.takeDown}</button>
+        <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void send()}>{W.saveChanges}</button>
+      </>
     ) : post.canPutBack ? (
       <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act({ action: 'put_back', postId: post.id }, W.putBackToast)}>{W.putBack}</button>
     ) : <>{!phone && <DialogCancel>{W.done}</DialogCancel>}</>;
@@ -719,12 +730,6 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
                 {post.ownLine && <p>{post.ownLine}</p>}
                 <PhotoStrip orgSlug={orgSlug} photos={post.photos} />
               </>
-            )}
-            {post && post.state === 'on_site' && (
-              <div className={css.rareDoor}>
-                <button type="button" className={`btn btn-outline ${css.danger}`} disabled={busy}
-                  onClick={() => void act({ action: 'take_down', postId: post.id }, W.takenDownToast)}>{W.takeDown}</button>
-              </div>
             )}
           </div>
         )}
