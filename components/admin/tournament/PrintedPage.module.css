@@ -64,7 +64,7 @@
 }
 
 /* ── A paper's own table, heading and notes (first for the sponsor report; the tournament Summary keeps its copy). ── */
-.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--type-body); }
 .table th,
 .table td {
   padding: 7px 4px;
@@ -75,7 +75,7 @@
 }
 .table th {
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: var(--type-label);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase; /* type-ok: column heading on paper */

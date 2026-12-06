@@ -84,8 +84,12 @@ describe('an admin record’s Delete', () => {
 
   it('a row of doors that can show no held reason opts in by marking itself — the game window read first (owner 2026-10-19)', () => {
     const dialog = readCode('components/shared/KitDialog.module.css');
-    assert.match(dialog, /@media \(min-width: 769px\) \{\s*\.bodyWrap\[data-has-status\] > \.body:has\(> :last-child > \[data-record-doors\]:only-child\) \{ padding-bottom: 1rem; \}\s*\.bodyWrap\[data-has-status\]:has\(> \.body > :last-child > \[data-record-doors\]:only-child\) > \.status \{ max-width: 50%; \}\s*\}/,
+    assert.match(dialog, /@media \(min-width: 769px\) \{\s*\.bodyWrap\[data-has-status\] > \.body:has\(> :last-child > \[data-record-doors\]:only-child\) \{ padding-bottom: 1rem; \}\s*\.bodyWrap\[data-has-status\]:has\(> \.body > :last-child > \[data-record-doors\]:only-child\) > \.status \{ max-width: 50%; \}/,
       'desk only, and the pill keeps to the right half');
+    // A quiet line UNDER the doors' row (the game window's "Last round-robin game still to play") shrinks the reserve to
+    // just clear the pill, in the same desk-only block.
+    assert.match(dialog, /@media \(min-width: 769px\) \{[^@]*\.bodyWrap\[data-has-status\] > \.body:has\(> :last-child > \[data-record-doors\] ~ \*\) \{ padding-bottom: 2\.75rem; \}\s*\}/,
+      'a line under the doors row: the reserve shrinks to clear the pill, desk only');
     const windowCode = readCode('app/[orgSlug]/admin/tournaments/schedule/components/GameWindow.tsx');
     assert.match(windowCode, /className=\{gw\.actions\} data-record-doors=""/);
     // Only the READ body ends with that row: the form the pencil opens (where a held reason lives) never does.
