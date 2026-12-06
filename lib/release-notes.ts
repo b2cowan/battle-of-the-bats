@@ -46,6 +46,76 @@ export const CATEGORY_LABELS: Record<ReleaseCategory, string> = {
  */
 export const RELEASE_ENTRIES: ReleaseEntry[] = [
   {
+    date: '2026-12-05',
+    title: "News on your club site, club events and photos, sponsor reports, and team levels and age groups",
+    highlights: [
+      {
+        category: 'new',
+        text: "On League Plus and Club, your public site can have a News tab. Write a post with photos, save it as a draft, post it, take it down or put it back. Nobody is emailed, and a post that names a rostered player asks you once before it goes up.",
+      },
+      {
+        category: 'new',
+        text: "Sponsorships has a Report tab showing how often each sponsor was opened and clicked, with a one-page printout to hand to the sponsor. Counting starts the day this goes live, and nothing is emailed to sponsors.",
+      },
+      {
+        category: 'new',
+        text: "One sponsor deal can cover up to 10 places, and the offer, invoice and receipt list each place. Finding a division, team, tournament or event for a deal is now a search-and-select.",
+      },
+      {
+        category: 'new',
+        text: "A club event's public page can carry a \"Sponsored by\" line.",
+      },
+      {
+        category: 'new',
+        text: "On the Club plan, Team groups are now Levels. \"Check your age groups\" proposes your club's age list from birth years, and each team's age group is read from its season's birth years instead of its name. Teams can also carry a label, such as Purple or White.",
+      },
+      {
+        category: 'new',
+        text: "On the Club plan, you can give a staff member the levels they run. They can run those teams or look only, and they see only those levels.",
+      },
+      {
+        category: 'new',
+        text: "A house league division with no games yet shows four steps to its first game on its Schedule tab.",
+      },
+      {
+        category: 'new',
+        text: "On League Plus and Club, add an event to your club calendar, such as a banquet or an AGM, for one day or several, at a venue. It shows on the schedules you choose, and Close a place covers it. You can cancel an event and put it back.",
+      },
+      {
+        category: 'new',
+        text: "Families can sign up for a free club event without an account. They get one email with a private link to change their answer or say they can't come, and you see who is coming, send the link again and export the list.",
+      },
+      {
+        category: 'new',
+        text: "Club photos: a family can answer an optional yes or no for each child on a house league sign-up, a tryout form and Your sign-up. Rep coaches send photos to the club, and the club's Photos tab shows what to look at and what is on the site. A team photo can show on its rep team page, and the site banner can come from Photos.",
+      },
+      {
+        category: 'new',
+        text: "On the Club plan, once your club turns trades on, a rep coach can trade a practice with another team. The other coach accepts or declines, and the first coach can withdraw the offer.",
+      },
+      {
+        category: 'new',
+        text: "Teams can be set to have their practices at the same time, or never at the same time. A draft seats a same-time group together, and a hand move that breaks a rule warns you.",
+      },
+      {
+        category: 'new',
+        text: "In house league, Generate games asks how many games each team plays and gives you three drafts to choose from. A By team schedule view shows one team's games, and moving a game lists its open times.",
+      },
+      {
+        category: 'new',
+        text: "A tournament's sponsors show on its Overview and on your Public site page.",
+      },
+      {
+        category: 'improved',
+        text: "Picking a venue in the New schedule window is a search-and-select, and long pick lists in permit windows get a type-to-find row.",
+      },
+      {
+        category: 'fixed',
+        text: "Recording a coin toss at a tournament now saves.",
+      },
+    ],
+  },
+  {
     date: '2026-11-27',
     title: "Close a place, game day on the club home page, split fields, and sponsor card payments",
     highlights: [
