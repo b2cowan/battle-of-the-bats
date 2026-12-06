@@ -37,6 +37,9 @@
   .phone { display: inline; }
   .result .phone, .good .phone { display: block; }
   .headRow { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+/* The touch band (K-12): a tablet takes the phone's floor, so the doors are 44px from 768 down. */
+@media (max-width: 768px) {
   .door, .headDoor { min-height: var(--tap-min, 44px); }
 }
 
