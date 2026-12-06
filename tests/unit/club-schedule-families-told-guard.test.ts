@@ -121,11 +121,11 @@ describe('the Send window draws the families on the team’s own row', () => {
     assert.ok(win.includes('W.familiesMissedMore(missed.length - W.familiesMissedShown)'));
   });
   it('the family email sample wears the club: its band, the real footer with the unsubscribe line, and the platform line', () => {
-    assert.ok(win.includes('<SampleBand club={mail.family.face.club} />'));
+    // The window hands the shared family-email sample the face and the footer; the band, the unsubscribe line, the platform
+    // line and the From line are drawn once in SendParts (and pinned in public-face-s3b-family-emails.test.ts).
+    assert.ok(win.includes('<FamilyEnvelopeSample {...mail.family.face} footer={mail.family.foot}'));
     assert.ok(win.includes('familyEnvelopeFooterWords(face.orgName, familyNoticeReason(familyTeam.teamName))'));
-    assert.ok(win.includes('<u>{mail.family.foot.unsubscribe}</u>'));
-    assert.ok(win.includes('<SamplePlatformLine clubName={mail.family.face.club.name} />'));
-    assert.ok(win.includes('familySenderName(mail.family.face.orgName)'));
+    assert.ok(readCode('components/admin/kit/club/SendParts.tsx').includes('<u>{footer.unsubscribe}</u>'));
   });
   it('the footer a family reads, said once: who sent it, why they got it, and the unsubscribe line', () => {
     const f = familyEnvelopeFooterWords('Milton Bats', familyNoticeReason('15U AAA'));

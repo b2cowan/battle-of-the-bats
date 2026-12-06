@@ -416,13 +416,18 @@ describe('S3b — the sample and the email show the same band', () => {
     assert.match(parts, /platformLineWords\(clubName\)/);
     assert.match(readCode('lib/email-envelope-warm.ts'), /platformLineWords\(clubName\)/);
   });
-  it('both windows draw the band and the reply line from the preview, and keep the kicker for a club that has no face', () => {
-    for (const f of ['components/admin/kit/club/families/EmailFamiliesWindow.tsx', 'components/admin/kit/club/families/MessageFamilyWindow.tsx']) {
+  it('all three windows draw a family’s email through ONE shared sample: the band and the reply line from the preview, the kicker for a club that has no face', () => {
+    for (const f of ['components/admin/kit/club/families/EmailFamiliesWindow.tsx', 'components/admin/kit/club/families/MessageFamilyWindow.tsx', 'components/admin/kit/club/schedules/SendWindow.tsx']) {
       const code = readCode(f);
-      assert.match(code, /<SampleBand club=/, f);
-      assert.match(code, /<SamplePlatformLine clubName=/, f);
-      assert.match(code, /replyLine/, f);
+      assert.match(code, /<FamilyEnvelopeSample /, f);
+      assert.match(code, /replyLine|\.\.\.mail\.family\.face/, f);
+      assert.ok(!/<SampleBand |<SamplePlatformLine /.test(code), `${f} builds no envelope of its own`);
     }
+    const parts = readCode('components/admin/kit/club/SendParts.tsx');
+    assert.match(parts, /export function FamilyEnvelopeSample/);
+    assert.match(parts, /<SampleBand club=\{club\} \/> : <span className=\{s\.envelopeKicker\}>\{orgName\}<\/span>/);
+    assert.match(parts, /<SamplePlatformLine clubName=\{club\.name\} \/>/);
+    assert.match(parts, /familySenderName\(orgName\)/);
   });
   it('the same facts give the same band in the sample’s and the email’s eyes', () => {
     for (const [, facts] of DRAWN) {

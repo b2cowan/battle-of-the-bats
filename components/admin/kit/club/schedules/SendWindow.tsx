@@ -37,10 +37,10 @@ import { TIME_HANDOFF_WORDS, type LeagueTimeLine } from '@/lib/league-time-hando
 import { hoursOf } from '@/lib/league-time';
 import { Statement } from './ScheduleParts';
 import { ChangeTeamBlock } from './ChangeGroups';
-import { EmailWordsSample, MailView, SampleBand, SamplePlatformLine, SendDoor, SendDoors, SendRow, SendRows, sendEnvelope, useSendLevel } from '../SendParts';
+import { EmailWordsSample, FamilyEnvelopeSample, MailView, SendDoor, SendDoors, SendRow, SendRows, useSendLevel } from '../SendParts';
 import { familyEnvelopeFooterWords } from '@/lib/family-mail-footer';
 import { familyNoticeReason } from '@/lib/club-schedule-family-words';
-import { familySenderName, type FamilyEmailFace } from '@/lib/email-club-identity';
+import type { FamilyEmailFace } from '@/lib/email-club-identity';
 import sch from './Schedules.module.css';
 import LoadingState from '@/components/shared/LoadingState';
 import DateInput from '@/components/shared/DateInput';
@@ -329,16 +329,13 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
       ) : !shown ? (
         <LoadingState inline label="Loading the preview…" />
       ) : mail ? (
-        <MailView from={mail.family ? familySenderName(mail.family.face.orgName) : undefined} to={mail.to} subject={mail.words.subject}>
-          {mail.family ? (
-            <>
-              {mail.family.face.club ? <SampleBand club={mail.family.face.club} /> : <span className={sendEnvelope.kicker}>{mail.family.face.orgName}</span>}
-              <EmailWordsSample w={mail.words} />
-              <p className={sendEnvelope.foot}>{mail.family.foot.sentBy}<br />{mail.family.face.replyLine && <>{mail.family.face.replyLine}<br /></>}<u>{mail.family.foot.unsubscribe}</u></p>
-              {mail.family.face.club && <SamplePlatformLine clubName={mail.family.face.club.name} />}
-            </>
-          ) : <EmailWordsSample w={mail.words} />}
-        </MailView>
+        mail.family ? (
+          <FamilyEnvelopeSample {...mail.family.face} footer={mail.family.foot} to={mail.to} subject={mail.words.subject}>
+            <EmailWordsSample w={mail.words} />
+          </FamilyEnvelopeSample>
+        ) : (
+          <MailView to={mail.to} subject={mail.words.subject}><EmailWordsSample w={mail.words} /></MailView>
+        )
       ) : (
         <>
           <Statement lead={cut > 0 ? statement.slice(0, cut + 1) : statement} rest={cut > 0 ? statement.slice(cut + 2) : undefined} />

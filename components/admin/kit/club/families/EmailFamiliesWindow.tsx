@@ -35,7 +35,7 @@ import ls from '../league/LeagueSeason.module.css';
 import { repKit, useLatestRead } from '../RepKit';
 import { Statement } from '../schedules/ScheduleParts';
 import TeamPicker, { GROUPED_FROM } from './TeamPicker';
-import { MailView, SampleBand, SamplePlatformLine, SendDoor, SendDoors, SendRow, SendRows, SendStanding, SendWhoList, sendEnvelope, useSendLevel } from '../SendParts';
+import { FamilyEnvelopeSample, SendDoor, SendDoors, SendRow, SendRows, SendStanding, SendWhoList, sendEnvelopeBody, useSendLevel } from '../SendParts';
 import { FormError, jsonInit, moneyFetch, refusalText } from '../money/MoneyKit';
 import LoadingState from '@/components/shared/LoadingState';
 import SublinedChoice from '@/components/coaches/SublinedChoice';
@@ -44,7 +44,6 @@ import {
   ALLOWANCE_WORDS, CLUB_EMAIL_CAP, FAMILY_EMAIL_WORDS as W, FAMILY_LIST_WORDS as LW, SEASON_EMAIL_WORDS as SW, SEND_VIEW_WORDS as VW,
   type AllowanceOwner,
 } from '@/lib/families-words';
-import { familySenderName } from '@/lib/email-club-identity';
 import { WINDOW as CW } from '@/lib/club-group-email-words';
 import type { FamilyListKey } from '@/lib/families-lists';
 import { familyEnvelopeFooterWords } from '@/lib/family-mail-footer';
@@ -368,13 +367,10 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
       ) : !loaded ? (
         <LoadingState inline label="Loading who this reaches…" />
       ) : showMail ? (
-        <MailView from={familySenderName(orgName)} subject={subject.trim() || W.subject}
+        <FamilyEnvelopeSample orgName={orgName!} club={club} replyLine={replyLine} footer={footer!} subject={subject.trim() || W.subject}
           to={one ? one.addresses.join(', ') : W.toFamilies(families)} onTo={canSeeWho ? () => lv.open('who') : undefined}>
-          {club ? <SampleBand club={club} /> : <span className={sendEnvelope.kicker}>{orgName}</span>}
-          <p className={sendEnvelope.body}>{message.trim() || W.message}</p>
-          <p className={sendEnvelope.foot}>{footer!.sentBy}<br />{replyLine && <>{replyLine}<br /></>}<u>{footer!.unsubscribe}</u></p>
-          {club && <SamplePlatformLine clubName={club.name} />}
-        </MailView>
+          <p className={sendEnvelopeBody}>{message.trim() || W.message}</p>
+        </FamilyEnvelopeSample>
       ) : showWho ? (
         <SendWhoList head={W.whoHead(families)} items={sPreview!.who.map(f => {
           const last = f.children[0]?.last ?? '';

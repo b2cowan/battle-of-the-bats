@@ -12,7 +12,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import type { EmailWords } from '@/lib/club-schedule-words';
-import { clubBand, platformLineWords, type ClubEmailFacts } from '@/lib/email-club-identity';
+import { clubBand, familySenderName, platformLineWords, type ClubEmailFacts } from '@/lib/email-club-identity';
 import { BRAND_NAME, BRAND_NAME_HQ } from '@/lib/brand-mark';
 import { SEND_VIEW_WORDS } from '@/lib/families-words';
 import LoadingState from '@/components/shared/LoadingState';
@@ -71,8 +71,8 @@ export function SendStanding({ children }: { children: ReactNode }) {
   return <p className={s.standing} role="alert">{children}</p>;
 }
 
-/** The family envelope's parts inside a sample: the club as its kicker, the typed message as written, the footer. */
-export const sendEnvelope = { kicker: s.envelopeKicker, body: s.envelopeBody, foot: s.envelopeFoot };
+/** The class of a family email's typed message inside a sample (`FamilyEnvelopeSample`'s children). */
+export const sendEnvelopeBody = s.envelopeBody;
 
 /**
  * The club's band at the top of a family-email sample (The public face, warm: S3b): the strip the real email wears, from the
@@ -100,6 +100,27 @@ export function SampleBand({ club }: { club: ClubEmailFacts }) {
 export function SamplePlatformLine({ clubName }: { clubName: string }) {
   const w = platformLineWords(clubName);
   return <p className={s.samplePlatform}>{w.lead}<b>{BRAND_NAME}<i>{BRAND_NAME_HQ}</i></b>{w.tail}</p>;
+}
+
+/**
+ * A FAMILY'S email as a sample draws it, whole: the mail app's From / To / Subject, then the club's band (or its name, for a club
+ * with no face), the body (`children`), the footer the real email carries (who sent it, the reply line, the unsubscribe line)
+ * and the quiet platform line. ONE home for the three windows that show one (Email families, Message a family, Send the
+ * changes), so the sample can never drift from the email or from another window's sample (owner 2026-12-06, the Stage 8
+ * follow-ups' cleanup). `footer` is `familyEnvelopeFooterWords(...)`: the real email's own words.
+ */
+export function FamilyEnvelopeSample({ orgName, club, replyLine, footer, to, onTo, subject, children }: {
+  orgName: string; club: ClubEmailFacts | null; replyLine?: string | null; footer: { sentBy: string; unsubscribe: string };
+  to: ReactNode; onTo?: () => void; subject: ReactNode; children: ReactNode;
+}) {
+  return (
+    <MailView from={familySenderName(orgName)} to={to} onTo={onTo} subject={subject}>
+      {club ? <SampleBand club={club} /> : <span className={s.envelopeKicker}>{orgName}</span>}
+      {children}
+      <p className={s.envelopeFoot}>{footer.sentBy}<br />{replyLine && <>{replyLine}<br /></>}<u>{footer.unsubscribe}</u></p>
+      {club && <SamplePlatformLine clubName={club.name} />}
+    </MailView>
+  );
 }
 
 /** A colleague email's words drawn inside a sample (`MailView`) — Send the schedule's and Ask the coaches' (both build

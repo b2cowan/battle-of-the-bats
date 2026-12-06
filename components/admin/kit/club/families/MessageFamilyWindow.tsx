@@ -18,12 +18,12 @@ import KitDialog, { DialogCancel } from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { repKit, useLatestRead } from '../RepKit';
 import { Statement } from '../schedules/ScheduleParts';
-import { MailView, SampleBand, SamplePlatformLine, SendDoor, SendRow, SendRows, SendStanding, sendEnvelope, useSendLevel } from '../SendParts';
+import { FamilyEnvelopeSample, SendDoor, SendRow, SendRows, SendStanding, sendEnvelopeBody, useSendLevel } from '../SendParts';
 import { FormError, jsonInit, moneyFetch, refusalText } from '../money/MoneyKit';
 import LoadingState from '@/components/shared/LoadingState';
 import { FAMILY_MESSAGE_WORDS as W, SEND_VIEW_WORDS as VW } from '@/lib/families-words';
 import { familyEnvelopeFooterWords } from '@/lib/family-mail-footer';
-import { familySenderName, type ClubEmailFacts } from '@/lib/email-club-identity';
+import type { ClubEmailFacts } from '@/lib/email-club-identity';
 
 interface Read {
   familyName: string;
@@ -135,13 +135,10 @@ export default function MessageFamilyWindow({ q, personId, familyName, raised = 
       ) : !read ? (
         <LoadingState inline label="Loading this family…" />
       ) : showMail ? (
-        <MailView from={familySenderName(read.orgName)} subject={subject.trim() || W.subject}
+        <FamilyEnvelopeSample orgName={read.orgName} club={read.club ?? null} replyLine={read.replyLine} footer={footer!} subject={subject.trim() || W.subject}
           to={read.recipients.filter(r => !r.optedOut).map(r => r.name).join(', ')}>
-          {read.club ? <SampleBand club={read.club} /> : <span className={sendEnvelope.kicker}>{read.orgName}</span>}
-          <p className={sendEnvelope.body}>{message.trim() || W.message}</p>
-          <p className={sendEnvelope.foot}>{footer!.sentBy}<br />{read.replyLine && <>{read.replyLine}<br /></>}<u>{footer!.unsubscribe}</u></p>
-          {read.club && <SamplePlatformLine clubName={read.club.name} />}
-        </MailView>
+          <p className={sendEnvelopeBody}>{message.trim() || W.message}</p>
+        </FamilyEnvelopeSample>
       ) : (
         <>
           <Statement lead={W.statement(read.orgName)} />
