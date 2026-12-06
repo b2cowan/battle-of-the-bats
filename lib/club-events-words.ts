@@ -244,7 +244,6 @@ export const EVENTS_WORDS = {
       healthHidden: 'A health answer. People who open Registrations can read it.',
       healthLoading: 'Loading the health answers…', // (not drawn)
       sendAgain: 'Send the link again',
-      sendAgainHint: (email: string) => `The same sign-up link, to ${email}.`, // (not drawn)
       takeOff: 'Take off the list',
       takeOffAsk: (name: string) => `Take ${possessive(name)} sign-up off the list?`, // (not drawn)
       // Mig 586 (ruling 7 of 2026-12-02): the answers go now; the names stay under Taken off until the clean-up.

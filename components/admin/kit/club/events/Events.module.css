@@ -61,6 +61,8 @@
 /* Part 3 (drawing tab 1): the Public page fact, the address with Copy link beside it (under it when it wraps). */
 .publicLink { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .publicAddress { min-width: 0; overflow-wrap: anywhere; }
+/* The sentence under the Copy link button breathes: it rode on the button's lower edge. */
+.publicHint { margin-top: 0.55rem; }
 /* The kit's button at its own height; the pull keeps it from stretching the address's line. */
 .copyLink { flex: none; margin-block: -0.25rem; }
 .about { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--home-line); }

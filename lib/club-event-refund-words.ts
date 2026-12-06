@@ -208,6 +208,9 @@ export const REFUND_WORDS = {
       keep: 'Keep it',
       go: 'Refund and take off the list',
       goDirect: 'Take off the list',
+      /** Two or more still coming: the door says it takes the whole sign-up, so it can't be read as a one-person action (owner 2026-12-04). */
+      goEveryone: 'Refund everyone and take off the list',
+      goDirectEveryone: 'Take everyone off the list',
       /** Session 4B (/accounting MUST 5): everything it paid already went back, so the take-off moves no money. */
       nothingTitle: (name: string) => `Take ${possessive(name)} sign-up off the list?`,
       nothingBody: 'Everything they paid was already refunded, so no money moves. They get one email saying the sign-up came off the list.',
@@ -339,6 +342,8 @@ export const WITHDRAW_WORDS = {
     /** /legal S2: a no is not a wall — the line names who to write to. */
     saidNo: (club: string, day: string, contact: string | null) => `${club} couldn’t approve your request on ${day}. Your sign-up stays as it is.${contact ? ` ${questionsOnPage(contact)}` : ''}`,
     withdrawn: 'Withdrawn',
+    /** The pill on a person the family asked to withdraw, while the club has not answered (owner 2026-12-04). */
+    askedChip: 'Asked to withdraw',
     /** /accounting SHOULD 8: the money card shows each refund and what stands. */
     refunded: (amount: number, day: string, stands: number) => `Refunded ${money(amount)} on ${day}. Still paid after this refund: ${money(stands)}.`,
     refundOnItsWay: (amount: number) => `A refund of ${money(amount)} is on its way.`,
@@ -356,7 +361,11 @@ export const WITHDRAW_WORDS = {
   club: {
     chip: 'Asked to withdraw',
     withdrawnStatus: 'Withdrawn',
-    paymentLine: (names: readonly string[], day: string) => `Asked to withdraw ${namesOrCount(names)} on ${day}.`,
+    /** The person's own line in the sign-up window's People list, while their request is open (owner 2026-12-04). */
+    askedLine: (day: string) => `Asked to withdraw ${day}`,
+    /** The request card at the top of the sign-up's window while it waits (owner 2026-12-04). After a move the club refunds; otherwise its policy decides. */
+    cardBody: (day: string, moved: boolean, names: readonly string[], everyone: boolean) =>
+      `${moved ? `Asked on ${day}. You moved this event, so you refund what they paid.` : `Asked on ${day}. You decide under your refund policy.`}${everyone || !names.length ? '' : ` ${namesOrCount(names)} ${names.length === 1 ? 'stays' : 'stay'} on the list until you answer.`}`,
     answer: 'Answer the request',
     title: (contact: string, names: readonly string[], everyone: boolean) => `${contact} asked to withdraw ${everyone ? 'everyone' : namesOrCount(names)}`,
     askedOn: (day: string) => `Asked on ${day}`,

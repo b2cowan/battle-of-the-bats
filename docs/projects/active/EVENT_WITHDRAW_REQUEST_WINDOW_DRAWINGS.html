@@ -1,0 +1,378 @@
+<title>Withdraw Request Window Drawings</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: sticky numbered tabs (one decision each) → true-size specimens, the explanation beside them; the last tab is the owner's asks with a paste-back. Frames use the admin warm palette, fixed. */
+:root {
+  --doc-bg: #EDEFF1; --doc-panel: #FFFFFF; --doc-ink: #1C2127; --doc-soft: #4C5560; --doc-line: rgba(28,33,39,0.12);
+  --doc-accent: #2F5D8A; --doc-accent-soft: rgba(47,93,138,0.10); --doc-red: #A3261B; --doc-red-bg: rgba(163,38,27,0.10);
+  --tag-new: #2E6B2F; --tag-new-bg: rgba(46,107,47,0.12); --tag-re: #8A5A0B; --tag-re-bg: rgba(138,90,11,0.12); --tag-same: #4C5560; --tag-same-bg: rgba(76,85,96,0.10);
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --home-paper: #F8F4ED; --home-card: #FFFFFF; --home-ink: #241E15; --home-ink-soft: #4A4235; --home-dim: #615A54;
+  --home-line: rgba(70,55,30,0.12); --home-line-strong: rgba(70,55,30,0.20); --home-olive: #57651E; --home-olive-soft: rgba(87,101,30,0.10);
+  --lime: #D9F99D; --lime-ink: #241E15; --warn: #8A5A0B; --warn-bg: rgba(138,90,11,0.10); --err: #B03A22;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-panel); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; }
+header.top { display: grid; gap: 6px; margin-bottom: 14px; }
+.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-soft); font-weight: 600; }
+h1 { font-family: var(--font-head); font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--doc-soft); max-width: 92ch; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--doc-soft); font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { background: var(--doc-accent-soft); color: var(--doc-accent); }
+nav.tabs button:focus-visible, .btnDoc:focus-visible, .mark:focus-visible, .tag:focus-visible, .seg button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+.viewRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.viewRow .lbl { font-size: 12px; font-weight: 600; color: var(--doc-soft); }
+.seg { display: inline-flex; background: #FFFFFF; border: 1px solid rgba(70,55,30,0.20); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; color: #4A4235; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.diffs .same { opacity: 0.2; }
+section.pane { display: grid; gap: 18px; margin-top: 14px; }
+.pane h2 { font-family: var(--font-head); font-size: 20px; margin: 0; text-wrap: balance; }
+.pane > p { margin: 0; max-width: 92ch; color: var(--doc-soft); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 18px; align-items: start; }
+.spec { min-width: 0; display: grid; gap: 8px; align-content: start; }
+.specHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chrome { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+.scroll { overflow-x: auto; padding: 14px; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; }
+.explain { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.explain h3 { margin: 0; font-size: 14px; }
+.explain p, .explain li { margin: 0; color: var(--doc-soft); }
+.explain ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.explain b { color: var(--doc-ink); }
+.tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); }
+.tag.new { color: var(--tag-new); background: var(--tag-new-bg); }
+.tag.re { color: var(--tag-re); background: var(--tag-re-bg); }
+.tag.same { color: var(--tag-same); background: var(--tag-same-bg); }
+.mark { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #2F5D8A; color: #fff; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; font-family: var(--font-ui); }
+
+/* ─── the product frame (admin warm palette; sizes from the shipped KitDialog: medium 640, question 416) ─── */
+.frame { background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; border-radius: 8px; }
+.dimmer { background: rgba(36,30,21,0.18); padding: 24px; border-radius: 8px; }
+.win { width: 640px; background: var(--home-card); border: 1px solid rgba(87,101,30,0.30); border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 6px 28px rgba(36,30,21,0.12); }
+.win.q { width: 416px; }
+.whead { display: flex; gap: 8px; align-items: flex-start; padding: 17px 22px 12px; border-bottom: 1px solid var(--home-line); }
+.wEye { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--home-ink-soft); display: block; }
+.wtitle { font-size: 18px; font-weight: 700; margin: 2px 0 0; flex: 1; }
+.pen { color: var(--home-ink-soft); font-size: 18px; }
+.wbody { padding: 16px 22px 18px; display: grid; gap: 14px; }
+.facts { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 12px 16px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--home-dim); }
+.facts dd { margin: 0; color: var(--home-ink); display: grid; gap: 2px; justify-items: start; }
+.facts .s { font-size: 12px; color: var(--home-dim); }
+.facts .gone { color: var(--home-dim); }
+.facts b { font-weight: 700; }
+.wfoot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex-wrap: wrap; padding: 13px 22px; border-top: 1px solid var(--home-line); }
+.wfoot .fs { margin-right: auto; font-size: 13px; color: var(--home-dim); }
+.btn { font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 8px 14px; white-space: nowrap; border: 1px solid var(--home-line-strong); background: var(--home-card); color: var(--home-ink); }
+.btn.lime { background: var(--lime); color: var(--lime-ink); border: 0; padding: 9px 15px; }
+.btn.danger { background: rgba(176,58,34,0.11); color: var(--err); border-color: rgba(176,58,34,0.35); }
+.btn.ghost { background: none; border: 0; color: var(--home-ink-soft); padding: 8px 6px; }
+.pill { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 7px; border-radius: 20px; white-space: nowrap; background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(138,90,11,0.30); }
+.hint { font-size: 12px; color: var(--home-dim); }
+.skip { font-size: 13px; color: var(--home-dim); border: 1px dashed var(--home-line-strong); border-radius: 8px; padding: 8px 12px; text-align: center; }
+/* the request card is the shipped Callout tone="warn" (RepKit): white card, 1px line, 3px amber left edge, the icon in amber */
+.nt { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 8px; background: #fff; border: 1px solid var(--home-line); border-left: 3px solid #D97706; }
+.nt svg { flex: 0 0 auto; color: #B45309; margin-top: 2px; }
+.nt .t { font-size: 14px; font-weight: 700; margin: 0; }
+.nt p { margin: 3px 0 0; font-size: 13px; color: var(--home-ink-soft); line-height: 1.45; }
+/* RecordDelete: icon and words at body weight, red text, no fill, ends the body (owner 2026-10-09, a rare door never takes a foot row) */
+.door { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: #B03A22; justify-self: start; }
+.win.ph .door { min-height: 44px; }
+.q .wbody p { margin: 0; font-size: 14px; }
+/* phone: a form window fills the screen, buttons at the 44px tap floor */
+.win.ph { width: 390px; border-radius: 22px; }
+.win.ph .whead { padding: 14px 16px 10px; }
+.win.ph .wbody { padding: 14px 16px 16px; }
+.win.ph .facts { grid-template-columns: 1fr; gap: 2px 0; }
+.win.ph .facts dt { margin-top: 8px; font-size: 12px; }
+.win.ph .wfoot { padding: 12px 16px; flex-direction: column-reverse; align-items: stretch; }
+.win.ph .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+/* the table row */
+.tbl { width: 820px; border-collapse: collapse; font-size: 14px; background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; }
+.tbl th { text-align: left; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--home-dim); padding: 9px 12px; border-bottom: 1px solid var(--home-line); }
+.tbl td { padding: 11px 12px; border-bottom: 1px solid var(--home-line); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl .nm { font-weight: 700; display: block; }
+.tbl .sub { font-size: 12px; color: var(--home-dim); }
+
+/* asks */
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; text-wrap: balance; }
+.ask .why { margin: 0; color: var(--doc-soft); max-width: 92ch; }
+.ask .dn { margin: 0; color: var(--doc-soft); max-width: 92ch; font-size: 13px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--doc-line); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.opt input { margin-top: 3px; accent-color: var(--doc-accent); }
+.opt .rec { font-size: 11px; font-weight: 700; color: var(--doc-accent); margin-left: 6px; }
+.ask textarea { font: inherit; border: 1px solid var(--doc-line); border-radius: 8px; padding: 8px; min-height: 48px; background: var(--doc-bg); color: var(--doc-ink); }
+.btnDoc { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); color: var(--doc-ink); cursor: pointer; }
+.btnDoc.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+:root[data-theme="dark"] .btnDoc.primary { color: #0B1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btnDoc.primary { color: #0B1520; } }
+pre.out { white-space: pre-wrap; background: var(--doc-bg); border: 1px solid var(--doc-line); border-radius: 8px; padding: 12px; font-size: 13px; min-height: 80px; overflow-x: auto; }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--doc-line); border-radius: 12px; background: var(--doc-panel); color: var(--doc-ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.35); }
+dialog.note h3 { margin: 0 0 8px; font-size: 15px; }
+dialog.note p { margin: 0 0 10px; color: var(--doc-soft); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Board Ready · Stage 5 · Part 4 · the club’s sign-up window · drawings, Dec 4, 2026</span>
+    <h1>A family asked to withdraw one person: the club’s sign-up window</h1>
+    <p class="lead">Drawn on your walk’s own sign-up: Pat Tester (adult, $40.00) and Sam Tester (child, $15.00), $55.00 paid by card including $6.33 HST, for Refund walk banquet 8:30 a.m. after the club moved it to Sun, Jan 17. Pat asked to withdraw Sam. Before is the window as it ships today (your screenshot). After is what is proposed. Every sentence is shipped wording except where a tag says <b>drawn words</b>. Click any tag or number to read it. Four asks are on the last tab.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="t1" data-pane="p1" aria-selected="true">1 · The window</button>
+    <button type="button" role="tab" id="t2" data-pane="p2" aria-selected="false">2 · Taking everyone off</button>
+    <button type="button" role="tab" id="t3" data-pane="p3" aria-selected="false">3 · After the answer</button>
+    <button type="button" role="tab" id="t4" data-pane="p4" aria-selected="false">4 · Phone and the list</button>
+    <button type="button" role="tab" id="t5" data-pane="p5" aria-selected="false">5 · Asks</button>
+  </nav>
+
+  <!-- 1 -->
+  <section class="pane" id="p1" role="tabpanel" aria-labelledby="t1">
+    <h2>A request waiting on the club is the first thing the window says</h2>
+    <p>Today the request is two grey lines, and the red button beside the lime one takes the whole sign-up off, not just Sam. After: a card at the top says what was asked, the grey line on Sam’s own row stays, the Payment caption that said the same thing is dropped, and the whole-family refund leaves the foot and ends the window’s body as a plain red text door, the house place for a rare door (tab 2). The foot is then only what the card is about.</p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p1"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec"><div class="specHead"><span class="chrome">BEFORE · as shipped — FORM WINDOW 640</span> <button class="tag same" type="button" data-note="UNCHANGED, the shipped window exactly as in your screenshot (with Sam’s grey line already built this morning). Two red-and-lime doors at the foot, and the request is only a Payment caption.">SHIPPED</button></div><div class="scroll"><div class="frame dimmer" id="f-before"></div></div></div>
+      <div class="spec"><div class="specHead"><span class="chrome">AFTER · with the request card — FORM WINDOW 640</span> <button class="tag re" type="button" data-note="RESTYLED. New: the request card (drawn words: its three lines and the link). Removed from the foot: Refund and take off the list (it becomes a red text door at the end of the body, like Delete on a record). Removed from Payment: the caption that repeated the request. Everything else is as shipped.">RESTYLED</button> <button class="mark" type="button" data-ask="1">1</button> <button class="mark" type="button" data-ask="4">4</button></div><div class="scroll"><div class="frame dimmer" id="f-after"></div></div></div>
+    </div>
+    <div class="explain">
+      <h3>What changed, in order</h3>
+      <ul>
+        <li><b>The card.</b> The kit’s warning callout (white, amber edge, amber triangle), a bold first line (“Pat Tester asked to withdraw Sam”), the day, and what the club owes (this event was moved, so it refunds what they paid; otherwise “Your refund policy decides”). It says Sam stays on the list until the club answers.</li>
+        <li><b>One lime door.</b> Answer the request stays in the foot where every window keeps its main button. It opens the window your walk already covers, with the amount and the refund line.</li>
+        <li><b>The red button is gone from the foot.</b> It refunded the whole sign-up whatever was asked. It is still there as “Refund everyone and take off the list”, red words with a bin icon and no fill, at the end of the body, with its own confirmation (tab 2).</li>
+        <li><b>The payment pill and Sam’s own line stay</b>, so the request still reads at a glance from the list and from the People row.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <h2>If the club still wants the whole family off</h2>
+    <p>Pat asked for Sam only, but a club may decide to take everyone off and refund all $55.00. That is a different decision from the request, so it sits apart from the request’s answer, at the end of the body where every window keeps its rare door. The database already closes an open request when the whole sign-up comes off, so nothing is left dangling.</p>
+    <div class="pair">
+      <div class="spec"><div class="specHead"><span class="chrome">AFTER · the end of the body — the part that changed</span> <button class="tag re" type="button" data-note="RESTYLED. The shipped doors’ shape for a rare action that ends a record (RecordDelete): the icon and words at body weight in red, no fill, no border, ending the body, never a foot row (owner 2026-10-09, three times). Same words as today’s button, with ‘everyone’ added (ask 3).">RESTYLED</button> <button class="mark" type="button" data-ask="1">1</button></div><div class="scroll"><div class="frame dimmer" id="f-link"></div></div></div>
+      <div class="spec"><div class="specHead"><span class="chrome">AFTER · what the link opens — QUESTION WINDOW 416</span> <button class="tag re" type="button" data-note="RESTYLED. The shipped question window (title, money line, what stays on the books, Keep it / red button), with one drawn line added only when a request is open: it says the request closes and Pat Tester is told in the same email. Shipped words otherwise.">RESTYLED</button></div><div class="scroll"><div class="frame dimmer" id="f-q"></div></div></div>
+    </div>
+    <div class="pair">
+      <div class="spec"><div class="specHead"><span class="chrome">VARIANT · the request names everyone — the card only</span> <button class="tag new" type="button" data-note="NEW, drawn words. When the request already names everyone still on the sign-up, answering it takes everyone off, so there is no second link and nothing to choose.">NEW</button></div><div class="scroll"><div class="frame dimmer" id="f-every"></div></div></div>
+      <div class="explain" style="align-self:start">
+        <h3>The same decision, drawn two ways</h3>
+        <ul>
+          <li><b>This tab (recommended): a red text door ending the body, while a request is open.</b> The house place for a rare door, not a pinned foot row and not a button. After a move there is no Say no, so without it the club would have to answer Sam’s request first, then refund Pat.</li>
+          <li><b>Two other ways (ask 1).</b> The same door at the end of the body in every state, request or not, so it never moves; or no whole-family door at all while a request is open, one more step for a club that wants everyone off.</li>
+          <li>The foot is Send the link again and Answer the request. The only red left is the quiet door at the end.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <h2>After the answer, and the name of the whole-family button</h2>
+    <p>Once the club answers, the card is gone and the window is back to its normal doors. A button that takes a whole sign-up off should say so when more than one person is on it, so it cannot be taken for something smaller.</p>
+    <div class="pair">
+      <div class="spec"><div class="specHead"><span class="chrome">AFTER · Sam answered yes — FORM WINDOW 640, changed parts</span> <button class="tag same" type="button" data-note="UNCHANGED, shipped words: Sam’s row reads ‘Withdrawn Fri, Dec 4, refunded $15.00’, and the part refund’s own lines sit under Payment. The request card and the pill are gone because nothing is waiting. The red whole-sign-up door still ends the body (Pat is the only one left, so it keeps its shipped words).">UNCHANGED</button></div><div class="scroll"><div class="frame dimmer" id="f-done"></div></div></div>
+      <div class="spec"><div class="specHead"><span class="chrome">AFTER · a sign-up of four, no request — the foot as shipped</span> <button class="tag new" type="button" data-note="NEW, drawn words: ‘Refund everyone and take off the list’ replaces ‘Refund and take off the list’ whenever two or more people are still coming. A sign-up with one person left (Pat, above) keeps the shipped label, since there is no ‘everyone’ to mistake.">NEW</button> <button class="mark" type="button" data-ask="3">3</button></div><div class="scroll"><div class="frame dimmer" id="f-four"></div></div></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="pane" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <h2>On a phone, and in the list</h2>
+    <p>The list needed no change: the amber pill already tells the club which sign-ups are waiting. The phone window is the same card and the same one lime door, each at the 44-pixel tap floor. Open this page on your phone to see the 390-wide frame at its real size.</p>
+    <div class="pair">
+      <div class="spec"><div class="specHead"><span class="chrome">AFTER · the window on a phone — 390</span> <button class="tag re" type="button" data-note="RESTYLED for a phone: a form window fills the screen with ← at the top left, the card spans the width, the facts stack, and the foot stacks with the lime button on top. The red door at the body’s end is 44 pixels tall.">RESTYLED</button></div><div class="scroll"><div class="frame dimmer" style="padding:14px" id="f-phone"></div></div></div>
+      <div class="spec"><div class="specHead"><span class="chrome">The list — the row that opens the window</span> <button class="tag same" type="button" data-note="UNCHANGED. The Payment column already reads ‘Asked to withdraw’ in amber.">UNCHANGED</button></div><div class="scroll"><div class="frame dimmer" style="padding:16px" id="f-list"></div></div></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="pane" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+    <h2>Your asks</h2>
+    <p>Four points. The first answer in each is my recommendation and is selected. Change any you disagree with, add a note, press Build the summary and paste it into the chat. Your picks are kept in this browser only.</p>
+    <div id="asks" style="display:grid;gap:14px"></div>
+    <div class="ask">
+      <h3>Paste-back</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btnDoc primary" id="build" type="button">Build the summary</button><button class="btnDoc" id="copy" type="button">Copy</button></div>
+      <pre class="out" id="out">Press Build the summary.</pre>
+    </div>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btnDoc" id="noteGo" type="button" hidden>Go to the ask</button><button class="btnDoc primary" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+(function(){
+var LAST = "p5";
+var KEY = "withdraw-request-window-v1";
+var TITLE = "Withdraw request window drawings (Dec 4, 2026)";
+var ASKS = [
+  { n:1, t:"The whole-family refund while a request is open",
+    why:"Today Refund and take off the list sits beside Answer the request and refunds all $55.00 and takes Pat and Sam both off, though only Sam was asked about. The database closes the open request when the whole sign-up comes off, so the choice is only about how the window reads. Tabs 1 and 2.",
+    o:["While a request is open, the whole-family refund leaves the foot and ends the body as a red text door (the house rare-door shape), opening the shipped question window with one drawn line saying the request closes. Back in the foot when no request is open. One step for a club that wants everyone off, which matters after a move because there is no Say no",
+       "The same door at the end of the body in every state, request or not, so it never moves. The foot is then Send the link again, Answer the request and the other lime doors only. Touches every sign-up window state, so each needs its walk step re-checked",
+       "No whole-family door at all while a request is open. A club that wants everyone off after a move answers Sam’s request first, then refunds Pat"],
+    ch:["Is emailed once either way.","Reads the request first; the red button is gone from the foot.","Same."] },
+  { n:2, t:"Where Answer the request lives",
+    why:"A form window keeps its main button in the foot, on the right, in lime. The card could also carry it. Tab 1.",
+    o:["Stays in the foot, lime, as every window’s main button (shipped place). The card tells the story and the foot acts",
+       "Moves into the card as its button, leaving the foot with only Send the link again"],
+    ch:["Nothing.","One place to press, the same as every other window.","Same."] },
+  { n:3, t:"Naming the whole-family button",
+    why:"When it does show, “Refund and take off the list” does not say it takes the whole sign-up. Tab 3.",
+    o:["“Refund everyone and take off the list” when two or more are still coming; the shipped label when one is left",
+       "Leave it as it is; the confirmation window already states the amount and that the sign-up comes off"],
+    ch:["Nothing.","Cannot mistake it for a one-person action.","Same."] },
+  { n:4, t:"The Payment caption that repeated the request",
+    why:"Under the amber pill the window says “Asked to withdraw Sam on Fri, Dec 4.” The card now says all of that and more. Tab 1.",
+    o:["Drop the caption. The pill stays and so does Sam’s own line",
+       "Keep it. Three places then say the same thing (card, Sam’s row, Payment)"],
+    ch:["Nothing.","One fewer line to read.","Same."] }
+];
+var FINDINGS = {};
+
+var WHEN = "Fri, Dec 4";
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function people(o){
+  var sam = o.sam === "asked" ? "<span class=\"s\" style=\"display:block\">Asked to withdraw " + WHEN + "</span>" : o.sam === "done" ? "<span class=\"s\" style=\"display:block\">Withdrawn " + WHEN + ", refunded $15.00</span>" : "";
+  return "<dt>People</dt><dd><span>Pat Tester<span class=\"s\" style=\"display:block\">Adult</span></span><span>Sam Tester<span class=\"s\" style=\"display:block\">Child</span>" + sam + "</span></dd>";
+}
+function card(o){
+  if (!o.card) return "";
+  var every = o.card === "every";
+  var t = every ? "Pat Tester asked to withdraw everyone" : "Pat Tester asked to withdraw Sam";
+  var b = "Asked on " + WHEN + ". You moved this event, so you refund what they paid." + (every ? "" : " Sam stays on the list until you answer.");
+  var tri = "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>";
+  return "<div class=\"nt\">" + tri + "<div><p class=\"t\">" + t + "</p><p>" + b + "</p></div></div>";
+}
+function door(o){
+  if (!o.door) return "";
+  var bin = "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6h18\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/></svg>";
+  return "<button class=\"door\" type=\"button\">" + bin + " " + (o.doorText || "Refund everyone and take off the list") + "</button>";
+}
+function foot(buttons){ return "<div class=\"wfoot\">" + buttons.map(function(b){ return "<button class=\"btn " + b[1] + "\" type=\"button\">" + b[0] + "</button>"; }).join("") + "</div>"; }
+function win(o){
+  var rest = o.crop ? "<div class=\"skip\">Contact, signed up, reference, amount and receipt as shipped</div>" :
+    "<dl class=\"facts\">" + people(o) +
+    "<dt class=\"same\">Contact</dt><dd class=\"same\">Pat Tester<span class=\"s\">walk.stale@example.com</span></dd>" +
+    "<dt class=\"same\">Signed up</dt><dd class=\"same\">" + WHEN + "</dd><dt class=\"same\">Reference</dt><dd class=\"same\">046E2F33</dd>" +
+    "<dt class=\"same\">Amount</dt><dd class=\"same\">$55.00<span class=\"s\">Includes $6.33 HST</span></dd>" +
+    "<dt>Payment</dt><dd>" + (o.pill === false ? "<span>Paid " + WHEN + " (card)</span>" : "<span class=\"pill\">Asked to withdraw</span>") +
+      "<span class=\"s\">Paid " + WHEN + " (card). Paid online by card at sign-up</span>" +
+      (o.payCaption ? "<span class=\"s\">Asked to withdraw Sam on " + WHEN + ".</span>" : "") + (o.partLine ? "<span class=\"s\">Refunded $15.00 to the card on " + WHEN + ", by Dev Owner. Asked to withdraw by the family.</span>" : "") + "</dd>" +
+    "<dt class=\"same\">Receipt for event tickets</dt><dd class=\"same\">Version 1, issued " + WHEN + "<b>Email the receipt to the family</b></dd></dl>";
+  var phoneRest = "<dl class=\"facts\">" + people(o) + "<dt>Payment</dt><dd><span class=\"pill\">Asked to withdraw</span><span class=\"s\">Paid " + WHEN + " (card)</span></dd></dl>";
+  var fs = o.fs === undefined ? "The same sign-up link, to walk.stale@example.com." : o.fs;
+  return "<div class=\"win" + (o.ph ? " ph" : "") + "\"><div class=\"whead\">" + (o.ph ? "<span class=\"pen\" style=\"min-width:32px\">←</span>" : "") + "<div style=\"flex:1\"><span class=\"wEye\">Sign-up</span><h3 class=\"wtitle\">Pat Tester</h3></div>" + (o.ph ? "" : "<span class=\"pen\">×</span>") + "</div>" +
+    "<div class=\"wbody\">" + card(o) + (o.crop ? (o.ph ? phoneRest : rest) : rest) + door(o) + "</div>" +
+    "<div class=\"wfoot\">" + (fs ? "<span class=\"fs\">" + fs + "</span>" : "") + o.buttons.map(function(b){ return "<button class=\"btn " + b[1] + "\" type=\"button\">" + b[0] + "</button>"; }).join("") + "</div></div>";
+}
+function put(id, html){ var el = document.getElementById(id); if (el) el.innerHTML = html; }
+var SEND = ["Send the link again", ""], ANS = ["Answer the request", "lime"];
+put("f-before", win({ sam:"asked", payCaption:true, buttons:[["Refund and take off the list","danger"], SEND, ANS] }));
+put("f-after", win({ sam:"asked", card:"one", door:true, payCaption:false, buttons:[SEND, ANS] }));
+put("f-link", win({ crop:true, sam:"asked", card:"one", door:true, buttons:[SEND, ANS] }));
+put("f-every", win({ crop:true, sam:"asked", card:"every", buttons:[SEND, ANS] }));
+put("f-q", "<div class=\"win q\"><div class=\"whead\"><h3 class=\"wtitle\" style=\"font-size:16px;margin:0\">Refund Pat Tester’s $55.00 and take the sign-up off the list?</h3></div><div class=\"wbody\">" +
+  "<p class=\"hint\" style=\"margin:0\">Pat (adult), Sam (child)</p>" +
+  "<p>$55.00 goes back to the card they paid with, and they get one email saying so. Stripe’s fee and FieldLogicHQ’s fee on this payment aren’t returned to you.</p>" +
+  "<p style=\"background:rgba(46,107,47,0.08);border-radius:6px;padding:6px 8px\">This also closes Pat Tester’s request to withdraw Sam. They get the one email.</p>" +
+  "<p>The answers on this sign-up are deleted now and can’t be brought back. The names and contact details stay under Refunded until this event’s sign-ups are removed.</p>" +
+  "<p>Pat Tester’s name, email and the payment stay in your books under Club events.</p></div>" +
+  "<div class=\"wfoot\"><button class=\"btn\" type=\"button\">Keep it</button><button class=\"btn danger\" type=\"button\">Refund and take off the list</button></div></div>");
+put("f-done", win({ sam:"done", pill:false, partLine:true, door:true, doorText:"Refund and take off the list", buttons:[SEND] }));
+put("f-four", "<div class=\"win\"><div class=\"whead\"><div style=\"flex:1\"><span class=\"wEye\">Sign-up</span><h3 class=\"wtitle\">Walk Family One</h3></div><span class=\"pen\">×</span></div><div class=\"wbody\"><dl class=\"facts\"><dt>People</dt><dd><span>Al, Bo, Cy, Di<span class=\"s\" style=\"display:block\">Two adults, two children</span></span></dd><dt>Payment</dt><dd><span class=\"pill\" style=\"background:rgba(46,107,47,0.10);color:#2E6B2F;border-color:rgba(46,107,47,0.25)\">Paid</span><span class=\"s\">Paid " + WHEN + " (card)</span></dd></dl><div class=\"skip\">The rest as shipped</div></div>" +
+  "<div class=\"wfoot\"><button class=\"btn danger\" type=\"button\">Refund everyone and take off the list</button><button class=\"btn\" type=\"button\">Send the link again</button></div></div>");
+put("f-phone", win({ ph:true, crop:true, sam:"asked", card:"one", door:true, fs:"", buttons:[SEND, ANS] }));
+put("f-list", "<table class=\"tbl\"><thead><tr><th>Sign-up</th><th>People</th><th>Amount</th><th>Payment</th><th>How</th><th>Signed up</th><th></th></tr></thead><tbody>" +
+  "<tr><td><span class=\"nm\">Walk Family One</span><span class=\"sub\">Al, Bo (adults), Cy, Di (children)</span></td><td>4</td><td>$110.00</td><td><span class=\"pill\" style=\"background:rgba(46,107,47,0.10);color:#2E6B2F;border-color:rgba(46,107,47,0.25)\">Paid</span></td><td>Card</td><td>Dec 4</td><td>›</td></tr>" +
+  "<tr style=\"background:rgba(87,101,30,0.05)\"><td><span class=\"nm\">Pat Tester</span><span class=\"sub\">Pat (adult), Sam (child)</span></td><td>2</td><td>$55.00</td><td><span class=\"pill\">Asked to withdraw</span></td><td>Card</td><td>Dec 4</td><td>›</td></tr></tbody></table>");
+
+var S = { pick:{}, note:{}, tab:"p1", seg:{} };
+try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); if (got && typeof got === "object") S = Object.assign(S, got); } } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+var host = document.getElementById("asks");
+function pickOf(a){ return S.pick[a.n] != null ? S.pick[a.n] : 0; }
+ASKS.forEach(function(a){
+  var box = document.createElement("div"); box.className = "ask"; box.id = "ask" + a.n;
+  var h = "<h3><span class=\"mark\" aria-hidden=\"true\" style=\"cursor:default\">" + a.n + "</span>" + esc(a.t) + "</h3><p class=\"why\">" + esc(a.why) + "</p>";
+  a.o.forEach(function(o, i){
+    var id = "a" + a.n + "o" + i;
+    h += "<label class=\"opt\" for=\"" + id + "\"><input type=\"radio\" name=\"a" + a.n + "\" id=\"" + id + "\" value=\"" + i + "\"><span><b>" + String.fromCharCode(65 + i) + ".</b> " + esc(o) + (i === 0 ? "<span class=\"rec\">RECOMMENDED</span>" : "") + "</span></label>";
+  });
+  h += "<label for=\"n" + a.n + "\" style=\"font-size:12px;color:var(--doc-soft)\">Note</label><textarea id=\"n" + a.n + "\"></textarea>";
+  box.innerHTML = h; host.appendChild(box);
+  var r = document.getElementById("a" + a.n + "o" + pickOf(a)); if (r) r.checked = true;
+  var ta = document.getElementById("n" + a.n); ta.value = S.note[a.n] || "";
+  box.addEventListener("change", function(ev){ if (ev.target.name === "a" + a.n) { S.pick[a.n] = Number(ev.target.value); save(); } });
+  ta.addEventListener("input", function(){ S.note[a.n] = ta.value; save(); });
+});
+function build(){
+  var L = [TITLE, ""];
+  ASKS.forEach(function(a){
+    var p = pickOf(a);
+    L.push(a.n + String.fromCharCode(65 + p) + " · " + a.t + ": " + a.o[p] + (p === 0 ? " (recommended)" : ""));
+    var n = (S.note[a.n] || "").trim(); if (n) L.push("   note: " + n);
+  });
+  L.push(""); L.push("Short form: " + ASKS.map(function(a){ return a.n + String.fromCharCode(65 + pickOf(a)); }).join(" · "));
+  document.getElementById("out").textContent = L.join("\n");
+}
+document.getElementById("build").addEventListener("click", build);
+document.getElementById("copy").addEventListener("click", function(){
+  build(); var txt = document.getElementById("out").textContent; var btn = this;
+  function sel(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; }
+  try { navigator.clipboard.writeText(txt).then(function(){ btn.textContent = "Copied"; }, sel); } catch (e) { sel(); }
+});
+var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+function show(id){
+  tabs.forEach(function(b){ var on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+  S.tab = id; save();
+}
+tabs.forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-pane")); }); });
+show(S.tab && document.getElementById(S.tab) ? S.tab : "p1");
+Array.prototype.forEach.call(document.querySelectorAll(".seg"), function(seg){
+  var pane = document.getElementById(seg.getAttribute("data-seg"));
+  function set(v){ Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); }); pane.classList.toggle("diffs", v === "diff"); S.seg[seg.getAttribute("data-seg")] = v; save(); }
+  seg.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (b) set(b.getAttribute("data-v")); });
+  set(S.seg[seg.getAttribute("data-seg")] || "all");
+});
+var dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo"), goTo = null;
+function open(title, paras, ask){
+  document.getElementById("noteT").textContent = title;
+  var b = document.getElementById("noteB"); b.innerHTML = "";
+  paras.forEach(function(t){ var p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  goTo = ask || null; goBtn.hidden = !ask;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+document.getElementById("noteX").addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
+goBtn.addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); show(LAST); var el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", function(ev){
+  var m = ev.target.closest(".mark[data-ask]");
+  if (m) { var n = Number(m.getAttribute("data-ask")); var a = ASKS.filter(function(x){ return x.n === n; })[0]; if (a) open("Ask " + n + " · " + a.t, [a.why, "Recommended: " + a.o[0] + "."], n); return; }
+  var t = ev.target.closest("[data-note]");
+  if (t) { ev.preventDefault(); open(t.textContent.trim(), [t.getAttribute("data-note")], null); }
+});
+})();
+</script>

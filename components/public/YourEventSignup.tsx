@@ -235,7 +235,14 @@ export default function YourEventSignup(p: {
           <div key={x.position} className={`${kit.card} ${css.person}`}>
             <div className={css.personHead}>
               <p className={css.personName}>{x.firstName}</p>
-              <span className={`${kit.chip} ${x.coming && coming && !x.withdrawn ? kit.chipOk : kit.chipNeutral}`}>{x.withdrawn ? WD.mine.withdrawn : x.coming && coming ? SW.mine.coming : SW.mine.notComing}</span>
+              {(() => {
+                const asked = requestOpen && !!request && request.people.includes(x.id) && x.coming && coming && !x.withdrawn;
+                return (
+                  <span className={`${kit.chip} ${asked ? kit.chipWarn : x.coming && coming && !x.withdrawn ? kit.chipOk : kit.chipNeutral}`}>
+                    {x.withdrawn ? WD.mine.withdrawn : asked ? WD.mine.askedChip : x.coming && coming ? SW.mine.coming : SW.mine.notComing}
+                  </span>
+                );
+              })()}
             </div>
             {x.coming && coming && !x.withdrawn && (
               <dl className={css.facts}>

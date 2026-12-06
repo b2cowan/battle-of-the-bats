@@ -431,7 +431,7 @@ function PublicPageFact({ slug, path }: { slug: string; path: string | null }) {
         </button>
         <span className="sr-only" aria-live="polite">{copied ? W.page.copied : ''}</span>
       </span>
-      <span className={css.factSub}>{W.page.publicPageHint}</span>
+      <span className={`${css.factSub} ${css.publicHint}`}>{W.page.publicPageHint}</span>
     </>
   );
 }

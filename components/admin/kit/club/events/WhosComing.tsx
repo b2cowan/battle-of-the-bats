@@ -28,7 +28,7 @@
  * "Withdrawn" under their name. The search finds a withdrawn person and says Withdrawn.
  */
 import { useCallback, useState, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { AlertTriangle, ChevronRight } from 'lucide-react';
 import ExportMenu from '@/components/admin/ExportMenu';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import SearchField from '@/components/shared/SearchField';
@@ -59,7 +59,7 @@ import { DayField, FormError } from '../money/MoneyKit';
 import { PAID_WORDS as PW, PAY_METHODS, type PayMethod } from '@/lib/club-event-paid-words';
 import { heldUntilDay, money } from '@/lib/club-event-price';
 import { paidEventsOpen } from '@/lib/paid-events-open';
-import { ClubRow, ClubRowList, ClubSection, repKit, useDeferredLoad } from '../RepKit';
+import { Callout, ClubRow, ClubRowList, ClubSection, RecordDelete, repKit, useDeferredLoad } from '../RepKit';
 import { JoinedBand } from '../schedules/ScheduleParts';
 import { eventsApi } from './api';
 import { MarkRefundedWindow, refundWhy } from './RefundByHand';
@@ -491,6 +491,7 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   // Session 4B: a family's open request to withdraw. Answered by whoever opens Events.
   const request = m?.request?.state === 'open' ? m.request : null;
   const canAnswer = onList && !!m && !!request && s.state === 'coming' && !e.cancelledAt;
+  const requestNames = request ? s.people.filter(p => p.withdrawRequestId === request.id && p.coming).map(p => p.firstName) : [];
   // A paid sign-up never takes the plain Take off the list: its money decides which door it has.
   const plainTakeOff = onList && standing === 'none';
   // A sign-up whose money went back and that came off the list (rulings 3 and 4 of 2026-12-02): read only, led by What happened.
@@ -498,6 +499,11 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   const happened = whatHappened(s, m);
   const cleanUpLine = WW.cleanUp(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt);
   const refundCents = m ? refundAmountCents(m) : 0;
+  // The whole sign-up's refund is a different decision from a request about some of its people: while one waits, that door ends the
+  // body as a plain red line (a rare door never takes a foot row), and it says "everyone" when two or more are still coming.
+  const refundDoorAtEnd = canRefund && !!request;
+  const everyoneComing = comingPeople(s).length >= 2;
+  const refundDoorWords = recorded ? (everyoneComing ? RW.club.takeOff.goDirectEveryone : RW.club.takeOff.goDirect) : (everyoneComing ? RW.club.takeOff.goEveryone : RW.club.takeOff.go);
   const lastReceived = m ? m.marks.map(k => k.act).lastIndexOf('received') : -1;
 
   if (receiving && m) {
@@ -572,11 +578,11 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
   }
   return (
     <KitDialog kind="form" record size="medium" eyebrow={WW.eyebrow} title={s.contactName} onClose={onClose} busy={busy}
-      footerStart={error ? <p className={css.fieldError} role="alert">{error}</p> : canSendAgain ? <p className={css.factSub}>{WW.sendAgainHint(s.contactEmail)}</p> : undefined}
+      footerStart={error ? <p className={css.fieldError} role="alert">{error}</p> : undefined}
       footer={(
         <>
           {plainTakeOff && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setAsking(true)}>{WW.takeOff}</button>}
-          {canRefund && <button type="button" className="btn btn-danger" disabled={busy} onClick={() => setRefunding('refund')}>{recorded ? RW.club.takeOff.goDirect : RW.club.takeOff.go}</button>}
+          {canRefund && !refundDoorAtEnd && <button type="button" className="btn btn-danger" disabled={busy} onClick={() => setRefunding('refund')}>{refundDoorWords}</button>}
           {canTakeOffTakenBack && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setRefunding('takenBack')}>{RW.club.takenBack.takeOff}</button>}
           {canUndo && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => setUndoing(true)}>{PW.whosComing.window.undo}</button>}
           {canSendAgain
@@ -587,6 +593,12 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
           {markable && <button type="button" className="btn btn-lime" disabled={busy} onClick={() => setMarking(true)}>{RW.club.byHand.mark}</button>}
         </>
       )}>
+      {request && (
+        <Callout tone="warn" role="status" icon={<AlertTriangle size={16} aria-hidden />}>
+          <b>{WD.club.title(s.contactName, requestNames, request.everyone)}</b>
+          <span className={repKit.calloutSub}>{WD.club.cardBody(formatShortWeekdayDate(orgDayKey(request.askedAt)), request.kind === 'moved', requestNames, request.everyone)}</span>
+        </Callout>
+      )}
       <dl className={css.facts}>
         {happened && (
           <>
@@ -602,6 +614,9 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
           <span key={p.position} className={css.factLine}>
             {p.firstName} {p.lastName}
             <span className={css.factSub}>{p.child ? WW.child : WW.adult}{!p.withdrawnAt && (!p.coming || s.state !== 'coming') ? `, ${WW.notComing.toLowerCase()}` : ''}</span>
+            {request && p.coming && !p.withdrawnAt && p.withdrawRequestId === request.id && (
+              <span className={css.factSub}>{WD.club.askedLine(formatShortWeekdayDate(orgDayKey(request.askedAt)))}</span>
+            )}
             {p.withdrawnAt && <span className={css.factSub}>{WD.club.withdrawnLine(formatShortWeekdayDate(orgDayKey(p.withdrawnAt)), withdrawnRefund(p, m))}</span>}
           </span>
         ))}</dd>
@@ -635,11 +650,6 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
                   {k.act === 'received' ? PW.whosComing.window.marked(k.by, formatShortWeekdayDate(orgDayKey(k.at))) : PW.whosComing.window.undone(k.by, formatShortWeekdayDate(orgDayKey(k.at)))}
                 </span>
               )))}
-              {request && (
-                <span className={css.factSub}>
-                  {WD.club.paymentLine(s.people.filter(p => p.withdrawRequestId === request.id && p.coming).map(p => p.firstName), formatShortWeekdayDate(orgDayKey(request.askedAt)))}
-                </span>
-              )}
               {standing === 'taken_back' && <span className={css.factSub}>{RW.club.takenBack.line}</span>}
               {!!m.reversedAt && !!m.receivedAgainAt && lastReceived >= 0 && (
                 <span className={css.factSub}>{RW.club.takenBack.receivedAgain(m.marks[lastReceived].by, formatShortWeekdayDate(orgDayKey(m.marks[lastReceived].at)))}</span>
@@ -672,6 +682,11 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
             </div>
           ))}
         </dl>
+      )}
+      {refundDoorAtEnd && (
+        <div className={wc.endDoor}>
+          <RecordDelete onClick={() => setRefunding('refund')}>{refundDoorWords}</RecordDelete>
+        </div>
       )}
     </KitDialog>
   );
@@ -744,11 +759,11 @@ async function postSignupActFull(slug: string, eventId: string, signupId: string
 /** A sign-up's payment, as house league's fee pills read it (drawing tab 4): Held until {day} (amber), Paid (green), Released. */
 function PaymentPill({ signup: s, long = false }: { signup: ClubSignup; long?: boolean }) {
   const m = s.money;
+  // Ruling 2026-12-04: on the card or bank page right now. Quiet (no amber: nothing is late), and it changes by itself.
+  if (s.paying) return <span className={repKit.chip}>{PW.whosComing.payingPill}</span>;
   // Session 4A: a refund and a payment taken back say so (Refunded, Refund on its way, Refund by hand, Taken back, Refund when it clears).
   const refund = refundPill(m);
   if (refund) return <span className={`${repKit.chip}${refund.warn ? ` ${repKit.chipWarn}` : ''}`}>{refund.label}</span>;
-  // Ruling 2026-12-04: on the card or bank page right now. Quiet (no amber: nothing is late), and it changes by itself.
-  if (s.paying) return <span className={repKit.chip}>{PW.whosComing.payingPill}</span>;
   if (!m || m.state === 'ended') return <>{PW.whosComing.noHow}</>;
   // Session 4B: a family's open request to withdraw, in amber, over what was paid.
   if (m.request?.state === 'open') return <span className={`${repKit.chip} ${repKit.chipWarn}`}>{WD.club.chip}</span>;
@@ -835,10 +850,10 @@ function refundPill(m: ClubSignup['money']): { label: string; warn: boolean } | 
 /** The phone row's caption: "5 people, held until Apr 19", "2 people, paid", or the shipped "2 people, Apr 9" when free. */
 function phoneCaption(s: ClubSignup): string {
   const n = comingPeople(s).length;
+  if (s.paying) return PW.whosComing.phonePaying(n);
   const refund = refundPill(s.money);
   if (refund) return W.phoneSub(n, refund.label.toLowerCase());
   if (s.money?.request?.state === 'open') return W.phoneSub(n, WD.club.chip.toLowerCase());
-  if (s.paying) return PW.whosComing.phonePaying(n);
   if (s.money?.state === 'held') return PW.whosComing.phoneHeld(n, day(heldUntilDay(s.money.heldUntil)));
   if (s.money?.state === 'clearing') return PW.whosComing.phoneClearing(n);
   if (s.money?.state === 'paid') return PW.whosComing.phonePaid(n);
@@ -979,7 +994,6 @@ function AnswerWindow({ slug, event: e, signup: s, money: m, request: q, onClose
             <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void answer(false)}>{A.sayNo}</button>
           </>
         )}>
-        <p className={css.askMeta}>{names.join(', ')}</p>
         <p className={css.askBody}>{A.noBody(names, contact)}</p>
         {error && <p className={css.fieldError} role="alert">{error}</p>}
       </KitDialog>

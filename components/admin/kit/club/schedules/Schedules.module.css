@@ -59,9 +59,14 @@
 /* Fair shares B: the figures in ONE row above the toolbar, each tile as wide as its figure needs (sidebar hub,
    screen 6) — the band stays one joined band, hairlines between. One column per tile, however many it is given
    (a fixed four dropped Who's coming's fifth figure to a second row). */
-.bandAcross { display: inline-grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; }
+.bandAcross { display: inline-grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: auto; max-width: 100%; }
 .bandAcross .bandTile { min-width: 9rem; padding: 0.5rem 1rem 0.5rem 0.75rem; border-bottom: 0; border-right: 1px solid var(--home-line); }
 .bandAcross .bandTile:last-child { border-right: 0; }
+/* The CARD's width, not the screen's, decides: with the side nav open and the about-card beside it, Who's coming's card is
+   ~770px on a 1,500px screen, and five 9rem tiles ran past its edge (the Held figure clipped). Five or more have no floor at
+   any width, so they share the card and the labels wrap; the band itself never grows past its card. */
+.bandAcross .bandTile:first-child:nth-last-child(n + 5),
+.bandAcross .bandTile:first-child:nth-last-child(n + 5) ~ .bandTile { min-width: 0; }
 /* The top line's permit door (C4): the shipped .door, inline in the line — it keeps the line's size on a computer; on a
    touch screen .door's own tap floor applies (the layout check found 15px before). */
 @media (min-width: 769px) { .door.metaDoor { display: inline; min-height: 0; font-size: inherit; } }
@@ -667,7 +672,8 @@ details.chGroup[open] .chToggle > span + span { display: inline; }
 /* The same row across below 1,100 (the sidebar hub: "Same at ≤1100"), each tile narrower. */
 @media (max-width: 1100px) {
   .bandAcross .bandTile { min-width: 7rem; }
-  /* Five or more have no floor, so they share a narrow card (labels wrap) instead of running past its edge. */
+  /* Five or more keep no floor here too — the same rule, written once above, wins by order only if this block does not
+     restate the floor, so this block re-asserts it for the 7rem line just above. */
   .bandAcross .bandTile:first-child:nth-last-child(n + 5),
   .bandAcross .bandTile:first-child:nth-last-child(n + 5) ~ .bandTile { min-width: 0; }
 }
