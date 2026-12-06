@@ -21,6 +21,10 @@
 
 /* The board's one quiet line while the club's list is unchecked. */
 .checkLine { margin: 0 0 0.75rem; font-size: var(--type-support); color: var(--text-secondary); }
+/* The touch floor (K-12: a tablet takes the phone's): its one door is a 44px target, the line grows to hold it. */
+@media (max-width: 768px) {
+  .checkLine button { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+}
 
 /* Levels and age groups: three sections, each a heading, a note, its rows and an Add button. */
 .section { display: grid; gap: 0.5rem; }
