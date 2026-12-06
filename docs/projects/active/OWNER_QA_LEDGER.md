@@ -29966,3 +29966,5 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Four calls for the owner (on the walk's last card, each with a recommendation):** (1) "between games" read per game on tournament pages: keep; (2) the club home keeps one window per day: keep; (3) the director's screens check every 15 s whenever open: keep; (4) the club home's edge hold 5 s, not 20: keep, and watch the read counts after release.
 <!-- /§629 -->
+
+**✅ RESULT 2026-12-06 — PASSED (owner: "tested and checked all, nothing to copy and paste back"; no step flagged, no other notes).** **Calls ruled 2026-12-06, all four as recommended:** (1) "between games" is per game on tournament pages; (2) the club home keeps one window per day; (3) the director's screens check every 15 s whenever open; (4) the club home's edge hold stays 5 s, and the read counts are watched after release. Nothing in the build changes.
