@@ -115,7 +115,7 @@ code. Four things must change before freezing:
    the contact and every answer)" is deleted 90 days after the event; the code keeps a paid payer's contact (mig 581:1267-1268,
    `state <> 'paid'`). In the paid version change it to "(the names, every answer, and the contact except the person who paid for
    a paid sign-up)". "Deleted at once when the club deletes the event" stays true: an event with a held or paid spot can't be deleted.
-3. **`/accounting` has not read the Payments Terms tax and late-refund bullets** (owed since the 2026-12-04 round; no record of it).
+3. **`/accounting` read the Payments Terms tax and late-refund bullets on 2026-12-04 (no must-fix) and again on 2026-12-06 against draft 0.3 and the built fee record: no must-fix, two rewordings (the fee-return promise, a clarity line under §4) and a six-year record sentence for /legal to place** (`docs/agents/accounting/BOARD_READY_STAGE5_P4_S5_SWITCH_ROUND_REVIEW.md`, last section). *(This item first said it had not been read: wrong, corrected the same day.)*
 4. **One clean production run is unseen.** Mig 602 fixed a bare `DELETE` that the API login's `safeupdate` refused (every run since
    2026-11-23). Before freezing read the latest `club_form_files_sweep` audit rows (counts/fields only): `error` null and an empty
    `errors` list. The route's new per-step error list serves only after the promote that carries it (it has).

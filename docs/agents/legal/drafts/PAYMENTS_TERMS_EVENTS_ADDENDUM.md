@@ -5,11 +5,17 @@
 | **Version** | 0.3 (an addendum to the published Payments Terms version 2026-11-28; becomes a whole new frozen text) |
 | **Status** | draft for the owner, 2026-12-04. Not reviewed by a lawyer. `PAYMENTS_TERMS_VERSION` and `EVENT_TICKETS_TERMS_VERSION` are untouched. |
 | **Effective date** | none yet: the day paid events open (owner 2026-12-04, its own version at the switch), the same date as the paid-events Privacy Policy version. |
-| **Last reviewed** | 2026-12-04 (`/legal`, against the code on `dev`) |
+| **Last reviewed** | 2026-12-06 (`/accounting`'s read of the tax and late-refund bullets, no must-fix; `/legal`'s third read, against the code on `dev`) |
 | **Agreement** | Every connected club agrees again: the Payouts card's "Read and agree" asks for it, and a card-priced event is refused until the club has agreed to this version (`EVENT_TICKETS_TERMS_VERSION`). §13's deemed acceptance can't add a new kind of sale. |
 | **Notice** | **None owed.** Production count 2026-12-04: 0 Payments Terms agreements, 0 connected clubs, 0 priced events. If any club agrees to 2026-11-28 on production before this version is in force, it gets 30 days' email notice first (ruling 11). `/release` counts again on the day. |
 
 **Change log**
+- 0.4 (2026-12-06, owner ruling "soften it" on `/accounting`'s read, `BOARD_READY_STAGE5_P4_S5_SWITCH_ROUND_REVIEW.md` last
+  section): the late-payment refund says "we ask Stripe to return our fee" in §4 and §6, not "we return", because the code
+  asks Stripe (`refund_application_fee`) and records only what Stripe shows come back. The owner then said "add both" the same
+  day: the clarity line under §4's GST/HST bullet ("not tax on our fee") and a new §4 bullet, "Our record of each fee" (kept six
+  years, names the organization and its billing province or country, survives the organization's deletion; facts from mig 604,
+  `/accounting`'s read; the wording is /legal's to place).
 - 0.3 (2026-12-05, `/legal` on the voice review, every claim opened in the code): A3 to A6 in plainer words (the hold
   sentence split card from bank debit; the refund bullet split into one sentence each; "venue" for "place", the word the
   product uses; "does not let you say no" (the code refuses a no on a moved event's request while the payment stands, so
@@ -39,12 +45,19 @@ for registrations, team fees, tournament entries and event tickets
 ## §4, after "This setting is not the tax on our fee." (adds one bullet)
 
 - **An event that charges GST/HST.** When the payer pays the processing fee on an event that charges GST/HST, the fee
-  carries your organization's GST/HST inside it, worked out once on the whole payment; nothing is added on top.
+  carries your organization's GST/HST inside it, worked out once on the whole payment; nothing is added on top. That is your
+  organization's tax on the fee line it charges the payer, not tax on our fee.
 
 ## §4, "Neither part is refunded" (replaces "The one exception: when a bank debit fails before it clears, our fee on that payment comes back to your organization automatically.")
 
 Two exceptions: when a bank debit fails before it clears, our fee on that payment comes back to your organization
-automatically; and when we refund an event payment that arrived too late (§6), we return our fee on it.
+automatically; and when we refund an event payment that arrived too late (§6), we ask Stripe to return our fee on it.
+
+## §4, after the "Neither part is refunded" bullet (adds one bullet)
+
+- **Our record of each fee.** We keep a record of each fee we take and of any fee we return, for six years, so we can show it
+  on our own tax return. It names your organization and the province or country of its billing address. Deleting your
+  organization does not remove it.
 
 ## §5 or §4, holds (adds one bullet after "How it is paid.")
 
@@ -83,8 +96,8 @@ We do not decide refunds or make them on your behalf, with one exception for eve
   for were released, or after the event was cancelled, we refund it in full to the card or bank account that paid, from
   your organization's Stripe balance; we email the payer once Stripe accepts it and tell your owners in FieldLogicHQ. A
   payment we can't record is refunded the same way. The refund includes the processing fee
-  the payer paid. We return FieldLogicHQ's part of that fee; Stripe's part is not returned and comes out of your
-  organization's balance.
+  the payer paid. We ask Stripe to return FieldLogicHQ's part of that fee; Stripe's part is not returned and comes out of
+  your organization's balance.
 
 ## §7 (adds one bullet after "If the payer's bank takes back a bank debit after it has cleared")
 
