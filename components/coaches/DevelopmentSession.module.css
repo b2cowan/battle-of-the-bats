@@ -716,7 +716,9 @@
   font-size: var(--type-support); color: var(--danger); text-decoration: underline;
 }
 .deleteDoorBtn:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 768px) {
+  .deleteDoorBtn { min-height: var(--tap-min, 44px); } /* the touch band (K-12): a tablet takes the phone's floor */
+}
 @media (max-width: 640px) {
   .deleteDoor { justify-content: center; padding-bottom: 5rem; }
-  .deleteDoorBtn { min-height: var(--tap-min, 44px); }
 }
