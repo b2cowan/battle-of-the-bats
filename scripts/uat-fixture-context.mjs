@@ -465,10 +465,12 @@ async function resolveClubEvent(db, orgId) {
     if (error) console.warn(`  (UAT fixture) the club event read "${what}" failed: ${error.message}`);
     return data ?? null;
   };
-  // The club's Toronto day, and only events whose sign-up is still open, so the form is what gets measured.
+  // The club's Toronto day, and only events whose sign-up is still open, so the form is what gets measured. FREE events only
+  // (price_kind 'free'): a priced event reads "Sign-ups are closed" while paid events are switched off, and the page has no
+  // Sign up link to wait for (found 2026-12-05, the release sweep's canary).
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(new Date());
   const events = await read('events', db.from('club_events').select('id, signup_closes_on').eq('org_id', orgId).eq('shown_to', 'everyone')
-    .eq('signups_on', true).is('cancelled_at', null).gt('starts_on', today).order('starts_on').order('id').limit(20));
+    .eq('signups_on', true).eq('price_kind', 'free').is('cancelled_at', null).gt('starts_on', today).order('starts_on').order('id').limit(20));
   const open = (events ?? []).filter((e) => !e.signup_closes_on || e.signup_closes_on >= today);
   if (!open.length) return none;
   const signups = await read('sign-ups', db.from('club_event_signups').select('id, link_version, event_id').eq('org_id', orgId)
