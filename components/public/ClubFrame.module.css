@@ -27,6 +27,9 @@
   --club-ok:      #2C6A2A;   /* token-exempt: the club site's one green status, on --club-ok-bg */
   --club-ok-bg:   #E6F0E2;   /* token-exempt: the green status chip's ground (drawings --ok-tint) */
   --club-warn:    #8A5300;   /* token-exempt: the club notice's rule (Stage 4c-1 drawings), 6.4 : 1 on the card */
+  /* The wash a changed standings row or a filled bracket slot wears for a moment (Stage 6, S5/S6): the club's edge colour at
+     15% over the card — decoration, never text (the edge is 3 : 1 on the ground). It follows each club's own colour. */
+  --club-edge-wash: color-mix(in srgb, var(--club-edge) 15%, var(--club-card));
 
   /* The type (Ask 1A, Ask 13A): titles in the display face, text in the body face — the warm pair by default. */
   --club-title-face:   var(--font-barlow), 'Barlow Condensed', 'Arial Narrow', sans-serif;

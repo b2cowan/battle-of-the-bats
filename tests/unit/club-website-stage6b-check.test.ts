@@ -446,7 +446,8 @@ describe('the tab: one held answer per address, the same object back when unchan
     assert.match(hook, /subscribePublicTournamentCheck\(orgSlug, tournamentSlug, section, data => onDataRef\.current\(data\)\)/);
     assert.doesNotMatch(hook, /lastDelivered|!== last/);
     for (const page of ['PublicSchedule', 'PublicStandings', 'PublicPlayoffs', 'PublicTeams']) {
-      assert.match(readCode(`components/public/${page}.tsx`), /setClock\(new Date\(\)\)/, page);
+      // Stage 6D: the Schedule reads the clock once into `now` (the same instant the ended-game check and the clock use).
+      assert.match(readCode(`components/public/${page}.tsx`), /setClock\((new Date\(\)|now)\)/, page);
     }
     assert.match(hook, /check\.timer = setTimeout\(\(\) => \{ void run\(check\); \}, check\.paceMs\);/);
     assert.doesNotMatch(hook, /intervalMs|_000/);

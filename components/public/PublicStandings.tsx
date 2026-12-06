@@ -14,6 +14,7 @@ import { standingsAdvancing, standingsCounts, standingsDivision, standingsRankin
 import { formatPoolName, splitTeamQualifier } from '@/lib/utils';
 import { useOrgHref } from '@/lib/use-public-pathname';
 import { useStandalonePWA } from '@/lib/device';
+import { ARROW_MS, markMs } from '@/lib/public-motion';
 import PublicDisclosure from './PublicDisclosure';
 import PublicSectionHead from './PublicSectionHead';
 import PublicTournamentState from './PublicTournamentState';
@@ -92,7 +93,8 @@ export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = f
       setClock(new Date());
       if (changeTimer.current) clearTimeout(changeTimer.current);
       setChanges(moved);
-      if (moved.size) changeTimer.current = setTimeout(() => setChanges(new Map()), 2400);
+      // The ▲ / ▼ shows 2.4 s and the row washes for the first 1.6 s of it; under reduced motion both hold steady for 3 s.
+      if (moved.size) changeTimer.current = setTimeout(() => setChanges(new Map()), markMs(ARROW_MS));
     },
   });
 
@@ -157,7 +159,7 @@ export default function PublicStandings({ orgSlug, tournamentSlug, isPreview = f
                 const name = splitTeamQualifier(row.teamName);
                 const movement = changes.get(row.teamId);
                 const differential = <Differential row={row} />;
-                return <tr key={row.teamId} data-top={top || undefined}
+                return <tr key={row.teamId} data-top={top || undefined} data-moved={movement ? true : undefined}
                   data-followed={!isPreview && row.teamId === followedTeamId || undefined}>
                   <th scope="row" className={styles.teamCol}>
                     <div className={styles.teamName}>

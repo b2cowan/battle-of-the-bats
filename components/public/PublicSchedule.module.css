@@ -31,6 +31,11 @@
 .gameBlock[data-highlighted] { outline: 3px solid var(--club-edge); outline-offset: 2px; }
 .gameBlock[data-flipped] { animation: scoreFlip 1.6s ease-out; }
 @keyframes scoreFlip { 0%, 35% { box-shadow: 0 0 0 2px var(--club-edge); } 100% { box-shadow: 0 0 0 0 var(--club-ground); } }
+/* The club home's rows and the bracket's matches ring the same way, but INSIDE their box: the list's frame and the bracket's
+   scroller would clip an outer ring, and an inset shadow is painted over by a row's own ground — an inset OUTLINE is neither
+   (Stage 6, S5). Same 2 px in the club's edge colour, same 1.6 s. */
+.ringRow[data-flipped] { outline: 2px solid transparent; outline-offset: -2px; animation: scoreFlipIn 1.6s ease-out; }
+@keyframes scoreFlipIn { 0%, 35% { outline-color: var(--club-edge); } 100% { outline-color: transparent; } }
 /* Accepted compact Schedule (owner 2026-10-29): the header owns time/context/state; every team owns its score. */
 .gameRow { min-width: 0; min-height: 60px; }
 .matchLink { display: block; min-width: 0; min-height: 44px; padding: 8px 12px; color: var(--club-text); text-decoration: none; }
@@ -39,7 +44,10 @@ a.matchLink:hover .gameName { text-decoration: underline; }
 .gameMeta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .gameTime { font: 600 0.875rem/1.25 var(--club-text-face); font-variant-numeric: tabular-nums; }
 .gameContext { color: var(--club-dim); font: 400 0.875rem/1.25 var(--club-text-face); overflow-wrap: anywhere; }
-.gameStatus { padding: 4px 8px; border: 1px solid var(--club-line); border-radius: 20px; background: var(--club-ground); color: var(--club-soft); white-space: nowrap; font: 600 0.75rem/1.2 var(--club-text-face); }
+.gameStatus { padding: 4px 8px; border: 1px solid var(--club-line); border-radius: 20px; background: var(--club-ground); color: var(--club-soft); white-space: nowrap; font: 600 0.75rem/1.2 var(--club-text-face); transition: color 0.4s, background-color 0.4s, border-color 0.4s; }
+/* A game that has just ended: the pill eases from green to grey (the colours above transition) and settles once (Stage 6, S5). */
+.gameStatus[data-settle] { animation: pillSettle 0.3s ease-out; }
+@keyframes pillSettle { 0% { transform: scale(0.92); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
 .gameStatus[data-state='live'] { color: var(--club-ok); background: var(--club-ok-bg); border-color: var(--club-ok-bg); }
 /* placeClosed: a closed place's rep game on the club home (Club Website Stage 2, K9), amber as Postponed. */
 .gameStatus:is([data-state='unofficial'], [data-state='postponed'], [data-state='moved'], [data-state='placeClosed']) { color: var(--club-warn); }
@@ -72,12 +80,20 @@ a.matchLink:hover .gameName { text-decoration: underline; }
 .gameNoScore { display: block; margin-top: 6px; color: var(--club-dim); font: 400 0.875rem/1.4 var(--club-text-face); }
 /* THE 3 PX EDGE, one shape (Public page layout standard R9): a standalone card wears it as its left border with square
    left corners; a row inside a list wears it inset (`.edge`), so the list's own frame stays whole. */
-.liveCard { border: 1px solid var(--club-line); border-left: 3px solid var(--club-ok); border-radius: 0 8px 8px 0; background: var(--club-card); color: var(--club-text); }
+.liveCard { border: 1px solid var(--club-line); border-left: 3px solid var(--club-ok); border-radius: 0 8px 8px 0; background: var(--club-card); color: var(--club-text); transition: border-left-color 0.6s; }
+/* The card of a game that has just ended, held for a moment so the Final settles in place: the green edge fades (Stage 6, S5). */
+.liveCard[data-settled] { border-left-color: transparent; }
 .liveCard .matchLink { padding-left: 10px; }
 .edge { box-shadow: inset 3px 0 0 var(--club-ok); }
 .stakes { display: block; margin-top: 6px; color: var(--club-warn); font: 600 0.875rem/1.4 var(--club-text-face); }
 .stakes[data-tone='plain'] { color: var(--club-soft); font-weight: 400; }
 .gameSide[data-placeholder] .gameName { color: var(--club-dim); }
+/* A bracket slot a team has just filled (Stage 6, S5): it washes in the club's colour and the name fades in. It paints with a
+   box-shadow spread, never padding, so the card does not change size. Nothing slides or flips. */
+.gameSide[data-fresh] { border-radius: 6px; animation: slotWash 1.6s ease-out; }
+.gameSide[data-fresh] .gameName { animation: nameIn 0.2s ease-out; }
+@keyframes slotWash { 0%, 30% { background-color: var(--club-edge-wash); box-shadow: 0 0 0 4px var(--club-edge-wash); } }
+@keyframes nameIn { 0% { opacity: 0; } 100% { opacity: 1; } }
 /* THE STACKED FORM at any width (R6; drawing tab 3 `.gr`): a column narrower than 600 px — the Overview, the bracket, a
    team's page, a game's page. The phone Schedule row is the Schedule's own (`.wideForm`) and does not change. */
 .stacked { padding: 12px 16px; }
@@ -197,7 +213,17 @@ a.gameName:focus-visible { outline: 2px solid var(--club-edge); outline-offset: 
      row two is the field's, and the two printed on top of each other at 1280 (/design 2026-11-25). */
   .wideForm[data-state='live']:has(.gamePlace) .gameNoScore { grid-row: 3; }
 }
-@media (prefers-reduced-motion: reduce) { .gameBlock[data-flipped] { animation: none; } }
+/* Reduced motion marks a change STILL instead of saying nothing (Stage 6, S5): the same ring or wash, not animated, held
+   3 s by lib/public-motion.ts and then dropped at once. The pill and the card's edge just change. */
+@media (prefers-reduced-motion: reduce) {
+  .gameBlock[data-flipped] { animation: none; box-shadow: 0 0 0 2px var(--club-edge); }
+  .ringRow[data-flipped] { animation: none; outline-color: var(--club-edge); }
+  .gameStatus { transition: none; }
+  .gameStatus[data-settle] { animation: none; }
+  .liveCard { transition: none; }
+  .gameSide[data-fresh] { animation: none; background-color: var(--club-edge-wash); box-shadow: 0 0 0 4px var(--club-edge-wash); }
+  .gameSide[data-fresh] .gameName { animation: none; }
+}
 
 /* A time like "10:24 a.m." is wider than "9:00 a.m.": the compact (bracket) card gives its status pill a tighter gap so
    the time never spills (check:layout @361, 2026-11-16). */

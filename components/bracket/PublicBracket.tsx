@@ -3,9 +3,12 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Minus, Plus, Maximize, X } from 'lucide-react';
 import { publicBracketGameLabel, publicBracketRounds } from '@/lib/public-playoffs';
 import { publicGameDetailView } from '@/lib/public-game-detail';
+import { changedScheduleGameIds } from '@/lib/public-schedule';
+import { usePublicMarks } from '@/lib/hooks/usePublicMarks';
 import { useOrgHref } from '@/lib/use-public-pathname';
 import type { Division, Game, PublicTeam, Venue } from '@/lib/types';
 import { ScheduleMatchup } from '@/components/public/PublicGameRow';
+import scheduleStyles from '@/components/public/PublicSchedule.module.css';
 import styles from './PublicBracket.module.css';
 
 /** The public presentation of the canonical bracket columns. It never seeds, advances or computes a bracket. */
@@ -23,6 +26,24 @@ export default function PublicBracket({ games, teams, divisions, venues, orgSlug
   const scroll = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLButtonElement>(null);
+  // Quiet motion (Club Website Stage 6, S5): a match whose score or state changed rings; a slot a team has just filled washes and
+  // its name fades in. Nothing slides, flips or moves, and a check that found nothing marks nothing.
+  // One set: a match's id rings it, `matchId:teamId` washes the slot that team just filled (the two kinds of key never collide).
+  const { marked, mark } = usePublicMarks();
+  const lastGames = useRef<Game[] | null>(null);
+  useEffect(() => {
+    const before = lastGames.current;
+    lastGames.current = games;
+    if (!before) return;
+    const changed = changedScheduleGameIds(before, games);
+    const old = new Map(before.map(game => [game.id, game]));
+    for (const game of games) {
+      const was = old.get(game.id);
+      if (!was) continue;
+      for (const side of ['homeTeamId', 'awayTeamId'] as const) if (!was[side] && game[side]) changed.push(`${game.id}:${game[side]}`);
+    }
+    mark(changed);
+  }, [games, mark]);
 
   useEffect(() => {
     const element = board.current;
@@ -103,10 +124,12 @@ export default function PublicBracket({ games, teams, divisions, venues, orgSlug
               const label = publicBracketGameLabel(game) || 'Playoff game';
               // The compact stacked game row (Public page layout standard R6, Part 3; drawing `nBracket`): a finished match
               // leads with its day, a live one with its time and the pill, one still to play with its time, then its day.
-              return <div key={game.id} className={styles.match} data-state={view.state} data-bracket-game={game.id}>
+              return <div key={game.id} className={`${styles.match} ${scheduleStyles.ringRow}`} data-state={view.state} data-bracket-game={game.id}
+                data-flipped={marked.has(game.id) || undefined}>
                 <ScheduleMatchup form="stacked" size="compact" href={orgHref(`/${tournamentSlug}/schedule/${game.id}`)}
                   time={final ? view.date : view.time} division={final || view.live ? label : `${label} · ${view.date}`}
                   state={view.state} noScore={view.live ? view.noScore : null}
+                  freshSides={view.sides.map(side => Boolean(side.teamId) && marked.has(`${game.id}:${side.teamId}`))}
                   sides={view.sides.map(side => ({ name: side.name, score: side.score, placeholder: !side.teamId,
                     result: decided ? side.trailing ? 'lose' : 'win' : null }))} />
               </div>;

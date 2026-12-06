@@ -4,6 +4,7 @@ import type { GameRowView } from '@/lib/public-game-row';
 import type { PublicGameState } from '@/lib/game-status';
 import scheduleStyles from './PublicSchedule.module.css';
 import RollingNumber from './RollingNumber';
+import SettlingStatusPill from './SettlingStatusPill';
 import { MARK_WORDS } from '@/lib/place-closures';
 
 /**
@@ -25,10 +26,11 @@ const STATUS_WORD: Partial<Record<GameRowState, string>> = {
  * neutral, Unofficial, Postponed and Moved amber, Cancelled in the danger colour. A game that has not started has none.
  * `className` places it (a game's page puts Cancelled at its card's top right); the look is always this one.
  */
-export function GameStatusPill({ state, className }: { state?: GameRowState; className?: string }) {
+export function GameStatusPill({ state, className, settle }: { state?: GameRowState; className?: string; settle?: boolean }) {
   const word = state ? STATUS_WORD[state] : undefined;
-  if (!word) return null;
-  return <span className={className ? `${scheduleStyles.gameStatus} ${className}` : scheduleStyles.gameStatus} data-state={state}>{word}</span>;
+  if (!state || !word) return null;
+  // A live pill that becomes Final under the visitor's eyes settles once (Stage 6, S5); `settle` is for a row that lands as one.
+  return <SettlingStatusPill state={state} word={word} className={className} settle={settle} />;
 }
 
 export interface MatchupSide {
@@ -62,7 +64,7 @@ export interface MatchupSide {
  * "Live now" heading: the edge says it, the pill would say it twice.
  */
 export function ScheduleMatchup({ time, division, pool, round, state, sides, href, noScore, foot, footTone = 'gold',
-  footAction, form = 'wide', size, pill = true, place, keepTime = false }: {
+  footAction, form = 'wide', size, pill = true, place, keepTime = false, settle = false, freshSides }: {
   /** Empty on a stacked result that leads with its context; a wide row always has one ("TBD" at worst). */
   time: string; division: string | null; pool?: string | null; round?: string | null; state?: GameRowState;
   sides: MatchupSide[];
@@ -72,6 +74,10 @@ export function ScheduleMatchup({ time, division, pool, round, state, sides, hre
   /** A played game keeps its start time on a phone. Only for a page whose games have no page of their own (the house
    *  league's Schedule, a past tournament's record): the tournament Schedule drops it because the game's page holds it. */
   keepTime?: boolean;
+  /** A row that LANDS as a Final (the club home's row changes band): its pill settles once on arrival (Stage 6, S5). */
+  settle?: boolean;
+  /** Which sides a team has JUST filled (a bracket slot's placeholder became a team): they wash once (Stage 6, S5). */
+  freshSides?: readonly boolean[];
 }) {
   const stacked = form === 'stacked';
   const tone = footTone === 'plain' ? 'plain' : undefined;
@@ -83,14 +89,14 @@ export function ScheduleMatchup({ time, division, pool, round, state, sides, hre
         {time && <span className={scheduleStyles.gameTime}>{time}{round && <small className={scheduleStyles.desktopRound}>{round}</small>}</span>}
         <span className={scheduleStyles.gameContext}>{[division, pool].filter(Boolean).join(' · ')}{round && <span className={scheduleStyles.phoneRound}>{division || pool ? ' · ' : ''}{round}</span>}</span>
       </span>
-      {pill && <GameStatusPill state={state} />}
+      {pill && <GameStatusPill state={state} settle={settle} />}
     </span>
     <span className={scheduleStyles.gameTeams}>
       {sides.map((side, i) => <Fragment key={`${i}:${side.name}`}>
         {/* Desktop only: the "vs" sits between the two sides, so it is equally close to both. */}
         {i === 1 && <span className={scheduleStyles.gameVs} aria-hidden />}
         <span className={scheduleStyles.gameSide} data-result={side.result ?? undefined} data-placeholder={side.placeholder || undefined}
-          data-own={side.own || undefined}>
+          data-own={side.own || undefined} data-fresh={freshSides?.[i] || undefined}>
           {side.href && !href ? <Link className={scheduleStyles.gameName} href={side.href}>{side.name}</Link>
             : <span className={scheduleStyles.gameName}>{side.name}</span>}
           {side.score != null && <RollingNumber className={scheduleStyles.gameScore} value={side.score} />}

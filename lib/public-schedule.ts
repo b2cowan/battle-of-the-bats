@@ -1,7 +1,7 @@
 /** The preview Schedule's selection rules. All inputs come from the published-only public feed. */
 import type { Division, Game, PublicTeam } from './types';
 import type { PublicTournamentFacts } from './public-tournament-shape';
-import { publicGameState } from './game-status';
+import { hasNoScoreYet, publicGameState } from './game-status';
 import { fanPlaceholder, gameSideNames } from './public-game-row';
 import { inferGamePoolSides } from './playoff-bracket';
 import { hasPlayoffs, hasRoundRobin } from './tournament-phase';
@@ -96,6 +96,23 @@ export function scheduleGames({ games, teams, divisions, division, stage, pool =
   });
   const dates = [...new Set(sorted.map(g => g.date).filter(Boolean))].sort();
   return { games: filtered, dates, poolTags };
+}
+
+/**
+ * The games a visitor was looking at as LIVE that are now Final (or Unofficial) — the ones whose card the Schedule holds for a
+ * moment so the Final settles in place (Club Website Stage 6, S5). `was` is the clock the previous answer was drawn with, `now`
+ * the clock of this one. A game new to the page, or one that was already finished, is never listed: nothing settles on a first look.
+ * A game that ended with no score at all (a forfeit entered without one) is never listed either: a held card would say
+ * "Final" over "No score yet", so it just joins the list.
+ */
+export function justEndedGameIds(previous: Game[], next: Game[], requireFinalization: boolean, was: Date, now: Date): string[] {
+  const before = new Map(previous.map(g => [g.id, g]));
+  return next.filter(g => {
+    const old = before.get(g.id);
+    if (!old || hasNoScoreYet(g) || publicGameState(old, requireFinalization, was) !== 'live') return false;
+    const state = publicGameState(g, requireFinalization, now);
+    return state === 'final' || state === 'unofficial';
+  }).map(g => g.id);
 }
 
 /** Authoritative replacement, including removals. Changed ids alone animate; inserts never flash as score edits. */

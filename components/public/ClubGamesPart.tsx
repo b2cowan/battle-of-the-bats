@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import type { ClubGameRow, ClubGamesRead } from '@/lib/club-games-read';
 import { isNewerGamesRead } from '@/lib/club-game-live';
@@ -12,6 +12,7 @@ import { MARK_WORDS } from '@/lib/place-closures';
 import { directionsHref } from '@/lib/family-schedule-format';
 import { sideResult } from '@/lib/public-game-row';
 import { fetchClubGames, useClubGamesCheck } from '@/lib/hooks/useClubGamesCheck';
+import { usePublicMarks } from '@/lib/hooks/usePublicMarks';
 import { ScheduleMatchup, type GameRowState, type MatchupSide } from './PublicGameRow';
 import DirectionsLink from './DirectionsLink';
 import ClubMoreRow, { useShowMore } from './ClubMoreRow';
@@ -49,6 +50,29 @@ export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }:
   useClubGamesCheck({ orgSlug, window: read?.checkWindow ?? null, since: initial?.asOf ?? new Date(0).toISOString(), onRead });
   const view = useMemo(() => (read ? homeGamesView(read, Date.parse(read.asOf)) : null), [read]);
   const href = (path: string) => orgHref({ slug: orgSlug, ownHost }, path);
+  // Quiet motion (Club Website Stage 6, S5): a row whose score or state changed since the last answer rings where it stands; a row
+  // that moved from Live now to Final lands in its new band with the ring and a settled pill. Nothing slides, and an answer that
+  // changed nothing marks nothing. A row new to the page is never marked (nothing was watched).
+  const { marked: ringing, mark: markRinging } = usePublicMarks();
+  const { marked: landed, mark: markLanded } = usePublicMarks();
+  const shown = useRef<Map<string, { state: string; score: string }> | null>(null);
+  useEffect(() => {
+    if (!read) return;
+    const now = new Map(read.rows.map(r => [r.key, { state: r.state, score: r.score ? `${r.score.home}:${r.score.away}` : '' }]));
+    const before = shown.current;
+    shown.current = now;
+    if (!before) return;
+    const changed: string[] = [];
+    const arrived: string[] = [];
+    for (const [key, row] of now) {
+      const old = before.get(key);
+      if (!old || (old.state === row.state && old.score === row.score)) continue;
+      changed.push(key);
+      if (old.state === 'live' && row.state === 'final') arrived.push(key);
+    }
+    markRinging(changed);
+    markLanded(arrived);
+  }, [read, markRinging, markLanded]);
 
   if (!read) {
     const tryAgain = async () => {
@@ -79,7 +103,7 @@ export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }:
     <section className={kit.section} aria-labelledby="games">
       <PublicSectionHead id="games" title={view.title} note={view.date ?? undefined} />
       <div className={kit.list}>
-        {view.bands.map(band => <Band key={band.key} band={band} today={view.today} href={href} />)}
+        {view.bands.map(band => <Band key={band.key} band={band} today={view.today} href={href} ringing={ringing} landed={landed} />)}
         {view.doors.length > 0 && (
           <ul className={`${parts.gameList} ${styles.rows}`}>
             {view.doors.map(d => (
@@ -99,7 +123,9 @@ export default function ClubGamesPart({ orgSlug, ownHost, initial, leagueHref }:
   );
 }
 
-function Band({ band, today, href }: { band: HomeGamesBand; today: string; href: (path: string) => string }) {
+function Band({ band, today, href, ringing, landed }: {
+  band: HomeGamesBand; today: string; href: (path: string) => string; ringing: ReadonlySet<string>; landed: ReadonlySet<string>;
+}) {
   // Closing brings the band's heading back into view, so the page does not jump past it (tab 2).
   const { open, ref, toggle } = useShowMore<HTMLHeadingElement>();
   const shown = band.more && !open ? band.items.slice(0, BAND_ROWS) : band.items;
@@ -107,7 +133,8 @@ function Band({ band, today, href }: { band: HomeGamesBand; today: string; href:
     <>
       {band.title && <h3 ref={ref} className={`${kit.listBand} ${styles.bandHead}`}>{band.title}</h3>}
       <ul className={`${parts.gameList} ${styles.rows}`}>
-        {shown.map(item => <li key={item.key}><Item item={item} band={band.key} today={today} href={href} /></li>)}
+        {shown.map(item => <li key={item.key} className={scheduleStyles.ringRow} data-flipped={ringing.has(item.key) || undefined}>
+          <Item item={item} band={band.key} today={today} href={href} settle={landed.has(item.key)} /></li>)}
         {band.more && (
           <li><ClubMoreRow open={open} onToggle={toggle} title={band.more.title} sub={band.more.sub} className={styles.flat} /></li>
         )}
@@ -116,8 +143,8 @@ function Band({ band, today, href }: { band: HomeGamesBand; today: string; href:
   );
 }
 
-function Item({ item, band, today, href }: {
-  item: HomeGameItem; band: HomeGamesBand['key']; today: string; href: (path: string) => string;
+function Item({ item, band, today, href, settle }: {
+  item: HomeGameItem; band: HomeGamesBand['key']; today: string; href: (path: string) => string; settle: boolean;
 }): ReactNode {
   if (item.kind !== 'game') {
     const title = item.kind === 'tournament' ? item.name : item.title;
@@ -131,11 +158,11 @@ function Item({ item, band, today, href }: {
       </Link>
     );
   }
-  return <GameRow row={item.row} today={today} href={href} />;
+  return <GameRow row={item.row} today={today} href={href} settle={settle} />;
 }
 
 /** One game, as tab 3 draws each kind. */
-function GameRow({ row, today, href }: { row: ClubGameRow; today: string; href: (path: string) => string }) {
+function GameRow({ row, today, href, settle }: { row: ClubGameRow; today: string; href: (path: string) => string; settle: boolean }) {
   const live = row.state === 'live';
   const final = row.state === 'final';
   const rep = row.program === 'rep';
@@ -166,7 +193,7 @@ function GameRow({ row, today, href }: { row: ClubGameRow; today: string; href: 
   const showPlace = row.place && (live || row.state === 'coming' || row.state === 'postponed' || row.state === 'cancelled');
   const directions = live ? directionsHref(row.address) : null;
   return (
-    <ScheduleMatchup form="stacked" pill={!live} state={state} time={gameHeadTime(row, today)} division={gameContext(row)}
+    <ScheduleMatchup form="stacked" pill={!live} state={state} settle={settle} time={gameHeadTime(row, today)} division={gameContext(row)}
       href={href(row.path)} sides={sides} noScore={noScore}
       place={showPlace ? { text: row.place!, action: directions ? <DirectionsLink href={directions} name={`Directions to ${row.place}`} /> : undefined } : undefined} />
   );

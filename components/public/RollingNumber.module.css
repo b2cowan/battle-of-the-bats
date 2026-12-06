@@ -36,6 +36,12 @@
   animation: rollIn 0.38s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
+/* Reduced motion: the number swaps at once (RollingNumber.tsx never starts a roll); the card's own ring, held still for 3 s, is
+   the marker (lib/public-motion.ts). */
+@media (prefers-reduced-motion: reduce) {
+  .outgoing, .incoming { animation: none; }
+}
+
 @keyframes rollOut {
   0%   { transform: translateY(0);     opacity: 1; }
   100% { transform: translateY(-90%);  opacity: 0; }

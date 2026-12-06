@@ -37,7 +37,18 @@
 .trophy, .advancing, .pending { display: inline-flex; flex: none; }
 .trophy, .pending { color: var(--club-warn); }
 .advancing { color: var(--club-ok); }
-.movement { flex: none; color: var(--club-soft); font-size: 0.75rem; }
+/* The ▲ / ▼ sits in the team cell's top-right CORNER, out of the flow (Stage 6, S6): showing it never pushes the name over or
+   changes the row's height — it did both when it sat before the name (the table grew 16 px in measurement). It lives wholly in
+   the cell's 8 px top padding, ABOVE the first line of the name: at 4 px down it landed on the last letters of a long name
+   on a phone ("Oakville Blue Devils", /design 2026-12-06). */
+.movement { position: absolute; top: 0; right: 4px; line-height: 1; color: var(--club-soft); font-size: 0.625rem; pointer-events: none; }
+/* A team whose rank just changed washes for 1.6 s, then the row is as it was. Rows never move or slide (Stage 6, S6). Each cell paints
+   its own ground, so the wash runs on the cells; the keyframes name no end, so each one fades to ITS OWN ground (the top row's too). */
+.table tr[data-moved] > * { animation: rowWash 1.6s ease-out; }
+@keyframes rowWash { 0%, 30% { background-color: var(--club-edge-wash); } }
+@media (prefers-reduced-motion: reduce) {
+  .table tr[data-moved] > * { animation: none; background-color: var(--club-edge-wash); }
+}
 .differential { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 4px; }
 .differential > span { white-space: nowrap; }
 .capped { color: var(--club-dim); font-size: 0.75rem; }

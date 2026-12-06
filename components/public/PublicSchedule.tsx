@@ -16,7 +16,8 @@ import { hasPublicPlayoffBracket, playoffDoorSub } from '@/lib/public-playoffs';
 import { getRegistrationState } from '@/lib/registration-state';
 import { fanPlaceholder, gameRowView, gameSideNames, liveCardView } from '@/lib/public-game-row';
 import { getPlayoffStakes, publicGameRound } from '@/lib/public-game-detail';
-import { changedScheduleGameIds, divisionPools, groupPoolPlayoffs, scheduleGames, scheduleInitialSelection, scheduleLandingDay, SCHEDULE_BRACKET_DOOR, visibleScheduleGames, type ScheduleStage } from '@/lib/public-schedule';
+import { usePublicMarks } from '@/lib/hooks/usePublicMarks';
+import { changedScheduleGameIds, divisionPools, groupPoolPlayoffs, justEndedGameIds, scheduleGames, scheduleInitialSelection, scheduleLandingDay, SCHEDULE_BRACKET_DOOR, visibleScheduleGames, type ScheduleStage } from '@/lib/public-schedule';
 import { downloadTeamScheduleICS } from '@/lib/team-calendar';
 import { useOrgHref } from '@/lib/use-public-pathname';
 import { teamSearchWords } from '@/lib/public-teams';
@@ -48,14 +49,16 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   const [myGames, setMyGames] = useState(false);
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
   const [highlight, setHighlight] = useState<string | null>(null);
-  const [flipped, setFlipped] = useState<Set<string>>(() => new Set());
+  // A changed game rings (1.6 s; a steady 3 s under reduced motion). A game that has just ended keeps its card for as long as
+  // the ring lasts so the Final settles in place, then joins the day's list (Club Website Stage 6, S5).
+  const { marked: flipped, mark: markFlipped } = usePublicMarks();
+  const { marked: settling, mark: markSettling } = usePublicMarks();
   const [clock, setClock] = useState<Date | null>(null);
   const previous = useRef(initialData);
   const initialized = useRef(false);
   const pendingHighlight = useRef<string | null | undefined>(undefined);
   const highlightOwnsSelection = useRef(false);
   const appliedFollow = useRef<string | null>(null);
-  const flipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rail = useRef<HTMLDivElement>(null);
   const installed = useStandalonePWA();
   const { followedTeamId } = useFollowedTeam(orgSlug, tournamentSlug, !isPreview && installed);
@@ -71,7 +74,6 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
         window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
       }
     }
-    return () => { if (flipTimer.current) clearTimeout(flipTimer.current); };
   }, [isPreview]);
 
   useEffect(() => {
@@ -89,15 +91,16 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   usePublicTournamentLive({ orgSlug, tournamentSlug, section: 'schedule-preview',
     enabled: !isPreview && isTournamentInProgress(data?.tournament ?? null),
     onData: next => {
-      const changed = changedScheduleGameIds(previous.current?.games ?? [], next.games);
+      const before = previous.current?.games ?? [];
+      const changed = changedScheduleGameIds(before, next.games);
+      const now = new Date();
+      const ended = justEndedGameIds(before, next.games, next.organization.requireScoreFinalization ?? true, clock ?? now, now);
       previous.current = next;
+      markSettling(ended); // before the new data lands, so the ended game never drops out of its card for a frame
       setData(next); // whole authoritative payload: removed games disappear, new ids appear exactly once
-      setClock(new Date());
-      if (changed.length) {
-        if (flipTimer.current) clearTimeout(flipTimer.current);
-        setFlipped(new Set(changed));
-        flipTimer.current = setTimeout(() => setFlipped(new Set()), 1600);
-      }
+      setClock(now);
+      // A game that ends only because its time window closed has no score change, so it rings by being held too.
+      markFlipped([...changed, ...ended]);
     },
   });
 
@@ -172,12 +175,17 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
   const names = (g: Game) => gameSideNames(g, id => teams.find(t => t.id === id)?.name ?? 'TBD', fanPlaceholder);
   const divisionName = (g: Game) => divisions.find(d => d.id === g.divisionId)?.name ?? '';
   const round = (g: Game) => g.isPlayoff ? publicGameRound(g) : null;
+  // A game the visitor just watched end stays drawn as its card while it rings, so the pill, the bold winner and the fading
+  // green edge all happen on one piece that never unmounts; the next moment it joins the list (Stage 6, S5). Never on a first look.
+  const heldAsCard = (g: Game, state: ReturnType<typeof publicGameState>): 'final' | 'unofficial' | false =>
+    settling.has(g.id) && (state === 'final' || state === 'unofficial') && state;
   const row = (g: Game) => {
     const state = publicGameState(g, requireFinalization, clock);
-    if (state === 'live') {
+    const ended = heldAsCard(g, state);
+    if (state === 'live' || ended) {
       const when = g.time ? formatTime(g.time) : 'TBD';
       const stakes = getPlayoffStakes(g, games);
-      return <PublicLiveCard view={liveCardView(g, names(g), divisionName(g), null, null)} href={gameHref(g.id)}
+      return <PublicLiveCard view={liveCardView(g, names(g), divisionName(g), null, null)} href={gameHref(g.id)} settled={ended || undefined}
         schedule={{ time: when, division: divisionName(g), pool: selection.poolTags.get(g.id), round: round(g) }} foot={stakes?.gold ? stakes.text : undefined} />;
     }
     return <ul className={parts.rows}><PublicGameRow view={gameRowView(g, names(g), divisionName(g), today,
@@ -205,10 +213,11 @@ export default function PublicSchedule({ orgSlug, tournamentSlug, isPreview = fa
       const poolHead = slotHeads && effectiveStage === 'playoff' && pool && (pool !== selection.poolTags.get(prev?.id ?? '') || prev?.divisionId !== g.divisionId);
       const state = publicGameState(g, requireFinalization, clock);
       const nextHead = slotHeads && upNextToday && !upNextShown && state === 'upcoming' && (gameStartMs(g) ?? 0) > clock.getTime();
-      if (poolHead || nextHead || state === 'live') flush();
+      const card = state === 'live' || Boolean(heldAsCard(g, state));
+      if (poolHead || nextHead || card) flush();
       if (poolHead) blocks.push(<PublicSectionHead key={`pool-${g.id}`} title={`${!division ? `${divisionName(g)} · ` : ''}${pool} Playoffs`} />);
       if (nextHead) { upNextShown = true; blocks.push(<PublicSectionHead key={`next-${g.id}`} title="Up next" />); }
-      if (state === 'live') blocks.push(gameBlock(g));
+      if (card) blocks.push(gameBlock(g));
       else rows.push(g);
     });
     flush();

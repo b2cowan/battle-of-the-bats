@@ -7,10 +7,14 @@
  *
  * Stable by design: the component persists across live polling (it lives inside a
  * stable-key row), tracks the previous value in a ref, and only animates on an
- * actual change — so a 30s poll that returns the same score does nothing. Motion
- * collapses to an instant swap under the global prefers-reduced-motion reset.
+ * actual change — so a check that returns the same score does nothing.
+ *
+ * ROLLS UP ONLY (Club Website Stage 6, S8): a number that goes DOWN — a staff correction — swaps at once, no roll; the
+ * card's ring says it changed. Under reduced motion every change is an instant swap. This component is shared (the public
+ * pages, the My Team dock, the coaches' live schedule), so all of them follow.
  */
 import { useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '@/lib/public-motion';
 import styles from './RollingNumber.module.css';
 
 interface Props {
@@ -27,6 +31,9 @@ export default function RollingNumber({ value, className }: Props) {
 
   useEffect(() => {
     if (next === prevRef.current) return;
+    // Down (a correction) or reduced motion: swap at once. The settled value below is already the new one. A roll still
+    // running is dropped with it: its timer was just cleared with the last run, so leaving `rolling` set would stick.
+    if (next < prevRef.current || prefersReducedMotion()) { prevRef.current = next; setRolling(false); return; }
     // Capture the value we're rolling away from, then trigger the slide. Guarded
     // by the equality check above, so it only runs on an actual score change.
     setOutgoing(prevRef.current);

@@ -1,0 +1,208 @@
+<title>Scores Land Quietly Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column, a sticky progress bar, walks as sections of tickable steps. */
+:root {
+  --bg: #f6f7f4; --surface: #ffffff; --ink: #1d2320; --muted: #56605a; --line: #d9ded8;
+  --accent: #2f6b4f; --accent-soft: #e3efe8; --warn: #8a5a00; --warn-soft: #fbf1dc;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141816; --surface: #1c221f; --ink: #e6ebe7; --muted: #a3aea7; --line: #313a35;
+  --accent: #7cc6a0; --accent-soft: #23362c; --warn: #f0c36a; --warn-soft: #3a3020; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141816; --surface: #1c221f; --ink: #e6ebe7; --muted: #a3aea7; --line: #313a35;
+  --accent: #7cc6a0; --accent-soft: #23362c; --warn: #f0c36a; --warn-soft: #3a3020; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 46rem; margin: 0 auto; padding-block: 1.5rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: 1.9rem; font-weight: 800; }
+h2 { font-size: 1.2rem; font-weight: 700; }
+.lede { color: var(--muted); margin: .5rem 0 0; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .in { max-width: 46rem; margin: 0 auto; padding-block: .6rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.track { flex: 1 1 10rem; height: .5rem; background: var(--line); border-radius: 99px; overflow: hidden; min-width: 0; }
+.fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.count { font-family: var(--mono); font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.reset { font: 600 .85rem var(--body); color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 6px; padding: .25rem .6rem; cursor: pointer; }
+.reset:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.facts { display: grid; gap: .75rem; margin: 1.5rem 0; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; }
+.fact h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .3rem; font-weight: 700; }
+.fact p { margin: .2rem 0; }
+.fact.warn { background: var(--warn-soft); border-color: transparent; }
+.fact.warn h3 { color: var(--warn); }
+code, .mono { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
+section.walk { margin-top: 2rem; }
+section.walk header { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: .35rem; }
+.who { font-size: .85rem; color: var(--muted); }
+ol.steps { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .25rem; }
+ol.steps li { display: grid; grid-template-columns: 1.6rem 2.6rem 1fr; gap: .4rem; align-items: start; padding: .55rem .4rem; border-radius: 6px; }
+ol.steps li:has(input:checked) { background: var(--accent-soft); }
+ol.steps li:has(input:checked) .say { color: var(--muted); }
+ol.steps input { width: 1.15rem; height: 1.15rem; margin-top: .2rem; accent-color: var(--accent); }
+.id { font-family: var(--mono); font-size: .8rem; color: var(--muted); padding-top: .2rem; }
+.say { min-width: 0; }
+.say q { quotes: "“" "”"; font-style: normal; }
+.see { display: block; color: var(--muted); font-size: .92rem; margin-top: .15rem; }
+.calls { margin-top: 2.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.2rem; }
+.calls ol { margin: .6rem 0 0; padding-left: 1.3rem; display: grid; gap: .8rem; }
+.rec { color: var(--accent); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+
+<div class="bar"><div class="in">
+  <strong style="font-family:var(--display)">§631</strong>
+  <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+  <span class="count" id="count">0 of 35</span>
+  <button class="reset" id="reset" type="button">Clear ticks</button>
+</div></div>
+
+<div class="wrap">
+  <h1>Scores land quietly</h1>
+  <p class="lede">Club Website Stage 6, Session 6D (the motion). A change on a score page now tells a parent what changed, quietly, once: a number rolls up, a corrected score swaps, a changed card rings, a finished game settles into Final, a moved standings row tints, a filled bracket slot tints. Nothing slides. With Reduce Motion on, the same changes show as a steady ring or tint for 3 seconds. One box per action; tick it when the screen matches.</p>
+
+  <div class="facts">
+    <div class="fact">
+      <h3>Where</h3>
+      <p>Two real phones and this computer on the <strong>staging site</strong> <code>https://dev.fieldlogichq.ca</code> (dev data), once this session’s commit is pushed to staging. Phones can’t reach this computer’s own server.</p>
+      <p><strong>When:</strong> while a game is on. The Live Demo semifinals start at 9:00 a.m. and the final at 2:15 p.m., so walk A to D and F to H between 8:30 a.m. and 11:00 a.m. or 1:45 p.m. and 4:15 p.m. You will use up the semifinals’ results more than once; ask Claude to re-seed between parts.</p>
+    </div>
+    <div class="fact">
+      <h3>Who</h3>
+      <p><strong>Phone A, the scorer:</strong> <code>admin@dev.local</code>, password <code>devpass123</code> (Dev Test Org, the Live Demo tournament). For walk E: <code>league@kestrel-bay.example.test</code>, password <code>UATPassword2026!</code> (Kestrel Bay’s house league admin).</p>
+      <p><strong>Phone B, the parent:</strong> not signed in. A private tab, screen on.</p>
+    </div>
+    <div class="fact warn">
+      <h3>Before you start: ask Claude to “set up the 6D walk”</h3>
+      <p>It re-seeds the Live Demo tournament so its semifinals and final are <strong>today</strong>, with no score, and puts one Kestrel Bay house league game on right now with no score. Both are dev data; nothing reaches a real family.</p>
+    </div>
+  </div>
+
+  <section class="walk" data-walk="A">
+    <header><h2>A · A score going up, then a correction down</h2><span class="who">Phone A scores, Phone B watches</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="A1"><span class="id">A1</span><span class="say">Phone B: open <code>dev.fieldlogichq.ca/dev-test-org/live-demo/schedule</code> and choose Playoffs. Semifinal 1 is a live card with a green left edge and <q>No score yet</q>.</span></li>
+      <li><input type="checkbox" id="A2"><span class="id">A2</span><span class="say">Phone A: Tournaments › Results &amp; scoring, Semifinal 1, enter 2–1 and save.</span></li>
+      <li><input type="checkbox" id="A3"><span class="id">A3</span><span class="say">Phone B, without touching it: the numbers appear and the card rings softly (a thin blue-ish line around it).<span class="see">The ring should be gone by itself after about 1½ seconds.</span></span></li>
+      <li><input type="checkbox" id="A4"><span class="id">A4</span><span class="say">Phone A: change Semifinal 1 to 3–1 and save. Phone B: the 2 rolls up to a 3 (the old number slides up and out, the new one rolls in from below) and the card rings again.</span></li>
+      <li><input type="checkbox" id="A5"><span class="id">A5</span><span class="say">Phone B: touch nothing for one minute. Nothing moves, flashes or rings while nothing changes.</span></li>
+      <li><input type="checkbox" id="A6"><span class="id">A6</span><span class="say">Phone A: correct Semifinal 1 DOWN to 2–1 and save. Phone B: the 3 swaps to a 2 at once, <strong>no roll</strong>, and the card rings. No new words appear.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="B">
+    <header><h2>B · The game ends: the Final settles in place</h2><span class="who">Phone A scores, Phone B watches</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="B1"><span class="id">B1</span><span class="say">Phone B: stay on the Playoffs schedule with Semifinal 1 showing as a live card.</span></li>
+      <li><input type="checkbox" id="B2"><span class="id">B2</span><span class="say">Phone A: enter the final score for Semifinal 1 (for example 6–2) and finalize it.</span></li>
+      <li><input type="checkbox" id="B3"><span class="id">B3</span><span class="say">Phone B: the SAME card turns into the Final. The pill eases from green to grey and settles once, the winner’s name goes bold, the green left edge fades, and the card rings.</span></li>
+      <li><input type="checkbox" id="B4"><span class="id">B4</span><span class="say">Phone B: about a second and a half later the game joins the day’s list. The card re-frames into a list row; nothing else on the page slides.<span class="see">On a phone the card also gets about 11 pixels shorter when it ends (its start-time line goes): expected, call 2 below.</span></span></li>
+      <li><input type="checkbox" id="B5"><span class="id">B5</span><span class="say">Phone B: open Semifinal 2’s own page from the schedule. Phone A finalizes Semifinal 2. The pill on that page eases to grey and settles, with no jump.</span></li>
+      <li><input type="checkbox" id="B6"><span class="id">B6</span><span class="say">Phone B: reload Semifinal 1 on the schedule. A game that is already Final shows plainly: nothing animates on a page that opens on a finished game.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="C">
+    <header><h2>C · Standings: the row washes, the arrow sits in the corner</h2><span class="who">Phone A scores, Phone B watches</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="C1"><span class="id">C1</span><span class="say">Phone B: open Standings and pick a division with pool play. Note the order of its top two teams.</span></li>
+      <li><input type="checkbox" id="C2"><span class="id">C2</span><span class="say">Phone A: in that division, swap the score of a finished game between its top two teams (for example 5–4 becomes 4–5) and save.</span></li>
+      <li><input type="checkbox" id="C3"><span class="id">C3</span><span class="say">Phone B: both changed rows tint softly in the club’s colour for about 1½ seconds, then are plain again. Rows do not slide: they swap places in one go.</span></li>
+      <li><input type="checkbox" id="C4"><span class="id">C4</span><span class="say">Phone B: a ▲ or ▼ shows in the <strong>top-right corner</strong> of each moved team’s cell for about 2½ seconds, small and just above the name’s first line. It never sits on a letter, even on a long name (try “Oakville Blue Devils Rep Gold”). The team name does not shift or re-wrap when it appears or goes, and the table does not grow or shrink.</span></li>
+      <li><input type="checkbox" id="C5"><span class="id">C5</span><span class="say">Phone B: scroll the table sideways, then back. The team column stays pinned and the tint covers the whole row, the pinned cell included.<span class="see">Put the score back afterwards (or the re-seed does it).</span></span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="D">
+    <header><h2>D · The bracket: a slot fills</h2><span class="who">Phone A scores, Phone B watches</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="D1"><span class="id">D1</span><span class="say">Phone B: open the Playoffs bracket (<code>…/live-demo/playoffs</code>). The Final shows <q>Semifinal 1 winner</q> in dim ink.</span></li>
+      <li><input type="checkbox" id="D2"><span class="id">D2</span><span class="say">Phone A: finalize Semifinal 1.</span></li>
+      <li><input type="checkbox" id="D3"><span class="id">D3</span><span class="say">Phone B: the Final’s slot tints for about 1½ seconds and the winner’s name fades in (about a fifth of a second). Nothing slides or flips, and the bracket does not change size.</span></li>
+      <li><input type="checkbox" id="D4"><span class="id">D4</span><span class="say">Phone B: Semifinal 1’s match rings briefly as its result lands.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="E">
+    <header><h2>E · The club home: a row lands in Final</h2><span class="who">Phone A as Kestrel Bay’s league admin, Phone B watches</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="E1"><span class="id">E1</span><span class="say">Phone B: open <code>dev.fieldlogichq.ca/kestrel-bay</code>. Under Live now, today’s house league game that is on shows <q>Score after the game</q>. The band’s count says how many are live.</span></li>
+      <li><input type="checkbox" id="E2"><span class="id">E2</span><span class="say">Phone A (<code>league@kestrel-bay.example.test</code>): the season’s Schedule, that game, the pencil, enter both scores and press ✓.</span></li>
+      <li><input type="checkbox" id="E3"><span class="id">E3</span><span class="say">Phone B, without touching it: the row moves to Final with its score, rings briefly, and its pill settles. The <q>live now</q> count goes down in place.</span></li>
+      <li><input type="checkbox" id="E4"><span class="id">E4</span><span class="say">Phone B: no other row on the page slid, jumped or flashed.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="F">
+    <header><h2>F · Reduce Motion on: the change is marked, still</h2><span class="who">Phone B; Phone A scores</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="F1"><span class="id">F1</span><span class="say">Phone B: turn Reduce Motion ON (iPhone: Settings › Accessibility › Motion › Reduce Motion; Android: Settings › Accessibility › Remove animations). Reload the Live Demo schedule on Playoffs.</span></li>
+      <li><input type="checkbox" id="F2"><span class="id">F2</span><span class="say">Phone A: change a live semifinal’s score upward and save. Phone B: the number swaps with no roll; the card shows a <strong>steady</strong> ring (not fading) for about 3 seconds, then the ring drops at once.</span></li>
+      <li><input type="checkbox" id="F3"><span class="id">F3</span><span class="say">Phone A: finalize that game. Phone B: the same card becomes Final with no animation; a steady ring holds about 3 seconds, then the game joins the list.</span></li>
+      <li><input type="checkbox" id="F4"><span class="id">F4</span><span class="say">Phone B: Standings, with Phone A swapping the top two teams: the two rows show a steady tint (no fade) and the arrow for about 3 seconds, then both drop at once.</span></li>
+      <li><input type="checkbox" id="F5"><span class="id">F5</span><span class="say">Phone B: the bracket, with Phone A finalizing a semifinal: the filled slot shows a steady tint for about 3 seconds and the name is simply there (no fade).</span></li>
+      <li><input type="checkbox" id="F6"><span class="id">F6</span><span class="say">Phone B: turn Reduce Motion back OFF.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="G">
+    <header><h2>G · Coming back to a tab</h2><span class="who">Phone A scores, Phone B watches</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="G1"><span class="id">G1</span><span class="say">Phone B: on the live schedule. Lock it (screen off) for a minute.</span></li>
+      <li><input type="checkbox" id="G2"><span class="id">G2</span><span class="say">Phone A: change a live game’s score three times in that minute (for example 4–1, 5–1, 6–1).</span></li>
+      <li><input type="checkbox" id="G3"><span class="id">G3</span><span class="say">Phone B: unlock. Within a second or two the card shows 6–1 and rings <strong>once</strong>. It does not replay 4–1 and 5–1.</span></li>
+    </ol>
+  </section>
+
+  <section class="walk" data-walk="H">
+    <header><h2>H · The installed app</h2><span class="who">Phone B</span></header>
+    <ol class="steps">
+      <li><input type="checkbox" id="H1"><span class="id">H1</span><span class="say">Phone B: the Live Demo tournament added to the home screen and opened from the icon, with a team playing today followed. Phone A changes that team’s score up: the game bar’s number rolls up. Phone A corrects it down: the bar swaps at once with no roll.</span></li>
+    </ol>
+  </section>
+
+  <div class="calls">
+    <h2>Four calls for you</h2>
+    <ol>
+      <li><strong>The Final settles on the same card, then the game joins the list.</strong> The drawing says the pill “settles in place”. A live game and a finished game are drawn as different pieces on the schedule, so the finished game is kept as its card for about 1½ seconds (3 with Reduce Motion) and then falls into the list. Built that way instead of re-working how the schedule groups its games. <span class="rec">Recommend: keep.</span></li>
+      <li><strong>On a phone the card is a little shorter once it is Final.</strong> The row already drops its start time when a game is over (the scores take its place); it now happens at the moment the game ends (measured: about 11 pixels), and the page below it moves up by that. <span class="rec">Recommend: keep.</span></li>
+      <li><strong>The Playoffs page’s own “Live now” section has no settle.</strong> A game that ends simply leaves that section (it was not in the drawing). <span class="rec">Recommend: leave.</span></li>
+      <li><strong>The bracket’s match rings when its score lands.</strong> Only the schedule rang before; the drawing said the bracket’s semifinal “carries its usual ring”, so it is built. <span class="rec">Recommend: keep.</span></li>
+    </ol>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'walk-631-ticks';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('ol.steps input[type=checkbox]'));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  function paint() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById('count').textContent = n + ' of ' + boxes.length;
+    document.getElementById('fill').style.width = (100 * n / boxes.length) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', function () {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      paint();
+    });
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    boxes.forEach(function (b) { b.checked = false; });
+    saved = {};
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>

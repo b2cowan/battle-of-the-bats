@@ -420,7 +420,7 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 ## 7. Owner calls open
 
 - [x] **Stage 6 (Scores that land faster) — 11 asks S1–S11, DRAWN 2026-12-04, RULED 2026-12-05: all eleven A, as recommended, no notes** (owner: "i agree with your recommendations"). Build prompt written 2026-12-05 at the owner's request: `CLUB_WEBSITE_STAGE6_BUILD_PROMPT.md` (four sessions: 6A the save's whole-platform read, 6B the cheaper check, 6C one shared check at 15 s plus the refreshes and the wider window, 6D the motion); nothing is built. Drawings: https://claude.ai/artifact/Uz5ysuszP2McAo6hzCcWvS (9 tabs; asks on tab 9 with a paste-back line). What A means on each: **S1** speed: faster checking while a game is live (the nudge as a later pass only if real crowds need it; a hosted push service and scores over the open feed are not wanted). **S2** interval: 15 s while a game is live, 60 s on an event day between games, everyone the same. **S3** build order: make each check cheaper first (remember the organization and tournament list a few seconds; a quick check of 3 or 4 tiny reads), then one shared check, then the interval (pushes back on the plan's "merge the three checks first": that saves only the installed app). **S4** no plan gate (`/strategy`). **S5** motion first pass: the quiet set (the Final pill settles, a ring on the club home's Final, standings wash + arrow, bracket slot wash, a steady ring for reduced motion), no slides. **S6** a standings row on a phone: stays put with a wash and an arrow (a calm slide only when safe is drawn as B; pushes back on idea 9's "rows slide"). **S7** widen the games check's close in the same build (stay on until every game today has its result, capped at 2 hours past the last scheduled end). **S8** a corrected (lower) score swaps at once and rings, no new word. **S9** a lost connection stays silent as G11 ruled (the "Last checked" line is B, reopens G11). **S10** add a refresh to the champions page, the Tournament Overview and the desktop My Team card in pass 1. **S11** fix the save's whole-platform games read on its own, first (prod 53 of the 1,000-row limit; nothing skipped today). Two passes: 1 = speed, nothing new on a page; 2 = motion. A walk on two real phones follows each pass.
-- [ ] **Stage 6 Session 6C calls, OPEN (on walk §629's last card, each with a recommendation; Progress "Session 6C built").**
+- [x] **Stage 6 Session 6C calls, RULED 2026-12-06 (walk §629 passed; all four as recommended; Progress "Session 6C built").**
   (1) "Between games" read per game on tournament pages (the prompt's one window per day checked every 15 s through a gap):
   keep. (2) The club home keeps one window per day (no slow pace, only on or off): keep. (3) The director's screens check
   every 15 s whenever open, even before the event: keep. (4) The club home's edge hold 5 s, not 20 (more edge-to-origin
@@ -3439,6 +3439,36 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   1,111 related tests pass; the full suite's 9 failures are all other sessions' files (sponsorship picker, fee records, a
   seed script, a printed-page style, team-move coverage); spelling clean; `check:layout` not run (nothing visible).
   `/legal`: not applicable (no new service, nothing stored about a visitor, no new words). No migration.
+
+- 2026-12-06 — **Stage 6 Session 6D built on dev: the quiet motion (S5, S6, S8; Pass 2; walk §631 owed).** **Said to the owner before
+  building:** (1) the changed-game ring existed on the tournament Schedule ONLY (the prompt's "every surface that rings" was one
+  surface); the club home and the bracket got a ring for the first time, as the drawing says; (2) the Final settle is NOT a
+  grouping rewrite: a live game is its own top-level block and a final goes inside the shared row group, so the flip unmounted the
+  card (verified in `PublicSchedule.tsx`); the fix holds a game the visitor watched end as its card for as long as the ring lasts
+  (1.6 s, 3 s under reduced motion), then lets it fall into the list (`justEndedGameIds`, `settling`); the cost is one re-frame
+  when the hold ends, and about 11 px less height on a phone the moment it ends (a Final row drops its start-time line); (3) the
+  wash colour is ONE declared role, `--club-edge-wash` (the club's edge at 15% over the card) in `ClubFrame.module.css`, because the
+  drawing's `#fff` would fail the token check and `ClubGamesPart.module.css` may not name `--club-edge` (a guard), so the club home's ring
+  is a shared class in the Schedule sheet. **Built:** `lib/public-motion.ts` (the numbers and the one reduced-motion check),
+  `usePublicMarks` (one timer per surface; a mark holds for its length or the steady 3 s, then drops at once); `RollingNumber` rolls UP
+  only and swaps instantly on a lower number or under reduced motion (shared by the dock and the coaches' live schedule, so they follow);
+  `SettlingStatusPill` (the pill eases green to grey and settles once, only when the same pill changes while watched, or a row lands as a
+  Final; never on a page that opens on one); the Schedule's ring on `usePublicMarks` with a steady twin (it had `animation: none`, no
+  marker); the live card's `settled` face (Final pill, winner bold, green edge fades) on the same mounted card; the club home's row ring
+  (inset outline: an inset shadow is painted over by a row's own ground) and landing pill; standings: the ▲ / ▼ is out of the flow in the cell's
+  top-right corner and the moved row tints 1.6 s (3 s steady under reduced motion; no transform, no transition); the bracket's slot wash
+  and 0.2 s name fade, and a ring on a match whose score changed. **Measured on dev** (`.probe/stage6d-motion.mjs`,
+  `stage6d-standings.mjs`, `stage6d-hold-shot.mjs`): up rolls and rings 1.6 s; DOWN rings with NO roll; a game ending keeps the same card
+  element, Final + bold winner + pill settle + ring, joins the list 1.6 s later; reduced motion: ring held 3.0 s, no roll, pill animation
+  off, the filled slot a steady tint; the table is 230 / 196 px tall with and without the arrow and the name does not move. Tab return
+  unchanged (`stage6-hidden.mjs`). **Checks:** typecheck and lint clean; `club-website-stage6d-motion.test.ts` (21 checks) and 241 related tests;
+  two older guards updated for behaviour-preserving changes (the 6B clock-read pattern `setClock(now)`; the pill's file imports nothing from
+  the game row, as the Stage 2 shared-parts rule requires); spelling and tokens clean. **Not run, said plainly:** `check:layout` (it counted
+  other sessions' uncommitted shared files as "touched", asked for a 384-screen sweep, and needs sign-ins that re-signing would clear for every
+  session); `/simplify`, `/review`, `/design` offered, not yet run. `/legal`: not applicable (no service, nothing stored, no words). `/docs`: no help
+  article describes motion. No migration. **Left as notes:** the Playoffs page's "Live now" section has no settle (a game that ends just leaves
+  it); undoing a bracket advance when a result is taken back is still the separate question found in Part 1 (dev's Final keeps a slot a
+  reverted semifinal filled until the demo is re-seeded). Four calls on the walk's last card.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
