@@ -210,13 +210,16 @@ export async function retrieveChargeWithFee(accountId: string, chargeId: string)
  * no application fee. Read only; never throws a Stripe "not found" as anything but null.
  */
 export async function readApplicationFeeReturn(accountId: string, chargeId: string):
-  Promise<{ feeId: string; feeCents: number; returnedCents: number; refundId: string | null } | null> {
+  Promise<{ feeId: string; feeCents: number; returnedCents: number; refundId: string | null; returnedAt: string | null } | null> {
   const charge = await getStripe().charges.retrieve(chargeId, {}, on(accountId));
   const feeId = typeof charge.application_fee === 'string' ? charge.application_fee : (charge.application_fee?.id ?? null);
   if (!feeId) return null;
   const fee = await getStripe().applicationFees.retrieve(feeId);
   const refunds = fee.amount_refunded > 0 ? await getStripe().applicationFees.listRefunds(feeId, { limit: 10 }) : { data: [] };
-  return { feeId, feeCents: fee.amount, returnedCents: fee.amount_refunded, refundId: refunds.data[0]?.id ?? null };
+  // returnedAt is the newest fee-refund's own created time (Stripe's clock): the day our fee came back, which dates the credit (mig 608).
+  const created = refunds.data[0]?.created;
+  return { feeId, feeCents: fee.amount, returnedCents: fee.amount_refunded, refundId: refunds.data[0]?.id ?? null,
+    returnedAt: typeof created === 'number' ? new Date(created * 1000).toISOString() : null };
 }
 
 /** The club's stand-alone Stripe fee lines made since `gte` (Stage 3, ruling (d)): `stripe_fee` balance transactions,

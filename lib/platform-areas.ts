@@ -89,6 +89,11 @@ export type PlatformPower =
    * reason and a change-log row. The only write on that page; the page itself only reads.
    */
   | 'replay_events'
+  /**
+   * Record, by hand, a fee Stripe returned that the automatic path could not read (Board Ready Stage 5 Part 4 Session 6; owner
+   * 2026-12-06): Super admin only. The one write on Our fee record; it reads Stripe, records only what Stripe shows, and asks why.
+   */
+  | 'fee_record'
   /** The dev-only seed console (and only where NEXT_PUBLIC_ENABLE_DEV_TOOLS is on). */
   | 'dev_tools';
 
@@ -124,6 +129,7 @@ export const PLATFORM_POWERS: Record<PlatformPower, readonly PlatformRole[]> = {
   portal_free_time: ['super_admin', 'billing', 'support'],
   run_jobs:         ['super_admin'],
   replay_events:    ['super_admin'],
+  fee_record:       ['super_admin'],
   dev_tools:        ['super_admin'],
 };
 
@@ -226,7 +232,8 @@ export const PLATFORM_AREAS: Record<PlatformArea, AreaAccess> = {
   sent_emails:     { viewRoles: ['super_admin', 'support', 'billing'], powers: [] },
   // Health › Online payments and a club's Online payments tab (Club Tier 12d-2; ask 7, read only; owner ruling 3,
   // 2026-10-27): the roles that already read a club's Stripe records, held equal to that power — one rulebook, never a
-  // second list. Nothing on either page writes.
+  // second list. Nothing on either page writes. (Our fee record's one door, `fee_record`, is gated by its POWER on its own route and
+  // drawn by its own page check, not through this area: listing it here would put the eye on the Health list, which has no write.)
   online_payments: { viewRoles: PLATFORM_POWERS.find_stripe, powers: [] },
   // Health › Watching Stripe (Plans & pricing Stage 2; drawings tab 10 and the roles matrix): Super admin "may", Billing,
   // Support and Product read, Growth and Read only none. The page reads; its one write is the replay of an event

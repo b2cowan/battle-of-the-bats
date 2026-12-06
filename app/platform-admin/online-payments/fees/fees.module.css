@@ -1,0 +1,9 @@
+/* Record a fee returned by hand: the door in a list row, and the window's facts and answer (the replay window's own pattern). */
+.door { white-space: nowrap; }
+@media (max-width: 768px) {
+  .door { min-height: var(--tap-min, 44px); }
+}
+.facts { display: grid; grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr); gap: 0.55rem 1.25rem; margin: 0; }
+.facts dt { padding-top: 0.15rem; }
+.facts dd { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+.answerSentence { margin: 0; color: var(--text-primary); line-height: 1.45; }

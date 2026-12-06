@@ -42,12 +42,12 @@ const NO_REASON = new Set([
 
 /**
  * A refund's entries (Stage 3), a sale's "looked at" marks (GST/HST Stage 3 Part 3b; the why can name a buyer) and a Stripe
- * update's replay (Plans & pricing Stage 2 Part 5, the reason names what was fixed and for whom): money, so their reason and
+ * update's replay (Plans & pricing Stage 2 Part 5, the reason names what was fixed and for whom) and a fee recorded by hand (Board Ready Stage 5 Part 4 Session 6): money, so their reason and
  * details are read only by the roles that read Stripe (A2: Super admin, Billing, Support). The typed reason can hold a
  * customer's details. Every other role sees that one was made.
  */
 export function isMoneyEntry(action: string): boolean {
-  return action.startsWith('refund_charge') || action.startsWith('sale_look_') || action.startsWith('replay_billing_event');
+  return action.startsWith('refund_charge') || action.startsWith('sale_look_') || action.startsWith('replay_billing_event') || action.startsWith('record_fee_returned');
 }
 export const MONEY_ENTRY_HIDDEN = 'Shown to Super admin, Billing and Support';
 

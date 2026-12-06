@@ -495,22 +495,26 @@ export async function refundLatePayment(refundId: string, payerEmail: string | n
  * few seconds after the refund). Never throws and never invents a figure: no figure means no credit record, a note on the refund,
  * and a line on the owner's fee-record page (/accounting F3).
  */
-async function readFeeReturn(op: { stripe_account_id: unknown; stripe_charge_id: unknown; application_fee_amount: unknown }):
-  Promise<{ cents: number | null; refundId: string | null; note: string | null }> {
+export type FeeReturnRead =
+  { cents: number | null; refundId: string | null; returnedAt?: string | null; note: string | null; why?: 'none_returned' | 'unreadable' | 'no_charge' | 'no_fee_on_charge' };
+
+export async function readFeeReturn(op: { stripe_account_id: unknown; stripe_charge_id: unknown; application_fee_amount: unknown },
+  opts: { wait?: boolean } = {}): Promise<FeeReturnRead> {
   // A payment that took no application fee has nothing to return (the record never wrote one): 0 is the true answer, and no credit is made.
   if (!(Number(op.application_fee_amount ?? 0) > 0)) return { cents: 0, refundId: null, note: null };
-  if (!op.stripe_charge_id) return { cents: null, refundId: null, note: 'The charge was not recorded, so Stripe was not asked about our fee' };
+  if (!op.stripe_charge_id) return { cents: null, refundId: null, note: 'The charge was not recorded, so Stripe was not asked about our fee', why: 'no_charge' };
   const read = () => readApplicationFeeReturn(op.stripe_account_id as string, op.stripe_charge_id as string);
   try {
     let back = await read();
-    if (back && back.returnedCents <= 0) { await new Promise(r => setTimeout(r, 4000)); back = (await read()) ?? back; }
-    if (!back) return { cents: null, refundId: null, note: 'The charge carries no application fee' };
-    if (back.returnedCents <= 0) return { cents: null, refundId: null, note: 'Stripe shows none of our fee returned on this refund' };
+    // The fee's return may not show for a few seconds after the refund; a read by hand (the owner already returned it) looks once.
+    if (back && back.returnedCents <= 0 && opts.wait !== false) { await new Promise(r => setTimeout(r, 4000)); back = (await read()) ?? back; }
+    if (!back) return { cents: null, refundId: null, note: 'The charge carries no application fee', why: 'no_fee_on_charge' };
+    if (back.returnedCents <= 0) return { cents: null, refundId: null, note: 'Stripe shows none of our fee returned on this refund', why: 'none_returned' };
     const stored = Math.round(Number(op.application_fee_amount ?? 0) * 100);
-    return { cents: back.returnedCents, refundId: back.refundId, note: back.returnedCents !== stored ? `Stripe returned ${back.returnedCents} of ${stored} cents` : null };
+    return { cents: back.returnedCents, refundId: back.refundId, returnedAt: back.returnedAt, note: back.returnedCents !== stored ? `Stripe returned ${back.returnedCents} of ${stored} cents` : null };
   } catch (error) {
     void captureError(error, { route: 'club-event-card' });
-    return { cents: null, refundId: null, note: 'Stripe could not be read about our fee' };
+    return { cents: null, refundId: null, note: 'Stripe could not be read about our fee', why: 'unreadable' };
   }
 }
 
@@ -535,7 +539,8 @@ async function settleFromStripe(refundId: string, refund: Stripe.Refund,
   if (feeReturn) {
     await supabaseAdmin.from('club_event_refunds')
       .update(feeReturn.cents != null
-        ? { fee_returned_cents: feeReturn.cents, ...(feeReturn.refundId ? { stripe_fee_refund_id: feeReturn.refundId } : {}), fee_return_error: feeReturn.note }
+        ? { fee_returned_cents: feeReturn.cents, ...(feeReturn.refundId ? { stripe_fee_refund_id: feeReturn.refundId } : {}),
+            ...(feeReturn.returnedAt ? { fee_returned_at: feeReturn.returnedAt } : {}), fee_return_error: feeReturn.note }
         : { fee_return_error: feeReturn.note })
       .eq('id', refundId).is('fee_returned_cents', null);
   }

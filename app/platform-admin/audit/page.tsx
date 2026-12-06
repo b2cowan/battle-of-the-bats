@@ -60,6 +60,8 @@ const ACTION_LABELS: Record<string, string> = {
   refund_charge_resolved: 'Refund checked with Stripe',
   // Plans & pricing Stage 2 Part 5 (drawings tab 3): a replay, and the row that says it failed.
   replay_billing_event: 'Replayed a Stripe update',
+  record_fee_returned: 'Recorded a fee Stripe returned',
+  record_fee_returned_failed: 'Recording a returned fee failed',
   replay_billing_event_failed: 'Replay failed',
   // Session 2 (owner call 2026-11-08): written after the run, the club's billing record before and after.
   replay_billing_event_result: 'Replay result',

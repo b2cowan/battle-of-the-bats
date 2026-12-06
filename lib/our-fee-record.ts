@@ -236,7 +236,7 @@ export function feeRecordsCsv(records: readonly FeeRecordRow[], credits: readonl
 
 export const FEE_WORDS = {
   title: 'Our fee record',
-  intro: 'Every fee FieldLogicHQ kept on an online payment, with the GST/HST inside it, for the return. Read only.',
+  intro: 'Every fee FieldLogicHQ kept on an online payment, with the GST/HST inside it, for the return. Nothing here changes a figure; the one door records a fee Stripe returned.',
   year: 'Year',
   live: 'Live payments',
   test: 'Test payments',
@@ -260,7 +260,7 @@ export const FEE_WORDS = {
   missingNone: 'None. Every live paid fee has its record.',
   creditUntold: (n: number) => (n === 1 ? '1 credit has not been told to the club yet: claim nothing on line 107 for it.' : `${n} credits have not been told to the club yet: claim nothing on line 107 for them.`),
   creditsNoRecord: 'A late refund returned our fee but has no credit record',
-  creditsNoRecordWhy: 'Our fee came back at Stripe (or Stripe did not show it yet) and nothing was written here. Each must have a credit before a return is made.',
+  creditsNoRecordWhy: 'Our fee came back at Stripe (or Stripe did not show it yet) and nothing was written here. Each must have a credit before a return is made. Return the fee in Stripe\'s dashboard if it is not back yet, then press Record from Stripe.',
   exportClosedMissing: 'The export is closed while a paid fee has no record or a returned fee has no credit.',
   exportClosedUnread: 'The export is closed because the checks could not be read. Try again.',
   straddle: 'A bank debit started in one year and cleared in the next',
@@ -272,3 +272,60 @@ export const FEE_WORDS = {
   empty: 'No fees recorded for this year.',
   readFailed: 'The record could not be read. Try again.',
 } as const;
+
+// ─── Record a fee returned by hand (Board Ready Stage 5 Part 4 Session 6; owner 2026-12-06) ─────────────────────────
+// A late refund returns our fee with it; when Stripe showed none at the time, the owner returns it in Stripe's dashboard and this
+// door records what STRIPE then shows (/accounting M7: never a figure Stripe did not show). Super admin only (`fee_record`).
+
+export type FeeReturnKind =
+  | 'recorded' | 'recorded_no_fee' | 'recorded_no_credit' | 'recorded_unchecked' | 'already' | 'nothing_returned' | 'partial_return' | 'fee_unclear' | 'changed' | 'unread' | 'not_eligible';
+
+export const FEE_HAND_REASON_MAX = 1000;
+
+export const FEE_HAND = {
+  door: 'Record from Stripe',
+  doorLabel: (paymentId: string) => `Record the fee Stripe returned on payment ${paymentId}`,
+  needsDeveloper: 'A return is recorded but its credit was not written. This needs a developer; do not press anything.',
+  title: 'Record the fee Stripe returned',
+  opening: 'Reading Stripe…',
+  // `day` is the day Stripe says it came back, already worded by the caller; the credit record carries that day (mig 608).
+  sentence: (cents: number, feeCents: number, day?: string | null) => cents > 0
+    ? `Stripe shows ${centsText(cents)} of our ${centsText(feeCents)} fee returned${day ? ` on ${day}` : ''}. Recording it writes the credit record, dated ${day ? 'that day' : 'today, because Stripe gave no day'}, and it cannot be changed afterwards.`
+    : 'This payment took no fee of ours, so there is nothing to return. Recording it takes the refund off this list.',
+  facts: { payment: 'Payment', refunded: 'Refunded', note: 'Note on the refund' },
+  whyPlaceholder: 'Why are you recording this? For example: returned from Stripe\'s dashboard on the date.',
+  confirm: 'Record from Stripe',
+  foot: 'One line is added to the change log.',
+  done: 'Done',
+  close: 'Close',
+  noAnswer: 'No answer came back. Read the list before pressing again: if this row is gone, it was recorded.',
+} as const;
+
+/** The answer's title and sentence, said in one place so the page and the tests read the same words. */
+export function feeReturnWords(kind: FeeReturnKind, cents?: number | null): { title: string; sentence: string } {
+  const amount = cents != null ? centsText(cents) : '';
+  switch (kind) {
+    case 'recorded':
+      return { title: 'Recorded', sentence: `Stripe shows ${amount} of our fee returned. It is recorded, and its credit is on the record.` };
+    case 'recorded_no_fee':
+      return { title: 'Recorded', sentence: 'This payment took no fee of ours, so there is nothing to return. It is recorded as nothing returned and leaves the list.' };
+    case 'recorded_no_credit':
+      return { title: 'Recorded, but no credit was written', sentence: `Stripe shows ${amount} returned, and that is recorded on the refund. No credit record was written (usually because this payment has no fee record). This needs a developer; do not press again.` };
+    case 'recorded_unchecked':
+      return { title: 'Recorded', sentence: `Stripe shows ${amount} of our fee returned, and it is recorded. We could not check just now that its credit was written: read the list. If this row is gone, all is well; if it says a developer is needed, tell one.` };
+    case 'already':
+      return { title: 'Already recorded', sentence: 'This refund\'s fee return is already recorded. Nothing was changed.' };
+    case 'nothing_returned':
+      return { title: 'Nothing recorded', sentence: 'Stripe shows none of our fee returned on this refund. Nothing was changed. Return the fee in Stripe\'s dashboard, then press this again.' };
+    case 'partial_return':
+      return { title: 'Only part of our fee is back', sentence: 'Stripe shows only part of our fee returned on this refund. Nothing was changed: a recorded figure cannot be topped up later. Return the rest in Stripe\'s dashboard, then press this again.' };
+    case 'fee_unclear':
+      return { title: 'The figures do not agree', sentence: 'Stripe\'s figure and our own record of this fee do not agree. Nothing was changed. A developer should look before anything is recorded.' };
+    case 'changed':
+      return { title: 'Stripe now shows something else', sentence: 'Stripe now shows a different figure from the one you were shown. Nothing was changed. Open it again to see the new figure.' };
+    case 'unread':
+      return { title: 'Stripe could not be read', sentence: 'Stripe could not be read just now. Nothing was changed. Try again in a moment.' };
+    case 'not_eligible':
+      return { title: 'Not recorded', sentence: 'This is not a finished late-payment refund. Nothing was changed.' };
+  }
+}

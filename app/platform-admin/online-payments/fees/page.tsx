@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import { requirePlatformAreaView } from '@/lib/platform-auth';
-import { FEE_WORDS as W, centsText, exportBlockedBy, summariseFeeRecords, torontoYearOf } from '@/lib/our-fee-record';
+import { hasPlatformPower } from '@/lib/platform-areas';
+import { FEE_HAND, FEE_WORDS as W, centsText, exportBlockedBy, summariseFeeRecords, torontoYearOf } from '@/lib/our-fee-record';
 import { compareWithStripe, readFeeYear, readLateRefundsWithoutCredit, readMissingFeeRecords } from '@/lib/our-fee-record-server';
 import { formatStoredDate } from '@/lib/timezone';
 import kit from '../../console.module.css';
+import RecordFeeReturnDoor from './RecordFeeReturnDoor';
 
 export const metadata: Metadata = { title: 'Our fee record — Support console' };
 export const dynamic = 'force-dynamic';
@@ -15,10 +17,12 @@ export const dynamic = 'force-dynamic';
  * every online payment, the GST/HST inside it, and the fees given back, by month and province — the figures the return is made
  * from. Three things stand above the figures because they must read empty: payments that took a fee with no record, fees that need
  * review (they close the export), and credits the club has not been told about (no line 107 for them). "Compare with Stripe" is a
- * button, never automatic: it reads Stripe's whole application-fee list for the year.
+ * button, never automatic: it reads Stripe's whole application-fee list for the year. The one write is the door on a late refund whose
+ * fee return was never recorded: Super admin only (`fee_record`), it records what Stripe shows returned and nothing else.
  */
 export default async function OurFeeRecordPage({ searchParams }: { searchParams: Promise<{ year?: string; mode?: string; compare?: string }> }) {
-  await requirePlatformAreaView('online_payments');
+  const auth = await requirePlatformAreaView('online_payments');
+  const canRecord = hasPlatformPower(auth.role, 'fee_record');
   const q = await searchParams;
   const thisYear = torontoYearOf(new Date().toISOString());
   const parsed = Number(q.year);
@@ -99,9 +103,15 @@ export default async function OurFeeRecordPage({ searchParams }: { searchParams:
             <p className={kit.caption}>{W.creditsNoRecordWhy}</p>
             <div className={kit.tableWrap}>
               <table className={kit.comfortable}>
-                <thead><tr><th>Payment</th><th>Refunded</th><th>Note</th></tr></thead>
+                <thead><tr><th>Payment</th><th>Refunded</th><th>Note</th>{canRecord && <th><span className="sr-only">Action</span></th>}</tr></thead>
                 <tbody>{lateGaps.map(g => (
-                  <tr key={g.id}><td>{g.online_payment_id}</td><td>{g.refunded_on ? formatStoredDate(g.refunded_on) : ''}</td><td>{g.fee_return_error ?? ''}</td></tr>
+                  <tr key={g.id}>
+                    <td>{g.online_payment_id}</td><td>{g.refunded_on ? formatStoredDate(g.refunded_on) : ''}</td><td>{g.fee_return_error ?? ''}</td>
+                    {/* Nothing recorded yet: the door. A return already recorded with no credit is a fault the door cannot mend. */}
+                    {canRecord && <td>{g.fee_returned_cents == null
+                      ? <RecordFeeReturnDoor refundId={g.id} paymentId={g.online_payment_id} refundedOn={g.refunded_on} note={g.fee_return_error} />
+                      : FEE_HAND.needsDeveloper}</td>}
+                  </tr>
                 ))}</tbody>
               </table>
             </div>

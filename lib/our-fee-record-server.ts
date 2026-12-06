@@ -62,7 +62,7 @@ export async function readMissingFeeRecords(): Promise<MissingRow[]> {
   return (data ?? []) as MissingRow[];
 }
 
-export interface LateRefundGap { id: string; online_payment_id: string; refunded_on: string | null; fee_return_error: string | null }
+export interface LateRefundGap { id: string; online_payment_id: string; refunded_on: string | null; fee_return_error: string | null; fee_returned_cents: number | null }
 
 /**
  * Late club-event refunds Stripe finished whose fee return has no credit record: either the return was never recorded
@@ -73,7 +73,7 @@ export async function readLateRefundsWithoutCredit(): Promise<LateRefundGap[]> {
     .select('id, online_payment_id, refunded_on, fee_return_error, fee_returned_cents')
     .eq('reason', 'late_payment').eq('status', 'succeeded').eq('livemode', true).order('refunded_on', { ascending: true }).limit(1000);
   if (error) throw new Error(error.message);
-  const rows = (data ?? []) as Array<LateRefundGap & { fee_returned_cents: number | null }>;
+  const rows = (data ?? []) as LateRefundGap[];
   const returned = rows.filter(r => (r.fee_returned_cents ?? 0) > 0).map(r => r.id);
   const credited = new Set<string>();
   if (returned.length) {
@@ -82,7 +82,7 @@ export async function readLateRefundsWithoutCredit(): Promise<LateRefundGap[]> {
     for (const c of (cr ?? []) as Array<{ source_refund_id: string }>) credited.add(c.source_refund_id);
   }
   return rows.filter(r => r.fee_returned_cents == null || (r.fee_returned_cents > 0 && !credited.has(r.id)))
-    .map(r => ({ id: r.id, online_payment_id: r.online_payment_id, refunded_on: r.refunded_on, fee_return_error: r.fee_return_error }));
+    .map(r => ({ id: r.id, online_payment_id: r.online_payment_id, refunded_on: r.refunded_on, fee_return_error: r.fee_return_error, fee_returned_cents: r.fee_returned_cents }));
 }
 
 /**

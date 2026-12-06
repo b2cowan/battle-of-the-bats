@@ -44,6 +44,8 @@ const MONEY_FIRST: Site[] = [
   { file: 'app/api/platform-admin/retention/[recordId]/extend/route.ts', action: "'extend_billing_retention'", change: /\.from\('billing_retained_records'\)\s*\.update/ },
   // Plans & pricing Stage 2 Part 5: a replay's row is written before the claim, so nothing runs when it cannot be written.
   { file: 'lib/billing-event-replay-run.ts', fn: 'replayBillingEvent', action: "'replay_billing_event'", change: /deps\.claim\(/ },
+  // Board Ready Stage 5 Part 4 Session 6: recording a fee Stripe returned writes its row before the refund's figure is set (the action is a constant).
+  { file: 'lib/our-fee-return-by-hand-server.ts', fn: 'recordFeeReturnedByHand', action: 'FEE_RETURN_ACTION', change: /\.update\(\{ fee_returned_cents/ },
 ];
 
 /** Best-effort rows that keep a listed action, with why (field, or the function that writes it). */
