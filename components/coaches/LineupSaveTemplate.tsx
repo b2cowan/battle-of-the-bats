@@ -91,8 +91,7 @@ export default function LineupSaveTemplate({
           now={`${describe(replacing.lineupMode, replacing.inningCount, replacing.entries.length)} · ${savedOn(replacing)}`}
           after={`${describe(shape.lineupMode, shape.inningCount, shape.players)} — this lineup`}
           warning="This can’t be undone. Undo takes back changes to the lineup, not to a saved template."
-          confirmLabel="Replace template" busyLabel="Replacing…" busy={busy} error={error}
-          onConfirm={() => void run(replacing)} onBack={backToName} />
+          drawerAnswers={{ confirmLabel: 'Replace template', busyLabel: 'Replacing…', busy, error, onConfirm: () => void run(replacing), onBack: backToName }} />
       </div>
     </>);
   }

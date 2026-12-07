@@ -10,7 +10,7 @@
  * "Change the list" in Check your age groups. Nothing is stored until "Use this list", which stores the list and the
  * checked mark in one call (the check route). Every row's refusal names what blocks it. No "Run by" (Stage 2).
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { arrayMove } from '@dnd-kit/sortable';
@@ -59,6 +59,9 @@ export default function LevelsAgeGroupsWindow({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<{ kind: Kind; id: string; name: string } | null>(null);
+  // A new row's form is added by the window's foot: the form says when it can be (`onReady`), Add submits it by id.
+  const addFormId = useId();
+  const [addReady, setAddReady] = useState(false);
 
   // The draft list while unchecked: from "Change the list", else the proposal from the teams' own birth years.
   const [draft, setDraft] = useState<AgeGroup[]>(() => {
@@ -231,11 +234,17 @@ export default function LevelsAgeGroupsWindow({
         back={place.kind === 'top' ? undefined : { label: W.backTo, onBack: () => setPlace({ kind: 'top' }) }}
         levelKey={place.kind === 'top' ? 'top' : `${place.kind}:${place.id ?? 'new'}`}
         status={<SavePill inline saving={queue.saving} dirty={false} error={queue.error} onRetry={queue.retry} />}
-        footer={place.kind === 'top' && !setup.checked ? (
-          <button type="button" className="btn btn-lime" onClick={() => void saveDraftList()} disabled={busy}>
+        footer={place.kind === 'top' ? (setup.checked ? undefined : (
+          // `detail > 1`: this button stands where a new age group's Add stood, so a double-click on Add must not store the list.
+          <button key="use-list" type="button" className="btn btn-lime" onClick={e => { if (e.detail <= 1) void saveDraftList(); }} disabled={busy}>
             {busy ? W.checking : W.useThisList}
           </button>
-        ) : undefined}
+        )) : record ? undefined : (
+          <>
+            <button key="add-cancel" type="button" className="btn btn-outline" onClick={() => setPlace({ kind: 'top' })} disabled={busy}>{W.cancel}</button>
+            <button key="add" type="submit" form={addFormId} className="btn btn-lime" disabled={busy || !addReady}>{W.add}</button>
+          </>
+        )}
       >
         <DialogReason>{error}</DialogReason>
         {place.kind === 'top' ? firstView : (
@@ -251,6 +260,8 @@ export default function LevelsAgeGroupsWindow({
               : place.kind === 'label' ? labelCounts.get(record.id) ?? 0 : counts.byGroup.get(record.id) ?? 0}
             bornLine={record && place.kind === 'age' ? bornLines(record as AgeGroup, setup).join('; ') : null}
             busy={busy}
+            formId={addFormId}
+            onReady={setAddReady}
             onDraft={g => setDraft(d => (place.id ? d.map(x => (x.id === place.id ? { ...x, ...g } : x)) : [...d, { id: `draft-new-${Date.now()}`, ...g }]))}
             onCreate={async body => {
               setBusy(true);
@@ -303,7 +314,7 @@ export default function LevelsAgeGroupsWindow({
 
 /** One row's small form. A saved row saves as you type (after a short pause); a new one is added by its button. */
 function RowForm({
-  kind, record, ages, levels, labels, draftMode, inUse, bornLine, busy, onDraft, onCreate, onSave, onDone, onDelete,
+  kind, record, ages, levels, labels, draftMode, inUse, bornLine, busy, formId, onReady, onDraft, onCreate, onSave, onDone, onDelete,
 }: {
   kind: Kind;
   record: Named | AgeGroup | null;
@@ -315,6 +326,9 @@ function RowForm({
   inUse: number;
   bornLine: string | null;
   busy: boolean;
+  /** A new row's form id, which the window's Add submits, and whether it can be added yet. */
+  formId: string;
+  onReady: (ok: boolean) => void;
   onDraft: (g: AgeGroupDraft) => void;
   onCreate: (body: Record<string, unknown>) => Promise<boolean>;
   onSave: (body: Record<string, unknown>) => Promise<unknown>;
@@ -365,6 +379,13 @@ function RowForm({
   // Leaving the form (Back, ×) inside the pause still saves what was typed: the pending save goes now.
   useEffect(() => () => { if (waiting.current) void latest.current.onSave(waiting.current); }, []);
 
+  useEffect(() => { if (!record) onReady(checked.ok); }, [record, checked.ok, onReady]);
+  async function add() {
+    if (busy || !checked.ok) return;
+    if (draftMode) { onDraft(checked.body as AgeGroupDraft); onDone(); return; }
+    if (await onCreate(checked.body)) onDone();
+  }
+
   const held = (record ? changed : name.trim() !== '') && !checked.ok ? checked.error : null;
   const deletable = !!record && inUse === 0;
   const useNote = !record ? null
@@ -372,7 +393,7 @@ function RowForm({
     : kind === 'label' ? (inUse > 0 ? W.labelInUse(record.name, inUse) : W.labelFree)
     : inUse > 0 ? W.ageGroupInUse(record.name, inUse) : W.ageGroupFree;
 
-  return (
+  const fields = (
     <>
       <label className={ck.field}>
         <span className={ck.label}>{W.name}<span className={repKit.req} aria-hidden>*</span></span>
@@ -393,21 +414,17 @@ function RowForm({
       )}
       {held && <DialogReason inPlace>{held}</DialogReason>}
       {bornLine && <p className={ck.hint}>{W.ageGroupBorn(bornLine)}</p>}
-      {record ? (
-        <RecordSection>
-          <p className={ck.hint}>{useNote}</p>
-          {deletable && <RecordDelete onClick={onDelete} disabled={busy}>{W.delete}</RecordDelete>}
-        </RecordSection>
-      ) : (
-        <div className={s.add}>
-          <button type="button" className="btn btn-outline" onClick={onDone} disabled={busy}>{W.cancel}</button>{' '}
-          <button type="button" className="btn btn-lime" disabled={busy || !checked.ok} onClick={() => void (async () => {
-            if (!checked.ok) return;
-            if (draftMode) { onDraft(checked.body as AgeGroupDraft); onDone(); return; }
-            if (await onCreate(checked.body)) onDone();
-          })()}>{W.add}</button>
-        </div>
-      )}
+    </>
+  );
+  // A new row is a form the window's foot submits (Enter in a field adds it too); a saved one saves as you type.
+  if (!record) return <form id={formId} onSubmit={e => { e.preventDefault(); void add(); }}>{fields}</form>;
+  return (
+    <>
+      {fields}
+      <RecordSection>
+        <p className={ck.hint}>{useNote}</p>
+        {deletable && <RecordDelete onClick={onDelete} disabled={busy}>{W.delete}</RecordDelete>}
+      </RecordSection>
     </>
   );
 }

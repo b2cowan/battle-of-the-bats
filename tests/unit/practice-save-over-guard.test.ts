@@ -73,6 +73,13 @@ describe('D1 — the name decides, and the question stays in the window', () => 
     assert.match(readSource('components/coaches/QuestionShell.tsx'), /back=\{isForm && onBack \? \{ onBack, label: backLabel \} : undefined\}/);
   });
 
+  it('in a window the question’s answers are the foot, never the body (owner, 2026-12-07)', () => {
+    assert.match(page, /footer=\{replacing \? \(\s*<SaveOverFootAnswers/);
+    assert.match(editor, /footer=\{updating \? \(\s*<SaveOverFootAnswers/);
+    assert.doesNotMatch(page, /drawerAnswers/);
+    assert.doesNotMatch(editor, /drawerAnswers/);
+  });
+
   it('no window asks with a pop-up', () => {
     const question = stripComments(readSource('components/coaches/SaveOverQuestion.tsx'));
     assert.doesNotMatch(question, /useConfirm|confirm\(\{/);

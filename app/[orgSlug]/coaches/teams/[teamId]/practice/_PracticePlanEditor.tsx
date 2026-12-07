@@ -33,7 +33,7 @@ import {
   circuitToBlock, pointStationsAtDrills, tickRowsFor, fromDrillsLine, blockToCircuitShape,
   type CircuitInput, type RepTeamCircuit, type TickRow,
 } from '@/lib/rep-circuits';
-import SaveOverQuestion, { SaveOverMatchLine } from '@/components/coaches/SaveOverQuestion';
+import SaveOverQuestion, { SaveOverFootAnswers, SaveOverMatchLine } from '@/components/coaches/SaveOverQuestion';
 import TagPicker, { type PickablePerson, type PickableTag } from '@/components/coaches/TagPicker';
 import PracticeTagPicker from '@/components/coaches/PracticeTagPicker';
 import type { TagManageConfig } from '@/components/coaches/TagSearchCombobox';
@@ -2125,7 +2125,10 @@ function PromoteDialog({
     <QuestionShell open onClose={onClose} dirty={dirty} busy={busy}
       onBack={updating ? backToForm : undefined} backLabel={`Save to my ${noun}`} levelKey={updating ? 'update' : 'form'}
       ariaLabel={`Save to my ${noun}`} title={updating ? `Update “${updating.name}”?` : `Save to my ${noun}`}
-      footer={updating ? undefined : (
+      footer={updating ? (
+        <SaveOverFootAnswers confirmLabel={kind === 'drill' ? 'Update drill' : 'Update circuit'} busyLabel="Updating…" busy={busy}
+          onConfirm={() => onSave(updating.name, tagIds, pickedIds, updating)} onBack={backToForm} />
+      ) : (
         <>
           <QuestionCancel className={styles.btnGhost} />
           {match ? (
@@ -2147,13 +2150,12 @@ function PromoteDialog({
               sub={kind === 'drill'
                 ? 'Its words, coaching points, equipment and tags become tonight’s.'
                 : 'Its stations, their setup, points and kit, and its tags become this block’s.'}
-              now={updating.now} after={after(tagIds)}
-              confirmLabel={kind === 'drill' ? 'Update drill' : 'Update circuit'} busyLabel="Updating…" busy={busy} error={error}
-              onConfirm={() => onSave(updating.name, tagIds, pickedIds, updating)} onBack={backToForm}>
+              now={updating.now} after={after(tagIds)}>
               {kind === 'drill'
                 ? <DrillReachNote reach={reach && reach.id === updating.id ? reach : null} />
                 : <p className={styles.formHint}>Practices that already used it keep theirs. The next time you place it, it’s this version.</p>}
             </SaveOverQuestion>
+            <QuestionReason className={styles.errorText}>{error}</QuestionReason>
           </div>
         ) : (
           <>
@@ -2210,8 +2212,7 @@ function PromoteDialog({
               {kind === 'circuit' && tick?.fromLine && <p className={styles.ppTickFrom}>{tick.fromLine}</p>}
               <p className={styles.formHint}>{sentence}</p>
             </div>
-            {/* Why the save was refused, beside its button in the foot (One Window 2b). The question's own refusal
-                stays under its own answers (SaveOverQuestion: that view has no foot). */}
+            {/* Why the save was refused, beside its button in the foot (One Window 2b). */}
             <QuestionReason className={styles.errorText}>{error}</QuestionReason>
           </>
         )}

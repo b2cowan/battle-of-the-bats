@@ -32,7 +32,7 @@ import {
 } from '@/lib/rep-plan-templates';
 import { filterTagged, libraryLimitLine, libraryNameMatch } from '@/lib/rep-drills';
 import { CoachRowList, CoachRow } from '@/components/coaches/CoachRowList';
-import SaveOverQuestion, { SaveOverList, SaveOverMatchLine } from '@/components/coaches/SaveOverQuestion';
+import SaveOverQuestion, { SaveOverFootAnswers, SaveOverList, SaveOverMatchLine } from '@/components/coaches/SaveOverQuestion';
 import { practicePlansHref } from '@/lib/practice-plans-address';
 import { useFocusTags, useStaffTags, useEquipmentTags } from '@/components/coaches/use-focus-tags';
 import { FOCUS_TAG_MANAGE, STAFF_TAG_MANAGE, EQUIPMENT_TAG_MANAGE } from '@/components/coaches/TagSearchCombobox';
@@ -1727,7 +1727,10 @@ function SaveAsTemplateDialog({
     <QuestionShell open onClose={onClose} dirty={dirty} busy={busy}
       onBack={replacing ? backToName : undefined} backLabel="Save as template" levelKey={replacing ? 'replace' : 'name'}
       ariaLabel="Save as template" title={replacing ? `Replace “${replacing.name}”?` : 'Save as template'}
-      footer={replacing ? undefined : (
+      footer={replacing ? (
+        <SaveOverFootAnswers confirmLabel="Replace template" busyLabel="Replacing…" busy={busy}
+          onConfirm={() => void run(replacing)} onBack={backToName} />
+      ) : (
         <>
           <QuestionCancel className={styles.btnGhost} />
           {match ? (
@@ -1744,11 +1747,10 @@ function SaveAsTemplateDialog({
             {/* The window titles this level with the question ("Replace “X”?"), so the body opens on its sub line. */}
             <SaveOverQuestion
               sub="Its blocks, stations, timings, what it’s about and its tags become this practice’s."
-              now={describe(replacing)} after={after}
-              confirmLabel="Replace template" busyLabel="Replacing…" busy={busy} error={error}
-              onConfirm={() => void run(replacing)} onBack={backToName}>
+              now={describe(replacing)} after={after}>
               <p className={styles.formHint}>Practices already started from it keep theirs.</p>
             </SaveOverQuestion>
+            <QuestionReason className={styles.errorText}>{error}</QuestionReason>
           </div>
         ) : (
           <form id="save-as-template" className={styles.ppDrillWrite} onSubmit={e => { e.preventDefault(); submit(); }}>

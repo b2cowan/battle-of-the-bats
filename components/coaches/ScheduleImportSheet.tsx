@@ -163,16 +163,23 @@ export default function ScheduleImportSheet({
           <button type="button" className={shared.btnGhost} onClick={() => setStep('input')}>
             <ArrowLeft size={15} aria-hidden /> Back
           </button>
+          {/* `detail > 1`: this stands where "Review rows" stood, so a double-click there must not import unread. */}
           <button
-            type="button" className={shared.btnPrimary}
+            key="import" type="button" className={shared.btnPrimary}
             disabled={busy || writable.length === 0}
-            onClick={() => void commit()}
+            onClick={e => { if (e.detail <= 1) void commit(); }}
           >
             {busy ? 'Importing…' : `Import ${writable.length} row${writable.length === 1 ? '' : 's'}`}
           </button>
         </>
       ) : (
-        <QuestionCancel className={shared.btnGhost} />
+        <>
+          <QuestionCancel className={shared.btnGhost} />
+          {/* The paste's step is the only one with its own act; a chosen file reads itself. */}
+          {tab === 'paste' && (
+            <button key="review" type="button" className={shared.btnPrimary} onClick={reviewPaste}>Review rows</button>
+          )}
+        </>
       )}>
       <div className={shared.formBody}>
         {step === 'input' && (
@@ -203,9 +210,6 @@ export default function ScheduleImportSheet({
                   placeholder={'Paste rows here — date, time, event type, opponent, location…'}
                   aria-label="Paste your schedule rows"
                 />
-                <button type="button" className={shared.btnPrimary} onClick={reviewPaste}>
-                  Review rows
-                </button>
               </>
             ) : (
               <>
@@ -247,7 +251,7 @@ export default function ScheduleImportSheet({
               </p>
             </div>
 
-            {error && <p className={shared.errorText}>{error}</p>}
+            <QuestionReason className={shared.errorText}>{error}</QuestionReason>
           </>
         )}
 
