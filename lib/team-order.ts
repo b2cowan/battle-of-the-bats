@@ -177,6 +177,13 @@ export function pickSections(p: TeamPicks, noLevel: string): { key: string; head
   return out;
 }
 
+/** A pick-one dropdown's choices for a team field (the team picker standard, Stage 3b item 4): the server's one order,
+ *  each team under its level's heading — or none for a club with no levels — with "No level" last as the server put it.
+ *  Choices that are not teams ("No team", "Type a name") are the caller's, before or after these. */
+export function teamPickOptions(p: TeamPicks, noLevel: string): { id: string; label: string; group?: string }[] {
+  return pickSections(p, noLevel).flatMap(sec => sec.teams.map(t => ({ id: t.id, label: t.name, ...(sec.heading == null ? {} : { group: sec.heading }) })));
+}
+
 /** Rows in the order of the server's picks (a filter built on the screen from a list's rows); a row the picks don't name
  *  keeps its place after them. Never a sort of its own: the server's order is the one order. */
 export function inPickOrder<T>(rows: readonly T[], idOf: (row: T) => string, picks: TeamPicks | null | undefined): T[] {

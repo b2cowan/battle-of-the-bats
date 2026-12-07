@@ -120,6 +120,49 @@
 }
 .multiSelectPanel > :first-child > .multiSelectGroupHead,
 .multiSelectSheetList > :first-child > .multiSelectGroupHead { margin-top: 0; border-top: 0; padding-top: 0.3rem; }
+/* ⚖ A HEADING STAYS AT THE TOP WHILE ITS ROWS SCROLL (team picker standard, ask 2 ruled A 2026-12-07): pinned under the
+   search row when there is one (`--pick-find-h`), in the panel and in the phone's sheet alike, on the card's own ground
+   so the rows pass under it. */
+.multiSelectPanel .multiSelectGroupHead,
+.multiSelectSheetList .multiSelectGroupHead { position: sticky; top: var(--pick-find-h, 0px); z-index: 1; background: var(--home-card); }
+/* ⚖ TYPE TO FIND (ask 1 ruled A; `findable`, past seven choices — lib/pick-find.ts). The search row is pinned to the
+   list's top, one fixed height so the headings know where to stop; the panel gives up its top padding to it. */
+.multiSelectFindable { --pick-find-h: 2.9rem; }
+.multiSelectPanel.multiSelectFindable { padding-top: 0; }
+.multiSelectFind {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; height: var(--pick-find-h);
+  margin-bottom: 0.25rem; background: var(--home-card); border-bottom: 1px solid var(--border-2);
+}
+.multiSelectFindInput {
+  width: 100%; min-height: 34px; padding: 0.35rem 0.6rem; background: var(--white-05);
+  border: 1px solid var(--home-line-strong); border-radius: 6px; color: var(--text-primary);
+  font: inherit; font-size: var(--type-body);
+}
+.multiSelectFindInput:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -1px; }
+.multiSelectFindNone { margin: 0; padding: 0.6rem 0.5rem; font-size: var(--type-support); color: var(--text-tertiary); }
+/* The first group under the search row is the list's first: no hairline above it. */
+.multiSelectFind + [role='group'] > .multiSelectGroupHead,
+.multiSelectFindNone + [role='group'] > .multiSelectGroupHead { margin-top: 0; border-top: 0; padding-top: 0.3rem; }
+@media (max-width: 768px) {
+  .multiSelectFindable { --pick-find-h: 3.5rem; }
+  /* 16px so a phone does not zoom the page as the box takes focus; the tap floor. */
+  .multiSelectFindInput { min-height: var(--tap-min, 44px); font-size: 16px; }
+}
+
+/* ── `face="field"` — a field in a form (the team picker standard: "our dropdown, never a browser <select>"). The
+   face is the portal's own select class, passed in, so a form looks as it did; these rules only lay its insides out
+   and carry the chevron a select drew for itself. The open list is never narrower than the field. ── */
+.multiSelectField { display: block; width: 100%; }
+.multiSelectFieldFace { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; list-style: none; text-align: left; }
+.multiSelectFieldFace::-webkit-details-marker { display: none; }
+.multiSelectFieldFace > svg { flex: none; margin-left: auto; color: var(--text-secondary); }
+.multiSelectFieldValue { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.multiSelectFieldPlaceholder { color: var(--text-tertiary); }
+.multiSelectField[open] > .multiSelectFieldFace,
+.multiSelectFieldFace:focus-visible { outline: none; border-color: var(--home-olive); }
+.multiSelectFieldDisabled { opacity: 0.6; cursor: default; }
+.multiSelectField > .multiSelectPanel { min-width: 100%; }
+
 /* The pick list inside the phone sheet (`SingleSelectDropdown` at ≤640): a plain box, so the first group's heading
    sheds its hairline under the sheet's own label as it does at the panel's top (/review 2026-10-18). */
 .multiSelectSheetList { display: block; }

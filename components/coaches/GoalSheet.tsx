@@ -1,10 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coaches/QuestionShell';
 import CoachFormDisclosure from '@/components/coaches/CoachFormDisclosure';
 import TagPicker, { type PickableTag } from '@/components/coaches/TagPicker';
 import { FOCUS_TAG_MANAGE } from '@/components/coaches/TagSearchCombobox';
 import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import type { RepPlayerDevelopmentGoal, RepTeamMeasurableType } from '@/lib/types';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
@@ -35,6 +36,9 @@ export interface GoalSheetValues {
  * one line of text. One value, so a dropdown, opening on "No test or skill" and listing the team's
  * own tests and skills — retired ones left out, EXCEPT the one this goal already names, which stays
  * the current choice marked retired so saving the wording never silently unlinks it.
+ * ⚖ The portal's own dropdown, not the browser's (owner 2026-12-07, joining the team picker standard: Team Structure
+ * Stage 3b item 4): the closed field is the portal's select, the open list the headed rows every pick-one list wears,
+ * Tests and Skills as its headings, with Type to find once a team's library passes seven.
  */
 export default function GoalSheet({
   editing, orgSlug, teamId, focusTags, measurableTypes, onCreateTag, onTagsChanged, busy, error, onSubmit, onClose, onRemove,
@@ -70,9 +74,13 @@ export default function GoalSheet({
   const title = editing ? 'Edit the goal' : 'Add a goal';
   // The team's own, in library order; a retired one only when it is this goal's current choice.
   const pickable = measurableTypes.filter(t => t.isActive || t.id === initial.shownBy);
-  const groups = ([['Tests', 'test'], ['Skills', 'skill']] as const)
-    .map(([label, kind]) => ({ label, types: pickable.filter(t => t.kind === kind) }))
-    .filter(group => group.types.length > 0);
+  const shownByOptions = [
+    { id: '', label: 'No test or skill' },
+    ...([['Tests', 'test'], ['Skills', 'skill']] as const).flatMap(([group, kind]) => pickable
+      .filter(t => t.kind === kind)
+      .map(t => ({ id: t.id, label: t.isActive ? t.name : `${t.name} (retired)`, group }))),
+  ];
+  const shownByLabel = useId();
   const moreSet = !!(initial.success || initial.tagId || initial.shownBy);
 
   return (
@@ -112,18 +120,12 @@ export default function GoalSheet({
                 <input className={styles.input} type="text" value={success} maxLength={280} placeholder="e.g. sets feet without a cue in the partner drill"
                   onChange={e => setSuccess(e.target.value)} />
               </label>
-              <label className={styles.field}>
-                <span className={styles.label}>Shown by</span>
-                <select className={styles.select} value={shownBy} onChange={e => setShownBy(e.target.value)}>
-                  <option value="">No test or skill</option>
-                  {groups.map(group => (
-                    <optgroup key={group.label} label={group.label}>
-                      {group.types.map(t => <option key={t.id} value={t.id}>{t.isActive ? t.name : `${t.name} (retired)`}</option>)}
-                    </optgroup>
-                  ))}
-                </select>
+              <div className={styles.field}>
+                <span className={styles.label} id={shownByLabel}>Shown by</span>
+                <SingleSelectDropdown face="field" fieldClassName={styles.select} labelledBy={shownByLabel} findable
+                  label="Shown by" options={shownByOptions} value={shownBy} onChange={setShownBy} />
                 <span className={styles.formHint}>Optional. A test or skill you already record. Its results then sit with this goal.</span>
-              </label>
+              </div>
               <div className={styles.field}>
                 <TagPicker
                   all={focusTags}

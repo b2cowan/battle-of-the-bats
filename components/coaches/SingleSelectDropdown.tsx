@@ -1,10 +1,12 @@
 'use client';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { FilterSheetRow, useFilterGroupMember } from './FilterGroup';
 import SheetFrame from './SheetFrame';
 import useDetailsOutsideClick from './useDetailsOutsideClick';
 import usePhonePillSheet from './usePhonePillSheet';
+import { claimEscape } from './escapeOwnership';
+import { PICK_FIND_FROM, PICK_FIND_NONE, PICK_FIND_PLACEHOLDER, findMatches, findWords } from '@/lib/pick-find';
 import styles from '../shared/FilterPill.module.css';
 
 /**
@@ -38,6 +40,17 @@ import styles from '../shared/FilterPill.module.css';
  * stays the pill on a phone and simply never opens: its summary's click is taken before it toggles. A pill
  * drawn as a row of a `FilterGroup` sheet is already in a sheet, and a pill in that group's desk box is hidden
  * on a phone, so neither asks.
+ *
+ * ⚖ A FIELD IN A FORM WEARS IT TOO (`face="field"`, the team picker standard — Team Structure Stage 3b item 4, ruled
+ * 2026-12-07: "Pick one team, field or filter: our dropdown, never a browser `<select>`"). The closed field is the
+ * portal's own select (`fieldClassName`), so a form looks as it did; opened, it is THIS list — the headings, the one
+ * order, the dot on the chosen row — and on a phone this sheet, over an open window too. Because it stops being a
+ * `<select>`, it keeps a select's keyboard: ↓/↑ open it and walk the rows, Enter picks, a letter jumps to the next row
+ * that starts with it, and Escape closes the list and never the window under it (`claimEscape`). Every face gets the
+ * same keys.
+ * ⚖ TYPE TO FIND (ask 1, ruled A): `findable` puts a search row on top once the list passes `PICK_FIND_FROM` choices
+ * (the permit and schedule tick lists' threshold, `lib/pick-find.ts`). Matches stay under their headings; a heading
+ * with nothing under it goes. ⚖ A HEADING STAYS AT THE TOP WHILE ITS ROWS SCROLL (ask 2, ruled A), under the search row.
  */
 export default function SingleSelectDropdown({
   label,
@@ -53,7 +66,23 @@ export default function SingleSelectDropdown({
   labelSuffix,
   face = 'pill',
   roomy = false,
+  fieldClassName,
+  labelledBy,
+  placeholder,
+  disabled = false,
+  findable = false,
 }: {
+  /** `face="field"`: the portal's own select class (the club kit's `ck.select`, the coach portal's `styles.select`), so the
+   *  closed field looks exactly like the select it replaces. */
+  fieldClassName?: string;
+  /** `face="field"`: the id of the field's visible label. The field reads as that label, then its value. */
+  labelledBy?: string;
+  /** `face="field"`: what the closed field says while no option is chosen ("Pick a team"). */
+  placeholder?: string;
+  /** `face="field"`: greyed, opening nothing (a form while it saves). */
+  disabled?: boolean;
+  /** A search row on top once the list passes `PICK_FIND_FROM` choices (every team list — the team picker standard). */
+  findable?: boolean;
   /**
    * A LIST OF TWO-LINE ROWS (the house-league season switcher, owner 2026-11-11, drawings KsSaWfU1y5xySHdffLTycW):
    * a sub-line row is ~57px, so the shipped 320px ceiling would scroll seven seasons. `roomy` lifts the panel's ceiling
@@ -67,7 +96,7 @@ export default function SingleSelectDropdown({
    * Tier Stage 13i, owner 2026-11-06 — the drawing's title chevron, opening this same menu, so no second pick-one control
    * exists). The panel, the phone's sheet and the rows are the pill's own, unchanged.
    */
-  face?: 'pill' | 'chevron';
+  face?: 'pill' | 'chevron' | 'field';
   /** Sits to the left of the chosen value — "Group by", "View", "Showing". */
   label: string;
   /** `detail` is a quiet figure at the option's end (a book's balance — the club's Book pill, Stage 3a). `mark` is a
@@ -138,9 +167,24 @@ export default function SingleSelectDropdown({
   const groupId = useId();
   const narrowed = restValue != null && value !== restValue;
   const group = useFilterGroupMember(label, narrowed, () => { if (restValue != null) onChange(restValue); });
-  const ref = useDetailsOutsideClick(group?.mode !== 'row');
+  const ref = useDetailsOutsideClick(group?.mode !== 'row' && !disabled);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const { asSheet, close: closeSheet, summaryProps, frameProps } = usePhonePillSheet(ref, group == null);
+  const summaryId = useId();
+  const { asSheet, close: closeSheet, summaryProps, frameProps } = usePhonePillSheet(ref, group == null && !disabled);
+
+  /* Type to find. What is typed lasts while the list is open; closing it (a pick, Escape, a click away, the sheet going)
+     starts the next opening clean. */
+  const [find, setFind] = useState('');
+  const [sheetWas, setSheetWas] = useState(asSheet);
+  if (sheetWas !== asSheet) {
+    setSheetWas(asSheet);
+    if (!asSheet) setFind('');
+  }
+  const searchable = findable && options.length > PICK_FIND_FROM;
+  const words = searchable ? findWords(find) : '';
+  const listed = words ? options.filter(o => findMatches(words, o.label, o.sub)) : options;
+  /** Set by a key that opened the list: which row takes focus once it is open (a letter's match, else the chosen). */
+  const focusOnOpen = useRef<string | null>(null);
   // Focus opens on the pick in force, as a native select does (the Tools menu's rule for a menu of choices).
   useEffect(() => {
     if (!asSheet) return;
@@ -177,8 +221,97 @@ export default function SingleSelectDropdown({
     pendingPick.current = cancel;
   };
 
+  /** The rows the keyboard walks, in the open panel (never the sheet's copy). */
+  const panelRows = () => [...(ref.current?.querySelectorAll<HTMLButtonElement>(':scope > [data-pill="panel"] button[aria-pressed]') ?? [])];
+  const summaryEl = () => ref.current?.querySelector<HTMLElement>(':scope > summary') ?? null;
+  /** Close the panel and hand the keyboard back to the field, as a select does. */
+  const closeHere = () => {
+    const d = ref.current;
+    if (!d) return;
+    d.open = false;
+    summaryEl()?.focus({ preventScroll: true });
+  };
+  const pickHere = (id: string) => {
+    onChange(id);
+    closeHere();
+  };
+  /** The next row after `from` whose words start with `letter`, wrapping — a select's type-ahead. */
+  const rowStarting = (rows: HTMLButtonElement[], letter: string, from: number) => {
+    const l = letter.toLowerCase();
+    for (let k = 1; k <= rows.length; k++) {
+      const r = rows[(from + k) % rows.length];
+      if ((r.textContent ?? '').trim().toLowerCase().startsWith(l)) return r;
+    }
+    return null;
+  };
+  /** The search row takes the keyboard with the caret after what is already typed. */
+  const focusFind = (d: HTMLDetailsElement) => {
+    const input = d.querySelector<HTMLInputElement>(':scope > [data-pill="panel"] input');
+    if (!input) return;
+    input.focus({ preventScroll: true });
+    requestAnimationFrame(() => input.setSelectionRange(input.value.length, input.value.length));
+  };
+  const typed = (e: KeyboardEvent) => e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey;
+  const onKeys = (e: KeyboardEvent<HTMLDetailsElement>) => {
+    const d = ref.current;
+    if (!d || e.nativeEvent.isComposing) return;
+    // On a phone the panel never opens; the summary raises the sheet, which takes its own keys.
+    if (summaryProps['aria-haspopup'] === 'dialog') return;
+    if (!d.open) {
+      // Closed: ↓/↑ or a letter opens the list (a letter on a field only — a pill's face is not a value you type into).
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || (face === 'field' && typed(e))) {
+        e.preventDefault();
+        focusOnOpen.current = typed(e) ? e.key : '';
+        if (searchable && typed(e)) setFind(e.key);
+        d.open = true;
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      claimEscape(e);
+      closeHere();
+      return;
+    }
+    const inFind = (e.target as HTMLElement).tagName === 'INPUT';
+    if (inFind) return; // the search row answers its own keys
+    const rows = panelRows();
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    const go = (r: HTMLElement | null | undefined) => { if (r) { e.preventDefault(); r.focus(); } };
+    if (e.key === 'ArrowDown') go(rows[Math.min(at + 1, rows.length - 1)]);
+    else if (e.key === 'ArrowUp') go(at <= 0 && searchable ? d.querySelector<HTMLInputElement>(':scope > [data-pill="panel"] input') : rows[Math.max(at - 1, 0)]);
+    else if (e.key === 'Home') go(rows[0]);
+    else if (e.key === 'End') go(rows[rows.length - 1]);
+    else if (typed(e)) {
+      if (searchable) {
+        e.preventDefault();
+        setFind(f => f + e.key);
+        focusFind(d);
+      } else go(rowStarting(rows, e.key, at));
+    }
+  };
+  /* On opening: the search row takes the keyboard when there is one; otherwise a key that opened the list lands on the
+     row it asked for. A long list opens with the chosen row in view (the season you are on is never below the fold). */
+  const onOpened = (d: HTMLDetailsElement) => {
+    if (!d.open) {
+      setFind('');
+      return;
+    }
+    const panel = d.querySelector<HTMLElement>(':scope > [data-pill="panel"]');
+    const on = panel?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if ((roomy || face === 'field' || searchable) && panel && on) panel.scrollTop = Math.max(0, on.offsetTop - 60);
+    const asked = focusOnOpen.current;
+    focusOnOpen.current = null;
+    if (searchable) focusFind(d);
+    else if (asked != null) {
+      const rows = panelRows();
+      const row = (asked ? rowStarting(rows, asked, rows.indexOf(on as HTMLButtonElement)) : null) ?? on ?? rows[0];
+      row?.focus({ preventScroll: true });
+    }
+  };
+
   const chosen = options.find(o => o.id === value);
-  const shown = chosen ?? options[0];
+  const shown = chosen ?? (face === 'field' ? undefined : options[0]);
   /** The words the pill's face shows for the chosen option: its `faceLabel` when it has one, else its label. */
   const chosenLabel = shown?.faceLabel ?? shown?.label ?? '';
   const atRest = restQuiet && !narrowed;
@@ -193,10 +326,7 @@ export default function SingleSelectDropdown({
       type="button"
       className={`${styles.multiSelectOption} ${styles.multiSelectPick} ${o.id === value ? styles.multiSelectPickOn : ''}${o.sub != null ? ` ${styles.multiSelectPickSubbed}` : ''}`}
       aria-pressed={o.id === value}
-      onClick={inSheet ? () => pickFromSheet(o.id) : ev => {
-        onChange(o.id);
-        (ev.currentTarget.closest('details') as HTMLDetailsElement | null)?.removeAttribute('open');
-      }}
+      onClick={inSheet ? () => pickFromSheet(o.id) : () => pickHere(o.id)}
     >
       {o.sub != null ? (
         <>
@@ -212,7 +342,7 @@ export default function SingleSelectDropdown({
     </button>
   );
   const sections: { group: string | undefined; items: (typeof options)[number][] }[] = [];
-  for (const o of options) {
+  for (const o of listed) {
     const last = sections[sections.length - 1];
     if (last && last.group === o.group) last.items.push(o);
     else sections.push({ group: o.group, items: [o] });
@@ -228,6 +358,32 @@ export default function SingleSelectDropdown({
       </div>
     )]));
   const choices = choicesFor(false);
+  /* The search row. Enter picks the first match; ↓ walks into the rows. In the sheet it is never focused for you — a
+     phone's keyboard would cover the list before the coach asked for it. */
+  const findRow = (inSheet: boolean) => searchable && (
+    <div className={styles.multiSelectFind}>
+      <input
+        type="text"
+        className={styles.multiSelectFindInput}
+        value={find}
+        placeholder={PICK_FIND_PLACEHOLDER}
+        autoComplete="off"
+        aria-label={`${label}: ${PICK_FIND_PLACEHOLDER}`}
+        onChange={e => setFind(e.target.value)}
+        onKeyDown={e => {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (listed[0]) (inSheet ? pickFromSheet : pickHere)(listed[0].id);
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            e.currentTarget.closest('[data-pill="panel"], [role="dialog"]')?.querySelector<HTMLButtonElement>('button[aria-pressed]')?.focus();
+          }
+        }}
+      />
+    </div>
+  );
+  const noneRow = words && listed.length === 0 && <p className={styles.multiSelectFindNone} role="status">{PICK_FIND_NONE}</p>;
 
   if (group?.mode === 'row') {
     return <FilterSheetRow name={label} value={chosenLabel} lit={narrowed}>{choices}</FilterSheetRow>;
@@ -240,27 +396,48 @@ export default function SingleSelectDropdown({
     </>
   );
 
+  const fieldWords = (
+    <>
+      <span className={`${styles.multiSelectFieldValue}${shown ? '' : ` ${styles.multiSelectFieldPlaceholder}`}`}>
+        {shown ? <>{chosenLabel}{chosen?.mark}{chosen?.pillMark}</> : placeholder}
+      </span>
+      <ChevronDown size={15} aria-hidden />
+    </>
+  );
+  // A greyed field draws no `<details>` at all, so nothing can open it (the hooks above were told: `!disabled`).
+  if (face === 'field' && disabled) {
+    return (
+      <div className={`${fieldClassName ?? ''} ${styles.multiSelectFieldFace} ${styles.multiSelectFieldDisabled}`}
+        id={summaryId} role="button" aria-disabled="true" aria-labelledby={labelledBy ? `${labelledBy} ${summaryId}` : undefined}>
+        {fieldWords}
+      </div>
+    );
+  }
+
   return (
     <>
       <details
         ref={ref}
-        className={`${styles.multiSelect} ${lead ? styles.multiSelectLead : ''}${shrink ? ` ${styles.multiSelectShrink}` : ''}${fill ? ` ${styles.multiSelectFill}` : ''}`}
-        /* A roomy list opens on the chosen row (a long list scrolls inside itself; the season you are on is never below the fold). */
-        onToggle={roomy ? ev => {
+        className={`${styles.multiSelect} ${lead ? styles.multiSelectLead : ''}${shrink ? ` ${styles.multiSelectShrink}` : ''}${fill ? ` ${styles.multiSelectFill}` : ''}${face === 'field' ? ` ${styles.multiSelectField}` : ''}`}
+        onToggle={ev => onOpened(ev.currentTarget)}
+        onKeyDown={onKeys}
+        // Tabbing out of an open list closes it (a click away already does). A press on a heading moves focus nowhere.
+        onBlur={ev => {
           const d = ev.currentTarget;
-          if (!d.open) return;
-          const panel = d.querySelector<HTMLElement>('[data-pill="panel"]');
-          const on = panel?.querySelector<HTMLElement>('[aria-pressed="true"]');
-          if (panel && on) panel.scrollTop = Math.max(0, on.offsetTop - 60);
-        } : undefined}
+          if (d.open && ev.relatedTarget && !d.contains(ev.relatedTarget as Node)) d.open = false;
+        }}
       >
         <summary
           {...summaryProps}
+          id={summaryId}
           data-pill="summary"
-          className={face === 'chevron' ? styles.multiSelectChevronFace : `${styles.multiSelectSummary}${restQuiet && !atRest ? ` ${styles.multiSelectActive}` : ''}`}
+          className={face === 'chevron' ? styles.multiSelectChevronFace
+            : face === 'field' ? `${fieldClassName ?? ''} ${styles.multiSelectFieldFace}`
+            : `${styles.multiSelectSummary}${restQuiet && !atRest ? ` ${styles.multiSelectActive}` : ''}`}
           aria-label={face === 'chevron' ? label : undefined}
+          aria-labelledby={face === 'field' && labelledBy ? `${labelledBy} ${summaryId}` : undefined}
         >
-          {face === 'chevron' ? <ChevronDown size={18} aria-hidden /> : (
+          {face === 'chevron' ? <ChevronDown size={18} aria-hidden /> : face === 'field' ? fieldWords : (
             <>
               <span className={styles.multiSelectLabel}>{atRest ? label : `${label}${labelSuffix ?? ''}`}</span>
               {!atRest && <span className={styles.multiSelectValue}>{chosenLabel}{chosen?.mark}{chosen?.pillMark}</span>}
@@ -268,7 +445,9 @@ export default function SingleSelectDropdown({
             </>
           )}
         </summary>
-        <div data-pill="panel" className={`${styles.multiSelectPanel}${roomy ? ` ${styles.multiSelectRoomy}` : ''}`} role="group" aria-label={label}>
+        <div data-pill="panel" className={`${styles.multiSelectPanel}${roomy ? ` ${styles.multiSelectRoomy}` : ''}${searchable ? ` ${styles.multiSelectFindable}` : ''}`} role="group" aria-label={label}>
+          {findRow(false)}
+          {noneRow}
           {choices}
           {footBlock}
         </div>
@@ -287,7 +466,9 @@ export default function SingleSelectDropdown({
           aria-label={label}
           onClick={ev => { if ((ev.target as HTMLElement).closest('button, a[href]')) closeSheet(); }}
         >
-          <div className={`${styles.multiSelectSheetList}${roomy ? ` ${styles.multiSelectRoomy}` : ''}`}>
+          <div className={`${styles.multiSelectSheetList}${roomy ? ` ${styles.multiSelectRoomy}` : ''}${searchable ? ` ${styles.multiSelectFindable}` : ''}`}>
+            {findRow(true)}
+            {noneRow}
             {choicesFor(true)}
             {footBlock}
           </div>

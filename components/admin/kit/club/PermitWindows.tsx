@@ -58,7 +58,8 @@ import {
   bookedThatDayWords, type PermitHeldFor, type TakenKind,
 } from '@/lib/permit-words';
 import { permitUseSheets } from '@/lib/permit-use-workbook';
-import { pickSections, type TeamPicks } from '@/lib/team-order';
+import { teamPickOptions, type TeamPicks } from '@/lib/team-order';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import { buildFilename, downloadXLSX } from '@/lib/export';
 import { clubWorkbookBrand } from '@/lib/export/club-schedule-export';
@@ -66,6 +67,7 @@ import type { PermitView, PermitWindowRead } from '@/lib/permit-server';
 import type { DatesOffNotice } from '@/lib/permit-dates-off-view';
 import { clockOf } from '@/lib/club-calendar-view';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { PICK_FIND_FROM, PICK_FIND_NONE, PICK_FIND_PLACEHOLDER, findMatches, findWords } from '@/lib/pick-find';
 import { kit } from '@/components/coaches/kit';
 import type { LibraryVenue } from '@/lib/venue-library';
 import own from './Permits.module.css';
@@ -85,11 +87,6 @@ export function facilitiesOf(venues: readonly LibraryVenue[]): VenueFacilities {
 }
 
 // ── The multi-pick field: a block's facilities, its days ────────────────────────────────────────────
-
-/** A list longer than this opens with a search row on top (the Days list, seven, never does). */
-const PICK_SEARCH_FROM = 7;
-const PICK_SEARCH_PLACEHOLDER = 'Type to find…';
-const PICK_SEARCH_NONE = 'Nothing matches that.';
 
 export function PickField({ id, label, required, options, selected, onChange, everyLabel, everyValue, labelAside, placeholder, disabled, inlineLabel, valueWords }: {
   id: string;
@@ -124,9 +121,9 @@ export function PickField({ id, label, required, options, selected, onChange, ev
   const close = () => { setOpen(false); setFind(''); };
   useDismissable(open, wrap, close);
   useFieldMenu(open, wrap, menu, close);
-  const searchable = options.length > PICK_SEARCH_FROM;
-  const words = find.trim().toLowerCase();
-  const shown = searchable && words ? options.filter(o => `${o.label} ${o.detail ?? ''}`.toLowerCase().includes(words)) : options;
+  const searchable = options.length > PICK_FIND_FROM;
+  const words = findWords(find);
+  const shown = searchable && words ? options.filter(o => findMatches(words, o.label, o.detail)) : options;
   const chosen = options.filter(o => selected.includes(o.id));
   const value = chosen.length
     ? (valueWords ? valueWords(chosen.map(o => o.id)) : everyLabel ? facilityListWords(chosen.map(o => o.label)) : chosen.map(o => o.label).join(', '))
@@ -150,8 +147,8 @@ export function PickField({ id, label, required, options, selected, onChange, ev
             {searchable && (
               // Ticking stays in the list: the box keeps the keyboard, Enter ticks the first match, ↓ walks into the rows.
               <div className={own.pickSearch}>
-                <input type="text" className={own.pickSearchInput} value={find} placeholder={PICK_SEARCH_PLACEHOLDER} autoComplete="off" autoFocus
-                  aria-label={`${label}: ${PICK_SEARCH_PLACEHOLDER}`}
+                <input type="text" className={own.pickSearchInput} value={find} placeholder={PICK_FIND_PLACEHOLDER} autoComplete="off" autoFocus
+                  aria-label={`${label}: ${PICK_FIND_PLACEHOLDER}`}
                   onChange={e => setFind(e.target.value)}
                   onKeyDown={e => {
                     if (e.nativeEvent.isComposing) return;
@@ -172,7 +169,7 @@ export function PickField({ id, label, required, options, selected, onChange, ev
                 <div className={own.pickSep} />
               </>
             )}
-            {searchable && words && shown.length === 0 && <p className={own.pickNone} role="status">{PICK_SEARCH_NONE}</p>}
+            {searchable && words && shown.length === 0 && <p className={own.pickNone} role="status">{PICK_FIND_NONE}</p>}
             {shown.map(o => {
               const on = selected.includes(o.id);
               return (
@@ -408,15 +405,14 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
           </select>
         </label>
         {draft.heldFor === 'team' ? (
-          <label className={ck.field} htmlFor={`${idPrefix}-team`}>
-            <span className={ck.label}>Team<span className={repKit.req} aria-hidden>*</span></span>
-            <select id={`${idPrefix}-team`} className={ck.select} value={draft.heldForTeamId ?? ''} onChange={e => set({ heldForTeamId: e.target.value || null })}>
-              <option value="">{teams ? 'Choose a team' : 'Loading…'}</option>
-              {teams && pickSections(teams, TW.noLevel).map(sec => sec.heading == null
-                ? sec.teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)
-                : <optgroup key={sec.key} label={sec.heading}>{sec.teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>)}
-            </select>
-          </label>
+          <div className={ck.field}>
+            <span className={ck.label} id={`${idPrefix}-team-label`}>Team<span className={repKit.req} aria-hidden>*</span></span>
+            {/* The team picker standard (Stage 3b item 4): our dropdown, the club's order under level headings. */}
+            <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={`${idPrefix}-team-label`} findable label="Team"
+              placeholder={teams ? 'Choose a team' : 'Loading…'} disabled={!teams}
+              options={teams ? teamPickOptions(teams, TW.noLevel) : []} value={draft.heldForTeamId ?? ''}
+              onChange={v => set({ heldForTeamId: v || null })} />
+          </div>
         ) : <span />}
       </div>
       <div className={own.pair}>

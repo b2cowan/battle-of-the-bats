@@ -122,7 +122,8 @@ describe('Ledger Phone Filter — one Filter button on a phone, the pills on a d
 describe('a pill outside a Filter group raises the sheet on a phone (owner 2026-10-18; every tick-box pill 2026-12-07)', () => {
   it('both pills take the one hook, with no opt-in a caller could forget', () => {
     assert.match(multi, /usePhonePillSheet\(ref, group == null && !disabled\)/);
-    assert.match(readCode('components/coaches/SingleSelectDropdown.tsx'), /usePhonePillSheet\(ref, group == null\)/);
+    // A greyed field (`face="field"`, `disabled`) draws no `<details>`, so it subscribes to nothing — the tick-box pill's rule.
+    assert.match(readCode('components/coaches/SingleSelectDropdown.tsx'), /usePhonePillSheet\(ref, group == null && !disabled\)/);
     assert.doesNotMatch(multi, /phoneSheet/);
   });
   it('the tick-box pill draws its sheet beside the closed disclosure, from the hook’s own props', () => {

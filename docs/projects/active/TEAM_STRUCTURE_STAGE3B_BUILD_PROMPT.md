@@ -182,6 +182,23 @@ that no customer-facing "No group"/"Not in a group" is left. `npm run verify:cha
    - ⚠ Another session was editing `TrophyWindows.tsx`, `MultiSelectDropdown.tsx` and `lib/panel-fit.ts` on 2026-12-07.
      Re-open them before building.
    - **If the session runs long**, split here: items 1 to 3 close on their own; item 4 follows as its own session.
+   - **Added by the owner (2026-12-07, "start the pickers session with the goal window"):** the coaches portal's goal
+     window, "Shown by" (Tests / Skills headings), joins as the first coach-side caller. The rest of the coaches portal
+     stays out.
+   - **Item 4 progress (first sitting, 2026-12-07):**
+     - ✔ The pick-one FIELD: `SingleSelectDropdown` `face="field"` (`fieldClassName` = the portal's own select class,
+       `labelledBy`, `placeholder`, `disabled`), `findable` (search row past `PICK_FIND_FROM`, shared with `PickField`
+       through `lib/pick-find.ts`), headings pinned under the search row (FilterPill.module.css), and a select's keys on
+       every face (↓/↑ open and walk, Enter, a letter jumps or types into the search, Escape closes the list only via
+       `claimEscape`, Tab out closes). `teamPickOptions()` in `lib/team-order.ts` turns `TeamPicks` into its options.
+     - ✔ Converted: the goal window's Shown by; a permit's Held for › Team.
+     - **Next, pick one:** Accounting's Team pill gains `findable`; photos upload "File under" and the photos answers filter
+       (their read, `clubPhotoTeams`, carries no level yet — `teamPicksByIds`); document templates "Applies to"; New
+       schedule "Day off"; a schedule slot's "Change team" (levels replace its one "Rep teams" heading, other headings
+       stay); tournament entry's link to a rep team (its own search: order + headings only); the trophy case's add one /
+       add several LAST (Club Website 8B's work was open in `TrophyWindows.tsx`, uncommitted, on 2026-12-07).
+     - **Then pick several** (`MultiSelectDropdown` headings + heading ticks, one shared piece with `PickField`), then
+       the long lists.
 
 ---
 
