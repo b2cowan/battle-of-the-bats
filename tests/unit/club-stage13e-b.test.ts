@@ -193,7 +193,7 @@ describe('B5 · an every-year Outstanding says what it includes (13e-7 A)', () =
     assert.match(readCode('app/[orgSlug]/admin/rep-teams/page.tsx'), /\/api\/admin\/accounting\/teams\?carried=1&/);
     // One year rule for Rep Teams and a team's account: both read allocationYears.
     assert.match(readCode('lib/club-money-reads.ts'), /allocationYears\(orgId, loop, setting, owingBills\)/);
-    assert.match(readCode('app/[orgSlug]/admin/rep-teams/page.tsx'), /\{m\.carried && <span className=\{`\$\{repKit\.cellSub\} \$\{repKit\.dim\}`\}>\{CARRIED_WORDS\.includes\(m\.carried\)\}/);
+    assert.match(readCode('app/[orgSlug]/admin/rep-teams/page.tsx'), /\{m\.carried && <span className=\{`\$\{repKit\.cellSub\} \$\{repKit\.dim\} \$\{tl\.oneLine\}`\}>\{CARRIED_WORDS\.includes\(m\.carried\)\}/);
     assert.match(readCode('app/[orgSlug]/admin/accounting/teams/[teamId]/page.tsx'), /\{read\.carried && <> · \{CARRIED_WORDS\.includes\(read\.carried\)\}<\/>\}/);
     assert.match(readCode('lib/club-budget-report.ts'), /carried: carriedIn\(\[\.\.\.earlierYearLines\(bills, todayYearKey, today\)\.values\(\)\]\.flat\(\)\)/);
     assert.doesNotMatch(readCode('components/admin/kit/club/money/TeamsTable.tsx'), /CARRIED_WORDS|carried/);
