@@ -384,7 +384,8 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   to 3); its 17 asks B1–B17 were never ruled and are void. The census supports the call: most tournament games carry no running score,
   so a board is mostly the schedule laid out by field. Three defects the walk found stand on their own and are routed in §9.
 - [ ] **Stage 8 — Trophy case (idea 8).** Independent; placed late only because nothing waits on it. *(Drawing prompt
-  written 2026-12-06: `CLUB_WEBSITE_STAGE8_DRAWING_PROMPT.md`. Not started.)*
+  written 2026-12-06: `CLUB_WEBSITE_STAGE8_DRAWING_PROMPT.md`. Walked and drawn 2026-12-06 (Progress; A and B both drawn); no club has a
+  recorded own-team championship today, so the case is typed by hand. Redrawn the same day at Milton's scale (coaches report, the club approves); 20 asks T1–T20 RULED all A the same day (§7). Next: the build prompt.)*
 - [ ] **Stage 9 — Share kit (idea 10).** Last, so the poster and the social images carry the finished pages.
 - [ ] **Stage 4 add-on — a club's own Instagram post shown in place, behind a tap (idea 4, option B revisited).** *(RULED 2026-12-04, owner: "proceed as recommended". It REVERSES the 2026-11-24 middle path (the club's own picture plus a plain link) for Instagram; Facebook later, with its own review.)* A pasted Instagram post link shows on that News post's own page behind a per-post "Show this Instagram post" button: nothing loads from Instagram until the tap, then Instagram's own box shows inside the page, the plain "See this post on Instagram" link always stays beneath, and the box appears only on the post's own page (never a card, preview, share image, email, push, calendar or PDF). No call to Meta from our server, nothing of Meta's stored, no count of taps. Why: the club does not post twice, and Instagram holds the pictures and video (the product has no video today). `/legal` done 2026-12-04 (`docs/agents/legal/CLUB_WEBSITE_INSTAGRAM_EMBED_REVIEW.md`): lawful only with the tap and a new dated Privacy version (the "no tracking cookies" promise is scoped to our own pages, with one bullet for the embed), a subprocessor-page bullet, one Data Terms and one Terms sentence, and the A16 confirm returning in the add window; one rule everywhere, no Québec setting; 11 MUSTs. **Four owner calls RULED 2026-12-04, as recommended:** no account-holder email while production has no customers (yes if any exists on the day it goes live); a new dated Privacy version, not a re-freeze of the unserved 2026-12-02 one; the second confirmation is its own box; caption hidden by default if the spike proves it works, shown otherwise. **Drawn 2026-12-04** (`CLUB_WEBSITE_INSTAGRAM_EMBED_DRAWINGS.html`, through /design, /ux and /marketing). **Calls 5 to 8 RULED 2026-12-04, all A ("5 A · 6 A · 7 A · 8 A"):** (5) the add window has "Check how it looks", which loads Instagram's box in the admin's own browser on their tap, with the same notice line, and becomes "Check again" once loaded; (6) an Instagram link shows the "Show this Instagram post" button only when BOTH boxes are ticked; without them the post still saves and shows today's plain link, and the window's foot says so beside Post (the shipped tick is not enforced today; this is the first thing that reads it); the second box and the preview are for Instagram links only, and a Facebook link stays a plain link with one quiet line; (7) the shipped "Want a photo taken down?" line also shows under a post that shows an Instagram post; (8) the News card is unchanged: never Instagram's picture or the link, while a post that also carries the club's own photos keeps its own first photo on the card. The panel sits above the plain link with the notice above the button at every width; the notice stays above the box after the tap; a failed load says "Instagram didn't load here" and brings the button back. **/legal checked calls 5 to 8 on 2026-12-04: all fine** (addendum in `CLUB_WEBSITE_INSTAGRAM_EMBED_REVIEW.md`). It added MUST 12 (the page decides at render whether the button shows, from stored records of BOTH confirmations, the second with its own date and words version; a post saved before the build, or with one box, never gets the button) and MUST 13 (the take-down line shows only where the button is offered or the club's own photos show; no families' email means no button, as with photos). The window's notice says "you opened it"; the tick's small line is trimmed to "Only link to your own posts." for Instagram links only. The new Privacy and subprocessor wording also covers the admin's "Check how it looks". **Call 9 RULED 2026-12-04 (owner, against /legal's recommendation): our staff's 10-day take-down step DOES cover an Instagram post shown on a news post.** If a family writes to us and the club has not acted within 10 days, our staff switch off that post's Instagram box on the club's page (the plain link may stay); we cannot remove anything from Instagram, and the policy says so. Why: the page is ours, and without it a family has no remedy on a page we serve. /legal redrafts its Privacy sentence (its addendum's "our 10-day step for photos does not cover it" is superseded) and the build adds the staff switch. **/legal redrafted call 9 on 2026-12-04** (addendum (b) in the review): new Privacy, Data Terms and Terms sentences, and MUST 14, the staff switch-off is sticky (only our staff can turn it back on; re-ticking or re-saving does nothing; SHOULD: it follows the Instagram address within the club, so a re-post of the same link stays off). **Build spike run 2026-12-04** (results in the review's "Build spike" section; throwaway page in `.probe/ig-spike/`; the owner checked it on their phone: all fine): the box builds from the address alone for `/p/` and `/reel/`; **leaving the caption out hides it, so the caption is hidden** (drawing tab 5 marked); a Reel plays in place with sound and a carousel swipes; nothing loads before the tap; a dead post or a blocked Instagram shows nothing visible on its own, so the build shows "Instagram didn't load here" after 10 seconds. **Two owner rulings from the spike, 2026-12-04:** (a) **frame only:** the build adds Instagram's own post frame itself and never loads Instagram's script, because that script cannot be unloaded and listens for our page's errors, so MUST 5 could not be kept (cost: the frame's address is not documented by Meta; if it changes, boxes fall back to "didn't load here" and the plain link); (b) **accept and tidy** the address form Instagram's web pages now use (`instagram.com/{account}/p/{code}/`) to `/p/{code}/` at save (today it is refused, and unchanged it would build an empty box). Two drawing notes corrected on tab 2: the box shrinks to fit a 320 phone (it does not scroll inside itself), and leaving the page removes the frame. Build prompt: [CLUB_WEBSITE_INSTAGRAM_EMBED_BUILD_PROMPT.md](CLUB_WEBSITE_INSTAGRAM_EMBED_BUILD_PROMPT.md). **Built on dev 2026-12-04 (one session, from the build prompt):** the address tidy; migration 601 (dev only: the second box's date and words version on `news_posts`, and `news_instagram_staff_requests`, our staff's told → switched off → switched back on record keyed by club and Instagram code); the render-time decision (`lib/club-news-instagram.ts`, both boxes on `instagram-embed 2026-12-04`, staff switch, policy switch, families' email); the panel and "Check how it looks" (frame only, `lib/use-instagram-frame.tsx`); the staff door on the club record's Access tab, beside the photo door; the club's told notice on its News tab and in the post's window (new words through /marketing); a Report-Only `frame-src 'self' https://www.instagram.com` (census: no other outside frame); the build guards (`tests/unit/club-news-instagram-guard.test.ts`); new dated Privacy, Data Terms, Terms and Subprocessors versions `2026-12-05` (PROVISIONAL, renamed to the promote day with `INSTAGRAM_POLICY_VERSION`); help. Said out loud at the build: the policy switch follows the photo switch (a test key, dev and staging, is on at once; production waits for the versions); the club is told on its own screens like photos, and nobody is emailed (/legal's lawyer's-eye (6) suggested emailing the owners: an owner call). Walk and records: the QA ledger. Nothing committed until the owner's word. **Status 2026-12-06: committed `a6a245d23`, walk §625 passed 35/35, ON PRODUCTION 2026-12-06** (job 300; migration 601 among 584–604; the four policy versions renamed to 2026-12-06 before production served them). **Still owed after going live:** the stricter frame setting (§625 call 4, a ruled follow-up; no commit for it on the live branch) and a re-walk of the box.
 - [x] **Track P — Your club, already built (idea 1; F7).** A separate track with its own drawing session. It shows
@@ -423,6 +424,21 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 
 ## 7. Owner calls open
 
+- [x] **Stage 8 (Trophy case) — 20 asks T1–T20, REDRAWN 2026-12-06 at the owner's word; RULED 2026-12-06, all A, by the owner's Copy-summary paste (no notes)** (page:
+  [CLUB_WEBSITE_STAGE8_DRAWINGS.html](CLUB_WEBSITE_STAGE8_DRAWINGS.html), https://claude.ai/artifact/8MvWsnFjJVVRRbG65VSEZN, tab 11
+  with Copy summary; replaces the first drawing's T1–T15, which were never ruled). Owner's brief: both first shapes were weak for a club
+  like Milton (~20 rep/select teams placing several times a year); show importance, navigate many teams and levels, pictures and News
+  links, more for the admin. Recommendation A on each: **T1** its own page from an About row (the About section is gone at this scale);
+  **T2** importance = finish × event level (the club picks the level); **T3** six fixed levels (National, Regional, Provincial, League,
+  Tournament, House league); **T4** Champions, Second, Third or another finish in the club's words; **T5** headline band = champions at
+  provincial and up, newest six; **T6** the list opens on this season, banded by level, tournaments folded after twelve; **T7** club-level
+  pictures only (medal count, titles per season by level), no team ranking; **T8** coaches report ("How did you finish?" after an outside
+  tournament), the club approves; **T9** one reminder two days after, plus "Waiting on coaches"; **T10** News both ways, "Also post it in
+  News" starts a fixed-sentence draft; **T11** no trophy photo, the picture lives on the linked News post; **T12** our own wins offered in
+  "To approve"; **T13** "Add several" from one tournament; **T14** a changed result never moves the site by itself; **T15** import past
+  years from a spreadsheet; **T16** a player's name asked once (an import lists each flagged row); **T17** widen our staff's 10-day step to
+  a child's name in a club's words; **T18** part of the club site as sold, no new gate; **T19** the two defects to /plan; **T20** "Trophy
+  case" everywhere.
 - [x] **Stage 7 (The Big Board) — 17 asks B1–B17, DRAWN 2026-12-06; VOID the same day: the owner closed Stage 7 without ruling them**
   (§6). Kept below as drawn, for the record only; nothing here is a ruling (page:
   [CLUB_WEBSITE_STAGE7_DRAWINGS.html](CLUB_WEBSITE_STAGE7_DRAWINGS.html), https://claude.ai/artifact/QXAcevAvhmDdBQPhn8A3cb, tab 12
@@ -3626,6 +3642,104 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   Big Board" → Passed. The board line's roadmap row drops "a scoreboard for the park"; so does `PRODUCT_ROADMAP.md` (owner: "yes drop the scoreboard from the roadmap";
   `/strategy` logged it in `BUSINESS_DECISIONS.md` 2026-12-06). Still to `/marketing`: the Milton prep page and the Milton
   deck's website slide say "a scoreboard for the park" / "a scoreboard for a screen at the park".
+- 2026-12-06 — **Stage 8 (Trophy case) Part 1: the walk and the census, from code and counted on dev and production (counts only);
+  nothing drawn, nothing built.** Prompt: `CLUB_WEBSITE_STAGE8_DRAWING_PROMPT.md`. Five helpers read and counted; the main session opened
+  the lines each load-bearing claim turns on (✔). Captures `.probe/stage8-shots.mjs` → `scratchpad/stage8/` (session scratch, not kept);
+  counts `.probe/stage8-counts/`.
+  **⚠ Where the prompt is wrong (code wins), said before drawing:**
+  (a) **"A division won at a tournament the club ran has a fact" is true of the DIVISION, not of the CLUB.** The champion is a tournament
+  team; it is the club's own only through a rep-team link (`rep_team_tournament_registrations`, made by "Add our teams", a coach portal's
+  own team or the manual "Link to rep team"; ours = link org, rep team org and host org all one club ✔ `lib/club-own-tournament-team.ts:27-31`).
+  A team typed in with "Add team" is never ours; a house league team can never be. **Measured: Milton Bats' own U15 Rep Purple won Battle of
+  the Bats on dev (the page says so), and the product does not know it is theirs: 0 of 23 decided finals on dev and 0 of 4 on production
+  were won by a linked own team; production has 0 links at all.**
+  (b) **`champions_crowned_at` is a notification guard, not a record.** Stamped once, never cleared (`lib/champions-notify.ts:82-88`); a
+  revert sets the final back to scheduled and the champion simply vanishes, re-derived every read ✔ (`lib/champions.ts:87-128`). The
+  only stored winner is the SEALED archive (`tournament_archives.winner_team_name`, Tournament Plus), and it is wrong for a trophy case
+  (and wrong today, §9): one winner per tournament, the first `FIN` final found in any division, GF/GF2 and tiers ignored, a tied final
+  to the home team (`>=`) ✔ (`app/api/admin/seal-tournament/route.ts:169-176`).
+  (c) **A photo's consent never "lapses".** `photo_may_show` asks the photo's OWN season's roster places (`photo_effective_answer`, same
+  team and season ✔ 585:319-342); next season's answers sit on new roster places and never touch it. A 2024 win photo with every answer
+  Yes shows in 2027 unless someone says No (append-only; takes it down for good, 90-day deletion) or the club writes a No for a child
+  (reaches every season). Only TEAM-PAGE photos come down at season end (`photo_team_pages_follow_the_season` ✔ 573:79-95). A news
+  photo has no season limit. So "a photo whose answers have lapsed stops showing" needs a rule that does not exist (ask).
+  (d) **Rep teams win no championship the product can see.** `rep_team_events.result` is one game's win/loss/tie; an outside tournament
+  (`external_tournament`) holds name, dates, venue, links, notes, and **no finish field at all** ✔ (dev snapshot columns). A
+  `tournament_game` win cannot be told from pool play without joining back to the host's games. So every rep trophy is typed by hand.
+  **1. What a visitor sees today (Milton Bats on dev, 390 and 1280, true size).** Home: nothing of a past win (a finished tournament
+  stays 30 days as a "Finished" card, no champion). About: nothing (one column: about text, contacts, documents, FAQ, sponsors; no
+  side column at 1280). **The finished tournament's own page** is the one place: a "Champions" block and tab, one row per division
+  ("U15 · Milton Bats U15 Rep Purple · Beat Cedar Line Storm 6–2 in the championship"). **The club's Tournaments page already has
+  "Past tournaments" with a CHAMPION column — and it reads "—" for Battle of the Bats**, because only a sealed tournament carries one
+  (§9). A closed house league season: "This season has concluded", "Final standings" per division; the winner is the table's top
+  row, no "champion" word anywhere; reached only through House league → Past seasons.
+  **2. Every kind of win:**
+  | Win | Source | Fact or typed | Final when | Changed afterwards by | Public today | Mark |
+  |---|---|---|---|---|---|---|
+  | Hosted tournament division, won by OUR team | top tier's decided final (GF2→GF→FIN); ours only via the rep-team link | fact, recomputed each read | the final decided (forfeit counts; a tied final crowns no one) | a revert or a score edit; reopening a sealed one is refused | the tournament's page | **derived**, and "ours" mostly **missing** |
+  | Hosted tournament, a placing (runner-up, bronze) | final's loser; a `P3` game exists but no one computes its winner | runner-up derived, bronze none | as above | as above | runner-up on the champion row | runner-up **derived**, bronze **missing** |
+  | House league first place | `rankStandings` over completed games with both scores (`lib/league-standings.ts:106-181`) | fact, recomputed each read | season `completed` (`finished_at`) | reopening the season (owner/admin/league admin) unlocks score edits; no old score kept; `show_standings` off hides it | "Final standings" top row | **derived**; ties give co-first ("T-1") ✔ :165-176 |
+  | House league playoff or cup | none (no playoff, champion or final anywhere in `league_*`) | — | — | — | — | **missing** |
+  | Rep team, outside tournament (most rep trophies) | coach's `external_tournament` event: no finish field | — | — | — | — | **missing** → typed |
+  | Rep team, provincial or league title, a cup | nothing | — | — | — | — | **missing** → typed |
+  | Rep team, a hosted platform tournament won | the host's final; the rep side only mirrors games (`source_tournament_game_id`) | fact at the host | as hosted | as hosted | the host's page | **derived** at the host |
+  Public rules: rep past seasons are never public (`LIVE_SEASON_STATUSES` draft/active; DC-07); a house league season is public once not
+  draft; a tournament site only while active or completed (archived = no site). Scrimmages: still dropped from public entries
+  (`lib/family-view.ts:381`), moot for a case that takes no rep game as a championship.
+  **3. The count (dev rows; production counts only, by anonymized club).** Own-team hosted championships: **0 on dev, 0 on production.**
+  House league first places: **4 divisions on dev** (2 fixture clubs: Kestrel Bay, Milton Bats), **0 on production** (no house league
+  season exists there). Outside tournaments: 1 row on dev, 1 on production, neither with any result. Sealed archives with a winner: 1 on
+  dev, 0 on production. Production is 4 clubs, 1 with tournaments, 1 with any rep games, one season of history. **Honest answer: a real
+  club's case today is entirely typed by hand, apart from house league first places, which only exist where a club runs house league
+  in the product and keeps standings.** This argues for the smaller version first (a club-typed Championships block on About) and
+  makes the recorded half a question of whether house league first place is a "championship" at all.
+  **4. A team's name over time.** Tournament: copied onto that tournament's team row at registration, a true snapshot. House league: one
+  `league_teams` row per season; "Start next season" copies with new ids; a rename is refused once the season is finished (a reopened season
+  would allow one). **Rep: ONE `rep_teams.name`, overwritten by a rename** (club: `app/api/admin/rep-teams/teams/[teamId]/route.ts:114-120`
+  ✔, logged as `renamedFrom` in the change log only; standalone: `rename_team_workspace`, mig 517); every read takes today's name (news ✔
+  `lib/club-news-server.ts:193,202`). A `/db` finding, but it does not reach a case whose rep rows are all typed: **every trophy row keeps
+  the name it was saved with**, the typed ones as typed, the recorded ones copied from their source at the moment they qualify.
+  **5. A result that changes.** Tournament revert: the champion vanishes from its page at once; the stamp stays. House league score after
+  close: refused until the season is reopened, then edited in place with no history. Season reopened: standings live again. **On the case**
+  (a recorded row needs a table anyway, because typed rows do): the closest shipped pattern is the automatic win post (585): a stored row
+  per fact, words derived, taken down by itself with a reason when the fact fails and put back when it holds again, a club's own
+  take-down left alone (`news_win_settle` / `news_post_put_back`). A trophy row can follow it, with the change shown to the admin.
+  **6. The photo of the win.** The shelf's label list already has "A win" (`photos.label`, 559:188). Only REP photos exist (`photos.team_id`
+  → `rep_teams`): **a house league win can never have a photo.** A trophy place would be a new `photo_placements.place` (the 585 template:
+  CHECKs, shape, guard branch, `photo_may_show` clause, the No trigger, the sweep). The 12-month removal only clears a photo with no LIVE
+  placement, so a trophy placement keeps its photo for as long as the row is up, unless the new place gets a clock of its own.
+  **7. What a build would need that does not exist:** a trophy table (club, year/season label, team name as saved, title in the club's words,
+  source kind and id for a recorded row, typed-by and when, hidden/taken-down with a reason); its public read on the same rules as the club
+  site; the owner/admin door on the Public site page; the follow-the-fact triggers if recorded rows are kept; a new photo place and its
+  clock (if the photo is kept); guards: no product-written player name, a lapsed or withdrawn photo stops showing, a row's name is the
+  name it was saved with, a typed row is marked. Two defects found on the way, routed in §9: the sealed archive's single champion, and the
+  Past tournaments "Champion" column blank for a finished, crowned tournament.
+- 2026-12-06 — **Stage 8 Parts 2 and 3: drawn, heard, reviewed, published; 15 asks wait (§7, T1–T15). Nothing built, nothing committed.**
+  After Part 1 the owner asked whether a club's own titles ("2026 U11 Provincial champions") are covered (yes: they are most of the case
+  in either shape) and asked to see A and B drawn. Page `CLUB_WEBSITE_STAGE8_DRAWINGS.html` (https://claude.ai/artifact/8MvWsnFjJVVRRbG65VSEZN):
+  the walk, A vs B at 390 and 1280, 23 rows / two / none, the rows, the photo and its No, a changed result, the club's Trophy case tab
+  (offers, list, add / edit / remove / name ask, the phone window), a renamed team, the build's shape, the asks. **Heard:** /strategy (rides
+  `module_public_site`, no key, never an upgrade lever; tournament-only organizers get nothing new; prefers A; no copy may say "automatic");
+  /legal (`docs/agents/legal/CLUB_WEBSITE_STAGE8_TROPHY_REVIEW.md`: text rows need no new policy version; the photo needs a time limit, its
+  own dated version and a sentence in the family's question; 18 MUSTs; three owner calls = T8, its limit, T14); /db (one `club_trophies`
+  table, typed or recorded with `fact_seen` at confirm, snapshot not follow-the-fact, service-role read behind the public club page check,
+  a photo place needs its own door and the sweep's on-site join; next migration 609); /design (rows to two lines with a 12 px second line,
+  year bands on B, the shipped admin kit's button order, removal at the window's foot, a full-screen phone window, a back link on B);
+  /marketing (all words; its "Championships" became T15). **Said out loud:** the computer About has no side column (the prompt's door
+  "in the side column" does not exist); a photo's yes never lapses (T8); A11 is bent twice (T4, T5) and the owner rules it.
+- 2026-12-06 — **Stage 8 REDRAWN at the owner's word** ("they both seem pretty weak"; Milton has ~20 rep/select teams placing in several
+  tournaments a year). Agreed and widened: at ~85 placings a season a free-text list cannot rank or filter, so every trophy now records
+  finish × event level and the team brings its age group and level; and because no product fact covers outside wins, coaches report the
+  finish and the club approves (reverses the first drawing's "typed only" T3). Same page, republished: real-scale working pages (computer
+  and phone), importance, News both ways, the coach's question, the club's tab (To approve, Waiting on coaches), Add / Add several /
+  Import past years, changes. /legal addendum "Redraw (2026-12-06)" in the review (coach name admin-side only; the reminder is not a CEM,
+  once, in-product; draft from fixed words matching the finish; an import's name ask lists each row; no retained paste; the News photo route
+  reopens nothing). /design and words reviewed the redraw; fixes applied. Build shape now two sessions (record + club side + coach step;
+  public page + News links). 20 asks T1–T20 (§7).
+- 2026-12-06 — **Stage 8's 20 asks RULED, all A** (the owner's Copy-summary paste, no notes). Follow-through owed, not done here: T17
+  (widen our staff's 10-day take-down step to a child's name in a club's own words, News and trophies) needs /legal's policy wording; T18
+  (part of the club site, no new gate) is for /strategy to log; T19's two defects are already in §9 for /plan. Next: the build prompt
+  (two sessions). Nothing built, nothing committed.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
@@ -3656,6 +3770,15 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   so a page left open shows yesterday's "Today" until reloaded, and with a slow host (over 15 s) it never updates at all; (4) smaller:
   **the tournament schedule shows no field on any game**, though the feed carries it (`components/public/PublicSchedule.tsx:188` passes
   `null`), and the house league schedule opens on its first division even when that one has no games.
+- [ ] **From the Stage 8 walk (2026-12-06; stand with or without a trophy case), for `/plan`:** (1) **a sealed tournament names one
+  champion, and can name the wrong one**: sealing stores one winner per tournament from the first `FIN` final it finds in ANY division,
+  ignores GF/GF2 and tiers, and gives a tied final to the home team (`>=`) (`app/api/admin/seal-tournament/route.ts:169-176`); the club's
+  public Past tournaments list and the archive page show it as "Champion"; (2) **Past tournaments shows "—" under Champion for a finished
+  tournament that crowned champions** (only a sealed one carries a name; `app/[orgSlug]/tournaments/page.tsx:69-75`), seen on Milton Bats'
+  Battle of the Bats with two champions; (3) **the product cannot tell the host club's own team won its tournament unless someone linked it**
+  (Milton Bats U15 Rep Purple won Battle of the Bats on dev; no link; production has no links at all), which also starves any "our teams"
+  surface; (4) for `/db`: **a rep team's rename rewrites its name on every past season** (one `rep_teams.name`; old results read today's
+  name), unlike tournament and house league teams.
 - [x] **Milton's rep team pages were all "not found" on staging (found 2026-11-24).** `scripts/lib/prospect-demo-rep.mjs:54`
   built the web address with `/s+/g` where it meant `/\s+/g`, so "U11 Select Purple" became `u11--elect purple`,
   spaces included. **Fixed and re-seeded 2026-11-24 on the owner's word** (`npm run demo:milton`): addresses now read

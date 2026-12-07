@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Trophy Case</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE: a working drawing for one owner; plain, exact, every claim traced to the code.
+   IDEA: the clubhouse trophy wall: the big cups at eye level, the medals in rows below, a plaque for every year.
+   PICTURE: Milton Bats' trophy page at true size and real scale (20 teams, about 85 placings a season, ten seasons), working filters.
+   COLOUR and TYPE: document chrome cool grey (house drawings); the club pages wear Milton purple on the club ground; medals in metal tones with their number.
+   LAYOUT: sticky numbered tabs, a View row (True size / Fit), one section per tab, asks last with Copy summary. */
+
+:root{
+  --bg:#e6e9ee;--panel:#f6f7f9;--ink:#14171c;--mute:#4a5361;--line:#c9cfd8;--mark:#c2410c;--mark-bg:#ffedd5;
+  --ok:#14663a;--warn:#9a5b00;--bad:#a32020;--soft:#dfe3ea;--mkink:#fff;
+  --f-doc:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--f-head:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116;--panel:#171b23;--ink:#e7eaf0;--mute:#9aa4b2;--line:#2b313c;--mark:#fb923c;--mark-bg:#3a2210;
+  --ok:#5ed08a;--warn:#f0b04a;--bad:#ff8a8a;--soft:#202632;--mkink:#14171c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1116;--panel:#171b23;--ink:#e7eaf0;--mute:#9aa4b2;--line:#2b313c;--mark:#fb923c;--mark-bg:#3a2210;
+  --ok:#5ed08a;--warn:#f0b04a;--bad:#ff8a8a;--soft:#202632;--mkink:#14171c;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.55 var(--f-doc);margin:0;padding:0 max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));overflow-x:clip}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15}h2{font-size:20px;margin-bottom:6px}h3{font-size:15px;margin:22px 0 6px}
+p{margin:0 0 10px;max-width:76ch}ul,ol{margin:0 0 12px;padding-left:20px;max-width:78ch}li{margin-bottom:4px}
+.wrap{max-width:1100px;margin:0 auto}
+.top{padding:22px 0 10px}.top p{color:var(--mute)}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:8px}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tabs button{flex:none;border:0;background:none;color:var(--mute);font:600 12px/1 var(--f-doc);padding:11px 10px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--mark)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.view{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 0;font-size:12px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px}
+.seg button{border:0;background:none;color:var(--mute);font:600 12px/1 var(--f-doc);padding:8px 10px;min-height:44px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+.tab{display:none;padding-top:14px}.tab.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.card.warn{border-left:4px solid var(--warn)}.card.ok{border-left:4px solid var(--ok)}.card.bad{border-left:4px solid var(--bad)}
+.scroll{overflow-x:auto;max-width:100%}
+table.doc{border-collapse:collapse;width:100%;font-size:12px;min-width:760px}
+table.doc th,table.doc td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.doc th{font-size:12px;color:var(--mute);font-weight:600}
+table.doc td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k{display:inline-block;font:700 11px/1 var(--f-doc);padding:3px 6px;border-radius:4px;white-space:nowrap}
+.k.have{background:#dcf1e3;color:#14663a}.k.derive{background:#fff1cc;color:#8a5a00}.k.miss{background:#fde2e2;color:#a32020}.k.typed{background:#e3e8ff;color:#2a3a9c}
+.mk{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:13px;border:0;background:var(--mark);color:var(--mkink);font:700 12px/1 var(--f-doc);cursor:pointer;vertical-align:middle;margin-left:4px}
+.mk::after{content:"";position:absolute;inset:-9px -4px}
+.mk.inert{background:var(--soft);color:var(--ink);cursor:default;margin-left:0}.mk.inert::after{display:none}
+.cap{font-size:12px;color:var(--mute);margin:8px 0 18px;max-width:84ch}
+.figlabel{font:600 12px/1.3 var(--f-doc);margin:18px 0 6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 12px/1 var(--f-doc);padding:10px 14px;min-height:44px;border-radius:8px;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.note{font-size:12px;color:var(--mute)}
+.ask{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;margin:0 0 12px;scroll-margin-top:100px}
+.ask.flash{outline:3px solid var(--mark)}
+.ask h3{margin:0 0 4px;display:flex;gap:8px;align-items:center}
+.ask .why{font-size:12px;color:var(--mute);margin:2px 0 6px}
+.ask label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;min-height:44px;border-radius:6px;cursor:pointer}
+.ask label:hover{background:var(--soft)}
+.ask input{margin-top:3px;width:18px;height:18px;flex:none}
+textarea{width:100%;min-height:80px;font:14px/1.5 var(--f-doc);padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+pre.out{white-space:pre-wrap;font:12px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);border-radius:8px;padding:12px;max-height:340px;overflow:auto}
+.pair{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.pair>div{flex:none}
+
+/* ===== THE STAGE: true size scrolls, Fit scales ===== */
+.stage{position:relative;overflow-x:auto;max-width:100%;border-radius:6px}
+.fit .stage{overflow:hidden}
+.fit .stage>.sw{transform-origin:0 0}
+.sw{position:relative;width:max-content}
+
+/* ===== THE CLUB SITE (fixed light; Milton Bats) ===== */
+.cs{--club:#47156C;--ground:#F6F5F2;--card:#fff;--text:#1F1B16;--soft:#4E473D;--line:#E4E0D8;
+  background:var(--ground);color:var(--text);font:400 16px/1.5 'Inter',system-ui,sans-serif;border:1px solid #cfc9bd;overflow:hidden}
+.cs.ph{width:390px}.cs.pc{width:1280px}
+.cs-h{background:var(--club);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;height:74px}
+.cs.pc .cs-h{padding:0 32px;gap:14px}
+.cs-logo{width:42px;height:42px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:700 15px 'Barlow Condensed',sans-serif;flex:none}
+.cs-nm b{display:block;font:700 18px/1.1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.cs.pc .cs-nm b{font-size:24px}
+.cs-nm span{font-size:12px;font-weight:600}
+.cs-nav{display:flex;gap:26px;margin-left:36px;font-weight:600;font-size:16px}
+.cs-sign{margin-left:auto;font-weight:600;font-size:15px}
+.cs-tb{display:flex;gap:18px;padding:0 16px;height:46px;align-items:center;background:#fff;border-bottom:1px solid var(--line);font:600 15px 'Inter',sans-serif;color:var(--soft);white-space:nowrap;overflow:hidden}
+.cs-tb .on{color:var(--text);box-shadow:inset 0 -3px 0 var(--club);padding:12px 0}
+.cs-b{padding:16px 16px 28px}
+.cs.pc .cs-b{padding:24px 64px 36px;width:1088px}
+.cs-pn{font:700 24px/1.15 'Barlow Condensed',sans-serif;margin:8px 0 16px}
+.cs-cl{font-size:14px;color:var(--soft);margin:-10px 0 16px}
+.cs-sh{font:700 16px/1.3 'Inter',sans-serif;margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+.cs-ch{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:#fff;font:600 12px 'Inter',sans-serif;color:var(--soft)}
+.cs-box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;color:var(--soft);line-height:1.6}
+.cs.pc .cs-box p{max-width:720px}
+.cs-box p{margin:0;max-width:none}
+.cs-list{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cs-row{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-top:1px solid var(--line)}
+.cs-row:first-child{border-top:0}
+.cs-row .yr{flex:none;width:44px;font:600 16px 'Inter',sans-serif;font-variant-numeric:tabular-nums;color:var(--text);align-self:flex-start;padding-top:2px}
+.cs-row .tr{flex:none;width:22px;height:22px;color:var(--club);align-self:flex-start;margin-top:1px}
+.cs-row .mn{flex:1;min-width:0}
+.cs-row .t{display:block;font:600 16px/1.3 'Inter',sans-serif;color:var(--text)}
+.cs-row .s{display:block;font:400 12px/1.4 'Inter',sans-serif;color:#6F675B;margin-top:3px;font-variant-numeric:tabular-nums}
+.cs-row .our{flex:none;font:600 12px/1 'Inter',sans-serif;color:var(--soft);border:1px solid var(--line);border-radius:12px;padding:5px 8px;white-space:nowrap;align-self:flex-start}
+.cs-row .cv{flex:none;width:10px;height:10px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(-45deg);margin-right:4px}
+.cs-row .cv.dn{transform:rotate(45deg);margin-top:-4px}
+.cs-row .cv.up{transform:rotate(-135deg);margin-top:4px}
+.cs-row.more .t{font-weight:600}
+.cs-band{font:700 12px/1 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);background:var(--ground);padding:8px 16px;border-top:1px solid var(--line)}
+.cs-band:first-child{border-top:0}
+.cs-ph{flex:none;width:72px;height:72px;border-radius:6px;overflow:hidden;align-self:flex-start}
+.cs-ph svg{display:block;width:72px;height:72px}
+.cs-mail{font-size:14px;color:var(--soft);margin-top:24px}.cs-mail b{display:block;color:var(--text)}
+.cs-f{background:var(--club);color:#fff;padding:22px 16px;font:700 18px 'Barlow Condensed',sans-serif}
+.cs.pc .cs-f{padding:26px 32px}
+/* the computer table on the trophy page */
+.cs-tbl{width:100%;border-collapse:collapse;background:var(--card);font-size:14px;table-layout:fixed}
+.cs-back{display:inline-flex;align-items:center;min-height:44px;font:600 14px 'Inter',sans-serif;color:var(--club);margin-top:-4px}
+.cs-tbl .mk2{display:block;font-size:12px;color:#6F675B;margin-top:2px}
+.cs-tbl th{font:700 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+.cs-tbl td{padding:14px 16px;border-top:1px solid var(--line);vertical-align:top;color:var(--soft)}
+.cs-tbl td.c{color:var(--text);font-weight:600}
+.cs-tbl tr.bandr td{background:var(--ground);font:700 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:10px 16px}
+
+/* ===== THE CLUB'S ADMIN (light) ===== */
+.adm{width:1040px;background:#F6F5F2;color:#1F1B16;border:1px solid #d3cec1;border-radius:6px;padding:24px 32px 32px;font:14px/1.45 'Inter',sans-serif}
+.adm h4{font:700 24px 'Inter',sans-serif;margin:0 0 12px}
+.adm .atabs{display:flex;gap:4px;border-bottom:1px solid #E4E0D8;margin-bottom:18px}
+.adm .atabs span{padding:10px 12px;font-weight:600;color:#4E473D}.adm .atabs span.on{color:#1F1B16;box-shadow:inset 0 -3px 0 #47156C}
+.adm .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.adm .hd b{font-size:18px}.adm .hd .sp{flex:1}
+.adm .pb{background:#57651E;color:#fff;border-radius:8px;padding:0 16px;height:44px;display:inline-flex;align-items:center;font-weight:600}
+.adm .sb{background:#fff;border:1px solid #d3cec1;color:#1F1B16;border-radius:8px;padding:0 14px;height:44px;display:inline-flex;align-items:center;font-weight:600;white-space:nowrap}
+.adm .tb{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E4E0D8;border-radius:8px;overflow:hidden}
+.adm .tb th{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4E473D;text-align:left;padding:10px 14px;border-bottom:1px solid #E4E0D8}
+.adm .tb td{padding:12px 14px;border-top:1px solid #E4E0D8;vertical-align:top}
+.adm .tb td.y{font-weight:600;width:70px}.adm .tb td.e{width:90px;text-align:right}
+.adm .tb .from{font-size:12px;color:#4E473D}
+.adm .off{background:#fff;border:1px solid #E4E0D8;border-radius:8px;margin:0 0 18px}
+.adm .off .oh{padding:12px 14px;border-bottom:1px solid #E4E0D8;display:flex;gap:8px;align-items:center}
+.adm .off .or{display:flex;gap:14px;align-items:center;padding:12px 14px;border-top:1px solid #E4E0D8}
+.adm .off .or:nth-child(2){border-top:0}
+.adm .off .or .mn{flex:1}.adm .off small{display:block;color:#4E473D;font-size:12px}
+.adm .chg{border-left:4px solid #9a5b00;background:#FFF8E6;border-radius:0 8px 8px 0;padding:12px 14px;margin:6px 0 0;font-size:14px}
+.adm .chg .btns{margin:8px 0 0}
+.win{width:520px;background:#fff;color:#1F1B16;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.22);font:15px/1.45 'Inter',sans-serif;border:1px solid #d3cec1}
+.win .wh{padding:18px 22px;border-bottom:1px solid #E4E0D8;font:700 20px 'Inter',sans-serif;display:flex;align-items:center}
+.win .wh i{margin-left:auto;font-style:normal;font-size:22px;color:#4E473D}
+.win .wb{padding:18px 22px;display:grid;gap:16px}
+.win .fl b{display:block;font-size:14px;margin-bottom:6px}
+.win .fl small{display:block;color:#4E473D;font-size:12px;margin-top:6px}
+.win .in{border:1px solid #bdb6a8;border-radius:8px;height:44px;padding:0 12px;display:flex;align-items:center;font-size:16px;background:#fff}
+.win .in.sel::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid #4E473D;border-bottom:2px solid #4E473D;transform:rotate(45deg) translateY(-3px)}
+.win .in.ph{color:#7a7366}
+.win .sg{display:inline-flex;border:1px solid #bdb6a8;border-radius:8px;padding:2px;margin-bottom:8px}
+.win .sg span{padding:9px 12px;border-radius:6px;font-weight:600;font-size:14px;color:#4E473D}.win .sg span.on{background:#ece8df;color:#1F1B16}
+.win .wf{padding:14px 22px;border-top:1px solid #E4E0D8;display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.win .rm{display:flex;align-items:center;gap:8px;color:#a32020;font-weight:600;min-height:44px;border-top:1px solid #E4E0D8;padding-top:12px}
+.win.full{width:390px;border-radius:0;box-shadow:none}.win.full .wh{gap:14px}.win.full .wh i{display:none}
+.adm .off .yr{width:56px;font-weight:600;flex:none}
+.win .wf .sp{flex:1}
+.win .dg{color:#a32020;font-weight:600}
+.win .wn{background:#FFF8E6;border-left:4px solid #9a5b00;padding:12px 14px;border-radius:0 8px 8px 0;font-size:14px}
+.pb2{background:#57651E;color:#fff;border-radius:8px;padding:0 16px;height:44px;display:inline-flex;align-items:center;font-weight:600}
+.sb2{background:#fff;border:1px solid #d3cec1;color:#1F1B16;border-radius:8px;padding:0 14px;height:44px;display:inline-flex;align-items:center;font-weight:600}
+@media (max-width:600px){h1{font-size:22px}}
+
+/* ===== redraw additions ===== */
+.cs-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cs.ph .cs-tiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:4px;margin-right:-16px;padding-right:16px}
+.cs-tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;scroll-snap-align:start}
+.cs.ph .cs-tile{flex:none;width:272px}
+.cs-tile .tr{width:30px;height:30px;color:var(--club);grid-row:1/5}
+.cs-tile .yr{font:600 12px 'Inter',sans-serif;color:#6F675B}
+.cs-tile b{font:700 20px/1.1 'Barlow Condensed',sans-serif;color:var(--text)}
+.cs-tile .tm{font:600 14px/1.3 'Inter',sans-serif;color:var(--text)}
+.cs-tile .ev{font-size:12px;line-height:1.35;color:#6F675B}
+.cs-tally{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.cs.ph .cs-tally{grid-template-columns:minmax(0,1fr);gap:14px}
+.cs-meds{display:flex;gap:18px;align-items:flex-end}
+.cs-med{display:flex;align-items:center;gap:8px}
+.cs-med b{font:700 24px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--text)}
+.cs-med span{display:block;font-size:12px;color:#6F675B;line-height:1.2}
+.cs-tally .cap2{font-size:12px;color:#6F675B;margin-top:6px}
+.cs-bars{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;align-items:end;height:118px}
+.cs.ph .cs-barsw{overflow-x:auto;direction:rtl}.cs.ph .cs-barsw>*{direction:ltr}.cs.ph .cs-bars{grid-template-columns:repeat(10,44px);width:max-content}
+.cs-bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;position:relative}
+.cs-bar i{display:block}
+.cs-bar .n{font:600 12px 'Inter',sans-serif;color:var(--text);text-align:center;margin-bottom:3px}
+.cs-bar .y{font:600 12px 'Inter',sans-serif;color:#6F675B;text-align:center;margin-top:4px}
+.cs-bar.on .y{color:var(--club)}
+.cs-bar.on{outline:2px solid var(--club);outline-offset:3px;border-radius:2px}
+.cs-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#6F675B;margin-top:8px}
+.cs-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cs-fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 12px}
+.cs-fl .lb{font:600 12px 'Inter',sans-serif;color:#6F675B;margin-right:2px}
+.cs-chip{flex:none;white-space:nowrap;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);font:600 14px 'Inter',sans-serif;color:var(--text);cursor:pointer}
+.cs-chip.on{background:var(--club);border-color:var(--club);color:#fff}
+.cs.ph .cs-chip{min-height:44px;border-radius:22px}
+.cs-chips{display:flex;gap:6px;flex-wrap:wrap}
+.cs.ph .cs-chips{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px}
+.cs-sel{min-height:44px;border:1px solid #bdb6a8;border-radius:8px;background:#fff;padding:0 34px 0 12px;font:600 14px 'Inter',sans-serif;color:var(--text);position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.cs-sel.btn2{padding-right:12px}.cs-sel.btn2::after{display:none}
+.cs-sel::after{content:"";position:absolute;right:13px;top:15px;width:7px;height:7px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg)}
+.cs-srch{min-height:44px;border:1px solid #bdb6a8;border-radius:8px;background:#fff;padding:0 12px;display:inline-flex;align-items:center;color:#7a7366;font-size:14px;width:220px}
+.cs-tog{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px;margin-left:auto}
+.cs.ph .cs-tog{margin-left:0}
+.cs-tog button{border:0;background:none;min-height:44px;padding:0 12px;border-radius:6px;font:600 14px 'Inter',sans-serif;color:var(--soft);cursor:pointer}
+.cs-tog button.on{background:#ece8df;color:var(--text)}
+.cs-res{font-size:14px;color:var(--soft);margin:0 0 10px}
+.mdl{flex:none;width:24px;height:24px;align-self:flex-start;margin-top:1px}
+.cs-row .fin{flex:none;width:96px;font:600 14px 'Inter',sans-serif;color:var(--text);display:flex;gap:8px;align-items:center}
+.cs-tbl td.f{white-space:nowrap}
+.cs-tbl td.f .mdl{vertical-align:-6px;margin-right:6px}
+.cs-tbl a,.cs-row a.st{color:var(--club);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.cs-team{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer}
+.cs-team .mn{flex:1}
+.cs-team .t{font:600 16px 'Inter',sans-serif}
+.cs-team .c{display:flex;gap:12px;font:600 14px 'Inter',sans-serif;font-variant-numeric:tabular-nums}
+.cs-team .c span{display:flex;align-items:center;gap:4px;min-width:40px}
+.cs-team .c .mdl{width:20px;height:20px;margin:0}
+.cs-sub{background:#FBFAF8;border-top:1px solid var(--line)}
+.cs-sub .cs-row{padding-left:28px}
+/* news post page */
+.np-t{font:700 24px/1.15 'Barlow Condensed',sans-serif;margin:4px 0 6px}
+.np-m{font-size:12px;color:#6F675B;margin-bottom:14px}
+.np-ph{border-radius:8px;overflow:hidden;margin-bottom:14px}
+.np-ph svg{display:block;width:100%;height:auto}
+.np-b{font-size:16px;line-height:1.6;color:var(--text);margin:0 0 16px}
+/* coaches portal (warm look, sketch) */
+.cp{width:390px;background:#FBF7F0;color:#2A2118;border:1px solid #d8cdbb;font:16px/1.45 'Inter',sans-serif;overflow:hidden}
+.cp-h{height:56px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid #e7dccb;background:#fff;font-weight:700}
+.cp-h span{font-size:20px;width:44px;height:44px;display:grid;place-items:center}
+.cp-b{padding:16px}
+.cp-ev{font:700 22px/1.2 'Inter',sans-serif;margin-bottom:2px}
+.cp-d{font-size:14px;color:#6b5d4b;margin-bottom:16px}
+.cp-card{background:#fff;border:1px solid #e7dccb;border-radius:10px;padding:16px;margin-bottom:12px}
+.cp-card h5{font:700 18px 'Inter',sans-serif;margin:0 0 4px}
+.cp-card p{font-size:14px;color:#6b5d4b;margin:0 0 12px}
+.cp-opt{display:flex;align-items:center;gap:12px;min-height:52px;border:1px solid #d8cdbb;border-radius:8px;padding:0 14px;margin-bottom:8px;font-weight:600}
+.cp-opt.on{border:2px solid #57651E;background:#F4F6EA}
+.cp-opt .mdl{margin:0;align-self:center}
+.cp-in{border:1px solid #bdb6a8;border-radius:8px;height:44px;padding:0 12px;display:flex;align-items:center;color:#7a7366;margin:-2px 0 8px}
+.cp-btn{height:48px;border-radius:8px;background:#57651E;color:#fff;font-weight:700;display:grid;place-items:center;margin-top:12px}
+.cp-done{display:flex;gap:12px;align-items:center}
+.cp-done b{display:block}
+.cp-done small{color:#6b5d4b;font-size:14px}
+.cp-row{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #efe6d8;font-size:14px}
+.cp-row:first-child{border-top:0}
+/* admin additions */
+.adm .ap{background:#fff;border:1px solid #E4E0D8;border-radius:8px;margin:0 0 18px}
+.adm .ap .oh{padding:12px 14px;border-bottom:1px solid #E4E0D8;display:flex;gap:10px;align-items:center}
+.adm .ap .oh .sp{flex:1}
+.adm .ap .ar{display:grid;grid-template-columns:34px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #E4E0D8}
+.adm .ap .ar:nth-child(2){border-top:0}
+.adm .ap .ar small{display:block;color:#4E473D;font-size:12px}
+.adm .ap .ar .act{display:flex;gap:8px}
+.adm .ap .ar .mdl{margin:0}
+.adm .wt{background:#fff;border:1px solid #E4E0D8;border-radius:8px;margin:0 0 18px}
+.adm .wt .wr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid #E4E0D8}
+.adm .wt .wr small{display:block;color:#4E473D;font-size:12px}
+.adm .fl2{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.adm .fl2 .x{min-height:40px;border:1px solid #bdb6a8;border-radius:8px;background:#fff;padding:0 12px;display:inline-flex;align-items:center;font-weight:600;font-size:14px}
+.win .lv{display:flex;flex-wrap:wrap;gap:6px}
+.win .lv span{min-height:40px;padding:0 12px;border:1px solid #bdb6a8;border-radius:20px;display:inline-flex;align-items:center;font-weight:600;font-size:14px;color:#4E473D}
+.win .lv span.on{background:#1F1B16;border-color:#1F1B16;color:#fff}
+.win .ck{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.win .ck i{flex:none;width:20px;height:20px;border:2px solid #57651E;border-radius:4px;background:#57651E;position:relative;margin-top:1px}
+.win .ck i::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg)}
+.win .ck small{display:block;color:#4E473D;font-size:12px}
+.win .tr2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 28px;gap:8px;align-items:center}
+.win .tr2 .x{color:#4E473D;text-align:center;font-size:20px}
+.win .add{color:#57651E;font-weight:600;min-height:44px;display:flex;align-items:center}
+.win.wide{width:860px}
+.win .paste{border:1px solid #bdb6a8;border-radius:8px;padding:10px 12px;font:13px/1.5 ui-monospace,Consolas,monospace;color:#1F1B16;background:#fff;white-space:pre;overflow:hidden}
+.imp{width:100%;border-collapse:collapse;font-size:14px}
+.imp th{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4E473D;text-align:left;padding:8px 10px;border-bottom:1px solid #E4E0D8}
+.imp td{padding:8px 10px;border-top:1px solid #E4E0D8;vertical-align:top}
+.imp td small{display:block;font-size:12px;color:#9a5b00}
+.imp tr.bad td{background:#FFF4F2}.imp tr.bad td small{color:#a32020}
+.adm .tx{min-height:44px;display:inline-flex;align-items:center;padding:0 8px;font-weight:600;color:#4E473D;text-decoration:underline;text-underline-offset:2px}
+.mx{display:inline-block;font:600 12px 'Inter',sans-serif;color:#4E473D;border:1px solid #E4E0D8;border-radius:12px;padding:4px 8px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <h1>The Trophy Case</h1>
+  <p>Club Website Enhancements · Stage 8 drawings, redrawn 6 Dec 2026 · <b>nothing is built</b>. Redrawn at the owner’s word around four things: what matters most stands out, a big club can find its way around, pictures and News links, and coaches feed it. The club is Milton Bats Softball Association at a real club’s scale: 20 rep and select teams, about 85 placings a season, ten seasons. <b>Every trophy here is a sample</b>, made up for the drawing; Milton has typed none. The first two pages work: tap the filters.</p>
+</div>
+<div class="bar"><div class="tabs" role="tablist" id="tabs"></div></div>
+<div class="view">
+  <span>Pages</span><span class="seg" id="sizeSeg"><button data-z="true" aria-pressed="true">True size</button><button data-z="fit" aria-pressed="false">Fit</button></span>
+</div>
+
+<section class="tab" id="t-found">
+<h2>1 · Why it was redrawn, and what the walk found</h2>
+<div class="card warn"><p><b>The first drawing was a flat list, and it breaks at Milton’s size.</b> Twenty teams placing in three or four tournaments a year is about 85 entries a season and close to a thousand in ten years. A section on About cannot hold that (the old option A is gone), and a free-text title cannot be sorted by importance or filtered by age group. So every trophy now records a few facts the page can sort on: <b>how far they went</b> (Champions, Second, Third, another finish), <b>the level of the event</b> (National, Regional, Provincial, League, Tournament, House league), and the team, which brings its age group and level with it.</p></div>
+<div class="card bad"><p><b>The product records almost none of this today.</b> On dev and production, the number of titles the product knows a club’s own team won is zero; a coach’s outside tournament has no place to say how it went. That is why coaches now report (tab 6): one admin cannot type 85 trophies a season.</p></div>
+<h3>What the walk found (unchanged)</h3>
+<ul>
+<li><b>Today a club’s wins show in one place:</b> the finished tournament’s own Champions block. Home and About show nothing; the club’s Past tournaments list shows “—” under Champion for a tournament that crowned two (routed to /plan).</li>
+<li><b>A house league first place</b> is the standings’ top row, worked out on every visit, and can change if the season is reopened.</li>
+<li><b>A rep team’s rename rewrites its name everywhere</b>; a trophy keeps the name, age group and level it was saved with.</li>
+<li><b>A photo’s yes never runs out.</b> The trophy gets no photo of its own; it links to its News post, whose photos follow the rule that ships today (tab 5).</li>
+</ul>
+</section>
+
+<section class="tab" id="t-pc">
+<h2>2 · The page on a computer</h2>
+<p>From the top: the headline titles (provincial and up, champions), the club’s medal count and its titles per season, then the list with filters. The list opens on this season, grouped by the level of the event, so a provincial title always sits above a local bronze. <b>It works: tap a season bar, an age group, the event filter or By team.</b> <button class="mk" data-ask="T2">T2</button><button class="mk" data-ask="T5">T5</button><button class="mk" data-ask="T6">T6</button><button class="mk" data-ask="T7">T7</button></p>
+<div class="figlabel">Trophy case · 1280 wide <button class="mk" data-ask="T1">T1</button></div>
+<div class="stage"><div class="sw" id="pcFig"></div></div>
+<p class="cap">Tournament placings are long: twelve show, then “Show all”. Inside a band the order is the level of the event, then Champions, Second, Third, another finish; so a bronze at nationals sits above a provincial title in the top band, while the headline tiles carry champions only (T2). A team’s count only appears inside its own age group’s “By team” list; the page never ranks one team against the others (T7).</p>
+</section>
+
+<section class="tab" id="t-ph">
+<h2>3 · The page on a phone</h2>
+<p>The same page, stacked: headline tiles swipe sideways, the medal count sits above a smaller strip, age groups are a row of chips that scrolls, and the rest of the filters sit behind one button. <b>This one works too.</b> <button class="mk" data-ask="T6">T6</button></p>
+<div class="pair"><div><div class="figlabel">Trophy case · 390 wide, by season</div><div class="stage"><div class="sw" id="phFig"></div></div></div>
+<div><div class="figlabel">The About row (the door)</div><div class="stage"><div class="sw" id="doorFig"></div></div><p class="cap" style="max-width:390px">One row on About, after the About text and before Sponsors. A club with no trophies has no row and no page.</p></div></div>
+</section>
+
+<section class="tab" id="t-rank">
+<h2>4 · How importance is shown</h2>
+<p>Two fixed choices on every trophy decide where it sits. The club picks the event’s level, because only the club knows its Halton Fall Classic matters more than another weekend tournament; the words are fixed, so every club’s page reads the same way. <button class="mk" data-ask="T2">T2</button><button class="mk" data-ask="T3">T3</button><button class="mk" data-ask="T4">T4</button></p>
+<div id="rankFig"></div>
+</section>
+
+<section class="tab" id="t-news">
+<h2>5 · News and the trophy case, both ways</h2>
+<p>A trophy can link to the club’s News post about it; the post links back. Saving a trophy can start a News post in a fixed sentence the club edits; a News post can be added to the trophy case. The win photo lives on the post, under the photo rule that ships today, so the trophy needs no photo of its own. <button class="mk" data-ask="T10">T10</button><button class="mk" data-ask="T11">T11</button></p>
+<div id="newsFig"></div>
+</section>
+
+<section class="tab" id="t-coach">
+<h2>6 · Coaches report the finish</h2>
+<p>When a coach’s outside tournament ends, the Coaches Portal asks once: “How did you finish?” The answer goes to the club to approve; nothing reaches the website until the club says so. A coach who doesn’t answer gets one reminder two days later, and the club sees who is still outstanding. <button class="mk" data-ask="T8">T8</button><button class="mk" data-ask="T9">T9</button></p>
+<div id="coachFig"></div>
+<p class="cap">Drawn in the portal’s warm look as a sketch; the build puts the question on the shipped event page, above the tournament’s games. A coach who tapped Champions and then changes their mind can change it until the club approves it.</p>
+</section>
+
+<section class="tab" id="t-admin">
+<h2>7 · The club’s Trophy case tab</h2>
+<p>On the Public site page, beside News and Photos. Three things wait at the top: coaches’ reports and the product’s own results to approve, and tournaments that ended with no finish reported. Then the whole list, with the same filters as the public page. <button class="mk" data-ask="T8">T8</button><button class="mk" data-ask="T12">T12</button></p>
+<div id="admFig"></div>
+</section>
+
+<section class="tab" id="t-win">
+<h2>8 · Adding them</h2>
+<p>One trophy, several teams from one tournament at once, and a club’s past years from a spreadsheet. <button class="mk" data-ask="T13">T13</button><button class="mk" data-ask="T15">T15</button></p>
+<div id="winFig"></div>
+</section>
+
+<section class="tab" id="t-edge">
+<h2>9 · When things change</h2>
+<p>A result that changes after it was added, a team renamed, and a club with nothing yet. <button class="mk" data-ask="T14">T14</button></p>
+<div id="edgeFig"></div>
+</section>
+
+<section class="tab" id="t-build">
+<h2>10 · The build’s shape (for the build prompt)</h2>
+<ol>
+<li><b>Session 1, the record and the club’s side.</b> One record of trophies per club: year, team name, age group and team level as saved, event name, event level (six fixed), finish (three fixed or another, typed), where, the linked News post, the source (typed, a coach’s report, our tournament, house league standings, an import), who added and who approved it and when, hidden or removed with a reason. The Trophy case tab: To approve, Waiting on coaches, the list, Add a trophy, Add several, Import past years, edit and remove. The coach’s “How did you finish?” on an outside tournament and its one reminder.</li>
+<li><b>Session 2, the public page and the links.</b> The page (headline band, the count and the strip, filters, by season and by team), the About row, the News links both ways and “Also post it in News”.</li>
+<li><b>Guards (tests):</b> the product writes no player’s name (fixed sentences over team, age, level and event only); typed words that match a rostered player are asked once; imported rows are checked the same way, in one ask; a row shows the name it was saved with; nothing shows until the club approves it; the page ranks no team against another; an empty case shows nothing on About; the photo comes only from a linked News post, under its rule.</li>
+<li><b>Help (/docs):</b> the club admin’s Public site article gains “Trophy case”; the Coaches Portal’s event help gains “How did you finish?”.</li>
+<li><b>What a walk checks:</b> a coach reports a finish; the club approves it; it shows in the right band; filters narrow it; “Add several” adds three teams; an import of 40 rows with two errors; a trophy starts a News draft and the post links back; a house league season reopened shows the changed notice.</li>
+</ol>
+<div class="card" id="heard"><p><b>Heard.</b> <b>/strategy:</b> part of the club website as sold (League and Club plans), no new gate, never an upgrade lever; tournament-only organizers get nothing new; no customer copy may say “automatic”. <b>/legal:</b> text rows need no new policy version; the trophy gets no photo of its own (T11); a typed player’s name is asked once (T16); its take-down question (T17). <b>/legal on the redraw:</b> the coach’s name on a report shows on the club’s side only; the reminder is not a marketing message (a nudge to the club’s own staff), sent once in the product, stopping when the coach answers; the draft is built from fixed words and checked again when posted; per-team counts are fine; linking the News post’s photo is the exposure that already ships, so no new policy version. <b>/db:</b> one new record per club, saved copies (never worked out on a visit), read through the server like every club page; a house league or tournament result offered keeps what it read, so the club’s screen can say when it changed.</p></div>
+</section>
+
+<section class="tab" id="t-asks">
+<h2>11 · Asks</h2>
+<p>Option A is my recommendation on each; it is ticked. Tick a different box to change it. <b>Order I recommend:</b> T1 to T4 (the shape and what decides importance), then T8 and T9 (coaches report), then T5 to T7 (what the page leads with), then the rest. These replace the first drawing’s T1 to T15.</p>
+<div id="asklist"></div>
+<h3>Anything else</h3>
+<textarea id="notes" aria-label="Notes for the summary"></textarea>
+<div class="btns"><button class="btn pri" id="copyAll">Copy summary</button><button class="btn" id="resetAll">Reset to the recommendations</button><span class="note" id="copied"></span></div>
+<pre class="out" id="out"></pre>
+</section>
+</div>
+
+<script>
+{
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var PAGE="The Trophy Case — Club Website Stage 8 drawings, redrawn (6 Dec 2026)";
+var TABS=[["found","1 · Why redrawn"],["pc","2 · Computer"],["ph","3 · Phone"],["rank","4 · Importance"],["news","5 · News links"],["coach","6 · Coaches report"],["admin","7 · Club’s tab"],["win","8 · Adding"],["edge","9 · Changes"],["build","10 · Build"],["asks","11 · Asks"]];
+TABS.forEach(function(t){var b=document.createElement("button");b.setAttribute("role","tab");b.dataset.t=t[0];b.textContent=t[1];b.addEventListener("click",function(){go(t[0])});$("#tabs").appendChild(b)});
+function go(name,after){
+  if(!TABS.some(function(t){return t[0]===name}))name="found";
+  $$(".tab").forEach(function(s){s.classList.toggle("on",s.id==="t-"+name)});
+  $$("#tabs button").forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.t===name))});
+  try{history.replaceState(null,"","#"+name)}catch(e){}
+  window.scrollTo(0,0);fitAll();if(after)after();
+}
+window.addEventListener("hashchange",function(){go(location.hash.slice(1))});
+$$("#sizeSeg button").forEach(function(b){b.addEventListener("click",function(){document.body.classList.toggle("fit",b.dataset.z==="fit");$$("#sizeSeg button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});fitAll()})});
+function fitAll(){$$(".stage").forEach(function(st){var w=st.firstElementChild;if(!w)return;
+  if(document.body.classList.contains("fit")){w.style.transform="";var s=Math.min(1,st.clientWidth/w.scrollWidth);w.style.transform="scale("+s+")";st.style.height=(w.scrollHeight*s)+"px"}
+  else{w.style.transform="";st.style.height=""}})}
+var ro=new ResizeObserver(fitAll);ro.observe(document.body);
+
+/* ---------- the sample club ---------- */
+var CLUB="Milton Bats Softball Association",NOW=2026;
+var LEVELS=["National","Regional","Provincial","League","Tournament","House league"];
+var FIN=["","Champions","Second","Third"];
+var AGES=["U9","U11","U13","U15","U17","U19"];
+var TEAMS=[];
+[["U9",["Rep Purple","Rep Gold"]],["U11",["Select","Rep Purple","Rep Gold","Development"]],["U13",["Select","Rep Purple","Rep Gold","Development"]],["U15",["Select","Rep Purple","Rep Gold","Development"]],["U17",["Select","Rep Purple","Rep Gold"]],["U19",["Senior Select","Senior Rep","Senior Development"]]].forEach(function(a){
+  a[1].forEach(function(n){TEAMS.push({age:a[0],name:"Milton Bats "+a[0]+" "+n,lvl:/Select/.test(n)?"AAA":/Purple|Senior Rep/.test(n)?"AA":/Gold/.test(n)?"A":"B"})})});
+var TOURN=["Halton Fall Classic","Mississauga Mayhem","Georgetown Invitational","Burlington Spring Fling","Oakville Sunset Classic","Guelph Royals Invitational","Waterloo Wolves Classic","Brampton Blast","Hamilton Steel City Classic","Stoney Creek Firecracker","Cambridge Canada Day Classic","Kitchener Diamond Days"];
+var PROV={2026:"Midland",2025:"Kitchener",2024:"Peterborough",2023:"Sarnia",2022:"Welland",2021:"Oshawa",2020:"Guelph",2019:"Brantford",2018:"Barrie",2017:"Belleville"};
+var seed=11;function rnd(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}
+function pick(a){return a[Math.floor(rnd()*a.length)]}
+function wfin(p){var r=rnd();return r<p[0]?1:r<p[0]+p[1]?2:r<p[0]+p[1]+p[2]?3:0}
+var T=[];var id=0;
+for(var y=NOW;y>=NOW-9;y--){
+  var full=y>=NOW-1;
+  TEAMS.forEach(function(tm){
+    if(!full&&rnd()<.35)return;
+    var strong=tm.lvl==="AAA"||tm.lvl==="AA";
+    if(tm.age!=="U9"&&strong){var f=wfin([.16,.14,.16]);if(f){T.push({id:++id,y:y,tm:tm,lv:2,f:f,ev:"Softball Ontario Provincials",wh:PROV[y]});
+      if(f===1&&tm.lvl==="AAA"&&rnd()<.5){var f2=wfin([.25,.25,.3])||4;T.push({id:++id,y:y,tm:tm,lv:rnd()<.5?1:0,f:f2,other:f2===4?"Fourth":"",ev:"",wh:pick(["Moncton","Saskatoon","Quebec City","Charlottetown","Regina"])})}}}
+    if(tm.age!=="U9"){var g=wfin([.2,.15,.1]);if(g)T.push({id:++id,y:y,tm:tm,lv:3,f:g,ev:tm.age==="U19"?"Inter-County Senior League":"Inter-County League",wh:""})}
+    var k=full?(2+Math.floor(rnd()*3)):(1+Math.floor(rnd()*2));var used={};
+    for(var i=0;i<k;i++){var e=pick(TOURN);if(used[e])continue;used[e]=1;var h=wfin([.32,.3,.3])||4;T.push({id:++id,y:y,tm:tm,lv:4,f:h,other:h===4?pick(["Semi-finalist","Fourth","Consolation champions"]):"",ev:e,wh:""})}
+  });
+}
+T.forEach(function(t){if(t.lv===0){t.ev="Canadian Championship"}else if(t.lv===1){t.ev="Eastern Canadian Championship"}});
+/* our own tournament, and house league firsts (from our results) */
+T.push({id:++id,y:NOW,tm:TEAMS[9],lv:4,f:1,ev:"Battle of the Bats",wh:"Milton",ours:1});
+T.push({id:++id,y:NOW,tm:{age:"U9",name:"Orioles",lvl:"House league"},lv:5,f:1,ev:"2026 Summer House League",wh:"",ours:1,hl:1});
+T.push({id:++id,y:NOW,tm:{age:"U11",name:"Mariners",lvl:"House league"},lv:5,f:1,ev:"2026 Summer House League",wh:"",ours:1,hl:1});
+/* stories on the 2026 headline titles */
+T.filter(function(t){return t.y===NOW&&t.lv<=2&&t.f===1}).forEach(function(t){t.story=1});
+function evName(t){return t.ev}
+function finWord(t){return t.f===4?t.other:FIN[t.f]}
+function headline(t){return t.lv<=2&&t.f===1}
+function titleOf(t){return t.tm.age+" "+(t.lv===0?"Canadian":t.lv===1?"Eastern Canadian":"Provincial")+" champions"}
+function bandOf(t){return t.lv<=2?0:t.lv===3?1:t.lv===4?2:3}
+var BANDS=["Provincial and up","League","Tournaments","House league"];
+function sortT(a,b){return a.lv-b.lv||(a.f||9)-(b.f||9)||AGES.indexOf(a.tm.age)-AGES.indexOf(b.tm.age)||a.ev.localeCompare(b.ev)}
+var YEARS=[];for(var yy=NOW;yy>=NOW-9;yy--)YEARS.push(yy);
+
+/* ---------- small drawings ---------- */
+var MC={1:["#D9B23F","#8A6A12","1"],2:["#C3C9CF","#5E666E","2"],3:["#C98A52","#7A4A22","3"],4:["#FFFFFF","#6F675B","4"]};
+function med(f,cls){var m=MC[f||4];return "<svg class=\"mdl"+(cls?" "+cls:"")+"\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 1h4l2 6H9z M13 1h4l-2 6h-4z\" fill=\"#47156C\"/><circle cx=\"12\" cy=\"15\" r=\"7.5\" fill=\""+m[0]+"\" stroke=\""+m[1]+"\" stroke-width=\"1.5\"/><text x=\"12\" y=\"18.6\" text-anchor=\"middle\" font-family=\"Inter,sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\""+m[1]+"\">"+m[2]+"</text></svg>"}
+var TROPHY="<svg class=tr viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\"/><path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\"/><path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\"/><path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\"/></svg>";
+var PHOTO="<svg viewBox=\"0 0 358 200\" aria-label=\"The team’s win photo\"><defs><linearGradient id=sky2 x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color=\"#9cc6ea\"/><stop offset=1 stop-color=\"#e3eef7\"/></linearGradient></defs><rect width=358 height=200 fill=\"url(#sky2)\"/><rect y=138 width=358 height=62 fill=\"#5f9b4c\"/><g fill=\"#47156C\">"+[40,80,120,160,200,240,280,320].map(function(x,i){var h=i%2?54:62;return "<circle cx=\""+x+"\" cy=\""+(140-h)+"\" r=\"11\"/><rect x=\""+(x-14)+"\" y=\""+(152-h)+"\" width=\"28\" height=\""+(h+4)+"\" rx=\"7\"/>"}).join("")+"</g><path d=\"M168 40h22v9a11 11 0 0 1-22 0z\" fill=\"#e2b33c\"/><rect x=\"176\" y=\"58\" width=\"6\" height=\"8\" fill=\"#e2b33c\"/></svg>";
+
+/* ---------- the club frame ---------- */
+function head(w){
+  if(w==="pc")return "<div class=cs-h><div class=cs-logo>MB</div><div class=cs-nm><b>"+CLUB+"</b><span>Softball for Milton kids, ages 6 to 18</span></div><div class=cs-nav><span>Home</span><span>News</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tournaments</span></div><div class=cs-sign>Sign in</div></div>";
+  return "<div class=cs-h><div class=cs-logo>MB</div><div class=cs-nm><b>"+CLUB+"</b><span>Softball for Milton kids, ages 6 to 18</span></div><div class=cs-sign>Sign in</div></div><div class=cs-tb><span>Home</span><span>News</span><span>Teams</span><span>Tryouts</span><span>House league</span><span>Tou</span></div>";
+}
+function page(w,body){return "<div class=\"cs "+w+"\">"+head(w)+"<div class=cs-b>"+body+"</div><div class=cs-f>"+CLUB+"</div></div>"}
+var BACK="<a class=cs-back>← About us</a>";
+
+/* ---------- the public page (live) ---------- */
+function tiles(list,n,ph){
+  var h=list.filter(headline).sort(function(a,b){return b.y-a.y||a.lv-b.lv||AGES.indexOf(a.tm.age)-AGES.indexOf(b.tm.age)});
+  var all=h.length;h=h.slice(0,n);
+  return "<div class=cs-sh style=\"margin-bottom:2px\">Headline titles <span class=cs-ch>"+all+"</span></div><div class=cs-cl style=\"margin:0 0 10px;font-size:12px\">Provincial, regional and national champions, every season</div><div class=cs-tiles>"+h.map(function(t){return "<div class=cs-tile>"+TROPHY+"<span class=yr>"+t.y+"</span><b>"+titleOf(t)+"</b><span class=tm>"+t.tm.name+"</span><span class=ev>"+t.ev+(t.wh?", "+t.wh:"")+"</span></div>"}).join("")+"</div>"+(all>n?"<div class=cs-list style=\"margin-top:10px\">"+moreRow("All "+all+" headline titles",false)+"</div>":"");
+}
+function moreRow(t,dn){return "<div class=\"cs-row more\"><span class=mn><span class=t>"+t+"</span></span><span class=\"cv"+(dn?" dn":"")+"\"></span></div>"}
+function count(list,y,f){return list.filter(function(t){return t.y===y&&t.f===f}).length}
+function tally(list,st,ph){
+  var y=st.season==="all"?null:st.season;
+  var g=function(f){return y?count(list,y,f):list.filter(function(t){return t.f===f}).length};
+  var meds="<div><div class=cs-meds>"+[1,2,3].map(function(f){return "<div class=cs-med>"+med(f,"big")+"<div><b>"+g(f)+"</b><span>"+["","Champions","Second","Third"][f]+"</span></div></div>"}).join("")+"</div><div class=cap2>"+(y?y+" season":"Every season since "+YEARS[YEARS.length-1])+", every team"+(function(){var o=list.filter(function(t){return (!y||t.y===y)&&t.f===4}).length;return o?", and "+o+" other finishes":""})()+"</div></div>";
+  var max=Math.max.apply(null,YEARS.map(function(yy){return list.filter(function(t){return t.y===yy&&t.f===1}).length}));
+  var bars="<div><div class=cs-barsw><div class=cs-bars>"+YEARS.slice().reverse().map(function(yy){var c=list.filter(function(t){return t.y===yy&&t.f===1});var a=c.filter(headline).length,b=c.length-a;var H=100/max;
+    return "<div class=\"cs-bar"+(yy===y?" on":"")+"\" data-year=\""+yy+"\" role=\"button\" tabindex=\"0\" aria-label=\""+yy+": "+c.length+" titles\"><span class=n>"+c.length+"</span><i style=\"height:"+(b*H*.78)+"%;background:color-mix(in srgb,var(--club) 45%,#fff)\"></i><i style=\"height:"+(a*H*.78)+"%;min-height:"+(a?6:0)+"px;background:var(--club)\"></i><span class=y>"+(ph?"’"+String(yy).slice(2):yy)+"</span></div>"}).join("")+"</div></div><div class=cs-key><span><i style=\"background:var(--club)\"></i>Provincial and up</span><span><i style=\"background:color-mix(in srgb,var(--club) 45%,#fff)\"></i>League and tournaments</span></div></div>";
+  return "<div class=cs-sh style=\"margin-bottom:2px\">The club’s record</div><div class=cs-cl style=\"margin:0 0 10px;font-size:12px\">Titles won each season; tap a season to see it below</div><div class=cs-tally>"+meds+bars+"</div>";
+}
+function filtered(list,st){return list.filter(function(t){return (st.season==="all"||t.y===st.season)&&(st.age==="All"||t.tm.age===st.age)&&(st.ev==="All"||(st.ev==="Provincial and up"?t.lv<=2:LEVELS[t.lv]===st.ev))})}
+function rowPh(t){return "<div class=cs-row>"+med(t.f)+"<span class=mn><span class=t>"+t.ev+"</span><span class=s>"+t.tm.name+" · "+finWord(t)+"</span></span>"+(t.story?"<span class=cv></span>":"")+"</div>"}
+function tablePc(rows){return "<table class=cs-tbl><colgroup><col style=\"width:150px\"><col style=\"width:330px\"><col style=\"width:290px\"><col style=\"width:120px\"><col style=\"width:70px\"></colgroup><tbody>"+rows+"</tbody></table>"}
+function trPc(t){return "<tr><td class=f>"+med(t.f)+finWord(t)+"</td><td class=c>"+t.ev+(t.ours?"<span class=mk2>From our results</span>":"")+"</td><td>"+t.tm.name+"</td><td>"+(t.wh||"")+"</td><td>"+(t.story?"<a>Story</a>":"")+"</td></tr>"}
+function bySeason(list,st,ph){
+  var L=filtered(list,st).sort(sortT);var out="";
+  var seasons=st.season==="all"?YEARS:[st.season];
+  seasons.forEach(function(yy){
+    var Y=L.filter(function(t){return t.y===yy});if(!Y.length)return;
+    if(st.season==="all")out+=ph?"<div class=cs-band style=\"background:#ece8df\">"+yy+"</div>":"<tr class=bandr><td colspan=5 style=\"background:#ece8df\">"+yy+"</td></tr>";
+    [0,1,2,3].forEach(function(b){var B=Y.filter(function(t){return bandOf(t)===b});if(!B.length)return;
+      var cap=b===2&&!st.openT&&B.length>12?12:B.length;
+      out+=ph?"<div class=cs-band>"+BANDS[b]+" ("+B.length+")</div>"+B.slice(0,ph&&b===2&&!st.openT?6:cap).map(rowPh).join(""):"<tr class=bandr><td colspan=5>"+BANDS[b]+" ("+B.length+")</td></tr>"+B.slice(0,cap).map(trPc).join("");
+      var shown=ph&&b===2&&!st.openT?6:cap;
+      if(shown<B.length)out+=ph?"<div data-act=openT>"+moreRow("Show all "+B.length+" tournament placings",true)+"</div>":"<tr data-act=openT style=\"cursor:pointer\"><td colspan=5 style=\"font-weight:600;color:var(--text)\">Show all "+B.length+" tournament placings</td></tr>";
+    });
+  });
+  if(!out)return "<div class=cs-list><div class=cs-row><span class=mn><span class=t>Nothing matches these filters</span><span class=s>Try another season or age group</span></span></div></div>";
+  return ph?"<div class=cs-list>"+out+"</div>":"<div class=cs-list>"+tablePc(out)+"</div>";
+}
+function byTeam(list,st,ph){
+  var L=filtered(list,st);var out="";
+  var ages=st.age==="All"?AGES:[st.age];
+  ages.forEach(function(a){var tms=TEAMS.filter(function(t){return t.age===a});
+    out+="<div class=cs-band>"+a+"</div>"+tms.map(function(tm){var mine=L.filter(function(t){return t.tm===tm}).sort(sortT);var c=function(f){return mine.filter(function(t){return t.f===f}).length};
+      var open=st.openTeam===tm.name;
+      return "<div class=cs-team data-team=\""+tm.name+"\"><span class=mn><span class=t>"+tm.name+"</span></span><span class=c>"+[1,2,3].map(function(f){return "<span>"+med(f)+c(f)+"</span>"}).join("")+"</span><span class=\"cv"+(open?" dn":"")+"\"></span></div>"+(open?"<div class=cs-sub>"+(mine.length?mine.map(rowPh).join(""):"<div class=cs-row><span class=mn><span class=s>Nothing this season</span></span></div>")+"</div>":"")}).join("");
+  });
+  return "<div class=cs-list>"+out+"</div>";
+}
+function filters(st,ph){
+  var season="<span class=cs-sel data-act=season>"+(st.season==="all"?"Every season":st.season+" season")+"</span>";
+  var chips="<div class=cs-chips>"+["All"].concat(AGES).map(function(a){return "<button class=\"cs-chip"+(st.age===a?" on":"")+"\" data-age=\""+a+"\">"+(a==="All"?"All ages":a)+"</button>"}).join("")+"</div>";
+  var ev="<span class=cs-sel data-act=ev>"+(st.ev==="All"?"Every event":st.ev)+"</span>";
+  var tog="<span class=cs-tog><button data-view=season class=\""+(st.view==="season"?"on":"")+"\">By season</button><button data-view=team class=\""+(st.view==="team"?"on":"")+"\">By team</button></span>";
+  var n=filtered(T,st).length;
+  if(ph)return "<div class=cs-fl>"+season+"<span class=\"cs-sel btn2\" data-act=ev>Filters"+(st.ev!=="All"?" (1)":"")+"</span>"+tog+"</div><div style=\"margin:-4px 0 12px\">"+chips+"</div><div class=cs-res>"+n+" placings</div>";
+  return "<div class=cs-fl>"+season+ev+"<span class=cs-srch>Search a team or event</span>"+tog+"</div><div style=\"margin:-4px 0 12px\">"+chips+"</div><div class=cs-res>"+n+" placings"+(st.age!=="All"?" for "+st.age:"")+(st.ev!=="All"?", "+st.ev.toLowerCase():"")+"</div>";
+}
+function pubPage(w,st){var ph=w==="ph";
+  return page(w,BACK+"<div class=cs-pn>Trophy case</div><div class=cs-cl>"+T.length+" placings since "+YEARS[YEARS.length-1]+", "+T.filter(function(t){return t.f===1}).length+" of them titles</div>"+tiles(T,ph?6:6,ph)+tally(T,st,ph)+"<div class=cs-sh style=\"margin-bottom:0\">Every placing</div>"+filters(st,ph)+(st.view==="team"?byTeam(T,st,ph):bySeason(T,st,ph)));
+}
+var EVS=["All","Provincial and up","League","Tournament","House league"];
+function wire(elId,w,st){var el=$("#"+elId);
+  function draw(){el.innerHTML=pubPage(w,st);fitAll()}
+  el.addEventListener("click",function(e){var x=e.target.closest("[data-age],[data-view],[data-year],[data-act],[data-team]");if(!x)return;
+    if(x.dataset.age){st.age=x.dataset.age;st.openT=0}
+    else if(x.dataset.view){st.view=x.dataset.view}
+    else if(x.dataset.year){var yv=+x.dataset.year;st.season=st.season===yv?"all":yv;st.openT=0}
+    else if(x.dataset.team){st.openTeam=st.openTeam===x.dataset.team?"":x.dataset.team}
+    else if(x.dataset.act==="openT"){st.openT=1}
+    else if(x.dataset.act==="season"){var i=YEARS.indexOf(st.season);st.season=st.season==="all"?NOW:(i===YEARS.length-1?"all":YEARS[i+1]);st.openT=0}
+    else if(x.dataset.act==="ev"){st.ev=EVS[(EVS.indexOf(st.ev)+1)%EVS.length]}
+    draw()});
+  el.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.year){e.preventDefault();e.target.click()}});
+  draw();
+}
+wire("pcFig","pc",{season:NOW,age:"All",ev:"All",view:"season",openT:0,openTeam:""});
+wire("phFig","ph",{season:NOW,age:"All",ev:"All",view:"season",openT:0,openTeam:""});
+$("#doorFig").innerHTML=page("ph","<div class=cs-pn>About us</div><div class=cs-box><p>Milton Bats Softball Association runs house league and rep softball for Milton players, from U9 to U19.</p></div><div class=cs-list style=\"margin-top:24px\"><div class=cs-row><span class=mn><span class=t>Trophy case</span><span class=s>"+T.filter(function(t){return t.f===1}).length+" titles since "+YEARS[YEARS.length-1]+"</span></span><span class=cv></span></div></div><div class=cs-sh>Sponsors</div><div class=cs-list><div class=cs-row><span class=mn><span class=t>Main Street Physio &amp; Sport</span></span></div><div class=cs-row><span class=mn><span class=t>Escarpment Indoor Dome</span></span></div></div>");
+
+/* ---------- tab 4: importance ---------- */
+var LVLS=[["National","Canadian Championship"],["Regional","Eastern or Western Canadian Championship"],["Provincial","Softball Ontario Provincials"],["League","Inter-County League, Halton League"],["Tournament","Halton Fall Classic, Waterloo Wolves Classic"],["House league","the club’s own house league standings"]];
+$("#rankFig").innerHTML="<div class=scroll><table class=doc style=\"min-width:720px\"><thead><tr><th>Event level (the club picks)</th><th>For example</th><th>Champions</th><th>Second</th><th>Third</th><th>Another finish</th></tr></thead><tbody>"+LVLS.map(function(l,i){return "<tr><td><b>"+l[0]+"</b></td><td>"+l[1]+"</td>"+[1,2,3,4].map(function(f){var where=i<=2&&f===1?"Headline tile and the top band":i<=2?"Top band":i===3?"League band":i===4?"Tournaments band":"House league band";return "<td>"+where+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"+
+"<p class=cap>Inside a band: Champions, Second, Third, then another finish (typed: “Fourth”, “Semi-finalist”, “Consolation champions”), then by age. A headline tile’s words are fixed: “U13 Provincial champions”, “U17 Eastern Canadian champions”, “U15 Canadian champions”.</p>"+
+"<div class=figlabel>The medals, at the size the list draws them</div><div class=\"stage\"><div class=sw><div class=\"cs ph\" style=\"padding:16px;border-radius:8px\"><div class=cs-list>"+[1,2,3,4].map(function(f){return "<div class=cs-row>"+med(f)+"<span class=mn><span class=t>"+["","Champions","Second","Third","Another finish (the club’s words)"][f]+"</span><span class=s>"+["","Gold, with a 1","Silver, with a 2","Bronze, with a 3","A plain ring, with a 4"][f]+"</span></span></div>"}).join("")+"</div></div></div></div><p class=cap>The number and the word are always there, so colour is never the only sign.</p>";
+
+/* ---------- tab 5: news ---------- */
+var HT=T.filter(function(t){return t.y===NOW&&t.lv===2&&t.f===1&&t.tm.age==="U13"})[0]||T.filter(function(t){return t.y===NOW&&t.lv===2&&t.f===1})[0];
+var postPage=page("ph","<div class=cs-pn style=\"margin-bottom:4px\">News</div><div class=np-t>"+HT.tm.name+" are the "+titleOf(HT)+"</div><div class=np-m>Posted Mon, Jul 20 by the club</div><div class=np-ph>"+PHOTO+"</div><p class=np-b>What a weekend in "+HT.wh+". Thank you to every family who made the drive, and to Halton Hardware &amp; Supply for the team’s new bags.</p><div class=cs-list><div class=cs-row>"+TROPHY+"<span class=mn><span class=t>In the trophy case</span><span class=s>"+HT.y+", "+HT.ev+"</span></span><span class=cv></span></div></div><div class=cs-mail>Want a photo taken down? Email the club at<b>info@miltonbats.example</b></div>");
+var rowStory=page("ph","<div class=cs-list><div class=cs-band>Provincial and up (9)</div>"+rowPh(HT)+"</div><p style=\"font-size:12px;color:#6F675B;margin:10px 0 0\">A row with a story ends in a chevron; tapping it opens the post. On a computer it is a “Story” link in its own column.</p>");
+var newsAdmin="<div class=win style=\"width:520px\"><div class=wh>New post<i>×</i></div><div class=wb><div class=fl><b>Headline</b><div class=in>"+HT.tm.name+" are the "+titleOf(HT)+"</div><small>Started from the trophy. Change any of it before you post.</small></div><div class=fl><b>Story</b><div class=in style=\"height:88px;align-items:flex-start;padding-top:10px;color:#7a7366\">Add a few words, if you like.</div></div><div class=fl><b>Photos</b><div class=sb2 style=\"width:max-content\">Choose from your photos</div><small>Photos follow the families’ answers, as every News photo does.</small></div><div class=ck><i></i><span>Link it to the trophy<small>"+HT.y+" · "+HT.ev+" · "+HT.tm.name+"</small></span></div></div><div class=wf><span class=sb2>Save as a draft</span><span class=pb2>Post it</span></div></div>";
+var postAdd="<div class=adm style=\"width:620px\"><div class=hd><b>A club post, on your site</b><span class=sp></span><span class=sb>Edit</span><span class=sb>Add to the trophy case</span></div><p style=\"margin:0;color:#4E473D\">“Add to the trophy case” opens Add a trophy with the year and the team filled in from the post; the two are linked when it’s saved.</p></div>";
+$("#newsFig").innerHTML="<div class=pair><div>"+"<div class=figlabel>The post, with its link to the trophy case</div><div class=stage><div class=sw>"+postPage+"</div></div></div><div><div class=figlabel>The trophy, with its link to the post</div><div class=stage><div class=sw>"+rowStory+"</div></div></div></div>"+
+"<div class=figlabel>“Also post it in News” starts a draft in a fixed sentence <button class=\"mk\" data-ask=\"T10\">T10</button></div><div class=stage><div class=sw>"+newsAdmin+"</div></div><div class=figlabel>From the other side: a post added to the trophy case</div><div class=stage><div class=sw>"+postAdd+"</div></div>";
+
+/* ---------- tab 6: coach ---------- */
+function cp(body,title){return "<div class=cp><div class=cp-h><span>←</span>"+(title||"Schedule")+"</div><div class=cp-b>"+body+"</div></div>"}
+var cq=cp("<div class=cp-ev>Waterloo Wolves Classic</div><div class=cp-d>Fri, Jun 12 to Sun, Jun 14 · Waterloo</div><div class=cp-card><h5>How did you finish?</h5><p>Your club adds it to its trophy case on the website.</p>"+
+ [[1,"Champions"],[2,"Second"],[3,"Third"],[4,"Another finish"]].map(function(o,i){return "<div class=\"cp-opt"+(i===0?" on":"")+"\">"+med(o[0])+o[1]+"</div>"}).join("")+
+ "<div class=cp-opt>We didn’t place</div><div class=cp-btn>Send to the club</div></div><div class=cp-card><div class=cp-row><span>Fri 6:00 p.m.</span><b>W 7–3</b></div><div class=cp-row><span>Sat 9:30 a.m.</span><b>W 5–4</b></div><div class=cp-row><span>Sun 2:00 p.m. · Final</span><b>W 6–2</b></div></div>","Milton Bats U13 Rep Purple");
+var cother=cp("<div class=cp-ev>Hamilton Steel City Classic</div><div class=cp-d>Fri, Jul 3 to Sun, Jul 5 · Hamilton</div><div class=cp-card><h5>How did you finish?</h5><p>Your club adds it to its trophy case on the website.</p><div class=cp-opt>"+med(1)+"Champions</div><div class=cp-opt>"+med(2)+"Second</div><div class=cp-opt>"+med(3)+"Third</div><div class=\"cp-opt on\">"+med(4)+"Another finish</div><div class=cp-in>Semi-finalist</div><div class=cp-opt>We didn’t place</div><div class=cp-btn>Send to the club</div></div>","Milton Bats U15 Rep Gold");
+var cdone=cp("<div class=cp-ev>Waterloo Wolves Classic</div><div class=cp-d>Fri, Jun 12 to Sun, Jun 14 · Waterloo</div><div class=cp-card><div class=cp-done>"+med(1)+"<div><b>Champions, sent to the club</b><small>Waiting for the club. You can change it until the club has seen it.</small></div></div></div>","Milton Bats U13 Rep Purple");
+$("#coachFig").innerHTML="<div class=pair><div><div class=figlabel>The question, the Monday after</div><div class=stage><div class=sw>"+cq+"</div></div></div><div><div class=figlabel>Another finish, in the coach’s words</div><div class=stage><div class=sw>"+cother+"</div></div></div><div><div class=figlabel>Sent</div><div class=stage><div class=sw>"+cdone+"</div></div></div></div>";
+
+/* ---------- tab 7: admin ---------- */
+function admList(extra){return "<div class=adm><h4>Public site</h4><div class=atabs><span>Site</span><span>News</span><span>Photos</span><span class=on>Trophy case <span class=mx style=\"margin-left:4px\">9</span></span></div>"+extra+"</div>"}
+var APPR=[[1,"Waterloo Wolves Classic","Milton Bats U13 Rep Purple","From coach Dana Ross, Jun 15"],[2,"Brampton Blast","Milton Bats U11 Rep Gold","From coach Priya Shah, Jun 15"],[4,"Hamilton Steel City Classic","Milton Bats U15 Rep Gold","Semi-finalist · from coach Marc Leduc, Jul 6"],[3,"Guelph Royals Invitational","Milton Bats U17 Select","From coach Kim Albers, Jul 6"],[1,"Battle of the Bats","Milton Bats U15 Rep Purple","From your results: won the U15 final at your tournament"],[1,"2026 Summer House League","Mariners","From your results: first in U11, standings shown on your site"]];
+var LVL_OF=["Tournament","Tournament","Tournament","Tournament","Tournament","House league"];
+var ap="<div class=ap><div class=oh><b>To approve</b><span class=mx>6</span><span style=\"color:#4E473D;font-size:14px\">Nothing shows on your site until you add it.</span><span class=sp></span><span class=sb>Add all 6</span></div>"+APPR.map(function(a,i){return "<div class=ar>"+med(a[0])+"<div><b>"+a[1]+"</b><small>"+LVL_OF[i]+" · "+(a[0]===4?"Another finish":FIN[a[0]])+"</small></div><div>"+a[2]+"</div><div><small>"+a[3]+"</small></div><div class=act><span class=tx>Skip it</span><span class=sb>Edit</span><span class=pb>Add it</span></div></div>"}).join("")+"</div>";
+var wt="<div class=wt><div class=oh style=\"padding:12px 14px;border-bottom:1px solid #E4E0D8;display:flex;gap:10px;align-items:center\"><b>Waiting on coaches</b><span class=mx>3</span><span style=\"color:#4E473D;font-size:14px\">Outside tournaments that ended with no finish sent. Each coach was reminded once, two days after.</span></div>"+
+ [["Kitchener Diamond Days","Milton Bats U9 Rep Gold","Ended Sun, Jul 12"],["Cambridge Canada Day Classic","Milton Bats U19 Senior Rep","Ended Wed, Jul 1"],["Oakville Sunset Classic","Milton Bats U13 Development","Ended Sun, Jun 28"]].map(function(r){return "<div class=wr><div><b>"+r[0]+"</b></div><div>"+r[1]+"</div><div><small>"+r[2]+"</small></div><div style=\"display:flex;gap:8px\"><span class=sb>Add it yourself</span><span class=tx>Remind the coach</span></div></div>"}).join("")+"</div>";
+var lst="<div class=hd><b>Trophy case</b><span class=mx>"+T.length+"</span><span class=sp></span><span class=sb>See it on your site</span><span class=sb>Import past years</span><span class=sb>Add several</span><span class=pb>Add to the trophy case</span></div><div class=fl2><span class=x>2026 season ▾</span><span class=x>All ages ▾</span><span class=x>Every event ▾</span><span class=x style=\"color:#7a7366;width:220px\">Search a team or event</span></div><table class=tb><thead><tr><th>Finish</th><th>Event</th><th>Level</th><th>Team, as named that year</th><th>Added</th><th></th></tr></thead><tbody>"+
+ T.filter(function(t){return t.y===NOW}).sort(sortT).slice(0,8).map(function(t){return "<tr><td style=\"white-space:nowrap\">"+med(t.f)+" "+finWord(t)+"</td><td>"+t.ev+(t.story?"<div class=from>Linked to a News post</div>":"")+"</td><td>"+LEVELS[t.lv]+"</td><td>"+t.tm.name+"</td><td class=from>"+(t.ours?"From your results":pick(["From coach Dana Ross","From coach Kim Albers","Typed by Sam Patel","From coach Marc Leduc"]))+"</td><td class=e><span class=sb>Edit</span></td></tr>"}).join("")+"</tbody></table><p class=note style=\"color:#4E473D;margin-top:8px\">Showing 8 of "+T.filter(function(t){return t.y===NOW}).length+" this season.</p>";
+$("#admFig").innerHTML="<div class=figlabel>The Trophy case tab (computer) <button class=mk data-ask=T8>T8</button><button class=mk data-ask=T9>T9</button><button class=mk data-ask=T12>T12</button></div><div class=stage><div class=sw>"+admList(ap+wt+lst)+"</div></div><p class=cap>The count on the tab is what waits: six to approve and three outstanding. “Add all 6” is there because a busy weekend brings a dozen. Who sent or typed a row shows only here, never on the site. A coach’s name here is staff, not a family.</p>";
+
+/* ---------- tab 8: windows ---------- */
+function win(title,body,foot,cls){return "<div class=\"win"+(cls?" "+cls:"")+"\"><div class=wh>"+title+"<i>×</i></div><div class=wb>"+body+"</div><div class=wf>"+foot+"</div></div>"}
+function lv(on){return "<div class=lv>"+LEVELS.map(function(l){return "<span"+(l===on?" class=on":"")+">"+l+"</span>"}).join("")+"</div>"}
+function fin(on){return "<div class=lv>"+["Champions","Second","Third","Another finish"].map(function(l){return "<span"+(l===on?" class=on":"")+">"+l+"</span>"}).join("")+"</div>"}
+var W_ADD=win("Add to the trophy case",
+ "<div class=fl><b>Year</b><div class=\"in sel\">2026</div></div>"+
+ "<div class=fl><b>Team</b><div class=sg><span class=on>One of your teams</span><span>Type a name</span></div><div class=\"in sel\">Milton Bats U13 Rep Purple</div><small>Saved with its age group (U13) and level (AA) as they are today. A later rename won’t change this trophy.</small></div>"+
+ "<div class=fl><b>Event</b><div class=in>Softball Ontario Provincials</div><small>In your words. Don’t name a player or point at one (a number, “our goalie”).</small></div>"+
+ "<div class=fl><b>Level of the event</b>"+lv("Provincial")+"<small>Decides where it sits on your page. Provincial and up, as champions, becomes a headline title.</small></div>"+
+ "<div class=fl><b>Finish</b>"+fin("Champions")+"</div>"+
+ "<div class=fl><b>Where (optional)</b><div class=in>Midland</div></div>"+
+ "<div class=fl><b>News post (optional)</b><div class=\"in sel ph\">Link a post you’ve made</div></div>"+
+ "<div class=ck><i></i><span>Also post it in News<small>Starts a draft: “Milton Bats U13 Rep Purple are the U13 Provincial champions.” You edit it and post it. The sentence follows the finish (“finished second at …”) and the year (“won … in 2019”).</small></span></div>",
+ "<span class=sb2>Cancel</span><span class=pb2>Add it</span>");
+var W_SEV=win("Add several from one tournament",
+ "<div class=fl><b>Year</b><div class=\"in sel\">2026</div></div>"+
+ "<div class=fl><b>Event</b><div class=in>Halton Fall Classic</div></div>"+
+ "<div class=fl><b>Level of the event</b>"+lv("Tournament")+"</div>"+
+ "<div class=fl><b>Where (optional)</b><div class=in>Burlington</div></div>"+
+ "<div class=fl><b>Teams and how they finished</b><div style=\"display:grid;gap:8px\">"+
+ [["Milton Bats U11 Rep Purple","Champions"],["Milton Bats U13 Select","Second"],["Milton Bats U13 Rep Gold","Third"],["Milton Bats U15 Development","Champions"]].map(function(r){return "<div class=tr2><div class=\"in sel\">"+r[0]+"</div><div class=\"in sel\">"+r[1]+"</div><span class=x>×</span></div>"}).join("")+
+ "</div><div class=add>+ Another team</div></div>",
+ "<span class=sb2>Cancel</span><span class=pb2>Add 4 placings</span>");
+var PASTE="Year\tTeam\tEvent\tLevel\tFinish\tWhere\n2019\tU15 Rep\tSoftball Ontario Provincials\tProv\tGold\tBrantford\n2019\tU13 Select\tHalton Fall Classic\tTournament\t2nd\tBurlington\n2018\tU13 Rep\tProvincials\tProvincial\tChampions\tBarrie\n…";
+var W_IMP1=win("Import past years",
+ "<p style=\"margin:0\">Copy the rows from your spreadsheet and paste them here. One trophy a row, with a column for each of: year, team, event, level, finish, where.</p><div class=paste>"+PASTE.replace(/\t/g,"    ")+"</div><small style=\"color:#4E473D;font-size:12px\">143 rows pasted. Next, check how we read them.</small>",
+ "<span class=sb2>Cancel</span><span class=pb2>Check my rows</span>","wide");
+var IMP=[["2019","Milton Bats U15 Rep","Softball Ontario Provincials","Provincial","Champions","Brantford","“Prov” read as Provincial, “Gold” as Champions",0],
+ ["2019","Milton Bats U13 Select","Halton Fall Classic","Tournament","Second","Burlington","",0],
+ ["2018","Milton Bats U13 Rep","Provincials","Provincial","Champions","Barrie","",0],
+ ["2017","U11 Girls","Guelph Royals Invitational","Tournament","?","Guelph","Finish “Finalist” isn’t one we know: pick one, or keep it as another finish",1],
+ ["2016","Milton Bats U15 Rep","Inter-County League, MVP J. Smith","League","Champions","","Names a player. You’ll be asked once before importing",1]];
+var W_IMP2=win("Check your past years",
+ "<table class=imp><thead><tr><th>Year</th><th>Team</th><th>Event</th><th>Level</th><th>Finish</th><th>Where</th></tr></thead><tbody>"+IMP.map(function(r){return "<tr"+(r[7]?" class=bad":"")+"><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+(r[6]?"<small>"+r[6]+"</small>":"")+"</td><td>"+r[3]+"</td><td>"+r[4]+"</td><td>"+r[5]+"</td></tr>"}).join("")+"</tbody></table><small style=\"color:#4E473D;font-size:12px\">141 ready, 2 to look at. A team we don’t know is kept as typed.</small>",
+ "<span class=sb2>Back</span><span class=pb2>Import 141 placings</span>","wide");
+$("#winFig").innerHTML="<div class=pair><div><div class=figlabel>Add a trophy <button class=mk data-ask=T3>T3</button><button class=mk data-ask=T10>T10</button></div><div class=stage><div class=sw>"+W_ADD+"</div></div></div><div><div class=figlabel>Add several <button class=mk data-ask=T13>T13</button></div><div class=stage><div class=sw>"+W_SEV+"</div></div></div></div>"+
+ "<div class=figlabel>Import past years, step 1 <button class=mk data-ask=T15>T15</button></div><div class=stage><div class=sw>"+W_IMP1+"</div></div><div class=figlabel>Step 2: check how we read them <button class=mk data-ask=T15>T15</button><button class=mk data-ask=T16>T16</button></div><div class=stage><div class=sw>"+W_IMP2+"</div></div><p class=cap>On a phone each window is full screen with a back arrow and no Cancel, as the shipped club windows are; the import is offered on a computer only. A typed word that names a rostered player is asked once in each window (“Add it with a player’s name?”); an import asks once, listing every row it flagged (never a blanket “confirm all”). The pasted text is kept only until the import is done.</p>";
+
+/* ---------- tab 9: edges ---------- */
+var chg="<div class=adm style=\"width:900px\"><table class=tb><thead><tr><th>Finish</th><th>Event</th><th>Team</th><th></th></tr></thead><tbody><tr><td style=\"white-space:nowrap\">"+med(1)+" Champions</td><td>2026 Summer House League<div class=from>From your results: U11 standings</div><div class=chg><b>The standings changed after you added this.</b> A score was corrected when the season was reopened, and Mariners and Tigers now share first place. Your site still shows Mariners.<div class=btns><span class=sb>Remove it</span><span class=sb>Keep it as it is</span><span class=pb>Update it</span></div></div></td><td>Mariners</td><td class=e><span class=sb>Edit</span></td></tr></tbody></table></div>";
+var ren=page("ph","<div class=cs-list><div class=cs-band>2026</div>"+rowPh({f:1,ev:"Softball Ontario Provincials",tm:{name:"Milton Bats U13 Rep Gold"}})+"<div class=cs-band>2025</div>"+rowPh({f:1,ev:"Halton Fall Classic",tm:{name:"Milton Bats U13 Rep Purple"}})+"</div><p style=\"font-size:12px;color:#6F675B;margin:10px 0 0\">The team was renamed in 2026; the 2025 trophy keeps the name it had.</p>");
+var empty=page("ph","<div class=cs-pn>About us</div><div class=cs-box><p>Milton Bats Softball Association runs house league and rep softball for Milton players, from U9 to U19.</p></div><div class=cs-sh>Sponsors</div><div class=cs-list><div class=cs-row><span class=mn><span class=t>Main Street Physio &amp; Sport</span></span></div></div>");
+$("#edgeFig").innerHTML="<div class=figlabel>A result that changed: the club decides, the site waits <button class=mk data-ask=T14>T14</button></div><div class=stage><div class=sw>"+chg+"</div></div><div class=pair><div><div class=figlabel>A team renamed</div><div class=stage><div class=sw>"+ren+"</div></div></div><div><div class=figlabel>No trophies yet: no About row, no page</div><div class=stage><div class=sw>"+empty+"</div></div><p class=cap style=\"max-width:390px\">The club’s tab says “Nothing here yet. Add a trophy and it shows on your site.”</p></div></div>";
+
+/* ---------- asks ---------- */
+var ASKS=[
+ ["T1","Where it lives","At Milton’s scale (about 85 a season) a section on About cannot hold it; the first drawing’s A is gone.",["Its own page, Trophy case, with one row on About as its door","Its own page, plus the five newest headline titles on About"]],
+ ["T2","What decides importance","Needed for the ranking, the headline band and the filters.",["Two fixed choices on every trophy: the finish and the level of the event (the club picks the level)","The finish only","A star rating the club sets (1 to 3)"]],
+ ["T3","The event levels","Fixed words, the same on every club’s page; a club cannot add its own.",["Six: National, Regional, Provincial, League, Tournament, House league","Five, without House league (house league firsts not on the page)","Let each club name its own levels"]],
+ ["T4","The finishes","Clubs keep more than medals: “Semi-finalist”, “Consolation champions”, a fourth at nationals.",["Champions, Second, Third, or another finish in the club’s words","Champions, Second, Third only"]],
+ ["T5","The headline band","What the page leads with.",["Champions at provincial and up, newest six, with “All N headline titles”","The club pins up to six it chooses","Both: the rule, and the club may pin one more"]],
+ ["T6","The list opens on","Every season at once is a thousand rows.",["This season, grouped by event level, tournaments folded after twelve; a season picker and Every season","Every season, newest first, each folded"]],
+ ["T7","The pictures","Counts per team, side by side, read as a league table of children’s teams.",["Club-level only: the medal count for the season and all time, and titles per season by level; a team’s own count only inside By team","Also a ranking of teams by medals","No pictures"]],
+ ["T8","Coaches report","One admin cannot type 85 a season; a coach’s outside tournament has no finish today.",["After an outside tournament ends, the Coaches Portal asks “How did you finish?”; the club approves before it shows","The coach’s answer shows straight away","No coach step; the club types them all"]],
+ ["T9","Reminders","A case is only as full as coaches keep it.",["One reminder to the coach two days after; the club sees “Waiting on coaches” and can remind again","No reminders; the club sees who is outstanding","No reminders and no list"]],
+ ["T10","News, both ways","A trophy and its story belong together.",["A trophy links to its News post and back; “Also post it in News” starts a draft in a fixed sentence the club edits; a post can be added to the trophy case","Links only; no draft","No link to News"]],
+ ["T11","The win photo","/legal: a trophy’s own photo needs a time limit and a new policy version; a News post’s photo ships today under its rule.",["No photo on the trophy; the picture lives on its linked News post","A trophy photo of its own, with a time limit (later)"]],
+ ["T12","The product’s own wins","Our tournament’s champions and house league firsts, worked out from results.",["Offered in “To approve” beside the coaches’ reports; shown only once added, as a saved copy","Shown by themselves as soon as they qualify","Not offered"]],
+ ["T13","Several teams from one tournament","A Milton weekend often places three or four teams.",["“Add several”: the event once, then each team and its finish","One trophy at a time"]],
+ ["T14","A result that changes after it was added","No old score is kept; a reopened season can move a first place.",["The site never changes by itself; the club sees “The standings changed” with Update, Keep, Remove","The trophy follows the result by itself"]],
+ ["T15","The club’s history","Every club with years of titles wants them in on day one.",["Import past years: paste from a spreadsheet, check how we read it, import","Type each one"]],
+ ["T16","A player named in the club’s words","The 2 Dec 2026 ruling: asked once, never refused.",["Asked once in each window; an import asks once, listing each flagged row","Refused when it matches a rostered player"]],
+ ["T17","A family asks for a child’s name to come down","/legal’s lean: widen our staff’s 10-day step to a child’s name in a club’s own words.",["Widen it: News posts and trophies together","Keep it as it is: the club decides"]],
+ ["T18","The gate","/strategy: part of the club website as sold; no new gate; never an upgrade lever.",["Part of the club website (League and Club plans); tournament-only organizers get nothing new","A Club-plan extra"]],
+ ["T19","Two defects found on the way","Past tournaments shows “—” under Champion for a crowned tournament; sealing names one champion and can pick the wrong one.",["Route both to /plan now, outside this stage","Fix them in this stage"]],
+ ["T20","The name","“Trophy case” holds a silver and a fourth; “Championships” would overclaim.",["Trophy case everywhere; the About row counts titles (“214 titles since 2017”)","Championships everywhere"]]
+];
+var KEY="trophy-stage8-v2";var state={choice:{},notes:""};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.choice)state=sv}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var letters=["A","B","C","D"];
+$("#asklist").innerHTML=ASKS.map(function(a){return "<div class=ask id=\"ask-"+a[0]+"\"><h3><span class=\"mk inert\">"+a[0]+"</span>"+a[1]+"</h3><p class=why>"+a[2]+"</p>"+a[3].map(function(o,i){return "<label><input type=checkbox data-call=\""+a[0]+"\" value=\""+letters[i]+"\"><span><b>"+letters[i]+"</b>"+(i===0?" (recommended)":"")+" · "+o+"</span></label>"}).join("")+"</div>"}).join("");
+function callBoxes(){return $$("input[data-call]")}
+function pickC(id){return state.choice[id]===undefined?"A":state.choice[id]}
+function syncCalls(){callBoxes().forEach(function(b){b.checked=pickC(b.getAttribute("data-call"))===b.value})}
+function plain(h){var d=document.createElement("div");d.innerHTML=h;return d.textContent}
+function callsSummary(){
+  return ASKS.map(function(a){var c=pickC(a[0]);var i=letters.indexOf(c);
+    var lines=[a[0]+" "+plain(a[1])+": "+(c?c+(c==="A"?" (as recommended)":"")+" · "+plain(a[3][i]):"no answer")];
+    a[3].forEach(function(o,j){lines.push("  ["+(c===letters[j]?"x":" ")+"] "+letters[j]+". "+plain(o))});return lines.join("\n")}).join("\n");
+}
+function allSummary(){
+  var picked=ASKS.map(function(a){return a[0]+": "+(pickC(a[0])||"–")}).join(" · ");
+  return [PAGE,picked,"",callsSummary(),"","Notes: "+(state.notes||"none")].join("\n");
+}
+function refresh(){$("#out").textContent=allSummary()}
+callBoxes().forEach(function(b){b.addEventListener("change",function(){var id=b.getAttribute("data-call");state.choice[id]=b.checked?b.value:"";save();syncCalls();refresh()})});
+$("#notes").value=state.notes||"";
+$("#notes").addEventListener("input",function(){state.notes=this.value;save();refresh()});
+function copy(text){var msg=$("#copied"),node=$("#out");
+  function sel(){try{var r=document.createRange();r.selectNodeContents(node);var s=window.getSelection();s.removeAllRanges();s.addRange(r);msg.textContent="Selected: press Ctrl+C to copy."}catch(e){}}
+  try{navigator.clipboard.writeText(text).then(function(){msg.textContent="Copied."},sel)}catch(e){sel()}}
+$("#copyAll").addEventListener("click",function(){copy(allSummary())});
+$("#resetAll").addEventListener("click",function(){state={choice:{},notes:""};save();$("#notes").value="";syncCalls();refresh()});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.mk[data-ask]");if(!b)return;var id=b.getAttribute("data-ask");
+  go("asks",function(){var el=$("#ask-"+id);if(el){el.scrollIntoView({block:"start"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1600)}})});
+syncCalls();refresh();
+go(location.hash.slice(1)||"found");
+}
+</script>
+</body>
+</html>
