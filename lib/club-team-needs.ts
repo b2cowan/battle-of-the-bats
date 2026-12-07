@@ -67,23 +67,8 @@ export function owedRows<A extends { id: string; description: string }>(
   return rows.sort((x, y) => x.dueDate.localeCompare(y.dueDate) || x.teamName.localeCompare(y.teamName, undefined, { numeric: true }));
 }
 
-/**
- * THE TEAMS UNDER THEIR GROUP, IN ONE ORDER — the Teams table's bands and the Team pill's headings (Club Accounting ·
- * Teams, Asks 1 and 2): groups by name with "No group" (null) last, the teams by name within, numbers in order ("9U"
- * before "11U"). One function, so the pill can never list the teams in an order the table doesn't.
- */
-export function teamsByGroup<T extends { groupName: string | null; teamName: string }>(teams: readonly T[]): { group: string | null; teams: T[] }[] {
-  const out: { group: string | null; teams: T[] }[] = [];
-  const sorted = [...teams].sort((a, b) => (a.groupName == null ? 1 : 0) - (b.groupName == null ? 1 : 0)
-    || (a.groupName ?? '').localeCompare(b.groupName ?? '')
-    || a.teamName.localeCompare(b.teamName, undefined, { numeric: true }));
-  for (const t of sorted) {
-    const last = out[out.length - 1];
-    if (last && last.group === t.groupName) last.teams.push(t);
-    else out.push({ group: t.groupName, teams: [t] });
-  }
-  return out;
-}
+/* ⚰ `teamsByGroup` (the Teams table's bands and the Team pill's headings, levels A to Z) retired with Team Structure Stage 3b:
+   both read the one order (lib/team-order.ts, ruling ag), so the pill still can't list the teams in an order the table doesn't. */
 
 /** A fiscal year, by its key and its name ("2025–26"). */
 export interface YearName { key: string; name: string }

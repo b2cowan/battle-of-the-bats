@@ -65,10 +65,11 @@ describe('2 · a team’s account is a view of the tab', () => {
     assert.match(page, /<SingleSelectDropdown lead shrink fill label=\{W\.pill\} options=\{teamPillOptions\(teams, team\)\} value=\{team\.id\} onChange=\{pick\} \/>/);
     assert.match(page, /const pick = \(id: string\) => router\.replace\(id === ALL_TEAMS \? `\$\{base\}\/teams` : `\$\{base\}\/teams\/\$\{id\}`\);/);
   });
-  it('the pill’s teams sit under their group, in the table’s own order and words, each with its amber count in the LIST only', () => {
-    assert.match(page, /\.\.\.teamsByGroup\(list\)\.flatMap\(g => g\.teams\.map\(t => \(\{/);
-    assert.match(readCode(TABLE), /const groups = teamsByGroup\(teams\);/, 'the table and the pill share one order');
-    assert.match(page, /group: grouped \? g\.group \?\? TEAMS_WORDS\.noGroup : undefined/);
+  it('the pill’s teams sit under their level, in the one order the table uses, each with its amber count in the LIST only', () => {
+    // Team Structure Stage 3b: the route returns the list in the one order; the table bands the same places.
+    assert.match(readCode('app/api/admin/accounting/teams/route.ts'), /teams: orderTeams\(teams, placeOf, placed\.ordered\)/);
+    assert.match(readCode(TABLE), /const bands = bandTeams\(teams, summaryPlaceOf, \{ checked: ordered, clubHasLevels \}\);/, 'the table and the pill share one order');
+    assert.match(page, /group: leveled \? t\.place\?\.level\?\.name \?\? TW\.noLevel : undefined/);
     assert.match(page, /rowMark: t\.requestsWaiting > 0 \? <WaitingCount n=\{t\.requestsWaiting\} \/> : undefined/);
   });
   it('the season line and Needs you are the read’s own, never worked out here', () => {
@@ -181,8 +182,10 @@ describe('6 · the dropdown’s groups and its list-only mark are opt-in', () =>
 });
 
 describe('7 · one spelling', () => {
-  it('"No group" on the Teams surfaces, never "Ungrouped"', () => {
-    for (const f of [ACCOUNT, TEAMS, TABLE]) assert.doesNotMatch(readCode(f), /Ungrouped/, f);
-    assert.match(readCode('lib/club-money-words.ts'), /const NO_GROUP_WORD = 'No group';/);
+  // Team Structure Stage 3b (ruling ai): the Teams surfaces say "No level", never "No group" or "Ungrouped".
+  it('"No level" on the Teams surfaces, never "No group" or "Ungrouped"', () => {
+    for (const f of [ACCOUNT, TEAMS, TABLE]) assert.doesNotMatch(readCode(f), /Ungrouped|No group|noGroup/, f);
+    assert.doesNotMatch(readCode('lib/club-money-words.ts'), /NO_GROUP_WORD|'No group'/);
+    assert.match(readCode('lib/team-structure-words.ts'), /noLevel: 'No level',/);
   });
 });

@@ -34,8 +34,8 @@ export const LEVEL_LEAD_WORDS = {
   overdue: 'overdue',
 
   // ── Rep teams, for someone limited to some levels (tab 3 note 2) ──────────────────────────────────────────────────────
-  teamCount: (count: number, levels: readonly string[], season: string | null) =>
-    `${pluralize(count, 'team')} in ${levelList(levels)}${season ? ` · ${season}` : ''}`,
+  // The season is said once on its own line above the count (Team Structure Stage 3b, ruling e).
+  teamCount: (count: number, levels: readonly string[]) => `${pluralize(count, 'team')} in ${levelList(levels)}`,
 
   // ── Another level's team, opened from a link (ruling ab, tab 3 note 6) ────────────────────────────────────────────────
   notYourLevelHeading: (team: string, level: string | null) =>

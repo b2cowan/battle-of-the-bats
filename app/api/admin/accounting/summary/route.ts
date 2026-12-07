@@ -62,7 +62,8 @@ export const GET = withObservability(async (req: Request) => {
   const seesLeagueMoney = houseLeagueAccess(ctx, ctx.org).readMoney;
   let leagueFailed = false;
   const [summary, years, read, extra, bank, league] = await Promise.all([
-    readBoardSummary(ctx.org.id, year, setting, scope, today),
+    // The teams in the one order (Team Structure Stage 3b); a limited reader's levels only (none reach Accounting, ruling aa).
+    readBoardSummary(ctx.org, year, setting, scope, today, ctx.repGroupIds ?? null),
     clubPlanYears(ctx.org.id, setting, today),
     describeFiscalYear(ctx.org.id, year, setting, today, canMove),
     overviewYearReads(ctx.org.id, { year, setting, today, canMove, scope }),

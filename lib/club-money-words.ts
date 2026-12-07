@@ -649,19 +649,12 @@ export const teamCashClosedWord = (closedOn: string | null) => `at close, ${form
 // ── Club Accounting · Teams (owner, ruled 2026-10-16): the Teams tab, the Overview's teams card, and a team's account
 //    inside the tab. Drafted as drawn (hub M3iNQq4N8cRWeZCdN6G8Ps v3); a /marketing words pass on exactly these. ──
 
-const NO_GROUP_WORD = 'No group';
-
-/** Accounting › Teams — the table's band, its Group filter, and the line under a team's Outstanding. */
+/** Accounting › Teams — the cash band and the line under a team's Outstanding. The band, the filter and "No group" went with
+ *  Team Structure Stage 3b: the table bands by level in the one order and says "No level" (lib/team-structure-words.ts). */
 export const TEAMS_WORDS = {
   /** The cash band under the table: no "above" — on this tab there are no club figures above it (Ask 1). */
   heldBand: (total: number, teams: number) =>
     `Held by the teams: ${fmt(total)} across ${pluralize(teams, 'team')}. The coaches’ own books, never part of the club’s figures.`,
-  group: 'Group',
-  everyGroup: 'Every group',
-  /** A team in no group: the table's band and the Team pill's heading ("No group", never "Ungrouped" — one spelling). */
-  noGroup: NO_GROUP_WORD,
-  /** A band's words: "Junior · 4 teams". */
-  band: (group: string | null, teams: number) => `${group ?? NO_GROUP_WORD} · ${pluralize(teams, 'team')}`,
   /** First in a phone row's line ("Holding up a payout · $300.00 owed"); `STILL_OPEN_WORDS.holding` is the same words
    *  after a count. */
   holding: 'Holding up a payout',

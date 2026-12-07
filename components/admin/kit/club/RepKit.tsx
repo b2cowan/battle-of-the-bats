@@ -276,8 +276,13 @@ const CHIP_TONE: Record<ChipTone, string> = {
 };
 
 /** One chip, uppercase mono (Ask 8 ruling 7). Colour never carries a verdict alone — it has words. */
-export function RepChip({ tone = 'neutral', children }: { tone?: ChipTone; children: ReactNode }) {
-  return <span className={`${styles.chip}${CHIP_TONE[tone] ? ` ${CHIP_TONE[tone]}` : ''}`}>{children}</span>;
+export function RepChip({ tone = 'neutral', title, children }: {
+  tone?: ChipTone;
+  /** The chip said in full, on hover (a short chip like "3 to sign"); pair it with screen-reader text in `children`. */
+  title?: string;
+  children: ReactNode;
+}) {
+  return <span className={`${styles.chip}${CHIP_TONE[tone] ? ` ${CHIP_TONE[tone]}` : ''}`} title={title}>{children}</span>;
 }
 
 /** A status callout: a white card with a coloured edge (the live-red edge for a thing only the club can fix).

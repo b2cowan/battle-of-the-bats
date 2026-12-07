@@ -53,7 +53,9 @@ import { fmt as fmtSigned } from '@/lib/coach-money-summary';
 import { downloadCSVBlob, downloadXLSX, generateCSV, buildFilename } from '@/lib/export';
 import { pluralize, possessive } from '@/lib/utils';
 import type { AccountRow, TeamAccount, TeamCashHeld } from '@/lib/club-money-figures';
-import { teamsByGroup, type CarriedIn, type NeedsYouBillRow, type NeedsYouRequestRow, type NeedsYouRow, type TeamNeedsYou } from '@/lib/club-team-needs';
+import type { CarriedIn, NeedsYouBillRow, NeedsYouRequestRow, NeedsYouRow, TeamNeedsYou } from '@/lib/club-team-needs';
+import type { TeamPlace } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import type { TeamAccountSeason, TeamWithTheClub } from '@/lib/club-money-reads';
 import LoadingState from '@/components/shared/LoadingState';
 
@@ -313,22 +315,23 @@ export default function TeamAccountPage({ params }: { params: Promise<{ orgSlug:
 }
 
 /**
- * The Team pill's list (Ask 2): "All teams" first (the table), then every team the reader may see under its group's
- * heading — the Teams table's own order (`teamsByGroup`: "No group" last; no headings when the club has no groups) —
- * each with its amber waiting count (in the list only) and its every-year Outstanding, the figure its account reads.
+ * The Team pill's list (Ask 2): "All teams" first (the table), then every team the reader may see under its level's
+ * heading — in the one order, as the route returns it (Team Structure Stage 3b: "No level" last; no headings when the club
+ * has no levels; full names, a team standing alone in a list) — each with its amber waiting count (in the list only) and
+ * its every-year Outstanding, the figure its account reads.
  */
-function teamPillOptions(teams: readonly TeamWithTheClub[] | null, current: { id: string; name: string }) {
+function teamPillOptions(teams: readonly (TeamWithTheClub & { place?: TeamPlace })[] | null, current: { id: string; name: string }) {
   const list = teams ?? [];
-  const grouped = list.some(t => t.groupName != null);
+  const leveled = list.some(t => t.place?.level);
   const options: { id: string; label: string; detail?: string; group?: string; rowMark?: ReactNode }[] = [
     { id: ALL_TEAMS, label: W.allTeams, detail: teams ? W.allTeamsDetail(teams.length) : undefined },
-    ...teamsByGroup(list).flatMap(g => g.teams.map(t => ({
+    ...list.map(t => ({
       id: t.teamId,
       label: t.teamName,
-      group: grouped ? g.group ?? TEAMS_WORDS.noGroup : undefined,
+      group: leveled ? t.place?.level?.name ?? TW.noLevel : undefined,
       rowMark: t.requestsWaiting > 0 ? <WaitingCount n={t.requestsWaiting} /> : undefined,
       detail: money(t.outstanding),
-    }))),
+    })),
   ];
   // The team on screen is always a choice, so the pill names it (until the list lands, or an archived team it doesn't
   // list): right after "All teams", above every group's heading, so it never reads as one of the last group's teams.

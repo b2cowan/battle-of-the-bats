@@ -4,6 +4,7 @@ import { resolvePublicClub } from './public-club-page';
 import { liveSeasonOf, publicTryoutSeasonOf } from './season-live';
 import type { Organization, RepProgramYear, RepTeam } from './types';
 import { isAgeListChecked, readTeamAge, shownAgeGroup } from './team-age-group-server';
+import { ageOrDivision, ageOrDivisionText } from './team-order';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -58,8 +59,10 @@ export async function resolvePublicTryout(orgSlug: string, teamSlug: string): Pr
  * Only the application page asks, so the other tryout pages pay no read. A failed read leaves the line out.
  */
 export async function publicTeamAgeLine(org: Organization, team: RepTeam): Promise<string | null> {
-  if (!isAgeListChecked(org)) return team.division ?? null;
-  return shownAgeGroup(org, await readTeamAge(org, team.id).catch(() => null));
+  // The one decision (Team Structure Stage 3b, ruling an): the age group once checked, the typed division before.
+  const checked = isAgeListChecked(org);
+  const row = checked ? await readTeamAge(org, team.id).catch(() => null) : null;
+  return ageOrDivisionText(ageOrDivision(checked, row ? { group: shownAgeGroup(org, row) } : null, team.division));
 }
 
 export { publicTryoutHref, publicTryoutRegisterHref } from './public-tryout-links';

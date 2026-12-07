@@ -72,7 +72,7 @@ import {
 import { clubYearEndFile } from '@/lib/club-money-reports';
 import type { StillOpenRow } from '@/lib/club-fiscal-reads';
 import { joinWithAnd } from '@/lib/utils';
-import { BOARD_TEAMS_EXPORT_COLUMNS, boardTeamsExportRows, type BoardSummary } from '@/lib/club-budget-report';
+import { boardTeamsExportColumns, boardTeamsExportRows, type BoardSummary } from '@/lib/club-budget-report';
 import type { ReportNote } from '@/lib/coach-money-report-notes';
 import type { MoneyRowKind } from '@/lib/coach-money-exports';
 import { formatStoredDate } from '@/lib/timezone';
@@ -231,7 +231,8 @@ export default function AccountingOverviewPage() {
     return {
       dataset: 'board-report',
       title: 'Board report',
-      columns: BOARD_TEAMS_EXPORT_COLUMNS,
+      // The teams in the screen's order, with Level and Age group (Team Structure Stage 3b, ruling al).
+      columns: boardTeamsExportColumns(summary),
       rows: rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? '']))) as Record<string, string | number>[],
       rowKinds: kinds,
       scopeLabel: summary.year.name,

@@ -388,10 +388,12 @@ describe('the board summary reads Budget vs. Actual, never computes it again (As
     assert.equal(report({ year: closedYear }).band.cashOnHand, 999, 'the band reads the locked closing');
     assert.equal(closed.position.cashOnHand, clubCashOnHand(books), 'the position reads the books today');
   });
-  it('the teams\' cash is its own total, never in a club figure; the team that needs the club comes first', () => {
+  it('the teams\' cash is its own total, never in a club figure; the teams in the one order, not late first', () => {
     assert.equal(s.teamsCash.total, 1120);
     assert.equal(s.position.cashOnHand, 6440, 'the teams\' cash is not in Cash on hand');
-    assert.equal(s.teams[0].teamId, 'team-1', 'overdue first');
+    // Team Structure Stage 3b (ruling ag): the one order (no places here: by name), the late team marked by its Overdue column.
+    assert.deepEqual(s.teams.map(t => t.teamId), ['team-0', 'team-1']);
+    assert.ok(s.teams[1].overdue.count > 0, 'team 1 is the late one, shown in place');
     const exported = boardTeamsExportRows(s);
     assert.equal(exported[exported.length - 2].cash, null, 'the closing row leaves the teams\' cash blank');
     assert.equal(exported[exported.length - 1].cash, 1120);

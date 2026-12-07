@@ -38,7 +38,7 @@ import { REGISTER_KIND_LABEL, type RegisterBookRow } from './coach-register';
 import { clubMoneyInWord, type ClubMoneyInMeaning, type ClubRequestType } from './coach-club-money';
 import { clubInstallmentState, clubInstallmentDue } from './club-money-figures';
 import { CLUB_SENT_WAITING_WORD, methodWord } from './club-money-words';
-import { BOARD_TEAMS_EXPORT_COLUMNS } from './club-budget-report';
+import { BOARD_TEAMS_EXPORT_COLUMNS, BOARD_TEAMS_EXPORT_COLUMNS_UNCHECKED } from './club-budget-report';
 import type { RepBudgetLineWithPeriods, RepTeamExpense } from './types';
 import type { CommitmentStanding } from './payable-standing';
 import { expensePayeeName } from './expense-payee';
@@ -562,9 +562,11 @@ export const DUES_EXPORT_COLUMNS: ExportColumnDef[] = [
    harness renders an eighteen-family bench and refuses the commit if it ever needs a second page. */
 const REPORT_SHAPES = new Map<readonly ExportColumnDef[], ReportShape>([
   [DUES_EXPORT_COLUMNS, { orientation: 'landscape', density: 'compact' }],
-  /* The club's board report (Club Tier 3b): seven columns, the teams' cash labelled in its heading. On a
-     portrait page the fit contract dropped a column and printed an apology (the pre-commit PDF check, 2026-10-06). */
+  /* The club's board report (Club Tier 3b): the teams' cash labelled in its heading. On a portrait page the fit contract
+     dropped a column and printed an apology (the pre-commit PDF check, 2026-10-06). Nine columns once the club has checked
+     its age groups, eight before (Team Structure Stage 3b): both lists, keyed by identity. */
   [BOARD_TEAMS_EXPORT_COLUMNS, { orientation: 'landscape' }],
+  [BOARD_TEAMS_EXPORT_COLUMNS_UNCHECKED, { orientation: 'landscape' }],
 ]);
 
 export type DuesExportPlayer = {

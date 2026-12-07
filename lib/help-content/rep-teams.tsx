@@ -4,7 +4,7 @@ import { HelpNote } from '@/components/help/HelpBlocks';
 const repTeamsHelp: HelpPageContent = {
   title: 'Rep teams',
   role: 'Admin, Owner',
-  intro: 'Rep teams is where your club runs its competitive teams. The club owns each team — its name, group, seasons and coaches — and each team’s coaches run it day-to-day in their Coaches Portal. It is part of the Club plan, which includes the Premium Coaches Portal for every coach on every team you set up here, up to your plan’s limit, with no per-team fee. (A coach can also run a single team independently on the standalone Premium Coaches Portal.)',
+  intro: 'Rep teams is where your club runs its competitive teams. The club owns each team — its name, level, seasons and coaches — and each team’s coaches run it day-to-day in their Coaches Portal. It is part of the Club plan, which includes the Premium Coaches Portal for every coach on every team you set up here, up to your plan’s limit, with no per-team fee. (A coach can also run a single team independently on the standalone Premium Coaches Portal.)',
   sections: [
     {
       id: 'franchise-model',
@@ -105,7 +105,7 @@ const repTeamsHelp: HelpPageContent = {
           title: 'What someone who runs a level sees and changes',
           content: (
             <>
-              <p>The top of <strong>Rep teams</strong> and of the Overview reads <em>You run Select. You see and change Select&rsquo;s teams. Money, Families and the rest of the club stay with the club&rsquo;s owner and admins.</em> Rep teams then counts only their teams, like <em>10 teams in Select &middot; 2027 season</em>, and shows a level pill only when they hold two levels. The Calendar and the Overview hold their levels only.</p>
+              <p>The top of <strong>Rep teams</strong> and of the Overview reads <em>You run Select. You see and change Select&rsquo;s teams. Money, Families and the rest of the club stay with the club&rsquo;s owner and admins.</em> Rep teams then counts only their teams, like <em>10 teams in Select</em>, and shows a level pill only when they hold two levels. The Calendar and the Overview hold their levels only.</p>
               <ul>
                 <li>On their teams they change <strong>Team details</strong> (not <strong>Archive team</strong>), start the next season, close it and reopen it, invite and remove coaches, and run tryouts and documents.</li>
                 <li>On <strong>Assistant coaches</strong> they approve or decline their teams&rsquo; assistants. The club&rsquo;s approval switch stays with the owner and admins.</li>
@@ -131,25 +131,55 @@ const repTeamsHelp: HelpPageContent = {
       id: 'team-board',
       group: 'Getting started',
       heading: 'Reading the Teams board',
-      summary: 'One row per team: its season and record, head coach, roster, next event and documents — and what only the club can fix, in red.',
-      keywords: ['teams board', 'levels', 'age group', 'age not set', 'check your age groups', 'all levels', 'no level', 'health board', 'no head coach', 'no players', 'invited', 'documents column', 'next event', 'team list', 'outstanding column', 'what a team owes', 'includes from an earlier year'],
-      searchText: 'rep teams board levels bands all levels no level age group under the team name age not set band birth years no birth years for the season older than U19 check your age groups your age groups are ready to check teams in levels count health board one row per team season live closed record head coach no head coach invited roster no players next event documents signed of players band rows groups ungrouped archived filter phone cards open a team click row outstanding column what the team owes the club overdue accounting access',
+      summary: 'One row per team, in a band for each level: head coach, roster, record, next event, a chip when documents wait, and what only the club can fix, in red.',
+      keywords: ['teams board', 'levels', 'level pill', 'bands', 'run by', 'age group', 'age not set', 'check your age groups', 'all levels', 'no level', 'archived', 'health board', 'no head coach', 'no players', 'invited', 'to sign', 'documents waiting', 'next event', 'record', 'season chip', 'no live season', 'no season yet', 'team list', 'outstanding column', 'what a team owes', 'includes from an earlier year'],
+      searchText: 'rep teams board levels bands all levels no level level pill team count remembered on this device archived bring back run by select director age group column birth years age group under the team name age not set band no birth years for the season older than U19 check your age groups your age groups are ready to check teams in levels count 2027 season line above the list season chip 2026 season no live season no season yet health board one row per team head coach no head coach invited roster no players record next event 3 to sign documents waiting to be signed chip team label purple division order youngest first u9 before u17 phone cards open a team click row outstanding column what the team owes the club overdue accounting access',
       content: (
         <>
-          <p><strong>Rep teams</strong> lists every team, one row each, in a band for each of your <strong>levels</strong> (see <a href="#team-groups">Levels, age groups and labels</a>). The line above the list counts them, like &ldquo;12 teams in 3 levels&rdquo;:</p>
-          <ul>
-            <li><strong>Season</strong> — Live (a season is running) or Closed, with the record (12-8-1) under it.</li>
-            <li><strong>Head coach</strong> — who is in place. A red <strong>No head coach</strong> means nobody is; an amber <strong>Invited</strong> means an invitation is waiting for an answer.</li>
-            <li><strong>Roster</strong> — the players on the live season. A live season with nobody on it shows a red <strong>No players</strong>.</li>
-            <li><strong>Next event</strong> — the next thing on the coach&apos;s schedule.</li>
-            <li><strong>Documents</strong> — how many players on the live season have every form the team asks for on file. Waivers and the code of conduct are signed again each season, so a new season starts with those showing as needing a signature; a form set to <strong>Good until replaced</strong> (a medical consent, by default) stays on file from an earlier season on the same team.</li>
-            <li><strong>Outstanding</strong> — what the team owes the club, with any late amount in red under it. It counts every year’s bills, and adds <em>includes $600.00 from 2025–26</em> when some of it is from an earlier fiscal year (nothing is shown when none is). It shows on a computer, and only for someone who can open Accounting.</li>
-          </ul>
-          <p>Someone limited to some levels sees only their levels&rsquo; teams, counted like <em>10 teams in Select &middot; 2027 season</em>, with no <strong>Outstanding</strong> column (see <a href="#run-a-level">Running a level</a>).</p>
-          <p>Click anywhere on a team&apos;s row to open its page. Use the filter to see one level (<strong>All levels</strong> is the default), <strong>No level</strong>, or <strong>Archived</strong> teams.</p>
-          <p>Once your age groups are checked, the line under each team&apos;s name shows its age group, such as U11, read from its birth years. A team whose age group can&apos;t be read lists in an <strong>Age not set</strong> band at the end of its level, with the reason in amber (see <a href="#faq-age-not-set">Why is my team under Age not set?</a>).</p>
+          <p><strong>Rep teams</strong> lists every team, one row each, in a band for each of your <strong>levels</strong> (see <a href="#team-groups">Levels, age groups and labels</a>). The season is said once above the list, like <em>2027 season</em>, and the line beside it counts the teams, like &ldquo;12 teams in 3 levels&rdquo;. A row whose season is a different one carries a small chip: <em>2026 season</em>, <em>No live season</em> or <em>No season yet</em>.</p>
         </>
       ),
+      subtopics: [
+        {
+          id: 'team-board-columns',
+          title: 'What each column says',
+          content: (
+            <>
+              <ul>
+                <li><strong>Team</strong> &mdash; the team&apos;s name. A <strong>3 to sign</strong> chip beside it shows only when documents are waiting to be signed; hover it for <em>3 documents waiting to be signed</em>. Waivers and the code of conduct are signed again each season; a form set to <strong>Good until replaced</strong> stays on file (see <a href="#recipe-publish-document-templates">How to publish document templates for coaches</a>).</li>
+                <li><strong>Head coach</strong> &mdash; who is in place. A red <strong>No head coach</strong> means nobody is; an amber <strong>Invited</strong> means an invitation is waiting for an answer.</li>
+                <li><strong>Roster</strong> &mdash; the players on the live season. A live season with nobody on it shows a red <strong>No players</strong>.</li>
+                <li><strong>Record</strong> &mdash; wins, losses and ties, like 12-8-1.</li>
+                <li><strong>Next event</strong> &mdash; the next thing on the coach&apos;s schedule.</li>
+                <li><strong>Outstanding</strong> &mdash; what the team owes the club, with any late amount in red under it. It counts every year&rsquo;s bills, and adds <em>includes $600.00 from 2025&ndash;26</em> when some of it is from an earlier fiscal year (nothing is shown when none is). It shows on a computer, and only for someone who can open Accounting.</li>
+              </ul>
+              <p>Click anywhere on a team&apos;s row to open its page. On a phone each team is a card.</p>
+            </>
+          ),
+        },
+        {
+          id: 'team-board-levels',
+          title: 'Levels, bands and the Level pill',
+          content: (
+            <>
+              <p>Teams sit in bands in your level order, with <strong>No level</strong> last. A band can say who runs that level, like <em>Run by Dana Whitfield, Select Director</em>. Someone who runs a level doesn&rsquo;t see their own name on it. Team names sort with their numbers in order, so U9 comes before U17.</p>
+              <p>The <strong>Level</strong> pill sets what the list shows: <strong>All levels</strong>, one level, <strong>No level</strong> or <strong>Archived</strong>, each with its team count. The list remembers your choice for you on that device. <strong>Archived</strong> is still the way back to <strong>Bring back</strong>.</p>
+              <p>Someone limited to some levels sees only their levels&rsquo; teams, counted like <em>10 teams in Select</em> (the season is on the line above), with no <strong>Outstanding</strong> column (see <a href="#run-a-level">Running a level</a>).</p>
+            </>
+          ),
+        },
+        {
+          id: 'team-board-age',
+          title: 'Once your age groups are checked',
+          content: (
+            <>
+              <p>An <strong>Age group</strong> column appears, said once beside its teams, with the age group&rsquo;s birth years, such as U11. Inside a level, teams go youngest age group first, then by label, then by name. A team whose age group can&apos;t be read lists in an <strong>Age not set</strong> band at the end of its level, with the reason in amber (see <a href="#faq-age-not-set">Why is my team under Age not set?</a>).</p>
+              <p>A team shows by its label, like <em>Purple</em>, when it is the only team with that label in its age group, and by its full name otherwise. Under the name are the team&rsquo;s own birth years.</p>
+              <p>Until your club checks its age groups, teams list by level, then name, with no Age group column, and the Division you typed for the team sits under its name.</p>
+            </>
+          ),
+        },
+      ],
     },
     {
       id: 'team-page',
@@ -487,7 +517,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'How to publish document templates for coaches',
       summary: 'Upload a form once and say which teams it applies to — every team, or one. It stays in force, season after season, until you switch it off.',
       keywords: ['document templates', 'waiver', 'medical form', 'medical consent', 'code of conduct', 'coach documents', 'publish template', 'applies to', 'switch off', 'every team', 'file type not allowed', 'which files', 'docx'],
-      searchText: 'publish document templates upload template waiver medical consent code of conduct applies to every team one team switch off switch on download delete families sign again each season documents column board signed signed each season good until replaced validity how long a signed form lasts needs signing on file earlier season carries',
+      searchText: 'publish document templates upload template waiver medical consent code of conduct applies to every team one team switch off switch on download delete families sign again each season to sign chip board signed signed each season good until replaced validity how long a signed form lasts needs signing on file earlier season carries',
       content: (
         <>
           <ol>
@@ -495,7 +525,7 @@ const repTeamsHelp: HelpPageContent = {
             <li>Give it a name and a type, choose <strong>Applies to</strong> — <strong>Every team</strong>, or one of your teams — and pick the file (PDF, JPG, PNG or a Word .docx, up to 10 MB; the app checks what the file really is, so a renamed file or an older Word .doc is refused). Press <strong>Upload</strong>.</li>
             <li>The coaches of every team it applies to see it in their team&apos;s Documents area, to share with families.</li>
           </ol>
-          <p>Each template also has a <strong>Signed</strong> choice: <strong>Signed each season</strong> (every player signs it again each season) or <strong>Good until replaced</strong> (a signed copy stays on file until a newer one replaces it). It starts at the usual choice for the type &mdash; waivers and the code of conduct each season, medical consents until replaced &mdash; and you can change it when you upload or later. The board&apos;s Documents count, the Families book&apos;s <em>Missing forms</em> and each coach&apos;s player page all follow it. Last season&apos;s signed copies stay on the player they were signed on, and the coach can still download them.</p>
+          <p>Each template also has a <strong>Signed</strong> choice: <strong>Signed each season</strong> (every player signs it again each season) or <strong>Good until replaced</strong> (a signed copy stays on file until a newer one replaces it). It starts at the usual choice for the type &mdash; waivers and the code of conduct each season, medical consents until replaced &mdash; and you can change it when you upload or later. The board&apos;s <strong>to sign</strong> chip, the Families book&apos;s <em>Missing forms</em> and each coach&apos;s player page all follow it. Last season&apos;s signed copies stay on the player they were signed on, and the coach can still download them.</p>
           <p>Someone who runs a level uploads templates for their own teams only: <strong>Every team</strong> isn&rsquo;t offered, and club-wide templates are read-only to them.</p>
           <p>A template isn&apos;t tied to a season: it applies until you switch it off. Open a template to <strong>Download</strong> it, change who it applies to, <strong>Switch off</strong> or on, or <strong>Delete</strong> it (which asks first).</p>
         </>

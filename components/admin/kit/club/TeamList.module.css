@@ -1,0 +1,54 @@
+/* THE ONE ORDER'S LIST PIECES (Team Structure Stage 3b; gate drawing tabs 3 and 4): the level band's Run by line, the age
+   group said once in a spanning cell (desk) or a line of its own (phone), and the season said once above the list. Built on
+   RepKit's table and rows; tokens only. */
+
+/* The season, said once, leading the count line (ruling e). */
+.season { font-weight: 650; color: var(--text-primary); margin-right: 0.5rem; }
+
+/* "Run by Chris Navarro, VP of Rep" — after the band's name, in the band's quiet ink but NOT its capitals (a person's name). */
+.runBy {
+  margin-left: 0.75rem;
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none; /* type-ok: a name and a Title read as written */
+  color: var(--text-secondary);
+}
+
+/* The age group, said once beside its teams (ruling c): a spanning cell. */
+.ageCell {
+  vertical-align: top !important;
+  width: 8.5rem;
+  border-right: 1px solid var(--home-line);
+}
+.ageName { display: block; font-weight: 700; color: var(--text-primary); }
+.ageNotSet { display: block; font-weight: 650; color: var(--text-secondary); }
+
+/* The chips a row carries beside its name (a season that differs, documents waiting, Archived). */
+.chips { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; margin-left: 0.25rem; }
+
+/* On a phone: the Run by line under the band, and the age group as a quiet line of its own (tab 3, phone). */
+.bandRunBy {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--font-body);
+  font-size: var(--type-support);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none; /* type-ok: a name and a Title read as written */
+  color: var(--text-secondary);
+}
+.ageLine {
+  list-style: none;
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.45rem 1rem 0.2rem;
+  font-size: var(--type-support);
+  color: var(--text-tertiary);
+}
+.ageLine strong { color: var(--text-primary); font-weight: 700; }
+
+/* The phone row's figure at its end: overdue in red, otherwise owing (ruling f). */
+.owed { display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; font-size: var(--type-support); }
+.owed strong { font-size: var(--type-body); font-weight: 650; color: inherit; }

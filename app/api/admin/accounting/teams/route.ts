@@ -7,6 +7,8 @@ import { tournamentToday } from '@/lib/timezone';
 import { loadFiscalSetting } from '@/lib/club-fiscal-year-server';
 import { fiscalYearOf } from '@/lib/club-fiscal-year';
 import { carriedByTeam } from '@/lib/club-team-needs';
+import { orderTeams, placeByName } from '@/lib/team-order';
+import { readTeamPlaces } from '@/lib/team-order-server';
 
 /**
  * GET /api/admin/accounting/teams?orgSlug= — each team's standing with the club, every year (Ask 5a): per team, its
@@ -24,7 +26,19 @@ export const GET = withObservability(async (req: Request) => {
   const today = tournamentToday();
   const loop = await loadClubLoop(ctx.org.id, await teamIdsInScope(ctx));
   if (new URL(req.url).searchParams.get('carried') !== '1') {
-    return NextResponse.json({ asOf: today, teams: await teamsWithTheClub(ctx.org.id, loop, today) });
+    // The Team pill lists the teams in the one order, under their levels (Team Structure Stage 3b, tab 4).
+    const [teams, placed] = await Promise.all([
+      teamsWithTheClub(ctx.org.id, loop, today),
+      readTeamPlaces(ctx.org, [...loop.teams.values()].map(t => ({
+        id: t.id, name: t.name, groupId: t.groupId, labelId: t.labelId ?? null, createdAt: t.createdAt ?? null,
+      }))),
+    ]);
+    const placeOf = (t: { teamId: string; teamName: string }) => placed.places.get(t.teamId) ?? placeByName(t.teamName);
+    return NextResponse.json({
+      asOf: today,
+      teams: orderTeams(teams, placeOf, placed.ordered).map(t => ({ ...t, place: placeOf(t) })),
+      ordered: placed.ordered,
+    });
   }
   const [teams, carried] = await Promise.all([
     teamsWithTheClub(ctx.org.id, loop, today),

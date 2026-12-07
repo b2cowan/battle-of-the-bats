@@ -299,9 +299,12 @@ describe('a lead’s screens', () => {
   it('Rep teams: their count, the club’s figure, no plan, no No level', () => {
     const src = readCode('app/[orgSlug]/admin/rep-teams/page.tsx');
     assert.match(src, /const seesMoney = canOpen\('module_accounting'\) \|\| runsLevels;/);
-    assert.match(src, /\? LL\.teamCount\(active\.length, groups\.map\(g => g\.name\), sharedSeason\(active\)\)/);
-    assert.match(src, /groups\.length > 0 && !limited && <option value=\{UNGROUPED\}>/);
-    assert.equal(LL.teamCount(10, ['Select'], '2027 season'), '10 teams in Select · 2027 season');
+    // Team Structure Stage 3b: the season is said once in its own line (ruling e), so the count no longer carries it.
+    assert.match(src, /: limited \? LL\.teamCount\(active\.length, levels\.map\(l => l\.name\)\)/);
+    // No level reaches a lead's Level pill only through a team with no level, and the route never sends one to a lead:
+    // getRepTeams narrows to their levels before anything is ordered (tests/unit/team-order-guard.test.ts pins it).
+    assert.match(src, /useLevelFilter\('rep-teams', orgId, user\?\.id, \{\s*rows: teams, placeOf, isArchived: archivedOf, levels,/);
+    assert.equal(LL.teamCount(10, ['Select']), '10 teams in Select');
   });
   it('the team page reads the club’s figure with no way into the account, and stops promising money powers', () => {
     const route = readCode('app/api/admin/rep-teams/teams/[teamId]/route.ts');

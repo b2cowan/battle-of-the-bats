@@ -6,6 +6,7 @@ import { useOrg } from '@/lib/org-context';
 import styles from '../rep-teams.module.css';
 import type { RepPastProgramYear } from '@/lib/types';
 import LoadingState from '@/components/shared/LoadingState';
+import { ageOrDivision } from '@/lib/team-order';
 
 // Row-invariant inks: a team's division and a season's facts faint, the way into its history in the accent.
 const divisionInk = { fontSize: '0.75rem', color: 'var(--text-tertiary)' };
@@ -76,6 +77,9 @@ export default function PastProgramYearsPage() {
         <div>
           {[...grouped.entries()].map(([teamId, teamYears]) => {
             const first = teamYears[0];
+            // The one decision (Team Structure Stage 3b, ruling an): before the club checks, the team's Division beside its
+            // name; once checked, each season's own age group on its row (read from that season's birth years, below).
+            const shown = ageOrDivision(!!ageGroups, undefined, first.teamDivision);
             return (
               <div key={teamId} style={{ marginBottom: '2rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
@@ -83,8 +87,8 @@ export default function PastProgramYearsPage() {
                     <span style={{ width: 12, height: 12, borderRadius: '50%', background: first.teamColor, flexShrink: 0 }} />
                   )}
                   <h2 style={{ fontSize: '1rem', fontWeight: 700, margin: 0 }}>{first.teamName}</h2>
-                  {!ageGroups && first.teamDivision && (
-                    <span style={divisionInk}>{first.teamDivision}</span>
+                  {shown.kind === 'division' && (
+                    <span style={divisionInk}>{shown.text}</span>
                   )}
                   <Link
                     href={`${base}/rep-teams/teams/${teamId}/history`}

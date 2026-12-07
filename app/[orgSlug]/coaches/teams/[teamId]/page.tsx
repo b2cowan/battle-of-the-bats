@@ -1,6 +1,7 @@
 'use client';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { formatStoredClock as fmtClockLabel, possessive } from '@/lib/utils';
+import { ageOrDivision } from '@/lib/team-order';
 import { CHAT_PAUSED } from '@/lib/chat-pause';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -231,8 +232,10 @@ export default function TeamOverviewPage({
   const [setupLoading, setSetupLoading] = useState(true);
   const [setupError, setSetupError] = useState('');
   const [teamDivision, setTeamDivision] = useState<string | null>(null);
-  /** A CLUB team's age group, read server-side from its birth years (Team Structure Stage 1); null on a standalone team. */
-  const [clubAgeGroup, setClubAgeGroup] = useState<string | null>(null);
+  /** A CLUB team's age group, read server-side from its birth years (Team Structure Stage 1): present once its club checked
+   *  its age list (`group` null = none can be read); null on a standalone team or before the check. */
+  const [clubAgeRead, setClubAgeRead] = useState<{ group: string | null } | null>(null);
+  const shownAge = ageOrDivision(clubAgeRead != null, clubAgeRead, teamDivision);
   // Run-mode snapshot ("Your team at a glance")
   const [nextEvent, setNextEvent] = useState<RepTeamEvent | null>(null);
   // Whole days until the next event (computed at load; null when nothing upcoming) → stat strip.
@@ -556,7 +559,8 @@ export default function TeamOverviewPage({
       .then(json => {
         if (cancelled || !json?.team) return;
         setTeamDivision(json.team.division ?? null);
-        setClubAgeGroup(json.ageGroup?.name ?? null);
+        // Present only for a club team whose club checked its age list (the route's gate); null otherwise.
+        setClubAgeRead(json.ageGroup ? { group: json.ageGroup.name ?? null } : null);
         // Same response carries the season + the caller's season-management scope — the
         // winding-down cue needs both (year → default for "next season"; scope → which
         // cue variant renders). No extra request.
@@ -2054,11 +2058,12 @@ export default function TeamOverviewPage({
                 {STATUS_LABEL[assignment.programYearStatus] ?? assignment.programYearStatus}
               </span>
             )}
-            {clubAgeGroup && (
-              <span className={`${styles.badge} ${styles.badgeManual}`}>{clubAgeGroup}</span>
+            {/* The one "age group or Division" decision (Team Structure Stage 3b, ruling an): the same words as before. */}
+            {shownAge.kind === 'age' && (
+              <span className={`${styles.badge} ${styles.badgeManual}`}>{shownAge.name}</span>
             )}
-            {!clubAgeGroup && teamDivision && !divisionInTeamName && (
-              <span className={`${styles.badge} ${styles.badgeManual}`}>{teamDivision}</span>
+            {shownAge.kind === 'division' && !divisionInTeamName && (
+              <span className={`${styles.badge} ${styles.badgeManual}`}>{shownAge.text}</span>
             )}
           </>
         }

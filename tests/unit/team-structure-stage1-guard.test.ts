@@ -177,8 +177,10 @@ describe('5 · a club team\'s division is neither written nor shown', () => {
     assert.doesNotMatch(readCode('app/api/admin/rep-teams/teams/[teamId]/seasons/route.ts'), /division: choice\.division/);
   });
   it('the board\'s line under a name is the age group once checked; the old Division only until the check', () => {
+    // Team Structure Stage 3b (ruling an): the one decision, lib/team-order.ts `ageOrDivision`. Its cases are unit-tested in
+    // tests/unit/team-order.test.ts; `ordered` is false until the club checks (and when the age read failed).
     const page = readCode('app/[orgSlug]/admin/rep-teams/page.tsx');
-    assert.match(page, /\{!age && team\.division && /, 'the typed Division only while age is null (unchecked)');
-    assert.match(page, /\{age\?\.group && /);
+    assert.match(page, /const shown = ageOrDivision\(ctx\.ordered, age, team\.division\);/);
+    assert.match(page, /shown\.kind === 'division' \? \{ text: shown\.text, why: false \}/, 'the typed Division only before the check');
   });
 });

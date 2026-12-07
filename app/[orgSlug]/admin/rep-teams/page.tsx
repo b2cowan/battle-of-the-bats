@@ -1,32 +1,26 @@
 'use client';
 /**
- * Rep Teams › Teams — THE FRANCHISE HEALTH BOARD (Club Tier Stage 2, specimen 1; hub v15, Ask 5 as
- * drawn). One row per team, one rule per number (B08), and the one thing only the club can fix — a
- * team with no head coach, a live season with nobody on it — in red, in its own row (J4-006, J4-008,
- * J4-035). It replaced a grid of cards whose roster added up every season a team ever had.
+ * Rep Teams › Teams — THE FRANCHISE HEALTH BOARD (Club Tier Stage 2, specimen 1; hub v15, Ask 5 as drawn), in THE ONE ORDER
+ * since Team Structure Stage 3b (gate drawing tab 3; plan §7 rulings ag, ah, c, e, f, aj, ak, ao; build calls 3b-1..3).
  *
- * Built to the Coaches Portal benchmark (plan §6 "Across every stage — formatting"):
- *   · Add team is the toolbar's last control (lime), with the team-cap window (Stage 1b; 13i);
- *   · the toolbar: a lede that is a count, never a verdict; Levels and age groups and the
- *     level filter (with No level — B06, fixed in Stage 0) pinned right. The five door tiles are gone:
- *     the rail carries every one of them;
- *   · the table: display-face uppercase headings in secondary ink (NOT the admin restyle's S2-06
- *     override), figures right with their headings, groups as band rows, the NAME is the link, the
- *     whole row opens (owner 2026-09-29) and ONE chevron closes it — no links or buttons in cells
- *     (owner ruling 2026-09-28);
- *   · at ≤ 640 the table becomes white cards with a corner chevron (it does not fit a phone);
- *   · the Upcoming bills panel LEFT this page (Club Tier Stage 3a, Ask 2): its lanes are Accounting ›
- *     Allocations › Coming due and Accounting › Payment requests. A team's money with the club is on its
- *     own page ("With the club").
- *   · ⚖ THE MONEY COLUMN (Club Tier Stage 3b, specimen 4 — the slot Stage 2 left): Outstanding, what the team
- *     owes the club, under the word the summary's teams table uses for the same figure; a late payment is a
- *     red caption, the one thing in it only the club can chase. Shown only to someone who can open
- *     Accounting (as the team page's "With the club" is). The team's own cash is NOT here — the board is the
- *     president's "is every team in order?" scan; the cash lives on the summary and the team's account.
- * ⚠ Departure, told at build time: an "Archived" choice joins the group filter. The drawing shows no
- * way to reach an archived team, and its page is where "Bring back" lives (specimen 2).
+ *   order   — levels in the club's order, then age groups youngest first, then labels, then the name ("U9" before "U17"),
+ *             read on the SERVER (`readTeamPlaces`, the route returns the rows in it); the bands come from the same pure
+ *             rule (`bandTeams`), so the screen can't disagree with the server.
+ *   desk    — one row per team: the age group said ONCE in a spanning cell (with its birth years), the row the team's
+ *             colour and LABEL (its full name when it has no label, or the label repeats), coach, roster, Record, next
+ *             event, Outstanding. The season is said once above the list; a row whose season differs carries a chip
+ *             ("No live season" included, ruling b); Documents only as a chip when something waits. The level band says
+ *             who runs it ("Run by Chris Navarro, VP of Rep", ruling ao — never on a lead's own band).
+ *   phone   — the same bands, a short age line, then a row per team: label, coach, players and the next day, and the
+ *             money at the end — overdue in red when any, otherwise owing (ruling f). Nothing folds or pages (ruling ak).
+ *   pill    — the Level pill (`LevelPill`): narrows, remembered per club, person and screen on this device.
+ *   ⚖ BEFORE THE CLUB CHECKS ITS AGE GROUPS (ruling ah, build call 3b-1): the same row shape; no Age column, no age line,
+ *             no label as the team, and today's Division under the name — level, then name.
+ *
+ * Kept from before: the whole row opens (the name is the real link; owner 2026-09-29), one chevron, the money column only
+ * for someone who can open Accounting or runs their levels, the "Archived" choice as the way back to Bring back.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -40,11 +34,13 @@ import {
   ClubRow, ClubRowBand, ClubRowList, EmptyCard, LoadFailed, PageLoading, RepChip, repKit,
   useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
+import LevelPill, { useLevelFilter } from '@/components/admin/kit/club/LevelPill';
+import tl from '@/components/admin/kit/club/TeamList.module.css';
+import { AgeCell, AgeLine, TeamTitle, bandCaption, owedTrail } from '@/components/admin/kit/club/TeamList';
 import {
-  boardBands, boardLede, boardPhoneLine, boardSeasonCell, documentsText, headCoachCell, isEmptyLiveRoster,
-  nextEventLines,
+  boardLede, boardPhoneLine, boardSeasonCell, headCoachCell, isEmptyLiveRoster, nextEventLines,
 } from '@/lib/club-board-view';
-import type { ClubBoardRow } from '@/lib/club-team-board';
+import type { ClubBoardRow, ClubBoardSeason } from '@/lib/club-team-board';
 import type { RepTeam, RepTeamGroup } from '@/lib/types';
 import { fmt as fmtMoney } from '@/lib/coach-money-summary';
 import { CARRIED_WORDS } from '@/lib/club-money-words';
@@ -54,8 +50,13 @@ import ts from '@/components/admin/kit/club/team-structure/TeamStructure.module.
 import type { AgeSetup } from '@/components/admin/kit/club/team-structure/ageSetup';
 import type { AgeGroupDraft } from '@/lib/team-age-group';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
+import { TEAM_LIST_WORDS as TL, type RunByPerson } from '@/lib/team-list-words';
 import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
 import { useClubTeamAccess } from '@/lib/use-club-team-access';
+import {
+  LEVEL_ALL, LEVEL_ARCHIVED, LEVEL_NONE, ageOrDivision, bandTeams,
+  type BandRow, type LevelBand, type PlaceLevel, type TeamPlace,
+} from '@/lib/team-order';
 import LevelOrientation from '@/components/admin/kit/club/LevelOrientation';
 
 /** "Check your age groups" opens by itself ONCE in this browser for an owner or admin (gate drawing tab 1, note 1). */
@@ -67,15 +68,17 @@ const AddTeamDialog = dynamic(() => import('@/components/admin/kit/club/AddTeamD
 const CheckAgeGroupsWindow = dynamic(() => import('@/components/admin/kit/club/team-structure/CheckAgeGroupsWindow'));
 const LevelsAgeGroupsWindow = dynamic(() => import('@/components/admin/kit/club/team-structure/LevelsAgeGroupsWindow'));
 
-/** `age` (Team Structure Stage 1): null until the club checks its age list; then the age group, or null with its reason. */
-interface BoardTeam { team: RepTeam; board: ClubBoardRow; age?: { group: string | null; reason: string | null } | null }
-/** The filter's special values beside a group id. */
-const ALL = '';
-const UNGROUPED = 'none';
-const ARCHIVED = 'archived';
+/** One team as the route returns it, in the one order. `age`: null until the club checks (Stage 1, kept for its readers). */
+interface BoardTeam {
+  team: RepTeam; board: ClubBoardRow; place: TeamPlace;
+  age?: { group: string | null; reason: string | null } | null;
+}
 
 /** What a team owes the club, from Accounting's own read (3a's definitions). */
 interface TeamMoney { teamId: string; outstanding: number; overdue: { count: number; amount: number }; carried?: CarriedIn | null }
+
+const placeOf = (t: BoardTeam) => t.place;
+const archivedOf = (t: BoardTeam) => t.team.isArchived;
 
 export default function RepTeamsBoardPage() {
   const { currentOrg, user, userRole, loading: orgLoading, canOpen } = useOrg();
@@ -88,8 +91,14 @@ export default function RepTeamsBoardPage() {
   const { limited, runsLevels } = useClubTeamAccess();
 
   const [teams, setTeams] = useState<BoardTeam[]>([]);
+  /** The levels as Add team and Levels and age groups read them (the groups route). */
   const [groups, setGroups] = useState<RepTeamGroup[]>([]);
-  const [filter, setFilter] = useState<string>(ALL);
+  /** The levels the list may band and the pill may offer (the route's, narrowed to a lead's own). */
+  const [levels, setLevels] = useState<PlaceLevel[]>([]);
+  /** The order ran its age and label steps (checked, and the age read answered). */
+  const [ordered, setOrdered] = useState(false);
+  const [seasonYear, setSeasonYear] = useState<number | null>(null);
+  const [runBy, setRunBy] = useState<Record<string, RunByPerson[]>>({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   /** Levels and age groups: closed, or open (with the draft "Change the list" handed it). */
@@ -131,8 +140,8 @@ export default function RepTeamsBoardPage() {
     setLoadError(null);
     try {
       const q = `orgSlug=${encodeURIComponent(orgSlug)}`;
-      // Every team, archived ones included: the group counts (a group holding an archived team can't
-      // be deleted) and the Archived filter read the same list the board draws from.
+      // Every team, archived ones included: the level counts (a level holding an archived team can't be deleted) and the
+      // Archived choice read the same list the board draws from.
       const [teamsRes, groupsRes, moneyRes] = await Promise.all([
         fetch(`/api/admin/rep-teams/teams?archived=true&${q}`, { cache: 'no-store' }),
         fetch(`/api/admin/rep-teams/groups?${q}`, { cache: 'no-store' }),
@@ -143,8 +152,13 @@ export default function RepTeamsBoardPage() {
       if (!teamsRes.ok) throw new Error(teamsData.error ?? 'The teams could not be loaded.');
       const groupsData = await groupsRes.json().catch(() => ({}));
       if (!current()) return;
-      setTeams(((teamsData.teams ?? []) as BoardTeam[]).filter(t => t.board));
+      // In the route's order: the one order, read on the server.
+      setTeams(((teamsData.teams ?? []) as BoardTeam[]).filter(t => t.board && t.place));
       setGroups(Array.isArray(groupsData.groups) ? groupsData.groups : []);
+      setLevels(Array.isArray(teamsData.levels) ? teamsData.levels : []);
+      setOrdered(teamsData.ordered === true);
+      setSeasonYear(typeof teamsData.seasonYear === 'number' ? teamsData.seasonYear : null);
+      setRunBy(teamsData.runBy && typeof teamsData.runBy === 'object' ? teamsData.runBy : {});
       setAgeChecked(teamsData.ageGroupsChecked !== false);
       // While unchecked, the quiet line and the check window need the club's age setup at once (Team Structure Stage 1).
       if (canWrite && teamsData.ageGroupsChecked === false) void loadSetup();
@@ -171,13 +185,10 @@ export default function RepTeamsBoardPage() {
     } catch { /* no storage: the quiet line is the door */ }
   }, [canWrite, ageChecked, setup, orgId]);
 
+  const { choices, value: filter, change: setFilter, shown, counts } = useLevelFilter('rep-teams', orgId, user?.id, {
+    rows: teams, placeOf, isArchived: archivedOf, levels, ready: !loading && !loadError,
+  });
   const active = useMemo(() => teams.filter(t => !t.team.isArchived), [teams]);
-  const shown = useMemo(() => {
-    if (filter === ARCHIVED) return teams.filter(t => t.team.isArchived);
-    if (filter === UNGROUPED) return active.filter(t => !t.team.groupId);
-    if (filter) return active.filter(t => t.team.groupId === filter);
-    return active;
-  }, [teams, active, filter]);
   // Each level's teams, archived ones included: a level holding any team can't be deleted (the server counts archived
   // teams too), and Levels and age groups says so with the count.
   const levelTeamCounts = useMemo(() => {
@@ -187,25 +198,24 @@ export default function RepTeamsBoardPage() {
   }, [teams]);
   const viewerId = user?.id ?? null;
   const bands = useMemo(
-    () => boardBands(
-      shown.map(t => ({ ...t, groupId: t.team.groupId, view: rowView(t.board, viewerId) })),
-      groups.map(g => ({ id: g.id, name: g.name })),
-      // Once the list is checked, a team whose age can't be read lists under "Age not set" at the end of its level.
-      ageChecked ? (r: BoardTeam) => !!r.age && r.age.group == null : undefined,
-    ),
-    [shown, groups, viewerId, ageChecked],
+    () => bandTeams(shown, placeOf, { checked: ordered, clubHasLevels: levels.length > 0 }),
+    [shown, ordered, levels],
   );
 
   const limit = currentOrg && currentOrg.teamLimit < 9999 ? currentOrg.teamLimit : null;
-  // Someone limited to some levels reads their own count, never the plan's (tab 3 note 2): "10 teams in Select · 2027 season".
-  const lede = limited
-    ? LL.teamCount(active.length, groups.map(g => g.name), sharedSeason(active))
-    : boardLede({ teams: active.length, groups: groups.length, used: active.length, limit });
-  const hasArchived = teams.some(t => t.team.isArchived);
+  // The count line: narrowed by the pill ("Select, 10 of 20 teams"); a lead reads their own count, never the plan's.
+  const narrowedTo = choices.find(c => c.value === filter);
+  const countLine = filter === LEVEL_ARCHIVED ? TL.archivedCount(shown.length)
+    : filter !== LEVEL_ALL && narrowedTo ? TL.narrowed(narrowedTo.level?.name ?? TW.noLevel, shown.length, active.length)
+    : limited ? LL.teamCount(active.length, levels.map(l => l.name))
+    : boardLede({ teams: active.length, groups: levels.length, used: active.length, limit });
+  const lede = <>{seasonYear != null && <span className={tl.season}>{TL.season(seasonYear)}</span>}{countLine}</>;
 
   // ⚖ No header of its own: Rep teams' frame draws the title and the tab row (Club Tier Stage 13i, A2). Add team is the Teams
   // tab's toolbar's LAST control (2026-09-30: a create belongs to its tab's toolbar, at the right end).
   if (orgLoading || loading) return <PageLoading label="Loading your teams…" />;
+
+  const rowCtx: RowCtx = { base, money, viewerId, ordered, seasonYear };
 
   return (
     <div className={repKit.page}>
@@ -224,6 +234,7 @@ export default function RepTeamsBoardPage() {
       {!loadError && (
         <CoachListToolbar
           lede={lede}
+          filters={<LevelPill choices={choices} value={filter} onChange={setFilter} counts={counts} />}
           actions={
             <>
               {/* Icon-only on a phone (the mobile admin rule); the label stays for a reader. */}
@@ -232,21 +243,6 @@ export default function RepTeamsBoardPage() {
                   aria-haspopup="dialog" aria-label={TW.levelsButton}>
                   <Layers size={14} aria-hidden /><span className={ck.btnWord}>{TW.levelsButton}</span>
                 </button>
-              )}
-              {/* Someone limited to one level has no level pill; with two, it lists only theirs, never No level (tab 3 note 2). */}
-              {(limited ? groups.length > 1 || hasArchived : groups.length > 0 || hasArchived) && (
-                <select
-                  className={`${ck.select} ${ck.toolbarSelect}`}
-                  value={filter}
-                  onChange={e => setFilter(e.target.value)}
-                  aria-label="Show teams in"
-                  style={{ width: 'auto' }}
-                >
-                  <option value={ALL}>{TW.allLevels}</option>
-                  {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
-                  {groups.length > 0 && !limited && <option value={UNGROUPED}>{TW.noLevel}</option>}
-                  {hasArchived && <option value={ARCHIVED}>Archived</option>}
-                </select>
               )}
               {canWrite && (
                 <button type="button" className={`btn btn-lime ${ck.iconOnlyPhone}`} onClick={withSetup(() => setAdding(true))} aria-label="Add team">
@@ -278,21 +274,19 @@ export default function RepTeamsBoardPage() {
           initialDraft={levelsOpen.draft}
           levelTeamCounts={levelTeamCounts}
           canChangeCutoff={userRole === 'owner'}
-          // Each save refreshes the window only; the board reads again once, when the window closes.
-          onReload={async () => {
-            const next = await loadSetup();
-            if (next && filter && filter !== UNGROUPED && filter !== ARCHIVED && !next.levels.some(l => l.id === filter)) setFilter(ALL);
-          }}
+          // Each save refreshes the window only; the board reads again once, when the window closes (a level that went
+          // leaves the pill then, and the pill reads All levels without a word).
+          onReload={async () => { await loadSetup(); }}
           onClose={() => { setLevelsOpen(null); void load(); }}
         />
       )}
 
       {/* A level with no teams: an empty list and no Add team (tab 6, edges). */}
-      {!loadError && active.length === 0 && filter === ALL && limited && (
-        <p className={repKit.notes}>{LL.noTeamsInLevels(groups.map(g => g.name))}</p>
+      {!loadError && active.length === 0 && filter === LEVEL_ALL && limited && (
+        <p className={repKit.notes}>{LL.noTeamsInLevels(levels.map(l => l.name))}</p>
       )}
 
-      {!loadError && active.length === 0 && filter === ALL && !limited && (
+      {!loadError && active.length === 0 && filter === LEVEL_ALL && !limited && (
         <EmptyCard
           icon={<Users size={20} aria-hidden />}
           title="Add your first team"
@@ -302,7 +296,7 @@ export default function RepTeamsBoardPage() {
         </EmptyCard>
       )}
 
-      {!loadError && shown.length === 0 && filter !== ALL && (
+      {!loadError && shown.length === 0 && filter !== LEVEL_ALL && (
         <p className={repKit.notes}>No teams here. Choose another level to see them.</p>
       )}
 
@@ -312,19 +306,19 @@ export default function RepTeamsBoardPage() {
             <table className={repKit.table}>
               <thead>
                 <tr>
-                  <th scope="col">Team</th>
-                  <th scope="col">Season</th>
-                  <th scope="col">Head coach</th>
-                  <th scope="col" className={repKit.num}>Roster</th>
-                  <th scope="col">Next event</th>
-                  <th scope="col" className={repKit.num}>Documents</th>
-                  {money && <th scope="col" className={repKit.num}>Outstanding</th>}
+                  {ordered && <th scope="col">{TL.thAgeGroup}</th>}
+                  <th scope="col">{TL.thTeam}</th>
+                  <th scope="col">{TL.thHeadCoach}</th>
+                  <th scope="col" className={repKit.num}>{TL.thRoster}</th>
+                  <th scope="col">{TL.thRecord}</th>
+                  <th scope="col">{TL.thNextEvent}</th>
+                  {money && <th scope="col" className={repKit.num}>{TL.thOutstanding}</th>}
                   <th scope="col" className={repKit.go}><span className={repKit.srOnly}>Open</span></th>
                 </tr>
               </thead>
               <tbody>
                 {bands.map(band => (
-                  <BandRows key={band.key} label={band.label} rows={band.rows} base={base} money={money} />
+                  <BandRows key={band.key} band={band} runBy={runByOf(band, runBy)} ctx={rowCtx} />
                 ))}
               </tbody>
             </table>
@@ -333,7 +327,7 @@ export default function RepTeamsBoardPage() {
           <div className={repKit.phoneOnly}>
             <ClubRowList label="Teams">
               {bands.map(band => (
-                <PhoneBand key={band.key} label={band.label} rows={band.rows} base={base} money={money} />
+                <PhoneBand key={band.key} band={band} runBy={runByOf(band, runBy)} ctx={rowCtx} />
               ))}
             </ClubRowList>
           </div>
@@ -347,7 +341,8 @@ export default function RepTeamsBoardPage() {
           isOwner={userRole === 'owner'}
           groups={groups}
           setup={setup}
-          defaultGroupId={filter && filter !== UNGROUPED && filter !== ARCHIVED ? filter : null}
+          // Add team starts in the pill's level (ruling aj).
+          defaultGroupId={filter && filter !== LEVEL_NONE && filter !== LEVEL_ARCHIVED ? filter : null}
           onClose={() => setAdding(false)}
           onCreated={async team => {
             setAdding(false);
@@ -367,76 +362,107 @@ export default function RepTeamsBoardPage() {
   );
 }
 
-/** A row's cells, derived once for both the table and the phone's cards. */
-function rowView(board: ClubBoardRow, viewerId: string | null) {
+type RowCtx = { base: string; money: Map<string, TeamMoney> | null; viewerId: string | null; ordered: boolean; seasonYear: number | null };
+
+/** "Run by …" for a level band (ruling ao); the route sends none for a lead's own levels. */
+function runByOf(band: LevelBand<BoardTeam>, runBy: Record<string, RunByPerson[]>): string | null {
+  return band.level ? TL.runBy(runBy[band.level.id] ?? []) : null;
+}
+
+/** The chip a row carries when its season differs from the one said above the list (ruling e; ruling b's "No live season"). */
+function seasonChipOf(season: ClubBoardSeason | null, seasonYear: number | null): string | null {
+  if (!season) return TL.noSeasonYet;
+  if (!season.isLive) return TL.noLiveSeason;
+  return seasonYear != null && season.year !== seasonYear ? TL.season(season.year) : null;
+}
+
+/** Documents, only when something waits (ruling e): short on the row, said in full on hover and to a screen reader. */
+function ToSignChip({ n }: { n: number }) {
+  return (
+    <RepChip tone="warn" title={TL.toSignFull(n)}>
+      <span aria-hidden>{TL.toSign(n)}</span><span className={repKit.srOnly}>{TL.toSignFull(n)}</span>
+    </RepChip>
+  );
+}
+
+/** What one row says, for the table and the phone alike. */
+function rowFacts(r: BandRow<BoardTeam>, ctx: RowCtx) {
+  const { team, board, place, age } = r.item;
+  const shown = ageOrDivision(ctx.ordered, age, team.division);
   return {
-    season: boardSeasonCell(board.season),
-    coach: headCoachCell(board, viewerId),
+    href: `${ctx.base}/teams/${team.id}`,
+    title: r.title,
+    /** The full name, spoken, when the row shows the label (find-in-page loses it; a reader never does — ask ak). */
+    spoken: r.title !== team.name ? team.name : undefined,
+    coach: headCoachCell(board, ctx.viewerId),
     next: board.nextEvent ? nextEventLines(board.nextEvent) : null,
-    docs: documentsText(board),
+    record: board.season ? boardSeasonCell(board.season)?.caption ?? null : null,
     noPlayers: isEmptyLiveRoster(board),
+    seasonChip: team.isArchived ? null : seasonChipOf(board.season, ctx.seasonYear),
+    toSign: board.documents && board.documents.signed < board.documents.of ? board.documents.of - board.documents.signed : 0,
+    // Under the name: the team's own birth years (age group known), the reason (Age not set), or today's Division.
+    sub: shown.kind === 'age' ? { text: place.born, why: false }
+      : shown.kind === 'notSet' ? { text: shown.reason, why: true }
+      : shown.kind === 'division' ? { text: shown.text, why: false }
+      : null,
   };
 }
 
-type Row = BoardTeam & { groupId: string | null; view: ReturnType<typeof rowView> };
-
-/** One band of the desktop table: its band row (when the club has groups), then its teams. The whole
- *  row opens the team (standard §3.6, owner 2026-09-29): the name stays the real link — the keyboard's,
- *  a reader's, a new tab's — and the row is the pointer shortcut on top of it; a click that ends a text
- *  selection is a copy gesture, not a door. */
-function BandRows({ label, rows, base, money }: { label: string; rows: Row[]; base: string; money: Map<string, TeamMoney> | null }) {
+/** One level band of the desktop table: its band row (with Run by), then each age group's teams, the age said once. The
+ *  whole row opens the team (standard §3.6, owner 2026-09-29): the name stays the real link — the keyboard's, a reader's, a
+ *  new tab's — and the row is the pointer shortcut on top of it; a click that ends a text selection is a copy gesture. */
+function BandRows({ band, runBy, ctx }: { band: LevelBand<BoardTeam>; runBy: string | null; ctx: RowCtx }) {
   const router = useRouter();
+  const label = bandCaption(band);
+  const cols = (ctx.ordered ? 1 : 0) + 6 + (ctx.money ? 1 : 0);
   return (
     <>
       {label && (
         <tr className={repKit.band}>
-          <td colSpan={money ? 8 : 7}>{label}</td>
+          <td colSpan={cols}>{label}{runBy && <span className={tl.runBy}>{runBy}</span>}</td>
         </tr>
       )}
-      {rows.map(({ team, board, age, view: { season, coach, next, docs, noPlayers } }) => {
-        const href = `${base}/teams/${team.id}`;
+      {band.ages.map(age => age.rows.map((r, i) => {
+        const f = rowFacts(r, ctx);
+        const { team, board } = r.item;
         return (
-          <tr key={team.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; router.push(href); }}>
+          <tr key={team.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; router.push(f.href); }}>
+            {ctx.ordered && i === 0 && <AgeCell age={age} />}
             <td>
               <span className={repKit.nameCell}>
                 {team.color && <i className={repKit.swatch} style={{ background: team.color }} aria-hidden />}
-                <Link href={href} className={repKit.nameLink} onClick={e => { e.stopPropagation(); if (window.getSelection()?.toString()) e.preventDefault(); }}>{team.name}</Link>
-                {team.isArchived && <RepChip>Archived</RepChip>}
+                <Link href={f.href} className={repKit.nameLink} aria-label={f.spoken}
+                  onClick={e => { e.stopPropagation(); if (window.getSelection()?.toString()) e.preventDefault(); }}>{f.title}</Link>
+                {(team.isArchived || f.seasonChip || f.toSign > 0) && (
+                  <span className={tl.chips}>
+                    {team.isArchived && <RepChip>{TL.archived}</RepChip>}
+                    {f.seasonChip && <RepChip>{f.seasonChip}</RepChip>}
+                    {f.toSign > 0 && <ToSignChip n={f.toSign} />}
+                  </span>
+                )}
               </span>
-              {/* Team Structure Stage 1: until the club checks its age list, today's Division (nobody loses anything); once
-                  checked, the age group READ from the team's birth years, and a team with none says why, in amber. */}
-              {!age && team.division && <span className={repKit.cellSub}>{team.division}</span>}
-              {age?.group && <span className={repKit.cellSub}>{age.group}</span>}
-              {age && !age.group && age.reason && <span className={`${repKit.cellSub} ${ts.why}`}>{age.reason}</span>}
+              {f.sub?.text && <span className={`${repKit.cellSub}${f.sub.why ? ` ${ts.why}` : ''}`}>{f.sub.text}</span>}
             </td>
             <td>
-              {season ? (
-                <>
-                  <RepChip tone={season.tone}>{season.chip}</RepChip>
-                  <span className={repKit.cellSub}>{season.caption}</span>
-                </>
-              ) : <span className={repKit.dim}>No season yet</span>}
-            </td>
-            <td>
-              {coach.kind === 'people' && (
-                <>{coach.names.join(', ')}{coach.you && <> <RepChip>You</RepChip></>}</>
+              {f.coach.kind === 'people' && (
+                <>{f.coach.names.join(', ')}{f.coach.you && <> <RepChip>You</RepChip></>}</>
               )}
-              {coach.kind === 'invited' && (
-                <><RepChip tone="warn">Invited</RepChip><span className={repKit.cellSub}>{coach.email}</span></>
+              {f.coach.kind === 'invited' && (
+                <><RepChip tone="warn">Invited</RepChip><span className={repKit.cellSub}>{f.coach.email}</span></>
               )}
-              {coach.kind === 'none' && !team.isArchived && <RepChip tone="bad">No head coach</RepChip>}
-              {coach.kind === 'none' && team.isArchived && <span className={repKit.dim}>—</span>}
+              {f.coach.kind === 'none' && !team.isArchived && <RepChip tone="bad">No head coach</RepChip>}
+              {f.coach.kind === 'none' && team.isArchived && <span className={repKit.dim}>—</span>}
             </td>
             <td className={repKit.num}>
-              {noPlayers ? <RepChip tone="bad">No players</RepChip>
+              {f.noPlayers ? <RepChip tone="bad">No players</RepChip>
                 : board.rosterCount == null ? <span className={repKit.dim}>—</span>
                 : board.rosterCount}
             </td>
+            <td>{f.record ?? <span className={repKit.dim}>—</span>}</td>
             <td>
-              {next ? <>{next.day}<span className={repKit.cellSub}>{next.line}</span></> : <span className={repKit.dim}>—</span>}
+              {f.next ? <>{f.next.day}<span className={repKit.cellSub}>{f.next.line}</span></> : <span className={repKit.dim}>—</span>}
             </td>
-            <td className={`${repKit.num}${docs ? '' : ` ${repKit.dim}`}`}>{docs ?? '—'}</td>
-            {money && <OutstandingCell m={money.get(team.id) ?? null} />}
+            {ctx.money && <OutstandingCell m={ctx.money.get(team.id) ?? null} />}
             <td className={repKit.go}>
               {/* The row's mark, not a second door: the row is the pointer's target, the name the keyboard's. */}
               <span className={repKit.goLink} aria-hidden>
@@ -445,7 +471,7 @@ function BandRows({ label, rows, base, money }: { label: string; rows: Row[]; ba
             </td>
           </tr>
         );
-      })}
+      }))}
     </>
   );
 }
@@ -464,53 +490,53 @@ function OutstandingCell({ m }: { m: TeamMoney | null }) {
   );
 }
 
-/** The phone card's money line (Stage 2a, ruling f): overdue in red when any, otherwise what's owing; nothing when square. */
-function moneyLine(m: TeamMoney | null) {
-  if (!m || m.outstanding <= 0.005) return null;
-  return m.overdue.amount > 0.005
-    ? <span className={boardLate}>{fmtMoney(m.overdue.amount)} {LL.overdue}</span>
-    : <span>{fmtMoney(m.outstanding)} {LL.owing}</span>;
-}
-
-/** "2027 season" when every team with a season is in the same year; null when they differ (Stage 2a count line). */
-function sharedSeason(rows: BoardTeam[]): string | null {
-  const years = new Set(rows.map(r => r.board.season?.year).filter((y): y is number => typeof y === 'number'));
-  return years.size === 1 ? `${[...years][0]} season` : null;
-}
-
-/** One band as the phone's white cards: name + the one state chip, one quiet line, a corner chevron. */
-function PhoneBand({ label, rows, base, money }: { label: string; rows: Row[]; base: string; money: Map<string, TeamMoney> | null }) {
+/** One level band on a phone: the band (with Run by under it), a short age line per age group, then a row per team. */
+function PhoneBand({ band, runBy, ctx }: { band: LevelBand<BoardTeam>; runBy: string | null; ctx: RowCtx }) {
+  const label = bandCaption(band);
   return (
     <>
-      {label && <ClubRowBand>{label}</ClubRowBand>}
-      {rows.map(({ team, board, age, view: { season, coach, next, noPlayers } }) => {
-        // The ONE state chip a card carries: what only the club can fix comes first.
-        const chip = team.isArchived ? <RepChip>Archived</RepChip>
-          : coach.kind === 'none' ? <RepChip tone="bad">No head coach</RepChip>
-          : noPlayers ? <RepChip tone="bad">No players</RepChip>
-          : coach.kind === 'invited' ? <RepChip tone="warn">Invited</RepChip>
-          : season ? <RepChip tone={season.tone}>{season.chip}</RepChip> : null;
-        const who = coach.kind === 'people' ? (coach.you ? 'You' : coach.names.join(', ')) : null;
-        const line = boardPhoneLine({
-          coach: who,
-          roster: board.rosterCount,
-          nextDay: next?.day ?? null,
-        });
-        // Ruling f (Stage 0): with the club's figure, the card says what's overdue in red when any, otherwise what's owing.
-        const owed = money ? moneyLine(money.get(team.id) ?? null) : null;
-        return (
-          <ClubRow
-            key={team.id}
-            as="link"
-            href={`${base}/teams/${team.id}`}
-            title={<>{team.name} {chip}</>}
-            caption={age && !age.group && age.reason
-              ? <>{line}<span className={ts.why}>{age.reason}</span>{owed}</>
-              : owed ? <>{line}{owed}</> : line || undefined}
-            chevron
-          />
-        );
-      })}
+      {label && <ClubRowBand>{label}{runBy && <span className={tl.bandRunBy}>{runBy}</span>}</ClubRowBand>}
+      {band.ages.map(age => (
+        <Fragment key={age.key}>
+          {ctx.ordered && <AgeLine age={age} />}
+          {age.rows.map(r => {
+            const f = rowFacts(r, ctx);
+            const { team, board } = r.item;
+            // The ONE chip beside the name: what only the club can fix comes first.
+            const chip = team.isArchived ? <RepChip>{TL.archived}</RepChip>
+              : f.noPlayers ? <RepChip tone="bad">No players</RepChip>
+              : f.seasonChip ? <RepChip>{f.seasonChip}</RepChip>
+              : f.toSign > 0 ? <ToSignChip n={f.toSign} /> : null;
+            const who = f.coach.kind === 'people' ? (f.coach.you ? 'You' : f.coach.names.join(', '))
+              : f.coach.kind === 'invited' ? <RepChip tone="warn">Invited</RepChip>
+              : team.isArchived ? null : <RepChip tone="bad">No head coach</RepChip>;
+            const line = boardPhoneLine({ coach: null, roster: board.rosterCount, nextDay: f.next?.day ?? null });
+            const owed = ctx.money?.get(team.id);
+            return (
+              <ClubRow
+                key={team.id}
+                as="link"
+                href={f.href}
+                title={(
+                  <>
+                    {team.color && <i className={repKit.swatch} style={{ background: team.color }} aria-hidden />}{' '}
+                    <TeamTitle title={f.title} fullName={team.name} /> {chip}
+                  </>
+                )}
+                caption={(
+                  <>
+                    {who && <span className={repKit.cellSub}>{who}</span>}
+                    {line && <span className={repKit.cellSub}>{line}</span>}
+                    {f.sub?.text && <span className={`${repKit.cellSub}${f.sub.why ? ` ${ts.why}` : ''}`}>{f.sub.text}</span>}
+                  </>
+                )}
+                trail={owed ? owedTrail(owed.overdue.amount, owed.outstanding, fmtMoney) : undefined}
+                chevron
+              />
+            );
+          })}
+        </Fragment>
+      ))}
     </>
   );
 }

@@ -3,6 +3,7 @@ import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Archive, Settings } from 'lucide-react';
+import { ageOrDivision } from '@/lib/team-order';
 import StartNextSeasonModal from '@/components/coaches/StartNextSeasonModal';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import TeamTagShelf from '@/components/coaches/TeamTagShelf';
@@ -557,6 +558,10 @@ export default function TeamSettingsPage({
    */
   // Fail-open while capabilities are still absent — every route enforces server-side regardless.
   const showTeamGroups = !capabilities || canConfigureTeam(capabilities);
+  // The one "age group or Division" decision (Team Structure Stage 3b, ruling an): the route sends `ageGroup` only for a club
+  // team whose club checked its age list. Age group (or none) → the read-only section; otherwise the Division form.
+  const shownAge = data ? ageOrDivision(!!data.ageGroup, data.ageGroup ? { group: data.ageGroup.name } : null, data.team.division) : null;
+  const ageSection = shownAge?.kind === 'age' || shownAge?.kind === 'notSet';
   const hasMoneyAccess = !capabilities || canViewMoney(capabilities);
   const moneyCanWrite = !capabilities || canWriteMoney(capabilities);
   // Kept as two inline checks at the render site rather than folded in here, so the compiler
@@ -615,7 +620,7 @@ export default function TeamSettingsPage({
         {/* ── Team ─────────────────────────────────────────────────────────── */}
         {/* A CLUB team (Team Structure Stage 1, gate drawing tab 5): the age group the club's list gives the team, read-only,
             with the birth years behind it. The club sets it through the team's birth years; the coach has nothing to type. */}
-        {showTeamGroups && data.ageGroup && (
+        {showTeamGroups && ageSection && data.ageGroup && (
           <CoachCollapseSection
             sectionId="team"
             title="Team"
@@ -639,7 +644,7 @@ export default function TeamSettingsPage({
             </div>
           </CoachCollapseSection>
         )}
-        {showTeamGroups && !data.ageGroup && (
+        {showTeamGroups && !ageSection && (
           <CoachCollapseSection
             sectionId="team"
             title="Team"

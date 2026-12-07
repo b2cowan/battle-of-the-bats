@@ -5,6 +5,8 @@ import { fetchAll, fetchAllIn } from './supabase-paging';
 import { getBookTotals, getClubOwnedLedgers } from './db';
 import { loadClubLoop, seasonsHoldingPayout, type ClubLoop } from './club-money-reads';
 import { teamCashHeld } from './club-team-cash';
+import { readTeamPlaces } from './team-order-server';
+import type { AgeOrg } from './team-age-group-server';
 import { carriedOpening, clubMovement, clubYearSpan, collectedByBook, isClubBook, openingBalance, requestWaitsOnClub, sumMoney, type LineMoneyBack } from './club-money-figures';
 import {
   buildClubPlan, buildClubReport, buildBoardSummary, withPeriodViews,
@@ -279,17 +281,24 @@ export async function readClubYear(
  * cash — the slowest read — starts as soon as the teams are known.
  */
 export async function readBoardSummary(
-  orgId: string,
+  org: AgeOrg,
   year: FiscalYear,
   setting: FiscalSetting,
   scope: PromiseLike<TeamScope> | TeamScope,
   today: string = tournamentToday(),
+  /** The reader's levels when limited (the Level pill offers only those); null = every level. */
+  levelScope: readonly string[] | null = null,
 ): Promise<BoardSummary> {
+  const orgId = org.id;
   const rowsP = loadYear(orgId, year, setting);
   const scopeP = Promise.resolve(scope);
   const listedP = Promise.all([rowsP, scopeP]).then(([r, s]) => listedTeams(r.loop, s));
   const cashP = listedP.then(teams => teamCashHeld(teams.map(t => t.id)));
-  const [rows, listed, teamCash, scopeIds] = await Promise.all([rowsP, listedP, cashP, scopeP]);
+  // Team Structure Stage 3b: each listed team's place in the one order — the teams are already the reader's (B11).
+  const placesP = listedP.then(teams => readTeamPlaces(org, teams.map(t => ({
+    id: t.id, name: t.name, groupId: t.groupId, labelId: t.labelId ?? null, createdAt: t.createdAt ?? null,
+  })), { levelScope }));
+  const [rows, listed, teamCash, scopeIds, placed] = await Promise.all([rowsP, listedP, cashP, scopeP, placesP]);
 
   const inScope = (teamId: string) => !scopeIds || scopeIds.has(teamId);
   const requests = rows.requests.filter(r => inScope(r.teamId));
@@ -302,8 +311,10 @@ export async function readBoardSummary(
       .filter(a => a.splits.length > 0),
     requests: requests.map(r => ({ ...r, holdingPayout: requestWaitsOnClub(r.status) && held.has(r.programYearId) })),
     books: rows.books,
-    teams: listed.map(t => ({ teamId: t.id, teamName: t.name, groupName: t.groupName, isArchived: t.isArchived })),
+    teams: listed.map(t => ({ teamId: t.id, teamName: t.name, groupName: t.groupName, isArchived: t.isArchived, place: placed.places.get(t.id) })),
     teamCash,
+    ordered: placed.ordered,
+    levels: placed.levels,
   });
 }
 

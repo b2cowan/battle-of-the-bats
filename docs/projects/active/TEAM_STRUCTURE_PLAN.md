@@ -270,6 +270,57 @@ says → `/docs` → one walk.
   - [ ] **Stage 3b — every admin team list in one order** (rulings ag–ao). Build prompt
     [TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md) (written 2026-12-06, runs after 3a is
     committed).
+    - [ ] **Session 1 — the one order, Rep teams, Accounting and the exports. Built on dev 2026-12-06** (calls 3b-1 to 3b-3
+      in §7). No migration. **The order** `lib/team-order.ts` (pure, the screen and the server share it): level by
+      `display_order` (ties by name, No level last), age group youngest first (spanning years read as the older; "Age not
+      set" last in its level), label by its order (none last), the name with numbers in order (`Intl.Collator`, numeric),
+      then the day the team was added. Before the club checks: level, then name. `bandTeams` names a row by its label only
+      under an age group and only when the label is unique there. **The places** `lib/team-order-server.ts`
+      `readTeamPlaces`: levels, labels and the age read in one pass; a failed age read orders as before the check
+      (`ordered` false), keeping today's Division. **Run by** `readLevelRunners` (ruling ao): active, accepted members
+      who run a level, not the owner/admin/treasurer, names only (never an email), only for the levels the reader's teams
+      are in; a lead who runs a level does not see themselves. **A lead** gets teams narrowed by `getRepTeams` before
+      anything is ordered, the levels list narrowed to theirs, Accounting's board summary narrowed by `levelScope`.
+      **Rep teams:** the season said once, the Age group column (checked clubs), Team · Head coach · Roster · Record · Next
+      event · Outstanding, level bands with Run by, the row chips (Archived, another season, "N to sign"), the Level pill
+      (`components/admin/kit/club/LevelPill.tsx`, remembered per club, person and screen on the device; No level and
+      Archived never remembered). **Accounting › Teams:** the same bands, the Level pill in place of the Group filter,
+      the team pill's headings are levels; the export and the board report gain **Level**, **Age group** (checked clubs)
+      and **Overdue** (3b-2), the late-first order gone (the Overdue column carries it). **The one decision**
+      `ageOrDivision` (twelve places, each keeping its words): the board, its route, the past page header, tournament
+      entry and its matcher, the public team list, team page and tryout page, the coach team page and settings.
+      **Retired:** `teamsByGroup`, `boardBands`, `documentsText`, `TEAMS_WORDS.group/everyGroup/noGroup/band`,
+      `NO_GROUP_WORD`, the season half of a lead's count ("10 teams in Select"). **Guard**
+      `tests/unit/team-order-guard.test.ts`: four scans (rep_teams read by name, a sort on a team name, a numeric name
+      compare in a team file, a hand-made level band), each equal to its exceptions list with a class and reason;
+      Session 2 empties the `session2` class. **Census of the lists Session 2 must take, found by the guard beyond tab 6:**
+      the Get started checklist (`lib/club-checklist.ts`), a label's delete refusal (`labels/[labelId]` route), photos
+      (`lib/club-photos-club.ts`, `lib/club-photo-answers.ts`). Ruled to keep their own order: year-close, Payees,
+      Reminders, money owed by due date, an allocation by state, Coming due, the Overview band. **Departures:** the base
+      read `getRepTeams` keeps `.order('name')` (lists stop trusting it); `readClubTeams` (schedules) is Session 2's,
+      because the schedule engine breaks ties by a team's place in it. Tests: `tests/unit/team-order.test.ts` (16, Milton,
+      Riverdale, an unchecked club), the guard (9), six older guards re-pinned. **Recorded, not fixed:** the Past seasons
+      row "2026 · U11 · 14 players" is a three-item dot caption from Stage 1, outside the dot-join baseline.
+      **`/simplify` (4 lenses) applied:** the list pieces shared in `components/admin/kit/club/TeamList.tsx` (band caption,
+      age cell, age line, a row's title, the phone's money trail) — Session 2's lists compose these; one `useLevelFilter`
+      hook for the pill; `readTeamPlaces(…, { levelScope })` returns a lead's levels already cut (a list can't forget);
+      `placeByName`; Run by read beside the board, not after it; the names-only rule shared (`memberPersonName`); the
+      levels read reuses `getRepTeamGroups`; dead fields and words removed. **Skipped, for Session 2 to weigh:** the
+      server handing pages a ready "age group or Division" (the twelve places keep their decision; `checked`'s two
+      meanings are written on `ageOrDivision`); the Overview reading places on every load (≈5 small reads beside the slow
+      cash read; its board-report export needs the order); the age read re-reading `rep_teams` and seasons the caller
+      already holds (`readClubTeamAges`, Stage 1's module); Rep teams still reading `/groups` beside `levels` (its windows
+      need the full level rows); the screen re-sorting rows the server ordered (kept: the screen can never disagree).
+      **`/review` (high-risk) found and fixed:** the board-report PDF exhibit crashed on the Overdue column; an unchecked
+      club's board report printed portrait (its column list is now a constant with its own page shape); a failed levels
+      or labels read failed the Accounting pages (both now degrade to none, logged); a band's birth years came from its
+      first team only (now said only while every team in the band agrees; test 16). Held: no lead widening (teams,
+      levels and runners narrowed on the server), no age layer before checking, the twelve places unchanged, nothing
+      relied on the old order. **Advisories left:** the Level column is blank for a club with no levels; name order can
+      differ slightly between browsers' collators; ties on the added day fall to the id; a remembered level re-applies
+      when it comes back. **`/docs`:** Rep teams "Reading the Teams board" split into three answers (columns, levels and
+      the pill, once checked); Accounting's Teams tab, team pill, board report, export recipe and the exports guide
+      updated; no anchor renamed. **Walk §632** published 2026-12-06 (37 boxes).
 - [ ] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
   Enhancements whole-site pass, using Stage 0's end state as a fixed input. Built here, because it reads this
   structure, or there if that project reaches it first. Either way it is drawn once.
@@ -371,6 +422,21 @@ on https://claude.ai/artifact/EAmzUZZVPvSodqMyBYcSSu):
 - **ap = A** "limited" becomes its own fact in its own session FIRST (Stage 3a, its own `/review`), the lists after
   (Stage 3b). Visible change: none (Manage member and the Members row read the same as today).
 
+**Stage 3b build calls — RULED 2026-12-06, all as recommended** (owner: "go ahead, all three as recommended", at the
+session 1 plan):
+- **3b-1** before a club checks its age groups, Rep teams has the NEW row shape (the season said once, the Record column,
+  Run by, the shorter rows, Documents only when something waits); only the age layer waits for the check (the Age column,
+  the age line, the label as the team, "Age not set"). Ruling ah's "nothing else new" is read as "nothing from the age
+  layer": one board, not two.
+- **3b-2** the Teams export and the board report gain an **Overdue** column (ruling al said the file "keeps" one; the code
+  had none, so it is added, matching the screen's overdue line).
+- **3b-3** the walk adds a U9 age group and one U9 team on Milton dev, sees it list first, then archives it (Milton has no
+  rep team under U11, so the old "U9 after U17" order can't be seen there otherwise). No seed change.
+- Departures argued at the plan, accepted with the go: the twelve (not ten) "age group or Division" places share one
+  decision with four outcomes, each keeping its own words; the base team read keeps its name order and every list stops
+  trusting it; the schedules' team list (`readClubTeams`) moves to session 2, because the schedule maker breaks ties by a
+  team's place in it.
+
 <details><summary>The seven calls as first written (2026-11-24), kept for the reasoning</summary>
 
 - [x] **O1 What the product calls a level.** The club's own word (Level, Tier, Program, Stream, Division) on its
@@ -438,8 +504,9 @@ on https://claude.ai/artifact/EAmzUZZVPvSodqMyBYcSSu):
   mig 596's trigger backs it in the database.
 - [x] (census) The schedule engine reads a team's age from its NAME (`ageOf(name)`, `lib/club-schedule-engine.ts`
   ~353, 420, 976, 1765), against AD-3. Done in Stage 1 (2026-12-04): ordered by the live season's birth years (`clubTeamAge`).
-- [ ] (census) Accounting orders groups A to Z (`teamsByGroup`, `lib/club-team-needs.ts` ~75; Accounting Teams filter);
-  every other reader uses `display_order`. Stage 3's one shared order fixes it.
+- [x] (census) Accounting orders groups A to Z (`teamsByGroup`, `lib/club-team-needs.ts` ~75; Accounting Teams filter);
+  every other reader uses `display_order`. Fixed by Stage 3b session 1 (2026-12-06): `teamsByGroup` retired, Accounting
+  reads the one order.
 - [ ] (census) ~30 copies of the owner-or-admin write rule (`lib/club-team-route.ts:39` plus inline copies under
   `app/api/admin/rep-teams/**` and 7 screen `canWrite` flags): Stage 2's real size.
 - [ ] (walk) There is no club-wide admin tryouts list and no budget group column (§6 Stage 3 named both). Stage 3's
@@ -452,8 +519,8 @@ on https://claude.ai/artifact/EAmzUZZVPvSodqMyBYcSSu):
   actions, sentences, a "To" of Levels / Age groups / Labels). Browser look owed.
 - [ ] (Stage 1 review) Accounting's and the club schedule's lists still say "group" / "No group" (pinned by their guards):
   Stage 3, which redraws them (owner call 5 on walk §623, ruled 2026-12-04: rename WITH Stage 3, not now).
-- [ ] (Stage 1 review) One "what to show for this club team" function would replace the ten hand-made "checked ? age group :
-  Division" choices (`/simplify` altitude): with Stage 3. The label rule is soft (a birth-year edit, a re-aged age group or
+- [x] (Stage 1 review) One "what to show for this club team" function would replace the ten hand-made "checked ? age group :
+  Division" choices (`/simplify` altitude): done in Stage 3b session 1 (`ageOrDivision`, twelve places). The label rule is soft (a birth-year edit, a re-aged age group or
   two saves at once can make a pair); the dictionary says so.
 - [ ] (walk, another project) The Summer 2027 field-time schedule on Milton dev reads "0 teams" with 147 slots handed
   out. Not this project's; for the scheduling project.
@@ -493,8 +560,21 @@ on https://claude.ai/artifact/EAmzUZZVPvSodqMyBYcSSu):
   their families and coaches." (the session's wording: call 1 makes a bare "Email Select’s families" untrue). "Pick a level."
   (family window) and "Choose a level." (coach route) each keep their own file's verb. Everything else kept as written.
 
+- [x] **Stage 3b session 1, settled 2026-12-06** (one `/marketing` pass; strings in `lib/team-list-words.ts`, the lead's
+  count in `lib/level-lead-words.ts`). Kept as written: the season line "2027 season", the row chips "2026 season" / "No
+  live season" / "No season yet", "3 to sign", the count "Select, 10 of 20 teams" / "Archived, 2 teams", "Run by Dana
+  Whitfield, Select Director" / "… and Sam Ortiz" / "… and 2 others", the Level pill ("Level", "All levels", "No level",
+  "Archived", with counts), the headings, the export's Level / Age group / Overdue, "$356.25 of $712.50 collected", a
+  lead's "10 teams in Select". Changed by the pass: "3 to sign" is said in full on hover and to a screen reader, "3
+  documents waiting to be signed" (an admin could read "to sign" as their own job; families sign). Removed: two unused
+  strings ("Show teams in", and a "Division" heading — Division is the tournament and house-league word). "Age group" and
+  "Level" now have one home (`team-structure-words.ts`).
+
 ## Progress
 
+- 2026-12-06: Stage 3b session 1 built on dev: the one order and its guard, Rep teams and Accounting › Teams redrawn,
+  the Level pill, Run by, the exports' Level, Age group and Overdue columns, one "age group or Division" decision in
+  twelve places. No migration.
 - 2026-12-06: Stage 3a built on dev: migration 605 ("limited" is a fact the club sets, read with the rows), sign-in and
   every reader (two list leaks closed, one live), the writes in a fail-closed order, three other role paths; `/review`
   (no widening; 2 fixed); walk §630 published, PASSED 14/14 the same day. No visible change.

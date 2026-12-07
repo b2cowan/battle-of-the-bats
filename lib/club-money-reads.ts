@@ -46,7 +46,11 @@ import type { RepAllocationInstallment } from './types';
 
 // ── The loop's rows ────────────────────────────────────────────────────────────────────────────
 
-export interface LoopTeam { id: string; name: string; groupId: string | null; groupName: string | null; isArchived: boolean }
+export interface LoopTeam {
+  id: string; name: string; groupId: string | null; groupName: string | null; isArchived: boolean;
+  /** For the team's place in the one order (Team Structure Stage 3b): its label, and when it was added (the last tie). */
+  labelId?: string | null; createdAt?: string | null;
+}
 export interface LoopAllocation {
   id: string; description: string; createdAt: string; totalAmount: number; sourceBudgetLineId: string | null; sourceEntryId: string | null;
   /** The club's own note (mig 318 — asked by New allocation, "for the club's own reference"; teams never see it). Read
@@ -89,7 +93,10 @@ export async function loadClubLoop(
   const teams = new Map<string, LoopTeam>();
   for (const t of teamRows) {
     if (scope && !scope.has(t.id)) continue;
-    teams.set(t.id, { id: t.id, name: t.name, groupId: t.groupId ?? null, groupName: t.groupName ?? null, isArchived: t.isArchived });
+    teams.set(t.id, {
+      id: t.id, name: t.name, groupId: t.groupId ?? null, groupName: t.groupName ?? null, isArchived: t.isArchived,
+      labelId: t.labelId ?? null, createdAt: t.createdAt ?? null,
+    });
   }
   const visible = splitRows.filter(s => teams.has(s.team_id));
 
@@ -552,8 +559,9 @@ export async function teamsWithTheClub(
         outstanding: f.outstanding, nextDue: f.nextDue, overdue: f.overdue, sent: f.sent,
         requestsWaiting: counts.get(t.id) ?? 0,
       };
-    })
-    .sort((x, y) => x.teamName.localeCompare(y.teamName));
+    });
+  // No order of its own (Team Structure Stage 3b): the Team pill's route orders the list by the one order; the board reads
+  // it by team id; a team's own page reads one row.
 }
 
 async function pendingRequestCounts(orgId: string, teamIds: string[]): Promise<Map<string, number>> {

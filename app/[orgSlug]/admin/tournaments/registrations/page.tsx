@@ -34,6 +34,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowLeftRight, Check, ChevronDown, ClipboardList, Link2, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, Shuffle, SlidersHorizontal, Star, Upload, X } from 'lucide-react';
 import { formatPoolName } from '@/lib/utils';
+import { ageOrDivision, ageOrDivisionText } from '@/lib/team-order';
 import { useTournament } from '@/lib/tournament-context';
 import { useOrg } from '@/lib/org-context';
 import { useDismissable, useFieldMenu } from '@/lib/overlay-hooks';
@@ -414,11 +415,12 @@ export default function UnifiedTeamsPage() {
         const data = await teamsRes.json().catch(() => ({ teams: [] }));
         const rows = Array.isArray(data.teams) ? data.teams : [];
         // Team Structure Stage 1: a club team's age group is READ by the server (`r.age`, null until the club checks its
-        // list); the picker's `division` slot carries it once checked, the typed text only before.
+        // list); the picker's `division` slot carries it once checked, the typed text only before — the one decision
+        // (Stage 3b, ruling an).
         const checked = data.ageGroupsChecked === true;
         setRepTeams(rows.map((r: any) => ({
           id: r.team?.id, name: r.team?.name ?? '', sport: r.team?.sport ?? null,
-          division: checked ? (r.age?.group ?? null) : (r.team?.division ?? null),
+          division: ageOrDivisionText(ageOrDivision(checked, r.age, r.team?.division)),
         })).filter((t: any) => t.id));
       } else {
         setRepTeams([]);

@@ -1,0 +1,243 @@
+/**
+ * lib/team-order.ts — THE ONE ORDER FOR A CLUB'S TEAMS (Team Structure Stage 3b; plan §7 rulings ag, ah, c, s, u, an).
+ *
+ * Every admin list, picker, filter and export of rep teams orders and bands its teams HERE, and nowhere else (the build
+ * fails when a list sorts teams on its own: tests/unit/team-order-guard.test.ts). The server reads each team's PLACE
+ * (lib/team-order-server.ts: its level, its age group read from its season's birth years, its label) and the screen orders
+ * the same places with the same function, so a screen can never disagree with the server.
+ *
+ *   level      the club's order (`display_order`); two in the same place by name; No level last
+ *   age group  youngest first (years spanning two read as the older, ruling s); "Age not set" last in its level
+ *   label      the club's order; no label last
+ *   name       numbers in order ("U9" before "U17"), then the order the teams were added
+ *
+ * Before the club checks its age groups (ruling ah), the age and label steps are skipped: level, then name.
+ *
+ * ⚠ PURE AND CLIENT-SAFE: no reads, no server imports. ⚠ ORDER NEVER WIDENS: a caller hands in only the teams its reader may
+ * see (a lead's list is narrowed on the server first); nothing here adds a team or a level.
+ */
+
+export type PlaceLevel = { id: string; name: string; order: number };
+export type PlaceAge = {
+  id: string; name: string; youngestAge: number;
+  /** The age group's birth years for the team's season ("Born 2016–2017"), null when they can't be said. */
+  born: string | null;
+};
+export type PlaceLabel = { id: string; name: string; order: number };
+
+/** Where one team sits. The server fills it (`readTeamPlaces`); the screen only orders and bands it. */
+export type TeamPlace = {
+  /** The team's full name (the club's words, AD-3). */
+  name: string;
+  /** Ties after the name: the order the teams were added. */
+  createdAt: string | null;
+  level: PlaceLevel | null;
+  /** Its age group, once the club has checked its list and the team's birth years fit one. */
+  age: PlaceAge | null;
+  /** Checked, and no age group can be read: the reason ("No birth years for the 2027 season"). */
+  ageNotSet: string | null;
+  label: PlaceLabel | null;
+  /** The team's own birth years for its read season ("Born 2016"); null before checking or when none. */
+  born: string | null;
+};
+
+/** A team the server gave no place (not read, or a list that carries only names): by its name alone, No level. */
+export function placeByName(name: string): TeamPlace {
+  return { name, createdAt: null, level: null, age: null, ageNotSet: null, label: null, born: null };
+}
+
+/** Names with their numbers in order ("U9" before "U17"), case and accents aside. */
+const NAMES = new Intl.Collator('en-CA', { numeric: true, sensitivity: 'base' });
+export function compareTeamNames(a: string, b: string): number {
+  return NAMES.compare(a, b);
+}
+
+const last = (x: unknown) => (x == null ? 1 : 0);
+
+/** The one comparison. `checked` = the club has checked its age list (the age and label steps run). */
+export function compareTeamPlaces(a: TeamPlace, b: TeamPlace, checked: boolean): number {
+  // Level: the club's order, two in the same place by name, No level last.
+  const lv = last(a.level) - last(b.level)
+    || (a.level && b.level ? a.level.order - b.level.order || compareTeamNames(a.level.name, b.level.name)
+      || (a.level.id < b.level.id ? -1 : a.level.id > b.level.id ? 1 : 0) : 0);
+  if (lv) return lv;
+  if (checked) {
+    // Age group: youngest first; a team with none ("Age not set") last in its level.
+    const ag = last(a.age) - last(b.age) || (a.age && b.age ? a.age.youngestAge - b.age.youngestAge : 0);
+    if (ag) return ag;
+    // Label: the club's order; no label last.
+    const lb = last(a.label) - last(b.label)
+      || (a.label && b.label ? a.label.order - b.label.order || compareTeamNames(a.label.name, b.label.name) : 0);
+    if (lb) return lb;
+  }
+  const ac = a.createdAt ?? '', bc = b.createdAt ?? '';
+  return compareTeamNames(a.name, b.name) || (ac < bc ? -1 : ac > bc ? 1 : 0);
+}
+
+/** The rows in the one order (a copy). */
+export function orderTeams<T>(rows: readonly T[], placeOf: (row: T) => TeamPlace, checked: boolean): T[] {
+  return [...rows].sort((a, b) => compareTeamPlaces(placeOf(a), placeOf(b), checked));
+}
+
+// ── Bands ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** One team under its band and age group: what its row is called there (ruling c). */
+export type BandRow<T> = { item: T; title: string };
+
+export type AgeBand<T> = {
+  key: string;
+  /** Null: before checking (one unnamed age band per level), or, once checked, "Age not set". */
+  age: PlaceAge | null;
+  rows: BandRow<T>[];
+};
+
+export type LevelBand<T> = {
+  key: string;
+  /** Null with `drawn` true: the "No level" band. Null with `drawn` false: a club with no levels (no band row at all). */
+  level: PlaceLevel | null;
+  drawn: boolean;
+  count: number;
+  ages: AgeBand<T>[];
+};
+
+/**
+ * The rows ordered and banded: a band per level (the club's order, No level last), inside it an age band per age group
+ * (youngest first, "Age not set" last), inside that the teams. A club with NO levels gets one band that draws nothing.
+ * Before checking, each level has one unnamed age band and every row is its full name.
+ *
+ * A row is called by its LABEL when it sits under an age group and no other team in that band shares the label; otherwise
+ * (no label, a repeated label, "Age not set", before checking) by its full name.
+ */
+export function bandTeams<T>(
+  rows: readonly T[],
+  placeOf: (row: T) => TeamPlace,
+  opts: { checked: boolean; clubHasLevels: boolean },
+): LevelBand<T>[] {
+  const ordered = orderTeams(rows, placeOf, opts.checked);
+  const out: LevelBand<T>[] = [];
+  for (const item of ordered) {
+    const p = placeOf(item);
+    const levelKey = !opts.clubHasLevels ? 'all' : p.level ? p.level.id : 'none';
+    let band = out[out.length - 1];
+    if (!band || band.key !== levelKey) {
+      band = { key: levelKey, level: opts.clubHasLevels ? p.level : null, drawn: opts.clubHasLevels, count: 0, ages: [] };
+      out.push(band);
+    }
+    band.count++;
+    const ageKey = !opts.checked ? `${levelKey}-all` : p.age ? `${levelKey}-${p.age.id}` : `${levelKey}-age-not-set`;
+    let age = band.ages[band.ages.length - 1];
+    if (!age || age.key !== ageKey) {
+      // A copy: the band's birth years are said once, so they hold only while every team in it agrees (two teams in one
+      // age group can be on different seasons; /review) — otherwise the band says the age group alone.
+      age = { key: ageKey, age: opts.checked && p.age ? { ...p.age } : null, rows: [] };
+      band.ages.push(age);
+    } else if (age.age && age.age.born !== p.age?.born) {
+      age.age.born = null;
+    }
+    age.rows.push({ item, title: p.name });
+  }
+  if (opts.checked) {
+    for (const band of out) for (const age of band.ages) {
+      if (!age.age) continue;
+      const seen = new Map<string, number>();
+      for (const r of age.rows) {
+        const id = placeOf(r.item).label?.id;
+        if (id) seen.set(id, (seen.get(id) ?? 0) + 1);
+      }
+      for (const r of age.rows) {
+        const label = placeOf(r.item).label;
+        if (label && seen.get(label.id) === 1) r.title = label.name;
+      }
+    }
+  }
+  return out;
+}
+
+// ── The Level pill (rulings aj, ak) ───────────────────────────────────────────────────────────────────────────────────
+
+/** The pill's values beside a level id. */
+export const LEVEL_ALL = '';
+export const LEVEL_NONE = 'none';
+export const LEVEL_ARCHIVED = 'archived';
+
+export type LevelChoice = { value: string; level: PlaceLevel | null; kind: 'level' | 'none' | 'archived' };
+
+/**
+ * The pill's choices, from the teams the reader sees (archived ones included): the levels in the club's order that hold a
+ * team, "No level" only when a team has none, "Archived" only when a team is archived. Empty = no pill (a club with one
+ * level and nothing archived, a club with no levels and nothing archived).
+ */
+export function levelChoices<T>(
+  rows: readonly T[],
+  placeOf: (row: T) => TeamPlace,
+  isArchived: (row: T) => boolean,
+  levels: readonly PlaceLevel[],
+): LevelChoice[] {
+  const live = rows.filter(r => !isArchived(r));
+  const held = new Set(live.map(r => placeOf(r).level?.id).filter((x): x is string => !!x));
+  const inOrder = [...levels].sort((a, b) => a.order - b.order || compareTeamNames(a.name, b.name)).filter(l => held.has(l.id));
+  const none = levels.length > 0 && live.some(r => !placeOf(r).level);
+  const archived = rows.some(isArchived);
+  const choices: LevelChoice[] = [
+    ...inOrder.map(l => ({ value: l.id, level: l, kind: 'level' as const })),
+    ...(none ? [{ value: LEVEL_NONE, level: null, kind: 'none' as const }] : []),
+  ];
+  // One place to be and nothing archived: nothing to narrow, no pill.
+  if (choices.length <= 1 && !archived) return [];
+  return [...choices, ...(archived ? [{ value: LEVEL_ARCHIVED, level: null, kind: 'archived' as const }] : [])];
+}
+
+/** The rows a pill value shows: All = every unarchived row; a level, No level, or the archived rows. */
+export function rowsForLevel<T>(
+  rows: readonly T[], value: string, placeOf: (row: T) => TeamPlace, isArchived: (row: T) => boolean,
+): T[] {
+  if (value === LEVEL_ARCHIVED) return rows.filter(isArchived);
+  const live = rows.filter(r => !isArchived(r));
+  if (value === LEVEL_ALL) return live;
+  if (value === LEVEL_NONE) return live.filter(r => !placeOf(r).level);
+  return live.filter(r => placeOf(r).level?.id === value);
+}
+
+/** A remembered value, if it may still be used: a level the pill still offers. No level and Archived are never remembered. */
+export function rememberedLevel(stored: string | null, choices: readonly LevelChoice[]): string {
+  if (!stored) return LEVEL_ALL;
+  return choices.some(c => c.kind === 'level' && c.value === stored) ? stored : LEVEL_ALL;
+}
+
+// ── "Age group or Division" (ruling an) ───────────────────────────────────────────────────────────────────────────────
+
+/**
+ * What a team shows beside its name: ONE decision for every place that used to make it by hand (twelve: the board, the
+ * teams and past routes and page, tournament entry and its picker, the public lists, team page and tryout page, the coach
+ * route and its two pages). Each place keeps its own words for each outcome; only the decision is shared.
+ *   age      the club has checked and the team's age group is read
+ *   notSet   the club has checked and the team has none (its reason, when known)
+ *   division the club has not checked (or the team is a coach's own, standalone): the typed Division
+ *   none     nothing to show: no Division typed, or a checked club whose age read failed or didn't return the team
+ */
+export type ShownAge =
+  | { kind: 'age'; name: string }
+  | { kind: 'notSet'; reason: string | null }
+  | { kind: 'division'; text: string }
+  | { kind: 'none' };
+
+/**
+ * `checked`: may the age layer show here. Rep teams passes its `ordered` (checked AND its age read answered), so a failed
+ * read falls back to the Division, as before checking. The other places pass the stored fact (tournament entry, a team's
+ * own pages, the public pages) and get "none" when their read fails: the line is left out rather than showing a Division
+ * the club has replaced. Both are each place's behaviour from before Stage 3b, kept.
+ */
+export function ageOrDivision(
+  checked: boolean,
+  read: { group: string | null; reason?: string | null } | null | undefined,
+  division: string | null | undefined,
+): ShownAge {
+  if (!checked) return division ? { kind: 'division', text: division } : { kind: 'none' };
+  if (!read) return { kind: 'none' };
+  return read.group ? { kind: 'age', name: read.group } : { kind: 'notSet', reason: read.reason ?? null };
+}
+
+/** The decision as one value: the age group or the Division, null otherwise (the places that show one name or nothing). */
+export function ageOrDivisionText(s: ShownAge): string | null {
+  return s.kind === 'age' ? s.name : s.kind === 'division' ? s.text : null;
+}

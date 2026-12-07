@@ -15,6 +15,7 @@ import { usableContactEmail } from '@/lib/email-club-identity';
 import { clubPageMetadata, getClubSiteContent, getClubTeam, getClubTeamSeasons } from '@/lib/club-page-meta';
 import { teamMetaLine, teamPageParts, teamScheduleShows } from '@/lib/club-team-page';
 import { isAgeListChecked, readTeamAge, shownAgeGroup } from '@/lib/team-age-group-server';
+import { ageOrDivision, ageOrDivisionText } from '@/lib/team-order';
 import PublicPage from '@/components/public/PublicPage';
 import parts from '@/components/public/PublicParts.module.css';
 import styles from './TeamPage.module.css';
@@ -123,8 +124,11 @@ export default async function TeamPublicPage({
       .map(([id, path]) => [id, href(path)]))
     : {};
   const daysLine = tryoutDaysLine(tryout?.standing.upcoming ?? []);
-  // A club team shows its READ age group once the list is checked; its typed division only until then (older teams).
-  const meta = teamMetaLine(isAgeListChecked(org) ? shownAgeGroup(org, ageRow) : team.division, liveYear?.year);
+  // A club team shows its READ age group once the list is checked; its typed division only until then (older teams) — the
+  // one decision (Team Structure Stage 3b, ruling an).
+  const meta = teamMetaLine(ageOrDivisionText(ageOrDivision(
+    isAgeListChecked(org), ageRow ? { group: shownAgeGroup(org, ageRow) } : null, team.division,
+  )), liveYear?.year);
   const about = team.description?.trim() || null;
   const email = usableContactEmail(siteContent?.contactEmail);
   // End state 3: a part with nothing to show is absent. No Past seasons (DC-07: a door to an old season would be a new

@@ -1,0 +1,142 @@
+import 'server-only';
+/**
+ * lib/team-order-server.ts — each team's PLACE in the one order, read from the database (Team Structure Stage 3b, ruling ag),
+ * and who runs each level ("Run by", ruling ao). The order itself is the pure lib/team-order.ts; this file only loads what it
+ * needs, scoped to the club (every read `.eq('org_id', …)` or the club's member rows).
+ *
+ * ⚠ THE CALLER NARROWS FIRST: hand in only the teams the reader may see (a lead's list is cut to their levels before this
+ * runs, ✔ `getRepTeams(…, ctx.repGroupIds)`). Nothing here reads a team it wasn't given.
+ * ⚠ Until the club checks its age list, no age group, label or birth years are read into a place (ruling ah).
+ */
+import { supabaseAdmin } from './supabase-admin';
+import { cutoffFor, bornLine } from './born-years';
+import { bornOfAges } from './team-age-group';
+import { isAgeListChecked, loadTeamLabels, readClubTeamAges, type AgeOrg, type TeamAgeRow } from './team-age-group-server';
+import { GROUP_UNSCOPED_ROLES, isLimitedToLevels } from './member-access';
+import { waitingBoardRole } from './waiting-board-role';
+import { memberPersonName } from './member-names';
+import { getRepTeamGroups } from './db';
+import type { OrgRole } from './types';
+import type { PlaceLevel, TeamPlace } from './team-order';
+import type { RunByPerson } from './team-list-words';
+
+export type PlaceTeam = { id: string; name: string; groupId: string | null; labelId: string | null; createdAt?: string | null };
+
+export type TeamPlaces = {
+  /** The club has checked its age list (the stored fact; the check line and Add team read it). */
+  ageGroupsChecked: boolean;
+  /** The order runs its age and label steps: checked AND the age read answered. A failed read orders as before checking. */
+  ordered: boolean;
+  /** The club's levels in its order (all of them: the No level band needs to know the club has any), cut to `levelScope` for
+   *  a lead, so a list can't hand a lead another level's name by forgetting to narrow. */
+  levels: PlaceLevel[];
+  places: Map<string, TeamPlace>;
+};
+
+/** The club's levels in its order (the one levels read, `getRepTeamGroups`). */
+export async function loadPlaceLevels(orgId: string): Promise<PlaceLevel[]> {
+  return (await getRepTeamGroups(orgId)).map(g => ({ id: g.id, name: g.name, order: g.displayOrder ?? 0 }));
+}
+
+/**
+ * Every given team's place. One read each of the levels and labels; once checked, the age read (`readClubTeamAges`, the
+ * board's season rule). A failed age read costs the age step, never the list: it orders level then name, as before checking.
+ *
+ * `levelScope`: the reader's levels when they are limited (`ctx.repGroupIds`), null otherwise. The returned `levels` are cut
+ * to it; the teams must already be (see the file's head).
+ */
+export async function readTeamPlaces(
+  org: AgeOrg, teams: readonly PlaceTeam[], opts: { levelScope?: readonly string[] | null } = {},
+): Promise<TeamPlaces> {
+  const checked = isAgeListChecked(org);
+  // Every read here is the ORDER's, never the list's: a failed one costs its step (no bands, no labels, no ages), not the
+  // page — Accounting's lists did not depend on these tables before Stage 3b (/review).
+  const [levels, labels, ages] = await Promise.all([
+    loadPlaceLevels(org.id).catch(e => { console.error('[team-order] levels read failed:', e); return [] as PlaceLevel[]; }),
+    checked
+      ? loadTeamLabels(org.id).catch(e => { console.error('[team-order] labels read failed:', e); return [] as Awaited<ReturnType<typeof loadTeamLabels>>; })
+      : Promise.resolve([]),
+    checked && teams.length > 0
+      ? readClubTeamAges(org, { teamIds: teams.map(t => t.id), includeArchived: true })
+        .catch(e => { console.error('[team-order] age read failed:', e); return null; })
+      : Promise.resolve(new Map<string, TeamAgeRow>()),
+  ]);
+  const ordered = checked && ages !== null;
+  const levelById = new Map(levels.map(l => [l.id, l]));
+  const labelById = new Map(labels.map(l => [l.id, { id: l.id, name: l.name, order: l.displayOrder }]));
+  const places = new Map<string, TeamPlace>();
+  for (const t of teams) {
+    const read = ordered ? ages!.get(t.id) : undefined;
+    const c = read ? cutoffFor(org.birthdayCutoffs, read.sport) : null;
+    const group = read?.age.group ?? null;
+    places.set(t.id, {
+      name: t.name,
+      createdAt: t.createdAt ?? null,
+      level: (t.groupId && levelById.get(t.groupId)) || null,
+      age: group && read && c ? {
+        id: group.id, name: group.name, youngestAge: group.youngestAge,
+        born: read.seasonYear != null ? bornLine(bornOfAges(group, read.seasonYear, c), c) : null,
+      } : null,
+      ageNotSet: ordered && !group ? (read && !read.age.group ? read.age.reason : null) : null,
+      label: ordered && t.labelId ? labelById.get(t.labelId) ?? null : null,
+      born: read && c ? bornLine(read.years, c) : null,
+    });
+  }
+  const scope = opts.levelScope ?? null;
+  return { ageGroupsChecked: checked, ordered, levels: scope ? levels.filter(l => scope.includes(l.id)) : levels, places };
+}
+
+// ── Run by (ruling ao) ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** One person on a level's "Run by" line: the words file's own type, so the screen and the read can't drift. */
+export type LevelRunner = RunByPerson;
+
+/**
+ * Who runs each of these levels: members limited to the level who may Run its teams (Stage 2a's `runs_rep_groups`),
+ * ACCEPTED (active, signed in at least once, no board role still waiting) — never someone who may only look, never a
+ * waiting invitation. Names only (the name they gave the club, else the name on their account; never an email: a member
+ * with no name is left out), with their Title. By name, so two readers read the same line.
+ *
+ * `hideRunBy`: the levels the reader runs themselves — their own band says nothing (ruling ao).
+ * Best-effort: a failed read returns no runners and the bands say nothing, never the page.
+ */
+export async function readLevelRunners(
+  orgId: string, levelIds: readonly string[], hideRunBy: readonly string[] = [],
+): Promise<Record<string, LevelRunner[]>> {
+  const wanted = levelIds.filter(id => !hideRunBy.includes(id));
+  if (wanted.length === 0) return {};
+  try {
+    const { data: scopes, error } = await supabaseAdmin
+      .from('org_member_rep_group_scopes').select('member_id, group_id').in('group_id', [...wanted]);
+    if (error) throw error;
+    const memberIds = [...new Set((scopes ?? []).map(s => s.member_id as string))];
+    if (memberIds.length === 0) return {};
+    const { data: members, error: e2 } = await supabaseAdmin
+      .from('organization_members')
+      .select('id, user_id, role, status, accepted_at, display_name, title, pending_role, limited_to_levels, runs_rep_groups')
+      .eq('organization_id', orgId).in('id', memberIds).eq('runs_rep_groups', true).eq('status', 'active');
+    if (e2) throw e2;
+    const levelsOf = new Map<string, string[]>();
+    for (const s of scopes ?? []) levelsOf.set(s.member_id as string, [...(levelsOf.get(s.member_id as string) ?? []), s.group_id as string]);
+    const runners = (members ?? []).filter(m => m.accepted_at && !waitingBoardRole(m)
+      && !GROUP_UNSCOPED_ROLES.includes(m.role as OrgRole)
+      && isLimitedToLevels(m.limited_to_levels as boolean | null, levelsOf.get(m.id as string)?.length ?? 0));
+    const named = await Promise.all(runners.map(async m => {
+      const name = await memberPersonName(m.display_name as string | null, m.user_id as string | null);
+      return name ? { id: m.id as string, name, title: (m.title as string | null)?.trim() || null } : null;
+    }));
+    const out: Record<string, LevelRunner[]> = {};
+    for (const p of named) {
+      if (!p) continue;
+      for (const levelId of levelsOf.get(p.id) ?? []) {
+        if (!wanted.includes(levelId)) continue;
+        (out[levelId] ??= []).push({ name: p.name, title: p.title });
+      }
+    }
+    for (const list of Object.values(out)) list.sort((a, b) => a.name.localeCompare(b.name, 'en-CA'));
+    return out;
+  } catch (e) {
+    console.error('[team-order] run-by read failed:', e);
+    return {};
+  }
+}

@@ -3,6 +3,7 @@ import { getDivisionsForSeason, getLeagueSeasons, getRepTeams } from './db';
 import { isPublicLeagueSeason } from './league-game-changes-server';
 import { clubTeamBands, runningLeagueSeason, teamRowAgeGroup, teamRowDivision, type TeamBand } from './club-site-home';
 import { isAgeListChecked, readClubTeamAges, shownAgeGroup } from './team-age-group-server';
+import { ageOrDivision } from './team-order';
 import { getClubTeamGroups, readClubTryouts } from './club-tryouts';
 import { bornFactsOf, hasBornYears, type BornFacts } from './club-born-public';
 import { seasonPhrase } from './season-phrase';
@@ -59,13 +60,16 @@ export async function readClubTeams(
     : null;
   const listed = shown.map((t): ClubListedTeam => {
     const live = bySlug.get(t.slug);
+    // The one "age group or Division" decision (Team Structure Stage 3b, ruling an); each keeps its own repeat check here.
+    const read = ages?.get(t.id);
+    const shownAge = ageOrDivision(checked, ages && read ? { group: shownAgeGroup(ageOrg, read) } : null, t.division);
     return {
       name: t.name,
       slug: t.slug,
       groupId: t.groupId,
-      division: checked
-        ? teamRowAgeGroup(shownAgeGroup(ageOrg, ages?.get(t.id)), t.groupName)
-        : teamRowDivision(t.division, t.groupName, t.name),
+      division: shownAge.kind === 'age' ? teamRowAgeGroup(shownAge.name, t.groupName)
+        : shownAge.kind === 'division' ? teamRowDivision(shownAge.text, t.groupName, t.name)
+        : null,
       tryoutsOpen: open.has(t.slug),
       born: bornFactsOf(live?.bornYears ?? { from: null, to: null }, cutoffs, t.sport),
     };

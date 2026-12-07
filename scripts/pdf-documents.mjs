@@ -886,30 +886,42 @@ export async function buildDocuments() {
   /* ⚖ THE BOARD REPORT (Club Tier Stage 3b, Ask 1): the Overview written as a document — the position, the year
    * against the budget and the club's books as the opening block, then the teams through the REAL builder
    * (`boardTeamsExportRows`), whose two closing rows are the teams' totals with the cash BLANK and the teams'
-   * cash on its own row, labelled as never the club's. Nine teams in two groups, one between seasons. */
+   * cash on its own row, labelled as never the club's. Nine teams in two levels, one between seasons. Since Team Structure
+   * Stage 3b the teams carry their place (Level column, the one order) and an Overdue figure; the club here has not
+   * checked its age groups, so the columns are the eight without Age group (`boardTeamsExportColumns`). */
   {
-    const team = (teamName, groupName, allocated, collected, requests, cash) => ({
+    const levels = [{ id: 'senior', name: 'Senior', order: 0 }, { id: 'junior', name: 'Junior', order: 1 }];
+    const team = (teamName, groupName, allocated, collected, requests, cash, overdue = 0) => ({
       teamName, groupName, allocated, collected, outstanding: Math.round((allocated - collected) * 100) / 100,
+      overdue: { count: overdue > 0 ? 1 : 0, amount: overdue },
       requestsWaiting: { count: requests, amount: requests * 120 }, cash: { cash },
+      place: {
+        name: teamName, createdAt: null, level: levels.find((l) => l.name === groupName) ?? null,
+        age: null, ageNotSet: null, label: null, born: null,
+      },
     });
     const teams = [
-      team('15U AAA', 'Senior', 2250, 1350, 1, 4120.55), team('15U AA', 'Senior', 1350, 450, 0, -310),
+      team('15U AAA', 'Senior', 2250, 1350, 1, 4120.55, 450), team('15U AA', 'Senior', 1350, 450, 0, -310),
       team('16U AA', 'Senior', 0, 0, 0, 7352), team('18U AA', 'Senior', 900, 900, 0, 1205.4),
       team('13U AAA', 'Junior', 2250, 900, 1, 2800), team('12U AA', 'Junior', 1350, 0, 0, null),
       team('11U AA', 'Junior', 2850, 0, 2, 960.25), team('9U AA', 'Junior', 0, 0, 0, null),
       team('Rookie Development Program — Tuesday and Thursday sessions', 'Junior', 600, 600, 0, 215),
     ];
     const held = teams.filter((t) => t.cash.cash != null);
-    const summary = { teams, teamsCash: { total: Math.round(held.reduce((t, x) => t + x.cash.cash, 0) * 100) / 100, teamCount: held.length } };
+    const summary = {
+      teams, ordered: false, levels,
+      teamsCash: { total: Math.round(held.reduce((t, x) => t + x.cash.cash, 0) * 100) / 100, teamCount: held.length },
+    };
+    const columns = clubPlan$.boardTeamsExportColumns(summary);
     const rows = clubPlan$.boardTeamsExportRows(summary).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? ''])));
     doc({
       id: 'admin-board-report',
       label: 'Club board report',
       screens: ['app/[orgSlug]/admin/accounting/page.tsx'],
-      headings: clubPlan$.BOARD_TEAMS_EXPORT_COLUMNS.map((c) => c.label),
+      headings: columns.map((c) => c.label),
       render: (name, settings) => money$.downloadMoneyExport('pdf', {
         dataset: 'board-report', title: 'Board report',
-        columns: clubPlan$.BOARD_TEAMS_EXPORT_COLUMNS, rows, rowKinds: rows.map((_, i) => (i >= rows.length - 2 ? 'total' : undefined)),
+        columns, rows, rowKinds: rows.map((_, i) => (i >= rows.length - 2 ? 'total' : undefined)),
         orgLabel: 'riverdale-ridge', scopeLabel: '2026', teamName: ORG,
         masthead: { title: `${ORG} · 2026`, subtitle: 'Board report', meta: 'As at October 6, 2026' },
         pdfIntro: {

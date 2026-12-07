@@ -10,10 +10,10 @@ import { getOrgFamilyRollup, EMPTY_TEAM_FAMILY_ROLLUP } from '@/lib/family-acces
 import { DEFAULT_SPORT } from '@/lib/sports';
 import { loadClubBoard } from '@/lib/club-team-board';
 import { checkBornBody, type BornYears } from '@/lib/born-years';
-import { parseOptionalId } from '@/lib/team-age-group';
-import {
-  isAgeListChecked, readClubTeamAges, refuseLabel, type TeamAgeRow,
-} from '@/lib/team-age-group-server';
+import { clubSeasonYear, parseOptionalId } from '@/lib/team-age-group';
+import { refuseLabel } from '@/lib/team-age-group-server';
+import { orderTeams } from '@/lib/team-order';
+import { readLevelRunners, readTeamPlaces } from '@/lib/team-order-server';
 import { startFirstSeason, firstSeasonName, type FirstSeasonResult } from '@/lib/rep-first-season';
 import { auditClubTeam } from '@/lib/club-team-audit';
 
@@ -78,20 +78,22 @@ export const GET = withObservability(async (req: Request) => {
    * highest year whatever its state. `activeYear`, `rosterCount` and `pendingTryouts` keep their
    * names for today's cards and now answer from the board's one rules (live season first).
    */
-  const checked = isAgeListChecked(ctx!.org);
-  const [board, ages] = await Promise.all([
+  // Team Structure Stage 3b: each team's PLACE in the one order (its level, its age group read from its season's birth years,
+  // its label) — the teams are already narrowed to the reader's levels above, so the order never widens what they read.
+  // A lead reads only their own levels' names (Stage 2a closed the levels read's leak; the pill must not reopen it), and
+  // Run by (ruling ao) only for the levels this reader's teams are in; a lead's own levels say nothing.
+  const [board, placed, runBy] = await Promise.all([
     loadClubBoard(ctx!.org.id, visible),
-    // Team Structure Stage 1: each team's age group, READ from its season's birth years — only once the club has checked
-    // its list (ruling r); before that the board is today's.
-    checked
-      ? readClubTeamAges(ctx!.org, { teamIds: visible.map(t => t.id), includeArchived: true })
-        // A failed age read costs the line under each name, never the board.
-        .catch(e => { console.error('[rep-teams GET] age read failed:', e); return new Map<string, TeamAgeRow>(); })
-      : Promise.resolve(new Map<string, TeamAgeRow>()),
+    readTeamPlaces(ctx!.org, visible, { levelScope: ctx!.repGroupIds }),
+    readLevelRunners(
+      ctx!.org.id,
+      [...new Set(visible.map(t => t.groupId).filter((g): g is string => !!g))],
+      ctx!.repGroupIds && ctx!.runsRepGroups ? ctx!.repGroupIds : [],
+    ),
   ]);
-  const summaries = visible.map(team => {
+  const summaries = orderTeams(visible, t => placed.places.get(t.id)!, placed.ordered).map(team => {
     const row = board.get(team.id)!;
-    const age = ages.get(team.id);
+    const place = placed.places.get(team.id)!;
     // pdfLook can carry a base64 crest (~hundreds of KB per team) and nothing on the admin
     // list reads it — stripped so a many-team club's listing doesn't ship megabytes of images.
     const teamJson = { ...team, pdfLook: undefined };
@@ -104,12 +106,19 @@ export const GET = withObservability(async (req: Request) => {
       pendingTryouts: row.pendingTryouts,
       family: familyByTeam.get(team.id) ?? { repTeamId: team.id, ...EMPTY_TEAM_FAMILY_ROLLUP },
       board: row,
-      /** Null until the club checks its list. Otherwise the age group's name, or null with the reason ("Age not set"). */
-      age: age ? { group: age.age.group?.name ?? null, reason: age.age.group ? null : age.age.reason } : null,
+      /** Null until the club checks its list (or when the age read failed). Otherwise the age group's name, or null with the
+       *  reason ("Age not set"). Read by tournament entry's picker too. */
+      age: placed.ordered ? { group: place.age?.name ?? null, reason: place.age ? null : place.ageNotSet } : null,
+      place,
     };
   });
 
-  return NextResponse.json({ teams: summaries, ageGroupsChecked: checked });
+  // The season said once above the list (ruling e): the year most live seasons carry; none when no team has one.
+  const liveYears = [...board.values()].map(r => (r.season?.isLive ? r.season.year : null)).filter((y): y is number => y != null);
+  const seasonYear = liveYears.length > 0 ? clubSeasonYear(liveYears, new Date().getFullYear()) : null;
+  return NextResponse.json({
+    teams: summaries, ageGroupsChecked: placed.ageGroupsChecked, ordered: placed.ordered, levels: placed.levels, seasonYear, runBy,
+  });
 }, { route: '/api/admin/rep-teams/teams' });
 
 export const POST = withObservability(async (req: Request) => {

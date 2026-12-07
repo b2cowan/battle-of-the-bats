@@ -100,7 +100,7 @@ const accountingHelp: HelpPageContent = {
             <HelpDef term="The teams">How many teams have money late (on any year’s bills, as the teams’ part of <strong>Owed to the club</strong> counts it) and how many have a request waiting for you, then <strong>Teams</strong>, the door to the <a href="#teams-tab">Teams tab</a>, where every team’s figures are. On a phone this is one row.</HelpDef>
             <HelpDef term="The club’s books">Every book with its kind and <strong>Balance today</strong>, ending on <strong>Cash on hand</strong>. A book’s balance is all-time and today’s, not the year’s, so a tournament can show $1,440.00 of the year’s revenue and a $1,940.00 balance today, float included. A tournament’s or house league season’s book opens the Ledger tab on <strong>All time</strong>, so every registration and float behind the balance shows; the General book opens it on This month. Under the books, one line for each running house league season (<em>House league money: Fall 2026 · $1,740.00 still owing</em>) opens that season’s Money page on <strong>Still owing</strong>, the list of who still owes.</HelpDef>
           </HelpDefs>
-          <p>The board report (<strong>Export</strong>) still carries every team’s figures, and each team’s cash held by the team. On an open year it also carries what Revenue includes.</p>
+          <p>The board report (<strong>Export</strong>) still carries every team’s figures (Team, Level, Age group once checked, Allocated, Collected, Outstanding, Overdue, Requests waiting) and each team’s cash held by the team, in the order the Teams tab shows. On an open year it also carries what Revenue includes.</p>
             </>
           ),
         },
@@ -214,7 +214,7 @@ const accountingHelp: HelpPageContent = {
           <p>For a monthly or year-end report, start broad and then drill into the detail.</p>
           <HelpSteps>
             <li>On the <strong>Overview</strong>, pick the year with the <strong>Fiscal year</strong> pill and read where the club stands.</li>
-            <li>Press <strong>Export</strong> for the board report — Excel first, then PDF or CSV. It carries the position, the year against the budget, the teams and the books, as at today. On a <a href="#fiscal-year-papers">closed year</a> it writes the year-end report instead.</li>
+            <li>Press <strong>Export</strong> for the board report — Excel first, then PDF or CSV. It carries the position, the year against the budget, the teams (the same columns and order as the Teams export) and the books, as at today. On a <a href="#fiscal-year-papers">closed year</a> it writes the year-end report instead.</li>
             <li>Check each book’s balance, and open any that looks wrong.</li>
             <li>On the <strong>Ledger</strong>, set <strong>Date</strong> to the report’s period and <strong>Export</strong> each book — every entry in the period, with its totals.</li>
             <li>Export <strong>Budget vs. Actual</strong> for the board packet — the PDF option needs Tournament Plus or above (on Months the PDF is the whole-year statement).</li>
@@ -611,19 +611,19 @@ const accountingHelp: HelpPageContent = {
       group: 'The club and its teams',
       id: 'teams-tab',
       heading: 'The Teams tab: every team’s money',
-      summary: 'Every team’s standing with the club for the year, grouped as your club groups them, with a Group filter and its own Export.',
-      keywords: ['teams tab', 'the teams', 'teams table', 'held by the teams', 'held by the team', 'group filter', 'overdue from', 'earlier year', 'outstanding', 'allocated', 'collected', 'export teams'],
-      searchText: 'teams tab the teams teams table every team list of teams allocated collected outstanding overdue sent waiting for you requests amber count holding up a payout cash on hand held by the team lock held by the teams not the club’s money closing row group filter no group fiscal year pill export excel csv overdue from 2025–26 earlier year closed year still owes line under outstanding why the team account says more where did the teams table go',
+      summary: 'Every team’s standing with the club for the year, in bands by level, with a Level pill and its own Export.',
+      keywords: ['teams tab', 'the teams', 'teams table', 'held by the teams', 'held by the team', 'level pill', 'level filter', 'age group', 'overdue from', 'earlier year', 'outstanding', 'allocated', 'collected', 'export teams'],
+      searchText: 'teams tab the teams teams table every team list of teams allocated collected outstanding overdue sent waiting for you requests amber count holding up a payout cash on hand held by the team lock held by the teams not the club’s money closing row level pill all levels no level age group column youngest first by level on a phone of collected fiscal year pill export excel csv columns team level age group allocated collected outstanding overdue requests waiting overdue from 2025–26 earlier year closed year still owes line under outstanding why the team account says more where did the teams table go',
       content: (
         <>
-          <p><strong>Teams</strong> is the tab after the Budget, for a club that runs rep teams. One row per team, under its group, for the fiscal year on the <strong>Fiscal year</strong> pill:</p>
+          <p><strong>Teams</strong> is the tab after the Budget, for a club that runs rep teams. One row per team, in a band for each level (<strong>No level</strong> last), for the fiscal year on the <strong>Fiscal year</strong> pill. The order is the one Rep teams uses; once your club has <a href="../help/rep-teams#team-groups">checked its age groups</a> an <strong>Age group</strong> column is said once beside its teams. On a phone each team reads like <em>$356.25 of $712.50 collected</em>, with the overdue figure in red, or what it owes, at the right:</p>
           <HelpDefs>
             <HelpDef term="Allocated · Collected · Outstanding">What the club billed the team on the year’s allocations, what it received, and what is still owed. Overdue money is in red under Outstanding; money a team says it sent reads <em>sent, waiting for you</em>.</HelpDef>
             <HelpDef term="+ … overdue from 2025–26">What an earlier year’s bills still owe, on its own line under the year’s Outstanding and never added into it. Red while any of it is late. It is why the team’s account, which counts every year, can show more; that account and the Rep teams list now say so: <em>includes $600.00 from 2025–26</em>.</HelpDef>
             <HelpDef term="Requests">The amber count of requests waiting for you; <em>holding up a payout</em> in red when the team can’t pay families until you answer.</HelpDef>
             <HelpDef term="Cash on hand · held by the team">The team’s own figure, read from its coaches’ records, with a lock. It is never added into the club’s figures: the closing row leaves it blank, and its total sits in its own band, <em>Held by the teams</em>.</HelpDef>
           </HelpDefs>
-          <p><strong>Group</strong> narrows the list to the groups you pick (it starts on every group each visit). <strong>Export</strong> writes the teams on screen, Excel first, then CSV. A team opens its <a href="#team-account">account with the club</a>.</p>
+          <p>The <strong>Level</strong> pill narrows the list to the levels you pick (it starts on <strong>All levels</strong> each visit). <strong>Export</strong> writes the teams on screen, in the same order, Excel first, then CSV. A team opens its <a href="#team-account">account with the club</a>.</p>
         </>
       ),
     },
@@ -642,7 +642,7 @@ const accountingHelp: HelpPageContent = {
           id: 'team-account-switch',
           title: 'Moving from team to team',
           content: (
-            <p>The tabs stay across the top, with <strong>Teams</strong> lit. The <strong>Team</strong> dropdown at the start of the toolbar lists every team you can see, under its group, each with its amber count of requests waiting and what it owes the club. Pick one to move straight to it; <strong>All teams</strong>, at the top of the list, goes back to the table. The browser’s Back button leaves the tab rather than stepping back through every team you looked at.</p>
+            <p>The tabs stay across the top, with <strong>Teams</strong> lit. The <strong>Team</strong> dropdown at the start of the toolbar lists every team you can see, under its level, each with its amber count of requests waiting and what it owes the club. Pick one to move straight to it; <strong>All teams</strong>, at the top of the list, goes back to the table. The browser’s Back button leaves the tab rather than stepping back through every team you looked at.</p>
           ),
         },
         {
@@ -996,7 +996,7 @@ const accountingHelp: HelpPageContent = {
       summary: 'Export a book, the teams, the allocations, the payment requests, a team’s account, the budget and Budget vs. Actual.',
       keywords: ['export', 'xlsx', 'csv', 'pdf', 'spreadsheet', 'download', 'board', 'board report', 'report', 'ledger', 'budget', 'teams export', 'allocations export', 'payment requests export'],
       searchText:
-        'export xlsx csv excel pdf spreadsheet download board report ledger book whole period signed amount money out negative void marked void left out of totals total money in total money out net teams tab teams group allocations coming due allocation payment requests team account statement budget budget-vs-actual print treasurer tournament plus board report overview year-end report against last year',
+        'export xlsx csv excel pdf spreadsheet download board report ledger book whole period signed amount money out negative void marked void left out of totals total money in total money out net teams tab teams level age group allocations coming due allocation payment requests team account statement budget budget-vs-actual print treasurer tournament plus board report overview year-end report against last year',
       links: [
         { label: 'Exports & downloads guide', href: '../help/exports' },
       ],
@@ -1005,7 +1005,7 @@ const accountingHelp: HelpPageContent = {
           <p>Each Accounting page has one <strong>Export</strong> button; Excel comes first, then CSV. The <strong>PDF</strong> (on the Overview’s board report and on Budget vs. Actual) needs Tournament Plus or above.</p>
           <HelpDefs>
             <HelpDef term="A book (Ledger)">Every entry in the period you’re reading — not just what’s on screen — whatever the other filters say. One <strong>Amount</strong> column, signed: money out is negative. A void line is kept, marked VOID, and left out of the totals at the foot: total money in, total money out and the net. The menu says it is the whole period, and how many entries, before it runs.</HelpDef>
-            <HelpDef term="Teams">The teams on screen for the fiscal year (narrowed by Group, if you picked one): each team’s group, figures, requests waiting and cash held by the team, then the club’s totals and the teams’ cash on a row of its own.</HelpDef>
+            <HelpDef term="Teams">The teams on screen for the fiscal year (narrowed by Level, if you picked one), in the order the Teams tab shows them: Team, Level, Age group (once your club has checked its age groups), Allocated, Collected, Outstanding, Overdue, Requests waiting and Cash on hand held by the team, then the club’s totals and the teams’ cash on a row of its own.</HelpDef>
             <HelpDef term="Allocations">The list, or the Coming due view, whichever you’re reading.</HelpDef>
             <HelpDef term="An allocation">Every team’s share and every installment, with how each payment came.</HelpDef>
             <HelpDef term="Payment requests">Every request with its decision.</HelpDef>

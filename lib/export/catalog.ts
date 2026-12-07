@@ -230,7 +230,7 @@ export const EXPORT_CATALOG: ExportCatalogEntry[] = [
     respectsCurrentFilters: true,
     serverSide: false,
     helpSummary:
-      "Export the teams on screen for the fiscal year on the Year pill (narrowed by Group, when one is picked): each team's group, allocated, collected and outstanding, its requests waiting, and its cash on hand held by the team, then the club's totals and the teams' cash on a row of its own.",
+      "Export the teams on screen for the fiscal year on the Year pill (narrowed by Level, when one is picked), in the order on screen: each team's level, its age group once your club has checked its age groups, allocated, collected, outstanding and overdue, its requests waiting, and its cash on hand held by the team, then the club's totals and the teams' cash on a row of its own.",
   },
   {
     id: 'accounting-ledger',

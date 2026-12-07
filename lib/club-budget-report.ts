@@ -52,6 +52,9 @@ import {
 } from './club-money-figures';
 import { fiscalQuarters, fiscalYearMonths, fiscalYearOf, type FiscalSetting, type FiscalYear } from './club-fiscal-year';
 import { carriedIn, earlierYearLines, type CarriedIn, type EarlierYearLine, type YearBill } from './club-team-needs';
+import { orderTeams, placeByName, type PlaceLevel, type TeamPlace } from './team-order';
+import { TEAM_STRUCTURE_WORDS } from './team-structure-words';
+import { TEAM_LIST_WORDS } from './team-list-words';
 
 /* The ids the rest of the club reads from here (they live with the filing rule, lib/club-ledger.ts). */
 export { FROM_THE_TEAMS_ID, NOT_FILED_ID, ON_REQUEST_ID, TEAM_SUPPORT_WORD_IDS } from './club-ledger';
@@ -821,6 +824,13 @@ export interface SummaryTeamInput {
   teamName: string;
   groupName: string | null;
   isArchived: boolean;
+  /** Where the team sits in the one order (Team Structure Stage 3b, `readTeamPlaces`). Absent: by its name alone. */
+  place?: TeamPlace;
+}
+
+/** A summary team's place; one read without the server's (a test, the sample file) sits by its name alone. */
+export function summaryPlaceOf(t: Pick<SummaryTeamInput, 'teamName' | 'place'>): TeamPlace {
+  return t.place ?? placeByName(t.teamName);
 }
 
 /** What the summary reads of a request: whose, whether it waits, how much, and whether it holds a payout. */
@@ -876,7 +886,12 @@ export interface BoardSummary {
     net: { planned: number; actual: number };
     headroom: number;
   };
+  /** In the one order (Team Structure Stage 3b, ruling ag: Accounting's A to Z went, and the export follows the screen). */
   teams: SummaryTeamRow[];
+  /** The order ran its age and label steps (the club checked its age groups and the read answered). */
+  ordered?: boolean;
+  /** The club's levels in its order (the reader's own when limited): the Level pill's choices and "No level". */
+  levels?: PlaceLevel[];
   /** The teams' cash, in its own band — never the club's money. */
   teamsCash: { total: number; teamCount: number };
   books: ClubBook[];
@@ -920,6 +935,9 @@ export function buildBoardSummary(input: {
   books: readonly ClubBook[];
   teams: readonly SummaryTeamInput[];
   teamCash: readonly TeamCashHeld[];
+  /** The one order's age and label steps run (Team Structure Stage 3b). */
+  ordered?: boolean;
+  levels?: readonly PlaceLevel[];
 }): BoardSummary {
   const { report, allocations, requests, books, teams, teamCash } = input;
   const { year, today, statement } = report;
@@ -990,14 +1008,14 @@ export function buildBoardSummary(input: {
       earlier: earlier.get(t.teamId) ?? [],
     };
   });
-  // Teams that need the club first: late, then waiting, then the rest by name.
-  rows.sort((a, b) => (Number(b.overdue.count > 0) - Number(a.overdue.count > 0))
-    || (Number(b.requestsWaiting.count > 0) - Number(a.requestsWaiting.count > 0))
-    || a.teamName.localeCompare(b.teamName, undefined, { numeric: true }));
+  // The one order (Team Structure Stage 3b, rulings ag and al): the screen's order, and the files', replacing "late first".
+  const ordered = input.ordered === true;
 
   return {
     year, today, position, againstBudget,
-    teams: rows,
+    teams: orderTeams(rows, summaryPlaceOf, ordered),
+    ordered,
+    levels: [...(input.levels ?? [])],
     teamsCash: teamsCashOf(rows),
     books: [...books],
   };
@@ -1042,29 +1060,54 @@ export function statementExportRows(report: Pick<ClubReport, 'statement' | 'year
   return rows;
 }
 
+/** The Teams export's and the board report's columns (Team Structure Stage 3b, ruling al and build call 3b-2): the team's
+ *  full name, its Level and Age group, the figures, and Overdue beside Outstanding. */
 export const BOARD_TEAMS_EXPORT_COLUMNS = [
-  { label: 'Team', key: 'team', format: 'text' as const },
-  { label: 'Group', key: 'group', format: 'text' as const },
+  { label: TEAM_LIST_WORDS.thTeam, key: 'team', format: 'text' as const },
+  { label: TEAM_LIST_WORDS.thLevel, key: 'level', format: 'text' as const },
+  { label: TEAM_LIST_WORDS.thAgeGroup, key: 'ageGroup', format: 'text' as const },
   { label: 'Allocated', key: 'allocated', format: 'currency' as const },
   { label: 'Collected', key: 'collected', format: 'currency' as const },
   { label: 'Outstanding', key: 'outstanding', format: 'currency' as const },
+  { label: TEAM_LIST_WORDS.thOverdue, key: 'overdue', format: 'currency' as const },
   { label: 'Requests waiting', key: 'requests', format: 'number' as const },
   { label: `Cash on hand · ${HELD_BY_THE_TEAM_WORD.toLowerCase()}`, key: 'cash', format: 'currency' as const },
 ];
 
-/** The board report's teams table: the team's cash labelled exactly as on screen; its total row says
+/** Before the club checks its age groups: no Age group column (ruling ah). A CONSTANT, not a fresh filter: the PDF picks its
+ *  page shape by the columns' identity (`REPORT_SHAPES`, lib/coach-money-exports.ts), so both lists are registered there. */
+export const BOARD_TEAMS_EXPORT_COLUMNS_UNCHECKED = BOARD_TEAMS_EXPORT_COLUMNS.filter(c => c.key !== 'ageGroup');
+
+/** The columns for this summary. */
+export function boardTeamsExportColumns(summary: Pick<BoardSummary, 'ordered'>): typeof BOARD_TEAMS_EXPORT_COLUMNS {
+  return summary.ordered ? BOARD_TEAMS_EXPORT_COLUMNS : BOARD_TEAMS_EXPORT_COLUMNS_UNCHECKED;
+}
+
+/** The board report's teams table, in the screen's order: the team's cash labelled exactly as on screen; its total row says
  *  it is not the club's (D1, Ask 4e) and the club's own totals never include it. */
-export function boardTeamsExportRows(summary: Pick<BoardSummary, 'teams' | 'teamsCash'>): Record<string, string | number | null>[] {
-  const rows: Record<string, string | number | null>[] = summary.teams.map(t => ({
-    team: t.teamName, group: t.groupName ?? '', allocated: t.allocated, collected: t.collected,
-    outstanding: t.outstanding, requests: t.requestsWaiting.count, cash: t.cash.cash,
-  }));
+export function boardTeamsExportRows(summary: Pick<BoardSummary, 'teams' | 'teamsCash' | 'ordered' | 'levels'>): Record<string, string | number | null>[] {
+  // "No level" only for a club that has levels (a club with none has no Level to say).
+  const hasLevels = (summary.levels?.length ?? 0) > 0;
+  const rows: Record<string, string | number | null>[] = summary.teams.map(t => {
+    const p = t.place;
+    return {
+      team: t.teamName,
+      level: p ? p.level?.name ?? (hasLevels ? TEAM_STRUCTURE_WORDS.noLevel : '') : t.groupName ?? '',
+      ageGroup: summary.ordered ? p?.age?.name ?? TEAM_STRUCTURE_WORDS.ageNotSet : '',
+      allocated: t.allocated, collected: t.collected, outstanding: t.outstanding, overdue: t.overdue.amount,
+      requests: t.requestsWaiting.count, cash: t.cash.cash,
+    };
+  });
   const total = (pick: (t: SummaryTeamRow) => number) => sumMoney(summary.teams.map(t => ({ amount: pick(t) })));
   rows.push({
-    team: 'The teams', group: '',
+    team: 'The teams', level: '', ageGroup: '',
     allocated: total(t => t.allocated), collected: total(t => t.collected), outstanding: total(t => t.outstanding),
+    overdue: total(t => t.overdue.amount),
     requests: summary.teams.reduce((n, t) => n + t.requestsWaiting.count, 0), cash: null,
   });
-  rows.push({ team: TEAMS_CASH_TOTAL_WORD, group: '', allocated: null, collected: null, outstanding: null, requests: null, cash: summary.teamsCash.total });
+  rows.push({
+    team: TEAMS_CASH_TOTAL_WORD, level: '', ageGroup: '', allocated: null, collected: null, outstanding: null, overdue: null,
+    requests: null, cash: summary.teamsCash.total,
+  });
   return rows;
 }

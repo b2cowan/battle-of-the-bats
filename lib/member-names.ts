@@ -109,17 +109,26 @@ export async function boardNames(orgId: string, roles: readonly OrgRole[] = BOAR
     return [];
   }
   const people = await Promise.all(data.map(async (row): Promise<BoardPerson | null> => {
-    let name = row.display_name?.trim() ?? '';
-    if (!name) {
-      try {
-        const { data: account } = await supabaseAdmin.auth.admin.getUserById(row.user_id);
-        name = account?.user ? getUserPersonName(account.user) : '';
-      } catch {
-        name = '';
-      }
-    }
-    // A name field somebody filled with an address (an '@') is not a name: left out, like an unnamed account.
-    return name && !name.includes('@') ? { name, role: row.role } : null;
+    const name = await memberPersonName(row.display_name, row.user_id);
+    return name ? { name, role: row.role } : null;
   }));
   return people.filter((p): p is BoardPerson => p !== null);
+}
+
+/**
+ * A member's name, NAMES ONLY: the name they gave the club, else the name on their account; null when neither is a name.
+ * A name field somebody filled with an address (an '@') is not a name: left out, like an unnamed account. Shared by the
+ * board's names and a level's "Run by" (Team Structure Stage 3b).
+ */
+export async function memberPersonName(displayName: string | null | undefined, userId: string | null | undefined): Promise<string | null> {
+  let name = displayName?.trim() ?? '';
+  if (!name && userId) {
+    try {
+      const { data: account } = await supabaseAdmin.auth.admin.getUserById(userId);
+      name = account?.user ? getUserPersonName(account.user) : '';
+    } catch {
+      name = '';
+    }
+  }
+  return name && !name.includes('@') ? name : null;
 }

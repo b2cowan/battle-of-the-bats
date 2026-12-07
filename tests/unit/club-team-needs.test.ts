@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { earlierYearLines, owedRows, teamNeedsYou, teamsByGroup, type NeedsYouRequestFacts } from '../../lib/club-team-needs.ts';
+import { earlierYearLines, owedRows, teamNeedsYou, type NeedsYouRequestFacts } from '../../lib/club-team-needs.ts';
 import { OUTSIDE_YOUR_GROUPS_WORD } from '../../lib/club-money-words.ts';
 import { requestAskedAmount } from '../../lib/club-money-figures.ts';
 import type { RepAllocationInstallment } from '../../lib/types.ts';
@@ -163,15 +163,7 @@ describe('the Teams table\'s earlier year\'s line (Ask 8 + C2 — any earlier ye
   });
 });
 
-describe('one group order for the Teams table and the Team pill (Asks 1 and 2)', () => {
-  it('groups by name, "No group" last; teams by name with numbers in order', () => {
-    const t = (teamName: string, groupName: string | null) => ({ teamName, groupName });
-    const groups = teamsByGroup([t('UAT Test Team', null), t('14U AA', 'Senior'), t('11U AA', 'Junior'), t('9U AA', 'Junior'), t('Ace', null)]);
-    assert.deepEqual(groups.map(g => [g.group, g.teams.map(x => x.teamName)]), [
-      ['Junior', ['9U AA', '11U AA']], ['Senior', ['14U AA']], [null, ['Ace', 'UAT Test Team']],
-    ]);
-  });
-});
+// The Teams table's and the Team pill's order is the one order since Team Structure Stage 3b (tests/unit/team-order.test.ts).
 
 describe('what a request asks for now — one rule for Payment requests and Needs you (/review 2026-10-16)', () => {
   it('a WAITING hand-back ask reads its live figure; anything else, its stored amount', () => {

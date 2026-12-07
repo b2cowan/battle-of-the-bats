@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { readCode } from './_source-code.ts';
 import {
-  boardBands, boardLede, boardPhoneLine, boardSeasonCell, documentsText, headCoachCell, isEmptyLiveRoster,
+  boardLede, boardPhoneLine, boardSeasonCell, headCoachCell, isEmptyLiveRoster,
   nextEventLines,
 } from '../../lib/club-board-view.ts';
 import {
@@ -69,11 +69,6 @@ describe('the board says each fact one way (specimen 1)', () => {
     assert.equal(isEmptyLiveRoster({ season: season(), rosterCount: 3 }), false);
   });
 
-  it('documents read "signed of players", else the standard\'s em dash', () => {
-    assert.equal(documentsText({ documents: { signed: 13, of: 14 } }), '13 of 14');
-    assert.equal(documentsText({ documents: null }), null);
-  });
-
   it('the next event: a weekday day, and one line in the house clock', () => {
     const game = nextEventLines({ id: 'e', eventType: 'league_game', isScrimmage: false, startsAt: '2026-10-03T14:00:00Z', name: null, opponent: 'Barrie', homeAway: 'home' });
     assert.equal(game.day, 'Sat, Oct 3'); // the calendars' one day spelling (Club Tier 6c, C8)
@@ -86,22 +81,8 @@ describe('the board says each fact one way (specimen 1)', () => {
     assert.equal(tourney.line, 'Harvest Classic');
   });
 
-  it('bands follow the club\'s level order, then No level; a club with no levels draws no band row (Team Structure Stage 1)', () => {
-    const rows = [{ groupId: 'g2' }, { groupId: 'g1' }, { groupId: null }, { groupId: 'g1' }];
-    const bands = boardBands(rows, [{ id: 'g1', name: 'Boys' }, { id: 'g2', name: 'Girls' }]);
-    assert.deepEqual(bands.map(b => b.label), ['Boys · 2 teams', 'Girls · 1 team', 'No level · 1 team']);
-    const flat = boardBands(rows, []);
-    assert.equal(flat.length, 1);
-    assert.equal(flat[0].label, '', 'no levels → no band row');
-  });
-
-  it('once the age list is checked, a team with no age group lists in "Age not set" at the end of its level', () => {
-    const rows = [{ groupId: 'g1', age: 'U11' }, { groupId: 'g1', age: null }, { groupId: 'g2', age: 'U13' }];
-    const bands = boardBands(rows, [{ id: 'g1', name: 'Rep' }, { id: 'g2', name: 'Select' }], r => r.age === null);
-    assert.deepEqual(bands.map(b => b.label), ['Rep · 2 teams', 'Age not set · 1 team', 'Select · 1 team']);
-    assert.deepEqual(boardBands(rows, [{ id: 'g1', name: 'Rep' }, { id: 'g2', name: 'Select' }]).map(b => b.label),
-      ['Rep · 2 teams', 'Select · 1 team'], 'unchecked: no band');
-  });
+  // The board's bands (level order, No level last, Age not set last in its level, no band row for a club with no levels)
+  // are the one order's since Team Structure Stage 3b: tests/unit/team-order.test.ts.
 
   it('the lede is a count, never a verdict', () => {
     assert.equal(boardLede({ teams: 9, groups: 2, used: 9, limit: 15 }), '9 teams in 2 levels · 9 of 15 on your plan');
@@ -201,8 +182,9 @@ describe('the formatting benchmark (plan §6 "Across every stage — formatting"
     assert.match(kit, /\.table \.num \{ text-align: right; font-variant-numeric: tabular-nums; \}/);
     assert.match(kit, /\.table tr\.band > td \{[\s\S]*?background: var\(--home-paper\)/);
     const board = readCode(PAGE.board);
-    assert.match(board, /<th scope="col" className=\{repKit\.num\}>Roster<\/th>/);
-    assert.match(board, /<th scope="col" className=\{repKit\.num\}>Documents<\/th>/);
+    assert.match(board, /<th scope="col" className=\{repKit\.num\}>\{TL\.thRoster\}<\/th>/);
+    // Team Structure Stage 3b (ruling e): Documents left the columns — "N to sign" rides beside the name only when something waits.
+    assert.match(board, /\{money && <th scope="col" className=\{repKit\.num\}>\{TL\.thOutstanding\}<\/th>\}/);
   });
 
   it('no links or buttons in the board\'s cells — the name and ONE chevron, nothing conditional beside it', () => {

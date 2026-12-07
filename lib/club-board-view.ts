@@ -65,11 +65,6 @@ export function nextEventLines(ev: ClubBoardNextEvent): { day: string; line: str
   return { day, line: clock ? `${what} · ${clock}` : what };
 }
 
-/** The Documents cell's figure ("14 of 14"), or null for the table standard's em dash. */
-export function documentsText(row: Pick<ClubBoardRow, 'documents'>): string | null {
-  return row.documents ? `${row.documents.signed} of ${row.documents.of}` : null;
-}
-
 /** The head coach cell: who is in place, an unanswered invitation, or nobody (the one thing only the club can fix). */
 export type HeadCoachCell =
   | { kind: 'people'; names: string[]; you: boolean }
@@ -95,45 +90,8 @@ export function isEmptyLiveRoster(row: Pick<ClubBoardRow, 'season' | 'rosterCoun
   return !!row.season?.isLive && row.rosterCount === 0;
 }
 
-export interface BoardGroup { id: string | null; name: string }
-export interface BoardBand<T> { key: string; label: string; rows: T[] }
-
-/**
- * The board's band rows: one per LEVEL (a `rep_team_groups` row, "Level" since Team Structure Stage 1) in the club's own
- * order, then No level, each saying how many teams it holds ("Rep · 10 teams"). A club with no levels gets ONE unlabelled
- * band — no band row is drawn for it (a band that says nothing is noise).
- *
- * `ageNotSet` (Team Structure Stage 1, once the club's age list is checked): a team whose age group can't be read lists in
- * an "Age not set" band at the END of its level, an ordinary band (the level's own count still includes it). Until the
- * list is checked the caller passes nothing and the board is today's.
- */
-export function boardBands<T extends { groupId: string | null }>(
-  rows: readonly T[],
-  groups: readonly BoardGroup[],
-  ageNotSet?: (row: T) => boolean,
-): BoardBand<T>[] {
-  const split = (key: string, label: string, inBand: T[]): BoardBand<T>[] => {
-    const unset = ageNotSet ? inBand.filter(ageNotSet) : [];
-    const set = ageNotSet ? inBand.filter(r => !ageNotSet(r)) : inBand;
-    const out: BoardBand<T>[] = [];
-    if (set.length > 0 || unset.length === 0) out.push({ key, label, rows: set });
-    // dot-join-ok: a band caption, two items (its name and its count), the shape every band on the board has.
-    if (unset.length > 0) out.push({ key: `${key}-age-not-set`, label: `Age not set · ${pluralize(unset.length, 'team')}`, rows: unset });
-    return out;
-  };
-  if (groups.length === 0) return split('all', '', [...rows]);
-  const bands: BoardBand<T>[] = [];
-  for (const g of groups) {
-    const inGroup = rows.filter(r => r.groupId === g.id);
-    // dot-join-ok: a band caption, two items (the level and its count).
-    if (inGroup.length > 0) bands.push(...split(g.id ?? 'none', `${g.name} · ${pluralize(inGroup.length, 'team')}`, inGroup));
-  }
-  const known = new Set(groups.map(g => g.id));
-  const ungrouped = rows.filter(r => !r.groupId || !known.has(r.groupId));
-  // dot-join-ok: a band caption, two items (No level and its count).
-  if (ungrouped.length > 0) bands.push(...split('none', `No level · ${pluralize(ungrouped.length, 'team')}`, ungrouped));
-  return bands;
-}
+// ⚰ boardBands (the board's level bands) and documentsText (its Documents column) retired in Team Structure Stage 3b:
+// the board bands with lib/team-order.ts `bandTeams`, and "N to sign" rides beside the name (ruling e).
 
 /**
  * The toolbar's lede: a count, never a verdict — "9 teams in 2 levels · 9 of 15 on your plan".

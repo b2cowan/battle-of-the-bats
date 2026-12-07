@@ -253,7 +253,9 @@ const FILTER_HOSTS: Record<string, RegExp> = {
   'app/[orgSlug]/admin/accounting/allocations/page.tsx': /<FilterGroup>\s*<SingleSelectDropdown\s+restQuiet restValue="soon"\s+label="Due"/,
   'app/[orgSlug]/admin/accounting/budget/page.tsx': /<SingleSelectDropdown label="When" restQuiet restValue="all"/,
   'app/[orgSlug]/admin/accounting/payment-requests/page.tsx': /<MultiSelectDropdown restQuiet label="Team"/,
-  'app/[orgSlug]/admin/accounting/teams/page.tsx': /<MultiSelectDropdown restQuiet label=\{TEAMS_WORDS\.group\}/,
+  // Team Structure Stage 3b: the Group filter became the Level pill (a quiet SingleSelectDropdown, components/admin/kit/club/LevelPill).
+  'app/[orgSlug]/admin/accounting/teams/page.tsx': /^<LevelPill\b/,
+  'app/[orgSlug]/admin/rep-teams/page.tsx': /<LevelPill\b/,
   'app/[orgSlug]/admin/calendar/page.tsx': /<FilterGroup>[\s\S]*label="Venue"[\s\S]*label="Program"[\s\S]*label="Team"[\s\S]*<\/FilterGroup>\s*\{clashPill && <span className=\{cal\.pillOnLine\}>/,
   'app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx': /<FilterGroup>[\s\S]*W\.facilityPill[\s\S]*W\.groupPill[\s\S]*W\.teamPill[\s\S]*<\/FilterGroup>\s*\{clashPill\}/,
   'app/[orgSlug]/coaches/teams/[teamId]/accounting/dues/panel.tsx': /<SingleSelectDropdown\s+label="Showing"\s+restQuiet\s+restValue="all"/,
