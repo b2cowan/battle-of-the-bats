@@ -227,3 +227,7 @@ scouting banner is unchanged. A target number on a goal (G3).
   review means removing the whole review. Recommend: leave it until a coach asks.
   Walk §635 published ([the walk](https://claude.ai/artifact/VDqAZZTEd1EzVKb8HPkSDt), saved copy
   [COACH_AWARDS_GOALS_STAGE1_WALK.html](COACH_AWARDS_GOALS_STAGE1_WALK.html)); the layout check on the player and metric screens: no new findings.
+- 2026-12-07 — **Walk §635 PASSED, 49 of 49** (owner paste-back, no notes). **Both owner questions RULED as recommended:**
+  (a) a review dated back keeps the latest result; (b) a wrong kept result comes off only with its review, until a coach
+  asks. Nothing in the build changes. Owed: migration 610 to production before the code, on the owner's go. Next:
+  Stage 2 on the owner's go.

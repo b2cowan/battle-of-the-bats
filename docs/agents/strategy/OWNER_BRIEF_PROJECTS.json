@@ -450,9 +450,9 @@
       "waitsOn": [], "finishesAfter": [], "youOwe": [] },
     { "id": "coach-awards-goals", "name": "Coach awards and goals", "track": "product", "state": "open", "checked": true,
       "files": ["COACH_AWARDS_GOALS_PLAN.md","COACH_AWARDS_GOALS_STAGE1_WALK.html","COACH_AWARDS_GOALS_STAGE1_BUILD_PROMPT.md","COACH_AWARDS_GOALS_PM_BRIEF.md","COACH_AWARDS_GOALS_DEEP_DIVE.html"], "ledger": ["Awards and goals"],
-      "goals": ["after"], "lane": "later", "order": 61, "phase": "Walk owed",
-      "stage": "Now: Stage 1 built, reviewed, legal-checked and committed on dev 7 Dec (a goal names the test or skill that shows it; a review keeps the result it showed) → Next: your walk §635",
-      "next": "Walk §635 (49 boxes, two questions). Migration 610 goes to production before the code, only on your go.",
+      "goals": ["after"], "lane": "later", "order": 61, "phase": "Ready to release",
+      "stage": "Now: Stage 1 (a goal names the test or skill that shows it) on dev, walk §635 passed 49 of 49 on 7 Dec, both questions left as built → Next: Stage 2 on your go",
+      "next": "Your go for Stage 2. Stage 1 releases with migration 610 applied to production before the code, only on your go.",
       "remains": "Stage 2 the whole roster on Awards plus the four defects; Stage 3 goals that can't go quiet; Stage 4 the award picture in team colours and logo, after the legal review; Stage 5 the Awards shelf on the closed-season page.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] }
   ]
