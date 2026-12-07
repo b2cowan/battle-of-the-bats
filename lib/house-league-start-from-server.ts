@@ -53,7 +53,7 @@ type SourceRow = {
 type DivisionRow = {
   id: string; name: string; capacity: number | null; sort_order: number; born_from_year: number | null;
   born_to_year: number | null; price: number | null; early_price: number | null; note: string | null;
-  show_standings: boolean; games_per_team: number | null;
+  show_standings: boolean; games_per_team: number | null; game_minutes: number | null;
 };
 
 /** The source season, only when it is this club's (a direct request can never copy another club's season). */
@@ -96,7 +96,7 @@ export async function startSeasonFrom(base: StartFromBase, sourceRow: SourceRow,
   const none = Promise.resolve({ data: [], error: null });
   const [{ data: divData, error: divErr }, { data: teamData, error: teamErr }, { data: practiceData, error: practiceErr }, { data: coachData, error: coachErr }] = await Promise.all([
     supabaseAdmin.from('league_divisions')
-      .select('id, name, capacity, sort_order, born_from_year, born_to_year, price, early_price, note, show_standings, games_per_team')
+      .select('id, name, capacity, sort_order, born_from_year, born_to_year, price, early_price, note, show_standings, games_per_team, game_minutes')
       .eq('season_id', source.id).order('sort_order').order('created_at'),
     bring.teams ? supabaseAdmin.from('league_teams').select('id, division_id, name, color, sort_order').eq('season_id', source.id)
       .order('sort_order').order('created_at') : none,
@@ -124,6 +124,8 @@ export async function startSeasonFrom(base: StartFromBase, sourceRow: SourceRow,
       id: divisionIdMap.get(d.id)!, name: d.name, capacity: d.capacity, sort_order: d.sort_order,
       ...bornColumns(ok.ok ? ok.years : { from: null, to: null }),
       price: d.price, early_price: d.early_price, note: d.note, show_standings: d.show_standings, games_per_team: d.games_per_team,
+      // Scheduling Stage 8 (S8·GL6): the game length goes with the division, as games each does.
+      game_minutes: d.game_minutes,
     };
   });
 

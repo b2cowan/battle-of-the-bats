@@ -10,7 +10,10 @@
  * game slots figure and Generate the rest read the same rule, so all three agree with what the save allows when they
  * read (a booking made by hand after the read meets the save's own check; only "another game holds it" is re-checked under
  * the division's lock, mig 570). Other programs' bookings warn and never refuse a league save, so they leave a slot open.
- * ⚖ A ROW (`openTimeRows`) is an open slot for this game's two teams:
+ * ⚖ STAGE 8 (S8·GL1, GL7): an open time is an open GAME SLOT — each slot cut to its division's game length (`gameMinutes`;
+ *   null = the whole slot, as before), free where no live game on the slot overlaps it. A row's end is the game slot's, so
+ *   picking it fills a game of the division's length.
+ * ⚖ A ROW (`openTimeRows`) is an open game slot for this game's two teams:
  *   · off when either team is in another game at an overlapping time (S5·3a; a typed time is still not refused);
  *   · "That day" says who already plays that day (screen G: amber, still pickable), a dash when both are free;
  *   · both sides of one field open at one time are ONE row (S5·3b): the form sends no side and the save picks it, as
@@ -128,7 +131,7 @@ export interface OpenTimeGame {
 export type ThatDay = { kind: 'free' } | { kind: 'one'; teamId: string; startsAt: string } | { kind: 'both' };
 
 export interface OpenTimeRow {
-  /** The row's key: its first slot's id. */
+  /** The row's key: its first game slot's (the piece's id, or the slot's when it is taken whole). */
   key: string;
   slotIds: string[];
   startsAt: string;
@@ -161,10 +164,13 @@ export function openTimeRows(p: {
   homeTeamId: string;
   awayTeamId: string;
   nowMs: number;
+  /** The division's game length (S8·GL1), already fitted to its time (`fittingGameMinutes`); null = the whole slot. */
+  gameMinutes?: number | null;
   nameOf?: (venueId: string, facilityId: string | null) => string;
 }): OpenTimeRow[] {
   const live = p.games.filter(holdsSlot);
-  const open = openGameSlots(p.slots.filter(s => s.divisionId === p.divisionId), heldSlotIds(p.games), p.nowMs, p.gameId);
+  const open = openGameSlots(p.slots.filter(s => s.divisionId === p.divisionId), p.games, p.nowMs,
+    { exceptGameId: p.gameId, minutes: p.gameMinutes });
   const self = p.gameId ? p.games.find(g => g.id === p.gameId) ?? null : null;
   const teams = [p.homeTeamId, p.awayTeamId].filter((t, i, a) => !!t && a.indexOf(t) === i);
   // The two teams' other games, each worked out once: its window and its day, earliest first.
@@ -200,7 +206,7 @@ export function openTimeRows(p: {
       continue;
     }
     rows.set(k, {
-      key: s.slotId, slotIds: [s.slotId], startsAt: s.startsAt, endsAt: s.endsAt ?? null, venueId: s.venueId,
+      key: s.key, slotIds: [s.slotId], startsAt: s.startsAt, endsAt: s.endsAt ?? null, venueId: s.venueId,
       facilityId: s.facilityId ?? null, masks: [maskOf(s.sectionMask)], thatDay, before,
     });
   }
@@ -226,14 +232,13 @@ export function openTimesEmpty(p: {
   divisionId: string;
   gameId: string | null;
   nowMs: number;
+  gameMinutes?: number | null;
 }): OpenTimesEmpty {
   if (p.rows.length) return null;
   const mine = p.slots.filter(s => s.divisionId === p.divisionId);
   if (!mine.length) return 'never';
-  if (!mine.some(s => Date.parse(s.startsAt) > p.nowMs)) return 'none_left';
-  return openGameSlots(mine, heldSlotIds(p.games), p.nowMs, p.gameId).length ? 'none_for_these' : 'none';
+  // "Left" is a game slot still to begin, whoever holds it: a slot under way can still have a later one (Stage 8).
+  if (!openGameSlots(mine.map(s => ({ ...s, usedBy: undefined })), [], p.nowMs, { minutes: p.gameMinutes }).length) return 'none_left';
+  return openGameSlots(mine, p.games, p.nowMs, { exceptGameId: p.gameId, minutes: p.gameMinutes }).length
+    ? 'none_for_these' : 'none';
 }
-
-/** The slots a live game holds. */
-const heldSlotIds = (games: readonly OpenTimeGame[]) =>
-  new Set(games.filter(holdsSlot).map(g => g.slotUseId).filter((x): x is string => !!x));

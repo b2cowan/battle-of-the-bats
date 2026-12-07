@@ -8,13 +8,13 @@ const DAY_MS = 24 * 60 * 60_000;
 /**
  * S5·3c, read on the server (Scheduling end to end Stage 5): which of these game slots a league booking made by hand uses —
  * a league game or practice, any season, on the slot's place and time, holding no slot — from the pool the save's booking
- * check reads (`readLeagueBookingPool`, lib/league-venue.ts) by its rule (`slotsUsedByHand`). Only slots still to come are
- * asked: one that has begun is never open, so the bookings around it would be read for nothing. The season's read, the
+ * check reads (`readLeagueBookingPool`, lib/league-venue.ts) by its rule (`slotsUsedByHand`). Only slots not yet over are
+ * asked: one that has begun can still have a later game slot open (Stage 8), one that has ended cannot. The season's read, the
  * Open game slots figure, Generate and the save's choice of side all take it from here.
  * ⚠ A failed read THROWS: a read that failed must never say every slot is open (S5·5).
  */
 export async function readSlotsUsedByHand(orgId: string, slots: readonly OpenTimeSlot[], nowMs = Date.now()): Promise<Map<string, string[]>> {
-  const ahead = slots.filter(s => Date.parse(s.startsAt) > nowMs);
+  const ahead = slots.filter(s => Date.parse(s.endsAt ?? s.startsAt) > nowMs);
   if (!ahead.length) return new Map();
   const starts = ahead.map(s => Date.parse(s.startsAt));
   const pool = await readLeagueBookingPool(orgId,

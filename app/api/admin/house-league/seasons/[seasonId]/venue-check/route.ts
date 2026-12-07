@@ -146,7 +146,7 @@ export const POST = withObservability(async (req: Request,
     && await divisionInSeason(seasonId, body.divisionId)) {
     const placed = await placingDivision(body.divisionId as string).then(d => placeGame({
       orgId: ctx.org.id, seasonId, divisionId: body.divisionId as string, divisionName: d.divisionName, scheduledAt: slots[0].startsAt,
-      orgVenueId, orgVenueFacilityId, sectionMask: selection.value.sectionMask, gameId: excludeGameIds[0], placeAnywhere,
+      endsAt: slots[0].endsAt, orgVenueId, orgVenueFacilityId, sectionMask: selection.value.sectionMask, gameId: excludeGameIds[0], placeAnywhere,
     })).catch(e => { console.error('[venue-check] the placing could not be read (the line says nothing):', e); return null; });
     if (placed && 'refusal' in placed) placing = { words: placed.refusal, code: placed.code };
     else if (placed) { part = maskProp(placed.sectionMask); location = onPart(selection.value, placed.sectionMask).location; }

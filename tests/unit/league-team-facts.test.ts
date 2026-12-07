@@ -244,6 +244,7 @@ describe('open game slots (S2·6)', () => {
       { slotId: 's2', startsAt: '2027-08-28T14:00:00Z' },
       { slotId: 's4', startsAt: '2027-08-28T14:00:00Z' }, // held
     ];
-    assert.deepEqual(openGameSlots(slots, new Set(['s4']), MID).map(s => s.slotId), ['s2', 's3']);
+    const held = [{ id: 'g4', slotUseId: 's4', scheduledAt: '2027-08-28T14:00:00Z', endsAt: '2027-08-28T15:30:00Z', status: 'scheduled' }];
+    assert.deepEqual(openGameSlots(slots, held, MID).map(s => s.slotId), ['s2', 's3']);
   });
 });

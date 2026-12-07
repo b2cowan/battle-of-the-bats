@@ -1004,6 +1004,9 @@ export interface LeagueDivision {
   schedulePublishedAt: string | null;
   /** Games per team, Schedule health's third rule (mig 412): null = the number most of its teams were given. */
   gamesPerTeam: number | null;
+  /** How long its games are, in minutes (mig 607, Scheduling Stage 8 S8·GL1): a slot holds as many as fit, back to back.
+   *  Null = a game takes its whole slot. Saved with the games by Generate games and Generate the rest. */
+  gameMinutes: number | null;
   /** Show standings (mig 423, 9e·5): false = no public table and no coach line; the admin table shows either way. */
   showStandings: boolean;
   createdAt: string;

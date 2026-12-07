@@ -9,8 +9,8 @@ import { permitAfterSave } from '@/lib/permit-words';
 import { formatStoredDate } from '@/lib/timezone';
 import { LEAGUE_TIME_WORDS, rowChanges, type LeagueTime, type LeagueTimeRow } from '@/lib/league-time';
 import {
-  GENERATE_WORDS as W, WEEK_LIMITS, questionLines,
-  type BiggerNeeds, type GenerateDraftsReply, type GeneratePlanReply, type GenerateSaveReply, type PlanChoice, type WeekLimit,
+  GENERATE_WORDS as W, WEEK_LIMITS, fittingGameMinutes, gameLengthFacts, openingGameMinutes, questionLines,
+  type BiggerNeeds, type GameLengthRow, type GenerateDraftsReply, type GeneratePlanReply, type GenerateSaveReply, type PlanChoice, type WeekLimit,
 } from '@/lib/league-game-generator';
 import { DRAFTS_A_PAGE, draftRules } from '@/lib/league-generate-drafts';
 import type { LeagueHealthPractice, LeagueHealthRules } from '@/lib/league-schedule-health';
@@ -19,6 +19,7 @@ import s from '../time/LeagueTime.module.css';
 import g from './GenerateGames.module.css';
 import AskForTime from '../time/AskForTime';
 import GenerateDrafts from './GenerateDrafts';
+import GameLengthField from './GameLengthField';
 import { OWN_TIME_WORDS } from '@/lib/league-own-time';
 
 /**
@@ -34,13 +35,16 @@ import { OWN_TIME_WORDS } from '@/lib/league-own-time';
  *       refuses when it differs; the window then makes the drafts again and says so (S3·9). Saving goes into the division's
  *       draft and makes its games each the division's plan (S3·3).
  * Only divisions with no games are offered (9d2·11). A plan without the club's schedule never opens this window (9d2a·B).
+ * STAGE 8 (S8·GL1 to GL7): step 1 has EACH GAME under the game time, opening on the division's saved length (or "The whole
+ * slot"); its counts are game slots (room for one game) at that length, and steps 2 and 3 are worked out from the time cut to
+ * it. Going back and changing it reopens step 2 on the planner's new opening. The length is saved with the chosen draft.
  */
 type Level = 'time' | 'questions' | 'drafts';
 
-export interface GenerateDivision { id: string; name: string; teams: readonly LeagueTeam[] }
+export interface GenerateDivision { id: string; name: string; teams: readonly LeagueTeam[]; /** Its saved game length (S8·GL3). */ gameMinutes?: number | null }
 
 /** The division's rows of a kind of use, or house league's rows not given yet, with their schedule's dates. */
-function rowsOf(time: LeagueTime, pick: (row: LeagueTimeRow) => boolean) {
+export function rowsOf(time: LeagueTime, pick: (row: LeagueTimeRow) => boolean) {
   return time.sources.flatMap(source => source.stretches.flatMap(stretch => stretch.rows
     .filter(pick)
     .map(row => ({ key: `${source.scheduleId}|${stretch.key}|${row.key}`, row, dates: source.dates }))));
@@ -61,6 +65,9 @@ const needsWords = (n: BiggerNeeds, division: string, have: number) =>
   (n.why === 'crowded' ? W.needsCrowded(n.kind, n.slots, n.fit)
     : n.why === 'weeks' ? W.needsWeeks(n.kind, n.limit, division, n.fit) : W.needs(n.kind, n.slots, division, have));
 const slotCount = (row: LeagueTimeRow) => row.parts.reduce((n, p) => n + p.slotIds.length, 0);
+/** Step 1's rows as Each game counts them (S8·GL7): each part one slot a week, its clock and its slots in all. */
+export const lengthRows = (rows: readonly { key: string; row: LeagueTimeRow }[]): GameLengthRow[] =>
+  rows.map(({ key, row }) => ({ key, parts: row.parts.map(p => ({ start: p.start, end: p.end, slots: p.slotIds.length })) }));
 const limitValue = (l: WeekLimit) => (l == null ? 'none' : String(l));
 
 export default function GenerateGamesWindow({
@@ -119,11 +126,21 @@ export default function GenerateGamesWindow({
   const division = divisions.find(d => d.id === divisionId) ?? divisions[0];
   const name = division?.name ?? '';
   const post = useCallback((body: Record<string, unknown>) => postGenerate(api, orgQuery, division?.id, body), [api, orgQuery, division?.id]);
-  const wire = (c: Partial<PlanChoice>) => ({ gamesEach: c.gamesEach, firstWeek: c.firstWeek, weekLimit: c.weekLimit === null ? 'none' : c.weekLimit });
+  const wire = (c: Partial<PlanChoice>) => ({
+    gamesEach: c.gamesEach, firstWeek: c.firstWeek, weekLimit: c.weekLimit === null ? 'none' : c.weekLimit,
+    // Each game as picked (null = the whole slot); untouched is left out of the request, and the server cuts to the saved length.
+    gameMinutes: c.gameMinutes,
+  });
 
   const gameRows = useMemo(() => (time && division ? rowsOf(time, r => r.use?.divisionId === division.id && r.use.kind === 'games') : []), [time, division]);
   const openRows = useMemo(() => (time ? rowsOf(time, r => !r.use) : []), [time]);
   const otherHolds = !!time && !!division && rowsOf(time, r => !!r.use && r.use.divisionId !== division.id).length > 0;
+  // Each game (S8·GL3, GL4): the length picked, else the division's saved one while some slot is longer than it.
+  const lengthOf = useMemo(() => lengthRows(gameRows), [gameRows]);
+  const longest = useMemo(() => gameLengthFacts(lengthOf, null).longest, [lengthOf]);
+  const opening = openingGameMinutes(division?.gameMinutes ?? null, longest);
+  const minutes = choice.gameMinutes !== undefined ? fittingGameMinutes(choice.gameMinutes, longest) : opening.minutes;
+  const facts = useMemo(() => gameLengthFacts(lengthOf, minutes), [lengthOf, minutes]);
   // The drafts' inputs held steady across renders, so each card's health and facts are worked out once per page of drafts.
   const draftTeams = useMemo(() => division?.teams.map(t => ({ id: t.id, name: t.name })) ?? [], [division]);
   const draftPractices = useMemo(() => practices.filter(x => x.divisionId === division?.id), [practices, division?.id]);
@@ -141,8 +158,11 @@ export default function GenerateGamesWindow({
     setReading(false);
     if (ok && data) {
       setPlan(data);
-      setChoice(data.choice);
-      choiceNow.current = data.choice;
+      // The reply says the length it cut to; the questions keep only what was PICKED, so an untouched field stays the
+      // division's saved length (its "no longer fits" line, and a length that fits again after more time, are not lost).
+      const next: Partial<PlanChoice> = { ...data.choice, gameMinutes: c.gameMinutes };
+      setChoice(next);
+      choiceNow.current = next;
       // A number no choice offers (the division's plan, or one typed) shows in Another number's field; a number being typed
       // is left alone (its own read follows).
       setTyped(t => t ?? (data.choices.some(x => x.gamesEach === data.choice.gamesEach) ? null : String(data.choice.gamesEach)));
@@ -155,6 +175,20 @@ export default function GenerateGamesWindow({
     setError(null);
     setLevel('questions');
     if (fresh || !plan) { setPlan(null); void loadPlan(choiceNow.current); }
+  };
+  /** Each game changed: step 2 is worked out again from the time cut to it, opening on the planner's opening (a games each
+   *  the new time cannot hold is not kept). */
+  const pickLength = (m: number | null) => {
+    // A step 2 read still out answers the length left behind (Next, then Back at once): dropped, as on a division change.
+    asked.current += 1;
+    setReading(false);
+    setPlanFailed(false);
+    const c: Partial<PlanChoice> = { ...choiceNow.current, gameMinutes: m, gamesEach: undefined };
+    choiceNow.current = c;
+    setChoice(c);
+    setTyped(null);
+    setPlan(null);
+    setDrafts(null);
   };
   /** One question changed: merged into the questions as they stand NOW (a timer's call never undoes a newer change). */
   const ask = (next: Partial<PlanChoice>) => {
@@ -213,7 +247,7 @@ export default function GenerateGamesWindow({
     setMaking(true);
     setDraftsFailed(false);
     setError(null);
-    const { ok, data } = await readReply<GenerateDraftsReply>(await post({ step: 'drafts', ...wire(plan.choice), page }));
+    const { ok, data } = await readReply<GenerateDraftsReply>(await post({ step: 'drafts', ...wire({ ...plan.choice, gameMinutes: choiceNow.current.gameMinutes }), page }));
     setMaking(false);
     if (!ok || !data) {
       if (data?.error) setError(data.error);
@@ -233,7 +267,7 @@ export default function GenerateGamesWindow({
     if (!drafts || !d) return;
     setBusy(true);
     setError(null);
-    const { ok, data } = await readReply<GenerateSaveReply>(await post({ step: 'save', ...wire(drafts.choice), seed: d.seed, fingerprint: d.fingerprint }));
+    const { ok, data } = await readReply<GenerateSaveReply>(await post({ step: 'save', ...wire({ ...drafts.choice, gameMinutes: choiceNow.current.gameMinutes }), seed: d.seed, fingerprint: d.fingerprint }));
     setBusy(false);
     if (ok && data) {
       onSaved(W.saved(data.saved), permitAfterSave(data.permitLines, 'game'), division.id);
@@ -271,10 +305,8 @@ export default function GenerateGamesWindow({
       body = <>{divisionLine}<LoadingState inline label="Loading house league’s time…" /></>;
       footer = cancel;
     } else if (gameRows.length) {
-      // c1: the division's game time, as House league's time gave it.
-      const slots = gameRows.reduce((n, r) => n + slotCount(r.row), 0);
+      // c1: the division's game time, as House league's time gave it, counted in game slots at Each game's length.
       const dates = [...new Set(gameRows.map(r => r.dates))].join('; ');
-      const lengths = new Set(gameRows.flatMap(r => r.row.parts.map(p => p.slotMinutes)));
       body = <>
         {errorLine}
         {divisionLine}
@@ -284,18 +316,20 @@ export default function GenerateGamesWindow({
             <div key={key} className={ck.row}>
               <div className={ck.rowMain}>
                 <span className={s.detail}>{row.detail}</span>
-                <span className={s.hoursUnder}>{W.gamesAWeek(row.parts.length)}</span>
+                <span className={s.hoursUnder}>{W.gamesAWeek(facts.aWeek.get(key) ?? 0)}</span>
               </div>
-              <span className={s.hours}>{W.gamesAWeek(row.parts.length)}</span>
+              <span className={s.hours}>{W.gamesAWeek(facts.aWeek.get(key) ?? 0)}</span>
             </div>
           ))}
         </div>
-        <p className={`${ck.hint} ${ck.tableNote}`}>{W.slotsInAll(dates, slots)}</p>
+        <p className={`${ck.hint} ${ck.tableNote}`}>{W.slotsInAll(dates, facts.inAll)}</p>
+        <GameLengthField id="generate-each-game" value={minutes} facts={facts}
+          noLongerFits={choice.gameMinutes === undefined ? opening.noLongerFits : null} onChange={pickLength} />
         <div className={s.more}>
           <button type="button" className={s.lineDoor} onClick={() => onOpenTime(division.id, choice)}>{W.changeIt}</button>
         </div>
       </>;
-      footerStart = <span>{lengths.size === 1 ? W.eachGame([...lengths][0]) : W.eachGameMixed}</span>;
+      footerStart = <span>{W.nothingSavedYet}</span>;
       footer = <>{cancel}<button type="button" className="btn btn-lime" onClick={() => toQuestions()}>{W.next}</button></>;
     } else if (openRows.length) {
       // k3: none yet — give it some of house league's time not given yet, a row at a time.
@@ -453,7 +487,7 @@ export default function GenerateGamesWindow({
         notice={remade ? { lead: W.changedLead(name), rest: W.changedRest(name) } : null}
         practices={draftPractices} rules={draftRulesNow}
         mode={draftMode} place={place} onSeePermit={onSeePermit}
-        statement={{ lead: W.saveLead(n, name), rest: W.saveRest(drafts.choice.gamesEach, name) }}
+        statement={{ lead: W.saveLead(n, name), rest: W.saveRest(drafts.choice.gamesEach, name, drafts.choice.gameMinutes ?? null) }}
       />
     </>;
     footer = <>{back('questions')}<button type="button" className="btn btn-lime" onClick={() => void save()} disabled={busy || making || !d}>{busy ? W.saving : W.save(n)}</button></>;

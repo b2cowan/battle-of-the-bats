@@ -2378,6 +2378,7 @@ function mapLeagueDivision(row: any): LeagueDivision {
     teamsPublishedAt:    row.teams_published_at ?? null,
     schedulePublishedAt: row.schedule_published_at ?? null,
     gamesPerTeam:        row.games_per_team ?? null,
+    gameMinutes:         row.game_minutes ?? null,
     showStandings:       row.show_standings !== false,
     createdAt: row.created_at,
   };

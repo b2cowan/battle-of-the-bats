@@ -28,10 +28,12 @@
  * than the weekly limit allows; games that will not fit. Warns: a team twice in a day (where allowed), byes two weeks running.
  */
 import { formatStoredDate, mondayOfDay } from './timezone.ts';
-import { formatTime, pluralize, possessive } from './utils.ts';
+import { formatTime, formatTimeRange, pluralize, possessive } from './utils.ts';
 import { dayWords } from './calendar-recipe.ts';
 import { weekdayOne } from './permit-words.ts';
 import { seededRandom } from './house-league-draft.ts';
+import { cutClock, cutSlot, pieceId } from './slot-cut.ts';
+import { minutesToTime } from './schedule-conflict.ts';
 
 /** One slot of a division's game time, its club day and clock already worked out in the club's zone. */
 export interface GameTimeSlot {
@@ -53,7 +55,38 @@ export interface GameTimeSlot {
   facilityId: string | null;
   /** The slot's part; absent on the whole field. The save writes the slot's own part (mig 552). */
   sectionMask?: number;
+  /** A GAME PIECE (S8·GL1): the club's slot it is cut from, when `id` is the piece's own (`cutGameTime`). Absent on a whole
+   *  slot, whose `id` is the slot's. The save and every link write the slot's (`slotOfPiece`). */
+  slotId?: string;
 }
+
+/** The club's slot a game time slot is, or is cut from: what a game links to. */
+export const slotOfPiece = (s: Pick<GameTimeSlot, 'id' | 'slotId'>) => s.slotId ?? s.id;
+
+/** S8·GL4: the lengths Each game offers, in minutes; only those shorter than the division's longest slot are shown. */
+export const GAME_MINUTE_CHOICES: readonly number[] = [30, 45, 60, 75, 90, 105, 120, 150, 180];
+
+/**
+ * THE CUT (S8·GL1, GL2, GL11): a division's game time as room for one game each — every slot cut on its own into games of
+ * `minutes`, back to back from its start, the time left at its end left empty, a slot shorter than a game holding none.
+ * The planner then places one game per piece and never looks inside one: everything it counts is in game slots. Null = the
+ * whole slot: the list as it is, ids unchanged (today, and every division until it picks a length).
+ */
+export function cutGameTime(slots: readonly GameTimeSlot[], minutes: number | null): GameTimeSlot[] {
+  if (minutes == null) return [...slots];
+  return slots.flatMap(s => cutSlot(s, minutes).map(p => ({
+    ...s, id: pieceId(s.id, p.offset), slotId: s.id, start: p.start, end: p.end, startsAt: p.startsAt, endsAt: p.endsAt,
+  })));
+}
+
+/** The longest slot's minutes (0 with none; a slot with no end counts 0). */
+export const longestMinutes = (slots: readonly { startsAt: string; endsAt?: string }[]) =>
+  slots.reduce((n, s) => (s.endsAt ? Math.max(n, Math.round((Date.parse(s.endsAt) - Date.parse(s.startsAt)) / 60_000)) : n), 0);
+
+/** The length games are cut to: the one asked for while some slot is longer than it (S8·GL4), else the whole slot (null).
+ *  A saved length no slot can hold any more is never used (the window says so). */
+export const fittingGameMinutes = (minutes: number | null | undefined, longest: number): number | null =>
+  (minutes != null && Number.isInteger(minutes) && minutes >= 15 && minutes <= 240 && minutes < longest ? minutes : null);
 
 export interface GameTeam { id: string; name: string }
 
@@ -61,8 +94,10 @@ export interface GameTeam { id: string; name: string }
 export type WeekLimit = 1 | 2 | null;
 export const WEEK_LIMITS: readonly WeekLimit[] = [1, 2, null];
 
-/** The three questions (ruling 3). `firstWeek` is a Monday (YYYY-MM-DD); null = the game time's first week. */
-export interface PlanChoice { gamesEach: number; firstWeek: string | null; weekLimit: WeekLimit }
+/** The three questions (ruling 3). `firstWeek` is a Monday (YYYY-MM-DD); null = the game time's first week.
+ *  `gameMinutes` (S8·GL3) is step 1's Each game, null = the whole slot: the route cuts the time with it BEFORE the planner,
+ *  which never reads it. Absent = the division's saved length. */
+export interface PlanChoice { gamesEach: number; firstWeek: string | null; weekLimit: WeekLimit; gameMinutes?: number | null }
 
 /** One game the plan places: its slot, its teams, its round. `gameId` is a game it moves (Generate the rest). */
 export interface PlannedGame {
@@ -619,8 +654,85 @@ export interface GeneratePlanReply {
   plan: PlanSummary;
   /** The division's games per team, set in Schedule health (or by a saved draft); null when none. */
   divisionPlan: number | null;
-  /** Every game slot's length in minutes, or null when they differ. */
-  slotMinutes: number | null;
+}
+
+// ── STEP 1's EACH GAME (S8·GL2 to GL4, GL7) ─────────────────────────────────────────────────────────────────────────────
+
+/** One of a division's slots a week as step 1 lists it (House league's time's part): its clock, and how many such slots in all. */
+export interface GameLengthPart { start: string; end: string; slots: number }
+/** One row of step 1's list: its slots a week. */
+export interface GameLengthRow { key: string; parts: readonly GameLengthPart[] }
+
+/** What Each game makes of the rows: game slots a week per row, in all, the choices, and the line beside the field. */
+export interface GameLengthFacts {
+  aWeek: Map<string, number>;
+  inAll: number;
+  /** The lengths offered: shorter than the longest slot (S8·GL4). */
+  choices: number[];
+  /** The longest slot's minutes, for the fit test (`fittingGameMinutes`). */
+  longest: number;
+  lines: string[];
+}
+
+/**
+ * Step 1's facts for one length (null = the whole slot). The line names the start times a length gives, row by row, and the
+ * time left over in words ("Nothing is played 8:00–8:30 p.m."), never "open" (S8·GL2, GL7); a slot shorter than a game is
+ * counted, as Practice time counts a part shorter than a practice. With "The whole slot" it is today's sentence. When
+ * every row says the same it is said once; otherwise each row's sentence starts with its own hours.
+ * ⚠ A row spans weekdays: where two of its slots' hours OVERLAP without matching (Tue 6:00–7:30, Thu 7:00–8:00), each hours
+ * is said on its own — pooled, "Nothing is played 7:00–7:30" would be false on the Thursday.
+ */
+export function gameLengthFacts(rows: readonly GameLengthRow[], minutes: number | null): GameLengthFacts {
+  const W = GENERATE_WORDS;
+  const parts = rows.flatMap(r => r.parts);
+  const lengthOf = (p: GameLengthPart) => { const c = cutClock(p, 1); return c.endMin - c.startMin; };
+  const longest = parts.reduce((n, p) => Math.max(n, lengthOf(p)), 0);
+  const choices = GAME_MINUTE_CHOICES.filter(m => m < longest);
+  const piecesOf = (p: GameLengthPart) => (minutes == null ? 1 : cutClock(p, minutes).pieces);
+  const aWeek = new Map(rows.map(r => [r.key, r.parts.reduce((n, p) => n + piecesOf(p), 0)]));
+  const inAll = parts.reduce((n, p) => n + piecesOf(p) * p.slots, 0);
+  if (minutes == null) {
+    const lengths = new Set(parts.map(lengthOf));
+    return { aWeek, inAll, choices, longest, lines: [lengths.size === 1 ? W.eachGame([...lengths][0]) : W.eachGameMixed] };
+  }
+  const units = rows.flatMap(r => {
+    const clocks = [...new Map(r.parts.map(p => [`${p.start}|${p.end}`, p])).values()].map(p => ({ p, c: cutClock(p, 1) }));
+    const overlap = clocks.some((a, i) => clocks.slice(i + 1).some(b => a.c.startMin < b.c.endMin && b.c.startMin < a.c.endMin));
+    return overlap ? clocks.sort((a, b) => a.c.startMin - b.c.startMin || a.c.endMin - b.c.endMin).map(x => [x.p]) : [r.parts];
+  });
+  const said = units.map(parts => {
+    const starts = new Map<number, string>();
+    const gaps: [number, number][] = [];
+    let from = Infinity, to = -Infinity;
+    for (const p of parts) {
+      const c = cutClock(p, minutes);
+      from = Math.min(from, c.startMin); to = Math.max(to, c.endMin);
+      for (let k = 0; k < c.pieces; k++) starts.set(c.startMin + k * minutes, minutesToTime(c.startMin + k * minutes));
+      const used = c.startMin + c.pieces * minutes;
+      if (c.pieces > 0 && used < c.endMin) gaps.push([used, c.endMin]);
+    }
+    if (!starts.size) return null;
+    const times = [...starts].sort((a, b) => a[0] - b[0]).map(([, t]) => formatTime(t));
+    const left = [...new Map(gaps.sort((a, b) => a[0] - b[0]).map(g => [g.join('|'), g])).values()]
+      .map(([a, b]) => formatTimeRange(minutesToTime(a), minutesToTime(b)));
+    return { span: formatTimeRange(minutesToTime(from), minutesToTime(to)), times, left };
+  }).filter((x): x is NonNullable<typeof x> => !!x);
+  const sentence = (x: (typeof said)[number], withSpan: boolean) =>
+    `${W.gamesStart(x.times, withSpan ? x.span : null)}${x.left.length ? ` ${W.nothingPlayed(x.left)}` : ''}`;
+  const plain = said.map(x => sentence(x, false));
+  const lines = new Set(plain).size <= 1 ? plain.slice(0, 1) : [...new Set(said.map(x => sentence(x, true)))];
+  // Counted in slots as the club gave them (every date), as "game slots in all" is.
+  const tooShort = parts.reduce((n, p) => n + (cutClock(p, minutes).pieces === 0 ? p.slots : 0), 0);
+  if (tooShort) lines.push(W.tooShortForGame(tooShort));
+  return { aWeek, inAll, choices, longest, lines };
+}
+
+/** Where Each game opens (S8·GL4, GL5): the saved length while some slot is longer than it, else "The whole slot" — and
+ *  `noLongerFits`, the saved length no slot can hold any more, for the line that says so. A saved length the same as every
+ *  slot is the whole slot, said the ordinary way. */
+export function openingGameMinutes(saved: number | null, longest: number): { minutes: number | null; noLongerFits: number | null } {
+  const minutes = fittingGameMinutes(saved, longest);
+  return { minutes, noLongerFits: saved != null && minutes == null && longest > 0 && saved > longest ? saved : null };
 }
 
 /** One thing to look at: the plan's own two, and the two the club's records answer. */
@@ -686,6 +798,8 @@ export interface GenerateRestReply {
   /** Teams owed a game with nobody left to play it. */
   unpaired: string[];
   published: boolean;
+  /** The length `open` is cut to (S8·GL5): null = the whole slot. */
+  gameMinutes: number | null;
 }
 
 export interface RestDraftsReply { plan: number; drafts: GenerateDraft[]; shared: GenerateWarning[]; page: number; more: boolean }
@@ -716,6 +830,9 @@ export function spanWords(first: string, last: string, withYear = false): string
 
 const day = (d: string) => formatStoredDate(d, { withYear: false });
 const listAnd = (xs: readonly string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+/** A sentence's full stop, once: a clock already ends in "a.m." or "p.m.". */
+const stop = (t: string) => (t.endsWith('.') ? t : `${t}.`);
+const listOr = (xs: readonly string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}`);
 const range = (a: number, b: number) => (a === b ? `${a}` : b - a === 1 ? `${a} or ${b}` : `${a} to ${b}`);
 const timesWord = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 /** "Every team meets every other team once or twice" — step 2's line and a draft card's, one wording (no full stop). */
@@ -756,6 +873,17 @@ export const GENERATE_WORDS = {
   changeIt: 'Change it in House league’s time',
   eachGame: (minutes: number) => `Each game is ${minutes} minutes, the length of a slot.`,
   eachGameMixed: 'Each game is the length of its slot.',
+  // Each game (Stage 8 drawing tabs 1, 3, 4; S8·GL2, GL4, GL7). [marketing] settled at the build.
+  eachGameField: 'Each game',
+  wholeSlot: 'The whole slot',
+  minutes: (n: number) => `${n} minutes`,
+  /** The start times a length gives; `span` leads when the rows' times differ ("6:00–8:30 p.m.: games start at …"). */
+  gamesStart: (times: readonly string[], span: string | null) =>
+    stop(span ? `${span}: games start at ${listAnd(times)}` : `Games start at ${listAnd(times)}`),
+  /** The time left over at a slot's end: never called open (S8·GL2). */
+  nothingPlayed: (ranges: readonly string[]) => stop(`Nothing is played ${listOr(ranges)}`),
+  tooShortForGame: (n: number) => (n === 1 ? '1 slot is shorter than a game, so it stays empty.' : `${n} slots are shorter than a game, so they stay empty.`),
+  noLongerFits: (minutes: number) => `${minutes}-minute games no longer fit these slots, so each game takes its whole slot.`,
   next: 'Next: how many, and when',
   cancel: 'Cancel',
   back: 'Back',
@@ -851,8 +979,9 @@ export const GENERATE_WORDS = {
   /** The statement under the chosen draft (c12). */
   saveLead: (n: number, division: string) =>
     `Saving puts ${n === 1 ? 'this game' : `these ${n} games`} in ${possessive(division)} draft. Nobody sees ${n === 1 ? 'it' : 'them'} until you publish.`,
-  saveRest: (g: number, division: string) =>
-    `It also sets ${possessive(division)} plan to ${pluralize(g, 'game')} each. On the Schedule tab you can read every week and move a game. While ${division} is a draft, Start over is in Tools.`,
+  /** S8·GL3: with a length, the plan clause says it ("…7 games each, 45 minutes long."). */
+  saveRest: (g: number, division: string, minutes: number | null = null) =>
+    `It also sets ${possessive(division)} plan to ${pluralize(g, 'game')} each${minutes ? `, ${minutes} minutes long` : ''}. On the Schedule tab you can read every week and move a game. While ${division} is a draft, Start over is in Tools.`,
   save: (n: number) => `Save ${pluralize(n, 'game')}`,
   saving: 'Saving…',
   saved: (n: number) => `Saved ${pluralize(n, 'game')} as a draft. Publish when you’re ready.`,

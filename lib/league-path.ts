@@ -19,6 +19,7 @@
  */
 import { pluralize, possessive } from './utils.ts';
 import type { LeagueTimeSource } from './league-time.ts';
+import { cutClock } from './slot-cut.ts';
 
 type PathStepKey = 'time' | 'division' | 'teams' | 'games';
 
@@ -75,6 +76,8 @@ export interface PathInput {
   games: number;
   /** Game slots from now that no game holds, or null when they could not be read. */
   openGameSlots: number | null;
+  /** The division's game length, fitted to its time (Stage 8); null or absent = the whole slot. */
+  gameMinutes?: number | null;
 }
 
 export const PATH_WORDS = {
@@ -121,9 +124,12 @@ export const PATH_WORDS = {
 } as const;
 
 /** The slots a set of House league's time rows holds (a part carries its slot ids). */
-function slotCount(sources: readonly LeagueTimeSource[], pick: (row: LeagueTimeSource['stretches'][number]['rows'][number]) => boolean): number {
+function slotCount(sources: readonly LeagueTimeSource[], pick: (row: LeagueTimeSource['stretches'][number]['rows'][number]) => boolean,
+  gameMinutes: number | null = null): number {
   let n = 0;
-  for (const s of sources) for (const x of s.stretches) for (const r of x.rows) if (pick(r)) for (const p of r.parts) n += p.slotIds.length;
+  for (const s of sources) for (const x of s.stretches) for (const r of x.rows) if (pick(r)) {
+    for (const p of r.parts) n += p.slotIds.length * (gameMinutes ? cutClock(p, gameMinutes).pieces : 1);
+  }
   return n;
 }
 
@@ -154,7 +160,8 @@ export function divisionPath(i: PathInput): DivisionPath | null {
           ownDoor: i.canAsk && i.canAddOwn ? { label: W.time.ownDoor } : null };
 
   // 2 · the division's game time
-  const gameSlots = slotCount(i.sources, r => r.use?.divisionId === i.divisionId && r.use.kind === 'games');
+  // Counted in game slots (room for one game, S8·GL7), as step 4 and the Generate window count them.
+  const gameSlots = slotCount(i.sources, r => r.use?.divisionId === i.divisionId && r.use.kind === 'games', i.gameMinutes ?? null);
   const total = slotCount(i.sources, () => true);
   const division: PathStep = !hasTime
     ? { key: 'division', state: 'later', title: W.division.title(div), line: W.division.later, door: null, ownDoor: null }

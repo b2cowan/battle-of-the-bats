@@ -29,7 +29,7 @@ import { ScheduleDateNav } from '@/components/coaches/ScheduleCalendarViews';
 import ByTeamView, { ByTeamEmpty } from '@/components/admin/kit/club/league/schedule/ByTeamView';
 import ScheduleFigures from '@/components/admin/kit/club/league/schedule/ScheduleFigures';
 import OpenGameSlotsWindow from '@/components/admin/kit/club/league/schedule/OpenGameSlotsWindow';
-import { holdsSlot, leagueDivisionFacts, openGameSlots } from '@/lib/league-team-facts';
+import { leagueDivisionFacts, openGameSlots } from '@/lib/league-team-facts';
 import { BY_TEAM_WORDS, byTeamSheet } from '@/lib/league-by-team-words';
 import { isFinishedLeagueSeason } from '@/lib/house-league-access';
 import { NeedsDateFold, ScoresToCheckFold, SeasonListView, SeasonMonthView } from '@/components/admin/kit/club/league/schedule/SeasonScheduleViews';
@@ -56,7 +56,7 @@ import {
   type LeagueHealthIssue, type LeagueHealthRules, type LeagueOutsidePermit,
 } from '@/lib/league-schedule-health';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
-import { GENERATE_WORDS, type PlanChoice } from '@/lib/league-game-generator';
+import { GENERATE_WORDS, fittingGameMinutes, longestMinutes, type PlanChoice } from '@/lib/league-game-generator';
 import GenerateRestWindow from '@/components/admin/kit/club/league/schedule/GenerateRestWindow';
 import StartOverWindow from '@/components/admin/kit/club/league/schedule/StartOverWindow';
 import cal from '@/components/admin/kit/club/ClubCalendar.module.css';
@@ -614,19 +614,21 @@ export default function SchedulePage() {
     const f = seasonFacts.find(x => x.divisionId === selectedDivId);
     return f && f.games > 0 ? f : null;
   }, [seasonFacts, selectedDivId]);
-  const divOpenSlots = useMemo(() => {
-    const held = new Set(divGames.filter(g => holdsSlot(g) && g.slotUseId).map(g => g.slotUseId!));
-    return openGameSlots(gameSlots.filter(s => s.divisionId === selectedDivId), held, nowMs);
-  }, [divGames, gameSlots, selectedDivId, nowMs]);
+  /** Each division's game length (Stage 8, S8·GL1), fitted to its own game time: what its open game slots are cut to. */
+  const gameMinutesByDiv = useMemo(() => new Map(divisions.map(d =>
+    [d.id, fittingGameMinutes(d.gameMinutes, longestMinutes(gameSlots.filter(s => s.divisionId === d.id)))])), [divisions, gameSlots]);
+  const gameMinutesOf = useCallback((divisionId: string) => gameMinutesByDiv.get(divisionId) ?? null, [gameMinutesByDiv]);
+  const divOpenSlots = useMemo(() => openGameSlots(gameSlots.filter(s => s.divisionId === selectedDivId), divGames, nowMs,
+    { minutes: gameMinutesOf(selectedDivId) }), [divGames, gameSlots, selectedDivId, nowMs, gameMinutesOf]);
   /** Generate's divisions (9d2·11, "has any games" until 9d-2b publishes): two teams or more and no games yet. Held steady
    *  between renders, as Generate the rest's division is: the windows work their drafts out from them (Stage 3). */
   const generableDivisions = useMemo(() => (!!currentOrg && clubSchedulerOn(currentOrg.planId) && canManage && scheduleRead === 'ok'
     ? divisions
-      .map(d => ({ id: d.id, name: d.name, teams: teams.filter(t => t.divisionId === d.id) }))
+      .map(d => ({ id: d.id, name: d.name, teams: teams.filter(t => t.divisionId === d.id), gameMinutes: d.gameMinutes }))
       .filter(d => d.teams.length >= 2 && !games.some(x => x.divisionId === d.id))
     : []), [currentOrg, canManage, scheduleRead, divisions, teams, games]);
   const restDivision = useMemo(() => (selectedDiv
-    ? { id: selectedDiv.id, name: selectedDiv.name, teams: divTeams.map(t => ({ id: t.id, name: t.name })) }
+    ? { id: selectedDiv.id, name: selectedDiv.name, teams: divTeams.map(t => ({ id: t.id, name: t.name })), gameMinutes: selectedDiv.gameMinutes }
     : null), [selectedDiv, divTeams]);
   const finished = isFinishedLeagueSeason(season);
   /** Adjust the rules' Save (d3): null when saved (the season reads again, so the score follows), else what to say. */
@@ -719,7 +721,7 @@ export default function SchedulePage() {
   // the form comes back when that closes, as it was left.
   const placeAnywhere = !!seasonAccess?.placeAnywhere;
   const gameOpenTimes = useMemo<GameOpenTimes | null>(() => (!!currentOrg && clubSchedulerOn(currentOrg.planId) && canManage ? {
-    slots: gameSlots, games, failed: slotsFailed, placeAnywhere, place: placeParts, nowMs,
+    slots: gameSlots, games, failed: slotsFailed, placeAnywhere, place: placeParts, nowMs, gameMinutesOf,
     onRetry: loadSchedule,
     onGiveTime: (divisionId, resume) => {
       if (!gameWindow) return;
@@ -730,7 +732,7 @@ export default function SchedulePage() {
       setTimeOn({ divisionId, kind: 'games' });
       setTimeOpen(true);
     },
-  } : null), [currentOrg, canManage, gameSlots, games, slotsFailed, placeAnywhere, placeParts, nowMs, loadSchedule, gameWindow]);
+  } : null), [currentOrg, canManage, gameSlots, games, slotsFailed, placeAnywhere, placeParts, nowMs, gameMinutesOf, loadSchedule, gameWindow]);
 
   // ── Practice CRUD ──────────────────────────────────────────────────────────
 
@@ -914,7 +916,7 @@ export default function SchedulePage() {
   const path = selectedDiv && scheduleRead === 'ok' ? divisionPath({
     divisionName: divName, divisionId: selectedDiv.id, clubTime, canRun: canManage, canAsk, canGive: !!seasonAccess?.giveTime, canAddOwn,
     canGenerate: canGenerateHere, sources: leagueTime?.sources ?? null, teams: divTeams.length, teamsPublished: divTeamsPublished,
-    games: divGames.length, openGameSlots: slotsFailed ? null : divOpenSlots.length,
+    games: divGames.length, openGameSlots: slotsFailed ? null : divOpenSlots.length, gameMinutes: gameMinutesOf(selectedDiv.id),
   }) : null;
   const canPublish = showPublishButton({ canRun: canManage, published: !!divPublishing, teamsPublished: divTeamsPublished, games: divLiveGames });
   // Start over (S3·6): for the division picked, only while it is a draft with games; absent, never greyed, otherwise. The
@@ -1051,7 +1053,7 @@ export default function SchedulePage() {
           {/* The time line (Stage 11b Part 3): where this division's time comes from, and the door to House league's time.
               First in the row, so the buttons keep the right end (its own sheet puts it under them on a phone). */}
           {leagueTime && selectedDivId && showTimeLine(leagueTime, buildsSchedules) && (
-            <HouseLeagueTimeLine time={leagueTime} divisionId={selectedDivId} divisionName={divName} onOpen={openLeagueTime} />
+            <HouseLeagueTimeLine time={leagueTime} divisionId={selectedDivId} divisionName={divName} gameMinutes={gameMinutesOf(selectedDivId)} onOpen={openLeagueTime} />
           )}
           <span className={cal.viewPhone}>
             <CoachToolbarMenu label={`Change view · ${VIEW_WORD[shownView]}`} icon={<ViewGlyph size={20} aria-hidden />} variant="glyph" drawerOnPhone drawerTitle="View">
@@ -1207,6 +1209,8 @@ export default function SchedulePage() {
             if (permit) setFeedback({ isOpen: true, title: said, message: `${permit.title}. ${permit.sentence}` });
             else setNotice(said);
             void reload();
+            // The save wrote the division's game length (S8·GL3): the divisions are read again with it.
+            void loadSeasonAndDivisions();
           }}
           onClose={() => setGenerate(null)}
         />
@@ -1231,6 +1235,7 @@ export default function SchedulePage() {
         <GenerateRestWindow
           seasonName={season.name}
           division={restDivision}
+          time={leagueTime}
           /* org-slug-ok: the window adds `orgQuery` (below) to every call it makes */
           api={`/api/admin/house-league/seasons/${seasonId}`}
           orgQuery={orgQuery}
@@ -1241,7 +1246,7 @@ export default function SchedulePage() {
           onOpenTime={divisionId => { setRestOpen(false); setBackToPractice(false); setTimeOn({ divisionId, kind: 'games' }); setTimeOpen(true); }}
           onSeePermit={setPermitOpen}
           onChanged={() => void reload()}
-          onSaved={said => { setRestOpen(false); setNotice(said); void reload(); }}
+          onSaved={said => { setRestOpen(false); setNotice(said); void reload(); void loadSeasonAndDivisions(); }}
           onClose={() => setRestOpen(false)}
         />
       )}
@@ -1336,7 +1341,7 @@ export default function SchedulePage() {
           resume={gameResume}
           addDefaults={season ? addBookingDefaults({
             seasonStart: season.seasonStartDate, seasonEnd: season.seasonEndDate, today,
-            minutes: divisionGameMinutes(gameSlots, selectedDivId, nowMs),
+            minutes: gameMinutesOf(selectedDivId) ?? divisionGameMinutes(gameSlots, selectedDivId, nowMs),
           }) : undefined}
           onSeePermit={setPermitOpen}
           onChanged={reload}
@@ -1437,7 +1442,7 @@ export default function SchedulePage() {
       {/* Open game slots (S2·6): the division's game time from now on that no game holds; a read, for every reader. */}
       {slotsOpen && selectedDiv && (
         <OpenGameSlotsWindow divisionName={divName}
-          slots={divOpenSlots.map(s => ({ slotId: s.slotId, startsAt: s.startsAt, endsAt: s.endsAt, place: placeName(s.venueId, s.facilityId, s.sectionMask) }))}
+          slots={divOpenSlots.map(s => ({ slotId: s.key, startsAt: s.startsAt, endsAt: s.endsAt, place: placeName(s.venueId, s.facilityId, s.sectionMask) }))}
           waiting={calendar.needsDate.filter(b => b.kind === 'game').map(b => b.who)}
           onClose={() => setSlotsOpen(false)} />
       )}

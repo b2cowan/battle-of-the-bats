@@ -585,13 +585,16 @@ export function divisionGameMinutes(sources: readonly LeagueTimeSource[], divisi
  * bold, and the full stop after them, then the link). Games only or practices only drops the other half. `facts` is null
  * when the division has a schedule but neither a game nor a practice time in it; the source still says where its time
  * comes from.
+ * ⚖ Scheduling end to end Stage 8 (drawing tab 5): with a game length set (`gameMinutes`), one more sentence after the game
+ * time, "Its games are 45 minutes long."; nothing new without one.
  */
-export function timeLineWords(line: DivisionTimeLine, division: string): { facts: string | null; from: string; schedules: string[] } | null {
+export function timeLineWords(line: DivisionTimeLine, division: string, gameMinutes: number | null = null): { facts: string | null; from: string; schedules: string[] } | null {
   if (!line.schedules.length) return null;
   // The clocks already end in "p.m." or "a.m.", which is the sentence's own full stop.
   const end = (t: string) => (t.endsWith('.') ? t : `${t}.`);
-  const facts = line.games && line.practices ? end(`${division} plays ${line.games}, and has practice time ${line.practices}`)
-    : line.games ? end(`${division} plays ${line.games}`)
+  const length = line.games && gameMinutes ? ` ${LEAGUE_TIME_WORDS.line.gameLength(gameMinutes)}` : '';
+  const facts = line.games && line.practices ? end(`${division} plays ${line.games}, and has practice time ${line.practices}`) + length
+    : line.games ? end(`${division} plays ${line.games}`) + length
     : line.practices ? end(`${division} has practice time ${line.practices}`)
     : null;
   return { facts, from: facts ? 'It comes from ' : `${possessive(division)} time comes from `, schedules: line.schedules };
@@ -720,6 +723,8 @@ export const LEAGUE_TIME_WORDS = {
     door: 'House league’s time →',
     /** A phone's one line, fitting 390 wide (the door already says "time"). */
     phone: 'From the club’s schedule',
+    /** Stage 8 (drawing tab 5): the division's game length, once one is set. [marketing] */
+    gameLength: (minutes: number) => `Its games are ${minutes} minutes long.`,
   },
   /** Tools on the house-league Schedule page (ruled card 7). */
   tools: 'Tools',

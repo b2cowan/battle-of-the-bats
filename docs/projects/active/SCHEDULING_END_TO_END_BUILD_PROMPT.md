@@ -13,8 +13,10 @@ build prompt"), which is the go to build them. **Stage 7:** "get me the prompt f
 same day, all A ("I agree with your recommendations, go ahead with the build prompt"), which is the go to build them.
 **Stage 8:** only item 1 (rep families told, ruling 17) has started, as **Session H**: "run Stage 8, item 1" (2026-12-04) was the
 go for its drawing and asks; its five asks were ruled all A the same day and "get me the build prompt" is the go to build
-them. The other three Stage 8 items
-(a game length per division, rep home games, a Schedules permission) have no go.
+them. **A game length per division** is **Session I**, in its own file:
+[SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md) (its twelve asks ruled all as
+recommended 2026-12-06; "go ahead and get me the build prompt" is the go). The other two Stage 8 items (rep home games, a
+Schedules permission) have no go.
 **Plan of record:** [SCHEDULING_END_TO_END_PLAN.md](SCHEDULING_END_TO_END_PLAN.md). Read §2, §2.1, §2.2, §4, the stage you
 are running in §5, and §6 before anything else. **PM brief:** [SCHEDULING_END_TO_END_PM_BRIEF.md](SCHEDULING_END_TO_END_PM_BRIEF.md).
 **Drawings (binding as far as they go):** https://claude.ai/artifact/BJDG47ant8E6a2VLHkfa7G, source

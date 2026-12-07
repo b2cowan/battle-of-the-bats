@@ -215,7 +215,7 @@ export const POST = withObservability(async (req: Request,
   let slotUseId: string | null = null;
   if (scheduledAt) {
     const placed = await placeGame({
-      orgId: ctx!.org.id, seasonId, divisionId, divisionName: (division.name as string) ?? '', scheduledAt,
+      orgId: ctx!.org.id, seasonId, divisionId, divisionName: (division.name as string) ?? '', scheduledAt, endsAt,
       orgVenueId: selection.orgVenueId, orgVenueFacilityId: selection.orgVenueFacilityId,
       placeAnywhere: houseLeagueAccess(ctx!, ctx!.org, season).placeAnywhere,
     });

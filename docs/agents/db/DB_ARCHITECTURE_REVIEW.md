@@ -1067,6 +1067,69 @@ Migration N+3 — DROP tournaments.organization_id (after N verified in prod)
 
 ---
 
+### [2026-12-06] — Finding #64: A game length per house-league division (Scheduling end to end ask 13), reviewed before it is drawn
+**Severity:** Medium
+**Finding:** Gate review, no migration written. Read from live dev `information_schema` / `pg_proc` and counts on both databases.
+(1) **Where it lives.** Three shapes were weighed. A column on `league_practice_time` is **rejected**: that row is practice
+settings, `practice_minutes` is NOT NULL (a division with games and no practice time would need a fake practice length), the
+row is written only by `league_practices_hand_out`, and Start next season copies it only under the practice tick. A sibling
+table keyed (season, division) is **rejected**: `league_divisions` is already one season's (`season_id` NOT NULL), so it would
+be a 1:1 side table with nothing to hold but one number (mandate 3). **A nullable column on `league_divisions`** sits beside
+`games_per_team` (mig 412), the division's other game rule, which Generate games' save already writes and Start next season
+already copies with the division (`lib/house-league-start-from-server.ts:99,126`). (2) **No value = today.** NULL means a game
+takes its whole slot; no backfill; every division reads NULL the day it ships. **Production holds 0 house-league divisions and
+0 games**, so the column reaches no club's data there; dev holds 54 divisions and 142 games. (3) **Existing games carry their
+own times** (`scheduled_at`, `ends_at`); nothing in the database derives a game's end from a division or slot, so changing the
+length rewrites no row. Which games follow is a product rule, not a cascade. (4) **One game per slot is a rule in SQL, not a
+constraint.** `league_games.slot_use_id` → `league_slot_uses(slot_id)` is indexed (`league_games_slot_use_idx`) but **not
+unique**. The rule lives in `league_slot_taken(org, season, division, slot, except)`: "taken" = any live game (scheduled or
+completed, dated) on the slot use, regardless of its time. It is called by `league_game_add_by_hand` and
+`league_game_club_write` (move a game), and `league_games_rest_save` repeats it inline (the `JOIN league_games g ON
+g.slot_use_id = s.slot` check). `league_games_generate_save` does not check (it refuses any division that has games).
+`club_schedule_apply_changes` (the club's Send the changes carrying a game with its slot) is already **time-aware**: it refuses
+a game whose start or end falls outside the slot it moves to, and moves it by the slot's shift, so a game shorter than its slot
+survives a carry. (5) **Dev already holds the shape the product cannot make:** 24 slot uses hold two live games (a 180-minute
+slot, two 90-minute games; `scripts/seed-prospect-demo.mjs:504`, the Kestrel Bay and Milton demo seasons), and 62 games are
+shorter than their slot. On those seasons today, Move a game and Generate the rest read the whole 180-minute slot as taken by
+its first game.
+**Tables affected:** league_divisions (proposed column), league_games (reader), league_slot_uses (reader), functions
+`league_slot_taken`, `league_game_add_by_hand`, `league_game_club_write`, `league_games_rest_save`, `club_schedule_apply_changes`
+(reader, no change expected)
+**Recommendation:** `league_divisions.game_minutes smallint NULL`, named CHECK `league_divisions_game_minutes_check` (between 15
+and 240, matching `practice_minutes`), no default, no backfill; written by the window the owner rules for it (one SQL step
+beside `league_season_rules_save`'s `games_per_team` write, or its own); added to Start next season's division copy list. **If
+the owner rules that a length cuts a slot into several games**, `league_slot_taken` becomes an overlap test (a live game on the
+slot use whose [start, end) overlaps the new one), which changes its signature (two `timestamptz` parameters), so its three
+callers are replaced in the same migration, and `league_games_rest_save`'s inline check becomes the same overlap test; pin
+`search_path = public, pg_temp` on every function replaced (Findings #57/#58). No new index: the existing partial index on
+`slot_use_id` serves the overlap lookup (a slot use holds a handful of games). If the owner rules "shorter than its slot only",
+no function changes. `DATA_DICTIONARY.md` (league_divisions) and the snapshots in the same unit of work.
+**Status:** Open (accepted by the owner's rulings 2026-12-06, S8·GL1 to S8·GL12 all as recommended: cut slots, so `league_slot_taken` and `league_games_rest_save` become overlap tests; `league_divisions.game_minutes` as recommended; to be written in the build, applied to dev at the owner's word)
+**Migration review (2026-12-06, mig 607 `607_a_division_has_a_game_length.sql`, before it is applied):** diffed against the live dev
+`pg_get_functiondef` of all five functions. **Verdict: sound, apply.** (1) Column as recommended: `smallint` NULL, `IF NOT
+EXISTS`, named CHECK `league_divisions_game_minutes_check` (15 to 240), comment; the table's only trigger is an AFTER DELETE
+(sponsor places), so the new writes fire nothing. (2) `league_game_span(start, end)` (new, IMMUTABLE, pinned): `[start, end)`,
+or the start instant `[start, start]` when there is no end, so a game with no end still takes its start and two such games at
+one start clash (`[start, start)` would be empty and overlap nothing). Dev holds 0 slot-linked games with no end (of 76), so
+it changes no answer today. A NULL start would give an unbounded range (overlaps everything, the safe way); every caller
+excludes it. (3) `league_slot_taken` gains `p_starts_at, p_ends_at` (DROP + CREATE in one transaction; its only callers are the
+two functions replaced beside it, checked in `pg_proc.prosrc`); `p_starts_at` NULL keeps today's rule (any live game takes the
+slot). (4) `league_game_add_by_hand` and `league_game_club_write`: bodies identical to live but for the call, which passes the
+game's time after the write (a move's patched start and end, else the stored); same signatures, so their grants stand.
+(5) `league_games_rest_save`: "a slot named twice" becomes a pair test (`row_number()` pairs on one slot whose spans overlap →
+`changed`), and `taken` becomes the span overlap against live games; `game_minutes` is written under the division's lock in
+the same transaction as the games. (6) `league_games_generate_save`: unchanged checks, `game_minutes` written in the same
+transaction, `search_path` now `public, pg_temp` (was `public`, Finding #57's drift, closed here). (7) Grants: both new
+signatures and the helper revoked from PUBLIC/anon/authenticated and granted to service_role. No index needed.
+**Fixed in this review:** `scripts/house-league-schedule-publish-check.sql` (3 calls) and
+`scripts/schedule-parts-house-league-check.sql` (1) called the dropped four-argument `league_games_generate_save`; they now
+pass `NULL::smallint`. **Sequencing (accepted):** dropping the old save signatures means the code and the migration go
+together: on dev the new code's Generate saves fail until 607 is applied; on production the migration goes before the code
+(MANUAL_PROD_STEPS.json), and between the two the old code's Generate saves would fail, which reaches nothing (production
+holds 0 house-league divisions).
+
+---
+
 ## Trigger checklist — when to re-run `/dba`
 
 - [ ] Before merging any migration that adds a new table

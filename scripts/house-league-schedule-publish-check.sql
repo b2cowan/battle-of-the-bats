@@ -28,13 +28,13 @@ BEGIN
   SELECT * INTO v_res FROM league_games_generate_save(v_org, v_season, v_div, jsonb_build_array(
     jsonb_build_object('homeTeamId', v_t1, 'awayTeamId', v_t2, 'scheduledAt', v_d1, 'endsAt', v_d1 + interval '90 min', 'location', 'Park A'),
     jsonb_build_object('homeTeamId', v_t2, 'awayTeamId', v_t3, 'scheduledAt', v_d2, 'endsAt', v_d2 + interval '90 min', 'location', 'Park A'),
-    jsonb_build_object('homeTeamId', v_t3, 'awayTeamId', v_t1, 'scheduledAt', v_d3, 'endsAt', v_d3 + interval '90 min', 'location', 'Park A')));
+    jsonb_build_object('homeTeamId', v_t3, 'awayTeamId', v_t1, 'scheduledAt', v_d3, 'endsAt', v_d3 + interval '90 min', 'location', 'Park A')), NULL::smallint);
   IF v_res.refusal IS NOT NULL OR cardinality(v_res.ids) <> 3 THEN RAISE EXCEPTION 'FAIL T1a: the Save did not write 3 games'; END IF;
   SELECT id INTO v_g1 FROM league_games WHERE division_id = v_div AND scheduled_at = v_d1;
   SELECT id INTO v_g2 FROM league_games WHERE division_id = v_div AND scheduled_at = v_d2;
   SELECT id INTO v_g3 FROM league_games WHERE division_id = v_div AND scheduled_at = v_d3;
   IF EXISTS (SELECT 1 FROM league_game_changes WHERE division_id = v_div) THEN RAISE EXCEPTION 'FAIL T1b: a draft recorded a change'; END IF;
-  SELECT * INTO v_res FROM league_games_generate_save(v_org, v_season, v_div, '[]'::jsonb);
+  SELECT * INTO v_res FROM league_games_generate_save(v_org, v_season, v_div, '[]'::jsonb, NULL::smallint);
   IF v_res.refusal IS DISTINCT FROM 'has_games' THEN RAISE EXCEPTION 'FAIL T1c: a second Save got %', v_res.refusal; END IF;
   UPDATE league_games SET scheduled_at = v_d1 + interval '1 hour' WHERE id = v_g1;
   IF EXISTS (SELECT 1 FROM league_game_changes WHERE division_id = v_div) THEN RAISE EXCEPTION 'FAIL T1d: a draft move recorded'; END IF;
@@ -56,7 +56,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL T2f: family rows are not 2 pending'; END IF;
   SELECT * INTO v_res FROM league_division_schedule_publish(v_org, v_season, v_div, NULL, 3);
   IF v_res.refusal IS DISTINCT FROM 'already' THEN RAISE EXCEPTION 'FAIL T2g: a second publish got %', v_res.refusal; END IF;
-  SELECT * INTO v_res FROM league_games_generate_save(v_org, v_season, v_div, '[]'::jsonb);
+  SELECT * INTO v_res FROM league_games_generate_save(v_org, v_season, v_div, '[]'::jsonb, NULL::smallint);
   IF v_res.refusal IS DISTINCT FROM 'published' THEN RAISE EXCEPTION 'FAIL T2h: Save on a published division got %', v_res.refusal; END IF;
 
   -- T3 · The recorder: a score and a note are not news; a move is; moved twice keeps the date families heard.

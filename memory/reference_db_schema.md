@@ -86,7 +86,7 @@ id (uuid), venue_id (uuid) → diamonds.id NOT NULL, tournament_id (uuid) → to
 ## Module: League
 
 ### league_divisions
-id (uuid), season_id (uuid) → league_seasons.id NOT NULL, name NOT NULL, capacity (integer), sort_order (integer), created_at, born_from_year, born_to_year, price (numeric), early_price (numeric), note, teams_published_at, teams_published_by (uuid), schedule_published_at, schedule_published_by (uuid), games_per_team, show_standings (boolean)
+id (uuid), season_id (uuid) → league_seasons.id NOT NULL, name NOT NULL, capacity (integer), sort_order (integer), created_at, born_from_year, born_to_year, price (numeric), early_price (numeric), note, teams_published_at, teams_published_by (uuid), schedule_published_at, schedule_published_by (uuid), games_per_team, show_standings (boolean), game_minutes
 - Indexes: league_divisions_season_id_idx
 
 ### league_email_log
@@ -882,7 +882,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_receipts_org_idx, club_event_receipts_payment_id_version_key, club_event_receipts_refund_idx
 
 ### club_event_refunds
-id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → club_event_payments.id NOT NULL, online_payment_id (uuid) → online_payments.id, reason NOT NULL, amount_cents (integer) NOT NULL, status, stripe_refund_id, fee_returned_cents (integer), stripe_fee_refund_id, fee_return_error, stripe_kept_cents (integer), cost_entry_id (uuid) → accounting_entries.id, failure_reason, refunded_on, payer_emailed_at, owners_told_at, livemode (boolean), created_at, succeeded_at, failed_at, failure_told_at, rail, whole (boolean), fee_back_cents (integer), tax_back_cents (integer), tickets_entry_id (uuid) → accounting_entries.id, fee_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, started_by (uuid), started_by_name, by_hand_method, marked_by (uuid), marked_by_name, marked_at, by_hand_at, voided_at, emailed_at, slow_told_at, tickets_cents (integer), tickets_tax_cents (integer), fee_tax_cents (integer)
+id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → club_event_payments.id NOT NULL, online_payment_id (uuid) → online_payments.id, reason NOT NULL, amount_cents (integer) NOT NULL, status, stripe_refund_id, fee_returned_cents (integer), stripe_fee_refund_id, fee_return_error, stripe_kept_cents (integer), cost_entry_id (uuid) → accounting_entries.id, failure_reason, refunded_on, payer_emailed_at, owners_told_at, livemode (boolean), created_at, succeeded_at, failed_at, failure_told_at, rail, whole (boolean), fee_back_cents (integer), tax_back_cents (integer), tickets_entry_id (uuid) → accounting_entries.id, fee_entry_id (uuid) → accounting_entries.id, tax_entry_id (uuid) → accounting_entries.id, started_by (uuid), started_by_name, by_hand_method, marked_by (uuid), marked_by_name, marked_at, by_hand_at, voided_at, emailed_at, slow_told_at, tickets_cents (integer), tickets_tax_cents (integer), fee_tax_cents (integer), fee_returned_at
 - Indexes: club_event_refunds_club_uniq, club_event_refunds_late_uniq, club_event_refunds_open_idx, club_event_refunds_org_idx, club_event_refunds_payment_idx, club_event_refunds_stripe_uniq, club_event_refunds_withdraw_uniq
 
 ### club_event_signup_people

@@ -55,7 +55,7 @@ tab 6 holds A–C).
 | 10 | **A league admin is free anywhere the club holds no permit. On a permitted place they use only the time the club gave, and can ask for more.** | G | 6 |
 | 11 | **A schedule outside a permit is built by "Add time of our own" in House league's time, then the same Generate games and Practice time.** One way to build, not two. | G | 6 |
 | 12 | **A club one person runs: "Give this season time" opens from the season, straight into the short form.** | A (step one) | 6 |
-| 13 | **The league admin sets each division's game length inside its game time.** A database review comes before it is drawn. | not drawn | 8 |
+| 13 | **The league admin sets each division's game length inside its game time.** A database review comes before it is drawn. | Stage 8 game-length drawing (S8·GL1–12 ruled 2026-12-06) | 8 |
 | 14 | **The steps still to do show on the season's Schedule tab until the division has games; then the figures band takes their place.** | A | 7 |
 | 15 | **A coach can mark a club-given slot as a home game. The time and place stay the club's.** | not drawn | 8 |
 | 16 | **A "Schedules" permission the owner can give a member, the way Accounting is given.** | not drawn | 8 |
@@ -698,7 +698,43 @@ Walk §620 (`SCHEDULING_END_TO_END_STAGE7_WALK.html`). No migration.
 ### Stage 8 — Wider
 Each item is its own drawing and asks before any build.
 - **A game length per division** (13): `/dba` first, since a division then cuts its own game time the way Practice time
-  cuts practice time.
+  cuts practice time. **Gated and drawn 2026-12-06; all twelve asks ruled as recommended the same day (S8·GL1 to S8·GL12); build prompt [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md).** Drawing
+  https://claude.ai/artifact/7XwEYSDFyY9nWRfdyWdSaP (source `SCHEDULING_STAGE8_GAME_LENGTH_DRAWINGS.html`); `/dba` Finding #64
+  in `docs/agents/db/DB_ARCHITECTURE_REVIEW.md`. What the gate found, from the code: (1) the planner places games on a list of
+  slots and never looks inside one, so cutting each slot into game-length pieces BEFORE it runs, as Practice time does
+  (`practiceStarts`), keeps one way to build (ruling 11); (2) the database allows several games on one slot (the link is
+  indexed, not unique); one game per slot is a rule, `league_slot_taken` (Add a game, Move a game) and the same test inline in
+  `league_games_rest_save`, plus four app reads (Generate the rest's open slots, the team facts' open slots, Move a game's open
+  times, the hand-placed game's `heldSlots`), and linking a game to its slot needs an exact start match (`gameSlotsAt`); all
+  become "a game on this slot at this time"; (3) proposed storage `league_divisions.game_minutes` (nullable, null = the whole
+  slot, today), beside `games_per_team`, copied by Start next season with the division; production holds 0 house-league
+  divisions, so nothing there changes; (4) the dev demo seasons (Milton prospect demo, Kestrel Bay on-sale pictures) already hold
+  two 90-minute U11 games in one 180-minute slot, which today's Move a game and Generate the rest read as a full slot. Ruled, all as
+  recommended (S8·GLn = ask n): cut a slot (1 A), left-over time unused and said (2 A), the field
+  in Generate games step 1 saved with the chosen draft (3 A), starts on "The whole slot" with 30 to 180 minutes (4 A), Generate
+  the rest also shows the field after publish (5 B, changed by the `/ux` check), copied with the division (6 A), "game slot" =
+  room for one game with start times named beside the field (7 A), house league only (8 A), no "unused" figure on the club's
+  views (9 A), no rep or coach change (10 A), each slot cut on its own as Practice time does (11 A, `/ux` leans B), no break
+  between games in one slot for now, an idea logged (12 C). `/legal` and `/accounting` not needed (no person's information, no
+  email, house league is never billed).
+  **Built on dev 2026-12-06 (Session I)** from [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md):
+  `league_divisions.game_minutes` (null = the whole slot), slots cut into game slots before the unchanged planner, Each game in
+  Generate games step 1 and Generate the rest, "taken" an overlap and "linked" containment everywhere, Add game's end, the time
+  line, Start next season. Migration **607** applied to dev (the production step is in `MANUAL_PROD_STEPS.json`; migration before
+  code). **Behaviour changes, all inside the rulings:** a game running past its slot's end is no longer on that slot (no "Time
+  from"); a booking made by hand still closes its whole slot (only games share one); changing only a game's end does not re-place
+  it (S8·GL5); with no length picked, nothing changes for any club. **Close, 2026-12-06:** `/simplify`; `/review` (four lenses),
+  fixed: the page kept the old length after a save; "Give U9 this time" saved the whole slot over a saved length; a save erased a
+  saved length nobody had changed while it did not fit; the start-times line could be false when two days' hours overlap; a slot
+  already under way hid hand bookings from its later game slots; a game saved with no end could have another placed over it; a
+  step-2 read still out could overwrite a new length; the getting-started step counted slots where the next step counted game
+  slots; "slots are shorter than a game" counted weekly slots, not every date. `/design` (390px and a desk): matches the drawing.
+  `/marketing`, `/docs` (new help topic "How long each game is"). **Left, known:** two admins at once, one lengthening a game
+  by its end time only while another takes the time after it, can both save (the end-only edit takes no slot lock, as before
+  this work); the database reads a game with no end as its start instant where the app gives it the default length (the app is
+  the stricter); Generate the rest's door is offered by the saved length, so a division with none and no whole slot free does
+  not show it, though a shorter length would fit. **Owner's walk:** §633 ([walk](https://claude.ai/artifact/CYCA3s2zkg6KUduqKVN7sH),
+  [repository HTML](SCHEDULING_STAGE8_GAME_LENGTH_WALK.html)), published 2026-12-06 with four calls.
 - **Rep home games** (15): waits on ask 15a.
 - **A Schedules permission** (16): the gate is `lib/club-schedule-gate.ts`; every door that reads it follows.
 - **Rep families told** (17): through the family notice a coach's change sends (`lib/family-notify.ts`). `/legal` before

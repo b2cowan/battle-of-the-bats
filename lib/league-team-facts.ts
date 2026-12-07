@@ -31,6 +31,7 @@ import {
 import { mondayOfDay, orgDayKey, utcToZonedInputs } from './timezone.ts';
 import { DEFAULT_BOOKING_MINUTES } from './booking-length.ts';
 import { bookingKey } from './league-schedule-conflict.ts';
+import { cutInstants, pieceId } from './slot-cut.ts';
 
 /** How many start times get a column each (S2·1); past it, the three bands. */
 export const START_COLUMN_LIMIT = 3;
@@ -306,16 +307,61 @@ export function divisionScheduleCounts(input: {
   return out;
 }
 
-/** A division's game slots from now on that no game holds (S2·6): a slot that has begun cannot take a game. `held` is the
- *  slots the division's games hold (a game that is not cancelled or postponed).
- *  ⚖ A SLOT A BOOKING MADE BY HAND USES IS NOT OPEN (Scheduling end to end S5·3c, owner 2026-11-29): `usedBy` is the league
- *  bookings on its place and time that hold no slot (`slotsUsedByHand`, lib/league-open-times.ts), which the save would
- *  refuse it against. `exceptGameId` is the game being moved: its own booking never uses a slot it is leaving. */
-export function openGameSlots<S extends { slotId: string; startsAt: string; usedBy?: readonly string[] }>(
-  slots: readonly S[], held: ReadonlySet<string>, nowMs: number, exceptGameId?: string | null,
-): S[] {
-  return slots.filter(s => !held.has(s.slotId) && Date.parse(s.startsAt) > nowMs && !usedByOther(s.usedBy, exceptGameId))
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+/** A game as "taken" reads it: its slot link, its time and whether it holds the slot (`holdsSlot`). */
+export interface SlotGame { id: string; slotUseId?: string | null; scheduledAt: string | null; endsAt: string | null; status: string }
+
+/** One open game slot: the slot's fields with the GAME SLOT's start and end, and its own key (the piece's id, or the slot's
+ *  when it is taken whole). `slotId` stays the club's slot, which a game placed there links to. */
+export type OpenGameSlot<S> = S & { key: string; startsAt: string; endsAt?: string };
+
+/**
+ * A division's open game slots from now on (S2·6; Stage 8, S8·GL1, GL7): each slot cut into game slots of its division's
+ * length (`minutes`, null = the whole slot, as before), a game slot open when it has not begun and no live game on its
+ * slot overlaps it — so a slot with a game in its first half has its second half open.
+ * ⚖ A SLOT A BOOKING MADE BY HAND USES IS NOT OPEN (Scheduling end to end S5·3c, owner 2026-11-29): `usedBy` is the league
+ * bookings on its place and time that hold no slot (`slotsUsedByHand`, lib/league-open-times.ts), which the save would
+ * refuse it against; it closes the whole slot. `exceptGameId` is the game being moved: its own booking by hand never uses
+ * a slot it is leaving (its own linked game still takes its own time: it is already there).
+ */
+export function openGameSlots<S extends { slotId: string; startsAt: string; endsAt?: string; usedBy?: readonly string[] }>(
+  slots: readonly S[], games: readonly SlotGame[], nowMs: number,
+  opts: { exceptGameId?: string | null; minutes?: number | null } = {},
+): OpenGameSlot<S>[] {
+  const onSlot = new Map<string, SlotGame[]>();
+  for (const g of games) {
+    if (!g.slotUseId || !holdsSlot(g)) continue;
+    (onSlot.get(g.slotUseId) ?? onSlot.set(g.slotUseId, []).get(g.slotUseId)!).push(g);
+  }
+  const out: OpenGameSlot<S>[] = [];
+  const minutes = opts.minutes ?? null;
+  for (const s of slots) {
+    if (usedByOther(s.usedBy, opts.exceptGameId)) continue;
+    const pieces = minutes != null && s.endsAt
+      ? cutInstants({ startsAt: s.startsAt, endsAt: s.endsAt }, minutes).map(x => ({ ...x, key: pieceId(s.slotId, x.offset) }))
+      : [{ startsAt: s.startsAt, endsAt: s.endsAt, key: s.slotId }];
+    const here = onSlot.get(s.slotId) ?? [];
+    for (const x of pieces) {
+      if (Date.parse(x.startsAt) <= nowMs) continue;
+      if (here.some(g => spansOverlap({ startsAt: g.scheduledAt!, endsAt: g.endsAt }, x))) continue;
+      out.push({ ...s, startsAt: x.startsAt, ...(x.endsAt ? { endsAt: x.endsAt } : {}), key: x.key });
+    }
+  }
+  return out.sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+}
+
+/**
+ * Two bookings' times overlap, [start, end), in one place for the page and the server. A booking with no end (or an end at
+ * or before its start) lasts the default booking length, as the save's booking check reads it, so a list never offers (and
+ * Generate the rest never places into) a time that check refuses. ⚠ Mig 607's `league_game_span`, the re-check under the
+ * lock, reads such a game as its start instant alone: looser, never stricter.
+ */
+export function spansOverlap(a: { startsAt: string; endsAt?: string | null }, b: { startsAt: string; endsAt?: string | null }): boolean {
+  const span = (x: { startsAt: string; endsAt?: string | null }): [number, number] => {
+    const from = Date.parse(x.startsAt), to = x.endsAt ? Date.parse(x.endsAt) : NaN;
+    return [from, Number.isFinite(to) && to > from ? to : from + DEFAULT_BOOKING_MINUTES * 60_000];
+  };
+  const [as, ae] = span(a), [bs, be] = span(b);
+  return as < be && bs < ae;
 }
 
 /** A slot's bookings by hand (`usedBy`) other than the game being moved: any one of them makes it not open (S5·3c). */

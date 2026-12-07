@@ -100,22 +100,39 @@ export function resultWords(g: Pick<LeagueGame, 'status' | 'homeScore' | 'awaySc
   return `Final ${g.homeScore}–${g.awayScore}`;
 }
 
-/** A game on one of its division's game-time slots: the same division, start and facility. Otherwise nothing. */
-type GameAt = Pick<LeagueGame, 'divisionId' | 'scheduledAt' | 'orgVenueId' | 'orgVenueFacilityId' | 'sectionMask'>;
+/** A game on one of its division's game-time slots: the same division and facility, and INSIDE the slot — starting at or
+ *  after its start and ending no later than its end (Stage 8, S8·GL1: a 45-minute game at 9:45 in a 9:00–10:30 slot is on
+ *  it). A game with no end is inside when its start is; a slot with no end recorded matches only its own start. */
+type GameAt = Pick<LeagueGame, 'divisionId' | 'scheduledAt' | 'orgVenueId' | 'orgVenueFacilityId' | 'sectionMask'> & { endsAt?: string | null };
+
+/** A slot's start and end in ms (null: no end recorded), parsed once per slot. */
+type SlotSpan = readonly [from: number, to: number | null];
+const spanOf = (s: Pick<SeasonGameSlot, 'startsAt' | 'endsAt'>): SlotSpan => [Date.parse(s.startsAt), s.endsAt ? Date.parse(s.endsAt) : null];
+
+/** The game's [start, end] sits inside the slot (see `GameAt`). */
+function inside(at: number, end: number, [from, to]: SlotSpan): boolean {
+  if (to == null) return at === from;
+  return from <= at && at < to && end <= to;
+}
+const endOf = (g: GameAt, at: number) => {
+  const e = g.endsAt ? Date.parse(g.endsAt) : NaN;
+  return Number.isFinite(e) && e > at ? e : at;
+};
 
 export function gameSlotOf(g: GameAt, slots: readonly SeasonGameSlot[]): SeasonGameSlot | null {
   return gameSlotLookup(slots)(g);
 }
 
-/** Every one of a division's game-time slots at a game's start on its field, whatever their part: the game's own part first,
+/** Every one of a division's game-time slots a game sits inside on its field, whatever their part: the game's own part first,
  *  then the field's parts in their one order (`maskRank`). A hand-placed game takes the first free one (`placeGame`). */
 export function gameSlotsAt(g: GameAt, slots: readonly SeasonGameSlot[]): SeasonGameSlot[] {
   if (!g.scheduledAt || !g.orgVenueId) return [];
   const at = Date.parse(g.scheduledAt);
+  const end = endOf(g, at);
   const own = maskOf(g.sectionMask);
   return slots
     .filter(s => s.divisionId === g.divisionId && s.venueId === g.orgVenueId && (s.facilityId ?? null) === (g.orgVenueFacilityId ?? null)
-      && Date.parse(s.startsAt) === at)
+      && inside(at, end, spanOf(s)))
     .sort((a, b) => Number(maskOf(b.sectionMask) === own) - Number(maskOf(a.sectionMask) === own)
       || maskRank(a.sectionMask) - maskRank(b.sectionMask));
 }
@@ -153,19 +170,23 @@ export function onPracticeTime(
   return Number.isFinite(from) && from <= start && end <= to;
 }
 
-/** `gameSlotOf` for many games: the slots are keyed once, so each game is a lookup, not a scan that parses every slot's start.
+/** `gameSlotOf` for many games: the slots are grouped once by division and field, so each game scans only its field's slots.
  *  The part is in the key: a game on the whole field (a hand move: house league never splits a field) matches no side's
- *  slot, and side A never matches side B's. */
+ *  slot, and side A never matches side B's. The slot is the one the game sits inside (`GameAt`). */
 export function gameSlotLookup(slots: readonly SeasonGameSlot[]) {
-  const slotKey = (divisionId: string, startMs: number, venueId: string, facilityId: string | null | undefined, mask: number | null | undefined) =>
-    `${divisionId}|${startMs}|${venueId}|${facilityId ?? ''}${maskSuffix(mask)}`;
-  const byKey = new Map<string, SeasonGameSlot>();
+  const fieldKey = (divisionId: string, venueId: string, facilityId: string | null | undefined, mask: number | null | undefined) =>
+    `${divisionId}|${venueId}|${facilityId ?? ''}${maskSuffix(mask)}`;
+  const byField = new Map<string, { s: SeasonGameSlot; span: SlotSpan }[]>();
   for (const s of slots) {
-    const k = slotKey(s.divisionId, Date.parse(s.startsAt), s.venueId, s.facilityId, s.sectionMask);
-    if (!byKey.has(k)) byKey.set(k, s);
+    const k = fieldKey(s.divisionId, s.venueId, s.facilityId, s.sectionMask);
+    (byField.get(k) ?? byField.set(k, []).get(k)!).push({ s, span: spanOf(s) });
   }
-  return (g: GameAt): SeasonGameSlot | null =>
-    !g.scheduledAt || !g.orgVenueId ? null : byKey.get(slotKey(g.divisionId, Date.parse(g.scheduledAt), g.orgVenueId, g.orgVenueFacilityId, g.sectionMask)) ?? null;
+  return (g: GameAt): SeasonGameSlot | null => {
+    if (!g.scheduledAt || !g.orgVenueId) return null;
+    const at = Date.parse(g.scheduledAt);
+    const end = endOf(g, at);
+    return byField.get(fieldKey(g.divisionId, g.orgVenueId, g.orgVenueFacilityId, g.sectionMask))?.find(x => inside(at, end, x.span))?.s ?? null;
+  };
 }
 
 export function seasonCalendar(input: SeasonCalendarInput): SeasonCalendar {

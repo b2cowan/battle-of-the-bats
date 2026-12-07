@@ -6,11 +6,11 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
 import {
-  GENERATE_WORDS as W, firstWeeksOf, gamesEachChoices, openingGamesEach, planGames, summaryOf,
+  GENERATE_WORDS as W, cutGameTime, firstWeeksOf, fittingGameMinutes, gamesEachChoices, longestMinutes, openingGamesEach, planGames, summaryOf,
   type GeneratePlanReply, type GenerateSaveReply, type PlanChoice, type WeekLimit,
 } from '@/lib/league-game-generator';
 import {
-  divisionGameTime, divisionHasGames, makeDrafts, makeRestDrafts, readRest, saveDraft, saveRest, slotMinutesOf, startDivisionOver,
+  divisionGameTime, divisionHasGames, makeDrafts, makeRestDrafts, readRest, saveDraft, saveRest, startDivisionOver,
 } from '@/lib/league-generate-server';
 import { GAMES_PER_TEAM_MAX, leagueHealthRulesOf } from '@/lib/league-schedule-health';
 import { OPEN_TIMES_WORDS } from '@/lib/league-open-times';
@@ -27,6 +27,9 @@ import type { LeagueSeason } from '@/lib/types';
  *   `start_over`  — every game of a draft division (S3·6); refused `published`.
  *   `rest`, `rest_drafts`, `rest_save` — Generate the rest (S3·7, S3·8): a division with games, into its open slots from now.
  * ⚖ Generate games takes only a division with no games (9d2·11); a division with games starts over first, or generates the rest.
+ * ⚖ EACH GAME (Stage 8, S8·GL1 to GL5): every step reads `gameMinutes` (a length, or null for the whole slot; absent = the
+ *   division's saved `game_minutes`), cuts the division's game time into game slots with it, and hands the planner those. A
+ *   length no slot is longer than is the whole slot. The two saves write it for the division with the games.
  */
 const STEPS = ['plan', 'drafts', 'save', 'start_over', 'rest', 'rest_drafts', 'rest_save'] as const;
 type Step = (typeof STEPS)[number];
@@ -39,12 +42,19 @@ function choiceOf(body: Record<string, unknown> | null): { gamesEach: number | n
   return { gamesEach: Number.isInteger(g) && g >= 1 && g <= GAMES_PER_TEAM_MAX ? g : null, firstWeek: week, weekLimit: limit };
 }
 
+/** Each game as the window sends it: a length or null (the whole slot) when it was PICKED, absent when it was not (the
+ *  division's saved length then). Anything else reads as not picked. */
+function gameMinutesPicked(body: Record<string, unknown> | null): number | null | undefined {
+  const m = body?.gameMinutes;
+  return m === null || (typeof m === 'number' && Number.isInteger(m)) ? m : undefined;
+}
+
 async function fromClubTime(orgId: string, season: LeagueSeason, body: Record<string, unknown> | null) {
   const divisionId = typeof body?.divisionId === 'string' ? body.divisionId : '';
   const step = body?.step as Step;
   if (!divisionId || !STEPS.includes(step)) return NextResponse.json({ error: 'Pick a division.' }, { status: 400 });
   const { data: division } = await supabaseAdmin
-    .from('league_divisions').select('id, name, games_per_team, schedule_published_at').eq('id', divisionId).eq('season_id', season.id).single();
+    .from('league_divisions').select('id, name, games_per_team, game_minutes, schedule_published_at').eq('id', divisionId).eq('season_id', season.id).single();
   if (!division) return NextResponse.json({ error: 'Division not found' }, { status: 404 });
 
   if (step === 'start_over') {
@@ -55,25 +65,32 @@ async function fromClubTime(orgId: string, season: LeagueSeason, body: Record<st
 
   const rules = leagueHealthRulesOf(season, [{ id: divisionId, gamesPerTeam: division.games_per_team ?? null }]);
   // S5·5: the division's open times could not be read, so nothing is generated — and the window says that is why.
-  const [rows, slots] = await Promise.all([
+  const [rows, whole] = await Promise.all([
     getTeamsForDivision(divisionId),
     divisionGameTime(orgId, season, divisionId).catch(e => { console.error('[league-generate] the game time read failed:', e); return null; }),
   ]);
-  if (!slots) {
+  if (!whole) {
     const said = step === 'save' || step === 'rest_save' ? OPEN_TIMES_WORDS.failedNothingSaved : OPEN_TIMES_WORDS.failed;
     return NextResponse.json({ code: 'slots_unread', error: said(division.name) }, { status: 503 });
   }
   const teams = rows.map(t => ({ id: t.id, name: t.name }));
+  // S8·GL1, GL4: the game slots — the time cut to the length asked for (never one no slot is longer than).
+  const picked = gameMinutesPicked(body);
+  const gameMinutes = fittingGameMinutes(picked === undefined ? division.game_minutes : picked, longestMinutes(whole));
+  const slots = cutGameTime(whole, gameMinutes);
+  // What a save writes: the length picked, as cut. Untouched, the saved one is KEPT, even while no slot can hold it — a
+  // length nobody changed is never erased by a save.
+  const storeMinutes: number | null = picked === undefined ? division.game_minutes ?? null : gameMinutes;
   const page = Number.isInteger(Number(body?.page)) ? Math.max(0, Number(body?.page)) : 0;
 
   if (step === 'rest' || step === 'rest_drafts' || step === 'rest_save') {
     // The rest is of a division that has games; an empty one is Generate games' (its plan, its after-save permit lines).
     if (!(await divisionHasGames(divisionId))) return NextResponse.json({ code: 'no_games', error: W.failed }, { status: 409 });
     const base = { orgId, season, divisionId, teams, slots, rules, nowMs: Date.now() };
-    if (step === 'rest') return NextResponse.json(await readRest({ ...base, published: !!division.schedule_published_at }));
+    if (step === 'rest') return NextResponse.json(await readRest({ ...base, published: !!division.schedule_published_at, gameMinutes }));
     if (step === 'rest_drafts') return NextResponse.json(await makeRestDrafts({ ...base, page }));
     const seed = Number(body?.seed);
-    const done = await saveRest({ ...base, seed: Number.isInteger(seed) ? seed : -1, fingerprint: String(body?.fingerprint ?? '') });
+    const done = await saveRest({ ...base, storeMinutes, seed: Number.isInteger(seed) ? seed : -1, fingerprint: String(body?.fingerprint ?? '') });
     if ('refusal' in done) return NextResponse.json({ code: 'changed', error: W.restChanged(division.name) }, { status: 409 });
     return NextResponse.json(done);
   }
@@ -89,20 +106,20 @@ async function fromClubTime(orgId: string, season: LeagueSeason, body: Record<st
     // Only this step reads the choices the time holds: each is a whole plan made, so the drafts and the save don't pay for it.
     const { choices, most, needs } = gamesEachChoices({ firstWeek, weekLimit: asked.weekLimit, slots, teams, twiceInADayAllowed: rules.twiceInADayAllowed });
     // S3·3: step 2 opens on the division's plan when it has one, otherwise on all the time holds.
-    const choice: PlanChoice = { gamesEach: asked.gamesEach ?? openingGamesEach(division.games_per_team ?? null, most), firstWeek, weekLimit: asked.weekLimit };
+    const choice: PlanChoice = { gamesEach: asked.gamesEach ?? openingGamesEach(division.games_per_team ?? null, most), firstWeek, weekLimit: asked.weekLimit, gameMinutes };
     const reply: GeneratePlanReply = {
-      choice, choices, most, needs, weeks, divisionPlan: division.games_per_team ?? null, slotMinutes: slotMinutesOf(slots),
+      choice, choices, most, needs, weeks, divisionPlan: division.games_per_team ?? null,
       plan: summaryOf(planGames({ ...choice, slots, teams, twiceInADayAllowed: rules.twiceInADayAllowed })),
     };
     return NextResponse.json(reply);
   }
   // The drafts and the save take the number the admin chose, never a default: the save makes it the division's plan (S3·3).
   if (asked.gamesEach == null) return NextResponse.json({ error: W.blockNone }, { status: 400 });
-  const choice: PlanChoice = { gamesEach: asked.gamesEach, firstWeek, weekLimit: asked.weekLimit };
+  const choice: PlanChoice = { gamesEach: asked.gamesEach, firstWeek, weekLimit: asked.weekLimit, gameMinutes };
   if (step === 'drafts') return NextResponse.json(await makeDrafts({ orgId, season, divisionId, teams, slots, choice, rules, page }));
 
   const seed = Number(body?.seed);
-  const reply = await saveDraft({
+  const reply = await saveDraft({ storeMinutes,
     orgId, season, divisionId, teams, slots, choice, rules, seed: Number.isInteger(seed) ? seed : -1, fingerprint: String(body?.fingerprint ?? ''),
   });
   if ('refusal' in reply) {

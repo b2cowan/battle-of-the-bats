@@ -79,6 +79,12 @@ describe('the six places on the path', () => {
     assert.equal(p.steps[3].door?.kind, 'generate');
     assert.equal(p.steps[3].line, '27 game slots are open for U12.');
   });
+  it('C · with a game length, the division’s step counts game slots, as the games step does (Stage 8, S8·GL7)', () => {
+    const p = divisionPath({ ...base, sources: [club], gameMinutes: 45, openGameSlots: 78 })!;
+    assert.equal(p.steps[0].line, 'The club gave house league 78 slots.', 'the club’s slot stays a slot');
+    assert.equal(p.steps[1].line, 'U12 has 78 game slots.');
+    assert.equal(p.steps[3].line, '78 game slots are open for U12.');
+  });
   it('D · ready for games: three done, only the games step open', () => {
     const p = divisionPath({ ...base, sources: [club], teamsPublished: true })!;
     assert.equal(states(p), 'done done done open');

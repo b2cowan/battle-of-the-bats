@@ -1,20 +1,32 @@
 {
   "generated": "2026-12-06",
-  "total": 3,
+  "total": 6,
   "counts": {
     "tables": 0,
-    "columns": 1,
+    "columns": 3,
     "indexes": 0,
     "constraints": 0,
-    "rls": 2
+    "rls": 3
   },
   "items": [
+    {
+      "key": "check:only-dev:league_divisions.league_divisions_game_minutes_check",
+      "sig": ""
+    },
     {
       "key": "check:only-dev:organization_members.organization_members_runs_only_when_limited",
       "sig": ""
     },
     {
       "key": "check:only-dev:organization_members.organization_members_unscoped_roles_never_limited",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_refunds.fee_returned_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:league_divisions.game_minutes",
       "sig": ""
     },
     {

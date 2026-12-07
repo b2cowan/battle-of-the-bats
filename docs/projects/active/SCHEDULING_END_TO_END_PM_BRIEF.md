@@ -40,7 +40,9 @@
 - The club's schedule says what house league did with the time it was given.
 - A club one person runs gives a season its time from the season, without a detour.
 
-**Later, each with its own drawing.** A game length for each division. A rep coach marking a club-given slot as a home
+**Later, each with its own drawing.** A game length for each division: drawn and ruled 2026-12-06 (a league admin picks
+"Each game" in Generate games, and a slot holds as many games of that length as fit, so a U9 division on 90-minute slots
+plays 45-minute games two to a slot; no club changes until it picks a length); built on dev 2026-12-06. A rep coach marking a club-given slot as a home
 game. A Schedules permission for a field scheduler who is not a club admin. A rep team's families told when the club
 changes a practice.
 

@@ -30,6 +30,13 @@ label.eachRow { cursor: pointer; }
 .hints { display: grid; gap: 0.25rem; }
 .hints p { margin: 0; }
 
+/* Each game (Stage 8 drawing tab 1): the field under the game time, its line beside it; on a phone the field takes the full
+   width and the line wraps under it (tab 7). */
+.gameLength { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0.25rem 0.875rem; align-items: end; margin: 1rem 0 0.75rem; }
+.gameLength > label { margin-bottom: 0; }
+.gameLengthLine { display: grid; gap: 0.25rem; padding-bottom: 0.625rem; }
+.gameLengthLine p { margin: 0; }
+
 /* The drafts (tab 3): a ticked line, which a phone leaves to the computer (S3·10: a card shows its score and only what is
    amber or its own). */
 @media (max-width: 768px) { ul > li.goodLine { display: none; } }
@@ -50,5 +57,8 @@ label.eachRow { cursor: pointer; }
 @media (max-width: 640px) {
   .eachRow { min-height: var(--tap-min, 44px); }
   .questions { grid-template-columns: minmax(0, 1fr); }
+  .gameLength { grid-template-columns: minmax(0, 1fr); }
+  .gameLength select { min-height: var(--tap-min, 44px); }
+  .gameLengthLine { padding-bottom: 0; }
   .weekGame { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }

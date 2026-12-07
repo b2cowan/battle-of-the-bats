@@ -10,6 +10,7 @@ import { heldSlots, slotPlaceStart, type PoolBooking, type ScheduleBlock, type S
 import { leagueKeptSlots, outsideKeys, timeKeeping, type KeepSlot } from '../../lib/club-schedule-keep.ts';
 import { HOUSE_LEAGUE } from '../../lib/club-schedule-holders.ts';
 import { SCHEDULE_SCREEN_WORDS as W } from '../../lib/club-schedule-words.ts';
+import { gameLengthFacts } from '../../lib/league-game-generator.ts';
 
 /**
  * THREE FAULTS FOUND BY THE STAGE 2 WALK'S CODE CHECK (walk §581, 2026-11-27; plan
@@ -116,8 +117,11 @@ describe('2. A game on a side runs the slot’s length, not the side’s share o
   });
 
   it('Generate games says the slot’s length', () => {
+    // Stage 8: the sentence moved beside Each game, worked out from each part's clock (start to end), never a side's share.
     const window = readFileSync('components/admin/kit/club/league/schedule/GenerateGamesWindow.tsx', 'utf8');
-    assert.match(window, /parts\.map\(p => p\.slotMinutes\)/);
+    assert.match(window, /parts: row\.parts\.map\(p => \(\{ start: p\.start, end: p\.end, slots: p\.slotIds\.length \}\)\)/);
+    const side = [{ key: 'u9', parts: [{ start: '09:00', end: '10:00', slots: 12 }] }];
+    assert.deepEqual(gameLengthFacts(side, null).lines, ['Each game is 60 minutes, the length of a slot.']);
   });
 });
 

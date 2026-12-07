@@ -82,8 +82,7 @@ describe('open times (Scheduling end to end Stage 5)', () => {
     assert.deepEqual([...used.keys()], [sid(3, 0, 1)]);
     const slots = SLOTS.map(s => (used.has(s.slotId) ? { ...s, usedBy: used.get(s.slotId)! } : s));
     assert.equal(rowsFor(GAMES[3], slots).length, 26);
-    const held = new Set(GAMES.filter(g => g.status === 'scheduled').map(g => g.slotUseId!));
-    assert.equal(openGameSlots(slots, held, NOW).length, 27, 'the Open game slots figure: 28 open less the one used by hand');
+    assert.equal(openGameSlots(slots, GAMES, NOW).length, 27, 'the Open game slots figure: 28 open less the one used by hand');
   });
   it('a game that holds the slot is its use, not a booking by hand; another field, the other side, or a game moving off it is not a use', () => {
     const own: PoolBooking = { id: 'g1', kind: 'game', startsAt: at(DAYS[0], 0), endsAt: end(DAYS[0], 0), status: 'scheduled', orgVenueId: PARK, orgVenueFacilityId: D(1), slotUseId: sid(0, 0, 1) };
@@ -100,8 +99,8 @@ describe('open times (Scheduling end to end Stage 5)', () => {
     const used = slotsUsedByHand(unlinked, [sitting]).get(SLOTS[4].slotId)!;
     assert.deepEqual(used, ['game:g9']);
     const s = { ...SLOTS[4], usedBy: used };
-    assert.equal(openGameSlots([s], new Set(), NOW).length, 0);
-    assert.equal(openGameSlots([s], new Set(), NOW, 'g9').length, 1);
+    assert.equal(openGameSlots([s], [], NOW).length, 0);
+    assert.equal(openGameSlots([s], [], NOW, { exceptGameId: 'g9' }).length, 1);
   });
   it('both sides of one field open at one time make one row (S5·3b): "Field 1, side A or B"', () => {
     const sides: OpenTimeSlot[] = [

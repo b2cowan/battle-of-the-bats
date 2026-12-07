@@ -13,11 +13,12 @@ import { formatTimeRange } from './utils';
 import { dayWords } from './calendar-recipe';
 import { houseLeagueSlotRows, usesOf } from './league-time-server';
 import { readSlotsUsedByHand } from './league-open-times-server';
+import { spansOverlap } from './league-team-facts';
 import {
   buildLeagueScheduleHealth, leagueHealthPracticeFromRow, type LeagueHealthGame, type LeagueHealthPractice, type LeagueHealthRules,
 } from './league-schedule-health';
 import {
-  arrange, planFingerprint, planGames, summaryOf, warningKey,
+  arrange, planFingerprint, planGames, slotOfPiece, summaryOf, warningKey,
   type DraftGame, type GameTeam, type GameTimeSlot, type GenerateDraft, type GenerateDraftsReply, type GenerateSaveReply,
   type GenerateRestReply, type GenerateWarning, type PlacedGame, type PlanChoice, type PlanItem, type PlannedGame,
   type RestDraftsReply, type RestItemView,
@@ -82,12 +83,6 @@ export async function divisionHasGames(divisionId: string): Promise<boolean> {
   return (count ?? 0) > 0;
 }
 
-/** Every slot the same length → that length in minutes; otherwise null. */
-export function slotMinutesOf(slots: readonly GameTimeSlot[]): number | null {
-  const lengths = new Set(slots.map(s => Math.round((Date.parse(s.endsAt) - Date.parse(s.startsAt)) / 60_000)));
-  return lengths.size === 1 ? [...lengths][0] : null;
-}
-
 /** A planned game as the window reads it, on its slot. */
 function draftGameOf(g: PlannedGame, slot: GameTimeSlot): DraftGame {
   return {
@@ -144,7 +139,8 @@ async function clubWarnings(orgId: string, season: LeagueSeason, games: readonly
     }
   });
   for (const c of [...own.blocking, ...own.warnings]) {
-    // A draft's game against another of its games cannot happen (one game per slot); this is the club's pool.
+    // A draft's game against another of its games cannot happen (one game per game slot, and a slot's game slots never
+    // overlap); this is the club's pool.
     if (!c.partnerStartsAt) continue;
     const s = utcToZonedInputs(c.partnerStartsAt);
     const time = formatTimeRange(s.time, c.partnerEndsAt ? utcToZonedInputs(c.partnerEndsAt).time : null);
@@ -228,10 +224,13 @@ function slotLocation(places: Awaited<ReturnType<typeof readClubPlaces>>, s: Gam
  * moved), `blocked` when the choice no longer fits at all. Then one locked write (mig 409/552 `league_games_generate_save`:
  * refused `published` and `has_games`), the save's games each as the division's plan (S3·3), and the one cross-program check
  * on what was written, whose permit lines are the shipped after-save.
+ * ⚖ S8·GL3: `slots` are the game slots (cut to the choice's `gameMinutes`, null = the whole slot); each game is written at its piece's
+ * own start and end on the club's slot it is cut from, and the length is saved for the division IN THE SAME WRITE (mig 607).
+ * `storeMinutes` is what the division keeps: the length picked, or the saved one when the field was left alone.
  */
 export async function saveDraft(p: {
   orgId: string; season: LeagueSeason; divisionId: string; teams: readonly GameTeam[]; slots: readonly GameTimeSlot[];
-  choice: PlanChoice; rules: LeagueHealthRules; seed: number; fingerprint: string;
+  choice: PlanChoice; rules: LeagueHealthRules; seed: number; fingerprint: string; storeMinutes: number | null;
 }): Promise<GenerateSaveReply | { refusal: 'published' | 'has_games' | 'changed' | 'blocked' }> {
   const plan = planGames({ ...p.choice, slots: p.slots, teams: p.teams, twiceInADayAllowed: p.rules.twiceInADayAllowed, seed: p.seed });
   if (plan.block) return { refusal: 'blocked' };
@@ -242,11 +241,12 @@ export async function saveDraft(p: {
     const s = slotOf.get(g.slotId)!;
     return {
       homeTeamId: g.homeTeamId, awayTeamId: g.awayTeamId, scheduledAt: g.scheduledAt, endsAt: g.endsAt,
-      venueId: s.venueId, facilityId: s.facilityId, location: slotLocation(places, s), slotUseId: s.id,
+      venueId: s.venueId, facilityId: s.facilityId, location: slotLocation(places, s), slotUseId: slotOfPiece(s), sectionMask: s.sectionMask,
     };
   });
   const { data, error } = await supabaseAdmin.rpc('league_games_generate_save', {
-    p_org: p.orgId, p_season: p.season.id, p_division: p.divisionId, p_games: games,
+    p_org: p.orgId, p_season: p.season.id, p_division: p.divisionId, p_games: games.map(({ sectionMask: _, ...g }) => g),
+    p_game_minutes: p.storeMinutes,
   });
   if (error) throw error;
   const row = (data as { refusal: string | null; ids: string[] }[] | null)?.[0];
@@ -258,7 +258,7 @@ export async function saveDraft(p: {
   const ids = row?.ids ?? [];
   const saved = games.slice(0, ids.length).map((g, i) => ({
     id: ids[i], scheduledAt: g.scheduledAt, endsAt: g.endsAt, status: 'scheduled',
-    orgVenueId: g.venueId, orgVenueFacilityId: g.facilityId, ...maskProp(slotOf.get(g.slotUseId)?.sectionMask),
+    orgVenueId: g.venueId, orgVenueFacilityId: g.facilityId, ...maskProp(g.sectionMask),
   }));
   const report = await clashReportForLeagueRows(p.orgId, p.season, 'game', saved);
   return { saved: saved.length, permitLines: Object.values(report.permitLines).filter(Boolean) };
@@ -340,9 +340,15 @@ async function restState(p: { orgId: string; season: LeagueSeason; divisionId: s
     owed.set(o, owed.get(o)! - 1);
   }
 
-  const held = new Set(rows.filter(holdsSlot).map(g => g.slot_use_id).filter((x): x is string => !!x));
-  const open = p.slots.filter(s => !held.has(s.id) && Date.parse(s.startsAt) > p.nowMs).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-  const slotPlace = new Map(p.slots.map(s => [s.id, s.placeKey]));
+  // S8·GL1: a game slot is open when no live game on its club slot overlaps it (a slot with one game in its first half has
+  // its second half open), and it has not begun. `p.slots` are the game slots, cut to the length asked for.
+  const onSlot = new Map<string, { startsAt: string; endsAt: string | null }[]>();
+  for (const g of rows.filter(holdsSlot)) {
+    if (g.slot_use_id) (onSlot.get(g.slot_use_id) ?? onSlot.set(g.slot_use_id, []).get(g.slot_use_id)!).push({ startsAt: g.scheduled_at!, endsAt: g.ends_at });
+  }
+  const open = p.slots.filter(s => Date.parse(s.startsAt) > p.nowMs && !(onSlot.get(slotOfPiece(s)) ?? []).some(g => spansOverlap(g, s)))
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  const slotPlace = new Map(p.slots.map(s => [slotOfPiece(s), s.placeKey]));
   const prior: PlacedGame[] = rows.filter(holdsSlot).map(g => {
     const z = utcToZonedInputs(g.scheduled_at!);
     return {
@@ -355,10 +361,10 @@ async function restState(p: { orgId: string; season: LeagueSeason; divisionId: s
 }
 
 /** Step 1 of Generate the rest: what is still to play, and the open slots it can go into. */
-export async function readRest(p: { orgId: string; season: LeagueSeason; divisionId: string; teams: readonly GameTeam[]; slots: readonly GameTimeSlot[]; rules: LeagueHealthRules; nowMs: number; published: boolean }): Promise<GenerateRestReply> {
+export async function readRest(p: { orgId: string; season: LeagueSeason; divisionId: string; teams: readonly GameTeam[]; slots: readonly GameTimeSlot[]; rules: LeagueHealthRules; nowMs: number; published: boolean; gameMinutes: number | null }): Promise<GenerateRestReply> {
   const s = await restState(p);
   return {
-    plan: s.plan, items: s.items.map(i => i.view), unpaired: s.unpaired, published: p.published,
+    plan: s.plan, items: s.items.map(i => i.view), unpaired: s.unpaired, published: p.published, gameMinutes: p.gameMinutes,
     open: s.open.map(x => ({ slotId: x.id, startsAt: x.startsAt, endsAt: x.endsAt, place: x.place })),
   };
 }
@@ -392,7 +398,7 @@ export async function makeRestDrafts(p: { orgId: string; season: LeagueSeason; d
 
 /** The rest's save (S3·8): the chosen arrangement made again; one locked write (mig 561). On a published division the change
  *  trigger holds each game for Changes to send. */
-export async function saveRest(p: { orgId: string; season: LeagueSeason; divisionId: string; teams: readonly GameTeam[]; slots: readonly GameTimeSlot[]; rules: LeagueHealthRules; nowMs: number; seed: number; fingerprint: string }): Promise<{ saved: number } | { refusal: 'changed' }> {
+export async function saveRest(p: { orgId: string; season: LeagueSeason; divisionId: string; teams: readonly GameTeam[]; slots: readonly GameTimeSlot[]; rules: LeagueHealthRules; nowMs: number; seed: number; fingerprint: string; storeMinutes: number | null }): Promise<{ saved: number } | { refusal: 'changed' }> {
   const s = await restState(p);
   const planned = s.items.length ? restTry(s, p.rules, p.seed) : null;
   if (!planned || planFingerprint(planned) !== p.fingerprint) return { refusal: 'changed' };
@@ -402,12 +408,14 @@ export async function saveRest(p: { orgId: string; season: LeagueSeason; divisio
     const slot = slotOf.get(g.slotId)!;
     return {
       homeTeamId: g.homeTeamId, awayTeamId: g.awayTeamId, scheduledAt: g.scheduledAt, endsAt: g.endsAt, venueId: slot.venueId, facilityId: slot.facilityId,
-      location: slotLocation(places, slot), slotUseId: slot.id, ...(g.gameId ? { gameId: g.gameId } : {}),
+      location: slotLocation(places, slot), slotUseId: slotOfPiece(slot), ...(g.gameId ? { gameId: g.gameId } : {}),
     };
   };
   const { data, error } = await supabaseAdmin.rpc('league_games_rest_save', {
     p_org: p.orgId, p_season: p.season.id, p_division: p.divisionId,
     p_add: planned.filter(g => !g.gameId).map(row), p_move: planned.filter(g => g.gameId).map(row),
+    // S8·GL5: a length changed here is saved with the games it places, in the same write (mig 607).
+    p_game_minutes: p.storeMinutes,
   });
   if (error) throw error;
   const r = (data as { refusal: string | null; added: string[]; moved: number }[] | null)?.[0];

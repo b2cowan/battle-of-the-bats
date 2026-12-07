@@ -69,7 +69,7 @@ BEGIN
     jsonb_build_object('homeTeamId', v_t1, 'awayTeamId', v_t2, 'scheduledAt', g0, 'endsAt', g1, 'venueId', v_v, 'facilityId', v_f,
       'location', 'Check park — Field 1, side A', 'slotUseId', v_ga),
     jsonb_build_object('homeTeamId', v_t3, 'awayTeamId', v_t4, 'scheduledAt', g0, 'endsAt', g1, 'venueId', v_v, 'facilityId', v_f,
-      'location', 'Check park — Field 1, side B', 'slotUseId', v_gb)));
+      'location', 'Check park — Field 1, side B', 'slotUseId', v_gb)), NULL::smallint);
   SELECT section_mask INTO v_m  FROM league_games WHERE slot_use_id = v_ga;
   SELECT section_mask INTO v_m2 FROM league_games WHERE slot_use_id = v_gb;
   INSERT INTO r VALUES ('H01 generated games take their slot''s side', CASE WHEN v_m = 3 AND v_m2 = 12 AND array_length(v_ids, 1) = 2 THEN 'pass' ELSE format('A %s, B %s, ids %s', v_m, v_m2, v_ids) END);

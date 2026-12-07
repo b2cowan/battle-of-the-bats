@@ -1,0 +1,263 @@
+<title>Game Length Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Scheduling end to end · A game length for each division · 2026-12-06</span>
+    <h1>A game length for each division: shorter games, two in a slot</h1>
+    <p class="lede">Seven short walks, 45 steps, then four calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: each starts where the one before ends. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 45</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). The dev server was restarted today after the build.</li>
+      <li><b>Sign in:</b> <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code> (the owner of UAT Rep Club).</li>
+      <li><b>Start at:</b> <code>http://localhost:3000/uat-rep-club/admin/house-league/seasons/2c810459-49ef-42a3-a771-5d1b33a82322/schedule</code> (<b>Generate walk league 2027</b>). A wide browser window, until a step says to narrow it.</li>
+      <li><b>I changed the dev data for this walk.</b> U12’s game time is now one slot a week: Tuesdays 6:00–7:30 p.m. on Diamond 1, eight evenings, July 6 to August 24, 2027. U10 was given a 120-minute game length directly, which the screens would not let you save: it stands in for a division whose time got shorter after the length was saved. I put U12’s other time back and clear U10’s length after you finish.</li>
+      <li><b>Stop check:</b> before A1, U12 has no games. If it has some, stop and say so.</li>
+      <li><b>What the walk saves:</b> U12 gets games (walk A) and they are removed again (walk F). Walk G creates a season called <b>Game length carry walk</b>, which stays on dev as a draft. Nothing is published and no email is sent.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · Generate games: pick how long a game is <span class="cnt">11 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Sign in, open the start address and pick <b>U12</b> in the <b>Division</b> pill.</span><span class="see"><b>Getting U12’s schedule started</b>, <b>3 of 4 done</b>, with <b>U12 has 8 game slots.</b> and <b>8 game slots are open for U12.</b></span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Press <b>Generate games</b>.</span><span class="see"><b>Generate games: when and where</b>, step 1 of 3. A new field <b>Each game</b> reads <b>The whole slot</b>, with <b>Each game is 90 minutes, the length of a slot.</b> The counts read <b>1 game slot a week</b> and <b>8 game slots in all.</b></span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press <b>Next: how many, and when</b>.</span><span class="see">under <b>Each team plays</b>, one set number, <b>2 games</b> (<b>As many as the game time fits</b>), and <b>Another number</b>. The line starts <b>5 games in 8 game slots, Jul 6 to Aug 24. 3 slots are left open</b>.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Press <b>Back</b>, open <b>Each game</b> and choose <b>60 minutes</b>.</span><span class="see">the list offered The whole slot, 30, 45, 60 and 75 minutes. Under the field: <b>Games start at 6:00 p.m. Nothing is played 7:00–7:30 p.m.</b> The counts stay at 1 a week and 8 in all.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Choose <b>45 minutes</b>.</span><span class="see"><b>Games start at 6:00 p.m. and 6:45 p.m.</b> The counts read <b>2 game slots a week</b> and <b>16 game slots in all.</b></span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press <b>Next: how many, and when</b>.</span><span class="see">two set numbers now: <b>4 games</b> (<b>Every team once</b>) and <b>6 games</b> (<b>As many as the game time fits</b>), with 6 picked. The line starts <b>15 games in 16 game slots, Jul 6 to Aug 24. 1 slot is left open, Aug 24 at 6:00 p.m.</b></span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Press <b>Generate drafts</b>.</span><span class="see">step 3, <b>Generate games: choose a draft</b>, saying <b>It also sets U12’s plan to 6 games each, 45 minutes long.</b> and a button <b>Save 15 games</b>.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Press <b>Save 15 games</b>.</span><span class="see"><b>Saved 15 games as a draft. Publish when you’re ready.</b> (If a window with that title opens about the permit, read it and press Close.)</span></div>
+    <div class="step" data-id="A9"><input type="checkbox" aria-label="A9 done"><span class="id">A9</span><span class="do">Read the line about U12’s time, above the schedule.</span><span class="see"><b>U12 plays Tue, 6:00–7:30 p.m. Its games are 45 minutes long. It comes from Generate walk · house league.</b></span></div>
+    <div class="step" data-id="A10"><input type="checkbox" aria-label="A10 done"><span class="id">A10</span><span class="do">Find <b>Tuesday, July 6, 2027</b> on the schedule.</span><span class="see">two games that evening on Diamond 1, one at <b>6:00 p.m.</b> and one at <b>6:45 p.m.</b></span></div>
+    <div class="step" data-id="A11"><input type="checkbox" aria-label="A11 done"><span class="id">A11</span><span class="do">Press the <b>Open game slots</b> figure.</span><span class="see">the figure reads <b>1</b>, and its window lists one row: <b>Aug 24</b>, <b>6:00–6:45 p.m.</b> Press <b>Close</b>.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Add a game by hand <span class="cnt">1 step</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Press <b>Add Event</b>, then <b>Game</b>.</span><span class="see"><b>Add game</b> with <b>Time</b> at <b>6:00 p.m.</b> and <b>End time</b> already at <b>6:45 p.m.</b> (before this change it was 7:30). Press <b>Cancel</b>; nothing is added.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Move a game: a taken half is refused, a free half is allowed <span class="cnt">7 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Press the <b>6:00 p.m.</b> game on <b>Tuesday, July 13</b>.</span><span class="see">its window, with <b>When</b> showing July 13, 6:00–6:45 p.m. and a row <b>Time from</b> naming the club’s schedule.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press the pencil at the top of the window.</span><span class="see">the same window as a form, with <b>Date</b>, <b>Time</b> and <b>End time</b>.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Change <b>Date</b> to <b>July 6, 2027</b>, an evening whose two halves are both taken.</span><span class="see">a red line under the place saying <b>Diamond 1 already has</b> the 6:00 game, <b>6:00–6:45 p.m.</b>, and the ✓ is greyed out.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Press <b>See U12’s open times</b>.</span><span class="see"><b>Open times for U12</b>, listing <b>Aug 24</b>, <b>6:00–6:45 p.m.</b></span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Pick the <b>Aug 24</b> row.</span><span class="see">Date reads August 24, 6:00 to 6:45 p.m., the red line is gone and the ✓ can be pressed.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Press the ✓.</span><span class="see">the window shows the game at its new time, August 24, 6:00–6:45 p.m.</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Close the window and press the <b>Open game slots</b> figure.</span><span class="see">still <b>1</b>, but the row is now <b>Jul 13</b>, <b>6:00–6:45 p.m.</b> (the half you moved out of). Press <b>Close</b>.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · Generate the rest keeps the length <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Press the <b>6:00 p.m.</b> game on <b>Tuesday, July 20</b>, then the door <b>Postpone this game</b>.</span><span class="see">a question, <b>Postpone … vs …?</b>, saying nobody is told because the schedule isn’t published.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Press the green <b>Postpone this game</b>.</span><span class="see">the game now reads <b>Needs a new date</b>. Close the window.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Open <b>Tools</b> and press <b>Generate the rest</b>.</span><span class="see"><b>Generate the rest: U12</b> with <b>Each game</b> on <b>45 minutes</b>, <b>Games start at 6:00 p.m. and 6:45 p.m.</b>, open slots on <b>Jul 13</b> and <b>Jul 20</b>, and <b>1 game in 2 open game slots. 1 slot is left open.</b></span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">In <b>Each game</b>, choose <b>60 minutes</b>.</span><span class="see"><b>1 game is still to play, and U12’s game time has 0 open game slots from today.</b> and no <b>Generate drafts</b> button. The line under the field says <b>Nothing is played 7:00–7:30 p.m.</b> (see call 2).</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Choose <b>45 minutes</b> again.</span><span class="see">the two open slots are back and so is <b>Generate drafts</b>. Press <b>Cancel</b>; nothing is saved.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · A length that no longer fits the time <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Pick <b>U10</b> in the <b>Division</b> pill.</span><span class="see">U10’s line about its time says nothing about a game length.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Open <b>Tools</b> and press <b>Generate the rest</b>.</span><span class="see"><b>Generate the rest: U10</b> with <b>Each game</b> on <b>The whole slot</b> and <b>120-minute games no longer fit these slots, so each game takes its whole slot.</b> Press <b>Cancel</b>.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · Start over: the length stays with the division <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Pick <b>U12</b> again, open <b>Tools</b> and press <b>Start U12 over…</b></span><span class="see"><b>Start U12 over?</b> and <b>This removes U12’s 15 games.</b></span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Press <b>Remove 15 games</b>.</span><span class="see"><b>Removed U12’s 15 games.</b> The setup steps are back, now reading <b>U12 has 16 game slots.</b> and <b>16 game slots are open for U12.</b></span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Press <b>Generate games</b>.</span><span class="see"><b>Each game</b> opens on <b>45 minutes</b>, not The whole slot.</span></div>
+    <div class="step" data-id="F4"><input type="checkbox" aria-label="F4 done"><span class="id">F4</span><span class="do">Narrow the browser to a phone (F12, the device toolbar, 390 pixels wide).</span><span class="see"><b>Each game</b> is the full width of the window and easy to press, its line sits under it, and nothing scrolls sideways. Then press <b>Cancel</b> and widen the window again.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · Next season carries the length <span class="cnt">15 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">Open the season’s <b>Overview</b> tab and, at the bottom, press <b>Running it again? Start next season from this one…</b></span><span class="see"><b>Create a house-league season</b>, with <b>Start from</b> on Generate walk league 2027.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Type <b>Game length carry walk</b> as the <b>Name</b>.</span><span class="see">the name in the box. Leave every tick as it is.</span></div>
+    <div class="step" data-id="G3"><input type="checkbox" aria-label="G3 done"><span class="id">G3</span><span class="do">Set <b>Season dates</b> to <b>July 5, 2027</b> and <b>August 29, 2027</b>.</span><span class="see">both dates filled.</span></div>
+    <div class="step" data-id="G4"><input type="checkbox" aria-label="G4 done"><span class="id">G4</span><span class="do">Press <b>Create season</b>.</span><span class="see">the new season’s Overview, saying it was started from Generate walk league 2027.</span></div>
+    <div class="step" data-id="G5"><input type="checkbox" aria-label="G5 done"><span class="id">G5</span><span class="do">Open its <b>Schedule</b> tab and pick <b>U12</b> in the <b>Division</b> pill.</span><span class="see"><b>U12 has no time from the club yet.</b></span></div>
+    <div class="step" data-id="G6"><input type="checkbox" aria-label="G6 done"><span class="id">G6</span><span class="do">Open <b>Tools</b> and press <b>Generate games</b>.</span><span class="see"><b>The club hasn’t given house league any time yet.</b> and a green <b>Give house league time</b>. If there is a Division box, it should read U12.</span></div>
+    <div class="step" data-id="G7"><input type="checkbox" aria-label="G7 done"><span class="id">G7</span><span class="do">Press <b>Give house league time</b>.</span><span class="see">a form of the same name asking for a venue, facilities, days and hours.</span></div>
+    <div class="step" data-id="G8"><input type="checkbox" aria-label="G8 done"><span class="id">G8</span><span class="do">In <b>Venue</b>, choose <b>Westfield School</b>.</span><span class="see">Facilities offers the whole venue.</span></div>
+    <div class="step" data-id="G9"><input type="checkbox" aria-label="G9 done"><span class="id">G9</span><span class="do">In <b>Days</b>, choose <b>Tuesday</b>.</span><span class="see">Tuesday picked.</span></div>
+    <div class="step" data-id="G10"><input type="checkbox" aria-label="G10 done"><span class="id">G10</span><span class="do">Set <b>From</b> <b>6:00 p.m.</b> and <b>Until</b> <b>7:30 p.m.</b></span><span class="see">both times filled.</span></div>
+    <div class="step" data-id="G11"><input type="checkbox" aria-label="G11 done"><span class="id">G11</span><span class="do">In <b>Each slot</b>, choose <b>90 minutes</b>.</span><span class="see">the green button reads <b>Add 8 slots</b>.</span></div>
+    <div class="step" data-id="G12"><input type="checkbox" aria-label="G12 done"><span class="id">G12</span><span class="do">Press <b>Add 8 slots</b>.</span><span class="see">the form closes onto house league’s time, with the Westfield School time not given yet.</span></div>
+    <div class="step" data-id="G13"><input type="checkbox" aria-label="G13 done"><span class="id">G13</span><span class="do">Press <b>Done</b>.</span><span class="see">Generate games comes back, saying <b>U12 has no game time yet. Give it some of house league’s time.</b> with a <b>Not given yet</b> row of 8 slots.</span></div>
+    <div class="step" data-id="G14"><input type="checkbox" aria-label="G14 done"><span class="id">G14</span><span class="do">Tick that row and press <b>Give U12 this time</b>.</span><span class="see">step 2, offering <b>4 games</b> and <b>6 games</b>, and a line counting <b>16 game slots</b>: the new season already knows U12 plays 45 minutes.</span></div>
+    <div class="step" data-id="G15"><input type="checkbox" aria-label="G15 done"><span class="id">G15</span><span class="do">Press <b>Back</b>.</span><span class="see"><b>Each game</b> reads <b>45 minutes</b>, with <b>16 game slots in all.</b> Press <b>Cancel</b>; no games are made.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Four things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · The sentence on the time line.</b> It reads “Its games are 45 minutes long. It comes from …”. The second “It” can be read as the length, and after Generate the rest at another length the older games keep theirs, so “Its games are” is not true of all of them. Suggested: “Its game length is 45 minutes. U12’s time comes from …”. <b>Recommend: change.</b><div class="pick"><label><input type="radio" name="c-1" value="Change it"> Change it</label><label><input type="radio" name="c-1" value="Keep it"> Keep it</label></div><textarea aria-label="Call 1 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="2"><b>2 · “Nothing is played” in Generate the rest.</b> At step D4 it says nothing is played 7:00–7:30 p.m., while games already on the schedule run 6:45–7:30. Suggested, in Generate the rest only: “No new game is played 7:00–7:30 p.m.” <b>Recommend: change.</b><div class="pick"><label><input type="radio" name="c-2" value="Change it"> Change it</label><label><input type="radio" name="c-2" value="Keep it"> Keep it</label></div><textarea aria-label="Call 2 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="3"><b>3 · A screen-layout check of these windows now.</b> The automatic layout check needs its sign-in repaired first, which signs every other open test session out, and it would run every screen. The windows were looked at by eye at 390 pixels and a wide window, and the release’s own check opens the Schedule tab and Generate games (not Generate the rest). <b>Recommend: leave it to the check the next release runs on staging.</b><div class="pick"><label><input type="radio" name="c-3" value="Leave it to the release"> Leave it to the release</label><label><input type="radio" name="c-3" value="Run it now"> Run it now</label></div><textarea aria-label="Call 3 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="4"><b>4 · Kestrel Bay’s U11 in the sales demo.</b> Setting it to 90-minute games would show the new rule: a half-freed evening offered again. The demo’s setup file holds another session’s unfinished changes. <b>Recommend: do it after those are committed.</b><div class="pick"><label><input type="radio" name="c-4" value="Yes, afterwards"> Yes, afterwards</label><label><input type="radio" name="c-4" value="No"> No</label></div><textarea aria-label="Call 4 note" placeholder="Note"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Not walked here</h2>
+    <ul>
+      <li><b>A coach’s or family’s view:</b> nothing on those screens changed.</li>
+      <li><b>A league admin who is not the owner:</b> the same field; only the doors for getting more time differ, as before.</li>
+      <li><b>Two admins saving at the same moment,</b> and a division with two different slot lengths: held by automated checks, not walked.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "s8gl-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Game length walk (a game length for each division): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^[0-9]+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

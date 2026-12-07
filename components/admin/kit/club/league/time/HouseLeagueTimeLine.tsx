@@ -26,13 +26,15 @@ export function useBuildsSchedules(): boolean {
   return canOpenClubSchedules({ planId: currentOrg?.planId, role: userRole }) && (canOpen('module_rep_teams') || canOpen('module_house_league'));
 }
 
-export default function HouseLeagueTimeLine({ time, divisionId, divisionName, onOpen }: {
+export default function HouseLeagueTimeLine({ time, divisionId, divisionName, gameMinutes = null, onOpen }: {
   time: LeagueTime;
   divisionId: string;
   divisionName: string;
+  /** The division's game length (Scheduling Stage 8), said after its game time; null says nothing new. */
+  gameMinutes?: number | null;
   onOpen: () => void;
 }) {
-  const words = timeLineWords(divisionTimeLine(time.sources, divisionId), divisionName);
+  const words = timeLineWords(divisionTimeLine(time.sources, divisionId), divisionName, gameMinutes);
   const door = <button type="button" className={s.lineDoor} onClick={onOpen}>{W.line.door}</button>;
   return (
     <p className={`${s.line} ${s.timeLine}`}>

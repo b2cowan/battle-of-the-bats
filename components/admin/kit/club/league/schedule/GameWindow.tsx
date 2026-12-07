@@ -108,6 +108,9 @@ export interface GameOpenTimes {
   place: (venueId: string, facilityId: string | null) => OpenTimePlace;
   /** When the season was read: a slot that has begun by then is not open. */
   nowMs: number;
+  /** A division's game length (Stage 8, S8·GL1), fitted to its time; null = the whole slot. The open times are cut to it,
+   *  and Add game's end follows it. */
+  gameMinutesOf: (divisionId: string) => number | null;
   /** Try again: the page reads the season again. */
   onRetry: () => Promise<unknown>;
   /** "+ Give U10 more time": House league's time on the division. It takes this window's place and brings it back with
@@ -244,11 +247,12 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
   const gameDivision = game?.divisionId ?? divisionId;
   const timeRows = useMemo(() => (openTimes ? openTimeRows({
     slots: openTimes.slots, games: openTimes.games, divisionId: gameDivision, gameId: game?.id ?? null,
-    homeTeamId: draft.homeTeamId, awayTeamId: draft.awayTeamId, nowMs: openTimes.nowMs,
+    homeTeamId: draft.homeTeamId, awayTeamId: draft.awayTeamId, nowMs: openTimes.nowMs, gameMinutes: openTimes.gameMinutesOf(gameDivision),
     nameOf: (v, f) => { const p = openTimes.place(v, f); return p.field ?? p.park; },
   }) : []), [openTimes, gameDivision, game?.id, draft.homeTeamId, draft.awayTeamId]);
   const timesEmpty = useMemo(() => (openTimes ? openTimesEmpty({
     rows: timeRows, slots: openTimes.slots, games: openTimes.games, divisionId: gameDivision, gameId: game?.id ?? null, nowMs: openTimes.nowMs,
+    gameMinutes: openTimes.gameMinutesOf(gameDivision),
   }) : null), [openTimes, timeRows, gameDivision, game?.id]);
   /** The row the fields hold: its day, start, end and field (any side of it). */
   const { date: pickDate, time: pickTime, endTime: pickEnd } = draft;

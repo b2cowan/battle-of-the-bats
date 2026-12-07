@@ -36,6 +36,7 @@
 import { addCalendarDays, formatStoredDate, mondayOfDay, utcToZonedInputs } from './timezone.ts';
 import { joinWithAnd, pluralize, possessive } from './utils.ts';
 import { weekdayOf } from './permit-time.ts';
+import { cutClock } from './slot-cut.ts';
 import { SCHEDULE_COACH_WORDS, SCHEDULE_WORDS } from './club-schedule-words.ts';
 import { SERIES_SCOPE_ROWS } from './coach-series-scope.ts';
 import type { LeaguePractice } from './types.ts';
@@ -232,10 +233,6 @@ export function readSettings(v: unknown): PracticeSettings | null {
 }
 
 const MIN = 60_000;
-const minutesOf = (clock: string) => {
-  const [h, m] = clock.split(':').map(Number);
-  return h * 60 + (m || 0);
-};
 const byName = (a: string, b: string) => a.localeCompare(b, 'en-CA', { numeric: true });
 
 /** Weeks from a fixed Monday: the turns follow the calendar, so a second hand-out mid-season keeps the same rotation. */
@@ -263,13 +260,9 @@ const overlap = (a: Part, b: Part) => a.weekday === b.weekday && a.startMin < b.
  *  Ask 6 A, round 2 Ask 5 A; the hand-out step refuses more, mig 552). */
 const atOnceOn = (slot: Pick<PracticeTimeSlot, 'field'>, s: PracticeSettings) => (slot.field ? 1 : s.teamsAtOnce);
 
-/** A slot's clock in minutes and how many practices fit in it, one after another. A slot that ends at midnight reads
- *  "00:00": its end is the next day's start. */
-function clockOf(slot: Pick<PracticeTimeSlot, 'start' | 'end'>, s: PracticeSettings) {
-  const startMin = minutesOf(slot.start);
-  const endMin = minutesOf(slot.end) <= startMin ? minutesOf(slot.end) + 24 * 60 : minutesOf(slot.end);
-  return { startMin, endMin, pieces: Math.max(0, Math.floor((endMin - startMin) / s.practiceMinutes)) };
-}
+/** A slot's clock in minutes and how many practices fit in it, one after another: the one cut, shared with games
+ *  (lib/slot-cut.ts). A slot that ends at midnight reads "00:00": its end is the next day's start. */
+const clockOf = (slot: Pick<PracticeTimeSlot, 'start' | 'end'>, s: PracticeSettings) => cutClock(slot, s.practiceMinutes);
 
 /** The division's parts, Monday first, then by clock and facility. */
 function partsOf(slots: readonly PracticeTimeSlot[], s: PracticeSettings): Part[] {

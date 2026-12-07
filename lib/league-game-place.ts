@@ -11,7 +11,7 @@ export type PlacingCode = 'outside_time' | 'typed_place';
 import { supabaseAdmin } from './supabase-admin';
 import { maskOf } from './field-parts';
 import { readSlotsUsedByHand } from './league-open-times-server';
-import { usedByOther } from './league-team-facts';
+import { spansOverlap, usedByOther } from './league-team-facts';
 
 /**
  * WHERE A GAME MAY GO (House League 9d-2b, ruling 9d2b·B; the 9d2·3 amendment). A game placed on one of its division's
@@ -41,6 +41,9 @@ export async function placeGame(p: {
   divisionId: string;
   divisionName: string;
   scheduledAt: string | null;
+  /** The game's end (Stage 8): a game is on a slot when it sits inside it, and a slot is taken only where another game
+   *  overlaps this one. */
+  endsAt: string | null;
   orgVenueId: string | null;
   orgVenueFacilityId: string | null;
   /** The part the game keeps (`keptPart`); absent = the whole field. */
@@ -53,7 +56,7 @@ export async function placeGame(p: {
   // A typed place, or no date: it cannot be on the club's time.
   const slots = p.scheduledAt && p.orgVenueId ? await seasonGameSlots(p.orgId, p.seasonId) : [];
   const here = gameSlotsAt({
-    divisionId: p.divisionId, scheduledAt: p.scheduledAt, orgVenueId: p.orgVenueId, orgVenueFacilityId: p.orgVenueFacilityId,
+    divisionId: p.divisionId, scheduledAt: p.scheduledAt, endsAt: p.endsAt, orgVenueId: p.orgVenueId, orgVenueFacilityId: p.orgVenueFacilityId,
     sectionMask: kept,
   }, slots);
   if (!here.length) {
@@ -69,7 +72,7 @@ export async function placeGame(p: {
   // and the booking check that follows keeps its own policy (/review 2026-11-30).
   const [held, used] = here.length > 1
     ? await Promise.all([
-        heldSlots(p.orgId, here.map(s => s.slotId), p.gameId),
+        heldSlots(p.orgId, here.map(s => s.slotId), { startsAt: p.scheduledAt!, endsAt: p.endsAt }, p.gameId),
         readSlotsUsedByHand(p.orgId, here).catch(e => {
           console.error('[league-game-place] the bookings by hand could not be read:', e);
           return new Map<string, string[]>();
@@ -121,13 +124,17 @@ export async function placingDivision(divisionId: string | null): Promise<{ divi
   return { divisionId, divisionName: (data?.name as string | undefined) ?? '' };
 }
 
-/** The slots another live game already sits on (its link): a part holds one game. */
-async function heldSlots(orgId: string, slotIds: string[], gameId?: string): Promise<Set<string>> {
-  let q = supabaseAdmin.from('league_games').select('slot_use_id')
-    .eq('org_id', orgId).in('slot_use_id', slotIds).neq('status', 'cancelled').neq('status', 'postponed');
+/** The slots another live game on it overlaps this game's time (Stage 8, S8·GL1; mig 607's `league_slot_taken`): a part
+ *  holds games one after another, never two at once. */
+async function heldSlots(orgId: string, slotIds: string[], game: { startsAt: string; endsAt: string | null }, gameId?: string): Promise<Set<string>> {
+  let q = supabaseAdmin.from('league_games').select('slot_use_id, scheduled_at, ends_at')
+    .eq('org_id', orgId).in('slot_use_id', slotIds).neq('status', 'cancelled').neq('status', 'postponed').not('scheduled_at', 'is', null);
   if (gameId) q = q.neq('id', gameId);
   // A failed read never reads as every part free (/review 2026-11-27).
   const { data, error } = await q;
   if (error) throw new Error(`Couldn't read which game time is taken: ${error.message}`);
-  return new Set((data ?? []).map(r => r.slot_use_id as string));
+  const mine = { startsAt: game.startsAt, endsAt: game.endsAt };
+  return new Set((data ?? [])
+    .filter(r => spansOverlap({ startsAt: r.scheduled_at as string, endsAt: r.ends_at as string | null }, mine))
+    .map(r => r.slot_use_id as string));
 }

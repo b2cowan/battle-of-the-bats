@@ -30031,3 +30031,22 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **What stays on dev afterwards:** a U9 age group in Milton's list and the archived team Milton Bats U9 Rep Purple.
 <!-- /§632 -->
+
+## §633 · Scheduling end to end · Stage 8 · A game length for each house league division — **Generate games and Generate the rest ask "Each game" (it opens on The whole slot, so nothing changes until a length is picked); a shorter length cuts each slot into game slots, so a 90-minute evening holds two 45-minute games; the length is saved on the division with the games and carried by Start next season; Add game ends that long after it starts; a moved game is refused only where it overlaps another, so the free half of a slot can be used; a length no slot can hold any more is said, and the game takes the whole slot**
+<!-- §633 -->
+**Walk published 2026-12-06.** [Interactive walk](https://claude.ai/artifact/CYCA3s2zkg6KUduqKVN7sH) (45 boxes, walks A–G, four owner calls) · [repository HTML](SCHEDULING_STAGE8_GAME_LENGTH_WALK.html). Built on dev 2026-12-06 (Session I) from [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md); closed by [its close prompt](SCHEDULING_STAGE8_GAME_LENGTH_CLOSE_PROMPT.md). Migration 607 is on dev.
+
+**Where:** this computer, `http://localhost:3000` (dev data). **Sign in:** `uat-club-owner@uat-rep-club.local` / `UATPassword2026!` (UAT Rep Club), season "Generate walk league 2027".
+
+**Step zero (done by the session):** U12's game time narrowed to one slot a week (Tue 6:00–7:30 p.m., Diamond 1, 8 evenings) by removing 24 of its division-time rows, saved in `.probe/s8-removed-u12-uses.json`; U10's saved game length set to 120 directly, to stage "no longer fits". The dev server was restarted.
+
+**Walked in it:** A the field on The whole slot, 60 and 45, step 2's choices, save, the time line, two games an evening, one open game slot (11) · B Add game ends at 6:45 (1) · C a move onto a taken half refused, the open-times list, a move onto the free half (7) · D Generate the rest on 45, at 60 no open slot, back to 45 (5) · E U10 "no longer fits" (2) · F Start over, the length stays, a 390px look (4) · G Start next season carries the length through giving the time (15).
+
+**Checked before writing:** typecheck clean; the Stage 8 suites pass (99 of 99 in the files touched at the close); the full unit suite (22,007) had 3 failures, all in other sessions' files; `/review`, `/design` (390px and a desk), `/marketing`, `/docs` done 2026-12-06. The 13 database checks passed on dev.
+
+**Not walkable, proven by the tests:** two slot lengths or overlapping hours on one weekday; a booking with no end time; a slot already under way; a length above 240 minutes.
+
+**Left out:** production (migration 607 goes before the code); the automatic layout check (call 3); the Kestrel Bay demo setting (call 4).
+
+**After the walk:** put U12's 24 rows back, clear U10's length; the draft season "Game length carry walk" stays on dev.
+<!-- /§633 -->

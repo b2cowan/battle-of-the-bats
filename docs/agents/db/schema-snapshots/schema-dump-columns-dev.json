@@ -4671,6 +4671,15 @@
     "ordinal_position": 42
   },
   {
+    "table_name": "club_event_refunds",
+    "column_name": "fee_returned_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 43
+  },
+  {
     "table_name": "club_event_signup_people",
     "column_name": "id",
     "data_type": "uuid",
@@ -14200,6 +14209,15 @@
     "is_nullable": "NO",
     "column_default": "true",
     "ordinal_position": 17
+  },
+  {
+    "table_name": "league_divisions",
+    "column_name": "game_minutes",
+    "data_type": "smallint",
+    "udt_name": "int2",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 18
   },
   {
     "table_name": "league_email_log",
