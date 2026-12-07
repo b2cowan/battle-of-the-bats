@@ -45,7 +45,7 @@ export default function AddTeamDialog({
   groups: RepTeamGroup[];
   /** The club's age list, labels and season year (null while it loads: the window still adds a team without them). */
   setup: AgeSetup | null;
-  /** The level the board is filtered to, if any — a new team usually belongs where you are looking. */
+  /** The one level the board is filtered to, when exactly one is ticked — a new team usually belongs where you are looking. */
   defaultGroupId: string | null;
   onClose: () => void;
   onCreated: (team: AddedTeam) => void;

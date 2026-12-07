@@ -133,7 +133,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'Reading the Teams board',
       summary: 'One row per team, in a band for each level: head coach, roster, record, next event, a chip when documents wait, and what only the club can fix, in red.',
       keywords: ['teams board', 'levels', 'level pill', 'bands', 'run by', 'age group', 'age not set', 'check your age groups', 'all levels', 'no level', 'archived', 'health board', 'no head coach', 'no players', 'invited', 'to sign', 'documents waiting', 'next event', 'record', 'season chip', 'no live season', 'no season yet', 'team list', 'outstanding column', 'what a team owes', 'includes from an earlier year'],
-      searchText: 'rep teams board levels bands all levels no level level pill team count remembered on this device archived bring back run by select director age group column birth years age group under the team name age not set band no birth years for the season older than U19 check your age groups your age groups are ready to check teams in levels count 2027 season line above the list season chip 2026 season no live season no season yet health board one row per team head coach no head coach invited roster no players record next event 3 to sign documents waiting to be signed chip team label purple division order youngest first u9 before u17 phone cards open a team click row outstanding column what the team owes the club overdue accounting access',
+      searchText: 'rep teams board levels bands all levels no level level pill tick more than one level several levels multi select team count remembered on this device archived on its own bring back run by select director age group column birth years age group under the team name age not set band no birth years for the season older than U19 check your age groups your age groups are ready to check teams in levels count 2027 season line above the list season chip 2026 season no live season no season yet health board one row per team head coach no head coach invited roster no players record next event 3 to sign documents waiting to be signed chip team label purple division order youngest first u9 before u17 phone cards open a team click row outstanding column what the team owes the club overdue accounting access',
       content: (
         <>
           <p><strong>Rep teams</strong> lists every team, one row each, in a band for each of your <strong>levels</strong> (see <a href="#team-groups">Levels, age groups and labels</a>). The season is said once above the list, like <em>2027 season</em>, and the line beside it counts the teams, like &ldquo;12 teams in 3 levels&rdquo;. A row whose season is a different one carries a small chip: <em>2026 season</em>, <em>No live season</em> or <em>No season yet</em>.</p>
@@ -163,7 +163,8 @@ const repTeamsHelp: HelpPageContent = {
           content: (
             <>
               <p>Teams sit in bands in your level order, with <strong>No level</strong> last. A band can say who runs that level, like <em>Run by Dana Whitfield, Select Director</em>. Someone who runs a level doesn&rsquo;t see their own name on it. Team names sort with their numbers in order, so U9 comes before U17.</p>
-              <p>The <strong>Level</strong> pill sets what the list shows: <strong>All levels</strong>, one level, <strong>No level</strong> or <strong>Archived</strong>, each with its team count. The list remembers your choice for you on that device. <strong>Archived</strong> is still the way back to <strong>Bring back</strong>.</p>
+              <p>The <strong>Level</strong> pill sets what the list shows. Leave it on <strong>All levels</strong>, or tick one or more levels, with or without <strong>No level</strong>; each choice shows its team count. The list remembers the levels you ticked, for you, on that device (not <strong>No level</strong> or <strong>Archived</strong>). With one level or none, and nothing archived, there is no pill.</p>
+              <p><strong>Archived</strong> shows the archived teams on their own, so ticking it clears your levels. It is still the way back to <strong>Bring back</strong>.</p>
               <p>Someone limited to some levels sees only their levels&rsquo; teams, counted like <em>10 teams in Select</em> (the season is on the line above), with no <strong>Outstanding</strong> column (see <a href="#run-a-level">Running a level</a>).</p>
             </>
           ),
@@ -553,7 +554,7 @@ const repTeamsHelp: HelpPageContent = {
                 <li><strong>Add or change.</strong> <strong>Add a level</strong>, or open a row to rename it. The small form saves as you type.</li>
                 <li><strong>Delete.</strong> A level with teams can&rsquo;t be deleted; it can be renamed. Move its teams to another level first. A level someone is limited to can&rsquo;t be deleted either: <em>Can&rsquo;t delete Select yet. Dana is limited to it. Change their levels in Manage member first.</em></li>
               </ul>
-              <p>Pick a team&apos;s level when you add it, or change it in <strong>Team details</strong> on its page. The board filter shows one level, <strong>All levels</strong> or <strong>No level</strong>.</p>
+              <p>Pick a team&apos;s level when you add it, or change it in <strong>Team details</strong> on its page. The <strong>Level</strong> pill on Rep teams shows <strong>All levels</strong>, or just the levels you tick (<strong>No level</strong> too).</p>
             </>
           ),
         },

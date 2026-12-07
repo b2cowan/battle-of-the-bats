@@ -12,7 +12,7 @@
  * ⚠ A selection holding an option no longer offered (a tag that left the list) reads "N selected" — never the all
  * word, which would say the list is unfiltered when it is not.
  */
-const MAX_NAMES = 3;
+export const MAX_NAMES = 3;
 
 export function filterSummary(
   options: readonly { id: string; label: string }[],

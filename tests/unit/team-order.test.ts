@@ -8,8 +8,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LEVEL_ALL, LEVEL_ARCHIVED, LEVEL_NONE, ageOrDivision, ageOrDivisionText, bandTeams, compareTeamNames, levelChoices,
-  orderTeams, rememberedLevel, rowsForLevel, type PlaceAge, type PlaceLabel, type PlaceLevel, type TeamPlace,
+  LEVEL_ARCHIVED, LEVEL_NONE, ageOrDivision, ageOrDivisionText, bandTeams, compareTeamNames, levelChoices,
+  levelsToRemember, nextLevelPick, offeredTicks, orderTeams, rememberedLevels, rowsForLevels, soleLevel,
+  type PlaceAge, type PlaceLabel, type PlaceLevel, type TeamPlace,
 } from '../../lib/team-order.ts';
 import { TEAM_LIST_WORDS as TW } from '../../lib/team-list-words.ts';
 
@@ -159,22 +160,55 @@ test('pill: no pill for one level with nothing archived; levels in the club\'s o
   assert.deepEqual(levelChoices([team('A'), team('Old', {}, true)], placeOf, isArchived, []).map(c => c.value), [LEVEL_ARCHIVED]);
 });
 
-test('pill: All is every unarchived team; a level, No level and Archived narrow', () => {
+const ticks = (...v: string[]) => new Set(v);
+
+test('pill: nothing ticked is every unarchived team; levels and No level add up; Archived shows the archived', () => {
   const rows = [team('S', { level: SELECT }), team('A', { level: AAA }), team('N'), team('Old', { level: AAA }, true)];
-  assert.deepEqual(names(rowsForLevel(rows, LEVEL_ALL, placeOf, isArchived)), ['S', 'A', 'N']);
-  assert.deepEqual(names(rowsForLevel(rows, 'AAA', placeOf, isArchived)), ['A']);
-  assert.deepEqual(names(rowsForLevel(rows, LEVEL_NONE, placeOf, isArchived)), ['N']);
-  assert.deepEqual(names(rowsForLevel(rows, LEVEL_ARCHIVED, placeOf, isArchived)), ['Old']);
+  const showing = (...v: string[]) => names(rowsForLevels(rows, ticks(...v), placeOf, isArchived));
+  assert.deepEqual(showing(), ['S', 'A', 'N']);
+  assert.deepEqual(showing('AAA'), ['A']);
+  assert.deepEqual(showing('AAA', 'Select'), ['S', 'A']);
+  assert.deepEqual(showing('Select', LEVEL_NONE), ['S', 'N']);
+  assert.deepEqual(showing(LEVEL_ARCHIVED), ['Old']);
 });
 
-test('pill: a remembered level comes back only while it is offered; No level and Archived are never remembered', () => {
+test('pill: Archived is only ever ticked alone', () => {
+  const settled = (before: Set<string>, after: Set<string>) => [...nextLevelPick(before, after)];
+  assert.deepEqual(settled(ticks('AAA', LEVEL_NONE), ticks('AAA', LEVEL_NONE, LEVEL_ARCHIVED)), [LEVEL_ARCHIVED]);
+  assert.deepEqual(settled(ticks(LEVEL_ARCHIVED), ticks(LEVEL_ARCHIVED, 'AAA')), ['AAA']);
+  assert.deepEqual(settled(ticks(LEVEL_ARCHIVED), ticks()), []);
+  assert.deepEqual(settled(ticks('AAA'), ticks('AAA', 'Select')), ['AAA', 'Select']);
+});
+
+test('pill: remembered levels come back only while offered; No level and Archived are never remembered', () => {
   const choices = levelChoices([team('S', { level: SELECT }), team('A', { level: AAA }), team('N'), team('O', {}, true)],
     placeOf, isArchived, [AAA, SELECT]);
-  assert.equal(rememberedLevel('Select', choices), 'Select');
-  assert.equal(rememberedLevel('Gone', choices), LEVEL_ALL);
-  assert.equal(rememberedLevel(LEVEL_NONE, choices), LEVEL_ALL);
-  assert.equal(rememberedLevel(LEVEL_ARCHIVED, choices), LEVEL_ALL);
-  assert.equal(rememberedLevel(null, choices), LEVEL_ALL);
+  const back = (stored: string | null) => [...rememberedLevels(stored, choices)];
+  assert.deepEqual(back('Select,AAA'), ['AAA', 'Select']);
+  // A single level remembered before the pill took several, and one that has since gone.
+  assert.deepEqual(back('Select'), ['Select']);
+  assert.deepEqual(back('Gone,AAA'), ['AAA']);
+  assert.deepEqual(back(`${LEVEL_NONE},${LEVEL_ARCHIVED}`), []);
+  assert.deepEqual(back(null), []);
+  assert.equal(levelsToRemember(ticks('AAA', LEVEL_NONE, 'Select')), 'AAA,Select');
+  assert.equal(levelsToRemember(ticks(LEVEL_NONE)), '');
+  assert.equal(levelsToRemember(ticks(LEVEL_ARCHIVED)), '');
+  assert.deepEqual([...offeredTicks(ticks('Gone', 'Select'), choices)], ['Select']);
+});
+
+test('pill: Add team starts in a level only when that one level is all that is ticked', () => {
+  assert.equal(soleLevel(ticks('AAA')), 'AAA');
+  assert.equal(soleLevel(ticks()), null);
+  assert.equal(soleLevel(ticks('AAA', 'Select')), null);
+  assert.equal(soleLevel(ticks(LEVEL_NONE)), null);
+  assert.equal(soleLevel(ticks(LEVEL_ARCHIVED)), null);
+});
+
+test('pill: the count line names up to three ticks, then gives the numbers alone', () => {
+  assert.equal(TW.narrowed(['Select'], 10, 20), 'Select, 10 of 20 teams');
+  assert.equal(TW.narrowed(['Senior', 'Junior'], 8, 11), 'Senior and Junior, 8 of 11 teams');
+  assert.equal(TW.narrowed(['AAA', 'AA', 'A'], 9, 20), 'AAA, AA and A, 9 of 20 teams');
+  assert.equal(TW.narrowed(['AAA', 'AA', 'A', 'Select'], 18, 20), '18 of 20 teams');
 });
 
 test('a lead\'s list: given only their level\'s teams and levels, nothing else is offered', () => {

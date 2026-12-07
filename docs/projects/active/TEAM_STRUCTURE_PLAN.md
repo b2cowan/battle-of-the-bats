@@ -270,7 +270,7 @@ says → `/docs` → one walk.
   - [ ] **Stage 3b — every admin team list in one order** (rulings ag–ao). Build prompt
     [TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md) (written 2026-12-06, runs after 3a is
     committed).
-    - [ ] **Session 1 — the one order, Rep teams, Accounting and the exports. Built on dev 2026-12-06** (calls 3b-1 to 3b-3
+    - [x] **Session 1 — the one order, Rep teams, Accounting and the exports. Built on dev 2026-12-06** (calls 3b-1 to 3b-3
       in §7). No migration. **The order** `lib/team-order.ts` (pure, the screen and the server share it): level by
       `display_order` (ties by name, No level last), age group youngest first (spanning years read as the older; "Age not
       set" last in its level), label by its order (none last), the name with numbers in order (`Intl.Collator`, numeric),
@@ -320,7 +320,7 @@ says → `/docs` → one walk.
       differ slightly between browsers' collators; ties on the added day fall to the id; a remembered level re-applies
       when it comes back. **`/docs`:** Rep teams "Reading the Teams board" split into three answers (columns, levels and
       the pill, once checked); Accounting's Teams tab, team pill, board report, export recipe and the exports guide
-      updated; no anchor renamed. **Walk §632** published 2026-12-06 (37 boxes).
+      updated; no anchor renamed. **Walk §632** published 2026-12-06 (37 boxes), **passed by the owner 2026-12-07** (41 boxes after the pill took several levels; ledger §632).
 - [ ] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
   Enhancements whole-site pass, using Stage 0's end state as a fixed input. Built here, because it reads this
   structure, or there if that project reaches it first. Either way it is drawn once.
@@ -408,6 +408,12 @@ on https://claude.ai/artifact/EAmzUZZVPvSodqMyBYcSSu):
   per club and per person, on that device, each screen its own; a remembered level that has gone shows All levels
   without a word; No level and Archived are never remembered; the count line says when the list is narrowed ("Select,
   10 of 20 teams"); Add team starts in the pill's level.
+  - **aj amended 2026-12-07 (owner, "wouldn't this be better as a multi select?", then "yes, build it now"):** the Level
+    pill takes SEVERAL. Nothing ticked = All levels; levels and No level add up; **Archived** sits below a line, is only
+    ever ticked alone, and ticking it clears the levels. The ticked levels are remembered (never No level or Archived);
+    the count line names up to three ("Senior and Junior, 8 of 11 teams"), past that the numbers alone; Add team starts in
+    a level only when that one is all that is ticked. On a phone the boxes rise in the portal's sheet (the 2026-10-18
+    convention). Applies wherever the Level pill is, the schedule's included when Session 2 adds it.
 - **ak = A** a 40-team list: nothing folds and nothing pages; the Level pill narrows. Revisit with a real 40-team club.
 - **al = A** the Teams export and the board report list teams in the screen's order, with "Level" and "Age group"
   columns and full names; the file keeps its Owing and Overdue columns.

@@ -3,29 +3,36 @@
  * THE LEVEL PILL (Team Structure Stage 3b; plan §7 rulings aj, ak; gate drawing tab 3 note 5). One control on Rep teams,
  * Accounting › Teams and a schedule: the levels in the club's order with their team counts, "No level" only when a team has
  * none, "Archived" only when a team is archived (still the way back to Bring back), and no pill at all when there is nothing
- * to narrow (`levelChoices`). It is the reporting family's pick-one pill (`SingleSelectDropdown`), quiet at rest.
+ * to narrow (`levelChoices`).
  *
- * REMEMBERED per club, per person and per screen, on this device (localStorage): a remembered level that has gone reads as
- * All levels without a word; No level and Archived are never remembered. A browser that can't remember simply doesn't.
+ * SEVERAL AT ONCE (owner 2026-12-07: "all or just 1" was too little): the reporting family's tick-box pill
+ * (`MultiSelectDropdown`), quiet at rest, Archived below a line, the boxes in the sheet on a phone. What the ticks show,
+ * settle to and keep is in `lib/team-order.ts`. REMEMBERED per club, per person and per screen, on this device
+ * (localStorage); a browser that can't remember simply doesn't.
  */
 import { useCallback, useMemo, useState } from 'react';
-import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
 import {
-  LEVEL_ALL, LEVEL_ARCHIVED, LEVEL_NONE, levelChoices, rememberedLevel, rowsForLevel,
+  levelChoices, levelsToRemember, nextLevelPick, offeredTicks, rememberedLevels, rowsForLevels,
   type LevelChoice, type PlaceLevel, type TeamPlace,
 } from '@/lib/team-order';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import { TEAM_LIST_WORDS as TL } from '@/lib/team-list-words';
 
 const keyOf = (screen: string, orgId: string, userId: string) => `fl-level-pill:${screen}:${orgId}:${userId}`;
+const NOTHING_TICKED: ReadonlySet<string> = new Set();
+
+/** A choice's name, on the pill's rows and in the count line. */
+export const levelChoiceName = (c: LevelChoice) =>
+  c.kind === 'level' ? c.level!.name : c.kind === 'none' ? TW.noLevel : TL.archived;
 
 /**
- * The pill's value, remembered. `choices` are the pill's current choices (empty while the list loads: the remembered value
- * is held until they arrive, then kept only if it is still a level the pill offers).
+ * The pill's ticks, remembered. `choices` are the pill's current choices (null while the list loads: the remembered levels
+ * are held until they arrive, then kept only where the pill still offers them).
  */
 export function useLevelPill(screen: string, orgId: string | null | undefined, userId: string | null | undefined, choices: readonly LevelChoice[] | null) {
-  /** What the person picked on this visit; null = nothing yet (the remembered level, if any, stands). */
-  const [picked, setPicked] = useState<string | null>(null);
+  /** What the person ticked on this visit; null = nothing yet (the remembered levels, if any, stand). */
+  const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
   const key = orgId && userId ? keyOf(screen, orgId, userId) : null;
   // Read once per key. The choices are null until the list loads in the browser, so the server's render never uses it.
   const stored = useMemo(() => {
@@ -33,29 +40,30 @@ export function useLevelPill(screen: string, orgId: string | null | undefined, u
     try { return localStorage.getItem(key); } catch { return null; }
   }, [key]);
 
-  // Derived, never copied into state: before the choices arrive, All; then the pick or the remembered level, and a level
-  // that has gone (deleted, its last team moved) reads as All levels without a word.
-  const value = !choices ? LEVEL_ALL
-    : picked == null ? rememberedLevel(stored, choices)
-    : picked === LEVEL_ALL || choices.some(c => c.value === picked) ? picked : LEVEL_ALL;
+  // Derived, never copied into state: before the choices arrive, All; then the ticks or the remembered levels.
+  const value = useMemo(
+    () => !choices ? NOTHING_TICKED : picked == null ? rememberedLevels(stored, choices) : offeredTicks(picked, choices),
+    [choices, picked, stored],
+  );
 
-  const change = useCallback((next: string) => {
+  const change = useCallback((ticked: ReadonlySet<string>) => {
+    const next = nextLevelPick(value, ticked);
     setPicked(next);
     if (!key) return;
     try {
-      // Only a level is remembered; All levels, No level and Archived clear it.
-      if (next && next !== LEVEL_NONE && next !== LEVEL_ARCHIVED) localStorage.setItem(key, next);
+      const keep = levelsToRemember(next);
+      if (keep) localStorage.setItem(key, keep);
       else localStorage.removeItem(key);
     } catch { /* no storage: nothing is remembered */ }
-  }, [key]);
+  }, [key, value]);
 
   return [value, change] as const;
 }
 
 /**
- * Everything a list needs for its Level pill, in one call: the choices from the rows it holds, the remembered value, the rows
- * the value shows, and each choice's count (All = every unarchived row). `ready` false while the list loads (no choices yet,
- * so nothing is restored against an empty list).
+ * Everything a list needs for its Level pill, in one call: the choices from the rows it holds, the remembered ticks, the rows
+ * they show, each choice's count and the unarchived total. `ready` false while the list loads (no choices yet, so nothing is
+ * restored against an empty list).
  */
 export function useLevelFilter<T>(
   screen: string, orgId: string | null | undefined, userId: string | null | undefined,
@@ -67,38 +75,36 @@ export function useLevelFilter<T>(
   // Pass module-level placeOf/isArchived (stable), so only the rows and levels recompute these.
   const choices = useMemo(() => levelChoices(rows, placeOf, isArchived, levels), [rows, placeOf, isArchived, levels]);
   const [value, change] = useLevelPill(screen, orgId, userId, ready ? choices : null);
-  const shown = useMemo(() => rowsForLevel(rows, value, placeOf, isArchived), [rows, value, placeOf, isArchived]);
-  const counts = useMemo(() => new Map<string, number>([
-    [LEVEL_ALL, rows.filter(r => !isArchived(r)).length],
-    ...choices.map(c => [c.value, rowsForLevel(rows, c.value, placeOf, isArchived).length] as const),
-  ]), [rows, choices, placeOf, isArchived]);
-  return { choices, value, change, shown, counts };
+  const shown = useMemo(() => rowsForLevels(rows, value, placeOf, isArchived), [rows, value, placeOf, isArchived]);
+  const counts = useMemo(() => new Map<string, number>(
+    choices.map(c => [c.value, rowsForLevels(rows, new Set([c.value]), placeOf, isArchived).length]),
+  ), [rows, choices, placeOf, isArchived]);
+  const allCount = useMemo(() => rows.filter(r => !isArchived(r)).length, [rows, isArchived]);
+  return { choices, value, change, shown, counts, allCount };
 }
 
-export default function LevelPill({ choices, value, onChange, counts }: {
+export default function LevelPill({ choices, value, onChange, counts, allCount }: {
   choices: readonly LevelChoice[];
-  value: string;
-  onChange: (next: string) => void;
-  /** Teams per choice value, and the unarchived total under `LEVEL_ALL`. */
+  value: ReadonlySet<string>;
+  onChange: (next: ReadonlySet<string>) => void;
+  /** Teams per choice value. */
   counts: ReadonlyMap<string, number>;
+  /** The unarchived total, beside All levels. */
+  allCount: number;
 }) {
   if (choices.length === 0) return null;
-  const n = (v: string) => counts.get(v) ?? 0;
   return (
-    <SingleSelectDropdown
+    <MultiSelectDropdown
       label={TW.level}
+      allLabel={TW.allLevels}
+      allCount={allCount}
       restQuiet
-      restValue={LEVEL_ALL}
-      value={value}
+      phoneSheet
+      selected={value}
       onChange={onChange}
-      options={[
-        { id: LEVEL_ALL, label: TW.allLevels, detail: n(LEVEL_ALL) },
-        ...choices.map(c => ({
-          id: c.value,
-          label: c.kind === 'level' ? c.level!.name : c.kind === 'none' ? TW.noLevel : TL.archived,
-          detail: n(c.value),
-        })),
-      ]}
+      options={choices.map(c => ({
+        id: c.value, label: levelChoiceName(c), count: counts.get(c.value) ?? 0, apart: c.kind === 'archived',
+      }))}
     />
   );
 }

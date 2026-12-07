@@ -13,7 +13,8 @@
  *             who runs it ("Run by Chris Navarro, VP of Rep", ruling ao — never on a lead's own band).
  *   phone   — the same bands, a short age line, then a row per team: label, coach, players and the next day, and the
  *             money at the end — overdue in red when any, otherwise owing (ruling f). Nothing folds or pages (ruling ak).
- *   pill    — the Level pill (`LevelPill`): narrows, remembered per club, person and screen on this device.
+ *   pill    — the Level pill (`LevelPill`): narrows to any number of levels, remembered per club, person and screen on
+ *             this device.
  *   ⚖ BEFORE THE CLUB CHECKS ITS AGE GROUPS (ruling ah, build call 3b-1): the same row shape; no Age column, no age line,
  *             no label as the team, and today's Division under the name — level, then name.
  *
@@ -34,7 +35,7 @@ import {
   ClubRow, ClubRowBand, ClubRowList, EmptyCard, LoadFailed, PageLoading, RepChip, repKit,
   useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
-import LevelPill, { useLevelFilter } from '@/components/admin/kit/club/LevelPill';
+import LevelPill, { levelChoiceName, useLevelFilter } from '@/components/admin/kit/club/LevelPill';
 import tl from '@/components/admin/kit/club/TeamList.module.css';
 import { AgeCell, AgeLine, TeamTitle, bandCaption, owedTrail } from '@/components/admin/kit/club/TeamList';
 import {
@@ -55,7 +56,7 @@ import { TEAM_LIST_WORDS as TL, type RunByPerson } from '@/lib/team-list-words';
 import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
 import { useClubTeamAccess } from '@/lib/use-club-team-access';
 import {
-  LEVEL_ALL, LEVEL_ARCHIVED, LEVEL_NONE, ageOrDivision, bandTeams,
+  LEVEL_ARCHIVED, ageOrDivision, bandTeams, soleLevel,
   type BandRow, type LevelBand, type PlaceLevel, type TeamPlace,
 } from '@/lib/team-order';
 import LevelOrientation from '@/components/admin/kit/club/LevelOrientation';
@@ -186,7 +187,7 @@ export default function RepTeamsBoardPage() {
     } catch { /* no storage: the quiet line is the door */ }
   }, [canWrite, ageChecked, setup, orgId]);
 
-  const { choices, value: filter, change: setFilter, shown, counts } = useLevelFilter('rep-teams', orgId, user?.id, {
+  const { choices, value: filter, change: setFilter, shown, counts, allCount } = useLevelFilter('rep-teams', orgId, user?.id, {
     rows: teams, placeOf, isArchived: archivedOf, levels, ready: !loading && !loadError,
   });
   const active = useMemo(() => teams.filter(t => !t.team.isArchived), [teams]);
@@ -205,9 +206,9 @@ export default function RepTeamsBoardPage() {
 
   const limit = currentOrg && currentOrg.teamLimit < 9999 ? currentOrg.teamLimit : null;
   // The count line: narrowed by the pill ("Select, 10 of 20 teams"); a lead reads their own count, never the plan's.
-  const narrowedTo = choices.find(c => c.value === filter);
-  const countLine = filter === LEVEL_ARCHIVED ? TL.archivedCount(shown.length)
-    : filter !== LEVEL_ALL && narrowedTo ? TL.narrowed(narrowedTo.level?.name ?? TW.noLevel, shown.length, active.length)
+  const narrowed = filter.size > 0;
+  const countLine = filter.has(LEVEL_ARCHIVED) ? TL.archivedCount(shown.length)
+    : narrowed ? TL.narrowed(choices.filter(c => filter.has(c.value)).map(levelChoiceName), shown.length, active.length)
     : limited ? LL.teamCount(active.length, levels.map(l => l.name))
     : boardLede({ teams: active.length, groups: levels.length, used: active.length, limit });
   const lede = <>{seasonYear != null && <span className={tl.season}>{TL.season(seasonYear)}</span>}{countLine}</>;
@@ -235,7 +236,7 @@ export default function RepTeamsBoardPage() {
       {!loadError && (
         <CoachListToolbar
           lede={lede}
-          filters={<LevelPill choices={choices} value={filter} onChange={setFilter} counts={counts} />}
+          filters={<LevelPill choices={choices} value={filter} onChange={setFilter} counts={counts} allCount={allCount} />}
           actions={
             <>
               {/* Icon-only on a phone (the mobile admin rule); the label stays for a reader. */}
@@ -283,11 +284,11 @@ export default function RepTeamsBoardPage() {
       )}
 
       {/* A level with no teams: an empty list and no Add team (tab 6, edges). */}
-      {!loadError && active.length === 0 && filter === LEVEL_ALL && limited && (
+      {!loadError && active.length === 0 && !narrowed && limited && (
         <p className={repKit.notes}>{LL.noTeamsInLevels(levels.map(l => l.name))}</p>
       )}
 
-      {!loadError && active.length === 0 && filter === LEVEL_ALL && !limited && (
+      {!loadError && active.length === 0 && !narrowed && !limited && (
         <EmptyCard
           icon={<Users size={20} aria-hidden />}
           title="Add your first team"
@@ -297,7 +298,7 @@ export default function RepTeamsBoardPage() {
         </EmptyCard>
       )}
 
-      {!loadError && shown.length === 0 && filter !== LEVEL_ALL && (
+      {!loadError && shown.length === 0 && narrowed && (
         <p className={repKit.notes}>No teams here. Choose another level to see them.</p>
       )}
 
@@ -342,8 +343,8 @@ export default function RepTeamsBoardPage() {
           isOwner={userRole === 'owner'}
           groups={groups}
           setup={setup}
-          // Add team starts in the pill's level (ruling aj).
-          defaultGroupId={filter && filter !== LEVEL_NONE && filter !== LEVEL_ARCHIVED ? filter : null}
+          // Add team starts in the pill's level when exactly one is ticked (ruling aj; 2026-12-07).
+          defaultGroupId={soleLevel(filter)}
           onClose={() => setAdding(false)}
           onCreated={async team => {
             setAdding(false);

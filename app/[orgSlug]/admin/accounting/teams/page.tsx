@@ -77,7 +77,7 @@ export default function AccountingTeamsTab() {
   // ⚖ The Level pill (Team Structure Stage 3b, tab 4 note 1): the same pill as Rep teams, remembered on this screen. An
   // archived team still holding money stays in the list as before (Accounting has no Archived choice: it is not a way back).
   const levels = summary?.levels ?? NO_LEVELS;
-  const { choices, value: level, change: setLevel, shown, counts } = useLevelFilter('accounting-teams', currentOrg?.id, user?.id, {
+  const { choices, value: level, change: setLevel, shown, counts, allCount } = useLevelFilter('accounting-teams', currentOrg?.id, user?.id, {
     rows: summary?.teams ?? NO_TEAMS, placeOf: summaryPlaceOf, isArchived: notArchived, levels, ready: !!summary,
   });
   const held = useMemo(() => teamsCashOf(shown), [shown]);
@@ -90,7 +90,7 @@ export default function AccountingTeamsTab() {
       {/* Year picks which book (left); Level narrows it, so it sits right of the gap, before Export (Toolbar Rules, Rule 2). */}
       <CoachListToolbar
         actions={<TeamsExport summary={summary} teams={shown} held={held} orgSlug={slug} />}
-        filters={<LevelPill choices={choices} value={level} onChange={setLevel} counts={counts} />}
+        filters={<LevelPill choices={choices} value={level} onChange={setLevel} counts={counts} allCount={allCount} />}
       >
         <YearPill year={summary.year.key} years={read.years} onChange={setYear} />
       </CoachListToolbar>

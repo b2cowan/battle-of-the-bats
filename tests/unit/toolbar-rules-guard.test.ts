@@ -253,7 +253,7 @@ const FILTER_HOSTS: Record<string, RegExp> = {
   'app/[orgSlug]/admin/accounting/allocations/page.tsx': /<FilterGroup>\s*<SingleSelectDropdown\s+restQuiet restValue="soon"\s+label="Due"/,
   'app/[orgSlug]/admin/accounting/budget/page.tsx': /<SingleSelectDropdown label="When" restQuiet restValue="all"/,
   'app/[orgSlug]/admin/accounting/payment-requests/page.tsx': /<MultiSelectDropdown restQuiet label="Team"/,
-  // Team Structure Stage 3b: the Group filter became the Level pill (a quiet SingleSelectDropdown, components/admin/kit/club/LevelPill).
+  // Team Structure Stage 3b: the Group filter became the Level pill (a quiet tick-box pill, components/admin/kit/club/LevelPill).
   'app/[orgSlug]/admin/accounting/teams/page.tsx': /^<LevelPill\b/,
   'app/[orgSlug]/admin/rep-teams/page.tsx': /<LevelPill\b/,
   'app/[orgSlug]/admin/calendar/page.tsx': /<FilterGroup>[\s\S]*label="Venue"[\s\S]*label="Program"[\s\S]*label="Team"[\s\S]*<\/FilterGroup>\s*\{clashPill && <span className=\{cal\.pillOnLine\}>/,

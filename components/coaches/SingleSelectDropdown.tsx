@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { FilterSheetRow, useFilterGroupMember } from './FilterGroup';
 import SheetFrame from './SheetFrame';
 import useDetailsOutsideClick from './useDetailsOutsideClick';
+import usePhonePillSheet from './usePhonePillSheet';
 import styles from '../shared/FilterPill.module.css';
 
 /**
@@ -139,28 +139,8 @@ export default function SingleSelectDropdown({
   const narrowed = restValue != null && value !== restValue;
   const group = useFilterGroupMember(label, narrowed, () => { if (restValue != null) onChange(restValue); });
   const ref = useDetailsOutsideClick(group?.mode !== 'row');
-  const summaryRef = useRef<HTMLElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const isPhone = useIsPhone(group == null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  /* Opened from inside a full-screen window (the Payees window's Year pill, a KitDialog form): the window already took
-     the bar, so the sheet sits at the screen's foot above it (`SheetFrame`'s `overWindow`), and the window's own foot —
-     Previous · Next — is never left lit under it for a tap off the sheet to land on (/review 2026-10-18). Read from the
-     pill's place in the page as it opens; it stays a menu, rendered inside the window's own DOM. */
-  const [overWindow, setOverWindow] = useState(false);
-  /* The sheet belongs to the phone band (FilterGroup's rule): a width that leaves it closes the sheet rather
-     than leaving it open, unseen, to reappear on the way back. */
-  const [wasPhone, setWasPhone] = useState(isPhone);
-  if (wasPhone !== isPhone) {
-    setWasPhone(isPhone);
-    if (!isPhone) setSheetOpen(false);
-  }
-  const asSheet = sheetOpen && isPhone;
-  // A panel opened at a desk width (or by a tap before hydration) never stays open into the phone band, where the
-  // summary only opens the sheet and could no longer close it (/review 2026-10-18).
-  useEffect(() => {
-    if (isPhone) ref.current?.removeAttribute('open');
-  }, [isPhone, ref]);
+  const { asSheet, close: closeSheet, summaryProps, frameProps } = usePhonePillSheet(ref, group == null);
   // Focus opens on the pick in force, as a native select does (the Tools menu's rule for a menu of choices).
   useEffect(() => {
     if (!asSheet) return;
@@ -180,7 +160,7 @@ export default function SingleSelectDropdown({
   useEffect(() => () => pendingPick.current?.(), []);
   const pickFromSheet = (id: string) => {
     pendingPick.current?.();
-    setSheetOpen(false);
+    closeSheet();
     let timer = 0;
     const cancel = () => {
       window.removeEventListener('popstate', settle);
@@ -275,20 +255,10 @@ export default function SingleSelectDropdown({
         } : undefined}
       >
         <summary
-          ref={summaryRef}
+          {...summaryProps}
           data-pill="summary"
           className={face === 'chevron' ? styles.multiSelectChevronFace : `${styles.multiSelectSummary}${restQuiet && !atRest ? ` ${styles.multiSelectActive}` : ''}`}
           aria-label={face === 'chevron' ? label : undefined}
-          aria-haspopup={isPhone ? 'dialog' : undefined}
-          aria-expanded={isPhone ? asSheet : undefined}
-          onClick={ev => {
-            if (!isPhone) return;
-            // A phone opens the sheet, never the panel. A second tap closes it: the pill is the frame's opener, so
-            // the frame's outside tap leaves it alone.
-            ev.preventDefault();
-            setOverWindow(ev.currentTarget.closest('[data-kit-dialog], [aria-modal="true"]') != null);
-            setSheetOpen(v => !v);
-          }}
         >
           {face === 'chevron' ? <ChevronDown size={18} aria-hidden /> : (
             <>
@@ -312,12 +282,10 @@ export default function SingleSelectDropdown({
         <SheetFrame
           ref={sheetRef}
           label={label}
-          onClose={() => setSheetOpen(false)}
-          opener={summaryRef}
-          overWindow={overWindow}
+          {...frameProps}
           role="dialog"
           aria-label={label}
-          onClick={ev => { if ((ev.target as HTMLElement).closest('button, a[href]')) setSheetOpen(false); }}
+          onClick={ev => { if ((ev.target as HTMLElement).closest('button, a[href]')) closeSheet(); }}
         >
           <div className={`${styles.multiSelectSheetList}${roomy ? ` ${styles.multiSelectRoomy}` : ''}`}>
             {choicesFor(true)}

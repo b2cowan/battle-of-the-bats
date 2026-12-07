@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team Structure Stage 3b Walk</title>
+<meta name="claude:search" content="A step-by-step test walk with tick boxes, notes and pass or issue verdicts for how club team lists are ordered and filtered by level. The tester follows each step in the app and copies a summary at the end.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,7 +85,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
     <span class="eyebrow">Team structure · Stage 3b · Session 1 · one order for every team list · walk §632</span>
     <h1>Every team list now reads in one order: level, age group, label, name</h1>
     <p class="lead">Rep teams and Accounting › Teams now list teams the same way, in a band for each level. Once a club has checked its age groups, the bands carry the age group, youngest first, and a team shows by its label. Before that, it is level then name, with numbers in order (9U before 11U). The Level pill replaces the Group menu and remembers your choice. The exports follow the screen and gain Level, Age group and Overdue.</p>
-    <p class="lead">Seven short walks, 37 steps, <b>in order</b>. Written Dec 6, 2026, on this computer’s dev data: UAT Rep Club (not checked) and Milton Bats (checked). Nothing is emailed.</p>
+    <p class="lead">Seven short walks, 41 steps, <b>in order</b>. Written Dec 6, 2026, on this computer’s dev data: UAT Rep Club (not checked) and Milton Bats (checked). Nothing is emailed.</p>
     <p class="progress" id="progress">Checked 0 of 0</p>
   </header>
 
@@ -146,7 +147,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "title": "A club that hasn’t checked its age groups",
   "job": U,
   "forText": "Before a club checks its age groups, nothing from the age layer shows. Teams list by level, then name, with numbers in order. The season is said once, and the Level pill replaces the Group menu.",
-  "passes": "No Age group column; 9U AA lists first in Junior; the pill narrows, remembers and reaches Archived.",
+  "passes": "No Age group column; 9U AA lists first in Junior; the pill narrows to one or more levels, remembers and reaches Archived.",
   "notIn": "The age layer (walk B).",
   "who": "UAT Rep Club’s owner, your normal window.",
   "where": "<code>http://localhost:3000/uat-rep-club/admin/rep-teams</code>",
@@ -164,15 +165,17 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    { "who": U, "d": "Find a row with a chip like <b>3 to sign</b> beside the name and hover it. (If no row has one, tick and write “none” in the notes.)",
      "s": "The hover says it in full with the same number, like <b>3 documents waiting to be signed</b>." },
    { "who": U, "d": "Open the <b>Level</b> pill.",
-     "s": "<b>All levels</b> 11, <b>Senior</b> 4, <b>Junior</b> 4, <b>No level</b> 3, <b>Archived</b> 1." },
-   { "who": U, "d": "Pick <b>Junior</b>.",
+     "s": "Tick boxes: <b>All levels</b> 11, <b>Senior</b> 4, <b>Junior</b> 4, <b>No level</b> 3, then a line and <b>Archived</b> 1." },
+   { "who": U, "d": "Tick <b>Junior</b>.",
      "s": "Only the Junior band shows, and the line reads <b>Junior, 4 of 11 teams</b>." },
+   { "n": "8a", "who": U, "d": "Tick <b>Senior</b> as well.",
+     "s": "The Senior and Junior bands show, the pill reads <b>Senior, Junior</b>, and the line reads <b>Senior and Junior, 8 of 11 teams</b>." },
    { "who": U, "d": "Reload the page.",
-     "s": "The pill still says <b>Junior</b>, and still only Junior’s teams." },
-   { "who": U, "d": "Pick <b>Archived</b> in the pill.",
-     "s": "The line reads <b>Archived, 1 team</b>, and <b>18U AA</b> is listed, marked <b>Archived</b>. (Opening it is the way to Bring back.)" },
-   { "who": U, "d": "Pick <b>All levels</b>, reload, then sign out.",
-     "s": "All three bands are back after the reload (Archived is never remembered)." }
+     "s": "The pill still says <b>Senior, Junior</b>, and still only those two levels’ teams." },
+   { "who": U, "d": "Open the pill and tick <b>Archived</b>.",
+     "s": "Senior and Junior untick by themselves. The line reads <b>Archived, 1 team</b>, and <b>18U AA</b> is listed, marked <b>Archived</b>. (Opening it is the way to Bring back.)" },
+   { "who": U, "d": "Tick <b>All levels</b>, reload, then sign out.",
+     "s": "All three bands are back after the reload." }
   ]
  },
  {
@@ -195,7 +198,7 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
      "s": "<b>Born 2016</b> under Purple, <b>Born 2017</b> under White." },
    { "who": O, "d": "Scroll down both bands.",
      "s": "Rep: U11, U13, U15, U17, U19, Purple before White in each. Then <b>Select · 10 teams</b> in the same shape. Neither band says <b>Run by</b> (nobody runs a level yet)." },
-   { "who": O, "d": "Open the <b>Level</b> pill, then close it without picking.",
+   { "who": O, "d": "Open the <b>Level</b> pill, then close it without ticking anything.",
      "s": "<b>All levels</b> 20, <b>Rep</b> 10, <b>Select</b> 10. No <b>No level</b> and no <b>Archived</b> (none exist yet)." }
   ]
  },
@@ -267,8 +270,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "steps": [
    { "who": O, "d": "Open <b>Accounting › Teams</b>.",
      "s": "A <b>Level</b> pill (no Group menu) right of the Year, before <b>Export</b>. Rows in bands <b>Rep</b> then <b>Select</b>, with an <b>Age group</b> column; U9 Purple first in Rep." },
-   { "who": O, "d": "Pick <b>Select</b> in the Level pill, then reload.",
-     "s": "Still <b>Select</b> after the reload. (Rep teams keeps its own choice.) Pick <b>All levels</b> again." },
+   { "who": O, "d": "Tick <b>Select</b> in the Level pill, then reload.",
+     "s": "Still <b>Select</b> after the reload. (Rep teams keeps its own choice.) Tick <b>All levels</b> again." },
    { "who": O, "d": "Press <b>Export</b> and pick <b>CSV</b>. Open the file.",
      "s": "Columns: <b>Team</b>, <b>Level</b>, <b>Age group</b>, <b>Allocated</b>, <b>Collected</b>, <b>Outstanding</b>, <b>Overdue</b>, <b>Requests waiting</b>, then the team’s cash on hand. Rows in the screen’s order, Milton Bats U9 Rep Purple first." },
    { "who": O, "d": "Open the <b>Overview</b>, press <b>Export</b> and pick <b>PDF</b> (the board report).",
@@ -290,9 +293,15 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
   "where": "<code>http://localhost:3000/milton-bats/admin/rep-teams</code>",
   "steps": [
    { "who": P, "d": "At phone width, open <b>Rep teams</b>.",
-     "s": "Cards, with a short line <b>U9 Born 2018–2019</b> above the Purple card, and <b>U11 Born 2016–2017</b> above the next two. Widen the window back." },
+     "s": "Cards, with a short line <b>U9 Born 2018–2019</b> above the Purple card, and <b>U11 Born 2016–2017</b> above the next two." },
+   { "n": "1a", "who": P, "d": "Tap the <b>Level</b> pill.",
+     "s": "A sheet rises from the bottom, headed <b>Level</b>, with the tick boxes and their counts." },
+   { "n": "1b", "who": P, "d": "Tick <b>Select</b>.",
+     "s": "The sheet stays open and the list behind it shows only Select’s teams." },
+   { "n": "1c", "who": P, "d": "Tap above the sheet, then widen the window back.",
+     "s": "The sheet closes and the pill reads <b>Select</b>. On the wide screen, tick <b>All levels</b>." },
    { "who": O, "d": "Open <b>Milton Bats U9 Rep Purple</b>, press <b>Archive team</b> in Team details, then <b>Archive team</b> in the window.",
-     "s": "It is archived. Back on Rep teams the Level pill now offers <b>Archived</b> 1, and picking it shows the U9 team (<b>Archived, 1 team</b>)." },
+     "s": "It is archived. Back on Rep teams the Level pill now offers <b>Archived</b> 1, and ticking it shows the U9 team (<b>Archived, 1 team</b>)." },
    { "who": O, "d": "Organization › Members, <b>Manage</b> Dana: pick <b>Every level</b>, then <b>Save</b>.",
      "s": "Her row has no <b>Runs</b> line, and Rep teams’ Select band no longer says Run by." },
    { "who": O, "d": "Open <b>Help</b> › Rep teams › <b>Reading the Teams board</b>.",

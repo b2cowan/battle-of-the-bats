@@ -46,8 +46,8 @@ everywhere. Today the same twenty teams come out nine different ways, all by the
 the age group is said once beside its teams; the row is the label with its colour swatch, the coach, players, next event,
 the record, and the money. The season is said once above the list; a team whose season differs carries a chip. Rows are
 about half as tall. On a phone: the band, a short age line, then a row per team showing overdue in red, otherwise owing.
-The Level pill narrows to one level, offers "No level" and "Archived" only when a team has one, and remembers its choice on
-that device.
+The Level pill narrows to the levels ticked (several since 2026-12-07), offers "No level" and "Archived" only when a team
+has one, and remembers the ticked levels on that device.
 
 **Accounting › Teams, the money exports and the board report** follow the same order, with Level and Age group columns.
 **New allocation** gains a tick for a whole age group beside the level's. **Schedules, permits, email pickers, filters,
@@ -105,6 +105,8 @@ templates, past seasons and tournament registrations** all list teams the same w
    **Remembered** per club and per person, on that device, each screen its own; a remembered level that has gone shows All
    levels without a word; No level and Archived are never remembered; the count line says the list is narrowed ("Select,
    10 of 20 teams"); Add team starts in the pill's level.
+   ⚠ **Amended 2026-12-07 (plan §7, "aj amended"): the pill takes SEVERAL.** Built in
+   `components/admin/kit/club/LevelPill.tsx`; Session 2's schedule uses `useLevelFilter` and `LevelPill` as they are.
 7. **Accounting › Teams (tab 4).** The one order instead of A to Z, the Level filter as the pill, the team pill's list in
    the order, Accounting's "held by the team" lock kept. **The Teams export and the board report (ruling al):** the
    screen's order, "Level" and "Age group" columns (✔ the export headings today say "Group": `lib/club-budget-report.ts`

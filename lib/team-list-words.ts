@@ -4,7 +4,8 @@
  *
  * One spelling (AGENCY_RULES): "level", "age group" (two words), "label", "No level".
  */
-import { pluralize } from './utils';
+import { joinWithAnd, pluralize } from './utils';
+import { MAX_NAMES } from './filter-summary';
 import { TEAM_STRUCTURE_WORDS } from './team-structure-words';
 
 export type RunByPerson = { name: string; title: string | null };
@@ -26,8 +27,12 @@ export const TEAM_LIST_WORDS = {
   toSign: (n: number) => `${n} to sign`,
   /** The chip in full, on hover and to a screen reader: families sign, not the admin (the /marketing pass). */
   toSignFull: (n: number) => `${pluralize(n, 'document')} waiting to be signed`,
-  /** The count line when the Level pill narrows the list (ruling aj). */
-  narrowed: (where: string, shown: number, of: number) => `${where}, ${shown} of ${pluralize(of, 'team')}`,
+  /** The count line when the Level pill narrows the list (ruling aj): the ticks by name ("Senior and Junior") as far as
+   *  the pill itself names them (`MAX_NAMES`), past that the numbers alone (the pill says how many are ticked). */
+  narrowed(names: readonly string[], shown: number, of: number): string {
+    const count = `${shown} of ${pluralize(of, 'team')}`;
+    return names.length === 0 || names.length > MAX_NAMES ? count : `${joinWithAnd(names)}, ${count}`;
+  },
   archivedCount: (n: number) => `Archived, ${pluralize(n, 'team')}`,
   archived: 'Archived',
   /** Accounting › Teams on a phone (tab 4 note 3): "$356.25 of $712.50 collected". */

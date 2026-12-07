@@ -155,8 +155,8 @@ export function bandTeams<T>(
 
 // ── The Level pill (rulings aj, ak) ───────────────────────────────────────────────────────────────────────────────────
 
-/** The pill's values beside a level id. */
-export const LEVEL_ALL = '';
+/** The pill's values beside a level id. What is ticked is a set of them; nothing ticked = All levels (several at once,
+ *  owner 2026-12-07). */
 export const LEVEL_NONE = 'none';
 export const LEVEL_ARCHIVED = 'archived';
 
@@ -187,21 +187,50 @@ export function levelChoices<T>(
   return [...choices, ...(archived ? [{ value: LEVEL_ARCHIVED, level: null, kind: 'archived' as const }] : [])];
 }
 
-/** The rows a pill value shows: All = every unarchived row; a level, No level, or the archived rows. */
-export function rowsForLevel<T>(
-  rows: readonly T[], value: string, placeOf: (row: T) => TeamPlace, isArchived: (row: T) => boolean,
+/**
+ * The rows the ticks show. Nothing ticked = every unarchived row; levels and No level add up; Archived is not a level, so it
+ * is only ever ticked alone (`nextLevelPick`) and shows the archived rows.
+ */
+export function rowsForLevels<T>(
+  rows: readonly T[], picked: ReadonlySet<string>, placeOf: (row: T) => TeamPlace, isArchived: (row: T) => boolean,
 ): T[] {
-  if (value === LEVEL_ARCHIVED) return rows.filter(isArchived);
+  if (picked.has(LEVEL_ARCHIVED)) return rows.filter(isArchived);
   const live = rows.filter(r => !isArchived(r));
-  if (value === LEVEL_ALL) return live;
-  if (value === LEVEL_NONE) return live.filter(r => !placeOf(r).level);
-  return live.filter(r => placeOf(r).level?.id === value);
+  if (picked.size === 0) return live;
+  return live.filter(r => picked.has(placeOf(r).level?.id ?? LEVEL_NONE));
 }
 
-/** A remembered value, if it may still be used: a level the pill still offers. No level and Archived are never remembered. */
-export function rememberedLevel(stored: string | null, choices: readonly LevelChoice[]): string {
-  if (!stored) return LEVEL_ALL;
-  return choices.some(c => c.kind === 'level' && c.value === stored) ? stored : LEVEL_ALL;
+/** One tick or untick, settled: ticking Archived clears the levels, and ticking a level clears Archived. */
+export function nextLevelPick(before: ReadonlySet<string>, after: ReadonlySet<string>): Set<string> {
+  const next = new Set(after);
+  if (!next.has(LEVEL_ARCHIVED)) return next;
+  if (!before.has(LEVEL_ARCHIVED)) return new Set([LEVEL_ARCHIVED]);
+  if (next.size > 1) next.delete(LEVEL_ARCHIVED);
+  return next;
+}
+
+/** A tick that names a level, not No level or Archived. */
+const isLevelId = (v: string) => v !== LEVEL_NONE && v !== LEVEL_ARCHIVED;
+
+/** The ticks the pill can still offer: one that has gone (deleted, its last team moved) drops without a word. */
+export function offeredTicks(picked: ReadonlySet<string>, choices: readonly LevelChoice[]): Set<string> {
+  return new Set(choices.filter(c => picked.has(c.value)).map(c => c.value));
+}
+
+/** What a device keeps of the ticks: the levels only ('' = keep nothing). No level and Archived are never remembered. */
+export function levelsToRemember(picked: ReadonlySet<string>): string {
+  return [...picked].filter(isLevelId).join(',');
+}
+
+/** The remembered levels the pill still offers. A single level remembered before the pill took several reads the same. */
+export function rememberedLevels(stored: string | null, choices: readonly LevelChoice[]): Set<string> {
+  return offeredTicks(new Set(stored?.split(',')), choices.filter(c => c.kind === 'level'));
+}
+
+/** The level Add team starts in: the one ticked level, when exactly one thing is ticked and it is a level. */
+export function soleLevel(picked: ReadonlySet<string>): string | null {
+  const [only] = picked;
+  return picked.size === 1 && isLevelId(only) ? only : null;
 }
 
 // ── "Age group or Division" (ruling an) ───────────────────────────────────────────────────────────────────────────────
