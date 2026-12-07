@@ -414,7 +414,9 @@
 /* A row that opens tints on hover and opens from anywhere — the tint is the promise, the row keeps it
    (§3.6, owner 2026-09-29); one that opens nothing does not tint (F-03). */
 .table tr.rowOpens { cursor: pointer; }
-.table tr.rowOpens:hover > td { background: var(--home-olive-soft); }
+/* A cell spanning several rows (TeamList's age group) belongs to no one row, so no row's hover tints it — it sits in the
+   first row's <tr>, and tinted there it drew an L down beside the next team (owner 2026-12-07). */
+.table tr.rowOpens:hover > td:not([rowspan]) { background: var(--home-olive-soft); }
 /* The band row — a group inside the table, on the paper tone (standard §3.10.5, Ask 8 ruling 1). */
 .table tr.band > td {
   padding: 0.4rem 1rem;

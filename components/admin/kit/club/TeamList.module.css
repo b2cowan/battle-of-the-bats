@@ -15,8 +15,9 @@
   color: var(--text-secondary);
 }
 
-/* The age group, said once beside its teams (ruling c): a spanning cell. */
+/* The age group, said once beside its teams (ruling c): a spanning cell. Not a door, so not the row's pointer. */
 .ageCell {
+  cursor: default;
   vertical-align: top !important;
   width: 8.5rem;
   border-right: 1px solid var(--home-line);
