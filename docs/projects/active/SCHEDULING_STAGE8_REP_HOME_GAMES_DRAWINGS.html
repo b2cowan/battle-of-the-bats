@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduling Stage 8 Rep Home Games Drawings</title>
+<meta name="claude:search" content="Design drawings for a sports club scheduling feature: a rep team coach turning club-given field time into a home game or back into a practice, the warning or refusal when booking outside the team's given time, the club's setting, and what families are told. Numbered notes, before-and-after product frames for desktop and phone, and a list of decisions with radio buttons and a copy-answers button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: the house drawings sheet (owner 2026-10-28). Sticky numbered tabs, one section on screen at a time, a View row
+   where a tab compares, product frames at true size in the shipped warm theme with clickable numbered notes. Cool slate
+   chrome so the warm frames read as specimens, not as the page. Controls drawn from the components that ship. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --new: #2D5B86; --re: #7A4E12; --same: #6B7480; --gone: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* the product's shipped warm tokens (fixed: a specimen looks the same in either theme) */
+  --p-paper: #F8F4ED; --p-card: #FFFFFF; --p-ink: #241E15; --p-ink2: #4A4235; --p-dim: #615A54;
+  --p-line: rgba(70, 55, 30, 0.12); --p-line2: rgba(70, 55, 30, 0.20); --p-fill: rgba(70, 55, 30, 0.06);
+  --p-olive: #57651E; --p-olive-soft: rgba(87, 101, 30, 0.10); --p-olive-08: rgba(87, 101, 30, 0.08); --p-olive-40: rgba(87, 101, 30, 0.40);
+  --p-lime: #D9F99D; --p-amber: #6B4105; --p-good: #2F6B3A; --p-good-soft: rgba(47, 107, 58, 0.12); --p-scrim: rgba(36, 30, 21, 0.28);
+  --p-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --p-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --new: #8EB9E2; --re: #E2B36E; --same: #9AA4AE; --gone: #F2A0A0; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.doc { max-width: 1680px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.dochead { display: grid; gap: 4px; margin-bottom: 12px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.dochead h1 { margin: 0; font-size: 24px; line-height: 1.2; text-wrap: balance; }
+.dochead p { margin: 0; color: var(--muted); max-width: 92ch; }
+.stabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.stabs::-webkit-scrollbar { display: none; }
+.stabs button { border: 0; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; font: 600 14px/1 var(--doc-font); padding: 14px 12px 12px; border-bottom: 2px solid transparent; }
+.stabs button:hover { color: var(--fg); }
+.stabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewrow { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 0 4px; }
+.vgroup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vgroup > span { font: 600 11px/1 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--muted); cursor: pointer; font: 600 13px/1 var(--doc-font); padding: 8px 11px; border-radius: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.lede { margin: 14px 0; max-width: 96ch; }
+.lede b { font-weight: 600; }
+.h2 { margin: 26px 0 8px; font-size: 17px; line-height: 1.3; }
+.tip { background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; max-width: 96ch; margin: 12px 0; }
+.stage { display: grid; gap: 18px; align-items: start; }
+.fscroll { overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.notes { min-width: 0; display: grid; gap: 8px; align-content: start; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.nt { text-align: left; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font: 14px/1.5 var(--doc-font); }
+.nt:hover { border-color: var(--accent); }
+.nt.flash { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
+.nn { grid-row: span 3; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px/1 var(--doc-mono); color: #fff; background: var(--same); }
+.nt.new .nn { background: var(--new); } .nt.re .nn { background: var(--re); } .nt.gone .nn { background: var(--gone); }
+:root[data-theme="dark"] .nn, :root[data-theme="dark"] .pin { color: #14171A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nn, :root:not([data-theme="light"]) .pin { color: #14171A; } }
+.nt b { font-weight: 600; }
+.nt .tx { color: var(--muted); font-size: 13.5px; }
+.tag { justify-self: start; font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule); color: var(--same); }
+.nt.new .tag { color: var(--new); border-color: var(--new); } .nt.re .tag { color: var(--re); border-color: var(--re); } .nt.gone .tag { color: var(--gone); border-color: var(--gone); }
+.pin { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 0; cursor: pointer; vertical-align: middle;
+  font: 700 11px/1 var(--doc-mono); color: #fff; background: var(--new); margin: 0 4px; flex: none; }
+.pin.re { background: var(--re); } .pin.same { background: var(--same); } .pin.gone { background: var(--gone); }
+.lbl { font: 600 11px/1.4 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.lbl.after { color: var(--new); } .lbl.before { color: var(--gone); }
+.cap { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 80ch; }
+.row2 { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.row2 > div { min-width: 0; }
+
+/* ── the product frame (shipped warm theme) ── */
+.fr { font: 14px/1.45 var(--p-sans); color: var(--p-ink); background: var(--p-paper); border: 1px solid var(--p-line2); border-radius: 10px; overflow: hidden; position: relative; }
+.fr.desk { width: 1280px; }
+.fr.phone { width: 390px; border-radius: 22px; }
+.fr b { font-weight: 700; }
+.ic { width: 15px; height: 15px; flex: none; vertical-align: -3px; }
+/* pinned bar + tabs (SeasonFrame) */
+.pbar { display: flex; align-items: center; gap: 14px; padding: 14px 28px 0; background: var(--p-card); }
+.pbar .back { font-weight: 600; color: var(--p-ink2); padding-right: 14px; border-right: 1px solid var(--p-line); white-space: nowrap; }
+.pbar h2 { margin: 0; font: 700 20px/1.2 var(--p-sans); white-space: nowrap; }
+.pbar h2 small { font-size: 13px; color: var(--p-dim); }
+.pbar .facts { color: var(--p-dim); font-size: 13px; }
+.stab { display: flex; gap: 22px; padding: 12px 28px 0; background: var(--p-card); border-bottom: 1px solid var(--p-line); font-weight: 600; color: var(--p-dim); white-space: nowrap; overflow: hidden; }
+.stab span { padding-bottom: 10px; border-bottom: 2px solid transparent; }
+.stab .on { color: var(--p-ink); border-bottom-color: var(--p-olive); }
+.pg { padding: 16px 28px 22px; display: grid; gap: 12px; }
+.lockl { font-size: 12px; color: var(--p-ink2); }
+/* chips (RepChip) */
+.chip { display: inline-flex; align-items: center; font: 700 10.5px/1 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; background: var(--p-fill); border: 1px solid var(--p-line2); color: var(--p-ink2); white-space: nowrap; }
+.chip.good { background: var(--p-good-soft); border-color: rgba(47, 107, 58, 0.30); color: var(--p-good); }
+/* rows */
+.ta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tb { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+.sp { flex: 1; }
+/* admin buttons */
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 14px; font: 700 13px/1 var(--p-sans); background: var(--p-card); color: var(--p-ink); white-space: nowrap; }
+.btn.lime { background: var(--p-lime); border-color: transparent; }
+.btn .ic { color: var(--p-dim); }
+.btn .score { font-variant-numeric: tabular-nums; }
+.btn .badge { min-width: 18px; height: 18px; border-radius: 999px; background: rgba(107, 65, 5, 0.12); color: var(--p-amber); font: 700 11px/18px var(--p-sans); text-align: center; padding: 0 5px; }
+.btn.sq { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.btn.sq.lime { font-size: 20px; font-weight: 600; }
+.tline { color: var(--p-ink2); font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.tline .ic { color: var(--p-dim); }
+.udoor { color: var(--p-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* SingleSelectDropdown, lead (Division, View, Team once picked) */
+.pl { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 10px; font-size: 12px; border: 1px solid var(--p-olive-40); background: var(--p-olive-08); white-space: nowrap; position: relative; }
+.pl .k { color: var(--p-olive); }
+.pl b { font-weight: 600; color: var(--p-ink); }
+.pl .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.pl.open { border-color: var(--p-olive); }
+.pl.rest { border-color: var(--p-line2); background: var(--p-card); }
+.pl.rest .k { color: var(--p-ink2); font-weight: 600; }
+.pl.tall { min-height: 44px; padding: 0 12px; font-size: 13px; }
+/* the white view switch (ViewSwitch) */
+.sw { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--p-line2); border-radius: 999px; background: var(--p-card); }
+.sw span { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; font: 600 12px/1 var(--p-sans); color: var(--p-ink2); }
+.sw .on { background: var(--p-olive-soft); color: var(--p-olive); }
+/* a narrowing pill (MultiSelectDropdown restQuiet / FilterGroup): white, 8px corners at rest; olive tint once set */
+.ms { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 10px; font-size: 12px; border: 1px solid var(--p-line); background: var(--p-card); color: var(--p-ink2); white-space: nowrap; }
+.ms b { font-weight: 600; color: var(--p-ink); }
+.ms .ic { width: 13px; height: 13px; color: var(--p-ink2); }
+.ms.on { border-color: var(--p-olive-40); background: var(--p-olive-08); }
+.ms.on .k { color: var(--p-olive); }
+.ms.open { border-color: var(--p-olive); }
+.ms.tall { min-height: 44px; padding: 0 12px; font-size: 13px; }
+.ms .cnt { font-weight: 700; color: var(--p-ink); }
+/* the dropdown panel (FilterPill panel) */
+.dd { position: absolute; z-index: 2; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 6px; min-width: 190px; display: grid; gap: 1px; }
+.dd span { position: relative; padding: 5px 8px 5px 22px; border-radius: 6px; font-size: 14px; color: var(--p-ink2); }
+.dd span.on { color: var(--p-ink); font-weight: 600; }
+.dd span.on::before { content: ""; position: absolute; left: 8px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--p-olive); }
+/* the joined band (JoinedBand, across) */
+.jb { display: inline-grid; grid-template-columns: repeat(4, auto); background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; justify-self: start; }
+.jb > div { min-width: 144px; padding: 8px 16px 8px 12px; border-left: 1px solid var(--p-line); display: grid; gap: 2px; }
+.jb > div:first-child { border-left: 0; }
+.jb .lab { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-dim); white-space: nowrap; }
+.jb .val { font: 750 16.8px/1.3 var(--p-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jb .val.amb { color: var(--p-amber); }
+.jb .val.q { color: var(--p-ink2); font-weight: 600; }
+.jb .door .lab::after { content: " \2192"; color: var(--p-olive); opacity: 0.55; }
+.jb .door { cursor: pointer; }
+/* the kit table (RepKit) */
+.tw { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+table.kt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.kt th { text-align: left; font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 16px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.kt td { padding: 8px 16px; border-bottom: 1px solid var(--p-line); vertical-align: middle; white-space: nowrap; }
+.kt tr:last-child td { border-bottom: 0; }
+.kt th[rowspan] { vertical-align: bottom; }
+.kt th.grp { text-align: center; border-bottom: 1px solid var(--p-line); padding-bottom: 4px; }
+.kt th.t2 { text-transform: none; letter-spacing: 0; padding-top: 4px; }
+.kt .num { text-align: right; font-variant-numeric: tabular-nums; }
+.kt .amb { color: var(--p-amber); font-weight: 650; }
+.kt .dim { color: var(--p-dim); }
+.kt .nm { font-weight: 650; }
+.kt .go { width: 44px; text-align: right; color: var(--p-dim); }
+.kt .go .ic { width: 16px; height: 16px; }
+.kt tr.hov td { background: var(--p-olive-soft); }
+.kt.mx td, .kt.mx th { text-align: center; }
+.kt.mx td:first-child, .kt.mx th:first-child { text-align: left; }
+.kt.mx .self { color: var(--p-dim); }
+/* the club kit table (the Overview's Divisions) */
+table.ct { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ct th { text-align: left; font: 650 12px/1.25 var(--p-sans); color: var(--p-dim); padding: 9px 14px; border-bottom: 1px solid var(--p-line2); white-space: nowrap; }
+.ct td { padding: 10px 14px; border-bottom: 1px solid var(--p-line); color: var(--p-ink2); vertical-align: middle; white-space: nowrap; }
+.ct tr:last-child td { border-bottom: 0; }
+.ct.up th { font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); }
+.ct .ttl { color: var(--p-ink); font-weight: 650; }
+.ct .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ct .amb { color: var(--p-amber); font-weight: 650; }
+.ct .note { display: block; font-size: 12px; color: var(--p-dim); }
+.ct .go { width: 40px; text-align: right; color: var(--p-dim); }
+.ct .go .ic { width: 16px; height: 16px; }
+.meter { display: inline-block; width: 46px; height: 5px; border-radius: 3px; background: var(--p-fill); vertical-align: middle; margin-right: 8px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--p-olive); }
+/* ClubSection */
+.sect { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; }
+.sect > .sh { display: flex; align-items: center; gap: 10px; padding: 13px 18px 6px; }
+.sect > .sh h3 { margin: 0 auto 0 0; font: 700 16px/1.25 var(--p-sans); }
+.sect > .sb { padding: 6px 18px 17px; }
+.sect .hint { font-size: 12px; color: var(--p-dim); margin: 8px 0 0; }
+.facts2 { display: grid; grid-template-columns: 190px 1fr; gap: 7px 16px; font-size: 14px; }
+.facts2 span:nth-child(odd) { color: var(--p-dim); }
+.btn-o { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; border: 1px solid var(--p-line2); border-radius: 6px; padding: 0 10px; font: 700 12px/1 var(--p-sans); background: var(--p-card); }
+/* the season's figures band (LeagueSeason .band) */
+.sband { display: grid; grid-template-columns: repeat(6, 1fr); background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; }
+.sband > div { padding: 12px 16px; border-left: 1px solid var(--p-line); display: grid; gap: 2px; }
+.sband > div:first-child { border-left: 0; }
+.sband .lab { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.sband .val { font: 700 22px/1.2 var(--p-sans); font-variant-numeric: tabular-nums; }
+.sband .val.amb { color: var(--p-amber); }
+.sband .hn { font-size: 12px; color: var(--p-dim); }
+/* the season list (List view) */
+.tf { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); overflow: hidden; }
+.wk { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 8px 14px; background: var(--p-fill); }
+.gr { display: grid; grid-template-columns: 120px 90px 1fr 220px; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--p-line); align-items: center; }
+.gr .dim { color: var(--p-ink2); }
+.gr .pr { color: var(--p-ink2); }
+.fold { display: inline-flex; align-items: center; gap: 6px; color: var(--p-olive); font-weight: 650; font-size: 14px; }
+.fold .ic { width: 14px; height: 14px; }
+.ecard { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 24px 22px; display: grid; gap: 8px; justify-items: start; }
+.ecard .ei { width: 28px; height: 28px; color: var(--p-dim); }
+.ecard .et { font: 700 16px/1.3 var(--p-sans); }
+.ecard p { margin: 0; color: var(--p-ink2); max-width: 62ch; }
+/* windows (KitDialog) */
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.win.med { width: 640px; }
+.whd { display: flex; align-items: flex-start; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .x { margin-left: auto; color: var(--p-dim); font-size: 20px; line-height: 1; }
+.wbd { padding: 16px 22px 18px; display: grid; gap: 12px; }
+.wbd p { margin: 0; }
+.wft { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--p-line); }
+.wft .fs { flex: 1; color: var(--p-ink2); font-size: 13px; min-width: 0; }
+.hint { color: var(--p-ink2); font-size: 13.5px; }
+/* phone parts */
+.php { display: grid; gap: 10px; padding: 12px 14px 18px; }
+.phbar { display: flex; align-items: center; gap: 10px; padding: 12px 14px 0; background: var(--p-card); }
+.phbar .bk { width: 32px; height: 32px; display: grid; place-items: center; color: var(--p-ink2); }
+.phbar h2 { margin: 0; font: 700 18px/1.2 var(--p-sans); flex: 1; }
+.phtab { display: flex; gap: 18px; padding: 10px 14px 0; background: var(--p-card); border-bottom: 1px solid var(--p-line); font-weight: 600; font-size: 13.5px; color: var(--p-dim); white-space: nowrap; overflow: hidden; }
+.phtab span { padding-bottom: 9px; border-bottom: 2px solid transparent; }
+.phtab .on { color: var(--p-ink); border-bottom-color: var(--p-olive); }
+.glyph { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; color: var(--p-ink2); }
+.glyph .ic { width: 20px; height: 20px; }
+.hbp { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 10px; border: 1px solid var(--p-line2); border-radius: 6px; background: var(--p-card); font-weight: 700; font-size: 13px; }
+.hbp .ic { color: var(--p-dim); }
+.btn.ph { min-height: 44px; }
+.frows { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.frows > div { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 14px 7px 18px; border-top: 1px solid var(--p-line); }
+.frows > div:first-child { border-top: 0; }
+.frows .t { font-weight: 600; flex: 1; }
+.frows .f { font-weight: 700; font-variant-numeric: tabular-nums; }
+.frows .f.amb { color: var(--p-amber); }
+.frows .ch { width: 16px; color: var(--p-dim); display: grid; place-items: center; }
+.frows .ch .ic { width: 15px; height: 15px; }
+.trows { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.trow { padding: 8px 14px 10px 18px; border-top: 1px solid var(--p-line); display: grid; gap: 4px; }
+.trow:first-child { border-top: 0; }
+.trow .hd { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 15px; }
+.trow .hd .ic { color: var(--p-dim); width: 16px; height: 16px; }
+.fg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 8px; }
+.fg div { display: grid; gap: 0; }
+.fg .l { font: 600 11px/1.25 var(--p-sans); color: var(--p-dim); white-space: nowrap; }
+.fg .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.trow .nx { font-size: 13px; color: var(--p-ink2); }
+.trow .nx b { color: var(--p-ink); font-weight: 600; }
+.dnav { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border: 1px solid var(--p-line2); border-radius: 999px; background: var(--p-card); padding: 0 6px; font-weight: 600; font-size: 13.5px; }
+.dnav span:first-child, .dnav span:last-child { width: 36px; display: grid; place-items: center; color: var(--p-ink2); }
+.dayf { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.dayf .dh { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 9px 14px; border-bottom: 1px solid var(--p-line); }
+.dayf .dr { display: grid; grid-template-columns: 70px 1fr; gap: 2px 10px; padding: 9px 14px; border-top: 1px solid var(--p-line); font-size: 13.5px; }
+.dayf .dh + .dr { border-top: 0; }
+.dayf .dr .pl2 { grid-column: 2; color: var(--p-ink2); font-size: 12.5px; }
+.foldline { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--gone); z-index: 3; }
+.foldline span { position: absolute; right: 8px; top: -22px; font: 700 10.5px/1 var(--doc-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--gone); background: var(--p-paper); padding: 4px 6px; border-radius: 4px; border: 1px solid var(--gone); }
+.scrim { position: absolute; inset: 0; background: var(--p-scrim); z-index: 2; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--p-card); border: 1px solid var(--p-line2); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 6px 8px 14px; }
+.sheet .grab { width: 38px; height: 4px; border-radius: 2px; background: var(--p-line2); margin: 4px auto 8px; }
+.sheet .sh2 { font: 700 12px/1.2 var(--p-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--p-ink2); padding: 4px 10px 8px; }
+.sheet .mi { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 10px; border-radius: 9px; }
+.sheet .mi .ic { color: var(--p-olive); width: 16px; height: 16px; }
+.sheet .mi .ml { flex: 1; font-weight: 650; }
+.sheet .mi .mv { color: var(--p-ink2); font-size: 13px; }
+.sheet .mi .ck { color: var(--p-olive); width: 15px; height: 15px; }
+.sheet .sub { display: grid; padding: 0 6px 4px 30px; }
+.sheet .sub span { position: relative; min-height: 44px; display: flex; align-items: center; padding-left: 16px; color: var(--p-ink2); }
+.sheet .sub span.on { color: var(--p-ink); font-weight: 600; }
+.sheet .sub span.on::before { content: ""; position: absolute; left: 2px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--p-olive); }
+.sheet .rule { border-top: 1px solid var(--p-line); margin: 4px 6px; }
+/* the Overview, reordered by the toggle (ask 8) */
+.ov { display: flex; flex-direction: column; gap: 12px; padding: 16px 28px 22px; }
+.ov > * { order: 10; }
+.ov .o-sub { order: 1; } .ov .o-band { order: 2; } .ov .o-season { order: 3; } .ov .o-reg { order: 4; } .ov .o-div { order: 5; } .ov .o-sch { order: 6; } .ov .o-doors { order: 7; }
+.ov[data-ord="rec"] .o-sch { order: 3; } .ov[data-ord="rec"] .o-season { order: 4; } .ov[data-ord="rec"] .o-reg { order: 5; } .ov[data-ord="rec"] .o-div { order: 6; }
+.o-sch { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+.rare { color: var(--p-ink2); font-size: 13.5px; }
+.rare .lk { color: var(--p-olive); font-weight: 650; }
+.phsec .rw { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px 8px 18px; border-top: 1px solid var(--p-line); }
+.phsec .rw:first-child { border-top: 0; }
+.phsec .rw .tt { flex: 1; display: grid; }
+.phsec .rw .tt b { font-weight: 650; }
+.phsec .rw .tt span { font-size: 12px; color: var(--p-dim); }
+.phsec .rw .tr { font-size: 13px; font-weight: 600; color: var(--p-ink2); white-space: nowrap; }
+.phsec .rw .tr.amb { color: var(--p-amber); }
+.phsec .rw .ic { color: var(--p-dim); width: 15px; height: 15px; }
+.xl { border: 1px solid var(--p-line2); border-radius: 8px; overflow: hidden; background: #fff; font: 12px/1.3 Calibri, "Segoe UI", system-ui, sans-serif; color: #222; width: 620px; }
+.xl table { border-collapse: collapse; width: 100%; }
+.xl td, .xl th { border: 1px solid #DADCE0; padding: 4px 6px; text-align: left; white-space: nowrap; }
+.xl th { background: #F3F4F6; font-weight: 700; }
+.xl .tabs { display: flex; gap: 2px; background: #F3F4F6; border-top: 1px solid #DADCE0; padding: 0 6px; }
+.xl .tabs span { padding: 5px 12px; color: #555; }
+.xl .tabs .on { background: #fff; color: #1D6F42; font-weight: 700; border-bottom: 2px solid #1D6F42; }
+/* asks */
+.asks { display: grid; gap: 12px; max-width: 1000px; }
+.ask { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.ask h3 { margin: 0; font-size: 16px; }
+.ask p { margin: 0; color: var(--muted); }
+.ask p b { color: var(--fg); font-weight: 600; }
+.ask label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.ask label input { margin-top: 4px; flex: none; accent-color: var(--accent); }
+.ask label b { font-weight: 600; }
+.ask .rc { font: 600 10.5px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--new); margin-left: 6px; }
+.ask .see { justify-self: start; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 6px; padding: 5px 10px; font: 600 12.5px var(--doc-font); cursor: pointer; }
+.ask textarea { width: 100%; min-height: 52px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--doc-font); padding: 8px 10px; resize: vertical; }
+.copyrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+#out { width: 100%; min-height: 150px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+dialog { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--fg); max-width: 560px; padding: 18px 20px; }
+dialog::backdrop { background: rgba(10, 15, 20, 0.45); }
+dialog h3 { margin: 0 0 6px; font-size: 17px; }
+dialog p { margin: 0 0 10px; color: var(--muted); }
+dialog .close { margin-top: 6px; border: 1px solid var(--rule); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 7px 14px; font: 600 13px var(--doc-font); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ── Stage 7 additions ── */
+.fr.mid { width: 700px; }
+.fr.narrow { width: 560px; }
+.sect .meta { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-dim); white-space: nowrap; }
+.stl .row.dn .t { color: var(--p-dim); font-weight: 500; }
+.cap2 { font-size: 12.5px; color: var(--p-dim); }
+.ck { list-style: none; margin: 0; padding: 4px 18px 16px; display: grid; gap: 10px; }
+.ck li { display: flex; align-items: center; gap: 10px; }
+.tk { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(70, 55, 30, 0.30); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; }
+.tk.done { background: var(--p-olive); border-color: var(--p-olive); }
+.tk .ic { width: 12px; height: 12px; }
+.ck .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ck .ti { font-weight: 650; color: var(--p-ink); }
+.ck .ln { font-size: 12.5px; color: var(--p-ink2); }
+.ck li.later .ti { color: var(--p-ink2); font-weight: 600; }
+.ck li.later .ln { color: var(--p-dim); }
+.ck .lk { font-size: 12.5px; color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.ck .foot { font-size: 12.5px; color: var(--p-dim); padding: 2px 0 0 30px; }
+.fr.phone .ck li { flex-wrap: wrap; }
+.fr.phone .ck .btn { margin-left: 30px; min-height: 44px; }
+.fr.phone .ck .lk { display: inline-flex; align-items: center; min-height: 44px; }
+.fr.phone .ck .tx { flex-basis: calc(100% - 40px); }
+.fr.phone .ck .foot { padding-left: 30px; }
+.fr.phone .pg { padding: 12px 14px 18px; }
+.tline.q { display: block; }
+.tline.q .ic { margin-right: 6px; }
+.tline.q .udoor { margin-left: 8px; }
+.rarel { color: var(--p-ink2); font-size: 13.5px; }
+.sp2 { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(700px, 1fr)); align-items: start; }
+.cell { min-width: 0; }
+.emptyl { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 22px; display: grid; gap: 4px; }
+.emptyl b { font-weight: 700; }
+.emptyl span { color: var(--p-ink2); }
+.menu { position: absolute; right: 0; top: 40px; z-index: 3; display: grid; gap: 1px; width: 230px; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); padding: 6px; }
+.menu span { padding: 7px 10px; border-radius: 6px; font-size: 14px; color: var(--p-ink2); }
+/* setup page (ClubSetupKit) */
+.setup { background: var(--p-paper); padding: 22px 28px 26px; display: grid; gap: 14px; }
+.setup .ey { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.setup h3 { margin: 0; font: 700 22px/1.25 var(--p-sans); }
+.steps { list-style: none; margin: 0; padding: 0; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 10px; overflow: hidden; }
+.steps li { display: grid; grid-template-columns: 2rem 1fr auto; gap: 4px 14px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--p-line); }
+.steps li:first-child { border-top: 0; }
+.mk { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgba(70, 55, 30, 0.30); display: grid; place-items: center; font: 700 12px/1 var(--p-sans); color: var(--p-ink2); }
+.mk.done { background: var(--p-olive); border-color: var(--p-olive); color: #fff; }
+.mk .ic { width: 14px; height: 14px; }
+.steps .bd { display: grid; gap: 1px; min-width: 0; }
+.steps .bd b { font: 700 15px/1.3 var(--p-sans); }
+.steps .bd .as { font-size: 13px; color: var(--p-ink2); }
+.steps .bd .fa { font-size: 12.5px; color: var(--p-dim); }
+.steps .bd .fa.amb { color: var(--p-amber); }
+.steps li.isnew { outline: 2px solid var(--new); outline-offset: -2px; }
+.fr.phone .setup { padding: 14px; }
+.fr.phone .setup h3 { font-size: 19px; }
+.fr.phone .steps li { grid-template-columns: 2rem 1fr; padding: 12px 14px; }
+.fr.phone .steps li > .btn { grid-column: 2; justify-self: start; min-height: 44px; }
+/* Overview rows */
+.quiet { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--p-ink2); }
+.quiet .ic { width: 14px; height: 14px; color: var(--p-dim); }
+.quiet .lk { color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.stl .row { display: flex; align-items: center; gap: 10px; padding: 9px 18px; border-top: 1px solid var(--p-line); min-height: 40px; }
+.stl .row:first-of-type { border-top: 0; }
+.stl .row .ic { width: 16px; height: 16px; color: var(--p-olive); }
+.stl .row .ic.o { color: var(--p-dim); }
+.stl .row .t { flex: 1; font-weight: 600; }
+.stl .row .r { color: var(--p-dim); font-size: 13px; }
+.stl .row .lkb { color: var(--p-olive); font-weight: 650; font-size: 13.5px; text-decoration: underline; text-underline-offset: 2px; }
+.stl .eyr { display: flex; justify-content: space-between; padding: 13px 18px 6px; }
+.stl .eyr b { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); }
+.stl .eyr span { font-size: 13px; color: var(--p-dim); }
+.stl .ft { font-size: 12.5px; color: var(--p-dim); padding: 8px 18px 14px; }
+.holder { border: 2px dashed var(--p-line2); border-radius: 8px; padding: 18px; color: var(--p-dim); font-size: 13px; text-align: center; background: var(--p-fill); }
+.newbox { outline: 2px solid var(--new); outline-offset: 3px; border-radius: 8px; }
+.finds { display: grid; gap: 10px; max-width: 1000px; }
+.find { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--re); border-radius: 8px; padding: 12px 16px; display: grid; gap: 4px; }
+.find h3 { margin: 0; font-size: 15.5px; }
+.find p { margin: 0; color: var(--muted); font-size: 14px; }
+.find p b { color: var(--fg); font-weight: 600; }
+.pathrow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; max-width: 900px; margin: 6px 0 14px; }
+.pathrow span { font: 600 12px/1.3 var(--doc-font); text-align: center; padding: 8px 4px; border: 1px solid var(--rule); background: var(--surface); }
+.pathrow span.here { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.pathrow span.gone { color: var(--muted); background: var(--bg); }
+
+/* ── Stage 8 item 1 additions: the club's Send window (KitDialog form + SendParts), the family's email, the phone bell ── */
+.win { background: var(--p-card); border-radius: 12px; border: 1px solid var(--p-line2); font: 14px/1.45 var(--p-sans); color: var(--p-ink); width: 640px; display: flex; flex-direction: column; }
+.win b { font-weight: 650; }
+.whd { display: flex; align-items: flex-start; gap: 8px; padding: 18px 22px 14px; border-bottom: 1px solid var(--p-line); }
+.whd h4 { margin: 0; font: 700 19px/1.25 var(--p-sans); }
+.weye { display: block; font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--p-dim); margin-bottom: 4px; }
+.whd .sp { flex: 1; }
+.hb { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--p-dim); flex: none; font-size: 20px; }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--p-ink2); font-weight: 650; font-size: 13px; margin-bottom: 4px; }
+.wbd { padding: 14px 24px 18px; min-height: 0; display: grid; gap: 10px; }
+.wft { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 24px; border-top: 1px solid var(--p-line); }
+.hint { color: var(--p-dim); font-size: 12px; margin: 0; }
+.stt { margin: 0; font: 700 11px/1.3 var(--p-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-ink2); }
+.stmt { margin: 0; font-size: 14px; padding: 0.75rem 0.9rem; border: 1px solid var(--p-line); border-left: 3px solid var(--p-olive); border-radius: 8px; background: var(--p-card); }
+.stmt b { font-weight: 650; }
+/* SendRows / SendRow */
+.srows { border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); }
+.srow { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.55rem 0.75rem; border-top: 1px solid var(--p-line); }
+.srow:first-child { border-top: 0; }
+.cb { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--p-olive); background: var(--p-olive); color: #fff; display: grid; place-items: center; flex: none; margin-top: 3px; }
+.cb .ic { width: 12px; height: 12px; vertical-align: 0; }
+.cb.off { background: var(--p-card); }
+.srow .m { flex: 1; min-width: 0; font-size: 14px; }
+.srow .m small { display: block; margin-top: 2px; font-size: 12px; color: var(--p-dim); }
+.srow .m small.fam { color: var(--p-ink2); }
+.srow .m small.fam b { font-weight: 650; color: var(--p-ink); }
+.chs { display: grid; gap: 2px; margin-top: 6px; font-size: 14px; }
+.g { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; padding: 4px 0; }
+.g .gt { position: relative; padding-left: 14px; }
+.g.run .gt::before { content: "▸"; position: absolute; left: 0; color: var(--p-olive); }
+.g .tg { color: var(--p-olive); font-weight: 700; font-size: 12.5px; }
+.g .gp { grid-column: 1 / -1; padding-left: 14px; color: var(--p-ink2); font-size: 12.5px; line-height: 1.4; }
+.cal { display: flex; gap: 0.65rem; align-items: flex-start; border: 1px solid var(--p-line); border-left: 3px solid #B8741A; background: var(--p-card); border-radius: 8px; padding: 0.8rem 1rem; font-size: 14px; color: var(--p-ink); }
+.cal .ic { color: #B8741A; margin-top: 2px; }
+.cal .t { display: grid; gap: 3px; }
+.cal .t span { font-size: 13px; color: var(--p-ink2); }
+.doors { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.lk { color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; font-size: 14px; }
+/* MailView */
+.mail { border: 1px solid var(--p-line); border-radius: 8px; background: #FBF9F4; overflow: hidden; }
+.mailh { padding: 6px 14px; border-bottom: 1px solid var(--p-line); background: var(--p-card); font-size: 12.5px; }
+.mailh div { display: flex; gap: 12px; padding: 4px 0; }
+.mailh dt { flex: none; width: 68px; color: var(--p-dim); }
+.mailh dd { margin: 0; flex: 1; }
+.mailb { padding: 0 0 14px; font-size: 14px; color: var(--p-ink2); }
+.mailb p { margin: 0 0 8px; padding: 0 16px; }
+.band { display: flex; align-items: center; gap: 12px; padding: 11px 16px; background: #1F3A5F; color: #fff; border-bottom: 3px solid #D9B44A; margin-bottom: 12px; }
+.band .tile { width: 44px; height: 44px; border-radius: 10px; background: #fff; color: #1F3A5F; display: grid; place-items: center; font: 700 16px/1 var(--p-sans); }
+.band .nm { font: 700 18px/1.25 var(--p-sans); }
+.kick { display: block; padding: 0 16px; margin: 0 0 6px; font: 800 11px/1.2 var(--p-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--p-dim); }
+.mailb ul { margin: 0 0 8px; padding: 0 16px 0 34px; }
+.mailb li { margin-bottom: 4px; }
+.mailb .cta { display: inline-block; margin: 2px 16px 10px; padding: 9px 16px; border-radius: 6px; background: var(--p-olive); color: #fff; font-weight: 700; font-size: 14px; }
+.mailb small { display: block; padding: 0 16px; color: var(--p-dim); font-size: 12px; margin-top: 4px; }
+.mailb small u { color: var(--p-ink2); }
+/* a phone bell row (the family app's notifications) */
+.bell { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; padding: 12px 14px; border-top: 1px solid var(--p-line); background: var(--p-card); }
+.bell:first-child { border-top: 0; }
+.bell .gl { grid-row: span 3; font-size: 20px; line-height: 1.2; }
+.bell b { font-weight: 700; }
+.bell .bd { color: var(--p-ink2); font-size: 13.5px; }
+.bell .tm { color: var(--p-dim); font-size: 12px; }
+.phw { width: 390px; min-height: 844px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.phd { display: flex; gap: 4px; align-items: flex-start; padding: 12px 10px 10px 16px; border-bottom: 1px solid var(--p-line); }
+.phd h4 { margin: 0; font: 700 17px/1.25 var(--p-sans); }
+.phd .sp { flex: 1; }
+.phd .hb { width: 44px; height: 44px; }
+.phb { padding: 14px 20px; display: grid; gap: 10px; flex: 1; align-content: start; }
+.phw .srow { min-height: 56px; }
+.phw .btn.lime { min-height: 44px; width: 100%; justify-content: center; }
+.phw .wft { padding: 12px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; justify-content: stretch; }
+.phw .wft .btn { min-height: 44px; justify-content: center; }
+/* the census table */
+.cen { border-collapse: collapse; width: 100%; max-width: 1000px; background: var(--surface); border: 1px solid var(--rule); font-size: 14px; }
+.cen th { text-align: left; font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+.cen td { padding: 9px 12px; border-top: 1px solid var(--rule); vertical-align: top; }
+.cen tr:first-child td { border-top: 0; }
+.cen .yes { color: #2F6B3A; font-weight: 600; }
+:root[data-theme="dark"] .cen .yes { color: #8FD39A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cen .yes { color: #8FD39A; } }
+.cen .no { color: var(--gone); font-weight: 600; }
+.cen tr.gap td { background: var(--accent-soft); }
+.vs { display: grid; gap: 22px; align-items: start; }
+.diffdim [data-same] { opacity: 0.22; }
+.sub-h { margin: 22px 0 8px; font: 600 12px/1.3 var(--doc-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mini { width: 640px; }
+
+/* ── Rep home games additions: the coach's event window (ScheduleEventSheet), its form (ScheduleEventForm), the choice rows
+   (ClubSlot .choice), the WhereLine under Venue, and the club calendar's day rows ── */
+.cw { width: 720px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 14px; font: 14px/1.45 var(--p-sans); color: var(--p-ink); box-shadow: 0 10px 30px rgba(36, 30, 21, 0.10); }
+.cw.form { width: 640px; }
+.cw .hd { display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-bottom: 1px solid var(--p-line); }
+.cw .hd .sp { flex: 1; }
+.cw .hd .ib { width: 32px; height: 32px; display: grid; place-items: center; color: var(--p-ink2); }
+.cw .hd .ib .ic { width: 18px; height: 18px; }
+.evc { display: inline-flex; align-items: center; font: 700 12px/1 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px; }
+.evc.pr { background: rgba(123, 75, 110, 0.12); color: #7B4B6E; }
+.evc.gm { background: rgba(52, 102, 42, 0.12); color: #34662A; }
+.evi { width: 18px; height: 18px; }
+.evi.pr { color: #7B4B6E; } .evi.gm { color: #34662A; }
+.cw .bd { padding: 16px 22px 20px; display: grid; gap: 12px; }
+.cw .tt { margin: 0; font: 700 22px/1.25 var(--p-sans); }
+.cw .meta { color: var(--p-ink); }
+.loc { display: flex; align-items: center; gap: 8px; color: var(--p-olive); font-weight: 650; }
+.loc .ic { color: var(--p-olive); }
+.from { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(138, 90, 20, 0.30); border-left: 3px solid #8A5A14; background: #F4ECDD; border-radius: 6px; padding: 8px 12px; font-size: 13px; color: var(--p-ink2); }
+.from b { color: var(--p-ink); }
+.from .ic { color: var(--p-ink2); width: 14px; height: 14px; }
+.rws { border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.rws > div { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px; border-top: 1px solid var(--p-line); }
+.rws > div:first-child { border-top: 0; }
+.rws .ri { width: 22px; height: 22px; color: var(--p-olive); flex: none; }
+.rws .rt { flex: 1; display: grid; }
+.rws .rt b { font-weight: 650; }
+.rws .rt span { font-size: 13px; color: var(--p-ink2); }
+.rws .ic.ch { color: var(--p-dim); }
+.foot { border-top: 1px solid var(--p-line); padding-top: 12px; display: grid; gap: 4px; }
+.door { display: flex; align-items: center; gap: 8px; min-height: 36px; font-weight: 500; color: var(--p-ink); }
+.door .ic { width: 15px; height: 15px; color: var(--p-ink2); }
+.door.nw { color: var(--p-olive); font-weight: 650; }
+.door.nw .ic { color: var(--p-olive); }
+.fh { font-size: 13px; color: var(--p-ink2); margin: 2px 0 0; }
+/* the form */
+.cf .hd h4 { margin: 0; font: 700 17px/1.25 var(--p-sans); display: flex; align-items: center; gap: 8px; }
+.cf .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.cf .dot.pr { background: #7B4B6E; } .cf .dot.gm { background: #34662A; }
+.cf .bd { gap: 10px; }
+.ey2 { font: 700 10.5px/1.2 var(--p-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-ink2); margin: 6px 0 0; }
+.fx { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; }
+.fx span:nth-child(odd) { color: var(--p-ink2); }
+.fx span:nth-child(even) { font-weight: 650; text-align: right; }
+.lb { font-weight: 650; font-size: 13px; display: block; margin-bottom: 5px; }
+.inp { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 12px; border: 1px solid var(--p-line2); border-radius: 6px; background: #FBF8F2; color: var(--p-ink); }
+.inp.ph { color: var(--p-dim); }
+.inp .ic { color: var(--p-ink2); }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.g21 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+.more { border: 1px dashed var(--p-line2); border-radius: 8px; padding: 10px 14px; color: var(--p-olive); font-weight: 650; }
+.cbx { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.cbx i { width: 16px; height: 16px; border: 1.5px solid var(--p-line2); border-radius: 3px; display: inline-block; background: var(--p-card); }
+.cfft { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 12px 22px; border-top: 1px solid var(--p-line); }
+.cfft .fs { flex: 1; font-size: 12.5px; color: var(--p-ink2); }
+.ghost { color: var(--p-ink2); font-weight: 500; }
+.lime2 { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 6px; background: var(--p-lime); font-weight: 700; }
+.lime2.off { opacity: 0.45; }
+.vchip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--p-line2); border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 650; background: var(--p-card); }
+.vchip i { width: 8px; height: 8px; border-radius: 2px; background: #4F6FD1; display: inline-block; }
+.addr { font-size: 12.5px; color: var(--p-ink2); }
+/* Organization › Settings: the shipped card column and switch row (Settings.module.css, ClubKit .switchRow) */
+.scol { width: 704px; max-width: 100%; display: grid; gap: 16px; }
+.scard { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 18px 20px; }
+.scard h3 { margin: 0 0 10px; font: 700 16px/1.25 var(--p-sans); }
+.scard p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--p-dim); }
+.swrow { display: flex; align-items: flex-start; gap: 14px; padding: 3px 0 0; }
+.swrow > span:first-child { flex: 1; min-width: 0; }
+.swrow b { display: block; font-weight: 650; }
+.kswitch { position: relative; flex: none; width: 44px; height: 26px; border-radius: 999px; background: var(--p-olive); margin-top: 2px; }
+.kswitch::after { content: ""; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--p-card); }
+/* ClubSlot .choice rows */
+.chs2 { display: grid; gap: 6px; }
+.choice { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 9px 11px; border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-card); }
+.choice[data-on] { border-color: var(--p-olive); background: var(--p-olive-soft); }
+.choice[data-off] { opacity: 0.55; }
+.rad { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--p-line2); flex: none; margin-top: 2px; display: grid; place-items: center; background: var(--p-card); }
+.choice[data-on] .rad { border-color: var(--p-olive); }
+.choice[data-on] .rad::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--p-olive); }
+.choice b { display: block; font-weight: 650; }
+.choice small { display: block; margin-top: 1px; font-size: 12.5px; color: var(--p-dim); }
+/* WhereLine (the Venue's line): quiet clock, warn amber, refuse red */
+.wl { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--p-ink2); }
+.wl .ic { margin-top: 1px; color: var(--p-ink2); }
+.wl.warn { color: var(--p-amber); }
+.wl.warn .ic { color: #B8741A; }
+.wl.no { color: #9B2C2C; }
+.wl.no .ic { color: #9B2C2C; }
+.wl.ok { color: var(--p-olive); }
+.wl.ok .ic { color: var(--p-olive); }
+.wl b { font-weight: 650; }
+.wl .lk2 { color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.callq { border: 1px solid var(--p-line); border-left: 3px solid #B8741A; border-radius: 8px; padding: 10px 12px; font-size: 13.5px; color: var(--p-ink); display: grid; gap: 4px; background: var(--p-card); }
+.callq span { color: var(--p-ink2); font-size: 13px; }
+/* the club calendar's day (DayList) */
+.cday { background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; }
+.cday .dh { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 9px 14px; background: var(--p-fill); }
+.cday .cr { display: grid; grid-template-columns: 150px 18px 1fr 260px; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--p-line); }
+.cday .cr .tm { font-variant-numeric: tabular-nums; color: var(--p-ink2); white-space: nowrap; }
+.cday .cr .wh { display: grid; }
+.cday .cr .wh b { font-weight: 650; }
+.cday .cr .wh span { font-size: 12.5px; color: var(--p-ink2); }
+.cday .cr .pl3 { color: var(--p-ink2); font-size: 13px; }
+.kd { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.kd.pr { background: #7B4B6E; } .kd.gm { background: #34662A; }
+.cday .cr.hl { background: var(--p-olive-08); }
+.stack3 { display: grid; gap: 18px; }
+.cmp { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(660px, 1fr)); align-items: start; }
+.fr.phone .cw, .phw .cw { width: auto; border: 0; border-radius: 0; box-shadow: none; }
+.phw .cfft { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.phw .cfft .fs { grid-column: 1 / -1; }
+.phw .cfft .ghost, .phw .cfft .lime2 { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--p-line2); border-radius: 6px; }
+.phw .cfft .lime2 { border-color: transparent; }
+.phw .door { min-height: 44px; }
+.phw .choice { min-height: 56px; }
+.phw .g2, .phw .g21 { grid-template-columns: 1fr; }
+.phw .g3 { grid-template-columns: 1fr 1fr; }
+.phw .g3 > :first-child { grid-column: 1 / -1; }
+.phw .inp { min-height: 44px; }
+[data-v][hidden] { display: none !important; }
+/* the club schedule grid's slot chip (ScheduleGrid) */
+.sgrid { width: 300px; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; padding: 10px; display: grid; gap: 6px; font: 13px/1.35 var(--p-sans); color: var(--p-ink); }
+.sgh { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); padding: 2px 2px 4px; }
+.slotc { position: relative; display: grid; gap: 1px; padding: 7px 10px 8px 12px; border: 1px solid var(--p-line2); border-left: 4px solid var(--tc, var(--p-line2)); border-radius: 6px; background: var(--p-card); }
+.slotc .st { font-size: 12px; color: var(--p-ink2); font-variant-numeric: tabular-nums; }
+.slotc .sw2 { font-weight: 650; }
+.slotc .sg { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #34662A; font-weight: 600; }
+.slotc .sg .ic { width: 12px; height: 12px; color: #34662A; }
+.slotc.open { border-style: dashed; border-left-width: 1px; background: var(--p-fill); }
+.slotc.open .sw2 { color: var(--p-dim); font-weight: 500; }
+
+/* round 2 (after /design, /ux) */
+.ro { display: flex; align-items: center; min-height: 38px; font-weight: 650; }
+.usel { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding-left: 23px; font-size: 13px; color: var(--p-ink2); margin-top: -4px; }
+.usel .lk2 { display: inline-flex; align-items: center; min-height: 44px; color: var(--p-olive); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.ct td.wkr { font: 700 11px/1.2 var(--p-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-ink2); background: var(--p-fill); padding: 7px 14px; }
+.cday .cr { grid-template-columns: 130px 14px 80px 1fr 200px; }
+.cday .cr .tmn { font-weight: 650; }
+.pgh { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--p-line); }
+.pgh .sp { flex: 1; }
+.pgh .ib { width: 44px; height: 44px; display: grid; place-items: center; color: var(--p-ink2); }
+.pgh .ib .ic { width: 18px; height: 18px; }
+.pgt { margin: 0; font: 700 17px/1.25 var(--p-sans); display: flex; align-items: center; gap: 8px; }
+.pgb { flex: 1; padding: 12px 20px 16px; display: grid; gap: 10px; align-content: start; }
+.pgb .tt { margin: 0; font: 700 22px/1.25 var(--p-sans); }
+.pgf { display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 12px 16px; border-top: 1px solid var(--p-line); }
+.pgf .ghost, .pgf .lime2 { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; }
+.phw .inp { min-height: 44px; }
+.pgt .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.pgt .dot.gm { background: #34662A; } .pgt .dot.pr { background: #7B4B6E; }
+.dlist { width: 380px; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; font: 13px/1.4 var(--p-sans); color: var(--p-ink); }
+.dlh { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 14px; border-bottom: 1px solid var(--p-line); }
+.dlh b { font: 700 15px/1.3 var(--p-sans); } .dlh span { font-size: 12.5px; color: var(--p-ink2); }
+.dli { display: grid; gap: 3px; padding: 10px 14px; border-top: 1px solid var(--p-line); }
+.dli:first-of-type { border-top: 0; }
+.dli b { font-weight: 650; } .dli span { color: var(--p-ink2); } .dli small { font-size: 11.5px; color: var(--p-ink2); }
+.dli small.gmk { display: flex; align-items: center; gap: 5px; color: #34662A; font-weight: 600; font-size: 12px; }
+.dli small.gmk .ic { width: 12px; height: 12px; color: #34662A; }
+.dli.newbox { outline-offset: -2px; }
+.wcol { width: 170px; background: var(--p-card); border: 1px solid var(--p-line); border-radius: 8px; overflow: hidden; font: 12.5px/1.35 var(--p-sans); color: var(--p-ink); }
+.wch { font: 700 11px/1.2 var(--p-mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 10px; border-bottom: 1px solid var(--p-line); }
+.wc { position: relative; margin: 8px; padding: 7px 9px; border: 1px solid var(--p-line); border-left: 4px solid var(--tc); border-radius: 6px; display: grid; gap: 1px; background: var(--p-card); }
+.wc.hl { background: var(--p-olive-08); }
+.wc .wt { font-weight: 700; } .wc b { font-weight: 700; } .wc span { color: var(--p-ink2); }
+.wc small { display: flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; flex-wrap: wrap; }
+.wc small .ic { width: 12px; height: 12px; }
+.wc small.gmk, .wc small.gmk .ic { color: #34662A; }
+.wc small.wmk { color: var(--p-amber); } .wc small.wmk .ic { color: #B8741A; }
+.cwin { width: 520px; background: var(--p-card); border: 1px solid var(--p-line2); border-radius: 12px; font: 14px/1.45 var(--p-sans); color: var(--p-ink); }
+.cwh { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 24px 8px; }
+.cwh h4 { margin: 2px 0 0; font: 700 17px/1.3 var(--p-sans); }
+.cwb { display: grid; grid-template-columns: 120px 1fr; gap: 10px 12px; padding: 10px 24px 16px; }
+.cwb > span:nth-child(odd) { color: var(--p-ink2); }
+.cwb small { display: block; font-size: 12.5px; color: var(--p-ink2); margin-top: 2px; }
+.lkx { color: var(--p-olive); font-weight: 650; }
+.cwf { border-top: 1px solid var(--p-line); padding: 14px 24px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="warn" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 6v6l4 2"/></symbol>
+  <symbol id="clip" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6"/></symbol>
+  <symbol id="ppl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 6h11M10 12h11M10 18h11M4 6h1M4 12h1M4 18h1"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
+  <symbol id="dumb" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6.5 6.5 17.5 17.5M3 10l7-7M14 21l7-7M5.5 12.5 2 9M12.5 5.5 9 2M18.5 11.5 22 15M11.5 18.5 15 22"/></symbol>
+</svg>
+<div class="doc">
+  <header class="dochead">
+    <span class="eyebrow">Scheduling, end to end · Stage 8 · ruling 15, widened 2026-12-07 · drawings for ruling</span>
+    <h1>Club-given time is field time: the coach chooses practice or home game</h1>
+    <p>Ruling 15 is settled and not asked again. This draws it against the code as read on 2026-12-07 and the walk of dev that day. The coach is 15U AAA’s; the club’s schedule is “Winter dome · Sundays” at Lakeshore Dome, Field 1. <b>A club with no permits entered sees nothing new and loses nothing</b> (tab 2, the last frame). The asks are on the last tab. Nothing is built.</p>
+  </header>
+  <nav class="stabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="slot" aria-selected="true">1 · The coach’s club time</button>
+    <button type="button" role="tab" data-tab="book" aria-selected="false">2 · Booking a home game yourself</button>
+    <button type="button" role="tab" data-tab="setting" aria-selected="false">3 · The club’s setting</button>
+    <button type="button" role="tab" data-tab="club" aria-selected="false">4 · The club’s calendar and schedule</button>
+    <button type="button" role="tab" data-tab="fam" aria-selected="false">5 · What families are told</button>
+    <button type="button" role="tab" data-tab="phone" aria-selected="false">6 · On a phone</button>
+    <button type="button" role="tab" data-tab="found" aria-selected="false">7 · What the code, /dba and /legal found</button>
+    <button type="button" role="tab" data-tab="asks" aria-selected="false">8 · Asks</button>
+  </nav>
+
+  <!-- 1 -->
+  <section data-panel="slot">
+    <p class="lede">The club hands 15U AAA its Sunday time. <b>It still arrives as a practice</b> (ask 1), so nothing changes for a club already handing out time. What is new: the coach can say what goes on it. <b>The time and the field stay the club’s</b>; only the club moves or removes them, as today.</p>
+    <div class="viewrow"><div class="vgroup"><span>View</span><div class="seg" data-grp="s1" role="group" aria-label="View">
+      <button type="button" data-val="today" aria-pressed="true">Today</button>
+      <button type="button" data-val="pr" aria-pressed="false">After · still a practice</button>
+      <button type="button" data-val="form" aria-pressed="false">After · making it a game</button>
+      <button type="button" data-val="gm" aria-pressed="false">After · a home game</button>
+      <button type="button" data-val="back" aria-pressed="false">After · turning it back</button>
+    </div></div></div>
+
+    <div data-v="s1:today">
+      <div class="lbl before">Before · today (walked on dev 2026-12-07)</div>
+      <div class="fscroll"><div class="cw">
+        <div class="hd"><svg class="ic evi pr"><use href="#dumb"/></svg><span class="evc pr">Practice</span><span class="sp"></span><span class="ib"><svg class="ic"><use href="#pen"/></svg></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+        <div class="bd">
+          <h3 class="tt">Practice</h3>
+          <div class="meta">Sun, Dec 13, 2026 · 9:30 a.m. – 11:00 a.m.</div>
+          <div class="loc"><svg class="ic"><use href="#pin"/></svg>Lakeshore Dome · Field 1</div>
+          <div class="from"><svg class="ic"><use href="#cal"/></svg><span>From <b>Winter dome · Sundays</b> · the club’s schedule</span></div>
+          <div class="rws">
+            <div><svg class="ri"><use href="#clip"/></svg><span class="rt"><b>Practice plan</b><span>No plan yet — set out the blocks, stations and groups</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+            <div><svg class="ri"><use href="#ppl"/></svg><span class="rt"><b>Attendance</b><span>12 of 14 coming</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+          </div>
+          <div class="foot">
+            <span class="door"><svg class="ic"><use href="#undo"/></svg>Hand back this practice</span>
+            <p class="fh">Only the club can move or remove this practice.</p>
+          </div>
+        </div>
+      </div></div>
+      <p class="cap">The pencil opens a form that offers Arrival and notes only. The label “Practice” and the opponent are refused by the server for any club-given event.</p>
+    </div>
+
+    <div data-v="s1:pr" hidden>
+      <div class="lbl after">After · the same practice</div>
+      <div class="fscroll"><div class="cw">
+        <div class="hd"><svg class="ic evi pr"><use href="#dumb"/></svg><span class="evc pr">Practice</span><span class="sp"></span><span class="ib"><svg class="ic"><use href="#pen"/></svg></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+        <div class="bd">
+          <h3 class="tt">Practice</h3>
+          <div class="meta">Sun, Dec 13, 2026 · 9:30 a.m. – 11:00 a.m.</div>
+          <div class="loc"><svg class="ic"><use href="#pin"/></svg>Lakeshore Dome · Field 1</div>
+          <div class="from"><svg class="ic"><use href="#cal"/></svg><span>From <b>Winter dome · Sundays</b> · the club’s schedule</span></div>
+          <div class="rws">
+            <div><svg class="ri"><use href="#clip"/></svg><span class="rt"><b>Practice plan</b><span>No plan yet — set out the blocks, stations and groups</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+            <div><svg class="ri"><use href="#ppl"/></svg><span class="rt"><b>Attendance</b><span>12 of 14 coming</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+          </div>
+          <div class="foot">
+            <span class="door nw"><svg class="ic"><use href="#shield"/></svg>Make it a home game<button type="button" class="pin" data-goto="a1">1</button></span>
+            <span class="door"><svg class="ic"><use href="#undo"/></svg>Hand back this practice</span>
+            <p class="fh">Only the club can move or remove this time.<button type="button" class="pin re" data-goto="a2">2</button></p>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div data-v="s1:form" hidden>
+      <div class="lbl after">After · the pencil, or “Make it a home game”</div>
+      <div class="fscroll"><div class="cw form cf">
+        <div class="hd"><h4>Edit Game <span class="dot gm"></span></h4><span class="sp"></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+        <div class="bd">
+          <p class="ey2">The club’s schedule</p>
+          <p style="margin:0;font-size:13px;color:var(--p-ink2)">Time and place come from Winter dome · Sundays. Only the club can move or remove this time.</p>
+          <div class="fx"><span>When</span><span>Sun, Dec 13, 2026 · 9:30 a.m. – 11:00 a.m.</span><span>Where</span><span>Lakeshore Dome · Field 1</span></div>
+          <p class="ey2">What’s on this time<button type="button" class="pin" data-goto="a3">3</button></p>
+          <div class="chs2">
+            <div class="choice"><span class="rad"></span><span><b>Practice</b><small>Your practice plan and attendance.</small></span></div>
+            <div class="choice" data-on><span class="rad"></span><span><b>Home game</b><small>You host a game on the club’s time. Families see a home game.</small></span></div>
+          </div>
+          <div class="g21">
+            <div><span class="lb">Opponent<button type="button" class="pin" data-goto="a4">4</button></span><span class="inp">Oakville Owls 15U</span></div>
+            <div><span class="lb">Home / Away</span><span class="ro">Home</span></div>
+          </div>
+          <span class="cbx"><i></i>This is a scrimmage</span>
+          <p class="fh" style="margin:0">Families are told it’s now a home game.<button type="button" class="pin" data-goto="a5">5</button></p>
+          <p class="ey2">Your game day</p>
+          <div><span class="lb">Arrival</span><span class="inp">30 minutes before <svg class="ic"><use href="#down"/></svg></span></div>
+          <div class="more">+ More — uniform, tags, links, notes</div>
+        </div>
+        <div class="cfft"><span class="ghost">Cancel</span><span class="lime2">Save changes</span></div>
+      </div></div>
+    </div>
+
+    <div data-v="s1:gm" hidden>
+      <div class="lbl after">After · saved: a home game on the club’s time</div>
+      <div class="fscroll"><div class="cw">
+        <div class="hd"><svg class="ic evi gm"><use href="#shield"/></svg><span class="evc gm">Game</span><span class="sp"></span><span class="ib"><svg class="ic"><use href="#pen"/></svg></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+        <div class="bd">
+          <h3 class="tt">vs Oakville Owls 15U</h3>
+          <div class="meta">Sun, Dec 13, 2026 · 9:30 a.m. – 11:00 a.m.</div>
+          <div class="loc"><svg class="ic"><use href="#pin"/></svg>Lakeshore Dome · Field 1</div>
+          <div class="from"><svg class="ic"><use href="#cal"/></svg><span>From <b>Winter dome · Sundays</b> · the club’s schedule</span></div>
+          <div class="rws">
+            <div><svg class="ri"><use href="#list"/></svg><span class="rt"><b>Lineup</b><span>No lineup yet</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+            <div><svg class="ri"><use href="#ppl"/></svg><span class="rt"><b>Attendance</b><span>12 of 14 coming</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+            <div><svg class="ri"><use href="#eye"/></svg><span class="rt"><b>Scouting</b><span>What you know about Oakville Owls 15U</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+          </div>
+          <div class="foot">
+            <span class="door nw"><svg class="ic"><use href="#dumb"/></svg>Make it a practice again</span>
+            <span class="door"><svg class="ic"><use href="#ban"/></svg>Call off this game<button type="button" class="pin" data-goto="a6">6</button></span>
+            <span class="door"><svg class="ic"><use href="#undo"/></svg>Hand back this time<button type="button" class="pin re" data-goto="a7">7</button></span>
+            <p class="fh">Only the club can move or remove this time.</p>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div data-v="s1:back" hidden>
+      <div class="lbl after">After · turning it back, before and after a score is saved</div>
+      <div class="cmp">
+        <div class="fscroll"><div class="cw form cf">
+          <div class="hd"><h4>Edit Practice <span class="dot pr"></span></h4><span class="sp"></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+          <div class="bd">
+            <p class="ey2">What’s on this time</p>
+            <div class="chs2">
+              <div class="choice" data-on><span class="rad"></span><span><b>Practice</b><small>Your practice plan and attendance.</small></span></div>
+              <div class="choice"><span class="rad"></span><span><b>Home game</b><small>You host a game on the club’s time. Families see a home game.</small></span></div>
+            </div>
+            <div class="callq"><b>The game against Oakville Owls 15U comes off your schedule.</b><span>Your lineup and scouting notes are kept with it. Families are told it’s a practice again. Let Oakville Owls 15U know yourself: nothing is sent to them.</span><button type="button" class="pin" data-goto="a8" style="justify-self:start">8</button></div>
+          </div>
+          <div class="cfft"><span class="ghost">Cancel</span><span class="lime2">Save changes</span></div>
+        </div></div>
+        <div class="fscroll"><div class="cw form cf">
+          <div class="hd"><h4>Edit Game <span class="dot gm"></span></h4><span class="sp"></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+          <div class="bd">
+            <p class="ey2">What’s on this time</p>
+            <div class="chs2">
+              <div class="choice" data-off><span class="rad"></span><span><b>Practice</b><small>A score is saved, so this stays a game. Clear the score to make it a practice.</small></span></div>
+              <div class="choice" data-on><span class="rad"></span><span><b>Home game</b><small>Won 4–2 against Oakville Owls 15U.</small></span></div>
+            </div>
+            <p class="cap2">Ask 13.<button type="button" class="pin" data-goto="a9">9</button></p>
+          </div>
+          <div class="cfft"><span class="ghost">Cancel</span><span class="lime2">Save changes</span></div>
+        </div></div>
+      </div>
+    </div>
+
+    <ol class="notes" style="margin-top:16px;padding:0;list-style:none">
+      <li><button class="nt new" id="a1" type="button"><span class="nn">1</span><b>A door where the coach already looks</b><span class="tag">New</span><span class="tx">A quiet door above Hand back, olive like the window's other coach doors. It opens the pencil's form with Home game chosen. The pencil reaches the same form, so there is one way to do it, with two places to find it. Words are placeholders for /marketing.</span></button></li>
+      <li><button class="nt re" id="a2" type="button"><span class="nn">2</span><b>“This practice” becomes “this time”</b><span class="tag">Reworded</span><span class="tx">The §2.1 row stays true for the time and place; only its word changes, because the time may carry a game. Hand back keeps “this practice” while it is one.</span></button></li>
+      <li><button class="nt new" id="a3" type="button"><span class="nn">3</span><b>Two choice rows from the shipped Hand back question</b><span class="tag">New place</span><span class="tx">The same rows the coach already reads when handing back, in a new place: the form. The form’s title and dot follow the choice (Edit Practice, purple; Edit Game, green), as the Add form does today.</span></button></li>
+      <li><button class="nt new" id="a4" type="button"><span class="nn">4</span><b>The opponent comes from the Scouting Book, as on any game</b><span class="tag">Same</span><span class="tx">The shipped opponent box. Home / Away reads Home as plain text, like When and Where above it (new): the club's field is the team's home, so neutral or away is not offered on club time.</span></button></li>
+      <li><button class="nt new" id="a5" type="button"><span class="nn">5</span><b>The form says families will hear</b><span class="tag">New</span><span class="tx">One line in the form, under the opponent. When the team's schedule is closed to families it reads "Your schedule is closed to families, so no one is told." Today a type or opponent change tells no family at all; this build adds the message (tab 5, /legal). Families' coming / not-coming answers carry over (ask 15).</span></button></li>
+      <li><button class="nt new" id="a6" type="button"><span class="nn">6</span><b>Call off the game without giving up the time</b><span class="tag">New</span><span class="tx">Today a club-given event has only Hand back: no Cancel. A rained-out or forfeited game is not time the team is returning. Call off marks the game cancelled (families told, as any cancelled game) and the time stays the team's. A called-off game shows the shipped cancelled state with two doors: Put it back on, and Make it a practice again. Ask 11 asks whether a club practice can be called off the same way.</span></button></li>
+      <li><button class="nt re" id="a7" type="button"><span class="nn">7</span><b>Hand back reaches this game alone</b><span class="tag">Changed</span><span class="tx">Today “This &amp; future” and “All practices” sweep every event at the same weekly time and place, whatever it is, so a home game would go with the practices. After: a game is handed back on its own, never in a run of practices, and the question says what follows: "The game against Oakville Owls 15U is off. Families are told it's cancelled; Oakville Owls 15U is not." Hand back gives the time back to the club; Call off keeps it. Trade and Give show only while it is a practice (ask 12).</span></button></li>
+      <li><button class="nt new" id="a8" type="button"><span class="nn">8</span><b>Turning back says what goes</b><span class="tag">New</span><span class="tx">The shipped amber callout. The opponent is another club: the product never contacts them, and says so. The lineup and notes stay stored with the event, as they do for a cancelled game.</span></button></li>
+      <li><button class="nt new" id="a9" type="button"><span class="nn">9</span><b>A score keeps it a game</b><span class="tag">New</span><span class="tx">A practice with a saved score would count in the season's results and nowhere sensible. The Practice row is offered until a score is saved. Ask 13: a restriction, with that reason.</span></button></li>
+    </ol>
+  </section>
+
+
+  <!-- 2 -->
+  <section data-panel="book" hidden>
+    <p class="lede">A coach adds their <b>own</b> home game (Add Event › Game) on a field the club holds a permit for. The Venue line already says when another booking clashes, and when a time is outside the permit’s hours. <b>New: whether the time was given to this team.</b> Four cases; the last proves a club with no permits sees no change. Away games are on another club’s field and are never checked. In these frames the club’s permit covers Sundays, 8:00 a.m.–2:00 p.m.</p>
+    <div class="viewrow"><div class="vgroup"><span>View</span><div class="seg" data-grp="s2" role="group" aria-label="View">
+      <button type="button" data-val="in" aria-pressed="true">Inside the team’s time</button>
+      <button type="button" data-val="warn" aria-pressed="false">Outside it · warn</button>
+      <button type="button" data-val="refuse" aria-pressed="false">Outside it · refuse</button>
+      <button type="button" data-val="none" aria-pressed="false">No permits entered</button>
+    </div></div></div>
+
+    <div data-v="s2:in">
+      <div class="lbl after">After · the time is 15U AAA’s own</div>
+      <div class="fscroll"><div class="cw form cf">
+        <div class="hd"><h4>Add Game <span class="dot gm"></span></h4><span class="sp"></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+        <div class="bd">
+          <span class="cbx"><i></i>Repeat weekly</span>
+          <div class="g3"><div><span class="lb">Date *</span><span class="inp">Dec 13, 2026 <svg class="ic"><use href="#cal"/></svg></span></div><div><span class="lb">Start time *</span><span class="inp">9:30 a.m. <svg class="ic"><use href="#clock"/></svg></span></div><div><span class="lb">End time</span><span class="inp">11:00 a.m. <svg class="ic"><use href="#clock"/></svg></span></div></div>
+          <div><span class="lb">Arrival</span><span class="inp">None <svg class="ic"><use href="#down"/></svg></span></div>
+          <div class="g21"><div><span class="lb">Venue</span><span class="inp">Lakeshore Dome</span></div><div><span class="lb">Field</span><span class="inp">Field 1 <svg class="ic"><use href="#down"/></svg></span></div></div>
+          <div style="display:flex;gap:8px;align-items:center"><span class="vchip"><i></i>Club venue</span><span class="addr">1 Lakeshore Rd</span></div>
+          <div class="wl ok"><svg class="ic"><use href="#check"/></svg><b>This is 15U AAA’s time from Winter dome · Sundays: saving makes that practice this game.<button type="button" class="pin" data-goto="b1">1</button></b></div>
+          <div class="g21"><div><span class="lb">Opponent</span><span class="inp">Oakville Owls 15U</span></div><div><span class="lb">Home / Away</span><span class="inp">Home <svg class="ic"><use href="#down"/></svg></span></div></div>
+          <p class="fh" style="margin:0">Sets your dugout printout (“@” vs “vs”) and which side your win/loss counts on.</p>
+          <span class="cbx"><i></i>This is a scrimmage</span>
+          <div class="more">+ More — uniform, tags, links, notes</div>
+        </div>
+        <div class="cfft"><span class="ghost">Cancel</span><span class="lime2">Make it a home game</span></div>
+      </div></div>
+    </div>
+
+    <div data-v="s2:warn" hidden>
+      <div class="lbl after">After · inside the permit, not 15U AAA’s time · the club chose Warn (the default)</div>
+      <div class="fscroll"><div class="cw form cf">
+        <div class="hd"><h4>Add Game <span class="dot gm"></span></h4><span class="sp"></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+        <div class="bd">
+          <span class="cbx"><i></i>Repeat weekly</span>
+          <div class="g3"><div><span class="lb">Date *</span><span class="inp">Dec 13, 2026 <svg class="ic"><use href="#cal"/></svg></span></div><div><span class="lb">Start time *</span><span class="inp">12:00 p.m. <svg class="ic"><use href="#clock"/></svg></span></div><div><span class="lb">End time</span><span class="inp">2:00 p.m. <svg class="ic"><use href="#clock"/></svg></span></div></div>
+          <div><span class="lb">Arrival</span><span class="inp">None <svg class="ic"><use href="#down"/></svg></span></div>
+          <div class="g21"><div><span class="lb">Venue</span><span class="inp">Lakeshore Dome</span></div><div><span class="lb">Field</span><span class="inp">Field 1 <svg class="ic"><use href="#down"/></svg></span></div></div>
+          <div style="display:flex;gap:8px;align-items:center"><span class="vchip"><i></i>Club venue</span><span class="addr">1 Lakeshore Rd</span></div>
+          <div class="wl warn"><svg class="ic"><use href="#warn"/></svg><b>The club hasn’t given 15U AAA this time on Field 1. You can still add the game.<button type="button" class="pin" data-goto="b2">2</button></b></div>
+          <div class="g21"><div><span class="lb">Opponent</span><span class="inp">Oakville Owls 15U</span></div><div><span class="lb">Home / Away</span><span class="inp">Home <svg class="ic"><use href="#down"/></svg></span></div></div>
+          <p class="fh" style="margin:0">Sets your dugout printout (“@” vs “vs”) and which side your win/loss counts on.</p>
+          <span class="cbx"><i></i>This is a scrimmage</span>
+          <div class="more">+ More — uniform, tags, links, notes</div>
+        </div>
+        <div class="cfft"><span class="ghost">Cancel</span><span class="lime2">Add game</span></div>
+      </div></div>
+    </div>
+
+    <div data-v="s2:refuse" hidden>
+      <div class="lbl after">After · inside the permit, not 15U AAA’s time · the club chose Refuse</div>
+      <div class="fscroll"><div class="cw form cf">
+        <div class="hd"><h4>Add Game <span class="dot gm"></span></h4><span class="sp"></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+        <div class="bd">
+          <span class="cbx"><i></i>Repeat weekly</span>
+          <div class="g3"><div><span class="lb">Date *</span><span class="inp">Dec 13, 2026 <svg class="ic"><use href="#cal"/></svg></span></div><div><span class="lb">Start time *</span><span class="inp">12:00 p.m. <svg class="ic"><use href="#clock"/></svg></span></div><div><span class="lb">End time</span><span class="inp">2:00 p.m. <svg class="ic"><use href="#clock"/></svg></span></div></div>
+          <div><span class="lb">Arrival</span><span class="inp">None <svg class="ic"><use href="#down"/></svg></span></div>
+          <div class="g21"><div><span class="lb">Venue</span><span class="inp">Lakeshore Dome</span></div><div><span class="lb">Field</span><span class="inp">Field 1 <svg class="ic"><use href="#down"/></svg></span></div></div>
+          <div style="display:flex;gap:8px;align-items:center"><span class="vchip"><i></i>Club venue</span><span class="addr">1 Lakeshore Rd</span></div>
+          <div class="wl no"><svg class="ic"><use href="#ban"/></svg><b>The club books Field 1 only on time it gives each team, and this time isn’t 15U AAA’s.<button type="button" class="pin" data-goto="b3">3</button></b></div>
+          <div class="usel"><span>Your time there: Sundays, 9:30–11:00 a.m.</span><span class="lk2">Use Sun, Dec 13</span></div>
+          <div class="g21"><div><span class="lb">Opponent</span><span class="inp">Oakville Owls 15U</span></div><div><span class="lb">Home / Away</span><span class="inp">Home <svg class="ic"><use href="#down"/></svg></span></div></div>
+          <p class="fh" style="margin:0">Sets your dugout printout (“@” vs “vs”) and which side your win/loss counts on.</p>
+          <span class="cbx"><i></i>This is a scrimmage</span>
+          <div class="more">+ More — uniform, tags, links, notes</div>
+        </div>
+        <div class="cfft"><span class="ghost">Cancel</span><span class="lime2 off">Add game</span></div>
+      </div></div>
+    </div>
+
+    <div data-v="s2:none" hidden>
+      <div class="lbl">Unchanged · a club with no permits entered (today’s form, line for line)</div>
+      <div class="fscroll"><div class="cw form cf">
+        <div class="hd"><h4>Add Game <span class="dot gm"></span></h4><span class="sp"></span><span class="ib"><svg class="ic"><use href="#x"/></svg></span></div>
+        <div class="bd">
+          <span class="cbx"><i></i>Repeat weekly</span>
+          <div class="g3"><div><span class="lb">Date *</span><span class="inp">Dec 13, 2026 <svg class="ic"><use href="#cal"/></svg></span></div><div><span class="lb">Start time *</span><span class="inp">12:00 p.m. <svg class="ic"><use href="#clock"/></svg></span></div><div><span class="lb">End time</span><span class="inp">2:00 p.m. <svg class="ic"><use href="#clock"/></svg></span></div></div>
+          <div><span class="lb">Arrival</span><span class="inp">None <svg class="ic"><use href="#down"/></svg></span></div>
+          <div class="g21"><div><span class="lb">Venue</span><span class="inp">Riverside Park</span></div><div><span class="lb">Field</span><span class="inp">Diamond 2 <svg class="ic"><use href="#down"/></svg></span></div></div>
+          <div style="display:flex;gap:8px;align-items:center"><span class="vchip"><i></i>Club venue</span><span class="addr">40 River St</span></div>
+          <div class="wl warn"><svg class="ic"><use href="#warn"/></svg><b>Diamond 2 is booked by 13U AA practice, 12:30–2:00 p.m.</b></div>
+          <div class="g21"><div><span class="lb">Opponent</span><span class="inp">Oakville Owls 15U</span></div><div><span class="lb">Home / Away</span><span class="inp">Home <svg class="ic"><use href="#down"/></svg></span></div></div>
+          <p class="fh" style="margin:0">Sets your dugout printout (“@” vs “vs”) and which side your win/loss counts on.</p>
+          <span class="cbx"><i></i>This is a scrimmage</span>
+          <div class="more">+ More — uniform, tags, links, notes</div>
+        </div>
+        <div class="cfft"><span class="ghost">Cancel</span><span class="lime2">Add game</span></div>
+      </div></div>
+      <p class="cap">Only a clash with another booking shows, as today, and it never refuses. No setting is shown to this club (tab 3).<button type="button" class="pin same" data-goto="b4">4</button></p>
+    </div>
+
+    <ol class="notes" style="margin-top:16px;padding:0;list-style:none">
+      <li><button class="nt new" id="b1" type="button"><span class="nn">1</span><b>A game on the team’s own time joins that time</b><span class="tag">New</span><span class="tx">Today this books a second event on top of the club's practice, with a clash line against the team itself. After: the form names the time it found, and saving turns that practice into this game, the same change as tab 1. One event per piece of club time. The line is the shipped Venue line, one bold sentence, in olive. Ask 14.</span></button></li>
+      <li><button class="nt new" id="b2" type="button"><span class="nn">2</span><b>Warn: one sentence, never a block</b><span class="tag">New</span><span class="tx">The shipped Venue line: one bold amber sentence, as the clash line is today. It shows only inside the permit's hours. Outside them the club doesn't hold the field at that time, so only today's quiet "Outside the club's permit" line shows (ask 17). A weekly run is checked date by date, each date marked in the shipped date list as the permit marks are today. "Given" means the team's time on the club's final schedules (ask 5).</span></button></li>
+      <li><button class="nt new" id="b3" type="button"><span class="nn">3</span><b>Refuse names the team’s own time, and a way through</b><span class="tag">New</span><span class="tx">Add game is greyed and the server refuses too. Under the line, the team's own times at that venue, which the coach can already see on their schedule (so F21's "the club's open time" stays with the fields project), and "Use Sun, Dec 13", a 44-pixel link that fills the form with the team's time nearest the typed date. It then reads as frame 1. A team with no time at that venue reads "Your team has no time here from the club" and offers no Use. Choosing Away or a typed place clears the line.</span></button></li>
+      <li><button class="nt" id="b4" type="button"><span class="nn">4</span><b>No permits, no change</b><span class="tag">Same</span><span class="tx">Strictness follows what the club enters (ruling 10's rule, the 2026-12-07 working rule). A club with no permit on a field has no "given time" there, so nothing is checked, nothing is new, and the setting is never shown. Proved against today's form.</span></button></li>
+    </ol>
+  </section>
+
+  <!-- 3 -->
+  <section data-panel="setting" hidden>
+    <p class="lede"><b>One club-wide switch, in Organization › Settings, on by default</b> (asks 3 and 4, ruled 2026-12-07). The Permits page does not change. The card shows only once the club has a permit. It reaches a coach’s own home game and, if ruled, their own practice (ask 8), on a permitted field, inside the permit’s hours, at a time not given to their team. Away games and places the club holds no permit for are never touched.</p>
+    <div class="fscroll"><div class="fr desk" style="width:1100px">
+      <div class="pbar" style="padding-bottom:12px"><h2>Settings</h2></div>
+      <div class="pg">
+        <div class="scol">
+          <div class="scard"><h3>When birthdays count from</h3><p>Teams and house-league divisions show who can play by birth year, counted from this date. Most leagues count from January 1.</p></div>
+          <div class="scard newbox">
+            <h3>Coach bookings on your permits<button type="button" class="pin" data-goto="c1">1</button></h3>
+            <div class="swrow"><span><b>Let coaches book time you didn’t give their team</b><p>On a field you hold a permit for, inside its hours. The coach is told it isn’t their team’s time, and your calendar marks the game.</p></span><span class="kswitch" role="img" aria-label="On"></span></div>
+            <p style="margin-top:12px">2 games are booked this way this season.<button type="button" class="pin" data-goto="c2">2</button></p>
+          </div>
+          <div class="scard"><h3>Two-step sign-in</h3><p>Anyone can turn on two-step sign-in for their own account. You can also make it required.</p></div>
+        </div>
+      </div>
+    </div></div>
+    <ol class="notes" style="margin-top:16px;padding:0;list-style:none">
+      <li><button class="nt new" id="c1" type="button"><span class="nn">1</span><b>One card among the club's set-once settings</b><span class="tag">New</span><span class="tx">Ruled 2026-12-07: it belongs in Organization settings, so nobody meets it each time they open Permits. On (the default) is the "Warn" frame in tab 2; off is the "Refuse" frame. A switch, as Two-step sign-in on the same page uses, in place of the two large rows first drawn. Shown to the owner and to admins, who can both change it; a club with no permit never sees the card. The neighbouring cards are shortened here.</span></button></li>
+      <li><button class="nt new" id="c2" type="button"><span class="nn">2</span><b>Saves on the tap, and cancels nothing</b><span class="tag">New</span><span class="tx">Turning it off reaches only what a coach books next; games already booked stay, and the count says how many there are. With the switch off the line reads "2 games already booked this way stay on the calendar." The count line is left out when there are none.</span></button></li>
+    </ol>
+  </section>
+
+  <!-- 4 -->
+  <section data-panel="club" hidden>
+    <p class="lede"><b>The club sees the team’s home game on its own time, in both places it looks.</b> The club calendar already words a team’s event by its type, so it mostly works today. The club’s schedule shows the time and the team and knows nothing of the game, so it gains one line. Its Send window counts a game on its own line.</p>
+    <h2 class="h2">The club calendar, Week view, Sunday’s column (walked 2026-12-07)</h2>
+    <div class="row2">
+      <div><div class="lbl before">Today</div><div class="wcol"><div class="wch">Sun, Dec 13</div><div class="wc" style="--tc:#B23A3A"><b class="wt">8:00–9:30 a.m.</b><b>13U AAA · Practice</b><span>Lakeshore Dome · Field 3</span></div><div class="wc" style="--tc:#2F3E8F"><b class="wt">9:30–11:00 a.m.</b><b>15U AAA · Practice</b><span>Lakeshore Dome · Field 1</span></div><div class="wc" style="--tc:#2F3E8F"><b class="wt">12:00–2:00 p.m.</b><b>15U AAA · vs Oakville Owls 15U</b><span>Lakeshore Dome · Field 1</span></div></div></div>
+      <div><div class="lbl after">After</div><div class="wcol"><div class="wch">Sun, Dec 13</div><div class="wc" style="--tc:#B23A3A"><b class="wt">8:00–9:30 a.m.</b><b>13U AAA · Practice</b><span>Lakeshore Dome · Field 3</span></div><div class="wc hl" style="--tc:#2F3E8F"><b class="wt">9:30–11:00 a.m.</b><b>15U AAA · vs Oakville Owls 15U</b><small class="gmk"><svg class="ic"><use href="#shield"/></svg>Home game on club time<button type="button" class="pin" data-goto="e1">1</button></small><span>Lakeshore Dome · Field 1</span></div><div class="wc hl" style="--tc:#2F3E8F"><b class="wt">12:00–2:00 p.m.</b><b>15U AAA · vs Oakville Owls 15U</b><small class="wmk"><svg class="ic"><use href="#warn"/></svg>Outside 15U AAA’s time<button type="button" class="pin" data-goto="e2">2</button></small><span>Lakeshore Dome · Field 1</span></div></div></div>
+      <div><div class="lbl after">After · the game’s window on the calendar</div><div class="cwin"><div class="cwh"><div><span class="weye">Game</span><h4>15U AAA vs Oakville Owls 15U</h4></div><span class="hb"><svg class="ic"><use href="#x"/></svg></span></div>
+  <div class="cwb"><span>When</span><span>Sun, Dec 13 · 9:30–11:00 a.m.</span><span>Where</span><span>Lakeshore Dome · Field 1<small>1 Lakeshore Rd</small></span><span>Team</span><span>15U AAA<small>Jordan Reyes, head coach</small></span><span>From</span><span><b class="lkx">Winter dome · Sundays ›</b><small>The club’s schedule: a home game on its time<button type="button" class="pin" data-goto="e6">6</button></small></span></div>
+  <div class="cwf"><b class="lkx">Open 15U AAA’s schedule</b></div></div></div>
+    </div>
+    <h2 class="h2">The club’s schedule, Winter dome · Sundays: its Overview’s “Different on a date”</h2>
+    <div class="row2">
+      <div><div class="lbl before">Today (walked)</div><div class="fscroll"><div class="dlist">
+        <div class="dlh"><b>Different on a date</b><span>16 differences</span></div>
+        <div class="dli"><b>Sun, Dec 13 · Field 1</b><span>8:00–9:30 a.m. · Open</span><small>Locked · Moved by hand</small></div>
+        <div class="dli"><b>Sun, Dec 13 · Field 1</b><span>9:30–11:00 a.m. · 15U AAA</span><small>Locked · Moved by hand</small></div>
+        <div class="dli"><b>Sun, Dec 20 · Field 2</b><span>8:00–9:30 a.m. · 14U AA</span><small>Hand-back asked</small></div>
+      </div></div></div>
+      <div><div class="lbl after">After</div><div class="fscroll"><div class="dlist">
+        <div class="dlh"><b>Different on a date</b><span>17 differences</span></div>
+        <div class="dli"><b>Sun, Dec 13 · Field 1</b><span>8:00–9:30 a.m. · Open</span><small>Locked · Moved by hand</small></div>
+        <div class="dli newbox"><b>Sun, Dec 13 · Field 1</b><span>9:30–11:00 a.m. · 15U AAA</span><small class="gmk"><svg class="ic"><use href="#shield"/></svg>Home game vs Oakville Owls 15U<button type="button" class="pin" data-goto="e5">5</button></small><small>Locked · Moved by hand</small></div>
+        <div class="dli"><b>Sun, Dec 20 · Field 2</b><span>8:00–9:30 a.m. · 14U AA</span><small>Hand-back asked</small></div>
+      </div></div></div>
+    </div>
+    <h2 class="h2">The same Sunday in the schedule’s Grid view</h2>
+    <div class="row2">
+      <div><div class="lbl before">Today</div><div class="fscroll"><div class="sgrid">
+        <div class="sgh">Field 1 · Sun, Dec 13</div>
+        <div class="slotc" style="--tc:#3E6FA8"><span class="st">8:00–9:30 a.m.</span><span class="sw2">13U AA</span></div>
+        <div class="slotc" style="--tc:#B4562E"><span class="st">9:30–11:00 a.m.</span><span class="sw2">15U AAA</span></div>
+        <div class="slotc open"><span class="st">11:00 a.m.–12:30 p.m.</span><span class="sw2">Open</span></div>
+      </div></div></div>
+      <div><div class="lbl after">After</div><div class="fscroll"><div class="sgrid">
+        <div class="sgh">Field 1 · Sun, Dec 13</div>
+        <div class="slotc" style="--tc:#3E6FA8"><span class="st">8:00–9:30 a.m.</span><span class="sw2">13U AA</span></div>
+        <div class="slotc" style="--tc:#B4562E"><span class="st">9:30–11:00 a.m.</span><span class="sw2">15U AAA</span><span class="sg"><svg class="ic"><use href="#shield"/></svg>Home game vs Oakville Owls 15U</span><button type="button" class="pin" data-goto="e3" style="position:absolute;right:6px;top:6px">3</button></div>
+        <div class="slotc open"><span class="st">11:00 a.m.–12:30 p.m.</span><span class="sw2">Open</span></div>
+      </div></div></div>
+    </div>
+    <h2 class="h2">Send the changes, when the club moves that Sunday</h2>
+    <div class="fscroll"><div class="win">
+      <div class="whd"><div><span class="weye">Winter dome · Sundays</span><h4>Send the changes</h4></div><span class="sp"></span><span class="hb"><svg class="ic"><use href="#x"/></svg></span></div>
+      <div class="wbd">
+        <p class="stt">Who is told · 17 people</p>
+        <div class="srows">
+          <div class="srow"><span class="cb"><svg class="ic"><use href="#check"/></svg></span><span class="m"><b>15U AAA</b> · Jordan Reyes<small class="fam"><b>14 families</b> are emailed</small>
+            <span class="chs"><span class="g run"><span class="gt">Moves 11 practices</span><span class="tg">Show dates</span><span class="gp">Sundays 9:30 a.m., Field 1 → Sundays 11:00 a.m., Field 1</span></span><span class="g run"><span class="gt">Moves 1 home game<button type="button" class="pin" data-goto="e4">4</button></span><span class="tg">Show date</span><span class="gp">Sun, Dec 13, 9:30 a.m. vs Oakville Owls 15U → 11:00 a.m., Field 1</span></span></span></span></div>
+        </div>
+        <div class="cal"><svg class="ic"><use href="#warn"/></svg><span class="t"><b>A home game moves</b><span>15U AAA’s coach set a game against Oakville Owls 15U on this time. It moves with the time; the coach tells the other team.</span></span></div>
+      </div>
+      <div class="wft"><span class="btn">Cancel</span><span class="btn lime">Send to 17 people</span></div>
+    </div></div>
+    <ol class="notes" style="margin-top:16px;padding:0;list-style:none">
+      <li><button class="nt new" id="e1" type="button"><span class="nn">1</span><b>A home game on club time says so</b><span class="tag">New line</span><span class="tx">The calendar already titles a game by its matchup ("15U AAA · vs Oakville Owls 15U"), so most of this works today. One quiet line under the title, in the game's shield, says it is on the club's own time, so a club admin reads at a glance that the field was theirs and the team used it.</span></button></li>
+      <li><button class="nt new" id="e2" type="button"><span class="nn">2</span><b>A coach’s own game outside given time says so</b><span class="tag">New</span><span class="tx">Drawn as the calendar's own warning mark (it marks practices outside a permit the same way today). Only on a permitted field, inside the permit's hours, and only when the club chose Warn (with Refuse it cannot exist). The same words the setting counts (tab 3). Today the line reads nothing about whose time it is. The day's clash marks, unchanged, still show any overlap.</span></button></li>
+      <li><button class="nt new" id="e3" type="button"><span class="nn">3</span><b>The slot chip gains one quiet line</b><span class="tag">New</span><span class="tx">The shipped chip (time, then team, the team's colour as its edge) with the game under the team, in the game's shield. Today the grid reads the time handed out, never the team's event, so it cannot know. A shared slot names each team, and the game only under its own team (ask 10).</span></button></li>
+      <li><button class="nt new" id="e4" type="button"><span class="nn">4</span><b>A game is its own run in the Send window</b><span class="tag">New</span><span class="tx">Today it would read "Moves 12 practices". A moved game keeps its opponent (the code already does). The amber callout reminds the club that someone outside the club is affected, which only the coach can reach. If the club removes the time, the row reads "Loses 1 home game" and the game is cancelled, never deleted (ask 7).</span></button></li>
+      <li><button class="nt new" id="e5" type="button"><span class="nn">5</span><b>A game is a difference on its date</b><span class="tag">New</span><span class="tx">The schedule opens on its Overview (walked 2026-12-07): the typical week, and beside it every date that differs. A home game on one Sunday is a difference the club should read without opening the Grid, so it joins that list with the game's shield, in the list's own shipped style. A coach's whole run of games would list each date.</span></button></li>
+      <li><button class="nt new" id="e6" type="button"><span class="nn">6</span><b>The calendar’s window keeps its rows</b><span class="tag">Reworded</span><span class="tx">The shipped window (eyebrow, title, When, Where, Team, From). Today a club practice reads "Practice / 15U AAA practice". After, the eyebrow and title follow the game, and the From row's second line says it is a home game on the club's time.</span></button></li>
+    </ol>
+  </section>
+
+  <!-- 5 -->
+  <section data-panel="fam" hidden>
+    <p class="lede"><b>Families are told through the notice a coach’s own change already sends</b> (ask 6): the same sender, the same families (connected, verified, schedule open to families), the club’s name and reply line, an unsubscribe link, and the bell always. What is new is the message: today a change of type or opponent alone tells no family. /legal found no MUST against it (tab 7). The family’s own schedule already shows an event by its type, so the row there turns into the game with no new work, and a calendar subscription picks it up as any change.</p>
+    <div class="row2">
+      <div>
+        <div class="lbl after">The email · a practice becomes a home game</div>
+        <div class="fscroll"><div class="mail mini">
+          <dl class="mailh" style="margin:0"><div><dt>From</dt><dd>UAT Rep Club</dd></div><div><dt>Subject</dt><dd>15U AAA — now a home game</dd></div></dl>
+          <div class="mailb">
+            <div class="band"><span class="tile">UR</span><span class="nm">UAT Rep Club</span></div>
+            <span class="kick">15U AAA</span>
+            <p>The Sun, Dec 13, 9:30 a.m. practice at Lakeshore Dome is now a home game vs Oakville Owls 15U.<button type="button" class="pin" data-goto="d1">1</button></p>
+            <span class="cta">See the schedule</span>
+            <small>You get this because you follow 15U AAA. <u>Unsubscribe from UAT Rep Club’s emails</u></small>
+          </div>
+        </div></div>
+      </div>
+      <div>
+        <div class="lbl after">The bell · both ways</div>
+        <div class="fscroll"><div class="trows" style="width:390px">
+          <div class="bell"><span class="gl"><svg class="ic evi gm" style="width:20px;height:20px"><use href="#shield"/></svg></span><b>15U AAA — now a home game</b><span class="bd">The Sun, Dec 13, 9:30 a.m. practice at Lakeshore Dome is now a home game vs Oakville Owls 15U.</span><span class="tm">Just now</span></div>
+          <div class="bell"><span class="gl"><svg class="ic evi pr" style="width:20px;height:20px"><use href="#dumb"/></svg></span><b>15U AAA — a practice again</b><span class="bd">The Sun, Dec 13, 9:30 a.m. game at Lakeshore Dome is a practice again.<button type="button" class="pin" data-goto="d2">2</button></span><span class="tm">Just now</span></div>
+          <div class="bell"><span class="gl"><svg class="ic evi gm" style="width:20px;height:20px"><use href="#shield"/></svg></span><b>15U AAA — new opponent</b><span class="bd">The Sun, Dec 13, 9:30 a.m. home game is now vs Burlington Bandits 15U.<button type="button" class="pin" data-goto="d3">3</button></span><span class="tm">Just now</span></div>
+        </div></div>
+        <p class="cap">The bell's glyphs stand for the shipped event marks.</p>
+      </div>
+    </div>
+    <ol class="notes" style="margin-top:16px;padding:0;list-style:none">
+      <li><button class="nt new" id="d1" type="button"><span class="nn">1</span><b>Team, day, time, place and the opponent team’s name</b><span class="tag">New kind</span><span class="tx">No child's name, no coach's name, no note, reason or money (the 2026-12-04 /legal rule). Reusing today's "schedule change" message would read "vs Oakville Owls 15U is now Sun, Dec 13", which never says it was a practice, so the message is its own.</span></button></li>
+      <li><button class="nt new" id="d2" type="button"><span class="nn">2</span><b>The way back names no opponent</b><span class="tag">New kind</span><span class="tx">A /legal condition: the reverse message says only that the time is a practice again.</span></button></li>
+      <li><button class="nt new" id="d3" type="button"><span class="nn">3</span><b>A new opponent on a game is told too</b><span class="tag">Widened</span><span class="tx">Found on the way: today an opponent change alone is silent on every coach game, so a family's last message can be wrong. /legal calls it product scope, not a MUST. Folded into ask 6 as part B. One message per save; a re-save that changes nothing stays silent.</span></button></li>
+    </ol>
+  </section>
+
+  <!-- 6 -->
+  <section data-panel="phone" hidden>
+    <p class="lede">The same three moments on a 390-pixel phone, drawn from the shipped phone window and form (a full page with a back arrow, one footer row): the home game’s window, the choice in its form, and a refused booking. Every tap target is 44 pixels.</p>
+    <div class="row2">
+      <div><div class="lbl after">The home game’s window</div>
+        <div class="phw">
+          <div class="pgh"><span class="ib"><svg class="ic"><use href="#left"/></svg></span><svg class="ic evi gm"><use href="#shield"/></svg><span class="evc gm">Game</span><span class="sp"></span><span class="ib"><svg class="ic"><use href="#pen"/></svg></span></div>
+          <div class="pgb">
+            <h3 class="tt">vs Oakville Owls 15U</h3>
+            <div class="meta">Sun, Dec 13, 2026 · 9:30 a.m. – 11:00 a.m.</div>
+            <div class="loc"><svg class="ic"><use href="#pin"/></svg><span style="flex:1">Lakeshore Dome · Field 1</span><svg class="ic" style="color:var(--p-dim)"><use href="#chev"/></svg></div>
+            <div class="from"><svg class="ic"><use href="#cal"/></svg><span>From <b>Winter dome · Sundays</b> · the club’s schedule</span></div>
+            <div class="rws">
+              <div><svg class="ri"><use href="#list"/></svg><span class="rt"><b>Lineup</b><span>No lineup yet</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+              <div><svg class="ri"><use href="#ppl"/></svg><span class="rt"><b>Attendance</b><span>12 of 14 coming</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+              <div><svg class="ri"><use href="#eye"/></svg><span class="rt"><b>Scouting</b><span>What you know about Oakville Owls 15U</span></span><svg class="ic ch"><use href="#chev"/></svg></div>
+            </div>
+          </div>
+          <div class="foot" style="padding:6px 16px 12px">
+            <span class="door nw"><svg class="ic"><use href="#dumb"/></svg>Make it a practice again</span>
+            <span class="door"><svg class="ic"><use href="#ban"/></svg>Call off this game</span>
+            <span class="door"><svg class="ic"><use href="#undo"/></svg>Hand back this time</span>
+            <p class="fh">Only the club can move or remove this time.</p>
+          </div>
+        </div>
+        <p class="cap">Two doors more than today’s one; the pinned foot still fits at 844 pixels with the Scouting row.</p></div>
+      <div><div class="lbl after">Its form · the choice</div>
+        <div class="phw">
+          <div class="pgh"><span class="ib"><svg class="ic"><use href="#left"/></svg></span><h4 class="pgt">Edit Game <span class="dot gm"></span></h4></div>
+          <div class="pgb cf">
+            <p class="ey2">The club’s schedule</p>
+            <p style="margin:0;font-size:13px;color:var(--p-ink2)">Time and place come from Winter dome · Sundays. Only the club can move or remove this time.</p>
+            <div class="fx"><span>When</span><span>Sun, Dec 13 · 9:30 a.m.</span><span>Where</span><span>Lakeshore Dome · Field 1</span></div>
+            <p class="ey2">What’s on this time</p>
+            <div class="chs2">
+              <div class="choice"><span class="rad"></span><span><b>Practice</b><small>Your practice plan and attendance.</small></span></div>
+              <div class="choice" data-on><span class="rad"></span><span><b>Home game</b><small>You host a game on the club’s time.</small></span></div>
+            </div>
+            <div><span class="lb">Opponent</span><span class="inp">Oakville Owls 15U</span></div>
+            <p class="fh" style="margin:0">Families are told it’s now a home game.</p>
+            <p class="ey2">Your game day</p>
+            <div><span class="lb">Arrival</span><span class="inp">30 minutes before <svg class="ic"><use href="#down"/></svg></span></div>
+          </div>
+          <div class="pgf"><span class="ghost">Cancel</span><span class="lime2">Save changes</span></div>
+        </div></div>
+      <div><div class="lbl after">A refused booking</div>
+        <div class="phw">
+          <div class="pgh"><span class="ib"><svg class="ic"><use href="#left"/></svg></span><h4 class="pgt">Add Game <span class="dot gm"></span></h4></div>
+          <div class="pgb cf">
+            <span class="cbx" style="min-height:32px"><i></i>Repeat weekly</span>
+            <div><span class="lb">Date *</span><span class="inp">Dec 13, 2026 <svg class="ic"><use href="#cal"/></svg></span></div>
+            <div class="g2" style="grid-template-columns:1fr 1fr"><div><span class="lb">Start time *</span><span class="inp">12:00 p.m.</span></div><div><span class="lb">End time</span><span class="inp">2:00 p.m.</span></div></div>
+            <div><span class="lb">Arrival</span><span class="inp">None <svg class="ic"><use href="#down"/></svg></span></div>
+            <div><span class="lb">Venue</span><span class="inp">Lakeshore Dome</span></div>
+            <div style="display:flex;gap:8px;align-items:center"><span class="vchip"><i></i>Club venue</span><span class="addr">1 Lakeshore Rd</span></div>
+            <div><span class="lb">Field</span><span class="inp">Field 1 <svg class="ic"><use href="#down"/></svg></span></div>
+            <div class="wl no"><svg class="ic"><use href="#ban"/></svg><b>The club books Field 1 only on time it gives each team, and this time isn’t 15U AAA’s.</b></div>
+            <div class="usel"><span>Your time there: Sundays, 9:30–11:00 a.m.</span><span class="lk2">Use Sun, Dec 13</span></div>
+          </div>
+          <div class="pgf"><span class="ghost">Cancel</span><span class="lime2 off">Add game</span></div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section data-panel="found" hidden>
+    <p class="lede"><b>The ruling is buildable, and wider than its sentence.</b> Every reader of a club-given event today treats “given by the club” as “a practice”. Read from the code on 2026-12-07 (helpers’ readings, the load-bearing lines opened by this session). Nothing here re-asks ruling 15.</p>
+    <h2 class="h2">/dba, in plain words</h2>
+    <div class="finds">
+      <div class="find"><h3>The coach’s choice needs no new storage</h3><p>The event already carries its type, opponent, home or away and score. A practice and a home game on the same piece of club time are the same row, changed in place. <b>One new club setting</b> holds Warn or Refuse, default Warn, club-wide, on the club’s own record (as the coach-names choice is).</p></div>
+      <div class="find"><h3>“Given to the team” = time on the club’s final schedules</h3><p>A permit “held for” a team is a label today, not a holder: nothing reads it, and the plan’s Ask 28 (a team holding a permit) is still open. Drafts and schedules in review are proposals and don’t count. A hand-back drops the time out by itself. Ask 5.</p></div>
+      <div class="find"><h3>A club move keeps the game; a club removal would DELETE it</h3><p>Send the changes moves the event in place and never touches its type or opponent, so a moved home game stays a game. <b>But when the club takes the time away, an event the coach never “worked on” is deleted, not cancelled, and an opponent or a score doesn’t count as work.</b> A home game with no lineup yet would vanish, along with any news post of its win. Opened and confirmed by this session. The fix is part of ask 7.</p></div>
+      <div class="find"><h3>Production has none of this yet</h3><p>No club schedules, no handed-out time and no permits on production; 430 club-given practices on dev, none of them games. Nothing to migrate.</p></div>
+    </div>
+    <h2 class="h2">What treats club time as a practice today, and what the build changes</h2>
+    <table class="cen">
+      <thead><tr><th>Where</th><th>Today, if the time became a game</th><th>In this build</th></tr></thead>
+      <tbody>
+        <tr class="gap"><td>The coach’s edit</td><td class="no">Opponent, home or away, score, result and scrimmage are refused; tags silently dropped</td><td>Split the club’s fields: time, place and whether it happens stay the club’s; the use and the game’s details become the coach’s</td></tr>
+        <tr class="gap"><td>Game Day scoring and the window’s score form</td><td class="no">Refused</td><td>Allowed on a home game on club time</td></tr>
+        <tr class="gap"><td>Hand back “This &amp; future” / “All”</td><td class="no">Sweeps the game in with the practices</td><td>Practices only; a game hands back alone (ask 12)</td></tr>
+        <tr class="gap"><td>Trade and Give</td><td class="no">Doors show, the server refuses (“a practice in it changed”)</td><td>Shown only while it is a practice (ask 12)</td></tr>
+        <tr class="gap"><td>The club removes the time</td><td class="no">An untouched game is deleted</td><td>A game counts as worked on: cancelled, kept (ask 7)</td></tr>
+        <tr class="gap"><td>A place closure</td><td class="no">Tells the coach “Give this game a new date with Edit, or cancel it”, which they can’t</td><td>Says what a closed club practice says</td></tr>
+        <tr class="gap"><td>Two teams on one piece of time</td><td class="no">The club calendar folds them into one booking, named after the first</td><td>Each shown; a game beside another team’s practice warned (ask 10)</td></tr>
+        <tr><td>Words: the row name, the form, the window foot, refusals, Hand back, the club’s Send window, coaches’ and families’ emails, clash lines</td><td>“Practice” throughout</td><td>Follow the type; the Send window counts “Moves 1 home game” on its own line</td></tr>
+        <tr><td>Practice plan</td><td>Hidden on a game; a plan already written stays stored</td><td>Kept, shown again if it turns back</td></tr>
+        <tr><td>Importing a league schedule that lists this game</td><td>Club time is left out of the match, so a second copy is made</td><td>Matched against club time too</td></tr>
+        <tr><td>Calendar, Use on the permit, families’ app, attendance, results, exports</td><td>Follow the type already</td><td>No change</td></tr>
+        <tr><td>House league</td><td>A separate set of tables</td><td>Untouched (ask 9)</td></tr>
+      </tbody>
+    </table>
+    <h2 class="h2">/legal</h2>
+    <div class="tip">No MUST. A “now a home game” notice is the same class as the coach’s existing notice, sent the same way, so Privacy §12 stays true and no new policy version is needed. Two conditions: use the family sender (with its unsubscribe), and the way back names no opponent. Should: add “or turns one into the other” to the family notification setting’s description. The warn-or-refuse setting has no legal angle. Review: <code>docs/agents/legal/REP_HOME_GAMES_FAMILIES_TOLD_REVIEW.md</code>.</div>
+    <h2 class="h2">Where it touches other projects</h2>
+    <div class="tip">After final, a coach’s other moves on club time (F20) and seeing the club’s open time (F21) stay with the fields project. Refuse lists only the team’s own time, which the coach already sees. The Schedules permission (ruling 16) inherits who can change the setting.</div>
+  </section>
+
+  <!-- 8 -->
+  <section data-panel="asks" hidden>
+    <p class="lede">Each ask has a recommendation. Ruling 15 is settled and not among them; 3 and 4 were ruled on 2026-12-07. Agreeing these is not a go to build.</p>
+    <div class="asks">
+      <div class="ask" data-ask="1"><h3>1 · What given time arrives as</h3><p>Tab 1. The census found about twenty places that read club time as a practice; every one is right on the day it arrives.</p>
+        <label><input type="radio" name="q1" value="A"><span><b>A.</b> <b>A practice, as today;</b> the coach changes it if they want. Nothing changes for a club already handing out time.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q1" value="B"><span><b>B.</b> A neutral “Field time” until the coach picks. Every reader above learns a third kind, and a coach who never picks has an unlabelled event on families’ schedules.</span></label></div>
+      <div class="ask" data-ask="2"><h3>2 · “Games only” time</h3><p>A club marking a piece of handed-out time for games only (a lit diamond a permit allows only for games).</p>
+        <label><input type="radio" name="q2" value="A"><span><b>A.</b> <b>Leave it out until a club asks.</b> The flexible default.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q2" value="B"><span><b>B.</b> Draw it now as a mark on the club’s schedule.</span></label></div>
+      <div class="ask"><h3>3 · The setting’s default · ruled</h3><p><b>A. Warn:</b> coaches can book, and are told. Ruled 2026-12-07.</p></div>
+      <div class="ask"><h3>4 · Where the setting lives · ruled</h3><p><b>B. Organization › Settings,</b> not the Permits page. Ruled 2026-12-07.</p></div>
+      <div class="ask" data-ask="5"><h3>5 · What “given to that team” counts</h3><p>Tab 7, /dba.</p>
+        <label><input type="radio" name="q5" value="A"><span><b>A.</b> <b>Time on the club’s final schedules handed to the team.</b> Drafts don’t count; a hand-back drops out.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q5" value="B"><span><b>B.</b> Also a permit marked “held for” the team. Today that mark is a label nothing reads, and the team-held permit (Ask 28) is still open.</span></label></div>
+      <div class="ask" data-ask="6"><h3>6 · Families told</h3><p>Tab 5.</p>
+        <label><input type="radio" name="q6" value="A"><span><b>A.</b> <b>Through the coach’s notice, with a new message each way, and an opponent change on any game told too.</b><span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q6" value="B"><span><b>B.</b> As A, without the opponent change (it stays silent, as today).</span></label></div>
+      <div class="ask" data-ask="7"><h3>7 · A club change after the coach chose a game</h3><p>Tab 7. Re-finalizing doesn’t exist; after final, Send the changes is the club’s only move.</p>
+        <label><input type="radio" name="q7" value="A"><span><b>A.</b> <b>Keep the game.</b> A move carries it (as the code already does); a removal cancels and keeps it, never deletes it; the Send window names it as a game, and the coach’s email from the club and the families’ summary both say “game”, so the coach learns of it and can tell the opponent.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q7" value="B"><span><b>B.</b> A club change resets it to a practice and the coach chooses again.</span></label></div>
+      <div class="ask" data-ask="8"><h3>8 · A coach’s own practice too?</h3><p>The ruling’s check is about home games. A coach’s own practice on a permitted field outside their time uses the same field.</p>
+        <label><input type="radio" name="q8" value="A"><span><b>A.</b> <b>The same rule and the same one setting.</b> With Warn the default, nothing is taken away.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q8" value="B"><span><b>B.</b> Home games only; practices stay free.</span></label></div>
+      <div class="ask" data-ask="9"><h3>9 · House league</h3>
+        <label><input type="radio" name="q9" value="A"><span><b>A.</b> <b>Untouched;</b> ruling 10 already governs it.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q9" value="B"><span><b>B.</b> Bring it under the same setting.</span></label></div>
+      <div class="ask" data-ask="10"><h3>10 · Time the club gave two teams at once</h3><p>Found in the census: one piece of time can be handed to two teams (each on part of the field).</p>
+        <label><input type="radio" name="q10" value="A"><span><b>A.</b> <b>Either team may make it a home game,</b> with a line naming the other team on the time; the club calendar shows both.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q10" value="B"><span><b>B.</b> Only time given to one team alone can become a game.</span></label></div>
+      <div class="ask" data-ask="11"><h3>11 · Calling off on club time</h3><p>Tab 1, note 6. Today a club-given event’s only door is Hand back, which gives the time away.</p>
+        <label><input type="radio" name="q11" value="A"><span><b>A.</b> <b>Call off, for a game or a practice:</b> it is cancelled, families told, the time stays the team’s, and it can be put back on.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q11" value="B"><span><b>B.</b> Call off for a game only; a practice keeps Hand back alone.</span></label>
+        <label><input type="radio" name="q11" value="C"><span><b>C.</b> Hand back only, as today.</span></label></div>
+      <div class="ask" data-ask="12"><h3>12 · A game and the coach’s other doors</h3><p>Tab 1, note 7.</p>
+        <label><input type="radio" name="q12" value="A"><span><b>A.</b> <b>Trade and Give only while it is a practice; a game is handed back on its own, never in a run.</b> Reason: the opponent agreed this time.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q12" value="B"><span><b>B.</b> A game can be traded or given like a practice, opponent and all.</span></label></div>
+      <div class="ask" data-ask="13"><h3>13 · Turning a game back once a score is saved</h3><p>Tab 1, the last view.</p>
+        <label><input type="radio" name="q13" value="A"><span><b>A.</b> <b>Offered until a score is saved;</b> clear the score to turn it back.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q13" value="B"><span><b>B.</b> Always offered; the score is cleared with it.</span></label></div>
+      <div class="ask" data-ask="14"><h3>14 · Adding a game on the team’s own time</h3><p>Tab 2, the first view.</p>
+        <label><input type="radio" name="q14" value="A"><span><b>A.</b> <b>It becomes that time’s game:</b> the practice turns into it, one event.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q14" value="B"><span><b>B.</b> As today: a second event on top of the practice.</span></label></div>
+      <div class="ask" data-ask="15"><h3>15 · Families’ answers when a practice becomes a game</h3><p>From /ux. Tab 1: 12 of 14 said they’re coming to the practice.</p>
+        <label><input type="radio" name="q15" value="A"><span><b>A.</b> <b>Keep the answers.</b> Same players, same time and place; the family’s message says it is now a game, and anyone who can’t come changes their answer.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q15" value="B"><span><b>B.</b> Clear them, and every family answers again.</span></label></div>
+      <div class="ask" data-ask="16"><h3>16 · A practice already played</h3><p>From /ux. A coach may want to record a result for a game played on club time last week.</p>
+        <label><input type="radio" name="q16" value="A"><span><b>A.</b> <b>Allowed; no family is told about a past date.</b><span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q16" value="B"><span><b>B.</b> Today and later only.</span></label></div>
+      <div class="ask" data-ask="17"><h3>17 · A time outside the permit’s hours</h3><p>Tab 2, note 2. The club holds Field 1 only on Sundays, 8:00 a.m.–2:00 p.m.; a game at 4:00 p.m. there is on time the club doesn’t hold.</p>
+        <label><input type="radio" name="q17" value="A"><span><b>A.</b> <b>Not checked:</b> only today’s quiet “Outside the club’s permit” line. The coach may have booked it with the town themselves.<span class="rc">Recommended</span></span></label>
+        <label><input type="radio" name="q17" value="B"><span><b>B.</b> Checked as the rest of the field: any time on a permitted field not given to the team is warned or refused.</span></label></div>
+      <div class="ask"><h3>Anything else</h3><textarea id="nx" aria-label="Other notes"></textarea></div>
+      <div class="ask"><h3>About these drawings</h3><p>Drawn from the shipped event window, its form, the Hand back question’s choice rows, the Venue line, the club section and the family email, at true size, after the walk of dev on 2026-12-07. Words are placeholders until /marketing reads them. Open it on a phone to judge tab 6.</p>
+        <div class="copyrow"><button type="button" class="copy" id="copy">Copy my answers</button><span id="copied" style="color:var(--muted)"></span></div>
+        <textarea id="out" readonly aria-label="Your answers, to paste back" hidden></textarea></div>
+    </div>
+  </section>
+</div>
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button type="button" class="close" id="dlgC">Close</button></dialog>
+
+<script>
+(function () {
+  var KEY = "sched-s8-hg-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var tabs = document.querySelectorAll(".stabs [data-tab]");
+  function show(name, keep) {
+    if (!document.querySelector('[data-panel="' + name + '"]')) return;
+    tabs.forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === name)); });
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (!keep) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    put("tab", name);
+  }
+  tabs.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.tab); window.scrollTo(0, 0); }); });
+  var start = (location.hash || "").slice(1) || get("tab");
+  if (start) show(start, true);
+  window.addEventListener("hashchange", function () { show((location.hash || "").slice(1), true); });
+  document.querySelectorAll(".seg[data-grp]").forEach(function (seg) {
+    var grp = seg.dataset.grp;
+    seg.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      document.querySelectorAll('[data-v^="' + grp + ':"]').forEach(function (el) { el.hidden = el.dataset.v !== grp + ":" + b.dataset.val; });
+    });
+  });
+  var dlg = document.getElementById("dlg");
+  document.getElementById("dlgC").addEventListener("click", function () { dlg.close(); });
+  function openNote(n) {
+    document.getElementById("dlgT").textContent = n.querySelector("b").textContent + " · " + n.querySelector(".tag").textContent;
+    document.getElementById("dlgB").textContent = n.querySelector(".tx").textContent;
+    if (dlg.showModal) dlg.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var pin = e.target.closest("[data-goto]");
+    if (pin) {
+      e.preventDefault(); e.stopPropagation();
+      var n = document.getElementById(pin.dataset.goto); if (!n) return;
+      openNote(n);
+      n.classList.add("flash"); setTimeout(function () { n.classList.remove("flash"); }, 1400);
+      return;
+    }
+    var nt = e.target.closest(".nt");
+    if (nt) openNote(nt);
+  });
+  document.querySelectorAll(".asks input[type=radio]").forEach(function (r) {
+    var v = get(r.name); if (v === r.value) r.checked = true;
+    r.addEventListener("change", function () { if (r.checked) put(r.name, r.value); });
+  });
+  var nx = document.getElementById("nx"); var nv = get("nx"); if (nv) nx.value = nv;
+  nx.addEventListener("input", function () { put("nx", nx.value); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Scheduling Stage 8, rep home games drawings: my answers", ""];
+    document.querySelectorAll("[data-ask]").forEach(function (a) {
+      var picks = [].map.call(a.querySelectorAll("input:checked"), function (c) { return c.value; });
+      lines.push(a.querySelector("h3").textContent + ": " + (picks.length ? picks.join(", ") : "(not answered)"));
+    });
+    var other = nx.value.trim();
+    if (other) { lines.push(""); lines.push("Notes: " + other); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

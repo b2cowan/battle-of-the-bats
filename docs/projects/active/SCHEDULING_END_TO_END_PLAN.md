@@ -761,7 +761,33 @@ Each item is its own drawing and asks before any build.
   whether a club can ever mark time "games only" (left out unless a club asks: the flexible default); the setting's default
   (warn is the flexible one); families told through the notice a coach's own change already sends; where the setting lives.
   Away games are on another club's field and stay free. The row "Only the club can move or remove this practice." (§2.1)
-  stays true for the time and place; its word "practice" becomes whatever the coach chose.
+  stays true for the time and place; its word "practice" becomes whatever the coach chose. **Drawing prompt:**
+  [SCHEDULING_STAGE8_REP_HOME_GAMES_DRAWING_PROMPT.md](SCHEDULING_STAGE8_REP_HOME_GAMES_DRAWING_PROMPT.md) (2026-12-07).
+  **Drawn 2026-12-07; all 17 asks ruled the same day, NOT a go to build.** The other 15 (1, 2, 5 to 17) ruled as recommended
+  (A) (owner: "I agree with your recommendations, before implementing anything, give me a prompt to do one final pass on the
+  overall solution"). **The build prompt waits for that pass:**
+  [SCHEDULING_SIMPLICITY_PASS_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_PROMPT.md) (simplicity and ease of use across every
+  booking surface; permits kept apart from what is booked on them). **Ruled 2026-12-07 (owner):** ask 3 = A,
+  the flexible default (coaches can book, and are told); ask 4 = B, the setting lives in Organization › Settings, not on the
+  Permits page ("they don't need to see this every time they open permits"). Redrawn as one card with one switch, "Let coaches
+  book time you didn't give their team", on by default, shown to owner and admins once the club has a permit; the Permits page
+  does not change. Drawing https://claude.ai/artifact/6CiCZLMZ7rMXNj8owhFBfN
+  (source `SCHEDULING_STAGE8_REP_HOME_GAMES_DRAWINGS.html`; `/design` and `/ux` run on it, both applied). `/dba`: the coach's
+  choice is the event row changed in place, nothing new stored; one new club column for Warn/Refuse (default warn), club-wide;
+  "given" = the team's slots on FINAL club schedules only (`org_permits.held_for` is informational, Ask 28 open); Send the changes
+  moves an event in place keeping type and opponent; re-finalize does not exist. **Defect found:** `club_practice_worked_on`
+  (mig 326:517) ignores opponent, type and scores, so a retired slot's home game with no lineup is DELETED (opened 2026-12-07).
+  Census: the edit route refuses opponent/home-away/score on a club slot event; hand-back "This & future/All" sweeps games;
+  trades refuse non-practices in SQL (mig 567:164); a place closure tells the coach to edit a game they can't; the calendar
+  folds a shared slot into one booking; "practice" words throughout. `/legal`: no MUST
+  (`docs/agents/legal/REP_HOME_GAMES_FAMILIES_TOLD_REVIEW.md`): family sender with unsubscribe; the way back names no opponent;
+  today a type or opponent change alone tells no family, so the message is new. Asks (each ruled A): 1 arrives as a
+  practice · 2 no "games only" · (3 and 4 ruled above) · 5 given = final
+  schedules only · 6 families told, opponent changes too · 7 a club change keeps the game, removal cancels never deletes · 8
+  the coach's own practices under the same setting · 9 house league untouched · 10 a shared slot can become a game, warned ·
+  11 Call off for a game or practice, time kept · 12 Trade/Give only while a practice, a game hands back alone · 13 turning
+  back offered until a score · 14 adding a game on own time converts that practice · 15 families' answers carry over · 16 a
+  past practice can become a game, no family told · 17 times outside the permit's hours not checked.
 - **A Schedules permission** (16): the gate is `lib/club-schedule-gate.ts`; every door that reads it follows.
 - **Rep families told** (17): through the family notice a coach's change sends (`lib/family-notify.ts`). `/legal` before
   the drawing, as it changes what the product emails people. **Drawn and asks ruled 2026-12-04 (Session H, all five A; no
