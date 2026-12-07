@@ -3623,7 +3623,9 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   this part of the project"). B1–B17 void, nothing ruled. Agreed, not argued: the walk had already found most tournament games show no
   running score, so a board is mostly the schedule laid out by field. Kept from the work: the walk's defects that stand without a board
   (§9, routed to `/plan`); the `/legal` review stays on file. The drawing page stays as the record of a closed idea. IDEAS_BACKLOG "The
-  Big Board" → Passed. The board line's roadmap row drops "a scoreboard for the park"; `PRODUCT_ROADMAP.md` still names it (for `/strategy`).
+  Big Board" → Passed. The board line's roadmap row drops "a scoreboard for the park"; so does `PRODUCT_ROADMAP.md` (owner: "yes drop the scoreboard from the roadmap";
+  `/strategy` logged it in `BUSINESS_DECISIONS.md` 2026-12-06). Still to `/marketing`: the Milton prep page and the Milton
+  deck's website slide say "a scoreboard for the park" / "a scoreboard for a screen at the park".
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

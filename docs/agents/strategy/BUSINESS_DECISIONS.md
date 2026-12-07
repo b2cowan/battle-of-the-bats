@@ -8,6 +8,25 @@
 
 ---
 
+### 2026-12-06 — The Big Board (a public scoreboard screen for the park) is off the roadmap, closed without a build (Decided; Club website Stage 7)
+**Status:** **Decided** (owner, 2026-12-06: "honestly I can't see much value in this big board, you can close this part of the project"; "yes drop the scoreboard from the roadmap").
+**Decision:**
+1. **Club Website Stage 7, "The Big Board"** (a TV or tablet screen at the field showing the day's games) is closed without a build. It was walked and drawn the same day, then dropped.
+2. **"A scoreboard for the park" leaves the roadmap.** The H2 2027 Club line is now "Sponsors on game day with a season report". The season report, the poster and the share kit are unchanged.
+3. **No gate, key, price, band or limit moves**; the Big Board never had one. `lib/plan-config.ts` does not change.
+**Rationale:** the walk showed most tournament games carry no running score (a score screen saves a result, which flips the game straight to Final), so the board would mostly be the schedule laid out by field; the owner judged that not worth a build. The 2026-12-03 sponsors entry (S15) is unaffected: it never depended on a screen.
+**Affects:** roadmap (`PRODUCT_ROADMAP.md`, the Club product row and the H2 2027 line); the prospect-facing roadmap wording that still says "a scoreboard for the park" (see Handoff).
+**Where the record lives:** plan `docs/projects/active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §6 Stage 7 and Progress; `docs/projects/IDEAS_BACKLOG.md` ("The Big Board", Passed 2026-12-06); the drawings `CLUB_WEBSITE_STAGE7_DRAWINGS.html` and the legal note `docs/agents/legal/CLUB_WEBSITE_STAGE7_BIG_BOARD_REVIEW.md` are history; board row for project club-website already reads "Sponsors on game day with a season report".
+**Handoff:**
+```
+HANDOFF → /marketing
+- Milton presentation prep (MILTON_PRESENTATION_PREP.html:495) and the deck slide (MILTON_PRESENTATION_DECK/slides/website.html:20 and :25): the right-column roadmap text still promises "a scoreboard for the park" / "a scoreboard for a screen at the park"; drop that clause before either is shown again.
+- BOARD_READY_ROADMAP_BOARD_VERSION_DRAWINGS.html:310 is a historical drawing of the board's roadmap; leave unless the board version is re-issued.
+HANDOFF → /billing, /plan
+- Nothing.
+```
+**Supersedes:** nothing. (Idea "The Big Board" in the backlog is Passed, not Superseded.)
+
 ### 2026-12-03 — The sponsor report rides Sponsorships and the public site with no new key; counts are never a gate and never an upgrade lever (Decided; Club website Stage 5, asks S1–S18)
 **Status:** **Decided** (owner, 2026-12-03, "Stage 5 asks: all as recommended": S1–S18, each option A). S15 was drawn with
 "/strategy logs the entry as Proposed" while it waited for the owner; it is logged **Decided** now because the owner ruled it.

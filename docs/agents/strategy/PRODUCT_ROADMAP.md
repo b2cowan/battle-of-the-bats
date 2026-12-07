@@ -100,7 +100,7 @@ Proposals, not yet discussed. **No second person, hire or support-cover goal app
 | Product | What the board asked for | All eight asks live and used through a season | | Not started | |
 | Product | The Club product | A club runs a full season end to end | | Not started | |
 | Product | The Club product | Club news, photos and a trophy case on the club's website | Large | Not started | |
-| Product | The Club product | Sponsors on game day with a season report, and a scoreboard for the park | Large | Not started | |
+| Product | The Club product | Sponsors on game day with a season report | Large | Not started | |
 | Product | Switching and growth | A prospect's own club website, made before the first meeting (on our version only, not the board's) | Medium | Not started | |
 | Product | Switching and growth | Case studies and comparison pages | Small | Not started | |
 | Technology | Security | Security review repeated every year | | Not started | |
@@ -331,9 +331,9 @@ Every ask on the 2026-11-14 review page and every conflict it raised was ruled b
     club already records plus the club's own posts, team photos and albums, and the club's championships year by year
     (ideas 4, 7, 8). Guard: photos of children wait on `/legal` and a consent question at registration, so a public
     line says "photos" and never promises albums of players. Nothing here names a child on a public page.
-  - **"Sponsors on game day with a season report, and a scoreboard for the park"**, H2 2027 (Goals): a club's sponsors
-    on its game-day pages and score images, a season report of what each placement earned, a screen for the park or
-    clubhouse, and a poster and share kit (ideas 5, 6, 10). Guard: the report's figures wait on `/legal` (counting
+  - **"Sponsors on game day with a season report"**, H2 2027 (Goals): a club's sponsors
+    on its game-day pages and score images, a season report of what each placement earned, and a poster and share
+    kit (ideas 5, 6, 10). The park scoreboard (the Big Board) was dropped 2026-12-06 (BUSINESS_DECISIONS.md). Guard: the report's figures wait on `/legal` (counting
     views) and the plan gate on `/strategy`, so a public line says "a season report" and names no figure.
   - **"A prospect's own club website, made before the first meeting"**, H2 2027, on our version only (idea 1). A sales
     tool, so it is never on a version a club sees. It moves "the demo comes after launch" (2026-11-17); that is the
