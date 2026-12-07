@@ -27,6 +27,7 @@ import { canOpenCalendar, clubPlaceAt, type ClubPlaceAt, type PlaceTab } from '@
 import { useHouseLeagueAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
 import { useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
 import { useCommunicationsLink, useEventsLink, useSponsorshipsLink, useOrgTabs, usePermitsLink, useTournamentSettingsTabs } from '@/components/admin/kit/useAdminKitNav';
+import { mayKeepTrophyCase } from '@/lib/club-trophies-rules';
 
 /** What the address says (`ClubPlaceAt`: key, title, way up, facts, tabs, lit tab, label) plus the live parts only a frame has.
  *  Both of the admin's headers draw it (`useAdminPlace`): the phone bar and, above 900px, the top strip. */
@@ -82,6 +83,8 @@ export function useClubPlaceAt(): ClubPlaceAt | null {
     opensSchedules: canOpenClubSchedules({ planId: currentOrg.planId, role: userRole }),
     opensPublicSite: canOpen('module_public_site'),
     opensSitePhotos,
+    // Stage 8: the trophy route's own door (owner or club admin, and the site on the plan).
+    opensTrophyCase: mayKeepTrophyCase({ role: userRole, opensSite: canOpen('module_public_site') }),
     opensBilling: userRole === 'owner',
     tournamentSettingsTabs,
   });

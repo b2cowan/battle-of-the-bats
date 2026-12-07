@@ -1,0 +1,431 @@
+'use client';
+/**
+ * THE TROPHY CASE'S WINDOWS (Club Website Stage 8, Session 8A; the drawing's tab 8): Add to the trophy case (one, and Edit),
+ * Add several from one tournament, and the raised questions they ask (Hide with a reason, Remove, and the player's name).
+ *
+ * ⚖ The News desk's kit and shape, not a second admin pattern: a `form` KitDialog (it fills a phone's screen, ← closes), the
+ *   error in `footerStart`, Cancel before the lime primary, the rare door (Remove) ending the body with a raised question.
+ * ⚖ The name question (T16, /legal MUST 1) is asked once in each window and never refuses: "Save anyway" re-sends with
+ *   `allowName`. Add several asks ONE question listing each placing whose words matched.
+ */
+import { useId, useMemo, useState, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+import KitDialog, { DialogCancel } from '../KitDialog';
+import { RecordDelete } from '../RepKit';
+import ChoicePair from '@/components/shared/ChoicePair';
+import ck from '../ClubKit.module.css';
+import { dayWithYear, postJson } from '../photos/club-photos-client';
+import { namesPlayerConfirmed } from '@/lib/club-news-words';
+import {
+  SEVERAL_MAX, TROPHY_FINISHES, TROPHY_LEVELS, TROPHY_MAX, trophyYears,
+  type TrophyFinish, type TrophyLevel,
+} from '@/lib/club-trophies-rules';
+import {
+  FIELD_MISSING, SEVERAL_FIELD_WORDS, TOO_LONG, TOO_MANY_TEAMS, rowRefusal, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W,
+  addPlacings, hiddenLine, nameAskBody, nameAskSeveralLead, nameAskSeveralRow, placingsAddedToast, teamCopyHint,
+} from '@/lib/club-trophies-words';
+import type { TrophyDeskRow, TrophyNameHit, TrophyTeamOption } from '@/lib/club-trophies-desk';
+import css from './Trophies.module.css';
+
+export const trophyApi = (orgSlug: string) => `/api/admin/trophy-case?orgSlug=${encodeURIComponent(orgSlug)}`;
+
+type Refusal = { code?: string; field?: string; row?: number; hits?: TrophyNameHit[] };
+/** `year`: the season a saved trophy belongs to, so the list can follow it there. */
+type Changed = (message: string, year?: number) => void;
+
+/** What a refusal says in the foot. */
+function refusalWords(r: Refusal): string {
+  if (r.code === 'gone') return W.gone;
+  if (r.code === 'team_gone') return W.teamGone;
+  if (r.code === 'too_long') return TOO_LONG;
+  if (r.code === 'bad' && r.field === 'teams') return TOO_MANY_TEAMS;
+  if (r.code === 'missing' || r.code === 'bad') return FIELD_MISSING[r.field ?? ''] ?? W.failed;
+  return W.failed;
+}
+
+// ── Shared fields ──────────────────────────────────────────────────────────────────────────────────────────────
+
+function Optional() {
+  return <span className={css.optional}> {W.optional}</span>;
+}
+
+function YearField({ value, onChange, years, disabled }: { value: string; onChange: (v: string) => void; years: number[]; disabled: boolean }) {
+  return (
+    <label className={ck.field}>
+      <span className={ck.label}>{W.year}</span>
+      <select className={ck.select} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}>
+        {years.map(y => <option key={y} value={String(y)}>{y}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** The event's fields. `beforeWhere` is the single trophy's finish, which the drawing puts between the level and Where. */
+function EventFields({ event, setEvent, level, setLevel, where, setWhere, disabled, beforeWhere }: {
+  event: string; setEvent: (v: string) => void; level: TrophyLevel | ''; setLevel: (v: TrophyLevel | '') => void;
+  where: string; setWhere: (v: string) => void; disabled: boolean; beforeWhere?: ReactNode;
+}) {
+  return (
+    <>
+      <label className={ck.field}>
+        <span className={ck.label}>{W.event}</span>
+        <input className={ck.input} value={event} maxLength={TROPHY_MAX.event} disabled={disabled} onChange={e => setEvent(e.target.value)} />
+        <span className={ck.hint}>{W.eventHint} {W.nameHint}</span>
+      </label>
+      <label className={ck.field}>
+        <span className={ck.label}>{W.eventLevel}</span>
+        <select className={ck.select} value={level} disabled={disabled} onChange={e => setLevel(e.target.value as TrophyLevel | '')}>
+          <option value="">{W.pickLevel}</option>
+          {TROPHY_LEVELS.map(l => <option key={l} value={l}>{TROPHY_LEVEL_WORDS[l]}</option>)}
+        </select>
+        <span className={ck.hint}>{W.eventLevelHint}</span>
+      </label>
+      {beforeWhere}
+      <label className={ck.field}>
+        <span className={ck.label}>{W.where}<Optional /></span>
+        <input className={ck.input} value={where} maxLength={TROPHY_MAX.where} disabled={disabled} onChange={e => setWhere(e.target.value)} />
+      </label>
+    </>
+  );
+}
+
+function FinishSelect({ value, onChange, disabled, label }: { value: TrophyFinish | ''; onChange: (v: TrophyFinish | '') => void; disabled: boolean; label?: string }) {
+  return (
+    <select className={ck.select} value={value} disabled={disabled} aria-label={label} onChange={e => onChange(e.target.value as TrophyFinish | '')}>
+      <option value="">{W.pickFinish}</option>
+      {TROPHY_FINISHES.map(f => <option key={f} value={f}>{TROPHY_FINISH_WORDS[f]}</option>)}
+    </select>
+  );
+}
+
+/** The name question, one window's worth. */
+function NameAsk({ hits, several, onBack, onGo, busy }: {
+  hits: TrophyNameHit[]; several: { teamName: (row: number) => string } | null; onBack: () => void; onGo: () => void; busy: boolean;
+}) {
+  return (
+    <KitDialog kind="question" raised title={W.nameAskTitle} onClose={onBack} busy={busy}
+      footer={(
+        <>
+          <DialogCancel>{W.nameAskBack}</DialogCancel>
+          <button type="button" className="btn btn-lime" disabled={busy} onClick={onGo}>{W.nameAskGo}</button>
+        </>
+      )}>
+      {several ? (
+        <>
+          <p>{nameAskSeveralLead}</p>
+          <ul className={css.askList}>
+            {hits.map((h, i) => (
+              <li key={i}>{nameAskSeveralRow(h.row === null ? SEVERAL_FIELD_WORDS[h.field] : several.teamName(h.row), h.name, h.team)}</li>
+            ))}
+          </ul>
+        </>
+      ) : <p>{nameAskBody(hits[0]?.name ?? null, hits[0]?.team ?? null)}</p>}
+    </KitDialog>
+  );
+}
+
+// ── Add one, and Edit ──────────────────────────────────────────────────────────────────────────────────────────
+
+export function TrophyWindow({ orgSlug, teams, thisYear, row, onClose, onChanged }: {
+  orgSlug: string; teams: TrophyTeamOption[]; thisYear: number; row: TrophyDeskRow | null; onClose: () => void; onChanged: Changed;
+}) {
+  const teamLabel = useId();
+  const isNew = !row;
+  const [year, setYear] = useState(String(row?.year ?? thisYear));
+  const [mode, setMode] = useState<'pick' | 'type'>(isNew && teams.length > 0 ? 'pick' : 'type');
+  const [teamId, setTeamId] = useState('');
+  const [teamName, setTeamName] = useState(row?.teamName ?? '');
+  const [ageGroup, setAgeGroup] = useState(row?.ageGroup ?? '');
+  const [teamLevel, setTeamLevel] = useState(row?.teamLevel ?? '');
+  const [event, setEvent] = useState(row?.event ?? '');
+  const [level, setLevel] = useState<TrophyLevel | ''>(row?.eventLevel ?? '');
+  const [finish, setFinish] = useState<TrophyFinish | ''>(row?.finish ?? '');
+  const [finishText, setFinishText] = useState(row?.finishText ?? '');
+  const [where, setWhere] = useState(row?.where ?? '');
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [ask, setAsk] = useState<null | { kind: 'name'; hits: TrophyNameHit[]; then: 'save' | 'put_back' } | { kind: 'hide' } | { kind: 'remove' }>(null);
+  const [reason, setReason] = useState('');
+  const years = useMemo(() => {
+    const list = trophyYears(thisYear);
+    return row && !list.includes(row.year) ? [row.year, ...list] : list;
+  }, [thisYear, row]);
+  const picked = teams.find(t => t.id === teamId) ?? null;
+  const hidden = row?.state === 'hidden';
+
+  const edit = <T,>(set: (v: T) => void) => (v: T) => { set(v); setDirty(true); setError(null); };
+
+  async function save(allowName = false) {
+    // 'pick' is a new trophy's only (an edit opens on the saved copy's words).
+    if (mode === 'pick' && !teamId) { setError(FIELD_MISSING.team); return; }
+    setBusy(true); setError(null);
+    try {
+      const team = mode === 'pick' ? { repTeamId: teamId } : { teamName, ageGroup, teamLevel };
+      const r = await postJson(trophyApi(orgSlug), {
+        action: 'save', ...(row ? { trophyId: row.id } : {}), ...team,
+        year: Number(year), event, eventLevel: level, finish, finishText: finish === 'other' ? finishText : '', where, allowName,
+      });
+      if (r.ok) { onChanged(isNew ? W.addedToast : W.savedToast, Number(year)); onClose(); return; }
+      const data = r.data as Refusal;
+      if (data.code === 'name_ask' && data.hits) { setAsk({ kind: 'name', hits: data.hits, then: 'save' }); return; }
+      setError(refusalWords(data));
+    } catch { setError(W.failed); } finally { setBusy(false); }
+  }
+
+  async function act(action: 'hide' | 'put_back' | 'remove', allowName = false) {
+    if (!row) return;
+    setBusy(true); setError(null);
+    try {
+      const r = await postJson(trophyApi(orgSlug), { action, trophyId: row.id, ...(action === 'hide' ? { reason } : {}), ...(action === 'put_back' ? { allowName } : {}) });
+      if (r.ok) {
+        onChanged(action === 'hide' ? W.hiddenToast : action === 'remove' ? W.removedToast : W.putBackToast);
+        onClose();
+        return;
+      }
+      const data = r.data as Refusal;
+      if (data.code === 'name_ask' && data.hits) { setAsk({ kind: 'name', hits: data.hits, then: 'put_back' }); return; }
+      if (action === 'hide' && data.field === 'reason') { setError(refusalWords(data)); return; }
+      setAsk(null);
+      setError(refusalWords(data));
+    } catch { setError(W.failed); } finally { setBusy(false); }
+  }
+
+  const foot = isNew ? (
+    <>
+      <DialogCancel>{W.cancel}</DialogCancel>
+      <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void save()}>{W.addIt}</button>
+    </>
+  ) : hidden ? (
+    <>
+      <button type="button" className="btn btn-outline" disabled={busy || !dirty} onClick={() => void save()}>{W.saveChanges}</button>
+      <button type="button" className="btn btn-lime" disabled={busy || dirty} onClick={() => void act('put_back')}>{W.putBack}</button>
+    </>
+  ) : (
+    <>
+      <button type="button" className="btn btn-outline" disabled={busy || dirty} onClick={() => { setReason(''); setError(null); setAsk({ kind: 'hide' }); }}>{W.hideIt}</button>
+      <button type="button" className="btn btn-lime" disabled={busy || !dirty} onClick={() => void save()}>{W.saveChanges}</button>
+    </>
+  );
+
+  return (
+    <>
+      <KitDialog kind="form" title={isNew ? W.addTitle : row.event} onClose={onClose} busy={busy} dirty={dirty}
+        footerStart={error && !ask ? <span role="alert">{error}</span> : undefined} footer={foot}>
+        <div className={css.form}>
+          {row?.hidden && <p className={`${ck.notice} ${ck.noticeWarn}`} role="note">{hiddenLine(dayWithYear(row.hidden.on), row.hidden.by, row.hidden.reason)}</p>}
+          {row?.namesConfirmed && <p className={ck.hint}>{namesPlayerConfirmed(dayWithYear(row.namesConfirmed.on), row.namesConfirmed.by)}</p>}
+          <YearField value={year} onChange={edit(setYear)} years={years} disabled={busy} />
+
+          <div className={ck.field}>
+            <span className={ck.label} id={teamLabel}>{W.team}</span>
+            {isNew && teams.length > 0 && (
+              <ChoicePair labelledBy={teamLabel} value={mode} disabled={busy} onChange={edit(setMode)}
+                options={[{ value: 'pick', label: W.ourTeam }, { value: 'type', label: W.typeTeam }]} />
+            )}
+            {isNew && teams.length === 0 && <span className={ck.hint}>{W.noTeams}</span>}
+            {mode === 'pick' ? (
+              <>
+                <select className={`${ck.select} ${css.below}`} value={teamId} disabled={busy} aria-labelledby={teamLabel}
+                  onChange={e => edit(setTeamId)(e.target.value)}>
+                  <option value="">{W.pickTeam}</option>
+                  {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select>
+                {picked && <span className={ck.hint}>{teamCopyHint(picked.ageGroup, picked.level)}</span>}
+              </>
+            ) : (
+              <div className={css.teamTyped}>
+                <label className={ck.field}>
+                  <span className={ck.label}>{W.teamName}</span>
+                  <input className={ck.input} value={teamName} maxLength={TROPHY_MAX.team} disabled={busy} onChange={e => edit(setTeamName)(e.target.value)} />
+                </label>
+                <div className={css.pair}>
+                  <label className={ck.field}>
+                    <span className={ck.label}>{W.ageGroup}<Optional /></span>
+                    <input className={ck.input} value={ageGroup} maxLength={TROPHY_MAX.age} disabled={busy} onChange={e => edit(setAgeGroup)(e.target.value)} />
+                  </label>
+                  <label className={ck.field}>
+                    <span className={ck.label}>{W.teamLevel}<Optional /></span>
+                    <input className={ck.input} value={teamLevel} maxLength={TROPHY_MAX.level} disabled={busy} onChange={e => edit(setTeamLevel)(e.target.value)} />
+                  </label>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <EventFields event={event} setEvent={edit(setEvent)} level={level} setLevel={edit(setLevel)} where={where} setWhere={edit(setWhere)} disabled={busy}
+            beforeWhere={(
+              <>
+                <label className={ck.field}>
+                  <span className={ck.label}>{W.finish}</span>
+                  <FinishSelect value={finish} onChange={edit(setFinish)} disabled={busy} />
+                </label>
+                {finish === 'other' && (
+                  <label className={ck.field}>
+                    <span className={ck.label}>{W.finishText}</span>
+                    <input className={ck.input} value={finishText} maxLength={TROPHY_MAX.finishText} placeholder={W.finishTextPlaceholder} disabled={busy}
+                      onChange={e => edit(setFinishText)(e.target.value)} />
+                  </label>
+                )}
+              </>
+            )} />
+
+          {row && (
+            <div className={css.rareDoor}>
+              <RecordDelete onClick={() => { setError(null); setAsk({ kind: 'remove' }); }} disabled={busy}>{W.remove}</RecordDelete>
+              <p className={ck.hint}>{W.removeHint}</p>
+            </div>
+          )}
+        </div>
+      </KitDialog>
+
+      {ask?.kind === 'name' && (
+        <NameAsk hits={ask.hits} several={null} busy={busy} onBack={() => setAsk(null)}
+          onGo={() => { const then = ask.then; setAsk(null); void (then === 'put_back' ? act('put_back', true) : save(true)); }} />
+      )}
+      {ask?.kind === 'hide' && (
+        <KitDialog kind="question" raised followKeyboard title={W.hideTitle} onClose={() => setAsk(null)} busy={busy}
+          footerStart={error ? <span role="alert">{error}</span> : undefined}
+          footer={(
+            <>
+              <DialogCancel>{W.cancel}</DialogCancel>
+              <button type="button" className="btn btn-lime" disabled={busy || !reason.trim()} onClick={() => void act('hide')}>{W.hideIt}</button>
+            </>
+          )}>
+          <p>{W.hideBody}</p>
+          <label className={ck.field}>
+            <span className={ck.label}>{W.hideReason}</span>
+            <input className={ck.input} value={reason} maxLength={TROPHY_MAX.reason} disabled={busy} onChange={e => { setReason(e.target.value); setError(null); }} />
+            <span className={ck.hint}>{W.hideReasonHint}</span>
+          </label>
+        </KitDialog>
+      )}
+      {ask?.kind === 'remove' && (
+        <KitDialog kind="question" raised title={W.removeTitle} onClose={() => setAsk(null)} busy={busy}
+          footerStart={error ? <span role="alert">{error}</span> : undefined}
+          footer={(
+            <>
+              <DialogCancel>{W.cancel}</DialogCancel>
+              <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void act('remove')}>{W.removeIt}</button>
+            </>
+          )}>
+          <p>{W.removeBody}</p>
+        </KitDialog>
+      )}
+    </>
+  );
+}
+
+// ── Add several from one tournament (T13) ──────────────────────────────────────────────────────────────────────
+
+type SeveralRow = { key: number; teamId: string; teamName: string; finish: TrophyFinish | ''; finishText: string };
+const TYPE_A_NAME = '__type';
+
+export function SeveralWindow({ orgSlug, teams, thisYear, onClose, onChanged }: {
+  orgSlug: string; teams: TrophyTeamOption[]; thisYear: number; onClose: () => void; onChanged: Changed;
+}) {
+  const [year, setYear] = useState(String(thisYear));
+  const [event, setEvent] = useState('');
+  const [level, setLevel] = useState<TrophyLevel | ''>('');
+  const [where, setWhere] = useState('');
+  const blank = (key: number): SeveralRow => ({ key, teamId: teams.length > 0 ? '' : TYPE_A_NAME, teamName: '', finish: '', finishText: '' });
+  const [rows, setRows] = useState<SeveralRow[]>(() => [blank(1), blank(2)]);
+  const [next, setNext] = useState(3);
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [hits, setHits] = useState<TrophyNameHit[] | null>(null);
+  const years = useMemo(() => trophyYears(thisYear), [thisYear]);
+
+  const touch = <T,>(set: (v: T) => void) => (v: T) => { set(v); setDirty(true); setError(null); };
+  const change = (key: number, patch: Partial<SeveralRow>) => {
+    setRows(rs => rs.map(r => (r.key === key ? { ...r, ...patch } : r)));
+    setDirty(true); setError(null);
+  };
+  /** A row counts once it names a team (picked or typed). */
+  const named = (r: SeveralRow) => (r.teamId === TYPE_A_NAME ? !!r.teamName.trim() : !!r.teamId);
+  const filled = rows.filter(named);
+  const teamNameOf = (r: SeveralRow) => (r.teamId === TYPE_A_NAME ? r.teamName.trim() : teams.find(t => t.id === r.teamId)?.name ?? '');
+  /** A sent row (an index into `filled`) by its team's name, as the refusal and the name question say it. */
+  const rowLabel = (row: number) => teamNameOf(filled[row] ?? rows[0]) || `${W.team} ${row + 1}`;
+
+  async function save(allowName = false) {
+    if (filled.length === 0) { setError(FIELD_MISSING.teams); return; }
+    setBusy(true); setError(null);
+    try {
+      const r = await postJson(trophyApi(orgSlug), {
+        action: 'several', year: Number(year), event, eventLevel: level, where, allowName,
+        teams: filled.map(t => ({
+          ...(t.teamId === TYPE_A_NAME ? { teamName: t.teamName } : { repTeamId: t.teamId }),
+          finish: t.finish, finishText: t.finish === 'other' ? t.finishText : '',
+        })),
+      });
+      if (r.ok) { onChanged(placingsAddedToast(Number(r.data.added) || filled.length), Number(year)); onClose(); return; }
+      const data = r.data as Refusal;
+      if (data.code === 'name_ask' && data.hits) { setHits(data.hits); return; }
+      setError(typeof data.row === 'number' ? rowRefusal(rowLabel(data.row), refusalWords(data)) : refusalWords(data));
+    } catch { setError(W.failed); } finally { setBusy(false); }
+  }
+
+  return (
+    <>
+      <KitDialog kind="form" size="medium" title={W.severalTitle} onClose={onClose} busy={busy} dirty={dirty}
+        footerStart={error ? <span role="alert">{error}</span> : undefined}
+        footer={(
+          <>
+            <DialogCancel>{W.cancel}</DialogCancel>
+            <button type="button" className="btn btn-lime" disabled={busy || filled.length === 0} onClick={() => void save()}>{addPlacings(filled.length)}</button>
+          </>
+        )}>
+        <div className={css.form}>
+          <YearField value={year} onChange={touch(setYear)} years={years} disabled={busy} />
+          <EventFields event={event} setEvent={touch(setEvent)} level={level} setLevel={touch(setLevel)} where={where} setWhere={touch(setWhere)} disabled={busy} />
+
+          <fieldset className={css.teams}>
+            <legend className={ck.label}>{W.severalTeams}</legend>
+            <ul className={css.teamRows}>
+              {rows.map((r, i) => (
+                <li key={r.key} className={css.teamRow}>
+                  <div className={css.teamPick}>
+                    {teams.length > 0 && (
+                      <select className={ck.select} value={r.teamId} disabled={busy} aria-label={`${W.team} ${i + 1}`}
+                        onChange={e => change(r.key, { teamId: e.target.value })}>
+                        <option value="">{W.pickTeam}</option>
+                        {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                        <option value={TYPE_A_NAME}>{W.typeTeam}</option>
+                      </select>
+                    )}
+                    {r.teamId === TYPE_A_NAME && (
+                      <input className={ck.input} value={r.teamName} maxLength={TROPHY_MAX.team} disabled={busy}
+                        placeholder={W.teamName} aria-label={`${W.teamName} ${i + 1}`} onChange={e => change(r.key, { teamName: e.target.value })} />
+                    )}
+                  </div>
+                  <div className={css.teamFinish}>
+                    <FinishSelect value={r.finish} disabled={busy} label={`${W.finish} ${i + 1}`} onChange={v => change(r.key, { finish: v })} />
+                    {r.finish === 'other' && (
+                      <input className={ck.input} value={r.finishText} maxLength={TROPHY_MAX.finishText} disabled={busy}
+                        placeholder={W.finishTextPlaceholder} aria-label={`${W.finishText} ${i + 1}`}
+                        onChange={e => change(r.key, { finishText: e.target.value })} />
+                    )}
+                  </div>
+                  <button type="button" className={css.rowRemove} disabled={busy || rows.length === 1} aria-label={`${W.removeTeamRow} ${i + 1}`}
+                    onClick={() => { setRows(rs => rs.filter(x => x.key !== r.key)); setDirty(true); }}>
+                    <X size={18} aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {rows.length < SEVERAL_MAX && (
+              <button type="button" className={`btn btn-outline ${css.addRow}`} disabled={busy}
+                onClick={() => { setRows(rs => [...rs, blank(next)]); setNext(n => n + 1); }}>{W.anotherTeam}</button>
+            )}
+          </fieldset>
+        </div>
+      </KitDialog>
+      {hits && (
+        <NameAsk hits={hits} busy={busy} onBack={() => setHits(null)} onGo={() => { setHits(null); void save(true); }}
+          several={{ teamName: rowLabel }} />
+      )}
+    </>
+  );
+}

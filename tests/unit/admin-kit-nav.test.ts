@@ -635,6 +635,21 @@ describe('the place an address is in (the pinned bar, Phase 2)', () => {
 
   // ⚖ Phase 3 (round 5, owner 2026-11-08, Q1–Q6): the screens with no place of their own name themselves, each with its
   // page's own refusal rule, so the header never names a screen over its refusal (Q5).
+  // Club Website Stage 8A (2026-12-06): Public site › Trophy case is a tab for whoever keeps the case (`mayKeepTrophyCase`).
+  it('Public site › Trophy case: a tab for whoever keeps it, and the site editor stays a named screen without it', () => {
+    const editor = { ...owner, opensPublicSite: true };
+    const kept = clubPlaceAt(`${B}/public-site/trophy-case`, B, { ...editor, opensTrophyCase: true });
+    assert.equal(kept?.key, 'public-site');
+    assert.equal(kept?.activeId, 'trophy-case');
+    assert.deepEqual(kept?.tabs.map(t => t.label), ['Site editor', 'Trophy case'], 'photos off: the editor and the case, two tabs');
+    assert.deepEqual(clubPlaceAt(`${B}/public-site`, B, { ...editor, opensTrophyCase: true })?.tabs.map(t => t.id), ['editor', 'trophy-case'],
+      'the editor itself now wears the row');
+    assert.deepEqual(clubPlaceAt(`${B}/public-site`, B, editor)?.tabs, [], 'the editor alone: a named screen, no row');
+    assert.equal(clubPlaceAt(`${B}/public-site/trophy-case`, B, editor), null, 'refused the case: the club’s name, never the tab');
+    const photosOnly = clubPlaceAt(`${B}/public-site/news`, B, { ...owner, opensSitePhotos: true });
+    assert.ok(!photosOnly?.tabs.some(t => t.id === 'trophy-case'), 'the News and Photos holder alone never sees the case');
+  });
+
   describe('Phase 3 · the screens with no place of their own', () => {
     const open = { ...owner, opensCalendar: true, opensSchedules: true, opensPublicSite: true, opensBilling: true,
       seasonAccess: { read: true, readMoney: true, email: true } };

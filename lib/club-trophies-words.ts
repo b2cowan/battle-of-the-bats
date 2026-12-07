@@ -1,0 +1,187 @@
+/**
+ * THE TROPHY CASE'S WORDS, the club's side (Club Website Stage 8, Session 8A; the drawing's tabs 4, 7 and 8; /marketing's Stage 8
+ * pass). One home for every string the tab and its windows show. "Trophy case" everywhere (T20), never "Championships"; never
+ * "automatic" (/strategy). Who added or confirmed a row shows only here, never on the site (/legal MUST 13).
+ */
+import { SEVERAL_MAX, type TrophyFinish, type TrophyLevel } from './club-trophies-rules';
+
+/** The six event levels, in T3's order (the drawing's tab 4). */
+export const TROPHY_LEVEL_WORDS: Record<TrophyLevel, string> = {
+  national: 'National',
+  regional: 'Regional',
+  provincial: 'Provincial',
+  league: 'League',
+  tournament: 'Tournament',
+  house_league: 'House league',
+};
+
+/** The four finishes (T4). Another finish shows the club's own words instead. */
+export const TROPHY_FINISH_WORDS: Record<TrophyFinish, string> = {
+  champions: 'Champions',
+  second: 'Second',
+  third: 'Third',
+  other: 'Another finish',
+};
+/** A row's finish as the club reads it: the club's words for another finish. */
+export const finishShown = (finish: TrophyFinish, finishText: string | null): string =>
+  (finish === 'other' && finishText ? finishText : TROPHY_FINISH_WORDS[finish]);
+
+export const TROPHY_WORDS = {
+  tab: 'Trophy case',
+  loading: 'Loading your trophy case…',
+  loadFailed: 'Your trophy case didn’t load. Refresh the page to try again.',
+
+  // The tab's buttons (tab 7, in its order; the lime one last).
+  addSeveral: 'Add several',
+  add: 'Add to the trophy case',
+
+  // Filters (the prompt's set, with the drawing's search).
+  everySeason: 'Every season',
+  everyLevel: 'Every level',
+  everyFinish: 'Every finish',
+  search: 'Search a team or event',
+  seasonFilter: 'Season',
+  levelFilter: 'Event level',
+  finishFilter: 'Finish',
+
+  // The list.
+  colFinish: 'Finish',
+  colEvent: 'Event',
+  colLevel: 'Level',
+  colTeam: 'Team, as named that year',
+  colAdded: 'Added',
+  edit: 'Edit',
+  typedByLead: 'Typed by',
+  hiddenChip: 'Hidden',
+  // /marketing 2026-12-06: no claim about the site until 8C ships the page; 8C restores the drawn "…and it shows on your site".
+  emptyCase: 'Nothing here yet. Add a trophy, or add several from one tournament.',
+  noMatch: 'Nothing matches these filters.',
+  addedHereOnly: 'Who typed a row shows only here, never on your site.',
+
+  // The Add window (tab 8, in its order).
+  addTitle: 'Add to the trophy case',
+  year: 'Year',
+  team: 'Team',
+  ourTeam: 'One of your teams',
+  typeTeam: 'Type a name',
+  pickTeam: 'Pick a team',
+  noTeams: 'Your club has no teams to pick yet. Type a name instead.',
+  teamName: 'Team name',
+  ageGroup: 'Age group',
+  teamLevel: 'Team level',
+  event: 'Event',
+  eventHint: 'In your words. Don’t name a player or point at one (a number, “our goalie”).',
+  eventLevel: 'Event level',
+  eventLevelHint: 'Decides where it sits on your page. Provincial and up, as champions, becomes a headline title.',
+  pickLevel: 'Pick a level',
+  finish: 'Finish',
+  pickFinish: 'Pick a finish',
+  finishText: 'The finish, in your words',
+  finishTextPlaceholder: 'Semi-finalist',
+  where: 'Where',
+  optional: '(optional)',
+  /** /legal MUST 3: what the check can and can't do. Never a promise. */
+  nameHint: 'We can only check names on your current rosters, and only full names. We can’t catch a nickname or a first name alone.',
+  cancel: 'Cancel',
+  addIt: 'Add it',
+
+  // Add several (tab 8).
+  severalTitle: 'Add several from one tournament',
+  severalTeams: 'Teams and how they finished',
+  anotherTeam: '+ Another team',
+  removeTeamRow: 'Take this team out',
+
+  // Edit.
+  saveChanges: 'Save changes',
+  hideIt: 'Hide it',
+  putBack: 'Put it back',
+  remove: 'Remove from the trophy case',
+  removeHint: 'Gone for good. To keep it but not show it, hide it instead.',
+
+  // Hide (with the club's reason).
+  hideTitle: 'Hide this trophy?',
+  hideBody: 'It stays in this list, but it won’t show on your site. You can put it back.',
+  hideReason: 'Why are you hiding it?',
+  hideReasonHint: 'Only your owners and admins see this.',
+
+  // Remove (confirmed).
+  removeTitle: 'Remove this trophy?',
+  removeBody: 'It’s gone from your trophy case for good.',
+  removeIt: 'Remove it',
+
+  // The name question (T16, /legal MUST 1): asked once in each window, never refused.
+  nameAskTitle: 'Add it with a player’s name?',
+  nameAskBack: 'Go back',
+  nameAskGo: 'Save anyway',
+
+  // Toasts and errors.
+  addedToast: 'Added to the trophy case.',
+  savedToast: 'Saved.',
+  hiddenToast: 'Hidden.',
+  putBackToast: 'Put back.',
+  removedToast: 'Removed.',
+  failed: 'That didn’t save. Try again.',
+  gone: 'This trophy was removed. Close this window to see your list.',
+  teamGone: 'That team isn’t one of your teams any more. Pick another, or type a name.',
+} as const;
+
+/** "Showing 8 of 85." */
+export const showingOf = (shown: number, total: number): string => `Showing ${shown} of ${total}.`;
+/** "2026 season". */
+export const seasonWord = (year: number): string => `${year} season`;
+/** "Add 4 placings" (tab 8). */
+export const addPlacings = (n: number): string => (n === 0 ? 'Add placings' : n === 1 ? 'Add 1 placing' : `Add ${n} placings`);
+/** "4 placings added." */
+export const placingsAddedToast = (n: number): string => (n === 1 ? '1 placing added.' : `${n} placings added.`);
+
+/** The picked team's copy, said before saving (tab 8): its age group and level as they are today. */
+export function teamCopyHint(age: string | null, level: string | null): string {
+  const parts = [age ? `age group (${age})` : null, level ? `level (${level})` : null].filter(Boolean);
+  const saved = parts.length ? `Saved with its ${parts.join(' and ')} as they are today.` : 'Saved with its name as it is today.';
+  return `${saved} A later rename won’t change this trophy.`;
+}
+
+/** The Added cell: who typed it, admin-side only ("Typed by" + the name, kept whole on screen). */
+export const typedBy = (by: string | null): string => (by ? `Typed by ${by}` : 'Typed, name not on file');
+
+/** A hidden row's line in its window. */
+export const hiddenLine = (date: string, by: string | null, reason: string): string =>
+  `Hidden on ${date}${by ? ` by ${by}` : ''}: ${reason}`;
+
+/** What the name question warns (/legal 2026-12-06: true before the public page ships, and finding 2.2's "stays until you take
+ *  it down"). ⚠ Session 8C, with the empty state: once the page is live this becomes "Your trophy case is on your public site…". */
+const WHO_SEES = 'Your trophy case will be on your public site for anyone to see. A name stays there until you take it down, and once it’s been seen it can’t be taken back.';
+
+/** The name question's body, one row (Add, Edit, Put back). Names the player only to a seat that can read that roster. */
+export function nameAskBody(name: string | null, team: string | null): string {
+  return name && team
+    ? `These words name ${name}, who is on your ${team} roster. ${WHO_SEES}`
+    : `These words name a player on your roster. ${WHO_SEES}`;
+}
+
+/** Add several's one question: the placings whose words matched, each with the words that matched. */
+export const nameAskSeveralLead = `Some of these placings name a player on your roster. ${WHO_SEES}`;
+export function nameAskSeveralRow(where: string, name: string | null, team: string | null): string {
+  return name && team ? `${where}: names ${name} (${team} roster)` : `${where}: names a player on your roster`;
+}
+/** Which words matched, for the several question's rows. */
+export const SEVERAL_FIELD_WORDS = {
+  event: 'The event', where: 'Where', team: 'Team name', age: 'Age group', teamLevel: 'Team level', finishText: 'The finish',
+} as const;
+/** Add several: a refusal about one team row says which row ("U13 Blue: Pick a finish."). */
+export const rowRefusal = (team: string, words: string) => `${team}: ${words}`;
+/** Add several: more rows than one save takes (the window stops offering rows at the same number). */
+export const TOO_MANY_TEAMS = `Add up to ${SEVERAL_MAX} teams at a time.`;
+
+/** What a refusal says beside the button. */
+export const FIELD_MISSING: Record<string, string> = {
+  year: 'Pick a year.',
+  team: 'Pick a team or type its name.',
+  event: 'Name the event.',
+  eventLevel: 'Pick the level of the event.',
+  finish: 'Pick a finish.',
+  finishText: 'Say the finish in your words.',
+  reason: 'Say why you’re hiding it.',
+  teams: 'Add at least one team.',
+};
+export const TOO_LONG = 'That’s longer than we can save. Shorten it.';

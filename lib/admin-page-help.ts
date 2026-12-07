@@ -128,6 +128,8 @@ export const CLUB_PLACE_HELP: Readonly<Record<string, PageHelpTopic>> = {
   'public-site/editor': org(['public-site-editor'], 'Site editor'),
   'public-site/news': org(['club-site-news'], 'News'),
   'public-site/photos': org(['club-site-photos', 'club-site-photos-answers', 'club-site-photos-take-down'], 'Photos'),
+  // Club Website Stage 8A: no trophy case article yet (8C writes it); the site editor's guide is the nearest.
+  'public-site/trophy-case': org(['public-site-editor'], 'Trophy case'),
   billing: org(['club-plan-and-billing'], 'Plan & billing'),
   notifications: org(['notifications-audit'], 'Notifications', 'notifications-audit-t-notifications'),
 };

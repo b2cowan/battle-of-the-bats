@@ -1,0 +1,69 @@
+/* Public site › Trophy case, the club's side (Club Website Stage 8, Session 8A; the drawing's tabs 7–8). The kit's own faces
+   (ClubKit, RepKit, KitDialog) carry the rest: this file holds only the list's columns, the finish disc and the windows' parts. */
+
+.stack { display: flex; flex-direction: column; gap: 1rem; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.filters > select { width: auto; }
+
+/* The table: Finish 150 · Event · Level 120 · Team 190 · Added 180 · Edit 80. */
+.grid { table-layout: fixed; width: 100%; }
+.colFinish { width: 150px; }
+.colLevel { width: 120px; }
+.colTeam { width: 190px; }
+.colAdded { width: 180px; }
+.colEdit { width: 80px; }
+.event { font-weight: 600; }
+.sub { display: block; font-size: var(--type-support); color: var(--text-tertiary); margin-top: 0.15rem; }
+.added { font-size: var(--type-support); color: var(--text-secondary); }
+.rowHidden td { color: var(--text-secondary); }
+.keepWhole { white-space: nowrap; }
+/* The kit's chip wears the data face for tokens; "Hidden" is a status word. */
+.hiddenChip { font-family: inherit; letter-spacing: 0; font-weight: 600; }
+.trail { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; font-size: var(--type-support); color: var(--text-secondary); }
+
+/* The finish: a numbered disc and the word (tab 4: "the number and the word are always there, so colour is never the only
+   sign"). Champions wear the sanctioned gold (globals: --gold, championship achievement); Second and Third a filled disc;
+   another finish a plain ring. */
+.finish { display: inline-flex; align-items: center; gap: 0.45rem; }
+.medal {
+  display: inline-grid; place-items: center; flex: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  font-size: var(--type-support); font-weight: 700; line-height: 1;
+  border: 1.5px solid var(--border-subtle); color: var(--text-primary);
+}
+.medal1 { background: rgba(var(--gold-rgb), 0.28); border-color: var(--gold-strong); }
+.medal2,
+.medal3 { background: var(--surface-muted); border-color: var(--text-tertiary); }
+.medal4 { background: transparent; }
+
+/* The windows */
+.form { display: flex; flex-direction: column; gap: 0.25rem; }
+.optional { font-weight: 400; color: var(--text-tertiary); }
+.below { margin-top: 0.5rem; }
+.teamTyped { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.5rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.rareDoor { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
+.askList { margin: 0.5rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+
+/* Add several: a row per team (team, finish, ×). */
+.teams { border: 0; margin: 0.5rem 0 0; padding: 0; min-width: 0; }
+.teamRows { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.teamRow { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 44px; gap: 0.5rem; align-items: start; }
+.teamPick,
+.teamFinish { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.rowRemove {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: none; border: 0; border-radius: 8px; cursor: pointer; color: var(--text-secondary);
+}
+.rowRemove:disabled { opacity: 0.4; cursor: default; }
+.rowRemove:hover:not(:disabled) { background: var(--surface-muted); }
+.addRow { align-self: flex-start; margin-top: 0.6rem; min-height: 44px; }
+
+@media (max-width: 640px) {
+  .pair { grid-template-columns: 1fr; gap: 0.25rem; }
+  .filters > select { flex: 1 1 calc(50% - 0.5rem); min-height: 44px; }
+  .teamRow { grid-template-columns: minmax(0, 1fr) 44px; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle); }
+  .teamRow:last-child { padding-bottom: 0; border-bottom: 0; }
+  .teamFinish { grid-column: 1; }
+  .rowRemove { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+}

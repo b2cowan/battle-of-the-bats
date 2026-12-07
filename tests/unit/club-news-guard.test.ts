@@ -186,7 +186,9 @@ describe('the club’s side of News (Session 4B)', () => {
     assert.match(core, /!findRosteredName\(\[g\.opponent, g\.location\], roster\)/);
   });
   it('the name question is never a roster look-up: a house league player is named only to a seat that opens house league (/legal)', () => {
-    assert.match(desk, /if \(\(hit\.source === 'league' && !seesLeague\) \|\| hit\.readable === false\) return \{ name: null, team: null \}/);
+    // The one name check News shares with the trophy case (lib/club-name-check.ts, Stage 8 /simplify), and News asks it.
+    assert.match(desk, /import \{ nameCheck, type NameHitOf \} from '\.\/club-name-check';/);
+    assert.match(readCode('lib/club-name-check.ts'), /if \(\(hit\.source === 'league' && !seesLeague\) \|\| hit\.readable === false\) return \{ name: null, team: null \}/);
     // A released or past rep place still counts as a name, but the question does not name it (Photos' pick shows active and call-up only).
     assert.match(readCode('lib/club-news-server.ts'), /readable: p\.status === 'active' \|\| p\.status === 'callup'/);
     assert.match(readCode('app/api/admin/news/route.ts'), /const seesLeague = houseLeagueAccess\(ctx, ctx\.org, null\)\.read;/);

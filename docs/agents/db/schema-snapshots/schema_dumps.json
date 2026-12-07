@@ -10298,6 +10298,294 @@
         "column_default": null
       },
       {
+        "table_name": "club_trophies",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 3,
+        "column_name": "year",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 4,
+        "column_name": "team_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 5,
+        "column_name": "age_group",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 6,
+        "column_name": "team_level",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 7,
+        "column_name": "rep_team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 8,
+        "column_name": "league_team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 9,
+        "column_name": "event_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 10,
+        "column_name": "event_level",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 11,
+        "column_name": "where_text",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 12,
+        "column_name": "finish",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 13,
+        "column_name": "finish_text",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 14,
+        "column_name": "news_post_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 15,
+        "column_name": "source",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 16,
+        "column_name": "source_event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 17,
+        "column_name": "source_tournament_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 18,
+        "column_name": "source_division_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 19,
+        "column_name": "source_league_division_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 20,
+        "column_name": "fact_seen",
+        "data_type": "jsonb",
+        "udt_name": "jsonb",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 21,
+        "column_name": "state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": "'on_site'::text"
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 22,
+        "column_name": "hidden_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 23,
+        "column_name": "hidden_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 24,
+        "column_name": "hidden_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 25,
+        "column_name": "created_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 26,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 27,
+        "column_name": "confirmed_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 28,
+        "column_name": "confirmed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 29,
+        "column_name": "edited_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 30,
+        "column_name": "edited_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 31,
+        "column_name": "names_player_confirmed_by",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 32,
+        "column_name": "names_player_confirmed_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "cron_call_receipts",
         "pos": 1,
         "column_name": "id",
@@ -42524,6 +42812,97 @@
         "constraint_name": "club_sponsorship_settings_updated_by_fkey"
       },
       {
+        "table_name": "club_trophies",
+        "column_name": "confirmed_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_trophies_confirmed_by_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "created_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_trophies_created_by_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "edited_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_trophies_edited_by_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "hidden_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_trophies_hidden_by_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "league_team_id",
+        "foreign_table": "league_teams",
+        "foreign_column": "id",
+        "constraint_name": "club_trophies_league_team_id_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "names_player_confirmed_by",
+        "foreign_table": null,
+        "foreign_column": null,
+        "constraint_name": "club_trophies_names_player_confirmed_by_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "news_post_id",
+        "foreign_table": "news_posts",
+        "foreign_column": "id",
+        "constraint_name": "club_trophies_news_post_id_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_trophies_org_id_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "rep_team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "club_trophies_rep_team_id_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "source_division_id",
+        "foreign_table": "divisions",
+        "foreign_column": "id",
+        "constraint_name": "club_trophies_source_division_id_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "source_event_id",
+        "foreign_table": "rep_team_events",
+        "foreign_column": "id",
+        "constraint_name": "club_trophies_source_event_id_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "source_league_division_id",
+        "foreign_table": "league_divisions",
+        "foreign_column": "id",
+        "constraint_name": "club_trophies_source_league_division_id_fkey"
+      },
+      {
+        "table_name": "club_trophies",
+        "column_name": "source_tournament_id",
+        "foreign_table": "tournaments",
+        "foreign_column": "id",
+        "constraint_name": "club_trophies_source_tournament_id_fkey"
+      },
+      {
         "table_name": "diamonds",
         "column_name": "source_org_venue_id",
         "foreign_table": "org_venues",
@@ -50276,6 +50655,86 @@
         "tablename": "club_sponsorship_settings",
         "indexname": "club_sponsorship_settings_pkey",
         "indexdef": "CREATE UNIQUE INDEX club_sponsorship_settings_pkey ON public.club_sponsorship_settings USING btree (org_id)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_confirmed_by_idx",
+        "indexdef": "CREATE INDEX club_trophies_confirmed_by_idx ON public.club_trophies USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_created_by_idx",
+        "indexdef": "CREATE INDEX club_trophies_created_by_idx ON public.club_trophies USING btree (created_by) WHERE (created_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_edited_by_idx",
+        "indexdef": "CREATE INDEX club_trophies_edited_by_idx ON public.club_trophies USING btree (edited_by) WHERE (edited_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_hidden_by_idx",
+        "indexdef": "CREATE INDEX club_trophies_hidden_by_idx ON public.club_trophies USING btree (hidden_by) WHERE (hidden_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_league_team_idx",
+        "indexdef": "CREATE INDEX club_trophies_league_team_idx ON public.club_trophies USING btree (league_team_id) WHERE (league_team_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_names_player_confirmed_by_idx",
+        "indexdef": "CREATE INDEX club_trophies_names_player_confirmed_by_idx ON public.club_trophies USING btree (names_player_confirmed_by) WHERE (names_player_confirmed_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_news_post_idx",
+        "indexdef": "CREATE INDEX club_trophies_news_post_idx ON public.club_trophies USING btree (news_post_id) WHERE (news_post_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_one_per_league_team",
+        "indexdef": "CREATE UNIQUE INDEX club_trophies_one_per_league_team ON public.club_trophies USING btree (source_league_division_id, league_team_id) WHERE ((source_league_division_id IS NOT NULL) AND (league_team_id IS NOT NULL))"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_one_per_team_event",
+        "indexdef": "CREATE UNIQUE INDEX club_trophies_one_per_team_event ON public.club_trophies USING btree (source_event_id) WHERE (source_event_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_one_per_tournament_team",
+        "indexdef": "CREATE UNIQUE INDEX club_trophies_one_per_tournament_team ON public.club_trophies USING btree (source_division_id, rep_team_id) WHERE ((source_division_id IS NOT NULL) AND (rep_team_id IS NOT NULL))"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_org_year_idx",
+        "indexdef": "CREATE INDEX club_trophies_org_year_idx ON public.club_trophies USING btree (org_id, year DESC)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_trophies_pkey ON public.club_trophies USING btree (id)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_rep_team_idx",
+        "indexdef": "CREATE INDEX club_trophies_rep_team_idx ON public.club_trophies USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_source_division_idx",
+        "indexdef": "CREATE INDEX club_trophies_source_division_idx ON public.club_trophies USING btree (source_division_id) WHERE (source_division_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_source_league_division_idx",
+        "indexdef": "CREATE INDEX club_trophies_source_league_division_idx ON public.club_trophies USING btree (source_league_division_id) WHERE (source_league_division_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_trophies",
+        "indexname": "club_trophies_source_tournament_idx",
+        "indexdef": "CREATE INDEX club_trophies_source_tournament_idx ON public.club_trophies USING btree (source_tournament_id) WHERE (source_tournament_id IS NOT NULL)"
       },
       {
         "tablename": "cron_call_receipts",
@@ -59180,6 +59639,132 @@
       {
         "kind": "RLS",
         "table_name": "club_sponsorship_settings",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_age_group_check",
+        "check_clause": "((age_group IS NULL) OR (((char_length(btrim(age_group)) >= 1) AND (char_length(btrim(age_group)) <= 40)) AND (age_group = btrim(age_group))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_confirmed_has_when",
+        "check_clause": "((names_player_confirmed_by IS NULL) OR (names_player_confirmed_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_edited_has_when",
+        "check_clause": "((edited_by IS NULL) OR (edited_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_event_level_check",
+        "check_clause": "(event_level = ANY (ARRAY['national'::text, 'regional'::text, 'provincial'::text, 'league'::text, 'tournament'::text, 'house_league'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_event_name_check",
+        "check_clause": "(((char_length(btrim(event_name)) >= 1) AND (char_length(btrim(event_name)) <= 120)) AND (event_name = btrim(event_name)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_fact_seen_check",
+        "check_clause": "((fact_seen IS NULL) OR (jsonb_typeof(fact_seen) = 'object'::text))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_fact_seen_fits_source",
+        "check_clause": "((source = ANY (ARRAY['our_tournament'::text, 'house_league'::text])) = (fact_seen IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_finish_check",
+        "check_clause": "(finish = ANY (ARRAY['champions'::text, 'second'::text, 'third'::text, 'other'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_finish_text_check",
+        "check_clause": "((finish_text IS NULL) OR (((char_length(btrim(finish_text)) >= 1) AND (char_length(btrim(finish_text)) <= 40)) AND (finish_text = btrim(finish_text))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_finish_text_only_for_other",
+        "check_clause": "((finish = 'other'::text) = (finish_text IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_hidden_by_has_when",
+        "check_clause": "((hidden_by IS NULL) OR (hidden_at IS NOT NULL))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_hidden_has_why_and_when",
+        "check_clause": "(((state = 'hidden'::text) = (hidden_reason IS NOT NULL)) AND ((state = 'hidden'::text) = (hidden_at IS NOT NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_hidden_reason_check",
+        "check_clause": "((hidden_reason IS NULL) OR (((char_length(btrim(hidden_reason)) >= 1) AND (char_length(btrim(hidden_reason)) <= 200)) AND (hidden_reason = btrim(hidden_reason))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_source_check",
+        "check_clause": "(source = ANY (ARRAY['typed'::text, 'coach_report'::text, 'our_tournament'::text, 'house_league'::text, 'import'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_source_ids_fit_source",
+        "check_clause": "(((source = ANY (ARRAY['typed'::text, 'import'::text])) AND (num_nonnulls(source_event_id, source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'coach_report'::text) AND (num_nonnulls(source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'our_tournament'::text) AND (num_nonnulls(source_event_id, source_league_division_id) = 0)) OR ((source = 'house_league'::text) AND (num_nonnulls(source_event_id, source_tournament_id, source_division_id) = 0)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_state_check",
+        "check_clause": "(state = ANY (ARRAY['on_site'::text, 'hidden'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_team_level_check",
+        "check_clause": "((team_level IS NULL) OR (((char_length(btrim(team_level)) >= 1) AND (char_length(btrim(team_level)) <= 60)) AND (team_level = btrim(team_level))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_team_name_check",
+        "check_clause": "(((char_length(btrim(team_name)) >= 1) AND (char_length(btrim(team_name)) <= 100)) AND (team_name = btrim(team_name)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_where_text_check",
+        "check_clause": "((where_text IS NULL) OR (((char_length(btrim(where_text)) >= 1) AND (char_length(btrim(where_text)) <= 120)) AND (where_text = btrim(where_text))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_year_check",
+        "check_clause": "((year >= 1900) AND (year <= 2100))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_trophies",
         "detail": "ENABLED",
         "check_clause": null
       },

@@ -203,6 +203,7 @@ const STAYS: Record<string, string> = {
   photo_staff_requests: 'our staff’s photo take-down on a club’s public site (Club Website Stage 3 mig 566); a Coaches Portal has no public site, so it holds none',
   news_posts: 'a club’s News on its public site (Club Website Stage 4 mig 585); a Coaches Portal has no public site, so it holds none',
   news_instagram_staff_requests: 'our staff’s switch-off of an Instagram post a club shows on its News (Club Website Stage 4 add-on mig 601); a Coaches Portal has no public site or News, so it holds none',
+  club_trophies: 'a club’s trophy case on its public site (Club Website Stage 8 mig 609); each row is a saved copy of the team’s name, so a move takes nothing; a Coaches Portal has no public site, so it holds none',
   news_settings: 'a club’s News switches (Club Website Stage 4 mig 585); a Coaches Portal has no public site, so it holds none',
   // ── Org-level setup a Coaches Portal does not use ────────────────────────────────────────────
   org_budget_lines: 'the club-side org budget (a Coaches Portal has none); moved rows that pointed at one are cleared',

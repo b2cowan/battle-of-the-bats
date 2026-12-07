@@ -3,7 +3,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { orgDayKey } from './timezone';
 import { isUuid } from './utils';
 import {
-  forgetClubNews, newsRosterNames, readNewsCore, readNewsSettings, saveNewsSettings,
+  forgetClubNews, readNewsCore, readNewsSettings, saveNewsSettings,
   type NewsCore, type NewsPostRow, type NewsSettings,
 } from './club-news-server';
 import {
@@ -12,9 +12,10 @@ import {
 } from './club-photos-news';
 import { names, newsPickStates, type NewsPickState } from './club-photos-club';
 import {
-  NEWS_DETAILS_MAX, NEWS_HEADLINE_MAX, NEWS_OWN_LINE_MAX, NEWS_PHOTOS_MAX, cleanNewsLink, findRosteredName, inReadyWindow,
-  instagramPostOf, type NewsRosterName,
+  NEWS_DETAILS_MAX, NEWS_HEADLINE_MAX, NEWS_OWN_LINE_MAX, NEWS_PHOTOS_MAX, cleanNewsLink, inReadyWindow,
+  instagramPostOf,
 } from './club-news-rules';
+import { nameCheck, type NameHitOf } from './club-name-check';
 import { NEWS_CLUB_WORDS as W, NEWS_INSTAGRAM_VERSION, NEWS_OWN_POST_VERSION, clubPhotoCount, takenDownWhy } from './club-news-words';
 import { instagramNotices } from './club-news-instagram-server';
 import { linkRecords, type InstagramStaffNotice, type LinkRecordRow } from './club-news-instagram';
@@ -230,28 +231,9 @@ export async function startWithPhoto(org: Organization, today: string, photoId: 
 // ── The name check, at save ──────────────────────────────────────────────────────────────────────────────────────
 
 export type NamedField = 'headline' | 'details' | 'own_line';
-/** A rostered name in the words: the field it is in, and the player and roster only when the seat may know them. */
-export interface NameHit { field: NamedField; name: string | null; team: string | null }
-
-/** The first typed field holding a rostered player's name, or null. `seesLeague`: the seat opens house league. */
-export async function nameCheck(orgId: string, fields: Partial<Record<NamedField, string | null>>, seesLeague: boolean): Promise<NameHit | null> {
-  const typed = (Object.entries(fields) as Array<[NamedField, string | null | undefined]>).filter(([, v]) => !!v?.trim());
-  if (typed.length === 0) return null;
-  const roster = await newsRosterNames(orgId);
-  for (const [field, text] of typed) {
-    const hit = findRosteredName([text], roster);
-    if (hit) return { field, ...nameShown(hit, seesLeague) };
-  }
-  return null;
-}
-
-/** A rep roster: every News writer reads it through Photos (the member window says so). A house league one: only a seat that
- *  opens house league. Anyone else learns only that a rostered name is there. */
-const nameShown = (hit: NewsRosterName, seesLeague: boolean): { name: string | null; team: string | null } => {
-  if ((hit.source === 'league' && !seesLeague) || hit.readable === false) return { name: null, team: null };
-  const name = [hit.first, hit.last].filter(Boolean).join(' ').trim();
-  return { name: name || null, team: hit.team };
-};
+/** A rostered name in the words: the field it is in, and the player and roster only when the seat may know them. The check
+ *  itself is the one engine News shares with the trophy case (lib/club-name-check.ts). */
+export type NameHit = NameHitOf<NamedField>;
 
 /** The name rule at one save: asked once, never refused (owner ruling 2026-12-02). `allowName` is the club's "Post it
  *  anyway"; `photos` lets the question say how many photos the name sits beside. `confirm` is true only when the words really

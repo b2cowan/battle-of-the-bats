@@ -1886,6 +1886,10 @@ export const SCREENS = [
   { id: 'admin-public-site-look-ask',  area: 'public-site', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site`, interact: openTournamentLookQuestion },
   { id: 'admin-public-site-lists',     area: 'public-site', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site`, interact: openBuilderRow('lists') },
   { id: 'admin-public-site-visibility', area: 'public-site', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site`, interact: openBuilderRow('visibility') },
+  // Club Website Stage 8A: Public site › Trophy case, the club's list, and its Add window opened (opening writes nothing).
+  { id: 'admin-trophy-case',          area: 'public-site', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site/trophy-case` },
+  { id: 'admin-trophy-case-add',      area: 'public-site', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site/trophy-case`,
+    interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Add to the trophy case', exact: true })) },
   // Public tournament pages Stage 1a Part 3 — a tournament's Branding page under the public pages' new frame (on in dev),
   // its Look card opened by the `?section=look` deep link: a club's tournament (the club's look, the shared swatches, the
   // band's phone window) and a Tournament Plus one (the plain look and the type tiles).

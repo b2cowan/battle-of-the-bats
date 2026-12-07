@@ -8260,6 +8260,55 @@ is read as stopped after the grace period (gotcha 4).
 
 **Mig 601 (Stage 4 add-on, a club's own Instagram post shown in place behind a tap; owner rulings 2026-12-04):** **`link_nobody_said_no_at`** + **`link_nobody_said_no_version`** — the add window's SECOND box ("Nobody in this post has said no to photos on our website.", /legal MUST 8), both or neither, and only with an Instagram post link in the tidied form `https://www.instagram.com/{p|reel}/{code}/` (CHECK `news_posts_nobody_said_no_with_instagram`; the app's `cleanNewsLink` tidies every Instagram link to it, including the `/{account}/p/{code}/` form, owner ruling "accept and tidy"). **For an Instagram link BOTH boxes carry `NEWS_INSTAGRAM_VERSION`** (`lib/club-news-words.ts`, e.g. `instagram-embed 2026-12-04`; the own-post tick's small line is trimmed for Instagram, so its record names the new words); a Facebook link's tick keeps `NEWS_OWN_POST_VERSION`. Each record is kept while the same link stays ticked under the same words version, re-stamped when the link or the words change, cleared when unticked. ⚠ **The public "Show this Instagram post" button is decided at render from these records** (`lib/club-news-instagram.ts`, MUST 12): both present, both on the current Instagram version, no open staff switch-off for that code (`news_instagram_staff_requests`), the policy switch on, a families' email set. A post saved before 601, or with one box, never gets it. Never read by a card, the home, a team page or the cached News core.
 
+## `club_trophies`
+<!-- dict:table:club_trophies -->
+
+**Purpose:** **A club's trophy case: one placing per row** (Club Website Stage 8, **mig 609**; plan §7 T1–T20, ruled 2026-12-06). A **SAVED COPY**, never worked out on a visit: the team's name, age group and level are stored as text *as they were that year*. Only what a club admin confirmed is a row; a coach's report or a product offer (8B) is never a row here. Written by `lib/club-trophies-desk.ts` through `/api/admin/trophy-case` (owner and club admin only). **No public reader yet** (Session 8C adds the public page behind the public club page check).
+
+**Gotchas (read first):**
+1. **Never read the team's name back from `rep_teams`/`league_teams`.** A rep team's rename overwrites `rep_teams.name` on every past season; that is why `team_name`/`age_group`/`team_level` are copies. `rep_team_id`/`league_team_id` are references only (SET NULL).
+2. **Importance = `finish` × `event_level`** (T2). `event_level` is one of six, in this order: `national`, `regional`, `provincial`, `league`, `tournament`, `house_league` (T3, fixed). `finish` is `champions`/`second`/`third`/`other`; **`finish_text` is required exactly when `finish = 'other'`** (CHECK `club_trophies_finish_text_only_for_other`).
+3. **`source`** `typed` (8A) | `coach_report` | `our_tournament` | `house_league` | `import` (8B). A source id fits only its own source (CHECK `club_trophies_source_ids_fit_source`): `source_event_id` (the team's outside-tournament `rep_team_events` row) for a coach report; `source_tournament_id` + `source_division_id` for our own tournament; `source_league_division_id` for house league. All SET NULL: the copy outlives its source. Partial unique indexes stop one fact being added twice for one team; `source_division_id` and `source_league_division_id` also have their own partial indexes, because the uniques need a team and cannot serve a division's delete once that pointer is gone.
+4. **`fact_seen`** (jsonb object) is what the product read when the club approved one of its own results, required exactly for `our_tournament`/`house_league`. A changed source **never moves the row by itself** (T14); 8B compares it and shows the club a notice.
+5. **`state`** `on_site` | `hidden`; hidden carries `hidden_reason` (the club's words, 1–200) + `hidden_at` (+ `hidden_by`). Put back clears all three. A delete is a plain delete (nothing hangs off a row).
+6. **No column names a player, an MVP, a captain or a roster** (guard test `tests/unit/club-trophies-guard.test.ts`). `names_player_confirmed_by/_at` (the mig 588 pattern) record who pressed "Save anyway" on the latest save whose words matched a rostered player, never the player's name. **Never public**, and neither are `created_by`, `confirmed_by`, `edited_by` or `hidden_by` (/legal MUST 13).
+7. Trigger `club_trophies_frozen` (SECURITY DEFINER, revoked from PUBLIC/anon/authenticated): `org_id`, `source` and `created_at` never change. `created_by` is NOT frozen, so an account deletion can still null it.
+8. Service role only; RLS on, no policies.
+
+<!-- dict:col:club_trophies.id -->
+<!-- dict:col:club_trophies.org_id -->
+<!-- dict:col:club_trophies.year -->
+<!-- dict:col:club_trophies.team_name -->
+<!-- dict:col:club_trophies.age_group -->
+<!-- dict:col:club_trophies.team_level -->
+<!-- dict:col:club_trophies.rep_team_id -->
+<!-- dict:col:club_trophies.league_team_id -->
+<!-- dict:col:club_trophies.event_name -->
+<!-- dict:col:club_trophies.event_level -->
+<!-- dict:col:club_trophies.where_text -->
+<!-- dict:col:club_trophies.finish -->
+<!-- dict:col:club_trophies.finish_text -->
+<!-- dict:col:club_trophies.news_post_id -->
+<!-- dict:col:club_trophies.source -->
+<!-- dict:col:club_trophies.source_event_id -->
+<!-- dict:col:club_trophies.source_tournament_id -->
+<!-- dict:col:club_trophies.source_division_id -->
+<!-- dict:col:club_trophies.source_league_division_id -->
+<!-- dict:col:club_trophies.fact_seen -->
+<!-- dict:col:club_trophies.state -->
+<!-- dict:col:club_trophies.hidden_reason -->
+<!-- dict:col:club_trophies.hidden_by -->
+<!-- dict:col:club_trophies.hidden_at -->
+<!-- dict:col:club_trophies.created_by -->
+<!-- dict:col:club_trophies.created_at -->
+<!-- dict:col:club_trophies.confirmed_by -->
+<!-- dict:col:club_trophies.confirmed_at -->
+<!-- dict:col:club_trophies.edited_by -->
+<!-- dict:col:club_trophies.edited_at -->
+<!-- dict:col:club_trophies.names_player_confirmed_by -->
+<!-- dict:col:club_trophies.names_player_confirmed_at -->
+**`id`** / **`org_id`** (FK CASCADE) / **`year`** (int 1900–2100, the season's year as the club names it) / **`team_name`** (1–100, trimmed, as saved) / **`age_group`** (≤ 40, as saved; null when the club's age groups were not yet checked and none was typed) / **`team_level`** (≤ 60, as saved; a rep team's Level) — all three name-checked when the club typed them or changed a picked team's copy, and always on Put back / **`rep_team_id`**, **`league_team_id`** (SET NULL; reference only) / **`event_name`** (1–120, the club's words; name-checked) / **`event_level`** / **`where_text`** (≤ 120; name-checked) / **`finish`** / **`finish_text`** (1–40; name-checked) / **`news_post_id`** (SET NULL; 8C links it both ways) / **`source`** + **`source_event_id`**, **`source_tournament_id`**, **`source_division_id`**, **`source_league_division_id`** + **`fact_seen`** (see gotchas 3–4) / **`state`** + **`hidden_reason`**, **`hidden_by`**, **`hidden_at`** / **`created_by`** + **`created_at`** / **`confirmed_by`** + **`confirmed_at`** (the admin's confirm that made the row; for a typed row the same as created. Only `confirmed_at` is NOT NULL: `confirmed_by` goes to NULL when the account is deleted) / **`edited_by`** + **`edited_at`** / **`names_player_confirmed_by`** + **`names_player_confirmed_at`**.
+
 ## `news_instagram_staff_requests`
 <!-- dict:table:news_instagram_staff_requests -->
 

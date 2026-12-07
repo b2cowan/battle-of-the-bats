@@ -1,0 +1,203 @@
+'use client';
+/**
+ * PUBLIC SITE › TROPHY CASE, the club's side (Club Website Stage 8, Session 8A; the drawing's tab 7, 1280 and 390). The tab's
+ * buttons (Add several, then the lime Add to the trophy case), the filters (season, event level, finish, and a search for a
+ * team or event: the public page's set, T6), then the list in the one order (lib/club-trophies-rules.ts compareTrophies).
+ *
+ * At a desk the list is a table (Finish · Event · Level · Team, as named that year · Added · Edit); on a phone each trophy is a
+ * two-line row, the second line smaller. Who typed a row shows only here (/legal MUST 13). "To approve" and "Waiting on
+ * coaches" are Session 8B's and are not drawn here yet.
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import LoadingState from '@/components/shared/LoadingState';
+import SearchField from '@/components/shared/SearchField';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import { TabActions } from '../PlaceFrame';
+import { ClubRow, ClubRowList, LoadFailed, NoticePill, repKit, useLatestRead } from '../RepKit';
+import ck from '../ClubKit.module.css';
+import { filterTrophies, trophySeasons, TROPHY_FINISHES, TROPHY_LEVELS, type TrophyFilter, type TrophyFinish, type TrophyLevel } from '@/lib/club-trophies-rules';
+import {
+  TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W, finishShown, seasonWord, showingOf, typedBy,
+} from '@/lib/club-trophies-words';
+import type { TrophyDesk, TrophyDeskRow } from '@/lib/club-trophies-desk';
+import { SeveralWindow, TrophyWindow, trophyApi } from './TrophyWindows';
+import css from './Trophies.module.css';
+
+type DeskRead = TrophyDesk & { thisYear: number };
+type Opened = { kind: 'add' } | { kind: 'several' } | { kind: 'edit'; id: string };
+
+export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
+  const [desk, setDesk] = useState<DeskRead | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [open, setOpen] = useState<Opened | null>(null);
+  const [filter, setFilter] = useState<TrophyFilter | null>(null);
+  const begin = useLatestRead();
+  const phone = useIsPhone();
+
+  const load = useCallback(async () => {
+    const current = begin();
+    try {
+      const res = await fetch(trophyApi(orgSlug), { cache: 'no-store' });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json() as DeskRead;
+      if (current()) { setDesk(data); setFailed(false); }
+    } catch {
+      if (current()) setFailed(true);
+    }
+  }, [orgSlug, begin]);
+  useEffect(() => { void load(); }, [load]);
+
+  // A trophy saved into another season moves the list there, so the club sees what it just added (an "every season" list stays).
+  const changed = useCallback((message: string, year?: number) => {
+    setToast(message);
+    if (year !== undefined) setFilter(cur => (cur?.season === 'all' ? cur : { ...(cur ?? { level: 'all', finish: 'all', q: '' }), season: year }));
+    void load();
+  }, [load]);
+
+  // The list opens on this season (T6), once the read says which year that is.
+  const thisYear = desk?.thisYear;
+  const f: TrophyFilter = useMemo(() => filter ?? { season: thisYear ?? 'all', level: 'all', finish: 'all', q: '' }, [filter, thisYear]);
+  const set = (patch: Partial<TrophyFilter>) => setFilter({ ...f, ...patch });
+  // The picked season stays offered even once its last trophy is removed, so the picker never shows a value it doesn't hold.
+  const seasons = useMemo(() => {
+    const all = desk ? trophySeasons(desk.rows, desk.thisYear) : [];
+    return typeof f.season === 'number' && !all.includes(f.season) ? [...all, f.season].sort((a, b) => b - a) : all;
+  }, [desk, f.season]);
+  const shown = useMemo(() => (desk ? filterTrophies(desk.rows, f) : []), [desk, f]);
+  const inSeason = useMemo(() => (!desk ? 0 : f.season === 'all' ? desk.rows.length : desk.rows.filter(r => r.year === f.season).length), [desk, f.season]);
+  const editing = open?.kind === 'edit' ? desk?.rows.find(r => r.id === open.id) ?? null : null;
+
+  return (
+    <>
+      <TabActions>
+        <button type="button" className="btn btn-outline" disabled={!desk} onClick={() => setOpen({ kind: 'several' })}>{W.addSeveral}</button>
+        <button type="button" className="btn btn-lime" disabled={!desk} onClick={() => setOpen({ kind: 'add' })}>{W.add}</button>
+      </TabActions>
+
+      {failed && !desk ? <LoadFailed title={W.loadFailed} onRetry={() => void load()} />
+        : !desk ? <LoadingState label={W.loading} />
+        : desk.rows.length === 0 ? <p className={ck.hint}>{W.emptyCase}</p>
+        : (
+          <div className={css.stack}>
+            <div className={css.filters}>
+              <select className={`${ck.select} ${ck.toolbarSelect}`} aria-label={W.seasonFilter} value={String(f.season)}
+                onChange={e => set({ season: e.target.value === 'all' ? 'all' : Number(e.target.value) })}>
+                {seasons.map(y => <option key={y} value={String(y)}>{seasonWord(y)}</option>)}
+                <option value="all">{W.everySeason}</option>
+              </select>
+              <select className={`${ck.select} ${ck.toolbarSelect}`} aria-label={W.levelFilter} value={f.level}
+                onChange={e => set({ level: e.target.value as TrophyLevel | 'all' })}>
+                <option value="all">{W.everyLevel}</option>
+                {TROPHY_LEVELS.map(l => <option key={l} value={l}>{TROPHY_LEVEL_WORDS[l]}</option>)}
+              </select>
+              <select className={`${ck.select} ${ck.toolbarSelect}`} aria-label={W.finishFilter} value={f.finish}
+                onChange={e => set({ finish: e.target.value as TrophyFinish | 'all' })}>
+                <option value="all">{W.everyFinish}</option>
+                {TROPHY_FINISHES.map(x => <option key={x} value={x}>{TROPHY_FINISH_WORDS[x]}</option>)}
+              </select>
+              <SearchField value={f.q} onChange={q => set({ q })} label={W.search} layout={phone ? 'fill' : 'desk'} />
+            </div>
+
+            {shown.length === 0 ? <p className={ck.hint}>{W.noMatch}</p>
+              : phone ? <TrophyRows rows={shown} everySeason={f.season === 'all'} onOpen={id => setOpen({ kind: 'edit', id })} />
+              : <TrophyTable rows={shown} onOpen={id => setOpen({ kind: 'edit', id })} />}
+            <p className={ck.hint}>{showingOf(shown.length, inSeason)} {W.addedHereOnly}</p>
+          </div>
+        )}
+
+      {desk && open?.kind === 'add' && (
+        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={null} onClose={() => setOpen(null)} onChanged={changed} />
+      )}
+      {desk && editing && (
+        <TrophyWindow key={editing.id} orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={editing} onClose={() => setOpen(null)} onChanged={changed} />
+      )}
+      {desk && open?.kind === 'several' && (
+        <SeveralWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} onClose={() => setOpen(null)} onChanged={changed} />
+      )}
+      {toast && <NoticePill message={toast} onDone={() => setToast(null)} />}
+    </>
+  );
+}
+
+/** The finish: a numbered disc (1, 2, 3, or a plain ring) and the word, so colour is never the only sign (tab 4). */
+function Finish({ r }: { r: TrophyDeskRow }) {
+  const n = TROPHY_FINISHES.indexOf(r.finish) + 1;
+  return (
+    <span className={css.finish}>
+      <span className={`${css.medal} ${css[`medal${n}`]}`} aria-hidden>{n}</span>
+      <span>{finishShown(r.finish, r.finishText)}</span>
+    </span>
+  );
+}
+
+/** A status word, not a token: the kit's chip without its data face (/design 2026-12-06). */
+function HiddenChip() {
+  return <span className={`${ck.chip} ${ck.chipWarn} ${css.hiddenChip}`}>{W.hiddenChip}</span>;
+}
+
+/** "Typed by Alex Moreau", the name kept whole so a narrow column drops it to the next line rather than splitting it. */
+function Typed({ by }: { by: string | null }) {
+  return by ? <>{W.typedByLead} <span className={css.keepWhole}>{by}</span></> : <>{typedBy(null)}</>;
+}
+
+const teamLine = (r: TrophyDeskRow) => [r.ageGroup, r.teamLevel].filter(Boolean).join(' ');
+
+function TrophyTable({ rows, onOpen }: { rows: TrophyDeskRow[]; onOpen: (id: string) => void }) {
+  return (
+    <div className={repKit.tableFrame}>
+      <table className={`${repKit.table} ${css.grid}`}>
+        <colgroup>
+          <col className={css.colFinish} /><col /><col className={css.colLevel} /><col className={css.colTeam} /><col className={css.colAdded} /><col className={css.colEdit} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">{W.colFinish}</th>
+            <th scope="col">{W.colEvent}</th>
+            <th scope="col">{W.colLevel}</th>
+            <th scope="col">{W.colTeam}</th>
+            <th scope="col">{W.colAdded}</th>
+            <th scope="col"><span className={repKit.srOnly}>{W.edit}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.id} className={r.state === 'hidden' ? css.rowHidden : undefined}>
+              <td><Finish r={r} /></td>
+              <td>
+                <span className={css.event}>{r.event}</span>
+                {r.state === 'hidden' && <> <HiddenChip /></>}
+                <span className={css.sub}>{r.year}{r.where ? `, ${r.where}` : ''}</span>
+              </td>
+              <td>{TROPHY_LEVEL_WORDS[r.eventLevel]}</td>
+              <td>
+                <span>{r.teamName}</span>
+                {teamLine(r) && <span className={css.sub}>{teamLine(r)}</span>}
+              </td>
+              <td>
+                <span className={css.added}><Typed by={r.added.by} /></span>
+              </td>
+              <td><button type="button" className="btn btn-outline btn-sm" aria-haspopup="dialog" onClick={() => onOpen(r.id)}>{W.edit}</button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** A phone row: the team, then the finish on its own line, then the event (with its year only when every season shows). The level
+ *  and a Hidden chip sit at the end, so no line carries more than two facts (/design 2026-12-06). */
+function TrophyRows({ rows, onOpen, everySeason }: { rows: TrophyDeskRow[]; onOpen: (id: string) => void; everySeason: boolean }) {
+  return (
+    <ClubRowList inset label={W.tab}>
+      {rows.map(r => (
+        <ClubRow key={r.id} as="button" aria-haspopup="dialog" onClick={() => onOpen(r.id)} muted={r.state === 'hidden'}
+          lead={<Finish r={r} />} leadOwnLine
+          title={r.teamName}
+          caption={everySeason ? `${r.event}, ${r.year}` : r.event}
+          trail={<span className={css.trail}>{TROPHY_LEVEL_WORDS[r.eventLevel]}{r.state === 'hidden' && <HiddenChip />}</span>} chevron />
+      ))}
+    </ClubRowList>
+  );
+}

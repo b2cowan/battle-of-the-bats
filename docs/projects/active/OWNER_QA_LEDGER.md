@@ -30060,3 +30060,22 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Dev data restored 2026-12-06:** U12 back to 32 game slots (its 24 removed rows) and U10’s staged length cleared. U12’s 15 walk games and its 45-minute length stay on dev.
 <!-- /§633 -->
+
+## §634 · Club Website · Stage 8 · Session 8A · The trophy case, the club's side — **Public site gains a Trophy case tab for owners and club admins (never for someone who holds only News and Photos): a list of the club's wins, newest season first, with season, level and finish filters and a search; Add to the trophy case (one of the club's teams, saved as it is named that year, or a typed name), Add several from one tournament (one event, a row per team, one save), Edit, Hide with a reason, Put it back and Remove; a player's name in any typed word (event, where, team name, age group, team level, the finish in the club's words) is asked once and never refused, on Put back too; who typed a row shows only on this tab; nothing is public yet (Session 8C) and nothing is emailed**
+<!-- §634 -->
+**Walk published 2026-12-06.** [Interactive walk](https://claude.ai/artifact/HN61dkXiVkd7Dcxc4tB3Sp) (49 boxes, walks A–H, four owner calls) · [repository HTML](CLUB_WEBSITE_STAGE8A_TROPHY_WALK.html). Built on dev 2026-12-06 from [CLUB_WEBSITE_STAGE8_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE8_BUILD_PROMPT.md) Session 8A; migration 609 applied to dev 2026-12-06 (prod pending in `MANUAL_PROD_STEPS.json`; prod gets it before the code).
+
+**Where:** this computer, `http://localhost:3000` (dev data). **Sign in:** `marten-owner@photo-walk.example.test` (Alex Moreau, owner) / `UATPassword2026!`, Marten Lake Softball Club; walk G also `marten-admin@photo-walk.example.test` (Jordan Pike, club admin) and `marten-registrar@photo-walk.example.test` (Casey Lund, News and Photos only), same password.
+
+**Step zero (done by the session):** six trophies seeded on Marten Lake (`.probe/trophy-8a/seed.sql`, re-runnable: it clears that club's trophies first): three in 2026, two in 2025 (Peel League Final hidden), one 2019 typed team.
+
+**Walked in it:** A the list, its order and filters (5) · B add one with a picked team, the name question, Go back (8) · C a typed team in another year, a name in the age group, the list follows the saved year, the confirmed line clears (11) · D hide with a reason, a name saved while hidden, Put back asks again (9) · E Add several, a refusal that names its row, one question for every row (8) · F remove (3) · G admin in, News-and-Photos holder out (3) · H phone rows and window (2).
+
+**Checked before writing:** typecheck clean; the trophy, nav, News, team-move and admin-reads suites 306 of 306; `check:spelling` and `check:dictionary` clean; the database checks fixture passes on dev (rolled back); `/simplify`, `/review` (four lenses; 14 fixes applied), `/design` at 1280 and 390 (eight fixes applied), `/legal` report-only (every 8A MUST met; the name question's wording changed as it advised); `check:layout` on the two new trophy screens at 361, 768 and 1440 with no new findings (the `--changed` widening to 384 screens was not run on the dev server, by the owner's rule).
+
+**Not walkable, proven by the tests:** a rep team renamed after a trophy keeps the trophy's saved name; more than 30 teams in Add several is refused; a pasted control character reads as a space; a thousand rows filter.
+
+**Left out:** production; the public page, home strip, team line and News link (8C); coach reports, imports and the product's offers (8B). **8C must restore** the drawn empty state ("…and it shows on your site") and the name question's "Your trophy case will be on your public site" (to "is on").
+
+**Owner calls (on the walk's last card):** (1) an admin with rep teams switched off still sees a rep player's name in the name question, as News does; (2) two admins saving one trophy: the last save wins, as News; (3) the Event level hint describes the 8C page; (4) phone filters take a third of the screen (the drawing had a Filters button).
+<!-- /§634 -->

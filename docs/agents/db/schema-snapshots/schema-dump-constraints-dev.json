@@ -4120,6 +4120,146 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_confirmed_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "confirmed_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_created_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "created_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_edited_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "edited_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_hidden_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "hidden_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_league_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "league_team_id",
+    "foreign_table": "league_teams",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_names_player_confirmed_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "names_player_confirmed_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_news_post_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "news_post_id",
+    "foreign_table": "news_posts",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_rep_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "rep_team_id",
+    "foreign_table": "rep_teams",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_source_division_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "source_division_id",
+    "foreign_table": "divisions",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_source_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "source_event_id",
+    "foreign_table": "rep_team_events",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_source_league_division_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "source_league_division_id",
+    "foreign_table": "league_divisions",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophies",
+    "constraint_name": "club_trophies_source_tournament_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "source_tournament_id",
+    "foreign_table": "tournaments",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "cron_call_receipts",
     "constraint_name": "cron_call_receipts_pkey",
     "constraint_type": "PRIMARY KEY",

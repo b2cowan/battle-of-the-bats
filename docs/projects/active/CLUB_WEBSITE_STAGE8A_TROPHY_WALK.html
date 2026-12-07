@@ -1,0 +1,272 @@
+<title>Trophy Case Walk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Club Website Stage 8 · Session 8A · The trophy case, the club’s side · 2026-12-06</span>
+    <h1>The trophy case: a club keeps its own wins</h1>
+    <p class="lede">Eight short walks, 49 steps, then four calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: each starts where the one before ends. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 49</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). The dev server was restarted tonight after the build.</li>
+      <li><b>Sign in:</b> <b>Alex Moreau</b> (owner), <code>marten-owner@photo-walk.example.test</code>, password <code>UATPassword2026!</code>, in your normal window. Walk G also uses <code>marten-admin@photo-walk.example.test</code> (Jordan Pike, club admin) and <code>marten-registrar@photo-walk.example.test</code> (Casey Lund, holds News and Photos), same password, in a private window.</li>
+      <li><b>Start at:</b> <code>http://localhost:3000/marten-lake-walk/admin/public-site/trophy-case</code> (<b>Marten Lake Softball Club</b>). A wide browser window until walk H.</li>
+      <li><b>I put six trophies on this club for the walk:</b> three in 2026, two in 2025 (one of them hidden) and one in 2019 typed as <b>Marten Lake Thunder 14U</b>. Walk in order: each walk starts where the one before ends.</li>
+      <li><b>Stop check:</b> before A1 the list shows exactly three 2026 trophies. If it shows more, stop and say so (I reseed it).</li>
+      <li><b>What the walk saves:</b> trophies on this test club only. Nothing is public yet (the public page is Session 8C), and nothing is emailed to anyone.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · The list <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Sign in as Alex Moreau and open the start address.</span><span class="see">The tabs read <b>Site editor</b>, <b>News</b>, <b>Photos</b>, <b>Trophy case</b>, with Trophy case underlined. Top right: <b>Add several</b> and the lime <b>Add to the trophy case</b>. The first pill reads <b>2026 season</b>. Three rows, in this order: <b>Ontario Provincial Championship</b> (2 Second, Provincial, U15 Martens), <b>Halton Fall Classic</b> (1 Champions, Tournament, U13 Martens), <b>Spring Opener</b> (3 Third, Tournament, U11 Martens). Below: <b>Showing 3 of 3. Who typed a row shows only here, never on your site.</b></span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Pick <b>Every season</b> in the first pill.</span><span class="see">Six rows. <b>Eastern Canadian Championship</b> reads <b>4 Fourth of 12</b>, National, U17 Martens. <b>Peel League Final</b> has an amber <b>Hidden</b> chip beside its name. <b>Lakeshore Invitational</b>, 2019, Barrie, is <b>Marten Lake Thunder 14U</b>. Every <b>Added</b> cell reads <b>Typed by Alex Moreau</b> on one line. <b>Showing 6 of 6.</b></span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Pick <b>National</b> in the <b>Every level</b> pill.</span><span class="see">Only Eastern Canadian Championship. <b>Showing 1 of 6.</b></span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Put the level back to <b>Every level</b>, then type <code>thunder</code> in the search box.</span><span class="see">Only Lakeshore Invitational. <b>Showing 1 of 6.</b></span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Clear the search box.</span><span class="see">All six rows again.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Add one, and the name question <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Press <b>Add to the trophy case</b>.</span><span class="see">A window <b>Add to the trophy case</b>: <b>Year</b> 2026; <b>Team</b> with <b>One of your teams</b> chosen beside <b>Type a name</b>, and <b>Pick a team</b>; <b>Event</b>, its hint ending <b>We can only check names on your current rosters, and only full names. We can’t catch a nickname or a first name alone.</b>; <b>Event level</b>; <b>Finish</b>; <b>Where (optional)</b>. At the foot, <b>Cancel</b> then the lime <b>Add it</b>.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press <b>Add it</b>.</span><span class="see">Beside the buttons: <b>Pick a team or type its name.</b> The window stays open.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Pick <b>U19 Martens</b> in <b>Pick a team</b>.</span><span class="see">Under it: <b>Saved with its name as it is today. A later rename won’t change this trophy.</b></span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Press <b>Add it</b>.</span><span class="see"><b>Name the event.</b></span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Type <code>Halton Indoor Classic, MVP Owen Hart</code> in <b>Event</b>, pick <b>Tournament</b> in <b>Event level</b> and <b>Champions</b> in <b>Finish</b>.</span><span class="see">The red line beside the buttons is gone.</span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Press <b>Add it</b>.</span><span class="see">A second window <b>Add it with a player’s name?</b>: <b>These words name Owen Hart, who is on your U19 Martens roster. Your trophy case will be on your public site for anyone to see. A name stays there until you take it down, and once it’s been seen it can’t be taken back.</b> Buttons <b>Go back</b> and the lime <b>Save anyway</b>. Nothing refuses the save.</span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">Press <b>Go back</b>.</span><span class="see">The question closes. The Add window still holds everything you typed.</span></div>
+    <div class="step" data-id="B8"><input type="checkbox" aria-label="B8 done"><span class="id">B8</span><span class="do">Delete <code>, MVP Owen Hart</code> so Event reads <code>Halton Indoor Classic</code>, then press <b>Add it</b>.</span><span class="see">No question. The window closes, a dark line reads <b>Added to the trophy case.</b>, and the list (still on Every season) has a seventh row: <b>Halton Indoor Classic</b>, 1 Champions, Tournament, <b>U19 Martens</b>.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · A typed team, another year, and a name in the age group <span class="cnt">11 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Pick <b>2026 season</b> in the first pill.</span><span class="see">Four rows, Halton Indoor Classic among them. <b>Showing 4 of 4.</b></span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press <b>Add to the trophy case</b>, then press <b>Type a name</b>.</span><span class="see"><b>Pick a team</b> is replaced by <b>Team name</b>, and side by side <b>Age group (optional)</b> and <b>Team level (optional)</b>.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Pick <b>2024</b> in <b>Year</b>.</span><span class="see">2024 shows in the box.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Type <code>Marten Lake Thunder</code> in <b>Team name</b> and <code>Maya Cole</code> in <b>Age group</b>.</span><span class="see">Both show as typed.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Type <code>Lakeshore Invitational</code> in <b>Event</b>, pick <b>Regional</b> and <b>Second</b>.</span><span class="see">Nothing else changes.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Press <b>Add it</b>.</span><span class="see">The question again, now <b>These words name Maya Cole, who is on your U19 Martens roster.</b> followed by the same two sentences. (Before tonight’s fix an age group was never checked.)</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Press <b>Save anyway</b>.</span><span class="see">The windows close: <b>Added to the trophy case.</b> The first pill now reads <b>2024 season</b>, and the list is the one new row: <b>Lakeshore Invitational</b>, 2 Second, Regional, <b>Marten Lake Thunder</b> with <b>Maya Cole</b> under it. <b>Showing 1 of 1.</b></span></div>
+    <div class="step" data-id="C8"><input type="checkbox" aria-label="C8 done"><span class="id">C8</span><span class="do">Press its <b>Edit</b>.</span><span class="see">A window titled <b>Lakeshore Invitational</b>. At the top: <b>Names a player: confirmed by Alex Moreau on Dec 6, 2026.</b> (today’s date). Footer: <b>Hide it</b> and a grey <b>Save changes</b>.</span></div>
+    <div class="step" data-id="C9"><input type="checkbox" aria-label="C9 done"><span class="id">C9</span><span class="do">Clear <b>Age group</b>.</span><span class="see"><b>Save changes</b> turns lime and <b>Hide it</b> goes grey: hiding waits until the change is saved or the window is closed.</span></div>
+    <div class="step" data-id="C10"><input type="checkbox" aria-label="C10 done"><span class="id">C10</span><span class="do">Press <b>Save changes</b>.</span><span class="see">No question. <b>Saved.</b> The row has no line under the team any more.</span></div>
+    <div class="step" data-id="C11"><input type="checkbox" aria-label="C11 done"><span class="id">C11</span><span class="do">Press <b>Edit</b> again.</span><span class="see">The <b>Names a player</b> line is gone, and Age group is empty.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · Hide, and put it back <span class="cnt">9 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Press <b>Hide it</b>.</span><span class="see">A second window <b>Hide this trophy?</b>: <b>It stays in this list, but it won’t show on your site. You can put it back.</b> A box <b>Why are you hiding it?</b> with <b>Only your owners and admins see this.</b> under it. <b>Cancel</b> and a grey lime <b>Hide it</b>.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Type <code>Wrong year</code> in the box.</span><span class="see">The lime <b>Hide it</b> can be pressed.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Press <b>Hide it</b>.</span><span class="see">The windows close: <b>Hidden.</b> The row is greyed, with an amber <b>Hidden</b> chip beside <b>Lakeshore Invitational</b>. Its Added cell still reads <b>Typed by Alex Moreau</b>.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press its <b>Edit</b>.</span><span class="see">An amber box at the top: <b>Hidden on Dec 6, 2026 by Alex Moreau: Wrong year</b>. Footer: a grey <b>Save changes</b> and the lime <b>Put it back</b>.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Type <code>Thunder MVP Owen Hart</code> in <b>Team name</b> in place of what is there.</span><span class="see"><b>Save changes</b> can be pressed and <b>Put it back</b> goes grey.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Press <b>Save changes</b>.</span><span class="see">The name question: <b>These words name Owen Hart, who is on your U19 Martens roster.</b> …</span></div>
+    <div class="step" data-id="D7"><input type="checkbox" aria-label="D7 done"><span class="id">D7</span><span class="do">Press <b>Save anyway</b>.</span><span class="see"><b>Saved.</b> The row now reads <b>Thunder MVP Owen Hart</b>, still hidden.</span></div>
+    <div class="step" data-id="D8"><input type="checkbox" aria-label="D8 done"><span class="id">D8</span><span class="do">Press <b>Edit</b>, then <b>Put it back</b>.</span><span class="see">The name question again, once: Put back checks every word before a trophy goes back up.</span></div>
+    <div class="step" data-id="D9"><input type="checkbox" aria-label="D9 done"><span class="id">D9</span><span class="do">Press <b>Save anyway</b>.</span><span class="see"><b>Put back.</b> The chip is gone and the row is no longer greyed.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · Add several from one tournament <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Pick <b>Every season</b>, then press <b>Add several</b>.</span><span class="see">A window <b>Add several from one tournament</b>: Year 2026, Event (with the roster hint under it), Event level, Where (optional), then <b>Teams and how they finished</b> with two rows of <b>Pick a team</b>, <b>Pick a finish</b> and an ×. <b>+ Another team</b>. Footer <b>Cancel</b> and a grey <b>Add placings</b>.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Type <code>Spring Cup</code> in <b>Event</b> and pick <b>Tournament</b>.</span><span class="see">Nothing else changes.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">In the first row pick <b>U11 Martens</b> and <b>Champions</b>.</span><span class="see">The button reads <b>Add 1 placing</b>.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">In the second row’s team list pick <b>Type a name</b>, and type <code>Maya Cole All-Stars</code> in the box that appears. Leave its finish alone.</span><span class="see">The button reads <b>Add 2 placings</b>.</span></div>
+    <div class="step" data-id="E5"><input type="checkbox" aria-label="E5 done"><span class="id">E5</span><span class="do">Press <b>Add 2 placings</b>.</span><span class="see">Beside the buttons: <b>Maya Cole All-Stars: Pick a finish.</b> (it names the row). The window stays open.</span></div>
+    <div class="step" data-id="E6"><input type="checkbox" aria-label="E6 done"><span class="id">E6</span><span class="do">Pick <b>Second</b> in that row, press <b>+ Another team</b>, and in the new row pick <b>U13 Martens</b> and <b>Third</b>.</span><span class="see">The button reads <b>Add 3 placings</b>.</span></div>
+    <div class="step" data-id="E7"><input type="checkbox" aria-label="E7 done"><span class="id">E7</span><span class="do">Press <b>Add 3 placings</b>.</span><span class="see">One question for all three: <b>Some of these placings name a player on your roster.</b> then the two sentences, and one line: <b>Maya Cole All-Stars: names Maya Cole (U19 Martens roster)</b>.</span></div>
+    <div class="step" data-id="E8"><input type="checkbox" aria-label="E8 done"><span class="id">E8</span><span class="do">Press <b>Go back</b>, change the typed name to <code>Lakeside All-Stars</code>, and press <b>Add 3 placings</b>.</span><span class="see">No question. <b>3 placings added.</b> Three <b>Spring Cup</b> rows (U11 Martens Champions, Lakeside All-Stars Second, U13 Martens Third).</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · Remove one <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Press <b>Edit</b> on the Spring Cup row for <b>Lakeside All-Stars</b>.</span><span class="see">At the bottom of the window: <b>Remove from the trophy case</b> with <b>Gone for good. To keep it but not show it, hide it instead.</b></span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Press <b>Remove from the trophy case</b>.</span><span class="see"><b>Remove this trophy?</b> <b>It’s gone from your trophy case for good.</b> <b>Cancel</b> and a red <b>Remove it</b>.</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Press <b>Remove it</b>.</span><span class="see"><b>Removed.</b> The Lakeside All-Stars row is gone; the other two Spring Cup rows stay.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · Who can open it <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">In a private window, sign in as <code>marten-admin@photo-walk.example.test</code> and open the start address.</span><span class="see">Jordan Pike sees the same tab and the same list, and can press <b>Edit</b> on any row. Close the window without saving.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">In a new private window, sign in as <code>marten-registrar@photo-walk.example.test</code> and open <b>Public site</b> in the side bar.</span><span class="see">Casey Lund sees <b>News</b> and <b>Photos</b>, and no <b>Trophy case</b> tab.</span></div>
+    <div class="step" data-id="G3"><input type="checkbox" aria-label="G3 done"><span class="id">G3</span><span class="do">Paste the start address into Casey’s window.</span><span class="see">The page moves to <b>Photos</b>. The trophy case never opens for someone who holds only News and Photos.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="H">
+    <h2>H · On a phone <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="H1"><input type="checkbox" aria-label="H1 done"><span class="id">H1</span><span class="do">Back in Alex’s window, narrow it to phone width (about 390 wide).</span><span class="see">The three pills wrap two and one, then the search box. Each trophy is a row: the team in bold, the numbered finish under it, then the event (with its year on Every season). The level sits at the right end of each row.</span></div>
+    <div class="step" data-id="H2"><input type="checkbox" aria-label="H2 done"><span class="id">H2</span><span class="do">Tap the <b>Thunder MVP Owen Hart</b> row.</span><span class="see">The window fills the screen with a back arrow at the top and the same fields.</span></div>
+    <div class="verdict" data-verdict="H"><div class="row"><span class="lab">Walk H</span><label><input type="radio" name="v-H" value="pass"> Pass</label><label><input type="radio" name="v-H" value="issue"> Issue</label><label><input type="radio" name="v-H" value="call"> Needs a call</label></div><textarea aria-label="Walk H note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Four things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · An admin with rep teams switched off</b> An owner can switch off rep teams for one admin. That admin still sees a rep player’s name in the name question (the News window behaves the same today).<div class="pick"><label><input type="radio" name="c-1" value="Keep as News"> Keep as News</label><label><input type="radio" name="c-1" value="Withhold the name for them"> Withhold the name for them</label></div><textarea aria-label="Call 1 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="2"><b>2 · Two admins editing the same trophy</b> If two admins save the same trophy at once, the last save wins, with no warning (as News works).<div class="pick"><label><input type="radio" name="c-2" value="Keep as built"> Keep as built</label><label><input type="radio" name="c-2" value="Warn the second one"> Warn the second one</label></div><textarea aria-label="Call 2 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="3"><b>3 · The Event level hint talks about the page</b> “Decides where it sits on your page. Provincial and up, as champions, becomes a headline title.” describes the public page Session 8C builds.<div class="pick"><label><input type="radio" name="c-3" value="Keep it now"> Keep it now</label><label><input type="radio" name="c-3" value="Hold it until 8C"> Hold it until 8C</label></div><textarea aria-label="Call 3 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="4"><b>4 · The phone filters</b> On a phone the three pills and the search take about a third of the screen before the first trophy. The drawing had one season pill and a Filters button.<div class="pick"><label><input type="radio" name="c-4" value="Keep as built"> Keep as built</label><label><input type="radio" name="c-4" value="Build the Filters button"> Build the Filters button</label></div><textarea aria-label="Call 4 note" placeholder="Note"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Not walked here</h2>
+    <ul>
+      <li>The public page, the club home’s strip, a team’s line and News linking (Session 8C), and coach reports, imports and the product’s own results (Session 8B).</li>
+      <li>A rep team renamed after a trophy was added keeps the trophy’s saved name (a guard test proves it; renaming a team here would touch other walks’ data).</li>
+      <li>More teams than one Add several takes (30), a stray invisible character from a paste, and a very long list (tests).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "s8a-trophy-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Trophy case walk (Club Website 8A, the club’s side): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

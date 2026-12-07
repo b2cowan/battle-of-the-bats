@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-06 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-07 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-06
+# DB Schema Reference — 2026-12-07
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -1059,6 +1059,10 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, price (nu
 ### club_sponsorship_settings
 org_id (uuid) → organizations.id NOT NULL, gst_hst_registered (boolean), gst_hst_number, etransfer_to, cheques_payable_to, payment_due_days (integer), sponsor_contact_name, sponsor_contact_email, updated_by (uuid), updated_at, gst_hst_registered_from
 
+### club_trophies
+id (uuid), org_id (uuid) → organizations.id NOT NULL, year (integer) NOT NULL, team_name NOT NULL, age_group, team_level, rep_team_id (uuid) → rep_teams.id, league_team_id (uuid) → league_teams.id, event_name NOT NULL, event_level NOT NULL, where_text, finish NOT NULL, finish_text, news_post_id (uuid) → news_posts.id, source NOT NULL, source_event_id (uuid) → rep_team_events.id, source_tournament_id (uuid) → tournaments.id, source_division_id (uuid) → divisions.id, source_league_division_id (uuid) → league_divisions.id, fact_seen (jsonb), state, hidden_reason, hidden_by (uuid), hidden_at, created_by (uuid), created_at, confirmed_by (uuid), confirmed_at, edited_by (uuid), edited_at, names_player_confirmed_by (uuid), names_player_confirmed_at
+- Indexes: club_trophies_confirmed_by_idx, club_trophies_created_by_idx, club_trophies_edited_by_idx, club_trophies_hidden_by_idx, club_trophies_league_team_idx, club_trophies_names_player_confirmed_by_idx, club_trophies_news_post_idx, club_trophies_one_per_league_team, club_trophies_one_per_team_event, club_trophies_one_per_tournament_team, club_trophies_org_year_idx, club_trophies_rep_team_idx, club_trophies_source_division_idx, club_trophies_source_league_division_idx, club_trophies_source_tournament_idx
+
 ### cron_call_receipts
 id (uuid), job_name NOT NULL, path NOT NULL, issued_at, used_at
 - Indexes: cron_call_receipts_job_issued_idx
@@ -1421,7 +1425,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **352 tables** across 10 modules.
+Total: **353 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1432,4 +1436,4 @@ Total: **352 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 165 tables
+- Other: 166 tables
