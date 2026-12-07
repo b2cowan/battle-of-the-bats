@@ -41,6 +41,7 @@ import { withoutClubMoney } from '@/lib/club-hand-back-money';
 import { scheduleHeadcounts } from '@/lib/family-availability-coach';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
 import { coachPracticeOffers, coachTradeMarks, type Sweeps } from '@/lib/club-schedule-trade-coach';
+import { coachTrophyQuestions } from '@/lib/club-trophy-reports';
 
 async function resolveCoachContext(orgSlug: string, teamId: string) {
   const ctx = await getAuthContext({ orgSlug, requireOrgSlug: true });
@@ -152,6 +153,10 @@ export const GET = withObservability(async (req: Request,
     // answer it; never on the families' schedule, a feed, attendance or a count (this is the coach's read alone).
     coachPracticeOffers({ orgId: ctx.org.id, teamId, canMoney, swept }).catch(e => { console.error('[events] the practice-offer read failed (the schedule went):', e); return []; }),
   ]) : [null, []];
+  // Club Website Stage 8B (T8, T9): "How did you finish?" on each ended outside tournament of a CLUB team's working season, by event
+  // id, and the ONE reminder raised on this read (owner 2026-12-07: no scheduled job). Omitted on a standalone team. Never fatal.
+  const trophyQuestions = await coachTrophyQuestions({ org: ctx.org, team, programYear })
+    .catch(e => { console.error('[events] the finish question read failed (the schedule went):', e); return null; });
   const lineupStatusByEvent = lineupReadiness?.statusByEvent ?? null;
   // D11: beside the badge, how many innings still need a decision — a Ready lineup may carry open
   // innings the coach means to fill at the field, and the hub's chip says so ("Ready · 3 open").
@@ -190,6 +195,7 @@ export const GET = withObservability(async (req: Request,
     ...(lineupStatusByEvent ? { lineupStatusByEvent } : {}),
     ...(lineupOpenInningsByEvent ? { lineupOpenInningsByEvent } : {}),
     ...(lineupInningsByEvent ? { lineupInningsByEvent } : {}),
+    ...(trophyQuestions && Object.keys(trophyQuestions).length ? { trophyQuestions } : {}),
   });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/events' });
 

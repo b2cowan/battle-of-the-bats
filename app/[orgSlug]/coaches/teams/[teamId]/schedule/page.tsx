@@ -61,6 +61,7 @@ import ScheduleEventForm, {
 } from '@/components/coaches/ScheduleEventForm';
 import { seriesReach, type SeriesScope } from '@/lib/coach-series-scope';
 import type { MarkWords } from '@/lib/place-closures';
+import type { CoachTrophyQuestion } from '@/lib/trophy-report-rules';
 import type { ClubVenueOption,
   RepTeamEvent,
   RepTeamEventAttendance,
@@ -210,6 +211,8 @@ export default function CoachesSchedulePage({
   const [openOffer, setOpenOffer] = useState<string | null>(null);
   /** The club closed these games' places (Club Website Stage 2, K9; `closureMarks` on the events read). */
   const [closureMarks, setClosureMarks] = useState<Record<string, MarkWords>>({});
+  /** "How did you finish?" on ended outside tournaments of a club team (Club Website Stage 8B; `trophyQuestions` on the events read). */
+  const [trophyQuestions, setTrophyQuestions] = useState<Record<string, CoachTrophyQuestion>>({});
   /** The club's events listed on this team (Board Ready Stage 5 Part 2 Session 3, E12; `clubEvents` on the events read), and
    *  the one whose read-only sheet is open. */
   const [clubEvents, setClubEvents] = useState<TeamClubEvent[]>([]);
@@ -400,6 +403,7 @@ export default function CoachesSchedulePage({
       setClubTrades(data.clubTrades ?? {});
       setPracticeOffers(Array.isArray(data.practiceOffers) ? data.practiceOffers : []);
       setClosureMarks(data.closureMarks ?? {});
+      setTrophyQuestions(data.trophyQuestions ?? {});
       setClubEvents(Array.isArray(data.clubEvents) ? data.clubEvents : []);
       setPlaces(Array.isArray(data.places) ? data.places : []);
       setClubVenues(data.clubVenues?.inClub ? { inClub: true, venues: data.clubVenues.venues ?? [] } : { inClub: false, venues: [] });
@@ -1119,6 +1123,8 @@ export default function CoachesSchedulePage({
           clubSource={clubSourceOf(selectedEvent)}
           closureMark={closureMarks[selectedEvent.id] ?? null}
           clubName={currentOrg?.name ?? ''}
+          trophyQuestion={trophyQuestions[selectedEvent.id] ?? null}
+          onTrophyAnswered={q => setTrophyQuestions(cur => ({ ...cur, [selectedEvent.id]: q }))}
           onHandedBack={text => setImportToast(text)}
           onClose={() => setSelectedEvent(null)}
           onEdit={openEditForm}

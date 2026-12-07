@@ -50,6 +50,8 @@ import {
 import { TradeAnswerQuestion, TradeOfferCallout, TradeWaiting, TradeWindow, TradedLine } from './ClubTradeParts';
 import { GiveWindow } from './ClubGiveParts';
 import { EVENT_DELETE_TAKES, EVENT_LABELS, SCRIMMAGE_LABEL, eventWord } from '@/lib/coach-schedule-vocab';
+import TrophyFinishQuestion from './TrophyFinishQuestion';
+import type { CoachTrophyQuestion } from '@/lib/trophy-report-rules';
 import { GAME_EVENT_TYPES, errorMessage, fmtDate, fmtTime, isLineupEvent, resultColor, shortDate } from '@/lib/coach-schedule-view';
 import {
   attendanceRowWords, lineupDoor, lineupRowWords, scoutingRowWords, sheetAddressFor,
@@ -164,6 +166,7 @@ export default function ScheduleEventSheet({
   orgSlug, teamId, base, event: ev, initialView, isPhone, nowMs, sportPack, capabilities, drawerDoors,
   places, teamTags, tagIds, teamAwards, awardTypes, awardPlayers, moved: selectedMoved, mirroredGameSource,
   bookEntry, gameDayLive, familiesSeeSchedule, seriesReach, clubSource = null, familyAnswersOn = false, closureMark = null, clubName = '',
+  trophyQuestion = null, onTrophyAnswered,
   onClose, onEdit, onAddGame, onEventChanged, onDeleted, refresh, onBookChanged, onAwardsChanged, onHandedBack,
 }: {
   orgSlug: string;
@@ -214,6 +217,11 @@ export default function ScheduleEventSheet({
   closureMark?: MarkWords | null;
   /** The club that closed it, for the note's "From {club} · …". */
   clubName?: string;
+  /** Club Website Stage 8B (T8): "How did you finish?" on an ended outside tournament of a club team (`trophyQuestions` on the
+   *  events read). Null everywhere else, so every other sheet is exactly as before. */
+  trophyQuestion?: CoachTrophyQuestion | null;
+  /** The coach answered: the page keeps the new state for this tournament. */
+  onTrophyAnswered?: (q: CoachTrophyQuestion) => void;
   /** Handed back (the coach's own act): the sentence the page says once. */
   onHandedBack?: (text: string) => void;
   onClose: () => void;
@@ -1442,16 +1450,21 @@ export default function ScheduleEventSheet({
   // and the pinned foot keeps Withdraw the ask and the club's sentence, Hand back's own weight.
   // (A LATE ask waits on a handed-back practice, whose own end says it — part C — so this is the ticked ask's alone.)
   const askStatusBlock = isPhone && canAddEvents && clubSource?.ask && !clubSource.ask.late ? <HandBackAskStatus ask={clubSource.ask} inBody /> : null;
+  // Club Website Stage 8B (T8; tab 6): the question heads an ended outside tournament's body, above its rows.
+  const finishBlock = trophyQuestion && ev.eventType === 'external_tournament' ? (
+    <TrophyFinishQuestion orgSlug={orgSlug} teamId={teamId} eventId={ev.id} question={trophyQuestion}
+      onAnswered={q => onTrophyAnswered?.(q)} />
+  ) : null;
   const body = scoreLeads ? (
     <>
-      {summary}
+      {summary}{finishBlock}
       {scoreBlock}{tagsBlock}{awardsBlock}
       {doorRows}
       {descriptionBlock}{resourcesBlock}{tradeWaitingBlock}{askStatusBlock}{actionsBlock}
     </>
   ) : (
     <>
-      {summary}
+      {summary}{finishBlock}
       {awardsBlock}
       {doorRows}
       {scoreBlock}{tagsBlock}

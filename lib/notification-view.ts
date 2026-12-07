@@ -44,6 +44,7 @@ export const EVENT_ICONS: Record<string, string> = {
   practice_plan_sent:                '📋',
   club_season_changed:               '📅',
   club_coach_listed:                 '🧑‍🏫',
+  trophy_finish_asked:               '🏆',
   club_coach_joined:                 '🧑‍🏫',
   club_coach_declined:               '✉️',
   member_invite_declined:            '✉️',

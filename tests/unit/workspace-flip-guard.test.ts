@@ -559,6 +559,9 @@ const LIVE_ROW_FILES: string[] = [
   'app/[orgSlug]/admin/club-emails/layout.tsx',
   // Free time on an ended club: reads the org row fresh so a portal is never closed again; a flipped club is closed like any club.
   'lib/free-time-reclose-server.ts',
+  // Club Website 8B: "How did you finish?" is never asked of a team workspace, asked of the org row its caller just read; a flipped
+  // club's row says organization, so its teams are asked like any club team's (the club has a trophy case to put it in).
+  'lib/club-trophy-reports.ts',
   // Typed-only club pages send a workspace home, asked of the caller's org row.
   'lib/typed-only-pages.ts',
   // Workspace names and addresses: "a standalone portal manages its own" asked of the caller's org row; false after the flip.

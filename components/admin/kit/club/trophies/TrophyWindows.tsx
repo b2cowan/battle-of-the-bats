@@ -24,9 +24,11 @@ import {
 } from '@/lib/club-trophies-rules';
 import {
   DATE_REFUSED, FIELD_MISSING, SEVERAL_FIELD_WORDS, TOO_LONG, TOO_MANY_TEAMS, rowRefusal, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W,
+  TROPHY_8B_WORDS as W8,
   addPlacings, hiddenLine, nameAskBody, nameAskSeveralLead, nameAskSeveralRow, placingsAddedToast, teamCopyHint, yearRange,
 } from '@/lib/club-trophies-words';
-import type { TrophyDeskRow, TrophyNameHit, TrophyTeamOption } from '@/lib/club-trophies-desk';
+import type { TrophyApproveItem, TrophyDeskRow, TrophyNameHit, TrophyTeamOption } from '@/lib/club-trophies-desk';
+import type { WaitingItem } from '@/lib/club-trophy-reports';
 import css from './Trophies.module.css';
 
 export const trophyApi = (orgSlug: string) => `/api/admin/trophy-case?orgSlug=${encodeURIComponent(orgSlug)}`;
@@ -39,6 +41,7 @@ type Changed = (message: string, year?: number) => void;
 function refusalWords(r: Refusal, thisYear: number): string {
   if (r.code === 'gone') return W.gone;
   if (r.code === 'team_gone') return W.teamGone;
+  if (r.code === 'offer_gone') return W8.offerGone;
   if (r.code === 'too_long') return TOO_LONG;
   if (r.code === 'bad' && r.field === 'teams') return TOO_MANY_TEAMS;
   if (r.field === 'wonOn') return DATE_REFUSED[r.code ?? ''] ?? W.failed;
@@ -156,24 +159,36 @@ function NameAsk({ hits, several, onBack, onGo, busy }: {
 
 // ── Add one, and Edit ──────────────────────────────────────────────────────────────────────────────────────────
 
-export function TrophyWindow({ orgSlug, teams, thisYear, row, onClose, onChanged }: {
-  orgSlug: string; teams: TrophyTeamOption[]; thisYear: number; row: TrophyDeskRow | null; onClose: () => void; onChanged: Changed;
+/** 8B: what a new trophy's window opens on — an item from To approve ("Edit"), or a Waiting row ("Add it yourself"). */
+export type TrophySeed = { item: TrophyApproveItem } | { waiting: WaitingItem };
+
+export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose, onChanged }: {
+  orgSlug: string; teams: TrophyTeamOption[]; thisYear: number; row: TrophyDeskRow | null; seed?: TrophySeed;
+  /** 8B: what heads the body (the changed notice on a phone, where the row has no room for it). */
+  top?: ReactNode;
+  onClose: () => void; onChanged: Changed;
 }) {
   const teamLabel = useId();
   const dayBox = useRef<HTMLDivElement>(null);
   const isNew = !row;
-  const [year, setYear] = useState(String(row?.year ?? thisYear));
-  const [wonOn, setWonOn] = useState(row?.wonOn ?? '');
-  const [mode, setMode] = useState<'pick' | 'type'>(isNew && teams.length > 0 ? 'pick' : 'type');
-  const [teamId, setTeamId] = useState('');
-  const [teamName, setTeamName] = useState(row?.teamName ?? '');
-  const [ageGroup, setAgeGroup] = useState(row?.ageGroup ?? '');
-  const [teamLevel, setTeamLevel] = useState(row?.teamLevel ?? '');
-  const [event, setEvent] = useState(row?.event ?? '');
-  const [level, setLevel] = useState<TrophyLevel | ''>(row?.eventLevel ?? '');
-  const [finish, setFinish] = useState<TrophyFinish | ''>(row?.finish ?? '');
-  const [finishText, setFinishText] = useState(row?.finishText ?? '');
-  const [where, setWhere] = useState(row?.where ?? '');
+  const item = seed && 'item' in seed ? seed.item : null;
+  const waiting = seed && 'waiting' in seed ? seed.waiting : null;
+  // A Waiting row's team is picked when the club still keeps it; an item's team is the saved copy's words (they are the club's to edit).
+  const waitingTeam = waiting && teams.some(t => t.id === waiting.teamId) ? waiting.teamId : '';
+  const start = row ?? item;
+  const waitingYear = waiting ? (waiting.seasonYear ?? Number(waiting.lastDay.slice(0, 4))) : null;
+  const [year, setYear] = useState(String(start?.year ?? waitingYear ?? thisYear));
+  const [wonOn, setWonOn] = useState(start?.wonOn ?? (waiting && waitingYear !== null && Math.abs(Number(waiting.lastDay.slice(0, 4)) - waitingYear) <= 1 ? waiting.lastDay : ''));
+  const [mode, setMode] = useState<'pick' | 'type'>(item ? 'type' : waiting ? (waitingTeam ? 'pick' : 'type') : isNew && teams.length > 0 ? 'pick' : 'type');
+  const [teamId, setTeamId] = useState(waitingTeam);
+  const [teamName, setTeamName] = useState(start?.teamName ?? (waiting && !waitingTeam ? waiting.teamName : ''));
+  const [ageGroup, setAgeGroup] = useState(start?.ageGroup ?? '');
+  const [teamLevel, setTeamLevel] = useState(start?.teamLevel ?? '');
+  const [event, setEvent] = useState(start?.event ?? waiting?.event ?? '');
+  const [level, setLevel] = useState<TrophyLevel | ''>(start?.eventLevel ?? (waiting ? 'tournament' : ''));
+  const [finish, setFinish] = useState<TrophyFinish | ''>(start?.finish ?? '');
+  const [finishText, setFinishText] = useState(start?.finishText ?? '');
+  const [where, setWhere] = useState(start?.where ?? waiting?.where ?? '');
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -194,6 +209,8 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, onClose, onChanged
       const team = mode === 'pick' ? { repTeamId: teamId } : { teamName, ageGroup, teamLevel };
       const r = await postJson(trophyApi(orgSlug), {
         action: 'save', ...(row ? { trophyId: row.id } : {}), ...team,
+        ...(item ? { fromOffer: { key: item.key, answeredAt: item.answeredAt } } : {}),
+        ...(waiting ? { fromWaiting: waiting.eventId } : {}),
         year, wonOn, event, eventLevel: level, finish, finishText: finish === 'other' ? finishText : '', where, allowName,
       });
       if (r.ok) { onChanged(isNew ? W.addedToast : W.savedToast, Number(year)); onClose(); return; }
@@ -243,13 +260,14 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, onClose, onChanged
       <KitDialog kind="form" title={isNew ? W.addTitle : row.event} onClose={onClose} busy={busy} dirty={dirty}
         footerStart={error && !ask ? <span role="alert">{error}</span> : undefined} footer={foot}>
         <div className={css.form}>
-          {row?.hidden && <p className={`${ck.notice} ${ck.noticeWarn}`} role="note">{hiddenLine(dayWithYear(row.hidden.on), row.hidden.by, row.hidden.reason)}</p>}
+          {top}
+          {row?.hidden &&<p className={`${ck.notice} ${ck.noticeWarn}`} role="note">{hiddenLine(dayWithYear(row.hidden.on), row.hidden.by, row.hidden.reason)}</p>}
           {row?.namesConfirmed && <p className={ck.hint}>{namesPlayerConfirmed(dayWithYear(row.namesConfirmed.on), row.namesConfirmed.by)}</p>}
           <WhenFields year={year} setYear={edit(setYear)} wonOn={wonOn} setWonOn={edit(setWonOn)} dayBox={dayBox} disabled={busy} />
 
           <div className={ck.field}>
             <span className={ck.label} id={teamLabel}>{W.team}</span>
-            {isNew && teams.length > 0 && (
+            {isNew && !item && teams.length > 0 && (
               <ChoicePair labelledBy={teamLabel} value={mode} disabled={busy} onChange={edit(setMode)}
                 options={[{ value: 'pick', label: W.ourTeam }, { value: 'type', label: W.typeTeam }]} />
             )}

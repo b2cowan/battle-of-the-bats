@@ -127,6 +127,116 @@ export const TROPHY_WORDS = {
   teamGone: 'That team isn’t one of your teams any more. Pick another, or type a name.',
 } as const;
 
+/**
+ * SESSION 8B's words, the club's side (the drawing's tabs 7, 8 and 9). /marketing's Stage 8 pass: no claim about the public page
+ * until 8C ships it ("your trophy case", not "your site", where the page is meant). Never "automatic" (/strategy).
+ */
+export const TROPHY_8B_WORDS = {
+  // To approve (tab 7).
+  toApprove: 'To approve',
+  toApproveLead: 'Nothing goes in your trophy case until you add it.',
+  skipIt: 'Skip it',
+  editIt: 'Edit',
+  addIt: 'Add it',
+  approveTitle: 'Add to the trophy case',
+  skippedToast: 'Skipped. It won’t be offered again.',
+  offerGone: 'This one changed or was already added. Your list is up to date now.',
+
+  // Waiting on coaches (tab 7).
+  waiting: 'Waiting on coaches',
+  waitingLead: 'Outside tournaments this season that ended with no finish sent.',
+  addItYourself: 'Add it yourself',
+  remindCoaches: 'Remind the coaches',
+  remindedToast: 'Reminded. The team’s coaches see it in their notifications.',
+  remindedToday: 'Reminded today',
+  noCoachesToRemind: 'This team has no coaches to remind. Add it yourself, or add a coach to the team first.',
+  colEnded: 'Ended',
+
+  // The changed notice (tab 9; T14): the club decides, the case waits.
+  changedLeague: 'The standings changed after you added this.',
+  changedTournament: 'The result changed after you added this.',
+  removeIt: 'Remove it',
+  keepIt: 'Keep it as it is',
+  updateIt: 'Update it',
+  keptToast: 'Kept as it is.',
+  changedChip: 'Changed',
+  updatedToast: 'Updated.',
+
+  // Import past years (tab 8; T15, T16). A computer only.
+  importPast: 'Import past years',
+  importTitle: 'Import past years',
+  importBody: 'Copy the rows from your spreadsheet and paste them here. One trophy a row, with a column for each of: year, team, event, level, finish, where. A date column is optional.',
+  importPasteLabel: 'Your rows',
+  importCheck: 'Check my rows',
+  checkTitle: 'Check your past years',
+  back: 'Back',
+  colYear: 'Year',
+  colWhere: 'Where',
+  keptAsTyped: 'Every team is kept as you typed it.',
+  pickOne: 'Pick one',
+  keepAsOther: 'Keep it as another finish',
+  nothingToImport: 'Nothing here is ready to import yet.',
+  importNamedNote: 'Names a player. You’ll be asked once before importing.',
+  importNameLead: 'These rows name a player on your roster. Your trophy case will be on your public site for anyone to see. A name stays there until you take it down, and once it’s been seen it can’t be taken back.',
+} as const;
+
+/** "6" waiting, said on a section's badge (the drawing's count). */
+export const addAll = (n: number): string => `Add all ${n}`;
+
+/** Where an item in To approve came from: the coach's name is staff, shown on the club's side only (/legal Redraw §1). */
+export const fromCoach = (name: string | null, day: string): string => (name ? `From coach ${name}, ${day}` : `From a coach, ${day}`);
+/** The product's own results (T12): what it read, in fixed words (MUST 2: no name; team, division and year only). */
+export const fromOurTournament = (division: string): string => `From your results: won the ${division} final at your tournament`;
+export const fromHouseLeague = (division: string, shared: boolean): string =>
+  `From your results: ${shared ? 'shared first' : 'first'} in ${division}`;
+/** A Waiting row's day. */
+export const endedOn = (day: string): string => `Ended ${day}`;
+
+/** The changed notice's sentence: what the standings or the final say now, then what the case still shows. */
+export function changedNow(team: string, now: 'first' | 'first_shared' | 'champions' | 'second' | 'third' | 'gone', shows: string): string {
+  const said = {
+    first: `${team} is first now.`,
+    first_shared: `${team} now shares first place.`,
+    champions: `${team} won the final now.`,
+    second: `${team} is second now.`,
+    third: `${team} is third now.`,
+    gone: `${team} isn’t in the top three now, or the result was taken back.`,
+  }[now];
+  return `${said} Your trophy case still shows ${shows}.`;
+}
+
+/** Import: what the first step says once there is a paste. */
+export const rowsPasted = (n: number): string => (n === 1 ? '1 row pasted. Next, check how we read it.' : `${n} rows pasted. Next, check how we read them.`);
+export const importReadyLine = (ready: number, look: number): string =>
+  `${ready} ready${look ? `, ${look} to look at` : ''}. Rows to look at aren’t imported until they’re settled.`;
+export const importPlacings = (n: number): string => (n === 1 ? 'Import 1 placing' : `Import ${n} placings`);
+export const importedToast = (n: number): string => (n === 1 ? '1 placing imported.' : `${n} placings imported.`);
+export const importOverLimit = (max: number): string => `Only the first ${max} rows are read. Import the rest in a second paste.`;
+export const importSkippedColumns = (cols: string[]): string => `Not read: ${cols.map(c => `“${c}”`).join(', ')}. We never read a player column.`;
+/** How a cell was read ("“Prov” read as Provincial, “Gold” as Champions"). */
+export function readAs(parts: Array<{ seen: string; as: string }>): string {
+  return parts.map((p, i) => (i === 0 ? `“${p.seen}” read as ${p.as}` : `“${p.seen}” as ${p.as}`)).join(', ');
+}
+/** Why a pasted row needs a look, by the problem. */
+export const IMPORT_PROBLEM_WORDS = {
+  yearMissing: 'No year.',
+  yearBad: 'The year isn’t one we can read. Use one four-digit year.',
+  teamMissing: 'No team.',
+  eventMissing: 'No event.',
+  tooLong: (what: string) => `${what} is longer than we can save.`,
+  levelMissing: 'No level: pick one.',
+  levelUnknown: (seen: string) => `Level “${seen}” isn’t one we know: pick one.`,
+  finishMissing: 'No finish: pick one.',
+  finishUnknown: (seen: string) => `Finish “${seen}” isn’t one we know: pick one, or keep it as another finish.`,
+  formula: 'A cell holds a formula, not its value. Copy the values from your spreadsheet and paste again.',
+  dateDropped: (seen: string) => `The date “${seen}” wasn’t read, so this one goes in with its year only.`,
+} as const;
+/** The import's one name question: each flagged row with the words that matched (never a blanket "confirm all"). */
+export function importNameRow(line: number, field: string, words: string, name: string | null, team: string | null): string {
+  const who = name && team ? `names ${name} (${team} roster)` : 'names a player on your roster';
+  return `Line ${line}, ${field.toLowerCase()}: “${words}” ${who}`;
+}
+
 /** "Showing 8 of 85." */
 export const showingOf = (shown: number, total: number): string => `Showing ${shown} of ${total}.`;
 /** "2026 season". */
@@ -145,6 +255,14 @@ export function teamCopyHint(age: string | null, level: string | null): string {
 
 /** The Added cell: who typed it, admin-side only ("Typed by" + the name, kept whole on screen). */
 export const typedBy = (by: string | null): string => (by ? `Typed by ${by}` : 'Typed, name not on file');
+
+/** The Added cell by where the row came from (8B; the drawing's tab 7): the lead words, and the staff name to keep whole. */
+export function addedBy(source: string, by: string | null): { lead: string; by: string | null } {
+  if (source === 'coach_report') return by ? { lead: 'From coach', by } : { lead: 'From a coach', by: null };
+  if (source === 'our_tournament' || source === 'house_league') return { lead: 'From your results', by: null };
+  if (source === 'import') return by ? { lead: 'Imported by', by } : { lead: 'Imported', by: null };
+  return by ? { lead: 'Typed by', by } : { lead: typedBy(null), by: null };
+}
 
 /** A hidden row's line in its window. */
 export const hiddenLine = (date: string, by: string | null, reason: string): string =>

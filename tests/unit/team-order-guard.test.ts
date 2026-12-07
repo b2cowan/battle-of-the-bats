@@ -76,6 +76,7 @@ const EXCEPTIONS: Record<keyof typeof RULES, Record<string, [Why, string]>> = {
     'lib/club-payee-report.ts': ['worklist', 'Payees'],
     'lib/club-schedule-send.ts': ['outOfScope', 'house league (by division)'],
     'lib/club-team-needs.ts': ['worklist', 'money owed, by due date'],
+    'lib/club-trophy-reports.ts': ['worklist', 'Waiting on coaches: newest tournament end first; a team name only breaks a tie'],
     'lib/coach-club-book.ts': ['outOfScope', 'the coaches portal'],
     'lib/house-league-coach.ts': ['outOfScope', 'house league'],
     'lib/league-standings.ts': ['outOfScope', 'standings: a tie-break after points'],

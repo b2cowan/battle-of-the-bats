@@ -63,7 +63,9 @@ describe('the schedule window offers awards on every event', () => {
     // Since the Schedule deep dive's stage 1 (E1 · E6, 2026-09-25) there is ONE order per clock at
     // every width, and attendance is a door ROW: a started non-game's awards sit directly above the
     // rows, as a started game's awards sit above them in the score-first order.
-    assert.match(schedule, /\) : \((\r?\n)\s*<>(\r?\n)\s*\{summary\}(\r?\n)\s*\{awardsBlock\}(\r?\n)\s*\{doorRows\}/, 'rows first: the awards, then the rows');
+    // Club Website 8B: an ended outside tournament's "How did you finish?" sits with its summary (`{finishBlock}`), above the
+    // awards; the awards still sit directly above the rows.
+    assert.match(schedule, /\) : \((\r?\n)\s*<>(\r?\n)\s*\{summary\}(?:\{finishBlock\})?(\r?\n)\s*\{awardsBlock\}(\r?\n)\s*\{doorRows\}/, 'rows first: the awards, then the rows');
     assert.match(schedule, /\{scoreBlock\}\{tagsBlock\}\{awardsBlock\}(\r?\n)\s*\{doorRows\}/, 'score first: the score, the awards, then the rows');
     assert.doesNotMatch(schedule, /const body = !isPhone/, 'no second order at a desk');
   });

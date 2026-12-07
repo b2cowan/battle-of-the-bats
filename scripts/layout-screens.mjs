@@ -1890,6 +1890,9 @@ export const SCREENS = [
   { id: 'admin-trophy-case',          area: 'public-site', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site/trophy-case` },
   { id: 'admin-trophy-case-add',      area: 'public-site', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/public-site/trophy-case`,
     interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Add to the trophy case', exact: true })) },
+  // Club Website Stage 8B: Import past years, its paste step (a desk-only door; opening writes nothing).
+  { id: 'admin-trophy-case-import',   area: 'public-site', session: 'repClubOwner', ready: 'h1', widths: ['1440'], path: (c) => `/${c.clubSlug}/admin/public-site/trophy-case`,
+    interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Import past years', exact: true })) },
   // Public tournament pages Stage 1a Part 3 — a tournament's Branding page under the public pages' new frame (on in dev),
   // its Look card opened by the `?section=look` deep link: a club's tournament (the club's look, the shared swatches, the
   // band's phone window) and a Tournament Plus one (the plain look and the type tiles).

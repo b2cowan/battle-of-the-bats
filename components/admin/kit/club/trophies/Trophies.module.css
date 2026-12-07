@@ -23,6 +23,31 @@
 .hiddenChip { font-family: inherit; letter-spacing: 0; font-weight: 600; }
 .trail { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; font-size: var(--type-support); color: var(--text-secondary); }
 
+/* 8B: To approve and Waiting on coaches (tab 7), and the changed notice (tab 9). Actions sit in their own column at a desk and
+   under the row on a phone, in the drawn order (Skip it, Edit, then Add it olive). */
+/* Sized so Event keeps room at a narrow desk (Finish 150 + Team 190 + From 160 + actions 240 leaves Event ~240px at 980px). */
+.colFrom { width: 160px; }
+.colEnded { width: 130px; }
+.colActions { width: 240px; }
+.inboxActions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem; width: 100%; }
+.sectionLead { padding: 0 1.1rem 0.6rem; }
+.changed { margin: 0.5rem 0 0; text-align: left; cursor: default; }
+.changedText { margin: 0 0 0.5rem; font-size: var(--type-support); line-height: 1.45; color: var(--text-primary); }
+.changed .inboxActions { justify-content: flex-start; }
+
+/* Import past years (tab 8): the paste box, and the preview's columns; a row to look at wears the warning tint. */
+.paste { min-height: 14rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-support); white-space: pre; }
+/* Year 70 · Team 180 · Event · Level and Finish 170 (their pickers) · Where 130. */
+.colYear { width: 70px; }
+.colImportTeam { width: 180px; }
+.colPick { width: 170px; }
+.colWhere { width: 130px; }
+.importGrid td { vertical-align: top; }
+.importGrid select { width: 100%; min-width: 0; }
+/* A row's problem reads stronger than an ordinary sub-line, so colour is never the only sign (the tint is the second). */
+.problem { color: var(--text-secondary); font-weight: 600; }
+.importLook > td { background: rgba(var(--warning-rgb), 0.07); }
+
 /* The finish: a numbered disc and the word (tab 4: "the number and the word are always there, so colour is never the only
    sign"). Champions wear the sanctioned gold (globals: --gold, championship achievement); Second and Third a filled disc;
    another finish a plain ring. */
@@ -35,7 +60,7 @@
 }
 .medal1 { background: rgba(var(--gold-rgb), 0.28); border-color: var(--gold-strong); }
 .medal2,
-.medal3 { background: var(--surface-muted); border-color: var(--text-tertiary); }
+.medal3 { background: color-mix(in srgb, var(--text-tertiary) 16%, transparent); border-color: var(--text-tertiary); }
 .medal4 { background: transparent; }
 
 /* The windows */

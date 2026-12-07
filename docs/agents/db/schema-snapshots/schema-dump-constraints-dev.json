@@ -4260,6 +4260,126 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_trophy_offer_skips",
+    "constraint_name": "club_trophy_offer_skips_division_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "division_id",
+    "foreign_table": "divisions",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_offer_skips",
+    "constraint_name": "club_trophy_offer_skips_league_division_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "league_division_id",
+    "foreign_table": "league_divisions",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_offer_skips",
+    "constraint_name": "club_trophy_offer_skips_league_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "league_team_id",
+    "foreign_table": "league_teams",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_offer_skips",
+    "constraint_name": "club_trophy_offer_skips_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_offer_skips",
+    "constraint_name": "club_trophy_offer_skips_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_trophy_offer_skips",
+    "constraint_name": "club_trophy_offer_skips_skipped_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "skipped_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_offer_skips",
+    "constraint_name": "club_trophy_offer_skips_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_id",
+    "foreign_table": "teams",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_reports",
+    "constraint_name": "club_trophy_reports_answered_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "answered_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_reports",
+    "constraint_name": "club_trophy_reports_closed_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "closed_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_reports",
+    "constraint_name": "club_trophy_reports_club_reminded_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "club_reminded_by",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_reports",
+    "constraint_name": "club_trophy_reports_event_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "event_id",
+    "foreign_table": "rep_team_events",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_reports",
+    "constraint_name": "club_trophy_reports_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "event_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
     "table_name": "cron_call_receipts",
     "constraint_name": "cron_call_receipts_pkey",
     "constraint_type": "PRIMARY KEY",

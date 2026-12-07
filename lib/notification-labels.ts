@@ -47,6 +47,7 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   // /account/notifications (session 3), where it can arrive; never on a standalone portal's.
   club_season_changed:               'Season changed by your club',
   club_coach_listed:                 'Your club lists you as a coach',
+  trophy_finish_asked:               'How did you finish?',
   club_coach_joined:                 'Coach joined from your invitation',
   club_coach_declined:               'Coach declined your invitation',
   member_invite_declined:            'Someone declined your invitation',
@@ -159,6 +160,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   practice_plan_sent:                'A coach sent you the practice plan to read before practice — with the stations you’re running.',
   club_season_changed:               'Your club closed, started or reopened your team’s season.',
   club_coach_listed:                 'Your club chose to list you under Coaches on a team’s public page.',
+  trophy_finish_asked:               'An outside tournament ended and your club would like to know how the team finished.',
   club_coach_joined:                 'A coach you invited from a team’s Coaches page accepted and joined the team.',
   club_coach_declined:               'A coach you invited from a team’s Coaches page declined the invitation.',
   member_invite_declined:            'A person you invited to help run the club declined the invitation.',
@@ -484,6 +486,7 @@ export const NOTIFICATION_CATEGORY = {
   // The club changed the season / a club-invited coach joined — news, not a decision to make.
   club_season_changed:                'know',
   club_coach_listed:                  'know',
+  trophy_finish_asked:                'know',
   club_coach_joined:                  'know',
   club_coach_declined:                'know',
   member_invite_declined:             'know',

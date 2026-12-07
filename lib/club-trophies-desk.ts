@@ -15,42 +15,70 @@ import 'server-only';
  * Every read and write is scoped `.eq('org_id', org.id)`. Unexpected database errors are thrown (withObservability has them).
  */
 import { supabaseAdmin } from './supabase-admin';
-import { orgDayKey } from './timezone';
+import { formatStoredDate, orgDayKey, tournamentToday } from './timezone';
 import { isUuid } from './utils';
 import { names } from './club-photos-club';
 import { nameChecks } from './club-name-check';
 import { readTeamPlaces } from './team-order-server';
 import { orderTeams, placeByName } from './team-order';
+import { fetchAllIn } from './supabase-paging';
 import {
   SEVERAL_MAX, TROPHY_MAX, cleanText, readEventPart, readFinishPart, readTypedTeam,
   type FinishPart, type TeamCopy, type TrophyFinish, type TrophyInputRefusal, type TrophyLevel, type TrophyListRow,
 } from './club-trophies-rules';
+import { fromCoach, fromHouseLeague, fromOurTournament } from './club-trophies-words';
+import {
+  closeReport, dismissReport, endedOutsideTournament, readClubReports, reopenReports, type ReportOfferRead, type WaitingItem,
+} from './club-trophy-reports';
+import { finishFor, offerKey, readChanged, readProductOffers, standingNow, type FactSeen } from './club-trophy-offers';
+import { applyFix, isReady, readImport, type ImportFix, type ImportRead } from './club-trophies-import';
 import type { Organization } from './types';
 
 // ── Reading ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const COLS = 'id, year, won_on, team_name, age_group, team_level, rep_team_id, event_name, event_level, where_text, finish, finish_text, '
-  + 'source, state, hidden_reason, hidden_by, hidden_at, created_by, created_at, names_player_confirmed_by, names_player_confirmed_at';
+const COLS = 'id, year, won_on, team_name, age_group, team_level, rep_team_id, league_team_id, event_name, event_level, where_text, finish, finish_text, '
+  + 'source, source_event_id, source_tournament_id, source_division_id, source_league_division_id, fact_seen, '
+  + 'state, hidden_reason, hidden_by, hidden_at, created_by, created_at, names_player_confirmed_by, names_player_confirmed_at';
 
 type DbRow = {
   id: string; year: number; won_on: string | null; team_name: string; age_group: string | null; team_level: string | null; rep_team_id: string | null;
+  league_team_id: string | null;
   event_name: string; event_level: TrophyLevel; where_text: string | null; finish: TrophyFinish; finish_text: string | null;
-  source: string; state: 'on_site' | 'hidden'; hidden_reason: string | null; hidden_by: string | null; hidden_at: string | null;
+  source: TrophySource; source_event_id: string | null; source_tournament_id: string | null; source_division_id: string | null;
+  source_league_division_id: string | null; fact_seen: FactSeen | null;
+  state: 'on_site' | 'hidden'; hidden_reason: string | null; hidden_by: string | null; hidden_at: string | null;
   created_by: string | null; created_at: string; names_player_confirmed_by: string | null; names_player_confirmed_at: string | null;
 };
+
+export type TrophySource = 'typed' | 'coach_report' | 'our_tournament' | 'house_league' | 'import';
 
 /** One row of the club's list. Who and when are the club's own (admin-side only, MUST 13); dates are day keys. */
 export type TrophyDeskRow = TrophyListRow & {
   repTeamId: string | null;
   state: 'on_site' | 'hidden';
-  source: string;
+  source: TrophySource;
+  /** Who added it: the admin who typed or imported it, or the coach who reported it (staff; the club's side only). */
   added: { on: string; by: string | null };
   hidden: { on: string; by: string | null; reason: string } | null;
   namesConfirmed: { on: string; by: string | null } | null;
+  /** T14: a product result whose source says something else now. Never moves the row; the club decides. */
+  changed: { league: boolean; teamName: string; now: string; canUpdate: boolean } | null;
 };
 /** A team the Add window offers: the copy it would save today. */
 export type TrophyTeamOption = { id: string; name: string; ageGroup: string | null; level: string | null };
-export type TrophyDesk = { rows: TrophyDeskRow[]; teams: TrophyTeamOption[] };
+
+/** One item in "To approve" (T8, T12): a coach's answer or one of the product's own results, as the Add window would save it. */
+export type TrophyApproveItem = {
+  key: string;
+  kind: 'coach_report' | 'our_tournament' | 'house_league';
+  /** The coach's answer as the club saw it: the add and the skip are conditional on it (/db). */
+  answeredAt: string | null;
+  year: number; wonOn: string | null; teamName: string; ageGroup: string | null; teamLevel: string | null;
+  event: string; eventLevel: TrophyLevel; finish: TrophyFinish; finishText: string | null; where: string | null;
+  /** Where it came from, in fixed words (the coach's name is staff, the club's side only). */
+  from: string;
+};
+export type TrophyDesk = { rows: TrophyDeskRow[]; teams: TrophyTeamOption[]; toApprove: TrophyApproveItem[]; waiting: WaitingItem[] };
 
 const PAGE = 1000;
 const MAX_ROWS = 20000;
@@ -92,9 +120,8 @@ async function teamCopies(org: Organization, ids: readonly unknown[]): Promise<M
   const asked = [...new Set(ids.filter(isUuid))];
   const teams = await trophyTeamOptions(org, asked);
   // Cut to the saved copy's lengths (mig 609 CHECKs): a team or a place named longer than a trophy holds still saves.
-  const cut = (v: string | null, max: number) => (v === null ? null : v.slice(0, max));
   return new Map(teams.map(t => [t.id, {
-    repTeamId: t.id, teamName: t.name.slice(0, TROPHY_MAX.team), ageGroup: cut(t.ageGroup, TROPHY_MAX.age), teamLevel: cut(t.level, TROPHY_MAX.level),
+    repTeamId: t.id, teamName: cut(t.name, TROPHY_MAX.team) ?? '', ageGroup: cut(t.ageGroup, TROPHY_MAX.age), teamLevel: cut(t.level, TROPHY_MAX.level),
   }]));
 }
 
@@ -103,25 +130,159 @@ async function teamCopy(org: Organization, repTeamId: unknown): Promise<(TeamCop
   return isUuid(repTeamId) ? (await teamCopies(org, [repTeamId])).get(repTeamId) ?? null : null;
 }
 
-export async function readTrophyDesk(org: Organization): Promise<TrophyDesk> {
-  const [[rows, people], teams] = await Promise.all([
-    trophyRows(org.id).then(async rs => [rs, await names(org.id, rs.flatMap(r => [r.created_by, r.hidden_by, r.names_player_confirmed_by]))] as const),
-    trophyTeamOptions(org),
+export async function readTrophyDesk(org: Organization, seesLeague: boolean): Promise<TrophyDesk> {
+  const today = tournamentToday();
+  const [rows, teams, reports] = await Promise.all([trophyRows(org.id), trophyTeamOptions(org), readClubReports(org)]);
+  // The coach who reported a row is the one who answered (the report row), not the admin who added it.
+  const reportedBy = await reportersOf(rows.flatMap(r => (r.source === 'coach_report' && r.source_event_id ? [r.source_event_id] : [])));
+  const [approve, changed] = await Promise.all([
+    approvables(org, today, rows, reports.toApprove, teams, seesLeague),
+    // House league's standings are read only by a club that sees house league (the plan's door, review 2026-12-07).
+    readChanged(rows.filter(r => r.fact_seen && (seesLeague || r.source !== 'house_league')).map(r => ({ id: r.id, source: r.source, fact: r.fact_seen!, tournamentId: r.source_tournament_id }))),
   ]);
-  const person = (id: string | null): string | null => (id ? people[id] || null : null);
+  const people = await names(org.id, [
+    ...rows.flatMap(r => [r.created_by, r.hidden_by, r.names_player_confirmed_by]), ...reportedBy.values(),
+    ...reports.toApprove.map(a => a.answeredById),
+  ]);
+  const person = (id: string | null | undefined): string | null => (id ? people[id] || null : null);
   return {
     teams,
-    rows: rows.map(r => ({
-      id: r.id, year: r.year, wonOn: r.won_on, teamName: r.team_name, ageGroup: r.age_group, teamLevel: r.team_level, repTeamId: r.rep_team_id,
-      event: r.event_name, eventLevel: r.event_level, where: r.where_text, finish: r.finish, finishText: r.finish_text,
-      source: r.source, state: r.state,
-      added: { on: orgDayKey(r.created_at), by: person(r.created_by) },
-      hidden: r.state === 'hidden' && r.hidden_at && r.hidden_reason
-        ? { on: orgDayKey(r.hidden_at), by: person(r.hidden_by), reason: r.hidden_reason } : null,
-      namesConfirmed: r.names_player_confirmed_at
-        ? { on: orgDayKey(r.names_player_confirmed_at), by: person(r.names_player_confirmed_by) } : null,
-    })),
+    toApprove: approve.map(a => toItem(a, person)),
+    waiting: reports.waiting,
+    rows: rows.map(r => {
+      const c = changed.get(r.id);
+      return {
+        id: r.id, year: r.year, wonOn: r.won_on, teamName: r.team_name, ageGroup: r.age_group, teamLevel: r.team_level, repTeamId: r.rep_team_id,
+        event: r.event_name, eventLevel: r.event_level, where: r.where_text, finish: r.finish, finishText: r.finish_text,
+        source: r.source, state: r.state,
+        added: {
+          on: orgDayKey(r.created_at),
+          by: r.source === 'coach_report' && r.source_event_id ? person(reportedBy.get(r.source_event_id)) : person(r.created_by),
+        },
+        hidden: r.state === 'hidden' && r.hidden_at && r.hidden_reason
+          ? { on: orgDayKey(r.hidden_at), by: person(r.hidden_by), reason: r.hidden_reason } : null,
+        namesConfirmed: r.names_player_confirmed_at
+          ? { on: orgDayKey(r.names_player_confirmed_at), by: person(r.names_player_confirmed_by) } : null,
+        changed: c ? { league: r.source === 'house_league', teamName: c.teamName || r.team_name, now: c.now, canUpdate: finishFor(c.now) !== null } : null,
+      };
+    }),
   };
+}
+
+/** Who answered each reported tournament (the coach), by event id. */
+async function reportersOf(eventIds: readonly string[]): Promise<Map<string, string | null>> {
+  const rows = await fetchAllIn<{ event_id: string; answered_by: string | null }>(eventIds, (chunk, from, to) =>
+    supabaseAdmin.from('club_trophy_reports').select('event_id, answered_by').in('event_id', chunk).order('event_id').range(from, to));
+  return new Map(rows.map(r => [r.event_id, r.answered_by]));
+}
+
+// ── To approve (T8, T12) ───────────────────────────────────────────────────────────────────────────────────────
+
+/** An item as the server re-derives it: the words the Add window opens on, and the source the saved row will carry. */
+type Approvable = {
+  key: string; kind: TrophyApproveItem['kind']; answeredAt: string | null;
+  team: TeamCopy & { repTeamId: string | null; leagueTeamId: string | null };
+  event: string; eventLevel: TrophyLevel; finish: TrophyFinish; finishText: string | null; where: string | null; year: number; wonOn: string | null;
+  sourceIds: { source_event_id?: string; source_tournament_id?: string; source_division_id?: string; source_league_division_id?: string };
+  factSeen: FactSeen | null;
+  from: { coachId?: string | null; answeredAt?: string; division?: string; shared?: boolean };
+};
+
+/** The day it was won, from the source's last day: only when it has passed and fits the year (mig 611). The club can clear it. */
+const dayFor = (lastDay: string | null, year: number, today: string): string | null =>
+  (lastDay && lastDay <= today && Math.abs(Number(lastDay.slice(0, 4)) - year) <= 1 ? lastDay : null);
+
+/** A word cut to its column's length and trimmed again (mig 609 keeps every word trimmed); nothing left is null. */
+function cut(v: string | null | undefined, max: number): string | null { return v ? v.slice(0, max).trim() || null : null; }
+
+/**
+ * Everything "To approve" holds today, re-derived on the server: the coaches' open answers, and the product's results the club
+ * has not added (one-per-fact, mig 609's uniques) or skipped (mig 612). `rows` is the club's saved list (read once by the caller).
+ */
+async function approvables(
+  org: Organization, today: string, rows: readonly DbRow[], reports: readonly ReportOfferRead[], teams: readonly TrophyTeamOption[],
+  seesLeague: boolean,
+): Promise<Approvable[]> {
+  const [offers, skips] = await Promise.all([readProductOffers(org.id, today, { league: seesLeague }), offerSkips(org.id)]);
+  // A coach's answer whose trophy is already saved is never offered again (a claim that outlived its write, review 2026-12-07).
+  const reported = new Set(rows.flatMap(r => (r.source_event_id ? [r.source_event_id] : [])));
+  const added = new Set(rows.flatMap(r => [
+    r.source_division_id && r.rep_team_id ? `t:${r.source_division_id}:${r.rep_team_id}` : null,
+    r.source_league_division_id && r.league_team_id ? `h:${r.source_league_division_id}:${r.league_team_id}` : null,
+  ].filter((k): k is string => !!k)));
+  // A team the club no longer keeps (archived) still reports its own name, with no age group or level.
+  const repCopy = (repTeamId: string, name: string): Approvable['team'] => {
+    const t = teams.find(x => x.id === repTeamId);
+    return {
+      repTeamId: t ? repTeamId : null, leagueTeamId: null, teamName: cut(t?.name ?? name, TROPHY_MAX.team) ?? '',
+      ageGroup: cut(t?.ageGroup ?? null, TROPHY_MAX.age), teamLevel: cut(t?.level ?? null, TROPHY_MAX.level),
+    };
+  };
+  const out: Approvable[] = reports.filter(r => (r.teamName || r.teamId) && !reported.has(r.eventId)).map(r => {
+    const year = r.seasonYear ?? Number(r.lastDay.slice(0, 4));
+    return {
+      key: `r:${r.eventId}`, kind: 'coach_report', answeredAt: r.answeredAt,
+      team: repCopy(r.teamId, r.teamName),
+      event: cut(r.event, TROPHY_MAX.event) ?? '', eventLevel: 'tournament', finish: r.answer, finishText: r.finishText,
+      where: cut(r.where, TROPHY_MAX.where), year, wonOn: dayFor(r.lastDay, year, today),
+      sourceIds: { source_event_id: r.eventId }, factSeen: null,
+      from: { coachId: r.answeredById, answeredAt: r.answeredAt },
+    };
+  });
+  const skipped = new Set(skips);
+  for (const o of offers) {
+    if (skipped.has(offerKey(o))) continue;
+    if (o.kind === 'our_tournament') {
+      if (added.has(`t:${o.divisionId}:${o.repTeamId}`)) continue;
+      out.push({
+        key: offerKey(o), kind: 'our_tournament', answeredAt: null, team: repCopy(o.repTeamId, ''),
+        event: cut(o.tournamentName, TROPHY_MAX.event) ?? '', eventLevel: 'tournament', finish: 'champions', finishText: null, where: null,
+        year: o.year, wonOn: dayFor(o.lastDay, o.year, today),
+        sourceIds: { source_tournament_id: o.tournamentId, source_division_id: o.divisionId },
+        factSeen: { team_id: o.teamId, division_id: o.divisionId, year: o.year, standing: 'champions' },
+        from: { division: o.divisionName },
+      });
+    } else {
+      if (added.has(`h:${o.leagueDivisionId}:${o.leagueTeamId}`)) continue;
+      out.push({
+        key: offerKey(o), kind: 'house_league', answeredAt: null,
+        team: { repTeamId: null, leagueTeamId: o.leagueTeamId, teamName: cut(o.teamName, TROPHY_MAX.team) ?? '', ageGroup: cut(o.divisionName, TROPHY_MAX.age), teamLevel: null },
+        event: cut(o.seasonName, TROPHY_MAX.event) ?? '', eventLevel: 'house_league', finish: 'champions', finishText: null, where: null,
+        year: o.year, wonOn: dayFor(o.lastDay, o.year, today),
+        sourceIds: { source_league_division_id: o.leagueDivisionId },
+        factSeen: { team_id: o.leagueTeamId, league_division_id: o.leagueDivisionId, year: o.year, standing: o.shared ? 'first_shared' : 'first' },
+        from: { division: o.divisionName, shared: o.shared },
+      });
+    }
+  }
+  return out.filter(a => a.team.teamName !== '' && a.event !== '');
+}
+
+function toItem(a: Approvable, person: (id: string | null | undefined) => string | null): TrophyApproveItem {
+  const from = a.kind === 'coach_report' ? fromCoach(person(a.from.coachId), formatStoredDate(orgDayKey(a.from.answeredAt!)))
+    : a.kind === 'our_tournament' ? fromOurTournament(a.from.division ?? '')
+    : fromHouseLeague(a.from.division ?? '', !!a.from.shared);
+  return {
+    key: a.key, kind: a.kind, answeredAt: a.answeredAt, year: a.year, wonOn: a.wonOn, teamName: a.team.teamName, ageGroup: a.team.ageGroup,
+    teamLevel: a.team.teamLevel, event: a.event, eventLevel: a.eventLevel, finish: a.finish, finishText: a.finishText, where: a.where, from,
+  };
+}
+
+/** The product results this club skipped, by offer key. */
+async function offerSkips(orgId: string): Promise<string[]> {
+  const { data, error } = await supabaseAdmin.from('club_trophy_offer_skips').select('source, division_id, team_id, league_division_id, league_team_id').eq('org_id', orgId);
+  if (error) throw error;
+  return (data ?? []).map(s => (s.source === 'our_tournament' ? `t:${s.division_id}:${s.team_id}` : `h:${s.league_division_id}:${s.league_team_id}`));
+}
+
+/** Remember a product result the club doesn't want offered again (a skip, or a product trophy removed). Already there is fine. */
+async function rememberSkip(orgId: string, userId: string, fact: FactSeen): Promise<void> {
+  const row = 'division_id' in fact
+    ? { source: 'our_tournament', division_id: fact.division_id, team_id: fact.team_id }
+    : { source: 'house_league', league_division_id: fact.league_division_id, league_team_id: fact.team_id };
+  const { error } = await supabaseAdmin.from('club_trophy_offer_skips').insert({ org_id: orgId, skipped_by: userId, ...row });
+  // 23505: already skipped. 23503: the division or team is gone, so it can never be offered again anyway.
+  if (error && error.code !== '23505' && error.code !== '23503') throw error;
 }
 
 // ── The name check, at save (finding 6; T16) ───────────────────────────────────────────────────────────────────
@@ -134,7 +295,7 @@ export type TrophyNameHit = { row: number | null; field: TrophyWordField; name: 
 export type TrophyRefusal =
   | TrophyInputRefusal
   | { ok: false; code: 'name_ask'; hits: TrophyNameHit[] }
-  | { ok: false; code: 'gone' | 'team_gone' };
+  | { ok: false; code: 'gone' | 'team_gone' | 'offer_gone' | 'today' };
 
 /** Every matched place across the words given, one per row (the first matching field of each). One roster read in all. */
 async function nameHits(
@@ -181,11 +342,23 @@ export async function saveTrophy(
 ): Promise<TrophySaved | TrophyRefusal> {
   const existing = input.trophyId !== undefined ? await ownRow(org.id, input.trophyId) : null;
   if (input.trophyId !== undefined && !existing) return { ok: false, code: 'gone' };
+  // 8B: an item from To approve, opened in this window ("Edit"): its source rides along; every word is the club's to check.
+  const offer = !existing && input.fromOffer ? await findApprovable(org, today, asRecord(input.fromOffer), seesLeague) : null;
+  if (!existing && input.fromOffer && !offer) return { ok: false, code: 'offer_gone' };
+  // 8B: "Add it yourself" from Waiting on coaches: a typed trophy that closes the coach's question. Only an ended, uncancelled
+  // outside tournament the coach has not answered (the claim below holds the last part).
+  const waiting = !existing && !offer && input.fromWaiting ? await endedOutsideTournament(org.id, input.fromWaiting) : null;
+  if (!existing && input.fromWaiting && !offer && !waiting) return { ok: false, code: 'offer_gone' };
 
   // The team: picked (a new trophy only), or the club's words.
   let team: TeamCopy & { repTeamId: string | null };
   let teamFields: Partial<Record<TrophyWordField, string | null>>;
-  if (!existing && input.repTeamId) {
+  if (offer) {
+    const typed = readTypedTeam(input);
+    if (!typed.ok) return typed;
+    team = { ...typed.value, repTeamId: offer.team.repTeamId };
+    teamFields = teamWords(typed.value);
+  } else if (!existing && input.repTeamId) {
     const copy = await teamCopy(org, input.repTeamId);
     if (!copy) return { ok: false, code: 'team_gone' };
     team = copy;
@@ -222,12 +395,118 @@ export async function saveTrophy(
     if (!data || data.length === 0) return { ok: false, code: 'gone' };
     return { ok: true, trophyId: existing.id };
   }
+  // The coach's question is CLAIMED before the trophy is written (review 2026-12-07): a coach who changed the answer, or answered
+  // after Waiting was read, refuses the save rather than leaving a trophy and a still-open answer. A failed write reopens it.
+  const claim = offer?.kind === 'coach_report' ? { id: offer.sourceIds.source_event_id!, how: 'added' as const }
+    : waiting ? { id: waiting.id, how: 'added_by_club' as const } : null;
+  if (claim && !(await closeReport(claim.id, claim.how, userId, claim.how === 'added' ? offer!.answeredAt! : undefined))) {
+    return { ok: false, code: 'offer_gone' };
+  }
   const { data, error } = await supabaseAdmin.from('club_trophies').insert({
-    ...words, org_id: org.id, rep_team_id: team.repTeamId, source: 'typed',
+    ...words, org_id: org.id, rep_team_id: team.repTeamId,
+    ...(offer ? sourceOf(offer) : { source: 'typed' }),
     created_by: userId, created_at: now, confirmed_by: userId, confirmed_at: now,
   }).select('id').single();
+  if (error && claim) await reopenReports([claim.id], claim.how, userId);
+  // 23505: the same result was added a moment ago (mig 609's one-per-fact uniques).
+  if (error?.code === '23505') return { ok: false, code: 'offer_gone' };
   if (error) throw error;
   return { ok: true, trophyId: data.id as string };
+}
+
+/** What an added item's row carries beyond the words: its source, the source's ids, the league team, and what was read. */
+const sourceOf = (a: Approvable) => ({
+  source: a.kind, ...a.sourceIds, league_team_id: a.team.leagueTeamId, fact_seen: a.factSeen,
+});
+
+/** One item of To approve, re-derived now from its key (and, for a coach's answer, the answer the club saw). Null when it is no
+ *  longer offered: added, skipped, changed by the coach, or the result itself changed. */
+async function findApprovable(org: Organization, today: string, ref: Record<string, unknown>, seesLeague: boolean): Promise<Approvable | null> {
+  return (await currentApprovables(org, today, seesLeague)).find(a => a.key === ref.key && (a.kind !== 'coach_report' || a.answeredAt === ref.answeredAt)) ?? null;
+}
+async function currentApprovables(org: Organization, today: string, seesLeague: boolean): Promise<Approvable[]> {
+  const [rows, teams, reports] = await Promise.all([trophyRows(org.id), trophyTeamOptions(org), readClubReports(org)]);
+  return approvables(org, today, rows, reports.toApprove, teams, seesLeague);
+}
+
+/**
+ * "Add it" and "Add all N" (T8, T12; owner 2026-12-07: one tap, as drawn): each item goes in as offered, at its shown level. The name
+ * check runs again over every word, as the club's confirm (/legal Redraw §1): one question listing each flagged item.
+ */
+export async function addOffers(org: Organization, userId: string, input: Record<string, unknown>, seesLeague: boolean, today: string): Promise<TrophySaved | TrophyRefusal> {
+  const asked = Array.isArray(input.items) ? input.items.map(asRecord) : [];
+  if (asked.length === 0) return { ok: false, code: 'offer_gone' };
+  const all = await currentApprovables(org, today, seesLeague);
+  const items: Approvable[] = [];
+  for (const ref of asked) {
+    const a = all.find(x => x.key === ref.key && (x.kind !== 'coach_report' || x.answeredAt === ref.answeredAt));
+    if (!a) return { ok: false, code: 'offer_gone' };
+    if (!items.includes(a)) items.push(a);
+  }
+  const hits = await nameHits(org.id, items.map((a, i) => ({
+    row: i, fields: { ...teamWords(a.team), event: a.event, where: a.where, finishText: a.finishText },
+  })), seesLeague);
+  if (hits.length > 0 && input.allowName !== true) return { ok: false, code: 'name_ask', hits };
+  // Claim every coach's answer first (as saveTrophy): one that changed refuses the whole Add, and the claims made are let go.
+  const claimed: string[] = [];
+  for (const a of items) {
+    if (a.kind !== 'coach_report') continue;
+    const id = a.sourceIds.source_event_id!;
+    if (!(await closeReport(id, 'added', userId, a.answeredAt!))) {
+      await reopenReports(claimed, 'added', userId);
+      return { ok: false, code: 'offer_gone' };
+    }
+    claimed.push(id);
+  }
+  const now = new Date().toISOString();
+  const { data, error } = await supabaseAdmin.from('club_trophies').insert(items.map((a, i) => ({
+    org_id: org.id, year: a.year, won_on: a.wonOn, team_name: a.team.teamName, age_group: a.team.ageGroup, team_level: a.team.teamLevel,
+    rep_team_id: a.team.repTeamId, event_name: a.event, event_level: a.eventLevel, where_text: a.where, finish: a.finish, finish_text: a.finishText,
+    ...sourceOf(a), created_by: userId, created_at: now, confirmed_by: userId, confirmed_at: now,
+    ...confirmRecord(hits.some(h => h.row === i), userId, now),
+  }))).select('id');
+  if (error) await reopenReports(claimed, 'added', userId);
+  if (error?.code === '23505') return { ok: false, code: 'offer_gone' };
+  if (error) throw error;
+  return { ok: true, added: (data ?? []).length };
+}
+
+/** "Skip it": a coach's answer is closed as dismissed; a product result is remembered so it is not offered again. */
+export async function skipOffer(org: Organization, userId: string, input: Record<string, unknown>, today: string, seesLeague: boolean): Promise<TrophySaved | TrophyRefusal> {
+  const key = typeof input.key === 'string' ? input.key : '';
+  if (key.startsWith('r:')) {
+    const r = await dismissReport(org, userId, { eventId: key.slice(2), answeredAt: input.answeredAt });
+    return r.ok ? { ok: true, added: 0 } : { ok: false, code: 'offer_gone' };
+  }
+  const a = await findApprovable(org, today, { key }, seesLeague);
+  if (!a?.factSeen) return { ok: false, code: 'offer_gone' };
+  await rememberSkip(org.id, userId, a.factSeen);
+  return { ok: true, added: 0 };
+}
+
+/**
+ * The changed notice (T14): the club decides. Update brings the row to what its source says now (the finish, and what was read);
+ * Keep leaves the row and records what was read, so the notice goes; Remove deletes it and remembers the result as skipped.
+ */
+export async function settleChanged(org: Organization, userId: string, input: Record<string, unknown>): Promise<TrophySaved | TrophyRefusal> {
+  const row = await ownRow(org.id, input.trophyId);
+  if (!row || !row.fact_seen) return { ok: false, code: 'gone' };
+  if (input.choice === 'remove') return removeTrophy(org, userId, { trophyId: row.id });
+  if (input.choice !== 'update' && input.choice !== 'keep') return { ok: false, code: 'bad', field: 'finish' };
+  const now = await standingNow(row.source, row.fact_seen, row.source_tournament_id);
+  // The source says what was read: the notice is gone (a stale tab, a second press). Update never rewrites the club's own words.
+  if (now === row.fact_seen.standing) return { ok: false, code: 'gone' };
+  const finish = finishFor(now);
+  if (input.choice === 'update' && !finish) return { ok: false, code: 'gone' };
+  const fact = { ...row.fact_seen, standing: now } as FactSeen;
+  const { data, error } = await supabaseAdmin.from('club_trophies')
+    .update(input.choice === 'update'
+      ? { fact_seen: fact, finish, finish_text: null, edited_by: userId, edited_at: new Date().toISOString() }
+      : { fact_seen: fact })
+    .eq('org_id', org.id).eq('id', row.id).select('id');
+  if (error) throw error;
+  if (!data || data.length === 0) return { ok: false, code: 'gone' };
+  return { ok: true, trophyId: row.id };
 }
 
 /**
@@ -317,11 +596,68 @@ export async function putTrophyBack(
   return { ok: true, trophyId: row.id };
 }
 
-/** Remove a trophy for good (confirmed in the window). Gone from the page at once (MUST 14). */
-export async function removeTrophy(org: Organization, input: Record<string, unknown>): Promise<TrophySaved | TrophyRefusal> {
-  if (!isUuid(input.trophyId)) return { ok: false, code: 'gone' };
-  const { data, error } = await supabaseAdmin.from('club_trophies').delete().eq('org_id', org.id).eq('id', input.trophyId).select('id');
+/** Remove a trophy for good (confirmed in the window). Gone from the page at once (MUST 14). One of the product's own results is
+ *  remembered as skipped, so removing it doesn't bring it straight back to To approve (/db 2026-12-07). */
+export async function removeTrophy(org: Organization, userId: string, input: Record<string, unknown>): Promise<TrophySaved | TrophyRefusal> {
+  const row = await ownRow(org.id, input.trophyId);
+  if (!row) return { ok: false, code: 'gone' };
+  // Remembered BEFORE the delete (review 2026-12-07): a failed remember leaves the trophy, never a removed result offered again.
+  if (row.fact_seen) await rememberSkip(org.id, userId, row.fact_seen);
+  const { data, error } = await supabaseAdmin.from('club_trophies').delete().eq('org_id', org.id).eq('id', row.id).select('id');
   if (error) throw error;
   if (!data || data.length === 0) return { ok: false, code: 'gone' };
-  return { ok: true, trophyId: input.trophyId };
+  return { ok: true, trophyId: row.id };
+}
+
+// ── Import past years (T15, T16) ───────────────────────────────────────────────────────────────────────────────
+
+/** One pasted row's words as the name check reads them (the club's own words, every one). */
+const importWords = (r: { team: string; event: string; where: string | null; finishText: string | null }) =>
+  ({ team: r.team, event: r.event, where: r.where, finishText: r.finishText });
+
+/** The preview (step 2): how each row was read, and which ready rows name a player, by line. The paste is read here and NOT kept:
+ *  it lives only in this request (/legal Redraw §4). */
+export type ImportPreview = ImportRead & { hits: Array<TrophyNameHit & { line: number; words: string }> };
+
+export async function checkImport(org: Organization, input: Record<string, unknown>, seesLeague: boolean, today: string): Promise<ImportPreview> {
+  const read = readImport(typeof input.text === 'string' ? input.text : '', Number(today.slice(0, 4)), today);
+  return { ...read, hits: await importHits(org.id, read.rows.filter(isReady), seesLeague) };
+}
+
+async function importHits(orgId: string, ready: ImportRead['rows'], seesLeague: boolean) {
+  const hits = await nameHits(orgId, ready.map((r, i) => ({ row: i, fields: importWords(r) })), seesLeague);
+  return hits.map(h => {
+    const r = ready[h.row!];
+    return { ...h, line: r.line, words: importWords(r)[h.field as 'team' | 'event' | 'where' | 'finishText'] ?? '' };
+  });
+}
+
+/**
+ * Import the confirmed rows. The paste is sent again with the club's fixes (by line) and read the same way, so nothing the preview
+ * did not show can be stored; rows still to look at are left out. One name question per import, listing each flagged row (never a
+ * blanket confirm); who confirmed and when is kept on each flagged row only (the mig 588 pattern). A team is kept as typed; one of the
+ * club's teams with exactly that name is linked, never renamed.
+ */
+export async function importTrophies(org: Organization, userId: string, input: Record<string, unknown>, seesLeague: boolean, today: string): Promise<TrophySaved | TrophyRefusal | { ok: false; code: 'name_ask_import'; hits: ImportPreview['hits'] }> {
+  const read = readImport(typeof input.text === 'string' ? input.text : '', Number(today.slice(0, 4)), today);
+  const fixes = asRecord(input.fixes) as Record<string, ImportFix>;
+  const ready = read.rows.map(r => applyFix(r, fixes[String(r.line)])).filter(isReady);
+  if (ready.length === 0) return { ok: false, code: 'missing', field: 'teams' };
+  const hits = await importHits(org.id, ready, seesLeague);
+  if (hits.length > 0 && input.allowName !== true) return { ok: false, code: 'name_ask_import', hits };
+  const teams = await trophyTeamOptions(org);
+  const byName = new Map(teams.map(t => [t.name.toLowerCase(), t.id]));
+  const flagged = new Set(hits.map(h => h.row));
+  const now = new Date().toISOString();
+  const rows = ready.map((r, i) => ({
+    org_id: org.id, year: r.year, won_on: r.wonOn, team_name: r.team, age_group: null, team_level: null,
+    rep_team_id: byName.get(r.team.toLowerCase()) ?? null, event_name: r.event, event_level: r.eventLevel, where_text: r.where,
+    finish: r.finish, finish_text: r.finishText, source: 'import',
+    created_by: userId, created_at: now, confirmed_by: userId, confirmed_at: now,
+    ...confirmRecord(flagged.has(i), userId, now),
+  }));
+  // One insert (at most IMPORT_MAX_ROWS): all of the import goes in, or none of it.
+  const { data, error } = await supabaseAdmin.from('club_trophies').insert(rows).select('id');
+  if (error) throw error;
+  return { ok: true, added: (data ?? []).length };
 }

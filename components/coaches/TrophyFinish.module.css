@@ -1,0 +1,50 @@
+/* "How did you finish?" on an outside tournament's sheet (Club Website Stage 8, Session 8B; the drawing's tab 6), in the portal's
+   warm look: the shipped choice recipe (ClubSlot.module.css .choice), one card, the olive primary last. */
+.card {
+  display: grid; gap: 0.6rem;
+  margin: 0.75rem 0; padding: 0.85rem 0.9rem;
+  border: 1px solid var(--home-line); border-radius: 10px; background: var(--card-bg);
+}
+/* The question heads its card (the drawing's 18px title; the portal's card-title size). */
+.title {
+  display: flex; align-items: center; gap: 0.45rem;
+  margin: 0; font-size: var(--type-heading, 1rem); font-weight: 700; color: var(--text-primary);
+}
+.sent {
+  display: flex; align-items: center; gap: 0.45rem;
+  margin: 0; font-size: var(--type-body); font-weight: 650; color: var(--text-primary);
+}
+.titleMark { flex-shrink: 0; color: var(--home-olive); }
+.choices { display: grid; gap: 0.35rem; }
+.choice {
+  display: flex; align-items: center; gap: 0.6rem;
+  min-height: var(--tap-min, 44px); padding: 0.45rem 0.7rem;
+  border: 1px solid var(--home-line); border-radius: 8px; background: var(--card-bg); cursor: pointer;
+  font-size: var(--type-body); color: var(--text-primary);
+}
+.choice[data-on] { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--home-olive); outline-offset: 2px; }
+.choice input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--home-olive); }
+/* "Nothing to report" sits a little apart from the four finishes (the drawing's "We didn't place"). */
+.choiceNone { margin-top: 0.35rem; }
+/* The medal beside each finish: the club trophy case's own mark (Trophies.module.css .medal), so a finish looks the same on
+   both sides. 1 = champions (gold), 2 and 3 (silver, bronze: the case's quiet ring), 4 = another finish (an empty ring). */
+.medal {
+  display: inline-grid; place-items: center; flex: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  font-size: var(--type-support); font-weight: 700; line-height: 1;
+  border: 1.5px solid var(--border-subtle); color: var(--text-primary);
+}
+.medal1 { background: rgba(var(--gold-rgb), 0.28); border-color: var(--gold-strong); }
+.medal2,
+.medal3 { background: color-mix(in srgb, var(--text-tertiary) 16%, transparent); border-color: var(--text-tertiary); }
+.medal4 { background: transparent; }
+.field { display: grid; gap: 0.3rem; }
+.label { font-size: var(--type-support); font-weight: 600; color: var(--text-secondary); }
+.actions { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+
+/* A phone: the portal's tap floor, stated locally (the shared buttons and field sit under it), and Send across the card as drawn. */
+@media (max-width: 768px) {
+  .actions button, .field input { min-height: var(--tap-min, 44px); }
+  .actions .send { flex: 1 1 100%; }
+}

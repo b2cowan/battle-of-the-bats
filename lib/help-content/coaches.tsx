@@ -3321,11 +3321,28 @@ const coachesHelp: HelpPageContent = {
             <ul>
               <li><strong>A multi-day tournament spans the calendar.</strong> Give it a start and an end date and it shows on every day it runs: &ldquo;Day 1/3&rdquo;, &ldquo;Day 2/3&rdquo; in the week, one connected run in the month (later days carry a small &ldquo;&rsaquo;&rdquo;), a date range in the list (&ldquo;Jul 1–3&rdquo;). All-day tournaments sort to the top of each day.</li>
               <li><strong>Tournament games stay grouped under their tournament.</strong> <strong>Game (Tournament)</strong> sits under <strong>Tournament</strong> in Add Event&apos;s menu; adding one asks which tournament it belongs to, so no game is ever loose. You can also open a tournament and use <strong>+ Add game</strong>. With no tournament yet, the form points you to add one first.</li>
+              <li><strong>How did you finish?</strong> On a club&rsquo;s team, once an outside tournament&rsquo;s last day has passed, opening it asks how you finished: <strong>Champions</strong>, <strong>Second</strong>, <strong>Third</strong>, <strong>Another finish</strong> (in your own words) or <strong>Nothing to report</strong>. Tap <strong>Send to the club</strong>; your club decides whether it goes in its trophy case, and nothing shows publicly until the club says yes. If you haven&rsquo;t answered a couple of days after it ends, your bell reminds you once, the next time your team&rsquo;s schedule opens.</li>
             </ul>
           ),
         },
       ],
       faqs: [
+        {
+          id: 'faq-premium-how-did-you-finish',
+          question: 'What is "How did you finish?" on a tournament?',
+          answerText: 'It is your club asking how your team did at an outside tournament, so it can add the placing to the club\'s trophy case. It shows on a club team once the tournament\'s last day has passed: open the tournament on your schedule and pick Champions, Second, Third, Another finish (in your own words) or Nothing to report, then tap Send to the club. Nothing shows publicly until the club says yes. You can tap Change it until the club has dealt with it. If you haven\'t answered a couple of days after the tournament ends, your bell reminds you once, the next time your team\'s schedule opens; the club can remind you again if it is still waiting. Don\'t name a player in your words. A team on its own (not part of a club) is never asked.',
+          keywords: ['how did you finish', 'tournament result', 'tournament placing', 'trophy case', 'champions', 'send to the club', 'nothing to report', 'another finish', 'report a win', 'finish reminder', 'change my answer'],
+          answer: (
+            <>
+              <p>It&rsquo;s your club asking how your team did at an outside tournament, so it can add the placing to the club&rsquo;s trophy case. It shows on a club team once the tournament&rsquo;s <strong>last day has passed</strong>: open the tournament on your schedule and pick <strong>Champions</strong>, <strong>Second</strong>, <strong>Third</strong>, <strong>Another finish</strong> (in your own words) or <strong>Nothing to report</strong>, then tap <strong>Send to the club</strong>.</p>
+              <ul>
+                <li><strong>Nothing shows publicly until the club says yes.</strong> You can tap <strong>Change it</strong> until the club has dealt with it.</li>
+                <li>If you haven&rsquo;t answered a couple of days after it ends, your bell <strong>reminds you once</strong>, the next time your team&rsquo;s schedule opens. The club can remind you again if it&rsquo;s still waiting.</li>
+                <li>Don&rsquo;t name a player in your words. A team on its own (not part of a club) is never asked.</li>
+              </ul>
+            </>
+          ),
+        },
         {
           id: 'faq-premium-event-rows',
           question: 'Where did the Attendance, Lineup and Scouting tabs go?',

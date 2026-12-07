@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-07",
-  "total": 99,
+  "total": 159,
   "counts": {
-    "tables": 1,
-    "columns": 41,
-    "indexes": 17,
-    "constraints": 15,
-    "rls": 25
+    "tables": 3,
+    "columns": 63,
+    "indexes": 29,
+    "constraints": 27,
+    "rls": 37
   },
   "items": [
     {
@@ -35,6 +35,10 @@
     },
     {
       "key": "check:only-dev:club_trophies.club_trophies_fact_seen_fits_source",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_fact_seen_shape",
       "sig": ""
     },
     {
@@ -91,6 +95,50 @@
     },
     {
       "key": "check:only-dev:club_trophies.club_trophies_year_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_ids_fit_source",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_source_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_added_has_a_finish",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_answer_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_answer_has_when",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_answered_by_has_when",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_closed_has_when",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_closed_how_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_club_reminded_by_has_when",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_finish_text_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_finish_text_only_for_other",
       "sig": ""
     },
     {
@@ -246,11 +294,99 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_trophy_offer_skips.division_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_offer_skips.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_offer_skips.league_division_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_offer_skips.league_team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_offer_skips.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_offer_skips.skipped_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_offer_skips.skipped_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_offer_skips.source",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_offer_skips.team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.answer",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.answered_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.answered_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.closed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.closed_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.closed_how",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.club_reminded_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.club_reminded_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.finish_text",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.reminded_at",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:league_divisions.game_minutes",
       "sig": ""
     },
     {
       "key": "column:only-dev:organization_members.limited_to_levels",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:organizations.is_club_time_open",
       "sig": ""
     },
     {
@@ -330,6 +466,54 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_division_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_league_division_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_league_team_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_skipped_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_team_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_answered_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_closed_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_club_reminded_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_pkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:rep_player_development_goals.rep_player_development_goals_shown_by_type_fkey",
       "sig": ""
     },
@@ -398,11 +582,67 @@
       "sig": ""
     },
     {
+      "key": "index:only-dev:club_trophy_offer_skips_league_team_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_offer_skips_one_per_league_team",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_offer_skips_one_per_tournament_team",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_offer_skips_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_offer_skips_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_offer_skips_skipped_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_offer_skips_team_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_reports_answered_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_reports_closed_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_reports_club_reminded_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophy_reports_pkey",
+      "sig": ""
+    },
+    {
       "key": "index:only-dev:rep_player_development_goals_shown_by_idx",
       "sig": ""
     },
     {
+      "key": "index:only-dev:rep_team_events_outside_tournament_end_idx",
+      "sig": ""
+    },
+    {
       "key": "table:only-dev:club_trophies",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_trophy_offer_skips",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_trophy_reports",
       "sig": ""
     }
   ]

@@ -25,9 +25,8 @@ report gaps. **⚖ RATIFIED 2026-08-30: the owner accepted D1–D5 as recommende
 One-Ledger fold (QA §119, 08-29) landed after the mockups: the hub tab is now **Ledger**; the
 frames' substance stands, their incidental "Transactions/Payables" mentions read as Ledger.
 
-**Mockups (2026-08-28, current — awaiting the owner's walk):**
-https://claude.ai/code/artifact/7edf39c2-f2f8-4a3c-8b5f-ec9e4ca57389 ("New Money, or Money Back" —
-drift register + six frames + decisions D1–D5).
+**Mockups (2026-08-28):** "New Money, or Money Back" (drift register + six frames + decisions D1–D5) — the
+artifact was deleted 2026-12-07 on the owner's yes, after the work was built and walked; §7 holds D1–D5 in words.
 **Mockup of 2026-08-15 (superseded — reasoning of record, do not build from it):**
 https://claude.ai/code/artifact/069a4d63-d00a-4277-9888-4e2cb08f2778 — it predates the Club tab
 merge, the shared category+item picker, and the Months cash statement.

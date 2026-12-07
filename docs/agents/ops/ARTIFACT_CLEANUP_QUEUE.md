@@ -33,12 +33,9 @@ Form Should Ask, Budget vs. Actual Header Slimdown, The Lone Bill.)
 (2026-12-07, Team structure 3b S2: five more deleted on the owner's yes — The Page Edits Itself, The Way Back
 Walkthrough, The 641–768 Band, A Payment Learns Who Paid It, The Demo's Word Problem. Refill below.)
 (2026-12-07, refilled: 20 oldest remaining, 2026-08-28 onward, from a full walk of the account listing.)
+(2026-12-07, Club Website 8B: five more deleted on the owner's yes — Installment Row Redesign, Seven Steps Not
+Sixty-One, New Money or Money Back, What Happens Above 24px, The Forms Left Behind.)
 
-- 2026-08-28 [Installment Row Redesign](https://claude.ai/artifact/RzDCHHn9jQjujrMLzytbtA)
-- 2026-08-28 [Seven Steps, Not Sixty-One](https://claude.ai/artifact/CHLCjknujfJQWRFZGbcQjF)
-- 2026-08-28 [New Money, or Money Back](https://claude.ai/artifact/GffkgZfBdtJauxvu7CFDjv)
-- 2026-08-28 [What Happens Above 24px](https://claude.ai/artifact/4RGtrBLwCn3SWRds9kA8Tu)
-- 2026-08-28 [The Forms Left Behind](https://claude.ai/artifact/A2UFkjL27CX4H7yoV8Zx8X)
 - 2026-08-28 [One Money Book](https://claude.ai/artifact/K2J5cMqT1HaZ7KHvd9gDz4)
 - 2026-08-29 [Promises and Cheques](https://claude.ai/artifact/1J3hFHEM8oU1JDW6uvAG9Q)
 - 2026-08-31 [The Refusal That Waits To Be Asked](https://claude.ai/artifact/Gco2yAYKnFXAEgUjqyNFUZ)

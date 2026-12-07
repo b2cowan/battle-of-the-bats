@@ -6,10 +6,13 @@
  *
  * At a desk the list is a table (Finish · Event · Level · Team, as named that year · Added); the whole row opens the trophy and
  * ends in a chevron (owner 2026-12-07, over the drawing's Edit button). On a phone each trophy is a two-line row, the second
- * line smaller. Who typed a row shows only here (/legal MUST 13). "To approve" and "Waiting on
- * coaches" are Session 8B's and are not drawn here yet.
+ * line smaller. Who typed a row shows only here (/legal MUST 13).
+ *
+ * Session 8B (tabs 7–9): "To approve" and "Waiting on coaches" head the tab when they hold anything (TrophyInbox.tsx); Import past
+ * years joins the tab's buttons at a desk (a computer only, the drawing); a product result whose source changed carries the
+ * changed notice in its row at a desk, and in its window on a phone (its choices never open the row).
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import LoadingState from '@/components/shared/LoadingState';
 import { formatStoredDate } from '@/lib/timezone';
@@ -20,14 +23,18 @@ import { ClubRow, ClubRowList, LoadFailed, NoticePill, repKit, useLatestRead } f
 import ck from '../ClubKit.module.css';
 import { filterTrophies, trophySeasons, TROPHY_FINISHES, TROPHY_LEVELS, type TrophyFilter, type TrophyFinish, type TrophyLevel } from '@/lib/club-trophies-rules';
 import {
-  TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W, finishShown, seasonWord, showingOf, typedBy,
+  TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W, addedBy, seasonWord, showingOf,
 } from '@/lib/club-trophies-words';
-import type { TrophyDesk, TrophyDeskRow } from '@/lib/club-trophies-desk';
+import type { TrophyApproveItem, TrophyDesk, TrophyDeskRow } from '@/lib/club-trophies-desk';
+import type { WaitingItem } from '@/lib/club-trophy-reports';
 import { SeveralWindow, TrophyWindow, trophyApi } from './TrophyWindows';
+import { ChangedNotice, FinishMark, ToApprove, WaitingOnCoaches } from './TrophyInbox';
+import ImportWindow from './ImportWindow';
 import css from './Trophies.module.css';
 
 type DeskRead = TrophyDesk & { thisYear: number };
-type Opened = { kind: 'add' } | { kind: 'several' } | { kind: 'edit'; id: string };
+type Opened = { kind: 'add' } | { kind: 'several' } | { kind: 'edit'; id: string } | { kind: 'import' }
+  | { kind: 'approve'; item: TrophyApproveItem } | { kind: 'waiting'; w: WaitingItem };
 
 export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
   const [desk, setDesk] = useState<DeskRead | null>(null);
@@ -74,9 +81,20 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
   return (
     <>
       <TabActions>
+        {/* Import past years is a computer's (the drawing's tab 8). */}
+        {!phone && <button type="button" className="btn btn-outline" disabled={!desk} onClick={() => setOpen({ kind: 'import' })}>{W8.importPast}</button>}
         <button type="button" className="btn btn-outline" disabled={!desk} onClick={() => setOpen({ kind: 'several' })}>{W.addSeveral}</button>
         <button type="button" className="btn btn-lime" disabled={!desk} onClick={() => setOpen({ kind: 'add' })}>{W.add}</button>
       </TabActions>
+
+      {desk && desk.toApprove.length > 0 && (
+        <ToApprove orgSlug={orgSlug} items={desk.toApprove} phone={phone} onDone={m => changed(m)}
+          onEdit={item => setOpen({ kind: 'approve', item })} />
+      )}
+      {desk && desk.waiting.length > 0 && (
+        <WaitingOnCoaches orgSlug={orgSlug} items={desk.waiting} phone={phone} onDone={m => changed(m)}
+          onAddYourself={w => setOpen({ kind: 'waiting', w })} />
+      )}
 
       {failed && !desk ? <LoadFailed title={W.loadFailed} onRetry={() => void load()} />
         : !desk ? <LoadingState label={W.loading} />
@@ -104,7 +122,7 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
 
             {shown.length === 0 ? <p className={ck.hint}>{W.noMatch}</p>
               : phone ? <TrophyRows rows={shown} everySeason={f.season === 'all'} onOpen={id => setOpen({ kind: 'edit', id })} />
-              : <TrophyTable rows={shown} onOpen={id => setOpen({ kind: 'edit', id })} />}
+              : <TrophyTable rows={shown} onOpen={id => setOpen({ kind: 'edit', id })} notice={r => <ChangedNotice orgSlug={orgSlug} row={r} onDone={m => changed(m)} />} />}
             <p className={ck.hint}>{showingOf(shown.length, inSeason)} {W.addedHereOnly}</p>
           </div>
         )}
@@ -113,8 +131,16 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
         <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={null} onClose={() => setOpen(null)} onChanged={changed} />
       )}
       {desk && editing && (
-        <TrophyWindow key={editing.id} orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={editing} onClose={() => setOpen(null)} onChanged={changed} />
+        <TrophyWindow key={editing.id} orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={editing} onClose={() => setOpen(null)} onChanged={changed}
+          top={phone && editing.changed ? <ChangedNotice orgSlug={orgSlug} row={editing} onDone={m => { setOpen(null); changed(m); }} /> : undefined} />
       )}
+      {desk && open?.kind === 'approve' && (
+        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={null} seed={{ item: open.item }} onClose={() => setOpen(null)} onChanged={changed} />
+      )}
+      {desk && open?.kind === 'waiting' && (
+        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={null} seed={{ waiting: open.w }} onClose={() => setOpen(null)} onChanged={changed} />
+      )}
+      {desk && open?.kind === 'import' && <ImportWindow orgSlug={orgSlug} onClose={() => setOpen(null)} onChanged={m => changed(m)} />}
       {desk && open?.kind === 'several' && (
         <SeveralWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} onClose={() => setOpen(null)} onChanged={changed} />
       )}
@@ -123,15 +149,13 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
   );
 }
 
-/** The finish: a numbered disc (1, 2, 3, or a plain ring) and the word, so colour is never the only sign (tab 4). */
 function Finish({ r }: { r: TrophyDeskRow }) {
-  const n = TROPHY_FINISHES.indexOf(r.finish) + 1;
-  return (
-    <span className={css.finish}>
-      <span className={`${css.medal} ${css[`medal${n}`]}`} aria-hidden>{n}</span>
-      <span>{finishShown(r.finish, r.finishText)}</span>
-    </span>
-  );
+  return <FinishMark finish={r.finish} finishText={r.finishText} />;
+}
+
+/** The changed mark on a phone row (the notice and its choices are in the trophy's window there). */
+function ChangedChip() {
+  return <span className={`${ck.chip} ${ck.chipWarn} ${css.hiddenChip}`}>{W8.changedChip}</span>;
 }
 
 /** A status word, not a token: the kit's chip without its data face (/design 2026-12-06). */
@@ -139,9 +163,11 @@ function HiddenChip() {
   return <span className={`${ck.chip} ${ck.chipWarn} ${css.hiddenChip}`}>{W.hiddenChip}</span>;
 }
 
-/** "Typed by Alex Moreau", the name kept whole so a narrow column drops it to the next line rather than splitting it. */
-function Typed({ by }: { by: string | null }) {
-  return by ? <>{W.typedByLead} <span className={css.keepWhole}>{by}</span></> : <>{typedBy(null)}</>;
+/** "Typed by Alex Moreau" / "From coach Dana Ross" / "From your results" / "Imported by …": the name kept whole so a narrow column
+ *  drops it to the next line rather than splitting it. Staff names, the club's side only (/legal MUST 13, Redraw §1). */
+function Typed({ r }: { r: TrophyDeskRow }) {
+  const { lead, by } = addedBy(r.source, r.added.by);
+  return by ? <>{lead} <span className={css.keepWhole}>{by}</span></> : <>{lead}</>;
 }
 
 /** The day it was won when the club said it, else the year alone. A day outside the season's year says its own year. */
@@ -149,7 +175,7 @@ const whenWon = (r: TrophyDeskRow) => (r.wonOn ? formatStoredDate(r.wonOn) : Str
 
 const teamLine = (r: TrophyDeskRow) => [r.ageGroup, r.teamLevel].filter(Boolean).join(' ');
 
-function TrophyTable({ rows, onOpen }: { rows: TrophyDeskRow[]; onOpen: (id: string) => void }) {
+function TrophyTable({ rows, onOpen, notice }: { rows: TrophyDeskRow[]; onOpen: (id: string) => void; notice: (r: TrophyDeskRow) => ReactNode }) {
   return (
     <div className={repKit.tableFrame}>
       <table className={`${repKit.table} ${css.grid}`}>
@@ -176,6 +202,7 @@ function TrophyTable({ rows, onOpen }: { rows: TrophyDeskRow[]; onOpen: (id: str
                   onClick={ev => { ev.stopPropagation(); onOpen(r.id); }}>{r.event}</button>
                 {r.state === 'hidden' && <> <HiddenChip /></>}
                 <span className={css.sub}>{whenWon(r)}{r.where ? `, ${r.where}` : ''}</span>
+                {r.changed && notice(r)}
               </td>
               <td>{TROPHY_LEVEL_WORDS[r.eventLevel]}</td>
               <td>
@@ -183,7 +210,7 @@ function TrophyTable({ rows, onOpen }: { rows: TrophyDeskRow[]; onOpen: (id: str
                 {teamLine(r) && <span className={css.sub}>{teamLine(r)}</span>}
               </td>
               <td>
-                <span className={css.added}><Typed by={r.added.by} /></span>
+                <span className={css.added}><Typed r={r} /></span>
               </td>
               <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
             </tr>
@@ -204,7 +231,7 @@ function TrophyRows({ rows, onOpen, everySeason }: { rows: TrophyDeskRow[]; onOp
           lead={<Finish r={r} />} leadOwnLine
           title={r.teamName}
           caption={everySeason ? `${r.event}, ${whenWon(r)}` : r.event}
-          trail={<span className={css.trail}>{TROPHY_LEVEL_WORDS[r.eventLevel]}{r.state === 'hidden' && <HiddenChip />}</span>} chevron />
+          trail={<span className={css.trail}>{TROPHY_LEVEL_WORDS[r.eventLevel]}{r.state === 'hidden' && <HiddenChip />}{r.changed && <ChangedChip />}</span>} chevron />
       ))}
     </ClubRowList>
   );

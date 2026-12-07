@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<title>Trophy Case 8B Walk</title>
+<meta name="claude:search" content="A checkable QA walk for a club trophy case: a coach reports how a team finished, the club approves it, waiting tournaments get a reminder, a house league result changes after it was added, and past years are imported from a spreadsheet paste. Tick each step, note issues, pick five calls, and copy a summary.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Club Website Stage 8 · Session 8B · Coaches report, your own results, the import · 2026-12-07</span>
+    <h1>The trophy case fills itself in, and you approve it</h1>
+    <p class="lede">Five short walks, 44 steps, then five calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: each starts where the one before ends. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 44</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). The dev server was restarted tonight after the build.</li>
+      <li><b>Two people, two windows.</b> The club: <b>Morgan Ashby</b> (owner), <code>president@kestrel-bay.example.test</code>, in your normal window. The coach: <b>Nadia Kowalczyk</b> (head coach of <b>Kestrel Bay U13 Ospreys</b>), <code>rep.coach@kestrel-bay.example.test</code>, in a private window. Both use the password <code>UATPassword2026!</code>. Club: <b>Kestrel Bay Softball Association</b>.</li>
+      <li><b>I set the club up for the walk:</b> two outside tournaments on U13 Ospreys that have ended, <b>Lakeshore Fall Classic</b> (Dec 1 to 3, Oakville) and <b>Georgian Bay Invitational</b> (Nov 14 to 16, Collingwood), nobody has answered either, and the trophy case is empty. The <b>2025 House League</b> is finished: <b>Pelicans</b> won U9 (3 wins, 1 loss) and <b>Seals</b> won U11.</li>
+      <li><b>Stop check:</b> before A1, open the trophy case as Morgan (<code>http://localhost:3000/kestrel-bay/admin/public-site/trophy-case</code>). <b>To approve</b> should hold 2 (Pelicans and Seals) and <b>Waiting on coaches</b> 2. If not, stop and say so (I reseed it).</li>
+      <li><b>What the walk saves:</b> trophies and answers on this test club only. Nothing is public yet (the public page is Session 8C). The reminders are notices in the coach’s bell, never an email. Walk D changes a house league score: <b>never press Send changes to families</b>, and <b>don’t press Complete the season</b> afterwards (completing erases player ratings). I put the season and the score back after the walk.</li>
+      <li>Walk in order: each walk starts where the one before ends. A wide browser window throughout.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · The coach is asked (Nadia, private window) <span class="cnt">9 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Sign in as Nadia and open <code>http://localhost:3000/kestrel-bay/coaches/teams/33d0953c-26c4-437a-a907-5d610eb60ad5/schedule</code>.</span><span class="see">The U13 Ospreys schedule list, opened on today.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Open the bell (reload the page once if it shows nothing new).</span><span class="see">One new notice: <b>How did you finish?</b> <b>Kestrel Bay U13 Ospreys, Lakeshore Fall Classic: tell us how you finished.</b> Nothing for Georgian Bay Invitational: it ended more than two weeks ago, so it gets no reminder of its own.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press the notice.</span><span class="see">The <b>Lakeshore Fall Classic</b> sheet opens. In it, a card <b>How did you finish?</b> with a trophy mark and five choices: <b>1 Champions</b> (a gold disc), <b>2 Second</b>, <b>3 Third</b>, <b>4 Another finish</b> (an empty ring), then <b>Nothing to report</b> set a little apart. Under them: <b>Sent to Kestrel Bay Softball Association for approval; nothing shows publicly until the club says yes.</b> and the olive <b>Send to the club</b>.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Press <b>Send to the club</b> without picking.</span><span class="see">A red line: <b>Pick how you finished.</b> Nothing is sent.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Pick <b>Another finish</b>.</span><span class="see">A box <b>The finish, in your words</b> (greyed example <i>Semi-finalist</i>) with <b>Don’t name a player or point at one (a number, “our goalie”).</b> under it.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Pick <b>Champions</b>.</span><span class="see">The box goes away. Champions wears the olive outline.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Press <b>Send to the club</b>.</span><span class="see">The card now reads <b>Champions, sent to the club.</b> and <b>Waiting for the club. You can change it until the club adds it.</b> with one button, <b>Change it</b>.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Close the sheet, reload the page, and open the bell again.</span><span class="see">Still the one notice. A second visit sends nothing more.</span></div>
+    <div class="step" data-id="A9"><input type="checkbox" aria-label="A9 done"><span class="id">A9</span><span class="do">Scroll up the list to <b>Georgian Bay Invitational</b> (Nov 14) and open it.</span><span class="see">The same question, nothing picked. Close it without answering.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · To approve (Morgan, normal window) <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Sign in as Morgan and open <code>http://localhost:3000/kestrel-bay/admin/public-site/trophy-case</code>.</span><span class="see"><b>To approve</b> with a <b>3</b>, the line <b>Nothing goes in your trophy case until you add it.</b> and <b>Add all 3</b> on the right. Rows: <b>Lakeshore Fall Classic</b> (1 Champions, Tournament, Kestrel Bay U13 Ospreys, <b>From coach Nadia Kowalczyk, Dec 7, 2026</b>); <b>2025 House League</b> (1 Champions, House league, Pelicans U9, <b>From your results: first in U9</b>); <b>2025 House League</b> (Seals U11, <b>From your results: first in U11</b>). Each row ends <b>Skip it</b>, <b>Edit</b>, then the olive <b>Add it</b>.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Look under it.</span><span class="see"><b>Waiting on coaches</b> with a <b>1</b>: <b>Outside tournaments this season that ended with no finish sent.</b> One row: <b>Georgian Bay Invitational</b> (Collingwood under it), Kestrel Bay U13 Ospreys, Ended <b>Nov 16, 2026</b>, then <b>Remind the coaches</b> and the olive <b>Add it yourself</b>. Lakeshore is no longer waiting: Nadia answered it.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press <b>Skip it</b> on the Seals row.</span><span class="see">A dark line: <b>Skipped. It won’t be offered again.</b> Two rows left; the button reads <b>Add all 2</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Reload the page.</span><span class="see">Seals stays gone.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Press <b>Edit</b> on Lakeshore Fall Classic.</span><span class="see">A window <b>Add to the trophy case</b> already filled in: Year 2026, team <b>Kestrel Bay U13 Ospreys</b>, Event <b>Lakeshore Fall Classic</b>, Tournament, Champions, Where <b>Oakville</b>, Date won <b>Dec 3, 2026</b> (the tournament’s last day).</span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Press <b>Add it</b>.</span><span class="see"><b>Added to the trophy case.</b> To approve now holds only Pelicans, with no Add all button. In the list below, <b>Lakeshore Fall Classic</b>, 1 Champions, its Added cell <b>From coach Nadia Kowalczyk</b>.</span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">Press <b>Add it</b> on the Pelicans row (one press, no window).</span><span class="see"><b>Added to the trophy case.</b> The To approve section is gone.</span></div>
+    <div class="step" data-id="B8"><input type="checkbox" aria-label="B8 done"><span class="id">B8</span><span class="do">Pick <b>Every season</b> in the first pill.</span><span class="see">A 2025 row: <b>2025 House League</b>, 1 Champions, House league, <b>Pelicans</b>, Added <b>From your results</b>.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Waiting on coaches, and what the coach sees <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Press <b>Remind the coaches</b> on Georgian Bay Invitational.</span><span class="see"><b>Reminded. The team’s coaches see it in their notifications.</b> The button is replaced by <b>Reminded today</b>, so it can’t be pressed twice in a day.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">In Nadia’s window, reload and open the bell.</span><span class="see">A second notice: <b>How did you finish?</b> <b>Kestrel Bay U13 Ospreys, Georgian Bay Invitational: tell us how you finished.</b> It doesn’t say who pressed Remind.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">In Nadia’s window, open <b>Lakeshore Fall Classic</b>.</span><span class="see"><b>Champions, sent to the club.</b> and <b>Kestrel Bay Softball Association added it to its trophy case.</b> No Change it button any more.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Back in Morgan’s window, press <b>Add it yourself</b> on Georgian Bay Invitational.</span><span class="see">The Add window, filled in: Year 2026, <b>Kestrel Bay U13 Ospreys</b> picked, Event <b>Georgian Bay Invitational</b>, Tournament, Where <b>Collingwood</b>, Date won <b>Nov 16, 2026</b>. Finish is empty.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Pick <b>Third</b> in Finish and press <b>Add it</b>.</span><span class="see"><b>Added to the trophy case.</b> Waiting on coaches is gone. The list shows <b>Georgian Bay Invitational</b>, 3 Third.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">In Nadia’s window, open <b>Georgian Bay Invitational</b>.</span><span class="see"><b>How did you finish?</b> and <b>Kestrel Bay Softball Association added this one itself.</b> No choices: there is nothing left to answer.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · A house league result changes after it was added (Morgan) <span class="cnt">10 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Open <code>http://localhost:3000/kestrel-bay/admin/house-league</code>, open <b>Past seasons</b> and press <b>2025 House League</b>.</span><span class="see">The season’s Overview.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">At its foot, press <b>Reopen the season…</b> (after “Need to change something?”), then <b>Reopen season</b> in the window titled <b>Reopen 2025 House League?</b>.</span><span class="see">The window closes; the season is running again.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Open the <b>Schedule</b> tab and press the U9 game <b>Pelicans vs Cardinals</b> that reads <b>Final 6–2</b>.</span><span class="see">The game window.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press the pencil (<b>Edit this game</b>), set <b>Pelicans score</b> to <code>2</code> and <b>Cardinals score</b> to <code>6</code>, then press the tick (<b>Done</b>). Don’t send changes to families.</span><span class="see">The game reads <b>Final 2–6</b>. Pelicans and Cardinals swap places in U9.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Open the trophy case again (<b>Every season</b>).</span><span class="see">Under <b>2025 House League</b> (Pelicans) an amber notice: <b>The standings changed after you added this.</b> <b>Pelicans is second now. Your trophy case still shows Champions.</b> Buttons <b>Remove it</b>, <b>Keep it as it is</b> and the olive <b>Update it</b>. The row itself hasn’t moved.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Press <b>Remove it</b> in the notice.</span><span class="see">A window <b>Remove this trophy?</b> with <b>It’s gone from your trophy case for good.</b>, <b>Cancel</b> and a red <b>Remove it</b>. Press <b>Cancel</b>: the row stays.</span></div>
+    <div class="step" data-id="D7"><input type="checkbox" aria-label="D7 done"><span class="id">D7</span><span class="do">Press <b>Update it</b>.</span><span class="see"><b>Updated.</b> The row now reads <b>2 Second</b>, and the notice is gone.</span></div>
+    <div class="step" data-id="D8"><input type="checkbox" aria-label="D8 done"><span class="id">D8</span><span class="do">Go back to the season’s Schedule and set the same game back to <b>Pelicans 6, Cardinals 2</b> (pencil, the two scores, tick).</span><span class="see">Final 6–2 again.</span></div>
+    <div class="step" data-id="D9"><input type="checkbox" aria-label="D9 done"><span class="id">D9</span><span class="do">Open the trophy case again.</span><span class="see">The notice is back the other way: <b>Pelicans is first now. Your trophy case still shows Second.</b></span></div>
+    <div class="step" data-id="D10"><input type="checkbox" aria-label="D10 done"><span class="id">D10</span><span class="do">Press <b>Keep it as it is</b>.</span><span class="see"><b>Kept as it is.</b> The notice is gone and the row still reads 2 Second. Reload: it stays gone.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · Import past years (Morgan) <span class="cnt">11 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Press <b>Import past years</b> (top right).</span><span class="see">A wide window <b>Import past years</b>: <b>Copy the rows from your spreadsheet and paste them here. One trophy a row, with a column for each of: year, team, event, level, finish, where. A date column is optional.</b> A box <b>Your rows</b>; <b>Cancel</b> and a greyed <b>Check my rows</b>.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Press <b>Copy the 40 rows</b> on this page (the card above “Not walked here”), then paste into <b>Your rows</b>.</span><span class="see"><b>40 rows pasted. Next, check how we read them.</b> Check my rows turns lime.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Press <b>Check my rows</b>.</span><span class="see"><b>Check your past years</b>: <b>Every team is kept as you typed it.</b> and the name hint, then <b>Not read: “Players”. We never read a player column.</b> A table of 40 rows: Year, Team, Event, Level, Finish, Where. At the foot: <b>38 ready, 2 to look at. Rows to look at aren’t imported until they’re settled.</b> and the lime <b>Import 38 placings</b>.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">Look at the two tinted rows.</span><span class="see">One with an empty Year (Lakeshore Cup, U9 Kestrels): <b>No year.</b> One whose Event reads <b>=C17</b>: <b>A cell holds a formula, not its value. Copy the values from your spreadsheet and paste again.</b></span></div>
+    <div class="step" data-id="E5"><input type="checkbox" aria-label="E5 done"><span class="id">E5</span><span class="do">Look at the first two rows.</span><span class="see">Under the first: <b>“Gold” read as Champions</b>. Under the second: <b>“Prov” read as Provincial</b>.</span></div>
+    <div class="step" data-id="E6"><input type="checkbox" aria-label="E6 done"><span class="id">E6</span><span class="do">Find <b>Ava Brennan Memorial Cup</b>.</span><span class="see">Under it: <b>Names a player. You’ll be asked once before importing.</b> (Ava Brennan is on the U13 Ospreys roster.)</span></div>
+    <div class="step" data-id="E7"><input type="checkbox" aria-label="E7 done"><span class="id">E7</span><span class="do">Press <b>Import 38 placings</b>.</span><span class="see">A window <b>Add it with a player’s name?</b>: <b>These rows name a player on your roster. Your trophy case will be on your public site for anyone to see.</b> (and the two sentences after it), then one line: <b>Line 12, the event: “Ava Brennan Memorial Cup” names Ava Brennan (Kestrel Bay U13 Ospreys roster)</b>. <b>Go back</b> and the lime <b>Save anyway</b>. Nothing refuses.</span></div>
+    <div class="step" data-id="E8"><input type="checkbox" aria-label="E8 done"><span class="id">E8</span><span class="do">Press <b>Go back</b>.</span><span class="see">The check window, everything as it was.</span></div>
+    <div class="step" data-id="E9"><input type="checkbox" aria-label="E9 done"><span class="id">E9</span><span class="do">Press <b>Import 38 placings</b>, then <b>Save anyway</b>.</span><span class="see">The windows close: <b>38 placings imported.</b></span></div>
+    <div class="step" data-id="E10"><input type="checkbox" aria-label="E10 done"><span class="id">E10</span><span class="do">Look at the list (Every season).</span><span class="see">41 rows: the three from walks B and C and the 38 imported, their Added cells <b>Imported by Morgan Ashby</b>. Neither of the two rows to look at went in.</span></div>
+    <div class="step" data-id="E11"><input type="checkbox" aria-label="E11 done"><span class="id">E11</span><span class="do">Press the <b>Ava Brennan Memorial Cup</b> row.</span><span class="see">Its window opens with <b>Names a player: confirmed by Morgan Ashby on Dec 7, 2026.</b> at the top. Close it.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Five things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · No count on the Trophy case tab</b> The drawing put a count of items waiting on the <b>Trophy case</b> tab. The public-site tabs have no place for a count, so it isn’t built; the count shows on To approve and Waiting instead. Recommend: leave it.<div class="pick"><label><input type="radio" name="c-1" value="Leave it"> Leave it</label><label><input type="radio" name="c-1" value="Add a count to the tab"> Add a count to the tab</label></div><textarea aria-label="Call 1 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="2"><b>2 · A team the club archived</b> If a tournament your club ran is won by one of your teams that was later archived, it isn’t offered in To approve. A coach’s answer from an archived team still is. Recommend: leave it (an archived team is rare, and Add to the trophy case still works by typing its name).<div class="pick"><label><input type="radio" name="c-2" value="Leave it"> Leave it</label><label><input type="radio" name="c-2" value="Offer it under its old name"> Offer it under its old name</label></div><textarea aria-label="Call 2 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="3"><b>3 · Clearing old answers</b> /legal suggests deleting a coach’s answer the club never acts on (and who sent it) after 12 months. That needs a scheduled clean-up. Recommend: yes, built with Session 8C.<div class="pick"><label><input type="radio" name="c-3" value="Yes, with 8C"> Yes, with 8C</label><label><input type="radio" name="c-3" value="No"> No</label></div><textarea aria-label="Call 3 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="4"><b>4 · A paste with no heading row</b> With no heading row, the columns are read in order (year, team, event, level, finish, where, date), so an extra column in the wrong place lands in the wrong field. Recommend: add one line to the import window, “Put the headings in the first row.”<div class="pick"><label><input type="radio" name="c-4" value="Add the line"> Add the line</label><label><input type="radio" name="c-4" value="Leave it"> Leave it</label></div><textarea aria-label="Call 4 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="5"><b>5 · Importing the same rows twice</b> Importing a paste a second time adds every row again; nothing says “already in your case”. Recommend: leave it for now (Remove takes a row out, and imports are a one-time job).<div class="pick"><label><input type="radio" name="c-5" value="Leave it"> Leave it</label><label><input type="radio" name="c-5" value="Warn about rows already there"> Warn about rows already there</label></div><textarea aria-label="Call 5 note" placeholder="Note"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>The 40 rows for walk E</h2>
+    <p class="muted">A header row with a Players column, then 40 placings. Two need a look (an empty year, a formula) and one names a rostered player.</p>
+    <div class="pick"><button type="button" class="copy" id="copyRows">Copy the 40 rows</button> <span id="rowsCopied" class="muted"></span></div>
+    <textarea id="rows" readonly aria-label="The 40 rows" style="width:100%;min-height:120px;margin-top:8px;font:12px/1.4 var(--doc-mono);white-space:pre;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);padding:8px">Year	Team	Tournament	Level	Result	Location	Players
+2025	U9 Kestrels	Halton Spring Opener	Tournament	Gold	Milton	see roster sheet
+2025	U11 Kestrels	Ontario Provincials	Prov	Second	Kitchener	see roster sheet
+2025	U13 Kestrels	Georgian Bay Classic	Tournament	Third	Barrie	see roster sheet
+2024	U15 Kestrels	Peel League Final	League	Champions	Brampton	see roster sheet
+2024	U17 Kestrels	Eastern Canadians	National	Silver	Moncton	see roster sheet
+	U9 Kestrels	Lakeshore Cup	Cup	Bronze	Oakville	see roster sheet
+2023	U11 Kestrels	Simcoe Regional	Regional	1st	Orillia	see roster sheet
+2023	U13 Kestrels	Kestrel House League	House league	Runner up	Kestrel Bay	see roster sheet
+2023	U15 Kestrels	Halton Spring Opener	Tournament	Gold	Milton	see roster sheet
+2022	U17 Kestrels	Ontario Provincials	Prov	Second	Kitchener	see roster sheet
+2022	U9 Kestrels	Ava Brennan Memorial Cup	Tournament	Third	Barrie	see roster sheet
+2022	U11 Kestrels	Peel League Final	League	Champions	Brampton	see roster sheet
+2021	U13 Kestrels	Eastern Canadians	National	Silver	Moncton	see roster sheet
+2021	U15 Kestrels	Lakeshore Cup	Cup	Bronze	Oakville	see roster sheet
+2021	U17 Kestrels	Simcoe Regional	Regional	1st	Orillia	see roster sheet
+2020	U9 Kestrels	Kestrel House League	House league	Runner up	Kestrel Bay	see roster sheet
+2020	U11 Kestrels	Halton Spring Opener	Tournament	Gold	Milton	see roster sheet
+2020	U13 Kestrels	=C17	Prov	Second	Kitchener	see roster sheet
+2019	U15 Kestrels	Georgian Bay Classic	Tournament	Third	Barrie	see roster sheet
+2019	U17 Kestrels	Peel League Final	League	Champions	Brampton	see roster sheet
+2019	U9 Kestrels	Eastern Canadians	National	Silver	Moncton	see roster sheet
+2018	U11 Kestrels	Lakeshore Cup	Cup	Bronze	Oakville	see roster sheet
+2018	U13 Kestrels	Simcoe Regional	Regional	1st	Orillia	see roster sheet
+2018	U15 Kestrels	Kestrel House League	House league	Runner up	Kestrel Bay	see roster sheet
+2017	U17 Kestrels	Halton Spring Opener	Tournament	Gold	Milton	see roster sheet
+2017	U9 Kestrels	Ontario Provincials	Prov	Second	Kitchener	see roster sheet
+2017	U11 Kestrels	Georgian Bay Classic	Tournament	Third	Barrie	see roster sheet
+2016	U13 Kestrels	Peel League Final	League	Champions	Brampton	see roster sheet
+2016	U15 Kestrels	Eastern Canadians	National	Silver	Moncton	see roster sheet
+2016	U17 Kestrels	Lakeshore Cup	Cup	Bronze	Oakville	see roster sheet
+2015	U9 Kestrels	Simcoe Regional	Regional	1st	Orillia	see roster sheet
+2015	U11 Kestrels	Kestrel House League	House league	Runner up	Kestrel Bay	see roster sheet
+2015	U13 Kestrels	Halton Spring Opener	Tournament	Gold	Milton	see roster sheet
+2014	U15 Kestrels	Ontario Provincials	Prov	Second	Kitchener	see roster sheet
+2014	U17 Kestrels	Georgian Bay Classic	Tournament	Third	Barrie	see roster sheet
+2014	U9 Kestrels	Peel League Final	League	Champions	Brampton	see roster sheet
+2013	U11 Kestrels	Eastern Canadians	National	Silver	Moncton	see roster sheet
+2013	U13 Kestrels	Lakeshore Cup	Cup	Bronze	Oakville	see roster sheet
+2013	U15 Kestrels	Simcoe Regional	Regional	1st	Orillia	see roster sheet
+2012	U17 Kestrels	Kestrel House League	House league	Runner up	Kestrel Bay	see roster sheet</textarea>
+  </section>
+
+  <section class="card">
+    <h2>Not walked here</h2>
+    <ul>
+      <li><b>Proven by the tests, not walkable here:</b> our own tournament’s champion offer (Kestrel has no finished tournament this year); a tie for first in a tournament crowns no one; a result held back from the public is never offered; a team on its own (not in a club) is never asked; the reminder never goes out more than 14 days after the end; a coach can’t answer once the club has dealt with it; a formula or a date in the future is never stored.</li>
+      <li><b>Left out:</b> production; the public trophy case page, its home strip and News link (Session 8C); a phone (the layout check passed the coach’s sheet and every trophy case screen at phone, tablet and desk widths).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "s8b-trophy-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Trophy case walk (Club Website 8B, coaches report, your results, the import): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var b = document.getElementById("copyRows"), t = document.getElementById("rows"), m = document.getElementById("rowsCopied");
+  var fallback = function () { t.select(); document.execCommand("copy"); };
+  b.addEventListener("click", function () {
+    var done = function () { m.textContent = "Copied. Paste it into Your rows."; };
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(done, function () { fallback(); done(); });
+    else { fallback(); done(); }
+  });
+})();
+</script>

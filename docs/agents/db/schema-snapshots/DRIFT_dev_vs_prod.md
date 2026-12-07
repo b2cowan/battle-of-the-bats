@@ -2,25 +2,27 @@
 
 **Generated:** 2026-12-07 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 99 divergence(s)** across dev/prod.
+**⚠️ 159 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 1 | 0 | — |
-| Columns | 41 | 0 | 0 |
-| Indexes | 17 | 0 | 0 |
-| Constraints | 15 | 0 | — |
-| RLS / CHECK | 25 | 0 | 0 (RLS state) |
+| Tables | 3 | 0 | — |
+| Columns | 63 | 0 | 0 |
+| Indexes | 29 | 0 | 0 |
+| Constraints | 27 | 0 | — |
+| RLS / CHECK | 37 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (1)
+### Only in DEV (3)
 - `club_trophies`
+- `club_trophy_offer_skips`
+- `club_trophy_reports`
 
 ### Only in PROD (0)
 _none_
 
 ## Columns
-### Only in DEV (41)
+### Only in DEV (63)
 - `club_event_refunds.fee_returned_at`
 - `club_trophies.age_group`
 - `club_trophies.confirmed_at`
@@ -55,8 +57,30 @@ _none_
 - `club_trophies.where_text`
 - `club_trophies.won_on`
 - `club_trophies.year`
+- `club_trophy_offer_skips.division_id`
+- `club_trophy_offer_skips.id`
+- `club_trophy_offer_skips.league_division_id`
+- `club_trophy_offer_skips.league_team_id`
+- `club_trophy_offer_skips.org_id`
+- `club_trophy_offer_skips.skipped_at`
+- `club_trophy_offer_skips.skipped_by`
+- `club_trophy_offer_skips.source`
+- `club_trophy_offer_skips.team_id`
+- `club_trophy_reports.answer`
+- `club_trophy_reports.answered_at`
+- `club_trophy_reports.answered_by`
+- `club_trophy_reports.closed_at`
+- `club_trophy_reports.closed_by`
+- `club_trophy_reports.closed_how`
+- `club_trophy_reports.club_reminded_at`
+- `club_trophy_reports.club_reminded_by`
+- `club_trophy_reports.created_at`
+- `club_trophy_reports.event_id`
+- `club_trophy_reports.finish_text`
+- `club_trophy_reports.reminded_at`
 - `league_divisions.game_minutes`
 - `organization_members.limited_to_levels`
+- `organizations.is_club_time_open`
 - `rep_development_goal_reviews.shown_on`
 - `rep_development_goal_reviews.shown_result`
 - `rep_development_goal_reviews.shown_type_id`
@@ -70,7 +94,7 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (17)
+### Only in DEV (29)
 - `club_trophies_confirmed_by_idx`
 - `club_trophies_created_by_idx`
 - `club_trophies_edited_by_idx`
@@ -87,7 +111,19 @@ _none_
 - `club_trophies_source_division_idx`
 - `club_trophies_source_league_division_idx`
 - `club_trophies_source_tournament_idx`
+- `club_trophy_offer_skips_league_team_idx`
+- `club_trophy_offer_skips_one_per_league_team`
+- `club_trophy_offer_skips_one_per_tournament_team`
+- `club_trophy_offer_skips_org_idx`
+- `club_trophy_offer_skips_pkey`
+- `club_trophy_offer_skips_skipped_by_idx`
+- `club_trophy_offer_skips_team_idx`
+- `club_trophy_reports_answered_by_idx`
+- `club_trophy_reports_closed_by_idx`
+- `club_trophy_reports_club_reminded_by_idx`
+- `club_trophy_reports_pkey`
 - `rep_player_development_goals_shown_by_idx`
+- `rep_team_events_outside_tournament_end_idx`
 
 ### Only in PROD (0)
 _none_
@@ -96,7 +132,7 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (15)
+### Only in DEV (27)
 - `club_trophies.club_trophies_confirmed_by_fkey`
 - `club_trophies.club_trophies_created_by_fkey`
 - `club_trophies.club_trophies_edited_by_fkey`
@@ -111,6 +147,18 @@ _none_
 - `club_trophies.club_trophies_source_event_id_fkey`
 - `club_trophies.club_trophies_source_league_division_id_fkey`
 - `club_trophies.club_trophies_source_tournament_id_fkey`
+- `club_trophy_offer_skips.club_trophy_offer_skips_division_id_fkey`
+- `club_trophy_offer_skips.club_trophy_offer_skips_league_division_id_fkey`
+- `club_trophy_offer_skips.club_trophy_offer_skips_league_team_id_fkey`
+- `club_trophy_offer_skips.club_trophy_offer_skips_org_id_fkey`
+- `club_trophy_offer_skips.club_trophy_offer_skips_pkey`
+- `club_trophy_offer_skips.club_trophy_offer_skips_skipped_by_fkey`
+- `club_trophy_offer_skips.club_trophy_offer_skips_team_id_fkey`
+- `club_trophy_reports.club_trophy_reports_answered_by_fkey`
+- `club_trophy_reports.club_trophy_reports_closed_by_fkey`
+- `club_trophy_reports.club_trophy_reports_club_reminded_by_fkey`
+- `club_trophy_reports.club_trophy_reports_event_id_fkey`
+- `club_trophy_reports.club_trophy_reports_pkey`
 - `rep_player_development_goals.rep_player_development_goals_shown_by_type_fkey`
 
 ### Only in PROD (0)
@@ -120,7 +168,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (25)
+### CHECK only in DEV (37)
 - `club_trophies.club_trophies_age_group_check`
 - `club_trophies.club_trophies_confirmed_has_when`
 - `club_trophies.club_trophies_edited_has_when`
@@ -128,6 +176,7 @@ _none_
 - `club_trophies.club_trophies_event_name_check`
 - `club_trophies.club_trophies_fact_seen_check`
 - `club_trophies.club_trophies_fact_seen_fits_source`
+- `club_trophies.club_trophies_fact_seen_shape`
 - `club_trophies.club_trophies_finish_check`
 - `club_trophies.club_trophies_finish_text_check`
 - `club_trophies.club_trophies_finish_text_only_for_other`
@@ -142,6 +191,17 @@ _none_
 - `club_trophies.club_trophies_where_text_check`
 - `club_trophies.club_trophies_won_on_near_year`
 - `club_trophies.club_trophies_year_check`
+- `club_trophy_offer_skips.club_trophy_offer_skips_ids_fit_source`
+- `club_trophy_offer_skips.club_trophy_offer_skips_source_check`
+- `club_trophy_reports.club_trophy_reports_added_has_a_finish`
+- `club_trophy_reports.club_trophy_reports_answer_check`
+- `club_trophy_reports.club_trophy_reports_answer_has_when`
+- `club_trophy_reports.club_trophy_reports_answered_by_has_when`
+- `club_trophy_reports.club_trophy_reports_closed_has_when`
+- `club_trophy_reports.club_trophy_reports_closed_how_check`
+- `club_trophy_reports.club_trophy_reports_club_reminded_by_has_when`
+- `club_trophy_reports.club_trophy_reports_finish_text_check`
+- `club_trophy_reports.club_trophy_reports_finish_text_only_for_other`
 - `league_divisions.league_divisions_game_minutes_check`
 - `organization_members.organization_members_runs_only_when_limited`
 - `organization_members.organization_members_unscoped_roles_never_limited`

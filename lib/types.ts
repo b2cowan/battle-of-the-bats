@@ -3558,6 +3558,10 @@ export type NotificationEventType =
   // Coach names (mig 352) — the club's choice newly lists a coach on their team's public page. Targeted lifecycle bell,
   // 'know' (never Needs attention); TS-union only (neither database constrains event_type).
   | 'club_coach_listed'
+  // Club Website Stage 8B (T9, mig 612): the ONE reminder to a club team's staff, two days after an outside tournament ended with no
+  // finish sent ("tell us how you finished"). Raised on read (owner 2026-12-07: no scheduled job), bell only: no preferences row, push
+  // and email off (/legal Redraw §2). Also the club's "Remind the coaches". 'know'; TS-union only.
+  | 'trophy_finish_asked'
   // Club Tier Stage 2 — a coach the club invited from a team's Coaches page accepted (mig 312).
   // Reaches the person at the club who sent the invitation. Targeted lifecycle bell; TS-union only.
   | 'club_coach_joined'

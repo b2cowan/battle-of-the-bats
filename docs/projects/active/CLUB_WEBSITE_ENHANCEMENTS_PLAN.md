@@ -3753,6 +3753,23 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   switched off still sees a rep player's name in the name question, as News does; (2) last save wins on one trophy, as News; (3) the
   Event level hint stays now (**8C must make it true**); (4) the phone keeps three pills and the search: the drawing's Filters button
   is not built, so don't restore it from the drawing. Next: Session 8B.
+- 2026-12-07 — **Stage 8 Session 8B built on dev: coaches report, the product's own results, the changed notice, the import**
+  (T8, T9, T12, T14–T16; the drawing's tabs 6–9). Owner rulings the same day: the one reminder is a bell notice raised when the team's
+  schedule is read, no scheduled job; Add it is one press, as drawn; this season only (the reminder 2–14 days after the last day,
+  offers for results in the last 365 days, so shipping sends no backlog). Migration 612 (`club_trophy_reports`, one row per outside
+  tournament; `club_trophy_offer_skips`; `club_trophies.fact_seen`'s closed shape; RLS on, server only) applied to dev, prod pending in
+  `MANUAL_PROD_STEPS.json` after 609 and 611, before the code. Coach side: "How did you finish?" on an ended outside tournament's sheet
+  (club teams only, the team's current staff only; /legal's fixed line under it). Club side: To approve (coaches' answers, our own
+  tournament's champion once the public sees it crowned, a completed house league season's first place to a seat that opens house
+  league), Waiting on coaches (Remind at most once a day; Add it yourself), the changed notice (Update / Keep / Remove, Remove asks
+  first), Import past years (paste never kept, a player column left out and said, a formula held back, one name question by line).
+  Close done: `/review` high-risk (13 fixed; deferred: an archived team's tournament win isn't offered, a repeated import adds twice,
+  code before 612 fails the desk, held by the deploy order); `/design` (fixes applied; departures: no tab count, the Waiting lead
+  omits the reminder sentence, "trophy case" for "site" until 8C); `check:layout` passed (four screens, three widths); `/legal`
+  report-only, every applicable MUST passes, the help's reminder sentence corrected; `/docs` (coaches' help, "How did you finish?").
+  Walk §637 handed over (44 boxes, five owner calls), not passed; fixture Kestrel Bay, `.probe/trophy-8b/seed.sql`. **Open for the
+  owner:** /legal's SHOULD to clear an unacted coach answer after 12 months (needs a scheduled clean-up; recommended with 8C). Next:
+  the walk, then Session 8C.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

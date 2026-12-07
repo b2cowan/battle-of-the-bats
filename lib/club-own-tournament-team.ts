@@ -55,6 +55,19 @@ export async function ourTournamentLinks(tournamentId: string): Promise<Array<{ 
     .map(row => ({ registrationId: row.tournament_team_id, repTeamId: row.rep_team_id }));
 }
 
+/** Every registration in any tournament this club hosts that is our team, with its rep team and tournament (the trophy case's
+ *  own results, Club Website Stage 8B finding 2: a visiting team is never ours). */
+export async function ourLinksForClub(orgId: string): Promise<Array<{ registrationId: string; repTeamId: string; tournamentId: string }>> {
+  const { data, error } = await supabaseAdmin.from('rep_team_tournament_registrations').select(LINK_SELECT).eq('org_id', orgId);
+  if (error) throw error;
+  return ((data ?? []) as unknown as LinkRow[]).filter(isOurs)
+    .map(row => ({
+      registrationId: row.tournament_team_id, repTeamId: row.rep_team_id,
+      tournamentId: (one(row.teams) as { tournament_id?: string } | null)?.tournament_id ?? '',
+    }))
+    .filter(l => l.tournamentId !== '');
+}
+
 /** Every registration in this tournament that is our team. */
 export async function ourTournamentTeamIds(tournamentId: string): Promise<Set<string>> {
   return new Set((await ourTournamentLinks(tournamentId)).map(link => link.registrationId));

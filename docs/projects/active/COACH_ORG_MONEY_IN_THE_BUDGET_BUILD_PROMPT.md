@@ -10,7 +10,8 @@ BUILD session: full scope in one pass, per the standing first-pass rule.
 ## 1 · ⚠⚠ THE MOCKUP-FIDELITY GATE — ITEM ONE, BEFORE ANY CODE
 
 The approved mockups are **binding**:
-https://claude.ai/code/artifact/7edf39c2-f2f8-4a3c-8b5f-ec9e4ca57389 ("New Money, or Money Back").
+"New Money, or Money Back" (deleted 2026-12-07 on the owner's yes, after this build shipped and was walked; the
+plan's §7 holds its decisions D1–D5 in words).
 Open it, walk every frame, and build TO it. The approved specimens, by frame:
 
 1. **Frame 1** — the request window's *From the club* branch: the required
