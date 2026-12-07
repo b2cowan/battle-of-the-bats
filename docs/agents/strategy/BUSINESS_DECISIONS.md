@@ -8,6 +8,51 @@
 
 ---
 
+### 2026-12-07 — Broad functionality, minimal limits: the flexible option by default, doubtful calls to the owner (Decided; standing product rule)
+**Status:** **Decided** (owner, 2026-12-07, standing: *"in general I want our app to apply broad functionality with minimal
+limitations as different clubs and orgs operate differently, so we want to accommodate many use cases. when there is ever a
+decision to be made, we typically want to lean towards the more flexible option unless we have a good reason to do so
+otherwise. when in doubt, bring decisions like this to me and I will opine."*)
+**Decision:**
+1. **The product serves the range of how clubs and organizations run, not one club's way.** A real customer's answer (Milton,
+   for example) is one data point, not the spec.
+2. **When a product decision is open, the default is the more flexible option.** A restriction needs a stated reason. Reasons
+   that already qualify: a commercial plan gate (the Plan & Pricing Facts), a legal or privacy rule (`/legal`), money and
+   tax correctness (`/accounting`), and data integrity (a write the server must refuse).
+3. **Where a club's strictness differs, it follows what the club enters rather than a fixed rule** (no permits entered = free;
+   permits entered = checked). A choice that remains becomes a club setting with the flexible default.
+4. **A doubtful flexible-vs-restrictive call goes to the owner as an ask**, with the flexible option recommended unless
+   there is a stated reason. Never settled quietly in favour of the restriction.
+**How it relates to the existing rules (no conflict, recorded so no session reads one as overriding the other):**
+- **Plan gating is untouched.** A gate is a commercial limit on *which plan* has a feature, decided in this log and the Facts
+  doc. This rule is about *what a feature lets a club do* once it has it. Nothing here opens a gate, and no gate is "too
+  restrictive" under this rule.
+- **"One way to do a thing" rules stand** (design log 2026-10-08 "one way to say where"; Scheduling ruling 11 "one way to
+  build, not two"). Those keep the *interface* consistent (one form, one door). This rule widens *what clubs can do*. Several
+  ways for clubs to work, one consistent way to do each, and no second screen for the same job.
+- **Standing protections stay good reasons**: the end-state "everyone signs in, no no-login stopgaps" ruling, the coaches
+  portal's one-page closed season, and the privacy decisions. Flexibility never reopens them by itself; that needs the owner.
+**First application:** Scheduling end to end ruling 15 (rep home games), widened the same day: time a club gives a rep team
+is field time (the coach decides practice or home game); a home game on a permitted field is checked against the team's
+given time, warned or refused by one club setting; a club with no permits entered is unchanged. Plan
+`docs/projects/active/SCHEDULING_END_TO_END_PLAN.md` §5 Stage 8 "Rep home games" (committed `b98ebfa2e`).
+**Affects:** how every drawing, plan and ask is framed (`/plan`, `/design`, `/ux`). No price, gate, band, limit or SKU.
+`lib/plan-config.ts` does not change.
+**Handoff:**
+```
+HANDOFF → /plan, /design, /ux (on their next drawing or plan, no sweep of past work)
+- Test each new restriction against both ends: the club that allocates strictly through permits and the club that books
+  freely with nothing entered. Put a remaining restrictive-vs-flexible call to the owner as an ask, flexible recommended.
+HANDOFF → owner (one question, recommended yes)
+- Add a one-line pointer to this entry in AGENCY_RULES.md "Workflow Requirements", so sessions that never open this log
+  (design, build, review) still apply it. Owner's call; not made here.
+HANDOFF → /marketing
+- None now. "Fits how your club already runs" may be a positioning line later; it is not decided, and no copy changes.
+HANDOFF → /billing
+- None.
+```
+**Supersedes:** nothing. Past rulings that chose a restriction stand; they are reopened only when the owner asks.
+
 ### 2026-12-06 — The Big Board (a public scoreboard screen for the park) is off the roadmap, closed without a build (Decided; Club website Stage 7)
 **Status:** **Decided** (owner, 2026-12-06: "honestly I can't see much value in this big board, you can close this part of the project"; "yes drop the scoreboard from the roadmap").
 **Decision:**
