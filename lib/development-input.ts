@@ -328,10 +328,25 @@ export function readFocusAreaText(raw: unknown): InputResult<string> {
  * The goal's Phase 2 extras — "what success looks like" and the next review date — as the add
  * form and the edit form both send them (mockup screen 4, under "More"). Both optional; null clears.
  */
-export interface GoalExtrasFields { success?: string | null; reviewOn?: string | null }
+export interface GoalExtrasFields {
+  success?: string | null;
+  reviewOn?: string | null;
+  /**
+   * "Shown by" (Coach Awards and Goals Stage 1, mig 610): present = set it, null = "No test or
+   * skill". Named, not verified — `verifyShownByType` (development-goal-input.ts) proves it is this
+   * team's own definition, and not a retired one newly chosen, whenever it is present.
+   */
+  shownByTypeId?: string | null;
+}
 export function readGoalExtrasInput(raw: unknown): InputResult<GoalExtrasFields> {
   const body = obj(raw);
   const fields: GoalExtrasFields = {};
+  if (body.shownByTypeId !== undefined) {
+    const typeId = typeof body.shownByTypeId === 'string' ? body.shownByTypeId.trim() : body.shownByTypeId;
+    if (typeId === null || typeId === '') fields.shownByTypeId = null;
+    else if (isId(typeId)) fields.shownByTypeId = typeId;
+    else return { error: 'Choose a test or skill, or No test or skill.' };
+  }
   if (body.success !== undefined) {
     const t = readText(body.success, MAX_GOAL_SUCCESS_LEN, 'What success looks like');
     if ('error' in t) return t;

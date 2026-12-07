@@ -307,7 +307,7 @@ export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial
     if (busy || !typeId || !current) return;
     const ok = await confirm({
       title: `Delete “${baseline.name}”?`,
-      message: 'Nothing points at it — no result, observation or session mark — so nothing is lost. A session that planned it drops it from its plan.',
+      message: 'No result, observation or session mark uses it, so no record is lost. A goal shown by it stops showing it, and a session that planned it drops it from its plan.',
       confirmText: 'Delete', cancelText: 'Cancel', tone: 'danger',
     });
     if (!ok) return;

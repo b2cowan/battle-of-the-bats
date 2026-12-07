@@ -302,7 +302,7 @@ describe('rowState — Saved · Saving · Not saved — retry · Not recorded ·
 describe('goalTimeline — set → observed → reviewed, dated, with an author; origin only when recorded', () => {
   const review = (id: string, reviewedOn: string, status: 'working' | 'achieved' | 'parked', note: string | null = null): RepDevelopmentGoalReview => ({
     id, goalId: 'g', playerId: 'p', reviewedOn, status, note, nextReviewOn: null,
-    evidenceMeasurableIds: [], evidenceObservationIds: [], createdBy: 'u2', createdAt: `${reviewedOn}T10:00:00Z`,
+    evidenceMeasurableIds: [], evidenceObservationIds: [], shown: null, createdBy: 'u2', createdAt: `${reviewedOn}T10:00:00Z`,
   });
   const obs = (id: string, observedOn: string, goalId: string | null): RepPlayerObservation => ({
     id, orgId: 'o', teamId: 't', playerId: 'p', measurableTypeId: 'skill', observedOn, note: 'One cue was enough.', descriptor: 'With a reminder',
@@ -403,7 +403,7 @@ describe('planResultEdit — the boxes against the saved attempts BY POSITION: c
 describe('nextReviewSuggestion — today plus the gap the last review set, never a past date', () => {
   const r = (id: string, reviewedOn: string, nextReviewOn: string | null, note: string | null = 'A note.'): RepDevelopmentGoalReview => ({
     id, goalId: 'g', playerId: 'p', reviewedOn, status: 'working', note, nextReviewOn,
-    evidenceMeasurableIds: [], evidenceObservationIds: [], createdBy: 'u', createdAt: `${reviewedOn}T10:00:00Z`,
+    evidenceMeasurableIds: [], evidenceObservationIds: [], shown: null, createdBy: 'u', createdAt: `${reviewedOn}T10:00:00Z`,
   });
   const goal = { id: 'g' };
   it('the fixture: 10 Jun → 24 Jun is fourteen days, so a review on 15 Sept offers 29 Sept', () => {

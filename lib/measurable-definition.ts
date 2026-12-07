@@ -88,6 +88,12 @@ export function aimSentence(t: Pick<RepTeamMeasurableType, 'aim' | 'unit' | 'ran
 }
 const formatEdge = (v: number | null) => (v == null ? '?' : formatValue(v));
 
+/** The aim alone, for a value already labelled "Aim": "higher" · "62–68 mph" · "record only". */
+export function aimShort(t: Pick<RepTeamMeasurableType, 'aim' | 'unit' | 'rangeFrom' | 'rangeTo'>): string {
+  if (t.aim === 'lower' || t.aim === 'higher') return t.aim;
+  return aimSentence(t).replace(/^aim: /, '');
+}
+
 /**
  * The Metrics tab's "What a record means" column. The UNIT is not here (stage 1, B3): the row says
  * it once, beside the name — a range aim keeps it inside the band because "62–68" means nothing

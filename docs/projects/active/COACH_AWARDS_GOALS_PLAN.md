@@ -201,3 +201,29 @@ scouting banner is unchanged. A target number on a goal (G3).
 
 - 2026-12-06 — deep dive published; all 18 asks ruled; board project created with this plan and its brief. Nothing
   built. Next: Stage 1 on the owner's go.
+- 2026-12-07 — **Stage 1 built on dev** (owner go 2026-12-07, all five build calls accepted as recommended). Migration
+  610 on dev (goal `shown_by_type_id`; the review's kept result as a copy: name, result in words, the result's date; shape
+  settled with /db — words, not number + unit, because a range test's result is a count). Built: "Shown by" under More
+  in Add a goal / Edit the goal (retired left out, a goal's own retired choice kept); the Shown by block on the open goal
+  (four columns on a computer, label/value rows on a phone); the Review the goal sheet's quiet block and footnote; the
+  kept result in the goal's history; the Player progress line for a working goal. One home for the facts
+  (`lib/goal-shown-by.ts`, through `progressSeries`); the server works the kept result out at save. **Build calls
+  (accepted):** (1) a review that kept a result reads as a review even with no note; (2) deleting a never-used definition
+  unlinks a goal (SET NULL) rather than being refused; (3) no result yet → "No result recorded yet" / "No rating yet",
+  nothing kept; a skill's link reads "…progress on this skill →"; (4) a retired test stays on a goal that names it;
+  (5) an edited review keeps what it kept. Help: the player article (Shown by, Review goal) and Player progress (the goal
+  line); the build prompt's `premium-development-review` is the SESSION review article and was left alone. New guard
+  `tests/unit/goal-shown-by.test.ts` (facts, kept copy, history, readers, and the never-grades words). Next: the walk, the owner's
+  commit; migration 610 to production before the code.
+- 2026-12-07 — **Stage 1 cleaned up, reviewed and legal-checked on dev.** /simplify: one home for the facts, a range
+  test's change given in parts (no dotted join in a cell). /review (high-risk, four lenses) fixed: no progress link for a
+  player off the roster (it would have opened another player's report); the review sheet re-reads before it shows the
+  result it will keep; the delete-a-test message says a goal stops showing it; help search and the popular development
+  question; the review's all-or-none database rule (610 re-applied on dev); a malformed id refused rather than a 500.
+  /legal: keeping the copy is consistent with the Privacy Policy and Data Terms, no text change owed
+  (`docs/agents/legal/GOAL_REVIEW_KEPT_RESULT.md`); the Remove review message and help say the copy goes with the review.
+  **Owner questions (neither holds the build):** (a) a review **dated back** still keeps the latest result, whose own date
+  the history line states. Recommend: leave it, it is what the coach was looking at. (b) taking a wrong kept result off a
+  review means removing the whole review. Recommend: leave it until a coach asks.
+  Walk §635 published ([the walk](https://claude.ai/artifact/VDqAZZTEd1EzVKb8HPkSDt), saved copy
+  [COACH_AWARDS_GOALS_STAGE1_WALK.html](COACH_AWARDS_GOALS_STAGE1_WALK.html)); the layout check on the player and metric screens: no new findings.

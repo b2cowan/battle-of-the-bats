@@ -4,6 +4,7 @@ import { getAuthContext, unauthorized, forbidden } from '@/lib/api-auth';
 import {
   getCoachingAssignmentsForUser,
   getRepRosterPlayer,
+  getRepPlayerDevelopmentGoal,
   updateRepPlayerDevelopmentGoal,
   deleteRepPlayerDevelopmentGoal,
   appendRepDevelopmentGoalReview,
@@ -12,7 +13,7 @@ import { assertGoalBelongsToPlayer } from '@/lib/development-player-route';
 import { withObservability } from '@/lib/observability';
 import { denyUnless, canWriteDevelopmentGoals, DEVELOPMENT_GRANT_MESSAGE } from '@/lib/coach-capabilities';
 import { readGoalPatchInput } from '@/lib/development-input';
-import { verifyFocusTag } from '@/lib/development-goal-input';
+import { verifyFocusTag, verifyShownByType } from '@/lib/development-goal-input';
 import { pastSeasonRefusal } from '@/lib/development-season-guard';
 
 async function resolveContext(orgSlug: string, teamId: string, playerId: string) {
@@ -64,6 +65,14 @@ export const PATCH = withObservability(async (req: Request,
     const tag = await verifyFocusTag(body, { orgId: resolved.ctx.org.id, teamId });
     if ('error' in tag) return tag.error;
     fields.tagId = tag.tagId;
+  }
+  // "Shown by" (Coach Awards and Goals Stage 1): this team's own test or skill. A retired one the
+  // goal ALREADY names stays on save, so editing the wording never silently unlinks it.
+  if (fields.shownByTypeId) {
+    const current = await getRepPlayerDevelopmentGoal(goalId, teamId, playerId);
+    if (!current) return NextResponse.json({ error: 'Goal not found' }, { status: 404 });
+    const shownBy = await verifyShownByType(fields.shownByTypeId, { teamId, current: current.shownByTypeId });
+    if ('error' in shownBy) return shownBy.error;
   }
 
   /**

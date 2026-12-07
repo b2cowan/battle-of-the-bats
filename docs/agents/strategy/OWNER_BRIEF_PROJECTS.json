@@ -449,10 +449,10 @@
       "remains": "Nothing to build. Its database fix for the warnings it found (28 Nov) is on production since 1 Dec (job 298). Closing the project is your word.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] },
     { "id": "coach-awards-goals", "name": "Coach awards and goals", "track": "product", "state": "open", "checked": true,
-      "files": ["COACH_AWARDS_GOALS_PLAN.md","COACH_AWARDS_GOALS_PM_BRIEF.md","COACH_AWARDS_GOALS_DEEP_DIVE.html"], "ledger": ["Awards and goals"],
-      "goals": ["after"], "lane": "later", "order": 61, "phase": "Planning",
-      "stage": "Now: deep dive drawn and all 18 asks ruled as recommended 6 Dec; the four small defects go into Stage 2 → Next: build Stage 1 (a goal names the test that shows it) on your go",
-      "next": "Say go for Stage 1: a goal can name the test or skill that shows it, and a review keeps the result it looked at.",
+      "files": ["COACH_AWARDS_GOALS_PLAN.md","COACH_AWARDS_GOALS_STAGE1_WALK.html","COACH_AWARDS_GOALS_STAGE1_BUILD_PROMPT.md","COACH_AWARDS_GOALS_PM_BRIEF.md","COACH_AWARDS_GOALS_DEEP_DIVE.html"], "ledger": ["Awards and goals"],
+      "goals": ["after"], "lane": "later", "order": 61, "phase": "Walk owed",
+      "stage": "Now: Stage 1 built, reviewed, legal-checked and committed on dev 7 Dec (a goal names the test or skill that shows it; a review keeps the result it showed) → Next: your walk §635",
+      "next": "Walk §635 (49 boxes, two questions). Migration 610 goes to production before the code, only on your go.",
       "remains": "Stage 2 the whole roster on Awards plus the four defects; Stage 3 goals that can't go quiet; Stage 4 the award picture in team colours and logo, after the legal review; Stage 5 the Awards shelf on the closed-season page.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] }
   ]

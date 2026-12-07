@@ -5711,6 +5711,11 @@
   },
   {
     "tablename": "rep_player_development_goals",
+    "indexname": "rep_player_development_goals_shown_by_idx",
+    "indexdef": "CREATE INDEX rep_player_development_goals_shown_by_idx ON public.rep_player_development_goals USING btree (shown_by_type_id) WHERE (shown_by_type_id IS NOT NULL)"
+  },
+  {
+    "tablename": "rep_player_development_goals",
     "indexname": "rep_player_development_goals_tag_idx",
     "indexdef": "CREATE INDEX rep_player_development_goals_tag_idx ON public.rep_player_development_goals USING btree (tag_id)"
   },

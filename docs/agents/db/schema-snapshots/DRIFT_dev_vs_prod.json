@@ -1,14 +1,94 @@
 {
-  "generated": "2026-12-06",
-  "total": 6,
+  "generated": "2026-12-07",
+  "total": 97,
   "counts": {
-    "tables": 0,
-    "columns": 3,
-    "indexes": 0,
-    "constraints": 0,
-    "rls": 3
+    "tables": 1,
+    "columns": 40,
+    "indexes": 17,
+    "constraints": 15,
+    "rls": 24
   },
   "items": [
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_age_group_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_confirmed_has_when",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_edited_has_when",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_event_level_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_event_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_fact_seen_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_fact_seen_fits_source",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_finish_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_finish_text_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_finish_text_only_for_other",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_hidden_by_has_when",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_hidden_has_why_and_when",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_hidden_reason_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_source_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_source_ids_fit_source",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_state_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_team_level_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_team_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_where_text_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_year_check",
+      "sig": ""
+    },
     {
       "key": "check:only-dev:league_divisions.league_divisions_game_minutes_check",
       "sig": ""
@@ -22,7 +102,139 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:rep_development_goal_reviews.rep_development_goal_reviews_shown_check",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_refunds.fee_returned_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.age_group",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.confirmed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.confirmed_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.created_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.created_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.edited_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.edited_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.event_level",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.event_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.fact_seen",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.finish",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.finish_text",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.hidden_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.hidden_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.hidden_reason",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.league_team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.names_player_confirmed_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.names_player_confirmed_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.news_post_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.rep_team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.source",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.source_division_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.source_event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.source_league_division_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.source_tournament_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.state",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.team_level",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.team_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.where_text",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.year",
       "sig": ""
     },
     {
@@ -31,6 +243,158 @@
     },
     {
       "key": "column:only-dev:organization_members.limited_to_levels",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_development_goal_reviews.shown_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_development_goal_reviews.shown_result",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_development_goal_reviews.shown_type_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_development_goal_reviews.shown_type_name",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_player_development_goals.shown_by_type_id",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_confirmed_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_created_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_edited_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_hidden_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_league_team_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_names_player_confirmed_by_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_news_post_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_rep_team_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_source_division_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_source_event_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_source_league_division_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_trophies.club_trophies_source_tournament_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:rep_player_development_goals.rep_player_development_goals_shown_by_type_fkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_confirmed_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_created_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_edited_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_hidden_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_league_team_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_names_player_confirmed_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_news_post_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_one_per_league_team",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_one_per_team_event",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_one_per_tournament_team",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_org_year_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_rep_team_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_source_division_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_source_league_division_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_trophies_source_tournament_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:rep_player_development_goals_shown_by_idx",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_trophies",
       "sig": ""
     }
   ]

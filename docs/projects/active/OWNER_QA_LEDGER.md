@@ -30079,3 +30079,18 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls (on the walk's last card):** (1) an admin with rep teams switched off still sees a rep player's name in the name question, as News does; (2) two admins saving one trophy: the last save wins, as News; (3) the Event level hint describes the 8C page; (4) phone filters take a third of the screen (the drawing had a Filters button).
 <!-- /§634 -->
+
+## §635 · Coach Awards and goals · Stage 1 · A goal names the test or skill that shows it — **Add a goal and Edit wording gain an optional "Shown by" under More (the team's tests and skills, retired ones left out unless the goal already names one); the open goal then shows the latest result, the change and how many results stand behind it (label and value rows on a phone; a skill shows its latest rating word); Review the goal shows that result and the review keeps a copy of it; Player progress names the goal a test shows while it is being worked on; nothing grades and a result never changes a goal's status; a goal naming nothing looks as before**
+<!-- §635 -->
+**Walk published 2026-12-07.** [Interactive walk](https://claude.ai/artifact/VDqAZZTEd1EzVKb8HPkSDt) (49 boxes, walks A–I, two owner questions) · [repository HTML](COACH_AWARDS_GOALS_STAGE1_WALK.html). Built on dev 2026-12-07 from [COACH_AWARDS_GOALS_STAGE1_BUILD_PROMPT.md](COACH_AWARDS_GOALS_STAGE1_BUILD_PROMPT.md); migration 610 applied to dev (prod pending in `MANUAL_PROD_STEPS.json`; prod gets it before the code, on the owner's go).
+
+**Where:** this computer, `http://localhost:3000` (dev data). **Sign in:** `uat-coach@uat-test-org.local` (head coach) / `UATPassword2026!`, UAT Rep Club, 2026 Season: Devon Test #4, Avery Test #1, Morgan Left #99 (off the roster).
+
+**Checked before writing:** typecheck clean; 22,064 of 22,073 tests (the 3 failures are in files this stage does not touch); `/simplify`; `/review` (high-risk, four lenses; fixed: a progress link that would have opened another player's report, a stale review sheet, the delete-a-test message, help search, the all-or-none database rule, a 500 on a malformed id); `/legal` (keeping the copy is consistent with the Privacy Policy and Data Terms); the layout check at 361 and 1440 on the player and metric screens, no new findings; the walk's figures computed with the product's own code.
+
+**Not walkable, proven by the tests:** a range test that moved out of the range gives its change in separate lines; a review left with no next date suggests none; another team's test cannot be named.
+
+**Left out:** production; Stages 2–5; a goal line on a skill's Player progress view (as drawn).
+
+**Owner questions (on the walk's last card):** (1) a review dated back still keeps the latest result (recommend: leave); (2) a wrong kept result comes off only with its review (recommend: leave until a coach asks).
+<!-- /§635 -->

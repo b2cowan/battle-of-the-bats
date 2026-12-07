@@ -32,7 +32,7 @@ import { maskOf, maskProp, sectionsOf, type FieldSections } from './field-parts'
 import { registrationOwes } from './league-price';
 import { checklistLeft, seasonChecklist } from './house-league-season';
 import { cleanSiteList } from './public-site-patch';
-import { Tournament, TournamentStatus, Venue, VenueFacility, OrgVenue, OrgVenueFacility, FacilityType, Division, Pool, PoolSlot, Team, Game, Announcement, PlayoffConfig, RuleSection, Resource, Organization, OrganizationMember, OrgPlan, OrgRole, TournamentArchive, OrgPublicSiteContent, ClubNotice, AccountingLedger, AccountingEntry, LedgerSummary, AccountingEntryStatus, AccountingEntryType, LeagueSeason, LeagueDivision, LeagueTeam, LeagueRegistration, LeagueGame, LeagueSeasonSummary, LeagueRegistrationStatus, LeagueSeasonStatus, LeaguePractice, LeaguePracticeStatus, RepTeam, RepProgramYear, RepProgramYearStatus, RepTeamCoach, RepTryoutRegistration, RepTryoutRegistrationStatus, RepTryout, RepTryoutSession, RepTryoutRubric, RepTryoutRubricCategory, RepTryoutEvaluatorSession, RepTryoutScore, RepRosterPlayer, RepRosterStatus, RepTeamEvent, PracticePlanSendAudience, RepEventType, RepTeamEventAttendance, RepAttendanceStatus, RepLineupMode, RepTeamLineup, RepTeamLineupEntry, RepTeamCallUpAppearance, RepCallUpPoolEntry, RepTeamLineupTemplate, RepTeamLineupTemplateEntry, RepTeamTag, RepTagKind, RepTeamAwardType, RepPlayerAward, RepTeamMeasurableType, RepTeamDrill, RepTeamPlanTemplate, RepTeamCircuit, RepTeamPlace, RepPlayerMeasurable, RepPlayerDevelopmentGoal, RepDevelopmentGoalStatus, RepDevelopmentGoalOrigin, RepDevelopmentGoalReview, RepPlayerObservation, RepPlayerNote, RepEvaluationNotAssessed, RepPlayerTryoutBaseline, RepTryoutBaselineSnapshot, RepTeamEvaluationSession, RepPlayerContinuityLink, RepContinuityStatus, RepDocumentTemplate, RepDocumentType, RepPlayerDocument, RepAllocationSplit, RepAllocationInstallment, RepPlayerDuesSchedule, RepPlayerDuesInstallment, RepTeamExpense, RepTeamMoneyIn, MoneyInKind, MoneyInSource, OrgPayee, TournamentRegistrationField, TournamentRegistrationFieldAnswer, TournamentRegistrationFieldType } from './types';
+import { Tournament, TournamentStatus, Venue, VenueFacility, OrgVenue, OrgVenueFacility, FacilityType, Division, Pool, PoolSlot, Team, Game, Announcement, PlayoffConfig, RuleSection, Resource, Organization, OrganizationMember, OrgPlan, OrgRole, TournamentArchive, OrgPublicSiteContent, ClubNotice, AccountingLedger, AccountingEntry, LedgerSummary, AccountingEntryStatus, AccountingEntryType, LeagueSeason, LeagueDivision, LeagueTeam, LeagueRegistration, LeagueGame, LeagueSeasonSummary, LeagueRegistrationStatus, LeagueSeasonStatus, LeaguePractice, LeaguePracticeStatus, RepTeam, RepProgramYear, RepProgramYearStatus, RepTeamCoach, RepTryoutRegistration, RepTryoutRegistrationStatus, RepTryout, RepTryoutSession, RepTryoutRubric, RepTryoutRubricCategory, RepTryoutEvaluatorSession, RepTryoutScore, RepRosterPlayer, RepRosterStatus, RepTeamEvent, PracticePlanSendAudience, RepEventType, RepTeamEventAttendance, RepAttendanceStatus, RepLineupMode, RepTeamLineup, RepTeamLineupEntry, RepTeamCallUpAppearance, RepCallUpPoolEntry, RepTeamLineupTemplate, RepTeamLineupTemplateEntry, RepTeamTag, RepTagKind, RepTeamAwardType, RepPlayerAward, RepTeamMeasurableType, RepTeamDrill, RepTeamPlanTemplate, RepTeamCircuit, RepTeamPlace, RepPlayerMeasurable, RepPlayerDevelopmentGoal, RepDevelopmentGoalStatus, RepDevelopmentGoalOrigin, RepDevelopmentGoalReview, RepDevelopmentGoalReviewShown, RepPlayerObservation, RepPlayerNote, RepEvaluationNotAssessed, RepPlayerTryoutBaseline, RepTryoutBaselineSnapshot, RepTeamEvaluationSession, RepPlayerContinuityLink, RepContinuityStatus, RepDocumentTemplate, RepDocumentType, RepPlayerDocument, RepAllocationSplit, RepAllocationInstallment, RepPlayerDuesSchedule, RepPlayerDuesInstallment, RepTeamExpense, RepTeamMoneyIn, MoneyInKind, MoneyInSource, OrgPayee, TournamentRegistrationField, TournamentRegistrationFieldAnswer, TournamentRegistrationFieldType } from './types';
 import { parsePracticePlan, type PracticePlan, type PracticePlanBlock } from './rep-practice-plan';
 import { planToTemplateShape } from './rep-plan-templates';
 import { blockToCircuitShape } from './rep-circuits';
@@ -8208,6 +8208,9 @@ export async function updateRepTeamMeasurableType(
  * stripped BEFORE the row goes: a strip that fails leaves the definition standing and the request
  * failing loudly, where a delete that succeeded and a strip that failed would leave the phantom
  * behind a 500 nobody can retry (the next attempt reads "not found").
+ *
+ * A goal that is shown by this definition is not a record against it: the foreign key unlinks it
+ * (mig 610, SET NULL), and the confirm says so.
  */
 export const PLAN_CHANGED_WHILE_DELETING = 'plan_changed_while_deleting';
 
@@ -8387,6 +8390,8 @@ function mapRepPlayerDevelopmentGoal(r: any): RepPlayerDevelopmentGoal {
     reviewOn: r.review_on ?? null,
     // Null on every goal written before mig 295 — not recorded, so not claimed.
     origin: r.origin ?? null,
+    // The test or skill the goal is shown by (mig 610) — or null. Never read as a grade.
+    shownByTypeId: r.shown_by_type_id ?? null,
     createdBy: r.created_by ?? null,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -8422,6 +8427,7 @@ export async function createRepPlayerDevelopmentGoal(fields: {
   orgId: string; teamId: string; playerId: string; focusArea: string;
   note?: string | null; status?: RepDevelopmentGoalStatus; tagId?: string | null;
   success?: string | null; reviewOn?: string | null; origin?: RepDevelopmentGoalOrigin | null;
+  shownByTypeId?: string | null;
   createdBy?: string | null;
 }): Promise<RepPlayerDevelopmentGoal> {
   const { data, error } = await supabaseAdmin
@@ -8439,6 +8445,8 @@ export async function createRepPlayerDevelopmentGoal(fields: {
       // Every writer says where the goal came from (mig 295); a caller that does not is a bug the
       // screen shows as "no origin", never as a guess.
       origin: fields.origin ?? null,
+      // The route proved it is this team's own definition, active (mig 610's composite FK holds it too).
+      shown_by_type_id: fields.shownByTypeId ?? null,
       created_by: fields.createdBy ?? null,
     })
     .select('*, rep_team_tags(name)')
@@ -8455,9 +8463,12 @@ export async function updateRepPlayerDevelopmentGoal(
   fields: {
     focusArea?: string; note?: string | null; status?: RepDevelopmentGoalStatus;
     tagId?: string | null; success?: string | null; reviewOn?: string | null;
+    shownByTypeId?: string | null;
   },
 ): Promise<RepPlayerDevelopmentGoal | null> {
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  // Explicit null = "No test or skill" (mig 610).
+  if (fields.shownByTypeId !== undefined) patch.shown_by_type_id = fields.shownByTypeId;
   if (fields.focusArea !== undefined) patch.focus_area = fields.focusArea.trim();
   if (fields.note !== undefined) patch.note = fields.note?.trim() || null;
   if (fields.status !== undefined) patch.status = fields.status;
@@ -9947,6 +9958,10 @@ function mapRepDevelopmentGoalReview(r: any): RepDevelopmentGoalReview {
     status: r.status as RepDevelopmentGoalStatus, note: r.note ?? null, nextReviewOn: r.next_review_on ?? null,
     evidenceMeasurableIds: Array.isArray(r.evidence_measurable_ids) ? r.evidence_measurable_ids : [],
     evidenceObservationIds: Array.isArray(r.evidence_observation_ids) ? r.evidence_observation_ids : [],
+    // The result the sheet showed, a copy (mig 610) — its CHECK keeps the four all-or-none.
+    shown: r.shown_type_id
+      ? { typeId: r.shown_type_id, typeName: r.shown_type_name, result: r.shown_result, on: r.shown_on }
+      : null,
     createdBy: r.created_by ?? null, createdAt: r.created_at,
   };
 }
@@ -9974,6 +9989,8 @@ export async function appendRepDevelopmentGoalReview(fields: {
   orgId: string; teamId: string; playerId: string; goalId: string; reviewedOn: string;
   status: RepDevelopmentGoalStatus; note?: string | null; nextReviewOn?: string | null;
   evidenceMeasurableIds?: string[]; evidenceObservationIds?: string[]; createdBy?: string | null;
+  /** Worked out by the review route from the goal's named test (mig 610) — never from a request body. */
+  shown?: RepDevelopmentGoalReviewShown | null;
 }): Promise<{ review: RepDevelopmentGoalReview; goal: RepPlayerDevelopmentGoal | null }> {
   const { data, error } = await supabaseAdmin
     .from('rep_development_goal_reviews')
@@ -9983,6 +10000,10 @@ export async function appendRepDevelopmentGoalReview(fields: {
       next_review_on: fields.nextReviewOn ?? null,
       evidence_measurable_ids: fields.evidenceMeasurableIds ?? [],
       evidence_observation_ids: fields.evidenceObservationIds ?? [],
+      shown_type_id: fields.shown?.typeId ?? null,
+      shown_type_name: fields.shown?.typeName ?? null,
+      shown_result: fields.shown?.result ?? null,
+      shown_on: fields.shown?.on ?? null,
       created_by: fields.createdBy ?? null,
     })
     .select()

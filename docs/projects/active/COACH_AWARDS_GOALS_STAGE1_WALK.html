@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goal Shown By Walk</title>
+<meta name="claude:search" content="A step-by-step test walk with tick boxes, notes and pass or issue verdicts for a youth sports coaching screen where a player’s development goal names the test or skill that shows it. The tester follows each step in the app and copies a summary at the end.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+h3.q { text-transform: none; letter-spacing: 0; color: var(--ink); font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Coach Awards and Goals · Stage 1 · walk §635</span>
+    <h1>A goal names the test or skill that shows it</h1>
+    <p class="lead">A coach can now say which test or skill shows how a goal is going. The open goal then shows the latest result, the change and how many results stand behind it. A review keeps the result it showed. Player progress says which goal a test shows. Nothing grades: no percent, no target, and a result never changes a goal’s status.</p>
+    <p class="lead">Nine short walks, 49 steps, <b>in order</b> (later walks use what earlier ones made). Written Dec 7, 2026, on this computer’s dev data. Nothing is emailed.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>The head coach (every walk)</dt><dd><code>uat-coach@uat-test-org.local</code>, password <code>UATPassword2026!</code>, at <code>http://localhost:3000/auth/login</code>. Team: <b>UAT Rep Club</b>, the <b>2026 Season</b>. Computer width (about 1280) unless a step says phone.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private. Every address is on <code>http://localhost:3000</code>, <b>this computer</b>.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Step zero: what is already true (not a box)</h2>
+    <p class="note"><b>These are not boxes.</b> If one thing below is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b> (<code>npm run dev</code>), restarted Dec 7, 2026 after this build.</li>
+      <li><b>Devon Test, #4</b> has two goals: <b>First-step quickness off the bag</b> (Working on it, one review from Jun 10) and <b>Two-strike approach</b> (Parked). Neither names a test.</li>
+      <li><b>Devon’s results:</b> 60-yd sprint on May 6, May 20, Jun 10 and Oct 7; Changeup speed on May 27 and Jun 10; a rating on the skill <b>Sets feet before throwing</b> on Jun 10.</li>
+      <li><b>Avery Test, #1</b> has no goals and no Throw speed or Changeup speed result. <b>Morgan Left, #99</b> is off the roster.</li>
+      <li><b>Where a step says “today”</b>, the screen shows the date you walk it. Figures that depend on it say so.</li>
+      <li><b>Production:</b> one database change (610) goes there before this code, only on your go.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Two questions for you (not walk steps)</h2>
+    <p class="lead">Neither holds the build. Tick one answer for each.</p>
+    <h3 class="q">1. A review you date back still keeps the latest result. Is that right?</h3>
+    <p>Example: you write up an October talk today. The history line dated October reads the newest result, with that result’s own date.</p>
+    <div class="opts">
+    <label><input type="checkbox" data-call="q1" value="leave"> Leave it: it is what the coach was looking at (recommended)</label>
+    <label><input type="checkbox" data-call="q1" value="asof"> Keep the result as it stood on the review’s date</label>
+    </div>
+    <h3 class="q">2. A wrong result kept on a review can only be taken off by removing the review. Enough?</h3>
+    <p>Removing the review also removes its note and status line. The privacy check says this is acceptable.</p>
+    <div class="opts">
+    <label><input type="checkbox" data-call="q2" value="leave"> Leave it until a coach asks (recommended)</label>
+    <label><input type="checkbox" data-call="q2" value="build"> Let the coach take the result off and keep the note</label>
+    </div>
+    <label for="notes-calls"><h3>Anything else you saw</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "coach-awards-goals-stage1-walk-v1";
+  var PAGE = "Coach Awards and Goals Stage 1 · a goal names the test or skill that shows it (walk §635)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Name a test on a goal",
+  "job": "Head coach · computer width",
+  "forText": "Shown by is optional, sits under More, and a goal without it looks as it always has.",
+  "passes": "The list offers the team’s current tests and skills, and the open goal shows four facts.",
+  "notIn": "Reviews (walk B).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon’s Skills &amp; goals</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "Signed in, open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon’s Skills &amp; goals</a>.",
+    "s": "The <b>Goals</b> view with <b>First-step quickness off the bag</b> and <b>Two-strike approach</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <b>Two-strike approach</b>.",
+    "s": "No <b>Shown by</b> block and no prompt to add one. The buttons are <b>Review goal</b>, <b>Record an observation</b>, <b>Edit wording</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <b>First-step quickness off the bag</b>, press <b>Edit wording</b>.",
+    "s": "<b>Edit the goal</b>, with <b>More</b> already open. <b>Shown by</b> reads <b>No test or skill</b>, with <b>Optional. A test or skill you already record. Its results then sit with this goal.</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Open the <b>Shown by</b> list.",
+    "s": "Under <b>Tests</b>: 60-yd sprint, Throw speed, Changeup speed. Under <b>Skills</b>: Sets feet before throwing. No Shuttle run (it is retired)."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Choose <b>60-yd sprint</b> and save.",
+    "s": "Headings <b>Shown by</b>, <b>Latest</b>, <b>Change</b>, <b>Recorded</b>: <b>60-yd sprint</b> / Lower is the aim; <b>8.28 seconds</b> / Oct 7; <b>0.34 seconds lower</b> / since May 6; <b>4 results</b> / 5 attempts. Under it, <b>Devon’s progress on this test →</b>. Status still Working on it."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A review keeps the result it showed",
+  "job": "Head coach · computer width",
+  "forText": "The review sheet shows the latest result, the saved review keeps its own copy, and a later result does not change it.",
+  "passes": "The history keeps 8.28 after a newer result, and an old review is never given a newer one.",
+  "notIn": "A result recorded elsewhere while you work (walk C).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon’s Skills &amp; goals</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "With <b>First-step quickness off the bag</b> open, press <b>Review goal</b>.",
+    "s": "Above <b>How it’s going</b>, a quiet block with a rule at its left: <b>60-yd sprint</b>, <b>8.28 seconds on Oct 7 · 0.34 seconds lower since May 6</b>, <b>4 recorded results · 5 attempts · lower is the aim</b>. The footnote ends <b>This review is added to the goal’s history, with the result above.</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Type nothing and press <b>Save review</b>.",
+    "s": "Under <b>How this goal has developed</b>, a new line <b>Reviewed · Working on it</b> with <b>60-yd sprint: 8.28 seconds on Oct 7</b> under it. The status has not changed."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <b>Results</b>, record <b>8.10</b> for 60-yd sprint (<b>Record a result</b>).",
+    "s": "The 60-yd sprint latest is <b>8.1 seconds</b>, dated today."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Back on <b>Goals</b>, open <b>First-step quickness off the bag</b>.",
+    "s": "Latest <b>8.1 seconds</b> (today), Change <b>0.52 seconds lower</b> / since May 6, Recorded <b>5 results</b> / 6 attempts. The review line still says <b>8.28 seconds on Oct 7</b>. Status still Working on it."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Click that review line in the history.",
+    "s": "<b>Edit review</b> shows <b>60-yd sprint: 8.28 seconds on Oct 7</b>, the kept result. The footnote ends <b>This review is on the goal’s history, with the result above.</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Type <b>Walk note</b> in <b>How it’s going</b> and save.",
+    "s": "The line now shows the note, and still 8.28 seconds on Oct 7."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Click the older Jun 10 review line (“Reads the pitcher now…”).",
+    "s": "No result block, and the footnote ends <b>This review is on the goal’s history.</b> Close it with Cancel."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Open the “Walk note” review and press <b>Remove review</b>.",
+    "s": "<b>Remove this review?</b> with <b>The status, note and any result it kept go with it.</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Remove</b>.",
+    "s": "The “Walk note” line is gone; the Jun 10 review stays."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "The sheet shows what is on record now",
+  "job": "Head coach · computer width",
+  "forText": "If a result is recorded elsewhere while your page is open, the review sheet still shows the current one.",
+  "passes": "The older tab’s review sheet shows the result you typed in the other tab.",
+  "notIn": "Two people saving at the same instant.",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon’s Skills &amp; goals</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "Leave this tab on <b>First-step quickness off the bag</b>. In a second tab, record <b>7.99</b> for Devon’s 60-yd sprint.",
+    "s": "The second tab’s latest is <b>7.99 seconds</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "In the first tab, without reloading, press <b>Review goal</b>.",
+    "s": "Within a moment the block reads <b>7.99 seconds</b> on today’s date, with <b>0.63 seconds lower since May 6</b>. Close it with Cancel and close the second tab."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "A range test and a skill",
+  "job": "Head coach · computer width",
+  "forText": "A range test says its change in two lines; a skill shows its rating word.",
+  "passes": "No line joins two facts with a dot, and a skill has no Change or Recorded.",
+  "notIn": "Player progress (walk G).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon’s Skills &amp; goals</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "On <b>First-step quickness off the bag</b>, change <b>Shown by</b> to <b>Changeup speed</b> (<b>Edit wording</b>) and save.",
+    "s": "<b>Changeup speed</b> / Aim: 62–68 mph; <b>2 of 3 in range</b> / Jun 10; <b>moved into the range</b> / since May 27 (0 of 3); <b>2 results</b> / 6 attempts."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Change <b>Shown by</b> to <b>Sets feet before throwing</b> and save.",
+    "s": "Only <b>Shown by</b> and <b>Latest</b>: <b>Sets feet before throwing</b> / Skill; <b>With a reminder — one verbal cue</b> / Jun 10. The link reads <b>Devon’s progress on this skill →</b>."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "One result, and none",
+  "job": "Head coach · computer width",
+  "forText": "One result is not a change, and nothing recorded says so.",
+  "passes": "No Change column with one result; “No result recorded yet” with none.",
+  "notIn": "Retired tests (walk F).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d4bf7c28-f97b-4645-96d6-2d1f32177a34?tab=skills\">Avery’s Skills &amp; goals</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d4bf7c28-f97b-4645-96d6-2d1f32177a34?tab=skills\">Avery</a>, on <b>Results</b>, record <b>70</b> for <b>Throw speed</b>.",
+    "s": "Throw speed shows <b>70 km/h</b>, today."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <b>Goals</b>, press <b>Add goal</b>, type <b>Walk longer throws</b>, set <b>Shown by</b> (under More) to <b>Throw speed</b>, and press <b>Add it</b>.",
+    "s": "The goal is open. Headings <b>Shown by</b>, <b>Latest</b>, <b>Recorded</b> and no Change: <b>Throw speed</b> / Record only; <b>70 km/h</b> / today; <b>1 result</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Change <b>Shown by</b> to <b>Changeup speed</b> and save.",
+    "s": "<b>Changeup speed</b> / Aim: 62–68 mph, and Latest reads <b>No result recorded yet</b>. No Change or Recorded."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Review goal</b>.",
+    "s": "The block says <b>Changeup speed</b> and <b>No result recorded yet</b>. The footnote ends <b>This review is added to the goal’s history.</b> with no “result above”. Close it with Cancel."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "A retired test, and a deleted one",
+  "job": "Head coach · computer width",
+  "forText": "A goal keeps a retired test it already names; new goals are not offered it; the delete message now mentions goals.",
+  "passes": "The retired test stays on the goal, marked in the list.",
+  "notIn": "Deleting a test a goal names (it unlinks; the message says so).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/development?section=metrics\">Metrics</a> and <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d4bf7c28-f97b-4645-96d6-2d1f32177a34?tab=skills\">Avery</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d4bf7c28-f97b-4645-96d6-2d1f32177a34?tab=skills\">Avery</a>’s goal, change <b>Shown by</b> back to <b>Throw speed</b> and save.",
+    "s": "The block shows Throw speed again."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/development?section=metrics\">Metrics</a>, open <b>Throw speed</b> and retire it.",
+    "s": "Throw speed moves into the <b>Retired (2)</b> fold."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d4bf7c28-f97b-4645-96d6-2d1f32177a34?tab=skills\">Avery</a>’s goal, press <b>Edit wording</b>.",
+    "s": "<b>Shown by</b> reads <b>Throw speed (retired)</b>, and the block still shows 70 km/h. Close it with Cancel."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Add goal</b>, open <b>More</b>, and open the <b>Shown by</b> list.",
+    "s": "Throw speed is not offered. Close it with Cancel."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/development?section=metrics\">Metrics</a>, open <b>Retired (2)</b>, click <b>Throw speed</b> and press <b>Restore</b>.",
+    "s": "Throw speed is back in the list."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Define a metric</b>, name it <b>Walk delete me</b>, unit <b>reps</b>, and save.",
+    "s": "It is in the list."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <b>Walk delete me</b> and press <b>Delete</b>.",
+    "s": "The message reads <b>No result, observation or session mark uses it, so no record is lost. A goal shown by it stops showing it, and a session that planned it drops it from its plan.</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Delete</b> to confirm.",
+    "s": "Walk delete me is gone."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "Player progress, and a player off the roster",
+  "job": "Head coach · computer width",
+  "forText": "Player progress names the goal a test shows, only while the goal is being worked on. A player off the roster gets no progress link.",
+  "passes": "The line appears and disappears with the status, and Morgan has no link.",
+  "notIn": "Skills on Player progress (no goal line there, as drawn).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon’s Skills &amp; goals</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon</a>, change <b>First-step quickness off the bag</b> to be <b>Shown by</b> <b>60-yd sprint</b> and save.",
+    "s": "The four facts are back."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Devon’s progress on this test →</b>.",
+    "s": "Insights › Development › Player progress, on Devon and 60-yd sprint. Between the answer and the chart: <b>Goal this test shows</b> First-step quickness off the bag, <b>Status</b> Working on it, and <b>Devon’s goals →</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Devon’s goals →</b>.",
+    "s": "Devon’s Goals view with that goal open."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Set the goal’s status to <b>Achieved</b>.",
+    "s": "The status reads Achieved. The facts are still shown."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Devon’s progress on this test →</b>.",
+    "s": "The report has no “Goal this test shows” line."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Go back to the goal and set its status to <b>Working on it</b>.",
+    "s": "It reads Working on it again."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/fa0532e9-2673-40c3-9851-dafa3ea090d5?tab=skills\">Morgan Left</a>, add a goal <b>Walk off the roster</b> shown by <b>60-yd sprint</b>.",
+    "s": "<b>Off the roster</b> beside the name. The facts show <b>8.9 seconds</b> / Oct 7, and there is no “progress on this test” link."
+   }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "On a phone",
+  "job": "Head coach · phone width",
+  "forText": "The four facts become label and value rows.",
+  "passes": "Rows, nothing clipped or sideways-scrolling.",
+  "notIn": "Tablet widths.",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon’s Skills &amp; goals</a>",
+  "steps": [
+   {
+    "who": "Head coach · phone width",
+    "d": "Narrow the window to about 390 wide, open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon</a> and open <b>First-step quickness off the bag</b>.",
+    "s": "No table. Rows <b>Shown by</b>, <b>Aim</b> (Lower), <b>Latest</b> (7.99 seconds on today’s date), <b>Change</b> (0.63 seconds lower since May 6), <b>Recorded</b> (5 results), and the link under them."
+   },
+   {
+    "who": "Head coach · phone width",
+    "d": "Press <b>Review goal</b>.",
+    "s": "The quiet block fits above <b>How it’s going</b> with nothing cut off. Close it with Cancel."
+   },
+   {
+    "who": "Head coach · phone width",
+    "d": "Press <b>Devon’s progress on this test →</b>.",
+    "s": "The goal shows as rows <b>Goal this test shows</b> and <b>Status</b>, with <b>Devon’s goals →</b> under them. Widen the window again."
+   }
+  ]
+ },
+ {
+  "id": "I",
+  "title": "Tidy up",
+  "job": "Head coach · computer width",
+  "forText": "Put the practice data back the way it was.",
+  "passes": "Devon, Avery and Morgan have no walk goals or walk results.",
+  "notIn": "The status lines walk G added stay in Devon’s goal history.",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon’s Skills &amp; goals</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d8ecb6c0-ccac-46ad-a5f5-d1413a89acb8?tab=skills\">Devon</a> › <b>Results</b>, open 60-yd sprint, press today’s <b>Outside a session ›</b>, and press <b>Remove result</b>.",
+    "s": "<b>Remove this result?</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Remove</b>.",
+    "s": "The latest 60-yd sprint is <b>8.28 seconds</b> / Oct 7 again."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <b>First-step quickness off the bag</b>, change <b>Shown by</b> to <b>No test or skill</b> and save.",
+    "s": "No block on the goal."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/fa0532e9-2673-40c3-9851-dafa3ea090d5?tab=skills\">Morgan Left</a>, press <b>Edit wording</b> on the walk goal and press <b>Remove goal</b>.",
+    "s": "<b>Remove this goal?</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Remove</b>.",
+    "s": "Morgan has no goals."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/roster/d4bf7c28-f97b-4645-96d6-2d1f32177a34?tab=skills\">Avery</a>, press <b>Edit wording</b> on the walk goal and press <b>Remove goal</b>.",
+    "s": "<b>Remove this goal?</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Remove</b>.",
+    "s": "Avery has no goals."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "On Avery › <b>Results</b>, open Throw speed, press <b>Outside a session ›</b>, and press <b>Remove result</b>.",
+    "s": "<b>Remove this result?</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Remove</b>.",
+    "s": "Throw speed has no result for Avery."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Questions for the owner and anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Question " + id.replace("q", "") + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>
+</body>
+</html>

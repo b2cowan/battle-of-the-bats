@@ -4,7 +4,10 @@ import { getAuthContext, unauthorized, forbidden } from './api-auth';
 import {
   getCoachingAssignmentsForUser, getRepRosterPlayer, getRepPlayerDevelopmentGoal,
   getRepPlayerMeasurablesForPlayer, getRepPlayerObservationsForPlayer, getRepTeamEventById,
+  getRepTeamMeasurableType,
 } from './db';
+import { shownByFacts, shownSnapshot } from './goal-shown-by';
+import type { RepDevelopmentGoalReviewShown } from './types';
 import { denyUnless, canWriteDevelopment, canWriteDevelopmentGoals, DEVELOPMENT_GRANT_MESSAGE } from './coach-capabilities';
 import { pastSeasonRefusal } from './development-season-guard';
 
@@ -60,6 +63,25 @@ export async function assertEventBelongsToSeason(programYearId: string, eventId:
   if (!eventId) return null;
   const ev = await getRepTeamEventById(eventId);
   return ev && ev.programYearId === programYearId ? null : 'That event isn’t on this season’s schedule.';
+}
+
+/**
+ * The result a new review keeps (Coach Awards and Goals Stage 1, mig 610): the goal's named test or
+ * skill, read the way the Review the goal sheet reads it (`shownByFacts` — one home), worked out
+ * HERE at the moment of saving rather than taken from the request, so a kept result can never
+ * disagree with the record it came from. Null when the goal names nothing, its definition has gone,
+ * or nothing is recorded yet. A season is a roster row, so the player's lists are this season's.
+ */
+export async function reviewShownResult(
+  teamId: string, playerId: string, goal: { shownByTypeId: string | null },
+): Promise<RepDevelopmentGoalReviewShown | null> {
+  if (!goal.shownByTypeId) return null;
+  const type = await getRepTeamMeasurableType(goal.shownByTypeId, teamId);
+  if (!type) return null;
+  // A definition is a test or a skill, so only one of the two lists is ever read.
+  const readings = type.kind === 'test' ? await getRepPlayerMeasurablesForPlayer(playerId) : [];
+  const observations = type.kind === 'skill' ? await getRepPlayerObservationsForPlayer(playerId) : [];
+  return shownSnapshot(shownByFacts(type, readings.filter(r => r.teamId === teamId), observations.filter(o => o.teamId === teamId)));
 }
 
 /**

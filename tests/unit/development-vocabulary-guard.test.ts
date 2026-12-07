@@ -41,6 +41,8 @@ const SURFACES = [
   // (which now hosts the observation sheet) with its route.
   'components/coaches/RecordResultSheet.tsx',
   'components/coaches/GoalSheet.tsx',
+  'components/coaches/GoalShownBy.tsx',
+  'lib/goal-shown-by.ts',
   'components/coaches/SheetRemoveButton.tsx',
   'components/coaches/observation-sheet-host.ts',
   'components/coaches/PlayerNotesTab.tsx',

@@ -29493,6 +29493,42 @@
     "ordinal_position": 13
   },
   {
+    "table_name": "rep_development_goal_reviews",
+    "column_name": "shown_type_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 14
+  },
+  {
+    "table_name": "rep_development_goal_reviews",
+    "column_name": "shown_type_name",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 15
+  },
+  {
+    "table_name": "rep_development_goal_reviews",
+    "column_name": "shown_result",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 16
+  },
+  {
+    "table_name": "rep_development_goal_reviews",
+    "column_name": "shown_on",
+    "data_type": "date",
+    "udt_name": "date",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 17
+  },
+  {
     "table_name": "rep_document_templates",
     "column_name": "id",
     "data_type": "uuid",
@@ -31228,6 +31264,15 @@
     "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 15
+  },
+  {
+    "table_name": "rep_player_development_goals",
+    "column_name": "shown_by_type_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 16
   },
   {
     "table_name": "rep_player_documents",

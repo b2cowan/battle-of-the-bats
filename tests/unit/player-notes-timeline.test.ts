@@ -28,7 +28,7 @@ const observation = (id: string, on: string, o: Partial<RepPlayerObservation> = 
 });
 const review = (id: string, on: string): RepDevelopmentGoalReview => ({
   id, goalId: 'G1', playerId: 'P1', reviewedOn: on, status: 'working', note: 'Better on the second read.',
-  nextReviewOn: null, evidenceMeasurableIds: [], evidenceObservationIds: [], createdBy: 'U1', createdAt: `${on}T18:00:00Z`,
+  nextReviewOn: null, evidenceMeasurableIds: [], evidenceObservationIds: [], shown: null, createdBy: 'U1', createdAt: `${on}T18:00:00Z`,
 });
 const goals = [{ id: 'G1', focusArea: 'First-step quickness' } as RepPlayerDevelopmentGoal];
 const types = [{ id: 'S1', name: 'Sets feet before throwing' } as RepTeamMeasurableType];

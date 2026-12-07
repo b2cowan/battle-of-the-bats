@@ -1231,6 +1231,7 @@ export default function PlayerDetailPage({
             teamId={teamId}
             playerId={playerId}
             playerName={fullName}
+            onRoster={player.status === 'active'}
             arrival={arrival}
             onArrived={() => setArrival(a => ({ ...a, view: null, metricId: null, goalId: null, observationId: null, archive: false }))}
           />

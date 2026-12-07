@@ -16,7 +16,8 @@
  * session removing.
  */
 import { addCalendarDays, daysBetweenDateStrings } from './timezone';
-import type { RepDevelopmentGoalOrigin, RepDevelopmentGoalReview, RepDevelopmentGoalStatus, RepPlayerObservation } from './types';
+import { formatShortDate } from './measurable-format';
+import type { RepDevelopmentGoalOrigin, RepDevelopmentGoalReview, RepDevelopmentGoalReviewShown, RepDevelopmentGoalStatus, RepPlayerObservation } from './types';
 
 export const GOAL_STATUS_LABELS: Readonly<Record<RepDevelopmentGoalStatus, string>> = {
   working: 'Working on it',
@@ -40,6 +41,14 @@ export function originSentence(origin: RepDevelopmentGoalOrigin | null | undefin
  * as what it is. `nextReviewOn` does not make it a review: the sheet may pre-fill one (E5).
  */
 export const isStatusOnlyReview = (r: Pick<RepDevelopmentGoalReview, 'note'>): boolean => !r.note?.trim();
+
+/**
+ * A review the GOAL'S HISTORY reads as a status line: no words AND no kept result (Coach Awards and
+ * Goals Stage 1). A review saved from the sheet on a goal that names a test kept the result it
+ * showed, and that result is the point of the line — a wordless one is still a review here. The
+ * Notes tab keeps `isStatusOnlyReview` (it lists written words; a result alone is not a note).
+ */
+const isStatusLineReview = (r: Pick<RepDevelopmentGoalReview, 'note' | 'shown'>): boolean => isStatusOnlyReview(r) && !r.shown;
 
 export interface GoalStatusChange {
   reviewId: string;
@@ -71,6 +80,17 @@ export interface GoalEvent {
   evidenceObservationIds?: string[];
   /** A `status` event's rows, newest first — one for a single change, several for a folded day. */
   changes?: GoalStatusChange[];
+  /** A review's kept result (mig 610) — read by `shownLine`, never recomputed from today's record. */
+  shown?: RepDevelopmentGoalReviewShown | null;
+}
+
+/**
+ * "Exit velocity off the tee: 79 km/h on Nov 22" — the result a review kept, in the words it was
+ * kept in. The DATE is the result's (the review's own date is the row's). Dates through the one
+ * formatter the history already uses.
+ */
+export function shownLine(shown: RepDevelopmentGoalReviewShown): string {
+  return `${shown.typeName}: ${shown.result} on ${formatShortDate(shown.on)}`;
 }
 
 /**
@@ -88,7 +108,7 @@ export function goalTimeline(
   const statusDays = new Map<string, GoalStatusChange[]>();
   for (const r of reviews) {
     if (r.goalId !== goal.id) continue;
-    if (isStatusOnlyReview(r)) {
+    if (isStatusLineReview(r)) {
       const list = statusDays.get(r.reviewedOn) ?? [];
       list.push({ reviewId: r.id, status: r.status, at: r.createdAt, by: r.createdBy, nextReviewOn: r.nextReviewOn });
       statusDays.set(r.reviewedOn, list);
@@ -99,6 +119,7 @@ export function goalTimeline(
       title: `Reviewed · ${GOAL_STATUS_LABELS[r.status]}`, text: r.note,
       reviewId: r.id, status: r.status, nextReviewOn: r.nextReviewOn,
       evidenceMeasurableIds: r.evidenceMeasurableIds, evidenceObservationIds: r.evidenceObservationIds,
+      shown: r.shown,
     });
   }
   for (const [on, list] of statusDays) {
@@ -145,7 +166,7 @@ export function nextReviewSuggestion(
   today: string,
 ): string | null {
   const last = reviews
-    .filter(r => r.goalId === goal.id && (!isStatusOnlyReview(r) || r.nextReviewOn))
+    .filter(r => r.goalId === goal.id && (!isStatusLineReview(r) || r.nextReviewOn))
     .sort((a, b) => b.reviewedOn.localeCompare(a.reviewedOn) || b.createdAt.localeCompare(a.createdAt))[0];
   if (!last?.nextReviewOn) return null;
   const gapDays = daysBetweenDateStrings(last.reviewedOn, last.nextReviewOn);

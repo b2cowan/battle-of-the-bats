@@ -9,7 +9,7 @@ import {
 import type { RepDevelopmentGoalStatus } from '@/lib/types';
 import { withObservability } from '@/lib/observability';
 import { denyUnless, canWriteDevelopmentGoals, DEVELOPMENT_GRANT_MESSAGE } from '@/lib/coach-capabilities';
-import { readFocusArea, verifyFocusTag } from '@/lib/development-goal-input';
+import { readFocusArea, verifyFocusTag, verifyShownByType } from '@/lib/development-goal-input';
 import { readGoalExtrasInput } from '@/lib/development-input';
 import { pastSeasonRefusal } from '@/lib/development-season-guard';
 
@@ -80,6 +80,9 @@ export const POST = withObservability(async (req: Request,
   // "More" — what success looks like and the review date (Phase 2, F08/F17). Both optional.
   const extras = readGoalExtrasInput(body);
   if ('error' in extras) return NextResponse.json({ error: extras.error }, { status: 400 });
+  // "Shown by" (Coach Awards and Goals Stage 1): this team's own test or skill, not a retired one.
+  const shownBy = await verifyShownByType(extras.fields.shownByTypeId ?? null, { teamId });
+  if ('error' in shownBy) return shownBy.error;
 
   const goal = await createRepPlayerDevelopmentGoal({
     orgId: ctx.org.id,
@@ -91,6 +94,7 @@ export const POST = withObservability(async (req: Request,
     tagId,
     success: extras.fields.success ?? null,
     reviewOn: extras.fields.reviewOn ?? null,
+    shownByTypeId: extras.fields.shownByTypeId ?? null,
     // Set with the player — the profile form is the one door that means it (mig 295).
     origin: 'coach',
     createdBy: ctx.user.id,

@@ -6,6 +6,8 @@ import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
 import { GOAL_STATUS_LABELS, nextReviewSuggestion, reviewGapWords } from '@/lib/development-goal-history';
 import { GOAL_STATUSES } from '@/lib/development-input';
 import { formatShortDate, todayLocal } from '@/lib/measurable-format';
+import { shownSnapshot, type ShownByFacts } from '@/lib/goal-shown-by';
+import { KeptResultBlock, ReviewShownByBlock } from '@/components/coaches/GoalShownBy';
 import type { RepDevelopmentGoalReview, RepDevelopmentGoalStatus, RepPlayerDevelopmentGoal, RepPlayerObservation } from '@/lib/types';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
@@ -30,14 +32,22 @@ import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
  * should have to live in forever) opens this same sheet on an existing review's own facts instead
  * of a fresh one, with Remove at the footer; the host recomputes the goal's status pill from
  * whichever review is now latest, same as it always has on write.
+ *
+ * A goal that names a test or skill (Coach Awards and Goals Stage 1, drawing 3): a quiet block with
+ * a rule at its left sits above "How it's going" and shows that test's latest result, the change and
+ * the recorded count — the progress report's own two lines. A NEW review keeps that result (the
+ * server works it out at save, from the same record; nothing to tick). An EXISTING review shows the
+ * result IT kept, never today's — correcting an old review's note must not swap in a newer result.
  */
 export default function ReviewGoalDialog({
-  goal, editing, reviews, linkedObservations, busy, error, onSubmit, onClose, onRemove,
+  goal, editing, reviews, shownFacts, linkedObservations, busy, error, onSubmit, onClose, onRemove,
 }: {
   goal: RepPlayerDevelopmentGoal;
   editing: RepDevelopmentGoalReview | null;
   /** The player's reviews (any goal's — filtered here) — the cadence is read from this goal's. */
   reviews: readonly RepDevelopmentGoalReview[];
+  /** The goal's named test or skill as it reads now — shown, and kept, by a NEW review only. */
+  shownFacts: ShownByFacts | null;
   linkedObservations: RepPlayerObservation[];
   busy: boolean;
   error: string;
@@ -58,6 +68,8 @@ export default function ReviewGoalDialog({
   const [note, setNote] = useState(initial.note);
   const [nextReviewOn, setNextReviewOn] = useState(initial.nextReviewOn);
   const gap = suggested ? reviewGapWords(today, suggested) : null;
+  // A new review keeps the live result when there is one; an existing one shows its own kept copy.
+  const keepsResult = editing ? !!editing.shown : !!(shownFacts && shownSnapshot(shownFacts));
 
   // Typed work a Cancel, an X or Escape would throw away — asked once, never on Save. A changed
   // status or date alone is not typed work: the sheet re-opens on the same facts in one tap. In
@@ -89,6 +101,8 @@ export default function ReviewGoalDialog({
               <span className={styles.label}>Reviewed on</span>
               <DateInput className={styles.input} value={reviewedOn} onChange={v => setReviewedOn(v)} required />
             </label>
+            {editing?.shown && <div className={styles.formGridFull}><KeptResultBlock shown={editing.shown} /></div>}
+            {!editing && shownFacts && <div className={styles.formGridFull}><ReviewShownByBlock facts={shownFacts} /></div>}
             <label className={`${styles.field} ${styles.formGridFull}`}>
               <span className={styles.label}>How it’s going</span>
               <textarea className={styles.textarea} rows={3} maxLength={600} value={note} placeholder="What you’re seeing, and what to try next"
@@ -111,7 +125,8 @@ export default function ReviewGoalDialog({
             {linkedObservations.length > 0
               ? `Evidence linked: ${linkedObservations.map(o => `the ${formatShortDate(o.observedOn)} observation`).join(', ')}. `
               : 'No observation is linked to this goal yet — record one from the goal and it becomes evidence. '}
-            {editing ? 'This review is on the goal’s history.' : 'This review is added to the goal’s history.'}
+            {editing ? 'This review is on the goal’s history' : 'This review is added to the goal’s history'}
+            {keepsResult ? ', with the result above.' : '.'}
           </p>
           <QuestionReason className={styles.errorText}>{error}</QuestionReason>
         </form>

@@ -169,6 +169,19 @@ export function compareWindow<P>(points: P[], window: CompareWindow): P[] {
  * Null when the two points are the same point.
  */
 export function statedChange(first: ProgressPoint, latest: ProgressPoint, def: ReportDefinition, unit: string): string | null {
+  const p = statedChangeParts(first, latest, def, unit);
+  if (!p) return null;
+  const said = p.since ? `${p.lead} ${p.since}` : p.lead;
+  // dot-join-ok: the report's own sentence, unchanged — two items; a column takes the parts instead.
+  return p.extra ? `${said} · ${p.extra}` : said;
+}
+
+/**
+ * The same change in its parts, for a surface that sets them in a column or in rows: what changed,
+ * what it is counted from, and (a range test that moved out) how far past the band it now sits.
+ */
+export interface ChangeParts { lead: string; since: string | null; extra: string | null }
+export function statedChangeParts(first: ProgressPoint, latest: ProgressPoint, def: ReportDefinition, unit: string): ChangeParts | null {
   const direction = changeDirection(first, latest, def);
   if (!direction) return null;
   const since = formatShortDate(first.row.recordedOn);
@@ -183,14 +196,16 @@ export function statedChange(first: ProgressPoint, latest: ProgressPoint, def: R
       return 'attempts either side of the range, none in it';
     };
     switch (direction) {
-      case 'into': return `moved into the range since ${since} (${firstOf})`;
-      case 'in_both': return `${firstOf} in range on ${since}`;
-      case 'out': return `moved out of the range since ${since} (${firstOf}) · ${pastBand()}`;
-      default: return pastBand();
+      case 'into': return { lead: 'moved into the range', since: `since ${since} (${firstOf})`, extra: null };
+      case 'in_both': return { lead: `${firstOf} in range`, since: `on ${since}`, extra: null };
+      case 'out': return { lead: 'moved out of the range', since: `since ${since} (${firstOf})`, extra: pastBand() };
+      default: return { lead: pastBand(), since: null, extra: null };
     }
   }
-  if (direction === 'unchanged') return `unchanged since ${since}`;
-  return `${formatValue(round3(Math.abs(latest.value - first.value)))} ${unit} ${direction} since ${since}`;
+  const lead = direction === 'unchanged'
+    ? 'unchanged'
+    : `${formatValue(round3(Math.abs(latest.value - first.value)))} ${unit} ${direction}`;
+  return { lead, since: `since ${since}`, extra: null };
 }
 
 /**
@@ -326,6 +341,11 @@ export function teamLegend(): string {
   return `${COVERAGE_DASH} nothing recorded this season · Compared: the players with two or more results this season, each against their own first, in the test’s unit · a single result is a point, not a change`;
 }
 
+/** The attempts behind a series' results. */
+export function attemptCount(series: ProgressSeries): number {
+  return series.points.reduce((sum, p) => sum + p.row.values.length, 0);
+}
+
 /**
  * The scope line under the answer: how many results and attempts the window holds, and the aim in
  * the Metrics tab's own words. One result adds the reminder that a point is not a change. The
@@ -334,7 +354,7 @@ export function teamLegend(): string {
  */
 export function scopeLine(series: ProgressSeries): string {
   const n = series.points.length;
-  const attempts = series.points.reduce((sum, p) => sum + p.row.values.length, 0);
+  const attempts = attemptCount(series);
   const parts = [`${n} recorded result${n === 1 ? '' : 's'}`];
   if (attempts > n) parts.push(`${attempts} attempts`);
   parts.push(aimSentence(series.def));

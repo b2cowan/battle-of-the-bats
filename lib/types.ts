@@ -2696,8 +2696,23 @@ export interface RepDevelopmentGoalReview {
   /** Ids, deliberately not resolved here — a deleted record reads as "no longer on record". */
   evidenceMeasurableIds: string[];
   evidenceObservationIds: string[];
+  /**
+   * The result the review sheet showed, kept as a COPY (Coach Awards and Goals Stage 1, mig 610):
+   * the test's or skill's name, the result in its own words ("79 km/h", "2 of 3 in range", a
+   * rating word) and the result's date. Null when the goal named nothing or nothing was recorded.
+   * Worked out by the server at save; an edit never changes it; a later correction never reaches it.
+   */
+  shown: RepDevelopmentGoalReviewShown | null;
   createdBy: string | null;
   createdAt: string;
+}
+
+export interface RepDevelopmentGoalReviewShown {
+  typeId: string;
+  typeName: string;
+  result: string;
+  /** YYYY-MM-DD — the result's date, not the review's. */
+  on: string;
 }
 
 export type RepDevelopmentGoalStatus = 'working' | 'achieved' | 'parked';
@@ -2760,6 +2775,12 @@ export interface RepPlayerDevelopmentGoal {
   reviewOn: string | null;
   /** Set with the player · carried from a prior season · seeded from the tryout. Null = not recorded. */
   origin: RepDevelopmentGoalOrigin | null;
+  /**
+   * The team's own test or skill this goal is shown by (Coach Awards and Goals Stage 1, mig 610),
+   * or null. A link shows and never grades: a result never changes `status`. A retired definition
+   * stays named; a definition deleted while nothing was recorded against it leaves this null.
+   */
+  shownByTypeId: string | null;
   createdBy: string | null;
   createdAt: string;
   /** ⚠ Never read as "last reviewed" (F08) — the latest review's `reviewedOn` is. */

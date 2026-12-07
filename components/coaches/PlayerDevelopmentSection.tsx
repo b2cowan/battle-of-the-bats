@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Plus, Printer, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { useFocusTags } from '@/components/coaches/use-focus-tags';
-import { playerDevelopmentHref, developmentHandoutHref, type DevelopmentAddress, type DevelopmentView } from '@/lib/development-address';
+import { playerDevelopmentHref, developmentHandoutHref, insightsDevelopmentHref, type DevelopmentAddress, type DevelopmentView } from '@/lib/development-address';
 import LoadingState from '@/components/shared/LoadingState';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import css from './PlayerDevelopment.module.css';
@@ -16,7 +16,9 @@ import {
   type SessionResult,
 } from '@/lib/measurable-series';
 import { activeMeasuredTests, measuredTestsWithHistory } from '@/lib/measurable-definition';
-import { goalTimeline, originSentence, GOAL_STATUS_LABELS, type GoalEvent } from '@/lib/development-goal-history';
+import { goalTimeline, originSentence, shownLine, GOAL_STATUS_LABELS, type GoalEvent } from '@/lib/development-goal-history';
+import { goalShownFacts } from '@/lib/goal-shown-by';
+import { GoalShownByBlock } from '@/components/coaches/GoalShownBy';
 import TryoutSnapshotCard from '@/components/coaches/TryoutSnapshotCard';
 import ReviewGoalDialog from '@/components/coaches/ReviewGoalDialog';
 import RecordObservationDialog from '@/components/coaches/RecordObservationDialog';
@@ -68,6 +70,8 @@ interface Props {
   playerId: string;
   /** The player's name — the sheets' titles and the never-run caption say it. */
   playerName: string;
+  /** On the active roster — Player progress reads only them. */
+  onRoster: boolean;
   /** The address the coach arrived on (view · metric · goal · observation · the fold · the way back) — parsed once by the page. */
   arrival: DevelopmentAddress;
   /** Called once the addressed row has been opened and flashed, so a remount does not do it again. */
@@ -116,7 +120,7 @@ function writeArchiveOpenPref(playerId: string, seasonId: string | null): void {
  * READS a link.
  */
 export default function PlayerDevelopmentSection({
-  orgSlug, teamId, playerId, playerName, arrival, onArrived,
+  orgSlug, teamId, playerId, playerName, onRoster, arrival, onArrived,
 }: Props) {
   const router = useRouter();
   const portalBase = `/${orgSlug}/coaches/teams/${teamId}`;
@@ -355,6 +359,8 @@ export default function PlayerDevelopmentSection({
         goals: d.goals.map(g => g.id === goal.id ? (json.goal ?? { ...g, status: v.status, reviewOn: v.nextReviewOn ?? g.reviewOn }) : g),
       } : d);
       setReviewSheet(null);
+      // A goal shown by a test keeps what the SERVER read at save; re-read so the open goal agrees with it.
+      if (goal.shownByTypeId) void load();
     } catch (e) {
       setReviewErr(e instanceof Error ? e.message : 'Could not save the review — try again.');
     } finally {
@@ -368,7 +374,7 @@ export default function PlayerDevelopmentSection({
     if (busy) return;
     const ok = await confirm({
       title: 'Remove this review?',
-      message: 'The status and note it recorded go with it. The goal’s status pill will reflect whichever review is now the most recent.',
+      message: 'The status, note and any result it kept go with it. The goal’s status pill will reflect whichever review is now the most recent.',
       confirmText: 'Remove',
       cancelText: 'Cancel',
       tone: 'danger',
@@ -700,6 +706,7 @@ export default function PlayerDevelopmentSection({
                 const toggle = () => setOpenGoalId(open ? NO_GOAL_OPEN : g.id);
                 const tag = g.tagId ? focusTagById.get(g.tagId) : null;
                 const caption = [originSentence(g.origin), author(g.createdBy)].filter(Boolean).join(' · ');
+                const shownFacts = open ? goalShownFacts(g, data.types, data.measurables, data.observations) : null;
                 return (
                   <li key={g.id} id={`dev-goal-${g.id}`} className={`${css.goalRow}${flashRowId === `dev-goal-${g.id}` ? ` ${styles.collapseFlash}` : ''}`}>
                     {/* The row IS the panel (E3): the name is the real button; the head is the pointer shortcut. */}
@@ -734,10 +741,25 @@ export default function PlayerDevelopmentSection({
                             {g.reviewOn && <span><b>Next review:</b> {formatShortDate(g.reviewOn)}</span>}
                           </div>
                         )}
+                        {/* "Shown by" (Coach Awards and Goals Stage 1) — only on a goal that names a test or
+                            skill; a goal without one is exactly as it was, with no prompt to add one. One
+                            goal is open at a time, so this reads one test's series per render. */}
+                        {shownFacts && (
+                          // Player progress lists the active roster only; a link for a player who is off it
+                          // would open on somebody else, so there is none.
+                          <GoalShownByBlock facts={shownFacts} firstName={firstName}
+                            progressHref={onRoster ? insightsDevelopmentHref(portalBase, { report: 'progress', playerId, metricId: shownFacts.type.id }) : null} />
+                        )}
                         {canWriteGoals && (
                           <div className={css.goalActions}>
                             <button type="button" className={`btn btn-lime ${styles.tapFloor} ${css.door}`}
-                              onClick={() => { setReviewErr(''); setReviewSheet({ goal: g, editing: null }); }}>Review goal</button>
+                              onClick={() => {
+                                setReviewErr('');
+                                setReviewSheet({ goal: g, editing: null });
+                                // The sheet shows a result and the review keeps it: read it fresh, in case one was
+                                // recorded or corrected elsewhere since this tab loaded.
+                                if (g.shownByTypeId) void load();
+                              }}>Review goal</button>
                             <button type="button" className={`btn btn-ghost ${styles.tapFloor} ${css.door}`}
                               onClick={() => { setObsErr(''); setObsDialog({ editing: null, goalId: g.id }); }}>Record an observation</button>
                             <button type="button" className={`btn btn-ghost ${styles.tapFloor} ${css.door}`}
@@ -938,13 +960,16 @@ export default function PlayerDevelopmentSection({
 
       {goalSheet && (
         <GoalSheet editing={goalSheet.editing} orgSlug={orgSlug} teamId={teamId}
-          focusTags={focusTags} onCreateTag={createFocusTag} onTagsChanged={reloadFocusTags}
+          measurableTypes={data.types} focusTags={focusTags} onCreateTag={createFocusTag} onTagsChanged={reloadFocusTags}
           busy={busy} error={goalErr} onSubmit={saveGoal} onClose={() => { if (!busy) setGoalSheet(null); }}
           onRemove={goalSheet.editing ? () => deleteGoal(goalSheet.editing!.id) : undefined} />
       )}
       {reviewSheet && (
         <ReviewGoalDialog key={reviewSheet.editing?.id ?? 'new'} goal={reviewSheet.goal} editing={reviewSheet.editing}
           reviews={data.reviews}
+          // The result a NEW review shows and keeps (Stage 1) — the goal's named test or skill, read
+          // from the same record the server reads at save. An existing review shows what IT kept.
+          shownFacts={goalShownFacts(reviewSheet.goal, data.types, data.measurables, data.observations)}
           // A NEW review auto-links every observation the goal currently holds (unchanged). An
           // EXISTING one re-submits its OWN evidence — the goal's live observation list is the
           // wrong source here, or fixing an unrelated typo on an old review would silently swap
@@ -1022,6 +1047,8 @@ function HistoryRow({ ev, author, portalBase, canWrite, observation, onOpenObser
   const face = (
     <>
       <strong>{ev.title}</strong>
+      {/* The result the review kept (Stage 1) — its own line, in the words it was kept in. */}
+      {ev.shown && <small>{shownLine(ev.shown)}</small>}
       {detail && <small>{detail}</small>}
     </>
   );

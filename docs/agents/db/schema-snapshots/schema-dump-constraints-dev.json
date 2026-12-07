@@ -11981,6 +11981,26 @@
   },
   {
     "table_name": "rep_player_development_goals",
+    "constraint_name": "rep_player_development_goals_shown_by_type_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "shown_by_type_id",
+    "foreign_table": "rep_team_measurable_types",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "rep_player_development_goals",
+    "constraint_name": "rep_player_development_goals_shown_by_type_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_id",
+    "foreign_table": "rep_team_measurable_types",
+    "foreign_column": "team_id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "rep_player_development_goals",
     "constraint_name": "rep_player_development_goals_tag_id_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "tag_id",

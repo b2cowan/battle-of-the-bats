@@ -1,7 +1,8 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
-import { isTeamFocusTag } from './db';
+import { getRepTeamMeasurableType, isTeamFocusTag } from './db';
 import { readFocusAreaText } from './development-input';
+import { isUuid } from './utils';
 
 /**
  * What makes a focus area valid — in ONE place, because two routes now write one.
@@ -56,6 +57,28 @@ export async function verifyFocusTag(
     return { error: NextResponse.json({ error: 'That tag is not one of this team’s.' }, { status: 400 }) };
   }
   return { tagId };
+}
+
+/**
+ * "Shown by" (Coach Awards and Goals Stage 1, mig 610), proved to be this team's own test or skill.
+ * ⚠ A SECURITY check like the tag's: a foreign id would staple another team's definition onto this
+ * player's goal (mig 610's composite FK refuses it too; this answers with words instead of a 500).
+ * A RETIRED definition cannot be newly chosen — the picker leaves it out — but a goal that already
+ * names one keeps it on save (`current`), so editing the wording never silently unlinks it.
+ * Null is "No test or skill" and needs no check.
+ */
+export async function verifyShownByType(
+  shownByTypeId: string | null,
+  scope: { teamId: string; current?: string | null },
+): Promise<{ ok: true } | { error: NextResponse }> {
+  if (!shownByTypeId) return { ok: true };
+  // An id that is not one at all would reach the uuid column and fail as a 500; it is simply not this team's.
+  const type = isUuid(shownByTypeId) ? await getRepTeamMeasurableType(shownByTypeId, scope.teamId) : null;
+  if (!type) return { error: NextResponse.json({ error: 'That test or skill is not one of this team’s.' }, { status: 400 }) };
+  if (!type.isActive && shownByTypeId !== scope.current) {
+    return { error: NextResponse.json({ error: 'That test or skill is retired — choose one the team still records.' }, { status: 400 }) };
+  }
+  return { ok: true };
 }
 
 /** Both halves, for a caller with nothing to validate in between (the tryout seeding route). */

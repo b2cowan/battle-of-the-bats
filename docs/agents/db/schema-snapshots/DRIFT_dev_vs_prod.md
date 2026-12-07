@@ -1,29 +1,66 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-06 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-07 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 6 divergence(s)** across dev/prod.
+**⚠️ 97 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 0 | 0 | — |
-| Columns | 3 | 0 | 0 |
-| Indexes | 0 | 0 | 0 |
-| Constraints | 0 | 0 | — |
-| RLS / CHECK | 3 | 0 | 0 (RLS state) |
+| Tables | 1 | 0 | — |
+| Columns | 40 | 0 | 0 |
+| Indexes | 17 | 0 | 0 |
+| Constraints | 15 | 0 | — |
+| RLS / CHECK | 24 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (0)
-_none_
+### Only in DEV (1)
+- `club_trophies`
 
 ### Only in PROD (0)
 _none_
 
 ## Columns
-### Only in DEV (3)
+### Only in DEV (40)
 - `club_event_refunds.fee_returned_at`
+- `club_trophies.age_group`
+- `club_trophies.confirmed_at`
+- `club_trophies.confirmed_by`
+- `club_trophies.created_at`
+- `club_trophies.created_by`
+- `club_trophies.edited_at`
+- `club_trophies.edited_by`
+- `club_trophies.event_level`
+- `club_trophies.event_name`
+- `club_trophies.fact_seen`
+- `club_trophies.finish`
+- `club_trophies.finish_text`
+- `club_trophies.hidden_at`
+- `club_trophies.hidden_by`
+- `club_trophies.hidden_reason`
+- `club_trophies.id`
+- `club_trophies.league_team_id`
+- `club_trophies.names_player_confirmed_at`
+- `club_trophies.names_player_confirmed_by`
+- `club_trophies.news_post_id`
+- `club_trophies.org_id`
+- `club_trophies.rep_team_id`
+- `club_trophies.source`
+- `club_trophies.source_division_id`
+- `club_trophies.source_event_id`
+- `club_trophies.source_league_division_id`
+- `club_trophies.source_tournament_id`
+- `club_trophies.state`
+- `club_trophies.team_level`
+- `club_trophies.team_name`
+- `club_trophies.where_text`
+- `club_trophies.year`
 - `league_divisions.game_minutes`
 - `organization_members.limited_to_levels`
+- `rep_development_goal_reviews.shown_on`
+- `rep_development_goal_reviews.shown_result`
+- `rep_development_goal_reviews.shown_type_id`
+- `rep_development_goal_reviews.shown_type_name`
+- `rep_player_development_goals.shown_by_type_id`
 
 ### Only in PROD (0)
 _none_
@@ -32,8 +69,24 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (0)
-_none_
+### Only in DEV (17)
+- `club_trophies_confirmed_by_idx`
+- `club_trophies_created_by_idx`
+- `club_trophies_edited_by_idx`
+- `club_trophies_hidden_by_idx`
+- `club_trophies_league_team_idx`
+- `club_trophies_names_player_confirmed_by_idx`
+- `club_trophies_news_post_idx`
+- `club_trophies_one_per_league_team`
+- `club_trophies_one_per_team_event`
+- `club_trophies_one_per_tournament_team`
+- `club_trophies_org_year_idx`
+- `club_trophies_pkey`
+- `club_trophies_rep_team_idx`
+- `club_trophies_source_division_idx`
+- `club_trophies_source_league_division_idx`
+- `club_trophies_source_tournament_idx`
+- `rep_player_development_goals_shown_by_idx`
 
 ### Only in PROD (0)
 _none_
@@ -42,8 +95,22 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (0)
-_none_
+### Only in DEV (15)
+- `club_trophies.club_trophies_confirmed_by_fkey`
+- `club_trophies.club_trophies_created_by_fkey`
+- `club_trophies.club_trophies_edited_by_fkey`
+- `club_trophies.club_trophies_hidden_by_fkey`
+- `club_trophies.club_trophies_league_team_id_fkey`
+- `club_trophies.club_trophies_names_player_confirmed_by_fkey`
+- `club_trophies.club_trophies_news_post_id_fkey`
+- `club_trophies.club_trophies_org_id_fkey`
+- `club_trophies.club_trophies_pkey`
+- `club_trophies.club_trophies_rep_team_id_fkey`
+- `club_trophies.club_trophies_source_division_id_fkey`
+- `club_trophies.club_trophies_source_event_id_fkey`
+- `club_trophies.club_trophies_source_league_division_id_fkey`
+- `club_trophies.club_trophies_source_tournament_id_fkey`
+- `rep_player_development_goals.rep_player_development_goals_shown_by_type_fkey`
 
 ### Only in PROD (0)
 _none_
@@ -52,10 +119,31 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (3)
+### CHECK only in DEV (24)
+- `club_trophies.club_trophies_age_group_check`
+- `club_trophies.club_trophies_confirmed_has_when`
+- `club_trophies.club_trophies_edited_has_when`
+- `club_trophies.club_trophies_event_level_check`
+- `club_trophies.club_trophies_event_name_check`
+- `club_trophies.club_trophies_fact_seen_check`
+- `club_trophies.club_trophies_fact_seen_fits_source`
+- `club_trophies.club_trophies_finish_check`
+- `club_trophies.club_trophies_finish_text_check`
+- `club_trophies.club_trophies_finish_text_only_for_other`
+- `club_trophies.club_trophies_hidden_by_has_when`
+- `club_trophies.club_trophies_hidden_has_why_and_when`
+- `club_trophies.club_trophies_hidden_reason_check`
+- `club_trophies.club_trophies_source_check`
+- `club_trophies.club_trophies_source_ids_fit_source`
+- `club_trophies.club_trophies_state_check`
+- `club_trophies.club_trophies_team_level_check`
+- `club_trophies.club_trophies_team_name_check`
+- `club_trophies.club_trophies_where_text_check`
+- `club_trophies.club_trophies_year_check`
 - `league_divisions.league_divisions_game_minutes_check`
 - `organization_members.organization_members_runs_only_when_limited`
 - `organization_members.organization_members_unscoped_roles_never_limited`
+- `rep_development_goal_reviews.rep_development_goal_reviews_shown_check`
 
 ### CHECK only in PROD (0)
 _none_

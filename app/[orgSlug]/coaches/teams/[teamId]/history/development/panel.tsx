@@ -15,6 +15,8 @@ import {
 import { playerTabHref } from '@/lib/coach-player-tabs';
 import { headlineLabel, headlineLead } from '@/lib/measurable-series';
 import { aimSentence } from '@/lib/measurable-definition';
+import { workingGoalsShownBy } from '@/lib/goal-shown-by';
+import { ProgressGoalLine } from '@/components/coaches/GoalShownBy';
 import DevelopmentProgressChart from '@/components/charts/DevelopmentProgressChart';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
 import QuestionShell from '@/components/coaches/QuestionShell';
@@ -898,6 +900,12 @@ function ProgressReport({ orgSlug, teamId, base, player, metric, show, compare, 
         </p>
       )}
       <p className={styles.formHint}>{scopeLine(series)}</p>
+      {/* A working goal this test shows (Coach Awards and Goals Stage 1, drawing 4) — the goal's
+          words, its status and a door; never whether the result is enough. Empty for a coach
+          without Internal notes (the read sends no goals), so the line simply is not there. */}
+      <ProgressGoalLine firstName={first}
+        goals={workingGoalsShownBy(dev.goals, metric.id)}
+        goalsHref={goalId => playerDevelopmentHref(base, player.playerId, { view: 'goals', goalId, returnTo: here })} />
       <DevelopmentProgressChart series={series} playerName={first} />
 
       <p className={styles.reportSectionTitle}>Records behind the chart</p>
