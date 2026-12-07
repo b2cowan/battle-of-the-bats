@@ -73,7 +73,7 @@ export default function GenerateRestWindow({
   const longest = useMemo(() => gameLengthFacts(lengthOf, null).longest, [lengthOf]);
   const opening = openingGameMinutes(division.gameMinutes ?? null, longest);
   const minutes = picked !== undefined ? picked : rest ? rest.gameMinutes : opening.minutes;
-  const facts = useMemo(() => gameLengthFacts(lengthOf, minutes), [lengthOf, minutes]);
+  const facts = useMemo(() => gameLengthFacts(lengthOf, minutes, true), [lengthOf, minutes]);
   // The drafts' inputs held steady across renders, so each card's health and facts are worked out once per page of drafts.
   const divisionPractices = useMemo(() => practices.filter(x => x.divisionId === division.id), [practices, division.id]);
   const open = rest?.open.length ?? 0;

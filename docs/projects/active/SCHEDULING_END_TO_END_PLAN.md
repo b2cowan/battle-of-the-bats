@@ -735,6 +735,12 @@ Each item is its own drawing and asks before any build.
   the stricter); Generate the rest's door is offered by the saved length, so a division with none and no whole slot free does
   not show it, though a shorter length would fit. **Owner's walk:** §633 ([walk](https://claude.ai/artifact/CYCA3s2zkg6KUduqKVN7sH),
   [repository HTML](SCHEDULING_STAGE8_GAME_LENGTH_WALK.html)), published 2026-12-06 with four calls.
+  **Calls ruled 2026-12-06 (owner):** (1) the time line reads “Its game length is 45 minutes. U12’s time comes from …”;
+  (2) Generate the rest reads “No new game is played …”; both made on dev that day. (3) The screen-layout check of these
+  windows is left to the next release’s staging check. (4) Kestrel Bay’s U11 gets 90-minute games in the sales demo, once
+  the other uncommitted changes in `scripts/seed-prospect-demo.mjs` are committed. **Item complete 2026-12-06 on the
+  owner’s word** (ledger §633: walks F and G left nothing on dev; Start next season’s copy of the length is not walked and
+  has no automated test).
 - **Rep home games** (15): waits on ask 15a.
 - **A Schedules permission** (16): the gate is `lib/club-schedule-gate.ts`; every door that reads it follows.
 - **Rep families told** (17): through the family notice a coach's change sends (`lib/family-notify.ts`). `/legal` before

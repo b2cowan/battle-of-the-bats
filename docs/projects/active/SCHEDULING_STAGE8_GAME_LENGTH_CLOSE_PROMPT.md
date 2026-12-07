@@ -134,7 +134,7 @@ lines are in it).
 - [x] `/design` (390px and a desk): matches the drawing
 - [x] `/marketing`: two wording calls, on the walk
 - [x] `/docs`
-- [ ] Layout check: owner's answer
+- [x] Layout check: owner's answer (2026-12-06: leave it to the release's staging check)
 - [x] Dev server restarted
 - [x] Walk artifact (https://claude.ai/artifact/CYCA3s2zkg6KUduqKVN7sH), ledger §633, 5 cleanup candidates
 - [x] Plan record, board line, build prompt box

@@ -679,10 +679,12 @@ export interface GameLengthFacts {
  * time left over in words ("Nothing is played 8:00–8:30 p.m."), never "open" (S8·GL2, GL7); a slot shorter than a game is
  * counted, as Practice time counts a part shorter than a practice. With "The whole slot" it is today's sentence. When
  * every row says the same it is said once; otherwise each row's sentence starts with its own hours.
+ * `onlyNewGames` is Generate the rest (owner 2026-12-06, walk §633): games already on the schedule keep their own times, so
+ * the left-over time reads "No new game is played …".
  * ⚠ A row spans weekdays: where two of its slots' hours OVERLAP without matching (Tue 6:00–7:30, Thu 7:00–8:00), each hours
  * is said on its own — pooled, "Nothing is played 7:00–7:30" would be false on the Thursday.
  */
-export function gameLengthFacts(rows: readonly GameLengthRow[], minutes: number | null): GameLengthFacts {
+export function gameLengthFacts(rows: readonly GameLengthRow[], minutes: number | null, onlyNewGames = false): GameLengthFacts {
   const W = GENERATE_WORDS;
   const parts = rows.flatMap(r => r.parts);
   const lengthOf = (p: GameLengthPart) => { const c = cutClock(p, 1); return c.endMin - c.startMin; };
@@ -718,7 +720,7 @@ export function gameLengthFacts(rows: readonly GameLengthRow[], minutes: number 
     return { span: formatTimeRange(minutesToTime(from), minutesToTime(to)), times, left };
   }).filter((x): x is NonNullable<typeof x> => !!x);
   const sentence = (x: (typeof said)[number], withSpan: boolean) =>
-    `${W.gamesStart(x.times, withSpan ? x.span : null)}${x.left.length ? ` ${W.nothingPlayed(x.left)}` : ''}`;
+    `${W.gamesStart(x.times, withSpan ? x.span : null)}${x.left.length ? ` ${(onlyNewGames ? W.noNewGame : W.nothingPlayed)(x.left)}` : ''}`;
   const plain = said.map(x => sentence(x, false));
   const lines = new Set(plain).size <= 1 ? plain.slice(0, 1) : [...new Set(said.map(x => sentence(x, true)))];
   // Counted in slots as the club gave them (every date), as "game slots in all" is.
@@ -882,6 +884,7 @@ export const GENERATE_WORDS = {
     stop(span ? `${span}: games start at ${listAnd(times)}` : `Games start at ${listAnd(times)}`),
   /** The time left over at a slot's end: never called open (S8·GL2). */
   nothingPlayed: (ranges: readonly string[]) => stop(`Nothing is played ${listOr(ranges)}`),
+  noNewGame: (ranges: readonly string[]) => stop(`No new game is played ${listOr(ranges)}`),
   tooShortForGame: (n: number) => (n === 1 ? '1 slot is shorter than a game, so it stays empty.' : `${n} slots are shorter than a game, so they stay empty.`),
   noLongerFits: (minutes: number) => `${minutes}-minute games no longer fit these slots, so each game takes its whole slot.`,
   next: 'Next: how many, and when',

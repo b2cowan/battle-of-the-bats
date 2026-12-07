@@ -586,7 +586,8 @@ export function divisionGameMinutes(sources: readonly LeagueTimeSource[], divisi
  * when the division has a schedule but neither a game nor a practice time in it; the source still says where its time
  * comes from.
  * ⚖ Scheduling end to end Stage 8 (drawing tab 5): with a game length set (`gameMinutes`), one more sentence after the game
- * time, "Its games are 45 minutes long."; nothing new without one.
+ * time, "Its game length is 45 minutes." and the source sentence names the division again
+ * ("U12’s time comes from …"), so "It" can't be read as the length (owner 2026-12-06, walk §633); nothing new without one.
  */
 export function timeLineWords(line: DivisionTimeLine, division: string, gameMinutes: number | null = null): { facts: string | null; from: string; schedules: string[] } | null {
   if (!line.schedules.length) return null;
@@ -597,7 +598,7 @@ export function timeLineWords(line: DivisionTimeLine, division: string, gameMinu
     : line.games ? end(`${division} plays ${line.games}`) + length
     : line.practices ? end(`${division} has practice time ${line.practices}`)
     : null;
-  return { facts, from: facts ? 'It comes from ' : `${possessive(division)} time comes from `, schedules: line.schedules };
+  return { facts, from: facts && !length ? 'It comes from ' : `${possessive(division)} time comes from `, schedules: line.schedules };
 }
 
 /** Teams named in a question: up to three by name, then a count, so a long list never wraps the window. */
@@ -724,7 +725,7 @@ export const LEAGUE_TIME_WORDS = {
     /** A phone's one line, fitting 390 wide (the door already says "time"). */
     phone: 'From the club’s schedule',
     /** Stage 8 (drawing tab 5): the division's game length, once one is set. [marketing] */
-    gameLength: (minutes: number) => `Its games are ${minutes} minutes long.`,
+    gameLength: (minutes: number) => `Its game length is ${minutes} minutes.`,
   },
   /** Tools on the house-league Schedule page (ruled card 7). */
   tools: 'Tools',

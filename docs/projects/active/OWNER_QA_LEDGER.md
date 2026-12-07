@@ -30032,7 +30032,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **What stays on dev afterwards:** a U9 age group in Milton's list and the archived team Milton Bats U9 Rep Purple.
 <!-- /§632 -->
 
-## §633 · Scheduling end to end · Stage 8 · A game length for each house league division — **Generate games and Generate the rest ask "Each game" (it opens on The whole slot, so nothing changes until a length is picked); a shorter length cuts each slot into game slots, so a 90-minute evening holds two 45-minute games; the length is saved on the division with the games and carried by Start next season; Add game ends that long after it starts; a moved game is refused only where it overlaps another, so the free half of a slot can be used; a length no slot can hold any more is said, and the game takes the whole slot**
+## §633 · Scheduling end to end · Stage 8 · A game length for each house league division — **Generate games and Generate the rest ask "Each game" (it opens on The whole slot, so nothing changes until a length is picked); a shorter length cuts each slot into game slots, so a 90-minute evening holds two 45-minute games; the length is saved on the division with the games and carried by Start next season; Add game ends that long after it starts; a moved game is refused only where it overlaps another, so the free half of a slot can be used; a length no slot can hold any more is said, and the game takes the whole slot** — ✅ COMPLETE 2026-12-06 (owner)
 <!-- §633 -->
 **Walk published 2026-12-06.** [Interactive walk](https://claude.ai/artifact/CYCA3s2zkg6KUduqKVN7sH) (45 boxes, walks A–G, four owner calls) · [repository HTML](SCHEDULING_STAGE8_GAME_LENGTH_WALK.html). Built on dev 2026-12-06 (Session I) from [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md); closed by [its close prompt](SCHEDULING_STAGE8_GAME_LENGTH_CLOSE_PROMPT.md). Migration 607 is on dev.
 
@@ -30049,4 +30049,14 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Left out:** production (migration 607 goes before the code); the automatic layout check (call 3); the Kestrel Bay demo setting (call 4).
 
 **After the walk:** put U12's 24 rows back, clear U10's length; the draft season "Game length carry walk" stays on dev.
+
+**Result (owner’s summary, pasted 2026-12-06):** 45 of 45, walks A to G pass. **Calls:** 1 change the time line sentence · 2 change “Nothing is played” in Generate the rest · 3 leave the screen-layout check to the next release’s staging check · 4 yes, set Kestrel Bay’s U11 to 90-minute games, after the demo seed’s other changes are committed.
+
+**Calls 1 and 2 made on dev 2026-12-06:** the time line reads “Its game length is 45 minutes. U12’s time comes from …” when a length is set (unchanged without one); Generate the rest reads “No new game is played …” (Generate games still reads “Nothing is played …”). Help topic and search words follow; 309 tests in the scheduling and help suites pass, type check clean. The walk page keeps the words it was walked with.
+
+**✅ MARKED COMPLETE BY THE OWNER 2026-12-06** (“mark it all as complete”), after being told what dev showed for walks F and G.
+
+**What is and is not proven, recorded precisely:** walks A to D left their marks on dev. F2 and G4 had not (read 2026-12-07 02:52 UTC: U12 still held the 15 games saved at A8, last changed at D2, and no season named “Game length carry walk” existed). Start over deletes only games, so the length stays on the division by construction. **Start next season’s copy of the length has not been walked and no automated test covers it**: it rests on reading the code.
+
+**Dev data restored 2026-12-06:** U12 back to 32 game slots (its 24 removed rows) and U10’s staged length cleared. U12’s 15 walk games and its 45-minute length stay on dev.
 <!-- /§633 -->

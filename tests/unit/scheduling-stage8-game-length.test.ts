@@ -145,6 +145,8 @@ describe('step 1\'s Each game: counts in game slots and the line beside it (tabs
     ]);
   });
   it('the words', () => {
+    // Generate the rest: games already on the schedule keep their own times, so only new ones are spoken for.
+    assert.deepEqual(gameLengthFacts(u12, 60, true).lines, ['Games start at 6:00 p.m. and 7:00 p.m. No new game is played 8:00–8:30 p.m.']);
     assert.equal(W.noLongerFits(45), '45-minute games no longer fit these slots, so each game takes its whole slot.');
     assert.equal(W.tooShortForGame(1), '1 slot is shorter than a game, so it stays empty.');
     assert.equal(W.saveRest(7, 'U9', 45).startsWith('It also sets U9’s plan to 7 games each, 45 minutes long.'), true);
@@ -204,9 +206,12 @@ describe('taken, open and linked (S8·GL1)', () => {
 describe('the Schedule tab\'s time line (tab 5)', () => {
   it('says the length after the game time, and nothing new without one', () => {
     const line = { schedules: ['Summer diamonds 2027'], games: 'Sat, 9:00–10:30 a.m.', practices: null };
-    assert.equal(timeLineWords(line, 'U9', 45)?.facts, 'U9 plays Sat, 9:00–10:30 a.m. Its games are 45 minutes long.');
+    assert.equal(timeLineWords(line, 'U9', 45)?.facts, 'U9 plays Sat, 9:00–10:30 a.m. Its game length is 45 minutes.');
     assert.equal(timeLineWords(line, 'U9')?.facts, 'U9 plays Sat, 9:00–10:30 a.m.');
-    assert.equal(LEAGUE_TIME_WORDS.line.gameLength(60), 'Its games are 60 minutes long.');
+    // With the length said between them, the source sentence names the division rather than "It".
+    assert.equal(timeLineWords(line, 'U9', 45)?.from, 'U9’s time comes from ');
+    assert.equal(timeLineWords(line, 'U9')?.from, 'It comes from ');
+    assert.equal(LEAGUE_TIME_WORDS.line.gameLength(60), 'Its game length is 60 minutes.');
   });
 
   it('Add game ends at the start plus the game length (S8·GL5: the Schedule tab passes the fitted length first)', () => {
