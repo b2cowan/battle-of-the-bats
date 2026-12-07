@@ -1,6 +1,6 @@
 # Scheduling simplicity pass — PM brief
 
-**Drawn 2026-12-07; all 14 asks ruled the same day, as recommended. Nothing is built and no stage has a go.** Plan: [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md).
+**Drawn 2026-12-07; all 14 asks ruled the same day, as recommended. Stages 1 to 3 have a go (2026-12-07), in two sessions; nothing is built yet.** Plan: [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md).
 The drawings and the asks: [SCHEDULING_SIMPLICITY_PASS_HUB.html](SCHEDULING_SIMPLICITY_PASS_HUB.html) (artifact https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT).
 Status lives on the board.
 
@@ -37,13 +37,14 @@ What a team owes for its time, any plan gate, the club's schedule builder, and w
 
 ## Priority and order
 
-Seven stages; none has a go. Ruled order: the booking forms' lines first, then the one rule and the coach's window
+Seven stages; stages 1 to 3 have a go. Ruled order: the booking forms' lines first, then the one rule and the coach's window
 together (these are this morning's rep home games work, with this pass's changes), then the words, the club's own
 screens, the demo club, and club events last. The ladder is in the plan, §5.
 
 ## Decisions
 
-**All fourteen asks were ruled as recommended on 2026-12-07. The one decision left is the go to build.** Rep home games
+**All fourteen asks were ruled as recommended on 2026-12-07. The go for stages 1 to 3 came the same day (two sessions: picking a place, then a team's club time); stages 4
+to 7 wait for their own.** Rep home games
 has no build of its own: it is stages 2 and 3 of this pass. The asks are in the hub's Asks tab. Six of them touch something already ruled and say
 so (four re-open a ruling; two change how something ruled 2026-12-07 is shown). The largest is ask 2: one rule, told by default, for coaches and league admins alike.
 

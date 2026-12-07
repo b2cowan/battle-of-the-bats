@@ -1,7 +1,8 @@
 # Scheduling simplicity pass — plan
 
 **Drawn 2026-12-07; all 14 asks ruled the same day, as recommended (owner: "i agree with your recommendations here").
-Nothing is built and no stage has a go.** Agreeing a drawing is not a go to build.
+**Go 2026-12-07 for stages 1 to 3** (owner: "commit, then give me the build prompt"), in two sessions: [SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md).
+Nothing is built yet. Stages 4 to 7 have no go.** Agreeing a drawing is not a go to build.
 The hub (model, five-minute demo script, the walk, the end state drawn, the matrix, the words, the ladder, the asks):
 [SCHEDULING_SIMPLICITY_PASS_HUB.html](SCHEDULING_SIMPLICITY_PASS_HUB.html), artifact https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT. PM brief:
 [SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md](SCHEDULING_SIMPLICITY_PASS_PM_BRIEF.md). The session's prompt:
@@ -116,13 +117,15 @@ Drawn in the hub, before (capture) and after (drawn), computer and phone.
 
 ## 5. Stages
 
-All 14 asks are ruled (§6). **No stage has a go.**
+All 14 asks are ruled (§6). **Stages 1 to 3 have a go (2026-12-07; owner: "commit, then give me the build prompt"),
+built as two sessions with the owner's walk between: Session A = stages 1 and 2 (what you are told when you pick a
+place), Session B = stage 3 (a team's club time).** Build prompt: [SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md). Stages 4 to 7 have no go.
 
 | Stage | Covers | Asks | State |
 |---|---|---|---|
-| 1 · One line where you pick a place | The two lines, same words, all five forms, before the save. A club event's own time joins the clash check; a tournament asks before the save; the event list retitled. | 3, 4 | Drawn and ruled. No go. |
-| 2 · One rule, one switch | The club's time = the field and hours a permit holds, for a coach and a league admin alike. Told by default; the club's switch refuses. House league's own blocks still cannot be added on club time. | 2 | Drawn and ruled. No go. Changes ruling 10, the 2026-11-30 whole-venue ruling and rep ask 9. |
-| 3 · A team's club time | The rep home games build, with three doors and "From the club". | 6, 10 | Drawn and ruled. No go. Changes how rep asks 11 and 12 are shown. |
+| 1 · One line where you pick a place | The two lines, same words, all five forms, before the save. A club event's own time joins the clash check; a tournament asks before the save; the event list retitled. | 3, 4 | Go 2026-12-07, Session A. |
+| 2 · One rule, one switch | The club's time = the field and hours a permit holds, for a coach and a league admin alike. Told by default; the club's switch refuses. House league's own blocks still cannot be added on club time. | 2 | Go 2026-12-07, Session A. Changes ruling 10, the 2026-11-30 whole-venue ruling and rep ask 9. |
+| 3 · A team's club time | The rep home games build, with three doors and "From the club". | 6, 10 | Go 2026-12-07, Session B. Changes how rep asks 11 and 12 are shown. |
 | 4 · One word per act, and who is told | Put it back everywhere; a way back for a house league practice; practices leave with the games; every window's foot says who is told. | 7, 8 | Ruled. No go. Listed, not drawn window by window. Needs the words pass and a legal read of each "who is told" sentence. |
 | 5 · The club's own screens | Date off; the schedule page's top; the Add permit form; a no-permit club. | 9, 11, 12 | Drawn and ruled. No go. |
 | 6 · The five-minute demo | A demo club that runs all six beats, a family login, the run sheet rewritten. | 13 | Ruled: Kestrel Bay, seeded. No go. Scripted, timed on paper only. |
@@ -131,14 +134,18 @@ All 14 asks are ruled (§6). **No stage has a go.**
 **Against the rep home games build** (drawn and ruled 2026-12-07, not built): stage 1 goes before it or is its first
 step (it rewrites the line that build would add a sentence to); stage 2 is folded into it (one check and one switch,
 built once for coaches and league admins); stage 3 **is** that build with this pass's changes. **Ruled order (ask 14):** 1,
-then 2 and 3 together, then 4, 5, 6, and 7 on its own go.
+then 2 and 3 together, then 4, 5, 6, and 7 on its own go. **Regrouped with the go, 2026-12-07 (owner):** the same order,
+cut as stages 1 and 2 together, then stage 3. Stage 1 alone would leave a league admin reading "permit" and refused
+across a park while a coach reads the new sentence: the league admin's sentence cannot change until stage 2's rule does.
+Stages 1 and 2 are one idea (what you are told when you pick a place); stage 3 is another (what a coach can do with
+time the club gave).
 
 ### 5.1 With the rest of the parent plan's Stage 8
 
 The owner asked (2026-12-07) whether this pass includes Stage 8's planned work or runs beside it. As ruled in ask 14:
 
 - **Rep home games has no build of its own.** It is stages 2 and 3 here, after stage 1. Its 17 rulings stand except where
-  asks 2, 3, 6, 9 and 10 change them (§6, last column). One build prompt is written from both plans, on the owner's go.
+  asks 2, 3, 6, 9 and 10 change them (§6, last column). One build prompt, written from both plans: [SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md) (Session B is this item).
 - **A Schedules permission** (parent ruling 16) stays its own item: its own drawing and asks, not part of this ladder.
 - **The five walk questions** (weather closure, a coach with two teams, swapping two games, adjusting one handed-out
   practice, the house league coach copied at publish) stay unasked in the parent plan.
@@ -150,8 +157,8 @@ One board project holds all of it: `scheduling-end-to-end`.
 
 **Ruled 2026-12-07 (owner): "i agree with your recommendations here."** Every ask stands at the option in the Recommended
 column, the second choice inside asks 2, 6 and 9 included (the switch starts as told; the word is "Cancel this practice",
-not "Call off"; the mark "Home game on club time" is dropped and the other reads "Not 15U AAA's time"). Ask 14 rules the
-order; **it is not a go, and no stage has one.** Where the last column names an earlier ruling, that ruling is changed as
+not "Call off"; the mark "Home game on club time" is dropped and the other reads "Not 15U AAA's time"). Ask 14 ruled the
+order; **the go for stages 1 to 3 came later the same day, regrouped as two sessions (§5).** Where the last column names an earlier ruling, that ruling is changed as
 the ask says, and the parent plan carries the pointer (its §2.1a).
 
 | # | Ask | Ruled (as recommended) | Changes |
@@ -169,7 +176,7 @@ the ask says, and the parent plan carries the pointer (its §2.1a).
 | 11 | A club with no permits | Keep the two doors, clear the other three places | — |
 | 12 | The Add permit form | As drawn; no field removed; Cost and Budget line stay in view | — |
 | 13 | Which club the demo runs on | Kestrel Bay, seeded | — |
-| 14 | Order, and build or not (two choices: the order; a go) | Stage 1, then 2 and 3 as the rep build; the go is the owner's | — |
+| 14 | Order, and build or not (two choices: the order; a go) | Order as recommended. **Go given 2026-12-07 for stages 1 to 3**, cut as Session A (stages 1 and 2) and Session B (stage 3) | — |
 
 ## 7. The five-minute demo (the acceptance test)
 

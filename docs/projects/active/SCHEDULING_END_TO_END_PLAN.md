@@ -785,13 +785,13 @@ Each item is its own drawing and asks before any build.
   overall solution"). **The build prompt waits for that pass:**
   [SCHEDULING_SIMPLICITY_PASS_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_PROMPT.md) (simplicity and ease of use across every
   booking surface; permits kept apart from what is booked on them). **The pass was drawn 2026-12-07 and all 14 of its
-  asks ruled the same day, as recommended (owner: "i agree with your recommendations here"); nothing is built and there is
-  no go:** plan
+  asks ruled the same day, as recommended (owner: "i agree with your recommendations here"); nothing is built; the go for its stages 1 to 3 came the same day:** plan
   [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md), hub https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT (saved copy
   `SCHEDULING_SIMPLICITY_PASS_HUB.html`). Its stages 2 and 3 ARE this build with the pass's changes (one rule and one
   switch for coaches and league admins alike; three doors on a practice where asks 11 and 12 drew five; the coach never
-  reads "permit"), so this build has no prompt of its own: one prompt is written from both plans, on the owner's go (pass ask 14: stage 1,
-  then stages 2 and 3 together). What the pass changes in the 17 rulings below is in §2.1a. Six of its asks touch
+  reads "permit"), so this build has no prompt of its own: one prompt, written from both plans, [SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md)
+  (**go 2026-12-07**, owner: "commit, then give me the build prompt"; Session A = the pass's stages 1 and 2, Session B = its
+  stage 3, which is this item). What the pass changes in the 17 rulings below is in §2.1a. Six of its asks touch
   an earlier ruling and say so: ruling 10 and the 2026-11-30 whole-venue ruling, rep asks 9, 11, 12 and 17 here, two
   calendar marks from this drawing, Board Ready stage 5 part 2, and the 2026-11-27 wording ruling.
   **Ruled 2026-12-07 (owner):** ask 3 = A,

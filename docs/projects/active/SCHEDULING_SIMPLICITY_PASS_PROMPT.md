@@ -139,4 +139,5 @@ candidates, and the build-or-not question. **Do not write any build prompt until
   `/legal`; 5 cleanup candidates
 - [x] Ladder and asks handed to the owner; plan + PM brief written; plan §5 and board line updated
   ([SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md)). **All 14 asks ruled 2026-12-07, as recommended ("i agree
-  with your recommendations here"). No go to build: the build prompt is written on his word.**
+  with your recommendations here"). Go for stages 1 to 3 the same day ("commit, then give me the build prompt"):
+  [SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_BUILD_PROMPT.md).**
