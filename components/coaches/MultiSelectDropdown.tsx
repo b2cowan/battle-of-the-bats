@@ -21,6 +21,12 @@ import styles from '../shared/FilterPill.module.css';
  * support, no portal/positioning code, and it closes itself on repeat click. The one thing it
  * doesn't do natively is close on an outside click — `useDetailsOutsideClick`, shared with its
  * single-select sibling `DateRangeDropdown`.
+ *
+ * ⚖ ON A PHONE THE CHOICES RISE IN THE PORTAL'S SHEET, as `SingleSelectDropdown`'s do (owner 2026-10-18; EVERY tick-box
+ * pill since 2026-12-07 — `usePhonePillSheet`). The sheet stays open while boxes are ticked and the list updates behind
+ * it. A pill inside a `FilterGroup` is already a row of that sheet, and a greyed pill opens nothing: neither raises one.
+ * ⚠ A tick applies while the sheet's Back step still stands, so `onChange` must not navigate: a `router.replace` there
+ * can be lost when the sheet closes (`SingleSelectDropdown` holds its pick for that reason).
  */
 export default function MultiSelectDropdown({
   label,
@@ -32,7 +38,6 @@ export default function MultiSelectDropdown({
   restSelection,
   disabled = false,
   allCount,
-  phoneSheet = false,
 }: {
   /** Sits to the left of the summary value — "Show", "Item". */
   label: string;
@@ -83,13 +88,6 @@ export default function MultiSelectDropdown({
   disabled?: boolean;
   /** How many rows the all word shows, at its row's end like any other count. */
   allCount?: number;
-  /**
-   * ON A PHONE THE CHOICES RISE IN THE PORTAL'S SHEET, as `SingleSelectDropdown`'s do (owner 2026-10-18). The sheet stays
-   * open while boxes are ticked and the list updates behind it. Opt-in: first caller is the club's Level pill (2026-12-07).
-   * ⚠ A tick applies while the sheet's Back step still stands, so `onChange` must not navigate: a `router.replace` there
-   * can be lost when the sheet closes (`SingleSelectDropdown` holds its pick for that reason).
-   */
-  phoneSheet?: boolean;
 }) {
   /* Off its rest: the pill's tint below, and — inside a `FilterGroup` (the Ledgers' phone Filter sheet) — a
      count on the Filter button, with Reset putting it back to rest: a seeded subset where there is one,
@@ -102,7 +100,7 @@ export default function MultiSelectDropdown({
   // ⚠ A greyed pill draws no `<details>`, so the hook waits for it: enabled once at mount, it found nothing to attach to,
   // and a pick that started greyed never closed on an outside click or moved to fit (the event window, 2026-11-29).
   const ref = useDetailsOutsideClick(group?.mode !== 'row' && !disabled);
-  const { asSheet, summaryProps, frameProps } = usePhonePillSheet(ref, phoneSheet && group == null && !disabled);
+  const { asSheet, summaryProps, frameProps } = usePhonePillSheet(ref, group == null && !disabled);
 
   /* One wording for the pill and the phone sheet's row: the choices by name, up to three (Filter Counts D2/D3). */
   const summary = filterSummary(options, selected, allLabel);

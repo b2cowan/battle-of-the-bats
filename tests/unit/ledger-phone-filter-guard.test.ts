@@ -118,3 +118,16 @@ describe('Ledger Phone Filter — one Filter button on a phone, the pills on a d
     // button. All pinned in sheet-frame-guard.
   });
 });
+
+describe('a pill outside a Filter group raises the sheet on a phone (owner 2026-10-18; every tick-box pill 2026-12-07)', () => {
+  it('both pills take the one hook, with no opt-in a caller could forget', () => {
+    assert.match(multi, /usePhonePillSheet\(ref, group == null && !disabled\)/);
+    assert.match(readCode('components/coaches/SingleSelectDropdown.tsx'), /usePhonePillSheet\(ref, group == null\)/);
+    assert.doesNotMatch(multi, /phoneSheet/);
+  });
+  it('the tick-box pill draws its sheet beside the closed disclosure, from the hook’s own props', () => {
+    assert.match(multi, /\{asSheet && \(\s*<SheetFrame label=\{label\} \{\.\.\.frameProps\} role="dialog" aria-label=\{label\}>/);
+    assert.ok(multi.indexOf('</details>') < multi.indexOf('{asSheet && ('), 'a closed <details> would hide a sheet inside it');
+    assert.match(multi, /<summary\s*\{\.\.\.summaryProps\}/);
+  });
+});

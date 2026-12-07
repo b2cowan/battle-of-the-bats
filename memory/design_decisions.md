@@ -1698,8 +1698,12 @@ by its label in small capitals, with the panel's own rows, counts and foot. A de
 **Rationale:** the phone-sheet convention (2026-10-05 Sheet Frame) reached the Filter and Tools sheets but never this
 pill, which had one form at every width; the Families build found the gap and logged it as an owed call. The
 floating panel was narrower than its pill and covered the search and the first rows. Menu layer because a pick
-applies at once — a stray tap on the bar loses nothing. **Not covered:** a standalone `MultiSelectDropdown` and the
-Date pill still float on a phone — a multi-pick sheet needs the Done-or-not ruling (Sheet Frame D4) first.
+applies at once — a stray tap on the bar loses nothing. **Not covered at the time:** a standalone `MultiSelectDropdown`
+and the Date pill floated on a phone.
+**Amended 2026-12-07 (owner: *"yes, make the sheet standard for all of them"*):** every standalone `MultiSelectDropdown`
+opens the same sheet at ≤640, inside a window too; no caller opts in. As built, not separately ruled: no Done button —
+ticks apply at once and the sheet stays open until a tap outside or Back. The Date pill still floats where it stands
+outside a Filter button (the club's Payouts). The 2026-11-26 form-field drawer, with Done, is unchanged.
 
 ### 2026-10-17 — EVERY LIST'S TOOLBAR: THE LEFT PICKS WHICH LIST, THE RIGHT FINDS AND NARROWS IN IT; ONE ROUNDED SEARCH; ROUNDED PICKS, SQUARE NARROWS; LEDGERS ARE THE REGISTER EXCEPTION (owner ratification of the Search & Filter Rules mockup round 4 + its club section, all asks as recommended: *"looks good"*; hub https://claude.ai/artifact/SPjRTAB6kVqd9vJ8x1vuza version 5)
 

@@ -99,7 +99,6 @@ export default function LevelPill({ choices, value, onChange, counts, allCount }
       allLabel={TW.allLevels}
       allCount={allCount}
       restQuiet
-      phoneSheet
       selected={value}
       onChange={onChange}
       options={choices.map(c => ({
