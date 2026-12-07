@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Big Board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE: a working drawing for one owner; plain, exact, every claim traced.
+   IDEA: the stadium scoreboard seen from the bleachers; the document is the clipboard beside it.
+   PICTURE: the board itself, at true TV size (1920 x 1080) and tablet size (1280 x 800).
+   COLOUR and TYPE: document chrome cool grey (house drawings); the board wears Milton Bats purple, white cards, Barlow Condensed figures.
+   LAYOUT: sticky numbered tabs, a View row (True size / Fit, Motion), one section per tab, asks last with Copy summary. */
+:root{
+  --bg:#e6e9ee;--panel:#f6f7f9;--ink:#14171c;--mute:#4a5361;--line:#c9cfd8;--mark:#c2410c;--mark-bg:#ffedd5;
+  --ok:#14663a;--warn:#9a5b00;--bad:#a32020;--soft:#dfe3ea;--mkink:#fff;
+  --f-doc:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--f-head:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116;--panel:#171b23;--ink:#e7eaf0;--mute:#9aa4b2;--line:#2b313c;--mark:#fb923c;--mark-bg:#3a2210;
+  --ok:#5ed08a;--warn:#f0b04a;--bad:#ff8a8a;--soft:#202632;--mkink:#14171c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1116;--panel:#171b23;--ink:#e7eaf0;--mute:#9aa4b2;--line:#2b313c;--mark:#fb923c;--mark-bg:#3a2210;
+  --ok:#5ed08a;--warn:#f0b04a;--bad:#ff8a8a;--soft:#202632;--mkink:#14171c;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.55 var(--f-doc);margin:0;padding:0 max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));overflow-x:clip}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:26px;line-height:1.15}h2{font-size:20px;margin-bottom:6px}h3{font-size:15px;margin:22px 0 6px}
+p{margin:0 0 10px;max-width:72ch}ul,ol{margin:0 0 12px;padding-left:20px;max-width:74ch}li{margin-bottom:4px}
+.wrap{max-width:1100px;margin:0 auto}
+.top{padding:22px 0 10px}.top p{color:var(--mute)}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:8px}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tabs button{flex:none;border:0;background:none;color:var(--mute);font:600 13px/1 var(--f-doc);padding:11px 10px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--mark)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.view{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 0;font-size:12px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px}
+.seg button{border:0;background:none;color:var(--mute);font:600 12px/1 var(--f-doc);padding:8px 10px;min-height:44px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+.tab{display:none;padding-top:14px}.tab.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.card.warn{border-left:4px solid var(--warn)}.card.ok{border-left:4px solid var(--ok)}.card.bad{border-left:4px solid var(--bad)}
+.scroll{overflow-x:auto;max-width:100%}
+table.doc{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+table.doc th,table.doc td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+table.doc th{font-size:12px;color:var(--mute);font-weight:600}
+table.doc td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k{display:inline-block;font:700 11px/1 var(--f-doc);padding:3px 6px;border-radius:4px}
+.k.have{background:#dcf1e3;color:#14663a}.k.derive{background:#fff1cc;color:#8a5a00}.k.miss{background:#fde2e2;color:#a32020}
+.mk{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 7px;border-radius:13px;border:0;background:var(--mark);color:var(--mkink);font:700 12px/1 var(--f-doc);cursor:pointer;vertical-align:middle}
+.mk::after{content:"";position:absolute;inset:-9px -6px}
+.mk.inert{background:var(--soft);color:var(--ink);cursor:default}.mk.inert::after{display:none}
+code{overflow-wrap:anywhere}
+.cap{font-size:13px;color:var(--mute);margin:8px 0 18px;max-width:80ch}
+.fig{margin:0 0 6px}
+.figlabel{font:600 13px/1.3 var(--f-doc);margin:16px 0 6px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 13px/1 var(--f-doc);padding:10px 14px;min-height:44px;border-radius:8px;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.note{font-size:12px;color:var(--mute)}
+.ask{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 14px;margin:0 0 12px;scroll-margin-top:100px}
+.ask.flash{outline:3px solid var(--mark)}
+.ask h3{margin:0 0 4px;display:flex;gap:8px;align-items:center}
+.ask .why{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.ask label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;min-height:44px;border-radius:6px;cursor:pointer}
+.ask label:hover{background:var(--soft)}
+.ask input{margin-top:3px;width:18px;height:18px;flex:none}
+textarea{width:100%;min-height:80px;font:14px/1.5 var(--f-doc);padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+pre.out{white-space:pre-wrap;font:12px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);border-radius:8px;padding:12px;max-height:340px;overflow:auto}
+
+/* ===== THE STAGE: true size scrolls, Fit scales ===== */
+.stage{position:relative;overflow-x:auto;max-width:100%;border-radius:6px}
+.fit .stage{overflow:hidden}
+.fit .stage>.bbw{transform-origin:0 0}
+.bbw{position:relative;width:max-content}
+.bbw .mk{position:absolute;z-index:6;min-width:44px;height:44px;border-radius:22px;font-size:20px;box-shadow:0 0 0 3px #fff}
+
+/* ===== THE BOARD (board px x --k; TV k=1, tablet k=.6667) ===== */
+.bb{--k:1;--club:#47156C;--onclub:#fff;--clubink:#47156C;--clubedge:#47156C;--ink:#1F1B16;--sf:#4E473D;--ln:#E4E0D8;--g:#F6F5F2;--live:#2C6A2A;--liveb:#E6F0E2;--amber:#FFC94D;
+  width:1920px;height:1080px;background:var(--club);color:var(--onclub);font-family:'Inter',system-ui,sans-serif;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;gap:calc(var(--k)*24px);padding:calc(var(--k)*24px) calc(var(--k)*32px)}
+.bb.tb{--k:.6667;width:1280px;height:800px}
+.bb *{box-sizing:border-box}
+.bb-h{display:flex;align-items:center;gap:calc(var(--k)*24px);height:calc(var(--k)*112px);flex:none}
+.bb-logo{width:calc(var(--k)*92px);height:calc(var(--k)*92px);border-radius:50%;background:#fff;color:var(--clubink);display:grid;place-items:center;font:700 calc(var(--k)*40px) 'Barlow Condensed',sans-serif;flex:none}
+.bb-ttl{flex:1}.bb-ttl b{display:block;font:700 calc(var(--k)*52px)/1.02 'Barlow Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-ttl span{font-size:calc(var(--k)*28px);opacity:.88}
+.bb-clk{text-align:right;flex:none}
+.bb-clk b{display:block;font:700 calc(var(--k)*72px)/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.bb-up{display:inline-block;font-size:max(18px,calc(var(--k)*26px));line-height:calc(var(--k)*44px);padding:0 calc(var(--k)*14px);opacity:.85;margin-top:calc(var(--k)*4px);border-radius:calc(var(--k)*8px)}
+.bb-up.late{opacity:1;background:var(--amber);color:var(--ink);font-weight:700;font-size:calc(var(--k)*30px);box-shadow:0 0 0 calc(var(--k)*4px) #1F1B16}
+.bb-f{flex:1;display:flex;flex-direction:column;gap:calc(var(--k)*16px);position:relative}
+.bb-r{flex:1 1 0;min-height:0;background:#fff;color:var(--ink);border-radius:calc(var(--k)*12px);display:grid;grid-template-columns:calc(var(--k)*300px) minmax(0,1fr) calc(var(--k)*620px);overflow:hidden;position:relative}
+.bb-r.ring{animation:ring 1.6s ease-out}.bb-r.steady{box-shadow:inset 0 0 0 calc(var(--k)*6px) var(--clubedge)}
+@keyframes ring{0%,35%{box-shadow:inset 0 0 0 calc(var(--k)*6px) var(--clubedge)}100%{box-shadow:inset 0 0 0 0 var(--clubedge)}}
+.bb-fn{padding:calc(var(--k)*18px) calc(var(--k)*24px);border-right:calc(var(--k)*2px) solid var(--ln);display:flex;flex-direction:column;justify-content:center}
+.bb-fn b{font:700 calc(var(--k)*50px)/1 'Barlow Condensed',sans-serif;color:var(--clubink)}
+.bb-fn span:not(.bb-pill){font-size:max(18px,calc(var(--k)*24px));color:var(--sf);margin-top:calc(var(--k)*6px)}
+.bb-fn .bb-pill{margin-top:calc(var(--k)*12px);width:max-content}
+.bb-now{padding:calc(var(--k)*12px) calc(var(--k)*28px);display:flex;flex-direction:column;justify-content:center}
+.bb-ctx{font-size:max(18px,calc(var(--k)*26px));line-height:calc(var(--k)*28px);color:var(--sf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .bb-ctx,.tb .bb-fn span:not(.bb-pill){color:var(--ink)}
+.bb-pill{font-weight:700;font-size:calc(var(--k)*34px);line-height:1.2;padding:calc(var(--k)*4px) calc(var(--k)*16px);border-radius:calc(var(--k)*30px);background:var(--g);color:var(--sf);border:calc(var(--k)*2px) solid var(--ln)}
+.bb-pill.live{background:var(--liveb);color:var(--live);border-color:var(--liveb)}
+.bb-pill.next{background:#fff;color:var(--ink)}
+.bb-mu{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:calc(var(--k)*24px);align-items:center;margin-top:calc(var(--k)*4px)}
+.bb-mu .nm{grid-column:1;font:600 calc(var(--k)*48px)/calc(var(--k)*56px) 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-mu .nm.fit{font-size:calc(var(--k)*40px)}
+.bb-mu .sc{grid-column:2;font:700 calc(var(--k)*64px)/calc(var(--k)*56px) 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;min-width:calc(var(--k)*80px);text-align:right}
+.bb-mu .ns{grid-column:2;grid-row:1/3;font:600 calc(var(--k)*32px)/1.2 'Inter',sans-serif;color:var(--ink)}
+.bb-r.final .nm:not(.win),.bb-r.final .sc:not(.win){color:var(--sf);font-weight:500}
+.bb-r.final .nm.win{font-weight:700}
+.bb-r.live::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--k)*8px);background:var(--live)}
+.bb-nx{background:var(--g);padding:calc(var(--k)*12px) calc(var(--k)*24px);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--k)*2px)}
+.bb-nx .lb{font-size:max(18px,calc(var(--k)*26px));color:var(--sf)}.tb .bb-nx .lb{color:var(--ink)}.bb-nx .lb b{font:700 calc(var(--k)*44px)/1 'Barlow Condensed',sans-serif;color:var(--ink);margin-left:calc(var(--k)*8px)}
+.bb-nx .tm{font:600 calc(var(--k)*36px)/1.2 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-nx .none{font-size:calc(var(--k)*28px);color:var(--sf)}
+.bb-r.closed{background:repeating-linear-gradient(135deg,#fff 0 calc(var(--k)*22px),#F1EEE8 calc(var(--k)*22px) calc(var(--k)*44px))}
+.bb-r.closed .bb-now b{font:600 calc(var(--k)*44px)/1.15 'Inter',sans-serif}
+.bb-pg{position:absolute;right:0;bottom:calc(var(--k)*-2px);transform:translateY(100%);font-size:calc(var(--k)*24px);opacity:.85;padding-top:calc(var(--k)*4px)}
+.bb-s{height:calc(var(--k)*160px);flex:none;display:flex;align-items:center;gap:calc(var(--k)*24px)}
+.bb-s .lb{width:calc(var(--k)*210px);font-size:calc(var(--k)*28px);line-height:1.2;opacity:.9}
+.bb-tile{width:calc(var(--k)*320px);height:calc(var(--k)*144px);background:#fff;border-radius:calc(var(--k)*10px);display:grid;place-items:center;text-align:center;padding:calc(var(--k)*12px);color:#1F1B16}
+.bb-tile b{font:700 calc(var(--k)*34px)/1.05 'Barlow Condensed',sans-serif}
+.bb-tile i{font-style:normal;display:block;font-size:calc(var(--k)*20px);color:#4E473D}
+.bb-free{height:calc(var(--k)*60px);flex:none;display:flex;align-items:center;font-size:calc(var(--k)*24px);opacity:.75}
+.bb-n{flex:none;box-shadow:0 0 0 calc(var(--k)*4px) #1F1B16;background:#FFE27A;color:var(--ink);border-radius:calc(var(--k)*12px);padding:calc(var(--k)*18px) calc(var(--k)*28px);display:flex;align-items:center;gap:calc(var(--k)*24px);min-height:calc(var(--k)*112px)}
+.bb-n .lb{background:var(--ink);color:#FFE27A;font-weight:700;font-size:calc(var(--k)*28px);padding:calc(var(--k)*8px) calc(var(--k)*16px);border-radius:calc(var(--k)*8px);flex:none}
+.bb-n b{display:block;font:700 calc(var(--k)*40px)/1.1 'Inter',sans-serif}
+.bb-n span{display:block;font-size:calc(var(--k)*30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-p{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--k)*18px);padding-left:calc(var(--k)*8px)}
+.bb-p .big{font:700 calc(var(--k)*140px)/.95 'Barlow Condensed',sans-serif}
+.bb-p .mid{font:600 calc(var(--k)*44px)/1.2 'Inter',sans-serif;max-width:calc(var(--k)*1500px)}
+.bb-p .sm{font-size:calc(var(--k)*32px);opacity:.9}
+.bb-p ul{list-style:none;margin:calc(var(--k)*8px) 0 0;padding:0;display:grid;gap:calc(var(--k)*10px);max-width:none}
+.bb-p li{display:grid;grid-template-columns:calc(var(--k)*220px) minmax(0,1fr);align-items:baseline;font:500 calc(var(--k)*40px)/1.2 'Inter',sans-serif;background:rgba(255,255,255,.1);border-radius:calc(var(--k)*10px);padding:calc(var(--k)*12px) calc(var(--k)*20px);margin:0;max-width:none}
+.bb-p li b{font:700 calc(var(--k)*44px) 'Barlow Condensed',sans-serif}
+.bb-chip{display:inline-block;background:var(--amber);color:var(--ink);font-weight:700;font-size:calc(var(--k)*32px);padding:calc(var(--k)*6px) calc(var(--k)*18px);border-radius:calc(var(--k)*8px);width:max-content}
+.bb-fill{position:absolute;left:50%;bottom:calc(var(--k)*40px);transform:translateX(-50%);background:#fff;color:var(--ink);font:600 calc(var(--k)*34px) 'Inter',sans-serif;padding:calc(var(--k)*16px) calc(var(--k)*32px);border-radius:calc(var(--k)*40px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.roll{position:relative;display:inline-grid}.roll .rv.hid{visibility:hidden}
+.roll .o,.roll .i{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end}
+.roll .o{animation:rOut .38s cubic-bezier(.4,0,.2,1) both}.roll .i{animation:rIn .38s cubic-bezier(.4,0,.2,1) both}
+@keyframes rOut{to{transform:translateY(-90%);opacity:0}}@keyframes rIn{from{transform:translateY(90%);opacity:0}to{transform:none;opacity:1}}
+.page-fade{animation:pf .8s ease}@keyframes pf{from{opacity:0}to{opacity:1}}
+.rm .bb-r.ring{animation:none;box-shadow:inset 0 0 0 calc(var(--k)*6px) var(--clubedge)}.rm .page-fade{animation:none}
+.film{display:grid;gap:10px}
+.film figure{margin:0}.film figcaption{font-size:12px;color:var(--mute);margin-top:4px}
+
+/* admin frame (the club's admin, light) */
+.adm{width:1100px;background:#F6F5F2;color:#1F1B16;border:1px solid #d3cec1;border-radius:6px;padding:28px 32px;font:15px/1.45 'Inter',sans-serif}
+.adm h4{font:700 24px 'Inter',sans-serif;margin:0 0 18px}
+.adm .door{background:#fff;border:1px solid #E4E0D8;border-radius:8px;padding:16px 18px;display:flex;gap:20px;align-items:flex-start;margin-bottom:12px}
+.adm .eb{font-size:12px;font-weight:600;color:#2C6A2A}
+.adm .door b{display:block;font-size:16px}
+.adm .door small{color:#4E473D;font-size:14px}
+.adm .addr{display:flex;gap:8px;align-items:center;margin-top:10px}
+.adm .addr code{font:14px ui-monospace,Consolas,monospace;background:#F6F5F2;border:1px solid #E4E0D8;border-radius:6px;padding:9px 10px}
+.adm .addr button{min-height:44px;border:1px solid #d3cec1;background:#fff;border-radius:8px;padding:0 14px;font:600 14px 'Inter',sans-serif;color:#1F1B16}
+.adm .qr{flex:none;width:132px;text-align:center;font-size:12px;color:#4E473D}
+.adm .sec{font-weight:600;margin:20px 0 8px}
+.adm a.door{text-decoration:none;color:inherit;align-items:center}.adm .eb.off{color:#4E473D}
+.adm .door .ln{color:#4E473D;font-size:14px;margin-top:2px}
+@media (max-width:600px){h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <h1>The Big Board</h1>
+  <p>Club Website Enhancements · Stage 7 drawings · 6 Dec 2026 · <b>nothing is built</b>. A board a club opens once on a TV or tablet at its field and leaves on all day. Boards are drawn at true size: a 1920 × 1080 TV and a 1280 × 800 tablet (scroll sideways, or switch to Fit). The club is Milton Bats Softball Association in its purple; teams, fields and sponsors come from our own demo data and the dev seeds. Numbered orange badges are asks: tap one to jump to it.</p>
+</div>
+<div class="bar"><div class="tabs" role="tablist" id="tabs"></div></div>
+<div class="view">
+  <span>Boards</span><span class="seg" id="sizeSeg"><button data-z="true" aria-pressed="true">True size</button><button data-z="fit" aria-pressed="false">Fit</button></span>
+  <span>Motion</span><span class="seg" id="motionSeg"><button data-m="normal" aria-pressed="true">Normal</button><button data-m="reduced" aria-pressed="false">Reduced</button></span>
+</div>
+
+<!-- 1 FOUND -->
+<section class="tab" id="t-found">
+<h2>1 · What the walk found</h2>
+<div class="card warn"><b>Three things the prompt had wrong, said before drawing.</b>
+<ol>
+<li><b>Most tournament games have no running score.</b> The score screens save a result, and a saved result usually makes the game Final at once. Measured on dev: a live game read “Live now · No score yet” until the result, then Final. House league has no running score by design (“Score after the game”). Only a rep game (the coach’s game console) keeps one. So the board is mostly <b>who is on each field now, who is next and when, and results as they land</b>. A wall of ticking scores would show something the product doesn’t do.</li>
+<li><b>One read serves one tournament; the club’s read can’t serve a club-wide board.</b> The club home’s games read carries a tournament as one count line (“5 games today · 2 live”), never its games. A tournament’s board stands on the tournament feed every tournament score page already uses. It needs nothing new from the database, and the feed already carries each game’s field. A club-wide board with a tournament on would need both reads, or the club read widened.</li>
+<li><b>The “quietly wrong screen” already happens on every public page today.</b> Offline, a server error, a slow host, or a tournament taken down mid-day: the old scores stay up and nothing says so. The page keeps checking forever, and there is no “last updated” time anywhere. The club home is worse. When the host is slow it never updates. Left on overnight, it still shows yesterday’s “Today”.</li>
+</ol></div>
+<h3>What a TV shows today (measured on dev, true size)</h3>
+<div class="scroll"><table class="doc"><thead><tr><th>Page</th><th>Score / names</th><th>Games in view, 1920 × 1080</th><th>Empty screen at 1920</th><th>Needs a tap</th></tr></thead><tbody>
+<tr><td>Club home, game day</td><td>20 px (rep card only) / 16 px</td><td>3 (2 on a tablet)</td><td>half</td><td>“Later today” and results are below the fold (a 2,874 px page)</td></tr>
+<tr><td>Tournament schedule, a game live</td><td>24 px / 16 px</td><td>3 of 3</td><td>35% (beside a 248 px rail)</td><td>nothing; but <b>no field is shown on any game</b></td></tr>
+<tr><td>House league schedule</td><td>24 px / 16 px</td><td>mostly past weeks</td><td>half</td><td><b>opens on U7 · coming (no games)</b>; a tap to reach U11</td></tr>
+</tbody></table></div>
+<p class="cap">A 16 px name on a 55-inch TV is about 7 mm tall: readable from about 8 feet, not thirty. Nothing groups games by field anywhere.</p>
+<h3>The data, field by field</h3>
+<div class="scroll"><table class="doc"><thead><tr><th>On the board</th><th>Tournament board (the tournament feed)</th><th>House league / rep board (the club’s read)</th><th>Public rule</th></tr></thead><tbody>
+<tr><td>Team names</td><td><span class="k have">have</span></td><td><span class="k have">have</span></td><td>published divisions and seasons only; rep teams marked public only</td></tr>
+<tr><td>Running score</td><td><span class="k have">have</span> only where one is entered (rare)</td><td><span class="k have">have</span> rep; none in house league by design</td><td>as above</td></tr>
+<tr><td>Final score</td><td><span class="k have">have</span></td><td><span class="k have">have</span></td><td>as above</td></tr>
+<tr><td>Field of each game</td><td><span class="k derive">derive</span> in the feed, shown nowhere</td><td><span class="k have">have</span> “Kinsmen Park · Diamond 1”</td><td>public on every row today</td></tr>
+<tr><td>Up next, and when</td><td><span class="k derive">derive</span> (the schedule’s “Up next” rule)</td><td><span class="k derive">derive</span> (“Later today”)</td><td>—</td></tr>
+<tr><td>Delay notice</td><td><span class="k have">have</span> the organizer’s pinned notice (News on, never aimed at a held-back division). No per-game “delayed” state; a Rain delay moves times</td><td><span class="k miss">missing</span> the club notice and closed places are drawn once and never checked again</td><td>the club’s own words</td></tr>
+<tr><td>Closed field</td><td>n/a (Close a place never touches tournament games)</td><td><span class="k have">have</span> rep mark; house league reads as postponed</td><td>—</td></tr>
+<tr><td>Sponsor</td><td><span class="k have">have</span> tournament places, Tournament Plus and up</td><td><span class="k have">have</span> club places</td><td>same-size tiles; logo or name only</td></tr>
+<tr><td>A player’s name</td><td>none in the feed</td><td>none</td><td>never (§3)</td></tr>
+<tr><td>Tournament games, club-wide</td><td>—</td><td><span class="k miss">missing</span> counts only</td><td>—</td></tr>
+</tbody></table></div>
+<p class="cap">Nothing on the board needs a rule the public pages lack. An invite-only tournament isn’t hidden publicly today (it only turns off Register), so its board shows what its schedule already shows.</p>
+<h3>What stays on all day (measured on dev)</h3>
+<div class="scroll"><table class="doc"><thead><tr><th>Held open</th><th class="n">Checks</th><th class="n">Memory (MB)</th><th>Nodes, listeners, timers</th><th>When it stops</th></tr></thead><tbody>
+<tr><td>Tournament, 30 min, real time</td><td class="n">117 (every 15 s), repeats empty</td><td class="n">11.0 → 13.6</td><td>flat, one timer</td><td>—</td></tr>
+<tr><td>Tournament, 12 h, simulated</td><td class="n">240/h live, 60/h between</td><td class="n">10.8 / 12.8 / 13.0 / 13.0</td><td>flat</td><td>midnight on its last day; never restarts without a reload</td></tr>
+<tr><td>Multi-day tournament, overnight</td><td class="n">60/h all night</td><td class="n">flat</td><td>flat</td><td>picks up day 2 at 15 s by itself</td></tr>
+<tr><td>Club home, 30 min / 12 h</td><td class="n">120 / 240/h while open</td><td class="n">11.7 → 14.4</td><td>flat</td><td>when its window closes; <b>never moves to the next day</b></td></tr>
+</tbody></table></div>
+<p class="cap">No leak, no stacking timer, nothing that expires. A TV tab is never hidden, so the hidden-tab rule does nothing for it. A tablet whose screen sleeps counts as hidden and catches up the moment it wakes.</p>
+<h3>When the data stops (measured, both pages)</h3>
+<div class="scroll"><table class="doc"><thead><tr><th>Fault</th><th>What the page shows</th><th>Recovers</th></tr></thead><tbody>
+<tr><td>Offline 3 minutes</td><td>no change, no notice; old scores stay</td><td>by itself, 6 to 7 s after</td></tr>
+<tr><td>Server error</td><td>no change, no notice</td><td>at the next check, about 15 s</td></tr>
+<tr><td>Host slow (20 s)</td><td>tournament: 20 s late; <b>club home: never updates</b></td><td>about 2 s after</td></tr>
+<tr><td>Tournament taken down (the route’s own refusal)</td><td>no change; checks forever; <b>old scores stay up</b></td><td>if it comes back</td></tr>
+</tbody></table></div>
+<p class="cap">The only thing that moved while the data was dead: a game turned “Live now” at its start time, because that comes from the page’s own clock.</p>
+<h3>Heard before drawing</h3>
+<div class="card"><b>/strategy:</b> no gate. The board is free on every plan, because it shows nothing the free public schedule doesn’t (“being informed is not gated”, 2026-07-27; live scores are the free plan’s shop window, 2026-10-12). Sponsors appear only where today’s sponsor rules already allow them: a tournament board from Tournament Plus up, a club board from the club’s own sponsors. A free board wears the free look and its credit. A staff mode behind a secret link would be the no-login door refused in 2026-10-29. Don’t sell it as “live scores on the big screen”.</div>
+<div class="card"><b>/legal</b> (review: <code>docs/agents/legal/CLUB_WEBSITE_STAGE7_BIG_BOARD_REVIEW.md</code>): no new policy wording and no notice for v1, provided the board is the public feed made larger. MUST NOT: a player’s name, number, “player of the game” or a photo (the families’ photo promise). MUST NOT: anything stored about the screen (a name, a device id, a last-seen record, a token). Count a sponsor once per load like any page, and never reload by itself (a reload would make one TV look like many). Sponsor logos from our own storage only. When a tournament is taken down, clear its games: today an open page keeps them up forever, which is a takedown that never takes effect. Don’t present it as an emergency-alert system.</div>
+</section>
+
+<!-- 2 DATA STOPS -->
+<section class="tab" id="t-stale">
+<h2>2 · When the data stops (drawn first)</h2>
+<p>The clock in the corner is the page’s own: it keeps ticking while the page runs. A frozen TV is a frozen clock, readable from across the field. Under it, the time of the last good check. The rule, from the last good answer:</p>
+<ul><li><b>Fresh</b> (under 2 minutes): “Updated 2:14 p.m.” in plain white.</li>
+<li><b>Late</b> (2 minutes with no good check): the line turns into an amber chip in the same place, “As of 2:10 p.m.” Scores and Live now pills stay; the board keeps checking.</li>
+<li><b>Reconnecting</b> (5 minutes): the fields are taken down and replaced by a plain line. Old scores never stand on their own.</li>
+<li><b>Taken down</b> (the tournament is unpublished or the address is wrong): games cleared, one line, checks every 5 minutes in case it comes back.</li>
+<li><b>Back</b>: the fields return at once; a card that changed while away rings once and swaps (no roll: a roll means “just scored”).</li></ul>
+<div id="staleFigs"></div>
+</section>
+
+<!-- 3 BOARD -->
+<section class="tab" id="t-board">
+<h2>3 · The board with a game on</h2>
+<p>One white row per field: the field’s name, what is on it now, and what is next and when. Rows never move; a field stays in its place all day, so a parent learns where to look. Sponsors sit in the band at the foot, same-size tiles, no tiers.</p>
+<div id="boardFigs"></div>
+</section>
+
+<!-- 4 BUSY -->
+<section class="tab" id="t-busy">
+<h2>4 · Busy: every field live, two games end together</h2>
+<div id="busyFigs"></div>
+</section>
+
+<!-- 5 QUIET -->
+<section class="tab" id="t-quiet">
+<h2>5 · Quiet: nothing on right now</h2>
+<p>The board stays the field board while a game is on anywhere or the next one is within 45 minutes; each field then shows its next game. Past 45 minutes it stops being the board and becomes one line. Its states come from the feed’s own times; the board never guesses a delay.</p>
+<div id="quietFigs"></div>
+</section>
+
+<!-- 6 NOTICE -->
+<section class="tab" id="t-notice">
+<h2>6 · A delay or a closed field</h2>
+<p>A notice is the organizer’s own pinned notice, the one the public schedule already shows. It goes across the top in yellow, with a dark “Notice” label, so it can’t be read as a score: no white card, no team names, no figures in score type. While it is up, the sponsor band steps aside.</p>
+<div id="noticeFigs"></div>
+</section>
+
+<!-- 7 MOTION -->
+<section class="tab" id="t-motion">
+<h2>7 · A score landing, and reduced motion</h2>
+<p>Stage 6D’s pieces only: a number rolls up only, a lower one swaps, a changed row rings (an inset ring in the club’s colour, as on the club home), Final settles in place, nothing slides. Pages of fields change with the ticker’s 0.8 s fade; under reduced motion they swap with no transition and the ring holds still for 3 seconds. Frames below are half size.</p>
+<div class="btns"><button class="btn pri" id="playLand">Play a score landing (on the board below)</button><span class="note">Switch Motion to Reduced and play again.</span></div>
+<div id="motionFigs"></div>
+</section>
+
+<!-- 8 OPENING -->
+<section class="tab" id="t-open">
+<h2>8 · How it is opened</h2>
+<p>One step on the TV. The address lives where an organizer already finds the public site: the tournament’s <b>Public site</b> page, under its “See your public site” door. Nothing is stored about the screen; nobody signs in on it.</p>
+<div id="openFigs"></div>
+</section>
+
+<!-- 9 HOUSE LEAGUE -->
+<section class="tab" id="t-hl">
+<h2>9 · A house league night</h2>
+<p>A different rhythm: one park, three diamonds, games at 6:00 and 7:45, no running score (“Score after the game”), and results that coaches enter after the game, often after the park has emptied. The board for a night is the club’s board, so it stands on the club’s read. That read needs three things it doesn’t have: the day turning over, closed places checked as it runs, and the club notice. It is the second pass.</p>
+<div id="hlFigs"></div>
+</section>
+
+<!-- 10 BURN-IN -->
+<section class="tab" id="t-burn">
+<h2>10 · Burn-in and brightness</h2>
+<div class="card"><b>What changes by itself all day:</b> the clock every minute; each field’s rows as games start and end; the sponsor page every 15 seconds where there are more than four; the pages of fields where there are more than four fields. <b>What stays still:</b> the club’s colour, the header, the field names. Ordinary LCD TVs don’t burn in; an OLED set left on a static frame for days can, and most already shift their own pixels.</div>
+<div class="card"><b>Recommended (ask <button class="mk" data-ask="B9">B9</button>):</b> the whole board drifts by up to 8 px, one pixel a minute, round and back. Nobody sees it move, and nothing slides. It is not motion in the reduced-motion sense, so it runs either way.</div>
+<div class="card"><b>Brightness.</b> The page can’t set a screen’s brightness. It gives the most contrast it can: white on Milton purple is about 13:1, dark ink on the white cards about 17:1, and the board’s grey is the darker one (#4E473D, about 9:1, not the site’s #6F675B). A club with a light colour gets its “text on fill” colour in the header, as the club frame already does. The help article tells staff to turn a tablet’s brightness up and its sleep off.</div>
+<div id="burnFig"></div>
+</section>
+
+<!-- 11 BUILD -->
+<section class="tab" id="t-build">
+<h2>11 · The build’s shape (for the build prompt)</h2>
+<div class="card"><b>Pass 1: one tournament, one screen, the honest stale state.</b>
+<ol>
+<li><b>The route and its read first.</b> <code>/{club}/{tournament}/board</code> and <code>/{club}/board</code> (forwards to the club’s running tournament, as <code>/{club}/schedule</code> does). Server-rendered once, then the ONE shared tournament check (Stage 6C), section schedule-preview. No new endpoint, no realtime socket. The page is <code>noindex</code>, with no share image.</li>
+<li><b>The board’s own view of the answer:</b> games grouped by field (from the feed’s place), each field’s now / next, the pinned notice, the day’s states. A pure function, unit-tested on the code’s real states.</li>
+<li><b>The stale state:</b> the last good answer’s time, Late at 2 minutes, Reconnecting at 5, cleared on a refusal with a 5-minute retry. This is new; nothing tracks it today.</li>
+<li><b>Sponsors:</b> the tournament places through the existing sponsor read and gate; counted once per load. Whether the board gets its own surface in the tally is a <code>/db</code> question at the build. The page never reloads itself.</li>
+<li><b>Motion:</b> reuse the shared motion numbers, the marks hook and the rolling number. No new motion.</li>
+<li><b>The door:</b> the shipped door recipe on the Public site page plus a code for a tablet, through the club’s own web address when it has one; an Offline state; its words in the Public site word list.</li>
+<li><b>The look:</b> the club’s four colour roles (fill, text on fill, ink, edge), never one flat colour; the page behind the board painted in the fill; a measured long-name cut (a stylesheet can only cut at the end); register the board in the layout standard’s Exceptions before it ships.</li></ol>
+<b>Guard tests:</b> the board reads only the tournament feed (an import list, as Stage 1’s reads guard); it shows no field a public page would not (no player, no coach unless shown, no held-back division, nothing when the Schedule page is off); it honours reduced motion; it has the stale state and clears on a refusal; nothing is written to the device; no self-reload.</div>
+<div class="card"><b>Pass 2: the club’s board and the house league night.</b> The club’s read learns three things: carry the day forward (today it stops at the window and never re-opens), carry closed places and the club notice in the checked answer, and either carry tournament rows or let the club board pair with the tournament feed. <code>/db</code> hears that pass, not this one. Rule first that a club-wide board is a view of pages already public, not a new door (ask <button class="mk" data-ask="B16">B16</button>).</div>
+<div class=card><b>Asks with no badge on a drawing:</b> B2, B4, B14, B15 and B17 are decisions about scope and words, not a place on a board.</div>
+<div class="card"><b>Help (/docs):</b> the tournament director’s Public site article gains “Put the board on a TV” (open the address, fill the screen, turn sleep off, what Late and Reconnecting mean, and that it is not an emergency alert). The club admin’s public site article gains the same at pass 2.</div>
+<div class="card"><b>The walk:</b> a real TV and a real tablet left on for an hour on staging. Read from 30 feet. Pull the network and watch Late, then Reconnecting, then Back. Unpublish and watch it clear. Leave a multi-day event overnight. Check that one open board counts one open in the sponsor report.</div>
+<div class="card"><b>Words, after the /marketing pass (applied on this page):</b> Live now · No score yet · Final · Up next (the public pages’ word, not “Next”) · Updated 2:14 p.m. · As of 2:10 p.m. · Reconnecting · This screen will update when the connection returns. · This schedule isn’t being shown right now. · It checks again every 5 minutes. · First games at 9:00 a.m. · Back at 1:00 p.m. · That’s all for today · Back tomorrow at 8:30 a.m. · Thanks for coming · Notice · Our sponsors · Closed today · Games here are postponed. · Score after the game (house league only) · No more games today · Last game today · Fields 1–4 of 6 (the sport’s word for field) · Press OK or tap for full screen · Powered by FieldLogicHQ (the shipped free credit, without its link) · Show your games on a TV · Open this address on the TV. Nobody signs in. · Scan with a tablet · Available once your public site is online. Every time through formatTime(). A paid board carries no “Built on” credit: its foot is the sponsors (say if you want it).</div>
+</section>
+
+<!-- 12 ASKS -->
+<section class="tab" id="t-asks">
+<h2>12 · Asks</h2>
+<p>Option A is my recommendation on each; it is ticked. Tick a different box to change it. <b>Order I recommend:</b> scope first (B1, B2, B4, B13), then how it reads (B5, B6, B10, B11, B12), then the rest. I recommend splitting the build: pass 1 is one tournament on one screen with the honest stale state, and pass 2 is the club-wide board and the house league night.</p>
+<div id="asklist"></div>
+<h3>Anything else</h3>
+<textarea id="notes" aria-label="Notes for the summary"></textarea>
+<div class="btns"><button class="btn pri" id="copyAll">Copy summary</button><button class="btn" id="resetAll">Reset to the recommendations</button><span class="note" id="copied"></span></div>
+<pre class="out" id="out"></pre>
+</section>
+</div>
+
+<script>
+{
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var PAGE="The Big Board — Club Website Stage 7 drawings (6 Dec 2026)";
+var TABS=[["found","1 · Found"],["stale","2 · Data stops"],["board","3 · The board"],["busy","4 · Busy"],["quiet","5 · Quiet"],["notice","6 · Notice"],["motion","7 · Motion"],["open","8 · Opening it"],["hl","9 · House league"],["burn","10 · Burn-in"],["build","11 · Build"],["asks","12 · Asks"]];
+TABS.forEach(function(t){var b=document.createElement("button");b.setAttribute("role","tab");b.dataset.t=t[0];b.textContent=t[1];b.addEventListener("click",function(){go(t[0])});$("#tabs").appendChild(b)});
+function go(name,after){
+  if(!TABS.some(function(t){return t[0]===name}))name="found";
+  $$(".tab").forEach(function(s){s.classList.toggle("on",s.id==="t-"+name)});
+  $$("#tabs button").forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.t===name))});
+  try{history.replaceState(null,"","#"+name)}catch(e){}
+  window.scrollTo(0,0);fitAll();fitNames($("#t-"+name));if(after)after();
+}
+window.addEventListener("hashchange",function(){go(location.hash.slice(1))});
+document.addEventListener("click",function(e){
+  var m=e.target.closest&&e.target.closest(".mk");if(!m)return;
+  var id="ask-"+m.dataset.ask;
+  go("asks",function(){var el=document.getElementById(id);if(el){el.scrollIntoView({block:"start"});el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},1800)}});
+});
+var reduced=false;
+function setMotion(m){reduced=m==="reduced";document.body.classList.toggle("rm",reduced);$$("#motionSeg button").forEach(function(x){x.setAttribute("aria-pressed",String(x.dataset.m===m))})}
+$$("#motionSeg button").forEach(function(b){b.addEventListener("click",function(){setMotion(b.dataset.m)})});
+try{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)setMotion("reduced")}catch(e){}
+$$("#sizeSeg button").forEach(function(b){b.addEventListener("click",function(){document.body.classList.toggle("fit",b.dataset.z==="fit");$$("#sizeSeg button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});fitAll()})});
+function fitAll(){$$(".stage").forEach(function(st){var w=st.firstElementChild;if(!w)return;
+  if(document.body.classList.contains("fit")){var s=Math.min(1,st.clientWidth/w.scrollWidth);w.style.transform="scale("+s+")";st.style.height=(w.scrollHeight*s)+"px"}
+  else{w.style.transform="";st.style.height=""}})}
+var ro=new ResizeObserver(fitAll);ro.observe(document.body);
+
+/* ---------- board builders ---------- */
+var CLUB={logo:"MB",name:"Milton Bats Summer Classic",sub:"Sam Sherritt Park · Saturday, June 13"};
+function nmCell(t,win){return "<span class=\"nm"+(win?" win":"")+"\" data-full=\""+t.n+"\">"+t.n+"</span>"}
+function scCell(t,win){return "<b class=\"sc"+(win?" win":"")+"\" data-sc>"+t.s+"</b>"}
+function row(r){
+  if(r.closed)return "<div class=\"bb-r closed\"><div class=bb-fn><b>"+r.f+"</b><span class=bb-pill>Closed today</span></div><div class=bb-now style=\"grid-column:2/4\"><b>"+r.closed+"</b></div></div>";
+  var n=r.now,cls="bb-r"+(n&&n.st==="live"?" live":"")+(n&&n.st==="final"?" final":"")+(r.ring?" ring":"")+(r.steady?" steady":"");
+  var pill=!n?"":n.st==="live"?"<span class=\"bb-pill live\">Live now</span>":n.st==="final"?"<span class=bb-pill>Final</span>":"<span class=\"bb-pill next\">"+n.time+"</span>";
+  var nowH="";
+  if(n){var hasSc=n.a.s!=null;
+    nowH="<div class=bb-ctx>"+n.ctx+"</div><div class=bb-mu>"+nmCell(n.a,n.win===0)+(hasSc?scCell(n.a,n.win===0):"")+nmCell(n.b,n.win===1)+(hasSc?scCell(n.b,n.win===1):"")+(n.ns?"<span class=ns>"+n.ns+"</span>":"")+"</div>"}
+  else nowH="<div class=bb-ctx style=\"font-size:calc(var(--k)*34px);line-height:1.2\">"+(r.nowNone||"No more games today")+"</div>";
+  var nx=r.next?"<div class=lb>Up next<b>"+r.next.time+"</b></div><div class=tm data-full=\""+r.next.a+"\">"+r.next.a+"</div><div class=tm data-full=\""+r.next.b+"\">"+r.next.b+"</div>":"<div class=none>"+(r.nextNone||"No more games today")+"</div>";
+  return "<div class=\""+cls+"\" data-f=\""+r.f+"\"><div class=bb-fn><b>"+r.f+"</b>"+(r.sub?"<span>"+r.sub+"</span>":"")+pill+"</div><div class=bb-now>"+nowH+"</div><div class=bb-nx>"+nx+"</div></div>";
+}
+/* A name too long for its place: step the Now place down to 40 px, then keep the first word and as much of the END as fits
+   (the end tells teams apart: "U13 AA Select"). Measured, so it is what a build would do; a board marked data-cut="end"
+   shows option B instead. Runs when a tab is shown (hidden tabs measure 0). */
+function fitNames(root){
+  $$(".nm[data-full],.tm[data-full]",root).forEach(function(el){
+    if(!el.clientWidth)return;var full=el.dataset.full;el.textContent=full;el.classList.remove("fit");
+    if(el.scrollWidth<=el.clientWidth+1)return;
+    if(el.classList.contains("nm"))el.classList.add("fit");
+    if(el.scrollWidth<=el.clientWidth+1)return;
+    var bb=el.closest(".bb");if(bb&&bb.dataset.cut==="end")return;
+    var w=full.split(" ");var keep=w.slice(1);
+    while(keep.length>1){keep.shift();el.textContent=w[0]+" … "+keep.join(" ");if(el.scrollWidth<=el.clientWidth+1)return}
+  });
+}
+var SP=[["Main Street Physio &amp; Sport",""],["Halton Hills Ford","Since 1971"],["Campbellville Feed &amp; Seed",""],["The Pizza Mill","Milton"]];
+function sponsors(o){if(o.free)return "<div class=bb-free>Powered by FieldLogicHQ</div>";if(o.noSp)return "";
+  return "<div class=bb-s><div class=lb>Our sponsors</div>"+SP.map(function(s){return "<div class=bb-tile><div><b>"+s[0]+"</b>"+(s[1]?"<i>"+s[1]+"</i>":"")+"</div></div>"}).join("")+(o.spPage?"<div style=\"font-size:calc(var(--k)*24px);opacity:.85\">"+o.spPage+"</div>":"")+"</div>"}
+function board(o){
+  var up=o.late?"<span class=\"bb-up late\">As of "+o.late+"</span>":"<span class=bb-up>Updated "+(o.up||o.clock)+"</span>";
+  var h="<div class=bb-h><div class=bb-logo>"+(o.logo||CLUB.logo)+"</div><div class=bb-ttl><b>"+(o.name||CLUB.name)+"</b><span>"+(o.sub||CLUB.sub)+"</span></div><div class=bb-clk><b>"+o.clock+"</b>"+(o.noUp?"":up)+"</div></div>";
+  var n=o.notice?"<div class=bb-n><span class=lb>Notice</span><div><b>"+o.notice[0]+"</b><span>"+o.notice[1]+"</span></div></div>":"";
+  var body=o.panel?"<div class=bb-p>"+o.panel+"</div>":"<div class=\"bb-f"+(o.fade?" page-fade":"")+"\">"+o.rows.map(row).join("")+(o.page?"<div class=bb-pg>"+o.page+"</div>":"")+"</div>";
+  var foot=o.notice?"":sponsors(o);
+  var st=(o.drift?"transform:translate("+o.drift+");":"")+(o.club?"--club:"+o.club.fill+";--onclub:"+o.club.on+";--clubink:"+o.club.ink+";--clubedge:"+o.club.edge+";":"");
+  return "<div class=\"bb"+(o.tab?" tb":"")+"\""+(o.cut?" data-cut=\""+o.cut+"\"":"")+(st?" style=\""+st+"\"":"")+">"+h+n+body+foot+(o.fill?"<div class=bb-fill>Press OK or tap for full screen</div>":"")+"</div>";
+}
+function fig(label,html,marks,cap){
+  var mk=(marks||[]).map(function(m){return "<button class=mk data-ask=\""+m[0]+"\" style=\"left:"+m[1]+"px;top:"+m[2]+"px\" aria-label=\"Ask "+m[0]+"\">"+m[0]+"</button>"}).join("");
+  return "<div class=figlabel>"+label+"</div><div class=stage><div class=bbw>"+html+mk+"</div></div>"+(cap?"<p class=cap>"+cap+"</p>":"");
+}
+/* shared rows */
+var T={hornets:"Harrison Hollow Hornets",purple:"Milton Bats U13 Purple",lynx:"Lakeshore Lynx 10U Development",rockets:"Milton Bats U11 Rockets",comets:"Burlington Comets",thunder:"Oakville Thunder U13",sluggers:"Georgetown Sluggers",river:"Riverdale Ridge Thunderbirds U13 AA Select",stingers:"Milton Bats U15 Rep Purple",bombers:"Halton Bombers U15"};
+function rowsOn(){return [
+  {f:"Diamond 1",now:{st:"live",ctx:"U13 · Pool A",ns:"No score yet",a:{n:T.hornets},b:{n:T.purple}},next:{time:"11:30 a.m.",a:T.thunder,b:T.sluggers}},
+  {f:"Diamond 2",now:{st:"live",ctx:"U15 · Pool B",a:{n:T.stingers,s:4},b:{n:T.bombers,s:2}},next:{time:"11:45 a.m.",a:T.river,b:"Burlington Bandits U15"}},
+  {f:"Diamond 3",now:{st:"final",ctx:"U11 · Pool A",win:0,a:{n:T.rockets,s:9},b:{n:T.comets,s:6}},next:{time:"11:00 a.m.",a:T.lynx,b:"Oakville Orioles U11"}},
+  {f:"Diamond 4",now:{st:"next",time:"10:45 a.m.",ctx:"U11 · Pool B",a:{n:"Brampton Blaze U11"},b:{n:"Mississauga Mustangs U11"}},next:{time:"12:15 p.m.",a:"Milton Bats U11 Comets",b:"Guelph Royals U11"}}]}
+var MK_TV=[["B10",1080,330],["B11",1400,470],["B8",1800,1008],["B7",250,960],["B5",1620,140]];
+
+/* 2 · stale */
+(function(){
+  var r=rowsOn();
+  var h=fig("Fresh — TV, 1920 × 1080, true size",board({clock:"2:14 p.m.",up:"2:14 p.m.",rows:r}),[["B5",1500,90]],"“Updated 2:14 p.m.” sits under the clock in plain white while every check succeeds.");
+  h+=fig("Late — 2 minutes with no good check",board({clock:"2:13 p.m.",late:"2:10 p.m.",rows:r}),[["B5",1340,110]],"The chip turns amber and gets bigger; the scores stay, because a two-minute gap is ordinary on a park’s Wi-Fi. The clock keeps time, so the gap between 2:13 and 2:10 is plain from the bleachers.");
+  h+=fig("Reconnecting — 5 minutes with no good check",board({clock:"2:16 p.m.",late:"2:10 p.m.",panel:"<div class=big>Reconnecting</div><div class=mid>This screen will update when the connection returns.</div>"}),[["B5",900,420]],"The fields are taken down: no old score stands on its own. The sponsor band stays (it doesn’t depend on the scores).");
+  h+=fig("Back — the next good check",board({clock:"2:17 p.m.",up:"2:17 p.m.",rows:(function(){var x=rowsOn();x[1].now.a.s=6;x[1].ring=true;x[2]={f:"Diamond 3",now:{st:"live",ctx:"U11 · Pool A",ns:"No score yet",a:{n:T.lynx},b:{n:"Oakville Orioles U11"}},next:{time:"12:30 p.m.",a:T.rockets,b:"Guelph Royals U11"},ring:true};return x})()}),[],"The board returns at once. Rows that changed while it was away ring once and their numbers swap without rolling.");
+  h+=fig("Taken down — the tournament unpublished, or a wrong address (tablet, 1280 × 800)",board({tab:true,clock:"2:20 p.m.",noUp:true,noSp:true,panel:"<div class=mid>This schedule isn’t being shown right now.</div><div class=sm>It checks again every 5 minutes.</div>"}),[["B5",700,330]],"Today an open page keeps the last scores up forever after a takedown (/legal: a takedown that doesn’t take effect). The board clears them. No sponsor shows on a refused page.");
+  $("#staleFigs").innerHTML=h;
+})();
+
+/* 3 · board */
+(function(){
+  var h=fig("TV, 1920 × 1080, true size — Tournament Plus (sponsors show)",board({clock:"10:32 a.m.",up:"10:32 a.m.",rows:rowsOn()}),MK_TV,
+   "Diamond 1 is the common case: “Live now · No score yet” until the result. Diamond 2 has a scorekeeper entering as it goes (finalization on), so a running score shows. Diamond 3 ended; its Final stays until its next game’s start. Diamond 4 has nothing on yet: its next game is in the Now place, with the time in the pill.");
+  h+=fig("Tablet, 1280 × 800, true size — a free tournament (no sponsor; the credit)",board({tab:true,clock:"10:32 a.m.",up:"10:32 a.m.",rows:rowsOn(),free:true}),[["B1",1150,740]],"Same board at two-thirds. A tablet at a concession counter is read from a few feet, so the scale is enough. A free tournament’s board shows no sponsor, as its site shows none, and wears the free credit.");
+  h+=fig("A light club colour, TV — the four colour roles (fill, text on fill, ink, edge)",board({club:{fill:"#F2C230",on:"#1F1B16",ink:"#7A5A00",edge:"#8A6A00"},logo:"GG",name:"Georgetown Gold Fall Classic",sub:"Mold-Masters SportsPlex · Saturday, Sept 19",clock:"10:32 a.m.",late:"10:29 a.m.",rows:rowsOn()}),[],"The club colour plays four ruled roles, not one: the ground is the fill, the header takes the text-on-fill colour, field names take the ink role (4.5:1 on white), and the ring takes the edge role (3:1). The amber “As of” chip and the yellow notice band carry a dark outline, so they still stand out on a yellow ground. Shown here in its Late state.");
+  h+="<div class=card><b>Type, and the one push-back on a ruling</b> <button class=mk data-ask=\"B10\">B10</button><br>The ruled exception says “double scale”. Double the site’s type is 32 px names and a 48 px score. On a 55-inch 1080p TV, a 32 px name is about 15 mm tall, readable to roughly 17 feet (by the signage rule of thumb that an inch of capital height reads to about 30 feet). The drawing keeps double scale for the small words (division, labels) and sets the four things that must carry 30 feet bigger: field names 50 px, team names 48 px (about 26 feet), next times 44 px, scores 76 px (well past 30 feet). That is 3× the site’s 16 px names. /design’s correction: 26 feet is the best case (the rule of thumb’s limit); glare on a TV in a sunlit park roughly halves it. So the promise is “readable from the stands”, not a number. The status pill is 34 px under the field name, Up next names 36 px, and “No score yet” (the commonest state) 32 px in dark ink. On the tablet nothing is under 18 px, and small words are dark ink, not grey (sun washes grey out first).</div>";
+  $("#boardFigs").innerHTML=h;
+})();
+
+/* 4 · busy */
+(function(){
+  var r=[
+    {f:"Field 1",now:{st:"live",ctx:"U13 · Semifinal",a:{n:T.river,s:12},b:{n:T.purple,s:10}},next:{time:"1:30 p.m.",a:"Winner of this game",b:"Winner Field 2"}},
+    {f:"Field 2",ring:true,now:{st:"final",ctx:"U13 · Semifinal",win:1,a:{n:T.hornets,s:3},b:{n:T.thunder,s:7}},next:{time:"1:30 p.m.",a:T.thunder,b:"Winner Field 1"}},
+    {f:"Field 3",ring:true,now:{st:"final",ctx:"U15 · Pool B",win:0,a:{n:T.stingers,s:11},b:{n:T.bombers,s:4}},next:{time:"12:45 p.m.",a:"Burlington Bandits U15",b:"Brampton Blaze U15"}},
+    {f:"Field 4",now:{st:"live",ctx:"U11 · Pool A",ns:"No score yet",a:{n:T.lynx},b:{n:"Oakville Orioles U11"}},next:{time:"1:00 p.m.",a:T.rockets,b:T.comets}}];
+  var h=fig("TV, 1920 × 1080 — page 1 of 2 (six fields), two games just ended together",board({clock:"12:31 p.m.",up:"12:31 p.m.",sub:"Escarpment Indoor Dome · Saturday, June 13",rows:r,page:"Fields 1–4 of 6"}),[["B11",640,240],["B8",1640,960]],
+    "Fields 2 and 3 ended in the same check: both rows ring once and settle to Final in place, side by side. Nothing reorders. Field 1 shows the long name: Riverdale Ridge Thunderbirds U13 AA Select doesn’t fit at 48 px, so it steps down to 40 px, then keeps its first word and as much of the end as fits, because the end tells teams apart (“U13 AA Select”). The same measured cut runs in the Up next column. A build needs it in code, because a stylesheet can only cut at the end. A score in double digits, 12–10, takes the same score column.");
+  var r2=r.map(function(x){return x});
+  h+=fig("The same row with option B, cut at the end (ask B11)",board({clock:"12:31 p.m.",up:"12:31 p.m.",sub:"Escarpment Indoor Dome · Saturday, June 13",cut:"end",rows:r,page:"Fields 1–4 of 6"}),[["B11",640,240]],"Cut at the end, the age and tier that tell two Riverdale teams apart are gone. Option C lets it run to two lines and the row grows, so fewer fields fit on a page.");
+  $("#busyFigs").innerHTML=h;
+})();
+
+/* 5 · quiet */
+(function(){
+  var first="<ul><li><b>Diamond 1</b>"+T.thunder+" vs "+T.sluggers+"</li><li><b>Diamond 2</b>"+T.stingers+" vs "+T.bombers+"</li><li><b>Diamond 3</b>"+T.rockets+" vs "+T.comets+"</li></ul>";
+  var h=fig("Before the first game, more than 45 minutes out (7:40 a.m.)",board({clock:"7:40 a.m.",up:"7:40 a.m.",panel:"<div class=big>First games at 9:00 a.m.</div>"+first}),[["B6",1300,240]],"The board says when, and what opens each field. At 8:15 it becomes the field board, each field showing its first game in the Now place.");
+  h+=fig("A long gap (no game on anywhere, the next one over 45 minutes away)",board({clock:"11:52 a.m.",up:"11:52 a.m.",panel:"<div class=big>Back at 1:00 p.m.</div><ul><li><b>Diamond 1</b>U13 Semifinal · "+T.hornets+" vs "+T.purple+"</li><li><b>Diamond 2</b>U15 Final · "+T.stingers+" vs Burlington Bandits U15</li></ul>"}),[["B6",1200,240]],"It stops being the board when nothing is on and the next start is more than 45 minutes off. Under 45 minutes, the field board stays, with each field’s Final in the Now place and its next game beside it.");
+  h+=fig("The day is over, more days to come",board({clock:"6:48 p.m.",up:"6:48 p.m.",panel:"<div class=big>That’s all for today</div><div class=mid>Back tomorrow at 8:30 a.m.</div>"}),[["B6",1200,240]],"Thirty minutes after the last game’s window. The feed keeps checking once a minute through the night (measured), and in the morning the board picks up day 2 by itself: no reload, so one TV stays one open in the sponsor count.");
+  h+=fig("The last day is over (tablet)",board({tab:true,clock:"7:05 p.m.",noUp:true,panel:"<div class=big>Thanks for coming</div><div class=mid>That was the Milton Bats Summer Classic.</div>"}),[["B6",800,300]],"After the last day the checks stop for good (measured: midnight on the end date). The board needs no “last updated” line because it is no longer showing anything that changes. The sponsor band stays.");
+  $("#quietFigs").innerHTML=h;
+})();
+
+/* 6 · notice */
+(function(){
+  var r=rowsOn();r[0].now={st:"next",time:"11:15 a.m.",ctx:"U13 · Pool A",a:{n:T.hornets},b:{n:T.purple}};r[1].now={st:"next",time:"11:30 a.m.",ctx:"U15 · Pool B",a:{n:T.stingers},b:{n:T.bombers}};
+  var h=fig("TV — the organizer’s pinned notice (their own words; sample)",board({clock:"10:41 a.m.",up:"10:41 a.m.",notice:["Rain delay: every game moves back 45 minutes","Times on this board are the new times. We’ll post again at 11:00 a.m."],rows:r}),[["B12",1700,170]],
+   "The notice is the same one families see on the public schedule. The board can’t say a game is “delayed”: the Rain delay tool moves the times, so the board shows the new times and the organizer’s words say why. Whether the Rain delay tool pins its own message is not confirmed; if it doesn’t, the organizer pins one. The notice editor says it also shows on the board (ask B15).");
+  h+=fig("Tablet — a closed field on the club’s board (pass 2)",board({tab:true,name:"Milton Bats Softball",sub:"Kinsmen Park · Tuesday, June 16",clock:"5:40 p.m.",up:"5:40 p.m.",rows:[
+    {f:"Diamond 1",sub:"Kinsmen Park",now:{st:"next",time:"6:00 p.m.",ctx:"House league · U11",a:{n:"Tigers"},b:{n:"Mariners"}},next:{time:"7:45 p.m.",a:"Blue Jays",b:"Orioles"}},
+    {f:"Diamond 2",closed:"Games here are postponed."},
+    {f:"Diamond 3",sub:"Kinsmen Park",now:{st:"next",time:"6:00 p.m.",ctx:"Rep · U15",a:{n:T.stingers},b:{n:"Oakville A’s U15"}},nextNone:"No more games today"}]}),[["B16",1100,330]],
+   "Close a place already postpones house league games and marks rep games. The closed field keeps its row, hatched, saying so in words, never with a score. This needs the club’s read to carry closed places as it runs (today they are drawn once on the server, so an open page never learns of a new one).");
+  $("#noticeFigs").innerHTML=h;
+})();
+
+/* 7 · motion */
+(function(){
+  var landRows=function(){var x=rowsOn();x[1].now.a.s=4;return x};
+  var h=fig("TV — press Play above: Diamond 2’s Milton Bats U15 Rep Purple scores, 4 → 5",board({clock:"10:33 a.m.",up:"10:33 a.m.",rows:landRows()}),[],"");
+  function half(r){return "<div style=\"width:960px\"><div class=\"bb\" style=\"--k:.5;width:960px;height:auto;padding:12px;gap:8px\"><div class=bb-f style=\"flex:none;height:83px\">"+row(r)+"</div></div></div>"}
+  var base={f:"Diamond 2",now:{st:"live",ctx:"U15 · Pool B",a:{n:T.stingers,s:4},b:{n:T.bombers,s:2}},next:{time:"11:45 a.m.",a:T.river,b:"Burlington Bandits U15"}};
+  function cp(o){return JSON.parse(JSON.stringify(o))}
+  var f1=cp(base),f2=cp(base),f3=cp(base),f4=cp(base),f5=cp(base),f6=cp(base);
+  f2.steady=true;f2.now.a.s="4↑5";f3.steady=true;f3.now.a.s=5;f4.now.a.s=5;
+  f5.now={st:"final",ctx:"U15 · Pool B",win:0,a:{n:T.stingers,s:7},b:{n:T.bombers,s:2}};f5.steady=true;
+  f6.now={st:"live",ctx:"U15 · Pool B",ns:"No score yet",a:{n:T.river},b:{n:"Burlington Bandits U15"}};f6.next={time:"1:15 p.m.",a:T.stingers,b:"Brampton Blaze U15"};
+  h+="<div class=film>"+[["0 s — 4–2, live",f1],["0.2 s — the 5 rolls up into place (0.38 s), the row’s inset ring comes on",f2],["0.6 s — 5–2, the ring holds",f3],["1.6 s — the ring has faded; nothing else moved",f4],["The result is saved: Final settles in place, the winner goes bold, the row rings once. It stays Final until 11:45.",f5],["11:45 a.m. — the next game takes the Now place (a swap, no slide); the 7–2 Final leaves the board (it is on the schedule)",f6]].map(function(p){return "<figure><div class=stage><div class=bbw>"+half(p[1])+"</div></div><figcaption>"+p[0]+"</figcaption></figure>"}).join("")+"</div>";
+  h+="<div class=card><b>Reduced motion</b> (switch Motion to Reduced, then Play): the 5 swaps in, no roll; the ring is a steady inset ring held 3 seconds, then dropped; Final swaps with no ease; pages of fields and sponsors change with no fade. A corrected lower score always swaps (in either mode) and rings, and never looks like a team scored.</div>";
+  $("#motionFigs").innerHTML=h;
+  $("#playLand").addEventListener("click",function(){
+    var bb=$("#motionFigs .bb");if(!bb)return;var r=bb.querySelectorAll(".bb-r")[1];var sc=r.querySelector("[data-sc]");
+    r.classList.remove("ring","steady");void r.offsetWidth;
+    if(reduced){sc.textContent="5";r.classList.add("steady");setTimeout(function(){r.classList.remove("steady")},3000);return}
+    sc.innerHTML="<span class=roll><span class=\"rv hid\">5</span><span class=o>4</span><span class=i>5</span></span>";r.classList.add("ring");
+    setTimeout(function(){sc.textContent="5"},400);setTimeout(function(){r.classList.remove("ring")},1700);
+    setTimeout(function(){sc.textContent="4"},4000);
+  });
+})();
+
+/* 8 · opening */
+function qr(n){var s=25,c=n,out="";var seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+  function finder(x,y){return "<rect x="+x+" y="+y+" width=7 height=7 fill=#1F1B16 /><rect x="+(x+1)+" y="+(y+1)+" width=5 height=5 fill=#fff /><rect x="+(x+2)+" y="+(y+2)+" width=3 height=3 fill=#1F1B16 />"}
+  for(var y=0;y<s;y++)for(var x=0;x<s;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(rnd()>.52)out+="<rect x="+x+" y="+y+" width=1 height=1 fill=#1F1B16 />"}
+  return "<svg viewBox=\"-1 -1 27 27\" width="+c+" height="+c+" role=img aria-label=\"A sample pattern, not a working code\"><rect x=-1 y=-1 width=27 height=27 fill=#fff />"+out+finder(0,0)+finder(18,0)+finder(0,18)+"</svg>"}
+(function(){
+  var adm="<div class=adm><h4>Public site</h4>"+
+   "<div class=door><div style=\"flex:1\"><div class=eb>Online ↗</div><b>See your public site</b><div class=ln>Opens in a new tab</div></div></div>"+
+   "<a class=door href=\"#open\"><div style=\"flex:1\"><div class=eb>Online ↗</div><b>Show your games on a TV</b><div class=ln>Open this address on the TV. Nobody signs in. · fieldlogichq.com/milton-bats/board</div></div>"+
+   "<div class=qr>"+qr(104)+"<div>Scan with a tablet</div></div></a>"+
+   "<div class=sec>When the public site is not online</div>"+
+   "<div class=door><div style=\"flex:1\"><div class=\"eb off\">Offline</div><b>Show your games on a TV</b><div class=ln>Available once your public site is online.</div></div></div>"+
+   "<div class=sec>Pages</div><small style=\"color:#4E473D\">Which pages families see on this tournament’s public site.</small></div>";
+  var h=fig("The organizer’s side: the tournament’s Public site page (desktop, true size)",adm,[["B3",1050,240]],"Drawn from the shipped door on this page: one card that opens the board, an eyebrow, a title and one line with the address inline. The new part is the code beside it, for a tablet: a new card kind, the door with a code. A club on its own web address sees that address instead. The short address forwards to the club’s running tournament, as the club’s /schedule address already does for printed codes, and is short enough to type with a TV remote; the tournament’s own address (/milton-bats/summer-classic/board) works too. While the site is in preview or offline, the door says so and shows no code. The code is drawn as a pattern, not a working code. The words join the Public site page’s word list. Free on every plan, so it can’t live only in the Staff kit (that page needs Tournament Plus’s volunteers area).");
+  h+=fig("The TV, first open — one press fills the screen",board({clock:"8:12 a.m.",up:"8:12 a.m.",rows:rowsOn().map(function(x,i){var t=["9:00 a.m.","9:00 a.m.","9:15 a.m.","9:30 a.m."][i];return {f:x.f,now:{st:"next",time:t,ctx:x.now.ctx,a:{n:x.now.a.n},b:{n:x.now.b.n}},next:x.next}}),fill:true}),[["B3",1300,990]],"A browser can only fill the screen after a press. The line goes after 10 seconds or a press, and never comes back. On a tablet the page also asks the screen to stay awake (the coach game console already does this).");
+  $("#openFigs").innerHTML=h;
+})();
+
+/* 9 · house league */
+(function(){
+  var r=[
+    {f:"Diamond 1",sub:"Kinsmen Park",now:{st:"live",ctx:"House league · U11",ns:"Score after the game",a:{n:"Tigers"},b:{n:"Mariners"}},next:{time:"7:45 p.m.",a:"Blue Jays",b:"Orioles"}},
+    {f:"Diamond 2",sub:"Kinsmen Park",now:{st:"live",ctx:"House league · U9",ns:"Score after the game",a:{n:"Cardinals"},b:{n:"Blue Jays"}},next:{time:"7:45 p.m.",a:"Rockets",b:"Comets"}},
+    {f:"Diamond 3",sub:"Kinsmen Park",now:{st:"live",ctx:"Rep · U15",a:{n:T.stingers,s:3},b:{n:"Oakville A’s U15",s:1}},nextNone:"No more games today"}];
+  var h=fig("Tablet at the snack bar, 1280 × 800 — 6:40 p.m.",board({tab:true,name:"Milton Bats Softball",sub:"Kinsmen Park · Tuesday, June 16",clock:"6:40 p.m.",up:"6:40 p.m.",rows:r}),[["B13",1200,300]],"House league has no running score, so its live rows say so in place of a score; only the rep game carries one (the coach’s console). Three diamonds fill the page; rows grow to the height.");
+  var r2=[
+    {f:"Diamond 1",sub:"Kinsmen Park",now:{st:"final",ctx:"House league · U11",win:0,a:{n:"Tigers",s:9},b:{n:"Mariners",s:7}},next:{time:"7:45 p.m.",a:"Blue Jays",b:"Orioles"}},
+    {f:"Diamond 2",sub:"Kinsmen Park",now:{st:"next",time:"7:45 p.m.",ctx:"House league · U9",a:{n:"Rockets"},b:{n:"Comets"}},nextNone:"Last game today"},
+    {f:"Diamond 3",sub:"Kinsmen Park",now:{st:"final",ctx:"Rep · U15",win:0,a:{n:T.stingers,s:6},b:{n:"Oakville A’s U15",s:2}},nextNone:"No more games today"}];
+  h+=fig("7:30 p.m. — between the two slots",board({tab:true,name:"Milton Bats Softball",sub:"Kinsmen Park · Tuesday, June 16",clock:"7:30 p.m.",up:"7:30 p.m.",rows:r2}),[],"The U11 coach entered 9–7 at the fence; the U9 result hasn’t come in yet, so Diamond 2 simply shows its next game. A result entered after the park empties (the usual case) lands on a board nobody watches; the board doesn’t wait for it. The night ends with “That’s today’s games” and the next night it is the club’s home board again (pass 2 adds the day turning over).");
+  $("#hlFigs").innerHTML=h;
+})();
+
+/* 10 · burn */
+(function(){
+  $("#burnFig").innerHTML=fig("The drift, shown 8 px right and 8 px down (the furthest it goes; tablet)","<div style=\"width:1280px;height:800px;overflow:hidden;background:#47156C\">"+board({tab:true,clock:"3:05 p.m.",up:"3:05 p.m.",rows:rowsOn(),drift:"8px,8px"})+"</div>",[["B9",1200,420]],"Against the same frame at rest, nothing a viewer would notice. The page behind the board is painted in the club’s colour, so the 8 px shows no seam. Each step is 1 px with no transition.");
+})();
+
+/* ---------- 12 · asks ---------- */
+var ASKS=[
+ ["B1","The gate","/strategy: free on every plan; the board shows nothing the free public schedule doesn’t.",["Free on every plan; a sponsor shows only where today’s sponsor rules allow (a tournament from Tournament Plus up, a club board from the club’s own sponsors); a free board wears the free credit","Gate the whole board at Tournament Plus","Free, but only on a club’s own plans (League Plus and Club)"]],
+ ["B2","“Biggest moments” and the staff mode","Nothing argues for either in v1. Staff already have the signed-in game-day board; a staff switch on a no-sign-in screen is a door on a public address.",["Neither in v1; the board is one screen with no staff mode","“Biggest moments” only, team-level facts already public","A staff mode, on a signed-in screen only"]],
+ ["B3","How the display is opened","A plain address needs no secret: the board shows only what the schedule shows at its own address.",["A plain address (/{club}/board, forwarding to the running tournament, and /{club}/{tournament}/board), shown on the Public site page as a door with a code beside it for a tablet; one press goes full screen","A code typed on the TV that pairs it (a new stored thing; /legal says none in v1)","The address only, no QR"]],
+ ["B4","What one board covers (v1)","The club’s read can’t carry a tournament’s games; the tournament feed can.",["One tournament, all its fields","The whole club (needs the club read widened first)","One field (a picker, for a tent at one field)"]],
+ ["B5","The stale behaviour","Today every public page keeps old scores up silently.",["The clock always; “Updated 2:14 p.m.”; the amber “As of 2:10 p.m.” chip at 2 minutes (scores and Live now pills stay); “Reconnecting” replaces the fields at 5; cleared on a takedown, checked every 5 minutes; back at once with changed rows ringing","Amber chip only; never take the fields down","Take the fields down at 1 minute"]],
+ ["B6","What it shows when nothing is on","Drawn from the feed’s real states.",["The field board while a game is on or the next is within 45 minutes; past that “Back at 1:00 p.m.” with each field’s next game; before the day “First games at 9:00 a.m.”; after it “That’s all for today / Back tomorrow at …”; after the last day “Thanks for coming”","Always the field board (never the quiet screen)","The quiet screen whenever no game is live"]],
+ ["B7","Does the sponsor rotation count as a showing","/legal: one open and one seen per load, as any page; per-turn counting reads as impressions, which Stage 5 forbade.",["Count once per load like any page (no new policy words); the board its own surface in the tally if /db agrees; the board never reloads itself","Count each turn on screen (a new kind, a new sentence and a new policy version)","Don’t count the board at all"]],
+ ["B8","The rotation pace","Four fields a page keeps team names at 48 px.",["Four fields a page, 20 seconds a page; sponsor tiles four at a time, 15 seconds a page; the ticker’s 0.8 s fade (none under reduced motion)","Six fields on one page, smaller type, no rotation","Four fields a page, 30 seconds a page"]],
+ ["B9","Burn-in","LCD sets don’t burn in; OLED sets mostly shift their own pixels.",["A drift of up to 8 px, one pixel a minute, round and back, in either motion mode","Nothing; leave it to the TV"]],
+ ["B10","Type size (a push-back on “double scale”)","Strict double scale (32 px names) reads to about 17 feet on a 55-inch TV.",["Field and team names 48 to 50 px, scores 64, status pills 34, Up next names 36; double scale for the small words; the promise is “readable from the stands” (about 26 feet at best)","Strict double scale; the promise becomes “readable across the tent”","Bigger still (names 64 px), three fields a page"]],
+ ["B11","A team name too long for its place","No team has a short name today; adding one is new data.",["Step down to 40 px, then keep the first word and as much of the end as fits (“Riverdale … U13 AA Select”), measured, everywhere a name shows","Cut at the end (“Riverdale Ridge Thunderbirds U…”)","Two lines; the row grows and fewer fields fit"]],
+ ["B12","Where the notice goes","It can’t be missed or read as a score.",["A yellow band across the top with a dark “Notice” label; the sponsor band steps aside while it is up","In the sponsor band’s place at the foot","As its own page in the rotation"]],
+ ["B13","Split the build","The census agrees with the prompt.",["Pass 1: one tournament on one screen with the honest stale state; pass 2: the club’s board and the house league night","One build, both at once"]],
+ ["B14","The silent stale state on every other public page","The census found it on every surface; the board fixes it for itself.",["Fix it on the board now; route the rest to /plan as its own finding","Fix every public page in this stage"]],
+ ["B15","The pinned notice editor says it shows on the board","/legal’s owner call.",["Yes, one line in the notice editor","No"]],
+ ["B16","A club-wide board is a view of pages already public","/strategy: the 2026-10-29 entry refuses new no-login doors; rule that this isn’t one before pass 2 is drawn.",["Rule it now: a club-wide board is a view of the club home and house league pages, not a new door","Decide when pass 2 is drawn"]],
+ ["B17","What customers call it","/marketing: “Board” already means the setup checklist in the organizer’s admin; “Scoreboard” promises scores most games don’t have. “Big Board” stays the plan’s name.",["No noun: the door says “Show your games on a TV”; if a name is ever needed, “Field screen” (the sport’s word for field)","Call it the Big Board","Call it the Scoreboard"]]
+];
+var KEY="bigboard-stage7-v1";var state={choice:{},notes:""};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv&&sv.choice)state=sv}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var letters=["A","B","C","D"];
+$("#asklist").innerHTML=ASKS.map(function(a){return "<div class=ask id=\"ask-"+a[0]+"\"><h3><span class=\"mk inert\">"+a[0]+"</span>"+a[1]+"</h3><p class=why>"+a[2]+"</p>"+a[3].map(function(o,i){return "<label><input type=checkbox data-call=\""+a[0]+"\" value=\""+letters[i]+"\"><span><b>"+letters[i]+"</b>"+(i===0?" (recommended)":"")+" · "+o+"</span></label>"}).join("")+"</div>"}).join("");
+function callBoxes(){return $$("input[data-call]")}
+function pick(id){return state.choice[id]===undefined?"A":state.choice[id]}
+function syncCalls(){callBoxes().forEach(function(b){b.checked=pick(b.getAttribute("data-call"))===b.value})}
+function plain(h){var d=document.createElement("div");d.innerHTML=h;return d.textContent}
+function callsSummary(){
+  return ASKS.map(function(a){var c=pick(a[0]);var i=letters.indexOf(c);
+    var lines=[a[0]+" "+plain(a[1])+": "+(c?c+(c==="A"?" (as recommended)":"")+" · "+plain(a[3][i]):"no answer")];
+    a[3].forEach(function(o,j){lines.push("  ["+(c===letters[j]?"x":" ")+"] "+letters[j]+". "+plain(o))});return lines.join("\n")}).join("\n");
+}
+function allSummary(){
+  var picked=ASKS.map(function(a){return a[0]+": "+(pick(a[0])||"–")}).join(" · ");
+  return [PAGE,picked,"",callsSummary(),"","Notes: "+(state.notes||"none")].join("\n");
+}
+function refresh(){$("#out").textContent=allSummary()}
+callBoxes().forEach(function(b){b.addEventListener("change",function(){var id=b.getAttribute("data-call");state.choice[id]=b.checked?b.value:"";save();syncCalls();refresh()})});
+$("#notes").value=state.notes||"";
+$("#notes").addEventListener("input",function(){state.notes=this.value;save();refresh()});
+function copy(text){var msg=$("#copied"),node=$("#out");
+  function sel(){try{var r=document.createRange();r.selectNodeContents(node);var s=window.getSelection();s.removeAllRanges();s.addRange(r);msg.textContent="Selected: press Ctrl+C to copy."}catch(e){}}
+  try{navigator.clipboard.writeText(text).then(function(){msg.textContent="Copied."},sel)}catch(e){sel()}}
+$("#copyAll").addEventListener("click",function(){copy(allSummary())});
+$("#resetAll").addEventListener("click",function(){state={choice:{},notes:""};save();$("#notes").value="";syncCalls();refresh()});
+syncCalls();refresh();
+go(location.hash.slice(1)||"found");
+try{document.fonts.ready.then(function(){fitNames($(".tab.on"))})}catch(e){}
+}
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ A standing, curated list of product ideas to pick from when there's downtime. Th
 
 Flagged for detailed exploration, in the owner's order:
 
-1. The Big Board
+1. ~~The Big Board~~ (Passed 2026-12-06)
 2. The Bracket Draws Itself
 3. The Draft Brief
 4. Ask the Front Office
@@ -81,7 +81,7 @@ One-line reality check per shortlisted idea — full detail lives in the convers
 ## Tournament director command center
 
 - **Storm Mode** (Wow 5 · L · New) — One button: "Declare a Delay." Pick the kind and affected games (pre-selected from the live board); every affected game tags "Delayed" everywhere, the schedule drops into a reflow view surfacing every new conflict with accept/adjust per game, a plain-English mass message is pre-drafted, **and every public page for the event grows/drops the same truth banner automatically while followers get a push.** Three taps instead of forty-five frantic minutes. (Absorbs "Live Status Bridge" — the public auto-sync half is non-negotiable to the concept.)
-- **The Big Board** (Wow 5 · L · **Shortlisted**) — One tap casts the tournament to any TV/tablet propped at the gate, concessions, or coaches' tent: a slow, auto-rotating, broadcast-style board of field-by-field live scores, up-next call times, today's biggest moments, and any active delay notice. No login on the display, readable from thirty feet, updating itself. A toggle flips the same screen into an internal ops board (schedule health, games missing scores) for staff rooms.
+- **The Big Board** (Wow 5 · L · **Passed** 2026-12-06: walked and drawn as Club Website Stage 7, then closed by the owner, "can't see much value": most tournament games show no running score, so a board is mostly the schedule by field; see `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §6 Stage 7) — One tap casts the tournament to any TV/tablet propped at the gate, concessions, or coaches' tent: a slow, auto-rotating, broadcast-style board of field-by-field live scores, up-next call times, today's biggest moments, and any active delay notice. No login on the display, readable from thirty feet, updating itself. A toggle flips the same screen into an internal ops board (schedule health, games missing scores) for staff rooms.
 - **Schedule Weather Radar** (Wow 4 · L · New) — While building a schedule, a forward-looking layer flags venue-specific risk from that venue's own history ("Field 3 historically runs 12+ minutes over — your 2:00 game will likely bump"), directly on the timeline as games are dragged into place.
 - **Official/Volunteer No-Show Radar** (Wow 4 · M · New) — 15 minutes before game time, any assigned umpire/scorekeeper who hasn't checked in turns amber, then red at 5 — with one tap to blast the backup pool and auto-swap the assignment the instant someone accepts.
 - **"What Changed Today" Auto-Recap** (Wow 4 · S · New) — One tap: an auto-drafted plain-English digest of everything that moved today (reschedules, forfeits, field swaps, delays declared/lifted), ready to post as one clean announcement or read aloud at a coaches' meeting.

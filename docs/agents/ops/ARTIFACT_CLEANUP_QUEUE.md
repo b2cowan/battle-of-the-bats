@@ -17,6 +17,8 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 - 2026-08-20 [The Pitch Library](https://claude.ai/artifact/MUvvkCpNg1QBAX6E4Uut8D) — kept 2026-12-06 (owner): the binding spec of the unbuilt club deck (P4).
 
+- 2026-08-24 [Two Doors, Drawn](https://claude.ai/artifact/TpQFVkto4d2n6KyaDafNNQ) — kept 2026-12-06 (owner): the unstarted `COACH_MONEY_FORMS_REVIEW_PLANNING_PROMPT.md` §8 links it as the approved look, beside its two kept siblings. Pointing that line at the P2 prompt's written gate rulings would free it.
+
 ## Queue
 
 - 2026-08-21 [The Unreadable Three](https://claude.ai/artifact/JRoFGYy2rA7ruaybwrAVQK)
@@ -34,11 +36,6 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-08-23 [Tryouts Without Back Buttons](https://claude.ai/artifact/X7BLJ3Q69VYDRD6o2W3naw)
 - 2026-08-23 [Registers on Paper](https://claude.ai/artifact/TcPAHtkpmWuXibeHERrYb8)
 - 2026-08-23 [Registers, Built](https://claude.ai/artifact/R8m7gpozGxekfbXDnv1MWi)
-- 2026-08-23 [The Family Statement](https://claude.ai/artifact/9MqhzV7VFcwfeNWZWHP7HZ)
-- 2026-08-23 [The Whole-Cash Strip](https://claude.ai/artifact/WgQXyN2qrdhQ6aM7MNHgVt)
-- 2026-08-24 [Statements in Hand](https://claude.ai/artifact/UCJB5vYizpnepawTdnV9zW)
-- 2026-08-24 [Two Doors, Drawn](https://claude.ai/artifact/TpQFVkto4d2n6KyaDafNNQ)
-- 2026-08-24 [The Roster A Coach Can Pin Up](https://claude.ai/artifact/VyaDrUqzDh8ehdT7kEE1ek)
 - 2026-08-24 [Who Reads the Roster](https://claude.ai/artifact/Qu8XbBeThHUELvXYY6Bxg9)
 - 2026-08-24 [Income in the Months Grid](https://claude.ai/artifact/ABjVhkn7uKjM8poT3RgKyb)
 - 2026-08-24 [Working Sheets Checkpoint](https://claude.ai/artifact/T76M6W1ESMRBEpBwnsp349)
