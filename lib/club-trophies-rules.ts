@@ -1,5 +1,6 @@
 import { mayWriteSite } from './public-site-rules';
 import { compareTeamNames } from './team-order';
+import { isCalendarDate } from './timezone';
 
 /**
  * THE TROPHY CASE'S RULES (Club Website Stage 8, Session 8A; plan §7 T2–T4, T13, T16, T20; mig 609). Pure: the club's tab, the
@@ -20,7 +21,7 @@ export type TrophyFinish = (typeof TROPHY_FINISHES)[number];
 export const TROPHY_MAX = { team: 100, age: 40, level: 60, event: 120, where: 120, finishText: 40, reason: 200 } as const;
 /** Add several: one event, at most this many teams in one save. */
 export const SEVERAL_MAX = 30;
-/** The first year the window offers: the database’s own floor (mig 609 CHECK), so the two never disagree. */
+/** The first year the window takes: the database’s own floor (mig 609 CHECK), so the two never disagree. */
 export const TROPHY_FIRST_YEAR = 1900;
 
 /** Who keeps the trophy case: whoever writes the club's public site (an owner or a club admin who opens it; T1), never the
@@ -32,18 +33,23 @@ export const mayKeepTrophyCase = ({ role, opensSite }: { role: string | null | u
 export const isTrophyLevel = (v: unknown): v is TrophyLevel => typeof v === 'string' && (TROPHY_LEVELS as readonly string[]).includes(v);
 export const isTrophyFinish = (v: unknown): v is TrophyFinish => typeof v === 'string' && (TROPHY_FINISHES as readonly string[]).includes(v);
 
-/** The years the window offers, newest first: this year back to 1900. */
-export function trophyYears(thisYear: number): number[] {
-  const out: number[] = [];
-  for (let y = thisYear; y >= TROPHY_FIRST_YEAR; y--) out.push(y);
-  return out;
+/** The last year a trophy takes: next year, so a season named for the year it ends can be entered the autumn before. */
+export const trophyLastYear = (thisYear: number): number => thisYear + 1;
+
+/** The days the date field takes for a typed year (mig 611 CHECK: a calendar year either side), never past today. A year
+ *  still being typed bounds nothing but today. */
+export function trophyDayBounds(year: string, today: string): { min?: string; max: string } {
+  const y = readYear(year, Number(today.slice(0, 4)));
+  if (y === null) return { max: today };
+  const last = `${y + 1}-12-31`;
+  return { min: `${y - 1}-01-01`, max: last < today ? last : today };
 }
 
 // ── Reading what the window sent ───────────────────────────────────────────────────────────────────────────────
 
-export type TrophyField = 'year' | 'team' | 'age' | 'teamLevel' | 'event' | 'eventLevel' | 'finish' | 'finishText' | 'where' | 'reason' | 'teams';
+export type TrophyField = 'year' | 'team' | 'age' | 'teamLevel' | 'event' | 'eventLevel' | 'finish' | 'finishText' | 'where' | 'wonOn' | 'reason' | 'teams';
 /** `row` names the team row in Add several the refusal is about (absent for the event's own fields, or a single trophy). */
-export type TrophyInputRefusal = { ok: false; code: 'missing' | 'too_long' | 'bad'; field: TrophyField; row?: number };
+export type TrophyInputRefusal = { ok: false; code: 'missing' | 'too_long' | 'bad' | 'future' | 'off_year'; field: TrophyField; row?: number };
 
 /** A trimmed string, null when empty, 'too_long' past `max`. Anything that is not a string is empty. A control
  *  character (a stray NUL from a paste, which the database refuses outright) reads as a space. */
@@ -54,26 +60,34 @@ export function cleanText(v: unknown, max: number): string | null | 'too_long' {
 }
 
 export type TeamCopy = { teamName: string; ageGroup: string | null; teamLevel: string | null };
-export type EventPart = { year: number; event: string; eventLevel: TrophyLevel; where: string | null };
+export type EventPart = { year: number; wonOn: string | null; event: string; eventLevel: TrophyLevel; where: string | null };
 export type FinishPart = { finish: TrophyFinish; finishText: string | null };
 
-/** The year: a whole number from 1950 to next year. */
+/** The year: a whole number from 1900 to next year. */
 export function readYear(v: unknown, thisYear: number): number | null {
   const n = typeof v === 'number' ? v : typeof v === 'string' && /^\d{4}$/.test(v.trim()) ? Number(v) : NaN;
-  return Number.isInteger(n) && n >= TROPHY_FIRST_YEAR && n <= thisYear + 1 ? n : null;
+  return Number.isInteger(n) && n >= TROPHY_FIRST_YEAR && n <= trophyLastYear(thisYear) ? n : null;
 }
 
-/** The event once (Add, and the top of Add several): year, event, its level, where. */
-export function readEventPart(raw: Record<string, unknown>, thisYear: number): { ok: true; value: EventPart } | TrophyInputRefusal {
-  const year = readYear(raw.year, thisYear);
+/** The event once (Add, and the top of Add several): year, the day if the club says it, event, its level, where. `today` is
+ *  the club's day (YYYY-MM-DD): a trophy is never dated after it. */
+export function readEventPart(raw: Record<string, unknown>, today: string): { ok: true; value: EventPart } | TrophyInputRefusal {
+  const year = readYear(raw.year, Number(today.slice(0, 4)));
   if (year === null) return { ok: false, code: raw.year == null || raw.year === '' ? 'missing' : 'bad', field: 'year' };
+  let wonOn: string | null = null;
+  if (raw.wonOn != null && raw.wonOn !== '') {
+    if (typeof raw.wonOn !== 'string' || !isCalendarDate(raw.wonOn)) return { ok: false, code: 'bad', field: 'wonOn' };
+    if (raw.wonOn > today) return { ok: false, code: 'future', field: 'wonOn' };
+    if (Math.abs(Number(raw.wonOn.slice(0, 4)) - year) > 1) return { ok: false, code: 'off_year', field: 'wonOn' };
+    wonOn = raw.wonOn;
+  }
   const event = cleanText(raw.event, TROPHY_MAX.event);
   if (event === null) return { ok: false, code: 'missing', field: 'event' };
   if (event === 'too_long') return { ok: false, code: 'too_long', field: 'event' };
   if (!isTrophyLevel(raw.eventLevel)) return { ok: false, code: raw.eventLevel ? 'bad' : 'missing', field: 'eventLevel' };
   const where = cleanText(raw.where, TROPHY_MAX.where);
   if (where === 'too_long') return { ok: false, code: 'too_long', field: 'where' };
-  return { ok: true, value: { year, event, eventLevel: raw.eventLevel, where } };
+  return { ok: true, value: { year, wonOn, event, eventLevel: raw.eventLevel, where } };
 }
 
 /** A finish: one of the four; another finish needs the club's words, and only it keeps them (T4). */
@@ -102,7 +116,7 @@ export function readTypedTeam(raw: Record<string, unknown>): { ok: true; value: 
 
 /** What the club's list needs of a row (the server's TrophyDeskRow carries more). */
 export type TrophyListRow = {
-  id: string; year: number; teamName: string; ageGroup: string | null; teamLevel: string | null;
+  id: string; year: number; wonOn: string | null; teamName: string; ageGroup: string | null; teamLevel: string | null;
   event: string; eventLevel: TrophyLevel; finish: TrophyFinish; finishText: string | null; where: string | null;
 };
 

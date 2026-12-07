@@ -3,7 +3,7 @@
  * pass). One home for every string the tab and its windows show. "Trophy case" everywhere (T20), never "Championships"; never
  * "automatic" (/strategy). Who added or confirmed a row shows only here, never on the site (/legal MUST 13).
  */
-import { SEVERAL_MAX, type TrophyFinish, type TrophyLevel } from './club-trophies-rules';
+import { SEVERAL_MAX, TROPHY_FIRST_YEAR, trophyLastYear, type TrophyFinish, type TrophyLevel } from './club-trophies-rules';
 
 /** The six event levels, in T3's order (the drawing's tab 4). */
 export const TROPHY_LEVEL_WORDS: Record<TrophyLevel, string> = {
@@ -50,7 +50,7 @@ export const TROPHY_WORDS = {
   colLevel: 'Level',
   colTeam: 'Team, as named that year',
   colAdded: 'Added',
-  edit: 'Edit',
+  open: 'Open',
   typedByLead: 'Typed by',
   hiddenChip: 'Hidden',
   // /marketing 2026-12-06: no claim about the site until 8C ships the page; 8C restores the drawn "…and it shows on your site".
@@ -61,6 +61,8 @@ export const TROPHY_WORDS = {
   // The Add window (tab 8, in its order).
   addTitle: 'Add to the trophy case',
   year: 'Year',
+  wonOn: 'Date won',
+  wonOnHint: 'For a tournament, its last day. Leave it empty if you only know the year.',
   team: 'Team',
   ourTeam: 'One of your teams',
   typeTeam: 'Type a name',
@@ -175,7 +177,7 @@ export const TOO_MANY_TEAMS = `Add up to ${SEVERAL_MAX} teams at a time.`;
 
 /** What a refusal says beside the button. */
 export const FIELD_MISSING: Record<string, string> = {
-  year: 'Pick a year.',
+  year: 'Enter the year.',
   team: 'Pick a team or type its name.',
   event: 'Name the event.',
   eventLevel: 'Pick the level of the event.',
@@ -185,3 +187,11 @@ export const FIELD_MISSING: Record<string, string> = {
   teams: 'Add at least one team.',
 };
 export const TOO_LONG = 'That’s longer than we can save. Shorten it.';
+/** A year outside what a trophy takes. */
+export const yearRange = (thisYear: number): string => `Enter a year from ${TROPHY_FIRST_YEAR} to ${trophyLastYear(thisYear)}.`;
+/** What a refused date says, by the refusal's code. */
+export const DATE_REFUSED: Record<string, string> = {
+  bad: 'Enter a date like Oct 25, 2026, or leave it empty.',
+  future: 'That date hasn’t happened yet.',
+  off_year: 'That date is more than a year from the year above. Check one of them.',
+};

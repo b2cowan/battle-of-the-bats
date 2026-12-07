@@ -29,11 +29,11 @@ import type { Organization } from './types';
 
 // ── Reading ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const COLS = 'id, year, team_name, age_group, team_level, rep_team_id, event_name, event_level, where_text, finish, finish_text, '
+const COLS = 'id, year, won_on, team_name, age_group, team_level, rep_team_id, event_name, event_level, where_text, finish, finish_text, '
   + 'source, state, hidden_reason, hidden_by, hidden_at, created_by, created_at, names_player_confirmed_by, names_player_confirmed_at';
 
 type DbRow = {
-  id: string; year: number; team_name: string; age_group: string | null; team_level: string | null; rep_team_id: string | null;
+  id: string; year: number; won_on: string | null; team_name: string; age_group: string | null; team_level: string | null; rep_team_id: string | null;
   event_name: string; event_level: TrophyLevel; where_text: string | null; finish: TrophyFinish; finish_text: string | null;
   source: string; state: 'on_site' | 'hidden'; hidden_reason: string | null; hidden_by: string | null; hidden_at: string | null;
   created_by: string | null; created_at: string; names_player_confirmed_by: string | null; names_player_confirmed_at: string | null;
@@ -112,7 +112,7 @@ export async function readTrophyDesk(org: Organization): Promise<TrophyDesk> {
   return {
     teams,
     rows: rows.map(r => ({
-      id: r.id, year: r.year, teamName: r.team_name, ageGroup: r.age_group, teamLevel: r.team_level, repTeamId: r.rep_team_id,
+      id: r.id, year: r.year, wonOn: r.won_on, teamName: r.team_name, ageGroup: r.age_group, teamLevel: r.team_level, repTeamId: r.rep_team_id,
       event: r.event_name, eventLevel: r.event_level, where: r.where_text, finish: r.finish, finishText: r.finish_text,
       source: r.source, state: r.state,
       added: { on: orgDayKey(r.created_at), by: person(r.created_by) },
@@ -177,7 +177,7 @@ const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === 'ob
  * or a typed team; an edit changes the saved copy's words. `allowName` is the club's "Save anyway".
  */
 export async function saveTrophy(
-  org: Organization, userId: string, input: Record<string, unknown>, seesLeague: boolean, thisYear: number,
+  org: Organization, userId: string, input: Record<string, unknown>, seesLeague: boolean, today: string,
 ): Promise<TrophySaved | TrophyRefusal> {
   const existing = input.trophyId !== undefined ? await ownRow(org.id, input.trophyId) : null;
   if (input.trophyId !== undefined && !existing) return { ok: false, code: 'gone' };
@@ -196,7 +196,7 @@ export async function saveTrophy(
     team = { ...typed.value, repTeamId: existing?.rep_team_id ?? null };
     teamFields = teamWords(typed.value, existing);
   }
-  const ev = readEventPart(input, thisYear);
+  const ev = readEventPart(input, today);
   if (!ev.ok) return ev;
   const fin = readFinishPart(input);
   if (!fin.ok) return fin;
@@ -209,7 +209,7 @@ export async function saveTrophy(
 
   const now = new Date().toISOString();
   const words = {
-    year: ev.value.year, team_name: team.teamName, age_group: team.ageGroup, team_level: team.teamLevel,
+    year: ev.value.year, won_on: ev.value.wonOn, team_name: team.teamName, age_group: team.ageGroup, team_level: team.teamLevel,
     event_name: ev.value.event, event_level: ev.value.eventLevel, where_text: ev.value.where,
     finish: fin.value.finish, finish_text: fin.value.finishText,
     ...confirmRecord(hits.length > 0, userId, now),
@@ -231,13 +231,13 @@ export async function saveTrophy(
 }
 
 /**
- * Add several from one tournament (T13): the event, its level, its year and where once; then a team and its finish per row.
+ * Add several from one tournament (T13): the event, its level, its year, its day and where once; then a team and its finish per row.
  * One save, one name question covering every row whose words matched. All rows are written in one insert, or none.
  */
 export async function saveSeveral(
-  org: Organization, userId: string, input: Record<string, unknown>, seesLeague: boolean, thisYear: number,
+  org: Organization, userId: string, input: Record<string, unknown>, seesLeague: boolean, today: string,
 ): Promise<TrophySaved | TrophyRefusal> {
-  const ev = readEventPart(input, thisYear);
+  const ev = readEventPart(input, today);
   if (!ev.ok) return ev;
   const given = Array.isArray(input.teams) ? input.teams.map(asRecord) : [];
   if (given.length === 0) return { ok: false, code: 'missing', field: 'teams' };
@@ -272,7 +272,7 @@ export async function saveSeveral(
   const shared = hits.some(h => h.row === null);
   const now = new Date().toISOString();
   const { data, error } = await supabaseAdmin.from('club_trophies').insert(rows.map((r, i) => ({
-    org_id: org.id, year: ev.value.year, team_name: r.teamName, age_group: r.ageGroup, team_level: r.teamLevel,
+    org_id: org.id, year: ev.value.year, won_on: ev.value.wonOn, team_name: r.teamName, age_group: r.ageGroup, team_level: r.teamLevel,
     rep_team_id: r.repTeamId, event_name: ev.value.event, event_level: ev.value.eventLevel, where_text: ev.value.where,
     finish: r.finish, finish_text: r.finishText, source: 'typed',
     created_by: userId, created_at: now, confirmed_by: userId, confirmed_at: now,

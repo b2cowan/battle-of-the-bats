@@ -5,17 +5,19 @@
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .filters > select { width: auto; }
 
-/* The table: Finish 150 · Event · Level 120 · Team 190 · Added 180 · Edit 80. */
+/* The table: Finish 150 · Event · Level 120 · Team 190 · Added 180 · chevron 44. */
 .grid { table-layout: fixed; width: 100%; }
 .colFinish { width: 150px; }
 .colLevel { width: 120px; }
 .colTeam { width: 190px; }
 .colAdded { width: 180px; }
-.colEdit { width: 80px; }
-.event { font-weight: 600; }
+.colGo { width: 44px; }
 .sub { display: block; font-size: var(--type-support); color: var(--text-tertiary); margin-top: 0.15rem; }
 .added { font-size: var(--type-support); color: var(--text-secondary); }
 .rowHidden td { color: var(--text-secondary); }
+/* The name button carries its own ink, so a hidden row has to grey it too. */
+.rowHidden .eventName { color: var(--text-secondary); }
+.eventName { overflow-wrap: anywhere; }
 .keepWhole { white-space: nowrap; }
 /* The kit's chip wears the data face for tokens; "Hidden" is a status word. */
 .hiddenChip { font-family: inherit; letter-spacing: 0; font-weight: 600; }

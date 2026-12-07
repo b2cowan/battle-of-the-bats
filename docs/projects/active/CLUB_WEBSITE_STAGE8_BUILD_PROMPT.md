@@ -198,9 +198,28 @@ exists and nothing is public yet. The page and the About row are 8C.
 
 ---
 
+## The day it was won (owner 2026-12-07, after 8A; mig 611)
+
+The owner asked for it after trying 8A's windows ("yes, build both now"). Built: the year is **typed** (1900 to next year; it was
+a long list), and a trophy takes an **optional date** (club_trophies.won_on): the day it was won, a tournament's last day; not
+after today; within a calendar year either side of the year, which stays the season. The club's list shows the date where the year
+stood. Its order is unchanged. What the next sessions carry:
+
+- **8B:** an approved offer or coach report opens the Add window with the date **already filled** from the source event's last
+  day (the club can clear it). The import takes a date column if the paste has one; a row without one is not an error.
+- **8C:** **"By team" shows each season in the order it happened** (earliest first; undated trophies after the dated ones, with no
+  month made up). **"By season" keeps T6's order** (level, then finish): a date never reorders it.
+
+---
+
 ## Session 8B — coaches report, the product's offers, the import, the changed notice (T8, T9, T12, T14–T16; tabs 6, 7, 8, 9)
 
 **Goal.** The case fills itself from the people who know, and the club only says yes. Nothing reaches the site without that yes.
+
+**⚖ No Edit button on a trophy row (owner 2026-12-07; overrules the drawing's tabs 7 and 9).** The whole row opens the trophy and
+ends in a chevron, as the club's other tables do (built on 8A's list the same day). The changed notice (item 5) draws no Edit
+beside it: its Update, Keep and Remove stay, as decisions, and pressing one must not also open the row. "To approve" (item 3)
+is not covered by this ruling: an offer's own choices stay as drawn.
 
 **Build.**
 1. **The coach's question (T8).**

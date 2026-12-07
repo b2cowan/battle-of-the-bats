@@ -48,11 +48,12 @@ export type FieldProps = {
 /** The device's own control, for touch and windows at 768px or narrower. */
 export function NativeField({
   type, onChange, onBlur, onFocus, step, ...rest
-}: FieldProps & { type: 'date' | 'time' | 'datetime-local'; step?: number | string; rangeStart?: string; openOn?: string }) {
+}: FieldProps & { type: 'date' | 'time' | 'datetime-local'; step?: number | string; rangeStart?: string; openOn?: string; assumeYear?: number }) {
   // Ours, not the element's: a desk field's sizing, its calendar's range shading and where that calendar opens.
   delete rest.inline;
   delete (rest as { rangeStart?: string }).rangeStart;
   delete (rest as { openOn?: string }).openOn;
+  delete (rest as { assumeYear?: number }).assumeYear;
   return (
     <input
       type={type}

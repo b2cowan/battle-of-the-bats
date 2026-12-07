@@ -8291,10 +8291,12 @@ is read as stopped after the grace period (gotcha 4).
 6. **No column names a player, an MVP, a captain or a roster** (guard test `tests/unit/club-trophies-guard.test.ts`). `names_player_confirmed_by/_at` (the mig 588 pattern) record who pressed "Save anyway" on the latest save whose words matched a rostered player, never the player's name. **Never public**, and neither are `created_by`, `confirmed_by`, `edited_by` or `hidden_by` (/legal MUST 13).
 7. Trigger `club_trophies_frozen` (SECURITY DEFINER, revoked from PUBLIC/anon/authenticated): `org_id`, `source` and `created_at` never change. `created_by` is NOT frozen, so an account deletion can still null it.
 8. Service role only; RLS on, no policies.
+9. **`won_on`** (date, nullable, **mig 611**) is the day it was won (a tournament's last day), for ordering a team's season. `year` stays required and stays the season. CHECK `club_trophies_won_on_near_year`: within a calendar year either side of `year`; the app also refuses a day after today. **NULL = the club did not say** — never fill it in from `year`. 8B's offers should set it from the source event's last day.
 
 <!-- dict:col:club_trophies.id -->
 <!-- dict:col:club_trophies.org_id -->
 <!-- dict:col:club_trophies.year -->
+<!-- dict:col:club_trophies.won_on -->
 <!-- dict:col:club_trophies.team_name -->
 <!-- dict:col:club_trophies.age_group -->
 <!-- dict:col:club_trophies.team_level -->

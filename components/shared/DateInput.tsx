@@ -38,6 +38,9 @@ export type DateInputProps = FieldProps & {
   /** Where an EMPTY desk calendar opens, for a season that hasn't begun; a date typed without a year then means the
    *  next such day. It fills nothing in and refuses nothing. The device's own picker on touch can't be told. */
   openOn?: string;
+  /** The year a date belongs to, when the form already asks it (a trophy's Year): a date typed without a year takes it,
+   *  and an empty desk calendar opens in it. It fills nothing in and refuses nothing. */
+  assumeYear?: number;
 };
 
 export default function DateInput(props: DateInputProps) {
@@ -46,7 +49,7 @@ export default function DateInput(props: DateInputProps) {
 }
 
 function DeskDateInput(props: DateInputProps) {
-  const { min, max, rangeStart, openOn, required, disabled, placeholder = DATE_PLACEHOLDER } = props;
+  const { min, max, rangeStart, openOn, assumeYear, required, disabled, placeholder = DATE_PLACEHOLDER } = props;
   const [open, setOpen] = useState(false);
   const [focusPanel, setFocusPanel] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -54,11 +57,12 @@ function DeskDateInput(props: DateInputProps) {
 
   const field = useTypedField({
     ...props,
-    // A typed date with no year takes the field's year; in an empty field that opens ahead (`openOn`) the next such
-    // day; else this year (today is read only when that is needed).
+    // A typed date with no year takes the field's year, else the form's (`assumeYear`); in an empty field that opens
+    // ahead (`openOn`) the next such day; else this year (today is read only when that is needed).
     parse: (text, stored) => {
       const own = dateParts(stored)?.y;
       if (own) return parseTypedDate(text, own);
+      if (assumeYear) return parseTypedDate(text, assumeYear);
       const today = tournamentToday();
       return openOn ? parseDateAhead(text, today) : parseTypedDate(text, dateParts(today)!.y);
     },
@@ -133,6 +137,7 @@ function DeskDateInput(props: DateInputProps) {
         max={max}
         rangeStart={rangeStart}
         openOn={openOn}
+        assumeYear={assumeYear}
         required={required}
         focusDay={focusPanel}
         onPick={next => { field.pick(next); close(true); }}
@@ -144,7 +149,7 @@ function DeskDateInput(props: DateInputProps) {
 
 /** The calendar itself: which month is on screen and which day has the keyboard. */
 function CalendarPanel({
-  id, panelRef, value, min, max, rangeStart, openOn, required, focusDay, onPick, onClear,
+  id, panelRef, value, min, max, rangeStart, openOn, assumeYear, required, focusDay, onPick, onClear,
 }: {
   id: string;
   panelRef: RefObject<HTMLDivElement | null>;
@@ -153,6 +158,7 @@ function CalendarPanel({
   max?: string;
   rangeStart?: string;
   openOn?: string;
+  assumeYear?: number;
   required?: boolean;
   /** Put the keyboard on the focused day (opened from the keyboard, or an arrow pressed in the box). */
   focusDay: boolean;
@@ -161,10 +167,14 @@ function CalendarPanel({
 }) {
   const [today] = useState(tournamentToday);
   const anchor = rangeStart && dateParts(rangeStart) ? rangeStart : '';
-  // Opens on the picked day; an empty end date opens on its start; else where the host says (`openOn`); else today,
-  // kept inside the bounds.
-  const [cursor, setCursor] = useState(() =>
-    value || anchor || (openOn && dateParts(openOn) ? openOn : '') || (min && today < min ? min : max && today > max ? max : today));
+  // Opens on the picked day; an empty end date opens on its start; else where the host says (`openOn`); else today (the
+  // middle of the form's year when that is another one), kept inside the bounds.
+  const [cursor, setCursor] = useState(() => {
+    if (value || anchor) return value || anchor;
+    if (openOn && dateParts(openOn)) return openOn;
+    const from = assumeYear && assumeYear !== dateParts(today)!.y ? isoDate(assumeYear, 6, 1) : today;
+    return min && from < min ? min : max && from > max ? max : from;
+  });
   const [view, setView] = useState<'days' | 'months'>('days');
   const [keyboardHere, setKeyboard] = useState(false);
   // The keyboard is on the days once an arrow reached them, here or from the box.

@@ -2,15 +2,15 @@
 
 **Generated:** 2026-12-07 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 97 divergence(s)** across dev/prod.
+**⚠️ 99 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 1 | 0 | — |
-| Columns | 40 | 0 | 0 |
+| Columns | 41 | 0 | 0 |
 | Indexes | 17 | 0 | 0 |
 | Constraints | 15 | 0 | — |
-| RLS / CHECK | 24 | 0 | 0 (RLS state) |
+| RLS / CHECK | 25 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (1)
@@ -20,7 +20,7 @@
 _none_
 
 ## Columns
-### Only in DEV (40)
+### Only in DEV (41)
 - `club_event_refunds.fee_returned_at`
 - `club_trophies.age_group`
 - `club_trophies.confirmed_at`
@@ -53,6 +53,7 @@ _none_
 - `club_trophies.team_level`
 - `club_trophies.team_name`
 - `club_trophies.where_text`
+- `club_trophies.won_on`
 - `club_trophies.year`
 - `league_divisions.game_minutes`
 - `organization_members.limited_to_levels`
@@ -119,7 +120,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (24)
+### CHECK only in DEV (25)
 - `club_trophies.club_trophies_age_group_check`
 - `club_trophies.club_trophies_confirmed_has_when`
 - `club_trophies.club_trophies_edited_has_when`
@@ -139,6 +140,7 @@ _none_
 - `club_trophies.club_trophies_team_level_check`
 - `club_trophies.club_trophies_team_name_check`
 - `club_trophies.club_trophies_where_text_check`
+- `club_trophies.club_trophies_won_on_near_year`
 - `club_trophies.club_trophies_year_check`
 - `league_divisions.league_divisions_game_minutes_check`
 - `organization_members.organization_members_runs_only_when_limited`

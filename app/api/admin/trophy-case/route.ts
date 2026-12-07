@@ -29,14 +29,14 @@ export const POST = withObservability(async (req: Request) => {
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!body || typeof body.action !== 'string') return NextResponse.json({ error: 'Bad request' }, { status: 400 });
   const userId = ctx.user.id;
-  const thisYear = Number(tournamentToday().slice(0, 4));
+  const today = tournamentToday();
   // The name check names a house league player only to a seat that opens house league (the News desk's rule).
   const seesLeague = houseLeagueAccess(ctx, ctx.org, null).read;
 
   let result: { ok: boolean; code?: string } & Record<string, unknown>;
   switch (body.action) {
-    case 'save': result = await saveTrophy(ctx.org, userId, body, seesLeague, thisYear); break;
-    case 'several': result = await saveSeveral(ctx.org, userId, body, seesLeague, thisYear); break;
+    case 'save': result = await saveTrophy(ctx.org, userId, body, seesLeague, today); break;
+    case 'several': result = await saveSeveral(ctx.org, userId, body, seesLeague, today); break;
     case 'hide': result = await hideTrophy(ctx.org, userId, body); break;
     case 'put_back': result = await putTrophyBack(ctx.org, userId, body, seesLeague); break;
     case 'remove': result = await removeTrophy(ctx.org, body); break;

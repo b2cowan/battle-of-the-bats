@@ -10584,6 +10584,15 @@
     "ordinal_position": 32
   },
   {
+    "table_name": "club_trophies",
+    "column_name": "won_on",
+    "data_type": "date",
+    "udt_name": "date",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 33
+  },
+  {
     "table_name": "cron_call_receipts",
     "column_name": "id",
     "data_type": "uuid",

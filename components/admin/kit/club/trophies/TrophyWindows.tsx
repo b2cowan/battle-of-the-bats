@@ -8,21 +8,23 @@
  * ⚖ The name question (T16, /legal MUST 1) is asked once in each window and never refuses: "Save anyway" re-sends with
  *   `allowName`. Add several asks ONE question listing each placing whose words matched.
  */
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { RecordDelete } from '../RepKit';
 import ChoicePair from '@/components/shared/ChoicePair';
+import DateInput from '@/components/shared/DateInput';
+import { tournamentToday } from '@/lib/timezone';
 import ck from '../ClubKit.module.css';
 import { dayWithYear, postJson } from '../photos/club-photos-client';
 import { namesPlayerConfirmed } from '@/lib/club-news-words';
 import {
-  SEVERAL_MAX, TROPHY_FINISHES, TROPHY_LEVELS, TROPHY_MAX, trophyYears,
+  SEVERAL_MAX, TROPHY_FINISHES, TROPHY_LEVELS, TROPHY_MAX, readYear, trophyDayBounds,
   type TrophyFinish, type TrophyLevel,
 } from '@/lib/club-trophies-rules';
 import {
-  FIELD_MISSING, SEVERAL_FIELD_WORDS, TOO_LONG, TOO_MANY_TEAMS, rowRefusal, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W,
-  addPlacings, hiddenLine, nameAskBody, nameAskSeveralLead, nameAskSeveralRow, placingsAddedToast, teamCopyHint,
+  DATE_REFUSED, FIELD_MISSING, SEVERAL_FIELD_WORDS, TOO_LONG, TOO_MANY_TEAMS, rowRefusal, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W,
+  addPlacings, hiddenLine, nameAskBody, nameAskSeveralLead, nameAskSeveralRow, placingsAddedToast, teamCopyHint, yearRange,
 } from '@/lib/club-trophies-words';
 import type { TrophyDeskRow, TrophyNameHit, TrophyTeamOption } from '@/lib/club-trophies-desk';
 import css from './Trophies.module.css';
@@ -34,11 +36,13 @@ type Refusal = { code?: string; field?: string; row?: number; hits?: TrophyNameH
 type Changed = (message: string, year?: number) => void;
 
 /** What a refusal says in the foot. */
-function refusalWords(r: Refusal): string {
+function refusalWords(r: Refusal, thisYear: number): string {
   if (r.code === 'gone') return W.gone;
   if (r.code === 'team_gone') return W.teamGone;
   if (r.code === 'too_long') return TOO_LONG;
   if (r.code === 'bad' && r.field === 'teams') return TOO_MANY_TEAMS;
+  if (r.field === 'wonOn') return DATE_REFUSED[r.code ?? ''] ?? W.failed;
+  if (r.code === 'bad' && r.field === 'year') return yearRange(thisYear);
   if (r.code === 'missing' || r.code === 'bad') return FIELD_MISSING[r.field ?? ''] ?? W.failed;
   return W.failed;
 }
@@ -49,14 +53,40 @@ function Optional() {
   return <span className={css.optional}> {W.optional}</span>;
 }
 
-function YearField({ value, onChange, years, disabled }: { value: string; onChange: (v: string) => void; years: number[]; disabled: boolean }) {
+/** What the date box holds that it could not read, or null. The box keeps unreadable words on screen but hands the window
+ *  nothing, and these windows are not forms, so the save asks the box itself (/review 2026-12-07). */
+function unreadDate(box: RefObject<HTMLDivElement | null>): string | null {
+  const input = box.current?.querySelector<HTMLInputElement>('input:not([type="hidden"])');
+  if (!input || !(input.validity.customError || input.validity.badInput)) return null;
+  input.focus();
+  return input.validity.customError ? input.validationMessage : DATE_REFUSED.bad;
+}
+
+/** When it was won: the year, typed, then the day if the club knows it (owner 2026-12-07). */
+function WhenFields({ year, setYear, wonOn, setWonOn, dayBox, disabled }: {
+  year: string; setYear: (v: string) => void; wonOn: string; setWonOn: (v: string) => void;
+  dayBox: RefObject<HTMLDivElement | null>; disabled: boolean;
+}) {
+  const dayId = useId();
+  const [today] = useState(tournamentToday);
+  const bounds = trophyDayBounds(year, today);
+  const season = readYear(year, Number(today.slice(0, 4)));
   return (
-    <label className={ck.field}>
-      <span className={ck.label}>{W.year}</span>
-      <select className={ck.select} value={value} disabled={disabled} onChange={e => onChange(e.target.value)}>
-        {years.map(y => <option key={y} value={String(y)}>{y}</option>)}
-      </select>
-    </label>
+    <div className={css.pair}>
+      <label className={ck.field}>
+        <span className={ck.label}>{W.year}</span>
+        <input className={ck.input} value={year} inputMode="numeric" disabled={disabled}
+          onChange={e => setYear(e.target.value.replace(/[^0-9]/g, '').slice(0, 4))} />
+      </label>
+      {/* Typing counts as a change at once, before the box is left: Save wakes, and closing asks. */}
+      <div className={ck.field} ref={dayBox} onInput={() => setWonOn(wonOn)}>
+        <label className={ck.label} htmlFor={dayId}>{W.wonOn}<Optional /></label>
+        <DateInput id={dayId} className={ck.input} value={wonOn} min={bounds.min} max={bounds.max} disabled={disabled}
+          assumeYear={season ?? undefined}
+          aria-describedby={`${dayId}-hint`} onChange={setWonOn} />
+        <span className={ck.hint} id={`${dayId}-hint`}>{W.wonOnHint}</span>
+      </div>
+    </div>
   );
 }
 
@@ -130,8 +160,10 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, onClose, onChanged
   orgSlug: string; teams: TrophyTeamOption[]; thisYear: number; row: TrophyDeskRow | null; onClose: () => void; onChanged: Changed;
 }) {
   const teamLabel = useId();
+  const dayBox = useRef<HTMLDivElement>(null);
   const isNew = !row;
   const [year, setYear] = useState(String(row?.year ?? thisYear));
+  const [wonOn, setWonOn] = useState(row?.wonOn ?? '');
   const [mode, setMode] = useState<'pick' | 'type'>(isNew && teams.length > 0 ? 'pick' : 'type');
   const [teamId, setTeamId] = useState('');
   const [teamName, setTeamName] = useState(row?.teamName ?? '');
@@ -147,10 +179,6 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, onClose, onChanged
   const [error, setError] = useState<string | null>(null);
   const [ask, setAsk] = useState<null | { kind: 'name'; hits: TrophyNameHit[]; then: 'save' | 'put_back' } | { kind: 'hide' } | { kind: 'remove' }>(null);
   const [reason, setReason] = useState('');
-  const years = useMemo(() => {
-    const list = trophyYears(thisYear);
-    return row && !list.includes(row.year) ? [row.year, ...list] : list;
-  }, [thisYear, row]);
   const picked = teams.find(t => t.id === teamId) ?? null;
   const hidden = row?.state === 'hidden';
 
@@ -159,17 +187,19 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, onClose, onChanged
   async function save(allowName = false) {
     // 'pick' is a new trophy's only (an edit opens on the saved copy's words).
     if (mode === 'pick' && !teamId) { setError(FIELD_MISSING.team); return; }
+    const unread = unreadDate(dayBox);
+    if (unread) { setError(unread); return; }
     setBusy(true); setError(null);
     try {
       const team = mode === 'pick' ? { repTeamId: teamId } : { teamName, ageGroup, teamLevel };
       const r = await postJson(trophyApi(orgSlug), {
         action: 'save', ...(row ? { trophyId: row.id } : {}), ...team,
-        year: Number(year), event, eventLevel: level, finish, finishText: finish === 'other' ? finishText : '', where, allowName,
+        year, wonOn, event, eventLevel: level, finish, finishText: finish === 'other' ? finishText : '', where, allowName,
       });
       if (r.ok) { onChanged(isNew ? W.addedToast : W.savedToast, Number(year)); onClose(); return; }
       const data = r.data as Refusal;
       if (data.code === 'name_ask' && data.hits) { setAsk({ kind: 'name', hits: data.hits, then: 'save' }); return; }
-      setError(refusalWords(data));
+      setError(refusalWords(data, thisYear));
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 
@@ -185,9 +215,9 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, onClose, onChanged
       }
       const data = r.data as Refusal;
       if (data.code === 'name_ask' && data.hits) { setAsk({ kind: 'name', hits: data.hits, then: 'put_back' }); return; }
-      if (action === 'hide' && data.field === 'reason') { setError(refusalWords(data)); return; }
+      if (action === 'hide' && data.field === 'reason') { setError(refusalWords(data, thisYear)); return; }
       setAsk(null);
-      setError(refusalWords(data));
+      setError(refusalWords(data, thisYear));
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 
@@ -215,7 +245,7 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, onClose, onChanged
         <div className={css.form}>
           {row?.hidden && <p className={`${ck.notice} ${ck.noticeWarn}`} role="note">{hiddenLine(dayWithYear(row.hidden.on), row.hidden.by, row.hidden.reason)}</p>}
           {row?.namesConfirmed && <p className={ck.hint}>{namesPlayerConfirmed(dayWithYear(row.namesConfirmed.on), row.namesConfirmed.by)}</p>}
-          <YearField value={year} onChange={edit(setYear)} years={years} disabled={busy} />
+          <WhenFields year={year} setYear={edit(setYear)} wonOn={wonOn} setWonOn={edit(setWonOn)} dayBox={dayBox} disabled={busy} />
 
           <div className={ck.field}>
             <span className={ck.label} id={teamLabel}>{W.team}</span>
@@ -324,7 +354,9 @@ const TYPE_A_NAME = '__type';
 export function SeveralWindow({ orgSlug, teams, thisYear, onClose, onChanged }: {
   orgSlug: string; teams: TrophyTeamOption[]; thisYear: number; onClose: () => void; onChanged: Changed;
 }) {
+  const dayBox = useRef<HTMLDivElement>(null);
   const [year, setYear] = useState(String(thisYear));
+  const [wonOn, setWonOn] = useState('');
   const [event, setEvent] = useState('');
   const [level, setLevel] = useState<TrophyLevel | ''>('');
   const [where, setWhere] = useState('');
@@ -335,7 +367,6 @@ export function SeveralWindow({ orgSlug, teams, thisYear, onClose, onChanged }: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hits, setHits] = useState<TrophyNameHit[] | null>(null);
-  const years = useMemo(() => trophyYears(thisYear), [thisYear]);
 
   const touch = <T,>(set: (v: T) => void) => (v: T) => { set(v); setDirty(true); setError(null); };
   const change = (key: number, patch: Partial<SeveralRow>) => {
@@ -351,10 +382,12 @@ export function SeveralWindow({ orgSlug, teams, thisYear, onClose, onChanged }: 
 
   async function save(allowName = false) {
     if (filled.length === 0) { setError(FIELD_MISSING.teams); return; }
+    const unread = unreadDate(dayBox);
+    if (unread) { setError(unread); return; }
     setBusy(true); setError(null);
     try {
       const r = await postJson(trophyApi(orgSlug), {
-        action: 'several', year: Number(year), event, eventLevel: level, where, allowName,
+        action: 'several', year, wonOn, event, eventLevel: level, where, allowName,
         teams: filled.map(t => ({
           ...(t.teamId === TYPE_A_NAME ? { teamName: t.teamName } : { repTeamId: t.teamId }),
           finish: t.finish, finishText: t.finish === 'other' ? t.finishText : '',
@@ -363,7 +396,8 @@ export function SeveralWindow({ orgSlug, teams, thisYear, onClose, onChanged }: 
       if (r.ok) { onChanged(placingsAddedToast(Number(r.data.added) || filled.length), Number(year)); onClose(); return; }
       const data = r.data as Refusal;
       if (data.code === 'name_ask' && data.hits) { setHits(data.hits); return; }
-      setError(typeof data.row === 'number' ? rowRefusal(rowLabel(data.row), refusalWords(data)) : refusalWords(data));
+      const words = refusalWords(data, thisYear);
+      setError(typeof data.row === 'number' ? rowRefusal(rowLabel(data.row), words) : words);
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 
@@ -378,7 +412,7 @@ export function SeveralWindow({ orgSlug, teams, thisYear, onClose, onChanged }: 
           </>
         )}>
         <div className={css.form}>
-          <YearField value={year} onChange={touch(setYear)} years={years} disabled={busy} />
+          <WhenFields year={year} setYear={touch(setYear)} wonOn={wonOn} setWonOn={touch(setWonOn)} dayBox={dayBox} disabled={busy} />
           <EventFields event={event} setEvent={touch(setEvent)} level={level} setLevel={touch(setLevel)} where={where} setWhere={touch(setWhere)} disabled={busy} />
 
           <fieldset className={css.teams}>

@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-07",
-  "total": 97,
+  "total": 99,
   "counts": {
     "tables": 1,
-    "columns": 40,
+    "columns": 41,
     "indexes": 17,
     "constraints": 15,
-    "rls": 24
+    "rls": 25
   },
   "items": [
     {
@@ -83,6 +83,10 @@
     },
     {
       "key": "check:only-dev:club_trophies.club_trophies_where_text_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_won_on_near_year",
       "sig": ""
     },
     {
@@ -231,6 +235,10 @@
     },
     {
       "key": "column:only-dev:club_trophies.where_text",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.won_on",
       "sig": ""
     },
     {

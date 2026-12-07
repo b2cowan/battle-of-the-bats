@@ -4,12 +4,15 @@
  * buttons (Add several, then the lime Add to the trophy case), the filters (season, event level, finish, and a search for a
  * team or event: the public page's set, T6), then the list in the one order (lib/club-trophies-rules.ts compareTrophies).
  *
- * At a desk the list is a table (Finish · Event · Level · Team, as named that year · Added · Edit); on a phone each trophy is a
- * two-line row, the second line smaller. Who typed a row shows only here (/legal MUST 13). "To approve" and "Waiting on
+ * At a desk the list is a table (Finish · Event · Level · Team, as named that year · Added); the whole row opens the trophy and
+ * ends in a chevron (owner 2026-12-07, over the drawing's Edit button). On a phone each trophy is a two-line row, the second
+ * line smaller. Who typed a row shows only here (/legal MUST 13). "To approve" and "Waiting on
  * coaches" are Session 8B's and are not drawn here yet.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import LoadingState from '@/components/shared/LoadingState';
+import { formatStoredDate } from '@/lib/timezone';
 import SearchField from '@/components/shared/SearchField';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { TabActions } from '../PlaceFrame';
@@ -141,6 +144,9 @@ function Typed({ by }: { by: string | null }) {
   return by ? <>{W.typedByLead} <span className={css.keepWhole}>{by}</span></> : <>{typedBy(null)}</>;
 }
 
+/** The day it was won when the club said it, else the year alone. A day outside the season's year says its own year. */
+const whenWon = (r: TrophyDeskRow) => (r.wonOn ? formatStoredDate(r.wonOn) : String(r.year));
+
 const teamLine = (r: TrophyDeskRow) => [r.ageGroup, r.teamLevel].filter(Boolean).join(' ');
 
 function TrophyTable({ rows, onOpen }: { rows: TrophyDeskRow[]; onOpen: (id: string) => void }) {
@@ -148,7 +154,7 @@ function TrophyTable({ rows, onOpen }: { rows: TrophyDeskRow[]; onOpen: (id: str
     <div className={repKit.tableFrame}>
       <table className={`${repKit.table} ${css.grid}`}>
         <colgroup>
-          <col className={css.colFinish} /><col /><col className={css.colLevel} /><col className={css.colTeam} /><col className={css.colAdded} /><col className={css.colEdit} />
+          <col className={css.colFinish} /><col /><col className={css.colLevel} /><col className={css.colTeam} /><col className={css.colAdded} /><col className={css.colGo} />
         </colgroup>
         <thead>
           <tr>
@@ -157,17 +163,19 @@ function TrophyTable({ rows, onOpen }: { rows: TrophyDeskRow[]; onOpen: (id: str
             <th scope="col">{W.colLevel}</th>
             <th scope="col">{W.colTeam}</th>
             <th scope="col">{W.colAdded}</th>
-            <th scope="col"><span className={repKit.srOnly}>{W.edit}</span></th>
+            <th scope="col" className={repKit.go}><span className={repKit.srOnly}>{W.open}</span></th>
           </tr>
         </thead>
         <tbody>
           {rows.map(r => (
-            <tr key={r.id} className={r.state === 'hidden' ? css.rowHidden : undefined}>
+            <tr key={r.id} className={`${repKit.rowOpens}${r.state === 'hidden' ? ` ${css.rowHidden}` : ''}`}
+              onClick={() => { if (window.getSelection()?.toString()) return; onOpen(r.id); }}>
               <td><Finish r={r} /></td>
               <td>
-                <span className={css.event}>{r.event}</span>
+                <button type="button" className={`${repKit.nameButton} ${repKit.nameLink} ${css.eventName}`} aria-haspopup="dialog"
+                  onClick={ev => { ev.stopPropagation(); onOpen(r.id); }}>{r.event}</button>
                 {r.state === 'hidden' && <> <HiddenChip /></>}
-                <span className={css.sub}>{r.year}{r.where ? `, ${r.where}` : ''}</span>
+                <span className={css.sub}>{whenWon(r)}{r.where ? `, ${r.where}` : ''}</span>
               </td>
               <td>{TROPHY_LEVEL_WORDS[r.eventLevel]}</td>
               <td>
@@ -177,7 +185,7 @@ function TrophyTable({ rows, onOpen }: { rows: TrophyDeskRow[]; onOpen: (id: str
               <td>
                 <span className={css.added}><Typed by={r.added.by} /></span>
               </td>
-              <td><button type="button" className="btn btn-outline btn-sm" aria-haspopup="dialog" onClick={() => onOpen(r.id)}>{W.edit}</button></td>
+              <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
             </tr>
           ))}
         </tbody>
@@ -195,7 +203,7 @@ function TrophyRows({ rows, onOpen, everySeason }: { rows: TrophyDeskRow[]; onOp
         <ClubRow key={r.id} as="button" aria-haspopup="dialog" onClick={() => onOpen(r.id)} muted={r.state === 'hidden'}
           lead={<Finish r={r} />} leadOwnLine
           title={r.teamName}
-          caption={everySeason ? `${r.event}, ${r.year}` : r.event}
+          caption={everySeason ? `${r.event}, ${whenWon(r)}` : r.event}
           trail={<span className={css.trail}>{TROPHY_LEVEL_WORDS[r.eventLevel]}{r.state === 'hidden' && <HiddenChip />}</span>} chevron />
       ))}
     </ClubRowList>

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { filesUnder, readCode, readSource } from './_source-code.ts';
 import {
   cleanText, compareTrophies, filterTrophies, mayKeepTrophyCase, readEventPart, readFinishPart, readTypedTeam, trophySeasons,
-  TROPHY_FINISHES, TROPHY_FIRST_YEAR, TROPHY_LEVELS, type TrophyListRow,
+  TROPHY_FINISHES, TROPHY_FIRST_YEAR, TROPHY_LEVELS, trophyDayBounds, type TrophyListRow,
 } from '../../lib/club-trophies-rules.ts';
 import { finishShown, teamCopyHint, TROPHY_LEVEL_WORDS } from '../../lib/club-trophies-words.ts';
 
@@ -23,6 +23,7 @@ function functionBody(code: string, name: string): string {
 }
 
 const MIG = readSource('supabase/migrations/609_a_club_keeps_a_trophy_case.sql');
+const MIG_DAY = readSource('supabase/migrations/611_a_trophy_can_say_the_day_it_was_won.sql');
 const DESK = readCode('lib/club-trophies-desk.ts');
 const ROUTE = readCode('app/api/admin/trophy-case/route.ts');
 const TROPHY_FILES = [
@@ -183,15 +184,45 @@ describe('the words (T20: "Trophy case", never "Championships" or "automatic")',
 });
 
 describe('reading what the window sent', () => {
-  const ev = (o: Record<string, unknown>) => readEventPart({ year: 2026, event: 'Halton Fall Classic', eventLevel: 'tournament', ...o }, 2026);
+  const ev = (o: Record<string, unknown>) => readEventPart({ year: 2026, event: 'Halton Fall Classic', eventLevel: 'tournament', ...o }, '2026-12-07');
   it('the event: a year, words, one of the six levels; where is optional', () => {
-    assert.deepEqual(ev({}), { ok: true, value: { year: 2026, event: 'Halton Fall Classic', eventLevel: 'tournament', where: null } });
+    assert.deepEqual(ev({}), { ok: true, value: { year: 2026, wonOn: null, event: 'Halton Fall Classic', eventLevel: 'tournament', where: null } });
     assert.deepEqual(ev({ year: 1899 }), { ok: false, code: 'bad', field: 'year' });
     assert.deepEqual(ev({ year: 2028 }), { ok: false, code: 'bad', field: 'year' });
     assert.deepEqual(ev({ event: '   ' }), { ok: false, code: 'missing', field: 'event' });
     assert.deepEqual(ev({ eventLevel: 'state' }), { ok: false, code: 'bad', field: 'eventLevel' });
     assert.deepEqual(ev({ where: 'x'.repeat(121) }), { ok: false, code: 'too_long', field: 'where' });
     assert.equal((ev({ event: '  Halton   Fall  Classic ' }) as { value: { event: string } }).value.event, 'Halton Fall Classic');
+  });
+  it('a typed year arrives as text; an empty one is missing', () => {
+    assert.equal((ev({ year: '2019' }) as { value: { year: number } }).value.year, 2019);
+    assert.equal((ev({ year: '2027' }) as { ok: boolean }).ok, true, 'next year: a season named for the year it ends');
+    assert.deepEqual(ev({ year: '' }), { ok: false, code: 'missing', field: 'year' });
+    assert.deepEqual(ev({ year: '26' }), { ok: false, code: 'bad', field: 'year' });
+  });
+  it('the day it was won is optional, real, not ahead of today, and near its year', () => {
+    const day = (wonOn: unknown, year = 2026) => ev({ year, wonOn });
+    assert.equal((day('') as { value: { wonOn: null } }).value.wonOn, null);
+    assert.equal((day('2025-12-20') as { value: { wonOn: string } }).value.wonOn, '2025-12-20');
+    assert.equal((day('2026-12-07') as { ok: boolean }).ok, true, 'today');
+    assert.deepEqual(day('2026-02-30'), { ok: false, code: 'bad', field: 'wonOn' });
+    assert.deepEqual(day(20260801), { ok: false, code: 'bad', field: 'wonOn' });
+    assert.deepEqual(day('2026-12-08'), { ok: false, code: 'future', field: 'wonOn' });
+    assert.deepEqual(day('2024-08-01'), { ok: false, code: 'off_year', field: 'wonOn' });
+    assert.equal((day('2025-12-31', 2024) as { ok: boolean }).ok, true, 'the year after');
+    assert.deepEqual(day('2026-01-01', 2024), { ok: false, code: 'off_year', field: 'wonOn' }, 'two years after');
+  });
+  it('the date field offers the same days the save takes, and the database holds the year rule', () => {
+    assert.deepEqual(trophyDayBounds('2019', '2026-12-07'), { min: '2018-01-01', max: '2020-12-31' });
+    assert.deepEqual(trophyDayBounds('2026', '2026-12-07'), { min: '2025-01-01', max: '2026-12-07' });
+    assert.deepEqual(trophyDayBounds('20', '2026-12-07'), { max: '2026-12-07' });
+    assert.match(MIG_DAY, /ADD COLUMN IF NOT EXISTS won_on date;/);
+    assert.match(MIG_DAY, /CHECK \(won_on IS NULL OR EXTRACT\(YEAR FROM won_on\) BETWEEN year - 1 AND year \+ 1\)/);
+  });
+  it('a date the box could not read stops the save, in both windows (they are not forms)', () => {
+    const windows = readCode('components/admin/kit/club/trophies/TrophyWindows.tsx');
+    assert.equal([...windows.matchAll(/const unread = unreadDate\(dayBox\);\s*if \(unread\) \{ setError\(unread\); return; \}/g)].length, 2);
+    assert.match(windows, /assumeYear=\{season \?\? undefined\}/);
   });
   it('the finish: another finish needs words, and the rest drop any', () => {
     assert.deepEqual(readFinishPart({ finish: 'second', finishText: 'ignored' }), { ok: true, value: { finish: 'second', finishText: null } });
@@ -234,7 +265,7 @@ describe('every word a trophy holds is asked about (/review, 2026-12-06)', () =>
 
 describe('the list’s one order and its filters (T3, T4, T6; no team ranked against another, T7)', () => {
   const row = (o: Partial<TrophyListRow>): TrophyListRow => ({
-    id: Math.random().toString(36), year: 2026, teamName: 'Bats', ageGroup: 'U13', teamLevel: 'AA', event: 'Classic',
+    id: Math.random().toString(36), year: 2026, wonOn: null, teamName: 'Bats', ageGroup: 'U13', teamLevel: 'AA', event: 'Classic',
     eventLevel: 'tournament', finish: 'champions', finishText: null, where: null, ...o,
   });
   it('newest season, then level in T3’s order, then finish, then age group with its numbers in order', () => {

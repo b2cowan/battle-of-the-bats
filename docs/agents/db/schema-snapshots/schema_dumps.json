@@ -10586,6 +10586,15 @@
         "column_default": null
       },
       {
+        "table_name": "club_trophies",
+        "pos": 33,
+        "column_name": "won_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "cron_call_receipts",
         "pos": 1,
         "column_name": "id",
@@ -59819,6 +59828,12 @@
         "table_name": "club_trophies",
         "detail": "club_trophies_where_text_check",
         "check_clause": "((where_text IS NULL) OR (((char_length(btrim(where_text)) >= 1) AND (char_length(btrim(where_text)) <= 120)) AND (where_text = btrim(where_text))))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_won_on_near_year",
+        "check_clause": "((won_on IS NULL) OR ((EXTRACT(year FROM won_on) >= ((year - 1))::numeric) AND (EXTRACT(year FROM won_on) <= ((year + 1))::numeric)))"
       },
       {
         "kind": "CHECK",

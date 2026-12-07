@@ -1,4 +1,4 @@
--- Mig 609 checks (Club Website Stage 8, Session 8A). Runs on DEV only and leaves nothing behind (ROLLBACK).
+-- Mig 609 and 611 checks (Club Website Stage 8, Session 8A). Runs on DEV only and leaves nothing behind (ROLLBACK).
 --   node scripts/apply-migration-api.mjs tests/sql/club-trophies-checks-fixture.sql
 -- Each DO block raises 'FAIL …' when a rule does not hold; a clean run prints nothing but success.
 BEGIN;
@@ -94,6 +94,24 @@ DO $$ BEGIN
   BEGIN
     UPDATE public.club_trophies SET hidden_by = gen_random_uuid() WHERE team_name = 'Milton Bats U11 A' AND event_name = 'Spring Opener';
     RAISE EXCEPTION 'FAIL 9: who hid it saved without when';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+END $$;
+
+-- 10 · The day it was won (mig 611): optional, and within a calendar year either side of the year.
+INSERT INTO public.club_trophies (org_id, year, team_name, event_name, event_level, finish, source, won_on)
+SELECT id, 2026, 'T', 'Winter Cup', 'tournament', 'champions', 'typed', DATE '2025-12-20' FROM t_org;
+INSERT INTO public.club_trophies (org_id, year, team_name, event_name, event_level, finish, source, won_on)
+SELECT id, 2024, 'T', 'Late Cup', 'tournament', 'champions', 'typed', DATE '2025-12-31' FROM t_org;
+DO $$ BEGIN
+  BEGIN
+    INSERT INTO public.club_trophies (org_id, year, team_name, event_name, event_level, finish, source, won_on)
+    SELECT id, 2026, 'T', 'E', 'tournament', 'champions', 'typed', DATE '2024-08-01' FROM t_org;
+    RAISE EXCEPTION 'FAIL 10: a day two years from its year saved';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    INSERT INTO public.club_trophies (org_id, year, team_name, event_name, event_level, finish, source, won_on)
+    SELECT id, 2024, 'T', 'E', 'tournament', 'champions', 'typed', DATE '2026-01-01' FROM t_org;
+    RAISE EXCEPTION 'FAIL 10b: a day two years after its year saved';
   EXCEPTION WHEN check_violation THEN NULL; END;
 END $$;
 
