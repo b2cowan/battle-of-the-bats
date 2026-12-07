@@ -1,0 +1,203 @@
+# Coach Awards and Goals — Plan
+
+> **Status:** on the board (`coach-awards-goals`); this header never restates it.
+> **Created:** 2026-12-06 · **Branch:** dev · **PM brief:** [COACH_AWARDS_GOALS_PM_BRIEF.md](COACH_AWARDS_GOALS_PM_BRIEF.md)
+> **Source:** the deep dive "Awards and Goals, Walked and Drawn" (published 2026-12-06,
+> https://claude.ai/artifact/MU8iDdiiXMFLxHeSUziXkw; saved copy
+> [COACH_AWARDS_GOALS_DEEP_DIVE.html](COACH_AWARDS_GOALS_DEEP_DIVE.html)). Walked as head coach of Milton Bats U15 Rep
+> Purple on dev: 12 players, 6 awards, 10 working goals, 4 tests + 1 skill, 2 sessions.
+> **Rulings:** all 18 asks ruled as recommended by the owner, 2026-12-06 (§7). Made a board project the same day, with
+> the four small defects folded into Stage 2.
+
+## 1. Goal (the end state, as drawn)
+
+A coach picking a player for an award sees who has had one. The Awards screen answers "who has not had Hustle
+lately?" in one look. A goal and the test that shows it are read together, and a review keeps the number it looked at.
+Goals with no review date are counted, not hidden behind a green label. An award can reach the player the same
+evening, wearing the team's colours and logo, and it is still there to read and print after the season is closed.
+
+## 2. What exists today (from the walk, 2026-12-06)
+
+The deep dive names screens in product words only; a build session finds the code behind each and re-verifies it.
+
+- **Give an award:** For / Player / Award / Note, two choices plus Save, closes on Save (ruled 2026-07-12). For
+  defaults to the nearest occasion. Player is a plain list: the coach cannot see who has had an award.
+- **Insights → Awards:** one Award filter, then "Leaderboard", then "Full history". The Leaderboard is built from
+  awards, not the roster, so only 6 of 12 players appear, and six players tied on one award each are ranked 1–6 by
+  recency. No player filter. "Print certificates" only after one award is filtered. An award never leaves the portal.
+- **Player page:** "Awards · 1 this season", the list reads "Player of the Game ×1" with no date; "When each was
+  given →" opens the whole team's history, not this player's.
+- **After close:** the closed-season page has results, roster, practices and money shelves, none for awards. Start
+  next season and Help promise past awards and post-season certificates that no screen delivers; the Season's End
+  notice leaves awards out.
+- **Skills & goals overview:** a green "no reviews due" plus "No review dates set" over 10 goals nobody has reviewed.
+  Needs attention lists only the 2 unfinished sessions. A goal cannot be added here, though the team home tile "Set a
+  focus for each player" leads here; goals are added one player page at a time (12 visits).
+- **Goals and tests:** two views of one card behind a switch; a goal never mentions a test and a test never mentions a
+  goal. Add a goal has Focus area + Note, with "What would success look like?" and a focus tag under More; no review
+  date (2026-09-16) and no way to name a test. A review's evidence is observations only.
+- **Player progress:** reached after 4 choices; says "79 km/h on Nov 22 · 4 km/h higher since Sep 10 / 2 recorded
+  results · 6 attempts · higher is the aim"; does not know about the goal.
+- **Coverage › Current focus:** "10 of 12 players have a goal being worked on · roster order, not a ranking", with no
+  sign of review. Stage 2 reuses this pattern.
+
+## 3. Rulings and rules that bound this
+
+- **The five rules the drawings keep:** a fact may sit beside a child's name, a judgement may not; nothing sorts by
+  most or least; a link shows and never grades; no invented thresholds; a closed season gets a shelf, not a screen.
+- **2026-09-16:** no stale threshold, no percent, no "on track"; a result never changes a goal's status. Stages 1 and 3
+  hold to it. A2 extends "no number beside a child" to awards (a date, not a count-rank).
+- **2026-09-16, the review date lives on the Review sheet:** L2 adds a first review date offered **only while a goal
+  is being added** (ruled 2026-12-06). Edit wording never gets it; every later date stays on the Review sheet.
+- **2026-09-15:** a goal stays one line → "Shown by" sits inside More (G2).
+- **2026-09-11:** the optional target number stays deferred (G3).
+- **2026-07-12:** the Give window keeps two choices plus Save and closes on Save.
+- **2026-07-09, "awards are internal only":** reopened by R1 (2026-12-06) for one thing only, a picture the coach
+  sends from their own phone, and only after the `/legal` review (Stage 4).
+- **2026-10-06:** result emails stay removed. No family email anywhere in this project.
+- **Closed season = one page** (CLAUDE.md, 2026-08-18): Stage 5 adds a shelf to that page, nothing else learns a year.
+  The deep dive's Stage 5 tab was offered as the owner's shelf mockup session, and P1 ruled it "build as drawn".
+
+## 4. PM Brief
+
+See [COACH_AWARDS_GOALS_PM_BRIEF.md](COACH_AWARDS_GOALS_PM_BRIEF.md).
+
+## 5. Plans and gates
+
+No new plan gate. Each screen is open to the same people and plans as today. One gate is inherited: the share
+picture's logo comes from the team's document crest, which only plans with document branding can set (§6 Stage 4).
+A build session confirms the existing gates on Awards and Skills & goals before changing them.
+
+## 6. Stage ladder (order ruled O1, 2026-12-06: as listed)
+
+Stages 1, 2 and 3 are independent of each other; 1 and 3 share the Add a goal window, so whichever is built second
+reads the first's window. Help articles are updated for each stage as it is built (`/docs`).
+
+### Stage 1 · A goal names the test that shows it (G1–G3)
+
+- **Player page › Skills & goals › Goals:** a "Shown by" block appears only on a goal that names a test or skill.
+  Columns: Shown by + aim ("Exit velocity off the tee / Higher is the aim"), Latest ("79 km/h Nov 22"), Change ("4 km/h
+  higher since Sep 10"; none with one result), Recorded ("2 results 6 attempts"). A skill shows its latest rating and
+  date. Link "Ava's progress on this test →" opens Player progress for this player and test. Phone: label/value rows.
+  A goal with no link looks as it does today, with no prompt.
+- **Add a goal and Edit wording:** an optional "Shown by" dropdown inside More, default "No test or skill", listing the
+  team's own tests and skills except retired ones. Helper: "Optional. A test or skill you already record. Its results
+  then sit with this goal." Everything else unchanged.
+- **Review the goal:** a quiet block with a left rule above "How it's going" shows the latest result, the change and
+  the recorded count. The review saves the result it showed, so history reads "Reviewed · Working on it" with "Exit
+  velocity off the tee: 79 km/h on Nov 22". The footnote ends "…with the result above."
+- **Insights › Development › Player progress:** one line between the answer and the chart, only when a working goal
+  names this test: "Goal this test shows / Stay through the ball / Status Working on it / Ava's goals →".
+- **Never:** percent, target line, "on track", projected date; a result never changes a goal's status. No target
+  number (G3).
+- **Roles:** anyone who can open Skills & goals reads it; only the head coach and staff allowed to edit development
+  set "Shown by".
+- **New stored facts:** the test or skill a goal names, and the result a review showed (a migration; dictionary and
+  snapshots in the same unit of work).
+
+### Stage 2 · Awards show the whole roster (A1–A5) + four defects
+
+- **Insights › Awards:** a "Player" tick-list filter beside the Award filter. "By player" replaces "Leaderboard": all
+  players in roster order with jersey number; the rank and Total columns go. Columns Player / Awards (chips) / Last
+  given. Line above: "6 of 12 players have an award this season · roster order, not a ranking". A player with none
+  reads "No award yet this season", Last given empty. A player who has left is listed below the roster only if they
+  have an award. No sorting. Give an award and Full history unchanged.
+- **One award filtered** (e.g. Hustle): every player keeps a row, the column is headed by the award's name, empty cells
+  read "None yet this season", the line reads "2 of 12 players have the Hustle Award this season · roster order, not
+  a ranking". Two or more ticked: the column is headed "Awards" again. "Print N certificates" only with exactly one
+  award ticked, as today.
+- **Give an award window:** Player becomes the two-line list the For field uses: name, last award as the second line,
+  date on the right, or "No award yet this season"; roster order; closed field shows the name only. Still two choices
+  plus Save, still closes on Save.
+- **Player page › This season › Awards:** columns Award / Last given / Times. "When each was given →" opens Insights ›
+  Awards with the Player filter set to that player.
+- **Insights dashboard "What stands out":** one nameless line, "N players have no award yet this season. Awards →",
+  only when at least 3 players have an award and at least 2 have none. (The drawing's "16 players" is a typo; the
+  demo count is 6.)
+- **Never:** rank, sort by fewest, "due". Roles: the same people who give and read awards today. No new stored data.
+- **Defects folded in (owner 2026-12-06):**
+  1. A treasurer can give an award but cannot open the Awards report in Insights — make the two doors agree (decide
+     from the role rules which side is wrong; say which in the build hand-off).
+  2. A retired shared award reads as just "Award" on past awards — past awards keep the award's name.
+  3. Removing an award from the schedule asks "Undo MVP for…?" whatever the award is — name the actual award.
+  4. Help calls the report "Who's earning it?" — it says "By player", the screen's word (this is P3's last line too).
+
+### Stage 3 · Goals that cannot go quiet (L1–L4)
+
+- **Skills & goals overview, Goals card:** the green "no reviews due" label shows only when at least one working goal
+  has a review date; a due review still shows red. A lime "+ Add goal" (the one lime button on the screen) on the
+  Goals card, so the team home tile "Set a focus for each player" leads somewhere a goal can be added.
+- **Needs attention:** one amber line, "10 goals have no review date / Ava Mendoza, Chloe Tremblay, Maya Okafor,
+  Harper Lindqvist and 6 more / Coverage →": up to 4 players in roster order, gone at zero, never counts a goal added
+  with a first review date.
+- **Add a goal from the overview:** a "Player" field, two-line list ("1 working goal" / "No goal being worked on"),
+  roster order; absent when opened from a player page. A "First review" dropdown: In two weeks / **In a month
+  (preselected)** / No date, with a helper such as "Review on Jan 6. Change it later from Review goal." Only while a
+  goal is being added; Edit wording does not get it.
+- **Coverage › Current focus:** a "Last reviewed" column between Status and In a plan: a date, "Not reviewed yet", or
+  a dash with no working goal. Phone: a second line under the name. No sorting.
+- **Never:** "stale", "overdue". Goals still do not carry into the next season.
+- **Roles:** overview and Coverage for anyone with Skills & goals; "Add goal" for the head coach and development-edit
+  staff only.
+
+### Stage 4 · An award reaches the player (R1–R2) — `/legal` first
+
+- **Gate:** the `/legal` review runs and its findings are applied or put to the owner **before** any build. It must
+  see the version with the team's logo (below). The Season Wrapped share card is the precedent to test, not a pass.
+- **Doors:** a Share icon first in each Full history row's icons; on a phone, "Share as a picture" above "Print
+  certificate" in the award's sheet.
+- **"Share this award" window:** a 1080×1080 picture in the Season Wrapped share card style: team and season, award,
+  "Ava #7" (first name and number only), occasion and date, "Made with FieldLogicHQ". "Include your note" unticked by
+  default; ticked, the note is added in quotes. "You send this picture yourself, from your phone." Close and Share;
+  Share opens the phone's share sheet, as Share score does.
+- **Team colours and logo (owner note on R1, 2026-12-06):** the picture wears the team's colour and its logo when it
+  has one. Logo order is the one team paper already uses: the team's document crest, else the club's logo, else none.
+  The crest is settable only on plans with document branding, so other plans get the club logo or no logo. Check the
+  white/dark text against the team's colour so a pale team colour still reads.
+- **Nothing is stored, FieldLogicHQ sends nothing,** no family list is touched.
+
+### Stage 5 · Past awards keep their promise (P1–P3)
+
+- **Closed-season page:** a collapsed "Awards" shelf after "The roster", closed by default, showing its name and
+  count. Open: a summary line ("What you gave 4 Player of the Game · 2 Hustle Award"), then a flat table, newest first:
+  Date / Player / Award with occasion. Nothing in it opens. Under it, "Print certificates": one button per award with
+  its count ("Player of the Game (4)"); each certificate names its season. No awards = no shelf. Read-only.
+- **Year parameter:** the shelf and any route it calls join `HISTORY_ENDPOINTS` (the build-enforced look-back list);
+  nothing else learns a year.
+- **The sentences (P3, shelf built):** Start next season → "Awards stay with the season they were given in. Read and
+  print them from that season's page."; the Help Awards article's post-season certificate sentence names the shelf;
+  the Season's End notice → "…the results, the roster, the awards, the practices and how it added up."
+
+## 7. Owner calls — RULED 2026-12-06 (all as recommended)
+
+| Ask | Ruling |
+|---|---|
+| G1 A goal can name the test or skill that shows it | Build as drawn |
+| G2 Where "Shown by" sits | Inside More |
+| G3 A target number on a goal | Not in this round |
+| A1 Whole roster replaces the ranked leaderboard | Replace it |
+| A2 A last-given date beside each player | A date, roster order, no sorting |
+| A3 Player filter; player page link lands on that player | Build |
+| A4 Give window shows each player's last award | Build as drawn |
+| A5 One nameless Insights dashboard line | Build |
+| L1 "Add goal" on the Goals card | Build as drawn |
+| L2 A first review date when a goal is added | Offer it, "In a month" chosen |
+| L3 Count no-date goals; green label stops covering | Both, as drawn |
+| L4 "Last reviewed" on Coverage › Current focus | Build |
+| R1 A share image for one award | Build after the `/legal` review — **note:** in the team's colours, with its logo when it has one |
+| R2 The coach's note on the image | Off unless ticked |
+| P1 Awards shelf on the closed-season page | Build as drawn |
+| P2 Certificates from a closed season | One award at a time, from the shelf |
+| P3 The sentences about past awards | Correct them |
+| O1 Order of the stages | As listed |
+| — The four small defects | Into Stage 2 (owner, same day) |
+
+## 8. Out of scope
+
+Review items 6–8 from the original review (sport starter test sets, tidier test management, the printed handout). The
+scouting banner is unchanged. A target number on a goal (G3).
+
+## Progress
+
+- 2026-12-06 — deep dive published; all 18 asks ruled; board project created with this plan and its brief. Nothing
+  built. Next: Stage 1 on the owner's go.
