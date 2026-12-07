@@ -26,6 +26,14 @@
 
 /* The chips a row carries beside its name (a season that differs, documents waiting, Archived). */
 .chips { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; margin-left: 0.25rem; }
+/* The desktop table's name cell (owner 2026-12-07): swatch + name are ONE piece that keeps its width; the chips follow
+   it on the line when they fit and drop beneath it as a group when they don't, never squeezing the name ("14U" over
+   "AA"). A name too long for the column on its own still wraps, with its swatch. */
+.nameRow { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.45rem; row-gap: 0.3rem; }
+.nameWhole { display: flex; align-items: center; gap: 0.45rem; min-width: 0; }
+.nameRow > .chips { margin-left: 0; }
+/* A caption that reads as one phrase ("includes $600.00 from 2025–26"), never broken inside its year range. */
+.oneLine { white-space: nowrap; }
 
 /* On a phone: the Run by line under the band, and the age group as a quiet line of its own (tab 3, phone). */
 .bandRunBy {

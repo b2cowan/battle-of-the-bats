@@ -44,6 +44,7 @@ import type { ClubBoardRow, ClubBoardSeason } from '@/lib/club-team-board';
 import type { RepTeam, RepTeamGroup } from '@/lib/types';
 import { fmt as fmtMoney } from '@/lib/coach-money-summary';
 import { CARRIED_WORDS } from '@/lib/club-money-words';
+import { keepDatesTogether } from '@/lib/utils';
 import type { CarriedIn } from '@/lib/club-team-needs';
 import cr from '@/components/admin/kit/club/money/ClubReport.module.css';
 import ts from '@/components/admin/kit/club/team-structure/TeamStructure.module.css';
@@ -395,7 +396,8 @@ function rowFacts(r: BandRow<BoardTeam>, ctx: RowCtx) {
     /** The full name, spoken, when the row shows the label (find-in-page loses it; a reader never does — ask ak). */
     spoken: r.title !== team.name ? team.name : undefined,
     coach: headCoachCell(board, ctx.viewerId),
-    next: board.nextEvent ? nextEventLines(board.nextEvent) : null,
+    // The clock never splits across lines ("1:00" over "p.m."); an opponent's name still wraps.
+    next: board.nextEvent ? (n => ({ ...n, line: keepDatesTogether(n.line) }))(nextEventLines(board.nextEvent)) : null,
     record: board.season ? boardSeasonCell(board.season)?.caption ?? null : null,
     noPlayers: isEmptyLiveRoster(board),
     seasonChip: team.isArchived ? null : seasonChipOf(board.season, ctx.seasonYear),
@@ -429,10 +431,14 @@ function BandRows({ band, runBy, ctx }: { band: LevelBand<BoardTeam>; runBy: str
           <tr key={team.id} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; router.push(f.href); }}>
             {ctx.ordered && i === 0 && <AgeCell age={age} />}
             <td>
-              <span className={repKit.nameCell}>
-                {team.color && <i className={repKit.swatch} style={{ background: team.color }} aria-hidden />}
-                <Link href={f.href} className={repKit.nameLink} aria-label={f.spoken}
-                  onClick={e => { e.stopPropagation(); if (window.getSelection()?.toString()) e.preventDefault(); }}>{f.title}</Link>
+              {/* The name is one piece (swatch + name) that never gives way to its chips: they sit beside it when they
+                  fit and drop beneath it together when they don't (owner 2026-12-07, "14U" over "AA"). */}
+              <span className={tl.nameRow}>
+                <span className={tl.nameWhole}>
+                  {team.color && <i className={repKit.swatch} style={{ background: team.color }} aria-hidden />}
+                  <Link href={f.href} className={repKit.nameLink} aria-label={f.spoken}
+                    onClick={e => { e.stopPropagation(); if (window.getSelection()?.toString()) e.preventDefault(); }}>{f.title}</Link>
+                </span>
                 {(team.isArchived || f.seasonChip || f.toSign > 0) && (
                   <span className={tl.chips}>
                     {team.isArchived && <RepChip>{TL.archived}</RepChip>}
@@ -485,7 +491,7 @@ function OutstandingCell({ m }: { m: TeamMoney | null }) {
     <td className={repKit.num}>
       {fmtMoney(m.outstanding)}
       {m.overdue.amount > 0.005 && <span className={`${repKit.cellSub} ${boardLate}`}>{fmtMoney(m.overdue.amount)} overdue</span>}
-      {m.carried && <span className={`${repKit.cellSub} ${repKit.dim}`}>{CARRIED_WORDS.includes(m.carried)}</span>}
+      {m.carried && <span className={`${repKit.cellSub} ${repKit.dim} ${tl.oneLine}`}>{CARRIED_WORDS.includes(m.carried)}</span>}
     </td>
   );
 }
