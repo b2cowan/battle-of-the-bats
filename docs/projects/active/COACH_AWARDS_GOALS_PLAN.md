@@ -213,8 +213,8 @@ scouting banner is unchanged. A target number on a goal (G3).
   nothing kept; a skill's link reads "…progress on this skill →"; (4) a retired test stays on a goal that names it;
   (5) an edited review keeps what it kept. Help: the player article (Shown by, Review goal) and Player progress (the goal
   line); the build prompt's `premium-development-review` is the SESSION review article and was left alone. New guard
-  `tests/unit/goal-shown-by.test.ts` (facts, kept copy, history, readers, and the never-grades words). Next: the walk, the owner's
-  commit; migration 610 to production before the code.
+  `tests/unit/goal-shown-by.test.ts` (facts, kept copy, history, readers, and the never-grades words). Committed `10e5d6243` 2026-12-07 (with the clean-up below). Next: the walk;
+  migration 610 to production before the code.
 - 2026-12-07 — **Stage 1 cleaned up, reviewed and legal-checked on dev.** /simplify: one home for the facts, a range
   test's change given in parts (no dotted join in a cell). /review (high-risk, four lenses) fixed: no progress link for a
   player off the roster (it would have opened another player's report); the review sheet re-reads before it shows the
