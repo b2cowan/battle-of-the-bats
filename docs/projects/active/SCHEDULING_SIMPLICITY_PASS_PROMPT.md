@@ -129,9 +129,14 @@ candidates, and the build-or-not question. **Do not write any build prompt until
 
 ## Progress (tick as you go)
 
-- [ ] Census matrix (booking kinds × verbs × surfaces × permit ties) and the permit-leak census
-- [ ] Walk on dev, two clubs, phone and computer
-- [ ] Five-minute demo script, timed, with question spots
-- [ ] Standing back: one model, one vocabulary, one pattern per verb, one strictness rule
-- [ ] End state drawn, one publish; `/ux`, `/design`, `/marketing`; 5 cleanup candidates
-- [ ] Ladder and asks handed to the owner; plan + PM brief written; plan §5 and board line updated
+- [x] Census matrix (booking kinds × verbs × surfaces × permit ties) and the permit-leak census
+- [x] Walk on dev, two clubs, phone and computer (2026-12-07; not reached: a family's pages, `uat-rep-only` stopped at the
+  Terms screen so the no-permit club was seen on `qa-families-fixture` as club admin only; listed in the plan §3)
+- [x] Five-minute demo script, with question spots (timed on paper only: a stopwatch run saves at every beat, so it is
+  stage 6 of the plan)
+- [x] Standing back: one model, one vocabulary, one pattern per verb, one strictness rule
+- [x] End state drawn, one publish (https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT); `/ux`, `/design`, `/marketing`,
+  `/legal`; 5 cleanup candidates
+- [x] Ladder and asks handed to the owner; plan + PM brief written; plan §5 and board line updated
+  ([SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md)). **All 14 asks ruled 2026-12-07, as recommended ("i agree
+  with your recommendations here"). No go to build: the build prompt is written on his word.**

@@ -52,7 +52,7 @@ tab 6 holds A–C).
 | 7 | **Practice time shows each team's practices before they are handed out.** | F | 4 |
 | 8 | **Moving a game, or dating a postponed one, lists the division's open times, both teams free first.** | G | 5 |
 | 9 | **Every division's schedule in one table on the season's Overview.** | G | 2 |
-| 10 | **A league admin is free anywhere the club holds no permit. On a permitted place they use only the time the club gave, and can ask for more.** | G | 6 |
+| 10 | **A league admin is free anywhere the club holds no permit. On a permitted place they use only the time the club gave, and can ask for more.** ⚖ Changed 2026-12-07 (simplicity pass ask 2, §2.1a): one rule for a coach and a league admin, told by default, the club's one switch refuses. | G | 6 |
 | 11 | **A schedule outside a permit is built by "Add time of our own" in House league's time, then the same Generate games and Practice time.** One way to build, not two. | G | 6 |
 | 12 | **A club one person runs: "Give this season time" opens from the season, straight into the short form.** | A (step one) | 6 |
 | 13 | **The league admin sets each division's game length inside its game time.** A database review comes before it is drawn. | Stage 8 game-length drawing (S8·GL1–12 ruled 2026-12-06) | 8 |
@@ -75,6 +75,23 @@ marked †.
 | Who builds the club's schedules: owner and admin (Stage 11 Ask 3; the gate's own comment cites Ask 6). | `CLUB_PERMITS_AND_SCHEDULER_PLAN.md` line 221 †; `lib/club-schedule-gate.ts` | Amended (16): a Schedules permission a member can be given. |
 | "Only the club can move or remove this practice." | `lib/club-schedule-words.ts:43` | **Unchanged.** Ruling 15 lets a coach say what a slot is used for; the time and place stay locked. |
 | The club gives house league its time as a whole; the league admin divides it (9d2·15). | `HOUSE_LEAGUE_STAGE9_PLAN.md` §0h | **Unchanged.** |
+
+### 2.1a Changed by the simplicity pass, 2026-12-07
+
+All 14 asks of [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md) were ruled as recommended (owner:
+"i agree with your recommendations here"). Nothing below is built. A build session applies the right-hand column.
+
+| Earlier ruling | Where it is recorded | What the pass changes |
+|---|---|---|
+| Ruling 10: on a permitted place a league admin uses only the time the club gave (refused otherwise). | §2 here | **One rule for a coach and a league admin** (pass ask 2): the club's time is the field and hours a permit holds; booking there on time not given is **told** by default; the club's one switch makes it a refusal. House league's own blocks still cannot be added on club time. |
+| S6·1 (owner 2026-11-30): a venue is the club's on every date a permit there runs, whatever the day, hour or facility. S6·4a: a practice by hand there only on the division's practice time. | Stage 6 here; `lib/permit-time.ts` | **Narrowed** to the permitted field and hours, and the answer there is the one rule above: told by default, refused by the club's switch (pass ask 2). The build session works through each S6 refusal against it. |
+| Rep ask 9: house league untouched. | §5 Stage 8 here | **Changed:** the same rule and the same switch reach house league (pass ask 2). The switch reads "Let coaches and house league book club time you haven't given them". |
+| Rep ask 17, and the quiet line "Outside the club's permit for …". | §5 Stage 8 here; `lib/permit-words.ts` | **Reworded** (pass ask 3): only people who can open Permits read the word "permit"; everyone else reads a plain sentence about the club's time. Hours outside a permit stay unchecked. |
+| Rep ask 11: "Call off" for a game or practice. | §5 Stage 8 here | **The word changes** (pass ask 6): "Cancel this practice" / "Cancel this game", undone by "Put it back". The act and the kept time are as ruled. |
+| Rep ask 12: Trade and Give only while a practice. | §5 Stage 8 here | **Shown differently** (pass ask 6): a practice has three doors (Make it a home game, Cancel this practice, "Trade, give or hand back"); no act is removed; a game keeps "Make it a practice again". |
+| Two calendar marks from the rep home games drawing. | The drawing | **One dropped, one reworded** (pass ask 9): "Home game on club time" goes; the other reads "Not 15U AAA's time". A booking on a date off says so on the booking; the day chip goes. |
+| Board Ready stage 5 part 2: an event takes field time by ticking it in a list. | `BOARD_READY_STAGE5_P2_BUILD_PROMPT.md` | **Changed in two steps** (pass ask 5): first the list is retitled and an event's own time joins the clash check; later the list goes and saving an event on open club time takes it (its own drawing). |
+| 2026-11-27 wording: Hand back and Take it back say nothing of families. | The club schedules plans | **Changed** (pass ask 8): every window whose act tells families says so in its foot, without promising delivery. |
 
 ### 2.2 Not ruled
 
@@ -767,7 +784,17 @@ Each item is its own drawing and asks before any build.
   (A) (owner: "I agree with your recommendations, before implementing anything, give me a prompt to do one final pass on the
   overall solution"). **The build prompt waits for that pass:**
   [SCHEDULING_SIMPLICITY_PASS_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_PROMPT.md) (simplicity and ease of use across every
-  booking surface; permits kept apart from what is booked on them). **Ruled 2026-12-07 (owner):** ask 3 = A,
+  booking surface; permits kept apart from what is booked on them). **The pass was drawn 2026-12-07 and all 14 of its
+  asks ruled the same day, as recommended (owner: "i agree with your recommendations here"); nothing is built and there is
+  no go:** plan
+  [SCHEDULING_SIMPLICITY_PASS_PLAN.md](SCHEDULING_SIMPLICITY_PASS_PLAN.md), hub https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT (saved copy
+  `SCHEDULING_SIMPLICITY_PASS_HUB.html`). Its stages 2 and 3 ARE this build with the pass's changes (one rule and one
+  switch for coaches and league admins alike; three doors on a practice where asks 11 and 12 drew five; the coach never
+  reads "permit"), so this build has no prompt of its own: one prompt is written from both plans, on the owner's go (pass ask 14: stage 1,
+  then stages 2 and 3 together). What the pass changes in the 17 rulings below is in §2.1a. Six of its asks touch
+  an earlier ruling and say so: ruling 10 and the 2026-11-30 whole-venue ruling, rep asks 9, 11, 12 and 17 here, two
+  calendar marks from this drawing, Board Ready stage 5 part 2, and the 2026-11-27 wording ruling.
+  **Ruled 2026-12-07 (owner):** ask 3 = A,
   the flexible default (coaches can book, and are told); ask 4 = B, the setting lives in Organization › Settings, not on the
   Permits page ("they don't need to see this every time they open permits"). Redrawn as one card with one switch, "Let coaches
   book time you didn't give their team", on by default, shown to owner and admins once the club has a permit; the Permits page
@@ -860,4 +887,6 @@ Each item is its own drawing and asks before any build.
 - **This plan** holds the rulings and the stages. **The board** holds the status.
 - **The artifact** is the walk and the drawings; its asks tab shows the rulings.
 - **Pointers added 2026-11-27:** `HOUSE_LEAGUE_STAGE9_PLAN.md` §0h and `CLUB_PERMITS_AND_SCHEDULER_PLAN.md` line 221.
+- **The simplicity pass (2026-12-07)** has its own plan, brief and hub: `SCHEDULING_SIMPLICITY_PASS_PLAN.md`. Its asks are
+  ruled there; a ruling that changes one made here is recorded in both.
 - When a stage is built, its section here gains the commit and the walk number, and the board line moves in that commit.
