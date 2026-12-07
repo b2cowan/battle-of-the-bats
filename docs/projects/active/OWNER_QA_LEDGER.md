@@ -30034,6 +30034,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Changed 2026-12-07, mid-walk (owner):** the Level pill takes several levels (plan §7, "aj amended"); on a phone it opens the sheet. The walk's pill steps were reworded and four added (A 8a, G 1a–1c); every other step keeps its number, so saved ticks stand.
 
 **Walked 2026-12-07 (owner): PASSED, 40 of 41, walks A–G, no notes.** The one unticked box is A 8a (tick Senior as well); step 9, ticked, expects the pill still reading **Senior, Junior** after a reload, so it reads as a missed tick (inferred, not stated). Walks D and G left Dana back on Every level and the U9 team archived. Also changed on 2026-12-07: a row hover no longer tints the spanning age group cell (`14b0eb3bd`), and a new row in the Levels and age groups window has its Cancel and Add at the window’s foot (`ec96beea5`). Before the pill was committed, `/simplify` put the phone sheet in one shared piece for the pick-one and tick-box pills, and `/review` found no behaviour defect (read, not run in a browser; `check:layout` not run, its test sign-in had expired).
+**Fixed after the walk, 2026-12-07 (owner: "it does slide sideways, fix both"):** an open tick-box list stays put when its pill widens (every drop-down pill shares the rule), and two Rep teams help sentences now say when the Level pill appears. Unit-tested; the owner confirmed in the browser the same day that the list no longer slides.
 
 <!-- /§632 -->
 

@@ -24,3 +24,20 @@ export function placePanel(pill: Edges, box: Edges, panel: { width: number; heig
   const room = up ? above : below;
   return { end, up, maxHeight: panel.height <= room ? null : Math.max(Math.floor(room), MIN_HEIGHT) };
 }
+
+/**
+ * AN OPEN PANEL STAYS PUT SIDEWAYS WHEN ITS PILL CHANGES WIDTH (owner 2026-12-07: the Level list slid as it was ticked).
+ * A tick-box pill stays open while its value is written onto it, and the panel hangs from the pill's edge: at the right of
+ * a toolbar the pill grows leftward and took the list out from under the pointer. A pill pushed along its row WITHOUT
+ * changing width still takes its panel with it.
+ *   now.left — where the panel's own edge would put it now.
+ *   shift    — how far to move it from there.
+ */
+export type Held = { at: number; left: number; pillWidth: number };
+
+export function holdSideways(held: Held | null, now: { left: number; pillWidth: number }) {
+  const at = !held ? now.left
+    : Math.abs(now.pillWidth - held.pillWidth) < 0.5 ? held.at + (now.left - held.left)
+    : held.at;
+  return { held: { at, ...now }, shift: at - now.left };
+}

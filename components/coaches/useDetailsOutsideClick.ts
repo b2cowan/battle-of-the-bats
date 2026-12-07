@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { placePanel, type Edges } from '@/lib/panel-fit';
+import { holdSideways, placePanel, type Edges, type Held } from '@/lib/panel-fit';
 
 /**
  * Close a `<details>` disclosure when a click lands outside it — the ONE behaviour the native
@@ -20,6 +20,7 @@ import { placePanel, type Edges } from '@/lib/panel-fit';
  * on resize, on open and whenever its row changes, so a pill that already fits never moves, and the
  * layout sweep — which measures a closed panel too — sees which edge it will open from. One home, so
  * every pill gets it.
+ * ⚠ AN OPEN PANEL DOES NOT SLIDE when its own pill changes width (`holdSideways`, owner 2026-12-07).
  * ⚠ It measures against what can be SEEN: the screen, narrowed by every ancestor that clips. A host
  * that still anchors its own panels (the practice plan's docked library) names `[data-align]` so its
  * rules always win (/review 2026-10-01). A panel wider than either side keeps the default left anchor.
@@ -68,11 +69,14 @@ export default function useDetailsOutsideClick(enabled = true) {
     const details = ref.current;
     const panel = details?.querySelector<HTMLElement>(':scope > [data-pill="panel"]');
     if (!details || !panel) return;
+    // Where the open panel is being held sideways; nothing while it is closed.
+    let held: Held | null = null;
     const fit = () => {
       // Measured at the stylesheet's own height, so the cap of the last fit is lifted first — and the list's scroll,
       // which lifting it can move, is put back.
       const scrolled = panel.scrollTop;
       panel.style.maxHeight = '';
+      panel.style.translate = '';
       const spot = placePanel(details.getBoundingClientRect(), visibleBox(details), {
         width: Math.max(panel.offsetWidth, parseFloat(getComputedStyle(panel).minWidth) || 0),
         height: details.open ? panel.offsetHeight : 0,
@@ -83,7 +87,13 @@ export default function useDetailsOutsideClick(enabled = true) {
       else delete panel.dataset.side;
       if (spot.maxHeight !== null) panel.style.maxHeight = `${spot.maxHeight}px`;
       panel.scrollTop = scrolled;
+      if (!details.open) { held = null; return; }
+      const hold = holdSideways(held, { left: panel.getBoundingClientRect().left, pillWidth: details.getBoundingClientRect().width });
+      held = hold.held;
+      if (hold.shift) panel.style.translate = `${hold.shift}px`;
     };
+    // A new window width places the panel afresh.
+    const refit = () => { held = null; fit(); };
     // ⚠ A pill MOVES without changing size: its row fills in after the page's data arrives (the coach
     // Ledger's Item pill is added BEFORE Date, pushing it 72px right) and a sibling's value grows. So the
     // ROW is watched — the nearest ancestor that draws a box (the coach strip wraps its pills in a
@@ -92,7 +102,7 @@ export default function useDetailsOutsideClick(enabled = true) {
     let row: HTMLElement | null = details.parentElement;
     while (row && getComputedStyle(row).display === 'contents') row = row.parentElement;
     fit();
-    window.addEventListener('resize', fit);
+    window.addEventListener('resize', refit);
     const ro = new ResizeObserver(fit);
     ro.observe(details);
     const mo = new MutationObserver(fit);
@@ -104,7 +114,7 @@ export default function useDetailsOutsideClick(enabled = true) {
       mo.observe(row, { childList: true, subtree: true, characterData: true });
     }
     return () => {
-      window.removeEventListener('resize', fit);
+      window.removeEventListener('resize', refit);
       ro.disconnect();
       mo.disconnect();
     };

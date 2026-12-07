@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { placePanel } from '../../lib/panel-fit.ts';
+import { holdSideways, placePanel } from '../../lib/panel-fit.ts';
 
 describe('the hook that places it', () => {
   it('waits for a greyed pill to become a pill: attached at mount, it would find nothing', () => {
@@ -39,5 +39,24 @@ describe('placePanel', () => {
   });
   it('a closed panel is only given its edge', () => {
     assert.deepEqual(placePanel(pill(690, 900), BOX, { width: 200, height: 0 }), { end: true, up: false, maxHeight: null });
+  });
+});
+
+describe('holdSideways: an open panel does not slide when its pill changes width (owner 2026-12-07)', () => {
+  const opened = holdSideways(null, { left: 900, pillWidth: 70 });
+  it('opens where its own edge puts it', () => {
+    assert.equal(opened.shift, 0);
+  });
+  it('a pill that grows leftward leaves the list where it was, and keeps it there', () => {
+    const grown = holdSideways(opened.held, { left: 820, pillWidth: 150 });
+    assert.equal(grown.shift, 80);
+    assert.equal(holdSideways(grown.held, { left: 820, pillWidth: 150 }).shift, 80);
+    assert.equal(holdSideways(grown.held, { left: 900, pillWidth: 70 }).shift, 0);
+  });
+  it('a pill pushed along its row without changing width takes the list with it', () => {
+    assert.equal(holdSideways(opened.held, { left: 972, pillWidth: 70 }).shift, 0);
+    const grown = holdSideways(opened.held, { left: 820, pillWidth: 150 });
+    const pushed = holdSideways(grown.held, { left: 835, pillWidth: 150 });
+    assert.equal(835 + pushed.shift, 915);
   });
 });

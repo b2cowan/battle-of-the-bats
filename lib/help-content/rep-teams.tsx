@@ -105,7 +105,7 @@ const repTeamsHelp: HelpPageContent = {
           title: 'What someone who runs a level sees and changes',
           content: (
             <>
-              <p>The top of <strong>Rep teams</strong> and of the Overview reads <em>You run Select. You see and change Select&rsquo;s teams. Money, Families and the rest of the club stay with the club&rsquo;s owner and admins.</em> Rep teams then counts only their teams, like <em>10 teams in Select</em>, and shows a level pill only when they hold two levels. The Calendar and the Overview hold their levels only.</p>
+              <p>The top of <strong>Rep teams</strong> and of the Overview reads <em>You run Select. You see and change Select&rsquo;s teams. Money, Families and the rest of the club stay with the club&rsquo;s owner and admins.</em> Rep teams then counts only their teams, like <em>10 teams in Select</em>, and shows the <strong>Level</strong> pill only when there is something to choose: teams in two of their levels, or an archived team. The Calendar and the Overview hold their levels only.</p>
               <ul>
                 <li>On their teams they change <strong>Team details</strong> (not <strong>Archive team</strong>), start the next season, close it and reopen it, invite and remove coaches, and run tryouts and documents.</li>
                 <li>On <strong>Assistant coaches</strong> they approve or decline their teams&rsquo; assistants. The club&rsquo;s approval switch stays with the owner and admins.</li>
@@ -163,7 +163,7 @@ const repTeamsHelp: HelpPageContent = {
           content: (
             <>
               <p>Teams sit in bands in your level order, with <strong>No level</strong> last. A band can say who runs that level, like <em>Run by Dana Whitfield, Select Director</em>. Someone who runs a level doesn&rsquo;t see their own name on it. Team names sort with their numbers in order, so U9 comes before U17.</p>
-              <p>The <strong>Level</strong> pill sets what the list shows. Leave it on <strong>All levels</strong>, or tick one or more levels, with or without <strong>No level</strong>; each choice shows its team count. The list remembers the levels you ticked, for you, on that device (not <strong>No level</strong> or <strong>Archived</strong>). With one level or none, and nothing archived, there is no pill.</p>
+              <p>The <strong>Level</strong> pill sets what the list shows. Leave it on <strong>All levels</strong>, or tick one or more levels, with or without <strong>No level</strong>; each choice shows its team count. The list remembers the levels you ticked, for you, on that device (not <strong>No level</strong> or <strong>Archived</strong>). The pill appears only when there is something to choose: teams in more than one level, some teams in a level and some in none, or an archived team.</p>
               <p><strong>Archived</strong> shows the archived teams on their own, so ticking it clears your levels. It is still the way back to <strong>Bring back</strong>.</p>
               <p>Someone limited to some levels sees only their levels&rsquo; teams, counted like <em>10 teams in Select</em> (the season is on the line above), with no <strong>Outstanding</strong> column (see <a href="#run-a-level">Running a level</a>).</p>
             </>
