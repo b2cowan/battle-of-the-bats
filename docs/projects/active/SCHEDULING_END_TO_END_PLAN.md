@@ -57,7 +57,7 @@ tab 6 holds A–C).
 | 12 | **A club one person runs: "Give this season time" opens from the season, straight into the short form.** | A (step one) | 6 |
 | 13 | **The league admin sets each division's game length inside its game time.** A database review comes before it is drawn. | Stage 8 game-length drawing (S8·GL1–12 ruled 2026-12-06) | 8 |
 | 14 | **The steps still to do show on the season's Schedule tab until the division has games; then the figures band takes their place.** | A | 7 |
-| 15 | **A coach can mark a club-given slot as a home game. The time and place stay the club's.** | not drawn | 8 |
+| 15 | **A coach can mark a club-given slot as a home game. The time and place stay the club's.** ⚖ Widened 2026-12-07 (owner), see §5 Stage 8 "Rep home games": time the club gives a team is field time the coach uses as they choose; a home game on a permitted field is checked against the team's given time, warned or refused by a club setting; no permits, no change. | not drawn | 8 |
 | 16 | **A "Schedules" permission the owner can give a member, the way Accounting is given.** | not drawn | 8 |
 | 17 | **A club change to a team's practice reaches its families through the notice a coach's own change already sends.** Through /legal first. | not drawn | 8 |
 
@@ -80,8 +80,11 @@ marked †.
 
 - **A go to build.** "All as recommended" ruled the asks. No stage has a build go.
 - **The order of the stages.** §5 is a recommendation by dependency and rework risk.
-- **Ask 15a:** how Milton's rep teams get their home-game diamonds today. Ruling 15 is recorded; its drawing waits on this
-  answer, because if the town or league assigns those diamonds outside the club's permits the gap is smaller than it looks.
+- **Ask 15a, answered 2026-12-06 (owner):** "Milton's rep teams use the town's diamonds, get their home games from their
+  permits." So the diamonds do come through permits, not outside them, and the gap ruling 15 names is real. Ruling 15 stands as
+  recorded and its drawing no longer waits. (One thing the words leave open, to settle in the drawing: whether those are the CLUB's
+  permits, which the platform holds, or permits each team holds itself.) **Answered 2026-12-07 (owner):** the club's permits, "but I
+  don't necessarily want to limit our functionality to the Milton use case". Ruling 15 was widened the same day (§5 Stage 8).
 - **Every new sentence on the drawings.** They are placeholders; `/marketing` settles them at each stage.
 - **Shapes that were never drawn** (5, 6, 13, 15, 16, 17, and the Stage 8 items). Each needs its own drawing and asks
   before it is built.
@@ -741,7 +744,24 @@ Each item is its own drawing and asks before any build.
   the other uncommitted changes in `scripts/seed-prospect-demo.mjs` are committed. **Item complete 2026-12-06 on the
   owner’s word** (ledger §633: walks F and G left nothing on dev; Start next season’s copy of the length is not walked and
   has no automated test).
-- **Rep home games** (15): waits on ask 15a.
+- **Rep home games** (15): ask 15a answered (above). **Ruling 15 widened 2026-12-07 (owner, ruled; no go to build).** The owner:
+  the product must serve a club that allocates every game to permit time, a club that schedules freely and deals with permits
+  outside the app, and everything between; lean to the more flexible option unless there is a good reason not to, and bring
+  the doubtful calls to him. What the code does today (read 2026-12-07): a rep coach adds a home or away game at any date, time
+  and place, with clash and "outside the permit's hours" lines that warn and never refuse; the club's schedule hands rep teams
+  practices only (F10), with the label locked alongside the time and place; no club setting chooses how strict to be. The
+  widened shape, strictness following what the club enters (as ruling 10 does for house league):
+  1. **No permits entered:** unchanged. Coaches book freely; clashes are warned.
+  2. **A permitted field:** a coach's home game there is checked against time given to that team ("this time wasn't given to
+     your team"). Warned or refused is **one club setting**, since some clubs enter permits only to track use.
+  3. **Given time is field time, not game or practice time** (owner: "to them it is just field time"). The time and place stay
+     the club's; what goes on it is the coach's: a practice, or a home game with its opponent, and back again. The club's
+     calendar and schedule show it as that team's home game on the club's time.
+  **For the drawing's asks:** what given time arrives as (Practice, as today, or a neutral "Field time" until the coach picks);
+  whether a club can ever mark time "games only" (left out unless a club asks: the flexible default); the setting's default
+  (warn is the flexible one); families told through the notice a coach's own change already sends; where the setting lives.
+  Away games are on another club's field and stay free. The row "Only the club can move or remove this practice." (§2.1)
+  stays true for the time and place; its word "practice" becomes whatever the coach chose.
 - **A Schedules permission** (16): the gate is `lib/club-schedule-gate.ts`; every door that reads it follows.
 - **Rep families told** (17): through the family notice a coach's change sends (`lib/family-notify.ts`). `/legal` before
   the drawing, as it changes what the product emails people. **Drawn and asks ruled 2026-12-04 (Session H, all five A; no
