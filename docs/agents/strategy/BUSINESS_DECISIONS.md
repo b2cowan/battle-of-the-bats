@@ -43,9 +43,8 @@ given time, warned or refused by one club setting; a club with no permits entere
 HANDOFF → /plan, /design, /ux (on their next drawing or plan, no sweep of past work)
 - Test each new restriction against both ends: the club that allocates strictly through permits and the club that books
   freely with nothing entered. Put a remaining restrictive-vs-flexible call to the owner as an ask, flexible recommended.
-HANDOFF → owner (one question, recommended yes)
-- Add a one-line pointer to this entry in AGENCY_RULES.md "Workflow Requirements", so sessions that never open this log
-  (design, build, review) still apply it. Owner's call; not made here.
+DONE 2026-12-07 (owner: "yes, add it")
+- A pointer to this entry in AGENCY_RULES.md "Workflow Requirements", so sessions that never open this log apply it.
 HANDOFF → /marketing
 - None now. "Fits how your club already runs" may be a positioning line later; it is not decided, and no copy changes.
 HANDOFF → /billing

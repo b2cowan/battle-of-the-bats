@@ -23,6 +23,12 @@ These rules apply to all AI coding assistants working in this repository.
     doesn't remove them, so an ex-coach still reads everything."*
   - **Do not manufacture disagreement.** When the direction is right, say so plainly and name where
     the risk actually sits. Inventing objections to appear rigorous is the opposite of this rule.
+- **Lean flexible; bring doubtful calls to the owner (owner ruling 2026-12-07, binding).** Clubs run differently, so
+  when a product decision is open the default is the more flexible option, and a restriction needs a stated reason (a plan
+  gate, legal/privacy, money correctness, data integrity). Strictness follows what a club enters (no permits = free); a
+  remaining choice is a club setting with the flexible default; a doubtful call goes to the owner as an ask, flexible
+  recommended. Plan gates and the "one way to do a thing" interface rules are unaffected. Full entry:
+  `docs/agents/strategy/BUSINESS_DECISIONS.md` 2026-12-07.
 - **Shared agent automation and the database checks change only when the owner asked for that
   change (owner rulings 2026-09-26, binding).** Hooks and permission rules in `.claude/settings*.json`,
   any script a hook runs, anything that runs by itself or against production, and the database checks
