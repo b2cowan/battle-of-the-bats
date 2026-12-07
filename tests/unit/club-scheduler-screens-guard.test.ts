@@ -252,7 +252,7 @@ describe('10 · New schedule, round two: three questions, rules as sentences, sh
     assert.match(code, /aria-label=\{W\.ruleDone\}/, 'the ✓ in the pencil’s spot');
     assert.doesNotMatch(code, /W\.(addWindow|addDayOff|addFieldsBy|ruleWindows|ruleDaysOff|fieldsBy)\b/, 'no empty heading or Add door per kind');
     assert.deepEqual(Object.values(SCHEDULE_SCREEN_WORDS.ruleKinds).map(k => k.title),
-      ['Start and finish times', 'A team’s day off', 'Facilities for a group', 'Sharing a facility', 'At most, a week', 'Teams at the same time']);
+      ['Start and finish times', 'A team’s day off', 'Facilities for a level', 'Sharing a facility', 'At most, a week', 'Teams at the same time']);
     assert.match(rules, /\{W\.always\}/, 'the three safeguards under Always');
     assert.match(code, /useAnchoredMenu\(adding, addRef, addMenuRef/, 'the menu hangs over the window');
   });

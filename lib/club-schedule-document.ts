@@ -29,7 +29,10 @@ import { fieldPartName, maskOf, maskSuffix, partFactor, sectionsOf, sortMasks, W
 
 /** A venue and its fields; `sections` is a field's split (Stage 2; absent: not split). */
 export interface DocPlace { venueId: string; venueName: string; facilities: { id: string; name: string; sections?: number }[] }
-export interface DocTeam { id: string; name: string; groupName: string | null }
+/** A team as the files name it. `ageGroup`: its age group once the club has checked (Team Structure Stage 3b, tab 5): the
+ *  By team sheet gains an Age group column when any team carries the key. The teams come in the order the sheet lists them
+ *  (the club's one order, from the screen). */
+export interface DocTeam { id: string; name: string; groupName: string | null; ageGroup?: string | null }
 export interface DocSlot {
   key: string; venueId: string; facilityId: string | null; day: string; weekday: number;
   startClock: string; endClock: string; startsAt: string; endsAt: string;
@@ -304,7 +307,7 @@ export function scheduleSheets(input: ScheduleDocInput): ScheduleSheets {
     const w = maskOf(s.sectionMask) === WHOLE ? weightWords(s.weight) : '';
     return `${slotPlaceWords(input.places, s)}${w ? ` (${w})` : ''}`;
   };
-  const headers = ['Date', 'Day', 'Start', 'End', 'Facility', 'Team', 'Group', 'Hours', ...(priced ? ['Cost'] : [])];
+  const headers = ['Date', 'Day', 'Start', 'End', 'Facility', 'Team', 'Level', 'Hours', ...(priced ? ['Cost'] : [])];
   const rows: (string | number | null)[][] = [];
   let hoursTotal = 0, costTotal = 0;
   for (const s of sorted) {
@@ -322,13 +325,15 @@ export function scheduleSheets(input: ScheduleDocInput): ScheduleSheets {
 
   // By team: each team's slots, hours, prime time — and its bill with its payments for a money reader.
   const teamIds = input.teams.map(t => t.id).filter(id => input.slots.some(s => s.teamIds.includes(id)));
+  const withAge = input.teams.some(t => t.ageGroup !== undefined);
+  const ageOf = (id: string) => input.teams.find(t => t.id === id)?.ageGroup ?? '';
   const dues = [...new Set((input.bill ?? []).flatMap(b => b.installments.map(i => i.dueDate)))].sort();
   const byTeam = teamIds.map(id => {
     const mine = input.slots.filter(s => s.teamIds.includes(id));
     const h = mine.reduce((n, s) => n + hours(Date.parse(s.endsAt) - Date.parse(s.startsAt)), 0);
     const b = (input.bill ?? []).find(x => x.teamId === id);
     return [
-      nameOf(input.teams, id), groupOf(id), mine.length, Math.round(h * 100) / 100, mine.filter(s => s.prime).length,
+      nameOf(input.teams, id), groupOf(id), ...(withAge ? [ageOf(id)] : []), mine.length, Math.round(h * 100) / 100, mine.filter(s => s.prime).length,
       ...(input.bill ? [b?.amount ?? null, ...dues.map(d => b?.installments.find(i => i.dueDate === d)?.amount ?? null)] : []),
     ];
   });
@@ -366,7 +371,7 @@ export function scheduleSheets(input: ScheduleDocInput): ScheduleSheets {
     extraSheets: [
       {
         name: 'By team',
-        headers: ['Team', 'Group', 'Slots', 'Hours', 'Prime time', ...(input.bill ? ['Bill', ...dues.map(d => `Due ${formatStoredDate(d, { withYear: false })}`)] : [])],
+        headers: ['Team', 'Level', ...(withAge ? ['Age group'] : []), 'Slots', 'Hours', 'Prime time', ...(input.bill ? ['Bill', ...dues.map(d => `Due ${formatStoredDate(d, { withYear: false })}`)] : [])],
         rows: byTeam,
       },
       { name: 'By field', headers: ['Facility', 'Slots', 'Hours', 'Teams'], rows: byField },

@@ -73,12 +73,14 @@ import { GAP_WORDS as GAPS, scheduleGaps, teamSubject, teamsWords } from '@/lib/
 import { bookedWords } from '@/lib/club-schedule-document';
 import { familyUseOf, partFromFor, partLabelFor, type PartRead } from '@/lib/club-schedule-family';
 import {
-  NO_GROUP, PRIME_DAYS, closingNote, isStale, facilityNoun, footCount, nightsWords, placeKey, placeName, scheduleDates, summaryLine, teamColour, yearOn,
+  NO_GROUP, PRIME_DAYS, scheduleBands, closingNote, isStale, facilityNoun, footCount, nightsWords, placeKey, placeName, scheduleDates, summaryLine, teamColour, yearOn,
   type GenerateSummary, type ScheduleView,
 } from '@/lib/club-schedule-view';
 import { exportScheduleFile } from '@/lib/export/club-schedule-export';
+import type { TeamPlace } from '@/lib/team-order';
 import type { DraftMeasure, TeamResult } from '@/lib/club-schedule-engine';
 import { HOUSE_LEAGUE, isProgramHolder } from '@/lib/club-schedule-holders';
+import { TEAM_STRUCTURE_WORDS as TSW } from '@/lib/team-structure-words';
 import {
   datesOffChanged, dateOffVenues, fieldsLeftOff, mergeDatesOff, permitPlaces, permitRowDates, permitsSpan, rowsFromFound, settleOverlaps, tickFound, type DateOffParks,
 } from '@/lib/club-schedule-permit-rows';
@@ -117,6 +119,10 @@ export interface NewInputs {
   canMoney: boolean;
   groups: { id: string; name: string }[];
   teams: InputTeam[];
+  /** Each rep team's place in the club's one order (Team Structure Stage 3b): the list shows it. Absent when that read failed. */
+  teamPlaces?: Record<string, TeamPlace>;
+  teamsOrdered?: boolean;
+  teamsHaveLevels?: boolean;
   places: InputPlace[];
   /** The club's active venues as the Venue box lists them (name, address, field count). */
   venues?: ClubVenueOption[];
@@ -627,7 +633,15 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   const wholeHouseLeague = inOrder.length === 1 && isProgramHolder(inOrder[0].id);
   const houseLeagueShare = !wholeHouseLeague && inOrder.some(t => isProgramHolder(t.id));
   const groupKeyOf = (t: InputTeam) => (isProgramHolder(t.id) ? PROGRAMS : t.groupId ?? NO_GROUP);
-  const groupKeys = useMemo(() => (running.some(t => t.groupId) ? [...new Set(running.map(groupKeyOf))] : []), [running]);
+  /** The list as it shows: the club's one order under each level, house league after (Team Structure Stage 3b, tab 5). The
+   *  form's own order (`running`, what it saves) is readClubTeams', which the schedule builder breaks its ties by. */
+  const shownRunning = useMemo(() => scheduleBands(
+    { teams: running, teamPlaces: inputs?.teamPlaces, teamsOrdered: inputs?.teamsOrdered, teamsHaveLevels: inputs?.teamsHaveLevels },
+    running, t => t.id,
+  ).flatMap(b => b.ages.flatMap(a => a.rows.map(r => r.item))), [running, inputs]);
+  /** The rep teams alone in the order they show: a rule's team pickers list them so (/review), never the saved order. */
+  const shownTeams = useMemo(() => shownRunning.filter(t => !isProgramHolder(t.id)), [shownRunning]);
+  const groupKeys = useMemo(() => (running.some(t => t.groupId) ? [...new Set(shownRunning.map(groupKeyOf))] : []), [running, shownRunning]);
   const membersOf = (key: string) => running.filter(t => groupKeyOf(t) === key);
   const groupLabel = (key: string) => (key === PROGRAMS ? W.programs : key === NO_GROUP ? W.notInGroup : running.find(t => t.groupId === key)?.groupName ?? W.notInGroup);
 
@@ -1382,7 +1396,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   const dayLimit = shown?.dayLimit ?? null;
   const canGetOf = (teamId: string) => targetById.get(teamId)?.canGet ?? null;
   const limitedWords = (got: number | null, share: number | null) => (share == null ? '—' : dayLimit && got != null ? W.ofSlots(got, share) : String(share));
-  const rows: FormTableRow[] = running.map(t => {
+  const rows: FormTableRow[] = shownRunning.map(t => {
     const isIn = tickedSet.has(t.id);
     const slots = isIn ? targetOf(t.id) : null;
     // House league's row says who divides it (k1), where a team's says its season.
@@ -1606,12 +1620,12 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   );
 
   // ── Rules: only the rules the club added, each its sentence; a rule opens in place; one Add a rule ──
-  const teamOptions = runningTeams.map(t => ({ id: t.id, label: t.name }));
+  const teamOptions = shownTeams.map(t => ({ id: t.id, label: t.name }));
   const allFacilities = places.filter(p => p.venueId === draft.venueId || draft.rows.some(r => r.place?.venueId === p.venueId))
     .flatMap(p => p.facilities.map(f => ({ id: f.id, label: f.name })));
   const whoOptions = [
     ...(inputs?.groups ?? []).filter(g => running.some(t => t.groupId === g.id)).map(g => ({ id: `g:${g.id}`, label: g.name })),
-    ...runningTeams.map(t => ({ id: `t:${t.id}`, label: t.name })),
+    ...shownTeams.map(t => ({ id: `t:${t.id}`, label: t.name })),
   ];
   const halfNames = shown?.half.length ? facilityNames(shown.half) : null;
   const addRule = (kind: RuleKind) => {
@@ -1652,7 +1666,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
             <span className={ck.label}>{W.ruleTeam}<span className={repKit.req} aria-hidden>*</span></span>
             <select id={id('team')} className={ck.select} value={d.teamId} onChange={e => patchIn('daysOff', d.key, { teamId: e.target.value })}>
               <option value="">{W.chooseTeam}</option>
-              {runningTeams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+              {shownTeams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </label>
           <label className={ck.field} htmlFor={id('when')}>
@@ -1862,7 +1876,14 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     try {
       await exportScheduleFile(kind, {
         q, orgSlug, orgName, name: draft.name.trim() || W.newTitle, draftLabel: pick.label, startsOn: draft.startsOn, endsOn: draft.endsOn,
-        places, teams: (inputs?.teams ?? []).map(t => ({ id: t.id, name: t.name, groupName: t.groupName })),
+        // The club's one order with the age group once checked, as the saved schedule's file (/review).
+        places, teams: scheduleBands(
+          { teams: inputs?.teams ?? [], teamPlaces: inputs?.teamPlaces, teamsOrdered: inputs?.teamsOrdered, teamsHaveLevels: inputs?.teamsHaveLevels },
+          inputs?.teams ?? [], t => t.id,
+        ).flatMap(b => b.ages.flatMap(a => a.rows.map(({ item: t }) => ({
+          id: t.id, name: t.name, groupName: t.groupName,
+          ...(inputs?.teamPlaces && inputs.teamsOrdered ? { ageGroup: isProgramHolder(t.id) ? null : inputs.teamPlaces[t.id]?.age?.name ?? TSW.ageNotSet } : {}),
+        })))),
         slots: gen.slots.map(s => ({ ...s, teamIds: pick.assignments[s.key] ?? [], handedBackTeamId: null })),
         datesOff: timeBody.datesOff, pricing: null, bill: null,
       });

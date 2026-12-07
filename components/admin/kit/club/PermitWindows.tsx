@@ -58,6 +58,8 @@ import {
   bookedThatDayWords, type PermitHeldFor, type TakenKind,
 } from '@/lib/permit-words';
 import { permitUseSheets } from '@/lib/permit-use-workbook';
+import { pickSections, type TeamPicks } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import { buildFilename, downloadXLSX } from '@/lib/export';
 import { clubWorkbookBrand } from '@/lib/export/club-schedule-export';
 import type { PermitView, PermitWindowRead } from '@/lib/permit-server';
@@ -206,13 +208,14 @@ function useBudgetLines(q: string, day: string, money: boolean) {
   return state && state.day === day ? state : null;
 }
 
+/** The club's teams for "Held for", in the one order under their levels (Team Structure Stage 3b, tab 6). */
 function useTeams(q: string, wanted: boolean) {
-  const [teams, setTeams] = useState<{ id: string; name: string }[] | null>(null);
+  const [teams, setTeams] = useState<TeamPicks | null>(null);
   useEffect(() => {
     if (!wanted || teams) return;
     // org-slug-ok: `q` is the host page's "orgSlug=…" query
-    moneyFetch<{ teams: { id: string; name: string }[] }>(`/api/admin/org/permits?${q}&teams=1`)
-      .then(r => { if (r.ok) setTeams(r.data.teams); }).catch(() => {});
+    moneyFetch<TeamPicks>(`/api/admin/org/permits?${q}&teams=1`)
+      .then(r => { if (r.ok) setTeams(r.data); }).catch(() => {});
   }, [q, wanted, teams]);
   return teams;
 }
@@ -409,7 +412,9 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
             <span className={ck.label}>Team<span className={repKit.req} aria-hidden>*</span></span>
             <select id={`${idPrefix}-team`} className={ck.select} value={draft.heldForTeamId ?? ''} onChange={e => set({ heldForTeamId: e.target.value || null })}>
               <option value="">{teams ? 'Choose a team' : 'Loading…'}</option>
-              {(teams ?? []).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+              {teams && pickSections(teams, TW.noLevel).map(sec => sec.heading == null
+                ? sec.teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)
+                : <optgroup key={sec.key} label={sec.heading}>{sec.teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>)}
             </select>
           </label>
         ) : <span />}
@@ -652,11 +657,16 @@ function sharedLead(names: readonly string[]): string {
 }
 
 /** A use row: the place and its figure on one line, then who booked it as tags on a line of their own. The server orders
- *  who booked it — the youngest rep team first by its birth years, the rest after by name (lib/permit-server.ts
- *  `whoByAge`); nothing here reads an age out of a name (Team Structure AD-3). */
-function UseRow({ title, who, note, figure }: { title: ReactNode; who: readonly string[]; note?: string; figure: ReactNode }) {
+ *  who booked it — the rep teams in the club's one order, the rest after by name (lib/permit-server.ts `whoInOrder`) — and
+ *  names each rep team's level (`whoLevel`, only for a club with levels): the level heads its run of chips (Team
+ *  Structure Stage 3b, tab 5). Nothing here reads an age out of a name (AD-3), and nothing is sorted here. */
+function UseRow({ title, who, whoLevel, note, figure }: {
+  title: ReactNode; who: readonly string[]; whoLevel?: Record<string, string | null>; note?: string; figure: ReactNode;
+}) {
   const lead = sharedLead(who);
   const tags = who.map(n => (lead ? n.slice(lead.length + 1) : n));
+  /** The level a chip sits under: undefined for a booking that is not a rep team (or a club with no levels). */
+  const levelAt = (i: number) => (whoLevel && Object.hasOwn(whoLevel, who[i]) ? whoLevel[who[i]] ?? TW.noLevel : undefined);
   return (
     <div className={`${own.row} ${own.rowStack}`}>
       <div className={own.rowHead}>
@@ -667,7 +677,14 @@ function UseRow({ title, who, note, figure }: { title: ReactNode; who: readonly 
         <>
           {lead && <span className={own.rowSub}>{lead}</span>}
           <ul className={own.tags}>
-            {tags.map((t, i) => <li key={who[i]} className={own.tag}>{t}</li>)}
+            {tags.flatMap((t, i) => {
+              const level = levelAt(i);
+              const heads = level !== undefined && (i === 0 || levelAt(i - 1) !== level);
+              return [
+                heads ? <li key={`l-${level}-${i}`} className={own.tagLevel} aria-hidden>{level}</li> : null,
+                <li key={who[i]} className={own.tag}>{level !== undefined ? <span className={repKit.srOnly}>{level} </span> : null}{t}</li>,
+              ];
+            })}
           </ul>
         </>
       )}
@@ -1018,7 +1035,7 @@ export function PermitWindow({
             ]} note={heldUnusedWords(u.heldUnused, u.unusedMinutes) ?? undefined} /></div>
             <div className={own.rows}>
               {blocksRead.map(b => (
-                <UseRow key={b.id} title={blockWhere(b)} who={b.who}
+                <UseRow key={b.id} title={blockWhere(b)} who={b.who} whoLevel={u.whoLevel}
                   note={b.unplacedMinutes > 0 ? `${hoursWords(b.unplacedMinutes)} with no facility set` : undefined}
                   figure={`${usedOfWords(b.bookedMinutes, b.heldMinutes)} · ${usedPercent(b.bookedMinutes, b.heldMinutes)}`} />
               ))}

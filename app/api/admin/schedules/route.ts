@@ -15,6 +15,7 @@ import { sendSchedule } from '@/lib/club-schedule-send';
 import { inheritCoachTrades } from '@/lib/club-schedule-trade-coach';
 import { HOUSE_LEAGUE } from '@/lib/club-schedule-holders';
 import { PART_WORDS, SCHEDULE_REFUSALS as R } from '@/lib/club-schedule-words';
+import { readTeamPlacesByIds } from '@/lib/team-order-server';
 
 // ---------------------------------------------------------------------------
 // The club's SCHEDULES (Club Tier Stage 11a, part A — plan CLUB_PERMITS_AND_SCHEDULER_PLAN.md §5.3–§5.4; hub
@@ -56,7 +57,7 @@ export const GET = withObservability(async (req: Request) => {
     return NextResponse.json({ schedules, nothingToSchedule, canMoney: r.canMoney, leaguePlan: r.leaguePlan, repTeams: r.repTeams });
   }
 
-  const [places, venues, permits, schedules, groups] = await Promise.all([
+  const [places, venues, permits, schedules, groups, placed] = await Promise.all([
     readClubPlaces(orgId),
     // The Venue box's list: the club's active venues with address and field count, the one list every Venue box reads.
     readEventVenues(orgId),
@@ -67,6 +68,9 @@ export const GET = withObservability(async (req: Request) => {
       .select('id, name, starts_on, ends_on').eq('org_id', orgId).is('part_of_schedule_id', null).is('league_season_id', null).order('starts_on', { ascending: false }).range(a, b)),
     fetchAll<{ id: string; name: string; display_order: number | null }>((a, b) => supabaseAdmin.from('rep_team_groups')
       .select('id, name, display_order').eq('org_id', orgId).order('display_order').order('name').range(a, b)),
+    // The team list shows the club's one order (Team Structure Stage 3b, tab 5); the form still saves readClubTeams' order.
+    readTeamPlacesByIds(r.ctx.org, teams.filter(t => !t.program).map(t => t.id))
+      .catch(e => { console.error('[schedules] the team order could not be read:', e); return null; }),
   ]);
   // Each schedule's venues, for its row on the opening screen ("Oct 4, 2026 – Mar 28, 2027 · Lakeshore Dome").
   const [issuers, blocks] = await Promise.all([
@@ -82,6 +86,7 @@ export const GET = withObservability(async (req: Request) => {
     leaguePlan: r.leaguePlan,
     groups: groups.map(g => ({ id: g.id, name: g.name })),
     teams: teams.map(t => ({ id: t.id, name: t.name, groupId: t.groupId, groupName: t.groupName, color: t.color, season: t.season, program: t.program ?? null })),
+    ...(placed ? { teamPlaces: Object.fromEntries(placed.places), teamsOrdered: placed.ordered, teamsHaveLevels: placed.levels.length > 0 } : {}),
     venues,
     places: [...places.venueName].map(([venueId, venueName]) => ({
       // Each facility with how it splits (Club schedules Stage 2): the row's tick list offers a split field's parts.

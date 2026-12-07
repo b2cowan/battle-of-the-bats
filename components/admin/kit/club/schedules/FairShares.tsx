@@ -15,11 +15,14 @@ import { AlertTriangle, ChevronRight } from 'lucide-react';
 import { SCHEDULE_SCREEN_WORDS as W, moneyCents as money } from '@/lib/club-schedule-words';
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
 import { GAP_WORDS as G } from '@/lib/club-schedule-gaps';
-import { NO_GROUP, dayHead, facilityNoun, fairBill, heldWords, perWeek, primeWords, viewBillSlots, type ScheduleView } from '@/lib/club-schedule-view';
+import { PROGRAM_BAND, scheduleBands, dayHead, facilityNoun, fairBill, heldWords, perWeek, primeWords, viewBillSlots, type ScheduleView } from '@/lib/club-schedule-view';
 import { clockMinutesByPermit, pricedMinutesByPermit } from '@/lib/club-schedule-bill';
 import { formatTime } from '@/lib/utils';
 import type { TeamResult } from '@/lib/club-schedule-engine';
 import { HoursCell, JoinedBand, Swatch } from './ScheduleParts';
+import { AgeCell, TeamTitle } from '../TeamList';
+import type { AgeBand } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TL } from '@/lib/team-structure-words';
 import sch from './Schedules.module.css';
 
 /** One of the table's columns: its head, a team's cell, a group's (By percentage and the bill band teams by group). */
@@ -57,12 +60,15 @@ export type FairModel = ReturnType<typeof fairShares>;
 export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
   const { fairness, schedule } = view;
   const settings = schedule.settings;
-  const results = fairness.teams.filter(r => r.target > 0 || r.got > 0);
+  // The teams in the club's one order (Team Structure Stage 3b, tab 5): a band per level, an age group inside it once the club
+  // has checked, the label as the row; house league after them. The engine's own order is not this one.
+  const bands = scheduleBands(view, fairness.teams.filter(r => r.target > 0 || r.got > 0), r => r.teamId);
+  const results = bands.flatMap(b => b.ages.flatMap(a => a.rows.map(r => r.item)));
+  const ordered = !!view.teamPlaces && !!view.teamsOrdered;
   const inWeek = new Set(week);
   // Short for the SEASON, the band's own count (owner 2026-11-24): a slice of a share pro-rated over the dates on screen
   // named teams that had their share and missed teams that were short, so the page no longer measures one.
   const shorts = new Set(results.filter(r => r.short > 0).map(r => r.teamId));
-  const teamById = new Map(view.teams.map(t => [t.id, t]));
 
   const billCents = fairBill(view);
   const showBill = view.canMoney && billCents.size > 0;
@@ -74,14 +80,11 @@ export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
   const scheduleWeeks = new Set(view.slots.map(x => x.week)).size || 1;
 
   const percent = settings.split.method === 'percentage';
-  const groupsOf = new Map<string, { name: string; teamIds: string[] }>();
-  for (const r of results) {
-    const t = teamById.get(r.teamId);
-    const key = t?.groupId ?? NO_GROUP;
-    const g = groupsOf.get(key) ?? groupsOf.set(key, { name: t?.groupName ?? W.notInGroup, teamIds: [] }).get(key)!;
-    g.teamIds.push(r.teamId);
-  }
-  const withGroups = !moved && (percent || showBill) && [...groupsOf.keys()].some(k => k !== NO_GROUP);
+  // A level's row carries its totals (the band, tab 5 note 1); house league's band has none.
+  const groupsOf = new Map(bands.filter(b => b.drawn).map(b => [b.key, {
+    name: b.level?.name ?? W.notInGroup, teamIds: b.ages.flatMap(a => a.rows.map(r => r.item.teamId)),
+  }]));
+  const withGroups = !moved && (percent || showBill) && bands.some(b => b.drawn && b.level);
   const share = (id: string) => Number(settings.split.values[id] ?? 0);
 
   // THE COLUMNS, one list per mode — the header, a team's row and a group's row all read it.
@@ -152,7 +155,7 @@ export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
   // A schedule finalized with no bill reads the permit's estimate in its Bill column — said once, so it isn't mistaken for a
   // bill that went out (13c). The door beside it makes one, without reopening the schedule.
   const unbilled = finalNoBill ? W.billLateNote : null;
-  return { results, shorts, columns, groupsOf, withGroups, tiles, lines: clashLines, kept, notes, billDoor, unbilled };
+  return { results, bands, ordered, shorts, columns, groupsOf, withGroups, tiles, lines: clashLines, kept, notes, billDoor, unbilled };
 }
 
 /**
@@ -203,7 +206,7 @@ export function FairSharesTeams({ model, nameOf, colourOf, onBill }: {
   /** The bill's door — the page passes it to a money reader only. */
   onBill?: () => void;
 }) {
-  const { columns, groupsOf, shorts, results } = model;
+  const { columns, groupsOf, shorts, bands, ordered } = model;
   // Columns that share a head and each carry a sub (Hours, then a permit) read as ONE headed group: the head once on top,
   // the permit names beneath. Every other column's head spans both header rows.
   const subbed = columns.some(c => c.sub);
@@ -213,23 +216,27 @@ export function FairSharesTeams({ model, nameOf, colourOf, onBill }: {
     else gs.push({ head: c.head, sub: !!c.sub, span: 1 });
     return gs;
   }, []);
-  const row = (r: TeamResult) => (
+  // A team's row: once the club has checked, the age group said once beside its teams (a spanning cell) and the row named by
+  // its label (ruling c); house league's row has an empty age cell.
+  const row = (r: TeamResult, title: string, age: AgeBand<TeamResult> | null, band: string) => (
     <tr key={r.teamId} className={shorts.has(r.teamId) ? sch.amberRow : undefined}>
-      <td><Swatch colour={colourOf(r.teamId)} />{nameOf(r.teamId)}</td>
+      {ordered && (band === PROGRAM_BAND ? <td /> : age && <AgeCell age={age} />)}
+      <td><Swatch colour={colourOf(r.teamId)} /><TeamTitle title={title} fullName={nameOf(r.teamId)} /></td>
       {columns.map((c, i) => <td key={i}>{c.cell(r)}</td>)}
     </tr>
   );
-  const byId = new Map(results.map(r => [r.teamId, r]));
+  const byId = new Map(model.results.map(r => [r.teamId, r]));
   const groupRow = (key: string) => {
     const g = groupsOf.get(key)!;
     const rs = g.teamIds.map(id => byId.get(id)!);
     return (
       <tr key={`g-${key}`} className={sch.grp}>
-        <td>{g.name}</td>
+        <td colSpan={ordered ? 2 : 1}>{g.name}</td>
         {columns.map((c, i) => <td key={i}>{c.group(rs)}</td>)}
       </tr>
     );
   };
+  const bandRows = (b: (typeof bands)[number]) => b.ages.flatMap(a => a.rows.map((r, i) => row(r.item, r.title, i === 0 ? a : null, b.key)));
   return (
     <section className={sch.fairCard} aria-labelledby="fair-teams-title">
       <div className={sch.fairHead}>
@@ -245,6 +252,7 @@ export function FairSharesTeams({ model, nameOf, colourOf, onBill }: {
         <table className={sch.fairTable}>
           <thead>
             <tr>
+              {ordered && <th scope="col" rowSpan={subbed ? 2 : 1}>{TL.thAgeGroup}</th>}
               <th scope="col" rowSpan={subbed ? 2 : 1}>{W.colTeam}</th>
               {headGroups.map((g, i) => g.sub
                 ? <th key={i} scope="colgroup" colSpan={g.span} className={sch.fairGroupHead}>{g.head}</th>
@@ -257,9 +265,7 @@ export function FairSharesTeams({ model, nameOf, colourOf, onBill }: {
             )}
           </thead>
           <tbody>
-            {model.withGroups
-              ? [...groupsOf.keys()].flatMap(key => [groupRow(key), ...groupsOf.get(key)!.teamIds.map(id => row(byId.get(id)!))])
-              : results.map(row)}
+            {bands.flatMap(b => [model.withGroups && groupsOf.has(b.key) ? groupRow(b.key) : null, ...bandRows(b)])}
           </tbody>
         </table>
         {(model.kept.length > 0 || model.notes) && (

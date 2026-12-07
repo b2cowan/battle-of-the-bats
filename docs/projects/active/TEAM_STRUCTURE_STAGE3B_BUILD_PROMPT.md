@@ -53,6 +53,8 @@ has one, and remembers the ticked levels on that device.
 **New allocation** gains a tick for a whole age group beside the level's. **Schedules, permits, email pickers, filters,
 templates, past seasons and tournament registrations** all list teams the same way. "No group" and "Not in a group" become
 "No level"; every "group" that means a level says "level".
+**Picking a team looks the same everywhere** (session 2 item 4): level headings in every team dropdown and tick list, and
+a tick on a heading takes the level.
 
 **Before a club checks its age groups:** the same lists in level then name order, with today's Division. Nothing else new.
 **A level lead** sees the same, narrowed to their levels, with nothing on their own band.
@@ -149,6 +151,38 @@ Each converted list on the same three clubs; the age-group tick picks exactly th
 guard's exceptions list holds only the ruled worklists and lists of people; the words gate (`check:spelling`) and a grep
 that no customer-facing "No group"/"Not in a group" is left. `npm run verify:changed`; `npm run check:layout --changed`.
 
+4. **One standard for team pickers (owner 2026-12-07: "yes, add it to session 2 and draw both shapes").** Asked from the
+   trophy case window, whose team list is the browser's own with no headings.
+   **Drawing:** https://claude.ai/artifact/3jGnorh76tXHBAATT94gD1 (source `TEAM_PICKER_STANDARD_DRAWINGS.html`, builder
+   `.probe/team-picker/build.cjs`): tab 1 the standard, 2 pick one, 3 pick several, 4 edge cases, 5 every list (its table
+   is this item's checklist, 22 lists), 6 four calls.
+   **The four calls — RULED 2026-12-07, all A as recommended** (owner pasted the page's summary, no change asked to the
+   drawings). Settled; do not re-ask:
+   - **Type to find** in every team list longer than 7 choices, both shapes, computer and phone (✔ `PickField`'s
+     `PICK_SEARCH_FROM = 7` already does this; tournament entry's "link to a rep team" has its own search).
+   - **The level heading stays at the top of the list while you scroll.**
+   - **A whole level ticked reads as the level's name** on the closed box or filter ("Select"); it counts as one name in
+     the "up to three names, then N selected" rule (✔ `lib/filter-summary.ts`).
+   - **Age group ticks stay in the long lists only** (Email families, New allocation, as ruling g). Short lists tick
+     levels and teams.
+   - **Pick one team** (field or filter): our dropdown, never a browser `<select>`; level headings; the one order; full
+     names. The filter face already ships (Accounting › Teams' Team pill, `SingleSelectDropdown` option `group`).
+   - **Pick several** (field, filter or long list): a tick list with the same headings, and a tick on each heading that
+     takes the level (a dash when only some are). Long lists keep ruling g's age group ticks.
+   - **Both:** no headings for a club with no levels; "No level" last; "All / Every / No team" first, above the headings;
+     "Type a name" last below a line; headings lose their tick while someone is typing; on a phone the choices rise in the
+     portal's sheet, over an open window too (✔ `usePhonePillSheet`).
+   - **A heading tick must not change what is saved.** New schedule's rules that offer levels store the LEVEL
+     (`whoOptions`, `g:` ids ✔): there the heading's tick is that level and its teams show as covered. Everywhere else it
+     ticks the teams there now.
+   - **Build notes:** one shared piece for headings and ticks, composed by the faces that ship (✔ `SingleSelectDropdown`,
+     `MultiSelectDropdown`, `PickField` in `PermitWindows.tsx`, `FormTable`); `MultiSelectDropdown` has no headings today.
+     A field that stops being a `<select>` keeps arrows, Enter, Escape (the list only, not the window) and type-ahead.
+     House league keeps its divisions; the coaches portal and public pages are out.
+   - ⚠ Another session was editing `TrophyWindows.tsx`, `MultiSelectDropdown.tsx` and `lib/panel-fit.ts` on 2026-12-07.
+     Re-open them before building.
+   - **If the session runs long**, split here: items 1 to 3 close on their own; item 4 follows as its own session.
+
 ---
 
 ## Not in this build
@@ -177,5 +211,5 @@ the owner's language and ask before committing.
 
 - [ ] S1: 1 the order · [ ] 2 the guard · [ ] 3 the ten choices · [ ] 4 Rep teams desktop · [ ] 5 phone · [ ] 6 the pill
 - [ ] S1: 7 Accounting and exports · [ ] tests · [ ] record and hand-off
-- [ ] S2: 1 every other list · [ ] 2 the words · [ ] 3 the edges · [ ] tests
-- [ ] `/marketing` · [ ] `/simplify` · [ ] `/review` · [ ] `/docs` · [ ] walk + ledger · [ ] board and plan
+- [x] S2: 1 every other list · [x] 2 the words · [x] 3 the edges · [ ] 4 the pickers (its own session) · [x] tests
+- [x] `/marketing` · [x] `/simplify` · [x] `/review` · [x] `/docs` · [x] walk + ledger (§636) · [x] board and plan (items 1–3, 2026-12-07)

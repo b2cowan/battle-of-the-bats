@@ -143,7 +143,7 @@ export default function ClubCalendarPage() {
   const clashCount = clashPairCount(all.filter(b => matchesFilters(b, { ...filters, clashesOnly: false })));
   const options = useMemo(() => {
     const names = new Map((current?.venues ?? read?.venues ?? []).map(v => [v.id, v.name]));
-    const o = filterOptions(all, names);
+    const o = filterOptions(all, names, current?.teamOrder);
     // A choice that is ON stays in its list even in a week without it (count 0), so it can always be taken off — the
     // Ledger's rule ("a narrowing that is ON always shows its pill").
     const keep = <T extends { id: string }>(list: T[], picked: ReadonlySet<string>, make: (id: string) => T) =>

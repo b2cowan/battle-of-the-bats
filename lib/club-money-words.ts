@@ -420,7 +420,7 @@ export const OTHER_BOOKS_WORD = 'The club’s other books and GST/HST';
 /** A team's cash, read from the coaches' own books and never the club's (D1, Ask 4e). */
 export const HELD_BY_THE_TEAM_WORD = 'Held by the team';
 /** A team outside the reader's groups, where a club read would otherwise name it (B11: counted, never named). */
-export const OUTSIDE_YOUR_GROUPS_WORD = 'A team outside your groups';
+export const OUTSIDE_YOUR_GROUPS_WORD = 'A team outside your levels';
 /** The teams' cash total, in its own band, worded as not the club's. */
 export const TEAMS_CASH_TOTAL_WORD = 'Held by the teams · not the club’s money';
 
@@ -1127,8 +1127,12 @@ export const NEW_ALLOCATION_WORDS = {
   allLabel: 'Tick every team that can be billed',
   noneLabel: 'Untick every team',
   teams: 'Teams',
-  notInGroup: 'Not in a group',
+  notInGroup: 'No level',
   tickGroup: (group: string) => `Bill every team in ${group}`,
+  /** A whole age group's box (Team Structure Stage 3b, ruling g): "Bill every U11 team in Rep". */
+  tickAge: (age: string, level: string | null) => (level ? `Bill every ${age} team in ${level}` : `Bill every ${age} team`),
+  /** The season said once above the list (ruling e); a team on another season carries its own. */
+  seasonForAll: (season: string) => `${season} for every team below`,
   groupFigure: (group: string, what: 'percentage' | 'share') => `${possessive(group)} ${what}`,
   /** Due says something only for a team paying on a schedule of its own — in the dropdown's own words (owner A3,
    *  2026-10-18). No-break spaces inside each half, so a narrow column breaks only after the "·". */

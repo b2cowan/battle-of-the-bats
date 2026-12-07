@@ -19,14 +19,14 @@
  * does a stale entry (a list that moved onto the one order and must leave the list in the same commit).
  *
  * The exceptions are classed:
- *   - `session2`   — Stage 3b Session 2 moves it onto the one order; it leaves this list as it is done.
  *   - `worklist`   — RULED to keep its own order (by date, state or amount): Gaps, the money worklists,
  *                    Coming due, Reminders, Payees, year-close, Payment requests.
- *   - `people`     — a list of people, not teams (Assistant coaches; Bring in a coach's team).
- *   - `notAList`   — the match is not a list of teams a person reads (venues, a sitemap, an engine key).
+ *   - `people`     — a list of people, not teams (Assistant coaches; Bring in a coach's team; one child's own seasons).
+ *   - `notAList`   — the match is not a list of teams a person reads (venues, a sitemap, an engine key, the schedule
+ *                    builder's input order, schedule names).
  *   - `outOfScope` — public pages (Stage 4), the coaches portal, house league, standings.
  *   - `baseRead`   — `getRepTeams` keeps `.order('name')` as a stable base; lists stop relying on it.
- * Session 2 ends with no `session2` entries left.
+ * Session 2 (2026-12-07) moved every `session2` entry onto the one order; the class is gone.
  *
  * ⚠ SCOPE LIMITS: this is a regex scan. It does not see a sort written another way (`.sort()` on a bare
  * array of names, a `localeCompare` on a renamed field). The pins at the bottom hold the converted
@@ -61,14 +61,10 @@ const RULES: Record<string, (src: string) => boolean> = {
   handBand: s => /\b(groupId|group_id)\s*\?\?\s*['"`][\w:$][^'"`]*['"`]|groupName\s*\?\?\s*(NO_GROUP|['"`]No )/.test(s),
 };
 
-type Why = 'session2' | 'worklist' | 'people' | 'notAList' | 'outOfScope' | 'baseRead';
+type Why = 'worklist' | 'people' | 'notAList' | 'outOfScope' | 'baseRead';
 const EXCEPTIONS: Record<keyof typeof RULES, Record<string, [Why, string]>> = {
   repTeamsByName: {
-    'app/api/admin/accounting/team-options/route.ts': ['session2', "Payment requests' and Calendar's Team filters"],
-    'app/api/admin/org/permits/route.ts': ['session2', 'Permits held for'],
-    'app/api/admin/rep-teams/labels/[labelId]/route.ts': ['session2', "a label's delete refusal names its teams (census-found)"],
     'lib/club-band-read.ts': ['worklist', 'the Overview band, unchanged by ruling'],
-    'lib/club-checklist.ts': ['session2', 'Get started checklist (census-found)'],
     'lib/db.ts': ['baseRead', 'getRepTeams: a stable base order; lists order with orderTeams'],
     'lib/family-view.ts': ['outOfScope', "a family's own view (Stage 4)"],
   },
@@ -81,26 +77,21 @@ const EXCEPTIONS: Record<keyof typeof RULES, Record<string, [Why, string]>> = {
     'lib/club-schedule-send.ts': ['outOfScope', 'house league (by division)'],
     'lib/club-team-needs.ts': ['worklist', 'money owed, by due date'],
     'lib/coach-club-book.ts': ['outOfScope', 'the coaches portal'],
-    'lib/families-audience.ts': ['session2', 'Email families · Some rep teams'],
-    'lib/families-coach-ask.ts': ['session2', "Families' \"no family\" worklist"],
     'lib/house-league-coach.ts': ['outOfScope', 'house league'],
     'lib/league-standings.ts': ['outOfScope', 'standings: a tie-break after points'],
   },
   numericSort: {
     'lib/club-calendar.ts': ['notAList', "venues (the Calendar's Team filter is Session 2, through team-options)"],
     'lib/club-fiscal-reads.ts': ['worklist', 'year-close'],
-    'lib/club-own-teams-entry.ts': ['session2', 'tournament registrations · Add our teams'],
     'lib/club-payee-report.ts': ['worklist', 'Payees'],
-    'lib/club-photo-answers.ts': ['session2', 'photos, newest year then team (census-found)'],
-    'lib/club-photos-club.ts': ['session2', 'photos (census-found)'],
-    'lib/club-schedule-server.ts': ['session2', 'New schedule, Gaps (keeps its date order), the schedule export'],
+    'lib/club-photo-answers.ts': ['people', "one child's own seasons, newest year first; a team name only breaks a tie inside a year"],
+    'lib/club-schedule-server.ts': ['notAList', "readClubTeams: the schedule builder's input order (its ties, the bill's rounding cents), kept so a stored schedule reads back as built; the screens order with scheduleBands"],
     'lib/club-site-home.ts': ['outOfScope', 'the public site (Stage 4)'],
     'lib/directory.ts': ['notAList', "the sitemap's team addresses"],
-    'lib/permit-server.ts': ['session2', "a permit's use strip"],
+    'lib/permit-server.ts': ['notAList', "the schedules handing a permit out, by schedule name (the use strip orders with whoInOrder)"],
     'lib/venue-library-server.ts': ['notAList', 'venue names'],
   },
   handBand: {
-    'components/admin/kit/club/TemplateDialogs.tsx': ['session2', 'Document templates · Applies to (ruling am)'],
     'lib/club-schedule-engine.ts': ['notAList', "the engine's pairing key, not a shown list"],
   },
 };
@@ -126,7 +117,7 @@ test('every exception gives a class and a reason', () => {
   for (const entries of Object.values(EXCEPTIONS)) {
     for (const [file, [why, reason]] of Object.entries(entries)) {
       assert.ok(reason.trim().length > 3, `${file} has no reason`);
-      assert.ok(['session2', 'worklist', 'people', 'notAList', 'outOfScope', 'baseRead'].includes(why), file);
+      assert.ok(['worklist', 'people', 'notAList', 'outOfScope', 'baseRead'].includes(why), file);
     }
   }
 });
@@ -160,4 +151,42 @@ test('Accounting: the board summary, the teams route and the table use the one o
   // A lead's board summary names only their own levels.
   assert.match(read('app/api/admin/accounting/summary/route.ts'), /readBoardSummary\(ctx\.org, year, setting, scope, today, ctx\.repGroupIds \?\? null\)/);
   assert.match(read('lib/club-budget-read.ts'), /\{ levelScope \}\)\)/);
+});
+
+// ── Session 2's lists, pinned (Team Structure Stage 3b Session 2, tab 6) ───────────────────────────────────────────────
+test('Session 2: every other list orders with the one order', () => {
+  // New allocation: the route orders and places; the window bands and ticks a whole age group (ruling g).
+  assert.match(read('app/api/admin/accounting/team-options/route.ts'), /orderTeams\(teams, placeOf, placed\.ordered\)/);
+  assert.match(read('app/api/admin/accounting/team-options/route.ts'), /\{ levelScope: ctx\.repGroupIds \}/);
+  const alloc = read('components/admin/kit/club/money/AllocationWindow.tsx');
+  assert.match(alloc, /bandTeams\(/);
+  assert.match(alloc, /const tickAge = /);
+  assert.match(alloc, /subgroups=\{subgroups\}/);
+  // Permits held for, a lead narrowed first.
+  assert.match(read('app/api/admin/org/permits/route.ts'), /if \(limit\) teamsQ = teamsQ\.in\('group_id', limit\);[\s\S]{0,600}teamPicks\(ctx\.org/);
+  // The filters built on a screen take the server's order.
+  assert.match(read('app/[orgSlug]/admin/accounting/payment-requests/page.tsx'), /inPickOrder\(/);
+  assert.match(read('lib/club-calendar-view.ts'), /inPickOrder\(/);
+  // Email families bands; the no-family worklist and Ask the coaches order.
+  assert.match(read('lib/families-email.ts'), /orderTeams\(choices\.teams/);
+  assert.match(read('components/admin/kit/club/families/EmailFamiliesWindow.tsx'), /bandTeams\(choices\.teams/);
+  assert.match(read('lib/families-read.ts'), /inTeamOrder\(org, childrenWithNoFamily/);
+  assert.match(read('lib/families-coach-ask.ts'), /orderTeams\(plan,/);
+  // Templates, past seasons, Add our teams, the checklist, a label's refusal, photos, the permit strip.
+  assert.match(read('app/api/admin/rep-teams/teams/route.ts'), /orderTeams\(visible, t => lightPlaced\.places/);
+  assert.match(read('app/api/admin/rep-teams/past/route.ts'), /b\.year - a\.year\s*\|\| compareTeamPlaces\(/);
+  assert.match(read('lib/club-own-teams-entry.ts'), /return orderTeams\(teams,/);
+  assert.match(read('lib/club-checklist.ts'), /const teams = orderTeams\(read,/);
+  assert.match(read('app/api/admin/rep-teams/labels/[labelId]/route.ts'), /orderTeams\(read,/);
+  assert.match(read('lib/club-photos-club.ts'), /return orderTeams\(out,/);
+  assert.match(read('lib/permit-server.ts'), /compareTeamPlaces\(pa, pb, placed\.ordered\)/);
+});
+
+test('Session 2: the schedule screens band with scheduleBands, never the engine order', () => {
+  for (const f of ['components/admin/kit/club/schedules/FairShares.tsx', 'components/admin/kit/club/schedules/BillWindow.tsx',
+    'components/admin/kit/club/schedules/NewScheduleWindow.tsx', 'app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx']) {
+    assert.match(read(f), /scheduleBands\(/, f);
+  }
+  // The builder's input order is untouched: readClubTeams still sorts as it did, and the view keeps teamOrder.
+  assert.match(read('lib/club-schedule-server.ts'), /teamOrder: teams\.map\(t => t\.id\)/);
 });

@@ -27,6 +27,7 @@ import { formatShortWeekdayDate, orgDayKey, tournamentToday } from '@/lib/timezo
 import { HAND_BACK_WORDS as HB, shortDay } from '@/lib/club-hand-back-words';
 import { requestIsSettled } from '@/lib/club-money-figures';
 import { DUES_PAYMENT_METHODS, type DuesPaymentMethod } from '@/lib/types';
+import type { TeamPicks } from '@/lib/team-order';
 import {
   DayField, Facts, FormError, MethodField, Quote, ReasonQuestion, TextField, day, isStale, jsonInit, money, moneyFetch, moneyKit, moneyMove, refusalText,
 } from './MoneyKit';
@@ -62,6 +63,8 @@ export interface RequestsRead {
   canMove?: boolean;
   waiting: { count: number; total: number; holdingPayout: number; requests: RequestRow[] };
   decided: { count: number; requests: RequestRow[] };
+  /** The Team filter's choices in the club's one order (Team Structure Stage 3b); null when that read failed. */
+  teams?: TeamPicks | null;
 }
 
 export const toClub = (r: Pick<RequestRow, 'requestType'>) => r.requestType === 'payment_to_org';

@@ -22,6 +22,7 @@ import { slotPosOf, type Slot } from './club-schedule-engine';
 import { fieldPartName, maskOf, maskProp, maskSuffix, partFactor, partLabel, sectionsOf, sortMasks, WHOLE } from './field-parts';
 import { priceTheBill, type BillSlot } from './club-schedule-bill';
 import { isProgramHolder } from './club-schedule-holders';
+import { bandTeams, placeByName, type LevelBand, type TeamPlace } from './team-order';
 import { slotPlaceWords } from './club-schedule-document';
 import { rulesBrokenBy, type RuleBreak } from './club-schedule-rules-kept';
 import { SAME_TIME_WORDS } from './club-schedule-words';
@@ -46,6 +47,41 @@ export function teamColour(teams: readonly Pick<ScheduleTeam, 'id' | 'color' | '
 
 /** The group key of a team in no group — one sentinel for every screen that bands teams by group. */
 export const NO_GROUP = '~none';
+
+/** The band a schedule screen draws house league in (a program, not a team): after the levels, no heading, no age. */
+export const PROGRAM_BAND = 'programs';
+
+/**
+ * The rows a schedule screen lists, in the club's ONE order (Team Structure Stage 3b, tab 5): a band per level, an age group
+ * inside it once the club has checked, the label as the row. House league follows in a band of its own (`PROGRAM_BAND`).
+ * Without the server's places (a read that failed) each team sits under its level by name, as before.
+ * ⚠ Never `view.teamOrder`: that is the engine's and the bill's rounding order, kept as it was built.
+ */
+export function scheduleBands<T>(
+  view: Pick<ScheduleView, 'teams' | 'teamPlaces' | 'teamsOrdered' | 'teamsHaveLevels'>, rows: readonly T[], idOf: (row: T) => string,
+): LevelBand<T>[] {
+  const team = new Map(view.teams.map(t => [t.id, t]));
+  const placeOf = (r: T): TeamPlace => {
+    const id = idOf(r);
+    const own = view.teamPlaces?.[id];
+    if (own) return own;
+    const t = team.get(id);
+    return { ...placeByName(t?.name ?? ''), level: t?.groupId ? { id: t.groupId, name: t.groupName ?? '', order: 0 } : null };
+  };
+  const teams = rows.filter(r => !isProgramHolder(idOf(r)));
+  const programs = rows.filter(r => isProgramHolder(idOf(r)));
+  const bands = bandTeams(teams, placeOf, {
+    checked: !!view.teamPlaces && !!view.teamsOrdered,
+    clubHasLevels: view.teamsHaveLevels ?? view.teams.some(t => t.groupId),
+  });
+  if (programs.length) {
+    bands.push({
+      key: PROGRAM_BAND, level: null, drawn: false, count: programs.length,
+      ages: [{ key: PROGRAM_BAND, age: null, rows: programs.map(item => ({ item, title: team.get(idOf(item))?.name ?? '' })) }],
+    });
+  }
+  return bands;
+}
 
 /** "38%" — a part of a whole, said whole; nothing when the whole is nothing. */
 export const pct = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : '');

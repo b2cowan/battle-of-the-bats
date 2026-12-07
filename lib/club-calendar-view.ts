@@ -16,6 +16,7 @@
  *   once are ONE clash, said once, however many of its sides are on screen. "Busy then" (a facility unset on one side) is
  *   drawn dashed and is not counted: it MAY clash.
  */
+import { inPickOrder, type TeamPicks } from './team-order.ts';
 import {
   addCalendarDays, addCalendarMonths, formatInOrgZone, lastDayOfMonth, mondayOfDay, utcToZonedInputs,
 } from './timezone.ts';
@@ -140,6 +141,9 @@ export interface CalendarRead {
    *  bookings' keys and each day's "See the permit ›" door (null: the reader cannot open Permits). Null: nothing taken, or
    *  the permit read failed (no marks, never a failed calendar). Set by the route, not `readClubCalendar`. */
   outside?: { keys: string[]; days: Record<string, string | null> } | null;
+  /** The Team filter's choices in the club's one order (Team Structure Stage 3b). Set by the route; null when that read
+   *  failed (the filter lists by name). */
+  teamOrder?: TeamPicks | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -260,7 +264,7 @@ export function readFiltersQuery(params: URLSearchParams): CalendarFilters {
 }
 
 /** Each choice's count, at its row's end (the 2026-10-05 rule): the bookings in the range it would show, alone. */
-export function filterOptions(bookings: readonly CalendarBooking[], venueNames?: ReadonlyMap<string, string>): {
+export function filterOptions(bookings: readonly CalendarBooking[], venueNames?: ReadonlyMap<string, string>, teamOrder?: TeamPicks | null): {
   venues: { id: string; label: string; count: number }[];
   programs: { id: CalendarProgram; label: string; count: number }[];
   teams: { id: string; label: string; count: number }[];
@@ -290,7 +294,8 @@ export function filterOptions(bookings: readonly CalendarBooking[], venueNames?:
       ...(elsewhere ? [{ id: ELSEWHERE, label: CALENDAR_WORDS.elsewhere, count: elsewhere }] : []),
     ],
     programs: (['rep', 'league', 'tournament', 'event'] as const).filter(p => programs.has(p)).map(p => ({ id: p, label: PROGRAM_WORD[p], count: programs.get(p)! })),
-    teams: [...teams].map(([id, t]) => ({ id, ...t })).sort(byLabel),
+    // Teams in the club's one order, as the server sent it (Team Structure Stage 3b); one it didn't name, by name after.
+    teams: inPickOrder([...teams].map(([id, t]) => ({ id, ...t })).sort(byLabel), t => t.id, teamOrder),
   };
 }
 

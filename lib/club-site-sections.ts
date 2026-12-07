@@ -156,7 +156,7 @@ function stateLine(key: SiteSectionKey, f: SectionFacts, hidden: ReadonlySet<Sit
   switch (key) {
     case 'teams':
       if (f.teams === 0) return 'Shows once you add a team';
-      return f.teams === 1 ? 'Your 1 team in your groups, with its tryout state' : `Your ${f.teams} teams in your groups, each with its tryout state`;
+      return f.teams === 1 ? 'Your 1 team, with its tryout state' : `Your ${f.teams} teams, each with its tryout state`;
     case 'league':
       return f.leagueSeason ? `Your ${f.leagueSeason} sign-up and divisions`
         : f.leaguePast ? 'Past seasons and results' // the home's own line for this door

@@ -75,13 +75,15 @@ export default function DocumentTemplatesPage() {
 
   useDeferredLoad(!orgLoading && !!orgSlug, load);
 
+  // Every team first, then by team in the club's one order (the server's, Team Structure Stage 3b), then by name — the order a
+  // club reads "what does each team sign?".
   const teamName = useMemo(() => new Map(teams.map(t => [t.id, t.name])), [teams]);
+  const teamAt = useMemo(() => new Map(teams.map((t, i) => [t.id, i])), [teams]);
   const rows = useMemo(() => [...templates].sort((a, b) => {
-    // Every team first, then by team, then by name — the order a club reads "what does each team sign?".
-    const ta = a.teamId ? teamName.get(a.teamId) ?? '' : '';
-    const tb = b.teamId ? teamName.get(b.teamId) ?? '' : '';
-    return ta.localeCompare(tb) || a.name.localeCompare(b.name);
-  }), [templates, teamName]);
+    const ta = a.teamId ? teamAt.get(a.teamId) ?? teams.length : -1;
+    const tb = b.teamId ? teamAt.get(b.teamId) ?? teams.length : -1;
+    return ta - tb || a.name.localeCompare(b.name);
+  }), [templates, teamAt, teams.length]);
   const opened = openId ? templates.find(t => t.id === openId) ?? null : null;
 
   async function download(t: TemplateRow) {

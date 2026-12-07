@@ -11,6 +11,7 @@ import { kitPermitsLink } from '@/lib/admin-kit-nav';
 import { canReadVenueLibrary } from '@/lib/venue-library';
 import { readDatesOffTaken } from '@/lib/permit-dates-off';
 import { calendarOutside } from '@/lib/permit-dates-off-view';
+import { teamPicksByIds } from '@/lib/team-order-server';
 
 // ---------------------------------------------------------------------------
 // The club calendar (Club Tier Stage 6b, Asks 6–7; D5)
@@ -43,11 +44,13 @@ export const GET = withObservability(async (req: Request) => {
   // 2026-12-04). The scoped context above carries the tournament limit only, so the level limit is asked for here (only for a role
   // it can narrow, as the Permits route does). No answer is a refusal, never "every team" (fail closed, owner ruling 2026-11-27).
   let repTeamIds: Set<string> | null = null;
+  let levelScope: string[] | null = null;
   if (!GROUP_UNSCOPED_ROLES.includes(ctx.role)) {
     try {
       const limited = await getAuthContextWithRole({ orgSlug, requireOrgSlug: true });
       if (!limited) return forbidden();
       repTeamIds = await teamIdsInScope(limited);
+      levelScope = limited.repGroupIds;
     } catch (err) {
       return captureAndJson(err, { error: CALENDAR_WORDS.loadFailed, code: 'load_failed' }, 500);
     }
@@ -87,7 +90,13 @@ export const GET = withObservability(async (req: Request) => {
       base: `/${ctx.org.slug}/admin`, readsLibrary: canReadVenueLibrary(member, ctx.org), isCanceled: ctx.org.subscriptionStatus === 'canceled',
       tournamentTier: false, hasVenueLibrary: venueLibrary,
     })?.href ?? null;
-    return NextResponse.json({ ...read, outside: taken ? calendarOutside(taken, read.bookings, calendarKeyOf, permitsHref()) : null });
+    // The Team filter's choices in the club's one order (Team Structure Stage 3b, tab 6). The bookings already hold only the
+    // teams this reader may see; a failed read costs the order, never the filter.
+    const teamOrder = await teamPicksByIds(ctx.org, read.bookings.flatMap(b => (b.sharedWith?.length
+      ? b.sharedWith.map(x => ({ id: x.teamId, name: x.name }))
+      : b.teamId ? [{ id: b.teamId, name: b.ownerName }] : [])), levelScope)
+      .catch(e => { console.error('[club-calendar] the team order could not be read:', e); return null; });
+    return NextResponse.json({ ...read, teamOrder, outside: taken ? calendarOutside(taken, read.bookings, calendarKeyOf, permitsHref()) : null });
   } catch (err) {
     return captureAndJson(err, { error: CALENDAR_WORDS.loadFailed, code: 'load_failed' }, 500);
   }

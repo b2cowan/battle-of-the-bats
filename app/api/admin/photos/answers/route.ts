@@ -25,7 +25,7 @@ export const GET = withObservability(async (req: Request) => {
   if (door.error) return door.error;
   const { ctx, records } = door;
   const url = new URL(req.url);
-  const teams = await clubPhotoTeams(ctx.org.id);
+  const teams = await clubPhotoTeams(ctx.org);
   const team = teams.find(t => t.id === url.searchParams.get('teamId')) ?? teams[0] ?? null;
   if (!team) return NextResponse.json({ teams: [], team: null, records });
   const player = url.searchParams.get('player');
@@ -52,7 +52,7 @@ export const POST = withObservability(async (req: Request) => {
   if (!body || !answer || body.tick !== true || typeof body.teamId !== 'string' || typeof body.player !== 'string') {
     return NextResponse.json({ error: 'Bad request', code: 'bad_request' }, { status: 400 });
   }
-  const team = (await clubPhotoTeams(ctx.org.id)).find(t => t.id === body.teamId);
+  const team = (await clubPhotoTeams(ctx.org, { order: false })).find(t => t.id === body.teamId);
   if (!team) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const result = await recordClubPhotoAnswer({
     orgId: ctx.org.id, club: ctx.org.name, teamId: team.id, programYearId: team.programYearId, team: team.name, year: team.year,

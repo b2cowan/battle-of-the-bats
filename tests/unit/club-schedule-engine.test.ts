@@ -174,7 +174,7 @@ describe('by percentage, 60 / 40 — the way New allocation splits money (Ask 18
     const over = readScheduleSettings({ ...input.settings, teamIds: ids.map(uuidOf), split: { method: 'percentage', values: uValues } });
     assert.equal(over.ok, false);
     assert.equal(!over.ok && over.code, 'over_100');
-    assert.equal(!over.ok && over.error, 'The shares add up to 110%. Take 10% off a group or a team.');
+    assert.equal(!over.ok && over.error, 'The shares add up to 110%. Take 10% off a level or a team.');
   });
   it('a weekly cap of 3 holds Senior to about 41% — reported, never broken', () => {
     const capped = lanesInput({ split: { method: 'percentage', values }, rules: { maxPerWeek: 3 } });
@@ -630,7 +630,7 @@ describe('Stage 11c · the reader refuses a sharing rule that can’t share, in 
   const known = { teamIds: new Set(uuids), groupIds: new Set([GROUP]), groupOf: new Map(uuids.map((u, i) => [u, i >= 4 ? GROUP : null])) };
   const refusal = (sharing: unknown[]) => { const r = readScheduleSettings(base(sharing), known); return r.ok ? 'ok' : r.error; };
   it('no ticked team', () => assert.equal(refusal([{ teamIds: [uuids[7]], groupIds: [], atOnce: 2 }]), 'A sharing rule names no ticked team. Tick one of its teams, or remove the rule.'));
-  it('an unknown group', () => assert.equal(refusal([{ teamIds: [], groupIds: ['00000000-0000-4000-8000-0000000000bb'], atOnce: 2 }]), 'A sharing rule names a group that isn’t the club’s.'));
+  it('an unknown group', () => assert.equal(refusal([{ teamIds: [], groupIds: ['00000000-0000-4000-8000-0000000000bb'], atOnce: 2 }]), 'A sharing rule names a level that isn’t the club’s.'));
   it('a team in two rules — named twice, or named and in a group another rule names', () => {
     assert.equal(refusal([{ teamIds: [uuids[0], uuids[1]], groupIds: [], atOnce: 2 }, { teamIds: [uuids[1]], groupIds: [], atOnce: 2 }]), 'A team is in two sharing rules. Take it out of one.');
     assert.equal(refusal([{ teamIds: [uuids[4]], groupIds: [], atOnce: 2 }, { teamIds: [], groupIds: [GROUP], atOnce: 2 }]), 'A team is in two sharing rules. Take it out of one.');

@@ -29,7 +29,7 @@ import { formatStoredDate, isCalendarDate, tournamentToday } from '@/lib/timezon
 import { pluralize } from '@/lib/utils';
 import { closingRow, DEFAULT_PRICE_MODE, paymentPeriods, priceTheBill, pricedMinutes, pricedMinutesByPermit, teamInstallments, type BillSlot, type PaymentPlan, type PriceMode } from '@/lib/club-schedule-bill';
 import { PART_WORDS, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, closingRowLine, moneyCents as money } from '@/lib/club-schedule-words';
-import { NO_GROUP, isStale, partKinds, pricingHourOf, viewBillSlots, type ScheduleView } from '@/lib/club-schedule-view';
+import { scheduleBands, isStale, partKinds, pricingHourOf, viewBillSlots, type ScheduleView } from '@/lib/club-schedule-view';
 import { Statement } from './ScheduleParts';
 import sch from './Schedules.module.css';
 import DateInput from '@/components/shared/DateInput';
@@ -162,13 +162,13 @@ export default function BillWindow({ q, view, addedPart = null, nameOf, onSaved,
     }
     return W.billTeamCaption(k.full, k.half, k.quarter, k.shared, k.all - k.full - k.half - k.quarter - k.shared, hours);
   };
-  const groupsOf = new Map<string, { name: string; teamIds: string[] }>();
-  for (const r of rows) {
-    const t = view.teams.find(x => x.id === r.teamId);
-    const key = t?.groupId ?? NO_GROUP;
-    (groupsOf.get(key) ?? groupsOf.set(key, { name: t?.groupName ?? W.notInGroup, teamIds: [] }).get(key)!).teamIds.push(r.teamId);
-  }
-  const grouped = [...groupsOf.keys()].some(k => k !== NO_GROUP);
+  // The teams in the club's one order under their levels (Team Structure Stage 3b, tab 5), full names (a window's table);
+  // house league after them, under no heading. The rounding cents still follow `view.teamOrder` (the bill's own order).
+  const bands = scheduleBands(view, rows, r => r.teamId);
+  const groupsOf = new Map(bands.map(b => [b.key, {
+    name: b.drawn ? b.level?.name ?? W.notInGroup : '', teamIds: b.ages.flatMap(a => a.rows.map(r => r.item.teamId)),
+  }]));
+  const grouped = bands.some(b => b.drawn && b.level);
   const payOf = (teamIds: string[], due: string) => rows.filter(r => teamIds.includes(r.teamId))
     .reduce((n, r) => n + Math.round((r.installments.find(i => i.dueDate === due)?.amount ?? 0) * 100), 0);
   const line = lines?.lines.find(l => l.id === lineId) ?? null;
@@ -235,9 +235,9 @@ export default function BillWindow({ q, view, addedPart = null, nameOf, onSaved,
             </tr>
           </thead>
           <tbody>
-            {(grouped ? [...groupsOf.keys()] : ['~all']).flatMap(key => {
-              const g = grouped ? groupsOf.get(key)! : { name: '', teamIds: rows.map(r => r.teamId) };
-              const head = grouped ? [(
+            {[...groupsOf.keys()].flatMap(key => {
+              const g = groupsOf.get(key)!;
+              const head = grouped && g.name ? [(
                 <tr key={`g-${key}`} className={sch.grp}>
                   <td><b>{g.name}</b> <span className={repKit.dim}>· {pluralize(g.teamIds.length, 'team')}</span></td>
                   <td className={repKit.num}><b>{money(rows.filter(r => g.teamIds.includes(r.teamId)).reduce((n, r) => n + r.cents, 0))}</b></td>

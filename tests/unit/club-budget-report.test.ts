@@ -258,7 +258,7 @@ describe('a team outside the reader\'s groups is counted, never named (B11, as 3
     const r2 = report({ lines, allocations: [a1], requests: [asked], scope });
     const items = Object.values(r2.months.cellDetails).flat();
     assert.ok(items.some(d => d.description === 'Allocation a1 · Team 0'));
-    assert.ok(items.some(d => d.description === 'Allocation a1 · A team outside your groups'));
+    assert.ok(items.some(d => d.description === 'Allocation a1 · A team outside your levels'));
     assert.ok(!items.some(d => /Team 1|Hotel in Barrie/.test(d.description)), 'never the name, never the request\'s own words');
     assert.equal(r2.months.revenueGrid.totals.total.scheduled, 1200, 'the figures are the club\'s');
   });

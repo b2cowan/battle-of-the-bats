@@ -8,6 +8,9 @@ import { roleLabel } from './member-access';
 import { tournamentToday } from './timezone';
 import { listTeamsWithActiveHeadCoach } from './coach-membership';
 import { houseLeagueRuns } from './club-schedule-server';
+import { orderTeams, placeOr } from './team-order';
+import { readTeamPlaces, PLACE_TEAM_COLUMNS, placeTeamOf } from './team-order-server';
+import type { AgeOrg } from './team-age-group-server';
 
 /**
  * THE CLUB'S SETUP CHECKLIST, computed on the server (A11; Stage 1 specimen 10).
@@ -63,7 +66,7 @@ export type ClubChecklist = {
   };
 };
 
-type Org = EntitlementOrg & { id: string; slug: string };
+type Org = EntitlementOrg & AgeOrg & { id: string; slug: string };
 
 export async function computeClubChecklist(org: Org): Promise<ClubChecklist> {
   const base = `/${org.slug}/admin`;
@@ -75,8 +78,8 @@ export async function computeClubChecklist(org: Org): Promise<ClubChecklist> {
     supabaseAdmin.from('organization_members').select('user_id, role')
       .eq('organization_id', org.id).eq('status', 'active').in('role', ['admin', 'treasurer'])
       .order('accepted_at', { ascending: true }),
-    supabaseAdmin.from('rep_teams').select('id, name')
-      .eq('org_id', org.id).eq('is_archived', false).order('name', { ascending: true }),
+    supabaseAdmin.from('rep_teams').select(PLACE_TEAM_COLUMNS)
+      .eq('org_id', org.id).eq('is_archived', false),
     // The access truth, through the module that owns it (the projection guard allows no other door).
     listTeamsWithActiveHeadCoach(org.id),
     supabaseAdmin.from('org_public_site_content').select('tagline, contact_email').eq('org_id', org.id).maybeSingle(),
@@ -110,7 +113,10 @@ export async function computeClubChecklist(org: Org): Promise<ClubChecklist> {
     role: roleLabel(m.role as string),
   })));
 
-  const teams = (teamsRes.data ?? []) as { id: string; name: string }[];
+  // The club's one order (Team Structure Stage 3b): the door opens on the first team the Rep teams list shows uncovered.
+  const read = (teamsRes.data ?? []).map(placeTeamOf);
+  const placed = await readTeamPlaces(org, read);
+  const teams = orderTeams(read, t => placeOr(placed.places, t.id, t.name), placed.ordered);
   const uncovered = teams.filter(t => !covered.has(t.id));
 
   // Step 3's door: the first uncovered team's Coaches page, where "Invite a coach" is. Coaches

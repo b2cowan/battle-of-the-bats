@@ -242,7 +242,7 @@ describe('the home\'s sections: the club\'s order, its show/hide, and what the p
     it('each row says what it shows today', () => {
       const by = Object.fromEntries(editorSectionRows({ order: undefined, hidden: [] }, facts, carriesAll).flatMap(r => (r.option ? [r, r.option] : [r])).map(r => [r.key, r]));
       assert.equal(by.openNow.sub, 'Open tryouts and an open house-league sign-up, while they are open');
-      assert.equal(by.teams.sub, 'Your 8 teams in your groups, each with its tryout state');
+      assert.equal(by.teams.sub, 'Your 8 teams, each with its tryout state');
       assert.equal(by.league.sub, 'Your 2027 sign-up and divisions');
       assert.equal(by.tournaments.sub, 'Your current and upcoming tournaments, on your home page and as a tab');
       assert.equal(by.archives.sub, '4 past tournaments, at the bottom of your Tournaments page');
@@ -253,7 +253,7 @@ describe('the home\'s sections: the club\'s order, its show/hide, and what the p
       assert.equal(by.teams.shown, false);
       assert.equal(by.teams.sub, 'Hidden from families');
       const one = Object.fromEntries(editorSectionRows({ order: undefined, hidden: [] }, { ...facts, teams: 1 }, carriesAll).flatMap(r => (r.option ? [r, r.option] : [r])).map(r => [r.key, r]));
-      assert.equal(one.teams.sub, 'Your 1 team in your groups, with its tryout state');
+      assert.equal(one.teams.sub, 'Your 1 team, with its tryout state');
     });
     it('Tournaments with nothing current says what the tab shows; one past tournament is "1 past tournament" (4f)', () => {
       const by = Object.fromEntries(editorSectionRows({ order: undefined, hidden: [] }, { ...facts, tournaments: 0, past: 1 }, carriesAll).flatMap(r => (r.option ? [r, r.option] : [r])).map(r => [r.key, r]));

@@ -40,6 +40,9 @@ import { sameTimeRefusal } from './club-schedule-same-time';
 import { readScheduleSlotsIn } from './club-schedule-others-server';
 import { engineSlotOf, leagueKeptSlots, outsideKeys, pinnedSlots, slotsWithPinned, timeKeeping, type KeepChange, type Keeping } from './club-schedule-keep';
 import { isLegalMask, maskOf, maskProp, partsOverlap, sortMasks, STORABLE_MASKS, WHOLE, type FieldSections } from './field-parts';
+import { readTeamPlacesByIds } from './team-order-server';
+import type { TeamPlace } from './team-order';
+import type { AgeOrg } from './team-age-group-server';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -1072,6 +1075,13 @@ export interface ScheduleView {
   /** The club's team order — the order every bill shares its rounding cents in (`computeBill`, the send); a screen that
    *  works a bill out passes it, so its table and what Finalize bills agree to the cent. */
   teamOrder: string[];
+  /** Each rep team's place in the club's one order (Team Structure Stage 3b): the lists a person reads order and band by it
+   *  (`bandTeams`), never by `teamOrder`. Absent when the view was read without the club, or the read failed. */
+  teamPlaces?: Record<string, TeamPlace>;
+  /** The order's age and label steps ran (the club has checked its age groups). */
+  teamsOrdered?: boolean;
+  /** The club has levels: the lists band by level. */
+  teamsHaveLevels?: boolean;
   /** Club schedules Stage 3: team id → the days it has a game, for the teams of a sharing or same-time rule only, while
    *  "never on a game day" is on — a reason the per-rule report gives ("13U AA has a game day"). Absent otherwise. */
   gameDays?: Record<string, string[]>;
@@ -1207,7 +1217,11 @@ function ruleGameDays(rules: readonly { teamIds: readonly string[]; groupIds: re
 }
 
 /** THE SCHEDULE'S PAGE: the schedule, its time, every slot (held and clashing marked), fairness, the bill. */
-export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMoney: boolean, opts: { houseLeague?: boolean; familySlotIds?: readonly string[]; events?: boolean } = {}): Promise<ScheduleView> {
+export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMoney: boolean, opts: {
+  houseLeague?: boolean; familySlotIds?: readonly string[]; events?: boolean;
+  /** The club (its age list and cutoffs): the screens' lists of teams take the one order (`teamPlaces`). Absent: no places. */
+  org?: AgeOrg;
+} = {}): Promise<ScheduleView> {
   const row = loaded.row;
   const permitId = pricePermitOf(row);
   const live = loaded.slots.filter(s => !s.removed);
@@ -1264,6 +1278,13 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
   const tickedIds = new Set(ticked.map(t => t.id));
   const inSlots = [...new Set(stored.flatMap(s => s.teamIds))].filter(id => !tickedIds.has(id)).map(id => teamById.get(id)).filter((t): t is ClubTeam => !!t);
   const allTeams = [...ticked, ...inSlots];
+  // Where each rep team sits in the club's ONE order (Team Structure Stage 3b, tab 5): the lists a person reads (Fair shares,
+  // the bill, By team, the export) band and order by it. The engine and the bill's rounding keep `teamOrder` (readClubTeams'
+  // own order), so a stored schedule reads back exactly as it was built. A failed read costs the order, never the view.
+  const placedP = opts.org
+    ? readTeamPlacesByIds(opts.org, allTeams.filter(t => !t.program).map(t => t.id))
+      .catch(e => { console.error('[club-schedule] the team order could not be read:', e); return null; })
+    : Promise.resolve(null);
   const avoid = loaded.settings.rules.avoidBookings;
   // A slot locked or moved by hand is kept whatever holds it: it counts as a seat, never as left out.
   const kept = new Set(stored.filter(keptAsStored).map(s => s.key));
@@ -1297,6 +1318,11 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
     })),
     teams: allTeams.map(t => ({ id: t.id, name: t.name, groupId: t.groupId, groupName: t.groupName, color: t.color, season: t.season })),
     teamOrder: teams.map(t => t.id),
+    ...await placedP.then(placed => (placed ? {
+      teamPlaces: Object.fromEntries(placed.places),
+      teamsOrdered: placed.ordered,
+      teamsHaveLevels: placed.levels.length > 0,
+    } : {})),
     ...(ruleGames ? { gameDays: ruleGameDays(ruleList, ticked, ruleGames) } : {}),
     slots: stored.map((s, i) => {
       const e = slots[i];
@@ -1358,6 +1384,8 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
  */
 export async function readParts(orgId: string, parent: LoadedSchedule, opts: {
   houseLeague?: boolean; canMoney?: boolean; events?: boolean;
+  /** The club: each part's lists take the one order (`scheduleView`'s `org`). */
+  org?: AgeOrg;
   /** False: a reader who can't open Rep Teams is not shown a part that holds rep teams (the parent's own gate, for each part). */
   repTeams?: boolean;
   changesOf?: (part: LoadedSchedule) => Promise<{ teams: PartRead['changes'] }>;
@@ -1371,7 +1399,7 @@ export async function readParts(orgId: string, parent: LoadedSchedule, opts: {
   if (!loaded.length) return { parts: [], familySlotIds: [] };
   const familySlotIds = [parent, ...loaded].flatMap(l => l.slots.map(s => s.id));
   const [views, changes] = await Promise.all([
-    Promise.all(loaded.map(l => scheduleView(orgId, l, !!opts.canMoney, { houseLeague: opts.houseLeague, familySlotIds, events: opts.events }))),
+    Promise.all(loaded.map(l => scheduleView(orgId, l, !!opts.canMoney, { houseLeague: opts.houseLeague, familySlotIds, events: opts.events, org: opts.org }))),
     Promise.all(loaded.map(l => (opts.changesOf && l.row.state === 'final' && l.row.changed_since_sent ? opts.changesOf(l) : Promise.resolve(null)))),
   ]);
   return {

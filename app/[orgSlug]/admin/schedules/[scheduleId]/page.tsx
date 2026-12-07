@@ -51,6 +51,9 @@ import { exportScheduleFile } from '@/lib/export/club-schedule-export';
 import { planMove, type WeeksScope } from '@/lib/club-schedule-engine';
 import { sharingPools } from '@/lib/club-schedule-settings';
 import { matchesScheduleTeamFilter, scheduleOutsideWords } from '@/lib/club-schedule-overview';
+import { AgeCell, TeamTitle } from '@/components/admin/kit/club/TeamList';
+import { LEVEL_NONE } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TSW } from '@/lib/team-structure-words';
 import { PART_WORDS as P, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, labelGroup, mergeChangeTeams, ruleWhoFor, type ChangeGroup } from '@/lib/club-schedule-words';
 import { addTeamResults, familyShown, memberView, partChangeLines, type PartRead } from '@/lib/club-schedule-family';
 import WhichPartWindow from '@/components/admin/kit/club/schedules/WhichPartWindow';
@@ -62,7 +65,7 @@ import { permitDoor, type ScheduleOutside } from '@/lib/permit-dates-off-view';
 import { usePermitsLink } from '@/components/admin/kit/useAdminKitNav';
 import type { DateOff } from '@/lib/permit-time';
 import {
-  NO_GROUP, askedSlots, breakNotice, dropLanding, engineSlotsOf, firstCursor, gridColumns, nightsWords, oneWeekdayOf, openingDay, pct, perWeek, placeName, placeRows, scheduleDates, slotPlaceName,
+  NO_GROUP, PROGRAM_BAND, scheduleBands, askedSlots, breakNotice, dropLanding, engineSlotsOf, firstCursor, gridColumns, nightsWords, oneWeekdayOf, openingDay, pct, perWeek, placeName, placeRows, scheduleDates, slotPlaceName,
   slotDays, slotRowKey, slotTime, stepGrid, teamColour, type ScheduleView, type SlotView,
 } from '@/lib/club-schedule-view';
 import { rulesBrokenBy } from '@/lib/club-schedule-rules-kept';
@@ -532,7 +535,11 @@ export default function SchedulePage() {
     q, orgSlug: slug, orgName: currentOrg?.name, name: s.name, draftLabel: null, state: s.state,
     sentWords: s.sent ? `${final ? 'Final' : 'In review'}, sent ${formatStoredDate(s.sent.at, { withYear: false })}${s.sent.by ? ` by ${s.sent.by}` : ''}` : null,
     startsOn: s.startsOn, endsOn: s.endsOn, places: v.places,
-    teams: v.teams.map(t => ({ id: t.id, name: t.name, groupName: t.groupName })),
+    // The club's one order (Team Structure Stage 3b): the By team sheet lists them so, with their age group once checked.
+    teams: scheduleBands(v, v.teams, t => t.id).flatMap(b => b.ages.flatMap(a => a.rows.map(({ item: t }) => ({
+      id: t.id, name: t.name, groupName: t.groupName,
+      ...(v.teamPlaces && v.teamsOrdered ? { ageGroup: isProgramHolder(t.id) ? null : v.teamPlaces[t.id]?.age?.name ?? TSW.ageNotSet } : {}),
+    })))),
     slots: v.slots.map(x => ({ ...x, handedBackTeamId: x.handedBack?.teamId ?? null })),
     datesOff: v.time.datesOff, offParkNames: v.offParkNames, pricing: v.pricing,
     bill: v.bill ? v.bill.teams.map(t => ({ teamId: t.teamId, amount: t.cents / 100, installments: t.installments })) : null,
@@ -595,19 +602,22 @@ export default function SchedulePage() {
   const partWeeks = new Set((selectedParts.size ? v.slots.filter(inParts) : v.slots).map(x => x.week)).size || 1;
   const resultById = new Map(partResults.map(r => [r.teamId, r]));
   const resultOf = (id: string) => resultById.get(id);
-  const teamGroups = (() => {
-    const out = new Map<string, { name: string; teams: typeof teamsInSlots }>();
-    for (const t of teamsInSlots) {
-      const key = t.groupId ?? NO_GROUP;
-      (out.get(key) ?? out.set(key, { name: t.groupName ?? W.notInGroup, teams: [] }).get(key)!).teams.push(t);
-    }
-    return out;
-  })();
-  /** A band per group — unless every team is in no group. */
-  const banded = teamGroups.size > 1 || !teamGroups.has(NO_GROUP);
-  const groupOptions = banded ? [...teamGroups].map(([id, group]) => ({ id, label: group.name })) : [];
+  // The teams in the club's one order (Team Structure Stage 3b, tab 5): a band per level, an age group inside it once the club
+  // has checked, the label as the row; house league after them under no heading. Keyed as the Level filter reads a team
+  // (its level's id, `NO_GROUP` for none).
+  const teamBands = scheduleBands(v, teamsInSlots, t => t.id);
+  const ordered = !!v.teamPlaces && !!v.teamsOrdered;
+  const teamGroups = new Map(teamBands.map(b => [b.key === LEVEL_NONE ? NO_GROUP : b.key, {
+    // House league's band is named by the program (By level's row: its one row is "House league"); a club with no levels
+    // has one band, every team in it on no level (By level reads "No level", as it read "Not in a group" — /review).
+    name: b.key === PROGRAM_BAND ? b.ages[0]?.rows[0]?.title ?? '' : b.level?.name ?? W.notInGroup,
+    band: b, teams: b.ages.flatMap(a => a.rows.map(r => r.item)),
+  }]));
+  /** A band per level — unless the club has none. */
+  const banded = teamBands.some(b => b.drawn && b.level);
+  const groupOptions = banded ? [...teamGroups].filter(([, g]) => g.band.drawn).map(([id, group]) => ({ id, label: group.name })) : [];
   const selectedGroups = new Set([...groupFilter].filter(id => teamGroups.has(id)));
-  const teamOptions = teamsInSlots.filter(t => !selectedGroups.size || selectedGroups.has(t.groupId ?? NO_GROUP))
+  const teamOptions = [...teamGroups.values()].flatMap(g => g.teams).filter(t => !selectedGroups.size || selectedGroups.has(t.groupId ?? NO_GROUP))
     .map(t => ({ id: t.id, label: t.name }));
   const availableTeams = new Set(teamOptions.map(t => t.id));
   const selectedTeams = new Set([...teamFilter].filter(id => availableTeams.has(id)));
@@ -636,6 +646,7 @@ export default function SchedulePage() {
         <table className={repKit.table} aria-label={W.viewTeam}>
           <thead>
             <tr>
+              {ordered && <th scope="col">{TSW.thAgeGroup}</th>}
               <th scope="col">{W.colTeam}</th>
               <th scope="col" className={repKit.num}>{W.colWeek}</th>
               <th scope="col" className={repKit.num}>{W.colSlots}</th>
@@ -647,16 +658,17 @@ export default function SchedulePage() {
           </thead>
           <tbody>
             {[...teamGroups].flatMap(([key, g]) => [
-              ...(banded ? [(
+              ...(banded && g.band.drawn ? [(
                 <tr key={`b-${key}`} className={repKit.band}>
-                  <td colSpan={7}>{W.bandGroup(g.name, g.teams.length, g.teams.reduce((n, t) => n + (resultOf(t.id)?.got ?? 0), 0))}</td>
+                  <td colSpan={ordered ? 8 : 7}>{W.bandGroup(g.name, g.teams.length, g.teams.reduce((n, t) => n + (resultOf(t.id)?.got ?? 0), 0))}</td>
                 </tr>
               )] : []),
-              ...g.teams.map(t => {
+              ...g.band.ages.flatMap(age => age.rows.map(({ item: t, title }, i) => {
                 const r = resultOf(t.id);
                 return (
                   <tr key={t.id} className={repKit.rowOpens} onClick={() => setWin({ kind: 'team', teamId: t.id })}>
-                    <td><span className={sch.nameCell}><Swatch colour={colourOf(t.id)} /><button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} onClick={e => { e.stopPropagation(); setWin({ kind: 'team', teamId: t.id }); }}>{t.name}</button></span></td>
+                    {ordered && (g.band.key === PROGRAM_BAND ? <td /> : i === 0 && <AgeCell age={age} />)}
+                    <td><span className={sch.nameCell}><Swatch colour={colourOf(t.id)} /><button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} onClick={e => { e.stopPropagation(); setWin({ kind: 'team', teamId: t.id }); }}><TeamTitle title={title} fullName={t.name} /></button></span></td>
                     <td className={repKit.num}>{perWeek(r?.got ?? 0, partWeeks)}</td>
                     <td className={repKit.num}>{r?.shared ? W.sharedCount(r.got, r.shared) : r?.got ?? 0}</td>
                     <td className={repKit.num}><HoursCell minutes={r?.minutes ?? 0} pricedMinutes={r?.pricedMinutes ?? 0} /></td>
@@ -665,7 +677,7 @@ export default function SchedulePage() {
                     <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
                   </tr>
                 );
-              }),
+              })),
             ])}
           </tbody>
         </table>
@@ -678,20 +690,25 @@ export default function SchedulePage() {
       <div className={sch.pday}>
         {[...teamGroups].map(([key, g]) => (
           <div key={key}>
-            {banded && <h3 className={sch.pdayHead}>{g.name}</h3>}
-            {g.teams.map(t => {
+            {banded && g.band.drawn && <h3 className={sch.pdayHead}>{g.name}</h3>}
+            {g.band.ages.flatMap(age => [
+              ordered && g.band.key !== PROGRAM_BAND
+                ? <p key={`a-${age.key}`} className={sch.pAge}><strong>{age.age ? age.age.name : TSW.ageNotSet}</strong>{age.age?.born ? ` ${age.age.born}` : ''}</p>
+                : null,
+              ...age.rows.map(({ item: t, title }) => {
               const r = resultOf(t.id);
               return (
                 <button key={t.id} type="button" className={`${sch.prow} ${sch.prowButton}`} onClick={() => setWin({ kind: 'team', teamId: t.id })}>
                   <Swatch colour={colourOf(t.id)} />
                   <span className={sch.prowMain}>
-                    <span className={sch.prowWho}>{t.name}</span>
+                    <span className={sch.prowWho}><TeamTitle title={title} fullName={t.name} /></span>
                     <span className={sch.prowTime}>{[r?.shared ? W.sharedCount(r.got, r.shared) : W.rowSlots(r?.got ?? 0), W.rowPrime(r?.prime ?? 0), nightsWords(r?.nights ?? [])].join(' · ')}</span>
                   </span>
                   <ChevronRight size={16} aria-hidden />
                 </button>
               );
-            })}
+              }),
+            ])}
           </div>
         ))}
       </div>

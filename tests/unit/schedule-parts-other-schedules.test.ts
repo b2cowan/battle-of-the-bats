@@ -303,6 +303,6 @@ describe('the three readers read other schedules through one read (source guards
   });
   it('the finder and the permit window read the same slots', () => {
     assert.match(src('lib/permit-free-time-server.ts'), /readScheduleSlotsIn\(orgId, fromMs, toMs\)/);
-    assert.match(src('lib/permit-server.ts'), /permitUseOf\(orgId, \[p\], t, \{ withHeld: true \}\)/);
+    assert.match(src('lib/permit-server.ts'), /permitUseOf\(opts\.org, \[p\], t, \{ withHeld: true, levelHeadings: opts\.levelHeadings \}\)/);
   });
 });

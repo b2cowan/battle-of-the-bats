@@ -51,6 +51,9 @@ import type { FamilyEmailPreview } from '@/lib/families-email';
 import type { SeasonEmailPreview } from '@/lib/house-league-email';
 import { SEASON_STATUS_KEYS, type SeasonStatusKey } from '@/lib/families-audience';
 import { joinWithAnd } from '@/lib/utils';
+import { bandTeams, placeByName } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
+import { TeamTitle, bandCaption } from '../TeamList';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { ReplyChoice, useReplyChoice } from '../communications/ReplyParts';
 
@@ -299,8 +302,10 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
     set(xs => (xs.includes(id) ? xs.filter(x => x !== id) : [...xs, id]));
     clearRefusal();
   };
-  const toggleTeam = (id: string, on: boolean) => {
-    setTeamIds(ids => (on ? [...new Set([...ids, id])] : ids.filter(x => x !== id)));
+  const toggleTeam = (id: string, on: boolean) => toggleTeams([id], on);
+  /** A level's or an age group's box (Team Structure Stage 3b, ruling g): every team under it, on or off. */
+  const toggleTeams = (ids: readonly string[], on: boolean) => {
+    setTeamIds(now => (on ? [...new Set([...now, ...ids])] : now.filter(x => !ids.includes(x))));
     setStanding(null);
   };
 
@@ -470,10 +475,37 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
         {kind === 'level' && levelPicker()}
         {kind === 'teams' && (
           <SendRows group={{ label: W.teams }}>
-            {choices.teams.map(t => (
-              <SendRow key={t.teamId} title={t.teamName} sub={W.count(t.families)}
-                pick={{ checked: teamIds.includes(t.teamId), onChange: on => toggleTeam(t.teamId, on) }} />
-            ))}
+            {/* The club's one order, banded (Team Structure Stage 3b, tab 6): a box on each level and, once the club has
+                checked its age groups, on each age group, ticking every team under it (ruling g; a dash when some are).
+                "A level" stays its own choice above: it follows the level's live teams on the day it goes. */}
+            {bandTeams(choices.teams, t => t.place ?? placeByName(t.teamName), {
+              checked: !!choices.teamsOrdered, clubHasLevels: !!choices.teamsHaveLevels,
+            }).flatMap(band => {
+              const tick = (ids: string[]) => {
+                const on = ids.filter(id => teamIds.includes(id)).length;
+                return { checked: on === ids.length, mixed: on > 0, onChange: (next: boolean) => toggleTeams(ids, next) };
+              };
+              const bandIds = band.ages.flatMap(a => a.rows.map(r => r.item.teamId));
+              const ages = choices.teamsOrdered;
+              const rowDepth = ((band.drawn ? 1 : 0) + (ages ? 1 : 0)) as 0 | 1 | 2;
+              return [
+                band.drawn && <SendRow key={`b-${band.key}`} band="level" title={bandCaption(band)} pick={tick(bandIds)} />,
+                ...band.ages.flatMap(age => [
+                  ages && (
+                    <SendRow key={`a-${age.key}`} band="age" depth={band.drawn ? 1 : undefined}
+                      // Two levels each have a "U11" box: a screen reader hears which level's (/review).
+                      title={<>{age.age ? age.age.name : TW.ageNotSet}{band.drawn && <span className={shared.srOnly}>, in {band.level?.name ?? TW.noLevel}</span>}</>}
+                      sub={age.age?.born ?? undefined}
+                      pick={tick(age.rows.map(r => r.item.teamId))} />
+                  ),
+                  ...age.rows.map(({ item: t, title }) => (
+                    <SendRow key={t.teamId} depth={rowDepth || undefined} title={<TeamTitle title={title} fullName={t.teamName} />}
+                      sub={W.count(t.families)}
+                      pick={{ checked: teamIds.includes(t.teamId), onChange: on => toggleTeam(t.teamId, on) }} />
+                  )),
+                ]),
+              ];
+            })}
           </SendRows>
         )}
         {/* The name on the first line, its state and count smaller below — the portal's two-line dropdown (the kit's

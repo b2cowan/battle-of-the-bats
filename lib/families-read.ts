@@ -20,6 +20,9 @@ import { orgDayKey } from './timezone';
 import { secondParentsOf, SECOND_PARENT_WORDS } from './league-second-parent';
 import { householdChildSub } from './child-page-words';
 import { familiesChildHref } from './admin-kit-nav';
+import { orderTeams, placeOr } from './team-order';
+import { readTeamPlacesByIds } from './team-order-server';
+import type { AgeOrg } from './team-age-group-server';
 
 /**
  * lib/families-read.ts — server-side assembly for the Families area (P2 chunks C–E; Club Tier Stage 5a).
@@ -555,11 +558,12 @@ function childMoney(rows: readonly any[], figures: Map<string, PlayerDuesFigures
 
 // ── The worklist (chunk C) ────────────────────────────────────────────────────
 
-export async function buildWorklist(orgId: string, orgSlug: string): Promise<WorklistPayload> {
+export async function buildWorklist(org: AgeOrg & { slug: string }): Promise<WorklistPayload> {
+  const orgId = org.id;
   // The area's entry: the one read that runs the attach.
   const world = await loadOrgFamilyWorld(orgId, { attach: true });
   const [families, duplicatePairs] = await Promise.all([worklistFamilies(orgId, world), buildDuplicatePairs(orgId, world)]);
-  const noFamilyChildren = childrenWithNoFamily(world.rosterRows, world.leagueRegs, orgSlug);
+  const noFamilyChildren = await inTeamOrder(org, childrenWithNoFamily(world.rosterRows, world.leagueRegs, org.slug));
   return { families, noFamilyChildren, duplicateCount: duplicatePairs.length };
 }
 
@@ -674,6 +678,18 @@ function childrenWithNoFamily(rosterRows: readonly any[], leagueRegs: readonly a
   // bands), each child by name.
   return out.sort((a, b) => (a.source === b.source ? 0 : a.source === 'rep_roster' ? -1 : 1)
     || a.groupName.localeCompare(b.groupName) || a.groupId.localeCompare(b.groupId) || a.childName.localeCompare(b.childName));
+}
+
+/** The rep bands in the club's one order (Team Structure Stage 3b, tab 6), each child still by name inside its band; the
+ *  league seasons after them as before. A failed read keeps the name order. */
+async function inTeamOrder(org: AgeOrg, children: NoFamilyChild[]): Promise<NoFamilyChild[]> {
+  const rep = children.filter(c => c.source === 'rep_roster');
+  if (rep.length === 0) return children;
+  const placed = await readTeamPlacesByIds(org, rep.map(c => c.groupId))
+    .catch(e => { console.error('[families] the team order could not be read:', e); return null; });
+  if (!placed) return children;
+  const ordered = orderTeams(rep, c => placeOr(placed.places, c.groupId, c.groupName), placed.ordered);
+  return [...ordered, ...children.filter(c => c.source !== 'rep_roster')];
 }
 
 /** Ask the coaches' read (Stage 5b, Ask 4): this season's rep children with no family on file, by team. */

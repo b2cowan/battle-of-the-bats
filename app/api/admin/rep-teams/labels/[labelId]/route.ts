@@ -5,6 +5,8 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { cleanLabelName } from '@/lib/team-age-group';
 import { loadTeamLabels } from '@/lib/team-age-group-server';
+import { orderTeams, placeOr } from '@/lib/team-order';
+import { readTeamPlaces, PLACE_TEAM_COLUMNS, placeTeamOf } from '@/lib/team-order-server';
 
 /**
  * One label (Team Structure Stage 1): rename it (PATCH) or delete it while no team carries it (DELETE; the refusal names
@@ -48,10 +50,13 @@ export const DELETE = withObservability(async (req: Request, { params }: Params)
 
   // Archived teams count: they still carry the label, and the foreign key would refuse the delete anyway.
   const { data: using, error: usingError } = await supabaseAdmin
-    .from('rep_teams').select('name').eq('org_id', ctx.org.id).eq('label_id', labelId).order('name');
+    .from('rep_teams').select(PLACE_TEAM_COLUMNS).eq('org_id', ctx.org.id).eq('label_id', labelId);
   if (usingError) throw usingError;
   if ((using ?? []).length > 0) {
-    const names = (using ?? []).map(t => t.name as string);
+    // Named in the club's one order (Team Structure Stage 3b).
+    const read = (using ?? []).map(placeTeamOf);
+    const placed = await readTeamPlaces(ctx.org, read);
+    const names = orderTeams(read, t => placeOr(placed.places, t.id, t.name), placed.ordered).map(t => t.name);
     return NextResponse.json({
       error: `${row.name} is on ${names.length === 1 ? names[0] : `${names.length} teams`}.`,
       code: 'label_in_use',

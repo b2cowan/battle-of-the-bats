@@ -99,6 +99,13 @@
 }
 .groupCount { font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); }
 .table .inGroup > th { padding-left: 2.1rem; }
+/* A sub-heading inside a group (New allocation's age groups, Team Structure Stage 3b ruling g): one step in, quieter
+   than the group's band, its rows one step further. */
+.subName { font-size: var(--type-support); font-weight: 700; color: var(--text-primary); }
+.subNote { font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); }
+.table .subRow > th { padding-left: 2.1rem; background: var(--home-card); }
+.table .inSub > th { padding-left: 3.6rem; }
+.subBand { padding-left: 1.75rem; background: var(--home-card); }
 
 /* A row that can't be in: listed, dim, its reason across the cells it would have filled. */
 .off th,

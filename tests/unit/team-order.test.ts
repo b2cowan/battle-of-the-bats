@@ -241,3 +241,39 @@ test('Run by: one person with their title, two named, three or more "and N other
   assert.equal(TW.runBy([{ name: 'Dana', title: null }, { name: 'Sam', title: null }, { name: 'Lee', title: null }]),
     'Run by Dana and 2 others');
 });
+
+// ── Session 2: the pieces every other list composes ─────────────────────────────────────────────────────────────────────
+import { inPickOrder, pickSections, type TeamPicks } from '../../lib/team-order.ts';
+
+test('the age-group tick (ruling g) takes exactly that age group\'s teams in that level', () => {
+  const bands = bandTeams(shuffle(milton), placeOf, { checked: true, clubHasLevels: true });
+  const selectU11 = bands.find(b => b.key === 'Select')!.ages.find(a => a.age?.name === 'U11')!;
+  assert.deepEqual(names(selectU11.rows.map(r => r.item)), ['U11 Select Red', 'U11 Select Blue']);
+  // Never the same age group in the other level.
+  assert.ok(selectU11.rows.every(r => r.item.place.level?.id === 'Select'));
+});
+
+test('pickSections: runs under their heading as the server sent them; none for a club with no levels', () => {
+  const picks: TeamPicks = { headed: true, teams: [
+    { id: '1', name: 'U9 AAA', levelId: 'a', level: 'AAA' }, { id: '2', name: 'U11 AAA', levelId: 'a', level: 'AAA' },
+    { id: '3', name: 'U9 Select', levelId: 's', level: 'Select' }, { id: '4', name: 'Rookies', levelId: null, level: null },
+  ] };
+  assert.deepEqual(pickSections(picks, 'No level').map(x => [x.heading, x.teams.length]), [['AAA', 2], ['Select', 1], ['No level', 1]]);
+  assert.deepEqual(pickSections({ ...picks, headed: false }, 'No level').map(x => x.heading), [null]);
+});
+
+test('inPickOrder: a filter built on a screen follows the server\'s order; a team it didn\'t name keeps its place after', () => {
+  const picks: TeamPicks = { headed: false, teams: [{ id: 'b', name: 'U9', levelId: null, level: null }, { id: 'a', name: 'U17', levelId: null, level: null }] };
+  assert.deepEqual(inPickOrder([{ id: 'a' }, { id: 'x' }, { id: 'b' }], r => r.id, picks).map(r => r.id), ['b', 'a', 'x']);
+  assert.deepEqual(inPickOrder([{ id: 'a' }, { id: 'b' }], r => r.id, null).map(r => r.id), ['a', 'b']);
+});
+
+test('the mid-season edges: nothing is stored, so a moved team, a deleted label and a reorder read on the next load', () => {
+  // A label deleted: its teams list last in their age group, by name.
+  const before = [team('U11 AAA White', { level: AAA, age: MILTON_AGES[1], label: BLUE }), team('U11 AAA Purple', { level: AAA, age: MILTON_AGES[1], label: RED })];
+  const after = before.map(r => team(r.place.name, { ...r.place, label: r.place.name.endsWith('Purple') ? null : r.place.label }));
+  assert.deepEqual(names(orderTeams(after, placeOf, true)), ['U11 AAA White', 'U11 AAA Purple']);
+  // Levels reordered: the bands follow at once.
+  const flipped = milton.map(r => team(r.place.name, { ...r.place, level: r.place.level?.id === 'AAA' ? lvl('AAA', 5) : r.place.level }));
+  assert.deepEqual(bandTeams(flipped, placeOf, { checked: true, clubHasLevels: true }).map(b => b.key), ['Select', 'AAA']);
+});

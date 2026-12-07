@@ -141,7 +141,7 @@ export const POST = withObservability(async (req: Request) => {
     })),
     drafts: drafts.map(d => ({
       strategy: d.strategy, label: W.strategy[d.strategy], round: d.round, score: d.score,
-      lines: measureLines(d.measures, nameOf, g => teams.find(x => x.groupId === g)?.groupName ?? 'A group'), measures: d.measures,
+      lines: measureLines(d.measures, nameOf, g => teams.find(x => x.groupId === g)?.groupName ?? 'A level'), measures: d.measures,
       warnings: d.warnings.map(w => ({ ...w, line: warningLine(w, groupName) })),
       totals: d.totals, teams: d.teams,
       assignments: Object.fromEntries([...d.assignments].filter(([, v]) => v.length)),

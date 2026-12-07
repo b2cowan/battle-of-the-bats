@@ -27,6 +27,8 @@ import type { RepDocumentType } from '@/lib/types';
 import { possessive } from '@/lib/utils';
 import { DOCUMENT_TYPE_LABEL, DOCUMENT_TYPE_ORDER, VALIDITY_LABEL, VALIDITY_HINT } from '@/lib/document-state';
 import { DOCUMENT_VALIDITIES, defaultValidity, type DocumentValidity } from '@/lib/forms-coverage';
+import { LEVEL_NONE } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 
 
 export interface TemplateRow {
@@ -62,20 +64,24 @@ function AppliesToSelect({ value, teams, onChange, disabled, everyTeam = true }:
   // An archived team is offered only when it is the one already chosen: a template made for it
   // must still say so (the select would otherwise fall back to "Every team" and misstate its reach).
   const offered = teams.filter(t => !t.isArchived || t.id === value);
-  const groups = new Map<string, PickerTeam[]>();
-  for (const t of [...offered].sort((a, b) => a.name.localeCompare(b.name))) {
-    const key = t.groupName ?? 'No level';
-    groups.set(key, [...(groups.get(key) ?? []), t]);
+  // The server sends the teams in the club's one order (Team Structure Stage 3b, ruling am): each level heads its run, full
+  // names, No level last. Nothing is sorted here.
+  const groups: { key: string; label: string; list: PickerTeam[] }[] = [];
+  for (const t of offered) {
+    const key = t.groupId ?? LEVEL_NONE;
+    const last = groups[groups.length - 1];
+    if (last?.key === key) last.list.push(t);
+    else groups.push({ key, label: t.groupName ?? TW.noLevel, list: [t] });
   }
-  const grouped = groups.size > 1 || (groups.size === 1 && !groups.has('No level'));
+  const grouped = groups.length > 1 || (groups.length === 1 && groups[0].key !== LEVEL_NONE);
   return (
     <select className={ck.select} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
       {everyTeam || value === EVERY_TEAM
         ? <option value={EVERY_TEAM} disabled={!everyTeam}>{everyTeam ? 'Every team' : 'Choose a team'}</option>
         : null}
       {grouped
-        ? [...groups.entries()].map(([label, list]) => (
-            <optgroup key={label} label={label}>{list.map(t => <option key={t.id} value={t.id}>{pickerLabel(t)}</option>)}</optgroup>
+        ? groups.map(({ key, label, list }) => (
+            <optgroup key={key} label={label}>{list.map(t => <option key={t.id} value={t.id}>{pickerLabel(t)}</option>)}</optgroup>
           ))
         : offered.map(t => <option key={t.id} value={t.id}>{pickerLabel(t)}</option>)}
     </select>

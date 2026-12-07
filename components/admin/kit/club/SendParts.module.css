@@ -22,6 +22,13 @@
 .rowMain { flex: 1; min-width: 0; font-size: var(--type-body); color: var(--text-primary); overflow-wrap: anywhere; }
 .rowMain small { display: block; margin-top: 0.1rem; font-size: var(--type-support); color: var(--text-tertiary); }
 .rowOff { color: var(--text-secondary); }
+/* A banded list (SendRow `band` and `depth`, Team Structure Stage 3b): the level's band on the paper, its age groups one
+   step in, the teams one step further. A band's and an age group's box ticks every team under it. */
+.rowBand { background: var(--home-paper); }
+.rowBand .rowMain { font-weight: 700; }
+.rowAge .rowMain { font-weight: 600; }
+.rowIn1 { padding-left: calc(var(--row-pad, 0.75rem) + 1.25rem); }
+.rowIn2 { padding-left: calc(var(--row-pad, 0.75rem) + 2.5rem); }
 /* The door to a level ("See the email", "See who gets it") — a plain link on its own line. */
 .door { margin: 0 0 0.5rem; }
 .door > button { cursor: pointer; min-height: var(--admin-control-h); display: inline-flex; align-items: center; }

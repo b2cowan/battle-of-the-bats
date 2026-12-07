@@ -31,6 +31,7 @@ import { ClubRow, ClubRowBand, ClubRowList, LoadFailed, RepChip, repKit, useDefe
 import { CoachListToolbar, ToolbarCount } from '@/components/coaches/kit';
 import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
 import { day, money, moneyFetch, moneyKit } from '@/components/admin/kit/club/money/MoneyKit';
+import { inPickOrder } from '@/lib/team-order';
 import { StateChip, decisionLine, filedAs, handBackLine, toClub, type RequestRow, type RequestsRead } from '@/components/admin/kit/club/money/RequestWindows';
 import RequestFlow from '@/components/admin/kit/club/money/RequestFlow';
 import { requestWaitsOnClub } from '@/lib/club-money-figures';
@@ -103,8 +104,9 @@ export default function PaymentRequestsTab() {
   const teamOptions = useMemo(() => {
     const seen = new Map<string, string>();
     for (const r of all) seen.set(r.teamId, r.teamName);
-    return [...seen].map(([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
-  }, [all]);
+    // The club's one order (Team Structure Stage 3b, tab 6), as the server sent it.
+    return inPickOrder([...seen].map(([id, label]) => ({ id, label })), o => o.id, read?.teams);
+  }, [all, read]);
   const pass = (r: RequestRow) => teams.size === 0 || teams.has(r.teamId);
   const waiting = (read?.waiting.requests ?? []).filter(pass);
   const decided = (read?.decided.requests ?? []).filter(pass);

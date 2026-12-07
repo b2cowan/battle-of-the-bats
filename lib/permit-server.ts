@@ -32,7 +32,9 @@ import { maskProp } from './field-parts';
 import type { PermitHeldFor } from './permit-words';
 import type { ClubBooking } from './venue-clash';
 import { canOpenPermitDocument } from './venue-library';
-import { loadSeasonPicks, readSeasonPick } from './team-age-group-server';
+import type { AgeOrg } from './team-age-group-server';
+import { compareTeamNames, compareTeamPlaces } from './team-order';
+import { readTeamPlacesByIds } from './team-order-server';
 
 // ── Shapes the screens read ────────────────────────────────────────────────────────────────────────────
 
@@ -126,6 +128,9 @@ export interface PermitView {
     days: { day: string; heldMinutes: number; bookedMinutes: number }[];
     /** Of the unused time, what each final schedule holds that no team has (Session 2D, round 1 Ask 9 A): the Used line. */
     heldUnused: HeldUnused[];
+    /** A rep team's level by its name as the strip shows it (null = No level), only when the club has levels: the strip heads
+     *  each level's chips (Team Structure Stage 3b). A name not here is not a rep team. */
+    whoLevel?: Record<string, string | null>;
   };
   weekMinutes: number;
   /** The facility types of the permit's places (a block's facilities, or every facility at its venue) — the words' noun
@@ -194,8 +199,9 @@ export async function permitIssuers(orgId: string, permits: readonly PermitRecor
 
 /** The club's bookings over a set of permits' dates, as the use reads them. `withHeld` (the permit's window): also the
  *  final schedules' slots, for the Used line (`heldUnused`, Session 2D). */
-async function permitUseOf(orgId: string, permits: readonly PermitRecord[], t: PermitTimes, opts: { withHeld?: boolean } = {}): Promise<Map<string, PermitUse & { heldUnused: HeldUnused[] }>> {
-  const out = new Map<string, PermitUse & { heldUnused: HeldUnused[] }>();
+async function permitUseOf(org: AgeOrg, permits: readonly PermitRecord[], t: PermitTimes, opts: { withHeld?: boolean; levelHeadings?: boolean } = {}): Promise<Map<string, PermitUse & { heldUnused: HeldUnused[]; whoLevel: Record<string, string | null> }>> {
+  const orgId = org.id;
+  const out = new Map<string, PermitUse & { heldUnused: HeldUnused[]; whoLevel: Record<string, string | null> }>();
   if (!permits.length) return out;
   const fromDay = permits.reduce((m, p) => (p.startsOn < m ? p.startsOn : m), permits[0].startsOn);
   const toDay = permits.reduce((m, p) => (p.endsOn > m ? p.endsOn : m), permits[0].endsOn);
@@ -213,9 +219,9 @@ async function permitUseOf(orgId: string, permits: readonly PermitRecord[], t: P
     key: b.key, ownerName: b.program === 'event' ? PROGRAM_WORD.event : b.ownerName, venueId: b.venueId, facilityId: b.facilityId, startMs: b.startMs, endMs: b.endMs, ...maskProp(b.sectionMask),
   }));
   // A failed read costs the order only (who booked it, by name), never the permit.
-  const order = await whoByAge(orgId, pool.bookings).catch(e => {
-    console.error('[permit-server] who-by-age read failed:', e);
-    return (names: readonly string[]) => [...names].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const { order, levelOf } = await whoInOrder(org, pool.bookings, opts.levelHeadings === true).catch(e => {
+    console.error('[permit-server] the team order read failed:', e);
+    return { order: (names: readonly string[]) => [...names].sort(compareTeamNames), levelOf: {} as Record<string, string | null> };
   });
   for (const p of permits) {
     const use = permitUse(p, bookings, { venueFacilities: t.venueFacilities });
@@ -224,38 +230,46 @@ async function permitUseOf(orgId: string, permits: readonly PermitRecord[], t: P
       blocks: use.blocks.map(b => ({ ...b, who: order(b.who) })),
       places: use.places.map(pl => ({ ...pl, who: order(pl.who) })),
       heldUnused: heldUnused(p, scheduled, bookings, { venueFacilities: t.venueFacilities }),
+      whoLevel: levelOf,
     });
   }
   return out;
 }
 
 /**
- * Who booked a use row, in order (Team Structure Stage 1): a rep team's booking by its live season's birth years, the
- * youngest first (a later oldest birth year is a younger team); everything else — a team with no birth years, house league,
- * a tournament, club events — after them, by name, as before. ⚖ Never read out of a booking's name (AD-3: the screen's
- * old `sortByAge` read a "U11" out of it).
+ * Who booked a use row, in order (Team Structure Stage 3b, tab 5): the rep teams in the club's ONE order (level, age group
+ * youngest first, label, name; `readTeamPlaces`), then everything else — house league, a tournament, club events — by name.
+ * `levelOf`: each rep team's level name (null = No level), only when the club has levels, so the strip can head each
+ * level's chips. ⚖ Never read out of a booking's name (AD-3).
+ * `levelHeadings`: the reader is limited to no levels (/review: the strip names every team that booked the venue, and a member
+ * limited to some levels must not read OTHER levels' names off it). Off: the same order, no level named.
  */
-async function whoByAge(orgId: string, pool: readonly ClubBooking[]): Promise<(names: readonly string[]) => string[]> {
+async function whoInOrder(org: AgeOrg, pool: readonly ClubBooking[], levelHeadings: boolean): Promise<{
+  order: (names: readonly string[]) => string[]; levelOf: Record<string, string | null>;
+}> {
   const teamOf = new Map<string, string>();
   for (const b of pool) if (b.program === 'rep' && b.owner.startsWith('team:')) teamOf.set(b.ownerName, b.owner.slice(5));
-  const bornOf = new Map<string, number>();
-  const picks = await loadSeasonPicks(orgId, [...new Set(teamOf.values())]);
-  for (const [name, teamId] of teamOf) {
-    const read = readSeasonPick(picks.get(teamId));
-    const oldest = read ? (read.season.born_from_year ?? read.season.born_to_year) : null;
-    if (oldest != null) bornOf.set(name, oldest);
-  }
-  return names => [...names].sort((a, b) => {
-    const ya = bornOf.get(a), yb = bornOf.get(b);
-    if (ya != null && yb != null && ya !== yb) return yb - ya;
-    if ((ya == null) !== (yb == null)) return ya == null ? 1 : -1;
-    return a.localeCompare(b, undefined, { numeric: true });
-  });
+  const placed = await readTeamPlacesByIds(org, teamOf.values());
+  const placeOfName = (name: string) => { const id = teamOf.get(name); return id ? placed.places.get(id) ?? null : null; };
+  const levelOf: Record<string, string | null> = {};
+  if (levelHeadings && placed.levels.length > 0) for (const name of teamOf.keys()) levelOf[name] = placeOfName(name)?.level?.name ?? null;
+  return {
+    levelOf,
+    order: names => [...names].sort((a, b) => {
+      const pa = placeOfName(a), pb = placeOfName(b);
+      if (!pa !== !pb) return pa ? -1 : 1;
+      return pa && pb ? compareTeamPlaces(pa, pb, placed.ordered) : compareTeamNames(a, b);
+    }),
+  };
 }
 
 // ── The Permits view (specimen 1) ──────────────────────────────────────────────────────────────────────
 
 export async function readPermitsYear(orgId: string, opts: {
+  /** The club (its age list and cutoffs): the use strip's order. */
+  org: AgeOrg;
+  /** The reader is limited to no levels: the use strip heads each level's chips. Absent: no level named. */
+  levelHeadings?: boolean;
   year: FiscalYear; setting: FiscalSetting; today: string; canSave: boolean; canMoney: boolean;
 }): Promise<PermitsYearRead> {
   const { year, setting, today, canSave, canMoney } = opts;
@@ -275,7 +289,7 @@ export async function readPermitsYear(orgId: string, opts: {
   }
   // The permits that RUN in the year: they start by its last day and end on or after its first.
   const t = await readPermitTimes(orgId, { fromDay: year.firstDay, toDay: year.lastDay });
-  const [issuers, use] = await Promise.all([issuerNames(orgId, t.permits), permitUseOf(orgId, t.permits, t)]);
+  const [issuers, use] = await Promise.all([issuerNames(orgId, t.permits), permitUseOf(opts.org, t.permits, t, { levelHeadings: opts.levelHeadings })]);
   return {
     year: { key: year.key, name: year.name, locked: year.locked, current: fiscalYearOf(today, setting).key === year.key },
     years: fiscalYearOptions(setting, today, byYear),
@@ -323,6 +337,10 @@ export async function schedulesHandingOut(orgId: string, permitId: string): Prom
 }
 
 export async function readPermitWindow(orgId: string, permitId: string, opts: {
+  /** The club (its age list and cutoffs): the use strip's order. */
+  org: AgeOrg;
+  /** The reader is limited to no levels: the use strip heads each level's chips. Absent: no level named. */
+  levelHeadings?: boolean;
   setting: FiscalSetting; canSave: boolean; canMoney: boolean;
   /** Opens the permit's file (`canOpenPermitDocument` of the library's save rule and the money seats): a league admin reads the
    *  file though only an owner or an admin changes a permit (S6·5). */
@@ -337,7 +355,7 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
   const placeIds = [...new Set(p.blocks.flatMap(b => (b.facilityIds.length ? b.facilityIds : (t.venueFacilities.get(b.venueId) ?? []))))];
   const [issuers, use, team, renewed, line, handedOutBy, kindRows] = await Promise.all([
     issuerNames(orgId, [p]),
-    permitUseOf(orgId, [p], t, { withHeld: true }),
+    permitUseOf(opts.org, [p], t, { withHeld: true, levelHeadings: opts.levelHeadings }),
     p.heldForTeamId
       ? supabaseAdmin.from('rep_teams').select('id, name').eq('id', p.heldForTeamId).eq('org_id', orgId).maybeSingle().then(r => r.data as { id: string; name: string } | null)
       : Promise.resolve(null),
@@ -413,7 +431,7 @@ export async function readPermitWindow(orgId: string, permitId: string, opts: {
     blocks, datesOff: [...p.datesOff], places,
     use: {
       heldMinutes: u.totals.heldMinutes, bookedMinutes: u.totals.bookedMinutes, unusedMinutes: u.totals.unusedMinutes,
-      days: u.days, heldUnused: u.heldUnused,
+      days: u.days, heldUnused: u.heldUnused, whoLevel: u.whoLevel,
     },
     weekMinutes: held.weekMinutes,
     kinds: [...new Set(kindRows.map(k => k.facility_type).filter((k): k is string => !!k))],

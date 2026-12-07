@@ -122,7 +122,7 @@ describe('3. New allocation, in the line\'s window (Ask 6)', () => {
     assert.match(readCode('app/[orgSlug]/admin/accounting/allocations/page.tsx'), /search\.get\('new'\) === '1'/);
   });
   it('only a team\'s running season is offered; one without leaves the list, named under it with why (Ask 11)', () => {
-    assert.match(code, /const billable = useMemo\(\(\) => \(teams \?\? \[\]\)\.filter\(t => t\.season\)/);
+    assert.match(code, /const seasoned = \(teams \?\? \[\]\)\.filter\(t => t\.season\);\s+return bandTeams\(seasoned,/);
     assert.match(code, /const rows: FormTableRow\[\] = billable\.map\(/, 'only a team that can be billed is a row');
     assert.match(code, /W\.noSeasonCount\(noSeason\.length\)/);
     assert.match(code, /W\.noSeasonWhy\(t\.lastSeason\)/);
@@ -132,10 +132,13 @@ describe('3. New allocation, in the line\'s window (Ask 6)', () => {
     assert.match(code, /groups=\{groups\}/);
     assert.match(code, /state: on === 0 \? 'none' : on === members\.length \? 'all' : 'some'/);
     assert.match(code, /leadLabel=\{<>\{W\.team\}\{allNone\}<\/>\}/);
-    assert.match(code, /billable\.some\(t => t\.group\) \?/, 'a club with no groups keeps the flat list');
-    assert.match(code, /localeCompare\(b, undefined, \{ numeric: true/, 'age order: 9U before 11U');
+    // Team Structure Stage 3b Session 2: the club's one order (lib/team-order.ts, U9 before U11 there) and its level bands
+    // replace the screen's own sort; a club with no levels keeps the flat list (bandTeams draws no band).
+    assert.match(code, /clubHasLevels: seasoned\.some\(t => t\.place\.level\)/, 'a club with no levels keeps the flat list');
+    assert.doesNotMatch(code, /localeCompare/, 'no sort of its own: the server sends the one order');
     const options = readCode('app/api/admin/accounting/team-options/route.ts');
-    assert.match(options, /group: t\.group_id \? groupOf\.get/);
+    assert.match(options, /orderTeams\(teams, placeOf, placed\.ordered\)/);
+    assert.match(options, /place: placeOf\(t\),/);
   });
   it('a group figure is a typing aid — spread exactly by the pure module, one value per team sent (Ask 11)', () => {
     assert.match(code, /spreadGroupFigure\(typed, members\.length, split\)/);

@@ -21,7 +21,7 @@ export const GET = withObservability(async (req: Request) => {
   const [roster, teamPhotoNow, teams] = await Promise.all([
     clubPhotoPickRoster(door.ctx.org.id, teamId, programYearId),
     teamPhotoPlacedNow(door.ctx.org.id, teamId, programYearId),
-    clubPhotoTeams(door.ctx.org.id),
+    clubPhotoTeams(door.ctx.org, { order: false }),
   ]);
   const working = teams.some(t => t.id === teamId && t.programYearId === programYearId);
   // teamPhotoNow: the pick's "Replaces the team photo there now" shows only when there is one.

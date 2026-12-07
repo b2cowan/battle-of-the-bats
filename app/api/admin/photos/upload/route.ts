@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 export const GET = withObservability(async (req: Request) => {
   const door = await clubPhotoRoute(req);
   if (door.error) return door.error;
-  const team = (await clubPhotoTeams(door.ctx.org.id)).find(t => t.id === new URL(req.url).searchParams.get('teamId'));
+  const team = (await clubPhotoTeams(door.ctx.org, { order: false })).find(t => t.id === new URL(req.url).searchParams.get('teamId'));
   if (!team) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   return NextResponse.json(await photoFromOptions(door.ctx.org.id, team.id, { id: team.programYearId, createdAt: team.programYearCreatedAt }));
 }, { route: '/api/admin/photos/upload' });

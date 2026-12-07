@@ -124,7 +124,7 @@ const LEFT_OUT: Record<TradeLeftOutReason, string> = {
   missing: 'one of the teams has no practice that week',
   other_team: 'the other team can’t trade that week',
   busy: 'your team has something else then',
-  kept_out: 'that field is kept for another group then',
+  kept_out: 'that field is kept for another level then',
   not_like_for_like: 'the two times aren’t alike that week',
   unsent_change: 'the club is changing a practice that week',
   not_as_sent: 'the club is changing a practice that week',
@@ -301,7 +301,7 @@ export function tradeRefusalWords(code: string, p: { team?: string | null; day?:
     : ` Decline it, or ask ${p.offeringTeam} for a trade without that week.`;
   switch (code) {
     case 'busy': case 'leftover': return `${team} isn’t free${when}.${fix}`;
-    case 'kept_out': return `That field${p.day ? ` on ${formatShortWeekdayDate(p.day)}` : ' at that time'} is kept for another group.${fix}`;
+    case 'kept_out': return `That field${p.day ? ` on ${formatShortWeekdayDate(p.day)}` : ' at that time'} is kept for another level.${fix}`;
     case 'handed_back': return `${team} can’t take that time${give ? '' : ' in a trade'}.${fix}`;
     case 'not_like_for_like': return `The two times are no longer alike${p.day ? ` on ${formatShortWeekdayDate(p.day)}` : ''}, so they can’t trade.${fix}`;
     case 'unsent_change': return give ? 'The club is changing this practice, so it can’t be given until the club sends the change.'

@@ -17,10 +17,21 @@ import { waitingBoardRole } from './waiting-board-role';
 import { memberPersonName } from './member-names';
 import { getRepTeamGroups } from './db';
 import type { OrgRole } from './types';
-import type { PlaceLevel, TeamPlace } from './team-order';
+import { orderTeams, placeOr, type PlaceLevel, type TeamPicks, type TeamPlace } from './team-order';
 import type { RunByPerson } from './team-list-words';
 
 export type PlaceTeam = { id: string; name: string; groupId: string | null; labelId: string | null; createdAt?: string | null };
+
+/** The rep_teams columns a team's place needs; read them with `placeTeamOf` (add a column to a place here, once). */
+export const PLACE_TEAM_COLUMNS = 'id, name, group_id, label_id, created_at';
+
+/** A rep_teams row read with `PLACE_TEAM_COLUMNS` (or more) as a `PlaceTeam`. */
+export function placeTeamOf(row: Record<string, unknown>): PlaceTeam {
+  return {
+    id: row.id as string, name: row.name as string, groupId: (row.group_id as string | null) ?? null,
+    labelId: (row.label_id as string | null) ?? null, createdAt: (row.created_at as string | null) ?? null,
+  };
+}
 
 export type TeamPlaces = {
   /** The club has checked its age list (the stored fact; the check line and Add team read it). */
@@ -62,7 +73,10 @@ export async function readTeamPlaces(
       : Promise.resolve(new Map<string, TeamAgeRow>()),
   ]);
   const ordered = checked && ages !== null;
-  const levelById = new Map(levels.map(l => [l.id, l]));
+  const scope = opts.levelScope ?? null;
+  // A scoped read never names a level outside the scope, even for a team a caller forgot to narrow (/review): that team
+  // keeps its place by name and reads as having no level.
+  const levelById = new Map((scope ? levels.filter(l => scope.includes(l.id)) : levels).map(l => [l.id, l]));
   const labelById = new Map(labels.map(l => [l.id, { id: l.id, name: l.name, order: l.displayOrder }]));
   const places = new Map<string, TeamPlace>();
   for (const t of teams) {
@@ -82,8 +96,60 @@ export async function readTeamPlaces(
       born: read && c ? bornLine(read.years, c) : null,
     });
   }
-  const scope = opts.levelScope ?? null;
   return { ageGroupsChecked: checked, ordered, levels: scope ? levels.filter(l => scope.includes(l.id)) : levels, places };
+}
+
+/**
+ * The places of teams a list holds only by id (a filter's teams, a worklist's, a strip's): one read of those teams' level,
+ * label and added day, then `readTeamPlaces`. Same rules: the caller hands in only ids its reader may see. A failed read
+ * costs the order, never the list (the places come back empty and each row sits by its name, `placeOr`).
+ */
+export async function readTeamPlacesByIds(
+  org: AgeOrg, ids: Iterable<string>, opts: { levelScope?: readonly string[] | null } = {},
+): Promise<TeamPlaces> {
+  const unique = [...new Set(ids)].filter(Boolean);
+  let teams: PlaceTeam[] = [];
+  if (unique.length > 0) {
+    const { data, error } = await supabaseAdmin
+      .from('rep_teams').select(PLACE_TEAM_COLUMNS).eq('org_id', org.id).in('id', unique);
+    if (error) {
+      // The order's read, never the list's: no places, ordered as before checking (each row sits by its name, `placeOr`),
+      // so a list draws no Age column or "Age not set" band off a read that never answered (/review).
+      console.error('[team-order] teams read failed:', error);
+      const scope = opts.levelScope ?? null;
+      const levels = await loadPlaceLevels(org.id).catch(() => [] as PlaceLevel[]);
+      return { ageGroupsChecked: isAgeListChecked(org), ordered: false, levels: scope ? levels.filter(l => scope.includes(l.id)) : levels, places: new Map() };
+    }
+    teams = (data ?? []).map(placeTeamOf);
+  }
+  return readTeamPlaces(org, teams, opts);
+}
+
+/** A picker's teams (`TeamPicks`): the given teams, already narrowed to the reader, in the one order with their level. */
+export async function teamPicks(
+  org: AgeOrg, teams: readonly PlaceTeam[], levelScope: readonly string[] | null = null,
+): Promise<TeamPicks> {
+  return picksOf(teams, await readTeamPlaces(org, teams, { levelScope }));
+}
+
+/** The given teams as picks, in the one order with their level, from their places. A team the read missed keeps its
+ *  place by name, so a picker never drops a choice. */
+function picksOf(teams: readonly { id: string; name: string }[], placed: TeamPlaces): TeamPicks {
+  const placeOf = (t: { id: string; name: string }) => placeOr(placed.places, t.id, t.name);
+  return {
+    headed: placed.levels.length > 0 || teams.some(t => placeOf(t).level),
+    teams: orderTeams(teams, placeOf, placed.ordered)
+      .map(t => ({ id: t.id, name: t.name, levelId: placeOf(t).level?.id ?? null, level: placeOf(t).level?.name ?? null })),
+  };
+}
+
+/** A filter's teams (`TeamPicks`) when the list holds only ids and names (a worklist's, a request list's): their places
+ *  read by id, then the one order. */
+export async function teamPicksByIds(
+  org: AgeOrg, teams: readonly { id: string; name: string }[], levelScope: readonly string[] | null = null,
+): Promise<TeamPicks> {
+  const unique = [...new Map(teams.map(t => [t.id, t])).values()];
+  return picksOf(unique, await readTeamPlacesByIds(org, unique.map(t => t.id), { levelScope }));
 }
 
 // ── Run by (ruling ao) ─────────────────────────────────────────────────────────────────────────────────────────────────

@@ -185,7 +185,7 @@ export function draftShortLine(short: readonly { teamId: string; short: number }
 
 /** [marketing] A draft card's lines, in the order the drawing reads them — ONE line per measure (the card pairs each line
  *  with its measure by place). `nameOf` names a team; `groupNameOf` a group (a whole group's sharing rule). */
-export function measureLines(measures: readonly DraftMeasure[], nameOf: (teamId: string) => string, groupNameOf: (groupId: string) => string = () => 'A group'): string[] {
+export function measureLines(measures: readonly DraftMeasure[], nameOf: (teamId: string) => string, groupNameOf: (groupId: string) => string = () => 'A level'): string[] {
   const out: string[] = [];
   for (const m of measures) {
     if (m.kind === 'shares') {
@@ -266,7 +266,7 @@ export function sharingWho(rule: { teamIds: readonly string[]; groupIds: readonl
  *  groups by the name a team of the group carries. */
 export const ruleWhoFor = (nameOf: (teamId: string) => string, teams: readonly { groupId: string | null; groupName?: string | null }[]) =>
   (r: { rule: { teamIds: readonly string[]; groupIds: readonly string[] } }) =>
-    sharingWho(r.rule, nameOf, g => teams.find(t => t.groupId === g)?.groupName ?? 'a group');
+    sharingWho(r.rule, nameOf, g => teams.find(t => t.groupId === g)?.groupName ?? 'a level');
 
 /** "half a facility" · "a third of a facility" · "a quarter of a facility" — what each team's part of a shared slot is. */
 export const facilityPart = (atOnce: number) => (atOnce <= 2 ? 'half a facility' : atOnce === 3 ? 'a third of a facility' : 'a quarter of a facility');
@@ -1096,14 +1096,14 @@ export const SCHEDULE_SCREEN_WORDS = {
   primeSame: 'Shared the same way',
   primeEven: 'Shared evenly by team',
   primeSameHint: (group: string, percent: string) => `${group} gets ${percent}% of the prime-time slots too`,
-  primeSameHintPlain: 'Each group gets its share of the prime-time slots too',
+  primeSameHintPlain: 'Each level gets its share of the prime-time slots too',
   primeEvenHint: 'Every team the same prime time, whatever its share',
   colTeam: 'Team',
   colWeek: 'A week',
   colShare: 'Share',
   colSlots: 'Slots',
   each: 'each',
-  notInGroup: 'Not in a group',
+  notInGroup: 'No level',
   // House league as a whole (Stage 11b — HOUSE_LEAGUE_STAGE9D2_11B_COPY.md, k1): one row, never by division.
   programs: 'Programs',
   houseLeagueWhole: 'Its league admins divide it among divisions and teams.',
@@ -1115,7 +1115,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   giveToHouseLeague: 'Give it to house league',
   teamsCount: (n: number) => pluralize(n, 'team'),
   aWeek: (n: number) => `${n} a week`,
-  everyWeek: 'The shares hold every week, so no group takes its time early.',
+  everyWeek: 'The shares hold every week, so no team takes its time early.',
   noSeason: (n: number) => `${pluralize(n, 'team')} ${n === 1 ? 'has' : 'have'} no season running`,
   tick: (team: string) => `Give ${team} time`,
   tickGroup: (group: string) => `Give every team in ${group} time`,
@@ -1127,7 +1127,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   ruleKinds: {
     windows: { title: 'Start and finish times', line: 'Teams that start after, or finish by, a time' },
     daysOff: { title: 'A team’s day off', line: 'A date, or a day every week' },
-    fieldsBy: { title: 'Facilities for a group', line: 'Facilities kept for some teams' },
+    fieldsBy: { title: 'Facilities for a level', line: 'Facilities kept for some teams' },
     sharing: { title: 'Sharing a facility', line: 'Teams that share a facility, 2 or more at once' },
     weekCap: { title: 'At most, a week', line: 'A weekly cap on any one team’s slots' },
     // The sixth kind, last in the menu (kinds in the order they were added; m-1) — the list puts it after sharing (s-1).
@@ -1193,7 +1193,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   needHours: 'Give each row of hours its days, a start and a later end.',
   needTeams: 'Tick at least one team.',
   needFigures: 'Give each ticked team its figure.',
-  over100: (over: string) => `The shares add up to more than 100%: take ${over}% off a group or a team.`,
+  over100: (over: string) => `The shares add up to more than 100%: take ${over}% off a level or a team.`,
   previewFailed: 'What this time holds couldn’t be worked out just now.',
   loadingInputs: 'Loading the club’s teams and places…',
   inputsFailed: 'The club’s teams and places didn’t load. Close this and try again.',
@@ -1267,12 +1267,12 @@ export const SCHEDULE_SCREEN_WORDS = {
   viewOverview: 'Overview',
   viewGrid: 'Grid',
   viewTeam: 'By team',
-  viewGroup: 'By group',
+  viewGroup: 'By level',
   facilityPill: 'Facility',
-  groupPill: 'Group',
+  groupPill: 'Level',
   teamPill: 'Team',
   everyFacility: 'Every facility',
-  everyGroup: 'Every group',
+  everyGroup: 'All levels',
   everyTeam: 'Every team',
   tools: 'Tools',
   toolSettings: 'Settings…',
@@ -1318,7 +1318,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   ofSlots: (a: number, b: number) => `${a} of ${b}`,
   colThisWeek: 'A week',
   colPrimeTime: 'Prime time',
-  colGroup: 'Group',
+  colGroup: 'Level',
   colTeams: 'Teams',
   regenerated: (name: string) => `${name} regenerated`,
   regeneratedNotRenamed: (name: string) => `${name} regenerated. Its new name didn’t save: rename it again from Settings.`,

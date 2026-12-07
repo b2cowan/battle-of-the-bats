@@ -26,6 +26,8 @@ import { writeOrgAudit } from './org-audit';
 import { seasonState } from './house-league-season';
 import { secondParentsOf } from './league-second-parent';
 import { formButtonLinksOrNone } from './club-form-email-links';
+import { orderTeams, placeOr } from './team-order';
+import { readTeamPlacesByIds } from './team-order-server';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -226,6 +228,16 @@ export async function familyEmailPreview(ctx: AuthContextWithRole, asked: Family
   const senderEmail = ctx.user.email ?? null;
   // A lead is offered their level and nothing else: no other choice is counted, so no count or team name leaves the server.
   const choices = audienceChoices(world.people, world.suppressed, senderEmail, levels, { levelsOnly: lead });
+  // Some rep teams in the club's one order, banded by level and age group (Team Structure Stage 3b, tab 6; ruling g). A lead's
+  // choices hold no team. A failed read costs the order, never the list.
+  if (choices.teams.length > 0) {
+    const placed = await readTeamPlacesByIds(ctx.org, choices.teams.map(t => t.teamId))
+      .catch(e => { console.error('[families-email] the team order could not be read:', e); return null; });
+    const placeOf = (t: { teamId: string; teamName: string }) => placeOr(placed?.places, t.teamId, t.teamName);
+    choices.teams = orderTeams(choices.teams, placeOf, !!placed?.ordered).map(t => ({ ...t, place: placeOf(t) }));
+    choices.teamsOrdered = !!placed?.ordered;
+    choices.teamsHaveLevels = !!placed && placed.levels.length > 0;
+  }
   const audience = familyAudience(world.people, scope, world.suppressed, senderEmail);
   // A house-league season copies no head coach: its audience names no rep team, so this reads nobody.
   const coaches = await headCoachesToCopy(ctx.org.id, audience.coachTeamIds, ctx.user.id, familyAddresses(audience));

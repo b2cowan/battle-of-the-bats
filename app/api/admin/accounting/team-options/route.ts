@@ -7,6 +7,8 @@ import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { canOpenModule } from '@/lib/member-access';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability, captureAndJson } from '@/lib/observability';
+import { orderTeams, placeOr } from '@/lib/team-order';
+import { readTeamPlaces, PLACE_TEAM_COLUMNS, placeTeamOf } from '@/lib/team-order-server';
 
 /**
  * GET /api/admin/accounting/team-options — the club's teams and their seasons, for the money
@@ -30,10 +32,12 @@ import { withObservability, captureAndJson } from '@/lib/observability';
  * recent season's name and the day it was last changed (a season stores no close date: S3C-04, `updated_at`) — so
  * New allocation can say why it can't be billed ("No open season: its 2026 Season closed on Sep 20").
  *
- * ⚖ EACH TEAM'S GROUP (Ask 11, owner 2026-10-08): `group` — its rep-team group's name and the club's own order for it
- * (`display_order`, the order Rep Teams shows), or null — so New allocation can list the teams under their groups and
- * tick a group at once. A read only: the group is never stored on a bill. A group-scoped member's teams are already
- * limited to their groups above, so a group they can't see is never named.
+ * ⚖ EACH TEAM'S LEVEL (Ask 11, owner 2026-10-08): `group` — its level's name and the club's own order for it, or null — so
+ * New allocation can list the teams under their levels and tick a level at once. A read only: the level is never stored on
+ * a bill. A level-scoped member's teams are already limited to their levels above, so a level they can't see is never named.
+ * ⚖ THE ONE ORDER (Team Structure Stage 3b, ruling ag; tab 4): the teams come in the club's order with each one's `place`
+ * (its level, age group and label, `readTeamPlaces`) and `ordered`, so the window bands them by level and age group
+ * (`bandTeams`) and ticks a whole age group (ruling g).
  */
 export const GET = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
@@ -47,10 +51,9 @@ export const GET = withObservability(async (req: Request) => {
 
   let teamQuery = supabaseAdmin
     .from('rep_teams')
-    .select('id, name, group_id')
+    .select(PLACE_TEAM_COLUMNS)
     .eq('org_id', ctx.org.id)
-    .eq('is_archived', false)
-    .order('name', { ascending: true });
+    .eq('is_archived', false);
   // A member scoped to rep-team groups sees only those groups' teams here too — the same scope the
   // Rep Teams routes apply. (Owner, admin and treasurer are never scoped.)
   if (ctx.repGroupIds) teamQuery = teamQuery.in('group_id', ctx.repGroupIds);
@@ -59,12 +62,9 @@ export const GET = withObservability(async (req: Request) => {
   if (teamsError) return captureAndJson(teamsError, { error: 'Could not load the club’s teams.' }, 500);
   if (!teams?.length) return NextResponse.json({ teams: [] });
 
-  const groupIds = [...new Set(teams.map(t => t.group_id as string | null).filter((g): g is string => !!g))];
-  const { data: groups, error: groupsError } = groupIds.length
-    ? await supabaseAdmin.from('rep_team_groups').select('id, name, display_order').eq('org_id', ctx.org.id).in('id', groupIds)
-    : { data: [], error: null };
-  if (groupsError) return captureAndJson(groupsError, { error: 'Could not load the club’s levels.' }, 500);
-  const groupOf = new Map((groups ?? []).map(g => [g.id as string, { id: g.id as string, name: g.name as string, order: (g.display_order as number | null) ?? 0 }]));
+  // Narrowed above, placed here (a lead's levels only).
+  const placed = await readTeamPlaces(ctx.org, teams.map(placeTeamOf), { levelScope: ctx.repGroupIds });
+  const placeOf = (t: { id: unknown; name: unknown }) => placeOr(placed.places, t.id as string, t.name as string);
 
   const { data: years, error: yearsError } = await supabaseAdmin
     .from('rep_program_years')
@@ -85,7 +85,8 @@ export const GET = withObservability(async (req: Request) => {
   }
 
   return NextResponse.json({
-    teams: teams.map(t => {
+    ordered: placed.ordered,
+    teams: orderTeams(teams, placeOf, placed.ordered).map(t => {
       const seasons = yearsByTeam.get(t.id as string) ?? [];
       const open = liveSeasonOf(seasons);
       // The most recent season (newest year, then the newest made), when none is open.
@@ -93,7 +94,7 @@ export const GET = withObservability(async (req: Request) => {
       return {
         id: t.id as string,
         name: t.name as string,
-        group: t.group_id ? groupOf.get(t.group_id as string) ?? null : null,
+        place: placeOf(t),
         season: open ? { id: open.id, name: open.name } : null,
         noSeason: open ? null : NO_SEASON_RUNNING_WORD,
         lastSeason: last ? { name: last.name, closedOn: last.updatedAt ? orgDayKey(last.updatedAt) : null } : null,

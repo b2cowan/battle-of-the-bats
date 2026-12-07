@@ -117,7 +117,7 @@ describe('who reads a permit, and who reads its money (owner, 10a build)', () =>
     assert.match(route, /teamOutsideGroups\(read\.draft\.heldForTeamId\)/);
     assert.match(route, /teamOutsideGroups\(permit\.heldForTeamId, read\.draft\.heldForTeamId\)/);
     assert.equal((route.match(/await teamOutsideGroups\(permit\.heldForTeamId\);/g) ?? []).length, 2, 'renew and delete both ask');
-    assert.match(route, /readPermitWindow\(orgId, id, \{ setting, canSave, canMoney, canOpenFile, fileOutsideGroups \}\)/);
+    assert.match(route, /readPermitWindow\(orgId, id, \{ org: ctx\.org, levelHeadings: await levelHeadings\(\), setting, canSave, canMoney, canOpenFile, fileOutsideGroups \}\)/);
     const doc = readCode('app/api/admin/org/permits/document/route.ts');
     assert.match(doc.slice(doc.indexOf('export const GET'), doc.indexOf('export const POST')), /permitFileOutsideGroups\(g\.ctx, g\.ctx\.org\.id, g\.permit\.held_for_team_id\)\) return forbidden\(\);/);
     assert.match(doc, /permitChangeOutsideGroups\(g\.ctx, g\.ctx\.org\.id, \[g\.permit\.held_for_team_id\]\)/);

@@ -8,6 +8,8 @@ import { withObservability } from '@/lib/observability';
 import { cutoffFor, bornYearsOf } from '@/lib/born-years';
 import { teamAgeGroup } from '@/lib/team-age-group';
 import { isAgeListChecked, loadAgeList } from '@/lib/team-age-group-server';
+import { compareTeamPlaces, placeOr } from '@/lib/team-order';
+import { readTeamPlacesByIds } from '@/lib/team-order-server';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
   if (!ctx) return unauthorized();
@@ -35,7 +37,12 @@ export const GET = withObservability(async (req: Request) => {
     scopeTeamIds = (scopedTeams ?? []).map((t: any) => t.id as string);
   }
 
-  const years = await getRepPastProgramYears(ctx!.org.id, scopeTeamIds);
+  // Newest year first, then the club's one order inside a year (Team Structure Stage 3b, tab 6): the page shows each team
+  // where its newest season first lands. A failed place read costs the order inside a year, never the list.
+  const unordered = await getRepPastProgramYears(ctx!.org.id, scopeTeamIds);
+  const placed = await readTeamPlacesByIds(ctx!.org, unordered.map(y => y.teamId), { levelScope: ctx!.repGroupIds });
+  const years = [...unordered].sort((a, b) => b.year - a.year
+    || compareTeamPlaces(placeOr(placed.places, a.teamId, a.teamName), placeOr(placed.places, b.teamId, b.teamName), placed.ordered));
 
   // Team Structure Stage 1: once the club has checked its age list, each past season reads ITS OWN birth years against it
   // (never the team's current ones, never its name) — { seasonId: age group's name | null }. Before that nothing new shows.

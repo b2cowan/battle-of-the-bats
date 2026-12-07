@@ -340,7 +340,8 @@ export default function ClubHubKit() {
       case 'rep-teams': {
         const count = teams
           ? teams.groups > 1
-            ? `${pluralize(teams.active, 'team')} in ${teams.groups} groups · `
+            // dot-join-ok: the hub card's quiet caption, two items (the count, then what the program holds)
+            ? `${pluralize(teams.active, 'team')} in ${teams.groups} levels · `
             : `${pluralize(teams.active, 'team')} · `
           : '';
         return `${count}tryouts, rosters and coaches`;

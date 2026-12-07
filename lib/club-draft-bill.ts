@@ -108,7 +108,7 @@ export const DRAFT_BILL_WORDS = {
   noShare: 'No amount yet',
   total: (n: number) => pluralize(n, 'team'),
   moreTeams: (n: number) => pluralize(n, 'more team'),
-  otherTeams: (n: number) => `${pluralize(n, 'team')} outside your groups`,
+  otherTeams: (n: number) => `${pluralize(n, 'team')} outside your levels`,
   openSchedule: 'Open the schedule',
   noneLeft: 'This schedule no longer bills this line.',
 } as const;

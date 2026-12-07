@@ -10,6 +10,8 @@ import { sendEmail } from './email';
 import { notify } from './notify';
 import { repChildrenWithNoFamily } from './families-read';
 import { FAMILY_COACH_ASK_WORDS as W } from './families-words';
+import { orderTeams, placeOr } from './team-order';
+import { readTeamPlacesByIds } from './team-order-server';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -87,8 +89,11 @@ async function coachAskPlan(ctx: AuthContextWithRole) {
       : h.people.some(p => p.userId === ctx.user.id) ? W.onlyYou
       : h.invited.some(i => !i.expired) ? W.invitationOpen : W.noHeadCoach;
     return { teamId: t.teamId, teamName: t.teamName, coaches, why, players: [...t.children].sort((a, b) => a.localeCompare(b)) };
-  }).sort((a, b) => a.teamName.localeCompare(b.teamName));
-  return { teams: plan, sender };
+  });
+  // The teams in the club's one order (Team Structure Stage 3b, tab 6). A failed read costs the order, never the send.
+  const placed = await readTeamPlacesByIds(ctx.org, plan.map(t => t.teamId))
+    .catch(e => { console.error('[coach-ask] the team order could not be read:', e); return null; });
+  return { teams: orderTeams(plan, t => placeOr(placed?.places, t.teamId, t.teamName), !!placed?.ordered), sender };
 }
 
 export async function coachAskPreview(ctx: AuthContextWithRole): Promise<CoachAskPreview> {

@@ -64,9 +64,12 @@ export const GET = withObservability(async (req: Request) => {
     .filter(t => !ungrouped || !t.groupId);
 
   // `?light=1` — the teams alone, for a picker (Document templates' "Applies to"): no board reads.
+  // In the club's one order (Team Structure Stage 3b, tab 6): the picker heads each level's run of teams, never sorting itself.
   if (searchParams.get('light') === '1') {
+    const lightPlaced = await readTeamPlaces(ctx!.org, visible, { levelScope: ctx!.repGroupIds });
     return NextResponse.json({
-      teams: visible.map(t => ({ team: { id: t.id, name: t.name, groupId: t.groupId, groupName: t.groupName, isArchived: t.isArchived } })),
+      teams: orderTeams(visible, t => lightPlaced.places.get(t.id)!, lightPlaced.ordered)
+        .map(t => ({ team: { id: t.id, name: t.name, groupId: t.groupId, groupName: t.groupName, isArchived: t.isArchived } })),
     });
   }
 

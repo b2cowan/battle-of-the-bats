@@ -397,7 +397,7 @@ export function readScheduleSettings(raw: unknown, known: {
       // In hundredths, so 33.33 × 3 reads as 99.99, not over.
       const hundredths = teamIds.reduce((s, t) => s + Math.round(values[t] * 100), 0);
       if (hundredths > 10000) {
-        return no('over_100', `The shares add up to ${hundredths / 100}%. Take ${((hundredths - 10000) / 100).toFixed(2).replace(/\.00$/, '')}% off a group or a team.`);
+        return no('over_100', `The shares add up to ${hundredths / 100}%. Take ${((hundredths - 10000) / 100).toFixed(2).replace(/\.00$/, '')}% off a level or a team.`);
       }
     }
   }
@@ -462,7 +462,7 @@ export function readScheduleSettings(raw: unknown, known: {
         return no('bad_rule', 'A field rule needs its facilities and who they are for.');
       }
       if (known.facilityIds && facilityIds.some(x => !known.facilityIds!.has(x))) return no('bad_rule', 'A field rule names a facility that isn’t in the schedule’s time.');
-      if (known.groupIds && groupIds.some(x => !known.groupIds!.has(x))) return no('bad_rule', 'A field rule names a group that isn’t the club’s.');
+      if (known.groupIds && groupIds.some(x => !known.groupIds!.has(x))) return no('bad_rule', 'A field rule names a level that isn’t the club’s.');
       rules.fieldsBy.push({ facilityIds, groupIds, teamIds: fTeams });
     }
   }
@@ -474,7 +474,7 @@ export function readScheduleSettings(raw: unknown, known: {
     const sTeams = ids(s?.teamIds ?? []), sGroups = ids(s?.groupIds ?? []);
     if (!sTeams || !sGroups || !(sTeams.length + sGroups.length)) return no('bad_rule', `A ${noun} rule needs its teams.`);
     if (known.teamIds && sTeams.some(t => !known.teamIds!.has(t))) return no('bad_rule', `A ${noun} rule names a team with no season running. Take it out of the rule.`);
-    if (known.groupIds && sGroups.some(g => !known.groupIds!.has(g))) return no('bad_rule', `A ${noun} rule names a group that isn’t the club’s.`);
+    if (known.groupIds && sGroups.some(g => !known.groupIds!.has(g))) return no('bad_rule', `A ${noun} rule names a level that isn’t the club’s.`);
     const members = known.groupOf
       ? ruleMembers({ teamIds: sTeams, groupIds: sGroups }, [...known.groupOf].map(([id, groupId]) => ({ id, groupId }))).map(t => t.id)
       : sTeams;

@@ -46,6 +46,11 @@ export function placeByName(name: string): TeamPlace {
   return { name, createdAt: null, level: null, age: null, ageNotSet: null, label: null, born: null };
 }
 
+/** A row's place from the server's map, or by its name alone when the server gave it none. */
+export function placeOr(places: ReadonlyMap<string, TeamPlace> | null | undefined, id: string, name: string): TeamPlace {
+  return places?.get(id) ?? placeByName(name);
+}
+
 /** Names with their numbers in order ("U9" before "U17"), case and accents aside. */
 const NAMES = new Intl.Collator('en-CA', { numeric: true, sensitivity: 'base' });
 export function compareTeamNames(a: string, b: string): number {
@@ -117,7 +122,7 @@ export function bandTeams<T>(
   const out: LevelBand<T>[] = [];
   for (const item of ordered) {
     const p = placeOf(item);
-    const levelKey = !opts.clubHasLevels ? 'all' : p.level ? p.level.id : 'none';
+    const levelKey = !opts.clubHasLevels ? 'all' : p.level ? p.level.id : LEVEL_NONE;
     let band = out[out.length - 1];
     if (!band || band.key !== levelKey) {
       band = { key: levelKey, level: opts.clubHasLevels ? p.level : null, drawn: opts.clubHasLevels, count: 0, ages: [] };
@@ -151,6 +156,34 @@ export function bandTeams<T>(
     }
   }
   return out;
+}
+
+/** One choice in a short team list a picker reads (Permits held for, a Team filter): its full name and its level's heading. */
+export type TeamPick = { id: string; name: string; levelId: string | null; level: string | null };
+/** A picker's teams in the one order. `headed`: the club has levels, so each run of teams sits under its level's heading
+ *  (a null level is "No level", last); false: one plain list. */
+export type TeamPicks = { teams: TeamPick[]; headed: boolean };
+
+/** The picks as runs under their heading, in the order given (the server's). The heading is null for a club with no levels,
+ *  and the level's name otherwise, with `noLevel` for the teams that have none. */
+export function pickSections(p: TeamPicks, noLevel: string): { key: string; heading: string | null; teams: TeamPick[] }[] {
+  const out: { key: string; heading: string | null; teams: TeamPick[] }[] = [];
+  for (const t of p.teams) {
+    const key = p.headed ? t.levelId ?? LEVEL_NONE : 'all';
+    const last = out[out.length - 1];
+    if (last && last.key === key) last.teams.push(t);
+    else out.push({ key, heading: p.headed ? t.level ?? noLevel : null, teams: [t] });
+  }
+  return out;
+}
+
+/** Rows in the order of the server's picks (a filter built on the screen from a list's rows); a row the picks don't name
+ *  keeps its place after them. Never a sort of its own: the server's order is the one order. */
+export function inPickOrder<T>(rows: readonly T[], idOf: (row: T) => string, picks: TeamPicks | null | undefined): T[] {
+  if (!picks) return [...rows];
+  const at = new Map(picks.teams.map((t, i) => [t.id, i]));
+  const pos = (r: T) => at.get(idOf(r)) ?? Number.MAX_SAFE_INTEGER;
+  return [...rows].sort((x, y) => pos(x) - pos(y));
 }
 
 // ── The Level pill (rulings aj, ak) ───────────────────────────────────────────────────────────────────────────────────

@@ -36,12 +36,16 @@ export function SendRows({ children, group }: { children: ReactNode; group?: { r
 
 /** One row: who, and a second line under it. `pick` makes it a ticked row the sender can untick — or, with `pick.radio`
  *  (the group's name), one of a pick-one set (Email families' Who, Stage 7c). `off` dims a row the send will not reach
- *  (its second line says why). */
-export function SendRow({ title, sub, pick, off, below }: {
+ *  (its second line says why). `pick.mixed`: a heading's box when only some of its rows are ticked (a dash). A banded list
+ *  (Email families' Some rep teams, Team Structure Stage 3b ruling g): `band` draws a heading row (a level's, or an age
+ *  group's inside it) and `depth` steps a row in under its headings (1 or 2); none of either for a plain list. */
+export function SendRow({ title, sub, pick, off, below, depth, band }: {
   title: ReactNode;
   sub?: ReactNode;
-  pick?: { checked: boolean; onChange: (checked: boolean) => void; radio?: string };
+  pick?: { checked: boolean; onChange: (checked: boolean) => void; radio?: string; mixed?: boolean };
   off?: boolean;
+  depth?: 1 | 2;
+  band?: 'level' | 'age';
   /** Controls that belong to the row but are not its label (a search box, buttons): drawn under the row, inside its edge,
    *  OUTSIDE the label — a `<label>` may hold only the control it names, and a click in a search field must not tick it.
    *  ⚠ PASS `null`, never `undefined`, on the renders where a row that CAN carry controls has none: the wrapper stays put
@@ -54,13 +58,16 @@ export function SendRow({ title, sub, pick, off, below }: {
       {sub && <small>{sub}</small>}
     </span>
   );
+  const deep = `${band ? ` ${band === 'level' ? s.rowBand : s.rowAge}` : ''}${depth ? ` ${depth === 1 ? s.rowIn1 : s.rowIn2}` : ''}`;
   const row = pick ? (
-    <label className={`${s.row} ${s.rowPick}`}>
-      <input type={pick.radio ? 'radio' : 'checkbox'} name={pick.radio} checked={pick.checked} onChange={e => pick.onChange(e.target.checked)} />
+    <label className={`${s.row} ${s.rowPick}${deep}`}>
+      <input type={pick.radio ? 'radio' : 'checkbox'} name={pick.radio} checked={pick.checked}
+        ref={el => { if (el && !pick.radio) el.indeterminate = !!pick.mixed && !pick.checked; }}
+        onChange={e => pick.onChange(e.target.checked)} />
       {main}
     </label>
   ) : (
-    <div className={s.row}>{main}</div>
+    <div className={`${s.row}${deep}`}>{main}</div>
   );
   return below !== undefined ? <div className={s.rowSet}>{row}{below && <div className={s.rowBelow}>{below}</div>}</div> : row;
 }

@@ -42,6 +42,7 @@ import { unionFind } from './families-duplicates';
 import { FAMILY_LIST_KEYS, isFamilyListKey, type FamilyListKey } from './families-lists';
 import { isUuid } from './utils';
 import { secondParentsOf } from './league-second-parent';
+import type { TeamPlace } from './team-order';
 
 /** A row of Families' world is live unless it was declined or withdrawn (a call-up never reaches the world). */
 export const isLiveRegStatus = (s: string) => !['declined', 'withdrawn'].includes(s);
@@ -348,8 +349,13 @@ export function familyCounts(audience: FamilyAudience, results: ReadonlyMap<stri
 export interface AudienceChoices {
   /** Every family — the families in it (those who get it and those opted out), the window's "Every family · 95". */
   every: number;
-  /** This season's rep teams with a family on them, by name. Empty: the window offers no "Some rep teams". */
-  teams: { teamId: string; teamName: string; families: number }[];
+  /** This season's rep teams with a family on them, in the club's one order with each team's place (the caller orders and
+   *  places them, Team Structure Stage 3b; unplaced here). Empty: the window offers no "Some rep teams". */
+  teams: { teamId: string; teamName: string; families: number; place?: TeamPlace }[];
+  /** The order's age and label steps ran (the club has checked its age groups): the list bands by age group too. */
+  teamsOrdered?: boolean;
+  /** The club has levels: the list bands by level. */
+  teamsHaveLevels?: boolean;
   /** House-league seasons with a family in them (an active child), in ANY status (9d1·6). Empty: no "A house league
    *  season". `status` is the season's own, for the picker's "Registration closed". */
   seasons: { seasonId: string; name: string; status: string; families: number; label?: string }[];
@@ -378,7 +384,7 @@ export function audienceChoices(people: readonly AudiencePerson[], suppressed: R
   return {
     every: size(familyAudience(people, { kind: 'every' }, suppressed, senderEmail)),
     teams: [...teams].map(([teamId, teamName]) => ({ teamId, teamName, families: size(familyAudience(people, { kind: 'teams', teamIds: [teamId] }, suppressed, senderEmail)) }))
-      .filter(t => t.families > 0).sort((a, b) => a.teamName.localeCompare(b.teamName)),
+      .filter(t => t.families > 0),
     seasons: [...seasons].map(([seasonId, s]) => ({ seasonId, name: s.name, status: s.status, families: size(familyAudience(people, { kind: 'season', seasonId }, suppressed, senderEmail)) }))
       .filter(s => s.families > 0).sort((a, b) => a.name.localeCompare(b.name)),
     lists: FAMILY_LIST_KEYS

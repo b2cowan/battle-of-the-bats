@@ -11,6 +11,7 @@ import { requestAskedAmount, requestWaitsOnClub, sumMoney } from '@/lib/club-mon
 import { asksForRequests } from '@/lib/club-hand-back';
 import { tradesForRequests } from '@/lib/club-schedule-trade-coach';
 import type { RequestTrade } from '@/lib/club-schedule-trade-words';
+import { teamPicksByIds } from '@/lib/team-order-server';
 
 /**
  * GET /api/admin/accounting/payment-requests?orgSlug=&teamId= — Accounting › Payment requests
@@ -62,6 +63,10 @@ export const GET = withObservability(async (req: Request) => {
   const decided = rows.filter(x => !requestWaitsOnClub(x.status))
     .sort((a, b) => (b.reversedAt ?? b.reviewedAt ?? b.createdAt).localeCompare(a.reversedAt ?? a.reviewedAt ?? a.createdAt));
   const total = sumMoney(waiting);
+  // The Team filter's choices in the club's one order (Team Structure Stage 3b, tab 6); the rows above stay a worklist.
+  // A failed read costs the order, never the filter.
+  const teams = await teamPicksByIds(ctx.org, rows.map(x => ({ id: x.teamId, name: x.teamName })), ctx.repGroupIds ?? null)
+    .catch(e => { console.error('[payment-requests] the team order could not be read:', e); return null; });
 
   return NextResponse.json({
     asOf: today,
@@ -69,5 +74,6 @@ export const GET = withObservability(async (req: Request) => {
     canMove,
     waiting: { count: waiting.length, total, holdingPayout: waiting.filter(x => x.holdingPayout).length, requests: waiting },
     decided: { count: decided.length, requests: decided },
+    teams,
   });
 }, { route: '/api/admin/accounting/payment-requests' });

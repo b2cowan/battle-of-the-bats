@@ -658,6 +658,10 @@ details.chGroup[open] .chToggle > span + span { display: inline; }
   font-family: var(--font-display); font-size: var(--type-support); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); /* type-ok: band heading */
 }
 .prow { display: flex; align-items: center; gap: 0.6rem; min-height: var(--tap-min, 44px); padding: 0.45rem 0.75rem; border-top: 1px solid var(--home-line); }
+/* An age group's short line above its teams in By team on a phone (Team Structure Stage 3b, tab 5): the name, its years. */
+.pAge { margin: 0; padding: 0.4rem 0.75rem 0.2rem; border-top: 1px solid var(--home-line); font-size: var(--type-support); color: var(--text-tertiary); }
+.pAge strong { color: var(--text-primary); margin-right: 0.35rem; }
+.pAge + .prow { border-top: 0; }
 .pdayHead + .prow,
 .pday > .prow:first-child { border-top: 0; }
 .prowButton { width: 100%; border-left: 0; border-right: 0; border-bottom: 0; background: none; font: inherit; text-align: left; color: inherit; cursor: pointer; min-height: var(--tap-min, 44px); }

@@ -6,6 +6,8 @@ import { resolveCoachUserIdentities } from './db';
 import { ourTournamentLinks } from './club-own-tournament-team';
 import { isAgeListChecked, readClubTeamAges, type AgeOrg } from './team-age-group-server';
 import type { OwnTeamAge } from './own-team-division-match';
+import { orderTeams, placeOr } from './team-order';
+import { readTeamPlaces } from './team-order-server';
 
 /**
  * ADD OUR TEAMS (Club Tier Stage 7b; Ask 5 A, owner answers 2026-10-21). A club admin enters any of the club's rep teams into a
@@ -85,7 +87,10 @@ async function headCoachesOf(orgId: string, repTeamIds: string[]): Promise<Map<s
   }));
 }
 
-type RepRow = { id: string; name: string; division: string | null; group_id: string | null; is_archived: boolean };
+type RepRow = {
+  id: string; name: string; division: string | null; group_id: string | null; is_archived: boolean;
+  label_id: string | null; created_at: string | null;
+};
 
 function inScope(team: Pick<RepRow, 'group_id'>, repGroupIds: string[] | null): boolean {
   return !repGroupIds || (!!team.group_id && repGroupIds.includes(team.group_id));
@@ -96,20 +101,23 @@ export async function listOwnTeamOptions(params: {
   org: AgeOrg; tournamentId: string; repGroupIds: string[] | null;
 }): Promise<OwnTeamOption[]> {
   const { data: reps, error } = await supabaseAdmin.from('rep_teams')
-    .select('id, name, division, group_id, is_archived').eq('org_id', params.org.id).eq('is_archived', false);
+    .select('id, name, division, group_id, is_archived, label_id, created_at').eq('org_id', params.org.id).eq('is_archived', false);
   if (error) throw error;
   const teams = ((reps ?? []) as RepRow[]).filter(t => inScope(t, params.repGroupIds));
   if (!teams.length) return [];
   const ids = teams.map(t => t.id);
 
   const checked = isAgeListChecked(params.org);
-  const [seasons, links, headCoaches, ages] = await Promise.all([
+  const [seasons, links, headCoaches, ages, placed] = await Promise.all([
     supabaseAdmin.from('rep_program_years').select('team_id').in('team_id', ids).in('status', [...LIVE_SEASON_STATUSES]),
     supabaseAdmin.from('rep_team_tournament_registrations')
       .select('rep_team_id, teams!inner(tournament_id, registered_at, divisions(name))')
       .in('rep_team_id', ids).eq('teams.tournament_id', params.tournamentId),
     listActiveHeadCoachesForTeams(ids),
     checked ? readClubTeamAges(params.org, { teamIds: ids }) : Promise.resolve(null),
+    // The club's one order (Team Structure Stage 3b, tab 6); the window still matches each team on its age group (Stage 1).
+    readTeamPlaces(params.org, teams.map(t => ({ id: t.id, name: t.name, groupId: t.group_id, labelId: t.label_id, createdAt: t.created_at })),
+      { levelScope: params.repGroupIds }),
   ]);
   if (seasons.error) throw seasons.error;
   if (links.error) throw links.error;
@@ -123,7 +131,7 @@ export async function listOwnTeamOptions(params: {
     entered.set(row.rep_team_id, { at: team.registered_at, division: div?.name ?? null });
   }
 
-  return teams
+  return orderTeams(teams, t => placeOr(placed.places, t.id, t.name), placed.ordered)
     .map((t): OwnTeamOption => {
       const inAlready = entered.get(t.id);
       const read = ages?.get(t.id);
@@ -138,8 +146,7 @@ export async function listOwnTeamOptions(params: {
         enteredAt: inAlready?.at,
         enteredDivision: inAlready?.division,
       };
-    })
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    });
 }
 
 /** The Teams table's our-team rows, each with its head coach read live through the link (S7-01). */

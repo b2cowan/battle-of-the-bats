@@ -24,6 +24,9 @@ import { orgDayKey, tournamentToday } from './timezone';
 import { isUuid } from './utils';
 import { pickPage, type NewsPickRow, type NewsPickTeam } from './club-news-pick';
 import { NEWS_CLUB_WORDS } from './club-news-words';
+import { orderTeams, placeOr } from './team-order';
+import { readTeamPlaces, readTeamPlacesByIds, type PlaceTeam, PLACE_TEAM_COLUMNS, placeTeamOf } from './team-order-server';
+import type { AgeOrg } from './team-age-group-server';
 
 /**
  * THE CLUB'S SIDE OF THE PHOTO SHELF (Club Website Stage 3, Session 3E; the Stage 3 drawing's tabs 6, 9, 10 and the 3E drawing,
@@ -68,27 +71,34 @@ export async function names(orgId: string, users: Iterable<string | null>): Prom
   return ids.length ? getOrgMemberDisplayNames(orgId, ids) : {};
 }
 
-/** The rep teams a club's photos can be filed under, each with its working (live) season (the team's own year, A14). */
+/** The rep teams a club's photos can be filed under, each with its working (live) season (the team's own year, A14).
+ *  In the club's one order for a list; `{ order: false }` for a caller that only looks a team up (no place reads). */
 export interface ClubPhotoTeam { id: string; name: string; programYearId: string; programYearCreatedAt: string | null; year: number }
-export async function clubPhotoTeams(orgId: string): Promise<ClubPhotoTeam[]> {
+export async function clubPhotoTeams(org: AgeOrg, opts: { order?: boolean } = {}): Promise<ClubPhotoTeam[]> {
+  const orgId = org.id;
   const [teams, seasons] = await Promise.all([
-    supabaseAdmin.from('rep_teams').select('id, name, is_archived').eq('org_id', orgId),
+    supabaseAdmin.from('rep_teams').select(`${PLACE_TEAM_COLUMNS}, is_archived`).eq('org_id', orgId),
     supabaseAdmin.from('rep_program_years').select('id, team_id, year, status, created_at').eq('org_id', orgId).in('status', ['draft', 'active']),
   ]);
   if (teams.error) throw teams.error;
   if (seasons.error) throw seasons.error;
   const out: ClubPhotoTeam[] = [];
+  const placeRows: PlaceTeam[] = [];
   for (const t of teams.data ?? []) {
     if (t.is_archived) continue;
     const live = liveSeasonOf((seasons.data ?? []).filter(s => s.team_id === t.id)
       .map(s => ({ id: s.id as string, year: s.year as number, status: s.status as string, createdAt: s.created_at as string })));
     if (live) {
+      placeRows.push(placeTeamOf(t));
       out.push({
         id: t.id as string, name: (t.name as string) || 'Team', programYearId: live.id, programYearCreatedAt: live.createdAt, year: live.year,
       });
     }
   }
-  return out.sort((a, b) => a.name.localeCompare(b.name, 'en-CA', { numeric: true, sensitivity: 'base' }));
+  // The club's one order (Team Structure Stage 3b): the Answers pill and the upload's team list read it.
+  if (opts.order === false) return out;
+  const placed = await readTeamPlaces(org, placeRows);
+  return orderTeams(out, t => placeOr(placed.places, t.id, t.name), placed.ordered);
 }
 
 // ── To look at (the inbox) ──────────────────────────────────────────────────────────────────────────────────────────
@@ -317,7 +327,7 @@ export async function chooseClubPhoto(
  *  archived, which is all the team page reads (the database refuses the rest: 'past', mig 573). */
 async function onAPageNow(orgId: string, photo: Pick<PhotoRow, 'team_id' | 'program_year_id'>): Promise<boolean> {
   if (!photo.team_id) return true;
-  return (await clubPhotoTeams(orgId)).some(t => t.id === photo.team_id && t.programYearId === photo.program_year_id);
+  return (await clubPhotoTeams({ id: orgId }, { order: false })).some(t => t.id === photo.team_id && t.programYearId === photo.program_year_id);
 }
 
 /** The one door onto a page for the club's hand (`photo_place`): 'placed', 'held' (someone in it isn't Yes), 'told' (our staff
@@ -455,7 +465,8 @@ function shelfLine(
   return { chip: 'kept', line: { kind: 'kept', clears } };
 }
 
-export async function clubPhotoShelf(orgId: string): Promise<{ bands: ClubShelfBand[]; withdrawn: ClubWithdrawn[] }> {
+export async function clubPhotoShelf(org: AgeOrg): Promise<{ bands: ClubShelfBand[]; withdrawn: ClubWithdrawn[] }> {
+  const orgId = org.id;
   const photos = await fetchAll<PhotoRow>((from, to) => supabaseAdmin.from('photos').select(PHOTO_COLUMNS).eq('org_id', orgId)
     .in('state', ['kept', 'passed']).order('created_at', { ascending: false }).order('id').range(from, to));
   const placements = rowPlaces(await placementsOf(orgId, photos.map(p => p.id)));
@@ -489,8 +500,14 @@ export async function clubPhotoShelf(orgId: string): Promise<{ bands: ClubShelfB
       withdrawn.set(pl.taken_down_answer_id, w);
     }
   }
-  // Teams by name, then No team last; the No that is newest first.
-  const ordered = [...bands.values()].sort((a, b) => (a.team === null ? 1 : b.team === null ? -1 : a.team.localeCompare(b.team, 'en-CA', { numeric: true })));
+  // Teams in the club's one order (Team Structure Stage 3b), then No team last; the No that is newest first.
+  const teamBands = [...bands.values()].filter((b): b is ClubShelfBand & { teamId: string } => !!b.teamId);
+  const placed = await readTeamPlacesByIds(org, teamBands.map(b => b.teamId))
+    .catch(e => { console.error('[photos] the team order could not be read:', e); return null; });
+  const ordered = [
+    ...orderTeams(teamBands, b => placeOr(placed?.places, b.teamId, b.team ?? ''), !!placed?.ordered),
+    ...[...bands.values()].filter(b => !b.teamId),
+  ];
   return { bands: ordered, withdrawn: [...withdrawn.values()].sort((a, b) => b.on.localeCompare(a.on)) };
 }
 
@@ -971,7 +988,7 @@ export async function uploadClubPhoto(input: {
 
   let filed: { teamId: string; programYearId: string; repTeamEventId: string | null; registrationId: string | null; label: string; on: string } | null = null;
   if (input.file.kind === 'team') {
-    const team = (await clubPhotoTeams(input.orgId)).find(t => t.id === (input.file as { teamId: string }).teamId);
+    const team = (await clubPhotoTeams({ id: input.orgId }, { order: false })).find(t => t.id === (input.file as { teamId: string }).teamId);
     if (!team) return { ok: false, reason: 'bad_team' };
     const from = await resolveFrom(input.orgId, team.id, { id: team.programYearId, createdAt: team.programYearCreatedAt }, input.file.from);
     if (!from) return { ok: false, reason: 'bad_from' };

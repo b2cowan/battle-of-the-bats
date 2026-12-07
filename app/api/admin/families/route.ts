@@ -10,6 +10,6 @@ export const GET = withObservability(async (req: Request) => {
   if ('failure' in gate) return gate.failure;
   const { ctx } = gate;
 
-  const payload = await buildWorklist(ctx.org.id, ctx.org.slug);
+  const payload = await buildWorklist(ctx.org);
   return NextResponse.json(payload);
 }, { route: '/api/admin/families' });

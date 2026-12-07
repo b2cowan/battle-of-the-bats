@@ -613,7 +613,7 @@ export const PATCH = withObservability(async (req: Request, { params }: Params) 
       const validIds = new Set((validGroups ?? []).map((g: any) => g.id as string));
       const allValid = newGroupIds.every(id => validIds.has(id));
       if (!allValid) {
-        return NextResponse.json({ error: 'One or more group IDs are invalid for this org' }, { status: 400 });
+        return NextResponse.json({ error: 'One or more levels aren’t this club’s.' }, { status: 400 });
       }
     }
   }

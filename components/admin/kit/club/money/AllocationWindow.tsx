@@ -58,6 +58,8 @@ import { DraftBillNotice, FairSharesWindow, useDraftBills, type DraftBillsRead }
 import type { DraftBill } from '@/lib/club-draft-bill';
 import LoadingState from '@/components/shared/LoadingState';
 import { possessive } from '@/lib/utils';
+import { bandTeams, type TeamPlace } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 
 type Split = 'even' | 'fixed' | 'percentage' | 'sessions';
 const SPLITS: { id: Split; label: string }[] = [
@@ -69,25 +71,13 @@ const SPLITS: { id: Split; label: string }[] = [
 
 interface TeamOption {
   id: string; name: string;
-  /** Its rep-team group and the club's order for it (Ask 11), or null. */
-  group: { id: string; name: string; order: number } | null;
+  /** Where it sits in the club's one order (Team Structure Stage 3b): its level, age group and label. */
+  place: TeamPlace;
   season: { id: string; name: string } | null;
   lastSeason: { name: string; closedOn: string | null } | null;
 }
 
-/** The heading key of the teams in no group. */
-const NO_GROUP = '~none';
-/** Age order: "9U AA" before "11U AA" (a text sort put it after "16U AA"), then the name. */
-const byName = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-/** The club's group order (Rep Teams'), then age order inside each group; teams in no group last. */
-const teamOrder = (a: TeamOption, b: TeamOption) => {
-  if (!a.group !== !b.group) return a.group ? -1 : 1;
-  if (a.group && b.group && a.group.id !== b.group.id) {
-    return a.group.order - b.group.order || byName(a.group.name, b.group.name) || a.group.id.localeCompare(b.group.id);
-  }
-  return byName(a.name, b.name);
-};
-const groupKeyOf = (t: TeamOption) => t.group?.id ?? NO_GROUP;
+const placeOfOption = (t: TeamOption) => t.place;
 interface BillFromLine { id: string; description: string; categoryName: string; itemName: string | null; planned: number; allocated: number; left: number }
 /** One of a team's own payments, as typed. */
 interface OwnPayment { dueDate: string; amount: string }
@@ -145,12 +135,15 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
 
   // ── The teams ──
   const [teams, setTeams] = useState<TeamOption[] | null>(null);
+  /** The club has checked its age groups and the read answered: the age and label steps run (Stage 3b). */
+  const [ordered, setOrdered] = useState(false);
   const [teamsFailed, setTeamsFailed] = useState(false);
   const [ticked, setTicked] = useState<Set<string> | null>(null);
   const loadTeams = useCallback(async () => {
     // org-slug-ok: `q` is the page's "orgSlug=…" query, passed in as a prop
-    const r = await moneyFetch<{ teams: TeamOption[] }>(`/api/admin/accounting/team-options?${q}`).catch(() => null);
+    const r = await moneyFetch<{ teams: TeamOption[]; ordered?: boolean }>(`/api/admin/accounting/team-options?${q}`).catch(() => null);
     if (!r?.ok) { setTeamsFailed(true); return; }
+    setOrdered(!!r.data.ordered);
     setTeams(r.data.teams);
     setTicked(new Set(r.data.teams.filter(t => t.season).map(t => t.id)));
   }, [q]);
@@ -174,15 +167,31 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
   /** The line naming the teams with no running season, opened. */
   const [noSeasonOpen, setNoSeasonOpen] = useState(false);
 
-  // ── The teams that can be billed, in the club's group order and age order; the rest named under the list ──
-  const billable = useMemo(() => (teams ?? []).filter(t => t.season).sort(teamOrder), [teams]);
-  const noSeason = useMemo(() => (teams ?? []).filter(t => !t.season).sort((a, b) => byName(a.name, b.name)), [teams]);
-  /** Headings only when the club sorts its teams into groups; a club with none keeps the flat list. */
-  const groupKeys = useMemo(
-    () => (billable.some(t => t.group) ? [...new Set(billable.map(groupKeyOf))] : []),
-    [billable],
-  );
+  // ── The teams that can be billed, in the club's one order (Team Structure Stage 3b, ruling ag): a band per level, an age
+  //    group inside it (ruling g ticks it whole), the label as the row; the rest named under the list, in the same order ──
+  const noSeason = useMemo(() => (teams ?? []).filter(t => !t.season), [teams]);
+  /** Headings only when the club sorts its teams into levels; a club with none keeps the flat list (under age groups once
+   *  checked). */
+  const bands = useMemo(() => {
+    const seasoned = (teams ?? []).filter(t => t.season);
+    return bandTeams(seasoned, placeOfOption, { checked: ordered, clubHasLevels: seasoned.some(t => t.place.level) });
+  }, [teams, ordered]);
+  const billable = useMemo(() => bands.flatMap(b => b.ages.flatMap(a => a.rows.map(r => r.item))), [bands]);
+  const placeKeys = useMemo(() => {
+    const m = new Map<string, { level: string; age: string; title: string }>();
+    for (const b of bands) for (const a of b.ages) for (const r of a.rows) m.set(r.item.id, { level: b.key, age: a.key, title: r.title });
+    return m;
+  }, [bands]);
+  const groupKeyOf = (t: TeamOption) => placeKeys.get(t.id)?.level ?? '';
+  const groupKeys = useMemo(() => bands.filter(b => b.drawn).map(b => b.key), [bands]);
   const membersOf = (key: string) => billable.filter(t => groupKeyOf(t) === key);
+  const ageMembersOf = (key: string) => billable.filter(t => placeKeys.get(t.id)?.age === key);
+  /** The season said ONCE above the list (ruling e) when every listed team is on it; otherwise each row says its own
+   *  (the line reads "… for every team below", so it is never said over a row on another season — /review). */
+  const commonSeason = useMemo(() => {
+    const names = new Set(billable.map(t => t.season!.name));
+    return names.size === 1 ? [...names][0] : null;
+  }, [billable]);
 
   /** Spread a group's typed figure over its ticked teams (exact to the hundredth or the cent). */
   const fillGroup = (key: string, typed: string, tickedNow: ReadonlySet<string>) => {
@@ -205,11 +214,14 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
     if (on) next.add(id); else next.delete(id);
     tickTo(next);
   };
-  const tickGroup = (key: string, on: boolean) => {
+  const tickMembers = (members: readonly TeamOption[], on: boolean) => {
     const next = new Set(ticked ?? []);
-    for (const t of membersOf(key)) { if (on) next.add(t.id); else next.delete(t.id); }
+    for (const t of members) { if (on) next.add(t.id); else next.delete(t.id); }
     tickTo(next);
   };
+  const tickGroup = (key: string, on: boolean) => tickMembers(membersOf(key), on);
+  /** A whole age group inside its level (ruling g): exactly that age band's teams. */
+  const tickAge = (key: string, on: boolean) => tickMembers(ageMembersOf(key), on);
   /** A team's own figure, retyped: its group heading now shows the group's sum instead of what was typed there. */
   const setTeamValue = (t: TeamOption, text: string) => {
     setValues(v => ({ ...v, [t.id]: text }));
@@ -452,11 +464,14 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
   const rows: FormTableRow[] = billable.map(t => {
     const isIn = !!ticked?.has(t.id);
     const own = isIn ? ownDue(t) : null;
+    const otherSeason = t.season!.name !== commonSeason ? t.season!.name : null;
     return {
       key: t.id,
-      name: t.name,
+      // The row is its label under its age group (ruling c); the box and the windows keep the full name.
+      name: placeKeys.get(t.id)?.title ?? t.name,
       group: groupKeys.length ? groupKeyOf(t) : undefined,
-      nameNote: t.season!.name,
+      subgroup: ordered ? placeKeys.get(t.id)?.age : undefined,
+      nameNote: otherSeason ?? undefined,
       ticked: isIn,
       tickLabel: W.tick(t.name),
       onTick: next => tickTeam(t.id, next),
@@ -465,7 +480,8 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
         due: own ? <span className={moneyKit.ownDue}>{own}</span> : '',
       },
       // The share is at the record's end (its figure, and the dollars beside a percentage), so the line is the season.
-      phoneLine: [t.season!.name, own].filter(Boolean).join(' · '),
+      // dot-join-ok: a quiet caption, two items at most (a season that differs, the team's own due date)
+      phoneLine: [otherSeason, own].filter(Boolean).join(' · ') || undefined,
       phoneFigure: isIn ? (split === 'even' ? money(toDollars(sharesC.get(t.id) ?? 0)) : shareCell(t)) : undefined,
       expand: isIn ? {
         open: open.has(t.id),
@@ -477,7 +493,7 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
   });
   const groups: FormTableGroup[] = groupKeys.map(key => {
     const members = membersOf(key);
-    const label = key === NO_GROUP ? W.notInGroup : members[0].group!.name;
+    const label = bands.find(b => b.key === key)?.level?.name ?? W.notInGroup;
     const on = members.filter(t => ticked?.has(t.id)).length;
     const cell = groupShareCell(key, label);
     // A phone band has room for the figure only: the closing band above already says the total.
@@ -493,6 +509,20 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
       phoneFigure: band || undefined,
     };
   });
+  // The age groups inside each level, once checked (ruling g): a tick that takes that age group's teams in that level.
+  const subgroups: FormTableGroup[] = ordered ? bands.flatMap(b => b.ages.map(a => {
+    const members = ageMembersOf(a.key);
+    const on = members.filter(t => ticked?.has(t.id)).length;
+    const label = a.age?.name ?? TW.ageNotSet;
+    return {
+      key: a.key,
+      label,
+      count: a.age?.born ?? '',
+      state: on === 0 ? 'none' as const : on === members.length ? 'all' as const : 'some' as const,
+      onTick: (next: boolean) => tickAge(a.key, next),
+      tickLabel: W.tickAge(label, b.drawn ? b.level?.name ?? W.notInGroup : null),
+    };
+  })) : [];
   const allNone = (
     <span className={moneyKit.allNone}>
       <button type="button" className={ck.link} aria-label={W.allLabel} onClick={() => tickTo(new Set(billable.map(t => t.id)))}>{W.all}</button>
@@ -586,6 +616,7 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
         : (
           <>
             {isPhone && billable.length > 0 && <div className={moneyKit.teamsHead}><span className={ck.label}>{W.teams}</span>{allNone}</div>}
+            {billable.length > 0 && commonSeason && <p className={ck.hint}>{W.seasonForAll(commonSeason)}</p>}
             {billable.length > 0 && (
               <FormTable
                 ariaLabel={W.teamsLabel}
@@ -598,6 +629,7 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
                 ]}
                 rows={rows}
                 groups={groups}
+                subgroups={subgroups}
                 closing={{
                   label: W.teamsCount(inBill.length),
                   cells: {

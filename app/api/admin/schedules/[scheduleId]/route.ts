@@ -97,9 +97,9 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     return NextResponse.json({ outside, version: loaded.row.version }, noStore);
   }
   // Its added parts first: their slot ids are the family's, which neither view reads as a booking (Phase 8).
-  const family = await readParts(r.ctx.org.id, loaded, { houseLeague: r.houseLeague, canMoney: r.canMoney, repTeams: r.repTeams, events: r.events, changesOf: part => changesSummary(r, part) });
+  const family = await readParts(r.ctx.org.id, loaded, { houseLeague: r.houseLeague, canMoney: r.canMoney, repTeams: r.repTeams, events: r.events, org: r.ctx.org, changesOf: part => changesSummary(r, part) });
   const [view, replies, log, changes, coachTrades] = await Promise.all([
-    scheduleView(r.ctx.org.id, loaded, r.canMoney, { houseLeague: r.houseLeague, familySlotIds: family.familySlotIds, events: r.events }),
+    scheduleView(r.ctx.org.id, loaded, r.canMoney, { houseLeague: r.houseLeague, familySlotIds: family.familySlotIds, events: r.events, org: r.ctx.org }),
     scheduleReplies(r.ctx.org.id, scheduleId),
     familySendLog(r.ctx.org.id, scheduleId),
     loaded.row.changed_since_sent ? changesSummary(r, loaded) : Promise.resolve({ teams: [] }),

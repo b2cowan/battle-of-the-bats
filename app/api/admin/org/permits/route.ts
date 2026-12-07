@@ -8,6 +8,7 @@ import { canMoveClubMoney } from '@/lib/member-access';
 import { canChangePermits, canOpenPermitDocument, canSaveVenueLibrary, canReadVenueLibrary } from '@/lib/venue-library';
 import { addCalendarMonths, isCalendarDate, tournamentToday } from '@/lib/timezone';
 import { isUuid } from '@/lib/utils';
+import { teamPicks, PLACE_TEAM_COLUMNS, placeTeamOf } from '@/lib/team-order-server';
 import { fiscalYearOf, readFiscalYearParam } from '@/lib/club-fiscal-year';
 import { isClosedYearError, loadFiscalSetting, refuseIfClosed } from '@/lib/club-fiscal-year-server';
 import { moveRefused } from '@/lib/club-money-route';
@@ -100,6 +101,9 @@ export const GET = withObservability(async (req: Request) => {
   const limitedCtx = async () => GROUP_UNSCOPED_ROLES.includes(ctx.role)
     ? { repGroupIds: null }
     : await getAuthContextWithRole({ orgSlug: params.get('orgSlug') ?? undefined, requireOrgSlug: true });
+  /** The use strip names levels only for a reader limited to none (Team Structure Stage 3b, /review): a failed member read
+   *  names none. */
+  const levelHeadings = async () => { const scoped = await limitedCtx(); return !!scoped && !scoped.repGroupIds; };
 
   try {
     const lineId = params.get('line');
@@ -114,11 +118,12 @@ export const GET = withObservability(async (req: Request) => {
       const scoped = await limitedCtx();
       if (!scoped) return forbidden();
       const limit = scoped.repGroupIds;
-      let teamsQ = supabaseAdmin.from('rep_teams').select('id, name').eq('org_id', orgId).eq('is_archived', false);
+      let teamsQ = supabaseAdmin.from('rep_teams').select(PLACE_TEAM_COLUMNS).eq('org_id', orgId).eq('is_archived', false);
       if (limit) teamsQ = teamsQ.in('group_id', limit);
-      const { data, error } = await teamsQ.order('name');
+      const { data, error } = await teamsQ;
       if (error) throw error;
-      return NextResponse.json({ teams: (data ?? []).map(t => ({ id: t.id, name: t.name })) });
+      // The club's one order with the level as a heading (Team Structure Stage 3b, tab 6): narrowed above, ordered here.
+      return NextResponse.json(await teamPicks(ctx.org, (data ?? []).map(placeTeamOf), limit));
     }
     // What this permit's dates off took (Club Tier Stage 13c, C2 = A): the window's notice, named as this reader's Calendar
     // names it, each door only where the reader can go. Its own read, so a failure is the notice's alone.
@@ -170,7 +175,7 @@ export const GET = withObservability(async (req: Request) => {
         const scoped = await limitedCtx();
         return !scoped || await permitFileOutsideGroups(scoped, orgId, teamId);
       };
-      const read = isUuid(id) ? await readPermitWindow(orgId, id, { setting, canSave, canMoney, canOpenFile, fileOutsideGroups }) : null;
+      const read = isUuid(id) ? await readPermitWindow(orgId, id, { org: ctx.org, levelHeadings: await levelHeadings(), setting, canSave, canMoney, canOpenFile, fileOutsideGroups }) : null;
       if (!read) return refusal(404, 'permit_not_found', W.permitGone);
       // "Hand out this time in a schedule" is a door only where something can take the time (Scheduling end to end Stage 1,
       // W7): asked of those who build schedules alone, by the Schedules list's own test, and its failure draws the door as
@@ -184,7 +189,7 @@ export const GET = withObservability(async (req: Request) => {
     // The rows' flag ("2 dates off · 8 bookings on them") — one answer with the notice; a failed read draws no flag, never
     // a failed list.
     const [list, taken] = await Promise.all([
-      readPermitsYear(orgId, { year, setting, today, canSave, canMoney }),
+      levelHeadings().then(levels => readPermitsYear(orgId, { org: ctx.org, levelHeadings: levels, year, setting, today, canSave, canMoney })),
       readDatesOffTaken(orgId, { from: today, nowMs: Date.now() }).then(r => r.taken).catch(e => { console.error('[permits] the dates-off read failed (no flags):', e); return null; }),
     ]);
     if (taken) list.taken = Object.fromEntries([...taken].map(([pid, days]) => [pid, takenTotals(days)]));

@@ -23,8 +23,8 @@ const familiesHelp: HelpPageContent = {
       group: 'Getting started',
       heading: 'What Families is, and who can open it',
       summary: 'A household book across both programs, behind its own permission.',
-      keywords: ['families', 'permission', 'access', 'grant', 'household', 'who can see', 'limited to some teams', 'team group'],
-      searchText: 'families area access permission grant module off by default owner members capability what they can open turn on limited member team groups refused why',
+      keywords: ['families', 'permission', 'access', 'grant', 'household', 'who can see', 'limited to some teams', 'limited to some levels', 'level', 'team group'],
+      searchText: 'families area access permission grant module off by default owner members capability what they can open turn on limited member levels team groups refused why',
       content: (
         <>
           <p>

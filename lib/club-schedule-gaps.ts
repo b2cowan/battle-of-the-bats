@@ -174,7 +174,7 @@ export function scheduleGaps(input: GapsInput): Gaps {
     for (const o of of('kept')) {
       if (o.slot.facilityId) facs.add(o.slot.facilityId);
       for (const f of keptFor(o.slot)) {
-        for (const g of f.groupIds) kept.set(`g:${g}`, input.teams.find(t => t.groupId === g)?.groupName ?? 'a group');
+        for (const g of f.groupIds) kept.set(`g:${g}`, input.teams.find(t => t.groupId === g)?.groupName ?? 'a level');
         for (const id of f.teamIds) kept.set(`t:${id}`, teamById.get(id)?.name ?? 'a team');
       }
     }
@@ -378,7 +378,7 @@ export const GAP_WORDS = {
       case 'off': return `${t} is off that day${m.note ? `: ${m.note}` : ''}`;
       case 'game': return `${t} has a game day`;
       case 'times': return `That start is outside ${possessive(t)} start and finish times`;
-      case 'kept': return `The facilities at that start are kept for a group ${t} isn’t in`;
+      case 'kept': return `The facilities at that start are kept for a level ${t} isn’t in`;
       case 'places': return `No other place there was free for ${t} at that start`;
       case 'busy': return `${t} practiced somewhere else then`;
       case 'cap': return `${t} already had its practices that week`;

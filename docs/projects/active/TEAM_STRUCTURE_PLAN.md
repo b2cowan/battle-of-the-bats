@@ -321,9 +321,52 @@ says → `/docs` → one walk.
       when it comes back. **`/docs`:** Rep teams "Reading the Teams board" split into three answers (columns, levels and
       the pill, once checked); Accounting's Teams tab, team pill, board report, export recipe and the exports guide
       updated; no anchor renamed. **Walk §632** published 2026-12-06 (37 boxes), **passed by the owner 2026-12-07** (41 boxes after the pill took several levels; ledger §632).
+    - **Session 2, items 1–3, built on dev 2026-12-07** (item 4, the team pickers, split to its own session as the prompt
+      allows). No migration. **Item 1, every other list:** New allocation (level bands, an age sub-heading with its own
+      tick, "Bill every U11 team in Rep", ruling g; the row is the label; the season said once only when every listed team
+      shares it, ruling e), Email families · Some rep teams (level and age ticks, a dash when some), Fair shares, the bill,
+      By team (Age group column and a phone age line once checked), New schedule (its list and its rule pickers; the SAVED
+      order is unchanged), the schedule export (Level; Age group once checked, in both the saved and the draft file),
+      a permit's Held for (level headings) and use strip (level headings only for a reader limited to no levels),
+      Document templates · Applies to (ruling am), Calendar's and Payment requests' Team filters (order only), Families'
+      worklist, Past seasons, Add our teams, photos, the Get started checklist and a label's delete refusal. Shared pieces:
+      `placeOr`, `pickSections`, `inPickOrder` (`lib/team-order.ts`); `readTeamPlacesByIds`, `teamPicks`,
+      `teamPicksByIds`, `PLACE_TEAM_COLUMNS`/`placeTeamOf` (`lib/team-order-server.ts`); `scheduleBands`
+      (`lib/club-schedule-view.ts`); FormTable sub-headings; SendRow's mixed tick and depth. **Departure:** the schedule
+      engine's `readClubTeams`/`teamOrder` order stays (its ties and the bill's rounding cents depend on it); screens show
+      `scheduleBands`. **Guard:** the `session2` class is empty and gone; `club-photo-answers` reclassed people,
+      `club-schedule-server` and `permit-server` not-a-list (engine input; schedule names). **Item 2, the words (ruling
+      ai):** about 30 strings, prose only (identifiers keep "group"); "No level", "By level", "Level", "All levels", "A team
+      outside your levels", the export's "Level"; the public-site row now says "Your 8 teams, each with its tryout state"
+      (no "in your levels", which read oddly for a club with none). Help keywords keep the old words as search synonyms.
+      **Item 3, the edges:** every list re-reads the order on each load; picks and open windows are held by team id.
+      **Deferred to the pickers session:** the schedule page's Level filter onto the shared Level pill, headings in the
+      MultiSelectDropdown filters, the slot window's "Give it to" list. **`/marketing`:** all 15 strings OK (§10).
+      **`/simplify` applied:** one place-row reader at four sites, one picker tail, an unused `levelSections` removed, a
+      dead `group` field removed from team-options, photo look-ups skip the place reads, `LEVEL_NONE` for the band key.
+      **`/review` (high-risk, five lenses) found and fixed:** a member limited to some levels who holds Accounting read
+      other levels' names on a permit's use strip (now no headings for a limited reader; `readTeamPlaces` with a scope
+      never names a level outside it); a failed teams read showed an Age group column of "Age not set" (now orders as
+      before checking); "… for every team below" said over a row on another season; New schedule's rule pickers and draft
+      export kept the old order; By level's row was blank for a club with no levels; age sub-headings out-dented for a club
+      with no levels; the Calendar filter's picks unscoped for a lead; an age tick's screen-reader name lacked its level.
+      **Advisories left:** house league follows the last level's rows with no heading of its own (its one row says
+      "House league"; owner question in the walk); two teams of the same name in different levels share one chip on the
+      use strip (as before); age groups sharing a youngest age could interleave; FormTable's phone-window and fold paths
+      ignore sub-headings (no caller uses both). **`/docs`:** New allocation, Email families, a schedule's page and its
+      export, New schedule, Fair shares, permits' use, Document templates and Past seasons. **`/legal`:** not needed.
+      **Walk §636** published 2026-12-07 (50 boxes, one owner question: a "Programs" heading for house league on a
+      schedule's page); `check:layout` not run (its test sign-in expired; refreshing signs every session out).
 - [ ] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
   Enhancements whole-site pass, using Stage 0's end state as a fixed input. Built here, because it reads this
   structure, or there if that project reaches it first. Either way it is drawn once.
+
+  - **Added to Session 2 (owner 2026-12-07): one standard for team pickers**, two shapes (pick one; pick several with a
+    tick on each level heading), drawn https://claude.ai/artifact/3jGnorh76tXHBAATT94gD1; 22 lists.
+    **Four calls RULED 2026-12-07, all as recommended:** (1) "Type to find" in every team list longer than 7 choices;
+    (2) the level heading stays at the top while the list scrolls; (3) a whole level ticked reads as the level's name on
+    the closed box, not a count; (4) age group ticks only in the long lists (Email families, New allocation).
+    Scope and rules: the Stage 3b build prompt, Session 2 item 4.
 
 ## 7. Owner calls — RULED 2026-12-03 (Stage 0 asks a–u, all A as recommended)
 
@@ -575,9 +618,20 @@ session 1 plan):
   documents waiting to be signed" (an admin could read "to sign" as their own job; families sign). Removed: two unused
   strings ("Show teams in", and a "Division" heading — Division is the tournament and house-league word). "Age group" and
   "Level" now have one home (`team-structure-words.ts`).
+- [x] **Stage 3b session 2, settled 2026-12-07** (one `/marketing` pass, rulings ag–ao). All 15 new or changed strings kept as
+  written: the schedule fallback "A level", "Each level gets …", "… so no team takes its time early.", "Facilities for a
+  level", "take 7% off a level or a team", "By level", the Level filter and its "All levels", "No level", the gaps line
+  "kept for a level Purple isn’t in", the coach trade refusals "kept for another level", the API refusals ("… names a level
+  that isn’t the club’s.", "One or more levels aren’t this club’s."), the export's "Level" and "Age group", "A team outside
+  your levels", New allocation's "Bill every U11 team in Rep" and "2027 Season for every team below", the hub's "20 teams in
+  2 levels". Changed after the pass on its note: the public-site row drops "in your levels" ("Your 8 teams, each with its
+  tryout state"). A one-spelling grep found no customer-facing "group" meaning a level left.
 
 ## Progress
 
+- 2026-12-07: Stage 3b session 2 items 1–3 built on dev: every other admin team list on the one order, "level" for every
+  "group" that means one, the mid-season edges; `/marketing`, `/simplify`, `/review` (8 fixed), `/docs`. No migration.
+  Item 4 (the team pickers) is its own session.
 - 2026-12-06: Stage 3b session 1 built on dev: the one order and its guard, Rep teams and Accounting › Teams redrawn,
   the Level pill, Run by, the exports' Level, Age group and Overdue columns, one "age group or Division" decision in
   twelve places. No migration.

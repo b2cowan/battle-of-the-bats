@@ -29,6 +29,9 @@
  *     groups): a heading row before its group's first row, its own box ticking the whole group (checked, mixed or
  *     empty), its name and count, and cells of its own (a group's figure, its total); on a phone a band in the frame.
  *     The caller sorts the rows by group; a row's `group` names its heading;
+ *   · and under a heading, SUB-HEADINGS (Team Structure Stage 3b, ruling g — New allocation's age groups inside a level):
+ *     a row's `subgroup` names one of `subgroups`, drawn before the first row of each run inside its group, quieter than
+ *     the group's, its own box ticking its rows; its `count` is a quiet note beside its name (the age group's birth years);
  *   · a row may carry a quiet NOTE BESIDE ITS NAME (New allocation: the team's season) — a fact every row has, read
  *     without a column of its own; on a phone it belongs in `phoneLine`;
  *   · a row may carry a quiet SECOND LINE UNDER ITS NAME (`underName`, Close a place — the game's division; owner
@@ -80,6 +83,8 @@ interface FormTableRowBase {
   wash?: number;
   /** The heading (`FormTableGroup.key`) the row sits under. */
   group?: string;
+  /** The sub-heading this row sits under, inside its group (a key of `subgroups`). */
+  subgroup?: string;
   /** A quiet fact beside the name at a desk ("2027 Season"). */
   nameNote?: ReactNode;
   /** At a desk, a quiet line under the name. A row carries this or `nameNote`, never both. */
@@ -124,7 +129,7 @@ export interface FormTableGroup {
   fold?: { open: boolean; onToggle: () => void; label: string };
 }
 
-export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', columns, rows: tableRows, groups, closing, phoneRowWindows = false, allIn = false, stacked = false }: {
+export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', columns, rows: tableRows, groups, subgroups, closing, phoneRowWindows = false, allIn = false, stacked = false }: {
   ariaLabel: string;
   /** At a desk, rows read from their top — for a table whose cells run to two lines (see the header). */
   stacked?: boolean;
@@ -133,6 +138,8 @@ export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', 
   phoneRowWindows?: boolean;
   /** Headings the rows sit under (each row's `group`), in the order the rows come. */
   groups?: readonly FormTableGroup[];
+  /** Sub-headings inside a group (each row's `subgroup`); see the header. */
+  subgroups?: readonly FormTableGroup[];
   /** The expand column's heading, read by a screen reader only ("Own payments"). */
   expandLabel?: string;
   /** The lead column's heading ("Team"). */
@@ -159,13 +166,20 @@ export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', 
   const anyExpand = rows.some(r => r.expand);
 
   const groupOf = new Map((groups ?? []).map(g => [g.key, g]));
-  /** Each group's heading goes before the first row that names it. */
+  const subOf = new Map((subgroups ?? []).map(g => [g.key, g]));
+  /** Each group's heading goes before the first row that names it; a sub-heading before the first row of its run. */
   const headsBefore = (() => {
-    const out = new Map<string, FormTableGroup>();
+    const out = new Map<string, { g: FormTableGroup; sub: boolean }[]>();
     let last: string | undefined;
+    let lastSub: string | undefined;
     for (const r of rows) {
-      if (r.group && r.group !== last && groupOf.has(r.group)) out.set(r.key, groupOf.get(r.group)!);
+      const heads: { g: FormTableGroup; sub: boolean }[] = [];
+      const newGroup = r.group !== last;
+      if (r.group && newGroup && groupOf.has(r.group)) heads.push({ g: groupOf.get(r.group)!, sub: false });
+      if (r.subgroup && (newGroup || r.subgroup !== lastSub) && subOf.has(r.subgroup)) heads.push({ g: subOf.get(r.subgroup)!, sub: true });
+      if (heads.length) out.set(r.key, heads);
       last = r.group;
+      lastSub = r.subgroup;
     }
     return out;
   })();
@@ -202,11 +216,11 @@ export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', 
       </label>
     );
   };
-  const groupTick = (g: FormTableGroup) => (
+  const groupTick = (g: FormTableGroup, sub = false) => (
     <label className={`${styles.tickLabel}${g.onTick ? '' : ` ${styles.tickOff}`}`} htmlFor={`ftg-${g.key}`}>
       {groupInput(g)}
-      <span className={styles.groupName}>{g.label}</span>
-      <span className={styles.groupCount}>· {g.count}</span>
+      <span className={sub ? styles.subName : styles.groupName}>{g.label}</span>
+      {sub ? g.count && <span className={styles.subNote}>{g.count}</span> : <span className={styles.groupCount}>· {g.count}</span>}
     </label>
   );
   /** In the create: ticked — or every row of an `allIn` table. */
@@ -237,9 +251,9 @@ export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', 
         {formOpen(r) && <div className={styles.recordForm}>{r.expand!.content}</div>}
       </div>
     );
-    const groupBand = (g: FormTableGroup) => (
-      <div key={`g-${g.key}`} className={styles.groupBand}>
-        {groupTick(g)}
+    const groupBand = (g: FormTableGroup, sub = false) => (
+      <div key={`g-${g.key}`} className={`${styles.groupBand}${sub ? ` ${styles.subBand}` : ''}`}>
+        {groupTick(g, sub)}
         {g.phoneFigure != null && <span className={styles.figure}>{g.phoneFigure}</span>}
         {g.fold && (
           <button type="button" className={styles.fold} aria-expanded={g.fold.open} aria-label={g.fold.label} onClick={g.fold.onToggle}>
@@ -297,9 +311,9 @@ export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', 
         {/* ONE keyed list (flatMap, never an array per row): a row that MOVES (a division re-placed under its heading)
             keeps its element, so focus inside it survives — an array per row keyed each slot by its index. */}
         {rows.flatMap(r => {
-          const g = headsBefore.get(r.key);
+          const heads = headsBefore.get(r.key) ?? [];
           return [
-            g ? (phoneRowWindows ? boxGroup(g) : groupBand(g)) : null,
+            ...heads.map(({ g, sub }) => (phoneRowWindows ? boxGroup(g) : groupBand(g, sub))),
             phoneRowWindows ? boxRecord(r) : folded(r) ? null : record(r),
           ];
         })}
@@ -328,18 +342,18 @@ export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', 
         </thead>
         <tbody>
           {rows.flatMap(r => {
-            const g = headsBefore.get(r.key);
+            const heads = headsBefore.get(r.key) ?? [];
             return [
-              g ? (
-                <tr key={`g-${g.key}`} className={styles.groupRow}>
-                  <th scope="rowgroup" colSpan={g.cells ? 1 : span + 1}>{groupTick(g)}</th>
+              ...heads.map(({ g, sub }) => (
+                <tr key={`g-${g.key}`} className={`${styles.groupRow}${sub ? ` ${styles.subRow}` : ''}`}>
+                  <th scope="rowgroup" colSpan={g.cells ? 1 : span + 1}>{groupTick(g, sub)}</th>
                   {g.cells && (<>
                     {columns.map(c => <td key={c.key} className={c.numeric ? styles.num : undefined}>{g.cells?.[c.key]}</td>)}
                     {anyExpand && <td />}
                   </>)}
                 </tr>
-              ) : null,
-              <tr key={r.key} className={`${live(r) ? '' : styles.off}${formOpen(r) ? ` ${styles.rowOpen}` : ''}${r.group && groupOf.has(r.group) ? ` ${styles.inGroup}` : ''}${stacked ? ` ${styles.stacked}` : ''}${wash(r)}`}>
+              )),
+              <tr key={r.key} className={`${live(r) ? '' : styles.off}${formOpen(r) ? ` ${styles.rowOpen}` : ''}${r.group && groupOf.has(r.group) ? ` ${styles.inGroup}` : ''}${r.subgroup && subOf.has(r.subgroup) ? ` ${styles.inSub}` : ''}${stacked ? ` ${styles.stacked}` : ''}${wash(r)}`}>
                 <th scope="row">{tick(r, `ft-${r.key}`, true)}</th>
                 {live(r)
                   ? columns.map(c => <td key={c.key} className={c.numeric ? styles.num : undefined}>{r.cells[c.key]}</td>)

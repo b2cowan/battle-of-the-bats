@@ -66,7 +66,7 @@ describe('Stage 3 · the reader holds a same-time rule’s shape', () => {
     assert.equal(read([{ teamIds: [A13, B11], groupIds: [] }]), 'A same-time rule needs its When: at the same time, or never.');
     assert.equal(read([{ teamIds: [A13, B11], groupIds: [], when: 'sometimes' }]), 'A same-time rule needs its When: at the same time, or never.');
     assert.equal(read([together(A13, u(77))]), 'A same-time rule names a team with no season running. Take it out of the rule.');
-    assert.equal(read([{ teamIds: [], groupIds: [u(91)], when: 'same' }]), 'A same-time rule names a group that isn’t the club’s.');
+    assert.equal(read([{ teamIds: [], groupIds: [u(91)], when: 'same' }]), 'A same-time rule names a level that isn’t the club’s.');
     assert.equal(read(Array.from({ length: 21 }, () => together(A13, B11))), 'Too many same-time rules.');
   });
 });
