@@ -3749,6 +3749,10 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   `scripts/layout-screens.mjs`). Walk §634 handed over, not passed; four owner calls on it. **For 8C:** restore the drawn empty state
   and turn "will be on your public site" into "is on"; the help article for the tab (the "?" points at the site editor's guide
   until then); keep `hidden_reason` off every public read (add the guard), and 8B keeps `fact_seen` to team, division and year.
+- 2026-12-07 — **Session 8A walk §634 PASSED 50 of 50, no notes; its four calls RULED, each keep as built:** (1) an admin with rep teams
+  switched off still sees a rep player's name in the name question, as News does; (2) last save wins on one trophy, as News; (3) the
+  Event level hint stays now (**8C must make it true**); (4) the phone keeps three pills and the search: the drawing's Filters button
+  is not built, so don't restore it from the drawing. Next: Session 8B.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

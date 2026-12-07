@@ -221,6 +221,17 @@ ends in a chevron, as the club's other tables do (built on 8A's list the same da
 beside it: its Update, Keep and Remove stay, as decisions, and pressing one must not also open the row. "To approve" (item 3)
 is not covered by this ruling: an offer's own choices stay as drawn.
 
+**What 8A leaves for this session (added 2026-12-07, after the walk §634 passed 50 of 50).**
+- **A coach's answer is not a `club_trophies` row** (settled in mig 609's header: an offer is in no count and no public read), so
+  8B keeps it **in its own table**. That table, plus wherever a dismissal and the one reminder's stamp are remembered, is a **new
+  migration**: run `/db` on the shape first and check the next free number (612 when this was added). Same close as 8A's: RLS on,
+  `service_role` only, dictionary, snapshots, `MANUAL_PROD_STEPS.json`. Production gets 609, 611 and this one before the code.
+- `club_trophies` already holds the 8B sources, their source ids, `fact_seen` and one-per-fact unique indexes. **`fact_seen` keeps
+  only team, division and year** (8A's /legal read).
+- **The walk's four calls, all keep as built:** an admin with rep teams switched off still sees a rep player's name in the name
+  question (so the approve window and the import's ask do too); two admins on one trophy, the last save wins; the Event level
+  hint stays; **on a phone the tab keeps its three pills and search**, so don't build a Filters button from the drawing.
+
 **Build.**
 1. **The coach's question (T8).**
    - Where it shows: on the outside tournament's shipped page in the Coaches Portal, above its games, once its end date has passed.
