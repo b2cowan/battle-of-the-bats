@@ -717,7 +717,7 @@ Each item is its own drawing and asks before any build.
   views (9 A), no rep or coach change (10 A), each slot cut on its own as Practice time does (11 A, `/ux` leans B), no break
   between games in one slot for now, an idea logged (12 C). `/legal` and `/accounting` not needed (no person's information, no
   email, house league is never billed).
-  **Built on dev 2026-12-06 (Session I)** from [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md):
+  **Built on dev 2026-12-06 (Session I), committed `3666ba0c1`** from [SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_BUILD_PROMPT.md):
   `league_divisions.game_minutes` (null = the whole slot), slots cut into game slots before the unchanged planner, Each game in
   Generate games step 1 and Generate the rest, "taken" an overlap and "linked" containment everywhere, Add game's end, the time
   line, Start next season. Migration **607** applied to dev (the production step is in `MANUAL_PROD_STEPS.json`; migration before
