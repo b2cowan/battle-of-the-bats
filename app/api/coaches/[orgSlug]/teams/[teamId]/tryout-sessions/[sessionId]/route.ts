@@ -13,9 +13,10 @@ import { withObservability } from '@/lib/observability';
 import { wallClockStringToUtc } from '@/lib/timezone';
 import { resolveRepEventWhere } from '@/lib/rep-event-where';
 import { clashesForSavedTryoutSessions } from '@/lib/venue-clash-lookup';
+import { coachClubTimeRefusal } from '@/lib/club-time-server';
 import type { Organization, RepTryoutSession } from '@/lib/types';
 
-type Owned = { ok: false; res: Response } | { ok: true; org: Organization; teamName: string; session: RepTryoutSession; assignment: Awaited<ReturnType<typeof getCoachingAssignmentsForUser>>[number] };
+type Owned = { ok: false; res: Response } | { ok: true; org: Organization; teamName: string; teamSport: string | null; userId: string; session: RepTryoutSession; assignment: Awaited<ReturnType<typeof getCoachingAssignmentsForUser>>[number] };
 
 /** Authorize the assigned coach and confirm the session belongs to this org + the path team. */
 async function resolveOwned(orgSlug: string, teamId: string, sessionId: string): Promise<Owned> {
@@ -35,7 +36,7 @@ async function resolveOwned(orgSlug: string, teamId: string, sessionId: string):
   if (!session || session.orgId !== ctx.org.id || session.teamId !== teamId) {
     return { ok: false, res: NextResponse.json({ error: 'Not found' }, { status: 404 }) };
   }
-  return { ok: true, org: ctx.org, teamName: team.name, session, assignment };
+  return { ok: true, org: ctx.org, teamName: team.name, teamSport: team.sport ?? null, userId: ctx.user.id, session, assignment };
 }
 
 export const PATCH = withObservability(async (req: Request,
@@ -80,6 +81,31 @@ export const PATCH = withObservability(async (req: Request,
   Object.assign(patch, where.fields);
   if (body.label !== undefined) patch.label = body.label?.trim() || null;
   if (body.status === 'scheduled' || body.status === 'cancelled') patch.status = body.status;
+
+  // ⚖ The club's time (Scheduling simplicity pass, Session A; rep ask 8): a move of the day's time or place is asked before
+  // it is written; with the club's switch off, club time the club didn't give this team is refused. A day that moves
+  // nothing, or a cancelled one, is never asked.
+  const s0 = owned.session;
+  const at = (v: unknown) => (typeof v === 'string' && v ? Date.parse(v) : null);
+  const moves = (patch.startsAt !== undefined && at(patch.startsAt) !== at(s0.startsAt))
+    || (patch.endsAt !== undefined && at(patch.endsAt) !== at(s0.endsAt))
+    || (patch.orgVenueId !== undefined && (patch.orgVenueId ?? null) !== (s0.orgVenueId ?? null))
+    || (patch.orgVenueFacilityId !== undefined && (patch.orgVenueFacilityId ?? null) !== (s0.orgVenueFacilityId ?? null));
+  // A day coming back on from cancelled is asked as a new one is (/review 2026-12-07).
+  const revives = s0.status === 'cancelled' && patch.status === 'scheduled';
+  if ((moves || revives) && (patch.status ?? s0.status) !== 'cancelled') {
+    const refused = await coachClubTimeRefusal({
+      org: owned.org, userId: owned.userId, team: { id: teamId, name: owned.teamName, sport: owned.teamSport }, eventType: 'tryout',
+      venueId: (patch.orgVenueId !== undefined ? patch.orgVenueId : s0.orgVenueId) as string | null,
+      facilityId: (patch.orgVenueFacilityId !== undefined ? patch.orgVenueFacilityId : s0.orgVenueFacilityId) as string | null,
+      occurrences: [{
+        startsAt: (patch.startsAt as string | undefined) ?? s0.startsAt,
+        endsAt: (patch.endsAt !== undefined ? patch.endsAt : s0.endsAt) as string | null,
+      }],
+      mode: 'save',
+    });
+    if (refused) return NextResponse.json({ error: refused, code: 'club_time' }, { status: 409 });
+  }
 
   const session = await updateRepTryoutSession(sessionId, patch);
   // Edit, move or un-cancel: checked after the save, the same line the form showed. Warns only.

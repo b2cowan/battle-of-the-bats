@@ -166,42 +166,6 @@ export function permitCalendarLine(o: PermitOutside | null | undefined, sport: s
   return `Outside ${aboutWords(o, sport)}.`;
 }
 
-/** A series' date mark, in the list the coach already reviews (quiet, beside the clash mark when both). */
-export function permitDateMark(o: PermitOutside): string {
-  return o.dateOff ? `A date off for the club’s permit${o.dateOff.note ? ` (${o.dateOff.note})` : ''}` : 'Outside the club’s permit';
-}
-
-/**
- * The one summary line for a series (the coach's repeat-weekly list, a series edit, house league's practice series): how
- * many of its dates are outside, then what the permit covers.
- *   "2 of 8 dates are outside the club’s permit for Diamond 2. It covers Tue and Thu, 5:30–9:00 p.m., until Oct 29."
- *   house league (no date list on screen): "2 of 8 Tuesdays are outside the club’s permit for Diamond B, on Nov 3 and
- *   Nov 10. It covers …"
- */
-export function permitSeriesLine(
-  perDate: readonly (PermitOutside | null | undefined)[],
-  dates: readonly string[],
-  sport: string | null | undefined,
-  opts: { nameTheDates?: boolean } = {},
-): string {
-  const hits = perDate.map((o, i) => ({ o, date: dates[i] })).filter((x): x is { o: PermitOutside; date: string } => !!x.o);
-  if (!hits.length) return '';
-  if (perDate.length === 1) return permitLine(hits[0].o, sport);
-  const first = hits[0].o;
-  const total = perDate.length;
-  const oneDay = dates.length > 0 && dates.every(d => !!d) && new Set(dates.map(weekdayOf)).size === 1;
-  const noun = opts.nameTheDates && oneDay
-    ? weekdayPlural(weekdayOf(dates[0]))
-    : `date${total === 1 ? '' : 's'}`;
-  const verb = hits.length === 1 ? 'is' : 'are';
-  const on = opts.nameTheDates ? `, on ${joinWithAnd(hits.map(h => formatStoredDate(h.date, { withYear: false })))}` : '';
-  const covers = first.dateOff && hits.length === 1 ? '' : coversSentence({ ...first, dateOff: null }, sport);
-  const lead = hits.length === total && total > 1
-    ? (total === 2 ? `Both ${noun} are` : `All ${total} ${noun} are`)
-    : `${hits.length} of ${total} ${noun} ${verb}`;
-  return `${lead} outside ${aboutWords(first, sport)}${on}.${covers ? ` ${covers}` : ''}`;
-}
-
 /**
  * After a generator saves (house league's): how many of its bookings are outside the club's permit, and the first line.
  * "3 games are outside the club’s permit" · "First: Outside the club’s permit for Diamond B. …" (after the clash message's own

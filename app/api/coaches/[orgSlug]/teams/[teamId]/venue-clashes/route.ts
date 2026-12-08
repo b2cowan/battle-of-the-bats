@@ -6,8 +6,9 @@ import { withObservability } from '@/lib/observability';
 import { canManageSchedule } from '@/lib/coach-capabilities';
 import { wallClockStringToUtc } from '@/lib/timezone';
 import { checkClubClashes, resolveClubVenueSelection } from '@/lib/venue-clash-lookup';
-import { checkClubPermitsQuietly } from '@/lib/permit-lookup';
-import type { PermitOutside } from '@/lib/permit-words';
+import { clubTimeSeat, readClubTimeQuietly } from '@/lib/club-time-server';
+import { clubTimeForReply, type ClubTime } from '@/lib/club-time';
+import { maskOf } from '@/lib/field-parts';
 import { repEventBooking, type ClubBooking, type ClashFinding } from '@/lib/venue-clash';
 
 /** The most dates one check reads — a season of weekly practices, with room. */
@@ -21,10 +22,13 @@ const MAX_OCCURRENCES = 60;
  * ⚠ A COACH SEES ANOTHER TEAM'S NAME, THE KIND OF EVENT AND ITS TIME — NOTHING ELSE (Ask 5). The findings carry
  * only that (`ClashOther`): no ids, no opponent, no players, no notes.
  *
- * BESIDE THEM, ITS OWN FIELD (Club Tier Stage 10a, Ask 3): `permits`, per date — the date's answer when it falls OUTSIDE
- * a permit the club holds at that venue (null otherwise: inside, or no permit there). It names a facility, days and hours
- * (`PermitOutside`), never a cost, issuer or reference (owner 2026-10-11, plan §6 Ask 1). A failed permit read says
- * nothing, never an error on the form.
+ * BESIDE THEM, ITS OWN FIELD (Scheduling simplicity pass, Session A, replacing Stage 10a's `permits`): `clubTime`, per
+ * date — whose time it is (`lib/club-time.ts`): the hours the club has when the date is outside them, a date off, the club's
+ * time not given to this team (`refused` when the club's switch is off and the caller isn't its owner or an admin; the
+ * team's own time that day for the offer), or nothing. Never a cost, issuer, reference or the word "permit"; `readsPermits`
+ * says whether the form puts the door to the permit after the line (ask 3). A failed read says nothing, never an error.
+ * ⚖ The answer before the save is the save's: the booking is built with the form's real event type and field part (it was
+ * always a whole-field practice here before, while the save used the real ones).
  *
  * Read-only. A coach who can schedule (the schedule switch) or run tryouts (a tryout day uses the same field) may
  * ask. A venue that isn't this club's answers nothing — never an error that would confirm it exists.
@@ -45,7 +49,7 @@ export const POST = withObservability(async (req: Request,
 
   const body = await req.json().catch(() => ({})) as Record<string, unknown>;
   const occurrences = (Array.isArray(body.occurrences) ? body.occurrences : []).slice(0, MAX_OCCURRENCES) as { startsAt?: unknown; endsAt?: unknown }[];
-  const empty = { results: occurrences.map(() => [] as ClashFinding[]), permits: occurrences.map(() => null as PermitOutside | null) };
+  const empty = { results: occurrences.map(() => [] as ClashFinding[]), clubTime: occurrences.map(() => null as ClubTime | null), readsPermits: false };
   if (!occurrences.length) return NextResponse.json(empty);
 
   const sel = await resolveClubVenueSelection({ org: ctx.org, orgVenueId: body.orgVenueId, orgVenueFacilityId: body.orgVenueFacilityId });
@@ -54,21 +58,34 @@ export const POST = withObservability(async (req: Request,
 
   // The form sends wall clocks in the club's zone ("2026-11-03T18:00"), as every coach write does. Each date is
   // built by the rule's own constructor, so a missing end means the same one booking length here as at save.
-  const proposed: (ClubBooking | null)[] = occurrences.map((o, i) => repEventBooking({
-    id: `proposed-${i}`, team_id: teamId, event_type: 'practice', status: 'scheduled',
+  const eventType = typeof body.eventType === 'string' && body.eventType ? body.eventType : 'practice';
+  const sectionMask = facility ? maskOf(typeof body.sectionMask === 'number' ? body.sectionMask : 0) : 0;
+  const bookingOf = (o: { startsAt?: unknown; endsAt?: unknown }, i: number, type: string) => repEventBooking({
+    id: `proposed-${i}`, team_id: teamId, event_type: type, status: 'scheduled',
     starts_at: typeof o.startsAt === 'string' ? wallClockStringToUtc(o.startsAt) : null,
     ends_at: typeof o.endsAt === 'string' && o.endsAt ? wallClockStringToUtc(o.endsAt) : null,
-    org_venue_id: venue.id, org_venue_facility_id: facility?.id ?? null,
-  }, { team: team.name, venue: venue.name, facility: facility?.name ?? null }));
+    org_venue_id: venue.id, org_venue_facility_id: facility?.id ?? null, section_mask: sectionMask,
+  }, { team: team.name, venue: venue.name, facility: facility?.name ?? null });
+  // A kind the clash rule doesn't book (a tryout card sends none) is asked as a practice, as it always was.
+  const proposed: (ClubBooking | null)[] = occurrences.map((o, i) => bookingOf(o, i, eventType) ?? bookingOf(o, i, 'practice'));
   // The team's own bookings never answer (a team against itself, Ask 3) — the owner rule drops them, so an edit
   // never meets its own stored row.
   const placed = proposed.filter((p): p is ClubBooking => !!p);
-  const [found, outside] = await Promise.all([
+  // The seat is read beside the clash check; only the club's-time answer waits on it.
+  // A seat that can't be read refuses nothing here (the save still asks), and never costs the clash line (/review 2026-12-07).
+  const seatRead = clubTimeSeat(ctx.org, ctx.user.id).catch(() => ({ exempt: true, readsPermits: false }));
+  const [found, [seat, clubTime]] = await Promise.all([
     checkClubClashes(ctx.org.id, placed),
-    checkClubPermitsQuietly(ctx.org.id, placed),
+    seatRead.then(async s => [s, await readClubTimeQuietly(ctx.org.id, { kind: 'team', teamId }, placed, { exempt: s.exempt })] as const),
   ]);
+  const results = proposed.map(p => (p ? found.get(p.key) ?? [] : []));
   return NextResponse.json({
-    results: proposed.map(p => (p ? found.get(p.key) ?? [] : [])),
-    permits: proposed.map(p => (p ? outside.get(p.key) ?? null : null)),
+    results,
+    // Cut to what the line says: no permit id for a seat that can't open Permits, no team it doesn't already name.
+    clubTime: proposed.map((p, i) => clubTimeForReply(p ? clubTime.get(p.key) : null, {
+      readsPermits: seat.readsPermits, clashOwnerNames: results[i].map(f => f.other.ownerName),
+    })),
+    readsPermits: seat.readsPermits,
+    booker: team.name,
   });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/venue-clashes' });

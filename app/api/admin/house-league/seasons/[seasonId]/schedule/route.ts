@@ -217,7 +217,7 @@ export const POST = withObservability(async (req: Request,
     const placed = await placeGame({
       orgId: ctx!.org.id, seasonId, divisionId, divisionName: (division.name as string) ?? '', scheduledAt, endsAt,
       orgVenueId: selection.orgVenueId, orgVenueFacilityId: selection.orgVenueFacilityId,
-      placeAnywhere: houseLeagueAccess(ctx!, ctx!.org, season).placeAnywhere,
+      placeAnywhere: houseLeagueAccess(ctx!, ctx!.org, season).placeAnywhere, sport: season?.sport,
     });
     if ('refusal' in placed) return NextResponse.json({ error: placed.refusal, code: placed.code }, { status: 409 });
     slotUseId = placed.slotUseId;

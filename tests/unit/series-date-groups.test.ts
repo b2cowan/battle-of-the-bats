@@ -93,7 +93,8 @@ describe('the coach\'s form draws the grouped list after Where and Who (Ask 5)',
     assert.match(form, /: checkDates\s*\? \(form\.startTime \? checkDates\.map\(/);
     assert.match(form, /\(c: CoachCheck\) => countFindings\(keptOnly\(c\.findings\)\)/, 'Save stops only for a kept date');
     assert.match(form, /const clashResults = check \? keptOnly\(check\.findings\) : null;/);
-    assert.match(form, /const permitResults = check \? keptOnly\(check\.permits\) : null;/);
+    // An edit that stands is never asked whose time it is (/review 2026-12-07).
+    assert.match(form, /const timeResults = check && !stands \? keptOnly\(check\.clubTime\) : null;/);
     assert.match(form, /checkDates\.forEach\(\(d, i\) => \{ const f = check\.findings\[i\];/, 'marks for every asked date');
   });
 

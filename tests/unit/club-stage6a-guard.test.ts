@@ -300,7 +300,7 @@ describe('the review\'s fixes hold (Stage 6a /review, 2026-10-08)', () => {
     assert.match(functionBody(gw, 'save'), /if \(blocked \|\| saving\) return;[\s\S]*if \(!\(await lineIsCurrent\(\)\)\) return;/);
     assert.match(gw, /disabled=\{saving \|\| blocked\}/);
     assert.match(gw, /disabled: saving \|\| blocked/);
-    assert.match(readCode('components/rep-teams/TryoutDayCard.tsx'), /onClick=\{saveSession\} disabled=\{saving \|\| checking\}/);
+    assert.match(readCode('components/rep-teams/TryoutDayCard.tsx'), /onClick=\{saveSession\} disabled=\{saving \|\| checking \|\| timeRefused\}/);
     // The coach's form marks itself saving BEFORE it asks — both of its saves.
     const form = readCode('components/coaches/ScheduleEventForm.tsx');
     assert.equal((form.match(/setSaving\(true\);\s*try \{\s*if \(!\(await lineIsCurrent\(\)\)\) return;/g) ?? []).length, 2);
@@ -349,14 +349,16 @@ describe('the review\'s fixes hold (Stage 6a /review, 2026-10-08)', () => {
  */
 const SHOWS_THE_PERMIT: Record<string, RegExp> = {
   // The coach's Add / Edit Event — one line or a series' summary, and each date outside marked in its list.
-  'components/coaches/ScheduleEventForm.tsx': /permitSeriesLine\([\s\S]*permitLine\([\s\S]*<WhereLine tone="quiet" mark="clock"[\s\S]*permitDateMark\(/,
+  // ⚖ Scheduling simplicity pass, Session A (owner 2026-12-07): the permit's line became the club's-time line
+  // (`lib/club-time-words.ts`), one sentence for everyone and "See the permit" only for a Permits reader.
+  'components/coaches/ScheduleEventForm.tsx': /clubTimeSeriesLine\([\s\S]*clubTimeLine\([\s\S]*<ClubTimeLine\b[\s\S]*clubTimeDateMark\(/,
   // House league's practice and series windows, through the one live line (`useLeagueLine`, which 9d-2a step 4 moved beside
   // the game window so both wear it — the line itself is checked below). (The older generator's after-save summary went with it, S1·F19.)
   'components/admin/kit/club/league/practices/PracticeFormWindow.tsx': /useLeagueLine\([\s\S]*<WhereField\b[\s\S]*line=\{line\}/,
   // House league's game window: the same live line, under its Venue field.
   'components/admin/kit/club/league/schedule/GameWindow.tsx': /useLeagueLine\([\s\S]*<WhereField\b[\s\S]*line=\{line\}/,
   // The tryout day.
-  'components/rep-teams/TryoutDayCard.tsx': /permitLine\(check\?\.permits\[0\][\s\S]*<WhereLine tone="quiet" mark="clock"/,
+  'components/rep-teams/TryoutDayCard.tsx': /clubTimeLine\(time,[\s\S]*<ClubTimeLine\b/,
   // The tournament's game window — from its save reply, as its clash line is (no live hook in the tournament).
   'app/[orgSlug]/admin/tournaments/schedule/components/GameWindow.tsx': /setPermitNote\(reply\.permitLine[\s\S]*<WhereLine tone="quiet" mark="clock" rest=\{permitNote\}/,
   // The phone's move sheet closes on save; its line is the timeline's note, from the same reply (the page).
@@ -372,7 +374,7 @@ describe('the permit\'s answer rides every check and every form that asks where 
     assert.match(readCode('app/[orgSlug]/admin/tournaments/schedule/page.tsx'), /setPermitNote\(reply\.permitLine[\s\S]*<WhereLine tone="quiet" mark="clock" rest=\{permitNote\}/);
     // House league's one live line (its game, practice and series windows): a date or a series outside the permit. Left
     // out under the placing refusal alone (owner 2026-12-01; `league-booking-moved.test.ts` pins that).
-    assert.match(readCode('components/admin/kit/club/league/schedule/useLeagueLine.tsx'), /permitSeriesLine\([\s\S]*permitLine\([\s\S]*<WhereLine tone="quiet" mark="clock"/);
+    assert.match(readCode('components/admin/kit/club/league/schedule/useLeagueLine.tsx'), /clubTimeSeriesLine\([\s\S]*clubTimeLine\([\s\S]*<ClubTimeLine\b/);
   });
   it('the clash check is the Venue library\'s and checks the plan itself — every caller, the save replies included', () => {
     const body = functionBody(readCode('lib/venue-clash-lookup.ts'), 'checkClubClashes');
@@ -381,15 +383,13 @@ describe('the permit\'s answer rides every check and every form that asks where 
     assert.match(body, /if \(!hasOrgVenueLibrary\(plan\?\.planId \?\? null\)\) return new Map\(\);/);
   });
   it('the three live checks answer it as their own field, beside the findings', () => {
+    // Since the Scheduling simplicity pass (Session A) the three answer "whose time is it" — a quiet read (a failure says
+    // nothing, never an error), for the booker (a team, house league's season, or none for a tournament), beside the findings.
     for (const f of [
       'app/api/coaches/[orgSlug]/teams/[teamId]/venue-clashes/route.ts',
       'app/api/admin/house-league/seasons/[seasonId]/venue-check/route.ts',
       'app/api/admin/tournaments/[tournamentId]/club-clashes/route.ts',
-    ]) {
-      const code = readCode(f);
-      // The quiet read: a failed permit read says nothing, never an error.
-      assert.match(code, /checkClubPermitsQuietly\(ctx\.org\.id,/, f);
-    }
+    ]) assert.match(readCode(f), /readClubTimeQuietly\(/, f);
   });
   it('every writer\'s reply carries it: the shared report, and each rep writer\'s own field', () => {
     const lookup = readCode('lib/venue-clash-lookup.ts');
@@ -410,8 +410,10 @@ describe('the permit\'s answer rides every check and every form that asks where 
       const code = readCode(f);
       const clashes = (code.match(/clashesForSaved(RepEvents|TryoutSessions)\(/g) ?? []).length;
       const permits = (code.match(/\bpermits\b[,:} ]/g) ?? []).length;
+      // The import's rows say the club's-time line instead (Scheduling simplicity pass, Session A), read beside the clashes.
+      const timeRead = /\[\{ clashes \}, times\] = await Promise\.all\(\[\s*clashesForSavedRepEvents\([\s\S]*?readClubTimeQuietly\(/.test(code) ? 1 : 0;
       assert.ok(clashes >= n, f);
-      assert.ok(permits >= clashes, `${f}: every save path that reports clashes replies with the permits too`);
+      assert.ok(permits + timeRead >= clashes, `${f}: every save path that reports clashes replies with the permits too`);
     }
   });
   it('it is NEVER a third clash kind — a booking against a permit is not a pair (P11-04b)', () => {

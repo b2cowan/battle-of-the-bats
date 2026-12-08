@@ -45,7 +45,7 @@ import {
   Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
 import { PERMITS_FOR_LEAGUE_WHY } from '@/lib/league-time-handoff';
-import { AddPermitWindow, PermitWindow, withAddedVenue } from '@/components/admin/kit/club/PermitWindows';
+import { AddPermitWindow, PermitWindow, withAddedVenue, type ClubTimePointer } from '@/components/admin/kit/club/PermitWindows';
 import { clubWorkbookBrand } from '@/lib/export/club-schedule-export';
 import { BudgetLineHandOff } from '@/components/admin/kit/club/money/BudgetWindows';
 import YearPill from '@/components/admin/kit/club/money/YearPill';
@@ -60,7 +60,7 @@ import LoadingState from '@/components/shared/LoadingState';
 
 /** A window over the page, and the windows opened from it (3d's door rule: each × goes back one level). */
 type Level =
-  | { kind: 'permit'; id: string; edit?: boolean; said?: string | null }
+  | { kind: 'permit'; id: string; edit?: boolean; said?: string | null; clubTimePointer?: ClubTimePointer | null }
   | { kind: 'line'; lineId: string; yearKey: string };
 
 /** "Lions Park · Diamond 2" — where a permit holds time, a line per venue. */
@@ -134,7 +134,7 @@ export default function PermitsPage() {
   const top = stack[stack.length - 1] ?? null;
   const below = stack[stack.length - 2] ?? null;
   // A permit's one-time asks (open in its form, a notice) are spent once it is covered: back on top, it reads (/review 10a).
-  const spent = (l: Level): Level => (l.kind === 'permit' ? { ...l, edit: false, said: null } : l);
+  const spent = (l: Level): Level => (l.kind === 'permit' ? { ...l, edit: false, said: null, clubTimePointer: null } : l);
   const push = (l: Level) => { setSaid(null); setStack(s => [...s.map(spent), l]); };
   const pop = () => setStack(s => s.slice(0, -1));
   const swapTop = (l: Level) => setStack(s => [...s.slice(0, -1), l]);
@@ -338,6 +338,7 @@ export default function PermitsPage() {
           steps={permitSteps(top.id)}
           startEditing={!!top.edit}
           said={top.said ?? null}
+          clubTimePointer={top.clubTimePointer ?? null}
           onSaidDone={() => setStack(s => s.map((l, i) => (i === s.length - 1 && l.kind === 'permit' ? { ...l, said: null } : l)))}
           fromLine={below?.kind === 'line'}
           onOpenLine={(lineId, yearKey) => push({ kind: 'line', lineId, yearKey })}
@@ -360,13 +361,13 @@ export default function PermitsPage() {
           // permit and the empty year's "Add a venue first" all know it without a reload.
           onVenueAdded={v => setVenues(vs => (vs ? withAddedVenue(vs, v) : [v]))}
           onClose={() => setAdding(false)}
-          onAdded={(id, name, startsOn, note) => {
+          onAdded={(id, name, startsOn, note, clubTimePointer) => {
             setAdding(false);
             setSaid(PW.added(name));
             // The new permit may start in another fiscal year: the list follows it to the year it starts in.
             const yearOf = [...(permits?.years ?? [])].map(y => y.key).filter(k => k <= startsOn).sort().pop() ?? null;
             if (yearOf && yearOf !== permits?.year.key) setYear(yearOf); else void load();
-            openFromPage({ kind: 'permit', id, said: note ?? null });
+            openFromPage({ kind: 'permit', id, said: note ?? null, clubTimePointer: clubTimePointer ?? null });
           }} />
       )}
       {said && <NoticePill key={said} message={said} onDone={() => setSaid(null)} />}

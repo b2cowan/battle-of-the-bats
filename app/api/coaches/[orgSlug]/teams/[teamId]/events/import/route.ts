@@ -13,7 +13,9 @@ import {
 import { matchPlace } from '@/lib/coach-places';
 import { matchClubVenue, pickedVenueKinds, whereOf } from '@/lib/where-field';
 import { clashesForSavedRepEvents, getClubVenueLibrary } from '@/lib/venue-clash-lookup';
-import { permitLine } from '@/lib/permit-words';
+import { clubTimeOpen, clubTimeSeat, coachClubTimeRefusal, readClubTimeQuietly } from '@/lib/club-time-server';
+import { clubTimeLine, coachNoun } from '@/lib/club-time-words';
+import { repEventBooking, type ClubBooking } from '@/lib/venue-clash';
 import { clubVenueFields } from '@/lib/rep-event-where';
 import { clashLine, clashLineText } from '@/lib/venue-clash-words';
 import type { RepTeamEvent } from '@/lib/types';
@@ -148,6 +150,15 @@ export const POST = withObservability(async (req: Request,
   const mirroredIds = new Set(existing.filter(e => e.isMirrored).map(e => e.id));
 
   const results: { rowNumber: number; outcome: string; reason?: string; eventId?: string; clash?: string; permit?: string }[] = [];
+  // ⚖ The club's time (Scheduling simplicity pass, Session A): with the club's switch off, a row that puts a game or practice
+  // on club time the club didn't give this team is skipped, in the form's own words; the switch is read once, and nothing
+  // more while it is on (the default). The seat is read once too: each refused row asks only the club's time.
+  const [timeOpen, seat] = await Promise.all([clubTimeOpen(ctx!.org.id), clubTimeSeat(ctx!.org, ctx!.user.id)]);
+  const refusedRow = async (eventType: string, startsAt: string | null | undefined, venueId: string | null | undefined, facilityId: string | null | undefined, mode: 'add' | 'save') =>
+    timeOpen || !venueId ? null : coachClubTimeRefusal({
+      org: ctx!.org, userId: ctx!.user.id, team, eventType, venueId, facilityId, occurrences: [{ startsAt }], mode,
+      known: { open: false, seat },
+    });
   const saved: RepTeamEvent[] = [];
   let created = 0;
   let updated = 0;
@@ -211,11 +222,19 @@ export const POST = withObservability(async (req: Request,
           results.push({ rowNumber: row.rowNumber, outcome: 'unchanged', eventId: row.matchedEventId });
           continue;
         }
+        if (changes.startsAt !== undefined || changes.orgVenueId !== undefined || changes.orgVenueFacilityId !== undefined) {
+          const refused = await refusedRow(stored?.eventType ?? r.eventType, changes.startsAt ?? stored?.startsAt,
+            changes.orgVenueId !== undefined ? changes.orgVenueId : stored?.orgVenueId,
+            changes.orgVenueFacilityId !== undefined ? changes.orgVenueFacilityId : stored?.orgVenueFacilityId, 'save');
+          if (refused) { results.push({ rowNumber: row.rowNumber, outcome: 'skipped', reason: refused }); continue; }
+        }
         saved.push(await updateRepTeamEvent(row.matchedEventId, changes));
         updated += 1;
         results.push({ rowNumber: row.rowNumber, outcome: 'updated', eventId: row.matchedEventId });
       } else {
         const onClub = clubWhere(row.location, row.field);
+        const refused = onClub ? await refusedRow(r.eventType, r.startsAt, onClub.orgVenueId, onClub.orgVenueFacilityId, 'add') : null;
+        if (refused) { results.push({ rowNumber: row.rowNumber, outcome: 'skipped', reason: refused }); continue; }
         const event = await createRepTeamEvent({
           programYearId: programYear.id,
           teamId: team.id,
@@ -247,8 +266,19 @@ export const POST = withObservability(async (req: Request,
 
   // A warning per row (Club Tier Stage 6a): every imported booking on one of the club's venues is checked, and the
   // row says who holds the place then. Warns, never refuses — the rows are saved.
-  // And each row outside a permit the club holds there, in its own words (Stage 10a, Ask 3) — quiet, never a refusal.
-  const { clashes, permits } = await clashesForSavedRepEvents(ctx!.org.id, team.name, saved);
+  // And whose time each row is on (Scheduling simplicity pass, Session A): the hours the club has, or the club's time not
+  // given to this team — the form's own second line, never the word "permit" for a coach (ask 3).
+  const asks = saved.flatMap(e => {
+    const b = repEventBooking({
+      id: e.id, team_id: team.id, event_type: e.eventType, status: e.status, starts_at: e.startsAt, ends_at: e.endsAt,
+      org_venue_id: e.orgVenueId, org_venue_facility_id: e.orgVenueFacilityId,
+    }, { team: team.name });
+    return b ? [b] : [];
+  }) as ClubBooking[];
+  const [{ clashes }, times] = await Promise.all([
+    clashesForSavedRepEvents(ctx!.org.id, team.name, saved),
+    readClubTimeQuietly(ctx!.org.id, { kind: 'team', teamId: team.id }, asks, { exempt: seat.exempt }),
+  ]);
   for (const r of results) {
     const found = r.eventId ? clashes[r.eventId] : undefined;
     const ev = found && saved.find(e => e.id === r.eventId);
@@ -257,8 +287,13 @@ export const POST = withObservability(async (req: Request,
         sport: team.sport, venueName: ev.location ?? '', facilityName: ev.fieldNumber, kinds: pickedVenueKinds(whereOf(ev), club.venues),
       }));
     }
-    const outside = r.eventId ? permits[r.eventId] : undefined;
-    if (outside) r.permit = permitLine(outside, team.sport);
+    const time = r.eventId ? times.get(`rep_event:${r.eventId}`) : undefined;
+    const ev2 = time && saved.find(e => e.id === r.eventId);
+    const said = ev2 ? clubTimeLine(time, {
+      sport: team.sport, booker: team.name, noun: coachNoun(ev2.eventType),
+      mode: r.outcome === 'created' ? 'add' : 'save',
+    }) : null;
+    if (said) r.permit = said.text;
   }
 
   // "Nothing changed" is a real, honest outcome — importing the same sheet twice is a no-op, not

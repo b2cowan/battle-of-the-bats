@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<title>Club Time Walk</title>
+<meta name="claude:search" content="A checkable QA walk for booking on a club's field time: a coach and a league admin are told when the club hasn't given them the time, a club switch turns that into a refusal with an offer of the team's own time, the club calendar marks such bookings, and a one-time note follows a new permit. Tick each step, note issues, pick four calls, and copy a summary.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Scheduling simplicity pass · Session A · Picking a place · 2026-12-07</span>
+    <h1>Whose time is it: told by default, refused only by your switch</h1>
+    <p class="lede">Five short walks, 41 steps, then four calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: each starts where the one before ends. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+
+  <div class="bar"><span class="n" id="count">0 of 41</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). Nothing needs reseeding.</li>
+      <li><b>Three people, two windows.</b> All in <b>UAT Rep Club</b>, password <code>UATPassword2026!</code>. The club owner, <code>uat-club-owner@uat-rep-club.local</code>, in your normal window. In a private window, first the coach of <b>15U AAA</b>, <code>uat-club-coach-15aaa@uat-rep-club.local</code>, then (walk D) the league admin, <code>uat-club-league-admin@uat-rep-club.local</code>.</li>
+      <li><b>The club’s time in this club:</b> <b>Lakeshore Dome</b> is held Sundays 8:00–11:00 a.m. on Fields 1 to 6; the club’s final schedule gives 15U AAA Field 1 on Dec 13 at 9:30–11:00 a.m. and on Dec 20 at 8:00–9:30 a.m. Dec 13 at 8:00–9:30 a.m. on Field 1 is given to nobody. Dec 27 is a date off (“the dome is closed”). <b>Kinsmen Park</b> is held Saturdays 9:00 a.m.–3:00 p.m. (Diamond A and B) until Dec 19.</li>
+      <li><b>The switch starts ON</b> (coaches and house league can book club time they weren’t given, and are told). Walk B turns it off; walk D turns it back on.</li>
+      <li><b>Don’t press “Ask the club for this time”</b>: it sends the club a real request. <b>The phone steps</b> use your browser’s device toolbar at 390 wide (a phone can’t reach this computer’s address).</li>
+      <li>What the walk saves: one practice and one house league game (both deleted in the walk), the switch twice (two Audit log lines), and two test permits (deleted in walk E).</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · The coach, switch on (private window) <span class="cnt">9 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">Sign in as the 15U AAA coach and open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule</code>.</span><span class="see">The 15U AAA schedule.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Press <b>Add</b>, then <b>Practice</b>. Set <b>Dec 13, 2026</b>, <b>8:00 a.m.</b> to <b>9:30 a.m.</b>, Venue <b>Lakeshore Dome</b> (type “Lake”), Field <b>Field 1</b>.</span><span class="see">Under the field, in amber: <b>The club hasn’t given 15U AAA Field 1 at this time. You can still add the practice.</b> Nothing after it (a coach is never shown “See the permit”). <b>Add practice</b> is live.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Change the times to <b>12:00 p.m.</b> to <b>1:30 p.m.</b></span><span class="see">In grey, with a clock: <b>The club doesn’t have Field 1 at this time. It has it Sundays, 8:00–11:00 a.m. You can still add the practice.</b></span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Change the date to <b>Dec 27, 2026</b> and the times back to <b>8:00</b>–<b>9:30 a.m.</b></span><span class="see">In grey: <b>The club doesn’t have Field 1 on Dec 27 (the dome is closed). You can still add the practice.</b></span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Set the date back to <b>Dec 13</b>, tick <b>Repeat weekly</b>, pick <b>Sunday</b> (it starts on Monday) and end it on <b>Jan 31, 2027</b>.</span><span class="see">Two amber lines: <b>1 of 8 dates clashes on Field 1. Remove it, or change the time or field for every date.</b> and <b>The club hasn’t given 15U AAA Field 1 at this time on 2 of the 8 dates: Dec 13 and Jan 10. You can still add the practices.</b> In the list of 8, Dec 13 and Jan 10 sit under <b>Not 15U AAA’s time</b>; Dec 27 carries <b>The club’s date off (the dome is closed)</b>. The button reads <b>Add 8 practices</b>.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press <b>Cancel</b>, then open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/tryouts</code>.</span><span class="see">15U AAA’s tryouts, with <b>Add session</b>.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Press <b>Add session</b>: Venue <b>Lakeshore Dome</b>, Field <b>Field 1</b>, <b>Dec 13, 2026</b>, <b>8:00</b>–<b>9:30 a.m.</b></span><span class="see">In amber: <b>The club hasn’t given 15U AAA Field 1 at this time. You can still add the day.</b> <b>Add session</b> is live. Press <b>Cancel</b>.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Back on the schedule, press <b>Add</b> › <b>Practice</b>: <b>Dec 13, 2026</b>, <b>8:00</b>–<b>9:30 a.m.</b>, <b>Lakeshore Dome</b>, <b>Field 1</b>.</span><span class="see">The same amber line as A2.</span></div>
+    <div class="step" data-id="A9"><input type="checkbox" aria-label="A9 done"><span class="id">A9</span><span class="do">Press <b>Add practice</b>.</span><span class="see">It saves: <b>Sun, Dec 13 · 8:00 a.m.</b> is on the list. Told, never stopped.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · The club sees it, then turns the switch off (owner, normal window) <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Sign in as the owner and open <code>http://localhost:3000/uat-rep-club/admin/calendar?day=2026-12-13</code>.</span><span class="see">On Sun, Dec 13 the card <b>15U AAA · Practice</b>, <b>Lakeshore Dome · Field 1</b>, 8:00–9:30 a.m., carries <b>Not 15U AAA’s time</b>. The other teams’ dome practices (on the time the club gave them) carry no mark.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Open that card.</span><span class="see">Its window reads <b>Not 15U AAA’s time</b> followed by <b>See the permit</b>, and <b>Open 15U AAA’s schedule</b>. (The coach saw no “See the permit” in A2: only someone who can open Permits gets it.)</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press <b>See the permit</b>.</span><span class="see">Permits opens on <b>Winter dome 2026–27</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/org/settings</code>.</span><span class="see">A card <b>Booking on the club’s time</b> with one switch, on: <b>Let coaches and house league book club time you haven’t given them</b>, and under it <b>On a field you hold a permit for, inside its hours. They’re told it isn’t their time, and your calendar marks the booking. The club’s owner and admins can always book.</b></span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Turn the switch <b>off</b>.</span><span class="see">Under it: <b>Coaches and house league can book only the club time you’ve given them.</b></span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/org/members/audit</code>.</span><span class="see">The top line: <b>Stopped coaches and house league from booking club time not given to them</b>, by you, just now.</span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/house-league/seasons/0e94976d-4f01-4f5f-b18c-3c4d8b10bb77/schedule</code>, press <b>Add</b> › <b>Game</b>: <b>Dec 19, 2026</b>, <b>10:00</b>–<b>11:30 a.m.</b>, <b>Kinsmen Park</b>, <b>Diamond A</b>.</span><span class="see">No red: the owner is never refused. In amber, <b>The club hasn’t given U9 Rookie Diamond A at this time. You can still add the game.</b> with <b>See the permit</b> and <b>See U9 Rookie’s open times there</b>. The save is live. Close it without saving.</span></div>
+    <div class="step" data-id="B8"><input type="checkbox" aria-label="B8 done"><span class="id">B8</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/events</code>, press <b>Add an event</b>: <b>Lakeshore Dome</b>, <b>Dec 13, 2026</b>, <b>8:00</b>–<b>11:00 a.m.</b></span><span class="see">Before any save, one amber line per field with a booking, e.g. <b>Field 2 is booked by 14U AA practice, 8:00–9:30 a.m., and by 9U AA practice, 9:30–11:00 a.m.</b> (Field 1 names 15U AAA). Below them, the list titled <b>Fields for this event</b> (it used to say “Field time from your permit”). Press <b>Cancel</b>.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · The coach, switch off (private window, then a phone width) <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Reload the schedule, open <b>Sun, Dec 13 · 8:00 a.m.</b>, edit it, change only its name (under <b>More — links, notes</b>) and save.</span><span class="see">It saves with no red line: an edit that keeps its time and place is never asked, even with the switch off.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press <b>Add</b> › <b>Practice</b>: <b>Dec 20, 2026</b>, <b>8:30</b>–<b>10:00 a.m.</b>, <b>Lakeshore Dome</b>, <b>Field 1</b>.</span><span class="see">First, in red: <b>15U AAA can only use Field 1 at times the club has given it. This isn’t one of them.</b> <b>Use 8:00–9:30 a.m.</b> Under it, amber: <b>Field 1 is booked by 15U AA practice, 9:30–11:00 a.m.</b> <b>Add practice</b> is greyed.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Press <b>Use 8:00–9:30 a.m.</b></span><span class="see">The time boxes read <b>8:00 a.m.</b> and <b>9:30 a.m.</b>; the red line is gone and <b>Add practice</b> is live. Press <b>Cancel</b>.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Press <b>Add</b> › <b>Practice</b>: <b>Dec 13, 2026</b>, <b>12:00</b>–<b>1:30 p.m.</b>, <b>Lakeshore Dome</b>, <b>Field 1</b>.</span><span class="see">The grey line from A3, and <b>Add practice</b> is live: outside the club’s hours is never refused.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Change the date to <b>Dec 27, 2026</b>, <b>8:00</b>–<b>9:30 a.m.</b></span><span class="see">The grey date-off line from A4, and <b>Add practice</b> is live. Press <b>Cancel</b>.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Turn on the device toolbar at <b>390</b> wide and reload. <b>Add</b> › <b>Practice</b>: <b>Dec 20</b>, <b>8:30</b>–<b>10:00 a.m.</b>, <b>Lakeshore Dome</b>, <b>Field 1</b>.</span><span class="see">The red line and its <b>Use 8:00–9:30 a.m.</b> sit above the bottom bar (<b>Cancel</b>, a greyed <b>Add practice</b>), never under it.</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Press <b>Use 8:00–9:30 a.m.</b></span><span class="see">The times change, the red line goes, <b>Add practice</b> is live. Press <b>Cancel</b> and turn the toolbar off.</span></div>
+    <div class="step" data-id="C8"><input type="checkbox" aria-label="C8 done"><span class="id">C8</span><span class="do">Open the Dec 13, 8:00 a.m. practice, press <b>Delete this practice</b>, then <b>Delete</b>.</span><span class="see">It is gone from the list.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · House league: off, then on (league admin in the private window; owner in yours) <span class="cnt">11 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Sign the coach out, sign in as the league admin and open <code>http://localhost:3000/uat-rep-club/admin/house-league/seasons/0e94976d-4f01-4f5f-b18c-3c4d8b10bb77/schedule</code>.</span><span class="see">The 2026 Fall House League schedule.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Press <b>Add</b> › <b>Game</b>: <b>Dec 19, 2026</b>, <b>10:00</b>–<b>11:30 a.m.</b>, <b>Kinsmen Park</b>, <b>Diamond A</b>.</span><span class="see">In red: <b>U9 Rookie can only use Diamond A at times the club has given it. This isn’t one of them.</b> The save is greyed. Close it.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Press <b>Add</b> › <b>Practice</b>: <b>Dec 19</b>, <b>11:00 a.m.</b>–<b>12:00 p.m.</b>, <b>Kinsmen Park</b>, <b>Diamond A</b>.</span><span class="see">In red, house league’s own words (this is house league’s time, just not the division’s practice time, and is refused whatever the switch says): <b>That’s outside U9 Rookie’s practice time. Put a practice there on its practice time, or give it more in House league’s time.</b> Close it.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">In your window (owner), open Settings and turn the switch back <b>on</b>.</span><span class="see"><b>Coaches and house league can book club time you haven’t given them.</b></span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Open the Audit log again.</span><span class="see">A new top line: <b>Let coaches and house league book club time not given to them</b>.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">League admin: <b>Add</b> › <b>Game</b>, <b>Dec 19</b>, <b>10:00</b>–<b>11:30 a.m.</b>, <b>Kinsmen Park</b>, <b>Diamond A</b>.</span><span class="see">In amber: <b>The club hasn’t given U9 Rookie Diamond A at this time. You can still add the game.</b> then <b>See the permit</b>, <b>See U9 Rookie’s open times there</b>, <b>Ask the club for this time</b>. The window’s own “See U9 Rookie’s open times” link is not repeated under it (fixed tonight). The save is live.</span></div>
+    <div class="step" data-id="D7"><input type="checkbox" aria-label="D7 done"><span class="id">D7</span><span class="do">Press <b>See U9 Rookie’s open times there</b>.</span><span class="see">U9 Rookie’s open times open inside the window.</span></div>
+    <div class="step" data-id="D8"><input type="checkbox" aria-label="D8 done"><span class="id">D8</span><span class="do">Save the game.</span><span class="see">It saves, and is on the schedule on Sat, Dec 19 at 10:00 a.m., Diamond A. (Before this build, a league admin was refused here across every diamond in the park.)</span></div>
+    <div class="step" data-id="D9"><input type="checkbox" aria-label="D9 done"><span class="id">D9</span><span class="do">Owner: open <code>http://localhost:3000/uat-rep-club/admin/calendar?day=2026-12-19</code>.</span><span class="see">The game on Diamond A at 10:00 a.m. carries <b>Not house league’s time</b>.</span></div>
+    <div class="step" data-id="D10"><input type="checkbox" aria-label="D10 done"><span class="id">D10</span><span class="do">League admin: <b>Add</b> › <b>Practice</b>, <b>Dec 19</b>, <b>10:00</b>–<b>11:30 a.m.</b>, <b>Kinsmen Park</b>, <b>Diamond A</b>, no division picked.</span><span class="see">In amber: <b>The club hasn’t given house league Diamond A at this time. You can still add the practice.</b> (“house league” in lower case, fixed tonight) with <b>Ask the club for this time</b>. Close it.</span></div>
+    <div class="step" data-id="D11"><input type="checkbox" aria-label="D11 done"><span class="id">D11</span><span class="do">Open the Dec 19, 10:00 a.m. game and delete it.</span><span class="see">It is gone from the schedule and the calendar.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · The one-time note on a permit (owner, normal window) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/permits</code>, press <b>+ Add permit</b>, fill in name <b>Walk note test</b>, <b>Kinsmen Park</b>, from <b>Jan 9, 2027</b> to <b>Jan 9, 2027</b>, a <b>Saturday</b> block <b>9:00 a.m.</b>–<b>12:00 p.m.</b>, and press <b>Add permit</b>.</span><span class="see">The new permit’s window opens with, first, in grey: <b>Permit added. Coaches and house league can still book this time, and are told it isn’t theirs.</b> <b>Change this in Settings ›</b>. (This club already had permits but was never told, so the owner sees it once now.)</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Press <b>Change this in Settings ›</b>.</span><span class="see">Settings, at the <b>Booking on the club’s time</b> card.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Back on Permits, add a second permit the same way (name <b>Walk note test 2</b>).</span><span class="see">Its window opens with no “Permit added” line: it is said once per club.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">In that window press <b>Delete this permit</b>, then <b>Delete</b>.</span><span class="see">Walk note test 2 is gone.</span></div>
+    <div class="step" data-id="E5"><input type="checkbox" aria-label="E5 done"><span class="id">E5</span><span class="do">Open <b>Walk note test</b> and delete it the same way.</span><span class="see">Both test permits are gone; Permits lists what it did before E1.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Four things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · “See the permit” on a house league practice</b> The house league game’s line gives someone who can open Permits a <b>See the permit</b> door; the practice window’s line does not (owner and league admin alike). Recommend: add it, so both windows read the same.<div class="pick"><label><input type="radio" name="c-1" value="Add it"> Add it</label><label><input type="radio" name="c-1" value="Leave it"> Leave it</label></div><textarea aria-label="Call 1 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="2"><b>2 · The tournament game’s line before the save</b> It is built (a club field’s booking shows while the organizer picks the place), but no tournament in this test club plays on a club field, so it can’t be walked tonight. Recommend: accept it on the tests and the code read, and walk it the first time a club tournament uses its own fields.<div class="pick"><label><input type="radio" name="c-2" value="Accept on tests"> Accept on tests</label><label><input type="radio" name="c-2" value="Set one up and walk it"> Set one up and walk it</label></div><textarea aria-label="Call 2 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="3"><b>3 · Clubs that already have permits</b> The one-time note now goes to the owner or an admin the first time they add a permit and the club has never been told (your ruling tonight). A club with permits from before tonight therefore sees it once, on its next permit. Recommend: keep it; they have never been told the switch exists.<div class="pick"><label><input type="radio" name="c-3" value="Keep it"> Keep it</label><label><input type="radio" name="c-3" value="Only a club’s very first permit"> Only a club’s very first permit</label></div><textarea aria-label="Call 3 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="4"><b>4 · “Permit” in the coaches’ money help</b> Coach help still says “a permit you paid out of pocket” and “Diamond permits” where it means a cost the coach paid, not the club’s Permits. Recommend: leave it; it is the coach’s own expense word.<div class="pick"><label><input type="radio" name="c-4" value="Leave it"> Leave it</label><label><input type="radio" name="c-4" value="Reword it"> Reword it</label></div><textarea aria-label="Call 4 note" placeholder="Note"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Not walked here</h2>
+    <ul>
+      <li><b>Proven by the tests, not walkable here:</b> the server refuses a coach’s or league admin’s save with the switch off even if the form were skipped; a schedule still in review doesn’t count as given; back-to-back given slots read as one stretch; a day off on one permit doesn’t hide another permit.</li>
+      <li><b>Known and left alone (recorded):</b> a booking that crosses midnight is checked on its start day only; “Ask the club for this time” doesn’t know the league asked earlier that week; “who’s there” on a club event shows every field’s bookings to anyone who can open Events (ruling A1). The calendar’s and read windows’ saved-booking line keeps its older permit wording until stage 4’s sweep (your call tonight).</li>
+      <li><b>Left out:</b> production (the switch’s migration goes to production before the code). The coach screens in the layout check (its test sign-in has expired; refreshing it signs everyone out, so that is your call); the admin screens passed at phone, tablet and desk widths.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+<script>
+(function () {
+  var KEY = "ssp-a-clubtime-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Club time walk (scheduling simplicity pass, Session A): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^[0-9]+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

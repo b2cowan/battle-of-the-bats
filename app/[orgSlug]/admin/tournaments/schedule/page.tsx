@@ -41,7 +41,9 @@ import HelpCallout from '@/components/help/HelpCallout';
 import AddVenuesWindow from '@/components/admin/tournament/AddVenuesWindow';
 import { TournamentAdminHeader } from '@/components/admin/tournament/TournamentAdminUI';
 // The page's own parts (Stage 3 Part 0 split them out; none brings a stylesheet the lines above don't).
-import GameWindow, { type GameSaveReply } from './components/GameWindow';
+import GameWindow, { type GameLiveCheck, type GamePlaceAsk, type GameSaveReply } from './components/GameWindow';
+import { clubTimeLine } from '@/lib/club-time-words';
+import type { ClubTime } from '@/lib/club-time';
 import { lengthOfBox, startsInUrgentLane, type GamePatch, type GameWindowForm } from '@/lib/game-window-form';
 import PublishScheduleModal from './components/PublishScheduleModal';
 import ResolveFacilitiesModal from './components/ResolveFacilitiesModal';
@@ -566,6 +568,40 @@ export default function AdminSchedulePage() {
     if (!res.ok) throw new Error(await readRefusal(res, SCHEDULE_REFUSAL.gameFallback));
     setCreatingGame(false);
     await reloadGames();
+  }
+
+  /**
+   * THE GAME WINDOW'S LINES BEFORE THE SAVE (Scheduling simplicity pass, Session A, ruling 10): who is already on the club's
+   * field at the typed day and time, and whether it is the club's time — asked of the generators' own before-save route,
+   * which never compares the tournament's games with each other (that stays the window's own red line). A failed ask says
+   * nothing: the save still answers as it did.
+   */
+  async function checkGamePlace(q: GamePlaceAsk): Promise<GameLiveCheck | null> {
+    if (!currentTournament || !q.venueId || !q.date || !q.time) return null;
+    const orgQuery = orgSlug ? `?orgSlug=${encodeURIComponent(orgSlug)}` : '';
+    const res = await fetch(`/api/admin/tournaments/${encodeURIComponent(currentTournament.id)}/club-clashes${orgQuery}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ games: [{ key: 'live', date: q.date, time: q.time, venueId: q.venueId, venueFacilityId: q.venueFacilityId, durationMinutes: q.minutes }] }),
+    }).catch(() => null);
+    if (!res?.ok) return null;
+    const reply = await res.json().catch(() => null) as {
+      findings?: Record<string, Parameters<typeof clashLine>[0]>; clubTime?: Record<string, ClubTime>; readsPermits?: boolean;
+    } | null;
+    if (!reply) return null;
+    const venue = venues.find(v => v.id === q.venueId);
+    const findings = reply.findings?.live ?? [];
+    return {
+      crossLine: findings.length ? clashLine(findings, {
+        sport: currentTournament.sport,
+        venueName: venue?.name ?? '',
+        facilityName: venue?.facilities?.find(f => f.id === q.venueFacilityId)?.name ?? null,
+        kinds: venue?.facilities?.map(f => f.facilityType),
+      }) : null,
+      // A tournament is never a booker the club gives time to: only outside the hours or a date off is said (booker '').
+      timeLine: clubTimeLine(reply.clubTime?.live, { sport: currentTournament.sport, booker: '', noun: 'game' }),
+      readsPermits: !!reply.readsPermits,
+    };
   }
 
   /**
@@ -1742,6 +1778,7 @@ export default function AdminSchedulePage() {
           canWrite={!isLocked}
           steps={creatingGame ? undefined : gameSteps}
           onSave={saveGameFields}
+          checkPlace={checkGamePlace}
           onCreate={createGame}
           onClose={() => { setOpenGameId(null); setCreatingGame(false); }}
           onCancelGame={g => { void markCancelled(g.id); }}

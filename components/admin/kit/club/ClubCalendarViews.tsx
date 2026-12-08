@@ -30,7 +30,7 @@
 import { createContext, useContext } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, ChevronRight } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Clock } from 'lucide-react';
 import KitDialog from './KitDialog';
 import { ClubRow, ClubRowBand, ClubRowList, RepChip, repKit } from './RepKit';
 import { useTournament } from '@/lib/tournament-context';
@@ -46,6 +46,8 @@ import {
 } from '@/lib/club-calendar-view';
 import cal from './ClubCalendar.module.css';
 import { WhereLine } from '@/components/venue/WhereField';
+import whereStyles from '@/components/venue/WhereField.module.css';
+import { CLUB_TIME_WORDS } from '@/lib/club-time-words';
 import { EVENTS_WORDS } from '@/lib/club-events-words';
 import { PERMIT_WORDS as PW, permitCalendarLine } from '@/lib/permit-words';
 
@@ -95,6 +97,13 @@ function DayMark({ day, drawn }: { day: string; drawn: readonly CalendarBooking[
   );
 }
 
+/** "Not 15U AAA’s time" (Scheduling simplicity pass, ruling 11): its own quiet line on the booking, for Permits readers only
+ *  (the read sends it to no one else). Never on a called-off booking. */
+function NotGivenMark({ b }: { b: CalendarBooking }) {
+  if (!b.notGiven || b.state) return null;
+  return <span className={cal.notGiven}><Clock size={12} aria-hidden />{b.notGiven.words}</span>;
+}
+
 const edge = (b: CalendarBooking) => ({ '--tc': b.colour ?? undefined }) as React.CSSProperties;
 
 /** "14U AA · Practice" (a team's booking: who, then what) · "Reds vs Blues" · the tournament's name. */
@@ -137,11 +146,12 @@ function BookingCard({ b, onOpen, multiProgram }: { b: CalendarBooking; onOpen: 
   const where = [multiProgram ? PROGRAM_TAG[b.program] : null, b.state ? STATE_WORDS[b.state] : whereWords(b)].filter(Boolean).join(' · ');
   return (
     <button type="button" className={cls} style={edge(b)} onClick={() => onOpen(b)} aria-haspopup="dialog"
-      aria-label={`${bookingTitle(b)}, ${timeWords(b)}${b.state ? `, ${STATE_WORDS[b.state]}` : b.clash === 'booked_by' ? ', clashes' : b.clash === 'busy_then' ? ', may clash' : ''}${marked ? `, ${outsideWords(b)}` : ''}`}>
+      aria-label={`${bookingTitle(b)}, ${timeWords(b)}${b.state ? `, ${STATE_WORDS[b.state]}` : b.clash === 'booked_by' ? ', clashes' : b.clash === 'busy_then' ? ', may clash' : ''}${marked ? `, ${outsideWords(b)}` : ''}${b.notGiven && !b.state ? `, ${b.notGiven.words}` : ''}`}>
       {b.clash === 'booked_by' && !b.state && <AlertTriangle size={14} className={cal.flag} aria-hidden />}
       <span className={cal.cardTime}>{timeWords(b)}</span>
       <span className={cal.cardWho}>{bookingTitle(b)}{marked && <OutsideGlyph b={b} />}</span>
       {where && <span className={cal.cardWhere}>{where}</span>}
+      <NotGivenMark b={b} />
     </button>
   );
 }
@@ -155,6 +165,7 @@ function PhoneRow({ b, onOpen, multiProgram }: { b: CalendarBooking; onOpen: Ope
       <span className={cal.prowTime}>{timeWords(b)}<StateChip b={b} /></span>
       <span className={cal.prowWho}>{bookingTitle(b)}{marked && <OutsideGlyph b={b} />}</span>
       {caption && <span className={cal.prowWhere}>{caption}</span>}
+      <NotGivenMark b={b} />
       <ClashLine b={b} size={14} />
       <ChevronRight size={16} className={cal.prowChevron} aria-hidden />
     </button>
@@ -220,7 +231,7 @@ export function ListView({ bookings, onOpen, multiProgram }: { bookings: readonl
             mark={<span className={cal.swatch} style={edge(b)} />}
             lead={<span className={cal.timeCell}>{timeWords(b)}</span>}
             title={<ListTitle b={b} />}
-            caption={caption || b.clash ? <>{caption}<ClashLine b={b} size={13} /></> : undefined}
+            caption={caption || b.clash || (b.notGiven && !b.state) ? <>{caption}<NotGivenMark b={b} /><ClashLine b={b} size={13} /></> : undefined}
             trail={b.state ? <StateChip b={b} /> : undefined}
             chevron
           />
@@ -353,6 +364,13 @@ export function BookingWindow({ b, onClose }: { b: CalendarBooking; onClose: () 
       {pairBlock(W.mayClashHeading, busy)}
       {/* Once, here, never on the row (Club Tier 10a, Ask 3): the time is outside the club's permit there. Quiet. */}
       {b.permit && <div className={cal.permitNote}><WhereLine tone="quiet" mark="clock" rest={permitCalendarLine(b.permit, b.sport)} /></div>}
+      {/* Ruling 11: whose time it isn't, with the door to the permit it is under (only Permits readers are sent it). */}
+      {b.notGiven && !b.state && (
+        <div className={cal.permitNote}>
+          <WhereLine tone="quiet" mark="clock" rest={b.notGiven.words}
+            door={b.notGiven.permitHref ? <Link href={b.notGiven.permitHref} className={whereStyles.lineDoor}>{CLUB_TIME_WORDS.seePermit}</Link> : undefined} />
+        </div>
+      )}
     </KitDialog>
   );
 }

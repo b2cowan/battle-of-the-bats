@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClashFinding } from '@/lib/venue-clash';
-import type { PermitOutside } from '@/lib/permit-words';
+import { refusesSave, type ClubTime } from '@/lib/club-time';
 
 /**
  * The Venue field's live check (Club Tier Stage 6a, Ask 5): re-asked on any change of date, times, venue or facility,
@@ -106,13 +106,19 @@ export function countFindings(perDate: readonly (readonly ClashFinding[])[]): nu
 }
 
 /**
- * The coach's check, whole: the findings per date AND, beside them, each date's permit answer (Club Tier Stage 10a,
- * Ask 3 — null when the date is inside a permit the club holds, or the club holds none there). The permit's line is
- * quiet and never holds Save: `countCoachCheck` counts the findings only.
+ * The coach's check, whole: the findings per date AND, beside them, each date's answer to whose time it is (Scheduling
+ * simplicity pass, Session A — `lib/club-time.ts`; null when there is nothing to say), and whether this reader may open
+ * Permits (the door after the line). A told line never holds Save; a refusal does, and `countCoachCheck` counts it with the
+ * findings, so a refusal that appears between the last look and Save is shown before the save is sent.
  */
-export interface CoachCheck { findings: ClashFinding[][]; permits: (PermitOutside | null)[] }
+export interface CoachCheck { findings: ClashFinding[][]; clubTime: (ClubTime | null)[]; readsPermits: boolean; booker: string }
 export function readCoachCheck(json: unknown): CoachCheck {
-  const permits = (json as { permits?: unknown } | null)?.permits;
-  return { findings: readFindingsPerDate(json), permits: Array.isArray(permits) ? permits as (PermitOutside | null)[] : [] };
+  const j = json as { clubTime?: unknown; readsPermits?: unknown; booker?: unknown } | null;
+  return {
+    findings: readFindingsPerDate(json),
+    clubTime: Array.isArray(j?.clubTime) ? j!.clubTime as (ClubTime | null)[] : [],
+    readsPermits: j?.readsPermits === true,
+    booker: typeof j?.booker === 'string' ? j.booker : '',
+  };
 }
-export const countCoachCheck = (c: CoachCheck) => countFindings(c.findings);
+export const countCoachCheck = (c: CoachCheck) => countFindings(c.findings) + c.clubTime.filter(refusesSave).length;

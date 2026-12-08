@@ -15,12 +15,13 @@ import {
   getRepTeamEvaluationSessionsForEvent,
   countRepSessionMeasurables,
 } from '@/lib/db';
-import { orgDayKey } from '@/lib/timezone';
+import { orgDayKey, wallClockStringToUtc } from '@/lib/timezone';
 import { moveRepSessionDate } from '@/lib/development-session-move';
 import { sanitizeResources } from '@/lib/rep-event-resources';
 import { resolveValidTagIds } from '@/lib/rep-event-tags';
 import { resolveRepEventWhere } from '@/lib/rep-event-where';
 import { clashesForSavedRepEvents } from '@/lib/venue-clash-lookup';
+import { coachClubTimeRefusal, seriesEditDates } from '@/lib/club-time-server';
 import { withObservability } from '@/lib/observability';
 import { denyUnless, canManageSchedule, canWriteDevelopment } from '@/lib/coach-capabilities';
 import { isMirroredEvent } from '@/lib/coach-tournament-games';
@@ -138,6 +139,22 @@ export const PATCH = withObservability(async (req: Request,
     const anchorId = event.recurrenceParentId ?? eventId;
     const startTime = typeof body.startsAt === 'string' && body.startsAt ? body.startsAt.slice(11, 16) : null;
     const endTime = typeof body.endsAt === 'string' && body.endsAt ? body.endsAt.slice(11, 16) : null;
+    // ⚖ The club's time (Scheduling simplicity pass, Session A): an edit that moves the run's time or place is asked about
+    // every date it reaches, before the write; with the club's switch off a date on time the club didn't give is refused.
+    // An edit that moves nothing is never asked (practices that stand are never re-checked, S6·4a).
+    const placeMoves = (where.fields.orgVenueId !== undefined && (where.fields.orgVenueId ?? null) !== (event.orgVenueId ?? null))
+      || (where.fields.orgVenueFacilityId !== undefined && (where.fields.orgVenueFacilityId ?? null) !== (event.orgVenueFacilityId ?? null));
+    if (startTime || endTime || placeMoves) {
+      const dates = await seriesEditDates({ teamId, anchorId, scope, fromStartsAt: scope === 'remaining' ? event.startsAt : null, startTime, endTime });
+      const asked = placeMoves ? dates : dates.filter(d => d.moved);
+      const refused = asked.length ? await coachClubTimeRefusal({
+        org: ctx.org, userId: ctx.user.id, team, eventType: event.eventType,
+        venueId: where.fields.orgVenueId !== undefined ? where.fields.orgVenueId : event.orgVenueId,
+        facilityId: where.fields.orgVenueFacilityId !== undefined ? where.fields.orgVenueFacilityId : event.orgVenueFacilityId,
+        occurrences: asked, mode: 'save',
+      }) : null;
+      if (refused) return NextResponse.json({ error: refused, code: 'club_time' }, { status: 409 });
+    }
     // ⚠ S6-05: the place link and the club-venue links ride with the words (`where.fields`) — the words used to
     // reach every date while each date kept its old place link.
     const written = await updateRepTeamEventSeries(anchorId, scope, scope === 'remaining' ? event.startsAt : null, {
@@ -266,6 +283,32 @@ export const PATCH = withObservability(async (req: Request,
    * same day moves nothing. Only a single-occurrence write — a series edit keeps every occurrence's
    * date.
    */
+  // ⚖ The club's time (Scheduling simplicity pass, Session A): a move of when or where is asked before anything is written
+  // (sessions included); with the club's switch off, time the club didn't give this team is refused. A save that moves
+  // nothing, or a cancelled event, is never asked.
+  // The form re-sends every field on every save: "moves" means the instant or the place really changes.
+  const instant = (v: string | null | undefined) => (v ? Date.parse(wallClockStringToUtc(v) ?? v) : null);
+  const movesWhen = (fields.startsAt !== undefined && instant(fields.startsAt) !== instant(event.startsAt))
+    || (fields.endsAt !== undefined && instant(fields.endsAt) !== instant(event.endsAt));
+  const movesWhere = (fields.orgVenueId !== undefined && (fields.orgVenueId ?? null) !== (event.orgVenueId ?? null))
+    || (fields.orgVenueFacilityId !== undefined && (fields.orgVenueFacilityId ?? null) !== (event.orgVenueFacilityId ?? null));
+  // One coming back on from cancelled is asked as a new booking is (house league's `gameIsAsked` rule), so cancelling and
+  // restoring never steps around the switch (/review 2026-12-07).
+  const revives = event.status === 'cancelled' && fields.status !== undefined && fields.status !== 'cancelled';
+  if ((movesWhen || movesWhere || revives) && (fields.status ?? event.status) !== 'cancelled') {
+    const refused = await coachClubTimeRefusal({
+      org: ctx.org, userId: ctx.user.id, team, eventType: event.eventType,
+      venueId: fields.orgVenueId !== undefined ? fields.orgVenueId : event.orgVenueId,
+      facilityId: fields.orgVenueFacilityId !== undefined ? fields.orgVenueFacilityId : event.orgVenueFacilityId,
+      occurrences: [{
+        startsAt: fields.startsAt ?? event.startsAt,
+        endsAt: fields.endsAt !== undefined ? fields.endsAt : event.endsAt,
+      }],
+      mode: 'save',
+    });
+    if (refused) return NextResponse.json({ error: refused, code: 'club_time' }, { status: 409 });
+  }
+
   const nextDay = fields.startsAt ? orgDayKey(fields.startsAt) : null;
   const dayChanges = !!nextDay && nextDay !== orgDayKey(event.startsAt);
   if (dayChanges) {

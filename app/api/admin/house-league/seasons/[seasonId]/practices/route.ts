@@ -154,7 +154,7 @@ export const POST = withObservability(async (req: NextRequest,
     orgId: ctx.org.id, seasonId, ...(await placingDivision(team.division_id ?? divisionId ?? null)),
     occurrences: inputs.flatMap(i => (i.scheduledAt ? [{ startsAt: i.scheduledAt, endsAt: i.endsAt }] : [])),
     orgVenueId, orgVenueFacilityId, location,
-    placeAnywhere: houseLeagueAccess(ctx, ctx.org, season).placeAnywhere,
+    placeAnywhere: houseLeagueAccess(ctx, ctx.org, season).placeAnywhere, sport: season?.sport,
   });
   if (placing) return NextResponse.json({ error: placing.refusal, code: placing.code }, { status: 409 });
 

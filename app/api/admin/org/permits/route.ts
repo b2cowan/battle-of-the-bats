@@ -13,6 +13,7 @@ import { fiscalYearOf, readFiscalYearParam } from '@/lib/club-fiscal-year';
 import { isClosedYearError, loadFiscalSetting, refuseIfClosed } from '@/lib/club-fiscal-year-server';
 import { moveRefused } from '@/lib/club-money-route';
 import { clubSchedulerOn, isScheduleBuilder } from '@/lib/club-schedule-gate';
+import { firstPermitPointer } from '@/lib/club-time-server';
 import { readClubTeams, resolveScheduler } from '@/lib/club-schedule-server';
 import { readClubPlaces, readPermitTimes } from '@/lib/permit-lookup';
 import { readLinePermits, readPermitWindow, readPermitsYear, schedulesHandingOut } from '@/lib/permit-server';
@@ -285,7 +286,10 @@ export const POST = withObservability(async (req: Request) => {
       if (outside) return outside;
       const id = await save(null, read.draft, null);
       if (id instanceof Response) return id;
-      return NextResponse.json({ success: true, id });
+      // The one-time pointer to the switch in Settings (Scheduling simplicity pass, stage 2), spent only on the owner or an
+      // admin (owner 2026-12-07), so it always carries its door.
+      const told = await firstPermitPointer(orgId, ctx.user.id, ctx.role, id);
+      return NextResponse.json({ success: true, id, clubTimePointer: told ? { canChange: true } : null });
     }
 
     // -- booked-that-day: the form's count under a date off, as it is picked (Club Tier Stage 13c) -------------

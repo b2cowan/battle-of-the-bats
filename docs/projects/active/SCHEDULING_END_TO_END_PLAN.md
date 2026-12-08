@@ -847,6 +847,22 @@ Each item is its own drawing and asks before any build.
   proved by the unit tests and the review, not seen. Stage 8 item 1 is closed. **Still owed:** the three other items. **A game length
   per division** has its gate prompt written: [SCHEDULING_STAGE8_GAME_LENGTH_GATE_PROMPT.md](SCHEDULING_STAGE8_GAME_LENGTH_GATE_PROMPT.md)
   (`/dba` first; the code gives a game the whole slot, so the first ask is whether a length cuts a slot or only shortens a game).
+- **Simplicity pass Session A, "Picking a place" (the pass's stages 1 and 2), built and closed on dev 2026-12-07.** One
+  answer to "whose time is it" (`lib/club-time.ts`, `lib/club-time-server.ts`) and one words module
+  (`lib/club-time-words.ts`) behind every booking form: a coach's game, practice, weekly run and tryout day; a league admin's
+  house league game and practice by hand; a club event (who is on each field before the save; the list retitled "Fields
+  for this event"); a tournament game on a club field (live, ruling 10). The club's switch `organizations.is_club_time_open`,
+  **migration 613, applied to dev; production pending in `MANUAL_PROD_STEPS.json`, before the code**; its card in
+  Organization › Settings; the one-time note on a permit add; the calendar's "Not 15U AAA's time". S6·1's whole-venue
+  refusal is gone: on a permitted field and hours a league admin is told and saves, refused only with the switch off; house
+  league's own time outside a division's time still refuses in its own words; "Add your own time" keeps its refusal.
+  **Rulings A1–A4 (owner 2026-12-07, all as recommended):** A1 the event form reads who's there; A2 house league is refused
+  in its own words; A3 the refusal offers the team's own time nearest the typed start; A4 the owner and admins are never
+  refused (both may change the switch, through its own route). **Close rulings (owner 2026-12-07):** the saved-booking
+  wording on the calendar and read windows folds with stage 4's sweep; the one-time note is spent only on the owner or an
+  admin. Walk §640 (`SCHEDULING_SIMPLICITY_PASS_SESSION_A_WALK.html`), owed. Commit: see the git log for "Scheduling
+  simplicity pass Session A" (2026-12-07). Known and left alone: a booking crossing midnight is checked on its start day;
+  the league's ask door doesn't know an earlier ask that week; who's-there shows every field to anyone who opens Events.
 - From the walk, not yet asked: practices in a weather closure (F16; plan it with "Cancel a day across programs" in the
   ideas backlog), a check for a coach with two teams (F17), swapping two games (G15), adjusting one team's handed-out
   practice (G16), the house league coach copied at publish (F23).

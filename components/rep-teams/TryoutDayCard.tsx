@@ -8,14 +8,16 @@ import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coac
 import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
 import { getTryoutWindowNotice } from '@/lib/tryout-windows';
-import { utcToZonedInputs, addCalendarDays } from '@/lib/timezone';
+import { utcToZonedInputs, addCalendarDays, wallClockStringToUtc } from '@/lib/timezone';
 import { formatTryoutSessionWhen } from '@/lib/tryout-session-label';
 import { surfaceLabel } from '@/lib/sports';
 import WhereField, { WhereLine } from '@/components/venue/WhereField';
 import { useClashCheck, readCoachCheck, countCoachCheck } from '@/components/venue/useClashCheck';
 import { EMPTY_WHERE, pickedVenueKinds, whereBody, whereOf, type WhereValue } from '@/lib/where-field';
 import { clashLine } from '@/lib/venue-clash-words';
-import { permitLine } from '@/lib/permit-words';
+import { clubTimeLine, ownTimeInputs } from '@/lib/club-time-words';
+import { refusesSave } from '@/lib/club-time';
+import { ClubTimeLine } from '@/components/venue/ClubTimeLine';
 import type { ClubVenueOption, RepTryout, RepTryoutSession } from '@/lib/types';
 import type { SetupItemStatus } from './TryoutSetupChecklist';
 import TryoutNamesSwitch from './TryoutNamesSwitch';
@@ -246,12 +248,28 @@ export default function TryoutDayCard({ apiBase, canWrite, sport, onError, onSta
     sport, venueName: form.where.location, facilityName: form.where.orgVenueFacilityId ? form.where.fieldNumber : null,
     kinds: pickedVenueKinds(form.where, clubVenues.venues),
   });
-  // Club Tier Stage 10a (Ask 3): a tryout day outside the club's permit there says so, quietly, under any clash line.
-  const outside = permitLine(check?.permits[0], sport);
-  const whereLine = said || outside ? (
+  // ⚖ Whose time it is (Scheduling simplicity pass, Session A; rep ask 8): a tryout day is a coach's booking, so the told-or-
+  // refused rule reaches it as it reaches a practice — the same second line, a refusal first and in red, Save greyed.
+  // A day being edited that moves neither its time nor its place is never asked (the save's rule), so it never greys Save
+  // on a day the save would take (/review 2026-12-07).
+  const stands = editingId != null && form.startsAt === formBaseline.startsAt && form.endsAt === formBaseline.endsAt
+    && form.where.orgVenueId === formBaseline.where.orgVenueId && form.where.orgVenueFacilityId === formBaseline.where.orgVenueFacilityId;
+  const time = stands ? null : check?.clubTime[0] ?? null;
+  const timeRefused = refusesSave(time);
+  const timeSaid = clubTimeLine(time, { sport, booker: check?.booker ?? '', noun: 'day', mode: editingId ? 'save' : 'add' },
+    form.startsAt ? Date.parse(wallClockStringToUtc(form.startsAt) ?? '') : undefined);
+  // The Permits page, for a reader who may open it (the coach routes' base names the club).
+  const permitsHref = check?.readsPermits ? `/${base.split('/')[3]}/admin/permits` : null;
+  const useOwnTime = (o: { startMs: number; endMs: number }) => {
+    const { startsAt, endsAt } = ownTimeInputs(o);
+    setForm(f => ({ ...f, startsAt, endsAt }));
+  };
+  const timeLine = timeSaid ? <ClubTimeLine line={timeSaid} permitHref={permitsHref} onUse={useOwnTime} /> : null;
+  const whereLine = said || timeLine ? (
     <>
+      {timeRefused && timeLine}
       {said && <WhereLine tone={said.tone} lead={said.lead} rest={said.rest} />}
-      {outside && <WhereLine tone="quiet" mark="clock" rest={outside} />}
+      {!timeRefused && timeLine}
     </>
   ) : null;
 
@@ -410,7 +428,7 @@ export default function TryoutDayCard({ apiBase, canWrite, sport, onError, onSta
           : undefined}
         footer={<>
           <QuestionCancel className="btn btn-ghost" />
-          <button type="button" className="btn btn-primary" onClick={saveSession} disabled={saving || checking}>
+          <button type="button" className="btn btn-primary" onClick={saveSession} disabled={saving || checking || timeRefused}>
             {saving ? 'Saving…' : editingId ? 'Save' : 'Add session'}
           </button>
         </>}>

@@ -83,7 +83,8 @@ describe('the saves and the live line read that one rule', () => {
     assert.match(readCode('components/admin/kit/club/league/schedule/GameWindow.tsx'), /const errorLine = error && error !== placingSaid &&/);
   });
   it('the permit\'s quiet line is left out under the placing refusal', () => {
-    assert.match(readCode('components/admin/kit/club/league/schedule/useLeagueLine.tsx'), /\{outside && !placing && <WhereLine tone="quiet" mark="clock"/);
+    // The club's-time line since the Scheduling simplicity pass (Session A): still left out under the placing refusal.
+    assert.match(readCode('components/admin/kit/club/league/schedule/useLeagueLine.tsx'), /\{timeSaid && !placing && \(\s*<ClubTimeLine line=\{timeSaid\}/);
   });
   it('the button is held until the line has answered, and a check that can\'t answer lets go', () => {
     assert.match(readCode('components/admin/kit/club/league/schedule/useLeagueLine.tsx'), /checking: checking \|\| pending,/);

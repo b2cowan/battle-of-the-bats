@@ -5,9 +5,10 @@ import { hasOrgVenueLibrary } from '@/lib/plan-features';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
 import { checkClubClashes } from '@/lib/venue-clash-lookup';
-import { checkClubPermitsQuietly } from '@/lib/permit-lookup';
-import type { PermitOutside } from '@/lib/permit-words';
 import { tournamentGameBooking, type ClashFinding, type ClubBooking } from '@/lib/venue-clash';
+import { readClubTimeQuietly } from '@/lib/club-time-server';
+import { canReadVenueLibrary } from '@/lib/venue-library';
+import { clubTimeForReply, type ClubTime } from '@/lib/club-time';
 
 /** One draft's worth of games, at most (three drafts are asked together). */
 const MAX_GAMES = 600;
@@ -24,8 +25,9 @@ const isTime = (v: unknown): v is string => typeof v === 'string' && /^\d{2}:\d{
  *
  * Read-only. A club without a Venue library has nothing to compare and pays nothing. Answers findings per the
  * caller's own key; a game on a venue the tournament made itself is never compared (no library link).
- * Beside the findings, its own field: `permits`, per key, the games OUTSIDE a permit the club holds at that venue (Club
- * Tier Stage 10a, Ask 3 — quiet, never a refusal; a failed permit read says nothing).
+ * Beside the findings, its own field: `clubTime`, per key (Scheduling simplicity pass, Session A, ruling 10): the game window's second line, asked BEFORE
+ * the save — only outside the club's hours or on a date off (a tournament is not a booker the club gives time to, and the
+ * club's switch never governs it). `readsPermits`: whether the line may carry "See the permit" (ask 3).
  */
 export const POST = withObservability(async (req: Request, { params }: { params: Promise<{ tournamentId: string }> }) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
@@ -38,7 +40,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   const wrongOrg = await requireTournamentInOrg(ctx, tournamentId);
   if (wrongOrg) return wrongOrg;
 
-  const empty = NextResponse.json({ findings: {} as Record<string, ClashFinding[]>, permits: {} as Record<string, PermitOutside> });
+  const empty = NextResponse.json({ findings: {} as Record<string, ClashFinding[]>, clubTime: {} as Record<string, ClubTime> });
   if (!hasOrgVenueLibrary(ctx.org.planId ?? null)) return empty;
 
   const body = await req.json().catch(() => ({})) as { games?: unknown };
@@ -82,13 +84,21 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     );
     if (booking) bookings.push(booking);
   }
-  const [found, outside] = await Promise.all([
+  // (Its older `permits` field, the 10a permit line, went with the Scheduling simplicity pass: no caller read it, and the
+  // club's-time answer says the same outside-the-hours and date-off facts — a quiet read, a failure says nothing.)
+  const [found, times] = await Promise.all([
     checkClubClashes(ctx.org.id, bookings),
-    checkClubPermitsQuietly(ctx.org.id, bookings),
+    readClubTimeQuietly(ctx.org.id, null, bookings, { exempt: true }),
   ]);
   const findings: Record<string, ClashFinding[]> = {};
   for (const [key, list] of found) findings[key.replace(/^tournament_game:/, '')] = list;
-  const permits: Record<string, PermitOutside> = {};
-  for (const [key, o] of outside) permits[key.replace(/^tournament_game:/, '')] = o;
-  return NextResponse.json({ findings, permits });
+  const readsPermits = canReadVenueLibrary(ctx, ctx.org);
+  const clubTime: Record<string, ClubTime> = {};
+  for (const [key, t] of times) {
+    const id = key.replace(/^tournament_game:/, '');
+    // Cut to what the line says (no permit id unless the seat may open Permits).
+    const cut = clubTimeForReply(t, { readsPermits, clashOwnerNames: (findings[id] ?? []).map(f => f.other.ownerName) });
+    if (cut) clubTime[id] = cut;
+  }
+  return NextResponse.json({ findings, clubTime, readsPermits });
 }, { route: '/api/admin/tournaments/[tournamentId]/club-clashes' });

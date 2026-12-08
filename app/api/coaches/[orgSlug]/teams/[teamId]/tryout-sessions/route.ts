@@ -16,12 +16,13 @@ import { withObservability } from '@/lib/observability';
 import { wallClockStringToUtc } from '@/lib/timezone';
 import { resolveRepEventWhere } from '@/lib/rep-event-where';
 import { clashesForSavedTryoutSessions, getClubVenueLibrary } from '@/lib/venue-clash-lookup';
+import { coachClubTimeRefusal } from '@/lib/club-time-server';
 import { publicClubRefusal } from '@/lib/public-club-access';
 import type { Organization, RepProgramYear } from '@/lib/types';
 
 type Resolved =
   | { ok: false; res: Response }
-  | { ok: true; org: Organization; orgId: string; teamId: string; teamName: string; userId: string; programYear: RepProgramYear; assignment: Awaited<ReturnType<typeof getCoachingAssignmentsForUser>>[number] };
+  | { ok: true; org: Organization; orgId: string; teamId: string; teamName: string; teamSport: string | null; userId: string; programYear: RepProgramYear; assignment: Awaited<ReturnType<typeof getCoachingAssignmentsForUser>>[number] };
 
 /** Resolve + authorize the assigned coach for this team, on the team's ACTIVE program year. */
 async function resolveCoach(orgSlug: string, teamId: string): Promise<Resolved> {
@@ -42,7 +43,7 @@ async function resolveCoach(orgSlug: string, teamId: string): Promise<Resolved> 
   if (!programYear) {
     return { ok: false, res: NextResponse.json({ error: 'No active program year for this team' }, { status: 404 }) };
   }
-  return { ok: true, org: ctx.org, orgId: ctx.org.id, teamId, teamName: team.name, userId: ctx.user.id, programYear, assignment };
+  return { ok: true, org: ctx.org, orgId: ctx.org.id, teamId, teamName: team.name, teamSport: team.sport ?? null, userId: ctx.user.id, programYear, assignment };
 }
 
 export const GET = withObservability(async (_req: Request,
@@ -106,6 +107,14 @@ export const POST = withObservability(async (req: Request,
   // same rail as the schedule's events. A venue that isn't this club's is refused.
   const where = await resolveRepEventWhere({ org: r.org, teamId: r.teamId, body, partial: false, withPlace: false });
   if (!where.ok) return NextResponse.json({ error: where.error }, { status: 400 });
+
+  // ⚖ The club's time (Scheduling simplicity pass, Session A; rep ask 8): a tryout day is a coach's booking — with the club's
+  // switch off, a day on club time the club didn't give this team is refused before it is written.
+  const refused = await coachClubTimeRefusal({
+    org: r.org, userId: r.userId, team: { id: r.teamId, name: r.teamName, sport: r.teamSport }, eventType: 'tryout',
+    venueId: where.fields.orgVenueId, facilityId: where.fields.orgVenueFacilityId, occurrences: [{ startsAt: startsAtUtc, endsAt: endsAtUtc }], mode: 'add',
+  });
+  if (refused) return NextResponse.json({ error: refused, code: 'club_time' }, { status: 409 });
 
   const tryout = await getOrCreateRepTryout({ programYearId: r.programYear.id, teamId: r.teamId, orgId: r.orgId });
   const session = await createRepTryoutSession({

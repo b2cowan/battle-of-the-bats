@@ -34,6 +34,8 @@ const ACTION_LABELS: Record<string, string> = {
   club_form_file_opened:     'Family file opened',
   club_form_health_exported: 'Health answers exported',
   privacy_policy_link_changed: 'Privacy policy link',
+  club_time_open_on:    'Club time setting',
+  club_time_open_off:   'Club time setting',
   rep_level_created:      'Level added',
   rep_level_changed:      'Level changed',
   rep_level_deleted:      'Level deleted',

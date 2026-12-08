@@ -123,7 +123,7 @@ export interface GameResume { mode: 'edit' | 'redate'; draft: Draft; seed: Draft
 
 /** The codes of a save refused for where or when it lands (S5·1: the list opens by itself): off game time, a slot taken
  *  first (mig 570), or a booking it would share a diamond with. */
-const PLACEMENT_REFUSALS: readonly string[] = ['outside_time', 'taken', 'clash'];
+const PLACEMENT_REFUSALS: readonly string[] = ['outside_time', 'club_time', 'taken', 'clash'];
 
 type WriteReply = { warnings?: string[]; sent?: { families: number; reached: number; failed: number; others: number } | null; sendFailed?: string };
 /** A write's answer: what it saved, or that it failed — with the refusal's words when it was about where the game lands. */
@@ -215,7 +215,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
     || JSON.stringify(draft.where) !== JSON.stringify(seed.where);
   /** Add game and the pencil's form: the open times show in Give it a new date, or once their door is pressed. */
   const timesShowing = mode === 'redate' || timesOpen;
-  const { refused, placingSaid, line, checking, lineIsCurrent } = useLeagueLine({
+  const { refused, placingSaid, line, checking, lineIsCurrent, opensTimes } = useLeagueLine({
     checkPath, sport, where: draft.where, venues, kind: 'game',
     occurrence: editing && placing ? { date: draft.date, startTime: draft.time, endTime: draft.endTime } : null,
     excludeGameId: game?.id ?? null, divisionId: game?.divisionId ?? divisionId,
@@ -510,7 +510,7 @@ export default function GameWindow({ game, score = null, booking, divisionId, di
             placeAnywhere={openTimes.placeAnywhere} picked={pickedRow} place={openTimes.place}
             teamName={team} onPick={pickRow} onRetry={openTimes.onRetry}
             onGiveTime={openTimes.onGiveTime ? () => openTimes.onGiveTime!(gameDivision, { mode: mode === 'redate' ? 'redate' : 'edit', draft, seed }) : undefined} />
-        ) : (
+        ) : opensTimes ? null : (
           <button type="button" className={`${ck.link} ${pt.door} ${g.tapDoor}`} onClick={() => setTimesOpen(true)}>{OW.door(divisionName)}</button>
         ))}
         </div>

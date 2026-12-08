@@ -62,6 +62,10 @@ export const PRIVACY_LINK_AUDIT_ACTION = 'privacy_policy_link_changed';
  *  number or the day it took effect); never the number itself. */
 export const GST_HST_AUDIT_ACTION = 'gst_hst_registration_changed';
 
+/** Scheduling simplicity pass, Session A (mig 613): the club's switch for booking club time it hasn't given, from Settings.
+ *  No payload. (`club_time_pointer_shown`, the one-time note's bookkeeping, is not on the log.) */
+export const CLUB_TIME_AUDIT_ACTIONS = ['club_time_open_on', 'club_time_open_off'] as const;
+
 /**
  * Team Structure Stage 1, walk §623 call 4 (owner 2026-12-04, "add now"): the club's levels, age groups and labels —
  * they decide how every team is named and which age group it is read into. The routes already wrote these rows; this lists
@@ -110,7 +114,7 @@ export function clubTeamAuditTarget(payload: Record<string, unknown> | null): st
 
 /** Everything the owner's log lists (the route's `?scope=members`): the member changes, the pay-link and the form actions,
  *  the club's privacy link, its GST/HST registration, its levels, age groups and labels, and every club-side team change. */
-export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS] as const;
+export const AUDIT_LOG_ACTIONS = [...MEMBER_AUDIT_ACTIONS, ...PAY_LINK_AUDIT_ACTIONS, ...FORM_AUDIT_ACTIONS, PRIVACY_LINK_AUDIT_ACTION, GST_HST_AUDIT_ACTION, ...CLUB_TIME_AUDIT_ACTIONS, ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS] as const;
 
 const asText = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const asAge = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -328,6 +332,10 @@ export function auditChangeSentence(action: string, payload: Record<string, unkn
     case GST_HST_AUDIT_ACTION:
       return p.change === 'registered' ? 'Registered for GST/HST'
         : p.change === 'unregistered' ? 'No longer registered for GST/HST' : 'GST/HST registration changed';
+    case 'club_time_open_on':
+      return 'Let coaches and house league book club time not given to them';
+    case 'club_time_open_off':
+      return 'Stopped coaches and house league from booking club time not given to them';
     case 'rep_level_created':
       return `Added level${quoted(asText(p.name))}`;
     case 'rep_level_changed': {

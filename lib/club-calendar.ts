@@ -43,6 +43,9 @@ import { VENUE_FACILITY_SEPARATOR } from './venue-label';
 import { SCRIMMAGE_LABEL } from './coach-schedule-vocab';
 import { DEFAULT_BOOKING_MINUTES } from './booking-length';
 import { checkClubPermitsQuietly } from './permit-lookup';
+import { readClubTimeMarks } from './club-time-server';
+import { CLUB_TIME_WORDS } from './club-time-words';
+import { canReadVenueLibrary } from './venue-library';
 import { opensEvents } from './club-events-place';
 import { readCalendarEvents } from './club-events-server';
 import { eventClosedLine, heldLines, type FieldSlot } from './club-event-field-time';
@@ -146,7 +149,11 @@ const repKind = (t: string): CalendarBooking['kind'] =>
  * game's is its day's, or a club team's mirrored copy) — so a caller that knows bookings by the pool's keys (the permit's
  * dates off, 13c Session B) finds them on the Calendar the way the permit line below does.
  */
-export async function readClubCalendar(reader: CalendarReader, from: string, to: string): Promise<CalendarRead & { calendarKeyOf: ReadonlyMap<string, string> }> {
+export async function readClubCalendar(
+  reader: CalendarReader, from: string, to: string,
+  /** `marks`: also read "Not 15U AAA’s time" — the Calendar page's own read only; the Overview band and the date-off counts never show it. */
+  opts: { marks?: boolean } = {},
+): Promise<CalendarRead & { calendarKeyOf: ReadonlyMap<string, string> }> {
   const programs = calendarPrograms(reader.member, reader.org);
   const orgId = reader.org.id;
   const slug = reader.org.slug;
@@ -275,6 +282,8 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
     calendarKeyOf.set(b.key, calendarKey ?? b.key);
     sportOf.set(b.key, sport ?? null);
   };
+  /** A house-league booking's season (the club's time is given to house league season by season). */
+  const seasonOfKey = new Map<string, string>();
   const teamName = (id: string) => team.get(id)?.name ?? 'A team';
   const placeNames = (v: string | null, f: string | null) => ({ venue: v ? venueName.get(v) ?? null : null, facility: f ? facilityName.get(f) ?? null : null });
   const minutesOf = (g: GameRow, t: TournamentRow) =>
@@ -290,7 +299,9 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
   for (const [rows, kind] of [[gameRows, 'game'], [practiceRows, 'practice']] as const) {
     for (const r of rows) {
       if (!r.org_venue_id) continue;
-      add(leagueBooking({ ...r, kind }, { season: season.get(r.season_id)?.name ?? 'House league', ...placeNames(r.org_venue_id, r.org_venue_facility_id) }), season.get(r.season_id)?.sport);
+      const b = leagueBooking({ ...r, kind }, { season: season.get(r.season_id)?.name ?? 'House league', ...placeNames(r.org_venue_id, r.org_venue_facility_id) });
+      if (b) seasonOfKey.set(b.key, r.season_id);
+      add(b, season.get(r.season_id)?.sport);
     }
   }
   // A club event's field time: each slot it holds is its booking (ruling 10), drawn on the event's booking for that day, so a
@@ -526,14 +537,44 @@ export async function readClubCalendar(reader: CalendarReader, from: string, to:
     });
   }
 
+  // ⚖ "Not 15U AAA’s time" (Scheduling simplicity pass, Session A, ruling 11; ask 9's second choice): a team's or house
+  // league's booking on the club's time that the club did not give it, marked for someone who can open Permits (ask 3:
+  // nobody else reads whose time a permit's hours are). A club schedule's own practice was given by definition; a
+  // tournament's game and a club event are not a booker's. Its own read, its own failure: never the calendar's. Read
+  // beside the permit line below, and only when the caller shows it.
+  const markAsks = opts.marks && canReadVenueLibrary(reader.member, reader.org) ? pool.flatMap(p => {
+    if (p.clubSlotOf || p.mirrorOf || !p.venueId) return [];
+    const booker = p.owner.startsWith('team:') ? { kind: 'team' as const, teamId: p.owner.slice('team:'.length) }
+      : seasonOfKey.has(p.key) ? { kind: 'league' as const, seasonId: seasonOfKey.get(p.key)! } : null;
+    return booker ? [{ key: p.key, venueId: p.venueId, facilityId: p.facilityId, startMs: p.startMs, endMs: p.endMs, booker }] : [];
+  }) : null;
+
   // Outside a permit the club holds there (Club Tier 10a, Ask 3): said once in the booking's read window, never on its row
   // and never counted with the clashes. Its own read, its own failure: a calendar never fails over a permit line.
+  const [outside, marks] = await Promise.all([
+    checkClubPermitsQuietly(orgId, pool),
+    markAsks ? readClubTimeMarks(orgId, markAsks) : null,
+  ]);
   const byCalendarKey = new Map<string, NonNullable<CalendarBooking['permit']>>();
-  for (const [poolKey, o] of await checkClubPermitsQuietly(orgId, pool)) {
+  for (const [poolKey, o] of outside) {
     const k = calendarKeyOf.get(poolKey);
     if (k && !byCalendarKey.has(k)) byCalendarKey.set(k, o);
   }
   for (const b of bookings) b.permit = byCalendarKey.get(b.key) ?? null;
+
+  if (marks) {
+    const markOf = new Map<string, NonNullable<CalendarBooking['notGiven']>>();
+    for (const p of pool) {
+      const m = marks.get(p.key);
+      const k = calendarKeyOf.get(p.key);
+      if (!m || !k || markOf.has(k)) continue;
+      markOf.set(k, {
+        words: CLUB_TIME_WORDS.notTheirs(seasonOfKey.has(p.key) ? CLUB_TIME_WORDS.houseLeague : p.ownerName),
+        permitHref: m.permitId ? `/${slug}/admin/permits?permit=${m.permitId}` : null,
+      });
+    }
+    for (const b of bookings) b.notGiven = markOf.get(b.key) ?? null;
+  }
 
   return {
     from, to, programs,

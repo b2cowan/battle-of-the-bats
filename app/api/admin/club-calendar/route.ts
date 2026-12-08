@@ -79,7 +79,7 @@ export const GET = withObservability(async (req: Request) => {
     // Permits ride the Venue library's plans; a range wholly past asks nothing.
     const venueLibrary = hasOrgVenueLibrary(ctx.org.planId);
     const [{ calendarKeyOf, ...read }, taken] = await Promise.all([
-      readClubCalendar(reader, window.from, window.to),
+      readClubCalendar(reader, window.from, window.to, { marks: true }),
       venueLibrary && window.to >= today
         ? readDatesOffTaken(ctx.org.id, { from: window.from > today ? window.from : today, nowMs: Date.now(), through: window.to }).then(r => r.taken)
           .catch(e => { console.error('[club-calendar] the dates-off read failed (no marks):', e); return null; })

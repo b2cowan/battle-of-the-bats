@@ -129,7 +129,7 @@ export interface ClashFinding {
 // Constructors — one per table; each returns null for a row that is never a booking
 // ---------------------------------------------------------------------------
 
-function windowOf(startIso: string | null | undefined, endIso: string | null | undefined): { startMs: number; endMs: number } | null {
+export function windowOf(startIso: string | null | undefined, endIso: string | null | undefined): { startMs: number; endMs: number } | null {
   if (!startIso) return null;
   const startMs = Date.parse(startIso);
   if (Number.isNaN(startMs)) return null;

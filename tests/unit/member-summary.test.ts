@@ -194,7 +194,9 @@ describe('the audit log reads as sentences (specimen 11)', () => {
     // Board Ready 4.P (owner 2026-11-21, "Show it on the log"): the club's privacy-policy link added, changed or removed.
     // Board Ready Stage 5 Part 4 walk §603 call 2 (owner 2026-11-30): a GST/HST registration change, from either door.
     // Team Structure Stage 1 walk §623 call 4 (owner 2026-12-04, "add now"): the club's levels, age groups and labels.
-    assert.deepEqual([...AUDIT_LOG_ACTIONS], [...MEMBER_AUDIT_ACTIONS, 'pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped', 'club_form_file_opened', 'club_form_health_exported', 'privacy_policy_link_changed', 'gst_hst_registration_changed', ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS]);
+    // Scheduling simplicity pass Session A (/review 2026-12-07): the club's switch for booking club time it hasn't given.
+    assert.deepEqual([...AUDIT_LOG_ACTIONS], [...MEMBER_AUDIT_ACTIONS, 'pay_link_emailed', 'pay_link_replaced', 'pay_link_stopped', 'club_form_file_opened', 'club_form_health_exported', 'privacy_policy_link_changed', 'gst_hst_registration_changed', 'club_time_open_on', 'club_time_open_off', ...TEAM_STRUCTURE_AUDIT_ACTIONS, ...CLUB_TEAM_AUDIT_ACTIONS]);
+    assert.equal(auditChangeSentence('club_time_open_off', {}), 'Stopped coaches and house league from booking club time not given to them');
     assert.equal(auditChangeSentence('rep_level_created', { name: 'Rep' }), 'Added level Rep');
     assert.equal(auditChangeSentence('rep_level_changed', { before: { name: 'Rep' }, after: { name: 'Premier' } }), 'Renamed level Rep → Premier');
     assert.equal(auditChangeSentence('rep_level_changed', { before: { name: 'Rep', displayOrder: 1 }, after: { name: 'Rep', displayOrder: 3 } }), 'Moved level Rep in the order');

@@ -1,6 +1,6 @@
 import 'server-only';
 /**
- * A CLUB EVENT'S FIELD TIME — the read behind the event window's "Field time from your permit" (Board Ready Stage 5 Part 2,
+ * A CLUB EVENT'S FIELD TIME — the read behind the event window's "Fields for this event" (was "Field time from your permit") (Board Ready Stage 5 Part 2,
  * Session 2; rulings 2, 4, 7, 8; the rules are `lib/club-event-field-time.ts`, the floor is mig 562). Server only, scoped by
  * the caller's proved `orgId`.
  *

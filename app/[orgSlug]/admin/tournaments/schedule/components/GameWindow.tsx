@@ -35,7 +35,9 @@ import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import type { Division, Game, PoolSlot, Team, Tournament, Venue } from '@/lib/types';
 import { resolveGameTiming } from '@/lib/schedule-conflict';
 import { bracketGameLabel, buildPlaceholderOptions, descendantBracketCodes } from '@/lib/playoff-bracket';
-import { samePlace, tournamentSourceLine, tournamentVenueOptions } from '@/lib/tournament-where';
+import { placeOfWhere, samePlace, tournamentSourceLine, tournamentVenueOptions } from '@/lib/tournament-where';
+import { ClubTimeLine } from '@/components/venue/ClubTimeLine';
+import type { ClubTimeLine as ClubTimeLineWords } from '@/lib/club-time-words';
 import type { WhereValue } from '@/lib/where-field';
 import {
   changesOf, emptyGameForm, formOfGame, lengthOfBox, startsInUrgentLane, whenWhereChanged, type GamePatch, type GameWindowForm,
@@ -58,6 +60,10 @@ import gw from './GameWindow.module.css';
 /** The save's reply: the club's amber line (6a) and, its own field, the permit's quiet line (Club Tier Stage 10a, Ask 3 —
  *  the game falls outside a permit the club holds at that venue). Both come back from the games route's `crossProgram`. */
 export type GameSaveReply = { crossLine: ClashLine | null; permitLine?: string | null };
+/** What the window asks before the save (Scheduling simplicity pass, ruling 10): the form's day, start, place and length. */
+export type GamePlaceAsk = { date: string; time: string; venueId: string | null; venueFacilityId: string | null; minutes: number };
+/** Its answer: who is on the club's field then, and the club's-time line (outside its hours or a date off only). */
+export type GameLiveCheck = { crossLine: ClashLine | null; timeLine: ClubTimeLineWords | null; readsPermits: boolean };
 
 // ── The window ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -84,7 +90,7 @@ export interface GameWindowContext {
 }
 
 export default function GameWindow({
-  game, ctx, canWrite, steps, onSave, onCreate, onClose, onCancelGame, onReinstate, onToggleKeep, onDelete,
+  game, ctx, canWrite, steps, onSave, checkPlace, onCreate, onClose, onCancelGame, onReinstate, onToggleKeep, onDelete,
   onEditBracket, loadSlots, createDefaults, askMove, notice, onNoticeDone, orderLine, orderRead, outOfOrder, reinstateRefusal,
   playoffTeamsPutIn,
 }: {
@@ -94,6 +100,8 @@ export default function GameWindow({
   canWrite: boolean;
   steps?: { prev: GameStep; next: GameStep; position: string; positionWide: string };
   onSave: (gameId: string, patch: GamePatch) => Promise<GameSaveReply>;
+  /** The lines before the save, asked as the form's day, start, place or length changes (absent = after the save only). */
+  checkPlace?: (q: GamePlaceAsk) => Promise<GameLiveCheck | null>;
   onCreate: (form: GameWindowForm) => Promise<void>;
   onClose: () => void;
   onCancelGame: (g: Game) => void;
@@ -344,7 +352,39 @@ export default function GameWindow({
   // ── The lines under the field: the tournament's own refusal (red), a short gap (busy), the club's booking (amber) ──
   // The tournament's own line while editing; the club's amber line (from the last save's reply) while the place stands.
   // Read first, a game still to play shows both: its turnover or double-booking (walk §294), and the club's lines.
-  const clubLines: ReactNode = (crossLine || permitNote) && samePlace(form.where, saved.where) ? (
+  // ⚖ Asked BEFORE the save (Scheduling simplicity pass, Session A, ruling 10): while the form is open, the club's lines are
+  // the form's own — its day, start, place and length — read a moment after each change. An unpublished game autosaves
+  // and a published one's move waits for its question, so this is what is said before either reaches the club.
+  const { venueId: askVenue, venueFacilityId: askFacility } = placeOfWhere(form.where);
+  const askMinutes = resolveGameTiming(division, ctx.tournament, lengthOfBox(form.durationMinutes)).durationMinutes;
+  const asking = !!(editing && canWrite && checkPlace && askVenue && form.date && form.time);
+  const askSig = asking ? [form.date, form.time, askVenue, askFacility ?? '', askMinutes].join('|') : '';
+  const [live, setLive] = useState<{ sig: string; check: GameLiveCheck } | null>(null);
+  // The page hands down a new `checkPlace` on every render (its minute clock, each autosave); read through a ref so only
+  // a new ask re-asks, never a re-render (/review 2026-12-07).
+  const checkPlaceRef = useRef(checkPlace);
+  useEffect(() => { checkPlaceRef.current = checkPlace; }, [checkPlace]);
+  useEffect(() => {
+    const checkPlace = checkPlaceRef.current;
+    if (!asking || !checkPlace || !askVenue) return;
+    let on = true;
+    const t = window.setTimeout(() => {
+      void checkPlace({ date: form.date, time: form.time, venueId: askVenue, venueFacilityId: askFacility, minutes: askMinutes })
+        .then(check => { if (on && check) setLive({ sig: askSig, check }); })
+        .catch(() => {});
+    }, 350);
+    return () => { on = false; window.clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `askSig` is the ask: its five values, joined
+  }, [askSig]);
+  const liveNow = live && live.sig === askSig ? live.check : null;
+  const liveLines: ReactNode = liveNow && (liveNow.crossLine || liveNow.timeLine) ? (
+    <>
+      {liveNow.crossLine && <WhereLine tone={liveNow.crossLine.tone} lead={liveNow.crossLine.lead} rest={liveNow.crossLine.rest} />}
+      <ClubTimeLine line={liveNow.timeLine} permitHref={liveNow.readsPermits && ctx.orgSlug ? `/${ctx.orgSlug}/admin/permits` : null} />
+    </>
+  ) : null;
+  // Until the live ask answers (or if it can't), the last save's lines stand while the place does, rather than a blank.
+  const clubLines: ReactNode = liveNow ? liveLines : (crossLine || permitNote) && samePlace(form.where, saved.where) ? (
     <>
       {crossLine && <WhereLine tone={crossLine.tone} lead={crossLine.lead} rest={crossLine.rest} />}
       {permitNote && <WhereLine tone="quiet" mark="clock" rest={permitNote} />}

@@ -176,7 +176,8 @@ describe('guard — no reader treats a schedule’s dates off as venue-less', ()
   it('a date off is read by its day alone only on the permit’s side', () => {
     const dayOnly = /datesOff\.(map|some|filter|find|every)\(\(?\w+\)? => \w+\.day\b/;
     const readers = CODE.filter(f => dayOnly.test(readCode(f))).sort();
-    assert.deepEqual(readers, ['components/admin/kit/club/PermitWindows.tsx', 'lib/permit-form.ts', 'lib/permit-time.ts'],
+    // lib/club-time.ts (Scheduling simplicity pass): "whose time is it" reads a PERMIT's dates off (readPermitTimes).
+    assert.deepEqual(readers, ['components/admin/kit/club/PermitWindows.tsx', 'lib/club-time.ts', 'lib/permit-form.ts', 'lib/permit-time.ts'],
       'a new day-only reader of dates off — a schedule’s date off names parks: ask dateOffCovers');
   });
   it('the engine cuts through blockDates, and blockDates asks dateOffCovers', () => {

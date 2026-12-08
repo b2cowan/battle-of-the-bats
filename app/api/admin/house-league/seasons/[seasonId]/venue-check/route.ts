@@ -10,8 +10,10 @@ import { withObservability } from '@/lib/observability';
 import { zonedWallClockToUtc } from '@/lib/timezone';
 import { gameIsAsked, practiceDatesAsked } from '@/lib/league-booking-moved';
 import { bookingOfLeagueRow, checkClubClashes } from '@/lib/venue-clash-lookup';
-import { checkClubPermitsQuietly } from '@/lib/permit-lookup';
-import type { PermitOutside } from '@/lib/permit-words';
+import { readClubTimeQuietly } from '@/lib/club-time-server';
+import { clubTimeForReply, type ClubTime } from '@/lib/club-time';
+import { CLUB_TIME_WORDS } from '@/lib/club-time-words';
+import { canReadVenueLibrary } from '@/lib/venue-library';
 import { generateOccurrences } from '@/lib/league-practice-series';
 import type { ClubBooking, ClashFinding } from '@/lib/venue-clash';
 import { maskProp } from '@/lib/field-parts';
@@ -50,8 +52,9 @@ interface Refusal {
  *     diamond, `checkLeagueBookings` → blocking). Said in red, Create greyed; the server still refuses a save that
  *     slips past (409), as it always has. A series refuses on its first collision, and the line names the date.
  *   - `crossProgram` — another program's booking (a rep team, a tournament) on the same diamond: amber, never blocking.
- *   - `permit` — the date OUTSIDE a permit the club holds at that venue (Club Tier Stage 10a, Ask 3): quiet, never
- *     blocking, its own field beside the other two (null: inside, or no permit there).
+ *   - `clubTime` — whose time the date is (Scheduling simplicity pass, Session A, `lib/club-time.ts`; replaced Stage 10a's
+ *     `permit`): the hours the club has, a date off, or the club's time not given to house league (`refused` with the club's
+ *     switch off). With `booker` (the division) and `readsPermits` (the line's door to the permit) beside the results.
  * Typed-name matches stay what they were (a warning after the save) — the field says a typed place isn't checked.
  * Read-only; the same gate and roles as the writers.
  */
@@ -90,8 +93,11 @@ export const POST = withObservability(async (req: Request,
   // asked here (the window checks a library venue only); its refusal is the save's.
   const placeAnywhere = houseLeagueAccess(ctx, ctx.org, season).placeAnywhere;
   const blank = {
-    results: occurrences.map(o => ({ date: o.date, refusal: null as Refusal | null, crossProgram: [] as ClashFinding[], permit: null as PermitOutside | null })),
+    results: occurrences.map(o => ({ date: o.date, refusal: null as Refusal | null, crossProgram: [] as ClashFinding[], clubTime: null as ClubTime | null })),
     placing: null as Placing | null,
+    booker: '',
+    readsPermits: false,
+    canAsk: false,
   };
   if (!occurrences.length || !body.orgVenueId) return NextResponse.json(blank);
 
@@ -138,15 +144,18 @@ export const POST = withObservability(async (req: Request,
   // the line never refuses side A when the save would put the game on a free side B.
   // The division is tied to THIS season first (the league scope rule, plan I01).
   let placing: Placing | null = null;
+  /** The division the line is about, named ("The club hasn’t given U10 Diamond A at this time."). */
+  let booker = '';
   // ⚖ Only what the save would ask (`league-booking-moved`): a booking being added, or one this edit moves. A game coming
   // back on is placed again. An edit whose rows couldn't be read says nothing; the save still asks.
   if (kind === 'game' && slots.length === 1 && slots[0].startsAt
     && gameIsAsked(editedIds.length > 0, editing && { ...standingAt(editing), status: editing.status },
       { startsAt: slots[0].startsAt, orgVenueId, orgVenueFacilityId })
     && await divisionInSeason(seasonId, body.divisionId)) {
-    const placed = await placingDivision(body.divisionId as string).then(d => placeGame({
+    const placed = await placingDivision(body.divisionId as string).then(d => { booker = d.divisionName; return d; }).then(d => placeGame({
       orgId: ctx.org.id, seasonId, divisionId: body.divisionId as string, divisionName: d.divisionName, scheduledAt: slots[0].startsAt,
       endsAt: slots[0].endsAt, orgVenueId, orgVenueFacilityId, sectionMask: selection.value.sectionMask, gameId: excludeGameIds[0], placeAnywhere,
+      sport: season.sport,
     })).catch(e => { console.error('[venue-check] the placing could not be read (the line says nothing):', e); return null; });
     if (placed && 'refusal' in placed) placing = { words: placed.refusal, code: placed.code };
     else if (placed) { part = maskProp(placed.sectionMask); location = onPart(selection.value, placed.sectionMask).location; }
@@ -157,8 +166,8 @@ export const POST = withObservability(async (req: Request,
     const divisionId = (typeof body.divisionId === 'string' && await divisionInSeason(seasonId, body.divisionId) ? body.divisionId : null)
       ?? (team?.division_id as string | null | undefined) ?? null;
     // Every team has a division: none here means the team couldn't be read, so the line says nothing (the save still asks).
-    const placed = !divisionId ? null : await placingDivision(divisionId).then(d => placePractices({
-      orgId: ctx.org.id, seasonId, ...d,
+    const placed = !divisionId ? null : await placingDivision(divisionId).then(d => { booker = d.divisionName; return d; }).then(d => placePractices({
+      orgId: ctx.org.id, seasonId, ...d, sport: season.sport,
       occurrences: practiceDatesAsked(slots, excludePracticeIds, standing.map(r => ({ ...standingAt(r), id: r.id })),
         { orgVenueId, orgVenueFacilityId, location }),
       orgVenueId, orgVenueFacilityId, location, placeAnywhere,
@@ -194,18 +203,43 @@ export const POST = withObservability(async (req: Request,
     id: `proposed-${i}`, scheduledAt: s.startsAt, endsAt: s.endsAt, status: 'scheduled', orgVenueId, orgVenueFacilityId, ...part,
   }, kind, season.name));
   const placed = proposed.filter((p): p is ClubBooking => !!p);
-  const [found, outside] = await Promise.all([
+  // 3. Whose time it is (Scheduling simplicity pass, Session A; replaces Stage 10a's permit line): the hours the club has, or
+  // the club's time it didn't give house league — told, or `refused` with the club's switch off (the placing answer above
+  // carries that refusal for the save). Never the word "permit" except, with its door, for a reader who can open Permits.
+  if (!booker && typeof body.divisionId === 'string' && await divisionInSeason(seasonId, body.divisionId)) {
+    booker = (await placingDivision(body.divisionId).catch(() => null))?.divisionName ?? '';
+  }
+  const [found, times] = await Promise.all([
     checkClubClashes(ctx.org.id, placed),
-    checkClubPermitsQuietly(ctx.org.id, placed),
+    readClubTimeQuietly(ctx.org.id, { kind: 'league', seasonId }, placed, { exempt: placeAnywhere }),
   ]);
 
+  const readsPermits = canReadVenueLibrary(ctx, ctx.org);
+  // The club's-time line speaks only of what the save would ask (`league-booking-moved`, the placing's own rule above): a
+  // booking that stands is never re-checked, so it never reads a red "can only use" the save wouldn't hold (/review 2026-12-07).
+  const askedStarts = new Set((kind === 'game'
+    ? slots.filter(s => s.startsAt && gameIsAsked(editedIds.length > 0, editing && { ...standingAt(editing), status: editing.status },
+      { startsAt: s.startsAt, orgVenueId, orgVenueFacilityId }))
+    : practiceDatesAsked(slots, excludePracticeIds, standing.map(r => ({ ...standingAt(r), id: r.id })), { orgVenueId, orgVenueFacilityId, location })
+  ).map(s => s.startsAt));
   return NextResponse.json({
-    results: slots.map((slot, i) => ({
-      date: slot.date,
-      refusal: refusalByIndex.get(i) ?? null,
-      crossProgram: (proposed[i] && found.get(proposed[i]!.key)) || [],
-      permit: (proposed[i] && outside.get(proposed[i]!.key)) || null,
-    })),
+    results: slots.map((slot, i) => {
+      const crossProgram = (proposed[i] && found.get(proposed[i]!.key)) || [];
+      return {
+        date: slot.date,
+        refusal: refusalByIndex.get(i) ?? null,
+        crossProgram,
+        // Cut to what the line says (no permit id unless the seat may open Permits).
+        clubTime: askedStarts.has(slot.startsAt)
+          ? clubTimeForReply(proposed[i] && times.get(proposed[i]!.key), { readsPermits, clashOwnerNames: crossProgram.map(f => f.other.ownerName) })
+          : null,
+      };
+    }),
     placing,
+    // Mid-sentence ("The club hasn’t given house league Diamond A …"); the refusal capitalises it where it opens one.
+    booker: booker || CLUB_TIME_WORDS.houseLeague,
+    readsPermits,
+    // The told line's "Ask the club for this time" (the one ask a league admin has, `askForTime`).
+    canAsk: houseLeagueAccess(ctx, ctx.org, season).askForTime,
   });
 }, { route: '/api/admin/house-league/seasons/[seasonId]/venue-check' });

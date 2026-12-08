@@ -1,7 +1,7 @@
 /**
  * A CLUB EVENT'S FIELD TIME — the pure rules (Board Ready Stage 5 Part 2, Session 2; plan BOARD_READY_PLAN.md §5 Stage 5,
  * round 1 ask 4 and Part 2 Session 1 rulings 2, 4, 7 and 8, all ruled A 2026-11-27; drawing BOARD_READY_STAGE5_P2_DRAWINGS.html
- * tab 2). The window's "Field time from your permit" rows, the event page's and the calendar's Field time line, and the
+ * tab 2). The window's "Fields for this event" (was "Field time from your permit") rows, the event page's and the calendar's Field time line, and the
  * window's footer line all read one statement of:
  *
  *   · ONE ROW PER FIELD AND TIME (ruling 2): "Diamond 2, 10:00 a.m.–1:00 p.m.". A split field is offered WHOLE only —
@@ -81,7 +81,9 @@ export interface FieldTimeRead {
 }
 
 export const FIELD_TIME_WORDS = {
-  title: 'Field time from your permit',
+  /** Retitled by the Scheduling simplicity pass (ruling 9 / A1, owner 2026-12-07): the list stays; "permit" is read only by
+   *  someone who can open Permits, and anyone who opens Events reads this. */
+  title: 'Fields for this event',
   /** Under the list (the drawing). */
   onlyOpen: 'Only open time can be taken. No team is billed for it.',
   open: (schedule: string) => `Open on ${schedule}`,

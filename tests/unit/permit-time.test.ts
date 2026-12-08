@@ -7,7 +7,7 @@ import {
 } from '../../lib/permit-time.ts';
 import {
   PERMIT_WORDS as W, facilityListWords, fieldHourSentence, fieldPricesSentence, hoursWords, permitCalendarLine, permitLine, permitMoney,
-  permitSeriesLine, permitNoun, priceGroups, renewedName, shareWords, type PermitOutside, type PricePlace,
+  permitNoun, priceGroups, renewedName, shareWords, type PermitOutside, type PricePlace,
 } from '../../lib/permit-words.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
 
@@ -177,21 +177,11 @@ describe('the quiet line\'s words (specimen 3)', () => {
     assert.equal(permitCalendarLine(named({ facilityName: null, onFacility: false }), 'baseball'), 'Outside the club’s permit at Lions Park.');
     assert.equal(permitCalendarLine(named({}), 'baseball'), 'Outside the club’s permit for Diamond 2.');
   });
-  it('a series counts its dates and says what the permit covers once', () => {
-    assert.equal(
-      permitSeriesLine([named({}), null, named({ day: '2026-10-28' })], ['2026-10-21', '2026-10-24', '2026-10-28'], 'baseball'),
-      '2 of 3 dates are outside the club’s permit for Diamond 2. It covers Tue and Thu, 5:30–9:00 p.m., until Oct 29.',
-    );
-  });
-  it('says when the permit ended (9d2a·H): the year when it isn\'t the booking\'s, "It ended" in a series', () => {
+  it('says when the permit ended (9d2a·H): the year when it isn\'t the booking\'s', () => {
     const ended = named({ day: '2027-06-17', covers: [], until: '2026-09-30', ended: true });
     assert.equal(permitLine(ended, 'baseball'), 'Outside the club’s permit for Diamond 2: the permit ended Sep 30, 2026.');
     assert.equal(permitCalendarLine(ended, 'baseball'), 'Outside the club’s permit for Diamond 2: the permit ended Sep 30, 2026.');
     assert.equal(permitLine(named({ day: '2026-11-03', covers: [], until: '2026-10-29', ended: true }), 'baseball'), 'Outside the club’s permit for Diamond 2: the permit ended Oct 29.');
-    assert.equal(
-      permitSeriesLine([ended, ended], ['2027-06-17', '2027-06-24'], 'baseball'),
-      'Both dates are outside the club’s permit for Diamond 2. It ended Sep 30, 2026.',
-    );
   });
   it('a run of numbered fields reads as a range', () => {
     assert.equal(facilityListWords(['Field 1', 'Field 2', 'Field 3', 'Field 4', 'Field 5', 'Field 6']), 'Fields 1–6');

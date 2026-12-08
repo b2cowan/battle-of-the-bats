@@ -74,6 +74,12 @@ import SheetFrame from '@/components/coaches/SheetFrame';
 import usePhonePillSheet from '@/components/coaches/usePhonePillSheet';
 import type { LibraryVenue } from '@/lib/venue-library';
 import own from './Permits.module.css';
+import { ClubTimeLine } from '@/components/venue/ClubTimeLine';
+import { CLUB_TIME_WORDS } from '@/lib/club-time-words';
+import whereStyles from '@/components/venue/WhereField.module.css';
+
+/** The club's first permit's one-time pointer (the add route's answer): whether this reader may change the setting. */
+export type ClubTimePointer = { canChange: boolean };
 import vl from './VenueLibrary.module.css';
 import fy from './money/FiscalYear.module.css';
 import LoadingState from '@/components/shared/LoadingState';
@@ -752,7 +758,7 @@ const blockWhere = (b: PermitView['blocks'][number]) =>
   `${b.venueName} · ${b.facilityNames ? facilityListWords(b.facilityNames.map(f => facilityWords(null, f) || f)) : W.everyFacility.toLowerCase()}`;
 
 export function PermitWindow({
-  q, orgSlug, orgName, permitId, venues: givenVenues, steps, startEditing = false, said, onSaidDone, fromLine = false,
+  q, orgSlug, orgName, permitId, venues: givenVenues, steps, startEditing = false, said, onSaidDone, clubTimePointer, fromLine = false,
   raised = false, onOpenLine, onChanged, onRenewed, onDeleted, onClose,
 }: {
   q: string;
@@ -813,6 +819,8 @@ export function PermitWindow({
   const [asking, setAsking] = useState<'delete' | null>(null);
   /** Payees, raised over the form from the issuer list's "Manage payees…" — the form waits underneath. */
   const [managing, setManaging] = useState(false);
+  /** The club's first permit: the one-time line that coaches can still book on it, with its door to the setting. */
+  clubTimePointer?: ClubTimePointer | null;
   const [actionError, setActionError] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -1043,6 +1051,14 @@ export function PermitWindow({
             ) : <p className={vl.quiet}>No time entered yet.</p>}
             <p className={own.under}>
               {view.datesOff.length
+            {/* The club's first permit (Scheduling simplicity pass, stage 2): said once, above everything, while this window is open. */}
+            {clubTimePointer && (
+              <ClubTimeLine
+                line={{ tone: 'quiet', text: CLUB_TIME_WORDS.pointer, permitId: null, offer: null }}
+                doors={clubTimePointer.canChange
+                  ? <a className={whereStyles.lineDoor} href={`/${encodeURIComponent(orgSlug)}/admin/org/settings#booking-on-club-time`}>{CLUB_TIME_WORDS.pointerDoor}</a>
+                  : undefined} />
+            )}
                 ? `Dates off: ${view.datesOff.map(o => `${formatStoredDate(o.day, { withYear: false })}${o.note ? ` (${o.note})` : ''}`).join(', ')}.`
                 : W.noDatesOff}
             </p>
@@ -1267,8 +1283,9 @@ export function AddPermitWindow({ q, venues: givenVenues, money, startVenueId, o
   startVenueId?: string | null;
   /** A venue added from a block's "＋ Add a venue" (S1·2): the host keeps it in its own list. The form has it either way. */
   onVenueAdded?: (venue: LibraryVenue) => void;
-  /** `note`: the permit is added but something with it isn't (its document) — the permit's window says it. */
-  onAdded: (id: string, name: string, startsOn: string, note?: string) => void;
+  /** `note`: the permit is added but something with it isn't (its document) — the permit's window says it. `pointer`: the
+   *  club's first permit, so its window says, once, that coaches can still book on it (Scheduling simplicity pass, stage 2). */
+  onAdded: (id: string, name: string, startsOn: string, note?: string, pointer?: ClubTimePointer | null) => void;
   onClose: () => void;
 }) {
   // A member limited to some team groups holds a permit only for one of their teams (leftover call 1): the form starts there.
@@ -1299,18 +1316,18 @@ export function AddPermitWindow({ q, venues: givenVenues, money, startVenueId, o
     setBusy(true); setError('');
     try {
       // org-slug-ok: `q` is the host page's "orgSlug=…" query
-      const r = await moneyFetch<{ id: string }>(`/api/admin/org/permits?${q}`, jsonInit('POST', { action: 'add-permit', data: permitPayload(draft) }));
+      const r = await moneyFetch<{ id: string; clubTimePointer?: ClubTimePointer | null }>(`/api/admin/org/permits?${q}`, jsonInit('POST', { action: 'add-permit', data: permitPayload(draft) }));
       if (!r.ok || !r.data.id) { setError(refusalText(r.data, 'The permit couldn’t be added. Please try again.')); return; }
       if (file) {
         const up = await postPermitDocument(q, r.data.id, file).catch(() => null);
         if (!up?.ok) {
           // The permit is saved; only its document didn't make it — said in the permit's window, never lost silently.
           onAdded(r.data.id, draft.name.trim(), draft.startsOn,
-            `The permit is added, but its document wasn’t: ${refusalText(up?.data, 'add it again with the pencil')}`);
+            `The permit is added, but its document wasn’t: ${refusalText(up?.data, 'add it again with the pencil')}`, r.data.clubTimePointer);
           return;
         }
       }
-      onAdded(r.data.id, draft.name.trim(), draft.startsOn);
+      onAdded(r.data.id, draft.name.trim(), draft.startsOn, undefined, r.data.clubTimePointer);
     } catch {
       setError('The permit couldn’t be added. Check your connection and try again.');
     } finally {

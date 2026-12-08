@@ -186,3 +186,6 @@
 
 /* Part 3 Session 3: the questions page's locked card (what every sign-up asks), the sponsorship form's list. */
 .fixedList { margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; list-style: none; font-size: var(--type-support); line-height: 1.5; color: var(--text-secondary); }
+
+/* Who is on the venue's fields when the event is (Scheduling simplicity pass, ruling 9 / A1): the shared clash lines, under Where. */
+.whosThere { display: grid; gap: 0.35rem; margin-top: -0.25rem; }

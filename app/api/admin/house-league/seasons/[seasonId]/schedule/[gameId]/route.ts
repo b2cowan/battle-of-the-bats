@@ -183,7 +183,7 @@ export const PATCH = withObservability(async (req: Request,
     const placed = await placeGame({
       orgId: ctx!.org.id, seasonId, divisionId: game.division_id, divisionName: division.name,
       scheduledAt: eff.scheduledAt, endsAt: eff.endsAt, orgVenueId: eff.orgVenueId, orgVenueFacilityId: eff.orgVenueFacilityId,
-      ...maskProp(eff.sectionMask), gameId, placeAnywhere: houseLeagueAccess(ctx!, ctx!.org, season).placeAnywhere,
+      ...maskProp(eff.sectionMask), gameId, placeAnywhere: houseLeagueAccess(ctx!, ctx!.org, season).placeAnywhere, sport: season?.sport,
     });
     if ('refusal' in placed) return NextResponse.json({ error: placed.refusal, code: placed.code }, { status: 409 });
     patch.slotUseId = placed.slotUseId;

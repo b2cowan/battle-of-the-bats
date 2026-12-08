@@ -11,7 +11,7 @@
  *     divisions and teams), and no team rule — a day off, a day cap, back-to-back — reaches it.
  *
  * A CLUB EVENT is the third holder (Board Ready Stage 5 Part 2, ruling 1, mig 562: club_schedule_slot_events): the event
- * window's "Field time from your permit", or the schedule's Give it to › Club events. It holds time the way House league
+ * window's "Fields for this event" (was "Field time from your permit"), or the schedule's Give it to › Club events. It holds time the way House league
  * does — kept by the club, never billed, never shared, never traded, never sent to a team — so `teamsOnly` takes it out at
  * every edge House league is taken out. Its holder id is `event:{eventId}`, never a bare uuid, so it can never be read as a
  * rep team's id. It is never one of a schedule's running holders (the settings, the engine's teams): an event slot is

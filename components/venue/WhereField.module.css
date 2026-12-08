@@ -108,3 +108,19 @@
 .line_busy .lineIcon { color: var(--warning-strong, var(--warning)); }
 .line_refuse { color: var(--danger-strong, var(--danger)); }
 .line_quiet { color: var(--home-dim, var(--text-tertiary)); }
+
+/* The second line's doors (Scheduling simplicity pass, Session A; hub tab 4): the refusal's offer ("Use 9:30–11:00 a.m."),
+   "See the permit" for a Permits reader, and a form's own (house league's two). Olive and underlined, as the kit's link;
+   44px tall on a phone. They wrap under the sentence, never beside a cut-off word. */
+.lineDoor {
+  color: var(--home-olive, currentColor);
+  font: inherit; font-weight: 650;
+  text-decoration: underline; text-underline-offset: 3px;
+  background: none; border: none; padding: 0; cursor: pointer;
+}
+.lineDoor:hover { color: var(--text-primary); }
+.lineDoors { display: inline-flex; flex-wrap: wrap; gap: 4px 14px; }
+@media (max-width: 768px) {
+  .lineDoor { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
+  .lineDoors { display: flex; }
+}

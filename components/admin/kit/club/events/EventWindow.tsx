@@ -9,7 +9,7 @@
  * Fields (ask 2): Name and Kind (Banquet · AGM · Other, ask 6); Day, or First day and Last day under "Several days" (ask 8),
  * with ONE time for every day; a start time or All day, the end optional (ask 9); Where from the Venue library, whose list ends
  * with "＋ Add a venue" (the library's own window, raised over this one, ask 10); Shown to; About it with /legal's helper.
- * Part 2 (Session 2; drawing tab 2): "Field time from your permit" between Where and Shown to (`FieldTimeBlock`). Adding,
+ * Part 2 (Session 2; drawing tab 2): "Fields for this event" (was "Field time from your permit") between Where and Shown to (`FieldTimeBlock`). Adding,
  * the ticks ride with "Add event" and the foot says what the event takes; editing, each tick saves at once and a new day or
  * venue says in one line what it let go (ruling 7).
  * Part 2 Session 3 (drawing tab 5, ruling 13): "Also on these schedules" between Shown to and About it (`ListingBlock`).
@@ -36,7 +36,7 @@ import {
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { eventsApi, eventsQuery, sendEvent, sendListing, type EventVenue } from './api';
 import VenuePicker from './VenuePicker';
-import FieldTimeBlock, { useFieldTime, type FieldTimeAsk } from './FieldTimeBlock';
+import FieldTimeBlock, { WhosThereLines, useFieldTime, useWhosThere, type FieldTimeAsk } from './FieldTimeBlock';
 import { FIELD_TIME_WORDS as F, type FieldRow } from '@/lib/club-event-field-time';
 import { NO_LISTING, listingFootLine, listingWithin, type EventListing } from '@/lib/club-event-listing';
 import ListingBlock, { useListingOptions } from './ListingBlock';
@@ -159,6 +159,12 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   const editingAsk: FieldTimeAsk | null = saved?.venueId && !saved.cancelledAt
     ? { venueId: saved.venueId, startsOn: saved.startsOn, endsOn: saved.endsOn, eventId: saved.id } : null;
   const ask = creating ? creatingAsk : editingAsk;
+  // Who is on the venue's fields at the event's time (ruling 9 as ruled at A1): the form as typed, adding or editing, so it is
+  // said before the save. A cancelled event books nothing.
+  const lastDay = draft.severalDays && isCalendarDate(draft.endsOn) && draft.endsOn > draft.startsOn ? draft.endsOn : draft.startsOn;
+  const whosThere = useWhosThere(slug, draft.venueId && isCalendarDate(draft.startsOn) && (draft.allDay || draft.startTime) && !saved?.cancelledAt
+    ? { venueId: draft.venueId, startsOn: draft.startsOn, endsOn: lastDay, allDay: draft.allDay, startTime: draft.startTime, endTime: draft.endTime, eventId: saved?.id ?? null }
+    : null);
   const { read: fieldRead, failed: fieldFailed } = useFieldTime(slug, ask, reloadKey);
   const rows = useMemo(() => (fieldRead?.days ?? []).flatMap(d => d.rows), [fieldRead]);
   const mine = useMemo(() => new Set(rows.filter(r => r.state === 'mine').flatMap(r => r.slotIds)), [rows]);
@@ -363,6 +369,8 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         {errLine('venueId')}
       </div>
       </>)}
+
+      <WhosThereLines lines={whosThere} />
 
       <FieldTimeBlock read={fieldRead} failed={fieldFailed} picked={ticked} notice={creating ? null : letGo}
         error={tickError} onToggle={toggle} />

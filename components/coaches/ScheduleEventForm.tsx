@@ -23,7 +23,9 @@ import { groupDoor, seriesDateGroups, SERIES_LIST_WORDS as LW } from '@/lib/seri
 import { fieldNounFor } from '@/lib/sports';
 import { pickPlace, pickedVenueKinds, whereBody, whereOf, type WhereValue } from '@/lib/where-field';
 import { clashLine, seriesDateMark, seriesSummary, NOT_CHECKED_LINE } from '@/lib/venue-clash-words';
-import { permitDateMark, permitLine, permitSeriesLine } from '@/lib/permit-words';
+import { clashSaysIt, clubTimeDateMark, clubTimeLine, clubTimeSeriesLine, ownTimeInputs } from '@/lib/club-time-words';
+import { refusesSave } from '@/lib/club-time';
+import { ClubTimeLine } from '@/components/venue/ClubTimeLine';
 import type { SeriesScope } from '@/lib/coach-series-scope';
 import { sessionTitle } from '@/lib/development-session-view';
 import { isValidResourceUrl, MAX_EVENT_RESOURCES } from '@/lib/rep-event-resources';
@@ -32,7 +34,7 @@ import type { OpponentBookEntry } from '@/lib/coach-opponents';
 import { arrivalAfterStartChange, arrivalClockFor } from '@/lib/coach-arrival';
 import { isMirroredEvent } from '@/lib/coach-tournament-games';
 import { SCHEDULE_COACH_WORDS } from '@/lib/club-schedule-words';
-import { addHoursToWallClock, utcToZonedInputs } from '@/lib/timezone';
+import { addHoursToWallClock, utcToZonedInputs, wallClockStringToUtc } from '@/lib/timezone';
 import {
   EVENT_LABELS, EVENT_NAME_PREFIX, HOME_AWAY_CHOICES,
   needsOpponent, needsRecurrence, deriveGameName, isAutoShapedName, eventWord,
@@ -541,6 +543,11 @@ export default function ScheduleEventForm({
       : checkDates
         ? (form.startTime ? checkDates.map(d => ({ startsAt: `${d}T${form.startTime}`, endsAt: form.endTime ? `${d}T${form.endTime}` : '' })) : [])
         : (form.startsAt ? [{ startsAt: form.startsAt, endsAt: form.endsAt }] : []);
+  // ⚖ An edit that moves neither the time nor the place is never asked whose time it is (the save's rule: a booking that
+  // stands is never re-checked), so it never greys Save on a booking the save would take (/review 2026-12-07).
+  const loadedWhere = whereOf(init.form);
+  const stands = !!editingEventId && form.startsAt === init.form.startsAt && form.endsAt === init.form.endsAt
+    && where.orgVenueId === loadedWhere.orgVenueId && where.orgVenueFacilityId === loadedWhere.orgVenueFacilityId;
   /** An answer per asked date, cut to the dates the list keeps (a removed date is nothing to warn about or stop for). */
   const keptOnly = <T,>(perDate: readonly T[]): T[] =>
     recurringSeries && checkDates ? perDate.filter((_, i) => !removedDates.has(checkDates[i])) : [...perDate];
@@ -549,15 +556,17 @@ export default function ScheduleEventForm({
   const { result: check, lineIsCurrent } = useClashCheck(
     checkOccurrences.length ? {
       path: `/api/coaches/${orgSlug}/teams/${teamId}/venue-clashes`,
-      body: { orgVenueId: where.orgVenueId, orgVenueFacilityId: where.orgVenueFacilityId, occurrences: checkOccurrences },
+      body: { orgVenueId: where.orgVenueId, orgVenueFacilityId: where.orgVenueFacilityId, eventType: form.eventType, occurrences: checkOccurrences },
     } : null,
     readCoachCheck,
-    (c: CoachCheck) => countFindings(keptOnly(c.findings)),
+    (c: CoachCheck) => countFindings(keptOnly(c.findings)) + (stands ? 0 : keptOnly(c.clubTime).filter(refusesSave).length),
   );
   const clashResults = check ? keptOnly(check.findings) : null;
-  // Club Tier Stage 10a (Ask 3): each date's answer when it falls OUTSIDE a permit the club holds at that venue — its own
-  // quiet line under the clash line (both show, never merged), never a refusal; nothing where the club holds no permit.
-  const permitResults = check ? keptOnly(check.permits) : null;
+  // ⚖ WHOSE TIME IT IS (Scheduling simplicity pass, Session A; hub tab 4): each date's answer — the hours the club has
+  // (grey), the club's time not given to this team (amber, told), or the same with the club's switch off (red, FIRST, and
+  // Save greyed, with the team's own time that day offered). Nothing where the club has no permit on that field.
+  const timeResults = check && !stands ? keptOnly(check.clubTime) : null;
+  const timeRefused = !!timeResults?.some(refusesSave);
   const lineCtx = {
     sport, venueName: where.location, facilityName: where.orgVenueFacilityId ? where.fieldNumber : null,
     kinds: pickedVenueKinds(where, clubVenues.venues),
@@ -570,19 +579,44 @@ export default function ScheduleEventForm({
           ? seriesSummary(clashResults, lineCtx, scopeDates)
           : clashLine(clashResults[0] ?? [], lineCtx))
     : null;
-  const permitDates = listDates ?? (form.startsAt ? [form.startsAt.slice(0, 10)] : []);
-  const permitSaid = permitResults && permitResults.some(Boolean)
-    ? (permitResults.length > 1 ? permitSeriesLine(permitResults, permitDates, sport) : permitLine(permitResults[0], sport))
-    : '';
-  if (said) {
+  const timeDates = listDates ?? (form.startsAt ? [form.startsAt.slice(0, 10)] : []);
+  const timeCtx = {
+    sport, booker: check?.booker ?? '', noun: recurrenceNoun, nounPlural: `${recurrenceNoun}s`,
+    mode: editingEventId ? 'save' as const : 'add' as const,
+  };
+  // The typed start as an instant, for the refusal's nearest offer (A3).
+  const typedStart = form.startsAt ? Date.parse(wallClockStringToUtc(form.startsAt) ?? '') : NaN;
+  const timeSaid = timeResults && timeResults.some(Boolean)
+    ? (timeResults.length > 1 ? clubTimeSeriesLine(timeResults, timeDates, timeCtx) : clubTimeLine(timeResults[0], timeCtx, typedStart))
+    : null;
+  // Tab 4 note 2: when the booking already there is whom the club gave the time to, the clash line says it all.
+  const clashNames = (clashResults ?? []).flat().map(f => f.other.ownerName);
+  const timeShown = timeSaid && !(timeResults?.length === 1 && clashSaysIt(timeResults[0], clashNames)) ? timeSaid : null;
+  // "Use 9:30–11:00 a.m." sets the form to the team's own time that day (its own slot is on the asked day, so the date
+  // stays). It writes the PIECES the pickers show and recomposes from them, as `setWhen` does, so what the coach sees is
+  // what saves (/review 2026-12-07). Both clocks are set at once, so the start-moves-the-end rule doesn't apply; a
+  // preset arrival still moves with the start.
+  const useOwnTime = (o: { startMs: number; endMs: number }) => {
+    const t = ownTimeInputs(o);
+    setForm(f => {
+      const next = composeWhen({ ...f, startTime: t.startTime, endTime: t.endTime });
+      next.arrivalTime = arrivalAfterStartChange(f.startTime, next.startTime, f.arrivalTime);
+      return next;
+    });
+  };
+  const timeLine = timeShown
+    ? <ClubTimeLine line={timeShown} permitHref={check?.readsPermits ? `/${orgSlug}/admin/permits` : null} onUse={useOwnTime} />
+    : null;
+  if (said || timeLine) {
+    // A refusal reads first (tab 4 note 6); otherwise who is already there, then whose time it is.
+    const refusedFirst = timeShown?.tone === 'refuse';
     whereLine = (
       <>
-        <WhereLine tone={said.tone} lead={said.lead} rest={said.rest} />
-        {permitSaid && <WhereLine tone="quiet" mark="clock" rest={permitSaid} />}
+        {refusedFirst && timeLine}
+        {said && <WhereLine tone={said.tone} lead={said.lead} rest={said.rest} />}
+        {!refusedFirst && timeLine}
       </>
     );
-  } else if (permitSaid) {
-    whereLine = <WhereLine tone="quiet" mark="clock" rest={permitSaid} />;
   } else if (clubVenues.inClub && where.source === 'place') {
     // The third state, the one a coach could miss (Ask 3): said in place, never silence.
     whereLine = <WhereLine tone="quiet" rest={NOT_CHECKED_LINE} />;
@@ -593,10 +627,10 @@ export default function ScheduleEventForm({
   if (checkDates && check) {
     checkDates.forEach((d, i) => { const f = check.findings[i]; if (f?.length) markByDate.set(d, seriesDateMark(f, lineCtx)); });
   }
-  // …and, quietly, each date outside the club's permit there (Stage 10a), as the clash marks are named.
+  // …and each date that isn't the team's time, or is outside the club's hours there (the simplicity pass), named as quietly.
   const permitMarkByDate = new Map<string, string>();
-  if (checkDates && check) {
-    checkDates.forEach((d, i) => { const o = check.permits[i]; if (o) permitMarkByDate.set(d, permitDateMark(o)); });
+  if (checkDates && check && !stands) {
+    checkDates.forEach((d, i) => { const m = clubTimeDateMark(check.clubTime[i], check.booker); if (m) permitMarkByDate.set(d, m); });
   }
 
   // Drives the "More — …" disclosure (Batch 2, P0 #8; relabelled 2026-09-21). `hasEventDetails` is read on
@@ -916,7 +950,7 @@ export default function ScheduleEventForm({
           <button
             type="button"
             className={styles.btnPrimary}
-            disabled={saving || !formHasStart || tournamentParentMissing || resourcesInvalid || practiceEndInvalid}
+            disabled={saving || !formHasStart || tournamentParentMissing || resourcesInvalid || practiceEndInvalid || timeRefused}
             onClick={handleSave}
           >
             {saving

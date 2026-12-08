@@ -35,6 +35,7 @@ import { ownPlanOf } from '@/lib/free-time';
 import BirthdayCutoffCard, { loadBirthdayCutoffs, type CardData } from './BirthdayCutoffCard';
 import PayoutsCard, { loadPayouts, type PayoutsView } from './PayoutsCard';
 import TwoStepRequirementCard, { loadTwoStepSwitches, type TwoStepSwitches } from './TwoStepRequirementCard';
+import ClubTimeCard, { loadClubTimeSetting, type ClubTimeSetting } from './ClubTimeCard';
 import PrivacyPolicyCard, { loadPrivacyPolicy, type PrivacyPolicyView } from './PrivacyPolicyCard';
 import RefundPolicyCard, { loadRefundPolicy, type RefundPolicyView } from './RefundPolicyCard';
 import GstHstCard, { loadGstHst, type GstHstView } from './GstHstCard';
@@ -65,6 +66,8 @@ export default function SettingsKit() {
   // Payouts (Club Tier Stage 12a): null while online payments aren't offered here — the card then stays away.
   const [payouts, setPayouts] = useState<PayoutsView | null>(null);
   const [twoStep, setTwoStep] = useState<TwoStepSwitches | null>(null);
+  /** "Booking on the club’s time" (Scheduling simplicity pass, Session A): the owner's and the admins' switch. */
+  const [clubTime, setClubTime] = useState<ClubTimeSetting | null>(null);
   const [twoStepLoaded, setTwoStepLoaded] = useState(false);
   const [privacy, setPrivacy] = useState<PrivacyPolicyView | null>(null);
   // Paid club events (Board Ready Stage 5 Part 4, Session 2): the club's GST/HST registration — read and drawn only while
@@ -103,8 +106,8 @@ export default function SettingsKit() {
     // An admin reads the two-step card (ruled 2026-11-11) and changes the privacy link (ruled 2026-11-21); nothing else on
     // this page is theirs.
     if (userRole === 'admin') {
-      Promise.all([loadTwoStepSwitches(orgQuery), loadPrivacyPolicy(orgQuery), refundShows ? loadRefundPolicy(orgQuery) : null, paid ? loadGstHst(orgQuery) : null])
-        .then(([t, p, r, g]) => { if (!stale) { setTwoStep(t); setPrivacy(p); setRefund(r); setGst(g); setTwoStepLoaded(true); } });
+      Promise.all([loadTwoStepSwitches(orgQuery), loadPrivacyPolicy(orgQuery), refundShows ? loadRefundPolicy(orgQuery) : null, paid ? loadGstHst(orgQuery) : null, loadClubTimeSetting(orgQuery)])
+        .then(([t, p, r, g, c]) => { if (!stale) { setTwoStep(t); setPrivacy(p); setRefund(r); setGst(g); setClubTime(c); setTwoStepLoaded(true); } });
       return () => { stale = true; };
     }
     // The treasurer reads this page only for the GST/HST card, and only while paid events are open (Part 4, ruling 10).
@@ -125,9 +128,10 @@ export default function SettingsKit() {
       loadPrivacyPolicy(orgQuery),
       refundShows ? loadRefundPolicy(orgQuery) : null,
       paid ? loadGstHst(orgQuery) : null,
+      loadClubTimeSetting(orgQuery),
     ])
-      .then(([d, cutoffs, payoutsView, twoStepView, privacyView, refundView, gstView]: [OrgSettings, CardData | null, PayoutsView | null, TwoStepSwitches | null, PrivacyPolicyView | null, RefundPolicyView | null, GstHstView | null]) => {
-        if (!stale) { adopt(d); setCutoffData(cutoffs); setPayouts(payoutsView); setTwoStep(twoStepView); setPrivacy(privacyView); setRefund(refundView); setGst(gstView); setTwoStepLoaded(true); }
+      .then(([d, cutoffs, payoutsView, twoStepView, privacyView, refundView, gstView, clubTimeView]: [OrgSettings, CardData | null, PayoutsView | null, TwoStepSwitches | null, PrivacyPolicyView | null, RefundPolicyView | null, GstHstView | null, ClubTimeSetting | null]) => {
+        if (!stale) { adopt(d); setCutoffData(cutoffs); setPayouts(payoutsView); setTwoStep(twoStepView); setPrivacy(privacyView); setRefund(refundView); setGst(gstView); setClubTime(clubTimeView); setTwoStepLoaded(true); }
       })
       .catch(() => { if (!stale) setLoadFailed(true); });
     return () => { stale = true; };
@@ -221,6 +225,8 @@ export default function SettingsKit() {
                 <div className={ck.noticeBody}>The settings didn’t load. Refresh the page to try again.</div>
               </div>
             )}
+            {/* Booking on the club's time (Scheduling simplicity pass, A4): an admin changes it too. Only once the club has a permit. */}
+            <ClubTimeCard orgQuery={orgQuery} initial={clubTime} />
             {/* The owner's refund policy, read here; with paid club events, the GST/HST card the admin changes. */}
             {refundShows && <RefundPolicyCard orgQuery={orgQuery} clubName={currentOrg.name} initial={refund} canChange={false} />}
             {paid && <GstHstCard orgQuery={orgQuery} initial={gst} canChange />}
@@ -336,6 +342,10 @@ export default function SettingsKit() {
 
           {/* ── Two-step sign-in (Board Ready, Part 3): the club's two switches; saves by itself ── */}
           <TwoStepRequirementCard orgQuery={orgQuery} initial={twoStep} />
+
+          {/* ── Booking on the club's time (Scheduling simplicity pass, Session A): the one switch, once the club has a permit;
+               saves by itself ── */}
+          <ClubTimeCard orgQuery={orgQuery} initial={clubTime} />
 
           {/* ── Your public site: a door (Public site builder, 2026-10-21) — what families see moved there. Only on a plan
                with the site (Public tournament pages 1a, owner 2026-11-02): on Tournament Plus it opened to a load failure. ── */}

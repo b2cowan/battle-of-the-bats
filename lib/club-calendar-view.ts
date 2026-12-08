@@ -109,6 +109,12 @@ export interface CalendarBooking {
    */
   permit?: PermitOutside | null;
   /**
+   * "Not 15U AAA’s time" (Scheduling simplicity pass, Session A, ruling 11): on the club's time that was not given to the
+   * team or to house league. Sent only to someone who can open Permits; `permitHref` opens the permit the time is under.
+   * Not the date-off glyph and not the day chip (stage 5 owns both).
+   */
+  notGiven?: { words: string; permitHref: string | null } | null;
+  /**
    * A CLUB SCHEDULE'S PRACTICE (Club Tier Stage 11a, mig 326): the slot it is the club's booking of and its schedule —
    * the read window's "From {schedule}" line, its door for the people who build schedules, and how the page tells a
    * shared slot ("teams at once") is ONE booking with its teams: the bookings with one `slotId` never clash with each

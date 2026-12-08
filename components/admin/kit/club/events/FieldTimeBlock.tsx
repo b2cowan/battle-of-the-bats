@@ -15,6 +15,8 @@ import { moneyFetch } from '@/lib/money-fetch';
 import { FIELD_TIME_WORDS as F, type FieldRow, type FieldTimeRead } from '@/lib/club-event-field-time';
 import ck from '../ClubKit.module.css';
 import css from './Events.module.css';
+import { WhereLine } from '@/components/venue/WhereField';
+import type { ClashLine } from '@/lib/venue-clash-words';
 
 export interface FieldTimeAsk { venueId: string; startsOn: string; endsOn: string; eventId: string | null }
 
@@ -80,5 +82,54 @@ export default function FieldTimeBlock({ read, failed, picked, notice, error, on
       {error && <p className={css.fieldError} role="alert">{error}</p>}
       <p className={ck.hint}>{F.onlyOpen}</p>
     </fieldset>
+  );
+}
+
+/** Who is on the venue's fields when the event is (Scheduling simplicity pass, ruling 9 as ruled at A1): the form's own day,
+ *  time and venue, asked as they are typed. */
+export interface WhosThereAsk {
+  venueId: string; startsOn: string; endsOn: string; allDay: boolean; startTime: string; endTime: string; eventId: string | null;
+}
+type WhosThereLine = { day: string; dayWords: string; facilityId: string; line: ClashLine };
+
+export function useWhosThere(slug: string, ask: WhosThereAsk | null): WhosThereLine[] {
+  const [lines, setLines] = useState<{ key: string; lines: WhosThereLine[] } | null>(null);
+  const key = ask ? JSON.stringify(ask) : '';
+  useEffect(() => {
+    if (!ask || !slug) return;
+    const ctl = new AbortController();
+    const q = new URLSearchParams({
+      orgSlug: slug, venueId: ask.venueId, startsOn: ask.startsOn, endsOn: ask.endsOn,
+      ...(ask.allDay ? { allDay: '1' } : { startTime: ask.startTime, endTime: ask.endTime }),
+      ...(ask.eventId ? { eventId: ask.eventId } : {}),
+    });
+    // A short pause, so typing a time reads once. A failed ask says nothing: the save still answers as it did.
+    const t = window.setTimeout(() => {
+      moneyFetch<{ lines: WhosThereLine[] }>(`/api/admin/events/whos-there?${q}`, { signal: ctl.signal })
+        .then(r => { if (r.ok) setLines({ key, lines: r.data.lines ?? [] }); })
+        .catch(() => {});
+    }, 300);
+    return () => { ctl.abort(); window.clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is the ask
+  }, [slug, key]);
+  return lines && lines.key === key ? lines.lines : [];
+}
+
+/** The lines, one per field with a booking (the shared clash sentence); a day heading only when the event runs several days. */
+export function WhosThereLines({ lines }: { lines: readonly WhosThereLine[] }) {
+  if (!lines.length) return null;
+  const days = [...new Set(lines.map(l => l.day))];
+  const several = days.length > 1;
+  return (
+    <div className={css.whosThere}>
+      {days.map(day => (
+        <div key={day}>
+          {several && <p className={css.fieldDayHead}>{lines.find(l => l.day === day)!.dayWords}</p>}
+          {lines.filter(l => l.day === day).map(l => (
+            <WhereLine key={`${day}|${l.facilityId}`} tone={l.line.tone} lead={l.line.lead} rest={l.line.rest} />
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }

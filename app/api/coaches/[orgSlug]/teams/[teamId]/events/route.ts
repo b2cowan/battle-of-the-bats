@@ -22,6 +22,7 @@ import { sanitizeResources } from '@/lib/rep-event-resources';
 import { resolveValidTagIds } from '@/lib/rep-event-tags';
 import { resolveRepEventWhere } from '@/lib/rep-event-where';
 import { clashesForSavedRepEvents, getClubVenuesForTeam } from '@/lib/venue-clash-lookup';
+import { coachClubTimeRefusal } from '@/lib/club-time-server';
 import { withObservability } from '@/lib/observability';
 import { repMarkWords } from '@/lib/place-closures-server';
 import { denyUnless, canViewSchedule, canManageSchedule, canViewMoney, canWriteMoney } from '@/lib/coach-capabilities';
@@ -318,6 +319,14 @@ export const POST = withObservability(async (req: Request,
       };
     });
 
+    // ⚖ The club's time (Scheduling simplicity pass, Session A, rulings 3 and 5): with the club's switch off, a date on the
+    // club's time that the club didn't give this team is refused here, before anything is written. The form is not the gate.
+    const refusedRun = await coachClubTimeRefusal({
+      org: ctx.org, userId: ctx.user.id, team, eventType: type, venueId: where.fields.orgVenueId, facilityId: where.fields.orgVenueFacilityId,
+      occurrences: rows.map(r => ({ startsAt: r.startsAt, endsAt: r.endsAt })), mode: 'add',
+    });
+    if (refusedRun) return NextResponse.json({ error: refusedRun, code: 'club_time' }, { status: 409 });
+
     // Insert the anchor FIRST, then the children that reference it — so the self-referencing
     // recurrence_parent_id FK is always satisfied (never relies on intra-statement FK timing).
     const [anchor] = await createRepTeamEvents([rows[0]]);
@@ -343,6 +352,13 @@ export const POST = withObservability(async (req: Request,
       return NextResponse.json({ error: 'tagIds must be an array of this team’s existing tag ids' }, { status: 400 });
     }
   }
+
+  // ⚖ The club's time, as for a series above: refused before the write when the club's switch is off.
+  const refusedOne = await coachClubTimeRefusal({
+    org: ctx.org, userId: ctx.user.id, team, eventType: type, venueId: where.fields.orgVenueId, facilityId: where.fields.orgVenueFacilityId,
+    occurrences: [{ startsAt, endsAt: endsAt || null }], mode: 'add',
+  });
+  if (refusedOne) return NextResponse.json({ error: refusedOne, code: 'club_time' }, { status: 409 });
 
   const event = await createRepTeamEvent({
     programYearId: programYear.id,

@@ -10,16 +10,17 @@ import { CLUB_EMAIL_CAP } from './families-words';
 const families = (n: number) => pluralize(n, 'family', 'families');
 
 /**
- * PLACING ONE GAME OR PRACTICE BY HAND (Scheduling end to end Stage 6, ruling 10, S6·1, S6·4a, S6·4b; drawing tab 6). A
- * league admin on a plan with the club's scheduler: free where the club holds no permit; on a permitted place only on the
- * division's game (or practice) time, named by the permit; a typed place refused. The live line under Where says it in
- * red with Create greyed (owner 2026-12-01); the save's refusal says the same words. Settled by /marketing, owner 2026-11-30.
+ * PLACING ONE GAME OR PRACTICE BY HAND (Scheduling end to end Stage 6, ruling 10, S6·4a, S6·4b; drawing tab 6; narrowed by
+ * the simplicity pass, Session A, ask 2). A league admin on a plan with the club's scheduler: house league's own time that
+ * isn't the division's is refused in house league's words (A2: a game's is `CHANGES_TO_SEND_WORDS.outsideTime`, a practice's
+ * is below); the club's time it didn't give house league speaks through `lib/club-time-words.ts` (never "permit", ask 3); a
+ * typed place is refused. The live line under Where says it in red with Create greyed (owner 2026-12-01); the save's
+ * refusal says the same words. ⚰ `gameOnPermit` / `practiceOnPermit` (2026-11-30, the whole-venue refusal naming the permit).
  */
 export const PLACING_WORDS = {
-  gameOnPermit: (venue: string, permit: string, division: string) =>
-    `${venue} is on the club’s ${permit} permit. Pick one of ${possessive(division)} open times there, or ask the club for more time.`,
-  practiceOnPermit: (venue: string, permit: string, division: string) =>
-    `${venue} is on the club’s ${permit} permit. Put a practice there on ${possessive(division)} practice time, or ask the club for more time.`,
+  /** [marketing] the practice sibling of `outsideTime` (A2, simplicity pass Session A). */
+  practiceOutsideTime: (division: string) =>
+    `That’s outside ${possessive(division)} practice time. Put a practice there on its practice time, or give it more in House league’s time.`,
   typedPlace: 'Pick the place from the venue list. If it isn’t there yet, add it to the Venue library first.',
 };
 

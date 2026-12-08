@@ -57,7 +57,7 @@ export const PATCH = withObservability(async (req: NextRequest,
   const body = await req.json().catch(() => ({}));
   const { action, scope = 'one' } = body ?? {};
   if (action === 'edit') {
-    return editPractice(ctx.org.id, practice, scope, body, ownSlot, { seasonId, placeAnywhere: houseLeagueAccess(ctx, ctx.org, season).placeAnywhere });
+    return editPractice(ctx.org.id, practice, scope, body, ownSlot, { seasonId, placeAnywhere: houseLeagueAccess(ctx, ctx.org, season).placeAnywhere, sport: season?.sport });
   }
   if (action !== 'cancel')
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
@@ -90,7 +90,7 @@ async function editPractice(
   /** The season's own-time slot this practice stands on (S6·3): the move clears its link. Null otherwise. */
   ownSlot: string | null,
   /** Where it may go (Stage 6, S6·4a, S6·4b): the season, and whether this member places anywhere. */
-  place: { seasonId: string; placeAnywhere: boolean },
+  place: { seasonId: string; placeAnywhere: boolean; sport?: string | null },
 ) {
   const W = PRACTICE_WINDOW_WORDS.refusals;
   if (scope !== 'one' && scope !== 'rest') return NextResponse.json({ error: 'Invalid scope' }, { status: 400 });
@@ -154,7 +154,7 @@ async function editPractice(
   const placing = moved.length ? await placePractices({
     orgId, seasonId: place.seasonId, ...(await placingDivision((team?.division_id as string | null | undefined) ?? practice.division_id ?? null)),
     occurrences: moved.map(r => ({ startsAt: r.scheduledAt, endsAt: r.endsAt })),
-    orgVenueId, orgVenueFacilityId, location, placeAnywhere: place.placeAnywhere,
+    orgVenueId, orgVenueFacilityId, location, placeAnywhere: place.placeAnywhere, sport: place.sport,
   }) : null;
   if (placing) return NextResponse.json({ error: placing.refusal, code: placing.code }, { status: 409 });
 
