@@ -2,12 +2,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import DateTimeInput from '@/components/shared/DateTimeInput';
 import { Plus, ChevronRight, Globe } from 'lucide-react';
-import HelpCallout from '@/components/help/HelpCallout';
 import { touched } from '@/components/coaches/useDiscardGuard';
 import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coaches/QuestionShell';
 import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
-import { getTryoutWindowNotice } from '@/lib/tryout-windows';
 import { utcToZonedInputs, addCalendarDays, wallClockStringToUtc } from '@/lib/timezone';
 import { formatTryoutSessionWhen } from '@/lib/tryout-session-label';
 import { surfaceLabel } from '@/lib/sports';
@@ -341,10 +339,8 @@ export default function TryoutDayCard({ apiBase, canWrite, sport, onError, onSta
     }
   }
 
-  // No window warning on the UNTOUCHED add-seed — a heads-up about a date the coach never chose
-  // is noise; it appears the moment they pick their real date (and always in edit mode).
-  const startTouched = editingId != null || form.startsAt !== formBaseline.startsAt;
-  const windowNotice = form.startsAt && startTouched ? getTryoutWindowNotice(new Date(form.startsAt), { sport }) : null;
+  // ⚰ The "outside the usual tryout window" notice (→ 2026-12-08, owner): it put one Elite baseball rule on every
+  // team, sport and province. No date warning unless it can come from a window the club itself entered.
 
   // ⚰ `facilityLabel` / `facilityExample` (→ 2026-10-08, Club Tier Stage 6a): the Venue field reads the sport's own
   // word itself (`fieldNounFor`) — "Diamond", "Court", "Field" — the one derivation every form shares (Ask 13).
@@ -465,12 +461,6 @@ export default function TryoutDayCard({ apiBase, canWrite, sport, onError, onSta
             }}
           />
         </div>
-
-        {windowNotice && (
-          <div className={styles.warnWrap}>
-            <HelpCallout variant="warning" title="Outside the usual tryout window" body={windowNotice} />
-          </div>
-        )}
 
         <div className={styles.field}>
           <label className={styles.label}>End time <span style={{ color: 'var(--home-dim, rgba(255,255,255,0.35))' }}>· optional</span></label>

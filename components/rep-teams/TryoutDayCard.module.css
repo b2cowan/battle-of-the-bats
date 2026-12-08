@@ -1,5 +1,5 @@
 /* Tryout Day setup card — Phase 2A. Dark coaches/admin theme, lime accent (var(--logic-lime),
-   matching register.module.css). Reuses HelpCallout for the provincial-window notice. */
+   matching register.module.css). */
 
 .card {
   border: 1px solid rgba(255,255,255,0.08);
@@ -152,7 +152,6 @@
 .input:focus { outline: none; border-color: var(--logic-lime); }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
-.warnWrap { margin: 0.25rem 0 0.85rem; }
 
 /* ── Live scoreboard (Phase 2B.2) ─────────────────────────────────────────── */
 .pollDot {
