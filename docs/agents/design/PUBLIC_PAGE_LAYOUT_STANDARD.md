@@ -137,6 +137,10 @@ One row, always in this order: **Division** (200) · **Pool** (160) · view swit
 320) · calendar. 44 px tall, 8 px corners. A page shows only the controls it has. Day chips get their own row under it.
 Search says "Search teams", or "Search teams or coaches" where coaches are searchable.
 Phone: as shipped (Division and the switch share a row, Search gets its own).
+**A picker is the house pick-one pill** (`SingleSelectDropdown`), so a phone raises a drawer (owner 2026-12-08, option A).
+A control that picks which list is rounded; one that narrows it is square and quiet until used. On the pill today: **Born
+in** and the **trophy case** (Season · Event · Age). Still browser dropdowns, to move in their own pass (`TODO.md`
+Chores): Schedule, Standings, Playoffs and Teams.
 *Keeps:* nothing earlier — new with this standard (2026-11-04).
 *Built (Part 2b, 2026-11-05):* Schedule, Standings, Playoffs and Teams at a desk; the words follow what the search
 matches (coaches only where a team carries one).

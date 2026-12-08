@@ -348,10 +348,12 @@ export const TROPHY_PUBLIC_WORDS = {
   list: 'Every placing',
   season: 'Season',
   everySeason: 'Every season',
+  /** The Season pill's face when every season shows: "Season: all". */
+  allSeasonsFace: 'all',
   event: 'Event',
   everyEvent: 'Every event',
   allAges: 'All ages',
-  ages: 'Age group',
+  ages: 'Age',
   views: 'Show the list',
   bySeason: 'By season',
   byTeam: 'By team',

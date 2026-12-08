@@ -1,6 +1,7 @@
 /* The trophy case page (Club Website Stage 8, 8C-1; the drawing's tabs 2 and 3). The club's tokens only (ClubFrame.module.css),
-   type steps 12 · 14 · 16 · 20 · 24; the list, its bands and the "more" rows are the club kit's (ClubKit.module.css) and the
-   toolbar is the public Schedule's (standard R8). A phone is the frame's ≤900 px; a desk 901 and up. */
+   type steps 12 · 14 · 16 · 20 · 24; the list, its bands and the "more" rows are the club kit's (ClubKit.module.css), the
+   toolbar's switch and search are the public Schedule's (standard R8) and its picks are the house pick-one pill. A phone is
+   the frame's ≤900 px; a desk 901 and up. */
 
 /* A section's quiet line under its heading (the drawing's 12 px lead). */
 .lead {
@@ -19,6 +20,7 @@
   list-style: none;
 }
 .tile {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 12px;
@@ -41,6 +43,20 @@
 }
 .tileTeam { font: 600 0.875rem/1.3 var(--club-text-face); color: var(--club-text); overflow-wrap: anywhere; }
 .tileEvent { font: 400 0.75rem/1.35 var(--club-text-face); color: var(--club-dim); overflow-wrap: anywhere; }
+/* "Story" on a tile whose post is on the site: the word says it can be tapped, and its ::after makes the whole tile the target. */
+.tileStory {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 6px;
+  font: 600 0.875rem/1.3 var(--club-text-face);
+  color: var(--club-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tileStory::after { content: ''; position: absolute; inset: 0; border-radius: 8px; }
+.tileStory:focus-visible { outline: none; }
+.tileStory:focus-visible::after { outline: 2px solid var(--club-edge); outline-offset: -2px; }
+.tile:has(.tileStory):hover { border-color: var(--club-ink); }
 
 /* ── The club's record (T7) ───────────────────────────────────────────────────────────────────────────────────── */
 .tally {
@@ -124,11 +140,13 @@
 .medal[data-finish='other'] .disc { fill: var(--club-card); stroke: var(--club-dim); }
 .medal[data-finish='other'] .num { fill: var(--club-dim); }
 
-/* ── The toolbar: the Schedule's controls and its chip row (PublicSchedule.module.css `.days`) ───────────────────── */
-/* An age chip keeps its own width ("All ages" is wider than a day): `[type]` outranks the day row's `flex: 1`. */
-.ages button[type] { flex: none; padding: 6px 14px; white-space: nowrap; }
+/* ── The toolbar: the house pick-one pills beside the Schedule's search, its switch under them ───────────────────── */
+/* The pills share the search's row and wrap among themselves when a picked value is long. */
+.picks { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+/* The toolbar is 44 tall (standard R8); the shared pill is only that on a phone. */
+.toolbar [data-pill='summary'] { min-height: 44px; }
 /* The Schedule draws its focus ring under its own page; this page draws the same one. */
-.toolbar :is(select, input, button):focus-visible {
+.toolbar :is(summary, input, button):focus-visible {
   outline: 2px solid var(--club-edge);
   outline-offset: 2px;
 }
@@ -253,6 +271,10 @@
   .row:has(.storyLink):active, .teamPlacing:has(.storyLink):active { background: var(--club-ground); }
   .teamCount { gap: 8px; }
   .teamCount > span { min-width: 34px; }
+}
+/* The Schedule's desk toolbar starts at 1024: the pills lead its one row. */
+@media (min-width: 1024px) {
+  .picks { order: 1; flex: none; }
 }
 @media (min-width: 901px) {
   .seasonList[data-stories] .row { grid-template-columns: 150px minmax(0, 1.15fr) minmax(0, 1fr) 120px 56px; }

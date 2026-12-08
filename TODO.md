@@ -44,6 +44,7 @@ This file is the **index** of open work: **one line per project**. **A project's
 
 ## Chores
 
+- [ ] **Public tournament pickers join the house pick-one pill** — Schedule, Standings, Playoffs and Teams still use browser dropdowns; move them to the pill that opens a drawer on a phone, as the trophy case did, so the public site has one picker (owner 2026-12-08, option A) · rule [PUBLIC_PAGE_LAYOUT_STANDARD.md](docs/agents/design/PUBLIC_PAGE_LAYOUT_STANDARD.md) R8
 - [ ] **Consent IP off the Coaches Portal tryout check-in** — the club's tryout list no longer shows it; take it off the head coach's check-in too (`/legal` F2, walk §624 call 3, owner 2026-12-04) · plan [TEAM_STRUCTURE_PLAN.md](docs/projects/active/TEAM_STRUCTURE_PLAN.md)
 
 - [ ] **Revenue readiness leftovers (project closed 2026-12-03)** — the owner's three decisions (CAD payout and bank, who owns the monthly books and filing deadlines, operating budget and fee margin), the cross-province subscription proof with a referral walk-through, and rewriting the out-of-date progress record; the first monthly close follows the first sales · plan [REVENUE_ACCOUNTING_READINESS_PLAN.md](docs/projects/active/REVENUE_ACCOUNTING_READINESS_PLAN.md)

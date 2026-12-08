@@ -7,6 +7,11 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-08 — A public page's picker is the house pick-one pill, so a phone raises a drawer; a long set of choices is a picker, not a sideways chip row; a headline tile with a story links to it (owner, from a screenshot of the club trophy case at 768: "on mobile shouldn't these dropdowns open a drawer? … that list could be long … should we also have the headline title tiles link to a story" → "A, and build now")
+**Decision:** The trophy case's Season, Event and Age are the house pill (Season rounded and always said; Event and Age quiet until used); the age chips are gone. A headline tile whose News post is on the site shows **Story** and the whole tile opens it. The tournament Schedule, Standings, Playoffs and Teams move to the same pill in a later pass.
+**Rationale:** the club's Teams and Tryouts already did it that way; age chips hid choices off the edge; the headline titles are the wins a visitor most wants to read about.
+**Applies to:** public club and tournament toolbars (layout standard R8). The pill's drawer is the 640 px phone band; wider screens get its floating list.
+
 ### 2026-12-08 — A window's Remove or Delete is a trash icon and red words; a window with a Save button says Cancel (owner, from a screenshot of Edit award: "do we need a close button if we have the x at the top? also, isn't remove usually red?" → the recommendation → "yes, build all three")
 **Decision:** The Remove or Delete at a window foot's left is drawn as the portal's delete door (trash icon, red words at body weight, no button box), through the one shared part: award, goal, observation, review, result, tryout session, development session and metric definition windows. It still asks first. The metric window's Delete moved to the far left, ahead of Preview and Retire. The award window's "Close" is "Cancel", beside Save, like its sibling windows.
 **Rationale:** the portal did one job two ways (grey ghost button vs the red door the schedule, money and admin records already wear). Cancel repeats the ×, and stays because a form with something to lose keeps the Cancel · Save pair where the hand is.

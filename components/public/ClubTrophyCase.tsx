@@ -10,8 +10,10 @@
  *                    the season, the event and the age group narrow it, a search finds a team or event, and By team
  *                    lists each team (its saved name, in its saved age group) with its own count
  *
- * The toolbar is the public Schedule's (standard R8): the same dropdowns, switch, search and chip row, so the shipped controls
- * are the look, not the drawing's. The rows that open in place are the club's one more-row (`ClubMoreRow`, R7).
+ * The toolbar is the public Schedule's (standard R8): the same switch and search. Its three picks are NOT the Schedule's
+ * (owner 2026-12-08, walk §642): Season, Event and Age are the house pick-one pill (`SingleSelectDropdown`, as Born in),
+ * so a phone raises its drawer and a long list of ages never scrolls sideways. Season is always said; Event and Age are
+ * quiet until they narrow. The rows that open in place are the club's one more-row (`ClubMoreRow`, R7).
  * ⚖ Nothing here orders teams by a count (T7), shows who added a row (MUST 13), or fetches a picture: the trophy has none (T11).
  */
 import { Fragment, memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
@@ -25,6 +27,7 @@ import {
   headlineTitle, medalCountLine, placingsCount, seasonBarLabel, seasonWord, storyLabel, teamCountLabel,
 } from '@/lib/club-trophies-words';
 import { TROPHY_FINISHES, type TrophyFinish } from '@/lib/club-trophies-rules';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import ClubMoreRow, { useShowMore } from './ClubMoreRow';
 import PublicSectionHead from './PublicSectionHead';
 import kit from './ClubKit.module.css';
@@ -104,6 +107,8 @@ export default function ClubTrophyCase({ trophies, thisYear, since }: { trophies
                 <span className={css.tileTitle}>{headlineTitle(t.ageGroup, t.eventLevel)}</span>
                 <span className={css.tileTeam}>{t.teamName}</span>
                 <span className={css.tileEvent}>{t.where ? `${t.event}, ${t.where}` : t.event}</span>
+                {/* The row's link on the tile (owner 2026-12-08): the same fixed word, and the whole tile opens the post. */}
+                {t.story && <a href={t.story} className={css.tileStory} aria-label={storyLabel(t.event, t.year)}>{NW.story}</a>}
               </li>
             ))}
           </ul>
@@ -141,20 +146,38 @@ export default function ClubTrophyCase({ trophies, thisYear, since }: { trophies
         <div className={`${parts.tools} ${css.toolbar}`}>
           <div className={sched.controls}>
             <div className={sched.controlRow}>
-              <label className={sched.division}><span className={kit.srOnly}>{W.season}</span>
-                <select aria-label={W.season} value={String(season)} onChange={e => pickSeason(e.target.value === 'all' ? 'all' : Number(e.target.value))}>
-                  {seasons.map(y => <option key={y} value={y}>{seasonWord(y)}</option>)}
-                  <option value="all">{W.everySeason}</option>
-                </select>
-              </label>
-              {bands.length > 1 && (
-                <label className={sched.pool}><span className={kit.srOnly}>{W.event}</span>
-                  <select aria-label={W.event} value={band} onChange={e => setBand(e.target.value as TrophyBand | 'all')}>
-                    <option value="all">{W.everyEvent}</option>
-                    {bands.map(b => <option key={b} value={b}>{TROPHY_BAND_WORDS[b]}</option>)}
-                  </select>
-                </label>
-              )}
+              <div className={css.picks}>
+                <SingleSelectDropdown
+                  label={W.season}
+                  labelSuffix=":"
+                  lead
+                  options={[...seasons.map(y => ({ id: String(y), label: seasonWord(y), faceLabel: String(y) })), { id: 'all', label: W.everySeason, faceLabel: W.allSeasonsFace }]}
+                  value={String(season)}
+                  onChange={id => pickSeason(id === 'all' ? 'all' : Number(id))}
+                />
+                {bands.length > 1 && (
+                  <SingleSelectDropdown
+                    label={W.event}
+                    labelSuffix=":"
+                    restQuiet
+                    restValue="all"
+                    options={[{ id: 'all', label: W.everyEvent }, ...bands.map(b => ({ id: b, label: TROPHY_BAND_WORDS[b] }))]}
+                    value={band}
+                    onChange={id => setBand(id as TrophyBand | 'all')}
+                  />
+                )}
+                {ages.length > 1 && (
+                  <SingleSelectDropdown
+                    label={W.ages}
+                    labelSuffix=":"
+                    restQuiet
+                    restValue="all"
+                    options={[{ id: 'all', label: W.allAges }, ...ages.map(a => ({ id: a, label: a }))]}
+                    value={age}
+                    onChange={setAge}
+                  />
+                )}
+              </div>
               <button type="button" className={`${sched.symbol} ${sched.searchToggle}`} aria-label={searchOpen ? W.closeSearch : W.search}
                 aria-expanded={searchOpen} aria-controls="trophy-search" onClick={() => { setSearchOpen(!searchOpen); setQ(''); }}>
                 <Search size={22} aria-hidden />
@@ -169,12 +192,6 @@ export default function ClubTrophyCase({ trophies, thisYear, since }: { trophies
             <input id="trophy-search" className={sched.search} data-open={searchOpen || undefined} type="search" aria-label={W.search}
               placeholder={W.search} value={q} onChange={e => setQ(e.target.value)} />
           </div>
-          {ages.length > 1 && (
-            <div className={`${sched.days} ${css.ages}`} role="group" aria-label={W.ages}>
-              <button type="button" aria-pressed={age === 'all'} onClick={() => setAge('all')}>{W.allAges}</button>
-              {ages.map(a => <button key={a} type="button" aria-pressed={age === a} onClick={() => setAge(a)}>{a}</button>)}
-            </div>
-          )}
           <p className={css.result} aria-live="polite">{placingsCount(shown.length)}</p>
         </div>
 

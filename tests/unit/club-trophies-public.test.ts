@@ -219,6 +219,10 @@ describe('the page: behind the club page check, fixed words, no photo', () => {
     assert.match(link, /\{NW\.story\}/);
     assert.match(link, /aria-label=\{storyLabel\(t\.event, t\.year\)\}/);
     assert.match(BODY, /<StoryLink t=\{t\} \/>[\s\S]*<StoryLink t=\{t\} \/>/, 'in the season list and in By team');
+    assert.match(BODY, /\{t\.story && <a href=\{t\.story\} className=\{css\.tileStory\} aria-label=\{storyLabel\(t\.event, t\.year\)\}>\{NW\.story\}<\/a>\}/, 'and on a headline tile (owner 2026-12-08)');
+    // Season, Event and Age are the house pick-one pill, never a browser dropdown or a chip row (owner 2026-12-08).
+    assert.equal(BODY.match(/<SingleSelectDropdown\b/g)?.length, 3);
+    assert.doesNotMatch(BODY, /<select\b|sched\.days/);
   });
   it('the post’s page links back only while a trophy on the site links to it (8C-2, T10)', () => {
     const POST = readCode('app/[orgSlug]/news/[postId]/page.tsx');
