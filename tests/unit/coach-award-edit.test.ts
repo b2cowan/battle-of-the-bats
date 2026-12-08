@@ -121,10 +121,18 @@ describe('the award POST route — R5 applies to giving a new award too', () => 
   });
 });
 
-describe('the schedule game drawer — awards given get their own controls', () => {
-  it('renders an Edit and a Remove control per award row, not plain text', () => {
-    assert.match(scheduleAwardSection, /<Pencil size=\{14\}/);
-    assert.match(scheduleAwardSection, /<Trash2 size=\{14\}/);
+describe('the schedule game drawer — each award given is a row that opens it (owner 2026-12-08)', () => {
+  it('renders each award as a row-list button with a chevron — no pencil or bin in the row', () => {
+    assert.match(scheduleAwardSection, /<CoachRowList label="Awards given">/);
+    assert.match(scheduleAwardSection, /as="button"\s+door="chevron"/);
+    assert.doesNotMatch(scheduleAwardSection, /<Pencil|<Trash2|handleRemoveAward/, 'delete is never a row action');
+  });
+
+  it('the Edit award window carries the doors: Remove through the game window\'s own confirm, and Print', () => {
+    const page = read('components/coaches/ScheduleEventSheet.tsx');
+    assert.match(page, /onRemove=\{editingAward \? \(\) => handleRemoveAward\(editingAward\)/);
+    assert.match(page, /certificateHref=\{editingAward \?/);
+    assert.match(page, /async function handleRemoveAward\(award: RepPlayerAward\): Promise<'removed' \| 'kept' \| string>/);
   });
 
   it('Edit opens the modal in edit mode against that specific row', () => {

@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from 'react';
-import { ArrowLeft, ChevronRight, ClipboardList, ExternalLink, Eye, FileText, Image as ImageIcon, Link2, ListOrdered, MapPin, Pencil, Trash2, Trophy, Users, Video, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ClipboardList, ExternalLink, Eye, FileText, Image as ImageIcon, Link2, ListOrdered, MapPin, Pencil, Trophy, Users, Video, X } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
 import UnsavedChangesGuard from '@/components/coaches/UnsavedChangesGuard';
 import { MARK_WORDS, type MarkWords } from '@/lib/place-closures';
@@ -309,7 +309,6 @@ export default function ScheduleEventSheet({
   // when the modal is giving a NEW award instead.
   const [editingAward, setEditingAward] = useState<RepPlayerAward | null>(null);
   const [awardBusyId, setAwardBusyId] = useState<string | null>(null);
-  const [awardActionError, setAwardActionError] = useState('');
 
   const isGameEvent = GAME_EVENT_TYPES.includes(ev.eventType);
   // Scouting book glance (owner-approved 2026-08-04): games with a real opponent name only —
@@ -497,8 +496,10 @@ export default function ScheduleEventSheet({
   }, [orgSlug, teamId, ev.id, familyAnswersOn, drawerDoors.attendanceTab]);
 
   // Removing an already-given award (Awards One Tag Idiom Part A) — the same undo-a-mis-click
-  // confirm the season report page already offers, now reachable from the game it was given on.
-  async function handleRemoveAward(award: RepPlayerAward) {
+  // confirm the season report page already offers. Since 2026-12-08 (owner: "make the schedule game window match")
+  // it is the Edit award window's "Remove award", not a bin in the row: 'removed' closes that window, 'kept' (the
+  // coach said no) leaves it, and any other answer is the failure's sentence, which the window shows in its foot.
+  async function handleRemoveAward(award: RepPlayerAward): Promise<'removed' | 'kept' | string> {
     // The Awards screen's own question (`removeAwardQuestion`, Stage 2 defect 3) — it asked "Undo
     // MVP for…? This can’t be undone.", offering an undo and denying one in one breath.
     const ok = await confirm({
@@ -507,19 +508,18 @@ export default function ScheduleEventSheet({
       cancelText: 'Cancel',
       tone: 'danger',
     });
-    if (!ok) return;
-    setAwardActionError('');
+    if (!ok) return 'kept';
     setAwardBusyId(award.id);
     try {
       const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/awards/${award.id}`, { method: 'DELETE' });
       if (res.ok) {
         onAwardsChanged();
-      } else {
-        const d = await res.json().catch(() => ({ error: res.statusText }));
-        setAwardActionError(d.error ?? 'Could not remove this award');
+        return 'removed';
       }
+      const d = await res.json().catch(() => ({ error: res.statusText }));
+      return d.error ?? 'Could not remove this award';
     } catch {
-      setAwardActionError('Could not remove this award — check your connection and try again.');
+      return 'Could not remove this award — check your connection and try again.';
     } finally {
       setAwardBusyId(null);
     }
@@ -1145,37 +1145,30 @@ export default function ScheduleEventSheet({
           {teamAwards.filter(a => a.eventId === ev.id).length === 0 ? (
             <p className={styles.formHint}>No awards given for this {awardKind} yet.</p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', marginBottom: '0.6rem' }}>
-              {teamAwards.filter(a => a.eventId === ev.id).map(a => (
-                <div key={a.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                  <span style={{ fontSize: '0.85rem', color: 'var(--white-90)' }}>
-                    {a.awardType?.emoji ? `${a.awardType.emoji} ` : ''}{a.awardType?.name ?? 'Award'} — {a.playerName}
-                  </span>
-                  <span className={styles.tagManagerActions}>
-                    <button
-                      type="button"
-                      title="Edit"
-                      aria-label={`Edit ${a.awardType?.name ?? 'award'} for ${a.playerName}`}
-                      disabled={!!awardBusyId}
-                      onClick={() => { setEditingAward(a); setGiveAwardOpen(true); }}
-                    >
-                      <Pencil size={14} aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      title="Remove"
-                      aria-label={`Remove ${a.awardType?.name ?? 'award'} for ${a.playerName}`}
-                      disabled={awardBusyId === a.id}
-                      onClick={() => handleRemoveAward(a)}
-                    >
-                      <Trash2 size={14} aria-hidden />
-                    </button>
-                  </span>
-                </div>
-              ))}
+            /* ⚠ EACH AWARD IS A ROW THAT OPENS IT (owner 2026-12-08 — the Awards report's desktop rule, "make the schedule
+               game window match"): the portal's row list, the whole row the door and a chevron at its end, opening the
+               Edit award window, whose foot carries Remove award (asking first) and Print certificate. The pencil and the
+               bin left the row — delete is never a row action. The row's name keeps the honest verb ("Edit …"). A wrapper
+               carries the gap: `ul.rowList { margin: 0 }` outweighs a class on the list itself. */
+            <div className={styles.sourceRowGap}>
+              <CoachRowList label="Awards given">
+                {teamAwards.filter(a => a.eventId === ev.id).map(a => (
+                  <CoachRow
+                    key={a.id}
+                    as="button"
+                    door="chevron"
+                    aria-haspopup="dialog"
+                    aria-label={`Edit ${a.awardType?.name ?? 'award'} for ${a.playerName ?? 'this player'}`}
+                    disabled={awardBusyId === a.id}
+                    onClick={() => { setEditingAward(a); setGiveAwardOpen(true); }}
+                    mark={a.awardType?.emoji ?? <Trophy size={14} />}
+                    title={a.awardType?.name ?? 'Award'}
+                    caption={a.playerName}
+                  />
+                ))}
+              </CoachRowList>
             </div>
           )}
-          {awardActionError && <p className={styles.errorText}>{awardActionError}</p>}
           {/* A rosterless team gets a reason, not a blank player picker (Chunk E WI-7). */}
           {awardPlayers.length === 0 ? (
             <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--white-55)' }}>🏆 Add players to your roster first — then you can give awards.</p>
@@ -1610,6 +1603,10 @@ export default function ScheduleEventSheet({
           }}
           existingAwards={teamAwards}
           editing={editingAward}
+          // The award's own doors, in the window's foot (owner 2026-12-08 — they left the row, as on the Awards report).
+          // The certificate page is gated as this section is (`canManageAwards`), so the door never leads to a refusal.
+          certificateHref={editingAward ? `/${orgSlug}/coaches/teams/${teamId}/history/awards/certificate?awardId=${editingAward.id}` : undefined}
+          onRemove={editingAward ? () => handleRemoveAward(editingAward) : undefined}
           onClose={() => { setGiveAwardOpen(false); setEditingAward(null); }}
           onChanged={onAwardsChanged}
         />

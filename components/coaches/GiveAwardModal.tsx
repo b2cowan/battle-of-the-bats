@@ -46,8 +46,8 @@ import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
  * report's desktop row now opens this window (the portal's row-opens-its-record rule) and its print · pencil · bin
  * icons are gone, so "Remove award" (asking first) and "Print certificate" sit at the foot's left, as the phone's
  * award sheet and the goal window carry them. R0's reason — never two paths to one destructive click — still holds:
- * a host that passes `onRemove` must not also keep a bin of its own. A host that passes neither (the schedule's game
- * window, which keeps its own icons) gets the window as before.
+ * a host that passes `onRemove` must not also keep a bin of its own. Both hosts that edit pass both (the Awards report,
+ * and the schedule's game window since the same day: each award under "Awards given" is a row that opens this window).
  *
  * ⚖ EACH PLAYER'S LAST AWARD (Coach Awards and Goals Stage 2, A4, owner 2026-12-06): Player is the For field's
  * two-line list — the name, the player's last award as the second line, its date at the right, or "No award yet this
