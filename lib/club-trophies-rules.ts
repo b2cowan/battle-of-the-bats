@@ -129,8 +129,13 @@ const finishRank = (f: TrophyFinish) => TROPHY_FINISHES.indexOf(f);
  * count across teams (T7: no team is ranked against another).
  */
 export function compareTrophies(a: TrophyListRow, b: TrophyListRow): number {
-  return (b.year - a.year)
-    || (levelRank(a.eventLevel) - levelRank(b.eventLevel))
+  return (b.year - a.year) || compareInSeason(a, b);
+}
+
+/** Inside one season: the event level, the finish, the age group, the team's name, the event (the public page's bands and
+ *  its By team list use it too). */
+export function compareInSeason(a: TrophyListRow, b: TrophyListRow): number {
+  return (levelRank(a.eventLevel) - levelRank(b.eventLevel))
     || (finishRank(a.finish) - finishRank(b.finish))
     || compareTeamNames(a.ageGroup ?? '', b.ageGroup ?? '')
     || compareTeamNames(a.teamName, b.teamName)
@@ -148,15 +153,20 @@ const matchesWords = (r: TrophyListRow, words: readonly string[]): boolean => {
   return words.every(w => hay.includes(w));
 };
 export const matchesSearch = (r: TrophyListRow, q: string): boolean => matchesWords(r, searchWords(q));
+/** A search read once, for a whole list: every word typed must be in the row (the club's tab and the public page). */
+export function searchMatcher(q: string): (r: TrophyListRow) => boolean {
+  const words = searchWords(q);
+  return r => matchesWords(r, words);
+}
 
 /** The rows a filter keeps, in the one order. The search's words are read once, not once per row. */
 export function filterTrophies<R extends TrophyListRow>(rows: readonly R[], f: TrophyFilter): R[] {
-  const words = searchWords(f.q);
+  const matches = searchMatcher(f.q);
   return rows
     .filter(r => (f.season === 'all' || r.year === f.season)
       && (f.level === 'all' || r.eventLevel === f.level)
       && (f.finish === 'all' || r.finish === f.finish)
-      && matchesWords(r, words))
+      && matches(r))
     .sort(compareTrophies);
 }
 

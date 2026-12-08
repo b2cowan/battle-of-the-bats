@@ -2410,6 +2410,7 @@ const orgHelp: HelpPageContent = {
         <>
           <p><strong>Public site</strong> in the admin is where you build your club&rsquo;s pages. It is seven rows that open in place, one at a time, each with a one-line summary while it is closed: <strong>Look</strong>, <strong>Home page</strong>, <strong>About us</strong>, <strong>Contacts, documents and sponsors</strong>, <strong>Coaches on team pages</strong>, <strong>Web address</strong> and <strong>Visibility</strong>. (<strong>Coaches on team pages</strong> is there only for a club with Rep teams.) On a computer, a live preview of your home page stands beside them. It&rsquo;s for the owner and admins. Every change saves itself (a <strong>Saved</strong> pill appears and fades), except a notice, which waits for <strong>Post notice</strong>.</p>
           <p>The owner or an admin can change everything except <strong>Visibility</strong> and <strong>Coaches on team pages</strong>, which are the owner&rsquo;s. Only the owner turns the site on and off, changes the directory listing, or changes the club&rsquo;s name and web address.</p>
+          <p>The last tab of <strong>Public site</strong>, <strong>Trophy case</strong>, is where the owner and admins keep the titles and placings your teams have won, and families read them from a <strong>Trophy case</strong> row on your About page (see <a href="#club-trophy-case">Trophy case on your club&rsquo;s site</a>).</p>
         </>
       ),
       subtopics: [
@@ -3187,6 +3188,154 @@ const orgHelp: HelpPageContent = {
           keywords: ['photo not showing', 'held photo', 'photo missing from post', 'no photo', 'photo taken down', 'contact email'],
           answer: (
             <p>A photo shows only while everyone in it has said yes and your site is online. A photo that can&rsquo;t show yet is held, and joins the post later when everyone in it has said yes. A photo a family&rsquo;s No took down doesn&rsquo;t rejoin: add it again. No photo shows anywhere until <strong>About us</strong> in the site editor has an email for families&rsquo; questions. See <a href="#club-site-news-photos">Photos in a post</a>.</p>
+          ),
+        },
+      ],
+    },
+    {
+      // Club Website Stage 8, Session 8C-1: the club's Trophy case, the tab and the public page. Written from the tab's own code
+      // (components/admin/kit/club/trophies, lib/club-trophies-words.ts), the public page (components/public/ClubTrophyCase.tsx) and
+      // About's row. Button and label names are quoted exactly as they render. NOT described, because not built: News both ways
+      // (a Story link, posting a trophy to News, adding a News post to the case) and any clean-up of old coach answers.
+      id: 'club-trophy-case',
+      heading: 'Trophy case on your club’s site',
+      summary: 'Add the titles and placings your teams have won, approve the ones the site offers and your coaches report, hide or remove one, and see what families read on your trophy case page.',
+      keywords: [
+        'trophy case', 'trophy', 'trophies', 'titles', 'championships', 'champions', 'placings', 'banners', 'medals', 'second place', 'third place',
+        'add a trophy', 'add to the trophy case', 'add several', 'add several from one tournament', 'import past years', 'paste from a spreadsheet', 'import a spreadsheet',
+        'to approve', 'skip it', 'add all', 'skipped', 'put it back', 'hide a trophy', 'hide it', 'remove a trophy', 'remove from the trophy case',
+        'waiting on coaches', 'remind the coaches', 'add it yourself', 'how did you finish', 'coach answer', 'coach reported a win', 'from your results',
+        'the standings changed', 'the result changed', 'keep it as it is', 'update it', 'event level', 'national', 'regional', 'provincial', 'headline titles',
+        'by season', 'by team', 'trophy case page', 'about page trophy case', 'a player’s name in a trophy', 'name check', 'who can add trophies',
+      ],
+      searchText: 'trophy case public site tab last tab owners and admins only owner admin news and photos holder no trophy case tab plans that include the public site add to the trophy case year date won team one of your teams type a name team name age group team level event event level finish champions second third another finish in your words where saved copy a later rename does not change it add several from one tournament up to 30 teams import past years computer only paste rows year team event level finish where date headings first row check my rows rows to look at read as import placings 1,000 rows plain text never read a player column to approve nothing shows on your site until you add it from coach from your results won the final at your tournament first in division shared first add it edit skip it add all skipped put it back waiting on coaches outside tournaments ended with no finish sent remind the coaches reminded today notification bell add it yourself the standings changed after you added this the result changed after you added this remove it keep it as it is update it changed chip in the trophy case skipped season every season search a team or event level finish hidden chip why are you hiding it only owners and admins see this remove this trophy gone for good who typed a row shows only here never on your site typed by from coach imported by add it with a player’s name go back save anyway who confirmed and when a name can’t be taken back where families see it about page row trophy case 346 titles since 2017 12 placings since 2019 only shows when something is on the site headline titles provincial and up newest six all headline titles the club’s record medal count bar for each season every placing opens on this season banded by level provincial and up league tournaments house league show all tournament placings fold after 12 six on a phone season event age group search by season by team renamed team shows twice never ranked hidden never shows removed gone at once contact email at the bottom from our results coach answer never shows until you add it',
+      content: (
+        <>
+          <p>The <strong>Trophy case</strong> is the last tab of <strong>Public site</strong>. It holds the titles and placings your teams have won, and families read what you put on your site on a trophy case page. Nothing shows there until you add it, and nothing is emailed to anyone when you add, hide or remove a trophy.</p>
+        </>
+      ),
+      subtopics: [
+        {
+          id: 'club-trophy-case-who',
+          title: 'Who can use the Trophy case',
+          content: (
+            <>
+              <HelpDefs>
+                <HelpDef term="Owners and club admins">See the tab and do everything in it: add, edit, hide, put back and remove trophies, approve what the site offers, remind coaches and import past years. The tab comes with the plans that include the public site.</HelpDef>
+                <HelpDef term="Anyone given News and Photos">Has no Trophy case tab. That access covers <a href="#club-site-news">News</a> and <a href="#club-site-photos">Photos</a>, not the trophy case.</HelpDef>
+                <HelpDef term="Everyone else">Has no Trophy case tab.</HelpDef>
+              </HelpDefs>
+              <ul>
+                <li>Who typed, imported or approved a row shows only in this tab, in the <strong>Added</strong> column. It never shows on your site.</li>
+                <li>The list opens on this season. The season picker, <strong>Search a team or event</strong>, <strong>Event level</strong> and <strong>Finish</strong> narrow it, and <strong>In the trophy case</strong> and <strong>Skipped</strong> switch between the two lists, each with its count for that season.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-trophy-case-add',
+          title: 'Add a trophy, several, or past years',
+          content: (
+            <>
+              <p>Press <strong>Add to the trophy case</strong>, the lime button, for one trophy. Press <strong>Tools</strong> for the other two.</p>
+              <ol>
+                <li>Enter the <strong>Year</strong>. Add the <strong>Date won</strong> if you know it; for a tournament, its last day. Leave it empty if you only know the year.</li>
+                <li>Under <strong>Team</strong>, choose <strong>One of your teams</strong> and pick it, or choose <strong>Type a name</strong> and fill in <strong>Team name</strong>, <strong>Age group</strong> and <strong>Team level</strong>.</li>
+                <li>Name the <strong>Event</strong> in your words, and pick its <strong>Event level</strong>: National, Regional, Provincial, League, Tournament or House league.</li>
+                <li>Pick the <strong>Finish</strong>: Champions, Second, Third, or <strong>Another finish</strong>, which asks for <strong>The finish, in your words</strong>.</li>
+                <li>Add <strong>Where</strong> if you like, then press <strong>Add it</strong>.</li>
+              </ol>
+              <HelpDefs>
+                <HelpDef term="A team you pick">Its name, age group and level are saved with the trophy as they are today. A later rename doesn&rsquo;t change the trophy.</HelpDef>
+                <HelpDef term="Add several">In <strong>Tools</strong>. One tournament, then each team and how it finished, with <strong>+ Another team</strong>, up to 30 teams. The button reads <strong>Add 4 placings</strong>, with your count.</HelpDef>
+                <HelpDef term="Import past years">In <strong>Tools</strong>, on a computer only. Paste rows from your spreadsheet, one trophy a row, with the headings in the first row and a column for each of year, team, event, level, finish and where; a date column is optional. <strong>Check my rows</strong> shows how each row was read. A row that needs a look waits until you settle it, and <strong>Import 12 placings</strong> adds the ready ones. It reads up to 1,000 rows at a time, and never reads a player column.</HelpDef>
+              </HelpDefs>
+              <HelpNote variant="info" title="The event level decides where it sits">The level picks the trophy&rsquo;s band on your trophy case page, and a champion at provincial level and up leads the page as a headline title.</HelpNote>
+            </>
+          ),
+        },
+        {
+          id: 'club-trophy-case-approve',
+          title: 'To approve: results the site offers and coaches’ answers',
+          content: (
+            <>
+              <p>When something is waiting, a <strong>To approve</strong> section sits above the list: <em>Nothing shows on your site until you add it.</em> Each item says where it came from.</p>
+              <HelpDefs>
+                <HelpDef term="From coach">A rep coach&rsquo;s answer to <em>How did you finish?</em> for an outside tournament, with the coach&rsquo;s name and the day. The coach&rsquo;s name shows only here.</HelpDef>
+                <HelpDef term="From your results">What your own results say: a team that won the final at your own tournament, or finished first in a house league division, or shared first. It names the team and the division, never a person. House league results are offered only to someone who opens House league.</HelpDef>
+              </HelpDefs>
+              <p>Each item has <strong>Skip it</strong>, <strong>Edit</strong> and <strong>Add it</strong>. <strong>Edit</strong> opens the Add window filled in. With more than one item, <strong>Add all 6</strong> adds every one. A coach&rsquo;s answer, or a result, only shows on your site after you add it.</p>
+              <ul>
+                <li><strong>Skipped</strong> keeps what you skipped, with who skipped it and when. <strong>Put it back</strong> returns it to To approve; it still needs <strong>Add it</strong> from there.</li>
+                <li>A trophy you added from a coach&rsquo;s answer goes to <strong>Skipped</strong> if you remove it, so you can put it back.</li>
+                <li>A result is offered only for something that ended in the past year. Older years go in by hand or with <strong>Import past years</strong>.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-trophy-case-waiting',
+          title: 'Waiting on coaches',
+          content: (
+            <>
+              <p><strong>Waiting on coaches</strong> lists outside tournaments this season that ended with no finish sent, with the day each <strong>Ended</strong>. Each row has two choices.</p>
+              <HelpDefs>
+                <HelpDef term="Remind the coaches">Sends that team&rsquo;s coaches a bell notification, and nothing else. It reads <strong>Reminded today</strong> afterwards, and you can remind again another day. A team with no coaches says so: add it yourself, or add a coach to the team first.</HelpDef>
+                <HelpDef term="Add it yourself">Opens the Add window filled in from the tournament, so you can enter the finish without waiting.</HelpDef>
+              </HelpDefs>
+              <p>Only club teams are asked. A coach who runs a team on their own is never asked.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-trophy-case-change',
+          title: 'Change, hide, put back or remove a trophy',
+          content: (
+            <>
+              <p>Open a trophy by tapping its row. In the list, the columns are <strong>Finish</strong>, <strong>Event</strong>, <strong>Level</strong>, <strong>Team</strong> and <strong>Added</strong>, and a hidden trophy wears a <strong>Hidden</strong> chip.</p>
+              <HelpDefs>
+                <HelpDef term="Save changes">Saves what you edited. It stays off until you change something.</HelpDef>
+                <HelpDef term="Hide it">Asks <strong>Why are you hiding it?</strong>; only your owners and admins see the reason. The trophy stays in your list but doesn&rsquo;t show on your site.</HelpDef>
+                <HelpDef term="Put it back">Shows a hidden trophy on your site again. If its words name a player on your roster, you are asked again.</HelpDef>
+                <HelpDef term="Remove from the trophy case">Asks <strong>Remove this trophy?</strong> and removes it for good. To keep it but not show it, hide it instead.</HelpDef>
+              </HelpDefs>
+              <p>A trophy you added from your own results can later carry a notice: <strong>The standings changed after you added this.</strong> or <strong>The result changed after you added this.</strong> It says what the results say now and what your site still shows. The trophy never moves by itself. Choose <strong>Remove it</strong>, <strong>Keep it as it is</strong> or, where it can be redone, <strong>Update it</strong>. On a phone the notice sits inside the trophy&rsquo;s window.</p>
+            </>
+          ),
+        },
+        {
+          id: 'club-trophy-case-names',
+          title: 'A player’s name in a trophy',
+          content: (
+            <>
+              <p>Your club may name a player, but the site asks first. When your words match a full name on one of your current rosters, a question opens: <strong>Add it with a player&rsquo;s name?</strong> Choose <strong>Go back</strong> or <strong>Save anyway</strong>. It is never refused, and your club&rsquo;s window records who confirmed and when.</p>
+              <ul>
+                <li>The check reads the words you type: the team name, the event, where and the finish. It can&rsquo;t catch a nickname or a first name alone.</li>
+                <li>Your trophy case is on your public site for anyone to see. A name stays until you take it down, and once it has been seen it can&rsquo;t be taken back.</li>
+                <li>Add several and Import past years ask one question, listing each row that matched.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'club-trophy-case-families',
+          title: 'Where families see it',
+          content: (
+            <>
+              <p>Families reach your trophy case from the <strong>Trophy case</strong> row on your <strong>About us</strong> page, at your site&rsquo;s <code>/trophy-case</code> address. The row shows only while the case has at least one trophy on your site, and its line reads, for example, <em>346 titles since 2017</em>, or <em>12 placings since 2019</em> when no trophy is a title yet. With nothing on the site there is no row and no page. Only trophies you put on your site show: a coach&rsquo;s answer never shows until you add it, and a hidden trophy never shows.</p>
+              <HelpDefs>
+                <HelpDef term="Headline titles">Champions at provincial level and up: the newest six, then <strong>All 31 headline titles</strong>.</HelpDef>
+                <HelpDef term="The club’s record">A medal count for the season picked, or every season since your first, and a bar of titles for each season. It counts the club, never one team against another.</HelpDef>
+                <HelpDef term="Every placing">Opens on this season, or the newest season with trophies. It is banded by level: <strong>Provincial and up</strong>, <strong>League</strong>, <strong>Tournaments</strong> and <strong>House league</strong>. Tournaments fold after 12 (6 on a phone), with <strong>Show all 40 tournament placings</strong> below.</HelpDef>
+                <HelpDef term="Narrowing it">The season, the event level and the age group narrow it, and a search finds a team or event.</HelpDef>
+                <HelpDef term="By season and By team">A switch above the list. <strong>By team</strong> groups each team under its saved name inside its age group, so a renamed team shows twice. Teams are never ranked.</HelpDef>
+              </HelpDefs>
+              <ul>
+                <li>A trophy you remove is gone from the page on the next visit, and so is one you hide.</li>
+                <li>Your club&rsquo;s contact email, the one under <strong>About us</strong> in the site editor, shows at the bottom of the page. With no email saved, the footer&rsquo;s <strong>Contacts and documents</strong> still leads to your About us page when it lists who to contact.</li>
+                <li>A trophy added from your own results says <strong>From our results</strong>. Who added anything never shows.</li>
+              </ul>
+            </>
           ),
         },
       ],

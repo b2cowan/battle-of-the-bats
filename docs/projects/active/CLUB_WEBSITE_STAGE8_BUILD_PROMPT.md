@@ -300,6 +300,23 @@ is not covered by this ruling: an offer's own choices stay as drawn.
 **Goal.** A visitor sees a club's best titles first and can find any team's year in two taps. A trophy and its story link to
 each other.
 
+**⚖ Split by the owner (2026-12-07), and the two "settle before code" answers ruled.** **8C-1** = the public page, the About row,
+the held-back words, the Event level hint and the tab's help article; built on dev 2026-12-07, walk §641 (Owner QA Ledger).
+**8C-2** = News both ways (build item 3), the 12-month clean-up of coach answers (the skipped ones too, ruled at §637 call 3 and
+again 2026-12-07; "Put it back" starts a fresh 12 months, settled with `/db`), and the Stage 8 close; its own session, after §641.
+Rulings 2026-12-07, all as recommended:
+- **By team** groups on the saved team name inside its saved age group: a renamed team reads as two. Only teams with a trophy are
+  listed, A to Z, never by a count; inside a team, earliest season first (dated before undated). "By team" opens on every season
+  (review fix; on the §641 walk as call 2).
+- **About's door:** a case with at least one trophy on the site keeps About open (the home's "About us" row) but never the
+  footer's "Contacts and documents", whose words name About's lists. About's row with no title yet counts placings ("12
+  placings since 2019"), never "0 titles".
+- **The link word** for 8C-2's trophy-to-story link is **"Story"**, as drawn.
+- **The filters** are the drawn ones: season, event level, age chips and search. No finish filter.
+- **MUST 17** is met by the club footer on every club page (the address with Copy; "Contacts and documents" when About lists who
+  to contact). `/legal` 2026-12-07: no new policy version is needed for production; the next version names "results and
+  championships" beside standings in Privacy and the Data Terms.
+
 **What 8A and 8B leave for this session (added 2026-12-07, after walk §637 passed 50 of 50).** Last trophy commit: `9224aa72c`.
 
 *Owed to the public page, because it now exists:*
@@ -332,7 +349,8 @@ each other.
 - Prod order for the trophy case: **609 → 611 → 612 → 614**, then the code. Next free migration number was 615.
 - Another session may have files staged in the shared index: check `git diff --staged` before any commit, and never reset it.
 - A new export in a `lib/` file can 500 on the running dev server ("is not a function") until it is restarted.
-- Fixture: **Kestrel Bay** (`president@` and `rep.coach@kestrel-bay.example.test`), reset with `.probe/trophy-8b/seed.sql`.
+- Fixture: **Kestrel Bay** (`president@` and `rep.coach@kestrel-bay.example.test`), reset with `.probe/trophy-8b/seed.sql` and
+  then `.probe/trophy-8c/seed.sql` (1,090 placings, a renamed U13 team, three hidden rows), in that order (8C-1).
   Walk C3 and C6 words from §637 are stale: the coach's closed card now reads the club's finish (`6d4ef5d79`), not re-walked, so
   carry that check into 8C's walk.
 

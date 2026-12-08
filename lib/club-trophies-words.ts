@@ -4,6 +4,7 @@
  * "automatic" (/strategy). Who added or confirmed a row shows only here, never on the site (/legal MUST 13).
  */
 import { SEVERAL_MAX, TROPHY_FIRST_YEAR, trophyLastYear, type TrophyFinish, type TrophyLevel } from './club-trophies-rules';
+import { possessive } from './utils';
 
 /** The six event levels, in T3's order (the drawing's tab 4). */
 export const TROPHY_LEVEL_WORDS: Record<TrophyLevel, string> = {
@@ -53,8 +54,8 @@ export const TROPHY_WORDS = {
   open: 'Open',
   typedByLead: 'Typed by',
   hiddenChip: 'Hidden',
-  // /marketing 2026-12-06: no claim about the site until 8C ships the page; 8C restores the drawn "…and it shows on your site".
-  emptyCase: 'Nothing here yet. Add a trophy, or add several from one tournament.',
+  // The drawn words (tab 7), restored in 8C now the page is live (/marketing 2026-12-06 held them back until then).
+  emptyCase: 'Nothing here yet. Add a trophy and it shows on your site.',
   noMatch: 'Nothing matches these filters.',
   addedHereOnly: 'Who typed a row shows only here, never on your site.',
 
@@ -74,7 +75,8 @@ export const TROPHY_WORDS = {
   event: 'Event',
   eventHint: 'In your words. Don’t name a player or point at one (a number, “our goalie”).',
   eventLevel: 'Event level',
-  eventLevelHint: 'Decides where it sits on your page. Provincial and up, as champions, becomes a headline title.',
+  // True since 8C (8A walk call 3): the level picks the trophy's band on the page, and a champion at provincial and up leads it.
+  eventLevelHint: 'Decides where it sits on your trophy case page. Champions at provincial level and up lead the page as headline titles.',
   pickLevel: 'Pick a level',
   finish: 'Finish',
   pickFinish: 'Pick a finish',
@@ -131,13 +133,13 @@ export const TROPHY_WORDS = {
 } as const;
 
 /**
- * SESSION 8B's words, the club's side (the drawing's tabs 7, 8 and 9). /marketing's Stage 8 pass: no claim about the public page
- * until 8C ships it ("your trophy case", not "your site", where the page is meant). Never "automatic" (/strategy).
+ * SESSION 8B's words, the club's side (the drawing's tabs 7, 8 and 9). /marketing's Stage 8 pass held back "your site" until the
+ * page shipped; 8C restored the drawn words where the page is meant. Never "automatic" (/strategy).
  */
 export const TROPHY_8B_WORDS = {
   // To approve (tab 7).
   toApprove: 'To approve',
-  toApproveLead: 'Nothing goes in your trophy case until you add it.',
+  toApproveLead: 'Nothing shows on your site until you add it.',
   skipIt: 'Skip it',
   editIt: 'Edit',
   addIt: 'Add it',
@@ -192,7 +194,7 @@ export const TROPHY_8B_WORDS = {
   keepAsOther: 'Keep it as another finish',
   nothingToImport: 'Nothing here is ready to import yet.',
   importNamedNote: 'Names a player. You’ll be asked once before importing.',
-  importNameLead: 'These rows name a player on your roster. Your trophy case will be on your public site for anyone to see. A name stays there until you take it down, and once it’s been seen it can’t be taken back.',
+  importNameLead: 'These rows name a player on your roster. Your trophy case is on your public site for anyone to see. A name stays there until you take it down, and once it’s been seen it can’t be taken back.',
 } as const;
 
 /** "6" waiting, said on a section's badge (the drawing's count). */
@@ -217,7 +219,7 @@ export function changedNow(team: string, now: 'first' | 'first_shared' | 'champi
     third: `${team} is third now.`,
     gone: `${team} isn’t in the top three now, or the result was taken back.`,
   }[now];
-  return `${said} Your trophy case still shows ${shows}.`;
+  return `${said} Your site still shows ${shows}.`;
 }
 
 /** Import: what the first step says once there is a paste. */
@@ -283,9 +285,9 @@ export function addedBy(source: string, by: string | null): { lead: string; by: 
 export const hiddenLine = (date: string, by: string | null, reason: string): string =>
   `Hidden on ${date}${by ? ` by ${by}` : ''}: ${reason}`;
 
-/** What the name question warns (/legal 2026-12-06: true before the public page ships, and finding 2.2's "stays until you take
- *  it down"). ⚠ Session 8C, with the empty state: once the page is live this becomes "Your trophy case is on your public site…". */
-const WHO_SEES = 'Your trophy case will be on your public site for anyone to see. A name stays there until you take it down, and once it’s been seen it can’t be taken back.';
+/** What the name question warns (/legal 2026-12-06, finding 2.2's "stays until you take it down"): "is on" since 8C shipped
+ *  the page. */
+const WHO_SEES = 'Your trophy case is on your public site for anyone to see. A name stays there until you take it down, and once it’s been seen it can’t be taken back.';
 
 /** The name question's body, one row (Add, Edit, Put back). Names the player only to a seat that can read that roster. */
 export function nameAskBody(name: string | null, team: string | null): string {
@@ -328,3 +330,79 @@ export const DATE_REFUSED: Record<string, string> = {
   future: 'That date hasn’t happened yet.',
   off_year: 'That date is more than a year from the year above. Check one of them.',
 };
+
+/**
+ * SESSION 8C's words: the public trophy case page and About's row (the drawing's tabs 2–4; T1, T5–T7, T20). Fixed words only: the
+ * page's title and description never carry a row's text (/legal MUST 10), "all time" is never said (the case's first year is),
+ * and nothing names who added a row (MUST 13).
+ */
+export const TROPHY_PUBLIC_WORDS = {
+  title: 'Trophy case',
+  backToAbout: 'About us',
+  headline: 'Headline titles',
+  headlineLead: 'Provincial, regional and national champions, every season',
+  record: 'The club’s record',
+  recordLead: 'Titles won each season. Pick a season to see it below.',
+  keyHeadline: 'Provincial and up',
+  keyOther: 'League, tournament and house league',
+  list: 'Every placing',
+  season: 'Season',
+  everySeason: 'Every season',
+  event: 'Event',
+  everyEvent: 'Every event',
+  allAges: 'All ages',
+  ages: 'Age group',
+  views: 'Show the list',
+  bySeason: 'By season',
+  byTeam: 'By team',
+  search: 'Search a team or event',
+  closeSearch: 'Close search',
+  fromResults: 'From our results',
+  noMatch: 'Nothing matches these filters',
+  noMatchHint: 'Try another season or age group.',
+  noAgeGroup: 'Other teams',
+} as const;
+
+/** The event filter's choices, by band (the drawing's "Every event" picker). */
+export const TROPHY_BAND_WORDS = {
+  top: 'Provincial and up', league: 'League', tournament: 'Tournaments', house_league: 'House league',
+} as const;
+
+/** A headline tile's fixed title (tab 4: "U13 Provincial champions"): the saved age group and the level, nothing typed. */
+export const headlineTitle = (ageGroup: string | null, level: TrophyLevel): string =>
+  `${ageGroup ? `${ageGroup} ` : ''}${TROPHY_LEVEL_WORDS[level]} champions`;
+
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString('en-CA')} ${n === 1 ? one : many}`;
+
+/** The page's line under its name: "1,024 placings since 2017, 214 of them titles". */
+export const casePlacingsLine = (placings: number, titles: number, since: number): string =>
+  `${plural(placings, 'placing', 'placings')} since ${since}${titles > 0 ? `, ${titles.toLocaleString('en-CA')} of them ${titles === 1 ? 'a title' : 'titles'}` : ''}`;
+
+/** The medal count's line: the season it counts, or every season since the first (never "all time", T7). */
+export function medalCountLine(season: number | 'all', since: number, other: number): string {
+  const when = season === 'all' ? `Every season since ${since}` : seasonWord(season);
+  return `${when}, every team${other > 0 ? `, and ${plural(other, 'other finish', 'other finishes')}` : ''}`;
+}
+
+/** The headline band's door, and the tournament band's: "All 31 headline titles", "Show all 40 tournament placings". */
+export const allHeadlines = (n: number): string => `All ${n} headline titles`;
+export const allTournamentPlacings = (n: number): string => `Show all ${n} tournament placings`;
+/** The list's count: "85 placings". */
+export const placingsCount = (n: number): string => plural(n, 'placing', 'placings');
+/** A band's heading with its count: "Provincial and up (9)". */
+export const bandHeading = (band: keyof typeof TROPHY_BAND_WORDS, n: number): string => `${TROPHY_BAND_WORDS[band]} (${n})`;
+/** A season bar, said aloud: "2024: 12 titles". */
+export const seasonBarLabel = (year: number, titles: number): string => `${year}: ${plural(titles, 'title', 'titles')}`;
+/** A team's medals, said aloud ("3 titles, 1 second, 0 third"). */
+export const teamCountLabel = (c: { champions: number; second: number; third: number }): string =>
+  `${plural(c.champions, 'title', 'titles')}, ${c.second} second, ${c.third} third`;
+
+/**
+ * About's row (T1, T20): "Trophy case", and under it "214 titles since 2017". A case of placings with no title yet counts its
+ * placings instead (owner 2026-12-07, 8C: never "0 titles").
+ */
+export const doorLine = (d: { placings: number; titles: number; since: number }): string =>
+  d.titles > 0 ? `${plural(d.titles, 'title', 'titles')} since ${d.since}` : `${plural(d.placings, 'placing', 'placings')} since ${d.since}`;
+
+/** The page's fixed description (MUST 10): the club's name only, never a row's words. */
+export const caseDescription = (club: string): string => `The titles and placings ${possessive(club)} teams have won, season by season.`;

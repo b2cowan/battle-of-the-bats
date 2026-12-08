@@ -232,6 +232,8 @@ const CLUB_PAGES: { route: string; component: string; branches: number; form?: t
   { route: `${CLUB}/news/page.tsx`, component: `${CLUB}/news/page.tsx`, branches: 1 },
   // A post's own page (tab 5) and the address of a post that came down (tab 9: "This post is no longer on the site.").
   { route: `${CLUB}/news/[postId]/page.tsx`, component: `${CLUB}/news/[postId]/page.tsx`, branches: 2 },
+  // The club's trophy case (Club Website Stage 8, 8C-1): one page reached from About; an empty case is "not found".
+  { route: `${CLUB}/trophy-case/page.tsx`, component: `${CLUB}/trophy-case/page.tsx`, branches: 1 },
 ];
 
 /** Routes under the club's address that are not a club public page, each with its reason. (The admin, the coaches

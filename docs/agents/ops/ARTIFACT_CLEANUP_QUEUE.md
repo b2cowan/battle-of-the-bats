@@ -37,15 +37,12 @@ Walkthrough, The 641–768 Band, A Payment Learns Who Paid It, The Demo's Word P
 (2026-12-07, Club Website 8B: five more deleted on the owner's yes — Installment Row Redesign, Seven Steps Not
 Sixty-One, New Money or Money Back, What Happens Above 24px, The Forms Left Behind.)
 (2026-12-07, Team structure 3b pickers: four more deleted on the owner's yes — One Money Book, Promises and Cheques, The Refusal That Waits To Be Asked, GC Scout Leaders.)
+(2026-12-08, Club Website 8C-1: five more deleted on the owner's yes — One Tag Idiom, Tag Drawer Prototype, The
+Account Popover, The Account Menu — QA Walk, The Dues Forms Walk.)
 
 - 2026-08-31 [Fundraiser Drill-In Redesign](https://claude.ai/artifact/Mjmu9jAnjA7cCivbpmKc1w)
 - 2026-08-31 [Guarded Deletes Walkthrough](https://claude.ai/artifact/SdJYWR8yyroWmfM7aZvz1u)
 - 2026-09-01 [Maintenance Team List](https://claude.ai/artifact/SjK9Dd8jupLZsJKKxTFX1k)
 - 2026-09-01 [Teams Page](https://claude.ai/artifact/1Cz3aMUgZTQBrPoUcHYSw1)
 - 2026-09-01 [Installments Only](https://claude.ai/artifact/YGSCYatNu1L8uNyZzXLLUr)
-- 2026-09-01 [One Tag Idiom](https://claude.ai/artifact/HrT3WmkRgx6MYNenhHrneM)
-- 2026-09-01 [Tag Drawer Prototype](https://claude.ai/artifact/JY9sPEYRwQenSNQwybhcYC)
-- 2026-09-01 [The Account Popover](https://claude.ai/artifact/Px3id8WFwmr2673TCp5M2b)
-- 2026-09-01 [The Account Menu — QA Walk](https://claude.ai/artifact/YBCwuG4Gex792jEoy9p361)
-- 2026-09-01 [The Dues Forms Walk](https://claude.ai/artifact/2R63scmgPNKgu2LwjNJXi8)
 

@@ -11,7 +11,7 @@ import { getTournamentsByOrg, getLeagueSeasons, getDivisions, getTeams } from '@
 import { isPublicLeagueSeason } from '@/lib/league-game-changes-server';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { isFollowableOrg } from '@/lib/directory';
-import { clubTeamsAddress, isPublicClubSiteOpen } from '@/lib/public-club-access';
+import { clubTeamsAddress, isPublicClubSiteOpen, publicClubRefusal } from '@/lib/public-club-access';
 import { clubHomeTournaments, tournamentHomeStatus } from '@/lib/club-site-home';
 import { liveLeagueSeasons } from '@/lib/house-league-season';
 import { withEarlyBird } from '@/lib/league-early-bird';
@@ -22,7 +22,8 @@ import { newsRowCaption } from '@/lib/club-news-words';
 import { readOpenNowEvents } from '@/lib/club-event-public-server';
 import { isSectionShown } from '@/lib/club-site-sections';
 import { siteSectionCarries } from '@/lib/public-site-editor-facts';
-import { clubAboutPageShows } from '@/lib/club-about';
+import { clubAboutPageOpens } from '@/lib/club-about';
+import { hasPublicTrophies } from '@/lib/club-trophies-public';
 import { publicSponsorsFor } from '@/lib/club-sponsorships-server';
 import { readClubTeams } from '@/lib/club-public-teams';
 import { readClubTryouts } from '@/lib/club-tryouts';
@@ -77,6 +78,9 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
   // Board Ready Stage 6 (asks 1, 11): the home strip is the club's places from the one sponsor list, showing today, at most
   // 20. A failed read costs the home its strip, never the page.
   const sponsorList = publicSponsorsFor(org.id, org.planId).catch(() => ({ home: [], about: [] }));
+  // The trophy case is a reason for the About page by itself (Club Website Stage 8, 8C-1; owner 2026-12-07): its one door is
+  // About's row, so a club with trophies keeps the home's way to About. One row read, no count; a failure is no door.
+  const hasTrophies = publicClubRefusal(org, 'trophies') ? Promise.resolve(false) : hasPublicTrophies(org.id).catch(() => false);
   // The games part (Club Website Stage 1): the one games read, all or nothing (G11) — a failure is the part's own line
   // ("Games can't be shown right now."), never the page's. It asks its own site and plan questions inside.
   const eventsRead = openNowEvents(org, today);
@@ -170,7 +174,7 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
       ? { initial: games, leagueHref, ownHost: !!base?.ownHost }
       : null,
     about: siteContent?.description?.trim() || null,
-    aboutPageHref: clubAboutPageShows(siteContent) ? href('/about') : null,
+    aboutPageHref: clubAboutPageOpens(siteContent, await hasTrophies) ? href('/about') : null,
     // Only the sponsors a family may see now: the filter is the loader's (`publicSponsorsFor`), never the place's own read.
     sponsors: (await sponsorList).home,
     showFollow,

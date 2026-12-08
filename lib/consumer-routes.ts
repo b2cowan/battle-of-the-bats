@@ -68,7 +68,7 @@ const ORG_PUBLIC_SECTIONS = [
   // A club event's own page (Board Ready Stage 5 Part 3, ruling 2): /{org}/events/{name}-{year}, the club's frame, no tab lit.
   'events',
   'league', 'news', 'register', 'results', 'rules', 'schedule', 'standings', 'teams', 'tournaments',
-  'tryouts',
+  'tryouts', 'trophy-case',
   // A business's sponsorship link (Board Ready Stage 6 Part 2): /{org}/sponsorship/{token}, the club's frame, no-index.
   'sponsorship',
 ] as const;

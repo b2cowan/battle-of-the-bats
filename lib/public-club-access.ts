@@ -20,7 +20,8 @@ import type { Organization } from './types';
  */
 
 /** Which kind of club page is asking. `teams` covers the team page, its calendar and every tryout address. */
-export type PublicClubPage = 'home' | 'teams' | 'league' | 'tournaments' | 'archives' | 'about' | 'sponsorship' | 'events' | 'news';
+export type PublicClubPage = 'home' | 'teams' | 'league' | 'tournaments' | 'archives' | 'about' | 'sponsorship' | 'events' | 'news'
+  | 'trophies';
 
 /**
  * What each page needs the plan to carry. The home needs nothing beyond the switch: a tournament-only org without the
@@ -43,6 +44,8 @@ const PAGE_MODULE: Record<PublicClubPage, Capability | null> = {
   events: 'module_events',
   // The club's News page and a post's page (Club Website Stage 4, N20): News rides the public site, no key of its own.
   news: 'module_public_site',
+  // The club's trophy case (Club Website Stage 8, 8C-1; T1): a page of the public site, behind the same rule as About.
+  trophies: 'module_public_site',
 };
 
 export type PublicClubAccessOrg = Pick<Organization,

@@ -1,0 +1,226 @@
+/* The trophy case page (Club Website Stage 8, 8C-1; the drawing's tabs 2 and 3). The club's tokens only (ClubFrame.module.css),
+   type steps 12 · 14 · 16 · 20 · 24; the list, its bands and the "more" rows are the club kit's (ClubKit.module.css) and the
+   toolbar is the public Schedule's (standard R8). A phone is the frame's ≤900 px; a desk 901 and up. */
+
+/* A section's quiet line under its heading (the drawing's 12 px lead). */
+.lead {
+  margin: -6px 0 0;
+  font: 400 0.75rem/1.4 var(--club-text-face);
+  color: var(--club-dim);
+}
+
+/* ── Headline titles (T5) ─────────────────────────────────────────────────────────────────────────────────────── */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px solid var(--club-line);
+  border-radius: 8px;
+  background: var(--club-card);
+}
+.tileMark { grid-row: 1 / 5; color: var(--club-ink); }
+.tileYear { font: 600 0.75rem/1.3 var(--club-text-face); color: var(--club-dim); font-variant-numeric: tabular-nums; }
+.tileTitle {
+  font-family: var(--club-title-face);
+  font-weight: var(--club-title-weight);
+  font-size: 1.25rem;
+  line-height: 1.1;
+  color: var(--club-text);
+  overflow-wrap: anywhere;
+}
+.tileTeam { font: 600 0.875rem/1.3 var(--club-text-face); color: var(--club-text); overflow-wrap: anywhere; }
+.tileEvent { font: 400 0.75rem/1.35 var(--club-text-face); color: var(--club-dim); overflow-wrap: anywhere; }
+
+/* ── The club's record (T7) ───────────────────────────────────────────────────────────────────────────────────── */
+.tally {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px;
+  padding: 16px;
+  border: 1px solid var(--club-line);
+  border-radius: 8px;
+  background: var(--club-card);
+}
+.medals { display: flex; gap: 18px; align-items: flex-end; flex-wrap: wrap; }
+.medalCount { display: flex; align-items: center; gap: 8px; }
+.medalCount b {
+  display: block;
+  font-family: var(--club-title-face);
+  font-weight: var(--club-title-weight);
+  font-size: 1.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--club-text);
+}
+.medalCount span { display: block; font: 400 0.75rem/1.2 var(--club-text-face); color: var(--club-dim); }
+.caption {
+  display: block;
+  margin: 6px 0 0;
+  font: 400 0.75rem/1.4 var(--club-text-face);
+  color: var(--club-dim);
+}
+.strip { min-width: 0; }
+/* Every season from the first, oldest left: even columns while they fit, a scroll (newest in view) once they don't. */
+.bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(44px, 1fr);
+  gap: 6px;
+  height: 132px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.bar:focus-visible { outline: 2px solid var(--club-edge); outline-offset: 2px; }
+.bar[aria-pressed='true'] { outline: 2px solid var(--club-ink); outline-offset: 2px; }
+.bar:disabled { cursor: default; }
+.barCount { margin-bottom: 3px; text-align: center; font: 600 0.75rem/1 var(--club-text-face); color: var(--club-text); font-variant-numeric: tabular-nums; }
+.barStack { display: flex; flex-direction: column; justify-content: flex-end; flex: 1; min-height: 0; max-height: 84px; }
+.barStack i { display: block; }
+.barHeadline { background: var(--club-fill); }
+/* Strong enough to read as a bar on the card (design review 2026-12-07); the count above it carries the number. */
+.barOther { background: color-mix(in srgb, var(--club-fill) 60%, var(--club-card)); }
+.barYear { margin-top: 4px; text-align: center; font: 600 0.75rem/1 var(--club-text-face); color: var(--club-dim); font-variant-numeric: tabular-nums; }
+.bar[aria-pressed='true'] .barYear { color: var(--club-ink); }
+.yearShort { display: none; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; font: 400 0.75rem/1.4 var(--club-text-face); color: var(--club-dim); }
+.key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; }
+
+/* ── The medal (tab 4's key): gold 1, silver 2, bronze 3, a plain ring 4 ─────────────────────────────────────────── */
+/* A medal is gold, silver or bronze whatever the club's colours; its number keeps it readable without them. The number is a
+   graphic's mark, sized with the medal (10 of its 24 units), not a step of the type scale; under 24 px it is left out. */
+.medal { flex: none; display: block; }
+.ribbon { fill: var(--club-ink); }
+.disc { fill: #D9B23F; stroke: #8A6A12; } /* token-exempt: a gold medal, not a brand colour */
+.num { font: 700 10px var(--club-text-face); fill: #8A6A12; } /* token-exempt: a gold medal's number */
+.medal[data-finish='second'] .disc { fill: #C3C9CF; stroke: #5E666E; } /* token-exempt: a silver medal */
+.medal[data-finish='second'] .num { fill: #5E666E; } /* token-exempt: a silver medal's number */
+.medal[data-finish='third'] .disc { fill: #C98A52; stroke: #7A4A22; } /* token-exempt: a bronze medal */
+.medal[data-finish='third'] .num { fill: #7A4A22; } /* token-exempt: a bronze medal's number */
+.medal[data-finish='other'] .disc { fill: var(--club-card); stroke: var(--club-dim); }
+.medal[data-finish='other'] .num { fill: var(--club-dim); }
+
+/* ── The toolbar: the Schedule's controls and its chip row (PublicSchedule.module.css `.days`) ───────────────────── */
+/* An age chip keeps its own width ("All ages" is wider than a day): `[type]` outranks the day row's `flex: 1`. */
+.ages button[type] { flex: none; padding: 6px 14px; white-space: nowrap; }
+/* The Schedule draws its focus ring under its own page; this page draws the same one. */
+.toolbar :is(select, input, button):focus-visible {
+  outline: 2px solid var(--club-edge);
+  outline-offset: 2px;
+}
+.result { margin: 0; font: 400 0.875rem/1.4 var(--club-text-face); color: var(--club-soft); }
+
+/* ── The list ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+/* Every season: a season's band over its level bands, a shade darker than theirs. */
+.yearBand {
+  padding: 8px 16px;
+  border-top: 1px solid var(--club-line);
+  background: color-mix(in srgb, var(--club-line) 55%, var(--club-ground));
+  font: 700 0.875rem/1.2 var(--club-text-face);
+  color: var(--club-text);
+  font-variant-numeric: tabular-nums;
+}
+.yearBand:first-child { border-top: 0; }
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows > li { border-top: 1px solid var(--club-line); }
+.rows > li:first-child { border-top: 0; }
+
+/* A placing at a desk: Finish 150 · Event · Team · Where 120 (the drawing's tab 2 columns). */
+.row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1.15fr) minmax(0, 1fr) 120px;
+  gap: 16px;
+  align-items: start;
+  min-height: 52px;
+  padding: 14px 16px;
+  font: 400 0.875rem/1.4 var(--club-text-face);
+  color: var(--club-soft);
+}
+.finish { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; color: var(--club-text); white-space: nowrap; }
+.finishWord { overflow: hidden; text-overflow: ellipsis; }
+.event { min-width: 0; }
+.eventName { display: block; font-weight: 600; color: var(--club-text); overflow-wrap: anywhere; }
+.ours { display: block; margin-top: 2px; font-size: 0.75rem; color: var(--club-dim); }
+.phoneLine { display: none; }
+.team, .where { min-width: 0; overflow-wrap: anywhere; }
+.more { border-top: 1px solid var(--club-line); }
+
+/* By team: the team's row carries its three medals and their numbers; its placings open under it. */
+.teamCount { display: flex; gap: 12px; font: 600 0.875rem/1 var(--club-text-face); color: var(--club-text); font-variant-numeric: tabular-nums; }
+.teamCount > span { display: flex; align-items: center; gap: 4px; min-width: 40px; }
+.teamRows { background: var(--club-ground); }
+.teamPlacing {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 16px 12px 28px;
+  font: 400 0.875rem/1.4 var(--club-text-face);
+}
+.teamYear { flex: none; width: 44px; padding-top: 2px; font-weight: 600; color: var(--club-text); font-variant-numeric: tabular-nums; }
+
+/* ── A phone ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  /* The headline tiles swipe sideways (tab 3). */
+  .tiles {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 10px;
+    margin-right: -16px;
+    padding-right: 16px;
+    padding-bottom: 4px;
+  }
+  .tile { flex: none; width: 272px; scroll-snap-align: start; }
+  .tally { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .yearLong { display: none; }
+  .yearShort { display: inline; }
+
+  /* A placing on a phone: the medal, then the event over "team · finish" (tab 3's row). */
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    min-height: 60px;
+    padding: 10px 16px;
+  }
+  .finishWord, .team, .where, .ours { display: none; }
+  .eventName { font-size: 1rem; line-height: 1.3; }
+  .phoneLine {
+    display: block;
+    margin-top: 3px;
+    font: 400 0.75rem/1.4 var(--club-text-face);
+    color: var(--club-dim);
+    overflow-wrap: anywhere;
+  }
+  .row[data-desk-only] { display: none; }
+  .teamCount { gap: 8px; }
+  .teamCount > span { min-width: 34px; }
+}
+@media (min-width: 901px) {
+  /* Two classes, so it wins over the kit row's own display whatever order the sheets load in. */
+  .more.phoneOnly { display: none; }
+}

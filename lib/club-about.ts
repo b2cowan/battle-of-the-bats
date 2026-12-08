@@ -15,6 +15,11 @@ export function clubAboutPageShows(c: Lists | null | undefined): boolean {
   return !!c && ((c.contacts?.length ?? 0) > 0 || (c.documents?.length ?? 0) > 0 || (c.questions?.length ?? 0) > 0);
 }
 
+/** The About page has a reason to open beyond the paragraph (the home's About row, and the page itself): its lists, or a
+ *  trophy case with something on the site, whose one door is About's row (Club Website Stage 8, 8C-1; owner 2026-12-07). The
+ *  footer's "Contacts and documents" keeps asking `clubAboutPageShows`: its words name the lists, not the trophies. */
+export const clubAboutPageOpens = (c: Lists | null | undefined, hasTrophies: boolean): boolean => clubAboutPageShows(c) || hasTrophies;
+
 export interface DocumentBand {
   heading: string;
   documents: SiteDocument[];

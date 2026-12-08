@@ -30,6 +30,8 @@ const TROPHY_FILES = [
   'lib/club-trophies-rules.ts', 'lib/club-trophies-words.ts', 'lib/club-trophies-desk.ts', 'app/api/admin/trophy-case/route.ts',
   'components/admin/kit/club/trophies/TrophyCase.tsx', 'components/admin/kit/club/trophies/TrophyWindows.tsx',
   'app/[orgSlug]/admin/public-site/trophy-case/page.tsx',
+  // 8C-1: the public page, its read and its rules.
+  'lib/club-trophies-public.ts', 'lib/club-trophies-public-rules.ts', 'app/[orgSlug]/trophy-case/page.tsx', 'components/public/ClubTrophyCase.tsx',
 ];
 
 /** The columns of club_trophies as the migration creates them. */
@@ -142,11 +144,12 @@ describe('only an owner or a club admin keeps the trophy case', () => {
   });
 });
 
-describe('nothing public reads the trophy case yet (8C adds the public page and the route lists)', () => {
-  it('only the desk and the coach card’s read touch the table, and only the admin route and its screens use the desk', () => {
+describe('who reads the trophy case (8C-1 named the one public reader; finding 7)', () => {
+  it('only the desk, the coach card’s read and the public read touch the table, and only the admin route and its screens use the desk', () => {
     const touching = [...filesUnder('app', '.ts'), ...filesUnder('app', '.tsx'), ...filesUnder('lib', '.ts'), ...filesUnder('components', '.tsx')]
       .filter(f => readCode(f).includes("'club_trophies'"));
-    assert.deepEqual(touching.map(f => f.replace(/\\/g, '/')).sort(), ['lib/club-trophies-desk.ts', 'lib/club-trophy-placings.ts']);
+    assert.deepEqual(touching.map(f => f.replace(/\\/g, '/')).sort(),
+      ['lib/club-trophies-desk.ts', 'lib/club-trophies-public.ts', 'lib/club-trophy-placings.ts']);
     // The coach card's read (mig 614): the club's own rows, the finish and nothing else, never a write.
     const placings = readCode('lib/club-trophy-placings.ts');
     assert.match(placings, /\.select\('source_event_id, finish, finish_text'\)/);
@@ -164,10 +167,33 @@ describe('nothing public reads the trophy case yet (8C adds the public page and 
       assert.match(readCode(f), /import type \{[^}]*\} from '@\/lib\/club-trophies-desk'/, `${rel} imports only types`);
     }
   });
-  it('no public page names the trophy case route', () => {
+  it('the public read selects only what a visitor may see, only what is on the site, with no cache (MUSTs 2, 12, 13, 14)', () => {
+    const pub = readCode('lib/club-trophies-public.ts');
+    assert.match(pub, /PUBLIC_TROPHY_COLS =\s*'id, year, won_on, team_name, age_group, team_level, event_name, event_level, where_text, finish, finish_text, source';/);
+    for (const banned of ['hidden_reason', 'hidden_by', 'created_by', 'confirmed_by', 'edited_by', 'names_player_confirmed', 'source_event_id',
+      'source_tournament_id', 'source_division_id', 'source_league_division_id', 'fact_seen', 'rep_team_id', 'league_team_id', 'news_post_id']) {
+      assert.doesNotMatch(pub, new RegExp(banned), banned);
+    }
+    // Every read of the table in it is the club's, and only what is on the site.
+    const reads = pub.split(".from('club_trophies')").slice(1);
+    assert.equal(reads.length, 4, 'the case read, the door’s two counts and the home’s one-row check');
+    for (const r of reads) assert.match(r.slice(0, 260), /\.eq\('org_id', orgId\)\.eq\('state', 'on_site'\)/);
+    assert.doesNotMatch(pub, /\.(insert|update|upsert|delete)\(|unstable_cache|'use cache'|revalidate/);
+    // The case reads in pages: one read returns at most a thousand rows.
+    assert.match(pub, /\.range\(from, from \+ PAGE - 1\)/);
+  });
+  it('only the trophy case page, About and the home read it, and both pages are uncached', () => {
+    const readers = [...filesUnder('app', '.ts'), ...filesUnder('app', '.tsx'), ...filesUnder('lib', '.ts'), ...filesUnder('components', '.tsx')]
+      .filter(f => /from '(?:@\/lib\/|\.\/)club-trophies-public'/.test(readCode(f))).map(f => f.replace(/\\/g, '/')).sort();
+    assert.deepEqual(readers, ['app/[orgSlug]/about/page.tsx', 'app/[orgSlug]/trophy-case/page.tsx', 'lib/club-home-data.ts']);
+    assert.match(readCode('app/[orgSlug]/trophy-case/page.tsx'), /export const dynamic = 'force-dynamic';/);
+    assert.match(readCode('app/[orgSlug]/about/page.tsx'), /export const dynamic = 'force-dynamic';/);
+  });
+  it('no other public page names the trophy case route (its one door is About’s row)', () => {
     for (const f of [...filesUnder('app', '.tsx'), ...filesUnder('app', '.ts')]) {
       const rel = f.replace(/\\/g, '/');
       if (rel.includes('/admin/') || rel.startsWith('app/api/admin/')) continue;
+      if (rel === 'app/[orgSlug]/about/page.tsx' || rel.startsWith('app/[orgSlug]/trophy-case/')) continue;
       assert.doesNotMatch(readCode(f), /club-trophies|trophy-case/, rel);
     }
   });

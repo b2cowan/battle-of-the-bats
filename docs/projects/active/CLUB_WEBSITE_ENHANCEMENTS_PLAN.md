@@ -3811,6 +3811,16 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 - 2026-12-07 — **The 12-month clean-up covers skipped coach answers too** (owner: "yes clear skipped answers too"): an answer never
   acted on is cleared 12 months after it was sent, a skipped one (a removed coach trophy included) 12 months after the skip. This
   widens §637 call 3 to /legal's full SHOULD. Built with Session 8C; detail in the build prompt's 8C item 4.
+- 2026-12-07 — **Session 8C split by the owner, and 8C-1 built on dev: the club's public Trophy case** (walk §641 owed). The page
+  `/{club}/trophy-case`, reached only from a row on About: headline titles, the club's record (medals and a bar per season, "since
+  {first year}"), every placing opening on this season, banded by level, Tournaments folding after 12 (6 on a phone), season,
+  level, age and search filters, By season / By team. Its own narrow public read (on-site rows only, no staff column, no cache).
+  Rulings (owner, all as recommended): By team splits a renamed team; a case opens About but not the footer's "Contacts and
+  documents"; About's row with no title counts placings; "Story" is 8C-2's link word; the drawn filters only. The held-back admin
+  words now say "your site", the Event level hint names the page, and a help article backs the tab's "?". No migration. Close:
+  `/simplify`, `/review` (7 fixed), `/design` (2 applied), `check:layout` on the admin screens, `/legal` (every MUST passes;
+  MUST 17 met by the club footer; no new policy version needed), `/docs`. 8C-2 next: News both ways, the 12-month clean-up, the
+  Stage 8 close.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

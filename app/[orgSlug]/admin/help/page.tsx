@@ -162,6 +162,8 @@ export default function AdminHelpHubPage() {
         ...(canPublicSite ? [{ label: 'Run your public site', href: `${helpBase}/org#public-site-editor` }] : []),
         // Club Website Stage 4: News rides the public site's plans (League Plus and Club); written for when the site can show photos.
         ...(canPublicSite ? [{ label: 'Post news on your club’s site', href: `${helpBase}/org#club-site-news` }] : []),
+        // Club Website Stage 8C-1: the Trophy case tab is the owner's and the club admins' (mayKeepTrophyCase).
+        ...(canPublicSite && canOrgAdmin ? [{ label: 'Keep your club’s trophy case', href: `${helpBase}/org#club-trophy-case` }] : []),
         { label: 'Plan & billing, your billing address and taxes', href: `${helpBase}/org#club-plan-and-billing` },
         // Club Tier Stage 6b: the club calendar and the Venue library, where the plan carries the library.
         ...(hasOrgVenueLibrary(currentOrg?.planId) ? [
