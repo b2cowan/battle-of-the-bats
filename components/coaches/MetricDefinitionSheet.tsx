@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coaches/QuestionShell';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
+import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
 import {
   KIND_LABELS, AIM_LABELS, HEADLINE_LABELS, MEASURABLE_AIMS, MEASURABLE_KINDS, UNIT_FIXED_MESSAGE,
   headlineOptionsFor, defaultHeadlineFor, aimSentence, previewChange,
@@ -361,15 +362,16 @@ export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial
         leaveGuard={{ message: 'You have unsaved changes to this definition. Leave without saving them?' }}
         footerStart={formShown ? (
           <>
+            {/* Delete leads the foot's left, where Remove sits in the portal's other record windows. */}
+            {!isNew && !hasRecords && (
+              <SheetRemoveButton label="Delete" busy={busy} onRemove={() => { void remove(); }} />
+            )}
             <button type="button" className={shared.btnGhost} disabled={busy} onClick={() => setPreviewOpen(true)}>Preview</button>
             {!isNew && !retired && (
               <button type="button" className={shared.btnGhost} disabled={busy} onClick={() => void setActive(false)}>Retire</button>
             )}
             {!isNew && retired && (
               <button type="button" className={shared.btnGhost} disabled={busy} onClick={() => void setActive(true)}>Restore</button>
-            )}
-            {!isNew && !hasRecords && (
-              <button type="button" className={shared.btnGhost} disabled={busy} onClick={() => void remove()}>Delete</button>
             )}
           </>
         ) : undefined}

@@ -271,7 +271,7 @@ export default function GiveAwardModal({
         )}
       </> : undefined}
       footer={<>
-        <QuestionCancel className={styles.btnGhost}>Close</QuestionCancel>
+        <QuestionCancel className={styles.btnGhost} />
         <button type="button" className={styles.btnPrimary} disabled={busy || (asksFor && !forValue)} onClick={handleSave}>{editing ? 'Save changes' : 'Save'}</button>
       </>}>
       <div className={styles.formBody}>

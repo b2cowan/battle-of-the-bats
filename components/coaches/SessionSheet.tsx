@@ -7,6 +7,7 @@ import { snapshotEqual } from '@/components/coaches/useDiscardGuard';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
 import MetricDefinitionSheet from '@/components/coaches/MetricDefinitionSheet';
 import MetricPickerCombobox from '@/components/coaches/MetricPickerCombobox';
+import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
 import { aimSentence } from '@/lib/measurable-definition';
 import { formatWeekdayDate, todayLocal } from '@/lib/measurable-format';
 import { orderEventsByAnchor } from '@/lib/development-session-view';
@@ -174,7 +175,7 @@ export default function SessionSheet({
     <>
       <QuestionShell open onClose={onClose} dirty={dirty} ariaLabel={title} title={title} busy={busy} wide
         footerStart={mode === 'change' && onDelete ? (
-          <button type="button" className={styles.btnGhost} disabled={busy} onClick={onDelete}>Delete session</button>
+          <SheetRemoveButton label="Delete session" busy={busy} onRemove={onDelete} />
         ) : undefined}
         footer={<>
           <QuestionCancel className={styles.btnSecondary} />
