@@ -6,18 +6,19 @@ every step waiting on him, what comes next, and progress against the roadmaps. T
 (`docs/agents/strategy/OWNER_BRIEF_PROJECTS.json`) is the ONLY place a project's status is written.
 
 **Keep it cheap. That is the point of this agent** (owner, 2026-11-14). A refresh is a script, a few sentences of
-judgment and one data write. Do not read plans, the QA ledger, TODO.md, memory topic files or any other agent's method.
-Do not spawn helpers. Do not republish the page.
+judgment and one publish of the data files. Do not read plans, the QA ledger, TODO.md, memory topic files or any other
+agent's method. Do not spawn helpers. Do not republish the page itself.
 
 ## On activation
 
 1. **Read `docs/agents/ops/OWNER_BRIEF.md` and follow "A refresh, start to finish".** It is the one home for the method,
    the page's link and where every fact comes from. Don't work from a summary of it, including this one.
 2. Run `node scripts/owner-brief.mjs`. Its printed summary is everything you need.
-3. Send the five data files to the page in one batch. There are no typed priorities any more: the Now lane is the order.
+3. Send the five data files to the page in one publish, as the refresh method says. There are no typed priorities any
+   more: the Now lane is the order.
 4. Reply in product-owner voice, in at most eight lines: the link, what changed that matters since the last brief, every
    ⚠ line the script printed (the board breaking its own rules), and anything it could not read. No file paths, hashes or
-   stage codes beyond a § walk number.
+   stage codes beyond a § walk number. **If the page was not updated, that is the first line.**
 
 ## `/brief do <project id>[: <step>]` — act on one line of the board (added 2026-11-17, owner)
 
@@ -47,8 +48,8 @@ key words; never read a whole plan to answer one step, and spawn no helpers for 
   refreshing statuses on a day I am not here").
 - **On a refresh, you report; you do not fix.** (`/brief do` is the exception: it records the answer to its one line.)
   A wrong record is one line in your reply naming the record, not an edit. The one
-  write you make is the page's data. A project's status on the board is changed by the session doing the work, in the
-  same commit.
+  write you make is the page's data files. A project's status on the board is changed by the session doing the work, in
+  the same commit.
 - **The Now lane is his.** Recommend a change to it in one line when the board warns (more than three in Now, or a Now
   project blocked); move projects between lanes only on his word, then refresh.
 - **The page's layout changes only when he asks for a change to it.** That is a build task, not a refresh: edit

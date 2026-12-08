@@ -1,10 +1,21 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Owner Morning Brief</title>
+<meta name="claude:search" content="The owner's morning brief and project board. Tabs show the goals, the projects being worked on now, every step waiting on the owner, what comes next, and progress against the product and technology roadmaps.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout: the board. Today = figures band, goals, Now (at most three, in order) beside Waiting on you,
    then Next and After launch. Tabs: Goals, Projects, Product, Technology. Every figure and status comes from the
-   artifact's database, which a script writes from the board file in the repo; nothing is typed into this page. */
+   five files in data/ published beside this page, which a script writes from the board file in the repo; nothing is
+   typed into this page. */
+/* page reset, so the page looks the same however it is served */
+:root { color-scheme: light; box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; padding: 0; }
+img { max-width: 100%; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
 :root {
   --bg: #f5f7f6; --surface: #ffffff; --ink: #17211d; --muted: #5a6862; --line: #d9e1dd;
   --accent: #1f6b4f; --accent-soft: #e2efe9; --tech: #2b5a86; --tech-soft: #e3ecf5;
@@ -104,6 +115,8 @@ ul.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--l
 ul.rows li { padding: 9px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 ul.rows .t { font-weight: 500; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 ul.rows .s { color: var(--muted); font-size: 0.85rem; }
+/* a long unbroken word in a board line (a file name, a link) breaks instead of pushing a phone sideways */
+.card, ul.rows li { overflow-wrap: anywhere; }
 
 .goal { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1fr); gap: 6px 20px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: start; }
 .goal:first-of-type { border-top: 1px solid var(--line); }
@@ -163,7 +176,8 @@ a.act.open { background: var(--accent); border-color: var(--accent); color: var(
 
 <script>
 (function () {
-  var D = {};            // docs from the "brief" collection, by id
+  var D = {};            // the files in data/, by name
+  var DOCS = ["meta", "projects", "roadmap", "walks", "board"];
   var main = document.getElementById("main");
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -466,7 +480,7 @@ a.act.open { background: var(--accent); border-color: var(--accent); color: var(
     var m = D.meta, asof = document.getElementById("asof"), stale = document.getElementById("stale");
     if (!m) return;
     var when = new Date(m.generatedAt);
-    asof.textContent = "Refreshed " + day(m.date) + " at " + clock(when) + ". " + (m.production ? m.production.commitsLast7Days + " changes made in the past seven days, " + m.production.releasesLast90Days + " releases in the past ninety." : "");
+    asof.textContent = "Refreshed " + day(m.date) + " at " + clock(when) + " " + (m.production ? m.production.commitsLast7Days + " changes made in the past seven days, " + m.production.releasesLast90Days + " releases in the past ninety." : "");
     var age = daysBetween(m.date, todayIso());
     stale.hidden = age < 1;
     if (age >= 1) stale.textContent = "This brief is " + plural(age, "day", "days") + " old. Ask for a refresh before acting on it.";
@@ -491,19 +505,16 @@ a.act.open { background: var(--accent); border-color: var(--accent); color: var(
   render();
 
   function fail(msg) { if (D.meta) return; document.getElementById("asof").textContent = ""; document.getElementById("empty").textContent = msg; }
-  var timer = setTimeout(function () { fail("The brief's data can't be reached yet. It will appear here by itself when it can."); }, 10000);
-  var use = window.claude && window.claude.use;
-  if (!use) { clearTimeout(timer); fail("The brief's data is only available when this page is opened in Claude."); return; }
-  window.claude.use("db").then(function (db) {
-    if (!db) { clearTimeout(timer); fail("The brief's data is not available in this view. Open it signed in to Claude."); return; }
-    db.collection("brief").onSnapshot(function (snap) {
-      var next = {};
-      snap.docs.forEach(function (d) { if (d.exists) next[d.id] = d.data(); });
-      D = next;
-      if (D.meta) clearTimeout(timer);
-      else if (!snap.metadata.fromCache) { clearTimeout(timer); fail("No brief has been written yet. Ask for a refresh."); }
-      render();
-    }, function () { clearTimeout(timer); fail("The brief's data could not be loaded."); });
-  });
+  Promise.all(DOCS.map(function (id) {
+    return fetch("data/" + id + ".json", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error(id + " " + r.status);
+      return r.json();
+    });
+  })).then(function (docs) {
+    var next = {};
+    docs.forEach(function (d, i) { next[DOCS[i]] = d; });
+    D = next;
+    render();
+  }).catch(function () { fail("The brief's data could not be loaded. Reload the page, or ask for a refresh."); });
 })();
 </script>

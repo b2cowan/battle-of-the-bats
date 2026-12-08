@@ -13,20 +13,25 @@ tracker points here.
 - **The command is `/brief`** (`.claude/commands/brief.md`, added 2026-11-14 on the owner's word). `/brief park <project>: <reason>` parks a project first.
 - **Refresh only when the owner asks** (`/brief`, "refresh the brief", "morning brief"). It is never scheduled (owner, 2026-11-14:
   "no need to waste energy refreshing statuses on a day I am not here").
-- **Nothing on the page is typed into the page.** It renders five documents from its own database (`brief/meta`,
+- **Nothing on the page is typed into the page.** It renders five files published beside it (`data/meta.json`,
   `projects`, `roadmap`, `walks`, `board`), all written by the script. The judgment lives in the board file in the repo.
   (The old typed `priorities` document was retired 2026-11-17: the Now lane is the order.)
+- **Files, not the page's database** (owner, 2026-12-08). The database write stopped being able to send a file, so a
+  refresh meant retyping every figure and one that morning left the page untouched. The page no longer reads its
+  database; what is still stored there is old and unused.
 
 ## A refresh, start to finish (keep it cheap: do it in a fresh session, read nothing else)
 
 1. `node scripts/owner-brief.mjs` — read-only. Prints a short summary, the lanes, the goals, and a ⚠ line for every
    place the board breaks its own rules, and writes `.probe/owner-brief/out/{meta,projects,roadmap,walks,board}.json`.
-2. `ArtifactData` `list` on collection `brief` (to learn each document's current `version`), then ONE `batch` of five
-   `set` writes with `file_path` pointing at the five JSON files and `if_version` on each. The data never passes
-   through the conversation.
-3. Tell the owner, in a few lines: what changed since the last brief that matters, every ⚠ line, and the link.
+2. Read the five JSON files once (the publishing tool requires Claude to see what it sends). Nothing is retyped.
+3. `list_files` on the page (slug `f8c4724c-270a-4dc6-8443-e4f8ac952f94`) for the live version, then ONE `publish_files`
+   with that slug and `base_version`, and five files: `data/<name>.json` as `as`, the absolute path of
+   `.probe/owner-brief/out/<name>.json` as `path`. **Leave `index.html` out**, so the page itself is untouched.
+4. Tell the owner, in a few lines: what changed since the last brief that matters, every ⚠ line, and the link. **If the
+   publish did not happen, say that first, before anything else.**
 
-**Republish the page only when its layout changes.** News is a data write, never a republish.
+**Change `index.html` only when the page's layout changes.** News is the five data files.
 
 ## Acting on a line (2026-11-17)
 
