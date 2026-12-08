@@ -7,6 +7,11 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-08 — On the club's public site the house dropdown pill wears the site's field face (owner, from a screenshot of Born in and Level on the Teams page: "they blend in too much with the background" → "yes, build A on all three pages")
+**Decision:** At rest the pill is white (`--club-card`) with the field border (`--club-field`) and 44px tall, on Teams, Tryouts and the trophy case. A narrowed or open pill keeps its club-colour face. The portals and admin are unchanged. The club frame sets `--pill-face`, `--pill-edge` and `--pill-min-height`; never override the pill by a selector, which would beat its narrowed tint.
+**Rationale:** the pill's default fill resolved to the club page's own ground, so it had no face; the site's search and Division dropdown already look this way (R8: 44px).
+**Applies to:** `components/public/ClubFrame.module.css`, `components/shared/FilterPill.module.css`
+
 ### 2026-12-08 — A public page's picker is the house pick-one pill, so a phone raises a drawer; a long set of choices is a picker, not a sideways chip row; a headline tile with a story links to it (owner, from a screenshot of the club trophy case at 768: "on mobile shouldn't these dropdowns open a drawer? … that list could be long … should we also have the headline title tiles link to a story" → "A, and build now")
 **Decision:** The trophy case's Season, Event and Age are the house pill (Season rounded and always said; Event and Age quiet until used); the age chips are gone. A headline tile whose News post is on the site shows **Story** and the whole tile opens it. The tournament Schedule, Standings, Playoffs and Teams move to the same pill in a later pass.
 **Rationale:** the club's Teams and Tryouts already did it that way; age chips hid choices off the edge; the headline titles are the wins a visitor most wants to read about.

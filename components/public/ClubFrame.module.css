@@ -90,6 +90,11 @@
      a club page has no bottom bar, so nothing lifts the sheet off the screen's foot. */
   --home-card:        var(--club-card);
   --home-line-strong: var(--club-line-2);
+  /* The shared dropdown pill at rest wears the club site's field face (Born in, Level, the trophy case's picks): white,
+     the field border, 44 tall (standard R8). Its default fill is --white-8, which here IS the ground (owner 2026-12-08). */
+  --pill-face:        var(--club-card);
+  --pill-edge:        var(--club-field);
+  --pill-min-height:  44px;
   /* The shared window (KitDialog — the coach's Subscribe window and its Reset question) reads these four too; a club page
      defines none of them otherwise, so the page behind went undimmed and the hairlines and focus rings were lost. */
   --home-scrim:       rgba(36, 30, 21, 0.34); /* token-exempt: the kit window's scrim, as globals.css defines it */

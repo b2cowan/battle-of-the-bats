@@ -33,10 +33,14 @@
 /* ── MultiSelectDropdown — a checkbox list in a native <details>, compact enough to sit beside
    other report controls on one line (register reading-order ruling, follow-up to P3). ────────── */
 .multiSelect { position: relative; max-width: 100%; }
+/* `--pill-face`, `--pill-edge` and `--pill-min-height` are a host's say over the RESTING face (the club's public site,
+   ClubFrame.module.css, whose ground the default fill disappears into). Names, not a selector over this rule, so the
+   narrowed, lead, open and disabled faces below still win. Unset everywhere else. */
 .multiSelectSummary {
   display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; list-style: none; max-width: 100%;
-  background: var(--white-8); border: 1px solid var(--border-2); color: var(--text-secondary);
+  background: var(--pill-face, var(--white-8)); border: 1px solid var(--pill-edge, var(--border-2)); color: var(--text-secondary);
   border-radius: 8px; padding: 0.28rem 0.55rem; font-size: var(--type-support); white-space: nowrap;
+  min-height: var(--pill-min-height, auto);
 }
 .multiSelectSummary::-webkit-details-marker { display: none; }
 /* ⚠⚠ A REAL TOUCH TARGET FOR THE WHOLE REPORTING FAMILY (check:layout tap-floor, 2026-08-20).
