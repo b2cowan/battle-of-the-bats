@@ -1379,6 +1379,7 @@ export default function SchedulePage() {
           seasonStart={season.seasonStartDate}
           seasonEnd={season.seasonEndDate}
           practiceMinutes={practiceMinutes[selectedDivId]}
+          onSeePermit={setPermitOpen}
           onSaved={practicesAdded}
           onChanged={reload}
           onClose={() => setShowPracticeModal(false)}
@@ -1464,6 +1465,7 @@ export default function SchedulePage() {
           seasonStart={season.seasonStartDate}
           seasonEnd={season.seasonEndDate}
           editing={editingPractice}
+          onSeePermit={setPermitOpen}
           onSaved={practiceEdited}
           onUnchanged={() => { setOpenPracticeId(editingPractice.practice.id); setEditingPractice(null); }}
           onChanged={reload}

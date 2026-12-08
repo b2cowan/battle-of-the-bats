@@ -456,7 +456,7 @@ parent plan's Stage 8 record. Ask before any commit.
 - [x] The one answer and the one words module; the five forms and their saves; the server refuses when the switch is off
 - [x] Organization › Settings card and the one-time pointer; the calendar's mark
 - [x] Tests and checks
-- [x] Close: reviews, help, the walk published and recorded, records, the owner's yes to commit — `/simplify` and `/review` done 2026-12-07 (12 review findings fixed); `/design`, `/marketing`, `/docs` and the records done 2026-12-07 from [SCHEDULING_SIMPLICITY_PASS_SESSION_A_CLOSE_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_SESSION_A_CLOSE_PROMPT.md); walk §640 published (https://claude.ai/artifact/7xSoos23YgEkZZDY48s9s5), the owner's walk owed before Session B
+- [x] Close: reviews, help, the walk published and recorded, records, the owner's yes to commit — `/simplify` and `/review` done 2026-12-07 (12 review findings fixed); `/design`, `/marketing`, `/docs` and the records done 2026-12-07 from [SCHEDULING_SIMPLICITY_PASS_SESSION_A_CLOSE_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_SESSION_A_CLOSE_PROMPT.md); walk §640 published (https://claude.ai/artifact/7xSoos23YgEkZZDY48s9s5), **passed 41/41 on 2026-12-08**, its four calls ruled as recommended (the one build, "See the permit" on the house league practice form, done the same day)
 
 **Session B** (after the owner's walk of A)
 - [ ] Plans, both drawings and code leads opened; open points B1 to B5 answered

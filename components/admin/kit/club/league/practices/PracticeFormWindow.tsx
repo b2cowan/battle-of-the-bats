@@ -50,7 +50,7 @@ export interface PracticeSaved { count: number; warning: string | null }
  * `addBookingDefaults`; the pencil's form starts from the practice.
  * ⚖ The league's line under Venue and its one rule are the game window's (`useLeagueLine`); a refusal is said once.
  */
-export default function PracticeFormWindow({ team = null, teams, divisionName, divisionId, venues, sport, api, orgQuery, checkPath, orgSlug, seasonStart, seasonEnd, practiceMinutes, editing = null, onSaved, onUnchanged, onChanged, onClose }: {
+export default function PracticeFormWindow({ team = null, teams, divisionName, divisionId, venues, sport, api, orgQuery, checkPath, orgSlug, seasonStart, seasonEnd, practiceMinutes, editing = null, onSeePermit, onSaved, onUnchanged, onChanged, onClose }: {
   /** The practice's team on an edit; null on Add, which asks (`teams`). */
   team?: LeagueTeam | null;
   /** Add's choice of team: the division's (9d-2a step 3 — Add › A practice). */
@@ -70,6 +70,8 @@ export default function PracticeFormWindow({ team = null, teams, divisionName, d
   /** The division's practice length from Practice time; undefined where none is saved. */
   practiceMinutes?: number;
   editing?: PracticeEdit | null;
+  /** "See the permit" on the line's club-time answer, as the game window's (owner, walk §640 call 1). */
+  onSeePermit: (permitId: string) => void;
   onSaved: (saved: PracticeSaved) => Promise<unknown> | void;
   /** ✓ on a form nothing was typed into. */
   onUnchanged?: () => void;
@@ -134,6 +136,7 @@ export default function PracticeFormWindow({ team = null, teams, divisionName, d
     occurrence: !placing || rest || series ? null : { date: draft.date, startTime: draft.startTime, endTime: draft.endTime },
     occurrences: placing && rest ? editing!.reach.map(r => ({ date: r.date, startTime: draft.startTime, endTime: draft.endTime })) : null,
     excludePracticeIds: editing ? editing.reach.map(r => r.id) : null,
+    onSeePermit,
   });
   const blocked = refused || checking || !draft.teamId;
 

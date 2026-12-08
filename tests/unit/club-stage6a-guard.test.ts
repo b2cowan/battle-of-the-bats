@@ -285,6 +285,14 @@ describe('the review\'s fixes hold (Stage 6a /review, 2026-10-08)', () => {
   const EVENT_PATCH = 'app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/route.ts';
   const IMPORT = 'app/api/coaches/[orgSlug]/teams/[teamId]/events/import/route.ts';
 
+  it('house league\'s practice form hands its line the "See the permit" door, on Add and on the pencil (walk §640 call 1)', () => {
+    assert.match(readCode(HL_PRACTICE), /useLeagueLine\(\{[\s\S]*?\bonSeePermit,\s*\}\);/);
+    const page = readCode('app/[orgSlug]/admin/house-league/seasons/[seasonId]/schedule/page.tsx');
+    const forms = page.match(/<PracticeFormWindow\b[\s\S]*?\/>/g) ?? [];
+    assert.equal(forms.length, 2);
+    for (const form of forms) assert.match(form, /onSeePermit=\{setPermitOpen\}/);
+  });
+
   it('a Save that asks the check first can\'t be pressed twice into two bookings', () => {
     // The save now starts after an awaited read, not inside the press: a form that waits on the check before it
     // marks itself saving must disable on `checking`, or a double press writes the game (or the series) twice.
