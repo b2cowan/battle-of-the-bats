@@ -184,6 +184,12 @@ export function teamPickOptions(p: TeamPicks, noLevel: string): { id: string; la
   return pickSections(p, noLevel).flatMap(sec => sec.teams.map(t => ({ id: t.id, label: t.name, ...(sec.heading == null ? {} : { group: sec.heading }) })));
 }
 
+/** Picks from a list that already carries each team's level, in the order given (the server's one order): headed when any
+ *  team has a level, so a club with no levels — or a list none of whose teams has one — reads as one plain list. */
+export function picksFromLevels(teams: readonly { id: string; name: string; levelId: string | null; level: string | null }[]): TeamPicks {
+  return { teams: teams.map(t => ({ id: t.id, name: t.name, levelId: t.levelId, level: t.level })), headed: teams.some(t => t.levelId != null) };
+}
+
 /** Rows in the order of the server's picks (a filter built on the screen from a list's rows); a row the picks don't name
  *  keeps its place after them. Never a sort of its own: the server's order is the one order. */
 export function inPickOrder<T>(rows: readonly T[], idOf: (row: T) => string, picks: TeamPicks | null | undefined): T[] {
@@ -191,6 +197,15 @@ export function inPickOrder<T>(rows: readonly T[], idOf: (row: T) => string, pic
   const at = new Map(picks.teams.map((t, i) => [t.id, i]));
   const pos = (r: T) => at.get(idOf(r)) ?? Number.MAX_SAFE_INTEGER;
   return [...rows].sort((x, y) => pos(x) - pos(y));
+}
+
+/** A team tick list's options in the server's one order, each under its level's heading (the team picker standard, Stage
+ *  3b item 4) when the club has levels; one the picks don't name keeps its place after them, with no heading. */
+export function inPickGroups<T extends { id: string }>(rows: readonly T[], picks: TeamPicks | null | undefined, noLevel: string): (T & { group?: string })[] {
+  const ordered = inPickOrder(rows, r => r.id, picks);
+  if (!picks?.headed) return ordered;
+  const level = new Map(picks.teams.map(t => [t.id, t.level ?? noLevel]));
+  return ordered.map(r => (level.has(r.id) ? { ...r, group: level.get(r.id) } : r));
 }
 
 // ── The Level pill (rulings aj, ak) ───────────────────────────────────────────────────────────────────────────────────

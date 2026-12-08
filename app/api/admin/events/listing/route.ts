@@ -6,6 +6,9 @@ import { requireEvents } from '@/lib/club-events-auth';
 import { readClubEvent, readEventListings, readListingOptions } from '@/lib/club-events-server';
 import { LISTING_WORDS as L, NO_LISTING } from '@/lib/club-event-listing';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
+import { teamPicksByIds } from '@/lib/team-order-server';
+import type { ListingOptions } from '@/lib/club-event-listing';
+import type { AuthContextWithRole } from '@/lib/api-auth';
 
 /**
  * "ALSO ON THESE SCHEDULES" — what the event window may offer (Board Ready Stage 5 Part 2, Session 3; ruling 13). Anyone who
@@ -15,6 +18,18 @@ import { EVENTS_WORDS as W } from '@/lib/club-events-words';
  *     it already names stay offered, so they can be unticked.
  */
 export const dynamic = 'force-dynamic';
+
+/** The rep teams in the club's one order, each with its level, for the window's tick list (the team picker standard, Team
+ *  Structure Stage 3b item 4). A reader limited to some levels reads the whole club's teams here (as before), so they come
+ *  with no level at all: a heading would name other levels, or file their teams under "No level". */
+async function inTeamOrder(ctx: AuthContextWithRole, options: ListingOptions): Promise<ListingOptions> {
+  const limited = ctx.repGroupIds != null;
+  const picks = await teamPicksByIds(ctx.org, options.repTeams, ctx.repGroupIds);
+  return {
+    ...options,
+    repTeams: picks.teams.map(t => ({ id: t.id, name: t.name, levelId: limited ? null : t.levelId, level: limited ? null : t.level })),
+  };
+}
 
 export const GET = withObservability(async (req: Request) => {
   const gate = await requireEvents(req);
@@ -29,10 +44,10 @@ export const GET = withObservability(async (req: Request) => {
       const event = await readClubEvent(orgId, eventId);
       if (!event) return NextResponse.json({ error: W.say.notFound, code: 'not_found' }, { status: 404 });
       const listing = (await readEventListings(orgId, [eventId])).get(eventId) ?? NO_LISTING;
-      return NextResponse.json({ options: await readListingOptions(orgId, event.startsOn, listing), listing });
+      return NextResponse.json({ options: await inTeamOrder(gate.ctx, await readListingOptions(orgId, event.startsOn, listing)), listing });
     }
     const day = isCalendarDate(dayParam) ? dayParam : null;
-    return NextResponse.json({ options: await readListingOptions(orgId, day), listing: NO_LISTING });
+    return NextResponse.json({ options: await inTeamOrder(gate.ctx, await readListingOptions(orgId, day)), listing: NO_LISTING });
   } catch (err) {
     return captureAndJson(err, { error: L.loadFailed, code: 'load_failed' }, 500);
   }

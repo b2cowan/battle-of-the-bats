@@ -14,6 +14,8 @@ import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
 import ck from '../ClubKit.module.css';
 import { moneyFetch } from '@/lib/money-fetch';
 import { LISTING_WORDS as L, type EventListing, type ListingOptions } from '@/lib/club-event-listing';
+import { picksFromLevels, teamPickOptions } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import css from './Events.module.css';
 
 export type ListingRead = { options: ListingOptions; listing: EventListing };
@@ -86,7 +88,8 @@ export default function ListingBlock({ options, listing, failed, error, onChange
                 <span>{L.repTeams}</span>
               </label>
               <MultiSelectDropdown label={L.teams} allLabel={L.all} disabled={listing.repTeams === null}
-                options={options.repTeams.map(t => ({ id: t.id, label: t.name }))}
+                findable headCount={TW.levelTeamCount}
+                options={teamPickOptions(picksFromLevels(options.repTeams.map(t => ({ id: t.id, name: t.name, levelId: t.levelId ?? null, level: t.level ?? null }))), TW.noLevel)}
                 selected={idsOf(listing.repTeams ?? 'all')}
                 onChange={next => onChange({ ...listing, repTeams: pickOf(next) })} />
             </div>

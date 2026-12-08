@@ -62,7 +62,7 @@ describe('2 · a team’s account is a view of the tab', () => {
     assert.doesNotMatch(page, /AdminPageHeader|backTo=|crumbs=/);
   });
   it('the Team pill is the Book pill’s control, leading, and REPLACES the address', () => {
-    assert.match(page, /<SingleSelectDropdown lead shrink fill label=\{W\.pill\} options=\{teamPillOptions\(teams, team\)\} value=\{team\.id\} onChange=\{pick\} \/>/);
+    assert.match(page, /<SingleSelectDropdown lead shrink fill findable label=\{W\.pill\} options=\{teamPillOptions\(teams, team\)\} value=\{team\.id\} onChange=\{pick\} \/>/);
     assert.match(page, /const pick = \(id: string\) => router\.replace\(id === ALL_TEAMS \? `\$\{base\}\/teams` : `\$\{base\}\/teams\/\$\{id\}`\);/);
   });
   it('the pill’s teams sit under their level, in the one order the table uses, each with its amber count in the LIST only', () => {
@@ -151,7 +151,9 @@ describe('6 · the dropdown’s groups and its list-only mark are opt-in', () =>
     assert.match(dd, /\{o\.mark\}\s*\{o\.rowMark\}/);
   });
   it('options with no group render as before; a group gets a labelled heading', () => {
-    assert.match(dd, /sec\.group == null\s*\? sec\.items\.map\(o => choice\(o, inSheet\)\)/);
+    // An option with no group renders as before; `apart` (opt-in, the team picker standard's "Type a name") adds a line
+    // above it, never above the list's first row.
+    assert.match(dd, /sec\.group == null\s*\? sec\.items\.flatMap\(\(o, j\) => \(o\.apart && \(i > 0 \|\| j > 0\) \? \[<div key=\{`apart-\$\{o\.id\}`\} className=\{styles\.multiSelectDivider\} \/>, choice\(o, inSheet\)\] : \[choice\(o, inSheet\)\]\)\)/);
     // The heading's id is spelt per copy (the closed panel's and the phone sheet's), never shared — /review 2026-10-18.
     assert.match(dd, /role="group" aria-labelledby=\{`\$\{groupId\}-\$\{inSheet \? 's' : 'p'\}\$\{i\}`\}/);
   });

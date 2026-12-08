@@ -21,7 +21,7 @@ export const GET = withObservability(async (req: Request) => {
   const { ctx, records } = door;
   const view = new URL(req.url).searchParams.get('view');
   if (view === 'shelf') return NextResponse.json(await clubPhotoShelf(ctx.org));
-  const [inbox, teams] = await Promise.all([clubPhotoInbox(ctx.org.id, ctx.user.id), clubPhotoTeams(ctx.org)]);
+  const [inbox, teams] = await Promise.all([clubPhotoInbox(ctx.org.id, ctx.user.id), clubPhotoTeams(ctx.org, { levels: ctx.repGroupIds == null })]);
   return NextResponse.json({ ...inbox, count: inboxCount(inbox), teams, records, club: ctx.org.name });
 }, { route: '/api/admin/photos' });
 

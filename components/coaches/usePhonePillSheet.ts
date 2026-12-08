@@ -13,8 +13,12 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
  *
  * `enabled` — false for a pill that never raises a sheet (a row of a `FilterGroup` sheet, a greyed pill): it subscribes
  * to nothing.
+ *
+ * A field that is a button and its own floating list (`PickField`, the permit and schedule tick list — the team picker
+ * standard, Stage 3b item 4) uses it too: `summaryProps` on the button, and on a phone (`isPhone`) the click is the
+ * sheet's, so the field leaves its floating list shut. Its ref is the field's wrap: only a `<details>` has an `open`.
  */
-export default function usePhonePillSheet(detailsRef: RefObject<HTMLDetailsElement | null>, enabled: boolean) {
+export default function usePhonePillSheet(detailsRef: RefObject<HTMLElement | null>, enabled: boolean) {
   const summaryRef = useRef<HTMLElement>(null);
   const isPhone = useIsPhone(enabled);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -33,13 +37,15 @@ export default function usePhonePillSheet(detailsRef: RefObject<HTMLDetailsEleme
   // A panel opened at a desk width (or by a tap before hydration) never stays open into the phone band, where the
   // summary only opens the sheet and could no longer close it (/review 2026-10-18).
   useEffect(() => {
-    if (isPhone) detailsRef.current?.removeAttribute('open');
+    const el = detailsRef.current;
+    if (isPhone && el instanceof HTMLDetailsElement) el.removeAttribute('open');
   }, [isPhone, detailsRef]);
 
   const close = () => setSheetOpen(false);
 
   return {
     asSheet: sheetOpen && isPhone,
+    isPhone,
     close,
     summaryProps: {
       ref: summaryRef,

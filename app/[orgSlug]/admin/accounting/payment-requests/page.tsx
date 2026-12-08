@@ -31,7 +31,8 @@ import { ClubRow, ClubRowBand, ClubRowList, LoadFailed, RepChip, repKit, useDefe
 import { CoachListToolbar, ToolbarCount } from '@/components/coaches/kit';
 import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
 import { day, money, moneyFetch, moneyKit } from '@/components/admin/kit/club/money/MoneyKit';
-import { inPickOrder } from '@/lib/team-order';
+import { inPickGroups } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import { StateChip, decisionLine, filedAs, handBackLine, toClub, type RequestRow, type RequestsRead } from '@/components/admin/kit/club/money/RequestWindows';
 import RequestFlow from '@/components/admin/kit/club/money/RequestFlow';
 import { requestWaitsOnClub } from '@/lib/club-money-figures';
@@ -105,7 +106,8 @@ export default function PaymentRequestsTab() {
     const seen = new Map<string, string>();
     for (const r of all) seen.set(r.teamId, r.teamName);
     // The club's one order (Team Structure Stage 3b, tab 6), as the server sent it.
-    return inPickOrder([...seen].map(([id, label]) => ({ id, label })), o => o.id, read?.teams);
+    // Under each level's heading, a tick on it taking the level (the team picker standard, item 4).
+    return inPickGroups([...seen].map(([id, label]) => ({ id, label })), read?.teams, TW.noLevel);
   }, [all, read]);
   const pass = (r: RequestRow) => teams.size === 0 || teams.has(r.teamId);
   const waiting = (read?.waiting.requests ?? []).filter(pass);
@@ -156,7 +158,7 @@ export default function PaymentRequestsTab() {
         )}
         actions={<RequestsExport rows={[...waiting, ...decided]} orgSlug={slug} />}
         filters={teamOptions.length > 1 && (
-          <MultiSelectDropdown restQuiet label="Team" options={teamOptions} selected={teams} onChange={setTeams} allLabel="Every team" />
+          <MultiSelectDropdown restQuiet label="Team" findable headCount={TW.levelTeamCount} options={teamOptions} selected={teams} onChange={setTeams} allLabel="Every team" />
         )}
       />
 

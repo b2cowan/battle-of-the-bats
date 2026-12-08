@@ -20,7 +20,9 @@ export const NEWS_PICK_NO_TEAM = 'none';
 export interface NewsPickRow {
   id: string; teamId: string | null; team: string | null; kind: CoachPhotoEventKind; label: string; on: string; eventId: string | null;
 }
-export interface NewsPickTeam { id: string; name: string; count: number }
+/** `levelId`/`level`: its level, once the read has put the teams in the club's one order (`clubNewsPickShelf`; the team
+ *  picker standard, Team Structure Stage 3b item 4). Absent from `pickPage`, which knows only names. */
+export interface NewsPickTeam { id: string; name: string; count: number; levelId?: string | null; level?: string | null }
 
 /**
  * What a photo's second caption line says (A5): a game reads "Lakeside game, Nov 30", a tournament "Fall Classic, Nov 30",

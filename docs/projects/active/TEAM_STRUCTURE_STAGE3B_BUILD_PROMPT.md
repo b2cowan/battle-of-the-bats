@@ -199,6 +199,47 @@ that no customer-facing "No group"/"Not in a group" is left. `npm run verify:cha
        add several LAST (Club Website 8B's work was open in `TrophyWindows.tsx`, uncommitted, on 2026-12-07).
      - **Then pick several** (`MultiSelectDropdown` headings + heading ticks, one shared piece with `PickField`), then
        the long lists.
+   - **Item 4 progress (second sitting, 2026-12-07):**
+     - ✔ **Pick one, all but the trophy case:** Accounting's Team pill `findable`; photos "File under" (our field, "No
+       team" first) and the Answers pill (`clubPhotoTeams` now carries `levelId`/`level`); templates "Applies to" (our
+       field; "Every team" first, or the "Choose a team" placeholder for a lead); New schedule "Day off"; the slot's "Give
+       it to" (in `scheduleBands` order; levels replace the one "Rep teams" heading, which stays only for a club with no
+       levels beside Programs / Club events; Share with keeps its heading; the shared-slot form is our field too);
+       tournament entry's rep-team link (its own search kept; `pickSections` headings, sticky). New: `describedBy` on
+       the field face; `picksFromLevels` and `inPickGroups` in `lib/team-order.ts`.
+     - ✔ **Pick several, all seven:** `lib/pick-headings.ts` (tested) is the one shared piece — runs, the heading's tick
+       (on / some = dash / off), `tickHeading`, a covered choice under a `headId`, and `headedNames`/`headedSummary` (a
+       whole level reads as its name, counts as one of three). `MultiSelectDropdown` gains `group`/`headId` options,
+       `findable` and `headCount` (TW.levelTeamCount, "11 teams"); `PickField` gains `group`/`headId`. Converted:
+       Calendar and Payment requests (`inPickGroups`), a schedule's grid Team filter, News's photo picker (its read now
+       in the one order, `newsPickTeamsInOrder`), a club event's listing (the window's GET orders it with the reader's
+       level scope; the save path unchanged), New schedule's Windows rule and its levels-or-teams rules (a heading IS the
+       level, `g:` — nothing saved changes). Guards: `team-order-guard` pins all 15 (two "Item 4" tests).
+     - **Next (third sitting): the long lists** — Email families · Some rep teams, New allocation, New schedule's "Who,
+       and how much", Schedule send, Add our teams: the level and age group ticks they already have or are ruled (g),
+       read through `lib/pick-headings.ts` where the shape allows. **Then the trophy case** (add one / add several), once
+       `TrophyWindows.tsx` is no longer open in another session (it was modified, uncommitted, on 2026-12-07 again).
+     - **Found, not built:** `PickField` still opens its own floating list on a phone, not the portal's sheet the
+       standard asks for ("on a phone the choices rise in the portal's sheet, over an open window too"). Build it with
+       the long lists or ask the owner. New words this sitting, for `/marketing` at the close: the heading count
+       ("11 teams"). The permit field's "Loading…" placeholder became "Choose a team" (the loading-state guard).
+   - **Item 4 progress (third sitting, 2026-12-07): all 22 lists done.**
+     - ✔ **The long lists:** `tickOf`/`tickBox` in `lib/pick-headings.ts` are the heading tick for every list that draws
+       its own rows (`FormTable`'s group `state` is a `HeadTick`): Email families · Some rep teams and New allocation keep
+       their level and age group ticks (ruling g); New schedule's "Who, and how much" and Close a place read through it;
+       Schedule send lists its rep teams in `scheduleBands` with a tick on each level row (`setKeys` in
+       `lib/toggle-key.ts`); Add our teams splits "Your teams" by level (`pickSections`), a level row ticks its teams and
+       never picks a division (`OwnTeamOption` carries `levelId`/`level`). No age ticks on Schedule send or Add our teams
+       (not ruled there). No type-to-find on the long lists (the drawing shows none).
+     - ✔ **PickField on a phone** rises in the portal's sheet (`usePhonePillSheet` + `SheetFrame`), over a window too;
+       ⚠ that is every `PickField`, so a permit block's Days and New schedule's Facilities rise in it as well.
+     - ✔ **The trophy case:** Add a trophy's team and Add several's per-row team are our pick-one field (levels, type to
+       find), "Type a name" last below a line (`apart` on `SingleSelectDropdown`). `TrophyTeamOption` carries `levelId`.
+     - ✔ **From `/review`:** a lead reads Photos, News's photo picker and an event's team list with no level names
+       (`clubPhotoTeams(org, { levels })`, the listing's `limited`); Enter in a search skips a team its level covers
+       (`firstUncovered`); a tick-box filter's Escape closes only its list; two levels of one name stay two headings.
+     - Accepted, not built: a trophy row's team cannot go back to blank (remove the row or use "Type a name"); the
+       permit Team field shows no loading cue beyond its grey. Not done from `/simplify`: Add our teams onto `FormTable`.
 
 ---
 
@@ -228,5 +269,5 @@ the owner's language and ask before committing.
 
 - [ ] S1: 1 the order · [ ] 2 the guard · [ ] 3 the ten choices · [ ] 4 Rep teams desktop · [ ] 5 phone · [ ] 6 the pill
 - [ ] S1: 7 Accounting and exports · [ ] tests · [ ] record and hand-off
-- [x] S2: 1 every other list · [x] 2 the words · [x] 3 the edges · [ ] 4 the pickers (its own session) · [x] tests
+- [x] S2: 1 every other list · [x] 2 the words · [x] 3 the edges · [x] 4 the pickers (three sittings, 22 of 22 lists; walk §638) · [x] tests
 - [x] `/marketing` · [x] `/simplify` · [x] `/review` · [x] `/docs` · [x] walk + ledger (§636) · [x] board and plan (items 1–3, 2026-12-07)

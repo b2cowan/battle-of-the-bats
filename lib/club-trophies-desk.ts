@@ -65,7 +65,8 @@ export type TrophyDeskRow = TrophyListRow & {
   changed: { league: boolean; teamName: string; now: string; canUpdate: boolean } | null;
 };
 /** A team the Add window offers: the copy it would save today. */
-export type TrophyTeamOption = { id: string; name: string; ageGroup: string | null; level: string | null };
+/** `levelId`: the heading the Add windows' team list puts it under (the team picker standard, Stage 3b item 4). */
+export type TrophyTeamOption = { id: string; name: string; ageGroup: string | null; levelId: string | null; level: string | null };
 
 /** One item in "To approve" (T8, T12): a coach's answer or one of the product's own results, as the Add window would save it. */
 export type TrophyApproveItem = {
@@ -111,7 +112,7 @@ export async function trophyTeamOptions(org: Organization, onlyIds?: readonly st
   const read = await readTeamPlaces(org, teams);
   const placeOf = (t: { id: string; name: string }) => read.places.get(t.id) ?? placeByName(t.name);
   return orderTeams(teams, placeOf, read.ordered)
-    .map(t => ({ id: t.id, name: t.name, ageGroup: placeOf(t).age?.name ?? null, level: placeOf(t).level?.name ?? null }));
+    .map(t => ({ id: t.id, name: t.name, ageGroup: placeOf(t).age?.name ?? null, levelId: placeOf(t).level?.id ?? null, level: placeOf(t).level?.name ?? null }));
 }
 
 /** The copies the given teams give today, read from the teams (never from the window), by id. A team that is not the club's,

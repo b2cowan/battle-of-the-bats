@@ -23,6 +23,7 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-08-22 [Practice Sheet, Three Ways](https://claude.ai/artifact/5D54mCSyJWs5b7aDcbRtzi) — kept 2026-12-06 (owner): `PRACTICE_SHEET_STRUCTURE_PLAN.md` calls this gallery "the spec" and does not write the decided structure out.
 - 2026-08-23 [Tryouts Without Back Buttons](https://claude.ai/artifact/X7BLJ3Q69VYDRD6o2W3naw) — kept 2026-12-06 (owner): "Mockups (the spec)" of the active `COACH_TRYOUTS_ONE_ROOM_PLAN.md` and `COACH_TRYOUTS_PHONE_DESIGN_PROMPT.md`.
 - 2026-08-24 [Two Doors, Drawn](https://claude.ai/artifact/TpQFVkto4d2n6KyaDafNNQ) — kept 2026-12-06 (owner): the unstarted `COACH_MONEY_FORMS_REVIEW_PLANNING_PROMPT.md` §8 links it as the approved look, beside its two kept siblings. Pointing that line at the P2 prompt's written gate rulings would free it.
+- 2026-08-31 [GC Scout Scouting Book](https://claude.ai/artifact/GUKtWFq8Vuhtu7Sb3bCw7X) — kept 2026-12-07 (owner): the GC Scout repo's own CLAUDE.md cites it as "Mockups + phased plan" and writes no plan in its place; writing that plan out would free it.
 
 ## Queue
 
@@ -35,12 +36,8 @@ Walkthrough, The 641–768 Band, A Payment Learns Who Paid It, The Demo's Word P
 (2026-12-07, refilled: 20 oldest remaining, 2026-08-28 onward, from a full walk of the account listing.)
 (2026-12-07, Club Website 8B: five more deleted on the owner's yes — Installment Row Redesign, Seven Steps Not
 Sixty-One, New Money or Money Back, What Happens Above 24px, The Forms Left Behind.)
+(2026-12-07, Team structure 3b pickers: four more deleted on the owner's yes — One Money Book, Promises and Cheques, The Refusal That Waits To Be Asked, GC Scout Leaders.)
 
-- 2026-08-28 [One Money Book](https://claude.ai/artifact/K2J5cMqT1HaZ7KHvd9gDz4)
-- 2026-08-29 [Promises and Cheques](https://claude.ai/artifact/1J3hFHEM8oU1JDW6uvAG9Q)
-- 2026-08-31 [The Refusal That Waits To Be Asked](https://claude.ai/artifact/Gco2yAYKnFXAEgUjqyNFUZ)
-- 2026-08-31 [GC Scout Scouting Book](https://claude.ai/artifact/GUKtWFq8Vuhtu7Sb3bCw7X)
-- 2026-08-31 [GC Scout Leaders](https://claude.ai/artifact/BY9XbLaRPcdFcXStZTei2B)
 - 2026-08-31 [Fundraiser Drill-In Redesign](https://claude.ai/artifact/Mjmu9jAnjA7cCivbpmKc1w)
 - 2026-08-31 [Guarded Deletes Walkthrough](https://claude.ai/artifact/SdJYWR8yyroWmfM7aZvz1u)
 - 2026-09-01 [Maintenance Team List](https://claude.ai/artifact/SjK9Dd8jupLZsJKKxTFX1k)

@@ -21,7 +21,8 @@ export const NO_LISTING: EventListing = { repTeams: null, seasons: [] };
 
 /** What the window may offer: the club's running rep teams, and the house league seasons running on the event's day. */
 export type ListingOptions = {
-  repTeams: { id: string; name: string }[];
+  /** The window's read gives each its level, in the club's one order (the team picker standard); the save path reads none. */
+  repTeams: { id: string; name: string; levelId?: string | null; level?: string | null }[];
   seasons: { id: string; name: string; divisions: { id: string; name: string }[] }[];
 };
 

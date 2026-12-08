@@ -13,6 +13,9 @@ import { X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { RecordDelete } from '../RepKit';
 import ChoicePair from '@/components/shared/ChoicePair';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import { picksFromLevels, teamPickOptions } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import DateInput from '@/components/shared/DateInput';
 import { tournamentToday } from '@/lib/timezone';
 import ck from '../ClubKit.module.css';
@@ -274,11 +277,12 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose
             {isNew && teams.length === 0 && <span className={ck.hint}>{W.noTeams}</span>}
             {mode === 'pick' ? (
               <>
-                <select className={`${ck.select} ${css.below}`} value={teamId} disabled={busy} aria-labelledby={teamLabel}
-                  onChange={e => edit(setTeamId)(e.target.value)}>
-                  <option value="">{W.pickTeam}</option>
-                  {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                </select>
+                {/* The team picker standard (Stage 3b item 4): our dropdown, the club's one order under level headings. */}
+                <div className={css.below}>
+                  <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={teamLabel} findable label={W.team}
+                    placeholder={W.pickTeam} disabled={busy} options={teamPickOptions(picksFromLevels(teams), TW.noLevel)}
+                    value={teamId} onChange={edit(setTeamId)} />
+                </div>
                 {picked && <span className={ck.hint}>{teamCopyHint(picked.ageGroup, picked.level)}</span>}
               </>
             ) : (
@@ -385,6 +389,10 @@ export function SeveralWindow({ orgSlug, teams, thisYear, onClose, onChanged }: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hits, setHits] = useState<TrophyNameHit[] | null>(null);
+  const teamRowId = useId();
+  /** Each row's team list (the team picker standard, Stage 3b item 4): the one order under level headings, "Type a name"
+   *  last below a line. */
+  const teamChoices = [...teamPickOptions(picksFromLevels(teams), TW.noLevel), { id: TYPE_A_NAME, label: W.typeTeam, apart: true }];
 
   const touch = <T,>(set: (v: T) => void) => (v: T) => { set(v); setDirty(true); setError(null); };
   const change = (key: number, patch: Partial<SeveralRow>) => {
@@ -440,12 +448,12 @@ export function SeveralWindow({ orgSlug, teams, thisYear, onClose, onChanged }: 
                 <li key={r.key} className={css.teamRow}>
                   <div className={css.teamPick}>
                     {teams.length > 0 && (
-                      <select className={ck.select} value={r.teamId} disabled={busy} aria-label={`${W.team} ${i + 1}`}
-                        onChange={e => change(r.key, { teamId: e.target.value })}>
-                        <option value="">{W.pickTeam}</option>
-                        {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                        <option value={TYPE_A_NAME}>{W.typeTeam}</option>
-                      </select>
+                      <>
+                        <span id={`${teamRowId}-${r.key}`} className="sr-only">{`${W.team} ${i + 1}`}</span>
+                        <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={`${teamRowId}-${r.key}`} findable
+                          label={`${W.team} ${i + 1}`} placeholder={W.pickTeam} disabled={busy} options={teamChoices}
+                          value={r.teamId} onChange={v => change(r.key, { teamId: v })} />
+                      </>
                     )}
                     {r.teamId === TYPE_A_NAME && (
                       <input className={ck.input} value={r.teamName} maxLength={TROPHY_MAX.team} disabled={busy}

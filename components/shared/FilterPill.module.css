@@ -125,6 +125,15 @@
    so the rows pass under it. */
 .multiSelectPanel .multiSelectGroupHead,
 .multiSelectSheetList .multiSelectGroupHead { position: sticky; top: var(--pick-find-h, 0px); z-index: 1; background: var(--home-card); }
+/* ⚖ A HEADING THAT TICKS (`MultiSelectDropdown` options with a `group` — the team picker standard, Stage 3b item 4): the
+   heading's type with a tick before it and its count after, in the row's own case; the choices under it step in one tick's
+   width, so the tick reads as theirs (drawing tab 3). A choice covered by its level's tick is ticked and faded. */
+.multiSelectGroupTick { cursor: pointer; }
+.multiSelectGroupTick .multiSelectCount {
+  font-family: var(--font-sans, system-ui, sans-serif); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-tertiary);
+}
+.multiSelectIn { padding-left: 1.6rem; }
+.multiSelectCovered { opacity: 0.55; cursor: default; }
 /* ⚖ TYPE TO FIND (ask 1 ruled A; `findable`, past seven choices — lib/pick-find.ts). The search row is pinned to the
    list's top, one fixed height so the headings know where to stop; the panel gives up its top padding to it. */
 .multiSelectFindable { --pick-find-h: 2.9rem; }

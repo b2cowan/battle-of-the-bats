@@ -539,6 +539,13 @@
 .repLinkItemCurrent { margin-left: auto; font-size: var(--type-support); font-weight: 650; white-space: nowrap; }
 .repLinkItemPick { color: var(--home-olive); }
 .repLinkItemCurrent { color: var(--text-secondary); }
+/* A level's heading over its teams (the team picker standard, Team Structure Stage 3b item 4): the pick lists' heading
+   type, pinned while its teams scroll. */
+.repLinkHead {
+  position: sticky; top: 0; z-index: 1; padding: 0.55rem 0.5rem 0.25rem; background: var(--card-bg);
+  font-family: var(--font-display); font-size: var(--type-support); font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); /* type-ok: band heading */
+}
 .repLinkEmpty { padding: 1.1rem 0.8rem; text-align: center; font-size: var(--type-support); color: var(--text-tertiary); }
 .repLinkPopFoot {
   display: flex;
@@ -662,6 +669,12 @@
 .aotField { display: flex; flex-direction: column; gap: 0.25rem; }
 .aotRoom { font-size: var(--type-support); color: var(--text-tertiary); }
 .aotHint { margin: 0; font-size: var(--type-support); color: var(--text-tertiary); line-height: 1.45; }
+/* "Your teams" split by level (the team picker standard, Stage 3b item 4): the long lists' level band (SendParts' rowBand),
+   its box ticking the level; the teams under it step in one place. */
+.aotLevel td { background: var(--home-paper); }
+.aotLevelName { display: block; font-weight: 700; color: var(--text-primary); cursor: pointer; }
+.aotLevelCount { margin-left: 0.5rem; font-weight: 400; font-size: var(--type-support); color: var(--text-tertiary); }
+.aotIn td:nth-child(2) { padding-left: 1.25rem; }
 @media (max-width: 640px) {
   .aotIntroMore,
   .aotHint,
@@ -673,7 +686,8 @@
   .aotPhoneField:empty { display: none; }
   .aotTable .aotTickCol { width: 2.25rem; vertical-align: top; padding-top: calc(var(--table-pad-compact) + 0.6rem); }
   .aotTable td { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-  .aotName { min-height: var(--tap-min, 44px); display: flex; align-items: center; }
+  .aotName,
+  .aotLevelName { min-height: var(--tap-min, 44px); display: flex; align-items: center; }
 }
 /* The header's Add our teams: words at a desk, its symbol alone on a phone (the header's own breakpoint). */
 .ourTeamTag { font-size: var(--type-support); color: var(--text-tertiary); white-space: nowrap; }

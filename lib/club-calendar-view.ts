@@ -16,7 +16,8 @@
  *   once are ONE clash, said once, however many of its sides are on screen. "Busy then" (a facility unset on one side) is
  *   drawn dashed and is not counted: it MAY clash.
  */
-import { inPickOrder, type TeamPicks } from './team-order.ts';
+import { inPickGroups, type TeamPicks } from './team-order.ts';
+import { TEAM_STRUCTURE_WORDS } from './team-structure-words.ts';
 import {
   addCalendarDays, addCalendarMonths, formatInOrgZone, lastDayOfMonth, mondayOfDay, utcToZonedInputs,
 } from './timezone.ts';
@@ -294,8 +295,9 @@ export function filterOptions(bookings: readonly CalendarBooking[], venueNames?:
       ...(elsewhere ? [{ id: ELSEWHERE, label: CALENDAR_WORDS.elsewhere, count: elsewhere }] : []),
     ],
     programs: (['rep', 'league', 'tournament', 'event'] as const).filter(p => programs.has(p)).map(p => ({ id: p, label: PROGRAM_WORD[p], count: programs.get(p)! })),
-    // Teams in the club's one order, as the server sent it (Team Structure Stage 3b); one it didn't name, by name after.
-    teams: inPickOrder([...teams].map(([id, t]) => ({ id, ...t })).sort(byLabel), t => t.id, teamOrder),
+    // Teams in the club's one order, as the server sent it (Team Structure Stage 3b), under their level's heading (the team
+    // picker standard, item 4); one it didn't name, by name after.
+    teams: inPickGroups([...teams].map(([id, t]) => ({ id, ...t })).sort(byLabel), teamOrder, TEAM_STRUCTURE_WORDS.noLevel),
   };
 }
 

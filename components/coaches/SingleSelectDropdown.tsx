@@ -68,6 +68,7 @@ export default function SingleSelectDropdown({
   roomy = false,
   fieldClassName,
   labelledBy,
+  describedBy,
   placeholder,
   disabled = false,
   findable = false,
@@ -77,6 +78,8 @@ export default function SingleSelectDropdown({
   fieldClassName?: string;
   /** `face="field"`: the id of the field's visible label. The field reads as that label, then its value. */
   labelledBy?: string;
+  /** `face="field"`: the id of a hint under the field, read after its value (a select's `aria-describedby`). */
+  describedBy?: string;
   /** `face="field"`: what the closed field says while no option is chosen ("Pick a team"). */
   placeholder?: string;
   /** `face="field"`: greyed, opening nothing (a form while it saves). */
@@ -113,8 +116,10 @@ export default function SingleSelectDropdown({
    *  A sub-line is words, `detail` a figure: a sentence squeezed to the row's end read as a stray column. `trail` is a
    *  CHIP at the row's end, on the NAME's line (only on a `sub` row; the season switcher's state pill, never cut when
    *  the name is). `note` is a SECOND sub-line in the olive ink, under `sub` (only on a `sub` row): the club Bank's Account
-   *  pill, "Your check of Oct 31 is saved for later" (bank check S7, drawing tab 4). All opt-in; no portal strip passes one. */
-  options: readonly { id: string; label: string; detail?: ReactNode; sub?: string; note?: string; trail?: ReactNode; mark?: ReactNode; pillMark?: ReactNode; rowMark?: ReactNode; faceLabel?: string; group?: string }[];
+   *  pill, "Your check of Oct 31 is saved for later" (bank check S7, drawing tab 4). `apart` draws a line above an option
+   *  with no heading: a different kind of choice from the ones before it (`MultiSelectDropdown`'s own word) — the team
+   *  picker standard's "Type a name", last below a line (Stage 3b item 4). All opt-in; no portal strip passes one. */
+  options: readonly { id: string; label: string; detail?: ReactNode; sub?: string; note?: string; trail?: ReactNode; mark?: ReactNode; pillMark?: ReactNode; rowMark?: ReactNode; faceLabel?: string; group?: string; apart?: boolean }[];
   value: string;
   onChange: (next: string) => void;
   /**
@@ -350,7 +355,7 @@ export default function SingleSelectDropdown({
   // The sheet draws its own copy of the rows while the closed panel keeps its own, so a heading's id is spelt per
   // copy — one id, two elements, and the sheet's group would be named by the hidden panel's heading.
   const choicesFor = (inSheet: boolean) => sections.flatMap((sec, i) => (sec.group == null
-    ? sec.items.map(o => choice(o, inSheet))
+    ? sec.items.flatMap((o, j) => (o.apart && (i > 0 || j > 0) ? [<div key={`apart-${o.id}`} className={styles.multiSelectDivider} />, choice(o, inSheet)] : [choice(o, inSheet)]))
     : [(
       <div key={`group-${i}`} role="group" aria-labelledby={`${groupId}-${inSheet ? 's' : 'p'}${i}`}>
         <div id={`${groupId}-${inSheet ? 's' : 'p'}${i}`} className={styles.multiSelectGroupHead}>{sec.group}</div>
@@ -408,7 +413,8 @@ export default function SingleSelectDropdown({
   if (face === 'field' && disabled) {
     return (
       <div className={`${fieldClassName ?? ''} ${styles.multiSelectFieldFace} ${styles.multiSelectFieldDisabled}`}
-        id={summaryId} role="button" aria-disabled="true" aria-labelledby={labelledBy ? `${labelledBy} ${summaryId}` : undefined}>
+        id={summaryId} role="button" aria-disabled="true" aria-labelledby={labelledBy ? `${labelledBy} ${summaryId}` : undefined}
+        aria-describedby={describedBy}>
         {fieldWords}
       </div>
     );
@@ -436,6 +442,7 @@ export default function SingleSelectDropdown({
             : `${styles.multiSelectSummary}${restQuiet && !atRest ? ` ${styles.multiSelectActive}` : ''}`}
           aria-label={face === 'chevron' ? label : undefined}
           aria-labelledby={face === 'field' && labelledBy ? `${labelledBy} ${summaryId}` : undefined}
+          aria-describedby={face === 'field' ? describedBy : undefined}
         >
           {face === 'chevron' ? <ChevronDown size={18} aria-hidden /> : face === 'field' ? fieldWords : (
             <>

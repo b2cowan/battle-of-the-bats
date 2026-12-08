@@ -22,10 +22,10 @@ import { cleanNamePart, playerName } from './coach-roster-name';
 import { chunked, fetchAll, fetchAllIn } from './supabase-paging';
 import { orgDayKey, tournamentToday } from './timezone';
 import { isUuid } from './utils';
-import { pickPage, type NewsPickRow, type NewsPickTeam } from './club-news-pick';
+import { NEWS_PICK_NO_TEAM, pickPage, type NewsPickRow, type NewsPickTeam } from './club-news-pick';
 import { NEWS_CLUB_WORDS } from './club-news-words';
 import { orderTeams, placeOr } from './team-order';
-import { readTeamPlaces, readTeamPlacesByIds, type PlaceTeam, PLACE_TEAM_COLUMNS, placeTeamOf } from './team-order-server';
+import { readTeamPlaces, readTeamPlacesByIds, teamPicksByIds, type PlaceTeam, PLACE_TEAM_COLUMNS, placeTeamOf } from './team-order-server';
 import type { AgeOrg } from './team-age-group-server';
 
 /**
@@ -73,8 +73,15 @@ export async function names(orgId: string, users: Iterable<string | null>): Prom
 
 /** The rep teams a club's photos can be filed under, each with its working (live) season (the team's own year, A14).
  *  In the club's one order for a list; `{ order: false }` for a caller that only looks a team up (no place reads). */
-export interface ClubPhotoTeam { id: string; name: string; programYearId: string; programYearCreatedAt: string | null; year: number }
-export async function clubPhotoTeams(org: AgeOrg, opts: { order?: boolean } = {}): Promise<ClubPhotoTeam[]> {
+export interface ClubPhotoTeam {
+  id: string; name: string; programYearId: string; programYearCreatedAt: string | null; year: number;
+  /** Its level (the team picker standard, Stage 3b item 4: the upload's File under and the Answers pill head their teams
+   *  by level). Null for a team with none, and on a `{ order: false }` read, which reads no places. */
+  levelId: string | null; level: string | null;
+}
+/** `levels: false` — a reader limited to some levels (a level lead): the whole club's teams, in the one order, with no level
+ *  names. Photos list every team, so a level heading would hand a lead other levels' names (the server is the guard). */
+export async function clubPhotoTeams(org: AgeOrg, opts: { order?: boolean; levels?: boolean } = {}): Promise<ClubPhotoTeam[]> {
   const orgId = org.id;
   const [teams, seasons] = await Promise.all([
     supabaseAdmin.from('rep_teams').select(`${PLACE_TEAM_COLUMNS}, is_archived`).eq('org_id', orgId),
@@ -92,13 +99,17 @@ export async function clubPhotoTeams(org: AgeOrg, opts: { order?: boolean } = {}
       placeRows.push(placeTeamOf(t));
       out.push({
         id: t.id as string, name: (t.name as string) || 'Team', programYearId: live.id, programYearCreatedAt: live.createdAt, year: live.year,
+        levelId: null, level: null,
       });
     }
   }
   // The club's one order (Team Structure Stage 3b): the Answers pill and the upload's team list read it.
   if (opts.order === false) return out;
   const placed = await readTeamPlaces(org, placeRows);
-  return orderTeams(out, t => placeOr(placed.places, t.id, t.name), placed.ordered);
+  const placeOf = (t: ClubPhotoTeam) => placeOr(placed.places, t.id, t.name);
+  const ordered = orderTeams(out, placeOf, placed.ordered);
+  return opts.levels === false ? ordered
+    : ordered.map(t => ({ ...t, levelId: placeOf(t).level?.id ?? null, level: placeOf(t).level?.name ?? null }));
 }
 
 // ── To look at (the inbox) ──────────────────────────────────────────────────────────────────────────────────────────
@@ -928,15 +939,30 @@ export async function newsPickStates(orgId: string, photoIds: readonly string[])
 const PICK_COLUMNS = 'id, team_id, rep_team_event_id, tournament_registration_id, event_label, event_on, created_at';
 type PickPhotoRow = Pick<PhotoRow, 'id' | 'team_id' | 'rep_team_event_id' | 'tournament_registration_id' | 'event_label' | 'event_on' | 'created_at'>;
 
+/** The picker's Team filter in the club's one order, each team with its level (the team picker standard, Team Structure
+ *  Stage 3b item 4); "No team" stays last. Photos read the whole club's teams (as `clubPhotoTeams`); `levels: false` (a
+ *  reader limited to some levels) gets them with no level names, as `clubPhotoTeams` does. */
+async function newsPickTeamsInOrder(org: AgeOrg, teams: readonly NewsPickTeam[], levels: boolean): Promise<NewsPickTeam[]> {
+  const byId = new Map(teams.map(t => [t.id, t]));
+  const picks = await teamPicksByIds(org, teams.filter(t => t.id !== NEWS_PICK_NO_TEAM));
+  return [
+    ...picks.teams.map(p => ({ ...byId.get(p.id)!, levelId: levels ? p.levelId : null, level: levels ? p.level : null })),
+    ...teams.filter(t => t.id === NEWS_PICK_NO_TEAM),
+  ];
+}
+
 /**
  * Add from Photos: the club's kept photos as ONE list, newest first, found by Search and narrowed by team, 40 to a page
  * (owner 2026-12-02: a club of 30 teams and 750 games must not paint a block per game). The finding, counting and paging are
  * `pickPage` (pure, tested); this reads the rows and, for the page only, each photo's pick state — the costly part.
  * A game's photos (`firstEventId`, Post this win) and how many from that game still wait in To look at come with the first page.
  */
-export async function clubNewsPickShelf(orgId: string, o: {
+export async function clubNewsPickShelf(org: AgeOrg, o: {
   firstEventId: string | null; q?: string; teamIds?: readonly string[]; skip?: readonly string[]; offset?: number;
+  /** False for a reader limited to some levels: the Team filter's teams come with no level names (`clubPhotoTeams`). */
+  levels?: boolean;
 }): Promise<NewsPickPage> {
+  const orgId = org.id;
   const firstEventId = o.firstEventId && isUuid(o.firstEventId) ? o.firstEventId : null;
   const offset = o.offset ?? 0;
   const withGame = firstEventId !== null && offset === 0;
@@ -958,12 +984,13 @@ export async function clubNewsPickShelf(orgId: string, o: {
     q: (o.q ?? '').slice(0, 80), teamIds: new Set(o.teamIds ?? []), skip, firstEventId, offset, noTeam: NEWS_CLUB_WORDS.noTeam,
   });
   const gameRows = withGame ? rows.filter(r => r.eventId === firstEventId) : [];
+  const teamsInOrder = await newsPickTeamsInOrder(org, teams, o.levels !== false);
 
   const knownIds = offset === 0 ? [...skip] : [];
   const states = await newsPickStates(orgId, [...page.map(r => r.id), ...gameRows.map(r => r.id), ...knownIds]);
   const withState = (r: NewsPickRow): NewsPickItem => ({ ...r, ...(states.get(r.id) ?? { state: 'refused' as const, waiting: 0 }) });
   const known = knownIds.map(id => states.get(id) ?? { id, state: 'refused' as const, waiting: 0 });
-  return { photos: page.map(withState), total, teams, game: gameRows.map(withState), waitingFromGame: waitingRead.count ?? 0, known };
+  return { photos: page.map(withState), total, teams: teamsInOrder, game: gameRows.map(withState), waitingFromGame: waitingRead.count ?? 0, known };
 }
 
 // ── The club's own upload ───────────────────────────────────────────────────────────────────────────────────────────

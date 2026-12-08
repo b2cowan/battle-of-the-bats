@@ -52,6 +52,7 @@ import type { SeasonEmailPreview } from '@/lib/house-league-email';
 import { SEASON_STATUS_KEYS, type SeasonStatusKey } from '@/lib/families-audience';
 import { joinWithAnd } from '@/lib/utils';
 import { bandTeams, placeByName } from '@/lib/team-order';
+import { tickBox, tickOf } from '@/lib/pick-headings';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import { TeamTitle, bandCaption } from '../TeamList';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
@@ -308,6 +309,7 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
     setTeamIds(now => (on ? [...new Set([...now, ...ids])] : now.filter(x => !ids.includes(x))));
     setStanding(null);
   };
+  const teamSet = new Set(teamIds);
 
   const reason = season ? sPreview?.reason : preview?.reason;
   const orgName = season ? sPreview?.orgName : preview?.orgName;
@@ -481,10 +483,8 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
             {bandTeams(choices.teams, t => t.place ?? placeByName(t.teamName), {
               checked: !!choices.teamsOrdered, clubHasLevels: !!choices.teamsHaveLevels,
             }).flatMap(band => {
-              const tick = (ids: string[]) => {
-                const on = ids.filter(id => teamIds.includes(id)).length;
-                return { checked: on === ids.length, mixed: on > 0, onChange: (next: boolean) => toggleTeams(ids, next) };
-              };
+              // The one rule for a heading's tick (lib/pick-headings.ts): every team under it, some (the dash), or none.
+              const tick = (ids: string[]) => ({ ...tickBox(tickOf(ids, teamSet)), onChange: (next: boolean) => toggleTeams(ids, next) });
               const bandIds = band.ages.flatMap(a => a.rows.map(r => r.item.teamId));
               const ages = choices.teamsOrdered;
               const rowDepth = ((band.drawn ? 1 : 0) + (ages ? 1 : 0)) as 0 | 1 | 2;

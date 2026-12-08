@@ -77,7 +77,9 @@ import {
   type GenerateSummary, type ScheduleView,
 } from '@/lib/club-schedule-view';
 import { exportScheduleFile } from '@/lib/export/club-schedule-export';
-import type { TeamPlace } from '@/lib/team-order';
+import { picksFromLevels, teamPickOptions, type TeamPlace } from '@/lib/team-order';
+import { tickOf } from '@/lib/pick-headings';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import type { DraftMeasure, TeamResult } from '@/lib/club-schedule-engine';
 import { HOUSE_LEAGUE, isProgramHolder } from '@/lib/club-schedule-holders';
 import { TEAM_STRUCTURE_WORDS as TSW } from '@/lib/team-structure-words';
@@ -1419,7 +1421,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     const got = on.length && dayLimit ? on.reduce((s, t) => s + (canGetOf(t.id) ?? targetOf(t.id) ?? 0), 0) : null;
     return {
       key, label: groupLabel(key), count: W.teamsCount(members.length),
-      state: on.length === 0 ? 'none' : on.length === members.length ? 'all' : 'some',
+      state: tickOf(members.map(m => m.id), tickedSet),
       onTick: next => tickTo(next ? [...new Set([...draft.ticked, ...members.map(m => m.id)])] : draft.ticked.filter(x => !members.some(m => m.id === x))),
       tickLabel: W.tickGroup(groupLabel(key)),
       cells: { figure: groupFigureCell(key), slots: on.length ? limitedWords(got, slots) : '' },
@@ -1620,13 +1622,19 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   );
 
   // ── Rules: only the rules the club added, each its sentence; a rule opens in place; one Add a rule ──
-  const teamOptions = shownTeams.map(t => ({ id: t.id, label: t.name }));
+  /** A team field's choices (the team picker standard, Stage 3b item 4): the order they show, under level headings. A
+   *  heading's tick in the Windows rule picks the teams there now. */
+  const teamPickChoices = teamPickOptions(picksFromLevels(shownTeams.map(t => ({ id: t.id, name: t.name, levelId: t.groupId, level: t.groupName }))), TSW.noLevel);
   const allFacilities = places.filter(p => p.venueId === draft.venueId || draft.rows.some(r => r.place?.venueId === p.venueId))
     .flatMap(p => p.facilities.map(f => ({ id: f.id, label: f.name })));
-  const whoOptions = [
-    ...(inputs?.groups ?? []).filter(g => running.some(t => t.groupId === g.id)).map(g => ({ id: `g:${g.id}`, label: g.name })),
-    ...shownTeams.map(t => ({ id: `t:${t.id}`, label: t.name })),
-  ];
+  /** The rules that take levels or teams: the same list, and a level's heading IS the level (`g:`, which follows its teams,
+   *  one added later too) — a heading tick never changes what is saved; its teams then show as covered. "No level" ticks
+   *  its teams. */
+  const levelOf = new Map(shownTeams.map(t => [t.id, t.groupId]));
+  const whoOptions = teamPickChoices.map(o => {
+    const level = levelOf.get(o.id);
+    return { ...o, id: `t:${o.id}`, ...(o.group != null && level ? { headId: `g:${level}` } : {}) };
+  });
   const halfNames = shown?.half.length ? facilityNames(shown.half) : null;
   const addRule = (kind: RuleKind) => {
     setAdding(false);
@@ -1651,7 +1659,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       const w = r.row;
       return (
         <div className={sch.ruleFields}>
-          <PickField id={id('teams')} label={W.ruleTeams} required options={teamOptions} selected={w.teamIds} placeholder={W.chooseTeams}
+          <PickField id={id('teams')} label={W.ruleTeams} required options={teamPickChoices} selected={w.teamIds} placeholder={W.chooseTeams}
             onChange={ids => patchIn('windows', w.key, { teamIds: ids })} />
           {clockSelect(id('after'), W.ruleStartAfter, w.startAfter, v => patchIn('windows', w.key, { startAfter: v }))}
           {clockSelect(id('by'), W.ruleFinishBy, w.finishBy, v => patchIn('windows', w.key, { finishBy: v }))}
@@ -1662,13 +1670,12 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       const d = r.row;
       return (
         <div className={sch.ruleFields}>
-          <label className={ck.field} htmlFor={id('team')}>
-            <span className={ck.label}>{W.ruleTeam}<span className={repKit.req} aria-hidden>*</span></span>
-            <select id={id('team')} className={ck.select} value={d.teamId} onChange={e => patchIn('daysOff', d.key, { teamId: e.target.value })}>
-              <option value="">{W.chooseTeam}</option>
-              {shownTeams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-          </label>
+          <div className={ck.field}>
+            <span className={ck.label} id={id('team-label')}>{W.ruleTeam}<span className={repKit.req} aria-hidden>*</span></span>
+            <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={id('team-label')} findable label={W.ruleTeam}
+              placeholder={W.chooseTeam} options={teamPickChoices} value={d.teamId}
+              onChange={v => patchIn('daysOff', d.key, { teamId: v })} />
+          </div>
           <label className={ck.field} htmlFor={id('when')}>
             <span className={ck.label}>{W.ruleOff}</span>
             <select id={id('when')} className={ck.select} value={d.when} onChange={e => patchIn('daysOff', d.key, { when: e.target.value })}>

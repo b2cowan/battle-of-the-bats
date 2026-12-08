@@ -59,6 +59,7 @@ import type { DraftBill } from '@/lib/club-draft-bill';
 import LoadingState from '@/components/shared/LoadingState';
 import { possessive } from '@/lib/utils';
 import { bandTeams, type TeamPlace } from '@/lib/team-order';
+import { tickOf } from '@/lib/pick-headings';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 
 type Split = 'even' | 'fixed' | 'percentage' | 'sessions';
@@ -491,10 +492,10 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
       } : undefined,
     };
   });
+  const tickedNow = ticked ?? new Set<string>();
   const groups: FormTableGroup[] = groupKeys.map(key => {
     const members = membersOf(key);
     const label = bands.find(b => b.key === key)?.level?.name ?? W.notInGroup;
-    const on = members.filter(t => ticked?.has(t.id)).length;
     const cell = groupShareCell(key, label);
     // A phone band has room for the figure only: the closing band above already says the total.
     const band = isPhone ? groupShareCell(key, label, true) : cell;
@@ -502,7 +503,7 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
       key,
       label,
       count: W.teamsCount(members.length),
-      state: on === 0 ? 'none' : on === members.length ? 'all' : 'some',
+      state: tickOf(members.map(t => t.id), tickedNow),
       onTick: next => tickGroup(key, next),
       tickLabel: W.tickGroup(label),
       cells: { share: cell },
@@ -512,13 +513,12 @@ export default function AllocationWindow({ q, line, drafts, onMade, onCancel }: 
   // The age groups inside each level, once checked (ruling g): a tick that takes that age group's teams in that level.
   const subgroups: FormTableGroup[] = ordered ? bands.flatMap(b => b.ages.map(a => {
     const members = ageMembersOf(a.key);
-    const on = members.filter(t => ticked?.has(t.id)).length;
     const label = a.age?.name ?? TW.ageNotSet;
     return {
       key: a.key,
       label,
       count: a.age?.born ?? '',
-      state: on === 0 ? 'none' as const : on === members.length ? 'all' as const : 'some' as const,
+      state: tickOf(members.map(t => t.id), tickedNow),
       onTick: (next: boolean) => tickAge(a.key, next),
       tickLabel: W.tickAge(label, b.drawn ? b.level?.name ?? W.notInGroup : null),
     };

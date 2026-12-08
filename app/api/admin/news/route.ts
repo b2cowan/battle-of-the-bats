@@ -42,9 +42,11 @@ export const GET = withObservability(async (req: Request) => {
   }
   if (q.get('pick') === '1') {
     const list = (k: string, max: number) => (q.get(k) ?? '').split(',').map(x => x.trim()).filter(Boolean).slice(0, max);
-    return NextResponse.json(await clubNewsPickShelf(ctx.org.id, {
+    return NextResponse.json(await clubNewsPickShelf(ctx.org, {
       firstEventId: q.get('event'), q: q.get('q') ?? '', teamIds: list('team', 500), skip: list('skip', 12),
       offset: Math.max(0, Number(q.get('offset')) || 0),
+      // A level lead reads the whole club's photo teams, never other levels' names (the server is the guard).
+      levels: ctx.repGroupIds == null,
     }));
   }
   const photo = q.get('photo');

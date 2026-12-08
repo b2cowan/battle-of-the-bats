@@ -14,6 +14,8 @@ export const TEAM_STRUCTURE_WORDS = {
   levelsButton: 'Levels and age groups',
   allLevels: 'All levels',
   noLevel: 'No level',
+  /** A level's heading in a team tick list, at its end (the team picker standard, Stage 3b item 4): "11 teams". */
+  levelTeamCount: (n: number) => pluralize(n, 'team'),
   ageNotSet: 'Age not set',
   ageNotSetCaption: 'These teams list here until their birth years fit an age group.',
 

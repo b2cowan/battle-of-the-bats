@@ -28,7 +28,10 @@ import { Callout, repKit, useLatestRead } from '../RepKit';
 import { FormError, jsonInit, moneyFetch, refusalText } from '../money/MoneyKit';
 import { addCalendarDays, formatStoredDate, isCalendarDate, tournamentToday } from '@/lib/timezone';
 import { PART_WORDS as P, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, billPhrase, moneyCents as money, withoutReviewReply, type ChangeGroup, type EmailWords } from '@/lib/club-schedule-words';
-import { isStale, oneWeekdayOf, type ScheduleView } from '@/lib/club-schedule-view';
+import { isStale, oneWeekdayOf, scheduleBands, type ScheduleView } from '@/lib/club-schedule-view';
+import { tickBox, tickOf } from '@/lib/pick-headings';
+import { setKeys } from '@/lib/toggle-key';
+import { bandCaption } from '../TeamList';
 import type { PartToSend, SendKind } from '@/lib/club-schedule-send';
 import type { LostShare } from '@/lib/club-schedule-family-send';
 import { getsPlainEmail } from '@/lib/club-schedule-money-audience';
@@ -155,6 +158,11 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
   const shown = preview && preview.kind === kind ? preview : null;
   const teams = shown?.teams ?? [];
   const ticked = teams.filter(t => !unticked.has(t.teamId));
+  const tickedIds = new Set(ticked.map(t => t.teamId));
+  /** Ticks or unticks teams (a team's own box, or its level's): an unticked team is not emailed. */
+  const tickTeams = (ids: readonly string[], on: boolean) => setUnticked(u => setKeys(u, ids, !on));
+  /** The rep teams in the schedule's one order, under their levels: read once per preview, not on every tick. */
+  const bands = useMemo(() => scheduleBands(view, shown?.teams ?? [], t => t.teamId), [view, shown]);
   // A team the user unticked is not emailed at all, so it has no bill to warn about.
   const billNotTold = (shown?.billNotTold ?? []).filter(u => !unticked.has(u.teamId));
   // A house-league team's row reaches its coaches and its households (9d2·2); unticked, neither is emailed (its practices
@@ -354,25 +362,33 @@ export default function SendWindow({ q, view, start, bill, keep, canMoney, onSen
             <>
               <p className={repKit.factsLabel}>{head}</p>
               <SendRows>
-                {teams.map((t, i) => (
-                  <SendRow key={t.teamId}
-                    title={<><b>{t.teamName}</b> · {leads(t).map(r => r.name ?? r.email).join(', ')}</>}
-                    sub={teamSub(t, i)}
-                    below={changesBelow(t)}
-                    pick={{
-                      checked: !unticked.has(t.teamId),
-                      onChange: checked => setUnticked(u => { const n = new Set(u); if (checked) n.delete(t.teamId); else n.add(t.teamId); return n; }),
-                    }} />
-                ))}
+                {/* The club's one order under its levels (the team picker standard, Stage 3b item 4): a level's box ticks
+                    every team under it, a dash when only some are (lib/pick-headings.ts). No headings for a club with no
+                    levels. The first row in the order carries the staff note. */}
+                {bands.flatMap((band, b) => {
+                  const rows = band.ages.flatMap(a => a.rows);
+                  const ids = rows.map(r => r.item.teamId);
+                  return [
+                    band.drawn && (
+                      <SendRow key={`b-${band.key}`} band="level" title={bandCaption(band)}
+                        pick={{ ...tickBox(tickOf(ids, tickedIds)), onChange: on => tickTeams(ids, on) }} />
+                    ),
+                    ...rows.map(({ item: t }, i) => (
+                      <SendRow key={t.teamId} depth={band.drawn ? 1 : undefined}
+                        title={<><b>{t.teamName}</b> · {leads(t).map(r => r.name ?? r.email).join(', ')}</>}
+                        // 0 only for the first row in the order: the one teamSub gives the staff note.
+                        sub={teamSub(t, b + i)}
+                        below={changesBelow(t)}
+                        pick={{ checked: !unticked.has(t.teamId), onChange: on => tickTeams([t.teamId], on) }} />
+                    )),
+                  ];
+                })}
                 {/* h4: "Reds · Sundays from Nov 8: Field 1 → Field 3, …" over "House league · U9 Rookie · 2 coaches and 11 families". */}
                 {league.map(t => (
                   <SendRow key={t.teamId}
                     title={<><b>{t.teamName}</b> · {t.lines.join('; ')}</>}
                     sub={t.group}
-                    pick={{
-                      checked: !unticked.has(t.teamId),
-                      onChange: checked => setUnticked(u => { const n = new Set(u); if (checked) n.delete(t.teamId); else n.add(t.teamId); return n; }),
-                    }} />
+                    pick={{ checked: !unticked.has(t.teamId), onChange: on => tickTeams([t.teamId], on) }} />
                 ))}
                 {/* h4 (9d2·13): "U9 Rookie games · Sun, Nov 15: Field 2 → Field 4" over who sends them to families. No tick:
                     the games move with the send, and families hear from the league admin, never from here. */}

@@ -40,6 +40,7 @@ import { repKit } from '../RepKit';
 import { SendRow, SendRows } from '../SendParts';
 import { Statement } from '../schedules/ScheduleParts';
 import FormTable, { type FormTableGroup, type FormTableRow } from '@/components/shared/FormTable';
+import { tickOf } from '@/lib/pick-headings';
 import LoadingState from '@/components/shared/LoadingState';
 import DateInput from '@/components/shared/DateInput';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
@@ -314,7 +315,7 @@ export default function ClosePlaceWindow({ orgSlug, eyebrow, season, initialVenu
     const group = (key: string, label: string, count: string, ids: string[], fold: boolean) => {
       const n = ids.filter(id => ticked.has(id)).length;
       groups.push({
-        key, label, count, state: n === 0 ? 'none' : n === ids.length ? 'all' : 'some',
+        key, label, count, state: tickOf(ids, ticked),
         onTick: on => tick(ids, on), tickLabel: `${label}: ${count}`, phoneFigure: `${n} of ${ids.length}`,
         fold: fold ? { open: open.has(key), onToggle: () => toggleOpen(key), label: `${label}: ${count}` } : undefined,
       });

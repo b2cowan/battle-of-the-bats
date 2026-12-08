@@ -35,6 +35,9 @@ export type OwnTeamOption = {
   age: OwnTeamAge | null;
   /** Whether the team has an active head coach (the window says so when it has none). */
   hasHeadCoach: boolean;
+  /** Its level, which "Your teams" splits by (the team picker standard, Team Structure Stage 3b item 4). Null: No level. */
+  levelId: string | null;
+  level: string | null;
   /** `no-age`: the club's list is checked and this team's birth years fit no age group — "Set its birth years to enter". */
   state: 'open' | 'in' | 'no-season' | 'no-age';
   /** When it is already in: the day it was entered, and the division it is in. */
@@ -134,6 +137,7 @@ export async function listOwnTeamOptions(params: {
   return orderTeams(teams, t => placeOr(placed.places, t.id, t.name), placed.ordered)
     .map((t): OwnTeamOption => {
       const inAlready = entered.get(t.id);
+      const level = placed.places.get(t.id)?.level ?? null;
       const read = ages?.get(t.id);
       const age: OwnTeamAge | null = ages ? { group: read?.age.group?.name ?? null, groupOldestAge: read?.age.group?.oldestAge ?? null } : null;
       return {
@@ -142,6 +146,8 @@ export async function listOwnTeamOptions(params: {
         division: t.division,
         age,
         hasHeadCoach: withHead.has(t.id),
+        levelId: level?.id ?? null,
+        level: level?.name ?? null,
         state: inAlready ? 'in' : !live.has(t.id) ? 'no-season' : age && !age.group ? 'no-age' : 'open',
         enteredAt: inAlready?.at,
         enteredDivision: inAlready?.division,

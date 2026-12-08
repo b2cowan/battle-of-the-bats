@@ -25,7 +25,8 @@ export const GET = withObservability(async (req: Request) => {
   if (door.error) return door.error;
   const { ctx, records } = door;
   const url = new URL(req.url);
-  const teams = await clubPhotoTeams(ctx.org);
+  // A level lead reads every team (photos are the club's), never other levels' names (the server is the guard).
+  const teams = await clubPhotoTeams(ctx.org, { levels: ctx.repGroupIds == null });
   const team = teams.find(t => t.id === url.searchParams.get('teamId')) ?? teams[0] ?? null;
   if (!team) return NextResponse.json({ teams: [], team: null, records });
   const player = url.searchParams.get('player');

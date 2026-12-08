@@ -617,8 +617,11 @@ export default function SchedulePage() {
   const banded = teamBands.some(b => b.drawn && b.level);
   const groupOptions = banded ? [...teamGroups].filter(([, g]) => g.band.drawn).map(([id, group]) => ({ id, label: group.name })) : [];
   const selectedGroups = new Set([...groupFilter].filter(id => teamGroups.has(id)));
-  const teamOptions = [...teamGroups.values()].flatMap(g => g.teams).filter(t => !selectedGroups.size || selectedGroups.has(t.groupId ?? NO_GROUP))
-    .map(t => ({ id: t.id, label: t.name }));
+  // Each team under its level's heading, whose tick takes the level (the team picker standard, Stage 3b item 4); house
+  // league after them, under none.
+  const teamOptions = [...teamGroups.values()].flatMap(g => g.teams.map(t => ({ t, group: banded && g.band.drawn ? g.name : undefined })))
+    .filter(({ t }) => !selectedGroups.size || selectedGroups.has(t.groupId ?? NO_GROUP))
+    .map(({ t, group }) => ({ id: t.id, label: t.name, ...(group != null ? { group } : {}) }));
   const availableTeams = new Set(teamOptions.map(t => t.id));
   const selectedTeams = new Set([...teamFilter].filter(id => availableTeams.has(id)));
   const changeGroups = (next: Set<string>) => {
@@ -905,7 +908,7 @@ export default function SchedulePage() {
                 <FilterGroup>
                   {lens === 'grid' && <MultiSelectDropdown restQuiet label={W.facilityPill} options={facilityOptions} selected={facilityFilter} onChange={setFacilityFilter} allLabel={W.everyFacility} />}
                   {lens === 'grid' && groupOptions.length > 0 && <MultiSelectDropdown restQuiet label={W.groupPill} options={groupOptions} selected={selectedGroups} onChange={changeGroups} allLabel={W.everyGroup} />}
-                  {lens === 'grid' && <MultiSelectDropdown restQuiet label={W.teamPill} options={teamOptions} selected={selectedTeams} onChange={setTeamFilter} allLabel={W.everyTeam} />}
+                  {lens === 'grid' && <MultiSelectDropdown restQuiet findable headCount={TSW.levelTeamCount} label={W.teamPill} options={teamOptions} selected={selectedTeams} onChange={setTeamFilter} allLabel={W.everyTeam} />}
                   {/* The Part filter (Phase 8): only on a schedule with time added; the meta line's "and 2 more ›" opens it. */}
                   {partOptions.length > 0 && (
                     <span data-part-filter>

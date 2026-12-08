@@ -32,7 +32,8 @@ import type { InstagramStaffNotice } from '@/lib/club-news-instagram';
 import { CLUB_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
 import InstagramPreview from './InstagramPreview';
 import type { NewsPickItem, NewsPickPage, ClubPhotoTeam } from '@/lib/club-photos-club';
-import { pickDetail } from '@/lib/club-news-pick';
+import { NEWS_PICK_NO_TEAM, pickDetail } from '@/lib/club-news-pick';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import type { NewsSettings } from '@/lib/club-news-server';
 import { day, photoImg, photosApi, postJson } from '../photos/club-photos-client';
 import { UploadPhotos } from '../photos/ClubPhotoWindows';
@@ -55,6 +56,16 @@ const askText = (r: Refusal | null | undefined): string => {
   const photos = r?.photos ?? 0;
   return r?.hit?.name && r.hit.team ? nameAskBody(r.hit.name, r.hit.team, photos) : photos > 0 ? nameAskAnonPhotos(photos) : NAME_ASK_ANON;
 };
+
+/** The Team filter's choices (the team picker standard, Team Structure Stage 3b item 4): the read's one order under level
+ *  headings when the club has levels, each with its count; "No team" last, under none. */
+function newsTeamOptions(teams: NewsPickPage['teams']) {
+  const headed = teams.some(t => t.levelId);
+  return teams.map(t => ({
+    id: t.id, label: t.name, count: t.count,
+    ...(headed && t.id !== NEWS_PICK_NO_TEAM ? { group: t.level ?? TW.noLevel } : {}),
+  }));
+}
 
 /** Our staff told the club that a parent asked for an Instagram post to stop showing (call 9; the photo notice's shape). Only
  *  told ones the club has not acted on; a switched-off one is said in the post's window (MUST 14). */
@@ -221,7 +232,7 @@ function PickBody({ orgSlug, p, room, ticked, setTicked, onUpload }: {
         <SearchField value={p.q} onChange={p.setQ} label={W.pickSearch} layout={phone ? 'fill' : 'desk'} />
         {p.teams.length > 0 && (
           <MultiSelectDropdown label={W.pickTeam} allLabel={W.pickAllTeams} restQuiet selected={p.teamSet} onChange={p.setTeamSet}
-            options={p.teams.map(t => ({ id: t.id, label: t.name, count: t.count }))} />
+            findable headCount={TW.levelTeamCount} options={newsTeamOptions(p.teams)} />
         )}
         <span className={css.pickSpacer} aria-hidden />
         <button type="button" className="btn btn-outline" onClick={onUpload}>{W.upload}</button>

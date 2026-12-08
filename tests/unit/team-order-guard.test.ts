@@ -166,8 +166,10 @@ test('Session 2: every other list orders with the one order', () => {
   // Permits held for, a lead narrowed first.
   assert.match(read('app/api/admin/org/permits/route.ts'), /if \(limit\) teamsQ = teamsQ\.in\('group_id', limit\);[\s\S]{0,600}teamPicks\(ctx\.org/);
   // The filters built on a screen take the server's order.
-  assert.match(read('app/[orgSlug]/admin/accounting/payment-requests/page.tsx'), /inPickOrder\(/);
-  assert.match(read('lib/club-calendar-view.ts'), /inPickOrder\(/);
+  // …each team under its level's heading since the team picker standard (item 4); inPickGroups orders with inPickOrder.
+  assert.match(read('app/[orgSlug]/admin/accounting/payment-requests/page.tsx'), /inPickGroups\(/);
+  assert.match(read('lib/club-calendar-view.ts'), /inPickGroups\(/);
+  assert.match(read('lib/team-order.ts'), /export function inPickGroups[\s\S]{0,300}inPickOrder\(rows/);
   // Email families bands; the no-family worklist and Ask the coaches order.
   assert.match(read('lib/families-email.ts'), /orderTeams\(choices\.teams/);
   assert.match(read('components/admin/kit/club/families/EmailFamiliesWindow.tsx'), /bandTeams\(choices\.teams/);
@@ -179,7 +181,7 @@ test('Session 2: every other list orders with the one order', () => {
   assert.match(read('lib/club-own-teams-entry.ts'), /return orderTeams\(teams,/);
   assert.match(read('lib/club-checklist.ts'), /const teams = orderTeams\(read,/);
   assert.match(read('app/api/admin/rep-teams/labels/[labelId]/route.ts'), /orderTeams\(read,/);
-  assert.match(read('lib/club-photos-club.ts'), /return orderTeams\(out,/);
+  assert.match(read('lib/club-photos-club.ts'), /const ordered = orderTeams\(out,/);
   assert.match(read('lib/permit-server.ts'), /compareTeamPlaces\(pa, pb, placed\.ordered\)/);
 });
 
@@ -190,4 +192,91 @@ test('Session 2: the schedule screens band with scheduleBands, never the engine 
   }
   // The builder's input order is untouched: readClubTeams still sorts as it did, and the view keeps teamOrder.
   assert.match(read('lib/club-schedule-server.ts'), /teamOrder: teams\.map\(t => t\.id\)/);
+});
+
+// ── Item 4, the team picker standard (ruled 2026-12-07; drawing 3jGnorh76tXHBAATT94gD1 tab 5) ─────────────────────────────
+test('Item 4: a pick-one team list is our dropdown, under level headings, with Type to find', () => {
+  const pickOne: Record<string, RegExp> = {
+    'components/admin/kit/club/PermitWindows.tsx': /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,200}teamPickOptions\(teams, TW\.noLevel\)/,
+    'components/admin/kit/club/photos/ClubPhotoWindows.tsx': /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,300}teamPickOptions\(picksFromLevels\(teams\)/,
+    'components/admin/kit/club/photos/ClubPhotoAnswers.tsx': /teamPickOptions\(picksFromLevels\(read\.teams\)[\s\S]{0,800}<SingleSelectDropdown lead shrink findable/,
+    'components/admin/kit/club/TemplateDialogs.tsx': /teamPickOptions\(picksFromLevels\([\s\S]{0,600}<SingleSelectDropdown face="field"[^>]*findable/,
+    'components/admin/kit/club/schedules/NewScheduleWindow.tsx': /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,120}options=\{teamPickChoices\}/,
+    'components/admin/kit/club/schedules/ScheduleWindows.tsx': /const running = runningBands\.flatMap[\s\S]*options=\{giveItToOptions\}/,
+    'app/[orgSlug]/admin/accounting/teams/[teamId]/page.tsx': /<SingleSelectDropdown lead shrink fill findable label=\{W\.pill\}/,
+    'app/[orgSlug]/admin/tournaments/registrations/page.tsx': /pickSections\(picksFromLevels\(matches\), TW\.noLevel\)/,
+  };
+  for (const [f, re] of Object.entries(pickOne)) assert.match(read(f), re, f);
+  // The trophy case, last (third sitting): add one, and add several with "Type a name" last below a line.
+  const trophy = read('components/admin/kit/club/trophies/TrophyWindows.tsx');
+  assert.match(trophy, /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,200}options=\{teamPickOptions\(picksFromLevels\(teams\), TW\.noLevel\)\}/);
+  assert.match(trophy, /\{ id: TYPE_A_NAME, label: W\.typeTeam, apart: true \}/);
+  assert.doesNotMatch(trophy, /<select[^>]*(teamId|r\.teamId)/);
+  assert.match(read('lib/club-trophies-desk.ts'), /levelId: placeOf\(t\)\.level\?\.id \?\? null/);
+  // The photos read carries each team's level.
+  assert.match(read('lib/club-photos-club.ts'), /levelId: placeOf\(t\)\.level\?\.id \?\? null, level: placeOf\(t\)\.level\?\.name \?\? null/);
+  // None of them is a browser list of teams any more.
+  for (const f of ['components/admin/kit/club/photos/ClubPhotoWindows.tsx', 'components/admin/kit/club/TemplateDialogs.tsx',
+    'components/admin/kit/club/schedules/ScheduleWindows.tsx']) {
+    assert.doesNotMatch(read(f), /<select[^>]*(team|Team)/, f);
+  }
+});
+
+test('Item 4: a pick-several team list ticks a whole level from its heading, with Type to find', () => {
+  const several: Record<string, RegExp> = {
+    'app/[orgSlug]/admin/calendar/page.tsx': /<MultiSelectDropdown restQuiet label="Team" findable headCount=\{TW\.levelTeamCount\}/,
+    'app/[orgSlug]/admin/accounting/payment-requests/page.tsx': /<MultiSelectDropdown restQuiet label="Team" findable headCount=\{TW\.levelTeamCount\}/,
+    'app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx': /<MultiSelectDropdown restQuiet findable headCount=\{TSW\.levelTeamCount\}/,
+    'components/admin/kit/club/news/NewsWindows.tsx': /findable headCount=\{TW\.levelTeamCount\} options=\{newsTeamOptions\(p\.teams\)\}/,
+    'components/admin/kit/club/events/ListingBlock.tsx': /findable headCount=\{TW\.levelTeamCount\}[\s\S]{0,80}teamPickOptions\(picksFromLevels/,
+  };
+  for (const [f, re] of Object.entries(several)) assert.match(read(f), re, f);
+  // The two server reads that gave names alone now give the one order and the level.
+  assert.match(read('lib/club-photos-club.ts'), /teams: teamsInOrder/);
+  assert.match(read('app/api/admin/events/listing/route.ts'), /teamPicksByIds\(ctx\.org, options\.repTeams, ctx\.repGroupIds\)/);
+  // New schedule: a level's heading in the rules that take levels IS the level (its g: id), never its teams one by one.
+  assert.match(read('components/admin/kit/club/schedules/NewScheduleWindow.tsx'), /headId: `g:\$\{level\}`/);
+  // Both tick lists draw headings from the one shared piece.
+  for (const f of ['components/coaches/MultiSelectDropdown.tsx', 'components/admin/kit/club/PermitWindows.tsx']) {
+    assert.match(read(f), /from '@\/lib\/pick-headings'/, f);
+    assert.match(read(f), /tickHeading\(run, /, f);
+  }
+});
+
+test('Item 4: the long lists tick a level (and, where ruled, an age group) by the one rule, in the one order', () => {
+  // Every long list's heading box reads its tick from the shared piece; none counts its own.
+  const longLists = [
+    'components/admin/kit/club/families/EmailFamiliesWindow.tsx',
+    'components/admin/kit/club/money/AllocationWindow.tsx',
+    'components/admin/kit/club/schedules/NewScheduleWindow.tsx',
+    'components/admin/kit/club/schedules/SendWindow.tsx',
+    'app/[orgSlug]/admin/tournaments/registrations/components/AddOurTeamsWindow.tsx',
+  ];
+  for (const f of longLists) {
+    assert.match(read(f), /tickOf\(/, f);
+    assert.doesNotMatch(read(f), /=== 0 \? 'none'/, f);
+  }
+  assert.match(read('components/shared/FormTable.tsx'), /state: HeadTick;/);
+  // Schedule send: the rep teams under their levels, in the schedule's one order.
+  assert.match(read('components/admin/kit/club/schedules/SendWindow.tsx'), /scheduleBands\(view, shown\?\.teams \?\? \[\], t => t\.teamId\)/);
+  // Add our teams: "Your teams" splits by level; the server sends each team's level.
+  assert.match(read('app/[orgSlug]/admin/tournaments/registrations/components/AddOurTeamsWindow.tsx'), /pickSections\(picksFromLevels\(open\.map/);
+  assert.match(read('lib/club-own-teams-entry.ts'), /levelId: level\?\.id \?\? null,/);
+});
+
+test('Item 4: on a phone the permit and schedule tick list rises in the portal\'s sheet', () => {
+  const code = read('components/admin/kit/club/PermitWindows.tsx');
+  assert.match(code, /usePhonePillSheet\(wrap, !disabled\)/);
+  assert.match(code, /<SheetFrame label=\{label\} \{\.\.\.frameProps\}/);
+  // A phone's click is the sheet's: the floating list stays shut.
+  assert.match(code, /summaryProps\.onClick\(ev\); if \(!isPhone\)/);
+});
+
+test('Item 4: a reader limited to some levels never reads another level\'s name in a whole-club team list (/review 2026-12-07)', () => {
+  // Photos, News's photo picker and a club event's listing show the whole club's teams; a level lead gets them in the one
+  // order with no level names, so no heading names another level or files its teams under "No level".
+  assert.match(read('app/api/admin/photos/route.ts'), /clubPhotoTeams\(ctx\.org, \{ levels: ctx\.repGroupIds == null \}\)/);
+  assert.match(read('app/api/admin/photos/answers/route.ts'), /clubPhotoTeams\(ctx\.org, \{ levels: ctx\.repGroupIds == null \}\)/);
+  assert.match(read('app/api/admin/news/route.ts'), /levels: ctx\.repGroupIds == null,/);
+  assert.match(read('app/api/admin/events/listing/route.ts'), /levelId: limited \? null : t\.levelId, level: limited \? null : t\.level/);
 });

@@ -45,7 +45,8 @@ describe('D2 — what a multi-choice filter says it is set to', () => {
 describe('D1 + D3 + D4 — the count beside the name, one wording for the pill and the sheet row', () => {
   const pill = readCode('components/coaches/MultiSelectDropdown.tsx');
   it('the pill and the row both read filterSummary; nothing strips a count back off a label', () => {
-    assert.match(pill, /const summary = filterSummary\(options, selected, allLabel\);/);
+    // A headed list (the team picker standard, Stage 3b item 4) names a whole level; the same rule, lib/pick-headings.ts.
+    assert.match(pill, /const summary = headed \? headedSummary\(options, selected, allLabel\) : filterSummary\(options, selected, allLabel\);/);
     assert.match(pill, /<FilterSheetRow name=\{label\} value=\{summary\}/);
     assert.doesNotMatch(pill, /bareLabel/);
   });

@@ -34,7 +34,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowLeftRight, Check, ChevronDown, ClipboardList, Link2, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, Shuffle, SlidersHorizontal, Star, Upload, X } from 'lucide-react';
 import { formatPoolName } from '@/lib/utils';
-import { ageOrDivision, ageOrDivisionText } from '@/lib/team-order';
+import { ageOrDivision, ageOrDivisionText, pickSections, picksFromLevels } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import { useTournament } from '@/lib/tournament-context';
 import { useOrg } from '@/lib/org-context';
 import { useDismissable, useFieldMenu } from '@/lib/overlay-hooks';
@@ -241,7 +242,7 @@ export default function UnifiedTeamsPage() {
   // WI-2C.3 — passive rep-team linking (League/Club orgs only). repTeams = this org's rep
   // teams for the picker; repLinks = registrationId → linked rep team. repLinkPickerId =
   // which registration's picker popover is open; repLinkSearch = its filter text.
-  const [repTeams, setRepTeams] = useState<Array<{ id: string; name: string; sport: string | null; division: string | null }>>([]);
+  const [repTeams, setRepTeams] = useState<Array<{ id: string; name: string; sport: string | null; division: string | null; levelId: string | null; level: string | null }>>([]);
   const [repLinks, setRepLinks] = useState<Map<string, { repTeamId: string; repTeamName: string }>>(new Map());
   const [repLinkPickerId, setRepLinkPickerId] = useState<string | null>(null);
   const [repLinkSearch, setRepLinkSearch] = useState('');
@@ -421,6 +422,8 @@ export default function UnifiedTeamsPage() {
         setRepTeams(rows.map((r: any) => ({
           id: r.team?.id, name: r.team?.name ?? '', sport: r.team?.sport ?? null,
           division: ageOrDivisionText(ageOrDivision(checked, r.age, r.team?.division)),
+          // Its level: the picker heads its teams by level (the team picker standard, Team Structure Stage 3b item 4).
+          levelId: r.place?.level?.id ?? null, level: r.place?.level?.name ?? null,
         })).filter((t: any) => t.id));
       } else {
         setRepTeams([]);
@@ -1691,6 +1694,9 @@ export default function UnifiedTeamsPage() {
     };
     const q = repLinkSearch.trim().toLowerCase();
     const matches = repTeams.filter(t => !q || t.name.toLowerCase().includes(q));
+    // The server's one order under level headings (the team picker standard, Stage 3b item 4); a heading with no match goes.
+    const byId = new Map(matches.map(t => [t.id, t]));
+    const sections = pickSections(picksFromLevels(matches), TW.noLevel);
 
     const control = (
       <div className={styles.repLinkWrap} ref={repLinkWrapRef}>
@@ -1729,7 +1735,11 @@ export default function UnifiedTeamsPage() {
               ) : matches.length === 0 ? (
                 <div className={styles.repLinkEmpty}>No rep teams match &ldquo;{repLinkSearch}&rdquo;.</div>
               ) : (
-                matches.map(t => {
+                sections.map(sec => (
+                  <div key={sec.key} role="group" aria-label={sec.heading ?? undefined}>
+                    {sec.heading != null && <div className={styles.repLinkHead} aria-hidden>{sec.heading}</div>}
+                    {sec.teams.map(pick => {
+                  const t = byId.get(pick.id)!;
                   const isCurrent = t.id === link?.repTeamId;
                   const meta = [t.division, t.sport].filter(Boolean).join(' · ');
                   return (
@@ -1744,7 +1754,9 @@ export default function UnifiedTeamsPage() {
                       </span>
                     </button>
                   );
-                })
+                    })}
+                  </div>
+                ))
               )}
             </div>
             <div className={styles.repLinkPopFoot}>

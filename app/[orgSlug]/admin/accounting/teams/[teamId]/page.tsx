@@ -206,7 +206,8 @@ export default function TeamAccountPage({ params }: { params: Promise<{ orgSlug:
     <>
       {notice && <PageNotice notice={notice} />}
       <CoachListToolbar actions={<StatementExport read={read} orgSlug={orgSlug} />}>
-        <SingleSelectDropdown lead shrink fill label={W.pill} options={teamPillOptions(teams, team)} value={team.id} onChange={pick} />
+        {/* Type to find past seven choices (the team picker standard, Stage 3b item 4, ask 1). */}
+        <SingleSelectDropdown lead shrink fill findable label={W.pill} options={teamPillOptions(teams, team)} value={team.id} onChange={pick} />
       </CoachListToolbar>
 
       {/* ── The season and the person to call (Ask 6) ── */}

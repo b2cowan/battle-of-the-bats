@@ -11,6 +11,10 @@ import { matchOwnTeamDivision } from '@/lib/own-team-division-match';
 import { ADD_OUR_TEAMS_WORDS as W } from '@/lib/registration-words';
 import type { OwnTeamOption } from '@/lib/club-own-teams-entry';
 import type { Division } from '@/lib/types';
+import { picksFromLevels, pickSections } from '@/lib/team-order';
+import { tickBox, tickOf } from '@/lib/pick-headings';
+import { setKeys } from '@/lib/toggle-key';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import styles from '../teams-admin.module.css';
 
 /** One of the club's teams as the window lists it (the server's, lib/club-own-teams-entry.ts). */
@@ -21,6 +25,9 @@ export type { OwnTeamOption };
  * ticked team, accepted and linked, in one step, or none (the server names the team it refused). A computer shows a short table at
  * 640 (Team · Division, every row's field visible; picking a division ticks the row); a phone fills the screen and a ticked row
  * gets its full-width 44 px field under it. The count is the foot's sentence (`footerStart`); "Our teams enter with no fee" is a standing fact, so it ends the intro.
+ * ⚖ "Your teams" splits by level (the team picker standard, Team Structure Stage 3b item 4): the server's one order, a
+ * heading row per level whose box ticks every team under it (a dash when only some are, `lib/pick-headings.ts`); no
+ * headings for a club with no levels. Ticking a level picks no division: each team keeps the one matched to it.
  */
 export default function AddOurTeamsWindow({ options, divisions, orgSlug, tournamentId, onClose, onAdded }: {
   options: OwnTeamOption[];
@@ -45,10 +52,13 @@ export default function AddOurTeamsWindow({ options, divisions, orgSlug, tournam
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const tick = (id: string, on: boolean) => {
+  const tickAll = (ids: readonly string[], on: boolean) => {
     setError(null);
-    setTicked(cur => { const next = new Set(cur); if (on) next.add(id); else next.delete(id); return next; });
+    setTicked(cur => setKeys(cur, ids, on));
   };
+  const tick = (id: string, on: boolean) => tickAll([id], on);
+  const levels = pickSections(picksFromLevels(open.map(o => ({ id: o.repTeamId, name: o.name, levelId: o.levelId, level: o.level }))), TW.noLevel);
+  const byId = new Map(open.map(o => [o.repTeamId, o]));
   const choose = (id: string, divisionId: string) => {
     setError(null);
     setChosen(cur => new Map(cur).set(id, divisionId));
@@ -105,6 +115,55 @@ export default function AddOurTeamsWindow({ options, divisions, orgSlug, tournam
     );
   };
 
+  /** A level's heading row: its box ticks every team under it, a dash when only some are. */
+  const levelRow = (key: string, name: string, ids: readonly string[]) => {
+    const box = tickBox(tickOf(ids, ticked));
+    return (
+      <tr key={`level-${key}`} className={styles.aotLevel}>
+        <td className={styles.aotTickCol}>
+          <input
+            type="checkbox"
+            className={screenParts.check22}
+            checked={box.checked}
+            ref={el => { if (el) el.indeterminate = box.mixed; }}
+            onChange={e => tickAll(ids, e.target.checked)}
+            disabled={busy}
+            id={`aot-level-${key}`}
+          />
+        </td>
+        <td colSpan={2}>
+          <label className={styles.aotLevelName} htmlFor={`aot-level-${key}`}>
+            {name}<span className={styles.aotLevelCount}>{TW.levelTeamCount(ids.length)}</span>
+          </label>
+        </td>
+      </tr>
+    );
+  };
+  /** A team that can be entered: its tick, its name, and its division field (`inLevel`: under a level's heading). */
+  const openRow = (o: OwnTeamOption, inLevel: boolean) => {
+    const on = ticked.has(o.repTeamId);
+    return (
+      <tr key={o.repTeamId} data-ticked={on || undefined} className={inLevel ? styles.aotIn : undefined}>
+        <td className={styles.aotTickCol}>
+          <input
+            type="checkbox"
+            className={screenParts.check22}
+            checked={on}
+            onChange={e => tick(o.repTeamId, e.target.checked)}
+            disabled={busy}
+            id={`aot-${o.repTeamId}`}
+          />
+        </td>
+        <td>
+          <label className={styles.aotName} htmlFor={`aot-${o.repTeamId}`}>{o.name}</label>
+          {!o.hasHeadCoach && <span className={styles.aotSub}>{W.noHeadCoach}</span>}
+          <span className={styles.aotPhoneField}>{on && field(o)}</span>
+        </td>
+        <td className={styles.aotDivCell}>{field(o)}</td>
+      </tr>
+    );
+  };
+
   return (
     <KitDialog
       kind="form"
@@ -151,29 +210,10 @@ export default function AddOurTeamsWindow({ options, divisions, orgSlug, tournam
                 );
               })}
               {open.length > 0 && <tr className={repKit.band}><td colSpan={3}>{W.bandYours}</td></tr>}
-              {open.map(o => {
-                const on = ticked.has(o.repTeamId);
-                return (
-                  <tr key={o.repTeamId} data-ticked={on || undefined}>
-                    <td className={styles.aotTickCol}>
-                      <input
-                        type="checkbox"
-                        className={screenParts.check22}
-                        checked={on}
-                        onChange={e => tick(o.repTeamId, e.target.checked)}
-                        disabled={busy}
-                        id={`aot-${o.repTeamId}`}
-                      />
-                    </td>
-                    <td>
-                      <label className={styles.aotName} htmlFor={`aot-${o.repTeamId}`}>{o.name}</label>
-                      {!o.hasHeadCoach && <span className={styles.aotSub}>{W.noHeadCoach}</span>}
-                      <span className={styles.aotPhoneField}>{on && field(o)}</span>
-                    </td>
-                    <td className={styles.aotDivCell}>{field(o)}</td>
-                  </tr>
-                );
-              })}
+              {levels.flatMap(sec => [
+                sec.heading != null && levelRow(sec.key, sec.heading, sec.teams.map(t => t.id)),
+                ...sec.teams.map(t => openRow(byId.get(t.id)!, sec.heading != null)),
+              ])}
               {noSeason.length > 0 && <tr className={repKit.band}><td colSpan={3}>{W.bandNoSeason}</td></tr>}
               {noSeason.map(o => (
                 <tr key={o.repTeamId} className={styles.aotDim}>

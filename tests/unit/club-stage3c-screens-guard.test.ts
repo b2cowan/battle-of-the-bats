@@ -130,7 +130,8 @@ describe('3. New allocation, in the line\'s window (Ask 6)', () => {
   });
   it('the teams sit under their groups, a heading ticks its group, All · None beside "Team" (Ask 11)', () => {
     assert.match(code, /groups=\{groups\}/);
-    assert.match(code, /state: on === 0 \? 'none' : on === members\.length \? 'all' : 'some'/);
+    // The one rule for a heading's tick (lib/pick-headings.ts — the team picker standard, Stage 3b item 4).
+    assert.match(code, /state: tickOf\(members\.map\(t => t\.id\), tickedNow\)/);
     assert.match(code, /leadLabel=\{<>\{W\.team\}\{allNone\}<\/>\}/);
     // Team Structure Stage 3b Session 2: the club's one order (lib/team-order.ts, U9 before U11 there) and its level bands
     // replace the screen's own sort; a club with no levels keeps the flat list (bandTeams draws no band).

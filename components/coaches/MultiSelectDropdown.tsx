@@ -1,11 +1,14 @@
 'use client';
-import { Fragment } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import SheetFrame from './SheetFrame';
 import useDetailsOutsideClick from './useDetailsOutsideClick';
 import usePhonePillSheet from './usePhonePillSheet';
 import { FilterSheetRow, useFilterGroupMember } from './FilterGroup';
 import { filterSummary } from '@/lib/filter-summary';
+import { PICK_FIND_FROM, PICK_FIND_NONE, PICK_FIND_PLACEHOLDER, findMatches, findWords } from '@/lib/pick-find';
+import { firstUncovered, headTick, headedRuns, headedSummary, isCovered, tickHeading } from '@/lib/pick-headings';
+import { claimEscape } from './escapeOwnership';
 import styles from '../shared/FilterPill.module.css';
 
 /**
@@ -27,6 +30,13 @@ import styles from '../shared/FilterPill.module.css';
  * it. A pill inside a `FilterGroup` is already a row of that sheet, and a greyed pill opens nothing: neither raises one.
  * ⚠ A tick applies while the sheet's Back step still stands, so `onChange` must not navigate: a `router.replace` there
  * can be lost when the sheet closes (`SingleSelectDropdown` holds its pick for that reason).
+ *
+ * ⚖ HEADINGS THAT TICK (the team picker standard — Team Structure Stage 3b item 4, ruled A 2026-12-07): options with a
+ * `group` sit under its heading, and the heading carries a tick that takes every choice under it (a dash when only some
+ * are; `lib/pick-headings.ts`, shared with the permit and schedule tick list). A whole level reads as its name on the
+ * pill. With `headId` the heading's tick stores the level itself and its choices show as covered (New schedule's rules).
+ * Options with no `group` render as before. ⚖ TYPE TO FIND past `PICK_FIND_FROM` choices (`findable`); headings lose
+ * their tick while someone is typing, and the All row steps aside.
  */
 export default function MultiSelectDropdown({
   label,
@@ -38,6 +48,8 @@ export default function MultiSelectDropdown({
   restSelection,
   disabled = false,
   allCount,
+  findable = false,
+  headCount,
 }: {
   /** Sits to the left of the summary value — "Show", "Item". */
   label: string;
@@ -66,6 +78,10 @@ export default function MultiSelectDropdown({
     count?: number;
     /** A line above this row: a different kind of choice from the ones before it (the Level pill's Archived). */
     apart?: boolean;
+    /** Its heading's words (a team's level); consecutive options share one heading, which ticks them all. */
+    group?: string;
+    /** The id a heading's tick stores when the list saves the level itself (every option under it carries the same one). */
+    headId?: string;
   }[];
   /** Empty = every option, i.e. "All". */
   selected: ReadonlySet<string>;
@@ -88,6 +104,10 @@ export default function MultiSelectDropdown({
   disabled?: boolean;
   /** How many rows the all word shows, at its row's end like any other count. */
   allCount?: number;
+  /** A search row on top once the list passes `PICK_FIND_FROM` choices (every team list — the team picker standard). */
+  findable?: boolean;
+  /** Quiet words at a heading's end: how many choices are under it ("11 teams"). */
+  headCount?: (n: number) => string;
 }) {
   /* Off its rest: the pill's tint below, and — inside a `FilterGroup` (the Ledgers' phone Filter sheet) — a
      count on the Filter button, with Reset putting it back to rest: a seeded subset where there is one,
@@ -101,9 +121,23 @@ export default function MultiSelectDropdown({
   // and a pick that started greyed never closed on an outside click or moved to fit (the event window, 2026-11-29).
   const ref = useDetailsOutsideClick(group?.mode !== 'row' && !disabled);
   const { asSheet, summaryProps, frameProps } = usePhonePillSheet(ref, group == null && !disabled);
+  const headId = useId();
 
-  /* One wording for the pill and the phone sheet's row: the choices by name, up to three (Filter Counts D2/D3). */
-  const summary = filterSummary(options, selected, allLabel);
+  /* Type to find. What is typed lasts while the list is open; closing it starts the next opening clean. */
+  const [find, setFind] = useState('');
+  const [sheetWas, setSheetWas] = useState(asSheet);
+  if (sheetWas !== asSheet) {
+    setSheetWas(asSheet);
+    if (!asSheet) setFind('');
+  }
+  const searchable = findable && options.length > PICK_FIND_FROM;
+  const words = searchable ? findWords(find) : '';
+  const listed = words ? options.filter(o => findMatches(words, o.label)) : options;
+  const headed = options.some(o => o.group != null);
+
+  /* One wording for the pill and the phone sheet's row: the choices by name, up to three (Filter Counts D2/D3); a whole
+     level by its name (the team picker standard, ask 3). */
+  const summary = headed ? headedSummary(options, selected, allLabel) : filterSummary(options, selected, allLabel);
 
   function toggle(id: string) {
     const next = new Set(selected);
@@ -111,30 +145,89 @@ export default function MultiSelectDropdown({
     onChange(next);
   }
 
-  const choices = (
-    <>
-      <label className={styles.multiSelectOption}>
-        <input type="checkbox" checked={selected.size === 0} onChange={() => onChange(new Set())} />
-        {allLabel}
-        {allCount != null && <span className={styles.multiSelectCount}>{allCount}</span>}
+  const row = (o: (typeof options)[number], i: number, opts: { inRun: boolean; covered: boolean }) => (
+    <Fragment key={o.id}>
+      {o.apart && i > 0 && <div className={styles.multiSelectDivider} />}
+      <label className={`${styles.multiSelectOption}${opts.inRun ? ` ${styles.multiSelectIn}` : ''}${opts.covered ? ` ${styles.multiSelectCovered}` : ''}`}>
+        <input type="checkbox" checked={opts.covered || selected.has(o.id)} disabled={opts.covered} onChange={() => toggle(o.id)} />
+        {o.swatch && (
+          <span
+            className={`${styles.tagComboDot} ${o.swatch === 'org' ? styles.tagComboDotOrg : styles.tagComboDotOwn}`}
+            aria-hidden
+          />
+        )}
+        {o.label}
+        {o.count != null && <span className={styles.multiSelectCount}>{o.count}</span>}
       </label>
-      <div className={styles.multiSelectDivider} />
-      {options.map((o, i) => (
-        <Fragment key={o.id}>
-          {o.apart && i > 0 && <div className={styles.multiSelectDivider} />}
-          <label className={styles.multiSelectOption}>
-            <input type="checkbox" checked={selected.has(o.id)} onChange={() => toggle(o.id)} />
-            {o.swatch && (
-              <span
-                className={`${styles.tagComboDot} ${o.swatch === 'org' ? styles.tagComboDotOrg : styles.tagComboDotOwn}`}
-                aria-hidden
-              />
-            )}
-            {o.label}
-            {o.count != null && <span className={styles.multiSelectCount}>{o.count}</span>}
+    </Fragment>
+  );
+
+  /* The sheet draws its own copy of the rows while the closed panel keeps its own, so a heading's id is spelt per copy. */
+  const rowsFor = (copy: 'p' | 's' | 'r') => headedRuns(listed).map((run, r) => {
+    // The apart line counts the whole list: a plain run after a headed one still draws it.
+    if (run.heading == null) return run.choices.map((o, i) => row(o, r + i, { inRun: false, covered: false }));
+    const id = `${headId}-${copy}${r}`;
+    const tick = headTick(run, selected);
+    const covered = isCovered(run, selected);
+    return (
+      <div key={run.key} role="group" aria-labelledby={id}>
+        {words ? (
+          // While someone types, a heading is a label again: its tick would take choices the search is hiding.
+          <div id={id} className={styles.multiSelectGroupHead}>{run.heading}</div>
+        ) : (
+          <label className={`${styles.multiSelectOption} ${styles.multiSelectGroupHead} ${styles.multiSelectGroupTick}`}>
+            <input type="checkbox" checked={tick === 'on'} ref={el => { if (el) el.indeterminate = tick === 'some'; }}
+              onChange={() => onChange(tickHeading(run, selected))} />
+            <span id={id}>{run.heading}</span>
+            {headCount && <span className={styles.multiSelectCount}>{headCount(run.choices.length)}</span>}
           </label>
-        </Fragment>
-      ))}
+        )}
+        {run.choices.map((o, i) => row(o, i, { inRun: true, covered }))}
+      </div>
+    );
+  });
+
+  /* The search row: Enter ticks the first match, ↓ walks into the rows. */
+  const findRow = searchable && (
+    <div className={styles.multiSelectFind}>
+      <input
+        type="text"
+        className={styles.multiSelectFindInput}
+        value={find}
+        placeholder={PICK_FIND_PLACEHOLDER}
+        autoComplete="off"
+        aria-label={`${label}: ${PICK_FIND_PLACEHOLDER}`}
+        onChange={e => setFind(e.target.value)}
+        onKeyDown={e => {
+          if (e.nativeEvent.isComposing) return;
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const first = firstUncovered(listed, options, selected);
+            if (first) toggle(first.id);
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            e.currentTarget.closest('[data-pill="panel"], [role="dialog"]')?.querySelector<HTMLInputElement>('input[type="checkbox"]')?.focus();
+          }
+        }}
+      />
+    </div>
+  );
+
+  const choicesFor = (copy: 'p' | 's' | 'r') => (
+    <>
+      {copy !== 'r' && findRow}
+      {words && listed.length === 0 && <p className={styles.multiSelectFindNone} role="status">{PICK_FIND_NONE}</p>}
+      {!words && (
+        <>
+          <label className={styles.multiSelectOption}>
+            <input type="checkbox" checked={selected.size === 0} onChange={() => onChange(new Set())} />
+            {allLabel}
+            {allCount != null && <span className={styles.multiSelectCount}>{allCount}</span>}
+          </label>
+          <div className={styles.multiSelectDivider} />
+        </>
+      )}
+      {rowsFor(copy)}
     </>
   );
 
@@ -153,12 +246,21 @@ export default function MultiSelectDropdown({
   if (group?.mode === 'row') {
     // A row always says what it is set to — the sheet is where a coach reads the whole state at once (Ledger Phone
     // Filter D2) — in the pill's own words.
-    return <FilterSheetRow name={label} value={summary} lit={narrowed}>{choices}</FilterSheetRow>;
+    return <FilterSheetRow name={label} value={summary} lit={narrowed}>{choicesFor('r')}</FilterSheetRow>;
   }
 
   return (
     <>
-      <details ref={ref} className={styles.multiSelect}>
+      <details ref={ref} className={styles.multiSelect} onToggle={ev => { if (!ev.currentTarget.open) setFind(''); }}
+        onKeyDown={e => {
+          // Escape closes the open list, never the window under it (the dropdowns' contract, escapeOwnership.ts).
+          const d = e.currentTarget;
+          if (e.key !== 'Escape' || !d.open) return;
+          e.preventDefault();
+          claimEscape(e);
+          d.open = false;
+          d.querySelector<HTMLElement>('summary')?.focus();
+        }}>
         <summary
           {...summaryProps}
           data-pill="summary"
@@ -168,14 +270,14 @@ export default function MultiSelectDropdown({
           {!(restQuiet && atRest) && <span className={styles.multiSelectValue}>{summary}</span>}
           <ChevronDown size={14} aria-hidden />
         </summary>
-        <div data-pill="panel" className={styles.multiSelectPanel} role="group" aria-label={label}>
-          {choices}
+        <div data-pill="panel" className={`${styles.multiSelectPanel}${searchable ? ` ${styles.multiSelectFindable}` : ''}`} role="group" aria-label={label}>
+          {choicesFor('p')}
         </div>
       </details>
       {/* Beside the `<details>`, never inside it: on a phone it stays closed, and a closed one hides all but its summary. */}
       {asSheet && (
         <SheetFrame label={label} {...frameProps} role="dialog" aria-label={label}>
-          <div className={styles.multiSelectSheetList}>{choices}</div>
+          <div className={`${styles.multiSelectSheetList}${searchable ? ` ${styles.multiSelectFindable}` : ''}`}>{choicesFor('s')}</div>
         </SheetFrame>
       )}
     </>

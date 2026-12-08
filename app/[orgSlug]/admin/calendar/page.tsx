@@ -50,6 +50,7 @@ import ExportMenu from '@/components/admin/ExportMenu';
 import { CoachListToolbar } from '@/components/coaches/kit';
 import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
 import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import FilterGroup from '@/components/coaches/FilterGroup';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import { EmptyCard, LoadFailed, useDeferredLoad, useLatestRead } from '@/components/admin/kit/club/RepKit';
@@ -296,7 +297,7 @@ export default function ClubCalendarPage() {
                 <MultiSelectDropdown restQuiet label="Program" options={options.programs} selected={programs} onChange={setPrograms} allLabel="Every program" />
               )}
               {(readerPrograms.includes('rep') || teams.size > 0) && (
-                <MultiSelectDropdown restQuiet label="Team" options={options.teams} selected={teams} onChange={setTeams} allLabel="Every team" />
+                <MultiSelectDropdown restQuiet label="Team" findable headCount={TW.levelTeamCount} options={options.teams} selected={teams} onChange={setTeams} allLabel="Every team" />
               )}
             </FilterGroup>
             {clashPill && <span className={cal.pillOnLine}>{clashPill}</span>}

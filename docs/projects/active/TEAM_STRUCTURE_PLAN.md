@@ -357,6 +357,24 @@ says → `/docs` → one walk.
       export, New schedule, Fair shares, permits' use, Document templates and Past seasons. **`/legal`:** not needed.
       **Walk §636** published 2026-12-07 (50 boxes, one owner question: a "Programs" heading for house league on a
       schedule's page); `check:layout` not run (its test sign-in expired; refreshing signs every session out).
+    - **Item 4, the team pickers, built on dev 2026-12-07 in three sittings (all 22 lists of the drawing's "Every list"
+      tab).** No migration. **First:** our pick-one field (`SingleSelectDropdown` `face="field"`, `findable`, a select's
+      keys; `lib/pick-find.ts`, `teamPickOptions`); the goal window's Shown by and a permit's Held for. **Second:** every
+      other pick-one list but the trophy case, and all seven tick lists, on one shared rule, `lib/pick-headings.ts`
+      (runs, the heading's tick, a level that stores itself as `headId` with its teams covered, a whole level read as its
+      name); `MultiSelectDropdown` and `PickField` both draw it. **Third:** the five long lists through `tickOf`/`tickBox`
+      (`FormTable` groups, Schedule send's level rows, Add our teams split by level, which never picks a division);
+      `PickField` rises in the portal's sheet on a phone (every `PickField`, so Days and Facilities too); the trophy case's
+      Add a trophy and Add several on our field, "Type a name" last below a line (`apart`). **Departures:** no
+      type-to-find on the long lists (the drawing shows none); age ticks only on Email families and New allocation (call 4).
+      **`/marketing`:** all four new or moved words kept (§10). **`/simplify` applied** (`tickOf` shared by five lists,
+      `setKeys`); not done: Add our teams onto `FormTable`. **`/review` (high-risk, four lenses), fixed:** a lead read
+      other levels' names in Photos, News's photo picker and an event's team list (and "No level" on an event); Enter in
+      a search saved a covered team beside its level; a tick-box filter's Escape closed the window; a list left open
+      across a width change; two levels of one name merged; a divider's index after a level's teams. **Accepted:** a
+      trophy row's team cannot go back to blank; the permit Team field's only loading cue is its grey; a field holding
+      only a level no longer offered reads blank (as before). **`/docs`:** Calendar filters, a schedule's page and its rules, Take time back, Send for review, Add a permit, Photos and Answers, News photos, Events, Payment requests, Add our teams and the rep-team link FAQs, Document templates; no anchor renamed; no article describes the trophy case. **Walk §638** published 2026-12-07;
+      `check:layout` not run (its test sign-in expired, as for §636).
 - [ ] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
   Enhancements whole-site pass, using Stage 0's end state as a fixed input. Built here, because it reads this
   structure, or there if that project reaches it first. Either way it is drawn once.
@@ -626,9 +644,20 @@ session 1 plan):
   your levels", New allocation's "Bill every U11 team in Rep" and "2027 Season for every team below", the hub's "20 teams in
   2 levels". Changed after the pass on its note: the public-site row drops "in your levels" ("Your 8 teams, each with its
   tryout state"). A one-spelling grep found no customer-facing "group" meaning a level left.
+- [x] **Stage 3b item 4 (the team pickers), second and third sittings, settled 2026-12-07** (one `/marketing` pass). All four
+  kept as written: the quiet count at the end of a level heading in a team tick list ("Rep 11 teams", "Select 1 team",
+  `levelTeamCount`, also on Add our teams' level rows); Schedule send's band row "Rep · 11 teams" (the existing
+  `bandCaption`: a list band keeps its dot, a dropdown heading keeps its spaced quiet count, two places, not drift); the
+  permit window's Team placeholder "Choose a team" (was "Loading…"; the schedule and permit family says "Choose"); the
+  trophy case's "Type a name", now last below a line (same words, new place). Known split, not changed: "pick a team" is
+  "Choose" in the schedule, permit and template files and "Pick" in trophies, sponsorships and families, each file keeping
+  its own verb; one phrase is the owner's call.
 
 ## Progress
 
+- 2026-12-07: Stage 3b item 4, the team pickers, built on dev (three sittings, all 22 lists): levels as headings, a tick
+  on a level, type to find past seven, the phone sheet, the trophy case; `/marketing`, `/simplify`, `/review` (9 fixed),
+  `/docs`. No migration. Walk §638 owed.
 - 2026-12-07: Stage 3b session 2 items 1–3 built on dev: every other admin team list on the one order, "level" for every
   "group" that means one, the mid-season edges; `/marketing`, `/simplify`, `/review` (8 fixed), `/docs`. No migration.
   Item 4 (the team pickers) is its own session.

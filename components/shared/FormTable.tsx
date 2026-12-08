@@ -51,6 +51,7 @@
 import { type ReactNode } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
+import type { HeadTick } from '@/lib/pick-headings';
 import styles from './FormTable.module.css';
 
 export interface FormTableColumn {
@@ -113,8 +114,9 @@ export interface FormTableGroup {
   label: string;
   /** Beside the name: how many rows the group holds ("3 teams"). */
   count: string;
-  /** How many of its rows are ticked: every one, some or none — the box is checked, mixed or empty. */
-  state: 'all' | 'some' | 'none';
+  /** How many of its rows are ticked: every one, some or none — the box is checked, mixed or empty. Read it with
+   *  `tickOf` (lib/pick-headings.ts), the one rule for a heading's tick. */
+  state: HeadTick;
   /** Ticks or unticks every row in the group that can be ticked. */
   onTick?: (next: boolean) => void;
   /** The box's accessible name ("Bill every team in Senior"). */
@@ -193,8 +195,8 @@ export default function FormTable({ ariaLabel, leadLabel, expandLabel = 'Open', 
   const groupInput = (g: FormTableGroup) => (
     <input id={`ftg-${g.key}`} type="checkbox" className={styles.tick}
       ref={el => { if (el) el.indeterminate = g.state === 'some'; }}
-      checked={g.state === 'all'} disabled={!g.onTick} aria-label={g.tickLabel}
-      onChange={() => g.onTick?.(g.state !== 'all')} />
+      checked={g.state === 'on'} disabled={!g.onTick} aria-label={g.tickLabel}
+      onChange={() => g.onTick?.(g.state !== 'on')} />
   );
   // The lead cell: the box and the name, one label — or, in an `allIn` table, the name alone (and its note).
   const tick = (r: Row, id: string, desk = false) => {

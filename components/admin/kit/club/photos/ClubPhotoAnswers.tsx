@@ -25,6 +25,8 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { tournamentToday } from '@/lib/timezone';
 import { CLUB_PHOTO_WORDS as W, clubAnswerHowText } from '@/lib/club-photo-words';
 import type { ClubPhotoTeam } from '@/lib/club-photos-club';
+import { picksFromLevels, teamPickOptions } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import type { PhotoAnswerHistoryEntry, PhotoRosterPlace, RosterPhotoAnswer } from '@/lib/club-photo-answers';
 import { day, photosApi, postJson } from './club-photos-client';
 import WrittenNoWindow from './WrittenNoWindow';
@@ -123,16 +125,17 @@ export default function ClubPhotoAnswers({ orgSlug, onChanged }: {
   const team = read.team;
   const answers = read.answers ?? [];
   const callUps = answers.filter(a => a.callUp).length;
-  const options = read.teams.map(t => {
-    const n = read.noAnswer?.[t.id] ?? 0;
-    return { id: t.id, label: t.name, detail: n > 0 ? W.teamNoAnswer(n) : W.teamAllAnswered };
+  // The team picker standard (Stage 3b item 4): the club's order under level headings, Type to find past seven.
+  const options = teamPickOptions(picksFromLevels(read.teams), TW.noLevel).map(o => {
+    const n = read.noAnswer?.[o.id] ?? 0;
+    return { ...o, detail: n > 0 ? W.teamNoAnswer(n) : W.teamAllAnswered };
   });
 
   return (
     <div className={css.view}>
       <div className={css.answersBar}>
         {read.teams.length > 1
-          ? <SingleSelectDropdown lead shrink label={W.teamPill} options={options} value={team.id} onChange={pick} />
+          ? <SingleSelectDropdown lead shrink findable label={W.teamPill} options={options} value={team.id} onChange={pick} />
           : <span />}
         <button type="button" className="btn btn-outline" onClick={() => void copyQuestion().then(setToast)}>{W.copyQuestion}</button>
       </div>

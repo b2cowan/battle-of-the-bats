@@ -17,7 +17,7 @@
  *   changes it. It decides "Needs signing for {season}" / "On file" on the coach's player page, the Rep Teams board
  *   and the Families book (lib/forms-coverage.ts).
  */
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
 import KitDialog from './KitDialog';
 import ck from './ClubKit.module.css';
@@ -27,7 +27,8 @@ import type { RepDocumentType } from '@/lib/types';
 import { possessive } from '@/lib/utils';
 import { DOCUMENT_TYPE_LABEL, DOCUMENT_TYPE_ORDER, VALIDITY_LABEL, VALIDITY_HINT } from '@/lib/document-state';
 import { DOCUMENT_VALIDITIES, defaultValidity, type DocumentValidity } from '@/lib/forms-coverage';
-import { LEVEL_NONE } from '@/lib/team-order';
+import { picksFromLevels, teamPickOptions } from '@/lib/team-order';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 
 
@@ -57,34 +58,24 @@ const EVERY_TEAM = '';
 
 /** The "Applies to" dropdown: Every team first, then the club's teams grouped as on Rep Teams. Someone limited to some
  *  levels (Team Structure Stage 2a) is offered only their levels' teams (the list the server sends them) and never Every
- *  team — a club-wide template stays the owner's and an admin's (`everyTeam` false: "Choose a team" instead). */
-function AppliesToSelect({ value, teams, onChange, disabled, everyTeam = true }: {
-  value: string; teams: PickerTeam[]; onChange: (v: string) => void; disabled?: boolean; everyTeam?: boolean;
+ *  team — a club-wide template stays the owner's and an admin's (`everyTeam` false: "Choose a team" instead).
+ *  ⚖ The team picker standard (Stage 3b item 4, ruled 2026-12-07): our dropdown, never the browser's; the server's one
+ *  order (ruling am) under level headings, full names, No level last, Type to find past seven. Nothing is sorted here. */
+function AppliesToSelect({ value, teams, onChange, labelledBy, disabled, everyTeam = true }: {
+  value: string; teams: PickerTeam[]; onChange: (v: string) => void; labelledBy: string; disabled?: boolean; everyTeam?: boolean;
 }) {
   // An archived team is offered only when it is the one already chosen: a template made for it
-  // must still say so (the select would otherwise fall back to "Every team" and misstate its reach).
+  // must still say so (the field would otherwise fall back to "Every team" and misstate its reach).
   const offered = teams.filter(t => !t.isArchived || t.id === value);
-  // The server sends the teams in the club's one order (Team Structure Stage 3b, ruling am): each level heads its run, full
-  // names, No level last. Nothing is sorted here.
-  const groups: { key: string; label: string; list: PickerTeam[] }[] = [];
-  for (const t of offered) {
-    const key = t.groupId ?? LEVEL_NONE;
-    const last = groups[groups.length - 1];
-    if (last?.key === key) last.list.push(t);
-    else groups.push({ key, label: t.groupName ?? TW.noLevel, list: [t] });
-  }
-  const grouped = groups.length > 1 || (groups.length === 1 && groups[0].key !== LEVEL_NONE);
+  const byId = new Map(offered.map(t => [t.id, t]));
+  const options = [
+    ...(everyTeam ? [{ id: EVERY_TEAM, label: 'Every team' }] : []),
+    ...teamPickOptions(picksFromLevels(offered.map(t => ({ id: t.id, name: t.name, levelId: t.groupId, level: t.groupName }))), TW.noLevel)
+      .map(o => ({ ...o, label: pickerLabel(byId.get(o.id) ?? { id: o.id, name: o.label, groupId: null, groupName: null }) })),
+  ];
   return (
-    <select className={ck.select} value={value} onChange={e => onChange(e.target.value)} disabled={disabled}>
-      {everyTeam || value === EVERY_TEAM
-        ? <option value={EVERY_TEAM} disabled={!everyTeam}>{everyTeam ? 'Every team' : 'Choose a team'}</option>
-        : null}
-      {grouped
-        ? groups.map(({ key, label, list }) => (
-            <optgroup key={key} label={label}>{list.map(t => <option key={t.id} value={t.id}>{pickerLabel(t)}</option>)}</optgroup>
-          ))
-        : offered.map(t => <option key={t.id} value={t.id}>{pickerLabel(t)}</option>)}
-    </select>
+    <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={labelledBy} findable label="Applies to"
+      placeholder="Choose a team" options={options} value={value} onChange={onChange} disabled={disabled} />
   );
 }
 
@@ -118,6 +109,7 @@ export function TemplateDialog({
   onDelete: () => Promise<void>;
 }) {
   const [asking, setAsking] = useState(false);
+  const appliesId = useId();
 
   if (asking) {
     return (
@@ -160,9 +152,10 @@ export function TemplateDialog({
         </>
       }
     >
-      <label className={ck.field}>
-        <span className={ck.label}>Applies to</span>
+      <div className={ck.field}>
+        <span className={ck.label} id={appliesId}>Applies to</span>
         <AppliesToSelect
+          labelledBy={appliesId}
           value={template.teamId ?? EVERY_TEAM}
           teams={teams}
           everyTeam={everyTeam}
@@ -170,7 +163,7 @@ export function TemplateDialog({
           onChange={v => void onPatch({ teamId: v || null })}
         />
         <span className={ck.hint}>{appliesHint(template.teamId ?? '', teams)}</span>
-      </label>
+      </div>
       <ValiditySelect
         value={template.validity ?? defaultValidity(template.documentType)}
         disabled={!canWrite || busy}
@@ -208,6 +201,7 @@ export function UploadTemplateDialog({
   const [validity, setValidity] = useState<DocumentValidity | null>(null);
   const shownValidity: DocumentValidity = validity ?? (type ? defaultValidity(type) : 'signed_each_season');
   const [teamId, setTeamId] = useState(EVERY_TEAM);
+  const appliesId = useId();
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -262,11 +256,11 @@ export function UploadTemplateDialog({
         </select>
       </label>
       {type && <ValiditySelect value={shownValidity} onChange={setValidity} disabled={busy} />}
-      <label className={ck.field}>
-        <span className={ck.label}>Applies to<span className={repKit.req} aria-hidden>*</span></span>
-        <AppliesToSelect value={teamId} teams={teams} onChange={setTeamId} everyTeam={everyTeam} />
+      <div className={ck.field}>
+        <span className={ck.label} id={appliesId}>Applies to<span className={repKit.req} aria-hidden>*</span></span>
+        <AppliesToSelect labelledBy={appliesId} value={teamId} teams={teams} onChange={setTeamId} everyTeam={everyTeam} />
         {(everyTeam || teamId) && <span className={ck.hint}>{appliesHint(teamId, teams)}</span>}
-      </label>
+      </div>
       <label className={ck.field}>
         <span className={ck.label}>File<span className={repKit.req} aria-hidden>*</span></span>
         <input ref={fileRef} className={ck.input} type="file" accept=".pdf,.jpg,.jpeg,.png,.docx" onChange={e => setFile(e.target.files?.[0] ?? null)} />

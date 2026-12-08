@@ -28,6 +28,9 @@ import {
 } from '@/lib/club-photo-words';
 import { fitForSending, pickPhotos, type PickedPhoto } from '@/lib/club-photo-send';
 import type { ClubPhotoDetail, ClubPhotoGroup, ClubPhotoHold, ClubPhotoTeam } from '@/lib/club-photos-club';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import { picksFromLevels, teamPickOptions } from '@/lib/team-order';
+import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import type { RosterPhotoAnswer } from '@/lib/club-photo-answers';
 import { agoText, day, dayWithYear, groupTitle, photoImg, photosApi, postJson, shelfTitle } from './club-photos-client';
 import { RecordWindow, useCopyQuestion } from './ClubPhotoAnswers';
@@ -617,12 +620,13 @@ export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged, 
       )}
       {notice && <Callout tone="warn" role="status">{notice}</Callout>}
       <div className={ck.field}>
-        <label className={ck.label} htmlFor="club-photo-team">{W.fileUnder}</label>
-        <select id="club-photo-team" className={ck.select} value={team} disabled={busy}
-          onChange={e => { setTeam(e.target.value); setTick(false); }}>
-          <option value="none">{W.noTeamOption}</option>
-          {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
+        <span className={ck.label} id="club-photo-team-label">{W.fileUnder}</span>
+        {/* The team picker standard (Stage 3b item 4): our dropdown, "No team" first, then the club's order under level
+            headings, Type to find past seven. */}
+        <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy="club-photo-team-label" findable
+          label={W.fileUnder} disabled={busy} value={team}
+          options={[{ id: 'none', label: W.noTeamOption }, ...teamPickOptions(picksFromLevels(teams), TW.noLevel)]}
+          onChange={v => { setTeam(v); setTick(false); }} />
         <p className={ck.hint}>{W.fileUnderHint}</p>
       </div>
       {teamFiled && (

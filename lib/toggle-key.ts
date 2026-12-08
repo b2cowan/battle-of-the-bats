@@ -32,3 +32,13 @@ export function toggleAllKeys<T>(prev: ReadonlySet<T>, keys: readonly T[]): Set<
   for (const k of keys) { if (allIn) next.delete(k); else next.add(k); }
   return next;
 }
+
+/**
+ * Put `keys` in (`on`) or take them out of a set, returning a NEW Set; other keys are left alone. A heading's tick in a
+ * team list (the team picker standard, Team Structure Stage 3b item 4): the box already says which way it goes.
+ */
+export function setKeys<T>(prev: ReadonlySet<T>, keys: readonly T[], on: boolean): Set<T> {
+  const next = new Set(prev);
+  for (const k of keys) { if (on) next.add(k); else next.delete(k); }
+  return next;
+}

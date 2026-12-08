@@ -201,6 +201,22 @@
 .pickOptionText { display: flex; flex-direction: column; min-width: 0; }
 .pickOptionDetail { font-size: var(--type-support); color: var(--text-tertiary); }
 .pickSep { height: 1px; margin: 0.3rem 0; background: var(--home-line); }
+/* ⚖ A HEADING THAT TICKS (the team picker standard, Team Structure Stage 3b item 4; drawing tab 3): a level's name in the
+   pick lists' heading type, pinned while its options scroll, a hairline above; its tick takes every option under it, a dash
+   when only some are. The options under it step in one tick's width. One covered by its level's tick is ticked and faded. */
+.pickHead {
+  position: sticky; top: 0; z-index: 1; padding-top: 0.5rem; padding-bottom: 0.3rem; background: var(--home-card);
+  border-top: 1px solid var(--home-line);
+  font-family: var(--font-display); font-size: var(--type-support); font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); /* type-ok: band heading */
+}
+div.pickHead { padding-left: 0.75rem; padding-right: 0.75rem; }
+.pickMenu > :first-child > .pickHead, .pickSearch + [role='group'] > .pickHead { border-top: 0; }
+/* Under a search row the heading stops below it, not under it. */
+.pickSearch ~ [role='group'] > .pickHead { top: 2.7rem; }
+.pickTickSome::after { content: ''; width: 0.5rem; height: 2px; background: var(--home-card); }
+.pickIn { padding-left: 2.3rem; }
+.pickCovered { opacity: 0.55; cursor: default; }
 /* A long list's search row: pinned to the top of the list while the rows scroll beneath it. */
 .pickSearch { position: sticky; top: -0.3rem; z-index: 1; margin-top: -0.3rem; padding: 0.4rem 0.5rem; background: var(--home-card); border-bottom: 1px solid var(--home-line); }
 .pickSearchInput {
@@ -216,11 +232,15 @@
 }
 .pickSearchInput:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -1px; }
 .pickNone { margin: 0; padding: 0.6rem 0.75rem; font-size: var(--type-support); color: var(--text-tertiary); }
+/* On a phone the same rows in the portal's sheet (the team picker standard, Stage 3b item 4): the floating list's inset, so
+   the search row and the pinned headings stop where they do there; the sheet does the scrolling. */
+.pickSheetList { padding: 0.3rem 0; }
 
 @media (max-width: 768px) {
   .pickButton { min-height: var(--tap-min, 44px); }
   .pickOption { min-height: var(--tap-min, 44px); }
   .pickSearchInput { min-height: var(--tap-min, 44px); font-size: 16px; }
+  .pickSearch ~ [role='group'] > .pickHead { top: 3.3rem; }
   .docDoor, .bandDoor { min-height: var(--tap-min, 44px); }
 }
 @media (max-width: 640px) {

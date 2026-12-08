@@ -34,7 +34,9 @@ import { PART_WORDS, SCHEDULE_SCREEN_WORDS as W, sendLogLine } from '@/lib/club-
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
 import { CLUB_TRADE_WORDS as CT } from '@/lib/club-schedule-trade-words';
 import type { SendKind } from '@/lib/club-schedule-send';
-import { breakTip, dayHead, dropLanding, engineSlotsOf, heldWords, slotTime, type ScheduleAsk, type ScheduleView, type SharingRead, type SlotView } from '@/lib/club-schedule-view';
+import { breakTip, dayHead, dropLanding, engineSlotsOf, heldWords, scheduleBands, slotTime, type ScheduleAsk, type ScheduleView, type SharingRead, type SlotView } from '@/lib/club-schedule-view';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import { TEAM_STRUCTURE_WORDS as TSW } from '@/lib/team-structure-words';
 import { rulesBrokenBy } from '@/lib/club-schedule-rules-kept';
 import { Swatch } from './ScheduleParts';
 import sch from './Schedules.module.css';
@@ -145,7 +147,9 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
   const venue = view.places.find(p => p.venueId === slot.venueId)?.venueName ?? '';
   const where = [venue, slot.facilityId ? placeOf(slot) : ''].filter(Boolean).join(' · ');
   // Give it to (Stage 11b, h3): the rep teams with a season running, then House league under Programs — never sharing.
-  const running = view.teams.filter(t => t.season && !isProgramHolder(t.id));
+  // The team picker standard (Team Structure Stage 3b item 4): in the club's one order, each under its level's heading.
+  const runningBands = scheduleBands(view, view.teams.filter(t => t.season && !isProgramHolder(t.id)), t => t.id);
+  const running = runningBands.flatMap(b => b.ages.flatMap(a => a.rows.map(r => r.item)));
   const houseLeagueHere = slot.teamIds.some(isProgramHolder);
   const offerHouseLeague = view.houseLeague || houseLeagueHere;
   // Board Ready Stage 5 Part 2 (drawing tab 3, ruling 4): a club event holds the slot alone; Give it to's Club events group
@@ -177,6 +181,21 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
   // Who may join the teams in it: whoever the slot's room holds beside them — a partner of their sharing rule.
   const partners = slot.teamIds.length && !houseLeagueHere && !eventHere ? running.filter(t => !slot.teamIds.includes(t.id) && slotHolds([...slot.teamIds, t.id], slot.weight, sharing)) : [];
   const shared = slot.teamIds.length > 1;
+  /** Give it to's choices: Nobody; the rep teams under their levels (one "Rep teams" heading for a club with no levels, only
+   *  beside the other kinds); Programs; Club events; Share with. The team holding it stays a choice even when its season
+   *  is not running (its value must be in the list). */
+  const giveItToOptions: { id: string; label: string; group?: string }[] = [
+    { id: '', label: W.nobody },
+    ...(one && !isProgramHolder(one) && !isEventHolder(one) && !running.some(t => t.id === one) ? [{ id: one, label: nameOf(one) }] : []),
+    ...runningBands.flatMap(b => {
+      const group = b.drawn ? b.level?.name ?? TSW.noLevel : grouped ? W.repTeams : undefined;
+      return b.ages.flatMap(a => a.rows.map(r => ({ id: r.item.id, label: r.item.name, ...(group ? { group } : {}) })));
+    }),
+    ...(offerHouseLeague ? [{ id: HOUSE_LEAGUE, label: W.heldByHouseLeague, group: W.programs }] : []),
+    ...(eventHere && !eventsHere.some(e => eventHolder(e.id) === eventHere) ? [{ id: eventHere, label: nameOf(eventHere), group: W.clubEvents }] : []),
+    ...eventsHere.map(e => ({ id: eventHolder(e.id), label: W.eventOption(e.name, e.when), group: W.clubEvents })),
+    ...partners.map(t => ({ id: `+${t.id}`, label: W.addTeam(t.name), group: W.shareWith })),
+  ];
   if (confirmTo) {
     const to = confirmTo.length ? joinWithAnd(confirmTo.map(nameOf)) : null;
     const day = dayHead(slot.day), start = formatTime(slot.startClock);
@@ -244,41 +263,25 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
         <dt>{W.slotPrime}</dt><dd>{slot.prime ? W.yes : W.no}</dd>
       </dl>
       {canChange && !held && (
-        <label className={ck.field} htmlFor="slot-team">
-          <span className={ck.label}>{W.changeTeam}</span>
+        <div className={ck.field}>
+          <span className={ck.label} id="slot-team-label">{W.changeTeam}</span>
           {shared ? (
-            <select id="slot-team" className={ck.select} value="" disabled={busy}
-              onChange={e => { const id = e.target.value; if (id) onChangeTeams(slot.teamIds.includes(id) ? slot.teamIds.filter(x => x !== id) : [...slot.teamIds, id]); }}>
-              <option value="">{joinWithAnd(slot.teamIds.map(nameOf))}</option>
-              {slot.teamIds.map(t => <option key={t} value={t}>{W.takeOff(nameOf(t))}</option>)}
-              {partners.map(t => <option key={t.id} value={t.id}>{W.addTeam(t.name)}</option>)}
-            </select>
+            // The slot's teams, then who may join them: each choice an act (take one off, add a partner), as before.
+            <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy="slot-team-label" findable label={W.changeTeam}
+              disabled={busy} value="" onChange={id => { if (id) onChangeTeams(slot.teamIds.includes(id) ? slot.teamIds.filter(x => x !== id) : [...slot.teamIds, id]); }}
+              options={[
+                { id: '', label: joinWithAnd(slot.teamIds.map(nameOf)) },
+                ...slot.teamIds.map(t => ({ id: t, label: W.takeOff(nameOf(t)) })),
+                ...partners.map(t => ({ id: t.id, label: W.addTeam(t.name) })),
+              ]} />
           ) : (
-            <select id="slot-team" className={ck.select} value={one ?? ''} disabled={busy} aria-describedby={houseLeagueHere ? 'slot-team-hint' : undefined}
-              onChange={e => { const v = e.target.value; change(v.startsWith('+') ? [...slot.teamIds, v.slice(1)] : v ? [v] : []); }}>
-              <option value="">{W.nobody}</option>
-              {grouped ? (
-                <>
-                  {running.length > 0 && <optgroup label={W.repTeams}>{running.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>}
-                  {offerHouseLeague && <optgroup label={W.programs}><option value={HOUSE_LEAGUE}>{W.heldByHouseLeague}</option></optgroup>}
-                  {(offerEvents || eventHere) && (
-                    <optgroup label={W.clubEvents}>
-                      {/* The event holding it stays a choice even when the reader can't give events (its value must be in the list). */}
-                      {eventHere && !eventsHere.some(e => eventHolder(e.id) === eventHere) && <option value={eventHere}>{nameOf(eventHere)}</option>}
-                      {eventsHere.map(e => <option key={e.id} value={eventHolder(e.id)}>{W.eventOption(e.name, e.when)}</option>)}
-                    </optgroup>
-                  )}
-                </>
-              ) : running.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-              {partners.length > 0 && (
-                <optgroup label={W.shareWith}>
-                  {partners.map(t => <option key={t.id} value={`+${t.id}`}>{W.addTeam(t.name)}</option>)}
-                </optgroup>
-              )}
-            </select>
+            <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy="slot-team-label" findable label={W.changeTeam}
+              describedBy={houseLeagueHere ? 'slot-team-hint' : undefined} disabled={busy} value={one ?? ''}
+              onChange={v => change(v.startsWith('+') ? [...slot.teamIds, v.slice(1)] : v ? [v] : [])}
+              options={giveItToOptions} />
           )}
           {houseLeagueHere && <span id="slot-team-hint" className={ck.hint}>{W.houseLeagueWhole}</span>}
-        </label>
+        </div>
       )}
       {canChange && (
         <div className={sch.ends}>
