@@ -333,3 +333,15 @@ scouting banner is unchanged. A target number on a goal (G3).
   Standalone Team** and its No Metrics sister team rather than UAT Test Team, so no plan switch is needed. Added to
   dev: seven undated goals and four past reviews; the session removes them and the walk’s own goals when the summary
   comes back (`.probe/cag3-tidy.mjs`). No product code changed. Next: the owner’s walk.
+- 2026-12-08 — **Walk §644 PASSED, 47 of 47** (owner paste-back, no notes). **Ruled:** (a) as recommended, say the goals
+  are hidden and drop the review wording; (b) Coverage → was enough, no next review date on Coverage; (c) as recommended,
+  "Ana, Ben and Cy"; the getting-started confirmation line stays. **(a) and (c) built on dev the same day:** the Goals
+  card without Internal notes reads a dash and "Goals are hidden from you. They need Internal notes."; its "Coverage →"
+  is not drawn for them (build call: it opens a view without goals); the all-clear drops "no review is due"; one naming
+  rule for both amber lines (`attentionNames`). Goal tests 25 of 25, spelling passes; typecheck shows one error, in
+  another session's tournament-archive work; not seen in a browser. The walk's dev data was removed. Stage 3 is
+  complete. Next: Stage 4 on the owner's go, after `/legal`.
+- 2026-12-08 — **Committed `d5ba07707`:** the two §644 fixes and the §639 certificate link with its two help passages.
+- 2026-12-08 — Stage 4 prompt written ([COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md](COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md)):
+  Part 1 draws the logo version and runs `/legal`, then stops. It raises a question no ask covered: the keepsake card's
+  own header forbids a second picture that names a child. Nothing built.
