@@ -774,6 +774,8 @@ export function PermitWindow({
   /** A notice said once (Renew's line), in the window's pill. */
   said?: string | null;
   onSaidDone?: () => void;
+  /** The club's first permit: the one-time line that coaches can still book on it, with its door to the setting. */
+  clubTimePointer?: ClubTimePointer | null;
   /** Opened from a budget line's "Pays for": the line is behind it, so the band names it without a door. */
   fromLine?: boolean;
   /** Opened from INSIDE another window (house league's "See the permit", 9d-2a step 7): it stands one layer above it, and
@@ -819,8 +821,6 @@ export function PermitWindow({
   const [asking, setAsking] = useState<'delete' | null>(null);
   /** Payees, raised over the form from the issuer list's "Manage payees…" — the form waits underneath. */
   const [managing, setManaging] = useState(false);
-  /** The club's first permit: the one-time line that coaches can still book on it, with its door to the setting. */
-  clubTimePointer?: ClubTimePointer | null;
   const [actionError, setActionError] = useState('');
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -1006,6 +1006,14 @@ export function PermitWindow({
             )} />
         ) : (
           <>
+            {/* The club's first permit (Scheduling simplicity pass, stage 2): said once, above everything, while this window is open. */}
+            {clubTimePointer && (
+              <ClubTimeLine
+                line={{ tone: 'quiet', text: CLUB_TIME_WORDS.pointer, permitId: null, offer: null }}
+                doors={clubTimePointer.canChange
+                  ? <a className={whereStyles.lineDoor} href={`/${encodeURIComponent(orgSlug)}/admin/org/settings#booking-on-club-time`}>{CLUB_TIME_WORDS.pointerDoor}</a>
+                  : undefined} />
+            )}
             {/* Keyed on the record's last change: a save reads the notice again with the window. */}
             <DatesOffNoticeBlock key={view.updatedAt} q={q} permitId={view.id} onGo={href => void leave(() => router.push(href))} />
             {/* ⚖ Export heads the window (owner 2026-10-11, Ask 1): its workbook summarises the WHOLE permit — reference,
@@ -1051,14 +1059,6 @@ export function PermitWindow({
             ) : <p className={vl.quiet}>No time entered yet.</p>}
             <p className={own.under}>
               {view.datesOff.length
-            {/* The club's first permit (Scheduling simplicity pass, stage 2): said once, above everything, while this window is open. */}
-            {clubTimePointer && (
-              <ClubTimeLine
-                line={{ tone: 'quiet', text: CLUB_TIME_WORDS.pointer, permitId: null, offer: null }}
-                doors={clubTimePointer.canChange
-                  ? <a className={whereStyles.lineDoor} href={`/${encodeURIComponent(orgSlug)}/admin/org/settings#booking-on-club-time`}>{CLUB_TIME_WORDS.pointerDoor}</a>
-                  : undefined} />
-            )}
                 ? `Dates off: ${view.datesOff.map(o => `${formatStoredDate(o.day, { withYear: false })}${o.note ? ` (${o.note})` : ''}`).join(', ')}.`
                 : W.noDatesOff}
             </p>
