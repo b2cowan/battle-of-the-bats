@@ -125,8 +125,9 @@ reads the first's window. Help articles are updated for each stage as it is buil
 ### Stage 3 · Goals that cannot go quiet (L1–L4)
 
 - **Skills & goals overview, Goals card:** the green "no reviews due" label shows only when at least one working goal
-  has a review date; a due review still shows red. A lime "+ Add goal" (the one lime button on the screen) on the
-  Goals card, so the team home tile "Set a focus for each player" leads somewhere a goal can be added.
+  has a review date; a due review still shows red. A "+ Add goal" button on the Goals card (white, small, right of the
+  card's "Coverage →"; the screen's one lime button stays "+ Start session"), so the team home tile "Set a focus for each
+  player" leads somewhere a goal can be added. (Corrected 2026-12-08 to the drawing; this line had recorded it as lime.)
 - **Needs attention:** one amber line, "10 goals have no review date / Ava Mendoza, Chloe Tremblay, Maya Okafor,
   Harper Lindqvist and 6 more / Coverage →": up to 4 players in roster order, gone at zero, never counts a goal added
   with a first review date.
@@ -274,3 +275,56 @@ scouting banner is unchanged. A target number on a goal (G3).
   rather than listing the roster; the Player filter stays set when the coach changes tabs and comes back (the pill names
   it), and a player-page link’s filter returns on Back or refresh; the phone’s award sheet still words a departed player
   "(not on the roster)"; a retired club award cannot be tapped back to once another is picked on the phone sheet.
+- 2026-12-07 — **Stage 2 committed `eef885acc`** (the treasurer change named as a behaviour change); dev server
+  restarted. **Walk §639 published:** [interactive walk](https://claude.ai/artifact/GdGHpf7vbnD64jivTZKapt) ·
+  [repository HTML](COACH_AWARDS_GOALS_STAGE2_WALK.html) (49 boxes, walks A–I with a tidy-up, three questions: keep the
+  treasurer narrowing; their read on the player page; Print certificates when only one kind has been given). Dev
+  fixture added for it: a retired club-wide award and one award of it to Morgan Left on UAT Test Team. `check:layout`
+  not run (the saved coach sign-in is signed out; repairing it signs every other session out). Next: the owner’s walk.
+- 2026-12-08 — **Walk §639 PASSED, 49 of 49** (owner paste-back, no notes). **All three questions RULED as recommended:**
+  (1) the money-only treasurer stays out of giving awards; (2) their read of a player's awards on the player page stays;
+  (3) offer "Print N certificates" when a team has only ever given one kind. **(3) built on dev the same day:** the print
+  link takes the one chosen award, or the only kind given; By player's heading and count line still read unfiltered; help's
+  certificates answer says so. Award tests 95 of 95, typecheck and spelling pass; not seen in a browser. Stage 2 is
+  complete. Next: Stage 3 on the owner's go.
+- 2026-12-08 — Stage 3 build prompt written ([COACH_AWARDS_GOALS_STAGE3_BUILD_PROMPT.md](COACH_AWARDS_GOALS_STAGE3_BUILD_PROMPT.md)),
+  with three owner calls found in the code (no Goals card before a first session; "Overdue" and "every goal is reviewed"
+  on the overview; one "Last reviewed" cell for two goals). Nothing built.
+- 2026-12-08 — **Stage 3 built on dev.** Owner calls 1–3 ruled as recommended the same day (recorded in the build
+  prompt): a quiet "+ Add goal" on both getting-started cards; "Due: <name> and N more" and the all-clear "no review is
+  due…"; one Last reviewed cell = "Not reviewed yet" if any working goal never was, else the oldest of the goals' latest
+  reviews. No migration. Built: the Goals card's small white "+ Add goal" (head coach and staff with the Development and
+  Internal notes grants, `canWriteDevelopmentGoals`); the window's Player field (the Give window's two-line list) from the
+  overview and First review (In two weeks / In a month chosen / No date, with "Review on …") whenever a goal is added,
+  never on Edit wording (the edit PATCH carries no `reviewOn` key at all); the green label only over a dated working
+  goal; the amber "N goals have no review date" line after the session lines, counted, opening Current focus; Coverage ›
+  Current focus "Last reviewed" (desktop column, a second line under the name on a phone), from one paged read of the
+  team's reviews on the `?plans=1` board read behind the goals gate. One home for the rules
+  (`lib/development-goal-review-dates.ts`); guard `tests/unit/goal-first-review.test.ts`. Help: the layout, player and
+  Coverage articles and the popular development question. **Build calls (from the prompt, taken):** "1 goal has no
+  review date"; four or fewer players all named; "and N more" counts players, the headline goals; no helper under "No
+  date". Typecheck clean; 22,310 of 22,318 unit tests (the 2 failures are another session's unsaved Milton seed script).
+- 2026-12-08 — **Stage 3 cleaned up and reviewed on dev** (/simplify, four angles; /review, high-risk, four lenses; no
+  critical or high finding, no permission or cross-team leak). **/simplify changed:** the first review date left the
+  goal's wording values and travels only with an add, so Edit wording cannot send one; the tag list is read when the
+  window opens, not on every visit; the Last reviewed rule is one function; small reuse. **Declined:** sharing the add
+  call with the player page (they do different things after saving); memoizing the player list; merging the phone second
+  line into the shared card line (its ink would change); dropping the "dates were read" flag (it stops a false "Not
+  reviewed yet"). **/review fixed:** (1) a save from a getting-started card showed nothing — it now says "Goal added for
+  <name>. Open it →" (**not drawn; check it on the walk**); (2) a team with no players was offered "+ Add goal"; (3) on a
+  phone the second line sat over the name's tap area; (4) help said the date changes only in Review goal — editing or
+  removing a past review can change or clear it too. Typecheck clean; 22,307 of 22,316 unit tests, 6 skipped, 3 failures
+  none of this stage's (two from the unsaved Milton seed script, one from `8365de5ff`'s "See the permit" door count).
+  `check:layout` not run; not seen in a browser.
+  **Owner questions (none holds the walk):** (a) a coach with Development but no Internal notes reads "No goals set yet"
+  and "no review is due" about goals hidden from them. Recommend: say goals are hidden from them and drop the review
+  clause. (b) the amber line's Coverage → names only four players and Coverage has no next-review date, so it does not
+  show which goals lack one. Recommend: judge it on the walk; if it does not help, add that date to Coverage. (c) the "no
+  result" line under it joins names without "and". Recommend: match the amber line.
+  **Left as built:** editing or removing a review can take a first review date with it (known before the build; say it in
+  the walk); a new goal's default date prints on the family handout (same); a coach without the Schedule grant cannot add
+  a new focus tag from the window, and is not told why (the player page does the same); the getting-started "Add goal"
+  link has no phone tap floor, like the links beside it; the player list does not hand focus back after a pick (shared
+  control); if the re-read after a save fails, the old figures stay with the load error.
+  **The certificate paragraphs in help are NOT in the Stage 3 commit:** Stage 2 item (3)'s code was not committed.
+  Next: the Stage 3 walk.

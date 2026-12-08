@@ -6,6 +6,12 @@ import TagPicker, { type PickableTag } from '@/components/coaches/TagPicker';
 import { FOCUS_TAG_MANAGE } from '@/components/coaches/TagSearchCombobox';
 import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import SublinedChoice, { type SublinedOption } from '@/components/coaches/SublinedChoice';
+import { todayLocal } from '@/lib/measurable-format';
+import { pluralize } from '@/lib/utils';
+import {
+  FIRST_REVIEW_DEFAULT, FIRST_REVIEW_OPTIONS, firstReviewHint, firstReviewOn, type FirstReviewChoice,
+} from '@/lib/development-goal-review-dates';
 import type { RepPlayerDevelopmentGoal, RepTeamMeasurableType } from '@/lib/types';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
@@ -19,6 +25,25 @@ export interface GoalSheetValues {
 }
 
 /**
+ * What only an ADD carries (Coach Awards and Goals Stage 3, L1–L2); `onSubmit` gets null on Edit wording. ⚠ The first
+ * review date is deliberately NOT part of `GoalSheetValues`: an edit PATCHes that whole object, and a `reviewOn: null`
+ * there would clear a date the Review sheet set.
+ */
+export interface GoalSheetAdd {
+  /** The Player field's choice, or null when the window has none (a player's page). */
+  playerId: string | null;
+  /** First review, or null for "No date". */
+  reviewOn: string | null;
+}
+
+/** A player the overview's Player field lists (Stage 3, L1): roster order, with how many goals they are working on. */
+export interface GoalSheetPlayer {
+  id: string;
+  name: string;
+  workingGoals: number;
+}
+
+/**
  * "Add goal" / "Edit wording" — the goal's fields in a sheet over the Goals view (development
  * lifecycle re-evaluation stage 3, 2026-09-15: the sheet/page test — a new goal is a sheet, the
  * record is the page; the fields are unchanged, E5). The record is the focus and the status; the
@@ -26,7 +51,13 @@ export interface GoalSheetValues {
  * goal can still be one line of text.
  *
  * The review date does NOT live here (owner, 2026-09-16): it's the "Review goal" sheet's field —
- * one door sets it, so a later review can never disagree with what this sheet last saved.
+ * one door sets it, so a later review can never disagree with what this sheet last saved. ⚖ ONE exception (Coach Awards
+ * and Goals Stage 3, L2 ruled 2026-12-06): while a goal is being ADDED, "First review" offers In two weeks / In a month
+ * (chosen) / No date. A goal that does not exist yet has no review to disagree with; Edit wording never shows it, and
+ * from then on the Review sheet is the only place the date changes.
+ *
+ * Opened from the Skills & goals overview (Stage 3, L1) it also asks "Player" first — the Give an award window's two-line
+ * list, roster order. Opened from a player's page it has no Player field (the page IS the player).
  *
  * F11 (Phase 1): the focus TAG is the same picker the tryout hand-off uses, the same 'focus'
  * vocabulary the drills and the focus rail read — one tag, optional, never inferred from the text.
@@ -41,9 +72,11 @@ export interface GoalSheetValues {
  * Tests and Skills as its headings, with Type to find once a team's library passes seven.
  */
 export default function GoalSheet({
-  editing, orgSlug, teamId, focusTags, measurableTypes, onCreateTag, onTagsChanged, busy, error, onSubmit, onClose, onRemove,
+  editing, players, orgSlug, teamId, focusTags, measurableTypes, onCreateTag, onTagsChanged, busy, error, onSubmit, onClose, onRemove,
 }: {
   editing: RepPlayerDevelopmentGoal | null;
+  /** The overview's opener: the roster to choose from. Absent on a player's page, where there is no Player field. */
+  players?: readonly GoalSheetPlayer[];
   orgSlug: string;
   teamId: string;
   focusTags: PickableTag[];
@@ -53,7 +86,7 @@ export default function GoalSheet({
   onTagsChanged: () => void;
   busy: boolean;
   error: string;
-  onSubmit: (v: GoalSheetValues) => void;
+  onSubmit: (v: GoalSheetValues, add: GoalSheetAdd | null) => void;
   onClose: () => void;
   onRemove?: () => void;
 }) {
@@ -67,10 +100,17 @@ export default function GoalSheet({
   const [success, setSuccess] = useState(initial.success);
   const [tagId, setTagId] = useState<string | null>(initial.tagId);
   const [shownBy, setShownBy] = useState(initial.shownBy);
+  const [playerId, setPlayerId] = useState('');
+  const [firstReview, setFirstReview] = useState<FirstReviewChoice>(FIRST_REVIEW_DEFAULT);
   const [localErr, setLocalErr] = useState('');
+  // The coach's own day, read once when the window opens, so the hint and the saved date cannot disagree.
+  const [today] = useState(todayLocal);
+  const askPlayer = !editing && !!players;
+  const firstReviewDate = firstReviewOn(firstReview, today);
+  const firstReviewHelp = firstReviewHint(firstReviewDate);
 
   const dirty = focus !== initial.focus || note !== initial.note || success !== initial.success || tagId !== initial.tagId
-    || shownBy !== initial.shownBy;
+    || shownBy !== initial.shownBy || playerId !== '' || firstReview !== FIRST_REVIEW_DEFAULT;
   const title = editing ? 'Edit the goal' : 'Add a goal';
   // The team's own, in library order; a retired one only when it is this goal's current choice.
   const pickable = measurableTypes.filter(t => t.isActive || t.id === initial.shownBy);
@@ -81,6 +121,14 @@ export default function GoalSheet({
       .map(t => ({ id: t.id, label: t.isActive ? t.name : `${t.name} (retired)`, group }))),
   ];
   const shownByLabel = useId();
+  const playerFieldId = useId();
+  const firstReviewLabel = useId();
+  const firstReviewHintId = useId();
+  const playerOptions = (players ?? []).map((p): SublinedOption<string> => ({
+    value: p.id,
+    name: p.name,
+    sub: p.workingGoals === 0 ? 'No goal being worked on' : pluralize(p.workingGoals, 'working goal'),
+  }));
   const moreSet = !!(initial.success || initial.tagId || initial.shownBy);
 
   return (
@@ -92,22 +140,44 @@ export default function GoalSheet({
       </>}>
       <form id="goal-sheet-form" className={`${styles.formBody} ${styles.formBodyTight}`} onSubmit={e => {
         e.preventDefault();
+        if (askPlayer && !playerId) { setLocalErr('Choose a player first.'); return; }
         const f = focus.trim();
         if (!f) { setLocalErr('Type the focus area first.'); return; }
         setLocalErr('');
-        onSubmit({ focusArea: f, note: note.trim() || null, success: success.trim() || null, tagId, shownByTypeId: shownBy || null });
+        onSubmit(
+          { focusArea: f, note: note.trim() || null, success: success.trim() || null, tagId, shownByTypeId: shownBy || null },
+          editing ? null : { playerId: askPlayer ? playerId : null, reviewOn: firstReviewDate },
+        );
       }}>
         <div className={styles.formGrid}>
+          {askPlayer && (
+            <div className={`${styles.field} ${styles.formGridFull}`}>
+              {/* SublinedChoice draws no heading of its own: this label is the field's. */}
+              <label className={styles.label} htmlFor={playerFieldId}>Player</label>
+              <SublinedChoice id={playerFieldId} label="Player" options={playerOptions} value={playerId || null}
+                onChange={setPlayerId} placeholder="Choose a player…" />
+            </div>
+          )}
           <label className={`${styles.field} ${styles.formGridFull}`}>
             <span className={styles.label}>Focus area</span>
             <input className={styles.input} type="text" value={focus} maxLength={80} placeholder="e.g. First-step quickness off the bag"
-              autoFocus onChange={e => setFocus(e.target.value)} />
+              autoFocus={!askPlayer} onChange={e => setFocus(e.target.value)} />
           </label>
           <label className={`${styles.field} ${styles.formGridFull}`}>
             <span className={styles.label}>Note</span>
             <input className={styles.input} type="text" value={note} maxLength={280} placeholder="One short note the player would be happy to read"
               onChange={e => setNote(e.target.value)} />
           </label>
+          {!editing && (
+            <div className={`${styles.field} ${styles.formGridFull}`}>
+              <span className={styles.label} id={firstReviewLabel}>First review</span>
+              <SingleSelectDropdown face="field" fieldClassName={styles.select} labelledBy={firstReviewLabel}
+                describedBy={firstReviewHelp ? firstReviewHintId : undefined}
+                label="First review" options={FIRST_REVIEW_OPTIONS} value={firstReview}
+                onChange={v => setFirstReview(v as FirstReviewChoice)} />
+              {firstReviewHelp && <span className={styles.formHint} id={firstReviewHintId}>{firstReviewHelp}</span>}
+            </div>
+          )}
           <div className={styles.formGridFull}>
             <CoachFormDisclosure
               label="More — success, shown by, tag"

@@ -34,6 +34,7 @@ import { LibraryTable } from '@/components/coaches/LibraryRow';
 import SublinedChoice, { type SublinedOption } from '@/components/coaches/SublinedChoice';
 import styles from '../../../../coaches.module.css';
 import { possessive } from '@/lib/utils';
+import { lastReviewedWords } from '@/lib/development-goal-review-dates';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Development report (Player Development 3D — D4 Option B, owner 2026-07-17).
@@ -105,7 +106,8 @@ interface ReportRow {
   firstName: string;
   lastName: string | null;
   number: string | null;
-  goals: { focusArea: string; status: string }[];
+  /** `lastReviewedOn` — the goal's latest review date, sent with `?plans=1` (Stage 3, L4); absent = not read. */
+  goals: { focusArea: string; status: string; lastReviewedOn?: string | null }[];
   /** The headline of the player's latest SESSION per metric (Phase 2, 2026-09-13) — the value is
    *  the average for a range test, with the attempt count and how many landed in range. */
   latest: Record<string, { value: number; unit: string; recordedOn: string; attempts: number; inRange: number | null }>;
@@ -130,6 +132,8 @@ interface PracticeRow {
 
 interface ReportData {
   showGoals: boolean;
+  /** The goals carry `lastReviewedOn` (Stage 3, L4) — Coverage's "Last reviewed" column shows only then. */
+  showReviewDates?: boolean;
   showMeasurables: boolean;
   /** The Development grant — the only key that opens Skills & goals (stage 0, D5); decided by the server. */
   canWrite: boolean;
@@ -516,6 +520,9 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
     : null;
   /** Current focus: each row's goals being worked on, as words — computed once for the count and the rows. */
   const workingByRow = focus ? rows.map(r => workingGoals(r).map(g => g.focusArea)) : null;
+  /** "Last reviewed" (Stage 3, L4) — only when the read carried the dates, so a read without them shows no column
+   *  rather than a confident "Not reviewed yet". */
+  const showLastReviewed = focus && !!data.showReviewDates;
   const recorded = workingByRow ? workingByRow.filter(w => w.length > 0).length : cells ? cells.filter(c => c.state === 'recorded').length : 0;
   const isSkill = shownMetric?.kind === 'skill';
   /** The record, opened where the chosen thing lives — Goals, the metric's Results row, or (a skill) the Notes tab — carrying the way back (F09). */
@@ -575,6 +582,7 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
                 <>
                   <th>Current focus</th>
                   <th>Status</th>
+                  {showLastReviewed && <th>Last reviewed</th>}
                 </>
               ) : shownMetric ? (
                 <>
@@ -595,6 +603,7 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
               const working = workingByRow?.[i] ?? [];
               const cell = cells?.[i] ?? null;
               const on = cell?.on ? formatShortDate(cell.on) : null;
+              const reviewed = showLastReviewed ? lastReviewedWords(r.goals) : null;
               // The phone's one line: "8.28 seconds · 15 Sept · ✓" · "— · ✓".
               const phoneLine = [
                 focus ? (working.length > 0 ? working.join(' · ') : COVERAGE_DASH) : cell ? (on ? `${cell.text} · ${on}` : cell.text) : null,
@@ -603,9 +612,13 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
               return (
                 <tr key={r.playerId}>
                   <td className={`${styles.cardStackCell} ${styles.cardsOneLineLead}`}>
-                    <Link href={recordHref(r)} className={styles.devCellLink}>
-                      {r.number ? <span className={styles.devRowNum}>#{r.number} </span> : null}{name}
-                    </Link>
+                    {/* On a phone "Last reviewed" is a second line under the name (L4); a player with no working goal has none. */}
+                    <span className={styles.cardsOneLineName}>
+                      <Link href={recordHref(r)} className={styles.devCellLink}>
+                        {r.number ? <span className={styles.devRowNum}>#{r.number} </span> : null}{name}
+                      </Link>
+                      {reviewed && <span className={styles.cardsOneLineSub}>{reviewed}</span>}
+                    </span>
                     {phoneLine && <span className={styles.cardPhoneLine}>{phoneLine}</span>}
                   </td>
                   {focus ? (
@@ -618,6 +631,11 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
                       <td data-label="Status" className={styles.cardDesktopCell}>
                         {working.length > 0 ? `${working.length} active focus area${working.length === 1 ? '' : 's'}` : <Muted>{COVERAGE_DASH}</Muted>}
                       </td>
+                      {showLastReviewed && (
+                        <td data-label="Last reviewed" className={`${styles.tdDate} ${styles.cardDesktopCell}`}>
+                          {reviewed ?? <Muted>{COVERAGE_DASH}</Muted>}
+                        </td>
+                      )}
                     </>
                   ) : shownMetric && cell ? (
                     <>

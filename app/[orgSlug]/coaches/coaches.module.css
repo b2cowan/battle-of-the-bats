@@ -230,6 +230,10 @@
    sub-line the card has no room for ("seconds · lower is the aim" under a metric's name, where the
    phone card is the name and its counts). A span, so `td.cardDesktopCell` cannot serve. */
 .cardDesktopLine { display: block; }
+/* `.cardsOneLineSub` — a SECOND line under the name on a one-line phone card (Coach Awards and Goals Stage 3, L4,
+   2026-12-08): Coverage › Current focus puts "Last reviewed" there, because the row's right side already holds the goal.
+   The name and it sit in `.cardsOneLineName`; hidden on a desktop, where the fact has its own column. */
+.tableAsCards .cardsOneLineSub { display: none; }
 @media (max-width: 640px) {
   .tableAsCards .cardPhoneLine {
     display: block;
@@ -273,6 +277,9 @@
   .tableAsCards.cardsOneLine td.cardsOneLineLead { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.6rem; }
   .tableAsCards.cardsOneLine td.cardsOneLineLead .cardPhoneLine { margin-top: 0; text-align: right; }
   .tableAsCards.cardsOneLine td.cardActionCorner { top: 50%; transform: translateY(-50%); }
+  .tableAsCards.cardsOneLine .cardsOneLineName { display: flex; flex-direction: column; min-width: 0; }
+  /* `pointer-events: none`: the name link's 44px box reaches under this line, so a tap here must still open the player. */
+  .tableAsCards.cardsOneLine .cardsOneLineSub { display: block; margin-top: 0.1rem; font-size: var(--type-support); color: var(--text-tertiary); pointer-events: none; }
 }
 
 /* scrollX — controlled horizontal scroll for a genuine 2-D grid (lineup

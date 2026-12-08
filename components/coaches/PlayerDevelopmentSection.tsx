@@ -23,7 +23,7 @@ import TryoutSnapshotCard from '@/components/coaches/TryoutSnapshotCard';
 import ReviewGoalDialog from '@/components/coaches/ReviewGoalDialog';
 import RecordObservationDialog from '@/components/coaches/RecordObservationDialog';
 import RecordResultSheet, { type ResultSheetValues } from '@/components/coaches/RecordResultSheet';
-import GoalSheet, { type GoalSheetValues } from '@/components/coaches/GoalSheet';
+import GoalSheet, { type GoalSheetAdd, type GoalSheetValues } from '@/components/coaches/GoalSheet';
 import { GOAL_STATUSES } from '@/lib/development-input';
 import { REMOVE_OBSERVATION_CONFIRM, fixedObservation, patchObservation, deleteObservation as deleteObservationRecord } from '@/components/coaches/observation-sheet-host';
 import { splitTypedName } from '@/lib/coach-roster-name';
@@ -279,7 +279,7 @@ export default function PlayerDevelopmentSection({
   const [statusPending, setStatusPending] = useState<string | null>(null);
 
   // ── goals: add / edit wording / status / review / remove ──
-  async function saveGoal(v: GoalSheetValues) {
+  async function saveGoal(v: GoalSheetValues, add: GoalSheetAdd | null) {
     if (!goalSheet || busy) return;
     const editing = goalSheet.editing;
     setGoalErr('');
@@ -289,7 +289,8 @@ export default function PlayerDevelopmentSection({
       const res = await fetch(editing ? `${base}/goals/${editing.id}` : `${base}/goals`, {
         method: editing ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(v),
+        // `add` is null on an edit, so a PATCH never carries a review date.
+        body: JSON.stringify(add ? { ...v, reviewOn: add.reviewOn } : v),
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json) throw new Error(json?.error ?? 'Could not save — try again.');

@@ -43,6 +43,8 @@ const SURFACES = [
   'components/coaches/GoalSheet.tsx',
   'components/coaches/GoalShownBy.tsx',
   'lib/goal-shown-by.ts',
+  // Coach Awards and Goals Stage 3 (2026-12-08): the amber line, First review and Last reviewed words.
+  'lib/development-goal-review-dates.ts',
   'components/coaches/SheetRemoveButton.tsx',
   'components/coaches/observation-sheet-host.ts',
   'components/coaches/PlayerNotesTab.tsx',

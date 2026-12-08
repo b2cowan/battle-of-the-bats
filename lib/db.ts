@@ -3,7 +3,7 @@ import { LIVE_SEASON_STATUSES, liveSeasonOf, publicTryoutSeasonOf } from './seas
 import { countsOnRoster, rosterCountOf, seasonRecordOf } from './team-season-figures';
 import { supabase } from './supabase';
 import { supabaseAdmin } from './supabase-admin';
-import { fetchAll } from './supabase-paging';
+import { fetchAll, fetchAllIn } from './supabase-paging';
 import { foldAttendanceReliability, type AttendanceReliabilityEntry, type AttendanceStatRow } from './attendance-stat-fold';
 import { copySetupRows, takeBackSetupRows, PopulateFailed, type SetupAreas, type SetupCopied, type SetupLedger } from './tournament-setup-copy';
 import type { MeasurableTypeCreateFields } from './development-input';
@@ -10375,6 +10375,29 @@ export async function getRepTeamDevelopmentGoalsForPlayers(playerIds: string[]):
     .order('created_at', { ascending: true });
   if (error) throw error;
   return (data ?? []).map(mapRepPlayerDevelopmentGoal);
+}
+
+/**
+ * The date of each goal's LATEST review, for Coverage › Current focus's "Last reviewed" column (Coach Awards and Goals
+ * Stage 3, L4). Team-scoped and limited to the season's roster rows the caller already read, so a goal from another
+ * season or team never answers. A status change is a review (it appends one), so it counts here too.
+ * ⚠ Paged and chunked: a season of reviews can pass the 1,000-row cap, and a capped read would show "Not reviewed yet"
+ * for a goal that was reviewed. Goals with no review are simply absent from the map.
+ */
+export async function getRepTeamLatestGoalReviewDates(teamId: string, playerIds: string[]): Promise<Map<string, string>> {
+  const rows = await fetchAllIn<{ goal_id: string; reviewed_on: string }>(playerIds, (chunk, from, to) => supabaseAdmin
+    .from('rep_development_goal_reviews')
+    .select('goal_id, reviewed_on')
+    .eq('team_id', teamId)
+    .in('player_id', chunk)
+    .order('id', { ascending: true })
+    .range(from, to));
+  const latest = new Map<string, string>();
+  for (const r of rows) {
+    const was = latest.get(r.goal_id);
+    if (!was || r.reviewed_on > was) latest.set(r.goal_id, r.reviewed_on);
+  }
+  return latest;
 }
 
 /** Scoped delete — undoes a mis-entry (archiving is status='parked', not delete). */

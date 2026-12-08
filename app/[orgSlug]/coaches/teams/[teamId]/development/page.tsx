@@ -13,7 +13,11 @@ import { developmentReports } from '@/lib/development-report';
 import { lastPlanMetricIds, lastPlannedCounts, lastRunDates, planCandidates, scopeSummary, sessionState, sessionTitle } from '@/lib/development-session-view';
 import SessionSheet, { type SessionRosterRow, type SessionEventOption, type SessionFacts } from '@/components/coaches/SessionSheet';
 import MetricDefinitionSheet from '@/components/coaches/MetricDefinitionSheet';
-import { canManageSchedule, canViewMeasurables, canWriteDevelopment } from '@/lib/coach-capabilities';
+import { canManageSchedule, canViewMeasurables, canWriteDevelopment, canWriteDevelopmentGoals } from '@/lib/coach-capabilities';
+import GoalSheet, { type GoalSheetAdd, type GoalSheetPlayer, type GoalSheetValues } from '@/components/coaches/GoalSheet';
+import { useFocusTags } from '@/components/coaches/use-focus-tags';
+import { playerWithNumber } from '@/lib/awards-by-player';
+import { hasDatedWorkingGoal, undatedGoalsLine } from '@/lib/development-goal-review-dates';
 import { playerName as rosterPlayerName } from '@/lib/coach-roster-name';
 import { skillsAndGoalsHref, parseSkillsAndGoalsSection, parseMetricEdit, playerDevelopmentHref, insightsDevelopmentHref, COVERAGE_FOCUS, type SkillsAndGoalsSection } from '@/lib/development-address';
 import { activeMeasuredTests, recordMeaning } from '@/lib/measurable-definition';
@@ -40,6 +44,7 @@ interface BoardRow {
   latestObservation?: Record<string, { descriptor: string | null; note: string | null; observedOn: string }>;
 }
 interface BoardData { showGoals: boolean; showMeasurables: boolean; rows: BoardRow[] }
+const boardPlayerName = (r: BoardRow) => rosterPlayerName({ playerFirstName: r.firstName, playerLastName: r.lastName });
 
 export default function DevelopmentHubPage({
   params,
@@ -181,6 +186,8 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
    */
   const [board, setBoard] = useState<BoardData | null>(null);
   const [boardError, setBoardError] = useState('');
+  // Bumped when a goal is added from the Overview (Stage 3, L1): the board is read again so the card and the amber line move.
+  const [boardRead, setBoardRead] = useState(0);
   // Gated the way its own precedent gates it (/review): the board route requires record access,
   // so a coach without it must not fire a request that can only ever 403.
   const canSeeBoard = caps ? canViewMeasurables(caps) : false;
@@ -196,7 +203,51 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
       })
       .catch(e => { if (!cancelled) setBoardError(e instanceof Error ? e.message : 'Could not load the players — try again.'); });
     return () => { cancelled = true; };
-  }, [apiBase, canSeeBoard]);
+  }, [apiBase, canSeeBoard, boardRead]);
+
+  /**
+   * "+ Add goal" from the Overview (Coach Awards and Goals Stage 3, L1 ruled 2026-12-06; owner call 1, 2026-12-08: on the
+   * getting-started cards too). The player page's window with a Player field, POSTing to that player's goals. Offered
+   * to whoever may WRITE a goal — the Development grant AND the notes grant (`canWriteDevelopmentGoals`, what the
+   * route demands), never the page's `canWrite`, which is the grant alone. The list is the board's active roster in
+   * roster order, so the button waits for the board.
+   */
+  const canAddGoal = caps ? canWriteDevelopmentGoals(caps) : false;
+  const [goalSheetOpen, setGoalSheetOpen] = useState(false);
+  // The tag library is read when the window opens, not on every visit to the hub.
+  const { tags: focusTags, createTag: createFocusTag, reload: reloadFocusTags } = useFocusTags(orgSlug, teamId, { skipFetch: !goalSheetOpen });
+  const [goalBusy, setGoalBusy] = useState(false);
+  const [goalErr, setGoalErr] = useState('');
+  // What the getting-started cards say after a save: they draw nothing from the board, so without a line it looks lost.
+  const [goalAdded, setGoalAdded] = useState<{ playerId: string; goalId?: string; name: string } | null>(null);
+  const goalPlayers: GoalSheetPlayer[] | null = board && board.showGoals ? board.rows.map(r => ({
+    id: r.playerId,
+    name: playerWithNumber({ name: boardPlayerName(r), number: r.number }),
+    workingGoals: r.goals.filter(g => g.status === 'working').length,
+  })) : null;
+  const openAddGoal = canAddGoal && goalPlayers?.length ? () => { setGoalErr(''); setGoalAdded(null); setGoalSheetOpen(true); } : undefined;
+  async function addGoal(v: GoalSheetValues, add: GoalSheetAdd | null) {
+    if (goalBusy || !add?.playerId) return;
+    setGoalBusy(true);
+    setGoalErr('');
+    try {
+      const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/roster/${add.playerId}/development/goals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...v, reviewOn: add.reviewOn }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) throw new Error(json?.error ?? 'Could not save — try again.');
+      setGoalSheetOpen(false);
+      const row = board?.rows.find(r => r.playerId === add.playerId);
+      if (row) setGoalAdded({ playerId: row.playerId, goalId: json.goal?.id, name: boardPlayerName(row) });
+      setBoardRead(n => n + 1);
+    } catch (e) {
+      setGoalErr(e instanceof Error ? e.message : 'Could not save — try again.');
+    } finally {
+      setGoalBusy(false);
+    }
+  }
 
   /**
    * "+ Start session" asks for the session's facts first (Phase 2; the one sheet since stage 2, C4):
@@ -317,6 +368,8 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
               // Practice review is offered with the schedule grant — the rail's report count says what THIS coach can open.
               reportCount={developmentReports(caps ? canManageSchedule(caps) : false).length}
               onStart={openScope}
+              onAddGoal={openAddGoal}
+              goalAdded={goalAdded}
               onHelp={() => openHelp(helpRequest)}
             />
           )}
@@ -356,6 +409,11 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
           onClose={() => { if (!busy && !starting) setScopeOpen(false); }}
           onTypeDefined={t => setTypes(list => [...(list ?? []), t])}
         />
+      )}
+      {goalSheetOpen && goalPlayers && (
+        <GoalSheet editing={null} players={goalPlayers} orgSlug={orgSlug} teamId={teamId}
+          measurableTypes={types ?? []} focusTags={focusTags} onCreateTag={createFocusTag} onTagsChanged={reloadFocusTags}
+          busy={goalBusy} error={goalErr} onSubmit={addGoal} onClose={() => { if (!goalBusy) setGoalSheetOpen(false); }} />
       )}
       {/* Mounted per open (keyed by what it edits) so one definition's draft never leaks into the next. */}
       {edit && canWrite && !loading && (
@@ -557,7 +615,7 @@ function Arc({ stage }: { stage: OverviewStage }) {
  * every figure is the same reader Insights → Coverage uses, and every tile is a door — the roster
  * doors open Coverage (stage 4, G1), the Goals card's on Current focus.
  */
-function OverviewView({ base, stage, types, sessions, board, boardError, reportCount, onStart, onHelp }: {
+function OverviewView({ base, stage, types, sessions, board, boardError, reportCount, onStart, onAddGoal, goalAdded, onHelp }: {
   base: string;
   stage: OverviewStage;
   types: RepTeamMeasurableType[];
@@ -567,9 +625,23 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
   /** How many reports Insights → Development offers THIS coach — computed, never typed. */
   reportCount: number;
   onStart: () => void;
+  /** Opens Add a goal (Stage 3, L1) — absent for a coach who may not write a goal, or before the roster has loaded. */
+  onAddGoal?: () => void;
+  /** The goal just added from here, for the getting-started cards' confirmation line. */
+  goalAdded: { playerId: string; goalId?: string; name: string } | null;
   onHelp: () => void;
 }) {
   const active = types.filter(t => t.isActive);
+  // The getting-started cards' quiet door (owner call 1, 2026-12-08): a team with no test or no session can still set a focus.
+  const quietAddGoal = onAddGoal && (
+    <button type="button" className={`${styles.nowSecondary} ${ov.linkButton}`} onClick={onAddGoal}><Plus size={13} aria-hidden /> Add goal</button>
+  );
+  const goalAddedLine = goalAdded && (
+    <p className={styles.nowMeta} role="status">
+      Goal added for <strong>{goalAdded.name}</strong>.{' '}
+      <Link href={playerDevelopmentHref(base, goalAdded.playerId, { view: 'goals', goalId: goalAdded.goalId, returnTo: skillsAndGoalsHref(base, 'overview') })} className={styles.nowSecondary}>Open it <ArrowRight size={13} aria-hidden /></Link>
+    </p>
+  );
   // The definition sheet opens OVER the Overview (stage 1): the card's lime lands in it and Save
   // lands back on the card, which has advanced by then.
   const metricsNewHref = skillsAndGoalsHref(base, 'overview', { edit: 'new' });
@@ -587,7 +659,9 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
         <div className={styles.nowActions}>
           <Link href={metricsNewHref} className="btn btn-lime btn-sm">Define your first metric <ArrowRight size={14} aria-hidden /></Link>
           <button type="button" className={`${styles.nowSecondary} ${ov.linkButton}`} onClick={onHelp}>How development works <ArrowRight size={13} aria-hidden /></button>
+          {quietAddGoal}
         </div>
+        {goalAddedLine}
       </CoachCard>
     );
   }
@@ -610,7 +684,9 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
         <div className={styles.nowActions}>
           <button type="button" className="btn btn-lime btn-sm" onClick={onStart}><Plus size={14} aria-hidden /> Start session</button>
           <Link href={metricsNewHref} className={styles.nowSecondary}>Add another metric <ArrowRight size={13} aria-hidden /></Link>
+          {quietAddGoal}
         </div>
+        {goalAddedLine}
       </CoachCard>
     );
   }
@@ -626,7 +702,7 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
   const measured: BoardRow[] = [], unmeasured: BoardRow[] = [];
   for (const r of rows) (Object.keys(r.latest).length > 0 || Object.keys(r.latestObservation ?? {}).length > 0 ? measured : unmeasured).push(r);
   // ONE name rule (lib/coach-roster-name.ts) — the roster's, not a third inline join.
-  const playerName = (r: BoardRow) => rosterPlayerName({ playerFirstName: r.firstName, playerLastName: r.lastName });
+  const playerName = boardPlayerName;
   const working = rows.flatMap(r => r.goals.filter(g => g.status === 'working').map(g => ({ ...g, playerId: r.playerId, playerName: playerName(r) })));
   // A review is "due" by the coach's local day, never the server's UTC today.
   const today = todayLocal();
@@ -637,7 +713,9 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
   const dash = <span className={styles.devBoardMuted}>—</span>;
   const coveragePct = rows.length > 0 ? Math.round((measured.length / rows.length) * 100) : 0;
   const nextReview = working.filter(g => g.reviewOn && g.reviewOn > today).sort(byReviewOn)[0] ?? null;
-  const attentionCount = reviewsDue.length + (unmeasured.length > 0 ? 1 : 0) + unfinished.length;
+  // Working goals with no review date (Stage 3, L3): one amber line, counted like the no-result line.
+  const undated = undatedGoalsLine(rows.map(r => ({ name: playerName(r), goals: r.goals })));
+  const attentionCount = reviewsDue.length + (unmeasured.length > 0 ? 1 : 0) + unfinished.length + (undated ? 1 : 0);
 
   return (
     <>
@@ -700,11 +778,12 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
         {/* Goals — working, with the reviews falling due. */}
         <CoachCard alert={reviewsDue.length > 0}>
           {/* ⚠ "no reviews due" — never "on track" (chart rule 6; stage 4, G7): the product states what
-              the record holds and does not grade a child's progress against a schedule. */}
+              the record holds and does not grade a child's progress against a schedule. ⚖ And only over a goal that
+              HAS a date (Stage 3, L3): ten undated goals under a green label read as all clear when nothing could come due. */}
           <CoachEyebrow
             chip={boardReady && (reviewsDue.length > 0
               ? <CoachChip tone="danger">{plural(reviewsDue.length, 'review')} due</CoachChip>
-              : working.length > 0
+              : hasDatedWorkingGoal(working)
                 ? <CoachChip tone="good">no reviews due</CoachChip>
                 : null)}
           >
@@ -713,12 +792,18 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
           <CoachFigure>{boardReady ? <>{working.length} <small>working</small></> : dash}</CoachFigure>
           <p className={kit.sub}>
             {!boardReady ? (boardError || 'Loading…')
-              : reviewsDue.length > 0 ? <>Overdue: <b>{reviewsDue[0].playerName}</b>{reviewsDue.length > 1 ? ` and ${reviewsDue.length - 1} more` : ''}</>
+              : reviewsDue.length > 0 ? <>Due: <b>{reviewsDue[0].playerName}</b>{reviewsDue.length > 1 ? ` and ${reviewsDue.length - 1} more` : ''}</>
               : nextReview ? <>Next review <b>{formatShortDate(nextReview.reviewOn!)}</b> · {nextReview.playerName}</>
               : working.length > 0 ? 'No review dates set' : 'No goals set yet'}
           </p>
           <div className={kit.foot}>
             <Link href={focusHref} className={kit.footLink}>Coverage →</Link>
+            {/* Small and WHITE (Stage 3, L1 as drawn): the screen's one lime stays "+ Start session". */}
+            {onAddGoal && (
+              <button type="button" className={`${styles.btnSecondary} ${styles.devSectionAction} ${ov.footAdd}`} onClick={onAddGoal}>
+                <Plus size={14} aria-hidden /> Add goal
+              </button>
+            )}
           </div>
         </CoachCard>
       </div>
@@ -736,7 +821,7 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
           </CoachEyebrow>
           {boardError && <p className={styles.errorText} role="alert">{boardError}</p>}
           {boardReady && attentionCount === 0 ? (
-            <p className={ov.allClear}>Nothing waiting — every goal is reviewed, every player has a result, every session is complete.</p>
+            <p className={ov.allClear}>Nothing waiting — no review is due, every player has a result, every session is complete.</p>
           ) : (
             <ul className={ov.attn}>
               {reviewsDue.map(g => (
@@ -759,6 +844,16 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
                   <Link href={`${base}/development/sessions/${s.id}`} className={ov.attnLink}>Open →</Link>
                 </li>
               ))}
+              {undated && (
+                <li className={ov.attnRow}>
+                  <span className={`${ov.attnDot} ${ov.attnWarn}`} aria-hidden />
+                  <span className={ov.attnMain}>
+                    <b>{undated.headline}</b>
+                    <small>{undated.names}</small>
+                  </span>
+                  <Link href={focusHref} className={ov.attnLink}>Coverage →</Link>
+                </li>
+              )}
               {boardReady && unmeasured.length > 0 && (
                 <li className={ov.attnRow}>
                   <span className={`${ov.attnDot} ${ov.attnWarn}`} aria-hidden />

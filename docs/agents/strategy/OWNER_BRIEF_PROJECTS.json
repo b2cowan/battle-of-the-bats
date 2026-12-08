@@ -449,11 +449,11 @@
       "remains": "Nothing to build. Its database fix for the warnings it found (28 Nov) is on production since 1 Dec (job 298). Closing the project is your word.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] },
     { "id": "coach-awards-goals", "name": "Coach awards and goals", "track": "product", "state": "open", "checked": true,
-      "files": ["COACH_AWARDS_GOALS_PLAN.md","COACH_AWARDS_GOALS_STAGE1_WALK.html","COACH_AWARDS_GOALS_STAGE1_BUILD_PROMPT.md","COACH_AWARDS_GOALS_PM_BRIEF.md","COACH_AWARDS_GOALS_DEEP_DIVE.html"], "ledger": ["Awards and goals"],
+      "files": ["COACH_AWARDS_GOALS_PLAN.md","COACH_AWARDS_GOALS_STAGE1_WALK.html","COACH_AWARDS_GOALS_STAGE1_BUILD_PROMPT.md","COACH_AWARDS_GOALS_PM_BRIEF.md","COACH_AWARDS_GOALS_DEEP_DIVE.html","COACH_AWARDS_ONE_TAG_IDIOM_PLAN.md","COACH_AWARDS_GOALS_STAGE3_BUILD_PROMPT.md","COACH_AWARDS_GOALS_STAGE3_CLOSE_PROMPT.md"], "ledger": ["Awards and goals"],
       "goals": ["after"], "lane": "later", "order": 61, "phase": "Building",
-      "stage": "Now: Stage 2 on dev 7 Dec, cleaned up and reviewed (Awards lists the whole roster with each player’s last award; the four defects fixed). Stage 1 walked §635 → Next: your Stage 2 walk",
-      "next": "Stage 2: the walk. Stage 1 releases with migration 610 applied to production before the code, only on your go.",
-      "remains": "Stage 2's walk; Stage 3 goals that can't go quiet; Stage 4 the award picture in team colours and logo, after the legal review; Stage 5 the Awards shelf on the closed-season page.",
+      "stage": "Now: Stage 3 on dev 8 Dec, cleaned up, reviewed and committed (Add goal from the overview, a first review date, the no-review-date line, Last reviewed on Coverage) → Next: the Stage 3 walk",
+      "next": "Stage 3 walk. Stage 1 releases with migration 610 on production before the code, only on your go.",
+      "remains": "Stage 3's walk, with three small calls (plan, Progress); the Stage 2 certificate-link change still to commit; Stage 4 the award picture in team colours and logo, after the legal review; Stage 5 the Awards shelf on the closed-season page.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] }
   ]
 }

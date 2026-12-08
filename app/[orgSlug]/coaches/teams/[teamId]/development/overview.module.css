@@ -25,6 +25,8 @@
 /* `.nowSecondary` is a link style; the help opener is a BUTTON (the drawer, not a route). */
 .linkButton { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
 .linkButton:hover { text-decoration: underline; }
+/* The Goals card's "+ Add goal" (Coach Awards and Goals Stage 3, L1): pinned right of the foot's "Coverage →". */
+.footAdd { margin-left: auto; }
 
 /* ── Needs attention — the ledger's slot: a finding per row, each a door to where you act.
    Named to F-17 (the row-list recipe) for binning; it stays this screen's until then. ── */

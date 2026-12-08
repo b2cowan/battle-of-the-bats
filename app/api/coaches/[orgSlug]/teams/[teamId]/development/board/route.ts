@@ -9,6 +9,7 @@ import {
   getRepTeamNotAssessedForPlayers,
   getRepTeamObservationsForPlayers,
   getRepTeamDevelopmentGoalsForPlayers,
+  getRepTeamLatestGoalReviewDates,
   getRepTeamContinuityLinks,
   getPriorContinuityIdentities,
   getRepProgramYears,
@@ -51,6 +52,11 @@ const PRACTICE_CAP = 200;
  *  Plans Phase 3 — coverage ("In a plan"), the focus-area tags no plan was about, and the
  *  tag-filtered practice review, each practice labelled by what its records support. Opt-in for the same reason: it walks the season's
  *  practice plans, and the board page and the hub tile render none of it.
+ *
+ *  `?plans=1` also adds each goal's `lastReviewedOn` (Coach Awards and Goals Stage 3, L4) — Coverage › Current
+ *  focus's "Last reviewed" column. It rides the GOALS gate, not the schedule one: a review is part of a goal's record,
+ *  so a coach who reads the goals reads when they were last reviewed, with or without the practice grant. The overview
+ *  never asks for it (it reads review DATES that are due, which every goal already carries as `reviewOn`).
  *
  *  ⚠ All three come from ONE walk of the plans (`summarizePlanCoverage`) rather than three reads.
  *  A second copy of that walk is exactly how two sections end up disagreeing about what counts. */
@@ -128,7 +134,8 @@ export const GET = withObservability(async (req: Request,
   // season label. `years` is fetched once and shared with getPriorContinuityIdentities (which
   // otherwise fetches it internally) to avoid a duplicate round trip. No PII on the wire.
   const years = withHistory ? await getRepProgramYears(teamId) : [];
-  const [types, measurables, goals, observations, links, priorIdentitiesResult, practiceResult, notAssessedMarks] = await Promise.all([
+  const withReviewDates = withPlans && showGoals;
+  const [types, measurables, goals, observations, links, priorIdentitiesResult, practiceResult, notAssessedMarks, lastReviewByGoal] = await Promise.all([
     typesPromise,
     showMeasurables ? getRepTeamMeasurablesForPlayers(playerIds) : Promise.resolve([]),
     showGoals ? getRepTeamDevelopmentGoalsForPlayers(playerIds) : Promise.resolve([]),
@@ -141,6 +148,7 @@ export const GET = withObservability(async (req: Request,
     // exactly as the readings do (Phase 3: the Coverage cell and the Players view read it, dated by
     // the session that marked it).
     showMeasurables ? getRepTeamNotAssessedForPlayers(playerIds) : Promise.resolve([]),
+    withReviewDates ? getRepTeamLatestGoalReviewDates(teamId, playerIds) : Promise.resolve(new Map<string, string>()),
   ]);
   const priorIdentities = priorIdentitiesResult.identities;
   const practices = practiceResult.rows;
@@ -246,11 +254,15 @@ export const GET = withObservability(async (req: Request,
   }
 
   // `id` + `reviewOn` ride along for the Skills & goals Overview's "review due" line (stage 0,
-  // 2026-09-14) — the same read the Players view draws, no second query.
-  const goalsByPlayer = new Map<string, { id: string; focusArea: string; status: string; reviewOn: string | null }[]>();
+  // 2026-09-14) — the same read the Players view draws, no second query. `lastReviewedOn` only with `?plans=1` (above).
+  type BoardGoal = { id: string; focusArea: string; status: string; reviewOn: string | null; lastReviewedOn?: string | null };
+  const goalsByPlayer = new Map<string, BoardGoal[]>();
   for (const g of goals) {
     const list = goalsByPlayer.get(g.playerId) ?? [];
-    list.push({ id: g.id, focusArea: g.focusArea, status: g.status, reviewOn: g.reviewOn ?? null });
+    list.push({
+      id: g.id, focusArea: g.focusArea, status: g.status, reviewOn: g.reviewOn ?? null,
+      ...(withReviewDates ? { lastReviewedOn: lastReviewByGoal.get(g.id) ?? null } : {}),
+    });
     goalsByPlayer.set(g.playerId, list);
   }
 
@@ -273,6 +285,8 @@ export const GET = withObservability(async (req: Request,
   return NextResponse.json({
     showGoals,
     showMeasurables,
+    /** Each goal carries `lastReviewedOn` (Stage 3, L4): `?plans=1` with the goals gate. */
+    showReviewDates: withReviewDates,
     /**
      * The Development grant — decided HERE, the way the sessions and player reads decide it: the
      * Coverage report offers its "Record in Skills & goals →" door only to a coach who can open the
