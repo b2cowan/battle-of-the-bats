@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-07",
-  "total": 159,
+  "generated": "2026-12-08",
+  "total": 161,
   "counts": {
     "tables": 3,
-    "columns": 63,
+    "columns": 64,
     "indexes": 29,
     "constraints": 27,
-    "rls": 37
+    "rls": 38
   },
   "items": [
     {
@@ -119,6 +119,10 @@
     },
     {
       "key": "check:only-dev:club_trophy_reports.club_trophy_reports_answered_by_has_when",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_cleared_is_empty",
       "sig": ""
     },
     {
@@ -375,6 +379,10 @@
     },
     {
       "key": "column:only-dev:club_trophy_reports.reminded_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophy_reports.reopened_at",
       "sig": ""
     },
     {

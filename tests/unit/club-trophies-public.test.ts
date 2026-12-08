@@ -8,14 +8,14 @@ import {
   trophyDoorShows, type PublicTrophy,
 } from '../../lib/club-trophies-public-rules.ts';
 import {
-  caseDescription, casePlacingsLine, doorLine, headlineTitle, medalCountLine, TROPHY_PUBLIC_WORDS,
+  caseDescription, casePlacingsLine, doorLine, headlineTitle, medalCountLine, storyBackLine, storyLabel, TROPHY_NEWS_WORDS, TROPHY_PUBLIC_WORDS,
 } from '../../lib/club-trophies-words.ts';
 import { isClubSectionWord } from '../../lib/consumer-routes.ts';
 
 let n = 0;
 const t = (o: Partial<PublicTrophy>): PublicTrophy => ({
   id: `t${++n}`, year: 2026, wonOn: null, teamName: 'Kestrels U13 AA', ageGroup: 'U13', teamLevel: 'AA', event: 'Halton Fall Classic',
-  eventLevel: 'tournament', where: null, finish: 'champions', finishText: null, fromResults: false, ...o,
+  eventLevel: 'tournament', where: null, finish: 'champions', finishText: null, fromResults: false, story: null, ...o,
 });
 
 const PAGE = readCode('app/[orgSlug]/trophy-case/page.tsx');
@@ -188,13 +188,46 @@ describe('the page: behind the club page check, fixed words, no photo', () => {
     assert.equal(caseDescription('Kestrel Bay'), 'The titles and placings Kestrel Bay’s teams have won, season by season.');
   });
   it('no photo from a post, in the page, its read or its share image (T11)', () => {
-    for (const [name, code] of [['page', PAGE], ['body', BODY], ['read', READ]] as const) {
+    for (const [name, code] of [['page', PAGE], ['body', BODY]] as const) {
       assert.doesNotMatch(code, /photo|news_post|<img|\bImage\b|opengraph/i, name);
     }
+    // 8C-2 (T10): the read asks News ONE thing, live: which linked posts are on the site now, through News's own reading of "up"
+    // (postsUp, the one import from News). That reads the post's id and nothing else (no headline, details or photo), and never
+    // through News's cached copy.
+    const imports = READ.match(/from '\.\/club-photos-news'/g) ?? [];
+    assert.equal(imports.length, 1);
+    assert.match(READ, /import \{ postsUp \} from '\.\/club-photos-news';/);
+    assert.doesNotMatch(READ.replace("import { postsUp } from './club-photos-news';", ''),
+      /photo|<img|\bImage\b|opengraph|headline|details|club-news|unstable_cache|from\('news_posts'\)/i);
+    const up = readCode('lib/club-photos-news.ts');
+    const upBody = up.slice(up.indexOf('export async function postsUp'), up.indexOf('export async function postPhotos'));
+    assert.match(upBody, /supabaseAdmin\.from\('news_posts'\)\.select\('id'\)\s*\.eq\('org_id', orgId\)\.in\('id', ids\)\.eq\('state', 'on_site'\)/);
   });
   it('the product writes no player’s name: the fixed sentences take only a team, an age, a level, a count and a year', () => {
     assert.equal(headlineTitle.length, 2);
     assert.doesNotMatch(RULES + BODY, /player|mvp|captain|roster/i);
+  });
+  it('Story (8C-2, T10) is fixed words, only where News opens, only for a post on the site now', () => {
+    assert.equal(TROPHY_NEWS_WORDS.story, 'Story', 'ruled 2026-12-07, never "Read the story"');
+    assert.equal(storyLabel('Ontario Provincials', 2026), 'Story: Ontario Provincials, 2026');
+    assert.match(PAGE, /readPublicTrophyCase\(org\.id, publicClubRefusal\(org, 'news'\) \? undefined : postId => href\(`\/news\/\$\{postId\}`\)\)/);
+    // A row carries the link only when the live check found its post up; every other row carries null.
+    assert.match(READ, /if \(!storyHref\) return rows\.map\(r => toPublic\(r, null\)\);/);
+    assert.match(READ, /r\.news_post_id && up\.has\(r\.news_post_id\) \? storyHref\(r\.news_post_id\) : null/);
+    // The body draws the fixed word and the trophy's own event, never anything of the post.
+    const link = BODY.slice(BODY.indexOf('function StoryLink'), BODY.indexOf('/** One placing.'));
+    assert.match(link, /\{NW\.story\}/);
+    assert.match(link, /aria-label=\{storyLabel\(t\.event, t\.year\)\}/);
+    assert.match(BODY, /<StoryLink t=\{t\} \/>[\s\S]*<StoryLink t=\{t\} \/>/, 'in the season list and in By team');
+  });
+  it('the post’s page links back only while a trophy on the site links to it (8C-2, T10)', () => {
+    const POST = readCode('app/[orgSlug]/news/[postId]/page.tsx');
+    assert.match(POST, /const trophyRead = post\.kind === 'club' && !publicClubRefusal\(org, 'trophies'\)\s*\? readTrophyForStory\(org\.id, post\.id\)\.catch\(/);
+    assert.match(POST, /const trophy = await trophyRead;/);
+    assert.match(POST, /\{trophy && \(\s*<PublicLinkList>\s*<PublicDoorRow href=\{href\('\/trophy-case'\)\} label=\{TROPHY_NEWS_WORDS\.inTheCase\} sub=\{storyBackLine\(trophy\.year, trophy\.event\)\} \/>/);
+    const read = READ.slice(READ.indexOf('export async function readTrophyForStory'));
+    assert.match(read, /\.select\('year, event_name'\)\s*\.eq\('org_id', orgId\)\.eq\('state', 'on_site'\)\.eq\('news_post_id', postId\)/);
+    assert.equal(storyBackLine(2026, 'Ontario Provincials'), '2026, Ontario Provincials');
   });
   it('the club footer is the route to the club, and the page repeats none of it (MUST 17; walk §641 call 1)', () => {
     assert.doesNotMatch(PAGE, /ClubContactLine|contactEmail/);

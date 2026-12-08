@@ -15,6 +15,7 @@
  * in its row at a desk, and in its window on a phone (its choices never open the row).
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import LoadingState from '@/components/shared/LoadingState';
 import SearchField from '@/components/shared/SearchField';
@@ -31,9 +32,9 @@ import ck from '../ClubKit.module.css';
 import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import { filterTrophies, trophySeasons, TROPHY_FINISHES, TROPHY_LEVELS, type TrophyFilter, type TrophyListRow } from '@/lib/club-trophies-rules';
 import {
-  TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W, addedBy, seasonWord,
+  TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_NEWS_WORDS, TROPHY_WORDS as W, addedBy, seasonWord,
 } from '@/lib/club-trophies-words';
-import type { TrophyApproveItem, TrophyDesk, TrophyDeskRow } from '@/lib/club-trophies-desk';
+import type { TrophyApproveItem, TrophyDesk, TrophyDeskRow, TrophyPostSeed } from '@/lib/club-trophies-desk';
 import type { WaitingItem } from '@/lib/club-trophy-reports';
 import { SeveralWindow, TrophyWindow, trophyApi } from './TrophyWindows';
 import { ChangedNotice, FinishMark, SkippedList, ToApprove, WaitingOnCoaches, whenWon } from './TrophyInbox';
@@ -42,7 +43,7 @@ import css from './Trophies.module.css';
 
 type DeskRead = TrophyDesk & { thisYear: number };
 type Opened = { kind: 'add' } | { kind: 'several' } | { kind: 'edit'; id: string } | { kind: 'import' }
-  | { kind: 'approve'; item: TrophyApproveItem } | { kind: 'waiting'; w: WaitingItem };
+  | { kind: 'approve'; item: TrophyApproveItem } | { kind: 'waiting'; w: WaitingItem } | { kind: 'post'; seed: TrophyPostSeed };
 type View = 'case' | 'skipped';
 /** The season and the search; Level and Finish are tick filters (empty = every one), so they sit beside it. */
 type Scope = Pick<TrophyFilter, 'season' | 'q'>;
@@ -74,6 +75,22 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
     }
   }, [orgSlug, begin]);
   useEffect(() => { void load(); }, [load]);
+
+  // 8C-2 (T10): arriving from a News post's "Add to the trophy case" (?post=): Add opens with the post linked, its year, and its
+  // team when its photos name one. The address is cleaned once read, so a refresh does not open it again (News's own pattern).
+  const query = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  useEffect(() => {
+    const post = query.get('post');
+    if (!post) return;
+    router.replace(pathname);
+    void (async () => {
+      const res = await fetch(`${trophyApi(orgSlug)}&post=${encodeURIComponent(post)}`, { cache: 'no-store' }).catch(() => null);
+      if (res?.ok) setOpen({ kind: 'post', seed: await res.json() as TrophyPostSeed });
+      else setToast(TROPHY_NEWS_WORDS.postNotOpened);
+    })();
+  }, [query, router, pathname, orgSlug]);
 
   // A trophy saved into another season moves the list there, so the club sees what it just added (an "every season" list stays).
   const changed = useCallback((message: string, year?: number) => {
@@ -173,17 +190,21 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
         )}
 
       {desk && open?.kind === 'add' && (
-        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={null} onClose={() => setOpen(null)} onChanged={changed} />
+        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} newsPosts={desk.newsPosts} row={null} onClose={() => setOpen(null)} onChanged={changed} />
       )}
       {desk && editing && (
-        <TrophyWindow key={editing.id} orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={editing} onClose={() => setOpen(null)} onChanged={changed}
+        <TrophyWindow key={editing.id} orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} newsPosts={desk.newsPosts} row={editing} onClose={() => setOpen(null)} onChanged={changed}
           top={phone && editing.changed ? <ChangedNotice orgSlug={orgSlug} row={editing} onDone={m => { setOpen(null); changed(m); }} /> : undefined} />
       )}
       {desk && open?.kind === 'approve' && (
-        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={null} seed={{ item: open.item }} onClose={() => setOpen(null)} onChanged={changed} />
+        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} newsPosts={desk.newsPosts} row={null} seed={{ item: open.item }} onClose={() => setOpen(null)} onChanged={changed} />
       )}
       {desk && open?.kind === 'waiting' && (
-        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={null} seed={{ waiting: open.w }} onClose={() => setOpen(null)} onChanged={changed} />
+        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} newsPosts={desk.newsPosts} row={null} seed={{ waiting: open.w }} onClose={() => setOpen(null)} onChanged={changed} />
+      )}
+      {desk && open?.kind === 'post' && (
+        <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} newsPosts={desk.newsPosts} row={null} seed={{ post: open.seed }}
+          onClose={() => setOpen(null)} onChanged={changed} />
       )}
       {desk && open?.kind === 'import' && <ImportWindow orgSlug={orgSlug} onClose={() => setOpen(null)} onChanged={m => { setView('case'); changed(m); }} />}
       {desk && open?.kind === 'several' && (

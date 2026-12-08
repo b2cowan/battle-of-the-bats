@@ -4981,6 +4981,14 @@
     "admin-help-drawer|768|tap-floor|a·Changing a playoff result after the next": {
       "reason": "A link inside a help sentence that wraps onto two lines (39px). The drawer already holds other in-sentence help links accepted the same way (for example “Confirm all scores are final”); restyling every in-text help link is a separate piece of work. Accepted on the owner’s word, 2026-12-05 (release sweep).",
       "detail": "39px tall (floor 44)"
+    },
+    "admin-trophy-case-add|361|tap-floor|input·<input>": {
+      "reason": "Club Website Stage 8 (8C-2, T10): the Add window's \"Also post it in News\" tick. Its checkbox and its sentence are ONE label, and the label is the tap target — at least 44px tall at every width (Trophies.module.css .tickRow, the News window's own tick row composed). The rule measures the input inside it, as with the FORM TABLE ticks and the shared filter pill's option checkbox. 2026-12-08.",
+      "detail": "18px tall (floor 44)"
+    },
+    "admin-trophy-case-add|768|tap-floor|input·<input>": {
+      "reason": "Club Website Stage 8 (8C-2, T10): the Add window's \"Also post it in News\" tick. Its checkbox and its sentence are ONE label, and the label is the tap target — at least 44px tall at every width (Trophies.module.css .tickRow, the News window's own tick row composed). The rule measures the input inside it, as with the FORM TABLE ticks and the shared filter pill's option checkbox. 2026-12-08.",
+      "detail": "18px tall (floor 44)"
     }
   }
 }

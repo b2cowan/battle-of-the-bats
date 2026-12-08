@@ -404,5 +404,76 @@ export const teamCountLabel = (c: { champions: number; second: number; third: nu
 export const doorLine = (d: { placings: number; titles: number; since: number }): string =>
   d.titles > 0 ? `${plural(d.titles, 'title', 'titles')} since ${d.since}` : `${plural(d.placings, 'placing', 'placings')} since ${d.since}`;
 
+/**
+ * SESSION 8C-2's words: News both ways (T10; the drawing's tab 5). A trophy links to its News post and back; "Also post it in
+ * News" starts a draft in a fixed sentence the club edits; a post can be added to the trophy case. The public link is fixed
+ * words ("Story", ruled 2026-12-07), never the post's title, excerpt or photo.
+ */
+export const TROPHY_NEWS_WORDS = {
+  // The Add window (tab 8's "News post" and "Also post it in News").
+  newsPost: 'News post',
+  noNewsPost: 'No News post',
+  newsPostHint: 'Link a post you’ve made. “Story” shows beside this trophy on your site while that post is up.',
+  postsOnSite: 'On the site',
+  postsDrafts: 'Drafts',
+  postsDown: 'Taken down',
+  alsoNews: 'Also post it in News',
+  alsoNewsHintEmpty: 'Starts a draft from this trophy’s team, event and finish. You edit it and post it.',
+  postGone: 'That News post was deleted. Pick another, or none.',
+  /** "Add to the trophy case" from a post the trophy case can no longer open (deleted, or no longer the club's own). */
+  postNotOpened: 'That News post was deleted, so there is nothing to add from it.',
+  // The News post window (tab 5, "from the other side").
+  addToCase: 'Add to the trophy case',
+  addToCaseHint: 'Opens Add to the trophy case with this post linked. Save your changes first.',
+  // The public page and the post's page.
+  story: 'Story',
+  inTheCase: 'In the trophy case',
+} as const;
+
+/** "Starts a draft: “…”. You edit it and post it." (tab 8; the headline has no period of its own): the sentence the draft would open on, said before the save. */
+export const alsoNewsHint = (sentence: string): string => `Starts a draft: “${sentence}”. You edit it and post it.`;
+/** After a save that asked for a draft and could not start one: the trophy saved; the club writes the post itself. */
+export const draftFailed = (added: boolean): string =>
+  `${added ? 'Added to the trophy case' : 'Saved'}. The News draft didn’t start, so write it in News.`;
+/** The News window's line for each trophy linked to the post ("In the trophy case: Kestrel Bay U13 Ospreys, Ontario
+ *  Provincials, 2026"). A hidden one says so: it shows nowhere public. */
+export const linkedTrophyLine = (t: { teamName: string; event: string; year: number; hidden: boolean }): string =>
+  `${TROPHY_NEWS_WORDS.inTheCase}: ${t.teamName}, ${t.event}, ${t.year}${t.hidden ? ' (hidden)' : ''}`;
+/** The public "Story" link, said aloud with its trophy's event (the visible word is the fixed "Story"). */
+export const storyLabel = (event: string, year: number): string => `${TROPHY_NEWS_WORDS.story}: ${event}, ${year}`;
+/** The post page's link back, under "In the trophy case": the trophy's year and event, words already on the trophy page. */
+export const storyBackLine = (year: number, event: string): string => `${year}, ${event}`;
+
+/**
+ * THE DRAFT'S FIXED SENTENCE (T10; the drawing's tab 8: "Milton Bats U13 Rep Purple are the U13 Provincial champions."). Built
+ * ONLY from the trophy's saved fields: the team, its age group, the event's level, the event, the finish and the year. The
+ * club's own words in it (a typed event, another finish) have already been through the trophy's name question; the News
+ * publish-time check asks again when the club posts. Our logic adds no name (MUST 2). The wording follows the finish
+ * ("finished second at …") and the year ("won … in 2019"). It fits a News headline: a long name drops the event, then is cut.
+ */
+export function newsDraftHeadline(t: {
+  teamName: string; ageGroup: string | null; eventLevel: TrophyLevel; event: string; finish: TrophyFinish; finishText: string | null; year: number;
+}, thisYear: number, max: number): string {
+  const team = t.teamName;
+  const past = t.year < thisYear;
+  const inYear = past ? ` in ${t.year}` : '';
+  // Each finish's full sentence, then its short one for a name too long for the full one.
+  const [long, short] = ((): [string, string] => {
+    if (t.finish === 'other') {
+      const said = `${team}: ${t.finishText ?? TROPHY_FINISH_WORDS.other}`;
+      return [`${said} at ${t.event}${inYear}`, said];
+    }
+    if (t.finish !== 'champions') return [`${team} finished ${t.finish} at ${t.event}${inYear}`, `${team} finished ${t.finish}${inYear}`];
+    const shortWin = past ? `${team} were champions${inYear}` : `${team} are champions`;
+    if (!['national', 'regional', 'provincial'].includes(t.eventLevel)) return [`${team} won ${t.event}${inYear}`, shortWin];
+    const age = t.ageGroup ? `${t.ageGroup} ` : '';
+    return [past ? `${team} won the ${age}${TROPHY_LEVEL_WORDS[t.eventLevel]} championship${inYear}` : `${team} are the ${headlineTitle(t.ageGroup, t.eventLevel)}`, shortWin];
+  })();
+  for (const sentence of [long, short]) if (sentence.length <= max) return sentence;
+  // A team name too long for any sentence: the short one, cut at a word with an ellipsis.
+  const cutAt = short.slice(0, max - 1);
+  return `${cutAt.slice(0, Math.max(cutAt.lastIndexOf(' '), Math.floor(max / 2))).trimEnd()}…`;
+}
+
 /** The page's fixed description (MUST 10): the club's name only, never a row's words. */
 export const caseDescription = (club: string): string => `The titles and placings ${possessive(club)} teams have won, season by season.`;

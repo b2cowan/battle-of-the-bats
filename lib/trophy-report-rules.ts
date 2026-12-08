@@ -47,12 +47,16 @@ export function readReportAnswer(raw: Record<string, unknown>): ReadAnswer {
 /** The finish the club's trophy case holds for a tournament (the club's words for another finish). */
 export type TrophyPlacing = { finish: TrophyFinish; finishText: string | null };
 
+/** How the club closed a coach's answer: added as a trophy, skipped, added by the club itself, or cleared 12 months on (mig 615). */
+export type TrophyReportClose = 'added' | 'dismissed' | 'added_by_club' | 'cleared';
+
 /** What the coach's sheet shows for one tournament. `club` is the club's name for the fixed line. */
 export type CoachTrophyQuestion = {
   club: string;
   answer: TrophyReportAnswer | null;
   finishText: string | null;
-  closed: 'added' | 'dismissed' | 'added_by_club' | null;
+  /** 'cleared' (mig 615): the answer was emptied 12 months on; with no answer and no trophy the coach's card shows nothing. */
+  closed: TrophyReportClose | null;
   /** Set only on a closed question whose trophy is still in the case; null once the club removes it. */
   placed: TrophyPlacing | null;
 };

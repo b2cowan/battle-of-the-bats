@@ -331,7 +331,7 @@ describe('the review’s fixes (2026-12-07) stay fixed', () => {
   it('house league is offered, and re-read, only for a seat that opens it', () => {
     assert.match(OFFERS, /\(opts\.league \? leagueOffers\(orgId, recent\) : Promise\.resolve\(\[\]\)\)/);
     const route = readCode('app/api/admin/trophy-case/route.ts');
-    assert.match(route, /readTrophyDesk\(door\.ctx\.org, seesLeague\)/);
+    assert.match(route, /readTrophyDesk\(door\.ctx\.org, seesLeague[,)]/);
     assert.match(route, /skipOffer\(ctx\.org, userId, body, today, seesLeague\)/);
   });
   it('a word cut to its length is trimmed again (mig 609 keeps words trimmed)', () => {
@@ -436,5 +436,27 @@ describe('a skip can be undone (the Skipped view, owner 2026-12-07)', () => {
     const unskip = functionBody(DESK, 'unskipOffer');
     assert.match(unskip, /club_trophy_offer_skips'\)\.delete\(\)\.eq\('org_id', org\.id\)/);
     assert.doesNotMatch(unskip, /from\('club_trophies'\)/, 'Put it back never adds a trophy: it is added only from To approve');
+  });
+});
+
+describe('a coach’s old answer is cleared after a year (mig 615, Session 8C-2 build item 4)', () => {
+  const CLEAR = readSource('supabase/migrations/615_a_coachs_old_answer_is_cleared_after_a_year.sql');
+  const fn = CLEAR.slice(CLEAR.indexOf('CREATE OR REPLACE FUNCTION public.club_trophy_reports_clear_old'), CLEAR.indexOf('END $$;'));
+  it('empties the answer and who sent it, and closes the row; never deletes one', () => {
+    assert.doesNotMatch(fn, /\bDELETE\b/i);
+    assert.match(fn, /SET answer = NULL, finish_text = NULL, answered_by = NULL, answered_at = NULL, reopened_at = NULL,\s+closed_how = 'cleared', closed_by = NULL, closed_at = now\(\)/);
+    assert.match(fn, /WHERE r\.answer IS NOT NULL/);
+  });
+  it('12 months after it was sent (or put back) with no action, or after the skip; an added answer is never touched', () => {
+    assert.match(fn, /r\.closed_how IS NULL AND greatest\(r\.answered_at, r\.reopened_at\) < now\(\) - interval '12 months'/);
+    assert.match(fn, /r\.closed_how = 'dismissed' AND r\.closed_at < now\(\) - interval '12 months'/);
+    assert.doesNotMatch(fn, /'added'/);
+  });
+  it('only the server runs it, and nothing here schedules it (that is its own migration, on the owner’s word)', () => {
+    assert.match(CLEAR, /REVOKE ALL ON FUNCTION public\.club_trophy_reports_clear_old\(\) FROM PUBLIC, anon, authenticated;/);
+    assert.doesNotMatch(CLEAR.replace(/^--.*$/gm, ''), /cron\./);
+  });
+  it('“Put it back” starts a fresh 12 months', () => {
+    assert.match(functionBody(REPORTS, 'reopenDismissedReport'), /closed_how: null, closed_by: null, closed_at: null, reopened_at: new Date\(\)\.toISOString\(\)/);
   });
 });

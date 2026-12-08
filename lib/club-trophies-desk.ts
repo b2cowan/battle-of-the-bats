@@ -11,6 +11,8 @@ import 'server-only';
  *   (the mig 588 pattern), never the player's name. Hide never asks; Put back asks again, before the row goes back up.
  * ⚖ Our logic never writes or offers a name (MUST 2): every word stored here was typed or picked by the club.
  * ⚖ Nothing is sent to anyone when a row is added, hidden or removed (amended MUST 18). Nothing here is public (8C reads it).
+ * ⚖ 8C-2, News both ways (T10): a trophy links to ONE of the club's own written posts (`news_post_id`), for a seat that opens
+ *   News. "Also post it in News" starts a draft through the News desk's own save; it is never published from here.
  *
  * Every read and write is scoped `.eq('org_id', org.id)`. Unexpected database errors are thrown (withObservability has them).
  */
@@ -21,12 +23,15 @@ import { names } from './club-photos-club';
 import { nameChecks } from './club-name-check';
 import { readTeamPlaces } from './team-order-server';
 import { orderTeams, pickAges, placeByName, type PickAge } from './team-order';
-import { fetchAllIn } from './supabase-paging';
+import { fetchAll, fetchAllIn } from './supabase-paging';
 import {
   SEVERAL_MAX, TROPHY_MAX, cleanText, readEventPart, readFinishPart, readTypedTeam,
   type FinishPart, type TeamCopy, type TrophyFinish, type TrophyInputRefusal, type TrophyLevel, type TrophyListRow,
 } from './club-trophies-rules';
-import { fromCoach, fromHouseLeague, fromOurTournament } from './club-trophies-words';
+import { fromCoach, fromHouseLeague, fromOurTournament, newsDraftHeadline } from './club-trophies-words';
+import { saveClubPost } from './club-news-desk';
+import { NEWS_HEADLINE_MAX } from './club-news-rules';
+import { postPhotos } from './club-photos-news';
 import {
   closeReport, dismissReport, endedOutsideTournament, readClubReports, readDismissedReports, reopenDismissedReport, reopenReports, skipRemovedAnswer,
   type ReportRead, type WaitingItem,
@@ -39,7 +44,7 @@ import type { Organization } from './types';
 
 const COLS = 'id, year, won_on, team_name, age_group, team_level, rep_team_id, league_team_id, event_name, event_level, where_text, finish, finish_text, '
   + 'source, source_event_id, source_tournament_id, source_division_id, source_league_division_id, fact_seen, '
-  + 'state, hidden_reason, hidden_by, hidden_at, created_by, created_at, names_player_confirmed_by, names_player_confirmed_at';
+  + 'state, hidden_reason, hidden_by, hidden_at, created_by, created_at, names_player_confirmed_by, names_player_confirmed_at, news_post_id';
 
 type DbRow = {
   id: string; year: number; won_on: string | null; team_name: string; age_group: string | null; team_level: string | null; rep_team_id: string | null;
@@ -49,6 +54,7 @@ type DbRow = {
   source_league_division_id: string | null; fact_seen: FactSeen | null;
   state: 'on_site' | 'hidden'; hidden_reason: string | null; hidden_by: string | null; hidden_at: string | null;
   created_by: string | null; created_at: string; names_player_confirmed_by: string | null; names_player_confirmed_at: string | null;
+  news_post_id: string | null;
 };
 
 export type TrophySource = 'typed' | 'coach_report' | 'our_tournament' | 'house_league' | 'import';
@@ -66,7 +72,16 @@ export type TrophyDeskRow = TrophyListRow & {
   namesConfirmed: { on: string; by: string | null } | null;
   /** T14: a product result whose source says something else now. Never moves the row; the club decides. */
   changed: { league: boolean; teamName: string; now: string; canUpdate: boolean } | null;
+  /** 8C-2 (T10): the club's News post this trophy links to (its story), or null. */
+  newsPostId: string | null;
 };
+/** One of the club's own written posts, as the Add window's "News post" picker lists it (8C-2). Only a club post can be linked:
+ *  the automatic posts (a win, tryouts, open spots) come and go by themselves (owner 2026-12-08). */
+export type TrophyNewsPost = { id: string; headline: string; state: 'draft' | 'on_site' | 'taken_down'; day: string };
+/** A trophy linked to a post, as the News window names it (the club's side; a hidden one is said so). */
+export type LinkedTrophy = { id: string; year: number; teamName: string; event: string; hidden: boolean };
+/** What "Add to the trophy case" on a News post opens on: the post linked, its year, and the team when its photos name one. */
+export type TrophyPostSeed = { postId: string; year: number; repTeamId: string | null };
 /** A team the Add window offers: the copy it would save today. */
 /** `levelId`: the heading the Add windows' team list puts it under (the team picker standard, Stage 3b item 4). */
 export type TrophyTeamOption = { id: string; name: string; ageGroup: string | null; levelId: string | null; level: string | null } & Partial<PickAge>;
@@ -87,6 +102,8 @@ export type TrophyApproveItem = {
 export type TrophySkippedItem = TrophyApproveItem & { skipped: { on: string; by: string | null } };
 export type TrophyDesk = {
   rows: TrophyDeskRow[]; teams: TrophyTeamOption[]; toApprove: TrophyApproveItem[]; waiting: WaitingItem[]; skipped: TrophySkippedItem[];
+  /** 8C-2: the club's written posts for the "News post" picker; null for a seat that does not open News (the lines don't show). */
+  newsPosts: TrophyNewsPost[] | null;
 };
 
 const PAGE = 1000;
@@ -140,10 +157,12 @@ async function teamCopy(org: Organization, repTeamId: unknown): Promise<(TeamCop
   return isUuid(repTeamId) ? (await teamCopies(org, [repTeamId])).get(repTeamId) ?? null : null;
 }
 
-export async function readTrophyDesk(org: Organization, seesLeague: boolean): Promise<TrophyDesk> {
+/** `news`: the seat opens News (the News door's own rule, read by the route): only then are the club's posts listed. */
+export async function readTrophyDesk(org: Organization, seesLeague: boolean, news = false): Promise<TrophyDesk> {
   const today = tournamentToday();
-  const [rows, teams, reports, dismissed, facts] = await Promise.all([
+  const [rows, teams, reports, dismissed, facts, newsPosts] = await Promise.all([
     trophyRows(org.id), trophyTeamOptions(org), readClubReports(org), readDismissedReports(org), productFacts(org, today, seesLeague),
+    news ? clubPostsToLink(org.id) : Promise.resolve(null),
   ]);
   // To approve and Skipped split ONE read of the product's results and skips, so an item is never in both (review 2026-12-07).
   const approve = approvables(today, rows, reports.toApprove, teams, facts);
@@ -160,6 +179,7 @@ export async function readTrophyDesk(org: Organization, seesLeague: boolean): Pr
   const person = (id: string | null | undefined): string | null => (id ? people[id] || null : null);
   return {
     teams,
+    newsPosts,
     toApprove: approve.map(a => toItem(a, person)),
     skipped: skippedItems.map(a => ({ ...toItem(a, person), skipped: { on: orgDayKey(a.skipped!.at), by: person(a.skipped!.by) } })),
     waiting: reports.waiting,
@@ -178,9 +198,88 @@ export async function readTrophyDesk(org: Organization, seesLeague: boolean): Pr
         namesConfirmed: r.names_player_confirmed_at
           ? { on: orgDayKey(r.names_player_confirmed_at), by: person(r.names_player_confirmed_by) } : null,
         changed: c ? { league: r.source === 'house_league', teamName: c.teamName || r.team_name, now: c.now, canUpdate: finishFor(c.now) !== null } : null,
+        newsPostId: r.news_post_id,
       };
     }),
   };
+}
+
+// ── News both ways (8C-2, T10) ─────────────────────────────────────────────────────────────────────────────────
+
+/** The club's own written posts, newest first, for the picker. Only `kind = 'club'` (owner 2026-12-08). */
+async function clubPostsToLink(orgId: string): Promise<TrophyNewsPost[]> {
+  const rows = await fetchAll<{ id: string; headline: string | null; state: TrophyNewsPost['state']; posted_at: string | null; created_at: string }>(
+    (from, to) => supabaseAdmin.from('news_posts').select('id, headline, state, posted_at, created_at')
+      .eq('org_id', orgId).eq('kind', 'club').order('created_at', { ascending: false }).order('id').range(from, to));
+  return rows.flatMap(p => (p.headline ? [{ id: p.id, headline: p.headline, state: p.state, day: orgDayKey(p.posted_at ?? p.created_at) }] : []));
+}
+
+/** Is this one of the club's own written posts (the only kind a trophy links to)? Any state: Story shows only while it is up. */
+async function isClubPost(orgId: string, postId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin.from('news_posts').select('id').eq('org_id', orgId).eq('id', postId).eq('kind', 'club').maybeSingle();
+  if (error) throw error;
+  return !!data;
+}
+
+/**
+ * The trophies linked to one post, for its News window (the club's side, a seat that keeps the trophy case: the News route asks
+ * `mayKeepTrophyCase`'s rule before calling). Hidden ones are named as hidden; nothing here is public.
+ */
+export async function linkedTrophies(orgId: string, postId: string): Promise<LinkedTrophy[]> {
+  if (!isUuid(postId)) return [];
+  const { data, error } = await supabaseAdmin.from('club_trophies').select('id, year, team_name, event_name, state')
+    .eq('org_id', orgId).eq('news_post_id', postId).order('year', { ascending: false }).order('id').limit(50);
+  if (error) throw error;
+  return (data ?? []).map(t => ({ id: t.id as string, year: t.year as number, teamName: t.team_name as string, event: t.event_name as string, hidden: t.state === 'hidden' }));
+}
+
+/** "Add to the trophy case" on a News post (T10): the post linked, the year it went up (or was started), and the team when the
+ *  post's photos are filed under exactly one of the club's teams. Null for anything but one of the club's own written posts. */
+export async function trophySeedFromPost(org: Organization, postId: unknown): Promise<TrophyPostSeed | null> {
+  if (!isUuid(postId)) return null;
+  // The post and its photos side by side (the photos are dropped if it is not the club's own written post).
+  const [{ data, error }, photos] = await Promise.all([
+    supabaseAdmin.from('news_posts').select('id, kind, posted_at, created_at').eq('org_id', org.id).eq('id', postId).maybeSingle(),
+    postPhotos(org.id, [postId]),
+  ]);
+  if (error) throw error;
+  if (!data || data.kind !== 'club') return null;
+  const teamIds = [...new Set((photos.get(postId) ?? []).map(p => p.teamId).filter((t): t is string => !!t))];
+  const team = teamIds.length === 1 ? await teamCopy(org, teamIds[0]) : null;
+  return { postId, year: Number(orgDayKey((data.posted_at ?? data.created_at) as string).slice(0, 4)), repTeamId: team?.repTeamId ?? null };
+}
+
+/** The link a save asks for: `undefined` leaves it as it is (a seat with no News, or a window that didn't send it), null clears
+ *  it, an id must be one of the club's own written posts. */
+async function readNewsLink(orgId: string, input: Record<string, unknown>, news: boolean, kept: string | null | undefined): Promise<{ ok: true; value: string | null | undefined } | { ok: false; code: 'post_gone' }> {
+  // The link the trophy already has is left as it is (no re-read: a deleted post nulls it, a post's club and kind never change).
+  if (!news || input.newsPostId === undefined || (kept !== undefined && (input.newsPostId || null) === kept)) return { ok: true, value: undefined };
+  if (input.newsPostId === null || input.newsPostId === '') return { ok: true, value: null };
+  return isUuid(input.newsPostId) && (await isClubPost(orgId, input.newsPostId)) ? { ok: true, value: input.newsPostId } : { ok: false, code: 'post_gone' };
+}
+
+/**
+ * "Also post it in News" (T10): a News DRAFT in the fixed sentence, through the News desk's own save (a draft is never checked
+ * there; the publish-time name check runs when the club posts), then linked to the trophy. Never published by itself. The draft
+ * holds the headline only; the story box is the club's. Null when it could not start (the trophy is saved either way).
+ */
+async function startNewsDraft(org: Organization, userId: string, trophyId: string, t: Parameters<typeof newsDraftHeadline>[0], seesLeague: boolean, today: string): Promise<string | null> {
+  try {
+    const saved = await saveClubPost(org, userId, { action: 'draft', headline: newsDraftHeadline(t, Number(today.slice(0, 4)), NEWS_HEADLINE_MAX) }, seesLeague);
+    if (!saved.ok) return null;
+    const { data, error } = await supabaseAdmin.from('club_trophies').update({ news_post_id: saved.postId })
+      .eq('org_id', org.id).eq('id', trophyId).select('id');
+    if (!error && (data ?? []).length > 0) return saved.postId;
+    // The link did not land (an error, or the trophy went in between): take back the draft just made, so the window's "write it in
+    // News" is true and a retry never leaves two. Only this fresh draft: nothing else points at it yet.
+    const { error: undo } = await supabaseAdmin.from('news_posts').delete().eq('org_id', org.id).eq('id', saved.postId).eq('state', 'draft');
+    if (undo) console.error('[club-trophies-desk] an unlinked News draft was left behind:', saved.postId, undo);
+    if (error) throw error;
+    return null;
+  } catch (err) {
+    console.error('[club-trophies-desk] the News draft did not start (the trophy is saved):', err);
+    return null;
+  }
 }
 
 /** Who answered each reported tournament (the coach), by event id. */
@@ -324,7 +423,7 @@ export type TrophyNameHit = { row: number | null; field: TrophyWordField; name: 
 export type TrophyRefusal =
   | TrophyInputRefusal
   | { ok: false; code: 'name_ask'; hits: TrophyNameHit[] }
-  | { ok: false; code: 'gone' | 'team_gone' | 'offer_gone' | 'today' };
+  | { ok: false; code: 'gone' | 'team_gone' | 'offer_gone' | 'today' | 'post_gone' };
 
 /** Every matched place across the words given, one per row (the first matching field of each). One roster read in all. */
 async function nameHits(
@@ -340,7 +439,8 @@ const confirmRecord = (confirm: boolean, userId: string, now: string) =>
 
 // ── Writes ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type TrophySaved = { ok: true; trophyId: string } | { ok: true; added: number };
+/** `draftId`: the News draft "Also post it in News" started (the window opens it); `draftFailed`: it was asked for and didn't start. */
+export type TrophySaved = { ok: true; trophyId: string; draftId?: string; draftFailed?: true } | { ok: true; added: number };
 
 async function ownRow(orgId: string, trophyId: unknown): Promise<DbRow | null> {
   if (!isUuid(trophyId)) return null;
@@ -365,9 +465,11 @@ const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === 'ob
 /**
  * Add one trophy, or change one (`trophyId`). A new one is either one of the club's teams (`repTeamId`: its copy is read here)
  * or a typed team; an edit changes the saved copy's words. `allowName` is the club's "Save anyway".
+ * 8C-2 (T10), only for a seat that opens News (`news`): `newsPostId` links one of the club's written posts (or '' to clear it);
+ * `alsoNews` with no post linked starts a News draft in the fixed sentence once the trophy is saved.
  */
 export async function saveTrophy(
-  org: Organization, userId: string, input: Record<string, unknown>, seesLeague: boolean, today: string,
+  org: Organization, userId: string, input: Record<string, unknown>, seesLeague: boolean, today: string, news = false,
 ): Promise<TrophySaved | TrophyRefusal> {
   const existing = input.trophyId !== undefined ? await ownRow(org.id, input.trophyId) : null;
   if (input.trophyId !== undefined && !existing) return { ok: false, code: 'gone' };
@@ -402,6 +504,9 @@ export async function saveTrophy(
   if (!ev.ok) return ev;
   const fin = readFinishPart(input);
   if (!fin.ok) return fin;
+  const link = await readNewsLink(org.id, input, news, existing?.news_post_id);
+  if (!link.ok) return link;
+  const newsLink = link.value === undefined ? {} : { news_post_id: link.value };
 
   const hits = await nameHits(org.id, [{
     row: null,
@@ -415,6 +520,18 @@ export async function saveTrophy(
     event_name: ev.value.event, event_level: ev.value.eventLevel, where_text: ev.value.where,
     finish: fin.value.finish, finish_text: fin.value.finishText,
     ...confirmRecord(hits.length > 0, userId, now),
+    ...newsLink,
+  };
+  // "Also post it in News": only when the trophy is linked to no post after this save.
+  const linkedAfter = link.value === undefined ? existing?.news_post_id ?? null : link.value;
+  const wantsDraft = news && input.alsoNews === true && !linkedAfter;
+  const withDraft = async (trophyId: string): Promise<TrophySaved> => {
+    if (!wantsDraft) return { ok: true, trophyId };
+    const draftId = await startNewsDraft(org, userId, trophyId, {
+      teamName: team.teamName, ageGroup: team.ageGroup, eventLevel: ev.value.eventLevel, event: ev.value.event,
+      finish: fin.value.finish, finishText: fin.value.finishText, year: ev.value.year,
+    }, seesLeague, today);
+    return draftId ? { ok: true, trophyId, draftId } : { ok: true, trophyId, draftFailed: true };
   };
   if (existing) {
     const { data, error } = await supabaseAdmin.from('club_trophies')
@@ -422,7 +539,7 @@ export async function saveTrophy(
       .eq('org_id', org.id).eq('id', existing.id).select('id');
     if (error) throw error;
     if (!data || data.length === 0) return { ok: false, code: 'gone' };
-    return { ok: true, trophyId: existing.id };
+    return withDraft(existing.id);
   }
   // The coach's question is CLAIMED before the trophy is written (review 2026-12-07): a coach who changed the answer, or answered
   // after Waiting was read, refuses the save rather than leaving a trophy and a still-open answer. A failed write reopens it.
@@ -446,7 +563,7 @@ export async function saveTrophy(
   // 23505: the same result was added a moment ago (mig 609's one-per-fact uniques).
   if (error?.code === '23505') return { ok: false, code: 'offer_gone' };
   if (error) throw error;
-  return { ok: true, trophyId: data.id as string };
+  return withDraft(data.id as string);
 }
 
 /** What an added item's row carries beyond the words: its source, the source's ids, the league team, and what was read. */

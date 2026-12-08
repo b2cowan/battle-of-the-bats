@@ -48,7 +48,9 @@ const FRAME_ONLY_USERS = ['components/public/TournamentOverview.tsx', 'component
   // Club Website Stage 4C: the club's News page and its parts (Coming up's heading row), drawn only inside the club frame.
   'app/[orgSlug]/news/page.tsx', 'components/public/ClubNewsParts.tsx',
   // Club Website Stage 8 (8C-1): the trophy case's section headings are the same heading row, drawn only by its own club page.
-  'components/public/ClubTrophyCase.tsx'];
+  'components/public/ClubTrophyCase.tsx',
+  // Stage 8 (8C-2): a club News post's "In the trophy case" line is the same door row, drawn only by its own club page.
+  'app/[orgSlug]/news/[postId]/page.tsx'];
 
 describe('the shared parts render only inside the new frame', () => {
   it('no page or component outside the guarded frame bodies imports them', () => {

@@ -2946,7 +2946,7 @@ const orgHelp: HelpPageContent = {
         'skip this win', 'post every win by itself', 'tryouts open', 'spots left', 'posts the site writes', 'automatic posts', 'coming up',
         'latest news', 'show older news', 'news tab', 'news page', 'home page news', 'news and photos', 'photo taken down', 'want a photo taken down',
         'photos in a post', 'add from photos', 'up to 6 photos', 'held photo', 'no news yet', 'are families emailed about posts', 'share a post',
-        'copy its link', 'who can post news', 'team page news', 'taken down automatically', 'no longer a win', 'game score changed',
+        'copy its link', 'who can post news', 'team page news', 'add to the trophy case', 'in the trophy case', 'trophy post', 'taken down automatically', 'no longer a win', 'game score changed',
         'contact email for photos', 'show an instagram post', 'instagram post on our site', 'instagram box', 'show this instagram post',
         'check how it looks', 'check again', 'instagram didn’t load here', 'instagram embed', 'instagram reel', 'instagram cookies',
         'instagram policy', 'instagram take down', 'switched off this instagram post', 'nobody in this post has said no',
@@ -2997,6 +2997,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="After Post">A window says the post is on your site and offers <strong>Copy its link</strong> and <strong>View it</strong>, for sharing on your own social media pages.</HelpDef>
               </HelpDefs>
               <p>A post that is up can be changed: open it, change the words or photos and press <strong>Save changes</strong>. Families see the change at once, with no mark that it was edited. The window says who posted it and since when.</p>
+              <p>For owners and admins, the window of a post your club wrote also has <strong>Add to the trophy case</strong>, and names any trophy linked to it. See <a href="#club-trophy-case-news">A trophy and its News story</a>.</p>
             </>
           ),
         },
@@ -3141,7 +3142,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="Your home page">A <strong>News</strong> part of up to three rows, from the last 60 days: your next coming event first when you have one, then your newest posts. A Tryouts open post is left out while the home page&rsquo;s <strong>Open now</strong> already shows that team&rsquo;s tryouts. With nothing to show, the part isn&rsquo;t there.</HelpDef>
                 <HelpDef term="The News tab">Second, right after <strong>Home</strong>. It shows only while a post is up, an event is coming or a tournament is playing today. The News address always opens a page.</HelpDef>
                 <HelpDef term="The News page">Your coming events under <strong>Coming up</strong> (a cancelled one reads <strong>Cancelled</strong> until its day), then <strong>Latest news</strong>, newest first, ten at a time with <strong>Show older news</strong>. A door to a tournament shows only while today is inside its dates.</HelpDef>
-                <HelpDef term="A post’s own page">The day, the headline, its photos one under another, the words, the link, <a href="#club-site-news-instagram">the Instagram post behind its button</a> when you set one up, and the teams it is filed under. Search engines don&rsquo;t list it, and a shared link&rsquo;s preview uses fixed words, never the post&rsquo;s.</HelpDef>
+                <HelpDef term="A post’s own page">The day, the headline, its photos one under another, the words, the link, <a href="#club-site-news-instagram">the Instagram post behind its button</a> when you set one up, the teams it is filed under, and <strong>In the trophy case</strong> when a trophy on your site <a href="#club-trophy-case-news">links to it</a>. Search engines don&rsquo;t list it, and a shared link&rsquo;s preview uses fixed words, never the post&rsquo;s.</HelpDef>
                 <HelpDef term="A rep team’s page">A <strong>News</strong> card with the team&rsquo;s newest three posts: its wins and posts holding its photos.</HelpDef>
               </HelpDefs>
               <HelpNote variant="info" title="A photo needs your families’ email">A post that shows a photo, or offers an Instagram post, has a line asking families to email your club if they want it taken down. That email is the one under <strong>About us</strong> for families&rsquo; questions. With no usable email, no photo shows anywhere and no Instagram button is offered, and your posts show without them.</HelpNote>
@@ -3193,13 +3194,13 @@ const orgHelp: HelpPageContent = {
       ],
     },
     {
-      // Club Website Stage 8, Session 8C-1: the club's Trophy case, the tab and the public page. Written from the tab's own code
-      // (components/admin/kit/club/trophies, lib/club-trophies-words.ts), the public page (components/public/ClubTrophyCase.tsx) and
-      // About's row. Button and label names are quoted exactly as they render. NOT described, because not built: News both ways
-      // (a Story link, posting a trophy to News, adding a News post to the case) and any clean-up of old coach answers.
+      // Club Website Stage 8, Sessions 8C-1 and 8C-2: the club's Trophy case (the tab, the public page, About's row, News both ways
+      // and the 12-month clean-up of old coach answers). Written from the tab's own code (components/admin/kit/club/trophies,
+      // lib/club-trophies-words.ts, mig 615) and the public page (components/public/ClubTrophyCase.tsx). Button and label names are
+      // quoted exactly as they render.
       id: 'club-trophy-case',
       heading: 'Trophy case on your club’s site',
-      summary: 'Add the titles and placings your teams have won, approve the ones the site offers and your coaches report, hide or remove one, and see what families read on your trophy case page.',
+      summary: 'Add the titles and placings your teams have won, approve the ones the site offers and your coaches report, link a trophy to its News post, hide or remove one, and see what families read on your trophy case page.',
       keywords: [
         'trophy case', 'trophy', 'trophies', 'titles', 'championships', 'champions', 'placings', 'banners', 'medals', 'second place', 'third place',
         'add a trophy', 'add to the trophy case', 'add several', 'add several from one tournament', 'import past years', 'paste from a spreadsheet', 'import a spreadsheet',
@@ -3207,8 +3208,10 @@ const orgHelp: HelpPageContent = {
         'waiting on coaches', 'remind the coaches', 'add it yourself', 'how did you finish', 'coach answer', 'coach reported a win', 'from your results',
         'the standings changed', 'the result changed', 'keep it as it is', 'update it', 'event level', 'national', 'regional', 'provincial', 'headline titles',
         'by season', 'by team', 'trophy case page', 'about page trophy case', 'a player’s name in a trophy', 'name check', 'who can add trophies',
+        'trophy news post', 'also post it in news', 'link a news post', 'story', 'story link', 'in the trophy case', 'add a news post to the trophy case',
+        'old coach answers', 'coach answer removed', 'answer disappeared from skipped', '12 months',
       ],
-      searchText: 'trophy case public site tab last tab owners and admins only owner admin news and photos holder no trophy case tab plans that include the public site add to the trophy case year date won team one of your teams type a name team name age group team level event event level finish champions second third another finish in your words where saved copy a later rename does not change it add several from one tournament up to 30 teams import past years computer only paste rows year team event level finish where date headings first row check my rows rows to look at read as import placings 1,000 rows plain text never read a player column to approve nothing shows on your site until you add it from coach from your results won the final at your tournament first in division shared first add it edit skip it add all skipped put it back waiting on coaches outside tournaments ended with no finish sent remind the coaches reminded today notification bell add it yourself the standings changed after you added this the result changed after you added this remove it keep it as it is update it changed chip in the trophy case skipped season every season search a team or event level finish hidden chip why are you hiding it only owners and admins see this remove this trophy gone for good who typed a row shows only here never on your site typed by from coach imported by add it with a player’s name go back save anyway who confirmed and when a name can’t be taken back where families see it about page row trophy case 346 titles since 2017 12 placings since 2019 only shows when something is on the site headline titles provincial and up newest six all headline titles the club’s record medal count bar for each season every placing opens on this season banded by level provincial and up league tournaments house league show all tournament placings fold after 12 six on a phone season event age group search by season by team renamed team shows twice never ranked hidden never shows removed gone at once contact email at the bottom from our results coach answer never shows until you add it',
+      searchText: 'trophy case public site tab last tab owners and admins only owner admin news and photos holder no trophy case tab plans that include the public site add to the trophy case year date won team one of your teams type a name team name age group team level event event level finish champions second third another finish in your words where saved copy a later rename does not change it add several from one tournament up to 30 teams import past years computer only paste rows year team event level finish where date headings first row check my rows rows to look at read as import placings 1,000 rows plain text never read a player column to approve nothing shows on your site until you add it from coach from your results won the final at your tournament first in division shared first add it edit skip it add all skipped put it back waiting on coaches outside tournaments ended with no finish sent remind the coaches reminded today notification bell add it yourself the standings changed after you added this the result changed after you added this remove it keep it as it is update it changed chip in the trophy case skipped season every season search a team or event level finish hidden chip why are you hiding it only owners and admins see this remove this trophy gone for good who typed a row shows only here never on your site typed by from coach imported by add it with a player’s name go back save anyway who confirmed and when a name can’t be taken back where families see it about page row trophy case 346 titles since 2017 12 placings since 2019 only shows when something is on the site headline titles provincial and up newest six all headline titles the club’s record medal count bar for each season every placing opens on this season banded by level provincial and up league tournaments house league show all tournament placings fold after 12 six on a phone season event age group search by season by team renamed team shows twice never ranked hidden never shows removed gone at once contact email at the bottom from our results coach answer never shows until you add it news post optional no news post link a post you’ve made on the site drafts taken down also post it in news starts a draft you edit it and post it the news draft didn’t start write it in news story beside this trophy chevron on a phone in the trophy case add to the trophy case from a news post save your changes first only posts your club writes a coach’s answer is removed 12 months after it was sent or after you skip it put it back starts a new 12 months',
       content: (
         <>
           <p>The <strong>Trophy case</strong> is the last tab of <strong>Public site</strong>. It holds the titles and placings your teams have won, and families read what you put on your site on a trophy case page. Nothing shows there until you add it, and nothing is emailed to anyone when you add, hide or remove a trophy.</p>
@@ -3222,7 +3225,7 @@ const orgHelp: HelpPageContent = {
             <>
               <HelpDefs>
                 <HelpDef term="Owners and club admins">See the tab and do everything in it: add, edit, hide, put back and remove trophies, approve what the site offers, remind coaches and import past years. The tab comes with the plans that include the public site.</HelpDef>
-                <HelpDef term="Anyone given News and Photos">Has no Trophy case tab. That access covers <a href="#club-site-news">News</a> and <a href="#club-site-photos">Photos</a>, not the trophy case.</HelpDef>
+                <HelpDef term="Anyone given News and Photos">Has no Trophy case tab, and sees nothing about trophies in a News post&rsquo;s window. That access covers <a href="#club-site-news">News</a> and <a href="#club-site-photos">Photos</a>, not the trophy case.</HelpDef>
                 <HelpDef term="Everyone else">Has no Trophy case tab.</HelpDef>
               </HelpDefs>
               <ul>
@@ -3243,7 +3246,7 @@ const orgHelp: HelpPageContent = {
                 <li>Under <strong>Team</strong>, choose <strong>One of your teams</strong> and pick it, or choose <strong>Type a name</strong> and fill in <strong>Team name</strong>, <strong>Age group</strong> and <strong>Team level</strong>.</li>
                 <li>Name the <strong>Event</strong> in your words, and pick its <strong>Event level</strong>: National, Regional, Provincial, League, Tournament or House league.</li>
                 <li>Pick the <strong>Finish</strong>: Champions, Second, Third, or <strong>Another finish</strong>, which asks for <strong>The finish, in your words</strong>.</li>
-                <li>Add <strong>Where</strong> if you like, then press <strong>Add it</strong>.</li>
+                <li>Add <strong>Where</strong> if you like, then press <strong>Add it</strong>. To link it to a News post first, see <a href="#club-trophy-case-news">A trophy and its News story</a>.</li>
               </ol>
               <HelpDefs>
                 <HelpDef term="A team you pick">Its name, age group and level are saved with the trophy as they are today. A later rename doesn&rsquo;t change the trophy.</HelpDef>
@@ -3269,6 +3272,12 @@ const orgHelp: HelpPageContent = {
                 <li><strong>Skipped</strong> keeps what you skipped, with who skipped it and when. <strong>Put it back</strong> returns it to To approve; it still needs <strong>Add it</strong> from there.</li>
                 <li>A trophy you added from a coach&rsquo;s answer goes to <strong>Skipped</strong> if you remove it, so you can put it back.</li>
                 <li>A result is offered only for something that ended in the past year. Older years go in by hand or with <strong>Import past years</strong>.</li>
+              </ul>
+              <p><strong>Old coach answers are removed.</strong> The answer and who sent it go, and nobody is told.</p>
+              <ul>
+                <li>An answer you neither add nor skip is removed 12 months after the coach sent it.</li>
+                <li>A skipped answer is removed 12 months after you skipped it, and leaves <strong>Skipped</strong>. The same goes for a coach&rsquo;s trophy you removed. <strong>Put it back</strong> starts a new 12 months.</li>
+                <li>An answer behind a trophy in your case is kept. A skipped result from your own tournament or house league stays.</li>
               </ul>
             </>
           ),
@@ -3304,6 +3313,22 @@ const orgHelp: HelpPageContent = {
           ),
         },
         {
+          id: 'club-trophy-case-news',
+          title: 'A trophy and its News story',
+          content: (
+            <>
+              <p>A trophy can link to one News post your club wrote, and the two point to each other on your site. This shows when <strong>Public site</strong> has a <a href="#club-site-news">News</a> tab. The posts the site makes from wins, tryouts and open spots can&rsquo;t be linked.</p>
+              <HelpDefs>
+                <HelpDef term="Link a post you’ve made">In a trophy&rsquo;s Add or edit window, pick it under <strong>News post</strong>. Your posts are listed under On the site, Drafts and Taken down. <strong>No News post</strong> removes the link.</HelpDef>
+                <HelpDef term="Also post it in News">With no post picked, tick it and save. The site starts a <strong>draft</strong> with one sentence from the team, event and finish, links it, and opens it in News. Edit it and press <strong>Post</strong> yourself. Nothing is posted for you.</HelpDef>
+                <HelpDef term="Add to the trophy case">In a News post&rsquo;s window. It opens the Add window with the post linked and its year filled in, and the team too when the post&rsquo;s photos are all of one team. Save any changes to the post first.</HelpDef>
+              </HelpDefs>
+              <p>On your site, the trophy shows <strong>Story</strong> only while its post is up, and the post ends with <strong>In the trophy case</strong> only while the trophy is on your site. The post&rsquo;s window lists the trophies linked to it, and marks a hidden one.</p>
+              <HelpNote variant="info" title="News checks names again">The draft keeps the words you confirmed in the trophy&rsquo;s window. If they name a player on your roster, News asks once more when you press Post.</HelpNote>
+            </>
+          ),
+        },
+        {
           id: 'club-trophy-case-names',
           title: 'A player’s name in a trophy',
           content: (
@@ -3328,6 +3353,7 @@ const orgHelp: HelpPageContent = {
                 <HelpDef term="The club’s record">A medal count for the season picked, or every season since your first, and a bar of titles for each season. It counts the club, never one team against another.</HelpDef>
                 <HelpDef term="Every placing">Opens on this season, or the newest season with trophies. It is banded by level: <strong>Provincial and up</strong>, <strong>League</strong>, <strong>Tournaments</strong> and <strong>House league</strong>. Tournaments fold after 12 (6 on a phone), with <strong>Show all 40 tournament placings</strong> below.</HelpDef>
                 <HelpDef term="Narrowing it">The season, the event level and the age group narrow it, and a search finds a team or event.</HelpDef>
+                <HelpDef term="Story">A trophy linked to a News post that is on your site ends in <strong>Story</strong>. On a phone the row ends in an arrow, and tapping the row opens the post.</HelpDef>
                 <HelpDef term="By season and By team">A switch above the list. <strong>By team</strong> groups each team under its saved name inside its age group, so a renamed team shows twice. Teams are never ranked.</HelpDef>
               </HelpDefs>
               <ul>

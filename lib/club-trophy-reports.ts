@@ -26,7 +26,7 @@ import { isUuid } from './utils';
 import { fetchAllIn } from './supabase-paging';
 import { trophyPlacingsByEvent } from './club-trophy-placings';
 import { isLiveSeasonStatus, liveSeasonOf } from './season-live';
-import { hasEnded, readReportAnswer, reminderDue, type CoachTrophyQuestion, type TrophyReportAnswer } from './trophy-report-rules';
+import { hasEnded, readReportAnswer, reminderDue, type CoachTrophyQuestion, type TrophyReportAnswer, type TrophyReportClose } from './trophy-report-rules';
 import { finishReminder } from './trophy-report-words';
 
 type OrgLike = { id: string; slug: string; name: string; accountKind?: string | null; planId?: string | null };
@@ -39,7 +39,7 @@ const EVENT_COLS = 'id, team_id, org_id, program_year_id, name, starts_at, ends_
 
 type ReportRow = {
   event_id: string; answer: TrophyReportAnswer | null; finish_text: string | null; answered_by: string | null; answered_at: string | null;
-  reminded_at: string | null; club_reminded_at: string | null; closed_how: 'added' | 'dismissed' | 'added_by_club' | null;
+  reminded_at: string | null; club_reminded_at: string | null; closed_how: TrophyReportClose | null;
 };
 const REPORT_COLS = 'event_id, answer, finish_text, answered_by, answered_at, reminded_at, club_reminded_at, closed_how';
 
@@ -245,12 +245,14 @@ export async function readDismissedReports(org: OrgLike): Promise<ReportRead[]> 
     new Map((seasons.data ?? []).map(s => [s.id as string, s.year as number])), 'dismissed');
 }
 
-/** "Put it back" on a skipped answer: open again, so it is back in To approve and the coach may change it, as before the skip. */
+/** "Put it back" on a skipped answer: open again, so it is back in To approve and the coach may change it, as before the skip.
+ *  `reopened_at` starts the answer's 12 months afresh (mig 615): the skip's date goes, and an old answer must not be cleared the
+ *  next night (build prompt 8C item 4). */
 export async function reopenDismissedReport(org: OrgLike, eventId: string): Promise<boolean> {
   const ev = await clubOutsideTournament(org.id, eventId);
   if (!ev || ev.status === 'cancelled') return false;
   const { data, error } = await supabaseAdmin.from('club_trophy_reports')
-    .update({ closed_how: null, closed_by: null, closed_at: null })
+    .update({ closed_how: null, closed_by: null, closed_at: null, reopened_at: new Date().toISOString() })
     .eq('event_id', ev.id).eq('closed_how', 'dismissed').select('event_id');
   if (error) throw error;
   return (data ?? []).length > 0;

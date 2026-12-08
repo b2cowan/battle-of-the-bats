@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, RecordDelete } from '../RepKit';
 import SearchField from '@/components/shared/SearchField';
@@ -28,6 +29,8 @@ import {
   upSince,
 } from '@/lib/club-news-words';
 import type { DeskPhoto, DeskPost, NameHit } from '@/lib/club-news-desk';
+import type { LinkedTrophy } from '@/lib/club-trophies-desk';
+import { TROPHY_NEWS_WORDS as TNW, linkedTrophyLine } from '@/lib/club-trophies-words';
 import type { InstagramStaffNotice } from '@/lib/club-news-instagram';
 import { CLUB_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
 import InstagramPreview from './InstagramPreview';
@@ -301,7 +304,9 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
 }) {
   const phone = useIsPhone();
   const postId = opened.kind === 'post' ? opened.postId : null;
-  const [post, setPost] = useState<DeskPost | null>(null);
+  // 8C-2 (T10): `trophies` is the News route's: the trophies linked to a club post, for a seat that keeps the trophy case.
+  const [post, setPost] = useState<(DeskPost & { trophies?: LinkedTrophy[] | null }) | null>(null);
+  const router = useRouter();
   const [loadFailed, setLoadFailed] = useState(false);
   /** Bumped by Edit it (Q-C): the window reads the post again, now a draft. */
   const [loadKey, setLoadKey] = useState(0);
@@ -477,6 +482,15 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
               </p>
             )}
             <NamesConfirmedLine post={post} />
+            {/* 8C-2 (T10; tab 5): the trophies this post is the story of, and Add to the trophy case (a seat that keeps the case). */}
+            {post?.trophies && (
+              <div className={ck.field}>
+                {post.trophies.map(t => <p key={t.id} className={ck.hint}>{linkedTrophyLine(t)}</p>)}
+                <button type="button" className={`btn btn-outline ${css.addButton}`} disabled={busy || dirty}
+                  onClick={() => router.push(`/${orgSlug}/admin/public-site/trophy-case?post=${post.id}`)}>{TNW.addToCase}</button>
+                {dirty && <span className={ck.hint}>{TNW.addToCaseHint}</span>}
+              </div>
+            )}
             {auto && post ? (
               <>
                 <span className={ck.label}>{W.whatFamiliesSee}</span>

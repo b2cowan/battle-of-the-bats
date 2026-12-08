@@ -30205,3 +30205,22 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls (on the walk's last card):** (1) the page's own email line repeats the club footer's (recommend drop the page's line); (2) By team opens on every season (recommend keep); (3) "team · finish" on a phone row, as drawn (recommend keep); (4) the whole case loads at once, ~430 KB at 1,090 placings (recommend leave); (5) a club that lists no contact at all shows none here either (recommend show nothing, no new condition).
 <!-- /§641 -->
+
+## §642 · Club Website · Stage 8 · Session 8C-2 · News both ways — **A trophy and its News story find each other. The trophy case's Add and Edit windows gain a "News post" picker (the club's own written posts) and, when none is picked, "Also post it in News", which saves the trophy and opens a draft in News written from its team, event and finish; nothing is published by itself. A club-written post's window gains "Add to the trophy case" (year, team and post filled) and lists the trophies linked to it. On the public site a trophy ends in "Story" (a phone row ends in an arrow and the whole row opens the post) only while its post is on the site, and the post carries an "In the trophy case" row back. A News and Photos helper sees no trophy lines. Coaches' answers are emptied 12 months after they were sent with no club action, or after the club skipped them (migrations 615 and 616, nightly, not walked)**
+<!-- §642 -->
+**Walk published 2026-12-08.** [Interactive walk](https://claude.ai/artifact/J9e6fuRe1H9Vjt1NL9DYhz) (45 boxes, walks A–E, four owner calls) · [repository HTML](CLUB_WEBSITE_STAGE8C2_TROPHY_WALK.html). Close prompt: [CLUB_WEBSITE_STAGE8_8C2_CLOSE_PROMPT.md](CLUB_WEBSITE_STAGE8_8C2_CLOSE_PROMPT.md).
+
+**Where:** this computer, `http://localhost:3000` (dev data). **Sign in:** `president@kestrel-bay.example.test` (Morgan Ashby, owner); a visitor in a private window; from walk E `league@kestrel-bay.example.test` (Priya Raman, given News and Photos by the seed). Password `UATPassword2026!`, Kestrel Bay Softball Association.
+
+**Step zero (done by the session, re-runnable):** `bash .probe/trophy-8c2/reset.sh` (the 8B seed, the 8C seed, one on-site post "A big weekend at the Brampton Blast" with one test picture, which stays held on this test club).
+
+**Walked in it:** A a trophy starts a News draft (10) · B posting joins the two, desk and phone (8) · C take the post down and put it back (9) · D add from a post, and link an existing post with the picker (15) · E a News and Photos helper (3).
+
+**Not walked, proven by the tests:** the 12-month clean-up (`tests/sql/club-trophy-answers-clear-fixture.sql` and the guard tests); nobody can wait a year.
+
+**Close done:** `/simplify`; `/review`; `/design` (the Story column now belongs to the whole list so bands line up; a gap above the News post field removed); `/legal` (a retention sentence for the 12-month clearing rides the next dated Privacy policy and Data Terms, latest 12 months after the trophy case first reaches production; nothing published); `/docs` (the Trophy case article gains "A trophy and its News story" and the 12-month clearing; the News article names both doors). **Found rehearsing the walk and fixed:** "Also post it in News" saved the trophy but stayed on the trophy case instead of opening the draft (a window closing cancelled the page change); a missing period in the draft hint.
+
+**Left out:** production (order: migrations 609, 611, 612, 614, 615, 616, then the code); T17, the staff take-down step widened to a child's name in a club's own words (ruled 2026-12-06, not built, not promised).
+
+**Owner calls (on the walk's last card):** (1) the retention sentence rides the next dated policy version (recommended) or a new version before production; (2) send T17 to /plan; (3) log "the trophy case is part of the club site, no new gate" with /strategy; (4) send the four Stage 8 walk findings to /plan.
+<!-- /§642 -->

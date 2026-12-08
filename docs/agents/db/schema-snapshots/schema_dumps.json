@@ -10784,6 +10784,15 @@
         "column_default": "now()"
       },
       {
+        "table_name": "club_trophy_reports",
+        "pos": 13,
+        "column_name": "reopened_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "cron_call_receipts",
         "pos": 1,
         "column_name": "id",
@@ -60226,6 +60235,12 @@
       {
         "kind": "CHECK",
         "table_name": "club_trophy_reports",
+        "detail": "club_trophy_reports_cleared_is_empty",
+        "check_clause": "((closed_how IS DISTINCT FROM 'cleared'::text) OR ((answer IS NULL) AND (answered_by IS NULL) AND (closed_by IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophy_reports",
         "detail": "club_trophy_reports_closed_has_when",
         "check_clause": "((closed_how IS NULL) = (closed_at IS NULL))"
       },
@@ -60233,7 +60248,7 @@
         "kind": "CHECK",
         "table_name": "club_trophy_reports",
         "detail": "club_trophy_reports_closed_how_check",
-        "check_clause": "((closed_how IS NULL) OR (closed_how = ANY (ARRAY['added'::text, 'dismissed'::text, 'added_by_club'::text])))"
+        "check_clause": "((closed_how IS NULL) OR (closed_how = ANY (ARRAY['added'::text, 'dismissed'::text, 'added_by_club'::text, 'cleared'::text])))"
       },
       {
         "kind": "CHECK",

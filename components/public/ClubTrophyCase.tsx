@@ -15,14 +15,14 @@
  * ⚖ Nothing here orders teams by a count (T7), shows who added a row (MUST 13), or fetches a picture: the trophy has none (T11).
  */
 import { Fragment, memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, Trophy } from 'lucide-react';
+import { ChevronRight, Search, Trophy } from 'lucide-react';
 import {
   ageGroupsIn, byTeam, bySeason, filterPublic, headlineTitles, HEADLINE_SHOWN, medalCount, openingSeason, seasonBars, seasonsIn,
   TOURNAMENT_FOLD, TROPHY_BANDS, trophyBand, type AgeBand, type PublicTrophy, type SeasonGroup, type TeamGroup, type TrophyBand,
 } from '@/lib/club-trophies-public-rules';
 import {
-  TROPHY_BAND_WORDS, TROPHY_PUBLIC_WORDS as W, allHeadlines, allTournamentPlacings, bandHeading, finishShown, headlineTitle,
-  medalCountLine, placingsCount, seasonBarLabel, seasonWord, teamCountLabel,
+  TROPHY_BAND_WORDS, TROPHY_NEWS_WORDS as NW, TROPHY_PUBLIC_WORDS as W, allHeadlines, allTournamentPlacings, bandHeading, finishShown,
+  headlineTitle, medalCountLine, placingsCount, seasonBarLabel, seasonWord, storyLabel, teamCountLabel,
 } from '@/lib/club-trophies-words';
 import { TROPHY_FINISHES, type TrophyFinish } from '@/lib/club-trophies-rules';
 import ClubMoreRow, { useShowMore } from './ClubMoreRow';
@@ -231,7 +231,19 @@ function SeasonStrip({ bars, season, onBar }: {
   );
 }
 
-/** One placing. A desk reads it in columns (finish, event, team, where); a phone in two lines under its medal. */
+/** 8C-2 (T10; tab 5): a trophy's link to its News post, in fixed words. At a desk, "Story" in its own column; on a phone, a
+ *  chevron, and the whole row opens the post. Only while the post is on the site (the server decides, live). */
+function StoryLink({ t }: { t: PublicTrophy }) {
+  if (!t.story) return null;
+  return (
+    <a href={t.story} className={`${css.story} ${css.storyLink}`} aria-label={storyLabel(t.event, t.year)}>
+      <span className={css.storyWord}>{NW.story}</span>
+      <ChevronRight className={css.storyChevron} size={18} aria-hidden />
+    </a>
+  );
+}
+
+/** One placing. A desk reads it in columns (finish, event, team, where, story); a phone in two lines under its medal. */
 const PlacingRow = memo(function PlacingRow({ t, phoneHidden = false }: { t: PublicTrophy; phoneHidden?: boolean }) {
   const finish = finishShown(t.finish, t.finishText);
   return (
@@ -245,6 +257,7 @@ const PlacingRow = memo(function PlacingRow({ t, phoneHidden = false }: { t: Pub
       </span>
       <span className={css.team}>{t.teamName}</span>
       <span className={css.where}>{t.where ?? ''}</span>
+      <StoryLink t={t} />
     </li>
   );
 });
@@ -252,8 +265,10 @@ const PlacingRow = memo(function PlacingRow({ t, phoneHidden = false }: { t: Pub
 function BySeason({ groups, every, openTournaments, onOpenTournaments }: {
   groups: SeasonGroup[]; every: boolean; openTournaments: ReadonlySet<number>; onOpenTournaments: (year: number) => void;
 }) {
+  // The Story column belongs to the whole list or to none of it, so every band's columns line up (a folded row counts too).
+  const stories = groups.some(g => g.bands.some(b => b.rows.some(t => t.story)));
   return (
-    <div className={kit.list}>
+    <div className={`${kit.list} ${css.seasonList}`} data-stories={stories || undefined}>
       {groups.map(({ year, bands }) => (
         <Fragment key={year}>
           {every && <div className={css.yearBand}>{year}</div>}
@@ -319,6 +334,7 @@ function TeamRow({ team, panel, open, onOpen }: { team: TeamGroup; panel: string
                 <span className={css.eventName}>{t.event}</span>
                 <span className={css.caption}>{finishShown(t.finish, t.finishText)}</span>
               </span>
+              <StoryLink t={t} />
             </li>
           ))}
         </ul>

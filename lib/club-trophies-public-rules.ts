@@ -30,6 +30,9 @@ export type PublicTrophy = {
   finishText: string | null;
   /** One of the product's own results the club approved (T12: "From our results"); never who added it. */
   fromResults: boolean;
+  /** 8C-2 (T10): the address of its News post's page, only while that post is on the site right now; else null. The link's words
+   *  are fixed ("Story"), never the post's title, excerpt or photo. */
+  story: string | null;
 };
 
 // ── Bands (tab 4) ───────────────────────────────────────────────────────────────────────────────────────────────

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { requirePublicClubPage } from '@/lib/public-club-page';
+import { publicClubRefusal } from '@/lib/public-club-access';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
 import { tournamentToday } from '@/lib/timezone';
@@ -34,13 +35,16 @@ export async function generateMetadata({ params }: { params: Promise<{ orgSlug: 
  * Only what the club has on its site (`readPublicTrophyCase`, the one public reader). A club with no trophies has no page
  * (the drawing's tab 3): "not found", as About is with nothing to say. The title and description never carry a row's text
  * (/legal MUST 10), "all time" is never said (the case's first year is), and nothing names who added a row (MUST 13).
+ * 8C-2 (T10): a trophy whose News post is on the site now ends in "Story", its link to the post (a chevron on a phone).
  */
 export default async function ClubTrophyCasePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
   await forwardToOwnAddress(orgSlug, '/trophy-case');
   // The one rule (Club Tier Stage 4a): the switch on, the club not cancelled, the plan carrying the public site.
   const org = await requirePublicClubPage(orgSlug, 'trophies');
-  const [trophies, href] = await Promise.all([readPublicTrophyCase(org.id), orgLinks(orgSlug)]);
+  const href = await orgLinks(orgSlug);
+  // 8C-2 (T10): a "Story" link only where the club's News page opens, and only to a post on the site now (checked live).
+  const trophies = await readPublicTrophyCase(org.id, publicClubRefusal(org, 'news') ? undefined : postId => href(`/news/${postId}`));
   if (trophies.length === 0) notFound();
   const since = sinceYear(trophies)!;
 

@@ -8,6 +8,9 @@ import {
   skipWin, startWithPhoto, takeDeskPostDown,
 } from '@/lib/club-news-desk';
 import { tournamentToday } from '@/lib/timezone';
+import { mayOpenSiteEditor } from '@/lib/public-site-rules';
+import { mayKeepTrophyCase } from '@/lib/club-trophies-rules';
+import { linkedTrophies } from '@/lib/club-trophies-desk';
 
 /**
  * Public site › News, the club's side (Club Website Stage 4, Session 4B; the drawing's tabs 6–8). Owners, admins and the News
@@ -15,7 +18,8 @@ import { tournamentToday } from '@/lib/timezone';
  * owner or admin saves the three switches (`records`: the same seat that records a family's answer).
  *
  * GET  (default)        the page: Ready to post, On the site, Drafts and taken down, the switches; `switches`: may change them.
- *      ?post={id}       one post's window.
+ *      ?post={id}       one post's window; 8C-2: `trophies`, the trophies linked to a club post, for a seat that keeps the trophy
+ *                       case (null for anyone else: no line, no "Add to the trophy case").
  *      ?win={eventId}   Post this win: the waiting win.
  *      ?pick=1[&event=&q=&team=&skip=&offset=] Add from Photos: one page of the kept photos, newest first (a game's first), found by
  *                       Search and narrowed by team, each with whether it can show; `skip` is what the post already holds.
@@ -33,7 +37,11 @@ export const GET = withObservability(async (req: Request) => {
   const post = q.get('post');
   if (post) {
     const read = await readDeskPost(ctx.org, today, post);
-    return read ? NextResponse.json(read) : NextResponse.json({ error: 'Not found' }, { status: 404 });
+    if (!read) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    // 8C-2 (T10): a club post's trophies, and "Add to the trophy case", only for a seat that keeps the trophy case (the trophy
+    // rule, mayKeepTrophyCase). The News and Photos holder alone sees neither (owner 2026-12-08).
+    const keepsTrophies = read.kind === 'club' && mayKeepTrophyCase({ role: ctx.role, opensSite: mayOpenSiteEditor(ctx) });
+    return NextResponse.json({ ...read, trophies: keepsTrophies ? await linkedTrophies(ctx.org.id, read.id) : null });
   }
   const win = q.get('win');
   if (win) {

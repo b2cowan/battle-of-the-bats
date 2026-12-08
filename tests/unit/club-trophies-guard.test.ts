@@ -10,7 +10,7 @@ import {
   cleanText, compareTrophies, filterTrophies, mayKeepTrophyCase, readEventPart, readFinishPart, readTypedTeam, trophySeasons,
   TROPHY_FINISHES, TROPHY_FIRST_YEAR, TROPHY_LEVELS, trophyDayBounds, type TrophyListRow,
 } from '../../lib/club-trophies-rules.ts';
-import { finishShown, teamCopyHint, TROPHY_LEVEL_WORDS } from '../../lib/club-trophies-words.ts';
+import { finishShown, newsDraftHeadline, teamCopyHint, TROPHY_LEVEL_WORDS } from '../../lib/club-trophies-words.ts';
 
 /** One function's body, to the next top-level declaration, exported or not (the shared `functionBody` stops only at an
  *  unexported one, and the desk exports its functions). */
@@ -164,36 +164,56 @@ describe('who reads the trophy case (8C-1 named the one public reader; finding 7
     for (const f of users) {
       const rel = f.replace(/\\/g, '/');
       if (rel === 'app/api/admin/trophy-case/route.ts') continue;
+      // 8C-2 (T10): the News route names a post's trophies, and only behind the trophy route's own door (site editor, written to).
+      if (rel === 'app/api/admin/news/route.ts') {
+        const news = readCode(f);
+        assert.match(news, /import \{ linkedTrophies \} from '@\/lib\/club-trophies-desk';/, 'the one value it may use');
+        assert.match(news, /const keepsTrophies = read\.kind === 'club' && mayKeepTrophyCase\(\{ role: ctx\.role, opensSite: mayOpenSiteEditor\(ctx\) \}\);/);
+        assert.match(news, /trophies: keepsTrophies \? await linkedTrophies\(ctx\.org\.id, read\.id\) : null/);
+        continue;
+      }
       assert.match(readCode(f), /import type \{[^}]*\} from '@\/lib\/club-trophies-desk'/, `${rel} imports only types`);
     }
   });
   it('the public read selects only what a visitor may see, only what is on the site, with no cache (MUSTs 2, 12, 13, 14)', () => {
     const pub = readCode('lib/club-trophies-public.ts');
-    assert.match(pub, /PUBLIC_TROPHY_COLS =\s*'id, year, won_on, team_name, age_group, team_level, event_name, event_level, where_text, finish, finish_text, source';/);
+    // 8C-2 (T10): `news_post_id` is read for the live Story check and the post page's link back, and never leaves the file.
+    assert.match(pub, /PUBLIC_TROPHY_COLS =\s*'id, year, won_on, team_name, age_group, team_level, event_name, event_level, where_text, finish, finish_text, source, news_post_id';/);
     for (const banned of ['hidden_reason', 'hidden_by', 'created_by', 'confirmed_by', 'edited_by', 'names_player_confirmed', 'source_event_id',
-      'source_tournament_id', 'source_division_id', 'source_league_division_id', 'fact_seen', 'rep_team_id', 'league_team_id', 'news_post_id']) {
+      'source_tournament_id', 'source_division_id', 'source_league_division_id', 'fact_seen', 'rep_team_id', 'league_team_id']) {
       assert.doesNotMatch(pub, new RegExp(banned), banned);
     }
+    assert.doesNotMatch(pub.slice(pub.indexOf('const toPublic'), pub.indexOf('export async function readPublicTrophyCase')), /news_post_id/, 'the id itself is never handed to the page');
     // Every read of the table in it is the club's, and only what is on the site.
     const reads = pub.split(".from('club_trophies')").slice(1);
-    assert.equal(reads.length, 4, 'the case read, the door’s two counts and the home’s one-row check');
+    assert.equal(reads.length, 5, 'the case read, the door’s two counts, the home’s one-row check and the post page’s link back');
     for (const r of reads) assert.match(r.slice(0, 260), /\.eq\('org_id', orgId\)\.eq\('state', 'on_site'\)/);
     assert.doesNotMatch(pub, /\.(insert|update|upsert|delete)\(|unstable_cache|'use cache'|revalidate/);
     // The case reads in pages: one read returns at most a thousand rows.
     assert.match(pub, /\.range\(from, from \+ PAGE - 1\)/);
   });
-  it('only the trophy case page, About and the home read it, and both pages are uncached', () => {
+  it('only the trophy case page, About, the home and a News post’s page read it, and every one is uncached', () => {
     const readers = [...filesUnder('app', '.ts'), ...filesUnder('app', '.tsx'), ...filesUnder('lib', '.ts'), ...filesUnder('components', '.tsx')]
       .filter(f => /from '(?:@\/lib\/|\.\/)club-trophies-public'/.test(readCode(f))).map(f => f.replace(/\\/g, '/')).sort();
-    assert.deepEqual(readers, ['app/[orgSlug]/about/page.tsx', 'app/[orgSlug]/trophy-case/page.tsx', 'lib/club-home-data.ts']);
+    assert.deepEqual(readers, ['app/[orgSlug]/about/page.tsx', 'app/[orgSlug]/news/[postId]/page.tsx', 'app/[orgSlug]/trophy-case/page.tsx', 'lib/club-home-data.ts']);
     assert.match(readCode('app/[orgSlug]/trophy-case/page.tsx'), /export const dynamic = 'force-dynamic';/);
     assert.match(readCode('app/[orgSlug]/about/page.tsx'), /export const dynamic = 'force-dynamic';/);
+    // 8C-2 (T10): the post page asks only for the trophy behind its post.
+    const post = readCode('app/[orgSlug]/news/[postId]/page.tsx');
+    assert.match(post, /export const dynamic = 'force-dynamic';/);
+    assert.match(post, /import \{ readTrophyForStory \} from '@\/lib\/club-trophies-public';/);
   });
-  it('no other public page names the trophy case route (its one door is About’s row)', () => {
+  it('no other public page names the trophy case route (its doors are About’s row and, 8C-2, a linked post’s link back)', () => {
     for (const f of [...filesUnder('app', '.tsx'), ...filesUnder('app', '.ts')]) {
       const rel = f.replace(/\\/g, '/');
       if (rel.includes('/admin/') || rel.startsWith('app/api/admin/')) continue;
       if (rel === 'app/[orgSlug]/about/page.tsx' || rel.startsWith('app/[orgSlug]/trophy-case/')) continue;
+      if (rel === 'app/[orgSlug]/news/[postId]/page.tsx') {
+        // Its one link to the page sits behind the trophy read (none for a post no trophy on the site links to).
+        assert.equal(readCode(f).split("href('/trophy-case')").length, 2, rel);
+        assert.match(readCode(f), /\{trophy && \(\s*<PublicLinkList>\s*<PublicDoorRow href=\{href\('\/trophy-case'\)\}/, rel);
+        continue;
+      }
       assert.doesNotMatch(readCode(f), /club-trophies|trophy-case/, rel);
     }
   });
@@ -331,5 +351,72 @@ describe('the list’s one order and its filters (T3, T4, T6; no team ranked aga
     const out = filterTrophies(many, { season: 2026, level: 'all', finish: 'all', q: 'team 9' });
     assert.ok(out.length > 0);
     assert.ok(Date.now() - t0 < 500);
+  });
+});
+
+describe('News both ways (8C-2, T10): the draft is fixed words, a draft only, and only for a seat that opens News', () => {
+  const base = { teamName: 'Kestrel Bay U13 Ospreys', ageGroup: 'U13', eventLevel: 'provincial' as const, event: 'Ontario Provincials',
+    finish: 'champions' as const, finishText: null, year: 2026 };
+  it('the sentence follows the finish and the year (tab 8)', () => {
+    assert.equal(newsDraftHeadline(base, 2026, 80), 'Kestrel Bay U13 Ospreys are the U13 Provincial champions');
+    assert.equal(newsDraftHeadline({ ...base, year: 2019 }, 2026, 80), 'Kestrel Bay U13 Ospreys won the U13 Provincial championship in 2019');
+    assert.equal(newsDraftHeadline({ ...base, eventLevel: 'tournament', event: 'Fall Classic' }, 2026, 80), 'Kestrel Bay U13 Ospreys won Fall Classic');
+    assert.equal(newsDraftHeadline({ ...base, finish: 'second' }, 2026, 80), 'Kestrel Bay U13 Ospreys finished second at Ontario Provincials');
+    assert.equal(newsDraftHeadline({ ...base, finish: 'third', year: 2024 }, 2026, 80), 'Kestrel Bay U13 Ospreys finished third at Ontario Provincials in 2024');
+    assert.equal(newsDraftHeadline({ ...base, finish: 'other', finishText: 'Semi-finalists' }, 2026, 80),
+      'Kestrel Bay U13 Ospreys: Semi-finalists at Ontario Provincials');
+  });
+  it('it always fits a News headline: a long name drops the event, then is cut', () => {
+    const long = { ...base, eventLevel: 'tournament' as const, event: 'The Greater Halton and Golden Horseshoe Fall Invitational Classic' };
+    assert.equal(newsDraftHeadline(long, 2026, 80), 'Kestrel Bay U13 Ospreys are champions');
+    const huge = newsDraftHeadline({ ...long, teamName: 'A'.repeat(30) + ' ' + 'B'.repeat(30) + ' ' + 'C'.repeat(30) }, 2026, 80);
+    assert.ok(huge.length <= 80 && huge.endsWith('…'), huge);
+  });
+  it('the product writes no name: the sentence takes only the saved fields, and nothing else', () => {
+    const body = readCode('lib/club-trophies-words.ts');
+    const fn = body.slice(body.indexOf('export function newsDraftHeadline'), body.indexOf('/** The page\'s fixed description'));
+    assert.doesNotMatch(fn, /player|mvp|captain|roster|coach/i);
+    assert.match(fn, /teamName: string; ageGroup: string \| null; eventLevel: TrophyLevel; event: string; finish: TrophyFinish; finishText: string \| null; year: number;/);
+  });
+  it('the desk starts a DRAFT through the News desk’s own save, and never posts it', () => {
+    const start = functionBody(DESK, 'startNewsDraft');
+    assert.match(start, /saveClubPost\(org, userId, \{ action: 'draft', headline: newsDraftHeadline\(/);
+    assert.doesNotMatch(DESK, /action: 'post'|postWin|putDeskPostBack/);
+    assert.doesNotMatch(start, /on_site|posted_by|posted_at/);
+    // Only for a seat that opens News, and only when no post is linked after the save.
+    assert.match(functionBody(DESK, 'saveTrophy'), /const wantsDraft = news && input\.alsoNews === true && !linkedAfter;/);
+  });
+  it('a trophy links only to one of the club’s own written posts, and only for a seat that opens News', () => {
+    const link = functionBody(DESK, 'readNewsLink');
+    assert.match(link, /if \(!news \|\| input\.newsPostId === undefined \|\| \(kept !== undefined && \(input\.newsPostId \|\| null\) === kept\)\) return \{ ok: true, value: undefined \};/);
+    assert.match(link, /return isUuid\(input\.newsPostId\) && \(await isClubPost\(orgId, input\.newsPostId\)\) \? \{ ok: true, value: input\.newsPostId \} : \{ ok: false, code: 'post_gone' \};/);
+    assert.match(functionBody(DESK, 'isClubPost'), /\.eq\('org_id', orgId\)\.eq\('id', postId\)\.eq\('kind', 'club'\)/);
+    assert.match(functionBody(DESK, 'clubPostsToLink'), /\.eq\('org_id', orgId\)\.eq\('kind', 'club'\)/);
+    // The News door's own rule, one spelling: the trophy route asks it; the News and Photos routes' door is it.
+    assert.match(ROUTE, /import \{ opensClubNews \} from '@\/lib\/club-photos-route';/);
+    assert.match(readCode('lib/club-photos-route.ts'),
+      /export const opensClubNews = \(ctx: Ctx\): boolean => clubPhotosOn\(\) && opensClubPhotos\(ctx, ctx\.org\);[\s\S]*if \(!opensClubNews\(ctx\)\) return notFound;/);
+    assert.match(ROUTE, /saveTrophy\(ctx\.org, userId, body, seesLeague, today, opensClubNews\(ctx\)\)/);
+    assert.match(ROUTE, /readTrophyDesk\(door\.ctx\.org, seesLeague, opensClubNews\(door\.ctx\)\)/);
+    assert.match(ROUTE, /const seed = opensClubNews\(door\.ctx\) \? await trophySeedFromPost\(door\.ctx\.org, post\) : null;/);
+  });
+  it('a draft whose link did not land is taken back, and only that fresh draft (/review 2026-12-08)', () => {
+    const start = functionBody(DESK, 'startNewsDraft');
+    assert.match(start, /\.update\(\{ news_post_id: saved\.postId \}\)\s*\.eq\('org_id', org\.id\)\.eq\('id', trophyId\)\.select\('id'\)/);
+    assert.match(start, /if \(!error && \(data \?\? \[\]\)\.length > 0\) return saved\.postId;/);
+    assert.match(start, /\.from\('news_posts'\)\.delete\(\)\.eq\('org_id', org\.id\)\.eq\('id', saved\.postId\)\.eq\('state', 'draft'\)/);
+    assert.equal(DESK.match(/\.from\('news_posts'\)\.delete\(\)/g)?.length, 1, 'the desk deletes no other post');
+  });
+  it('going to the draft leaves the window open: closing it first cancels the navigation (found rehearsing the walk, 2026-12-08)', () => {
+    const win = readCode('components/admin/kit/club/trophies/TrophyWindows.tsx');
+    assert.match(win, /if \(saved\.draftId\) \{ leaving = true; router\.push\(`\/\$\{orgSlug\}\/admin\/public-site\/news\?post=\$\{saved\.draftId\}`\); return; \}/);
+    assert.doesNotMatch(win, /onClose\(\);\s*router\.push\(/);
+    // Held until News replaces the page, so a second press can't add the trophy twice.
+    assert.match(win, /finally \{ if \(!leaving\) setBusy\(false\); \}/);
+  });
+  it('the window sends the link only when its News lines showed', () => {
+    const win = readCode('components/admin/kit/club/trophies/TrophyWindows.tsx');
+    assert.match(win, /\.\.\.\(newsPosts \? \{ newsPostId, alsoNews \} : \{\}\)/);
+    assert.match(win, /\{newsPosts && \(/);
   });
 });

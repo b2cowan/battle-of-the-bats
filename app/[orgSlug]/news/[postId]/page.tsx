@@ -18,6 +18,9 @@ import { photoSrc } from '@/lib/club-photos';
 import { tournamentToday } from '@/lib/timezone';
 import { isUuid } from '@/lib/utils';
 import PublicPage from '@/components/public/PublicPage';
+import PublicDoorRow, { PublicLinkList } from '@/components/public/PublicDoorRow';
+import { readTrophyForStory } from '@/lib/club-trophies-public';
+import { TROPHY_NEWS_WORDS, storyBackLine } from '@/lib/club-trophies-words';
 import { NewsTakeDownLine, newsParagraphs } from '@/components/public/ClubNewsParts';
 import kit from '@/components/public/ClubKit.module.css';
 import parts from '@/components/public/PublicParts.module.css';
@@ -54,6 +57,7 @@ export async function generateMetadata({ params }: { params: Promise<{ orgSlug: 
  * site, or a club's own Instagram or Facebook post: a plain link; for Instagram, when both of the club's boxes are on record,
  * Instagram's own box behind a "Show this Instagram post" tap, nothing loaded before it), the teams it is filed under, and the
  * parent's line under a post with a showing photo or an offered Instagram box. No "edited" mark (N10); no share, like or comment.
+ * Club Website 8C-2 (T10): a club post a trophy on the site links to ends with "In the trophy case", a row to the trophy case.
  * A post that came down keeps its address: "This post is no longer on the site." with a door to News, never "not found".
  */
 export default async function ClubNewsPostPage({ params }: { params: Promise<{ orgSlug: string; postId: string }> }) {
@@ -82,6 +86,15 @@ export default async function ClubNewsPostPage({ params }: { params: Promise<{ o
 
   const { post, teams } = found;
   const today = tournamentToday();
+  // Club Website 8C-2 (T10): a club post a trophy links to says so, with a link to the trophy case. Read live on every visit
+  // (never the cached News), and only where the trophy case page opens: a hidden or removed trophy takes the link with it.
+  // Started now, beside the reads below; a failed read shows no line, never a broken post.
+  const trophyRead = post.kind === 'club' && !publicClubRefusal(org, 'trophies')
+    ? readTrophyForStory(org.id, post.id).catch((err: unknown) => {
+      console.error('[news post] the trophy case line could not be read; leaving it off:', err instanceof Error ? err.message : err);
+      return null;
+    })
+    : null;
   // MUST 12: the Instagram box is decided HERE, at render, from the post's stored record read fresh (never the cached core).
   // MUST 9 first: with the policy switch off nothing about the box is even read.
   const policyOn = instagramBoxOn();
@@ -96,6 +109,7 @@ export default async function ClubNewsPostPage({ params }: { params: Promise<{ o
   const email = post.photos.length > 0 || ig ? usableContactEmail((await getClubSiteContent(org.id))?.contactEmail) : null;
   const igPost = ig ? instagramBoxOffered({ ...ig, policyOn, familiesEmail: email }) : null;
   const paragraphs = newsParagraphs(post);
+  const trophy = await trophyRead;
 
   return (
     <PublicPage frame="club">
@@ -127,6 +141,11 @@ export default async function ClubNewsPostPage({ params }: { params: Promise<{ o
             {W.filedUnder}
             {teams.map(t => <span key={t} className={styles.team}>{t}</span>)}
           </p>
+        )}
+        {trophy && (
+          <PublicLinkList>
+            <PublicDoorRow href={href('/trophy-case')} label={TROPHY_NEWS_WORDS.inTheCase} sub={storyBackLine(trophy.year, trophy.event)} />
+          </PublicLinkList>
         )}
         {/* MUST 13 (a): under the club's own photos or where the Instagram box is offered; never under a plain link. */}
         {(post.photos.length > 0 || igPost) && (

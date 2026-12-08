@@ -8,7 +8,8 @@
  * ⚖ The name question (T16, /legal MUST 1) is asked once in each window and never refuses: "Save anyway" re-sends with
  *   `allowName`. Add several asks ONE question listing each placing whose words matched.
  */
-import { useId, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { RecordDelete } from '../RepKit';
@@ -27,10 +28,14 @@ import {
 } from '@/lib/club-trophies-rules';
 import {
   DATE_REFUSED, FIELD_MISSING, SEVERAL_FIELD_WORDS, TOO_LONG, TOO_MANY_TEAMS, rowRefusal, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W,
-  TROPHY_8B_WORDS as W8,
-  addPlacings, hiddenLine, nameAskBody, nameAskSeveralLead, nameAskSeveralRow, placingsAddedToast, teamCopyHint, yearRange,
+  TROPHY_8B_WORDS as W8, TROPHY_NEWS_WORDS as NW,
+  addPlacings, alsoNewsHint, draftFailed, hiddenLine, nameAskBody, nameAskSeveralLead, nameAskSeveralRow, newsDraftHeadline, placingsAddedToast,
+  teamCopyHint, yearRange,
 } from '@/lib/club-trophies-words';
-import type { TrophyApproveItem, TrophyDeskRow, TrophyNameHit, TrophyTeamOption } from '@/lib/club-trophies-desk';
+import { NEWS_HEADLINE_MAX } from '@/lib/club-news-rules';
+import type {
+  TrophyApproveItem, TrophyDeskRow, TrophyNameHit, TrophyNewsPost, TrophyPostSeed, TrophyTeamOption,
+} from '@/lib/club-trophies-desk';
 import type { WaitingItem } from '@/lib/club-trophy-reports';
 import css from './Trophies.module.css';
 
@@ -45,6 +50,7 @@ function refusalWords(r: Refusal, thisYear: number): string {
   if (r.code === 'gone') return W.gone;
   if (r.code === 'team_gone') return W.teamGone;
   if (r.code === 'offer_gone') return W8.offerGone;
+  if (r.code === 'post_gone') return NW.postGone;
   if (r.code === 'too_long') return TOO_LONG;
   if (r.code === 'bad' && r.field === 'teams') return TOO_MANY_TEAMS;
   if (r.field === 'wonOn') return DATE_REFUSED[r.code ?? ''] ?? W.failed;
@@ -162,28 +168,47 @@ function NameAsk({ hits, several, onBack, onGo, busy }: {
 
 // ── Add one, and Edit ──────────────────────────────────────────────────────────────────────────────────────────
 
-/** 8B: what a new trophy's window opens on — an item from To approve ("Edit"), or a Waiting row ("Add it yourself"). */
-export type TrophySeed = { item: TrophyApproveItem } | { waiting: WaitingItem };
+/** 8B: what a new trophy's window opens on — an item from To approve ("Edit"), or a Waiting row ("Add it yourself"); 8C-2: a News
+ *  post's "Add to the trophy case" (the post linked, its year, its one team). */
+export type TrophySeed = { item: TrophyApproveItem } | { waiting: WaitingItem } | { post: TrophyPostSeed };
 
-export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose, onChanged }: {
+/** The "News post" picker's choices: none, then the club's written posts under On the site, Drafts and Taken down. */
+function newsPostOptions(posts: readonly TrophyNewsPost[]) {
+  const group = { on_site: NW.postsOnSite, draft: NW.postsDrafts, taken_down: NW.postsDown } as const;
+  return [
+    { id: '', label: NW.noNewsPost },
+    ...(['on_site', 'draft', 'taken_down'] as const).flatMap(state => posts.filter(p => p.state === state)
+      .map(p => ({ id: p.id, label: p.headline, sub: dayWithYear(p.day), group: group[state] }))),
+  ];
+}
+
+export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPosts = null, onClose, onChanged }: {
   orgSlug: string; teams: TrophyTeamOption[]; thisYear: number; row: TrophyDeskRow | null; seed?: TrophySeed;
   /** 8B: what heads the body (the changed notice on a phone, where the row has no room for it). */
   top?: ReactNode;
+  /** 8C-2: the club's written posts; null for a seat that doesn't open News (no News lines). */
+  newsPosts?: TrophyNewsPost[] | null;
   onClose: () => void; onChanged: Changed;
 }) {
   const teamLabel = useId();
+  const postLabel = useId();
   const dayBox = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const isNew = !row;
   const item = seed && 'item' in seed ? seed.item : null;
   const waiting = seed && 'waiting' in seed ? seed.waiting : null;
+  const fromPost = seed && 'post' in seed ? seed.post : null;
   // A Waiting row's team is picked when the club still keeps it; an item's team is the saved copy's words (they are the club's to edit).
   const waitingTeam = waiting && teams.some(t => t.id === waiting.teamId) ? waiting.teamId : '';
+  const postTeam = fromPost?.repTeamId && teams.some(t => t.id === fromPost.repTeamId) ? fromPost.repTeamId : '';
   const start = row ?? item;
   const waitingYear = waiting ? (waiting.seasonYear ?? Number(waiting.lastDay.slice(0, 4))) : null;
-  const [year, setYear] = useState(String(start?.year ?? waitingYear ?? thisYear));
+  const [year, setYear] = useState(String(start?.year ?? waitingYear ?? fromPost?.year ?? thisYear));
   const [wonOn, setWonOn] = useState(start?.wonOn ?? (waiting && waitingYear !== null && Math.abs(Number(waiting.lastDay.slice(0, 4)) - waitingYear) <= 1 ? waiting.lastDay : ''));
   const [mode, setMode] = useState<'pick' | 'type'>(item ? 'type' : waiting ? (waitingTeam ? 'pick' : 'type') : isNew && teams.length > 0 ? 'pick' : 'type');
-  const [teamId, setTeamId] = useState(waitingTeam);
+  const [teamId, setTeamId] = useState(waitingTeam || postTeam);
+  const [newsPostId, setNewsPostId] = useState(row?.newsPostId ?? fromPost?.postId ?? '');
+  const [alsoNews, setAlsoNews] = useState(false);
   const [teamName, setTeamName] = useState(start?.teamName ?? (waiting && !waitingTeam ? waiting.teamName : ''));
   const [ageGroup, setAgeGroup] = useState(start?.ageGroup ?? '');
   const [teamLevel, setTeamLevel] = useState(start?.teamLevel ?? '');
@@ -199,6 +224,15 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose
   const [reason, setReason] = useState('');
   const picked = teams.find(t => t.id === teamId) ?? null;
   const hidden = row?.state === 'hidden';
+  /** The draft's sentence once the trophy is complete (the server writes the same one from what it saves); null until then. */
+  const draftTeam = (mode === 'pick' ? picked?.name : teamName.trim()) ?? '';
+  const draftSentence = newsPosts && draftTeam && event.trim() && level && finish && (finish !== 'other' || finishText.trim())
+    ? newsDraftHeadline({
+      teamName: draftTeam, ageGroup: mode === 'pick' ? picked?.ageGroup ?? null : ageGroup.trim() || null,
+      eventLevel: level, event: event.trim(), finish, finishText: finishText.trim() || null, year: Number(year) || thisYear,
+    }, thisYear, NEWS_HEADLINE_MAX)
+    : null;
+  const postOptions = useMemo(() => (newsPosts ? newsPostOptions(newsPosts) : []), [newsPosts]);
 
   const edit = <T,>(set: (v: T) => void) => (v: T) => { set(v); setDirty(true); setError(null); };
 
@@ -208,6 +242,8 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose
     const unread = unreadDate(dayBox);
     if (unread) { setError(unread); return; }
     setBusy(true); setError(null);
+    /** Going to the draft in News: the window stays up, and held, until that page replaces this one. */
+    let leaving = false;
     try {
       const team = mode === 'pick' ? { repTeamId: teamId } : { teamName, ageGroup, teamLevel };
       const r = await postJson(trophyApi(orgSlug), {
@@ -215,12 +251,23 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose
         ...(item ? { fromOffer: { key: item.key, answeredAt: item.answeredAt } } : {}),
         ...(waiting ? { fromWaiting: waiting.eventId } : {}),
         year, wonOn, event, eventLevel: level, finish, finishText: finish === 'other' ? finishText : '', where, allowName,
+        // 8C-2: sent only when the News lines showed, so a seat without News never changes a link. A draft is started only when
+        // the trophy ends up with no post (the server's rule; the tick hides once a post is picked).
+        ...(newsPosts ? { newsPostId, alsoNews } : {}),
       });
-      if (r.ok) { onChanged(isNew ? W.addedToast : W.savedToast, Number(year)); onClose(); return; }
+      if (r.ok) {
+        const saved = r.data as { draftId?: string; draftFailed?: true };
+        // "Also post it in News" opens the draft it started, in News, for the club to edit and post (tab 5). ⚠ Never close the
+        // window first: its Back step tidies history one tick later and cancels the navigation (KitDialog's header).
+        if (saved.draftId) { leaving = true; router.push(`/${orgSlug}/admin/public-site/news?post=${saved.draftId}`); return; }
+        onChanged(saved.draftFailed ? draftFailed(isNew) : isNew ? W.addedToast : W.savedToast, Number(year));
+        onClose();
+        return;
+      }
       const data = r.data as Refusal;
       if (data.code === 'name_ask' && data.hits) { setAsk({ kind: 'name', hits: data.hits, then: 'save' }); return; }
       setError(refusalWords(data, thisYear));
-    } catch { setError(W.failed); } finally { setBusy(false); }
+    } catch { setError(W.failed); } finally { if (!leaving) setBusy(false); }
   }
 
   async function act(action: 'hide' | 'put_back' | 'remove', allowName = false) {
@@ -321,6 +368,28 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose
                 )}
               </>
             )} />
+
+          {/* 8C-2 (T10; tab 8): its News post, or a draft started on save. Only for a seat that opens News. */}
+          {newsPosts && (
+            <>
+              <div className={ck.field}>
+                <span className={ck.label} id={postLabel}>{NW.newsPost}<Optional /></span>
+                <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={postLabel} findable label={NW.newsPost}
+                  placeholder={NW.noNewsPost} disabled={busy} options={postOptions} value={newsPostId}
+                  onChange={edit(setNewsPostId)} />
+                <span className={ck.hint}>{NW.newsPostHint}</span>
+              </div>
+              {!newsPostId && (
+                <label className={css.tickRow}>
+                  <input type="checkbox" checked={alsoNews} disabled={busy} onChange={e => edit(setAlsoNews)(e.target.checked)} />
+                  <span>
+                    <span>{NW.alsoNews}</span>
+                    <span className={css.tickSmall}>{draftSentence ? alsoNewsHint(draftSentence) : NW.alsoNewsHintEmpty}</span>
+                  </span>
+                </label>
+              )}
+            </>
+          )}
 
           {row && (
             <div className={css.rareDoor}>

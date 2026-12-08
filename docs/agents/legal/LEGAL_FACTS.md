@@ -130,6 +130,10 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
 - **Sign-up form clean-up is running on production** (`club_form_files_sweep` last ran `ok` 2026-11-25; its 2026-11-23 to 2026-12-05 failures were a bare DELETE refused by the API login, fixed by mig 602, applied 2026-12-05; a clean run is still to be read): health answers
   and file answers removed 90 days after the season is finished or 120 days after its last day (a reopened season waits);
   never-attached uploads older than 12 hours removed. Said in Privacy Policy §9 and Data Terms §11, version 2026-11-28.
+- **A coach's tournament-finish answer** (club trophy case; the answer, any words typed for another finish, who sent it and
+  when): emptied 12 months after it was sent with no club action, or 12 months after the club skipped it (migrations 615 and
+  616, built on dev 2026-12-08; apply state in `MANUAL_PROD_STEPS.json`). An answer behind a trophy is kept. No published
+  policy says this yet. Topic: `CLUB_WEBSITE_STAGE8_TROPHY_REVIEW.md` § 8C-2 as built.
 - No public sharing of a child's data (`BUSINESS_DECISIONS.md` ~L2871); no one-to-one adult–minor
   messaging (`docs/projects/active/COACH_PORTAL_CHUNK_D_COUNSEL_PACKET.md` ~L188).
 - **Known gaps on file:** no player-information retention or purge rule (TODO, raised 2026-07-17); the

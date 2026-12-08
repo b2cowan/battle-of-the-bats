@@ -95,3 +95,8 @@
   .teamFinish { grid-column: 1; }
   .rowRemove { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 }
+
+/* 8C-2 (T10): "Also post it in News" IS the News window's tick row and its small line (composed, not copied: the two windows
+   stay one row, the phone's 44 px floor included). */
+.tickRow { composes: tickRow from '../news/News.module.css'; min-height: 44px; } /* the whole row is the tap, at every width */
+.tickSmall { composes: small from '../news/News.module.css'; }

@@ -10782,6 +10782,15 @@
     "ordinal_position": 12
   },
   {
+    "table_name": "club_trophy_reports",
+    "column_name": "reopened_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 13
+  },
+  {
     "table_name": "cron_call_receipts",
     "column_name": "id",
     "data_type": "uuid",

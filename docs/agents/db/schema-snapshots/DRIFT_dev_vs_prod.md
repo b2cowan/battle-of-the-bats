@@ -1,16 +1,16 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-07 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-08 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 159 divergence(s)** across dev/prod.
+**⚠️ 161 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 3 | 0 | — |
-| Columns | 63 | 0 | 0 |
+| Columns | 64 | 0 | 0 |
 | Indexes | 29 | 0 | 0 |
 | Constraints | 27 | 0 | — |
-| RLS / CHECK | 37 | 0 | 0 (RLS state) |
+| RLS / CHECK | 38 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (3)
@@ -22,7 +22,7 @@
 _none_
 
 ## Columns
-### Only in DEV (63)
+### Only in DEV (64)
 - `club_event_refunds.fee_returned_at`
 - `club_trophies.age_group`
 - `club_trophies.confirmed_at`
@@ -78,6 +78,7 @@ _none_
 - `club_trophy_reports.event_id`
 - `club_trophy_reports.finish_text`
 - `club_trophy_reports.reminded_at`
+- `club_trophy_reports.reopened_at`
 - `league_divisions.game_minutes`
 - `organization_members.limited_to_levels`
 - `organizations.is_club_time_open`
@@ -168,7 +169,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (37)
+### CHECK only in DEV (38)
 - `club_trophies.club_trophies_age_group_check`
 - `club_trophies.club_trophies_confirmed_has_when`
 - `club_trophies.club_trophies_edited_has_when`
@@ -197,6 +198,7 @@ _none_
 - `club_trophy_reports.club_trophy_reports_answer_check`
 - `club_trophy_reports.club_trophy_reports_answer_has_when`
 - `club_trophy_reports.club_trophy_reports_answered_by_has_when`
+- `club_trophy_reports.club_trophy_reports_cleared_is_empty`
 - `club_trophy_reports.club_trophy_reports_closed_has_when`
 - `club_trophy_reports.club_trophy_reports_closed_how_check`
 - `club_trophy_reports.club_trophy_reports_club_reminded_by_has_when`
