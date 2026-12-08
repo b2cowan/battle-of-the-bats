@@ -27,9 +27,9 @@ export function firstReviewOn(choice: FirstReviewChoice, today: string): string 
   return null;
 }
 
-/** The helper under the field: "Review on Jan 6. Change it later from Review goal." No helper under "No date". */
+/** The helper under the field: "Review on Jan 6. Change it later on the goal." No helper under "No date". */
 export function firstReviewHint(on: string | null): string | null {
-  return on ? `Review on ${formatShortDate(on)}. Change it later from Review goal.` : null;
+  return on ? `Review on ${formatShortDate(on)}. Change it later on the goal.` : null;
 }
 
 // ── Needs attention: working goals with no review date (L3) ──────────────────────────────────────────
@@ -101,4 +101,15 @@ export function lastReviewedWords(goals: readonly ReviewedGoal[]): string | null
     if (oldest === null || g.lastReviewedOn < oldest) oldest = g.lastReviewedOn;
   }
   return oldest === null ? null : formatShortDate(oldest);
+}
+
+// ── A corrected review, and the goal's date (owner ruling 2026-12-08: only typing moves it) ──────────
+
+/**
+ * What correcting a review does to the goal's date: nothing, unless the coach changed that review's Next review field,
+ * in which case the goal takes what they entered. Removing a review never moves the date. ⚠ Never work the date back
+ * out of the remaining reviews: a status change names none, and a coach can set the date by hand with no review at all.
+ */
+export function goalDatePatchAfterReviewEdit(was: string | null, now: string | null): { reviewOn?: string | null } {
+  return was === now ? {} : { reviewOn: now };
 }

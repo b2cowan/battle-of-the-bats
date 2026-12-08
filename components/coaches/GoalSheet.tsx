@@ -50,11 +50,11 @@ export interface GoalSheetPlayer {
  * note, what success looks like and the focus tag stay optional behind "More" (F08, F11, F17). A
  * goal can still be one line of text.
  *
- * The review date does NOT live here (owner, 2026-09-16): it's the "Review goal" sheet's field —
- * one door sets it, so a later review can never disagree with what this sheet last saved. ⚖ ONE exception (Coach Awards
+ * The review date does NOT live here (owner, 2026-09-16): a later review could disagree with what
+ * this sheet last saved. After the add it is set by "Review goal" (with a review) or by tapping the
+ * date on the open goal (`ReviewDateDialog`, owner 2026-12-08: no review, no history line). ⚖ ONE exception (Coach Awards
  * and Goals Stage 3, L2 ruled 2026-12-06): while a goal is being ADDED, "First review" offers In two weeks / In a month
- * (chosen) / No date. A goal that does not exist yet has no review to disagree with; Edit wording never shows it, and
- * from then on the Review sheet is the only place the date changes.
+ * (chosen) / No date. A goal that does not exist yet has no review to disagree with; Edit wording never shows it.
  *
  * Opened from the Skills & goals overview (Stage 3, L1) it also asks "Player" first — the Give an award window's two-line
  * list, roster order. Opened from a player's page it has no Player field (the page IS the player).

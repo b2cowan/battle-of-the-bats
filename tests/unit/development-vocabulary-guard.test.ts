@@ -36,6 +36,7 @@ const SURFACES = [
   'components/coaches/PlayerDevelopmentSection.tsx',
   'components/coaches/DevelopmentHandoutPreview.tsx',
   'components/coaches/ReviewGoalDialog.tsx',
+  'components/coaches/ReviewDateDialog.tsx',
   'components/coaches/RecordObservationDialog.tsx',
   // Re-evaluation stage 3 · Player (2026-09-15): the result sheet, the goal sheet, and the Notes tab
   // (which now hosts the observation sheet) with its route.

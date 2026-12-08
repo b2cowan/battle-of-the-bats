@@ -7,6 +7,13 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-08 — A goal's Next review date is changed by tapping it, with no history line (owner, from a screenshot of the open goal: "how do i edit the next review date here?")
+**Decision (owner):** The date beside **Next review** on an open goal is the door to move or remove it, and a working goal with no date offers **Set a date**. Nothing is added to the goal's history: "history is just for actual reviews and metrics tracking". Review goal still sets the date as part of a review.
+**Then (owner, same day):** Review goal's **Next review** opens with the goal's date while that day is still ahead, so an early review does not take it away. Today or past starts blank (assistant's call: pre-filling it would leave the goal still due). A suggested date is still only offered, never filled in.
+**Then (owner, same day, after /review found the first rule still put old dates back):** only typing moves the date. Tapping it, saving a review, or changing the date inside a past review writes it; removing a review never does, so a wrong date left by a removed review stays until the coach taps it. An Achieved or Parked review does not carry the date over (assistant's call).
+**Replaces:** the part of the 2026-09-16 call that made the Review sheet the only place the date changes. Edit wording still never has it.
+**Applies to:** `components/coaches/ReviewDateDialog.tsx`, the player's Skills & goals tab.
+
 ### 2026-12-08 — On the club's public site the house dropdown pill wears the site's field face (owner, from a screenshot of Born in and Level on the Teams page: "they blend in too much with the background" → "yes, build A on all three pages")
 **Decision:** At rest the pill is white (`--club-card`) with the field border (`--club-field`) and 44px tall, on Teams, Tryouts and the trophy case. A narrowed or open pill keeps its club-colour face. The portals and admin are unchanged. The club frame sets `--pill-face`, `--pill-edge` and `--pill-min-height`; never override the pill by a selector, which would beat its narrowed tint.
 **Rationale:** the pill's default fill resolved to the club page's own ground, so it had no face; the site's search and Division dropdown already look this way (R8: 44px).

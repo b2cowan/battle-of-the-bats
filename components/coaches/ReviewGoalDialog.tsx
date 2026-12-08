@@ -22,11 +22,13 @@ import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
  * "observe" belongs to the button beside this sheet, which writes a different record. A new
  * review's status pre-selects the goal's current one — the pill's fact, seen from the sheet.
  *
- * ⚠ NEXT REVIEW STARTS BLANK (owner, 2026-09-16, reversing part of E5's own build): the field
- * itself is never pre-filled. `nextReviewSuggestion` (today plus the gap the last review set) is
- * shown as a ONE-TAP offer beside the empty field instead — the gap is whatever a coach happened
- * to set last time, not a real recommendation, so carrying it forward silently risked a coach
- * saving a review with a date they never chose and didn't notice was there.
+ * ⚠ NEXT REVIEW OPENS ON THE GOAL'S OWN DATE WHILE IT IS STILL AHEAD (owner, 2026-12-08), so saving
+ * a review early does not take away a date the coach chose. A date that is today or past is the
+ * review being done now, so the field starts blank — and so does an Achieved or Parked review:
+ * choosing either takes the carried date out again, unless the coach changed it. A SUGGESTED date is still never pre-filled
+ * (owner, 2026-09-16): `nextReviewSuggestion` (today plus the gap the last review set) is a ONE-TAP
+ * offer beside the empty field — the gap is whatever a coach happened to set last time, so carrying
+ * it forward silently risked saving a date they never chose.
  *
  * `editing` (owner ruling 2026-09-16 — a coach's own working record, not an audit log a mistake
  * should have to live in forever) opens this same sheet on an existing review's own facts instead
@@ -57,17 +59,23 @@ export default function ReviewGoalDialog({
 }) {
   const today = todayLocal();
   const suggested = !editing ? nextReviewSuggestion(goal, reviews, today) : null;
+  // The date a NEW review carries over from the goal while it is still ahead.
+  const carried = !editing && goal.reviewOn && goal.reviewOn > today ? goal.reviewOn : '';
   const initial = {
     status: editing?.status ?? goal.status,
     reviewedOn: editing?.reviewedOn ?? today,
     note: editing?.note ?? '',
-    nextReviewOn: editing?.nextReviewOn ?? '',
+    nextReviewOn: editing ? editing.nextReviewOn ?? '' : goal.status === 'working' ? carried : '',
   };
   const [status, setStatus] = useState(initial.status);
   const [reviewedOn, setReviewedOn] = useState(initial.reviewedOn);
   const [note, setNote] = useState(initial.note);
   const [nextReviewOn, setNextReviewOn] = useState(initial.nextReviewOn);
   const gap = suggested ? reviewGapWords(today, suggested) : null;
+  const chooseStatus = (next: RepDevelopmentGoalStatus) => {
+    setStatus(next);
+    if (carried) setNextReviewOn(on => next === 'working' ? on || carried : on === carried ? '' : on);
+  };
   // A new review keeps the live result when there is one; an existing one shows its own kept copy.
   const keepsResult = editing ? !!editing.shown : !!(shownFacts && shownSnapshot(shownFacts));
 
@@ -93,7 +101,7 @@ export default function ReviewGoalDialog({
           <div className={styles.formGrid}>
             <label className={styles.field}>
               <span className={styles.label}>Status after this review</span>
-              <select className={styles.select} value={status} onChange={e => setStatus(e.target.value as RepDevelopmentGoalStatus)} required>
+              <select className={styles.select} value={status} onChange={e => chooseStatus(e.target.value as RepDevelopmentGoalStatus)} required>
                 {GOAL_STATUSES.map(s => <option key={s} value={s}>{GOAL_STATUS_LABELS[s]}</option>)}
               </select>
             </label>

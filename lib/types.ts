@@ -2771,7 +2771,7 @@ export interface RepPlayerDevelopmentGoal {
   tagName: string | null;
   /** "What success looks like", in the coach's words — optional (mig 295). */
   success: string | null;
-  /** The next review date the coach chose; moved by each review that names one (mig 295). */
+  /** The next review date the coach chose (mig 295). Moves only when one is entered: on the goal, or in a review. */
   reviewOn: string | null;
   /** Set with the player · carried from a prior season · seeded from the tryout. Null = not recorded. */
   origin: RepDevelopmentGoalOrigin | null;

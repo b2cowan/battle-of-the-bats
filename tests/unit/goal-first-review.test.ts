@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   firstReviewOn, firstReviewHint, FIRST_REVIEW_DEFAULT, FIRST_REVIEW_OPTIONS,
-  attentionNames, undatedGoalsLine, hasDatedWorkingGoal, lastReviewedWords, NOT_REVIEWED_YET,
+  attentionNames, undatedGoalsLine, hasDatedWorkingGoal, lastReviewedWords, NOT_REVIEWED_YET, goalDatePatchAfterReviewEdit,
 } from '../../lib/development-goal-review-dates.ts';
 import { formatShortDate } from '../../lib/measurable-format.ts';
 
@@ -36,7 +36,7 @@ describe('First review (L2)', () => {
   });
 
   it('says the day it means, and nothing under "No date"', () => {
-    assert.match(firstReviewHint('2027-01-06') ?? '', /^Review on .+\. Change it later from Review goal\.$/);
+    assert.match(firstReviewHint('2027-01-06') ?? '', /^Review on .+\. Change it later on the goal\.$/);
     assert.equal(firstReviewHint(null), null);
   });
 });
@@ -55,6 +55,39 @@ describe('Edit wording never sends a date (the PATCH carries the whole values ob
   });
   it('asks Player only from the overview, never on an edit', () => {
     assert.match(sheet, /const askPlayer = !editing && !!players;/);
+  });
+});
+
+describe('The date set by hand (owner 2026-12-08: only typing moves it)', () => {
+  it('stays when a correction leaves that review\'s Next review alone', () => {
+    assert.deepEqual(goalDatePatchAfterReviewEdit(null, null), {});
+    assert.deepEqual(goalDatePatchAfterReviewEdit('2027-01-08', '2027-01-08'), {});
+  });
+  it('takes what the coach entered when they change it, including nothing', () => {
+    assert.deepEqual(goalDatePatchAfterReviewEdit('2027-01-08', '2027-02-01'), { reviewOn: '2027-02-01' });
+    assert.deepEqual(goalDatePatchAfterReviewEdit(null, '2027-02-01'), { reviewOn: '2027-02-01' });
+    assert.deepEqual(goalDatePatchAfterReviewEdit('2027-01-08', null), { reviewOn: null });
+  });
+  it('is never moved by removing a review', () => {
+    const db = read('lib/db.ts');
+    const remove = db.slice(db.indexOf('export async function deleteRepDevelopmentGoalReview('));
+    const body = remove.slice(0, remove.indexOf('return { goal };'));
+    assert.ok(body.includes('recomputeRepPlayerDevelopmentGoalFromReviews(goalId, teamId, playerId);'));
+    assert.doesNotMatch(body, /reviewOn/);
+  });
+  it('is saved as the date alone, so no review goes on the history', () => {
+    assert.match(read(PLAYER), /body: JSON\.stringify\(\{ reviewOn \}\),/);
+  });
+});
+
+describe('Review goal keeps a date still ahead (owner 2026-12-08)', () => {
+  const dialog = read('components/coaches/ReviewGoalDialog.tsx');
+  it('carries the goal\'s own date only while it is after today, on a working goal', () => {
+    assert.ok(dialog.includes("const carried = !editing && goal.reviewOn && goal.reviewOn > today ? goal.reviewOn : '';"));
+    assert.ok(dialog.includes("goal.status === 'working' ? carried : ''"));
+  });
+  it('takes the carried date out again when the review closes or parks the goal', () => {
+    assert.ok(dialog.includes("next === 'working' ? on || carried : on === carried ? '' : on"));
   });
 });
 

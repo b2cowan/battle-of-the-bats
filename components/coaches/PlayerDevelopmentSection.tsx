@@ -2,7 +2,7 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Printer, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
+import { Plus, Printer, ChevronDown, ChevronRight, ChevronUp, Pencil } from 'lucide-react';
 import { useFocusTags } from '@/components/coaches/use-focus-tags';
 import { playerDevelopmentHref, developmentHandoutHref, insightsDevelopmentHref, type DevelopmentAddress, type DevelopmentView } from '@/lib/development-address';
 import LoadingState from '@/components/shared/LoadingState';
@@ -21,6 +21,7 @@ import { goalShownFacts } from '@/lib/goal-shown-by';
 import { GoalShownByBlock } from '@/components/coaches/GoalShownBy';
 import TryoutSnapshotCard from '@/components/coaches/TryoutSnapshotCard';
 import ReviewGoalDialog from '@/components/coaches/ReviewGoalDialog';
+import ReviewDateDialog from '@/components/coaches/ReviewDateDialog';
 import RecordObservationDialog from '@/components/coaches/RecordObservationDialog';
 import RecordResultSheet, { type ResultSheetValues } from '@/components/coaches/RecordResultSheet';
 import GoalSheet, { type GoalSheetAdd, type GoalSheetValues } from '@/components/coaches/GoalSheet';
@@ -152,6 +153,9 @@ export default function PlayerDevelopmentSection({
   // record on this tab already uses.
   const [reviewSheet, setReviewSheet] = useState<{ goal: RepPlayerDevelopmentGoal; editing: RepDevelopmentGoalReview | null } | null>(null);
   const [reviewErr, setReviewErr] = useState('');
+  // The goal whose Next review date is being moved, with no review behind it (owner ruling 2026-12-08).
+  const [dateSheet, setDateSheet] = useState<RepPlayerDevelopmentGoal | null>(null);
+  const [dateErr, setDateErr] = useState('');
   const [busy, setBusy] = useState(false);
 
   // ── observations — one sheet from every door (E2) ──
@@ -278,7 +282,7 @@ export default function PlayerDevelopmentSection({
   // (/review 2026-09-15). One at a time is the pill's whole speed.
   const [statusPending, setStatusPending] = useState<string | null>(null);
 
-  // ── goals: add / edit wording / status / review / remove ──
+  // ── goals: add / edit wording / review date / status / review / remove ──
   async function saveGoal(v: GoalSheetValues, add: GoalSheetAdd | null) {
     if (!goalSheet || busy) return;
     const editing = goalSheet.editing;
@@ -306,6 +310,31 @@ export default function PlayerDevelopmentSection({
       if (!editing) setOpenGoalId(json.goal.id);
     } catch (e) {
       setGoalErr(e instanceof Error ? e.message : 'Could not save — try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** The date alone: the goal's own field, so nothing is added to its history. */
+  async function saveReviewDate(reviewOn: string | null) {
+    if (!dateSheet || busy) return;
+    const goal = dateSheet;
+    if (reviewOn === goal.reviewOn) { setDateSheet(null); return; }
+    setDateErr('');
+    setBusy(true);
+    try {
+      const res = await fetch(`${base}/goals/${goal.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reviewOn }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json) throw new Error(json?.error ?? 'Could not save the date — try again.');
+      // Only the date moves locally: a status pick may be in flight, and the echo could carry the old status.
+      setData(d => d ? { ...d, goals: d.goals.map(g => g.id === goal.id ? { ...g, reviewOn: json.goal.reviewOn } : g) } : d);
+      setDateSheet(null);
+    } catch (e) {
+      setDateErr(e instanceof Error ? e.message : 'Could not save the date — try again.');
     } finally {
       setBusy(false);
     }
@@ -375,7 +404,7 @@ export default function PlayerDevelopmentSection({
     if (busy) return;
     const ok = await confirm({
       title: 'Remove this review?',
-      message: 'The status, note and any result it kept go with it. The goal’s status pill will reflect whichever review is now the most recent.',
+      message: 'The status, note and any result it kept go with it. The goal’s status pill will reflect whichever review is now the most recent. Its next review date stays as it is.',
       confirmText: 'Remove',
       cancelText: 'Cancel',
       tone: 'danger',
@@ -708,6 +737,7 @@ export default function PlayerDevelopmentSection({
                 const tag = g.tagId ? focusTagById.get(g.tagId) : null;
                 const caption = [originSentence(g.origin), author(g.createdBy)].filter(Boolean).join(' · ');
                 const shownFacts = open ? goalShownFacts(g, data.types, data.measurables, data.observations) : null;
+                const canSetDate = canWriteGoals && (!!g.reviewOn || g.status === 'working');
                 return (
                   <li key={g.id} id={`dev-goal-${g.id}`} className={`${css.goalRow}${flashRowId === `dev-goal-${g.id}` ? ` ${styles.collapseFlash}` : ''}`}>
                     {/* The row IS the panel (E3): the name is the real button; the head is the pointer shortcut. */}
@@ -736,10 +766,22 @@ export default function PlayerDevelopmentSection({
                     {open && (
                       <div id={`dev-goal-body-${g.id}`} className={css.goalBody}>
                         {g.note && <p className={styles.devCardNote} style={{ marginBottom: '0.5rem' }}>{g.note}</p>}
-                        {(g.success || g.reviewOn) && (
+                        {(g.success || g.reviewOn || canSetDate) && (
                           <div className={css.goalFacts}>
                             {g.success && <span><b>Success looks like:</b> {g.success}</span>}
-                            {g.reviewOn && <span><b>Next review:</b> {formatShortDate(g.reviewOn)}</span>}
+                            {/* The date IS the door to change it (owner ruling 2026-12-08). A working goal with no date
+                                offers to set one; an achieved or parked goal without one stays quiet. */}
+                            {canSetDate ? (
+                              <span>
+                                <b>Next review:</b>{' '}
+                                <button type="button" className={`${styles.linkBtnAccent} ${css.reviewDate}`}
+                                  aria-label={g.reviewOn ? `Next review ${formatShortDate(g.reviewOn)}, change the date` : 'Set a next review date'}
+                                  onClick={() => { setDateErr(''); setDateSheet(g); }}>
+                                  {g.reviewOn ? formatShortDate(g.reviewOn) : 'Set a date'}
+                                  <Pencil size={13} aria-hidden />
+                                </button>
+                              </span>
+                            ) : g.reviewOn && <span><b>Next review:</b> {formatShortDate(g.reviewOn)}</span>}
                           </div>
                         )}
                         {/* "Shown by" (Coach Awards and Goals Stage 1) — only on a goal that names a test or
@@ -964,6 +1006,10 @@ export default function PlayerDevelopmentSection({
           measurableTypes={data.types} focusTags={focusTags} onCreateTag={createFocusTag} onTagsChanged={reloadFocusTags}
           busy={busy} error={goalErr} onSubmit={saveGoal} onClose={() => { if (!busy) setGoalSheet(null); }}
           onRemove={goalSheet.editing ? () => deleteGoal(goalSheet.editing!.id) : undefined} />
+      )}
+      {dateSheet && (
+        <ReviewDateDialog key={dateSheet.id} goal={dateSheet} busy={busy} error={dateErr}
+          onSubmit={saveReviewDate} onClose={() => { if (!busy) setDateSheet(null); }} />
       )}
       {reviewSheet && (
         <ReviewGoalDialog key={reviewSheet.editing?.id ?? 'new'} goal={reviewSheet.goal} editing={reviewSheet.editing}

@@ -5079,7 +5079,7 @@ touches `status`, `note` or `updated_by`). Proved by `tests/sql/one-attendance-r
 **`success`** (text, nullable; CHECK `≤ 280`; mig 295) — "what success looks like", in the coach's words. Optional — a goal can be one line of free text (F17).
 
 <!-- dict:col:rep_player_development_goals.review_on -->
-**`review_on`** (date, nullable; mig 295) — the next review date the coach chose. Moved by each review that names a next date; never derived.
+**`review_on`** (date, nullable; mig 295) — the next review date the coach chose. Moves only when a coach enters one (owner ruling 2026-12-08): set or removed on the goal itself (no review row), written by a new review (a blank sheet clears it; a status pick leaves it), or changed with an existing review's next date. Removing a review leaves it. Never derived.
 
 <!-- dict:col:rep_player_development_goals.origin -->
 **`origin`** (text, nullable; CHECK `coach|carried|tryout`; mig 295) — where the goal came from: `coach` = set with the player (the profile form), `carried` = copied from a prior season's record by the carry-forward answer, `tryout` = seeded from the tryout scorecard. **NULL on every goal written before 2026-09-13 — not recorded, so not claimed**; the screen shows no origin line for them (build call, hub Decisions; the "nothing back-filled as fact" rule).
@@ -5170,7 +5170,7 @@ touches `status`, `note` or `updated_by`). Proved by `tests/sql/one-attendance-r
 ### `rep_development_goal_reviews`
 <!-- dict:table:rep_development_goal_reviews -->
 
-**Purpose:** Dated review events on a goal (plan §7 Goal review; F08 — "a goal is a current state, not a history"): the status chosen (required — F19), an optional note, the next review date and evidence references. The goal's `status` (and next-review date) is always whichever review is currently the LATEST, written in the same step by the route. Added by migration 295 (development lifecycle Phase 2, 2026-09-13). **⚠ DEV-ONLY / PROD-PENDING at author time (order-critical after 293/294).**
+**Purpose:** Dated review events on a goal (plan §7 Goal review; F08 — "a goal is a current state, not a history"): the status chosen (required — F19), an optional note, the next review date and evidence references. The goal's `status` is always whichever review is currently the LATEST, written in the same step by the route; its next-review date is NOT re-derived from the reviews (see `review_on`). Added by migration 295 (development lifecycle Phase 2, 2026-09-13). **⚠ DEV-ONLY / PROD-PENDING at author time (order-critical after 293/294).**
 
 **Gotchas (read first):**
 1. **Editable since migration 299 (owner ruling 2026-09-16) — it was append-only, and that was a POLICY fact, not a table fact.** RLS originally carried 2 SELECT + INSERT and NOTHING else; mig 299 (policy-only, no schema change) added UPDATE + DELETE on the same development-writer predicate as every other write policy here, because this is a coach's own working record, not an audit log — a mistake should be correctable, not merely answerable by a second entry. An edit or a delete re-runs the "status is the latest review's" step (goals gotcha 5) against whatever review is now newest; deleting every review resets the goal to its pre-review default (`working`, no next review). Deleting the GOAL still cascades its reviews (the goal is the record; a review without its goal is meaningless).

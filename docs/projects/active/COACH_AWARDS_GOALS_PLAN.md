@@ -48,7 +48,7 @@ The deep dive names screens in product words only; a build session finds the cod
 - **2026-09-16:** no stale threshold, no percent, no "on track"; a result never changes a goal's status. Stages 1 and 3
   hold to it. A2 extends "no number beside a child" to awards (a date, not a count-rank).
 - **2026-09-16, the review date lives on the Review sheet:** L2 adds a first review date offered **only while a goal
-  is being added** (ruled 2026-12-06). Edit wording never gets it; every later date stays on the Review sheet.
+  is being added** (ruled 2026-12-06). Edit wording never gets it. **Changed 2026-12-08 (owner):** a later date is also set by tapping it on the open goal, with no history line, and removing a review never moves it (design log, same date).
 - **2026-09-15:** a goal stays one line → "Shown by" sits inside More (G2).
 - **2026-09-11:** the optional target number stays deferred (G3).
 - **2026-07-12:** the Give window keeps two choices plus Save and closes on Save.

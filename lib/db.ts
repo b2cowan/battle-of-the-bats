@@ -1,4 +1,5 @@
 import { seasonDuesBand, type DuesCreditKind } from './coach-dues-actual';
+import { goalDatePatchAfterReviewEdit } from './development-goal-review-dates';
 import { LIVE_SEASON_STATUSES, liveSeasonOf, publicTryoutSeasonOf } from './season-live';
 import { countsOnRoster, rosterCountOf, seasonRecordOf } from './team-season-figures';
 import { supabase } from './supabase';
@@ -10043,15 +10044,17 @@ export async function getRepDevelopmentGoalReview(id: string, teamId: string, pl
 }
 
 /**
- * The goal's status pill (and next-review date) is the LATEST remaining review's, full stop — the
- * same rule the append path always applied, re-run after an edit or a delete could have changed
- * which review that is. No review left = back to the goal's pre-review default (mig 295's own
- * default: 'working', no next review named).
+ * The goal's status pill is the LATEST remaining review's, full stop — re-run after an edit or a
+ * delete could have changed which review that is. No review left = back to 'working' (mig 295's own
+ * default). ⚠ The next-review DATE is not recomputed here (owner ruling 2026-12-08): it moves only
+ * when a coach enters one, so a correction passes its own `datePatch` and a removal passes none.
  */
-async function recomputeRepPlayerDevelopmentGoalFromReviews(goalId: string, teamId: string, playerId: string): Promise<void> {
+async function recomputeRepPlayerDevelopmentGoalFromReviews(
+  goalId: string, teamId: string, playerId: string, datePatch: { reviewOn?: string | null } = {},
+): Promise<void> {
   const { data, error } = await supabaseAdmin
     .from('rep_development_goal_reviews')
-    .select('status, next_review_on')
+    .select('status')
     .eq('goal_id', goalId).eq('team_id', teamId).eq('player_id', playerId)
     .order('reviewed_on', { ascending: false })
     .order('created_at', { ascending: false })
@@ -10060,17 +10063,19 @@ async function recomputeRepPlayerDevelopmentGoalFromReviews(goalId: string, team
   if (error) throw error;
   await updateRepPlayerDevelopmentGoal(goalId, teamId, playerId, {
     status: (data?.status as RepDevelopmentGoalStatus | undefined) ?? 'working',
-    reviewOn: data ? ((data.next_review_on as string | null) ?? null) : null,
+    ...datePatch,
   });
 }
 
 /**
  * Correct a review in place (owner ruling 2026-09-16 — this is the coach's own working record, not
  * an audit log a mistake should have to live in forever) — then recompute the goal's status/pill
- * from whichever review is now the latest, since editing may have moved it.
+ * from whichever review is now the latest, since editing may have moved it. The goal's next-review
+ * date takes this review's only when the coach CHANGED it here.
  * ⚠ Two statements, no transaction, same accepted shape as the append path (`appendRep…Review`
  * above): if the recompute throws after the review itself saved, the correction stands and the
  * pill lags until the next write touches this goal — never a lost edit, at worst a stale summary.
+ * A changed DATE lost that way is not retried (the review already holds it); the coach sets it on the goal.
  */
 export async function updateRepDevelopmentGoalReview(
   id: string, teamId: string, playerId: string,
@@ -10079,6 +10084,8 @@ export async function updateRepDevelopmentGoalReview(
     evidenceMeasurableIds: string[]; evidenceObservationIds: string[];
   },
 ): Promise<{ review: RepDevelopmentGoalReview; goal: RepPlayerDevelopmentGoal | null } | null> {
+  const existing = await getRepDevelopmentGoalReview(id, teamId, playerId);
+  if (!existing) return null;
   const { data, error } = await supabaseAdmin
     .from('rep_development_goal_reviews')
     .update({
@@ -10092,7 +10099,9 @@ export async function updateRepDevelopmentGoalReview(
   if (error) throw error;
   if (!data) return null;
   const goalId = data.goal_id as string;
-  await recomputeRepPlayerDevelopmentGoalFromReviews(goalId, teamId, playerId);
+  await recomputeRepPlayerDevelopmentGoalFromReviews(
+    goalId, teamId, playerId, goalDatePatchAfterReviewEdit(existing.nextReviewOn, fields.nextReviewOn),
+  );
   const [review, goal] = await Promise.all([
     getRepDevelopmentGoalReview(id, teamId, playerId),
     getRepPlayerDevelopmentGoal(goalId, teamId, playerId),
