@@ -442,8 +442,8 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
           count: W.count(t.families),
           group: level,
           sub: ageName ? { key: age.key, label: ageName, detail: age.age?.born ?? undefined } : undefined,
-          // The words its headings say, so "u11" or a level's name finds the teams under it.
-          find: [ageName, level].filter(Boolean).join(' '),
+          // The title the row shows and the words its headings say, so "purple", "u11" or a level's name finds it.
+          find: [title, ageName, level].filter(Boolean).join(' '),
         }));
       });
     });

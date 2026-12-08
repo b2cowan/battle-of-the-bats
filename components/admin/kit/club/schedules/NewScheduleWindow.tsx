@@ -1386,7 +1386,8 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     `${possessive(t.name)} ${draft.method === 'percentage' ? 'share' : 'slots a week'}`, text => setTeamValue(t, text), unit));
   const groupFigureCell = (key: string) => {
     const on = membersOf(key).filter(t => tickedSet.has(t.id));
-    if (!on.length || draft.method === 'even') return '';
+    // A schedule that is all house league divides nothing, so no heading offers a figure (the save would discard it).
+    if (!on.length || draft.method === 'even' || wholeHouseLeague) return '';
     const typed = draft.groupTyped[key];
     const sum = draft.method === 'percentage' && on.every(t => figureOf(t.id) != null) ? percentOf(on) : null;
     // A weekly group shows its figure "each" while every team has the same one; a percentage its sum once retyped.
@@ -1407,6 +1408,10 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   const agePlace = new Map(ageBands.flatMap(({ age }) => age.rows.map(r => [r.item.id, { age: age.key, title: r.title }] as const)));
   const seasonNames = new Set(runningTeams.map(t => t.season!.name));
   const commonSeason = ordered && seasonNames.size === 1 ? [...seasonNames][0] : null;
+  // A club with no levels still heads its teams by age group: house league then needs its own heading, or it reads as one
+  // of the last age group's teams (/review 2026-12-08). `groupKeys` stays the levels alone — the split's figures read it.
+  const programsAlone = !groupKeys.length && ageBands.length > 0 && shownRunning.some(t => isProgramHolder(t.id));
+  const headingKeys = programsAlone ? [PROGRAMS] : groupKeys;
   const rows: FormTableRow[] = shownRunning.map(t => {
     const isIn = tickedSet.has(t.id);
     const slots = isIn ? targetOf(t.id) : null;
@@ -1420,15 +1425,15 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
     const note = [season, notOnParent].filter(Boolean).join(' · ') || undefined;
     return {
       // The row is its label under its age group; its tick and figure box keep the full name.
-      key: t.id, name: agePlace.get(t.id)?.title ?? t.name, group: groupKeys.length ? groupKeyOf(t) : undefined,
+      key: t.id, name: agePlace.get(t.id)?.title ?? t.name, group: groupKeys.length || (programsAlone && isProgramHolder(t.id)) ? groupKeyOf(t) : undefined,
       subgroup: agePlace.get(t.id)?.age, nameNote: note,
       ticked: isIn, tickLabel: W.tick(t.name), onTick: next => tickTo(next ? [...draft.ticked, t.id] : draft.ticked.filter(x => x !== t.id)),
       cells: { figure: isIn && !wholeHouseLeague ? figureCell(t) : '', slots: isIn ? limitedWords(canGetOf(t.id), slots) : '' },
       phoneLine: note,
-      phoneFigure: isIn ? (draft.method === 'even' ? limitedWords(canGetOf(t.id), slots) : figureCell(t)) : undefined,
+      phoneFigure: isIn ? (draft.method === 'even' || wholeHouseLeague ? limitedWords(canGetOf(t.id), slots) : figureCell(t)) : undefined,
     };
   });
-  const groups: FormTableGroup[] = groupKeys.map(key => {
+  const groups: FormTableGroup[] = headingKeys.map(key => {
     const members = membersOf(key);
     const on = members.filter(t => tickedSet.has(t.id));
     const slots = on.length && shown ? on.reduce((s, t) => s + (targetOf(t.id) ?? 0), 0) : null;

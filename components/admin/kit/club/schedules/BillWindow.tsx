@@ -29,7 +29,7 @@ import { formatStoredDate, isCalendarDate, tournamentToday } from '@/lib/timezon
 import { pluralize } from '@/lib/utils';
 import { closingRow, DEFAULT_PRICE_MODE, paymentPeriods, priceTheBill, pricedMinutes, pricedMinutesByPermit, teamInstallments, type BillSlot, type PaymentPlan, type PriceMode } from '@/lib/club-schedule-bill';
 import { PART_WORDS, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, closingRowLine, moneyCents as money } from '@/lib/club-schedule-words';
-import { PROGRAM_BAND, scheduleBands, isStale, partKinds, pricingHourOf, viewBillSlots, type ScheduleView } from '@/lib/club-schedule-view';
+import { scheduleBands, isStale, partKinds, pricingHourOf, viewBillSlots, type ScheduleView } from '@/lib/club-schedule-view';
 import { Statement } from './ScheduleParts';
 import { AgeCell, TeamTitle } from '../TeamList';
 import { TEAM_STRUCTURE_WORDS as TSW } from '@/lib/team-structure-words';
@@ -165,8 +165,8 @@ export default function BillWindow({ q, view, addedPart = null, nameOf, onSaved,
     return W.billTeamCaption(k.full, k.half, k.quarter, k.shared, k.all - k.full - k.half - k.quarter - k.shared, hours);
   };
   // The teams in the club's one order under their levels (Team Structure Stage 3b, tab 5): an age group inside a level once
-  // the club has checked, said once beside its teams, the label as the row; house league after them, under "Programs". The
-  // rounding cents still follow `view.teamOrder` (the bill's own order).
+  // the club has checked, said once beside its teams, the label as the row. Rep teams only: house league is never billed
+  // (11b·A). The rounding cents still follow `view.teamOrder` (the bill's own order).
   const bands = scheduleBands(view, rows, r => r.teamId);
   const ordered = !!view.teamPlaces && !!view.teamsOrdered;
   const grouped = bands.some(b => b.drawn && b.level);
@@ -246,13 +246,10 @@ export default function BillWindow({ q, view, addedPart = null, nameOf, onSaved,
                   <td className={repKit.num}><b>{money(rows.filter(r => teamIds.includes(r.teamId)).reduce((n, r) => n + r.cents, 0))}</b></td>
                   {dues.map(d => <td key={d} className={repKit.num}><b>{money(payOf(teamIds, d))}</b></td>)}
                 </tr>
-              )] : grouped && band.key === PROGRAM_BAND ? [(
-                // House league's heading carries no total: its one row does.
-                <tr key={`g-${band.key}`} className={sch.grp}><td colSpan={(ordered ? 3 : 2) + dues.length}><b>{W.programs}</b></td></tr>
               )] : [];
               return [...head, ...band.ages.flatMap(age => age.rows.map(({ item: r, title }, i) => (
                 <tr key={r.teamId}>
-                  {ordered && (band.key === PROGRAM_BAND ? <td /> : i === 0 && <AgeCell age={age} />)}
+                  {ordered && i === 0 && <AgeCell age={age} />}
                   <td>
                     {ordered ? <TeamTitle title={title} fullName={nameOf(r.teamId)} /> : nameOf(r.teamId)}
                     <span className={repKit.cellSub}>{caption(r.teamId, r.hours)}</span>

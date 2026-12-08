@@ -37,6 +37,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { pickAgeChoice } from '../../lib/team-order.ts';
 
 const ROOTS = ['app/[orgSlug]/admin', 'app/api/admin', 'components/admin', 'lib'];
 /** The order's own modules are where sorting a team list is SUPPOSED to happen. */
@@ -196,8 +197,22 @@ test('Session 2: the schedule screens band with scheduleBands, never the engine 
 
 test('§636 question 1: a schedule heads house league "Programs" wherever it heads the levels', () => {
   assert.match(read('app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx'), /banded && g\.band\.key === PROGRAM_BAND[\s\S]{0,120}W\.programs/);
-  assert.match(read('components/admin/kit/club/schedules/BillWindow.tsx'), /grouped && band\.key === PROGRAM_BAND[\s\S]{0,300}W\.programs/);
+  // The bill lists rep teams only (house league is never billed), so it has no such heading to draw.
+  assert.doesNotMatch(read('components/admin/kit/club/schedules/BillWindow.tsx'), /PROGRAM_BAND/);
+  // A checked club with no levels: New schedule heads house league apart from the last age group.
+  assert.match(read('components/admin/kit/club/schedules/NewScheduleWindow.tsx'), /headingKeys = programsAlone \? \[PROGRAMS\] : groupKeys/);
   assert.match(read('components/admin/kit/club/schedules/FairShares.tsx'), /!model\.withGroups \? null : b\.key === PROGRAM_BAND \? programsRow/);
+});
+
+test('/review 2026-12-08: a short title is still found and spoken, and Fair shares names align', () => {
+  const choice = pickAgeChoice('Milton Bats 2016', { title: 'Purple', sub: { key: 'a', label: 'U11' } }, 'Rep');
+  assert.equal(choice.find, 'Purple U11 Rep');
+  assert.equal(pickAgeChoice('Milton Bats U11', { title: 'Milton Bats U11', sub: { key: 'a', label: 'U11' } }).find, 'U11');
+  const field = read('components/admin/kit/club/PickField.tsx');
+  assert.match(field, /<PickRowName label=\{o\.label\} row=\{o\.row\} \/>/);
+  assert.doesNotMatch(field, /-sub-\$\{key\}/);
+  assert.match(read('components/admin/kit/club/schedules/FairShares.tsx'), /<td className=\{sch\.fairName\}>/);
+  assert.match(read('components/admin/kit/club/schedules/Schedules.module.css'), /\.fairTable td\.fairName \{ text-align: left; \}/);
 });
 
 // ── Item 4, the team picker standard (ruled 2026-12-07; drawing 3jGnorh76tXHBAATT94gD1 tab 5) ─────────────────────────────

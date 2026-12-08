@@ -358,10 +358,24 @@ says → `/docs` → one walk.
       **Walk §636** published 2026-12-07 (50 boxes, one owner question: a "Programs" heading for house league on a
       schedule's page); `check:layout` not run (its test sign-in expired; refreshing signs every session out).
       **§636 passed 50 of 50 (owner 2026-12-08); question 1 ruled B**, built the same day: "Programs" over house league in
-      By team (computer and phone), the bill and Fair shares, only where the levels are headed, no count or total. Not
+      By team (computer and phone) and Fair shares, only where the levels are headed, no count or total (never the bill: house league is not billed). Not
       changed: the schedule page's Team filter (owner 2026-12-08: leave it). Not seen in a browser.
       **At the commit:** the multi-pick field moved from `PermitWindows.tsx` to its own `PickField.tsx`, no change on
       screen. Email families borrowing it made six screens read as PDF-capable and the pre-commit PDF check refused.
+      **`/review` of `2eccf144a` and `893147f5d` (2026-12-08, high-risk, five lenses): no Critical or High; fixes then approved by
+      the owner.** As reported: (1) Medium: Fair shares team names misalign once age groups are checked (`.fairTable td:first-child`,
+      from `8ac9a3412`). Low: (2) `PickField` drops the full team name for a screen reader; (3) its age heading id holds
+      spaces; (4) Type to find misses a label that is not in the team's name; (5) New schedule, a club with no levels:
+      House league sits under the last age group; (6) `check:layout` at 361: four 16px age/level ticks in New allocation;
+      (7) the bill's closing line counts house league as a team.
+      **Owner "fix items 1-7" (2026-12-08): 1–5 fixed on dev. 6 and 7 were not defects** and nothing changed for them:
+      6, the 44px target is the label round each box, and every other box on that window is already in the layout baseline
+      (these four read as new only under their new names); 7, house league is never billed, so the bill never lists it.
+      The bill's "Programs" heading, which could never show, is removed. With 5, a checked club with no levels also heads
+      house league on By team at a phone width. Not seen in a browser.
+      A second review of just these fixes (2026-12-08) found no blocking defect and one small edge, fixed: a schedule that
+      is all house league no longer offers a share box on its heading or on the phone row (the save discards it). Left as
+      is: the house league heading counts it as "1 team", as clubs with levels already do.
     - **Item 4, the team pickers, built on dev 2026-12-07 in three sittings (all 22 lists of the drawing's "Every list"
       tab).** No migration. **First:** our pick-one field (`SingleSelectDropdown` `face="field"`, `findable`, a select's
       keys; `lib/pick-find.ts`, `teamPickOptions`); the goal window's Shown by and a permit's Held for. **Second:** every

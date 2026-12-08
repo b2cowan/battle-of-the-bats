@@ -184,13 +184,15 @@ export function bandPickAges<T>(bands: readonly LevelBand<T>[], idOf: (row: T) =
 }
 
 /** What a choice under an age heading adds to its row: the heading, the short title when it differs from the full name
- *  (the face shows it and still reads the full name), and the heading's words for Type to find ("u11" finds its teams). */
+ *  (the face shows it and still reads the full name), and, for Type to find, that title (a label need not be part of the
+ *  team's name) with the heading's words ("u11" finds its teams). */
 export function pickAgeChoice(name: string, age: Partial<PickAge> | undefined, level?: string | null): { sub?: SubHeading; row?: string; find?: string } {
   if (!age?.sub) return {};
+  const row = age.title && age.title !== name ? age.title : null;
   return {
     sub: age.sub,
-    ...(age.title && age.title !== name ? { row: age.title } : {}),
-    find: [age.sub.label, level].filter(Boolean).join(' '),
+    ...(row ? { row } : {}),
+    find: [row, age.sub.label, level].filter(Boolean).join(' '),
   };
 }
 

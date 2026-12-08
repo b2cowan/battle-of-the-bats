@@ -570,7 +570,11 @@ details.chGroup[open] .chToggle > span + span { display: inline; }
 /* One line across a row: the name and every figure share the first line, and Hours' full-field figure hangs under its own.
    The Team cell stays a table cell — as a flex box it stopped short of the row and broke the row's rule (owner, 2026-11-27). */
 .fairTable td { padding: 0.28rem 0.3rem; text-align: right; color: var(--text-primary); vertical-align: baseline; }
-.fairTable td:first-child .swatch { margin-right: 0.4rem; }
+/* The Team column reads left wherever it sits: beside an age group said once, only the group's first row has it second,
+   and the rest have it first — so neither position can decide the alignment. */
+.fairTable th.fairName, .fairTable td.fairName { text-align: left; }
+.fairTable th.fairName { padding-left: 0.3rem; }
+.fairTable td.fairName .swatch { margin-right: 0.4rem; }
 .fairTable tr.grp td { font-weight: 700; border-top: 1px solid var(--home-line); }
 .fairTable tr.amberRow td { color: var(--badge-warning-ink); }
 .fairLines { margin: 0 0 0.75rem; display: grid; gap: 0.3rem; font-size: var(--type-support); color: var(--badge-warning-ink); }

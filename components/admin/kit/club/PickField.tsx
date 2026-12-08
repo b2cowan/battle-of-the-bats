@@ -13,6 +13,7 @@ import ck from './ClubKit.module.css';
 import own from './Permits.module.css';
 import { repKit } from './RepKit';
 import SheetFrame from '@/components/coaches/SheetFrame';
+import PickRowName from '@/components/shared/PickRowName';
 import usePhonePillSheet from '@/components/coaches/usePhonePillSheet';
 import { useDismissable, useFieldMenu } from '@/lib/overlay-hooks';
 import { facilityListWords } from '@/lib/permit-words';
@@ -89,12 +90,14 @@ export function PickField({ id, label, required, options, selected, onChange, ev
   const toggle = (oid: string) => onChange(ticked.has(oid) ? selected.filter(x => x !== oid) : [...selected, oid]);
   const option = (o: (typeof options)[number], depth: number, covered: boolean) => {
     const on = covered || ticked.has(o.id);
+    // A short title under its headings is still spoken as the full name; a row the caller drew says its own.
+    const name = typeof o.row === 'string' ? <PickRowName label={o.label} row={o.row} /> : o.row ?? o.label;
     return (
       <button key={o.id} type="button" role="option" aria-selected={on} aria-disabled={covered || undefined}
         className={`${own.pickOption}${o.detail ? ` ${own.pickOptionTwo}` : ''}${depth ? ` ${depth > 1 ? own.pickIn2 : own.pickIn}` : ''}${covered ? ` ${own.pickCovered}` : ''}`}
         onClick={covered ? undefined : () => toggle(o.id)}>
         <span className={`${own.pickTick}${on ? ` ${own.pickTickOn}` : ''}`}>{on && <Check size={11} aria-hidden />}</span>
-        {o.detail ? <span className={own.pickOptionText}>{o.row ?? o.label}<span className={own.pickOptionDetail}>{o.detail}</span></span> : o.row ?? o.label}
+        {o.detail ? <span className={own.pickOptionText}>{name}<span className={own.pickOptionDetail}>{o.detail}</span></span> : name}
         {o.count && <span className={own.pickCount}>{o.count}</span>}
       </button>
     );
@@ -105,10 +108,11 @@ export function PickField({ id, label, required, options, selected, onChange, ev
     </span>
   );
   /** A run's rows, each stretch with a second heading under it; `depth` is how far its first heading has stepped them in. */
-  const inner = (choices: (typeof options)[number][], depth: number, covered: boolean, key: string) =>
+  const inner = (choices: (typeof options)[number][], depth: number, covered: boolean, at: number) =>
     subRuns(choices).map((part, p) => {
       if (!part.sub) return part.choices.map(o => option(o, depth, covered));
-      const headLabel = `${id}-sub-${key}-${p}`;
+      // By position, never by the heading's words: a space in an id splits aria-labelledby in two.
+      const headLabel = `${id}-sub-${at}-${p}`;
       const ids = part.choices.map(o => o.id);
       const { checked, mixed } = tickBox(covered ? 'on' : tickOf(ids, ticked));
       const name = (
@@ -163,7 +167,7 @@ export function PickField({ id, label, required, options, selected, onChange, ev
       )}
       {searchable && words && shown.length === 0 && <p className={own.pickNone} role="status">{PICK_FIND_NONE}</p>}
       {headedRuns(shown).map((run, r) => {
-        if (run.heading == null) return inner(run.choices, 0, false, run.key);
+        if (run.heading == null) return inner(run.choices, 0, false, r);
         const tick = headTick(run, ticked);
         const covered = isCovered(run, ticked);
         const headLabel = `${id}-head-${r}`;
@@ -180,7 +184,7 @@ export function PickField({ id, label, required, options, selected, onChange, ev
                 {headCount && <span className={own.pickCount}>{headCount(run.choices.length)}</span>}
               </button>
             )}
-            {inner(run.choices, 1, covered, run.key)}
+            {inner(run.choices, 1, covered, r)}
           </div>
         );
       })}

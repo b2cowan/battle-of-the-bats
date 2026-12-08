@@ -696,7 +696,9 @@ export default function SchedulePage() {
       <div className={sch.pday}>
         {[...teamGroups].map(([key, g]) => (
           <div key={key}>
-            {banded && (g.band.drawn || g.band.key === PROGRAM_BAND) && <h3 className={sch.pdayHead}>{g.band.key === PROGRAM_BAND ? W.programs : g.name}</h3>}
+            {/* A phone has no age column: with no levels, house league still needs its heading after the last age line. */}
+            {(g.band.key === PROGRAM_BAND ? banded || (ordered && teamBands.length > 1) : banded && g.band.drawn)
+              && <h3 className={sch.pdayHead}>{g.band.key === PROGRAM_BAND ? W.programs : g.name}</h3>}
             {g.band.ages.flatMap(age => [
               ordered && g.band.key !== PROGRAM_BAND
                 ? <p key={`a-${age.key}`} className={sch.pAge}><strong>{age.age ? age.age.name : TSW.ageNotSet}</strong>{age.age?.born ? ` ${age.age.born}` : ''}</p>

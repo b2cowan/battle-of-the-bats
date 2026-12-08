@@ -49,7 +49,8 @@ export function teamColour(teams: readonly Pick<ScheduleTeam, 'id' | 'color' | '
 export const NO_GROUP = '~none';
 
 /** The band a schedule screen draws house league in (a program, not a team): after the levels, no age, and headed
- *  "Programs" wherever the levels are headed, as New schedule heads it (owner 2026-12-08, walk §636 question 1). */
+ *  "Programs" wherever the levels are headed, as New schedule heads it (owner 2026-12-08, walk §636 question 1): By team
+ *  and Fair shares. The bill never carries this band — house league is never billed. */
 export const PROGRAM_BAND = 'programs';
 
 /**

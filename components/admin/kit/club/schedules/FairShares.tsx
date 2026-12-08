@@ -221,7 +221,7 @@ export function FairSharesTeams({ model, nameOf, colourOf, onBill }: {
   const row = (r: TeamResult, title: string, age: AgeBand<TeamResult> | null, band: string) => (
     <tr key={r.teamId} className={shorts.has(r.teamId) ? sch.amberRow : undefined}>
       {ordered && (band === PROGRAM_BAND ? <td /> : age && <AgeCell age={age} />)}
-      <td><Swatch colour={colourOf(r.teamId)} /><TeamTitle title={title} fullName={nameOf(r.teamId)} /></td>
+      <td className={sch.fairName}><Swatch colour={colourOf(r.teamId)} /><TeamTitle title={title} fullName={nameOf(r.teamId)} /></td>
       {columns.map((c, i) => <td key={i}>{c.cell(r)}</td>)}
     </tr>
   );
@@ -254,7 +254,7 @@ export function FairSharesTeams({ model, nameOf, colourOf, onBill }: {
           <thead>
             <tr>
               {ordered && <th scope="col" rowSpan={subbed ? 2 : 1}>{TL.thAgeGroup}</th>}
-              <th scope="col" rowSpan={subbed ? 2 : 1}>{W.colTeam}</th>
+              <th scope="col" rowSpan={subbed ? 2 : 1} className={sch.fairName}>{W.colTeam}</th>
               {headGroups.map((g, i) => g.sub
                 ? <th key={i} scope="colgroup" colSpan={g.span} className={sch.fairGroupHead}>{g.head}</th>
                 : <th key={i} scope="col" rowSpan={subbed ? 2 : 1}><span className={sch.fairHeadText}>{g.head}</span></th>)}
