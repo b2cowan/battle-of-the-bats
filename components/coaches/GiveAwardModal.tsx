@@ -1,5 +1,7 @@
 'use client';
 import { useId, useState } from 'react';
+import Link from 'next/link';
+import { Printer } from 'lucide-react';
 import DateInput from '@/components/shared/DateInput';
 import { useAwardTypePicker } from '@/components/coaches/AwardTypePicker';
 import SublinedChoice, { type SublinedOption } from '@/components/coaches/SublinedChoice';
@@ -11,6 +13,7 @@ import { tournamentToday } from '@/lib/timezone';
 import { AWARDS_BY_PLAYER_WORDS, lastAwardByPlayer, playerWithNumber } from '@/lib/awards-by-player';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coaches/QuestionShell';
+import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
 
 /**
  * "Give an award" moment (Coach Tags & Player Awards Phase 2) — opened either from a specific
@@ -37,9 +40,14 @@ import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coac
  * mis-given award instead of creating a new one. Pre-filled from `editing`, titled "Edit award",
  * PATCHes `editing.id` rather than POSTing. Which EVENT the award is for is NOT editable — a wrong
  * event is remove-and-re-give, same as a tag on the wrong event — so the caller must pass an
- * `eventContext` that matches `editing` itself (or null for a general award). ⚠ R0 (owner
- * ruling): this form carries no delete control of its own — removing an award is the row's own
- * trash icon with its own confirm, one job per control.
+ * `eventContext` that matches `editing` itself (or null for a general award).
+ *
+ * ⚖ THE AWARD'S DOORS ARE IN ITS FOOT (owner 2026-12-08 — a NAMED REVERSAL of R0, 2026-09-11): the Awards
+ * report's desktop row now opens this window (the portal's row-opens-its-record rule) and its print · pencil · bin
+ * icons are gone, so "Remove award" (asking first) and "Print certificate" sit at the foot's left, as the phone's
+ * award sheet and the goal window carry them. R0's reason — never two paths to one destructive click — still holds:
+ * a host that passes `onRemove` must not also keep a bin of its own. A host that passes neither (the schedule's game
+ * window, which keeps its own icons) gets the window as before.
  *
  * ⚖ EACH PLAYER'S LAST AWARD (Coach Awards and Goals Stage 2, A4, owner 2026-12-06): Player is the For field's
  * two-line list — the name, the player's last award as the second line, its date at the right, or "No award yet this
@@ -86,6 +94,8 @@ export default function GiveAwardModal({
   forEvents,
   existingAwards,
   editing,
+  certificateHref,
+  onRemove,
   onClose,
   onChanged,
 }: {
@@ -102,6 +112,11 @@ export default function GiveAwardModal({
   existingAwards?: readonly RepPlayerAward[];
   /** Set to edit an already-given award in place instead of giving a new one. */
   editing?: RepPlayerAward | null;
+  /** Edit mode: the award's certificate — "Print certificate" at the foot's left. */
+  certificateHref?: string;
+  /** Edit mode: the host asks "Remove …?" and deletes — 'removed' closes the window, 'kept' (the coach said no)
+   *  leaves it, anything else is the failure's sentence, shown in the foot. Passed only by a host with no bin of its own. */
+  onRemove?: () => Promise<'removed' | 'kept' | string>;
   onClose: () => void;
   // Fired after EITHER a successful save or an inline type-creation — both change what the
   // parent's own awardTypes/awards state should show, so both need to trigger its refetch
@@ -114,6 +129,7 @@ export default function GiveAwardModal({
   const [tournamentLabel, setTournamentLabel] = useState(editing?.tournamentLabel ?? '');
   const [note, setNote] = useState(editing?.note ?? '');
   const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const [error, setError] = useState('');
 
   // "For" — only a NEW award with no event of its own asks. Until the coach picks, it reads the
@@ -224,13 +240,39 @@ export default function GiveAwardModal({
     }
   }
 
+  async function handleRemove() {
+    if (!onRemove) return;
+    setError('');
+    setRemoving(true);
+    try {
+      const outcome = await onRemove();
+      if (outcome === 'removed') { onClose(); return; }
+      if (outcome !== 'kept') setError(outcome);
+    } finally {
+      setRemoving(false);
+    }
+  }
+  const busy = saving || removing;
+
   return (
     <>
-    <QuestionShell open onClose={onClose} dirty={dirty} busy={saving}
+    <QuestionShell open onClose={onClose} dirty={dirty} busy={busy}
       ariaLabel={editing ? 'Edit award' : 'Give an award'} title={editing ? 'Edit award' : 'Give an award'}
+      // ⚠ Print certificate is the one LINK in this window — it leaves the page. With a change typed, the route guard
+      // asks first (/review 2026-12-08: it dropped the edit silently; the certificate prints the SAVED award).
+      leaveGuard={certificateHref ? { message: 'You have unsaved changes to this award. Leave without saving them?' } : undefined}
+      footerStart={editing && (onRemove || certificateHref) ? <>
+        {onRemove && <SheetRemoveButton label="Remove award" busy={busy} onRemove={() => { void handleRemove(); }} />}
+        {certificateHref && (
+          <Link href={certificateHref} className={styles.btnGhost} aria-disabled={busy || undefined}
+            onClick={e => { if (busy) e.preventDefault(); }}>
+            <Printer size={14} aria-hidden /> Print certificate
+          </Link>
+        )}
+      </> : undefined}
       footer={<>
         <QuestionCancel className={styles.btnGhost}>Close</QuestionCancel>
-        <button type="button" className={styles.btnPrimary} disabled={saving || (asksFor && !forValue)} onClick={handleSave}>{editing ? 'Save changes' : 'Save'}</button>
+        <button type="button" className={styles.btnPrimary} disabled={busy || (asksFor && !forValue)} onClick={handleSave}>{editing ? 'Save changes' : 'Save'}</button>
       </>}>
       <div className={styles.formBody}>
         {eventContext ? (

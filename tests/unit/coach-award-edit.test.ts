@@ -3,8 +3,10 @@
  * now be edited and removed where it was given, not just deleted from a separate report page.
  * Structural rules a live-DB test can't reach without a fixture; this pins them by source.
  *
- * R0 (owner ruling, from the mockup): the edit form carries NO "Remove this award" control — one
- * job per control, delete stays the row's own trash icon with its own confirm.
+ * R0 (owner ruling, from the mockup, 2026-09-11) — REVERSED BY NAME 2026-12-08: the Awards report's desktop row
+ * now opens the edit window, and "Remove award" and "Print certificate" moved into its foot (delete is never a
+ * row action). R0's reason survives as the rule pinned below: ONE path to the destructive click — the window
+ * offers Remove only when its host passes `onRemove`, and a host that does keeps no bin of its own.
  *
  * "Which game an award is for" is deliberately NOT editable (plan's architectural decisions) — a
  * wrong game is remove-and-re-give, same as a tag on the wrong event. Pinned by absence: the
@@ -34,8 +36,11 @@ const scheduleAwardSection = (() => {
 const reportPanel = read('app/[orgSlug]/coaches/teams/[teamId]/history/awards/panel.tsx');
 
 describe('GiveAwardModal — edit mode', () => {
-  it('R0: never renders a "Remove this award" control — delete stays the row\'s own icon', () => {
-    assert.doesNotMatch(modal, /Remove this award/i);
+  it('Remove and Print sit in the foot, edit mode only, and only when the host passes them (R0 reversed 2026-12-08)', () => {
+    assert.match(modal, /onRemove\?: \(\) => Promise/);
+    assert.match(modal, /footerStart=\{editing && \(onRemove \|\| certificateHref\)/);
+    assert.match(modal, /<SheetRemoveButton label="Remove award"/);
+    assert.match(modal, /Print certificate/);
   });
 
   it('supports an `editing` prop and titles the form "Edit award" when it is set', () => {
@@ -127,17 +132,23 @@ describe('the schedule game drawer — awards given get their own controls', () 
   });
 });
 
-describe('the season report page — Edit sits beside the existing Print and Remove', () => {
-  it('renders Pencil, Printer and Trash2 on each history row', () => {
-    // The whole history table, not a fixed-length slice: the phone's menu (below) sits in the same
-    // cell ahead of the desktop icons, and a 3,200-character window stopped short of them.
+describe('the season report page — the desktop row opens the award (owner 2026-12-08)', () => {
+  it('the desktop row opens the Edit award window, its last column is ONE chevron, no bin or print in the row', () => {
     // The DESKTOP table — the phone's own table (the row opens the award's sheet) comes first, so the
-    // slice runs to the LAST tbody (phone plan §14.13).
-    const tableStart = reportPanel.indexOf('Full history');
+    // slice runs from the desktop branch's note to the LAST tbody (phone plan §14.13).
+    const tableStart = reportPanel.indexOf('THE ROW OPENS\n', reportPanel.indexOf('Full history'));
+    assert.ok(tableStart > -1, "the desktop table's note moved — re-anchor this slice");
     const table = reportPanel.slice(tableStart, reportPanel.lastIndexOf('</tbody>'));
-    assert.match(table, /<Pencil size=\{13\}/);
-    assert.match(table, /<Printer size=\{13\}/);
-    assert.match(table, /<Trash2 size=\{13\}/);
+    assert.match(table, /className=\{styles\.rowTappable\}/);
+    assert.match(table, /getSelection\(\)\?\.toString\(\)/, 'a click that ends a text selection is not a door');
+    // Table standard §3.6 (owner 2026-12-08, from the built pencil): a chevron last, the row tinted on hover.
+    assert.match(table, /<ChevronRight size=\{16\}/);
+    assert.match(table, /awardsHistoryDesk/);
+    assert.match(read('app/[orgSlug]/coaches/coaches.module.css'), /\.awardsHistoryDesk tr\.rowTappable:hover > td \{/);
+    assert.doesNotMatch(table, /<RowEditButton|<Pencil|<Trash2|<Printer|handleDelete/, 'one chevron; delete is never a row action; print lives in the window');
+    // The window carries the doors instead — Remove through the report's own confirm.
+    assert.match(reportPanel, /onRemove=\{editingAward \? \(\) => handleDelete\(editingAward\)/);
+    assert.match(reportPanel, /certificateHref=\{editingAward \?/);
   });
 
   it('the remove confirm asks once and never offers an undo it then denies (2026-09-25)', () => {

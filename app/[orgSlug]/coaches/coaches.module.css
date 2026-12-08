@@ -2346,6 +2346,14 @@ a.insightsStat:focus-visible { outline-offset: -2px; }
 .awardsHistoryPhone td { vertical-align: top; }
 .awardsHistoryPhone td.awardsPlayerCell { min-width: 6.5rem; }
 .awardsHistoryPhone td.awardsChevronCell { width: var(--tap-min, 44px); padding: 0; vertical-align: middle; text-align: right; }
+/* The desktop Full history (owner 2026-12-08, table standard §3.6): the row opens the award, so it tints on hover —
+   `.tr.rowTappable:hover .td` is the kit table's, and this table's cells carry no `.td`. A pointer that hovers only:
+   a tap would leave the tint stuck on a tablet. The chevron sits last, right-aligned. */
+@media (hover: hover) {
+  .awardsHistoryDesk tr.rowTappable { transition: background 0.1s; }
+  .awardsHistoryDesk tr.rowTappable:hover > td { background: var(--home-olive-soft, rgba(255,255,255,0.03)); }
+}
+.awardsHistoryDesk td.awardsChevronCell { width: 1%; white-space: nowrap; text-align: right; }
 .insightsNum { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 /* ⚠ THE BAR LEADS ITS NUMBER, and the margin is on the RIGHT for that reason (2026-09-07).
    It used to trail, which made the right edge of the "On field" cell the BAR's edge — so a

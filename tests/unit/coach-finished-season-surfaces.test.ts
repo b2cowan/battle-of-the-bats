@@ -107,7 +107,7 @@ describe('the keepsakes a finished season is opened for', () => {
    */
   it('printing a certificate survives in a record, and names the right season', () => {
     assert.ok(
-      awards.includes('certificate?awardId=${a.id}'),
+      awards.includes('certificate?awardId=${editingAward.id}'),
       'the per-award print link must still exist — a certificate is a keepsake, and reproducing '
       + 'one is what a coach opens a finished season to do.',
     );

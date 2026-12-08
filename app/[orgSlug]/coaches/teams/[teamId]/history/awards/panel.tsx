@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useRef, use } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Award, ChevronRight, Printer, Trash2, Pencil } from 'lucide-react';
+import { Award, ChevronRight, Printer } from 'lucide-react';
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
 import GiveAwardModal from '@/components/coaches/GiveAwardModal';
@@ -63,7 +63,7 @@ export function AwardsPanel({
   const { loading: ctxLoading } = useCoaches();
   const confirm = useConfirm();
   // On a phone the history is a table whose ROW opens the award's sheet (phone plan §14.13); the
-  // desktop keeps its five columns and three icons.
+  // desktop keeps its five columns and its row opens the Edit award window (owner 2026-12-08).
   const isPhone = useIsPhone();
 
   const [awardTypes, setAwardTypes] = useState<RepTeamAwardType[]>([]);
@@ -514,51 +514,42 @@ export function AwardsPanel({
                     </table>
                   </CoachScrollX>
                 ) : (
-                  /* The desktop and tablet keep their five columns, the note among them, and three icons. */
-                  <CoachScrollX hint="Swipe for the note and the actions" scrollerClassName={styles.insightsTableWrap}>
-                    <table className={styles.insightsTable}>
+                  /* The desktop and tablet keep their five columns, the note among them. ⚠ THE ROW OPENS
+                     THE AWARD (owner 2026-12-08 — the table standard §3.6: a chevron last, the row tinted on
+                     hover, `.awardsHistoryDesk`): a click anywhere on it opens the Edit award window, and
+                     Print certificate and Remove award live in that window's foot. The three row icons
+                     (print · pencil · bin) were the desktop's leftover from before the phone's sheet;
+                     delete is never a row action. The chevron is the row's named, keyboard door — the
+                     phone table's own, its name keeping the honest verb ("Edit …", the 2026-09-03 rule). */
+                  <CoachScrollX hint="Swipe for the note" scrollerClassName={styles.insightsTableWrap}>
+                    <table className={`${styles.insightsTable} ${styles.awardsHistoryDesk}`}>
                       <thead><tr><th>Player</th><th>Award</th><th>For</th><th className={styles.tdShrink}>Date</th><th>Note</th><th aria-hidden /></tr></thead>
                       <tbody>
                         {visibleAwards.map(a => {
                           const awardText = awardTypeLabel(a.awardType, '—');
                           const forText = awardFor(a);
-                          const certificateHref = `${base}/history/awards/certificate?awardId=${a.id}`;
+                          // Opening an award clears a page-level "Could not remove" left from an earlier one — the window
+                          // says its own failures in its foot (/review 2026-12-08).
+                          const openEdit = () => { if (busyId === a.id) return; setDeleteError(''); setEditingAward(a); setGiveOpen(true); };
                           return (
-                          <tr key={a.id}>
+                          <tr
+                            key={a.id}
+                            className={styles.rowTappable}
+                            onClick={() => { if (window.getSelection()?.toString()) return; openEdit(); }}
+                          >
                             <td>{a.playerName}</td>
                             <td>{awardText}</td>
                             <td className={styles.mutedInline}>{forText}</td>
                             <td className={styles.tdShrink}>{shortDate(a.awardedAt)}</td>
                             <td className={styles.mutedInline}>{a.note || '—'}</td>
-                            <td>
-                              {/* Two clicks from the history the coach already keeps (3.4). */}
-                              <Link
-                                title="Print certificate"
-                                href={certificateHref}
-                                style={{ color: 'var(--white-45)', padding: '0.2rem', display: 'inline-block' }}
-                              >
-                                <Printer size={13} aria-hidden />
-                              </Link>
-                              {/* Fix a mis-given award without a delete-and-redo (Awards One Tag
-                                  Idiom Part A) — same live-instrument posture as Remove below. */}
+                            <td className={styles.awardsChevronCell}>
                               <button
-                                title="Edit"
-                                disabled={busyId === a.id}
-                                onClick={() => { setEditingAward(a); setGiveOpen(true); }}
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--white-45)', padding: '0.2rem' }}
+                                type="button"
+                                className={`${styles.linkBtn} ${styles.listRowToggle}`}
+                                aria-label={`Edit ${possessive(a.playerName ?? 'this player')} ${a.awardType?.name ?? 'award'}`}
+                                onClick={e => { e.stopPropagation(); openEdit(); }}
                               >
-                                <Pencil size={13} />
-                              </button>
-                              {/* ⚠ Removing an award UNDOES a night that has happened. It is a live
-                                  instrument, and the DELETE route resolves the ACTIVE year — so it
-                                  cannot reach a closed season whatever this screen renders. */}
-                              <button
-                                title="Remove"
-                                disabled={busyId === a.id}
-                                onClick={() => { void handleDelete(a); }}
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--white-45)', padding: '0.2rem' }}
-                              >
-                                <Trash2 size={13} />
+                                <ChevronRight size={16} className={styles.listRowChevron} aria-hidden />
                               </button>
                             </td>
                           </tr>
@@ -595,6 +586,9 @@ export function AwardsPanel({
           forEvents={forEvents}
           existingAwards={awards}
           editing={editingAward}
+          // The award's own doors, in the window's foot (owner 2026-12-08 — they left the row).
+          certificateHref={editingAward ? `${base}/history/awards/certificate?awardId=${editingAward.id}` : undefined}
+          onRemove={editingAward ? () => handleDelete(editingAward) : undefined}
           onClose={() => { setGiveOpen(false); setEditingAward(null); }}
           onChanged={() => { void load(); }}
         />

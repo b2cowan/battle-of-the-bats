@@ -144,8 +144,9 @@ reads the first's window. Help articles are updated for each stage as it is buil
 
 - **Gate:** the `/legal` review runs and its findings are applied or put to the owner **before** any build. It must
   see the version with the team's logo (below). The Season Wrapped share card is the precedent to test, not a pass.
-- **Doors:** a Share icon first in each Full history row's icons; on a phone, "Share as a picture" above "Print
-  certificate" in the award's sheet.
+- **Doors:** the award's own window on both sizes — no icon in the row (the desktop row's print · pencil · bin left
+  the row 2026-12-08; it opens the Edit award window, whose foot carries Remove award and Print certificate). On a
+  desktop, "Share as a picture" joins that foot; on a phone, it sits above "Print certificate" in the award's sheet.
 - **"Share this award" window:** a 1080×1080 picture in the Season Wrapped share card style: team and season, award,
   "Ava #7" (first name and number only), occasion and date, "Made with FieldLogicHQ". "Include your note" unticked by
   default; ticked, the note is added in quotes. "You send this picture yourself, from your phone." Close and Share;
