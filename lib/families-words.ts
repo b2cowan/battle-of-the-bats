@@ -369,9 +369,9 @@ export const FAMILY_EMAIL_WORDS = {
   every: 'Every family',
   everySub: (rep: boolean, league: boolean) => (rep && league ? 'Rep teams and house league, each family once' : 'Each family once'),
   teams: 'Some rep teams',
-  teamsSub: 'Pick the teams',
+  teamsSub: 'Choose the teams',
   /** The closed box under it with nothing ticked. */
-  chooseTeams: 'Pick teams',
+  chooseTeams: 'Choose teams',
   season: 'A house league season',
   seasonLabel: 'Season',
   /** 9d-1: a season's "everyone" is its families with an active child, from either door (owner 2026-10-26). */
@@ -444,7 +444,7 @@ export const FAMILY_EMAIL_WORDS = {
   changed: (n: number) => `Who this reaches changed while you were writing: it now goes to ${pluralize(n, 'family', 'families')}. Check it and send again.`,
   nobodyOptedOut: 'Every family you picked opted out of club email, so nobody would get it.',
   nobodyAtAll: 'There are no families to send to yet.',
-  pickTeams: 'Pick at least one team.',
+  pickTeams: 'Choose at least one team.',
   pickSeason: 'Pick a season.',
   needSubject: 'Add a subject.',
   needMessage: 'Write a message.',

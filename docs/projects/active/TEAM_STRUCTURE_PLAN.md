@@ -688,7 +688,9 @@ session 1 plan):
   trophy case's "Type a name", now last below a line (same words, new place). Known split, not changed: "pick a team" is
   "Choose" in the schedule, permit and template files and "Pick" in trophies, sponsorships and families, each file keeping
   its own verb; one phrase is the owner's call. **Ruled 2026-12-08 (§638 question 1, A): "Choose a team" everywhere**,
-  changed in trophies, sponsorships and families the same day.
+  changed in trophies, sponsorships and families the same day. **Then Email families' several-teams words too (owner
+  2026-12-08):** "Choose the teams", the box "Choose teams" and "Choose at least one team.", with its help article. Walk
+  §636's text keeps "Pick teams", as walked.
 
 ## Progress
 
