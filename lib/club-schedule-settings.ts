@@ -366,10 +366,10 @@ export function readScheduleSettings(raw: unknown, known: {
   if (changeoverMinutes === null) return no('bad_changeover', 'The changeover is between 0 and 120 minutes.');
 
   const teamIds = holderIds(r.teamIds ?? []);
-  if (!teamIds) return no('bad_teams', 'Pick the teams again.');
+  if (!teamIds) return no('bad_teams', 'Choose the teams again.');
   if (teamIds.length > L.teams) return no('too_many_teams', `A schedule hands time to at most ${L.teams} teams.`);
   if (known.teamIds && teamIds.some(t => !known.teamIds!.has(t))) {
-    return no('team_not_running', 'A team picked isn’t one of the club’s teams with a season running. Pick the teams again.');
+    return no('team_not_running', 'A team picked isn’t one of the club’s teams with a season running. Choose the teams again.');
   }
   const ticked = new Set(teamIds);
 

@@ -690,7 +690,8 @@ session 1 plan):
   its own verb; one phrase is the owner's call. **Ruled 2026-12-08 (§638 question 1, A): "Choose a team" everywhere**,
   changed in trophies, sponsorships and families the same day. **Then Email families' several-teams words too (owner
   2026-12-08):** "Choose the teams", the box "Choose teams" and "Choose at least one team.", with its help article. Walk
-  §636's text keeps "Pick teams", as walked.
+  §636's text keeps "Pick teams", as walked. **And the team refusals (owner 2026-12-08):** "Choose the team the permit is
+  for.", "Choose the team again." (permits) and "Choose the teams again." (a schedule's rules).
 
 ## Progress
 

@@ -173,7 +173,7 @@ export function readPermitBody(raw: unknown, venueFacilities: VenueFacilities, m
   };
   const held = permitHeldReason(draft, venueFacilities, money);
   if (held) return { ok: false, code: 'permit_held', error: held };
-  if (draft.heldFor === 'team' && !draft.heldForTeamId) return { ok: false, code: 'permit_team', error: 'Pick the team the permit is for.' };
+  if (draft.heldFor === 'team' && !draft.heldForTeamId) return { ok: false, code: 'permit_team', error: 'Choose the team the permit is for.' };
   // A long permit reads in windows, but a record past three years is a typing slip (mig 322's CHECK).
   if (daysBetweenDateStrings(draft.startsOn, draft.endsOn) > 1096) return { ok: false, code: 'permit_too_long', error: 'A permit runs three years at most. Check the last day.' };
   if (draft.datesOff.some(o => o.day < draft.startsOn || o.day > draft.endsOn)) {
