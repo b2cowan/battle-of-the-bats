@@ -62,7 +62,7 @@ import gw from './GameWindow.module.css';
 export type GameSaveReply = { crossLine: ClashLine | null; permitLine?: string | null };
 /** What the window asks before the save (Scheduling simplicity pass, ruling 10): the form's day, start, place and length. */
 export type GamePlaceAsk = { date: string; time: string; venueId: string | null; venueFacilityId: string | null; minutes: number };
-/** Its answer: who is on the club's field then, and the club's-time line (outside its hours or a date off only). */
+/** Its answer: who is on the club's field then, and the club's-time line (a date off only). */
 export type GameLiveCheck = { crossLine: ClashLine | null; timeLine: ClubTimeLineWords | null; readsPermits: boolean };
 
 // ── The window ───────────────────────────────────────────────────────────────────────────────────────────────

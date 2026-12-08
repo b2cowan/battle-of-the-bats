@@ -145,7 +145,7 @@ export function useLeagueLine(opts: {
         ? leagueSeriesLine(result.map(r => ({ date: r.date, findings: r.crossProgram })), ctx)
         : clashLine(result[0]?.crossProgram ?? [], ctx))
     : null;
-  // ⚖ Whose time it is (Scheduling simplicity pass, Session A; hub tab 4): the hours the club has (grey), or the club's time
+  // ⚖ Whose time it is (Scheduling simplicity pass, Session A; hub tab 4): a date off (grey), or the club's time
   // it didn't give house league (amber, told) with house league's two doors under it. A refusal by the club's switch comes
   // back as the placing answer above, so this line never repeats it.
   const times = (result ?? []).map(r => r.clubTime ?? null);

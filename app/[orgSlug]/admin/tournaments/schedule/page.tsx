@@ -598,7 +598,7 @@ export default function AdminSchedulePage() {
         facilityName: venue?.facilities?.find(f => f.id === q.venueFacilityId)?.name ?? null,
         kinds: venue?.facilities?.map(f => f.facilityType),
       }) : null,
-      // A tournament is never a booker the club gives time to: only outside the hours or a date off is said (booker '').
+      // A tournament is never a booker the club gives time to: only a date off is said (booker '').
       timeLine: clubTimeLine(reply.clubTime?.live, { sport: currentTournament.sport, booker: '', noun: 'game' }),
       readsPermits: !!reply.readsPermits,
     };

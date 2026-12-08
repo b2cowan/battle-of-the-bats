@@ -119,7 +119,7 @@ export function permitCalendarLine(o: PermitOutside | null | undefined, sport: s
 
 /**
  * After a generator saves (house league's): how many of its bookings are outside the club's permit, and the first line.
- * "3 games are outside the club’s permit" · "First: Outside the club’s permit for Diamond B. …" (after the clash message's own
+ * "3 games are outside the club’s permit" · "First: Outside the club’s permit for Diamond B: …" (after the clash message's own
  * "First:", the house-league generator's convention).
  */
 export function permitAfterSave(lines: readonly string[], noun: string): { title: string; sentence: string } | null {

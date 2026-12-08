@@ -26,7 +26,7 @@ const isTime = (v: unknown): v is string => typeof v === 'string' && /^\d{2}:\d{
  * Read-only. A club without a Venue library has nothing to compare and pays nothing. Answers findings per the
  * caller's own key; a game on a venue the tournament made itself is never compared (no library link).
  * Beside the findings, its own field: `clubTime`, per key (Scheduling simplicity pass, Session A, ruling 10): the game window's second line, asked BEFORE
- * the save — only outside the club's hours or on a date off (a tournament is not a booker the club gives time to, and the
+ * the save — only on a date off (a tournament is not a booker the club gives time to, and the
  * club's switch never governs it). `readsPermits`: whether the line may carry "See the permit" (ask 3).
  */
 export const POST = withObservability(async (req: Request, { params }: { params: Promise<{ tournamentId: string }> }) => {
@@ -85,7 +85,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     if (booking) bookings.push(booking);
   }
   // (Its older `permits` field, the 10a permit line, went with the Scheduling simplicity pass: no caller read it, and the
-  // club's-time answer says the same outside-the-hours and date-off facts — a quiet read, a failure says nothing.)
+  // club's-time answer says the same date-off fact — a quiet read, a failure says nothing.)
   const [found, times] = await Promise.all([
     checkClubClashes(ctx.org.id, bookings),
     readClubTimeQuietly(ctx.org.id, null, bookings, { exempt: true }),

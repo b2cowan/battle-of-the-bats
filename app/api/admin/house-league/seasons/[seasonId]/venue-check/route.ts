@@ -53,7 +53,7 @@ interface Refusal {
  *     slips past (409), as it always has. A series refuses on its first collision, and the line names the date.
  *   - `crossProgram` — another program's booking (a rep team, a tournament) on the same diamond: amber, never blocking.
  *   - `clubTime` — whose time the date is (Scheduling simplicity pass, Session A, `lib/club-time.ts`; replaced Stage 10a's
- *     `permit`): the hours the club has, a date off, or the club's time not given to house league (`refused` with the club's
+ *     `permit`): a date off, or the club's time not given to house league (`refused` with the club's
  *     switch off). With `booker` (the division) and `readsPermits` (the line's door to the permit) beside the results.
  * Typed-name matches stay what they were (a warning after the save) — the field says a typed place isn't checked.
  * Read-only; the same gate and roles as the writers.
@@ -203,7 +203,7 @@ export const POST = withObservability(async (req: Request,
     id: `proposed-${i}`, scheduledAt: s.startsAt, endsAt: s.endsAt, status: 'scheduled', orgVenueId, orgVenueFacilityId, ...part,
   }, kind, season.name));
   const placed = proposed.filter((p): p is ClubBooking => !!p);
-  // 3. Whose time it is (Scheduling simplicity pass, Session A; replaces Stage 10a's permit line): the hours the club has, or
+  // 3. Whose time it is (Scheduling simplicity pass, Session A; replaces Stage 10a's permit line): a date off, or
   // the club's time it didn't give house league — told, or `refused` with the club's switch off (the placing answer above
   // carries that refusal for the save). Never the word "permit" except, with its door, for a reader who can open Permits.
   if (!booker && typeof body.divisionId === 'string' && await divisionInSeason(seasonId, body.divisionId)) {

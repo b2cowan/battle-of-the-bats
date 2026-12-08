@@ -82,7 +82,7 @@
  *        node --env-file=.env.local scripts/seed-club-fixture.mjs --club-permits    (ADD the Stage 10a permits)
  *   · Club Tier Stage 10a (permits, 2026-10-11): Fall diamonds — Town of Milton, P-<year>-1187, Lions Park Diamond 2 Tue
  *     and Thu 5:30–9:00 p.m. and Kinsmen Park Diamond B Tue 6:00–9:00 p.m., eight weeks that FLOAT around the 6a bookings
- *     (13U AAA's and 14U AA's Tuesdays inside, 11U AA's Wednesday at Lions Park outside), $3,200.00 on the open year's
+ *     (13U AAA's and 14U AA's Tuesdays inside, 11U AA's Wednesday at Lions Park not held, so no permit line), $3,200.00 on the open year's
  *     "Diamond permits — city fields" (80 h → $40.00 an hour); Lakeshore Dome (Fields 1–6, a bookings contact) and Winter
  *     dome <open year> — Fields 1–4 full, 5–6 half, Sundays 8:00–11:00 a.m. from the first Sunday of October, 26 Sundays
  *     with the 13th off (25 held), $27,000.00 on the open year's Dome Time line ($72.00 a full field, $36.00 a half); Lions
@@ -1244,7 +1244,7 @@ async function addClubVenues() {
     await practice('14U AA', tue, '17:30', '19:30', onClub('Lions Park', 'Diamond 2')),
     await practice('14U AA', tue2, '17:30', '19:30', onClub('Lions Park', 'Diamond 2')),
     await practice('13U AAA', tue, '18:00', '20:00', onClub('Lions Park', 'Diamond 2')),
-    // The softer line: 11U AA at Lions Park on the Wednesday, no diamond set.
+    // Time the permit doesn’t hold (no line since 2026-12-08): 11U AA at Lions Park on the Wednesday, no diamond set.
     await practice('11U AA', wed, '18:00', '19:30', onClub('Lions Park', null)),
     // The house-league walk: 11U AA holds Kinsmen Park Diamond B, 6:00–7:30 p.m., both Tuesdays.
     await practice('11U AA', tue, '18:00', '19:30', onClub('Kinsmen Park', 'Diamond B')),
@@ -1695,7 +1695,7 @@ async function addClubDatesOff() {
 function printClubPermits() {
   if (!permitNotes) return;
   const n = permitNotes;
-  console.log(`  Stage 10a walks — Fall diamonds ${n.fallYear} runs ${n.fallStart} – ${n.fallEnd}; the seeded 6a Tuesday is ${n.tue} (inside), its Wednesday is outside.`);
+  console.log(`  Stage 10a walks — Fall diamonds ${n.fallYear} runs ${n.fallStart} – ${n.fallEnd}; the seeded 6a Tuesday is ${n.tue} (inside), its Wednesday is not held, so it shows no permit line.`);
   console.log(`  The dome runs ${n.domeStart} – ${n.domeEnd}, ${n.domeOff} off. Owner: ${board[0].name} (sign-in printed by the full build).`);
 }
 

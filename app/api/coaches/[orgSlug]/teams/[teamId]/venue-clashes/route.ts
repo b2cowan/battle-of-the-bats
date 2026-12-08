@@ -23,7 +23,7 @@ const MAX_OCCURRENCES = 60;
  * only that (`ClashOther`): no ids, no opponent, no players, no notes.
  *
  * BESIDE THEM, ITS OWN FIELD (Scheduling simplicity pass, Session A, replacing Stage 10a's `permits`): `clubTime`, per
- * date — whose time it is (`lib/club-time.ts`): the hours the club has when the date is outside them, a date off, the club's
+ * date — whose time it is (`lib/club-time.ts`): a date off, the club's
  * time not given to this team (`refused` when the club's switch is off and the caller isn't its owner or an admin; the
  * team's own time that day for the offer), or nothing. Never a cost, issuer, reference or the word "permit"; `readsPermits`
  * says whether the form puts the door to the permit after the line (ask 3). A failed read says nothing, never an error.

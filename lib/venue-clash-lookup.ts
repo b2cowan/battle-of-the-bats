@@ -420,7 +420,7 @@ export interface ClashReport {
   findings: Record<string, ClashFinding[]>;
   /** Per booking id: the line, in the program's sport's words (`lib/venue-clash-words.ts`). */
   lines: Record<string, string>;
-  /** Per booking id: OUTSIDE a permit the club holds there (Stage 10a, Ask 3) — its own field, never a finding. */
+  /** Per booking id: a permit's date off took the time (Stage 10a, Ask 3) — its own field, never a finding. */
   permits: Record<string, PermitOutside>;
   /** Per booking id: the permit's quiet line, in the program's sport's words (`lib/permit-words.ts`). */
   permitLines: Record<string, string>;
@@ -541,7 +541,7 @@ export async function clashReportForTournamentGames(org: OrgRef, gameIds: readon
 
 /**
  * What a rep writer's reply carries about the bookings it just saved, per id: the clash FINDINGS (only the ones that
- * clash) and — its own field, never a finding — the PERMIT'S ANSWER (only the ones outside a permit the club holds,
+ * clash) and — its own field, never a finding — the PERMIT'S ANSWER (only the ones a permit's date off took,
  * Club Tier 10a). The two reads run together, each with its own failure; neither is ever fatal (a saved booking must not
  * turn into an error the person would retry). No club venue, no read.
  */

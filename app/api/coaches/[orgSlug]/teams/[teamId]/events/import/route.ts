@@ -266,7 +266,7 @@ export const POST = withObservability(async (req: Request,
 
   // A warning per row (Club Tier Stage 6a): every imported booking on one of the club's venues is checked, and the
   // row says who holds the place then. Warns, never refuses — the rows are saved.
-  // And whose time each row is on (Scheduling simplicity pass, Session A): the hours the club has, or the club's time not
+  // And whose time each row is on (Scheduling simplicity pass, Session A): a date off, or the club's time not
   // given to this team — the form's own second line, never the word "permit" for a coach (ask 3).
   const asks = saved.flatMap(e => {
     const b = repEventBooking({

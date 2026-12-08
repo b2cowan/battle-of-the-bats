@@ -562,7 +562,7 @@ export default function ScheduleEventForm({
     (c: CoachCheck) => countFindings(keptOnly(c.findings)) + (stands ? 0 : keptOnly(c.clubTime).filter(refusesSave).length),
   );
   const clashResults = check ? keptOnly(check.findings) : null;
-  // ⚖ WHOSE TIME IT IS (Scheduling simplicity pass, Session A; hub tab 4): each date's answer — the hours the club has
+  // ⚖ WHOSE TIME IT IS (Scheduling simplicity pass, Session A; hub tab 4): each date's answer — a date off
   // (grey), the club's time not given to this team (amber, told), or the same with the club's switch off (red, FIRST, and
   // Save greyed, with the team's own time that day offered). Nothing where the club has no permit on that field.
   const timeResults = check && !stands ? keptOnly(check.clubTime) : null;

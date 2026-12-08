@@ -11,8 +11,8 @@
  * club's time.
  *
  * THREE ANSWERS, beside the clash rule (`lib/venue-clash.ts`), never inside it:
- *   1. `permitAnswer` — is this booking inside a permit the club holds? `inside`, `outside` (what the permit covers,
- *      for the quiet line), or `none` (the club holds no permit at that venue that day — say nothing). A booking against
+ *   1. `permitAnswer` — is this booking inside a permit the club holds? `inside`, `outside` (a date off took hours the
+ *      permit would have held, for the quiet line), or `none` (say nothing). A booking against
  *      a permit is not a PAIR of bookings, so it is its own answer and never a third clash kind (P11-04b).
  *   2. `heldTime` / `fieldPrices` — what the permit holds, and what an hour of each field costs (Ask 21).
  *   3. `permitUse` — Held · Booked · Unused, per block and per facility, read from the club's bookings.

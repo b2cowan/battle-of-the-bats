@@ -38,7 +38,7 @@ import { spansOverlap, usedByOther } from './league-team-facts';
  * ⚖ RULING 10, NARROWED AGAIN (Scheduling simplicity pass, Session A, ask 2, owner 2026-12-07; replaces S6·1's whole-venue
  *   refusal): a league admin's game OFF the division's game time is asked whose time it is (`lib/club-time.ts`) on the FIELD
  *   and HOURS a permit holds:
- *     · not the club's time (no permit on that field, outside its hours, a date off) → free, no link (told in the line);
+ *     · not the club's time (no permit on that field, outside its hours, a date off) → free, no link (only a date off is said);
  *     · the club's time it didn't give house league → free and told, or refused when the club's switch is off (`club_time`,
  *       the shared sentence);
  *     · house league's time that isn't this division's game time (another division's, undivided, practice time) → refused in

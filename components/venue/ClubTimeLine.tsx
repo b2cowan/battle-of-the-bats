@@ -6,7 +6,7 @@ import styles from '@/components/venue/WhereField.module.css';
 
 /**
  * THE SECOND LINE UNDER A PLACE — whose time it is (Scheduling simplicity pass, Session A; hub 7XsduQX9bKUCbAGyWA2DgT tab 4),
- * the same in every booking form. Grey with a clock for the hours the club has, amber when told, red when refused (the form
+ * the same in every booking form. Grey with a clock for a date off, amber when told, red when refused (the form
  * puts a refusal FIRST and greys its save). Its doors, after the sentence:
  *   · `onUse` — the refusal's offer, "Use 9:30–11:00 a.m.": sets the form to the team's own time that day (A3).
  *   · `permitHref` — "See the permit", only for someone who can open Permits (ask 3); nobody else is handed it.
