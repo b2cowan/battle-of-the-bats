@@ -446,7 +446,7 @@ says → `/docs` → one walk.
     (Tryouts needs the team id carried through `lib/club-tryouts.ts`); Open now, the sitemap, the trophy case, News and the
     games list stay. Milton's two questions (the VPs' split; does a team move up) sit in the drawing's feedback slot.
   - **Built on dev 2026-12-08, all three sessions in one sitting (the owner's go: "execute" the build prompt).** Walk
-    **§643** published (34 boxes, two owner questions). No migration. Committed 2026-12-08 on the owner's go.
+    **§643** published (34 boxes, two owner questions). No migration. Committed `c34cb646b` 2026-12-08 on the owner's go.
     - *Session 1:* the public Teams page reads the one order through `readTeamPlaces` (`readClubTeams` no longer sorts by
       name; `clubTeamBands` keeps its input order); one pure shaper, `publicTeamList` in `lib/club-public-team-list.ts`
       (unchecked = today's list and filter, proven by a copy of the old page in the tests; checked = level band, age run

@@ -422,7 +422,7 @@
       "files": ["TEAM_STRUCTURE_PLAN.md","TEAM_STRUCTURE_PM_BRIEF.md","TEAM_STRUCTURE_STAGE4_GATE_PROMPT.md","TEAM_STRUCTURE_STAGE4_BUILD_PROMPT.md"], "ledger": ["Team structure"],
       "goals": ["after"], "lane": "later", "order": 54, "phase": "Walk owed",
       "stage": "Now: Stages 0–3 complete and walked; 1, 2a, 2b live, 3 committed on dev. Stage 4 (the public Teams page, Tryouts, the home’s Teams section, the Level pill) built on dev 8 Dec, all three sessions; cleaned up, reviewed and committed; walk §643 is yours → Next: walk it",
-      "next": "Walk §643 (34 boxes, signed out, two questions). Stage 3 releases with migration 605 on production first.",
+      "next": "Walk §643 (34 boxes, signed out, two questions); Stage 4 committed c34cb646b. Stage 3 releases with migration 605 on production first.",
       "remains": "Stage 4’s walk and release; Stage 3’s release; your browser look at the 8 Dec fixes. The signed-in family’s own view still lists teams its own way. Chore: consent IP off the Coaches Portal tryout check-in. Privacy line in the next version.",
       "waitsOn": [], "finishesAfter": [],
       "youOwe": ["Ask Milton Bats how their VP of Rep and VP of Select split the work, and whether a team keeps its players and moves up each season", "Add a team on Milton, then read Members › Audit log for “Added the team”"] },
