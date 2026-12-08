@@ -58,7 +58,7 @@ import gw from './GameWindow.module.css';
 
 /** A save's reply: the club's amber line for this game, when it lands on another program's booking. */
 /** The save's reply: the club's amber line (6a) and, its own field, the permit's quiet line (Club Tier Stage 10a, Ask 3 —
- *  the game falls outside a permit the club holds at that venue). Both come back from the games route's `crossProgram`. */
+ *  the game is on a date off of a permit the club holds at that venue). Both come back from the games route's `crossProgram`. */
 export type GameSaveReply = { crossLine: ClashLine | null; permitLine?: string | null };
 /** What the window asks before the save (Scheduling simplicity pass, ruling 10): the form's day, start, place and length. */
 export type GamePlaceAsk = { date: string; time: string; venueId: string | null; venueFacilityId: string | null; minutes: number };

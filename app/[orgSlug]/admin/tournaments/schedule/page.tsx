@@ -125,7 +125,7 @@ export default function AdminSchedulePage() {
   useEffect(() => { gamesRef.current = games; }, [games]);
   // A move on the timeline that lands on another of the club's bookings: 6a's amber line, above the grid (S4).
   const [crossNote, setCrossNote] = useState<ClashLine | null>(null);
-  /** A move's permit line (Club Tier Stage 10a, Ask 3): the game now falls outside a permit the club holds there. Quiet. */
+  /** A move's permit line (Club Tier Stage 10a, Ask 3): the game is now on a date off of a permit the club holds there. Quiet. */
   const [permitNote, setPermitNote] = useState<string | null>(null);
   // The rain delay's Undo after a posted message asks first (the message stays posted).
   const [rainUndoAsk, setRainUndoAsk] = useState<{ answer: (go: boolean) => void } | null>(null);

@@ -9,17 +9,18 @@
  *
  * ⚖ "The club's time" has one definition for everyone (ask 2, narrowing S6·1): the FIELD and the HOURS a permit holds, on
  * the dates it runs. A field the club's permits don't name, a date no permit there runs (before one starts, or after the
- * last one ended), or a place that isn't one of the club's venues is NOT the club's time, and the answer is `none`: the
- * form reads only who is already there, as today (ruling 5 of the hub's tab 4).
+ * last one ended), hours outside the ones the permit holds, or a place that isn't one of the club's venues is NOT the
+ * club's time, and the answer is `none`: the form reads only who is already there (ruling 5 of the hub's tab 4).
+ * ⚖ HOURS THE CLUB DOESN'T HOLD ARE NEVER WARNED ABOUT (owner ruling 2026-12-08, replacing rep ask 17's quiet line): they
+ * read exactly as a field with no permit. One permit running April to September would otherwise warn at every other day
+ * and time on that field, all season. A permit's date off is still said.
  * ⚖ "Given" means on a FINAL club schedule (rep ask 5): a live slot (not removed) of a final schedule held by that team, or by
  * house league for a house league booker. Nothing in review counts.
  *
  * The states, per date:
  *   none       — not the club's time (above), or a booker the club never gives time to (a tournament, a club event) inside
  *                its hours: nothing to say.
- *   outside    — a field the club holds, outside the hours it holds it that day. Told, NEVER refused (rep ask 17): `covers`
- *                says the hours it does have.
- *   date_off   — a field the club holds, on a permit's date off. Told, never refused.
+ *   date_off   — hours the club would have held on that field, on a permit's date off (`dateOffSaid`). Told, never refused.
  *   not_given  — inside the club's hours, not given to this booker. Told by default; refused only when the club's switch
  *                (`organizations.is_club_time_open`) is off, and never for the club's owner or admins. `own` is the booker's
  *                own time on that field that day (the refusal offers the nearest, A3); `givenTo` is whom the club gave it
@@ -30,11 +31,11 @@
  * overlapping part sit inside one of the booker's slots. A booking with no field picked is answered for the venue: any
  * block there, any of the booker's slots there.
  */
-import { blockSpan, blockUnits, clock, clubDayOf, weekdayOf, windowOn, type PermitTime, type TimeBlock, type VenueFacilities } from './permit-time.ts';
+import { blockSpan, blockUnits, clubDayOf, dateOffSaid, runningOnPlace, weekdayOf, windowOn,type PermitTime, type TimeBlock, type VenueFacilities } from './permit-time.ts';
 
 /** Who is booking. A team is a rep team (`rep_teams.id`); house league is a season (its divisions share house league's
  *  time: which division may use it is house league's own business, `lib/league-game-place.ts`). Null = a booker the club
- *  never gives time to (a tournament, a club event): it reads only `outside` and `date_off`. */
+ *  never gives time to (a tournament, a club event): it reads only `date_off`. */
 export type ClubTimeBooker = { kind: 'team'; teamId: string } | { kind: 'league'; seasonId: string } | null;
 
 /** One booking asked about. */
@@ -64,15 +65,11 @@ export interface GivenSlot {
   usedBySeasonId: string | null;
 }
 
-/** The hours the club has on a field one weekday set ("Sundays, 8:00 a.m.–2:00 p.m."). */
-export interface ClubCover { weekdays: number[]; startTime: string; endTime: string }
-
 /** Whom the club gave the time to (for the form's "the clash line already says it" test). */
 export type GivenTo = { kind: 'team'; teamId: string } | { kind: 'league' };
 
 export type ClubTimeIds =
   | { kind: 'none' }
-  | { kind: 'outside'; day: string; covers: ClubCover[]; permitId: string | null }
   | { kind: 'date_off'; day: string; note: string | null; permitId: string | null }
   | { kind: 'not_given'; day: string; own: { startMs: number; endMs: number }[]; givenTo: GivenTo[]; permitId: string | null }
   | { kind: 'yours'; day: string; slotId: string };
@@ -91,9 +88,6 @@ interface ClubTimeNamed {
   /** True when `placeName` is a field (the words say it in the sport's word). */
   onField: boolean;
 }
-
-const sameCover = (a: ClubCover, b: ClubCover) =>
-  a.startTime === b.startTime && a.endTime === b.endTime && a.weekdays.join() === b.weekdays.join();
 
 /** Does this slot belong to the booker? */
 function bookerHolds(s: GivenSlot, booker: Exclude<ClubTimeBooker, null>): boolean {
@@ -122,19 +116,11 @@ export function clubTimeAnswer(
   const day = clubDayOf(a.startMs);
   const holds = (b: TimeBlock) => b.venueId === a.venueId && (!a.facilityId || blockUnits(b, venueFacilities).includes(a.facilityId));
   // The permits that run that day and hold this field (any weekday, any hours): only they make it the club's field.
-  const running = permits
-    .filter(p => p.startsOn <= day && day <= p.endsOn)
-    .map(p => ({ p, blocks: p.blocks.filter(holds) }))
-    .filter(x => x.blocks.length > 0);
+  const running = runningOnPlace(permits, day, holds);
   if (!running.length) return { kind: 'none' };
 
-  // A permit with the day off holds nothing that day, but another running permit on the same field still may: the day is
-  // "off" only when every one of them has it off (the old permit line's rule; /review 2026-12-07).
+  // A permit with the day off holds nothing that day, but another running permit on the same field still may.
   const onDay = running.filter(x => !x.p.datesOff.some(d => d.day === day));
-  if (!onDay.length) {
-    const off = running[0];
-    return { kind: 'date_off', day, note: off.p.datesOff.find(d => d.day === day)?.note ?? null, permitId: off.p.id };
-  }
 
   // The windows the club holds this field that day, and the part of the booking inside them.
   const windows = onDay.flatMap(({ p, blocks }) => blocks
@@ -145,19 +131,15 @@ export function clubTimeAnswer(
     .map(b => ({ p, ...windowOn(day, b) })))
     .filter(w => w.startMs < a.endMs && a.startMs < w.endMs);
 
+  // Nothing held at this time: a date off is said (`dateOffSaid`), plain hours the club doesn't hold are not.
   if (!windows.length) {
-    const covers: ClubCover[] = [];
-    for (const { blocks } of running) {
-      for (const b of blocks) {
-        const c = { weekdays: [...b.weekdays].sort((m, n) => m - n), startTime: clock(b.startTime), endTime: clock(b.endTime) };
-        if (!covers.some(y => sameCover(y, c))) covers.push(c);
-      }
-    }
-    covers.sort((x, z) => (x.weekdays[0] ?? 8) - (z.weekdays[0] ?? 8) || x.startTime.localeCompare(z.startTime));
-    const ids = [...new Set(running.map(x => x.p.id))];
-    return { kind: 'outside', day, covers, permitId: ids.length === 1 ? ids[0] : null };
+    const off = dateOffSaid(running, day, a);
+    return off
+      ? { kind: 'date_off', day, note: off.datesOff.find(d => d.day === day)?.note ?? null, permitId: off.id }
+      : { kind: 'none' };
   }
 
+  // A booker the club never gives time to (a tournament, a club event): nothing to say inside its hours.
   if (!booker) return { kind: 'none' };
   const clipStart = Math.max(a.startMs, Math.min(...windows.map(w => w.startMs)));
   const clipEnd = Math.min(a.endMs, Math.max(...windows.map(w => w.endMs)));

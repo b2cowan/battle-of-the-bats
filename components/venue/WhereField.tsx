@@ -334,8 +334,8 @@ export default function WhereField({
  * The line under the place row (Asks 3–5): amber `warn` ("Diamond 2 is booked by …"), the softer `busy` ("Lions
  * Park is busy then …", its mark still amber), red `refuse` (house league's own rule, before Create), or the quiet
  * `quiet` ("Not one of the club’s venues, so it isn’t checked for clashes."). One shape, four inks. `lead` is bold.
- * `mark="clock"` is the permit's quiet line (Club Tier Stage 10a, Ask 3 — "Outside the club’s permit for Diamond 2.
- * …", specimen 3): the quiet ink with a clock, because it is about the TIME the club holds, not the place. It sits under
+ * `mark="clock"` is the permit's quiet line (Club Tier Stage 10a, Ask 3 — "Outside the club’s permit for Diamond 2:
+ * Oct 12 is a date off …", specimen 3):the quiet ink with a clock, because it is about the TIME the club holds, not the place. It sits under
  * an amber line when both show, never merged into it. `door` follows the sentence (house league's "See the permit").
  * `mark="info"` is a fact about what a press will do, neither a place nor a time (Tournament follow-up A2, owner
  * 2026-12-01: the line under the tournament game window's Cancel game / Delete game, and under Reinstate game).

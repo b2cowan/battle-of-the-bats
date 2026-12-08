@@ -627,7 +627,7 @@ export default function ScheduleEventForm({
   if (checkDates && check) {
     checkDates.forEach((d, i) => { const f = check.findings[i]; if (f?.length) markByDate.set(d, seriesDateMark(f, lineCtx)); });
   }
-  // …and each date that isn't the team's time, or is outside the club's hours there (the simplicity pass), named as quietly.
+  // …and each date that isn't the team's time, or is the club’s date off there (the simplicity pass), named as quietly.
   const permitMarkByDate = new Map<string, string>();
   if (checkDates && check && !stands) {
     checkDates.forEach((d, i) => { const m = clubTimeDateMark(check.clubTime[i], check.booker); if (m) permitMarkByDate.set(d, m); });
@@ -799,7 +799,7 @@ export default function ScheduleEventForm({
   // The dates, reviewed (Chunk C, P1 #6) — Add's repeat-weekly preview, BEFORE any of them exist (a recurring series and
   // an imported file are the same shape, a set of events reviewed before commit), and a series EDIT's dates (owner
   // ruling 2026-10-09: read-only, since an edit never removes a date — Delete does). Each date is marked when the place
-  // is taken that night (Club Tier Stage 6a, Ask 5) or falls outside the club's permit (Stage 10a).
+  // is taken that night (Club Tier Stage 6a, Ask 5) or is a date off of the club's permit (Stage 10a).
   // ⚖ GROUPED BY WHAT THE DATES SAY (owner 2026-10-11, decision sheet NKSa5J2q25Rm13aEXFwk2G, Asks 1–4): a series
   // without an opponent reads as one group per note — said once, with the Venue line's own icon and tone — the dates
   // with nothing to say last, as "The other dates". Each date is a chip Add removes and puts back in one tap, and a

@@ -170,114 +170,73 @@ export interface BookingPlace {
   endMs: number;
 }
 
-/** What a permit covers at a venue, as the line describes it. Facility ids, or null = every facility there. */
-export interface PermitCover {
-  facilityIds: string[] | null;
-  weekdays: number[];
-  startTime: string;
-  endTime: string;
-}
-
+/** `outside` is only ever a permit's DATE OFF (owner ruling 2026-12-08). */
 export interface PermitOutsideIds {
   kind: 'outside';
   /** The booking's club day. */
   day: string;
-  /** True when `covers` is about the booking's own facility (the permit holds it); false = every block at the venue. */
-  onFacility: boolean;
-  covers: PermitCover[];
-  /** The last day of the permits that hold the venue that day — or, when `ended`, of the club's last permit there. */
-  until: string;
-  /** The date is a date off of a permit that holds the venue. */
-  dateOff: DateOff | null;
-  /** The club's permits at the venue had all ended by the booking's day (9d2a·H): `until` is the last one's last day and
-   *  `covers` is empty — there is no time held there to move inside. */
-  ended: boolean;
-  /** The one permit the line is about ("See the permit" opens it); null when it is about several — no door, never a
-   *  guess. */
-  permitId: string | null;
+  /** The date off that took the time. */
+  dateOff: DateOff;
+  /** The permit that has it ("See the permit" opens it). */
+  permitId: string;
 }
 
 export type PermitAnswer = { kind: 'none' } | { kind: 'inside' } | PermitOutsideIds;
 
-const sameCover = (a: PermitCover, b: PermitCover) =>
-  a.startTime === b.startTime && a.endTime === b.endTime && a.weekdays.join() === b.weekdays.join()
-  && (a.facilityIds?.join() ?? '*') === (b.facilityIds?.join() ?? '*');
+/** A permit running on a day, with its blocks on the place asked about. */
+export interface RunningOnPlace { p: PermitTime; blocks: readonly TimeBlock[] }
+
+/** The permits that run on `day` and hold the place (any weekday, any hours). */
+export function runningOnPlace(permits: readonly PermitTime[], day: string, holds: (b: TimeBlock) => boolean): RunningOnPlace[] {
+  return permits
+    .filter(p => p.startsOn <= day && day <= p.endsOn)
+    .map(p => ({ p, blocks: p.blocks.filter(holds) }))
+    .filter(x => x.blocks.length > 0);
+}
 
 /**
- * THE RULE (Ask 3). A booking is INSIDE when some permit of the club holding its venue that day has a block — on its
- * facility (every facility counts; with no facility set, any block at the venue counts), on that weekday, inside the
- * block's dates, the day not a date off — whose window holds the booking's WHOLE time. Inside any one permit is inside.
- * OUTSIDE when the club holds a permit at that venue covering that day and none of that holds (a date off is outside,
- * and says so). ENDED (owner 2026-10-27, 9d2a·H — every surface, one rule) when no permit holds that day and some permit the club held
- * at that venue had ended before it: outside, and the line says when the last one ended (a permit starting LATER does not
- * undo that: a booking in the gap between two seasons' permits is outside both). NONE when the club holds no permit at that
- * venue that day and none ended before it (only later ones, or none at all) — the line says nothing, and so does a
- * booking on a place that isn't one of the club's venues.
+ * ⚖ IS A DATE OFF WORTH SAYING? The one definition, for the booking forms and the club's screens (owner 2026-12-08): only
+ * when the permit with the day off would otherwise have held some of these hours — its block's weekday, dates and clock.
+ * A 7:00 p.m. booking on a date off of a mornings-only permit says nothing: the club never had that time. Another permit
+ * on the same field, running but holding other times, doesn't silence it. Returns the permit with the day off, or null.
+ */
+export function dateOffSaid(running: readonly RunningOnPlace[], day: string, b: { startMs: number; endMs: number }): PermitTime | null {
+  return running.find(({ p, blocks }) => p.datesOff.some(d => d.day === day) && blocks.some(k => {
+    const span = blockSpan(p, k);
+    if (!span || day < span.first || day > span.last || !k.weekdays.includes(weekdayOf(day))) return false;
+    const w = windowOn(day, k);
+    return w.startMs < b.endMs && b.startMs < w.endMs;
+  }))?.p ?? null;
+}
+
+/**
+ * THE RULE (Ask 3, narrowed by the owner 2026-12-08). A booking is INSIDE when some permit of the club running on its
+ * place that day has a block — on its facility (with no facility set, any block at the venue counts), on that weekday,
+ * inside the block's dates, the day not a date off — whose window holds the booking's WHOLE time. OUTSIDE only for a DATE
+ * OFF (`dateOffSaid`). Everything else is NONE and the line says nothing: hours the club doesn't hold, a field no permit
+ * names, a date after the permits there ended, a place that isn't one of the club's venues. (The hours line and 9d2a·H's
+ * "the permit ended" line are retired: both repeated for months on bookings the club had no claim to.)
  */
 export function permitAnswer(b: BookingPlace, permits: readonly PermitTime[], venueFacilities: VenueFacilities): PermitAnswer {
   if (!b.venueId || !Number.isFinite(b.startMs) || !Number.isFinite(b.endMs)) return { kind: 'none' };
   // Most bookings stand where the club holds no permit at all: answered before any date work.
   if (!permits.some(p => p.blocks.some(x => x.venueId === b.venueId))) return { kind: 'none' };
   const day = clubDayOf(b.startMs);
-  const atThisVenue = permits.filter(p => p.blocks.some(x => x.venueId === b.venueId));
-  const holding = atThisVenue.filter(p => p.startsOn <= day && day <= p.endsOn);
-  if (!holding.length) {
-    const ended = atThisVenue.filter(p => p.endsOn < day);
-    if (!ended.length) return { kind: 'none' };
-    const lastDay = ended.reduce((u, p) => (p.endsOn > u ? p.endsOn : u), ended[0].endsOn);
-    const last = ended.filter(p => p.endsOn === lastDay);
-    return {
-      kind: 'outside',
-      day,
-      onFacility: !!b.facilityId && last.some(p => p.blocks.some(x => x.venueId === b.venueId && blockHoldsFacility(x, b.facilityId!, venueFacilities))),
-      covers: [],
-      until: lastDay,
-      dateOff: null,
-      ended: true,
-      permitId: last.length === 1 ? last[0].id : null,
-    };
-  }
+  const running = runningOnPlace(permits, day,
+    x => x.venueId === b.venueId && (!b.facilityId || blockHoldsFacility(x, b.facilityId, venueFacilities)));
 
-  for (const p of holding) {
+  for (const { p, blocks } of running) {
     if (p.datesOff.some(d => d.day === day)) continue;
-    for (const block of p.blocks) {
-      if (block.venueId !== b.venueId) continue;
+    for (const block of blocks) {
       const span = blockSpan(p, block);
       if (!span || day < span.first || day > span.last || !block.weekdays.includes(weekdayOf(day))) continue;
-      if (b.facilityId && !blockHoldsFacility(block, b.facilityId, venueFacilities)) continue;
       const w = windowOn(day, block);
       if (w.startMs <= b.startMs && b.endMs <= w.endMs) return { kind: 'inside' };
     }
   }
 
-  const atVenue = holding.flatMap(p => p.blocks.filter(x => x.venueId === b.venueId).map(x => ({ p, x })));
-  const onFacilityBlocks = b.facilityId ? atVenue.filter(({ x }) => blockHoldsFacility(x, b.facilityId!, venueFacilities)) : [];
-  const onFacility = onFacilityBlocks.length > 0;
-  const described = onFacility ? onFacilityBlocks : atVenue;
-  const covers: PermitCover[] = [];
-  for (const { x } of described) {
-    const c: PermitCover = {
-      facilityIds: onFacility ? [b.facilityId!] : x.facilityIds.length ? [...x.facilityIds] : null,
-      weekdays: [...x.weekdays].sort((m, n) => m - n),
-      startTime: clock(x.startTime),
-      endTime: clock(x.endTime),
-    };
-    if (!covers.some(y => sameCover(y, c))) covers.push(c);
-  }
-  covers.sort((a, z) => (a.weekdays[0] ?? 8) - (z.weekdays[0] ?? 8) || a.startTime.localeCompare(z.startTime));
-  const offPermit = holding.find(p => p.datesOff.some(d => d.day === day));
-  // A date off is about the permit that has it; otherwise the line is about the permits whose blocks it describes.
-  const about = offPermit ? [offPermit.id] : [...new Set(described.map(({ p }) => p.id))];
-  return {
-    kind: 'outside',
-    day,
-    onFacility,
-    covers,
-    until: holding.reduce((u, p) => (p.endsOn > u ? p.endsOn : u), holding[0].endsOn),
-    dateOff: offPermit ? offPermit.datesOff.find(d => d.day === day) ?? null : null,
-    ended: false,
-    permitId: about.length === 1 ? about[0] : null,
-  };
+  const off = dateOffSaid(running, day, b);
+  return off ? { kind: 'outside', day, dateOff: off.datesOff.find(d => d.day === day)!, permitId: off.id } : { kind: 'none' };
 }
 
 /**

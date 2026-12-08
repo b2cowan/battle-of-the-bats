@@ -51,34 +51,23 @@ describe('the permit\'s answer (Ask 3) — case by case', () => {
   it('inside: a Tuesday 6:00–7:30 p.m. on Diamond 2', () => {
     assert.deepEqual(permitAnswer(booking(LIONS, D2, '2026-10-20', '18:00', '19:30'), [fall], venues), { kind: 'inside' });
   });
-  it('outside by day: a Wednesday on Diamond 2 — the line says what it covers', () => {
-    const a = permitAnswer(booking(LIONS, D2, '2026-10-21', '18:00', '19:30'), [fall], venues);
-    assert.equal(a.kind, 'outside');
-    if (a.kind !== 'outside') return;
-    assert.equal(a.onFacility, true);
-    assert.deepEqual(a.covers, [{ facilityIds: [D2], weekdays: [2, 4], startTime: '17:30', endTime: '21:00' }]);
-    assert.equal(a.until, '2026-10-29');
-    assert.equal(a.dateOff, null);
-  });
-  it('outside by hour: a 5:00 p.m. start on a 5:30 block', () => {
-    assert.equal(permitAnswer(booking(LIONS, D2, '2026-10-20', '17:00', '18:30'), [fall], venues).kind, 'outside');
-  });
-  it('partly outside: 8:30–9:30 p.m. on a block to 9:00 is outside (the WHOLE time must be held)', () => {
-    assert.equal(permitAnswer(booking(LIONS, D2, '2026-10-22', '20:30', '21:30'), [fall], venues).kind, 'outside');
+  it('hours the club doesn\'t hold say nothing: another weekday, an earlier start, an overrun', () => {
+    for (const b of [
+      booking(LIONS, D2, '2026-10-21', '18:00', '19:30'), // a Wednesday on a Tuesday and Thursday permit
+      booking(LIONS, D2, '2026-10-20', '17:00', '18:30'), // starts before the block
+      booking(LIONS, D2, '2026-10-22', '20:30', '21:30'), // runs past it
+    ]) assert.deepEqual(permitAnswer(b, [fall], venues), { kind: 'none' });
   });
   it('touching the ends is inside: 5:30–9:00 exactly', () => {
     assert.equal(permitAnswer(booking(LIONS, D2, '2026-10-22', '17:30', '21:00'), [fall], venues).kind, 'inside');
   });
-  it('a facility the permit doesn\'t hold at that venue is outside, and the line names the venue\'s blocks', () => {
-    const a = permitAnswer(booking(LIONS, D1, '2026-10-20', '18:00', '19:30'), [fall], venues);
-    assert.equal(a.kind, 'outside');
-    if (a.kind === 'outside') assert.equal(a.onFacility, false);
+  it('a field the permit doesn\'t hold says nothing, and neither does its date off', () => {
+    assert.deepEqual(permitAnswer(booking(LIONS, D1, '2026-10-20', '18:00', '19:30'), [fall], venues), { kind: 'none' });
+    assert.deepEqual(permitAnswer(booking(LIONS, D1, '2026-10-13', '18:00', '19:30'), [fall], venues), { kind: 'none' });
   });
-  it('facility not set: inside when ANY block at the venue holds the time; outside when none does', () => {
+  it('facility not set: inside when ANY block at the venue holds the time; silent when none does', () => {
     assert.equal(permitAnswer(booking(LIONS, null, '2026-10-20', '18:00', '19:30'), [fall], venues).kind, 'inside');
-    const a = permitAnswer(booking(LIONS, null, '2026-10-21', '18:00', '19:30'), [fall], venues);
-    assert.equal(a.kind, 'outside');
-    if (a.kind === 'outside') assert.equal(a.onFacility, false);
+    assert.equal(permitAnswer(booking(LIONS, null, '2026-10-21', '18:00', '19:30'), [fall], venues).kind, 'none');
   });
   it('a date off is outside, and the answer names it', () => {
     const a = permitAnswer(booking(LIONS, D2, '2026-10-13', '18:00', '19:30'), [fall], venues);
@@ -100,36 +89,26 @@ describe('the permit\'s answer (Ask 3) — case by case', () => {
   it('a date before the club\'s first permit there says nothing (no permit there had started)', () => {
     assert.deepEqual(permitAnswer(booking(LIONS, D2, '2026-09-01', '18:00', '19:30'), [fall], venues), { kind: 'none' });
   });
-  it('a date after every permit there ended is outside, ENDED, naming the last one (9d2a·H)', () => {
-    const a = permitAnswer(booking(LIONS, D2, '2027-06-17', '18:00', '19:30'), [fall], venues);
-    assert.deepEqual(a, { kind: 'outside', day: '2027-06-17', onFacility: true, covers: [], until: '2026-10-29', dateOff: null, ended: true, permitId: 'p-fall' });
-    // a facility the ended permit never held: about the venue
-    const v = permitAnswer(booking(LIONS, D1, '2027-06-17', '18:00', '19:30'), [fall], venues);
-    assert.equal(v.kind === 'outside' && v.onFacility, false);
-    // the LAST one to end is named; a later permit not yet started doesn't hold the day either
-    const spring: PermitTime = { ...fall, id: 'p-spring', startsOn: '2027-04-01', endsOn: '2027-05-31', datesOff: [] };
-    const next: PermitTime = { ...fall, id: 'p-next', startsOn: '2027-09-01', endsOn: '2027-10-31', datesOff: [] };
-    const b = permitAnswer(booking(LIONS, D2, '2027-06-17', '18:00', '19:30'), [fall, spring, next], venues);
-    assert.equal(b.kind === 'outside' && b.until, '2027-05-31');
-    assert.equal(b.kind === 'outside' && b.permitId, 'p-spring');
-    // two that ended the same day: the line is about both, so no door
-    const twin: PermitTime = { ...spring, id: 'p-twin' };
-    const c = permitAnswer(booking(LIONS, D2, '2027-06-17', '18:00', '19:30'), [spring, twin], venues);
-    assert.equal(c.kind === 'outside' && c.permitId, null);
+  it('a date after every permit there ended says nothing (owner 2026-12-08: no more "the permit ended")', () => {
+    assert.deepEqual(permitAnswer(booking(LIONS, D2, '2027-06-17', '18:00', '19:30'), [fall], venues), { kind: 'none' });
   });
-  it('the permit the line is about: the one permit, the date off\'s own, or none when it is about two', () => {
-    const one = permitAnswer(booking(LIONS, D2, '2026-10-21', '18:00', '19:30'), [fall], venues);
-    assert.equal(one.kind === 'outside' && one.permitId, 'p-fall');
-    assert.equal(one.kind === 'outside' && one.ended, false);
+  it('a date off is said only when it took these hours, alone or beside another running permit (owner 2026-12-08)', () => {
     const wednesdays: PermitTime = {
       id: 'p-wed', startsOn: '2026-10-01', endsOn: '2026-10-31',
       blocks: [{ id: 'b-w', venueId: LIONS, facilityIds: [D2], weekdays: [3], startTime: '17:00', endTime: '18:00', fromDate: null, untilDate: null }],
       datesOff: [],
     };
-    const two = permitAnswer(booking(LIONS, D2, '2026-10-21', '18:00', '19:30'), [fall, wednesdays], venues);
-    assert.equal(two.kind === 'outside' && two.permitId, null);
+    // Oct 13 is a Tuesday off on the fall permit, whose hours these would have been.
     const off = permitAnswer(booking(LIONS, D2, '2026-10-13', '18:00', '19:30'), [fall, wednesdays], venues);
     assert.equal(off.kind === 'outside' && off.permitId, 'p-fall');
+    // A morning that day was never the fall permit's: nothing to say, with another permit on the field or without.
+    assert.equal(permitAnswer(booking(LIONS, D2, '2026-10-13', '09:00', '10:00'), [fall, wednesdays], venues).kind, 'none');
+    assert.equal(permitAnswer(booking(LIONS, D2, '2026-10-13', '09:00', '10:00'), [fall], venues).kind, 'none');
+    // An overrun into the hours it would have held is said.
+    assert.equal(permitAnswer(booking(LIONS, D2, '2026-10-13', '17:00', '18:00'), [fall], venues).kind, 'outside');
+    // A date off on a weekday the permit never holds says nothing.
+    const wednesdayOff: PermitTime = { ...fall, datesOff: [{ day: '2026-10-14', note: null }] };
+    assert.equal(permitAnswer(booking(LIONS, D2, '2026-10-14', '18:00', '19:30'), [wednesdayOff], venues).kind, 'none');
   });
   it('a club with no permits says nothing', () => {
     assert.deepEqual(permitAnswer(booking(LIONS, D2, '2026-10-21', '18:00', '19:30'), [], venues), { kind: 'none' });
@@ -142,46 +121,24 @@ describe('the permit\'s answer (Ask 3) — case by case', () => {
     assert.equal(permitAnswer(booking(DOME, FIELDS[0], '2026-11-01', '08:00', '09:30'), [dome], venues).kind, 'inside'); // the change's own Sunday
     assert.equal(permitAnswer(booking(DOME, FIELDS[0], '2026-11-08', '08:00', '09:30'), [dome], venues).kind, 'inside'); // EST
     assert.equal(permitAnswer(booking(DOME, FIELDS[5], '2027-03-14', '09:30', '11:00'), [dome], venues).kind, 'inside'); // back to EDT
-    assert.equal(permitAnswer(booking(DOME, FIELDS[0], '2026-11-08', '07:30', '09:00'), [dome], venues).kind, 'outside');
-  });
-  it('the fixture\'s 11U AA Wednesday at Lions Park, no diamond set: outside, the line names Diamond 2\'s nights', () => {
-    const a = permitAnswer(booking(LIONS, null, '2026-10-21', '18:00', '19:30'), [fall], venues);
-    assert.equal(a.kind, 'outside');
-    if (a.kind === 'outside') assert.deepEqual(a.covers.map(c => c.facilityIds), [[D2]]);
+    assert.equal(permitAnswer(booking(DOME, FIELDS[0], '2026-11-08', '07:30', '09:00'), [dome], venues).kind, 'none');
   });
 });
 
 const named = (o: Partial<PermitOutside>): PermitOutside => ({
-  kind: 'outside', day: '2026-10-21', venueName: 'Lions Park', facilityName: 'Diamond 2', onFacility: true,
-  covers: [{ facilities: ['Diamond 2'], weekdays: [2, 4], startTime: '17:30', endTime: '21:00' }],
-  until: '2026-10-29', dateOff: null, ended: false, permitId: 'p-fall', ...o,
+  kind: 'outside', day: '2026-10-13', venueName: 'Lions Park', facilityName: 'Diamond 2',
+  dateOff: { day: '2026-10-13', note: 'Thanksgiving week' }, permitId: 'p-fall', ...o,
 });
 
-describe('the quiet line\'s words (specimen 3)', () => {
-  it('says the drawing\'s sentence', () => {
-    assert.equal(permitLine(named({}), 'baseball'), 'Outside the club’s permit for Diamond 2. It covers Tue and Thu, 5:30–9:00 p.m., until Oct 29.');
+describe('the quiet line\'s words (specimen 3): a date off', () => {
+  it('names the date off', () => {
+    assert.equal(permitLine(named({}), 'baseball'), 'Outside the club’s permit for Diamond 2: Oct 13 is a date off (Thanksgiving week).');
   });
-  it('about the venue when the facility isn\'t the permit\'s, naming the facility it covers', () => {
-    assert.equal(
-      permitLine(named({ facilityName: null, onFacility: false }), 'baseball'),
-      'Outside the club’s permit at Lions Park. It covers Diamond 2 on Tue and Thu, 5:30–9:00 p.m., until Oct 29.',
-    );
+  it('about the venue when no facility is set', () => {
+    assert.equal(permitLine(named({ facilityName: null }), 'baseball'), 'Outside the club’s permit at Lions Park: Oct 13 is a date off (Thanksgiving week).');
   });
-  it('names a date off', () => {
-    assert.equal(
-      permitLine(named({ dateOff: { day: '2026-10-13', note: 'Thanksgiving week' } }), 'baseball'),
-      'Outside the club’s permit for Diamond 2: Oct 13 is a date off (Thanksgiving week).',
-    );
-  });
-  it('the calendar says it once, short — "a permit the club holds" when no facility is set', () => {
-    assert.equal(permitCalendarLine(named({ facilityName: null, onFacility: false }), 'baseball'), 'Outside the club’s permit at Lions Park.');
-    assert.equal(permitCalendarLine(named({}), 'baseball'), 'Outside the club’s permit for Diamond 2.');
-  });
-  it('says when the permit ended (9d2a·H): the year when it isn\'t the booking\'s', () => {
-    const ended = named({ day: '2027-06-17', covers: [], until: '2026-09-30', ended: true });
-    assert.equal(permitLine(ended, 'baseball'), 'Outside the club’s permit for Diamond 2: the permit ended Sep 30, 2026.');
-    assert.equal(permitCalendarLine(ended, 'baseball'), 'Outside the club’s permit for Diamond 2: the permit ended Sep 30, 2026.');
-    assert.equal(permitLine(named({ day: '2026-11-03', covers: [], until: '2026-10-29', ended: true }), 'baseball'), 'Outside the club’s permit for Diamond 2: the permit ended Oct 29.');
+  it('the calendar says it once, short', () => {
+    assert.equal(permitCalendarLine(named({}), 'baseball'), 'Outside the club’s permit for Diamond 2: Oct 13 is a date off.');
   });
   it('a run of numbered fields reads as a range', () => {
     assert.equal(facilityListWords(['Field 1', 'Field 2', 'Field 3', 'Field 4', 'Field 5', 'Field 6']), 'Fields 1–6');

@@ -178,6 +178,26 @@ the ask says, and the parent plan carries the pointer (its §2.1a).
 | 13 | Which club the demo runs on | Kestrel Bay, seeded | — |
 | 14 | Order, and build or not (two choices: the order; a go) | Order as recommended. **Go given 2026-12-07 for stages 1 to 3**, cut as Session A (stages 1 and 2) and Session B (stage 3) | — |
 
+## 6a. Ruled after Session A: hours the club doesn't hold say nothing (owner, 2026-12-08)
+
+The owner asked for it ("it should behave the same way a club venue with no permit [does]"), agreed to the proposal and
+said go the same day.
+
+- **No warning for hours a permit doesn't hold** (another weekday, an earlier or later time), on coach, house league,
+  tournament and club screens. They read like a field with no permit. A permit dated April to September for one hour on
+  Sundays had warned at every other day and time on that field, all season.
+- **No "the permit ended" line**, anywhere. It repeated on every later booking at that venue.
+- **A field no permit names says nothing**, even on a date another field's permit has off.
+- **A date off is still said, but only for hours the club would otherwise have had** (owner, same day: "yes limit it").
+  One definition for every screen (`dateOffSaid`, `lib/permit-time.ts`): the booking overlaps hours the permit with the
+  day off would have held on that field. A 7:00 p.m. booking on a date off of a mornings-only permit says nothing.
+- **The switch's turned-off sentence** reads "On permitted time, coaches and house league can book only what you've given
+  them. Everywhere else books as usual."
+
+**Changes:** rep ask 17 (the quiet "outside the hours" line); 9d2a·H of 2026-10-27 ("the permit ended"); the grey
+"outside the hours" line drawn on the hub's tab 4. Any later stage or build prompt that expects either line is wrong on
+that point. The "not given" warning and refusal inside the club's hours are unchanged.
+
 ## 7. The five-minute demo (the acceptance test)
 
 Six beats, one sentence each; if the presenter must say more to explain a screen, the screen has failed.

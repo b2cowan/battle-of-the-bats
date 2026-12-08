@@ -208,17 +208,12 @@ export async function readPermitTimes(orgId: string, opts: {
 
 /** The rule's ids, named — the wire shape of the quiet line. */
 export function namePermitOutside(o: PermitOutsideIds, b: { venueId: string | null; facilityId: string | null }, names: Pick<PermitTimes, 'venueName' | 'facilityName'>): PermitOutside {
-  const fac = (id: string) => names.facilityName.get(id) ?? '';
   return {
     kind: 'outside',
     day: o.day,
     venueName: (b.venueId && names.venueName.get(b.venueId)) || '',
-    facilityName: b.facilityId ? fac(b.facilityId) || null : null,
-    onFacility: o.onFacility,
-    covers: o.covers.map(c => ({ facilities: c.facilityIds ? c.facilityIds.map(fac).filter(Boolean) : null, weekdays: c.weekdays, startTime: c.startTime, endTime: c.endTime })),
-    until: o.until,
+    facilityName: (b.facilityId && names.facilityName.get(b.facilityId)) || null,
     dateOff: o.dateOff,
-    ended: o.ended,
     permitId: o.permitId,
   };
 }
@@ -234,9 +229,8 @@ function daySpan(bookings: readonly { startMs: number; endMs: number }[]): { fro
 }
 
 /**
- * THE PERMIT'S ANSWER for proposed (or just-saved) bookings, per key: only the ones OUTSIDE a permit the club holds,
- * named. A booking not on a club venue, inside a permit, or at a venue where no permit of the club's had started by that
- * day is absent (one whose permits there had all ended is outside: 9d2a·H).
+ * THE PERMIT'S ANSWER for proposed (or just-saved) bookings, per key: only the ones a permit's DATE OFF took
+ * (`permitAnswer`; owner ruling 2026-12-08), named. Every other booking is absent.
  * Throws on a failed read — the caller decides (a live check says nothing; a writer's report logs and says nothing).
  */
 export async function checkClubPermits(
@@ -250,11 +244,9 @@ export async function checkClubPermits(
   // ⚖ Permits ride the Venue library's plans (Ask 4): a club that held permits and moved to a plan without the library
   // keeps its records but reads no line from them. Checked HERE, so no caller can miss it (/strategy drift check
   // 2026-10-11 — the save replies and house league's check had no plan check of their own).
-  // Every permit at those venues that started by the last day, ended ones too: the rule says when the last one ended
-  // (9d2a·H). A club keeps a handful of permits a year, so the history costs little.
   const [plan, times] = await Promise.all([
     effectiveOrgFactsForId(orgId),
-    readPermitTimes(orgId, { venueIds, toDay: daySpan(placed).toDay }),
+    readPermitTimes(orgId, { venueIds, ...daySpan(placed) }),
   ]);
   if (!hasOrgVenueLibrary(plan?.planId ?? null)) return out;
   if (!times.permits.length) return out;

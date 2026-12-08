@@ -195,7 +195,7 @@ export async function readClubTime(
  * THE CLUB CALENDAR'S MARK (Scheduling simplicity pass, Session A, ruling 11; ask 9's second choice): which of these
  * bookings sit on the club's time that was NOT given to the one who booked it — each with its own booker (a team, or house
  * league's season). One read of the permits and the given slots for them all. The answer is the permit the time is under
- * (its door), by the booking's key. Only `not_given` is returned: outside the hours and a date off are stage 5's marks.
+ * (its door), by the booking's key. Only `not_given` is returned: a date off is stage 5's mark.
  * Never throws: a calendar is never failed over a mark.
  */
 export async function readClubTimeMarks(

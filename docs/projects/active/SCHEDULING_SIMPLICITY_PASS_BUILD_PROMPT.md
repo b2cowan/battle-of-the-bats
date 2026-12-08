@@ -306,6 +306,9 @@ Starts only after the owner has walked Session A.
 
 ## The rulings Session B builds
 
+**⚖ Added 2026-12-08 (plan §6a), over anything below or on the hub:** hours the club doesn't hold say nothing, and there
+is no "the permit ended" line. Only a date off is warned. Don't draw or rebuild either retired line.
+
 The 17 rep home games rulings stand as recorded in the parent plan (Stage 8, "Rep home games"), **except**:
 
 | Rep ruling | As changed by the pass |

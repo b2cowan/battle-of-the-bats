@@ -30205,6 +30205,8 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** production; News both ways and the 12-month clean-up (8C-2); T17, our staff's 10-day step widened to a child's name in a club's own words (not built, not promised).
 
+**Changed after this result, 2026-12-08** (owner ruling, [plan §6a](SCHEDULING_SIMPLICITY_PASS_PLAN.md)): no warning for hours the club doesn't have or after a permit ends, only for a date off; the switch's turned-off sentence reworded. So the grey line A3 and C4 passed no longer shows (nothing does), B5's sentence now reads "On permitted time, coaches and house league can book only what you've given them. Everywhere else books as usual.", and the calendar's "Outside the club's permit for …" is said only for a date off. Built on dev with tests; not walked.
+
 **Owner calls (on the walk's last card):** (1) the page's own email line repeats the club footer's (recommend drop the page's line); (2) By team opens on every season (recommend keep); (3) "team · finish" on a phone row, as drawn (recommend keep); (4) the whole case loads at once, ~430 KB at 1,090 placings (recommend leave); (5) a club that lists no contact at all shows none here either (recommend show nothing, no new condition).
 <!-- /§641 -->
 

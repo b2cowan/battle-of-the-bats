@@ -362,7 +362,7 @@ export function BookingWindow({ b, onClose }: { b: CalendarBooking; onClose: () 
       {b.clubEvent?.closed && <p className={cal.closedLine}>{b.clubEvent.closed}</p>}
       {pairBlock(W.clashesWithHeading, exact)}
       {pairBlock(W.mayClashHeading, busy)}
-      {/* Once, here, never on the row (Club Tier 10a, Ask 3): the time is outside the club's permit there. Quiet. */}
+      {/* Once, here, never on the row (Club Tier 10a, Ask 3): the day is a date off of the club's permit there. Quiet. */}
       {b.permit && <div className={cal.permitNote}><WhereLine tone="quiet" mark="clock" rest={permitCalendarLine(b.permit, b.sport)} /></div>}
       {/* Ruling 11: whose time it isn't, with the door to the permit it is under (only Permits readers are sent it). */}
       {b.notGiven && !b.state && (

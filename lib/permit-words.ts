@@ -13,7 +13,7 @@
  * Copy status: drafted to the hub's drawings, then signed off by /marketing 2026-10-11 (four changed, each noted where it
  * lives: the quiet line's "Outside", the empty year, Delete's body, the bookings contact's hint). No tag is left open.
  */
-import { formatTimeRange, joinWithAnd, pluralize, possessive } from './utils.ts';
+import { joinWithAnd, pluralize, possessive } from './utils.ts';
 import { daysBetweenDateStrings, formatStoredDate } from './timezone.ts';
 import { facilityWords } from './venue-clash-words.ts';
 import { facilityWordAt } from './sports.ts';
@@ -22,7 +22,7 @@ import { fmt } from './coach-money-summary.ts';
 import { WEEKDAY_HEADS } from './calendar-recipe.ts';
 import { weekdayOf, type DateOff, type HeldUnused } from './permit-time.ts';
 
-/** What a permit covers, named — the wire shape of the quiet line (a coach's reply carries exactly this). */
+/** A permit's date off on a booking, named — the wire shape of the quiet line (a coach's reply carries exactly this). */
 export interface PermitOutside {
   kind: 'outside';
   /** The booking's club day. */
@@ -30,17 +30,9 @@ export interface PermitOutside {
   /** The booking's venue and facility, as the club names them. */
   venueName: string;
   facilityName: string | null;
-  /** `covers` describes the booking's own facility (the permit holds it). */
-  onFacility: boolean;
-  /** Facility names (null = every facility at the venue), weekdays (1 = Monday), the hours. */
-  covers: { facilities: string[] | null; weekdays: number[]; startTime: string; endTime: string }[];
-  /** The permit's last day. */
-  until: string;
-  dateOff: DateOff | null;
-  /** Every permit the club held at the venue had ended by that day (9d2a·H); `until` is when, `covers` is empty. */
-  ended: boolean;
-  /** The one permit the line is about, for "See the permit" (an id opens nothing for a coach: the permits route refuses
-   *  them); null when the line is about several. */
+  dateOff: DateOff;
+  /** The permit with the date off, for "See the permit" (an id opens nothing for a coach: the permits route refuses
+   *  them). */
   permitId: string | null;
 }
 
@@ -98,72 +90,31 @@ export function facilityListWords(names: readonly string[]): string {
   return joinWithAnd(list);
 }
 
-/** A club day said short: "Oct 29"; the year joins when it isn't the booking's own. */
-const dayWords = (day: string, againstDay?: string) =>
-  formatStoredDate(day, { withYear: !!againstDay && againstDay.slice(0, 4) !== day.slice(0, 4) });
-
-/** "Tue and Thu, 5:30–9:00 p.m." — one cover, with its facilities in front when the line is about the venue. */
-function coverWords(c: PermitOutside['covers'][number], sport: string | null | undefined, withFacilities: boolean): string {
-  const when = `${weekdaysWords(c.weekdays)}, ${formatTimeRange(c.startTime, c.endTime)}`;
-  if (!withFacilities) return when;
-  const where = c.facilities === null
-    ? 'every facility'
-    : facilityListWords(c.facilities.map(f => facilityWords(sport, f) || f));
-  return `${where} on ${when}`;
-}
-
-/** "It covers Tue and Thu, 5:30–9:00 p.m., until Oct 29." — what the permit DOES hold, so the booking can move inside it.
- *  "It ended Sep 30, 2026." when it holds nothing there any more (9d2a·H; /marketing's phone sentence, 2026-10-27). */
-function coversSentence(o: PermitOutside, sport: string | null | undefined): string {
-  if (o.ended) return `It ended ${dayWords(o.until, o.day)}.`;
-  const parts = o.covers.map(c => coverWords(c, sport, !o.onFacility));
-  const list = parts.length <= 1 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`;
-  return list ? `It covers ${list}, until ${dayWords(o.until, o.day)}.` : '';
-}
+/** A club day said short: "Oct 29". */
+const dayWords = (day: string) => formatStoredDate(day, { withYear: false });
 
 /** Who the line is about: "the club’s permit for Diamond 2", or "the club’s permit at Lions Park". */
 function aboutWords(o: PermitOutside, sport: string | null | undefined): string {
-  const fac = o.onFacility && o.facilityName ? facilityWords(sport, o.facilityName) || o.facilityName : '';
+  const fac = o.facilityName ? facilityWords(sport, o.facilityName) || o.facilityName : '';
   return fac ? `the club’s permit for ${fac}` : `the club’s permit at ${o.venueName}`;
 }
 
-/** "Outside the club’s permit for Diamond 1: the permit ended Sep 30, 2026." — already short, so the calendar says it whole. */
-const endedLine = (o: PermitOutside, sport: string | null | undefined) =>
-  `Outside ${aboutWords(o, sport)}: the permit ended ${dayWords(o.until, o.day)}.`;
-
 /**
- * THE QUIET LINE under Venue (Ask 3, specimen 3) — WhereLine's `quiet` ink, never amber, never a refusal.
- *   "Outside the club’s permit for Diamond 2. It covers Tue and Thu, 5:30–9:00 p.m., until Oct 29."
- *   on a facility the permit doesn't hold, or none set:
- *   "Outside the club’s permit at Lions Park. It covers Diamond 2 on Tue and Thu, 5:30–9:00 p.m., until Oct 29."
- *   on a date off: "Outside the club’s permit for Diamond 2: Oct 12 is a date off (Thanksgiving)."
- *   after the last permit there ended (9d2a·H, /marketing 2026-10-27): "Outside the club’s permit for Diamond 1: the
- *   permit ended Sep 30, 2026." — the year said when it isn't the booking's.
+ * THE QUIET LINE under Venue (Ask 3, specimen 3) — WhereLine's `quiet` ink, never amber, never a refusal. Said only for a
+ * DATE OFF (owner ruling 2026-12-08, `permitAnswer`):
+ *   "Outside the club’s permit for Diamond 2: Oct 12 is a date off (Thanksgiving)." · with no facility set: "… at Lions Park: …"
  * ⚖ /marketing 2026-10-11: "Outside", the one word every permit surface uses (the series line, a date's mark, the
- * generator's count) — the drawing's "Not inside" was the one exception, and odd English. (The Use band's "Outside it"
- * was removed the same day, owner — a permit never lists those bookings; lib/permit-time.ts §3.)
+ * generator's count).
  */
 export function permitLine(o: PermitOutside | null | undefined, sport: string | null | undefined): string {
   if (!o) return '';
-  const about = aboutWords(o, sport);
-  if (o.dateOff) {
-    const note = o.dateOff.note ? ` (${o.dateOff.note})` : '';
-    return `Outside ${about}: ${dayWords(o.dateOff.day)} is a date off${note}.`;
-  }
-  if (o.ended) return endedLine(o, sport);
-  const covers = coversSentence(o, sport);
-  return `Outside ${about}.${covers ? ` ${covers}` : ''}`;
+  const note = o.dateOff.note ? ` (${o.dateOff.note})` : '';
+  return `Outside ${aboutWords(o, sport)}: ${dayWords(o.dateOff.day)} is a date off${note}.`;
 }
 
-/**
- * The club calendar's read window says it ONCE, short (specimen 3's second frame), never on the rows.
- *   "Outside the club’s permit for Diamond 2." · with no facility set: "Outside the club’s permit at Lions Park."
- */
+/** The club calendar's read window says it ONCE, short (specimen 3's second frame): the same line without the note. */
 export function permitCalendarLine(o: PermitOutside | null | undefined, sport: string | null | undefined): string {
-  if (!o) return '';
-  if (o.dateOff) return `Outside ${aboutWords(o, sport)}: ${dayWords(o.dateOff.day)} is a date off.`;
-  if (o.ended) return endedLine(o, sport);
-  return `Outside ${aboutWords(o, sport)}.`;
+  return o ? `Outside ${aboutWords(o, sport)}: ${dayWords(o.dateOff.day)} is a date off.` : '';
 }
 
 /**
@@ -350,13 +301,13 @@ export const PERMIT_WORDS = {
   /** An empty year. Said to every reader (most can't add one, and the door is at the top for those who can), so it
    *  explains rather than instructs; sport-neutral ("a field permit", never "a diamond permit") — /marketing 2026-10-11. */
   emptyTitle: 'No permits for this year',
-  emptyBody: 'Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract. Each venue shows the permits that hold time there, and every booking form says when a time falls outside them.',
+  emptyBody: 'Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract. Each venue shows the permits that hold time there.',
   /** Stage 1 (W1–W4): a club with no venue cannot hold a permit — the empty year says so and points at the Venue library; with a
    *  venue it ends on what a permit is for. */
   emptyNoVenueTitle: 'Add a venue first',
   emptyNoVenueBody: 'A permit holds time at one of the club’s venues. Add the park or gym with its diamonds, fields or courts, then come back for the permit.',
   venueLibraryDoor: 'Venue library',
-  emptyBodyReady: 'Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract. Each venue shows the permits that hold time there, and every booking form says when a time falls outside them. Once a permit is in, a schedule hands its time to the club’s teams.',
+  emptyBodyReady: 'Permits are the time the club holds at its venues — a town’s field permit, a dome’s winter contract. Each venue shows the permits that hold time there. Once a permit is in, a schedule hands its time to the club’s teams.',
   loadFailed: 'We couldn’t load the club’s permits.',
   /** Stage 1 (W8, W9): a permit that started in an earlier fiscal year still runs in this one; its money is counted where it
    *  started (the budget line, Pays for and the window all stay by START year). */

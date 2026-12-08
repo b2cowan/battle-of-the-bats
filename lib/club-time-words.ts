@@ -12,11 +12,10 @@
  *
  * Copy status: the hub's words, placeholders until /marketing has read them on the built screen.
  */
-import { endSentence, formatTimeRange, joinWithAnd, possessive } from './utils.ts';
+import { formatTimeRange, joinWithAnd, possessive } from './utils.ts';
 import { formatStoredDate, utcToZonedInputs } from './timezone.ts';
 import { facilityWords } from './venue-clash-words.ts';
-import { weekdayPlural } from './permit-words.ts';
-import { nearestOwn, type ClubCover, type ClubTime } from './club-time.ts';
+import { nearestOwn, type ClubTime } from './club-time.ts';
 
 /** What a sentence needs besides the answer. */
 export interface ClubTimeWordsContext {
@@ -30,7 +29,7 @@ export interface ClubTimeWordsContext {
   mode?: 'add' | 'save';
 }
 
-/** One line under the place. `tone`: quiet (grey, the hours the club has), warn (amber, told), refuse (red, the save is
+/** One line under the place. `tone`: quiet (grey, a date off),warn (amber, told), refuse (red, the save is
  *  greyed). `permitId`: the one permit it is about, for a Permits reader's door; `offer`: the team's own time to use. */
 export interface ClubTimeLine {
   tone: 'quiet' | 'warn' | 'refuse';
@@ -66,7 +65,7 @@ export const CLUB_TIME_WORDS = {
   settingHint: 'On a field you hold a permit for, inside its hours. They’re told it isn’t their time, and your calendar marks the booking. The club’s owner and admins can always book.',
   settingSaved: (on: boolean) => on
     ? 'Coaches and house league can book club time you haven’t given them.'
-    : 'Coaches and house league can book only the club time you’ve given them.',
+    : 'On permitted time, coaches and house league can book only what you’ve given them. Everywhere else books as usual.',
   settingFailed: 'That didn’t save. Try again.',
   /** The one-time pointer on the club's first permit (tab 6). The door's words are `pointerDoor`. */
   pointer: 'Permit added. Coaches and house league can still book this time, and are told it isn’t theirs.',
@@ -82,16 +81,6 @@ const permitOf = (t: ClubTime) => (t.kind === 'yours' ? null : t.permitId);
 
 const outcome = (ctx: ClubTimeWordsContext, many = false) =>
   `You can still ${ctx.mode === 'save' ? 'save' : 'add'} the ${many ? ctx.nounPlural ?? `${ctx.noun}s` : ctx.noun}.`;
-
-/** "Sundays, 8:00 a.m.–2:00 p.m." — the hours the club has, one stretch or several. */
-export function coversWords(covers: readonly ClubCover[]): string {
-  const one = (c: ClubCover) => {
-    const days = [...new Set(c.weekdays)].sort((a, b) => a - b);
-    return `${days.length === 7 ? 'every day' : joinWithAnd(days.map(weekdayPlural))}, ${formatTimeRange(c.startTime, c.endTime)}`;
-  };
-  const parts = covers.map(one);
-  return parts.length <= 1 ? parts[0] ?? '' : `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`;
-}
 
 const clubClock = (ms: number) => utcToZonedInputs(new Date(ms).toISOString()).time;
 
@@ -110,7 +99,6 @@ const refusalLead = (place: string, ctx: ClubTimeWordsContext) =>
 
 /**
  * THE SECOND LINE for one booking (tab 4), or null when there is nothing to say (`yours`).
- *   outside:   "The club doesn’t have Field 1 at this time. It has it Sundays, 8:00 a.m.–2:00 p.m. You can still add the game."
  *   date off:  "The club doesn’t have Field 1 on Oct 12 (Thanksgiving). You can still add the game."
  *   told:      "The club hasn’t given 15U AAA Field 1 at this time. You can still add the game."
  *   refused:   "15U AAA can only use Field 1 at times the club has given it. This isn’t one of them."  (+ "Use 9:30–11:00 a.m.")
@@ -119,14 +107,6 @@ const refusalLead = (place: string, ctx: ClubTimeWordsContext) =>
 export function clubTimeLine(t: ClubTime | null | undefined, ctx: ClubTimeWordsContext, startMs?: number): ClubTimeLine | null {
   if (!t || t.kind === 'yours') return null;
   const place = placeWords(t, ctx.sport);
-  if (t.kind === 'outside') {
-    const has = coversWords(t.covers);
-    return {
-      tone: 'quiet',
-      text: `The club doesn’t have ${place} at this time.${has ? ` ${endSentence(`It has it ${has}`)}` : ''} ${outcome(ctx)}`,
-      permitId: t.permitId, offer: null,
-    };
-  }
   if (t.kind === 'date_off') {
     return {
       tone: 'quiet',
@@ -149,7 +129,7 @@ function dateList(days: readonly string[]): string {
 
 /**
  * THE SECOND LINE for a weekly run, checked date by date (ruling 8): the strongest state among the dates (refused, then told,
- * then the hours the club has), naming the dates it is about. `perDate[i]` answers `days[i]` (a club day "YYYY-MM-DD").
+ * then a date off), naming the dates it is about. `perDate[i]` answers `days[i]` (a club day "YYYY-MM-DD").
  * One date reads as `clubTimeLine`.
  */
 export function clubTimeSeriesLine(
@@ -162,7 +142,7 @@ export function clubTimeSeriesLine(
   const pick = (want: (t: ClubTime) => boolean) => perDate.flatMap((t, i) => (t && want(t) ? [{ t, day: days[i] }] : []));
   const refused = pick(t => t.kind === 'not_given' && t.refused);
   const told = pick(t => t.kind === 'not_given' && !t.refused);
-  const lacks = pick(t => t.kind === 'outside' || t.kind === 'date_off');
+  const off = pick(t => t.kind === 'date_off');
   const which = (k: number, list: { day: string }[]) =>
     k === n ? `on all ${n} dates` : `on ${k} of the ${n} dates: ${dateList(list.map(x => x.day))}`;
   if (refused.length) {
@@ -179,27 +159,24 @@ export function clubTimeSeriesLine(
       permitId: permitOf(told[0].t), offer: null,
     };
   }
-  if (lacks.length) {
-    const first = lacks[0].t;
+  if (off.length) {
+    const first = off[0].t;
     const place = placeWords(first, ctx.sport);
-    const hours = lacks.find(x => x.t.kind === 'outside')?.t;
-    const has = hours?.kind === 'outside' ? coversWords(hours.covers) : '';
     return {
       tone: 'quiet',
-      text: `The club doesn’t have ${place} at this time ${which(lacks.length, lacks)}.${has ? ` ${endSentence(`It has it ${has}`)}` : ''} ${outcome(ctx, true)}`,
+      text: `The club doesn’t have ${place} at this time ${which(off.length, off)}. ${outcome(ctx, true)}`,
       permitId: permitOf(first), offer: null,
     };
   }
   return null;
 }
 
-/** A weekly run's per-date mark in its list of dates: "Not 15U AAA’s time", "Outside the club’s time", "The club’s date off
- *  (Thanksgiving)". Null for nothing to say. */
+/** A weekly run's per-date mark in its list of dates: "Not 15U AAA’s time", "The club’s date off (Thanksgiving)". Null for
+ *  nothing to say. */
 export function clubTimeDateMark(t: ClubTime | null | undefined, booker: string): string | null {
   if (!t || t.kind === 'yours') return null;
   if (t.kind === 'not_given') return CLUB_TIME_WORDS.notTheirs(booker);
-  if (t.kind === 'date_off') return `The club’s date off${t.note ? ` (${t.note})` : ''}`;
-  return 'Outside the club’s time';
+  return `The club’s date off${t.note ? ` (${t.note})` : ''}`;
 }
 
 /** The server's refusal (a save route's 409): the same words the form shows in red. */

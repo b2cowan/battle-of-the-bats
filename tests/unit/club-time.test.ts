@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { clubTimeAnswer, clubTimeForReply, nearestOwn, refusesSave, type ClubTime, type ClubTimeIds, type GivenSlot } from '../../lib/club-time.ts';
 import {
-  CLUB_TIME_WORDS, clashSaysIt, clubTimeDateMark, clubTimeLine, clubTimeRefusalWords, clubTimeSeriesLine, coversWords,
+  CLUB_TIME_WORDS, clashSaysIt, clubTimeDateMark, clubTimeLine, clubTimeRefusalWords, clubTimeSeriesLine,
 } from '../../lib/club-time-words.ts';
 import type { PermitTime, VenueFacilities } from '../../lib/permit-time.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
@@ -52,16 +52,15 @@ describe('the answer', () => {
     assert.equal(answer(ask('10:00', '11:00', { day: '2026-12-06' })).kind, 'none', 'after the permit ended: not the club’s');
   });
 
-  it('outside the hours: told what the club has, never refused', () => {
-    const a = answer(ask('15:00', '16:30'));
-    assert.equal(a.kind, 'outside');
-    assert.deepEqual((a as Extract<ClubTimeIds, { kind: 'outside' }>).covers, [{ weekdays: [7], startTime: '08:00', endTime: '14:00' }]);
-    assert.equal(answer(ask('10:00', '11:00', { day: '2026-10-06' })).kind, 'outside', 'a Tuesday on a Sunday permit');
+  it('hours the club doesn’t hold say nothing (owner 2026-12-08)', () => {
+    assert.equal(answer(ask('15:00', '16:30')).kind, 'none');
+    assert.equal(answer(ask('10:00', '11:00', { day: '2026-10-06' })).kind, 'none', 'a Tuesday on a Sunday permit');
   });
 
   it('a date off is its own state, with its name', () => {
     const a = answer(ask('10:00', '11:00', { day: '2026-10-11' }));
     assert.deepEqual(a, { kind: 'date_off', day: '2026-10-11', note: 'Thanksgiving', permitId: 'permit-sunday' });
+    assert.equal(answer(ask('15:00', '16:00', { day: '2026-10-11' })).kind, 'none', 'the club never had the afternoon');
   });
 
   it('inside the hours, given to this team: yours', () => {
@@ -104,12 +103,13 @@ describe('the answer', () => {
 
   it('no field picked: the venue is asked (any block, any of the booker’s slots there)', () => {
     assert.equal(answer(ask('09:30', '11:00', { facilityId: null })).kind, 'yours');
-    assert.equal(answer(ask('15:00', '16:00', { facilityId: null })).kind, 'outside');
+    assert.equal(answer(ask('15:00', '16:00', { facilityId: null })).kind, 'none');
   });
 
-  it('a booker the club never gives time to (a tournament, a club event) reads only the hours and the dates off', () => {
+  it('a booker the club never gives time to (a tournament, a club event) reads only the dates off', () => {
     assert.equal(answer(ask('09:30', '11:00'), null).kind, 'none');
-    assert.equal(answer(ask('15:00', '16:00'), null).kind, 'outside');
+    assert.equal(answer(ask('15:00', '16:00'), null).kind, 'none');
+    assert.equal(answer(ask('10:00', '11:00', { day: '2026-10-11' }), null).kind, 'date_off');
   });
 
   it('a weekly run is answered date by date', () => {
@@ -135,12 +135,6 @@ const named = (t: ClubTimeIds, placeName = 'Field 1', extra: Partial<{ refused: 
 const ctx = (booker = '15U AAA', noun = 'game') => ({ sport: 'soccer', booker, noun });
 
 describe('the words', () => {
-  it('outside the hours: what the club has, in the coach’s words', () => {
-    const line = clubTimeLine(named(answer(ask('15:00', '16:00'))), ctx());
-    assert.equal(line?.tone, 'quiet');
-    assert.equal(line?.text, 'The club doesn’t have Field 1 at this time. It has it Sundays, 8:00 a.m.–2:00 p.m. You can still add the game.');
-  });
-
   it('a date off', () => {
     const line = clubTimeLine(named(answer(ask('10:00', '11:00', { day: '2026-10-11' }))), ctx());
     assert.equal(line?.text, 'The club doesn’t have Field 1 on Oct 11 (Thanksgiving). You can still add the game.');
@@ -168,7 +162,7 @@ describe('the words', () => {
   });
 
   it('the field in the sport’s word: Field, Diamond, Court', () => {
-    const t = named(answer(ask('15:00', '16:00')), '2');
+    const t = named(answer(ask('10:00', '11:00', { day: '2026-10-11' })), '2');
     assert.match(clubTimeLine(t, { sport: 'soccer', booker: '', noun: 'game' })!.text, /^The club doesn’t have Field 2 /);
     assert.match(clubTimeLine(t, { sport: 'softball', booker: '', noun: 'game' })!.text, /^The club doesn’t have Diamond 2 /);
     assert.match(clubTimeLine(t, { sport: 'basketball', booker: '', noun: 'game' })!.text, /^The club doesn’t have Court 2 /);
@@ -195,18 +189,13 @@ describe('the words', () => {
 
   it('a date’s mark in a weekly run’s list, and the calendar’s mark', () => {
     assert.equal(clubTimeDateMark(named(answer(ask('09:30', '11:00'), other)), '15U AA'), 'Not 15U AA’s time');
-    assert.equal(clubTimeDateMark(named(answer(ask('15:00', '16:00'))), '15U AAA'), 'Outside the club’s time');
+    assert.equal(clubTimeDateMark(named(answer(ask('10:00', '11:00', { day: '2026-10-11' }))), '15U AAA'), 'The club’s date off (Thanksgiving)');
     assert.equal(CLUB_TIME_WORDS.notTheirs('15U AAA'), 'Not 15U AAA’s time');
-  });
-
-  it('several stretches read as one list', () => {
-    assert.equal(coversWords([{ weekdays: [2, 4], startTime: '17:30', endTime: '21:00' }, { weekdays: [6], startTime: '09:00', endTime: '13:00' }]),
-      'Tuesdays and Thursdays, 5:30–9:00 p.m., and Saturdays, 9:00 a.m.–1:00 p.m.');
   });
 
   it('⚖ nobody but a Permits reader reads "permit": no sentence says it (ask 3)', () => {
     const states = [
-      answer(ask('15:00', '16:00')), answer(ask('10:00', '11:00', { day: '2026-10-11' })), answer(ask('09:30', '11:00'), other),
+      answer(ask('10:00', '11:00', { day: '2026-10-11' })), answer(ask('09:30', '11:00'), other),
     ];
     for (const s of states) {
       for (const refused of [false, true]) {
@@ -218,13 +207,13 @@ describe('the words', () => {
     const said = [...src.matchAll(/[`'](?:[^`'\\]|\\.)*[`']/g)].map(m => m[0]).filter(s => /permit/i.test(s));
     // The one string that says it is the Permits reader's own door, and the setting's hint the owner and admins read.
     // (An import path is not a sentence.)
-    assert.deepEqual(said.filter(s => !/^'\.\/|^'See the permit'$|^'On a field you hold a permit for|^'Permit added\./.test(s)), []);
+    assert.deepEqual(said.filter(s => !/^'\.\/|^'See the permit'$|^'On a field you hold a permit for|^'Permit added\.|^'On permitted time/.test(s)), []);
   });
 });
 
 /**
  * THE SWITCH, ON AND OFF (build prompt "Tests and checks": the save routes with the switch on and off; the owner never
- * refused; outside the hours never refused). The answer is pure; the routes are pinned by their source, in order.
+ * refused; hours the club doesn’t hold say nothing). The answer is pure; the routes are pinned by their source, in order.
  */
 const readCode = (f: string) => readFileSync(f, 'utf8');
 const functionBody = (src: string, name: string) => {
@@ -240,7 +229,7 @@ describe('the switch, on and off', () => {
     assert.equal(notGiven.kind, 'not_given');
     assert.equal(refusesSave(named(notGiven, 'Field 1', { refused: false })), false, 'switch on: told, saved');
     assert.equal(refusesSave(named(notGiven, 'Field 1', { refused: true })), true, 'switch off: refused');
-    // Outside the hours, a date off and the team's own time are never refused, whatever the switch says.
+    // Hours the club doesn't hold, a date off and the team's own time are never refused, whatever the switch says.
     for (const t of [answer(ask('15:00', '16:00')), answer(ask('10:00', '11:00', { day: '2026-10-11' })), answer(ask('09:30', '11:00'))]) {
       assert.notEqual(t.kind, 'not_given');
       assert.equal(refusesSave(named(t, 'Field 1')), false, t.kind);
@@ -317,6 +306,13 @@ describe('the switch, on and off', () => {
 });
 
 describe('/review 2026-12-07', () => {
+  it('a date off that took these hours is still said beside another running permit (owner 2026-12-08)', () => {
+    const tuesdays: PermitTime = { ...permit, id: 'permit-tue', datesOff: [], blocks: [{ ...permit.blocks[0], id: 'b-tue', weekdays: [2] }] };
+    const a = clubTimeAnswer(ask('09:30', '11:00', { day: '2026-10-11' }), [permit, tuesdays], facilities, slots, team);
+    assert.deepEqual(a, { kind: 'date_off', day: '2026-10-11', note: 'Thanksgiving', permitId: 'permit-sunday' });
+    assert.equal(clubTimeAnswer(ask('15:00', '16:00', { day: '2026-10-11' }), [permit, tuesdays], facilities, slots, team).kind, 'none');
+  });
+
   it('a permit with the day off does not hide another permit that holds the field that day', () => {
     const second: PermitTime = { ...permit, id: 'permit-second', datesOff: [] };
     const a = clubTimeAnswer(ask('09:30', '11:00', { day: '2026-10-11' }), [permit, second], facilities, slots, team);
