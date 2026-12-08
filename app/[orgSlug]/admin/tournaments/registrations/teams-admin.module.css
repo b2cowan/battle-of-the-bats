@@ -546,6 +546,9 @@
   font-family: var(--font-display); font-size: var(--type-support); font-weight: 700;
   letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary); /* type-ok: band heading */
 }
+/* The age group inside a level (owner 2026-12-08): quieter than the level above it, and it scrolls. */
+.repLinkSubHead { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.35rem 0.5rem 0.15rem; font-size: var(--type-support); font-weight: 700; color: var(--text-primary); }
+.repLinkSubHead span { font-weight: 400; color: var(--text-tertiary); }
 .repLinkEmpty { padding: 1.1rem 0.8rem; text-align: center; font-size: var(--type-support); color: var(--text-tertiary); }
 .repLinkPopFoot {
   display: flex;

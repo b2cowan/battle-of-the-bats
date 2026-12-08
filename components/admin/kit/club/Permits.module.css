@@ -217,8 +217,23 @@ div.pickHead { padding-left: 0.75rem; padding-right: 0.75rem; }
 .pickTickSome::after { content: ''; width: 0.5rem; height: 2px; background: var(--home-card); }
 .pickIn { padding-left: 2.3rem; }
 .pickCovered { opacity: 0.55; cursor: default; }
-/* A long list's search row: pinned to the top of the list while the rows scroll beneath it. */
-.pickSearch { position: sticky; top: -0.3rem; z-index: 1; margin-top: -0.3rem; padding: 0.4rem 0.5rem; background: var(--home-card); border-bottom: 1px solid var(--home-line); }
+/* A second heading inside the first (an age group inside its level, Email families): its own tick, the name in bold, its
+   birth years quiet beside it. It scrolls with its teams; only the level stays pinned. Its teams step in once more. */
+.pickSubHead { font-weight: 700; }
+div.pickSubHead { display: flex; align-items: baseline; gap: 0.55rem; padding-top: 0.4rem; padding-bottom: 0.2rem; }
+div.pickSubHead:not(.pickIn) { padding-left: 0.75rem; }
+.pickSubDetail { font-weight: 400; font-size: var(--type-support); color: var(--text-tertiary); }
+.pickIn2 { padding-left: 3.85rem; }
+/* A two-level list is long (every team, under its level and age group), so its rows sit closer at a desk (owner
+   2026-12-07). A phone's sheet keeps the full tap height. */
+@media (min-width: 769px) {
+  .pickNested .pickOption { min-height: 30px; padding-top: 0.15rem; padding-bottom: 0.15rem; }
+}
+/* Quiet words at a row's or a heading's end ("12 families", "10 teams"). */
+.pickCount { margin-left: auto; padding-left: 0.75rem; white-space: nowrap; font-family: var(--font-sans, system-ui, sans-serif); font-size: var(--type-support); font-weight: 400; letter-spacing: normal; text-transform: none; color: var(--text-tertiary); }
+/* A long list's search row: pinned to the top of the list while the rows scroll beneath it. Above the pinned headings
+   (z-index 2 to their 1): a heading pushed out by the next level slides up UNDER it, and level with them it drew over it. */
+.pickSearch { position: sticky; top: -0.3rem; z-index: 2; margin-top: -0.3rem; padding: 0.4rem 0.5rem; background: var(--home-card); border-bottom: 1px solid var(--home-line); }
 .pickSearchInput {
   width: 100%;
   min-height: 34px;

@@ -17,7 +17,7 @@ import { waitingBoardRole } from './waiting-board-role';
 import { memberPersonName } from './member-names';
 import { getRepTeamGroups } from './db';
 import type { OrgRole } from './types';
-import { orderTeams, placeOr, type PlaceLevel, type TeamPicks, type TeamPlace } from './team-order';
+import { orderTeams, pickAges, placeOr, type PlaceLevel, type TeamPicks, type TeamPlace } from './team-order';
 import type { RunByPerson } from './team-list-words';
 
 export type PlaceTeam = { id: string; name: string; groupId: string | null; labelId: string | null; createdAt?: string | null };
@@ -136,10 +136,11 @@ export async function teamPicks(
  *  place by name, so a picker never drops a choice. */
 function picksOf(teams: readonly { id: string; name: string }[], placed: TeamPlaces): TeamPicks {
   const placeOf = (t: { id: string; name: string }) => placeOr(placed.places, t.id, t.name);
+  const ages = pickAges(teams, t => t.id, placeOf, placed.ordered);
   return {
     headed: placed.levels.length > 0 || teams.some(t => placeOf(t).level),
     teams: orderTeams(teams, placeOf, placed.ordered)
-      .map(t => ({ id: t.id, name: t.name, levelId: placeOf(t).level?.id ?? null, level: placeOf(t).level?.name ?? null })),
+      .map(t => ({ id: t.id, name: t.name, levelId: placeOf(t).level?.id ?? null, level: placeOf(t).level?.name ?? null, ...ages.get(t.id) })),
   };
 }
 

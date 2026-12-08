@@ -167,8 +167,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    { "who": O, "d": "Press <b>Cancel</b> (bottom left).", "s": "The window closes and the Allocations list is as it was, with no “Allocated …” message." }
   ] },
  { "id": "B", "title": "Email families: Some rep teams, by level and age group", "job": O,
-  "forText": "Picking teams to email is in the same order, with a box on each level and each age group that ticks every team under it.",
-  "passes": "Bands Rep then Select with age groups; an age-group box ticks its teams and the level box shows a dash; nothing is sent.",
+  "forText": "Picking teams to email is in the same order, from one <b>Pick teams</b> box that opens a tick list, with a box on each level and each age group that ticks every team under it.",
+  "passes": "One Pick teams box opens the list; Rep then Select with age groups; an age-group box ticks its teams and the level box shows a dash; nothing is sent.",
   "notIn": "Sending (nothing is emailed; nothing is typed).",
   "who": "Milton’s owner, your normal window.",
   "where": "<code>http://localhost:3000/milton-bats/admin/club-emails</code> (the <b>Communications</b> place)",
@@ -176,11 +176,11 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    // NOTE: the door is Communications › New email › To families, NOT the Families page (that page only offers “Email these families”, and only on a list).
    // The owner’s menu has more than one choice (families, coaches, the board), so the button is a menu; with a single choice it would read “Email families”.
    { "who": O, "d": "Open <b>Communications</b>, press <b>New email</b> and pick <b>To families</b>.", "s": "A window titled <b>Email families</b> (small heading <b>Communications</b>). Under <b>Who</b>: <b>Every family</b> is picked; below it <b>A level</b>, <b>Some rep teams</b> (second line <b>Pick the teams</b>), <b>A house league season</b> and <b>Families from a list</b>." },
-   // NOTE: only teams with at least one family on this season’s roster are listed, so U9 Rep Purple (no players) is absent: Rep is 10 teams, not 11.
-   { "who": O, "d": "Pick <b>Some rep teams</b>.", "s": "A list headed <b>Some rep teams</b>, nothing ticked. A band <b>Rep · 10 teams</b>, then its age rows starting <b>U11</b> <b>Born 2016–2017</b> with <b>Purple</b> and <b>White</b> (each with a count like <b>12 families</b>), through <b>U19</b>; then a band <b>Select · 10 teams</b> built the same way. There is no U9." },
-   { "who": O, "d": "Tick the <b>U13</b> box under <b>Select</b>.", "s": "Select’s two U13 teams, <b>Purple</b> and <b>White</b>, are ticked. The <b>Select</b> band’s box shows a dash. Rep’s U13 teams are not ticked." },
-   { "who": O, "d": "Tick the <b>Select</b> box.", "s": "All ten Select teams are ticked, and the dash on the <b>Select</b> box becomes a tick. No Rep team is ticked." },
-   { "who": O, "d": "Press <b>Cancel</b>.", "s": "The window closes. Nothing is sent and nothing was typed, so there is no “discard” question." }
+   // NOTE: only teams with at least one family on this season’s roster are listed, so U9 Rep Purple (no players) is absent: Rep is 10 teams, not 11. The teams sit in a tick list behind one box under the choice (EmailFamiliesWindow teamsField, a PickField).
+   { "who": O, "d": "Pick <b>Some rep teams</b>, then press the <b>Pick teams</b> box under it.", "s": "The choice’s second line gives way to a box reading <b>Pick teams</b>, which opens a list with <b>Type to find…</b> on top and nothing ticked. A heading <b>Rep</b> with a box and <b>10 teams</b>, then age headings with their own boxes, starting <b>U11</b> <b>Born 2016–2017</b> over <b>Purple</b> and <b>White</b> (each with a count like <b>12 families</b>), through <b>U19</b>; then a heading <b>Select</b> with <b>10 teams</b> built the same way. There is no U9." },
+   { "who": O, "d": "Tick the <b>U13</b> box under <b>Select</b>.", "s": "Select’s two U13 teams, <b>Purple</b> and <b>White</b>, are ticked. The <b>Select</b> heading’s box shows a dash. Rep’s U13 teams are not ticked. The box behind the list names the two teams in full." },
+   { "who": O, "d": "Tick the <b>Select</b> box.", "s": "All ten Select teams and every age group box under <b>Select</b> are ticked, and the dash on the <b>Select</b> box becomes a tick. No Rep team is ticked. The box behind the list reads <b>Select</b>." },
+   { "who": O, "d": "Press <b>Escape</b> to close the list, then press <b>Cancel</b>.", "s": "The list closes first, then the window. Nothing is sent and nothing was typed, so there is no “discard” question." }
   ] },
  { "id": "C", "title": "A schedule: By team, the Level filter, By level and the export", "job": O + " and " + P,
   "forText": "A schedule’s team lists read in the club’s one order, with an Age group column once checked, and the word is “level” everywhere.",
@@ -206,8 +206,8 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    { "who": P, "d": "Press <b>By team</b> in that switch.", "s": "A heading <b>Rep</b>, then a short line <b>U11</b> <b>Born 2016–2017</b> above the row <b>Purple</b> (its second line reads like <b>6 slots · 0 prime</b> then the day), then <b>White</b>; the heading <b>Select</b> follows the same way." }
   ] },
  { "id": "D", "title": "New schedule: the teams and a rule’s team list", "job": O,
-  "forText": "Building a schedule lists the teams in the same order, and a rule’s team picker too.",
-  "passes": "Teams under Rep then Select, U9 first; Add a rule’s team list in the same order.",
+  "forText": "Building a schedule lists the teams under their level and age group, and a rule’s team list is headed the same way.",
+  "passes": "Rep then Select, an age group heading with its own box inside each, U9 first; Add a rule’s team list has the same level and age group headings, with no boxes.",
   "notIn": "Generating or saving (closed with Cancel).",
   "who": "Milton’s owner, your normal window, at desk width.",
   "where": "<code>http://localhost:3000/milton-bats/admin/schedules</code> › <b>New schedule</b> (absent at phone width)",
@@ -215,27 +215,27 @@ textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5
    // NOTE: Milton already has two schedules, so the window opens on its OPENING screen (copy or blank) before the form.
    { "who": O, "d": "Open <b>Schedules</b> and press <b>New schedule</b>.", "s": "A window titled <b>New schedule</b> that says <b>Copy a schedule, or start blank.</b>, lists <b>Winter dome · part 1</b> and <b>Summer 2027 field time</b>, and has <b>Cancel</b> and the lime <b>Start blank</b>." },
    { "who": O, "d": "Press <b>Start blank</b>.", "s": "<b>Step 1 of 2 · settings</b>, one scroll with three sections: <b>The time</b>, <b>Who, and how much</b> and <b>Rules</b>." },
-   // NOTE: this list bands by LEVEL only (no age sub-headings, FormTable gets no subgroups) and rows keep FULL names. The house league holder sits under
+   // NOTE: levels, then an age sub-heading with its own box, rows by label (owner 2026-12-07: built as the Stage 3 drawing had it). The house league holder sits under
    // its own heading “Programs” after the levels (shown because the club runs house league).
-   { "who": O, "d": "Scroll to <b>Who, and how much</b> and read the team list.", "s": "Headings <b>Rep · 11 teams</b> then <b>Select · 10 teams</b> (then <b>Programs</b>, holding <b>House league</b>). Under Rep the first row is <b>Milton Bats U9 Rep Purple</b>, then <b>Milton Bats U11 Rep Purple</b> and <b>Milton Bats U11 Rep White</b>. Each row has <b>2027 Season</b> beside its name. No age-group headings here." },
+   { "who": O, "d": "Scroll to <b>Who, and how much</b> and read the team list.", "s": "<b>2027 Season for every team below</b>, then <b>Rep · 11 teams</b> with an age heading <b>U9</b> over <b>Purple</b>, then <b>U11</b> <b>Born 2016–2017</b> over <b>Purple</b> and <b>White</b>, each heading and row with its own box. No row repeats the season. <b>Select · 10 teams</b> follows the same way, then <b>Programs</b> holding <b>House league</b>." },
    // NOTE: the Rules section is FOLDED by default (a button “Rules” with a count “0 on”); the rule menu is inside it.
    { "who": O, "d": "Press the <b>Rules</b> heading to open it.", "s": "<b>Rules</b> with <b>0 on</b> beside it opens to a <b>Add a rule</b> door and, under <b>Always</b>, three ticked safeguards." },
    { "who": O, "d": "Press <b>Add a rule</b> and pick <b>A team’s day off</b>.", "s": "The menu lists <b>Start and finish times</b>, <b>A team’s day off</b>, <b>Facilities for a level</b>, <b>Sharing a facility</b>, <b>At most, a week</b>, <b>Teams at the same time</b>. The rule opens in place with a <b>Team</b> drop-down reading <b>Choose a team</b>, an <b>Off</b> drop-down and a date." },
-   // NOTE: this picker is a plain native <select>: ONE flat list in the one order, no Rep/Select headings (only the Permits and Document-template pickers have headings).
-   { "who": O, "d": "Open the <b>Team</b> drop-down.", "s": "<b>Choose a team</b>, then <b>Milton Bats U9 Rep Purple</b>, <b>Milton Bats U11 Rep Purple</b>, <b>Milton Bats U11 Rep White</b> and so on through every Rep team before the first <b>Select</b> team. No headings in this list." },
+   // NOTE: this field is our pick-one drop-down: level headings, age group headings inside them (plain, no boxes), rows by label; the closed field shows the full name. Type to find past seven.
+   { "who": O, "d": "Open the <b>Team</b> drop-down.", "s": "A list with <b>Type to find…</b> on top, then the heading <b>Rep</b>, an age heading <b>U9</b> over <b>Purple</b>, then <b>U11</b> <b>Born 2016–2017</b> over <b>Purple</b> and <b>White</b>, and on to <b>U19</b>; then the heading <b>Select</b> built the same way. No heading has a box, and a row reads just the team’s label." },
    { "who": O, "d": "Press <b>Cancel</b> (bottom left; press it again if the drop-down was still open).", "s": "The window closes with nothing saved. The Schedules list still holds the same two schedules." }
   ] },
  { "id": "E", "title": "Permits: the team choice, and the use strip", "job": O,
-  "forText": "A permit’s “One team” choice has a heading for each level, in the club’s order, and the use strip heads each level’s teams.",
-  "passes": "The team list has Rep then Select headings, U9 first under Rep; the permit’s Use section shows Rep’s teams under a Rep heading and Select’s under Select.",
+  "forText": "A permit’s “One team” choice has a heading for each level and, inside it, each age group, in the club’s order, and the use strip heads each level’s teams.",
+  "passes": "The team list has Rep then Select headings with age group headings inside, U9 first under Rep; the permit’s Use section shows Rep’s teams under a Rep heading and Select’s under Select.",
   "notIn": "Saving a permit.",
   "who": "Milton’s owner, your normal window.",
   "where": "<code>http://localhost:3000/milton-bats/admin/permits</code>",
   "steps": [
    // NOTE: the field the draft called “Held for” reads just “For” on screen (W.heldFor = 'For'): The club · Rep teams · House league · One team.
    { "who": O, "d": "Open <b>Permits</b>, press <b>Add permit</b> and, in the field <b>For</b>, pick <b>One team</b>.", "s": "The window <b>Add permit</b> (small heading <b>Permits</b>). A second field <b>Team</b> appears beside <b>For</b> reading <b>Choose a team</b>." },
-   // NOTE: optgroups in a native select, so the headings (Rep, Select) show in the open list but cannot be picked. U9 is a team here (it needs no roster).
-   { "who": O, "d": "Open the <b>Team</b> drop-down.", "s": "<b>Choose a team</b>, then a heading <b>Rep</b> with <b>Milton Bats U9 Rep Purple</b> first, then the U11 teams and on to U19; then a heading <b>Select</b> with its ten teams, U11 first." },
+   // NOTE: our pick-one drop-down: level and age group headings show in the open list but cannot be picked; rows read the label. U9 is a team here (it needs no roster).
+   { "who": O, "d": "Open the <b>Team</b> drop-down.", "s": "A list with <b>Type to find…</b> on top, then a heading <b>Rep</b> with an age heading <b>U9</b> over <b>Purple</b> first, then <b>U11</b> over <b>Purple</b> and <b>White</b> and on to <b>U19</b>; then a heading <b>Select</b> with its ten teams under their age groups, <b>U11</b> first." },
    { "who": O, "d": "Press <b>Cancel</b> (press it again if the drop-down was still open).", "s": "The window closes; no permit is added. The list still holds <b>Winter dome 2026–27</b>." },
    // NOTE: the use strip is the “Use” section of an opened permit (UseRow); chips are the teams booked at the permit’s venue (Escarpment Indoor Dome, Sundays),
    // headed by level only for a reader limited to no levels (the owner). “Milton Bats” is lifted into a line above the chips because every name starts with it.

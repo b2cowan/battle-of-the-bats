@@ -370,6 +370,8 @@ export const FAMILY_EMAIL_WORDS = {
   everySub: (rep: boolean, league: boolean) => (rep && league ? 'Rep teams and house league, each family once' : 'Each family once'),
   teams: 'Some rep teams',
   teamsSub: 'Pick the teams',
+  /** The closed box under it with nothing ticked. */
+  chooseTeams: 'Pick teams',
   season: 'A house league season',
   seasonLabel: 'Season',
   /** 9d-1: a season's "everyone" is its families with an active child, from either door (owner 2026-10-26). */
@@ -584,7 +586,7 @@ export const SEASON_EMAIL_WORDS = {
   noneUnpublished: 'No team is published yet. Families hear their teams when you publish them on Teams & draft.',
   goTeams: 'Go to Teams & draft',
   pickDivision: 'Pick a division.',
-  pickTeam: 'Pick a team.',
+  pickTeam: 'Choose a team.',
   pickStatus: 'Pick a status.',
   pickFamilies: 'Tick at least one family on Registrations.',
   subjectPlaceholder: 'e.g. Picture day is Saturday',

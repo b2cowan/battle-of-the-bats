@@ -80,7 +80,7 @@ export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
   const scheduleWeeks = new Set(view.slots.map(x => x.week)).size || 1;
 
   const percent = settings.split.method === 'percentage';
-  // A level's row carries its totals (the band, tab 5 note 1); house league's band has none.
+  // A level's row carries its totals (the band, tab 5 note 1); house league's "Programs" row has none.
   const groupsOf = new Map(bands.filter(b => b.drawn).map(b => [b.key, {
     name: b.level?.name ?? W.notInGroup, teamIds: b.ages.flatMap(a => a.rows.map(r => r.item.teamId)),
   }]));
@@ -236,6 +236,7 @@ export function FairSharesTeams({ model, nameOf, colourOf, onBill }: {
       </tr>
     );
   };
+  const programsRow = <tr key="g-programs" className={sch.grp}><td colSpan={(ordered ? 2 : 1) + columns.length}>{W.programs}</td></tr>;
   const bandRows = (b: (typeof bands)[number]) => b.ages.flatMap(a => a.rows.map((r, i) => row(r.item, r.title, i === 0 ? a : null, b.key)));
   return (
     <section className={sch.fairCard} aria-labelledby="fair-teams-title">
@@ -265,7 +266,10 @@ export function FairSharesTeams({ model, nameOf, colourOf, onBill }: {
             )}
           </thead>
           <tbody>
-            {bands.flatMap(b => [model.withGroups && groupsOf.has(b.key) ? groupRow(b.key) : null, ...bandRows(b)])}
+            {bands.flatMap(b => [
+              !model.withGroups ? null : b.key === PROGRAM_BAND ? programsRow : groupsOf.has(b.key) ? groupRow(b.key) : null,
+              ...bandRows(b),
+            ])}
           </tbody>
         </table>
         {(model.kept.length > 0 || model.notes) && (

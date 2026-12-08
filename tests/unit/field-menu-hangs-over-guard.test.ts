@@ -37,7 +37,7 @@ const coachCss = readCode('app/[orgSlug]/coaches/coaches.module.css');
 const tags = readCode('components/coaches/TagSearchCombobox.tsx');
 const opponent = readCode('components/coaches/OpponentCombobox.tsx');
 const metric = readCode('components/coaches/MetricPickerCombobox.tsx');
-const pick = readCode('components/admin/kit/club/PermitWindows.tsx');
+const pick = readCode('components/admin/kit/club/PickField.tsx');
 
 /** Every caller of the hook → the stylesheet and rule of the list it places. */
 const ROLL: Record<string, [css: string, rule: string]> = {
@@ -53,7 +53,7 @@ const ROLL: Record<string, [css: string, rule: string]> = {
   'components/coaches/TagSearchCombobox.tsx': ['app/[orgSlug]/coaches/coaches.module.css', '.tagComboDropdown'],
   'components/coaches/OpponentCombobox.tsx': ['app/[orgSlug]/coaches/coaches.module.css', '.tagComboDropdown'],
   'app/[orgSlug]/coaches/teams/[teamId]/accounting/expenses/panel.tsx': ['app/[orgSlug]/coaches/coaches.module.css', '.convWhatList'],
-  'components/admin/kit/club/PermitWindows.tsx': ['components/admin/kit/club/Permits.module.css', '.pickMenu'],
+  'components/admin/kit/club/PickField.tsx': ['components/admin/kit/club/Permits.module.css', '.pickMenu'],
   'app/[orgSlug]/admin/tournaments/rules/RuleIconField.tsx': ['app/[orgSlug]/admin/tournaments/rules/rules.module.css', '.iconList'],
   'app/[orgSlug]/admin/tournaments/registrations/page.tsx': ['app/[orgSlug]/admin/tournaments/registrations/teams-admin.module.css', '.repLinkPopover'],
   // The shared calendar and time list (Themed Date Picker, 2026-10-25): one panel rule for both.
@@ -87,7 +87,7 @@ describe('a picker’s list hangs over its window (§80)', () => {
 
   it('the multi-pick field places its list while it is open, on the list it renders', () => {
     assert.match(pick, /useFieldMenu\(open, wrap, menu,/, 'measured from the field, placed exactly while the list is mounted');
-    assert.match(pick, /\{open && \(\s*<div className=\{own\.pickMenu\} ref=\{menu\}/, 'the list carries the ref the hook places');
+    assert.match(pick, /\{open && \(\s*<div className=\{`\$\{own\.pickMenu\}[^\n]*ref=\{menu\}/, 'the list carries the ref the hook places');
   });
 
   it('the shared list is viewport-fixed over its window, never absolute', () => {

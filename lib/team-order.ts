@@ -16,6 +16,8 @@
  * ⚠ PURE AND CLIENT-SAFE: no reads, no server imports. ⚠ ORDER NEVER WIDENS: a caller hands in only the teams its reader may
  * see (a lead's list is narrowed on the server first); nothing here adds a team or a level.
  */
+import type { SubHeading } from './pick-headings.ts';
+import { TEAM_STRUCTURE_WORDS } from './team-structure-words.ts';
 
 export type PlaceLevel = { id: string; name: string; order: number };
 export type PlaceAge = {
@@ -158,8 +160,49 @@ export function bandTeams<T>(
   return out;
 }
 
-/** One choice in a short team list a picker reads (Permits held for, a Team filter): its full name and its level's heading. */
-export type TeamPick = { id: string; name: string; levelId: string | null; level: string | null };
+/** A team's place in a dropdown once the club has checked its age groups (owner 2026-12-08: every team dropdown groups as
+ *  Email families does): the age group heading it sits under, inside its level, and what its row is called there. */
+export type PickAge = { title: string; sub: SubHeading };
+
+/** Each team's age heading and row title, from its place. Empty before checking, so every list reads as it did. */
+export function pickAges<T>(rows: readonly T[], idOf: (row: T) => string, placeOf: (row: T) => TeamPlace, checked: boolean): Map<string, PickAge> {
+  if (!checked) return new Map();
+  return bandPickAges(bandTeams(rows, placeOf, { checked, clubHasLevels: rows.some(r => placeOf(r).level) }), idOf, checked);
+}
+
+/** The same from bands already made (a schedule's lists). Hand in rep teams' bands only. */
+export function bandPickAges<T>(bands: readonly LevelBand<T>[], idOf: (row: T) => string, checked: boolean): Map<string, PickAge> {
+  const out = new Map<string, PickAge>();
+  if (!checked) return out;
+  for (const band of bands) {
+    for (const age of band.ages) {
+      const sub: SubHeading = { key: age.key, label: age.age?.name ?? TEAM_STRUCTURE_WORDS.ageNotSet, detail: age.age?.born ?? undefined };
+      for (const r of age.rows) out.set(idOf(r.item), { title: r.title, sub });
+    }
+  }
+  return out;
+}
+
+/** What a choice under an age heading adds to its row: the heading, the short title when it differs from the full name
+ *  (the face shows it and still reads the full name), and the heading's words for Type to find ("u11" finds its teams). */
+export function pickAgeChoice(name: string, age: Partial<PickAge> | undefined, level?: string | null): { sub?: SubHeading; row?: string; find?: string } {
+  if (!age?.sub) return {};
+  return {
+    sub: age.sub,
+    ...(age.title && age.title !== name ? { row: age.title } : {}),
+    find: [age.sub.label, level].filter(Boolean).join(' '),
+  };
+}
+
+/** The same, for the pick-one dropdown, whose `sub` already means a sentence under a row: its age heading is `subHead`. */
+export function asPickOne<T extends { sub?: SubHeading }>(choice: T): Omit<T, 'sub'> & { subHead?: SubHeading } {
+  const { sub, ...rest } = choice;
+  return sub ? { ...rest, subHead: sub } : rest;
+}
+
+/** One choice in a short team list a picker reads (Permits held for, a Team filter): its full name, its level's heading
+ *  and, once checked, its age heading and row title. */
+export type TeamPick = { id: string; name: string; levelId: string | null; level: string | null } & Partial<PickAge>;
 /** A picker's teams in the one order. `headed`: the club has levels, so each run of teams sits under its level's heading
  *  (a null level is "No level", last); false: one plain list. */
 export type TeamPicks = { teams: TeamPick[]; headed: boolean };
@@ -180,14 +223,24 @@ export function pickSections(p: TeamPicks, noLevel: string): { key: string; head
 /** A pick-one dropdown's choices for a team field (the team picker standard, Stage 3b item 4): the server's one order,
  *  each team under its level's heading — or none for a club with no levels — with "No level" last as the server put it.
  *  Choices that are not teams ("No team", "Type a name") are the caller's, before or after these. */
-export function teamPickOptions(p: TeamPicks, noLevel: string): { id: string; label: string; group?: string }[] {
-  return pickSections(p, noLevel).flatMap(sec => sec.teams.map(t => ({ id: t.id, label: t.name, ...(sec.heading == null ? {} : { group: sec.heading }) })));
+export function teamPickOptions(p: TeamPicks, noLevel: string): { id: string; label: string; group?: string; sub?: SubHeading; row?: string; find?: string }[] {
+  return pickSections(p, noLevel).flatMap(sec => sec.teams.map(t => ({
+    id: t.id, label: t.name, ...(sec.heading == null ? {} : { group: sec.heading }), ...pickAgeChoice(t.name, t, sec.heading),
+  })));
+}
+
+/** `teamPickOptions` for the pick-one dropdown. */
+export function teamPickOneOptions(p: TeamPicks, noLevel: string) {
+  return teamPickOptions(p, noLevel).map(asPickOne);
 }
 
 /** Picks from a list that already carries each team's level, in the order given (the server's one order): headed when any
  *  team has a level, so a club with no levels — or a list none of whose teams has one — reads as one plain list. */
-export function picksFromLevels(teams: readonly { id: string; name: string; levelId: string | null; level: string | null }[]): TeamPicks {
-  return { teams: teams.map(t => ({ id: t.id, name: t.name, levelId: t.levelId, level: t.level })), headed: teams.some(t => t.levelId != null) };
+export function picksFromLevels(teams: readonly TeamPick[]): TeamPicks {
+  return {
+    teams: teams.map(t => ({ id: t.id, name: t.name, levelId: t.levelId, level: t.level, ...(t.sub ? { title: t.title, sub: t.sub } : {}) })),
+    headed: teams.some(t => t.levelId != null),
+  };
 }
 
 /** Rows in the order of the server's picks (a filter built on the screen from a list's rows); a row the picks don't name
@@ -201,11 +254,16 @@ export function inPickOrder<T>(rows: readonly T[], idOf: (row: T) => string, pic
 
 /** A team tick list's options in the server's one order, each under its level's heading (the team picker standard, Stage
  *  3b item 4) when the club has levels; one the picks don't name keeps its place after them, with no heading. */
-export function inPickGroups<T extends { id: string }>(rows: readonly T[], picks: TeamPicks | null | undefined, noLevel: string): (T & { group?: string })[] {
+export function inPickGroups<T extends { id: string }>(rows: readonly T[], picks: TeamPicks | null | undefined, noLevel: string): (T & { group?: string; sub?: SubHeading; row?: string; find?: string })[] {
   const ordered = inPickOrder(rows, r => r.id, picks);
-  if (!picks?.headed) return ordered;
-  const level = new Map(picks.teams.map(t => [t.id, t.level ?? noLevel]));
-  return ordered.map(r => (level.has(r.id) ? { ...r, group: level.get(r.id) } : r));
+  if (!picks) return ordered;
+  const byId = new Map(picks.teams.map(t => [t.id, t]));
+  return ordered.map(r => {
+    const t = byId.get(r.id);
+    if (!t) return r;
+    const group = picks.headed ? t.level ?? noLevel : null;
+    return { ...r, ...(group == null ? {} : { group }), ...pickAgeChoice(t.name, t, group) };
+  });
 }
 
 // ── The Level pill (rulings aj, ak) ───────────────────────────────────────────────────────────────────────────────────

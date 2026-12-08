@@ -89,7 +89,7 @@ export default function ListingBlock({ options, listing, failed, error, onChange
               </label>
               <MultiSelectDropdown label={L.teams} allLabel={L.all} disabled={listing.repTeams === null}
                 findable headCount={TW.levelTeamCount}
-                options={teamPickOptions(picksFromLevels(options.repTeams.map(t => ({ id: t.id, name: t.name, levelId: t.levelId ?? null, level: t.level ?? null }))), TW.noLevel)}
+                options={teamPickOptions(picksFromLevels(options.repTeams.map(t => ({ ...t, levelId: t.levelId ?? null, level: t.level ?? null }))), TW.noLevel)}
                 selected={idsOf(listing.repTeams ?? 'all')}
                 onChange={next => onChange({ ...listing, repTeams: pickOf(next) })} />
             </div>

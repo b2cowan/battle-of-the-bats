@@ -151,7 +151,7 @@ export function parseScope(input: {
   return null;
 }
 
-/** The scope's own picks are empty ("Pick a team."): the window's prompt, the route's 400. */
+/** The scope's own picks are empty ("Choose a team."): the window's prompt, the route's 400. */
 export function scopeNeedsPick(scope: FamilyAudienceScope): 'teams' | 'season' | 'divisions' | 'statuses' | 'families' | 'level' | null {
   if (scope.kind === 'level') return scope.levelId ? null : 'level';
   if (scope.kind === 'teams' || scope.kind === 'season_teams') return scope.teamIds.length === 0 ? 'teams' : null;

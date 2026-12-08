@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import KitDialog, { DialogReason } from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
 import { RecordDelete, repKit } from '../../RepKit';
-import { PickField } from '../../PermitWindows';
+import { PickField } from '../../PickField';
 import { AddVenueWindow } from '../../VenueLibraryWindows';
 import VenuePicker from '../../events/VenuePicker';
 import { clubVenueOptions } from '@/lib/where-field';

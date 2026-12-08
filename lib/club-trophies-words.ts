@@ -67,7 +67,7 @@ export const TROPHY_WORDS = {
   team: 'Team',
   ourTeam: 'One of your teams',
   typeTeam: 'Type a name',
-  pickTeam: 'Pick a team',
+  pickTeam: 'Choose a team',
   noTeams: 'Your club has no teams to pick yet. Type a name instead.',
   teamName: 'Team name',
   ageGroup: 'Age group',
@@ -313,7 +313,7 @@ export const TOO_MANY_TEAMS = `Add up to ${SEVERAL_MAX} teams at a time.`;
 /** What a refusal says beside the button. */
 export const FIELD_MISSING: Record<string, string> = {
   year: 'Enter the year.',
-  team: 'Pick a team or type its name.',
+  team: 'Choose a team or type its name.',
   event: 'Name the event.',
   eventLevel: 'Pick the level of the event.',
   finish: 'Pick a finish.',

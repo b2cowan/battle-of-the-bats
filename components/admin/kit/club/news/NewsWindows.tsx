@@ -34,6 +34,7 @@ import InstagramPreview from './InstagramPreview';
 import type { NewsPickItem, NewsPickPage, ClubPhotoTeam } from '@/lib/club-photos-club';
 import { NEWS_PICK_NO_TEAM, pickDetail } from '@/lib/club-news-pick';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
+import { pickAgeChoice } from '@/lib/team-order';
 import type { NewsSettings } from '@/lib/club-news-server';
 import { day, photoImg, photosApi, postJson } from '../photos/club-photos-client';
 import { UploadPhotos } from '../photos/ClubPhotoWindows';
@@ -61,10 +62,10 @@ const askText = (r: Refusal | null | undefined): string => {
  *  headings when the club has levels, each with its count; "No team" last, under none. */
 function newsTeamOptions(teams: NewsPickPage['teams']) {
   const headed = teams.some(t => t.levelId);
-  return teams.map(t => ({
-    id: t.id, label: t.name, count: t.count,
-    ...(headed && t.id !== NEWS_PICK_NO_TEAM ? { group: t.level ?? TW.noLevel } : {}),
-  }));
+  return teams.map(t => {
+    const group = headed && t.id !== NEWS_PICK_NO_TEAM ? t.level ?? TW.noLevel : null;
+    return { id: t.id, label: t.name, count: t.count, ...(group != null ? { group } : {}), ...pickAgeChoice(t.name, t, group) };
+  });
 }
 
 /** Our staff told the club that a parent asked for an Instagram post to stop showing (call 9; the photo notice's shape). Only

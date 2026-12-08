@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { firstUncovered, headTick, headedRuns, headedSummary, isCovered, tickHeading, tickOf, type HeadedChoice } from '../../lib/pick-headings.ts';
+import { firstUncovered, headTick, headedRuns, headedSummary, isCovered, subRuns, tickHeading, tickOf, type HeadedChoice } from '../../lib/pick-headings.ts';
 
 const teams: HeadedChoice[] = [
   { id: 'r9', label: 'U9 Rep', group: 'Rep' },
@@ -85,4 +85,14 @@ test('two levels that share a name stay two headings', () => {
     { id: 'b', label: 'B', group: 'Rep', headId: 'g:2' },
   ];
   assert.equal(headedRuns(same).length, 2);
+});
+
+test('a second heading takes the consecutive choices that share its key', () => {
+  const u11 = { key: 'a-u11', label: 'U11' };
+  const u13 = { key: 'a-u13', label: 'U13' };
+  const parts = subRuns([
+    { id: '1', label: 'One', sub: u11 }, { id: '2', label: 'Two', sub: u11 },
+    { id: '3', label: 'Three', sub: u13 }, { id: '4', label: 'Four' },
+  ]);
+  assert.deepEqual(parts.map(p => [p.sub?.label ?? null, p.choices.map(c => c.id)]), [['U11', ['1', '2']], ['U13', ['3']], [null, ['4']]]);
 });

@@ -12,7 +12,7 @@ import { loadClubBoard } from '@/lib/club-team-board';
 import { checkBornBody, type BornYears } from '@/lib/born-years';
 import { clubSeasonYear, parseOptionalId } from '@/lib/team-age-group';
 import { refuseLabel } from '@/lib/team-age-group-server';
-import { orderTeams } from '@/lib/team-order';
+import { orderTeams, pickAges } from '@/lib/team-order';
 import { readLevelRunners, readTeamPlaces } from '@/lib/team-order-server';
 import { startFirstSeason, firstSeasonName, type FirstSeasonResult } from '@/lib/rep-first-season';
 import { auditClubTeam } from '@/lib/club-team-audit';
@@ -67,9 +67,10 @@ export const GET = withObservability(async (req: Request) => {
   // In the club's one order (Team Structure Stage 3b, tab 6): the picker heads each level's run of teams, never sorting itself.
   if (searchParams.get('light') === '1') {
     const lightPlaced = await readTeamPlaces(ctx!.org, visible, { levelScope: ctx!.repGroupIds });
+    const ages = pickAges(visible, t => t.id, t => lightPlaced.places.get(t.id)!, lightPlaced.ordered);
     return NextResponse.json({
       teams: orderTeams(visible, t => lightPlaced.places.get(t.id)!, lightPlaced.ordered)
-        .map(t => ({ team: { id: t.id, name: t.name, groupId: t.groupId, groupName: t.groupName, isArchived: t.isArchived } })),
+        .map(t => ({ team: { id: t.id, name: t.name, groupId: t.groupId, groupName: t.groupName, isArchived: t.isArchived, ...ages.get(t.id) } })),
     });
   }
 

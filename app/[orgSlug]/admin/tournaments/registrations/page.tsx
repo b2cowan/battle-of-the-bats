@@ -29,12 +29,12 @@
  * Every question on this screen is the kit's question window, so one opened over a team's record stacks
  * above it and the phone's Back closes only the question.
  */
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { Fragment, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowLeftRight, Check, ChevronDown, ClipboardList, Link2, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, Shuffle, SlidersHorizontal, Star, Upload, X } from 'lucide-react';
 import { formatPoolName } from '@/lib/utils';
-import { ageOrDivision, ageOrDivisionText, pickSections, picksFromLevels } from '@/lib/team-order';
+import { ageOrDivision, ageOrDivisionText, pickAges, pickSections, picksFromLevels, placeByName, type PickAge } from '@/lib/team-order';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import { useTournament } from '@/lib/tournament-context';
 import { useOrg } from '@/lib/org-context';
@@ -242,7 +242,7 @@ export default function UnifiedTeamsPage() {
   // WI-2C.3 — passive rep-team linking (League/Club orgs only). repTeams = this org's rep
   // teams for the picker; repLinks = registrationId → linked rep team. repLinkPickerId =
   // which registration's picker popover is open; repLinkSearch = its filter text.
-  const [repTeams, setRepTeams] = useState<Array<{ id: string; name: string; sport: string | null; division: string | null; levelId: string | null; level: string | null }>>([]);
+  const [repTeams, setRepTeams] = useState<Array<{ id: string; name: string; sport: string | null; division: string | null; levelId: string | null; level: string | null } & Partial<PickAge>>>([]);
   const [repLinks, setRepLinks] = useState<Map<string, { repTeamId: string; repTeamName: string }>>(new Map());
   const [repLinkPickerId, setRepLinkPickerId] = useState<string | null>(null);
   const [repLinkSearch, setRepLinkSearch] = useState('');
@@ -419,11 +419,14 @@ export default function UnifiedTeamsPage() {
         // list); the picker's `division` slot carries it once checked, the typed text only before — the one decision
         // (Stage 3b, ruling an).
         const checked = data.ageGroupsChecked === true;
+        const ages = pickAges(rows.filter((r: any) => r.team?.id), (r: any) => r.team.id as string,
+          (r: any) => r.place ?? placeByName(r.team.name ?? ''), data.ordered === true);
         setRepTeams(rows.map((r: any) => ({
           id: r.team?.id, name: r.team?.name ?? '', sport: r.team?.sport ?? null,
           division: ageOrDivisionText(ageOrDivision(checked, r.age, r.team?.division)),
           // Its level: the picker heads its teams by level (the team picker standard, Team Structure Stage 3b item 4).
           levelId: r.place?.level?.id ?? null, level: r.place?.level?.name ?? null,
+          ...ages.get(r.team?.id),
         })).filter((t: any) => t.id));
       } else {
         setRepTeams([]);
@@ -1693,7 +1696,8 @@ export default function UnifiedTeamsPage() {
       setRepLinkSearch('');
     };
     const q = repLinkSearch.trim().toLowerCase();
-    const matches = repTeams.filter(t => !q || t.name.toLowerCase().includes(q));
+    // The name, or the age group heading it sits under ("u11" finds its teams, as in the dropdowns).
+    const matches = repTeams.filter(t => !q || t.name.toLowerCase().includes(q) || !!t.sub?.label.toLowerCase().includes(q));
     // The server's one order under level headings (the team picker standard, Stage 3b item 4); a heading with no match goes.
     const byId = new Map(matches.map(t => [t.id, t]));
     const sections = pickSections(picksFromLevels(matches), TW.noLevel);
@@ -1738,21 +1742,27 @@ export default function UnifiedTeamsPage() {
                 sections.map(sec => (
                   <div key={sec.key} role="group" aria-label={sec.heading ?? undefined}>
                     {sec.heading != null && <div className={styles.repLinkHead} aria-hidden>{sec.heading}</div>}
-                    {sec.teams.map(pick => {
+                    {sec.teams.map((pick, i) => {
                   const t = byId.get(pick.id)!;
                   const isCurrent = t.id === link?.repTeamId;
-                  const meta = [t.division, t.sport].filter(Boolean).join(' · ');
+                  // Under an age group heading the row drops the age it would repeat.
+                  // dot-join-ok: a quiet caption, two items at most (age, sport)
+                  const meta = [pick.sub ? null : t.division, t.sport].filter(Boolean).join(' · ');
+                  const newAge = pick.sub && pick.sub.key !== sec.teams[i - 1]?.sub?.key;
                   return (
-                    <button key={t.id} type="button" className={styles.repLinkItem}
+                    <Fragment key={t.id}>
+                    {newAge && <div className={styles.repLinkSubHead}>{pick.sub!.label}{pick.sub!.detail && <span>{pick.sub!.detail}</span>}</div>}
+                    <button type="button" className={styles.repLinkItem} aria-label={pick.title && pick.title !== t.name ? `${isCurrent ? 'Linked' : 'Link'} ${t.name}` : undefined}
                       onClick={() => handleLinkRepTeam(team.id, t.id)} disabled={busy || isCurrent}>
                       <span className={styles.repLinkItemText}>
-                        <span className={styles.repLinkItemName}>{t.name}</span>
+                        <span className={styles.repLinkItemName}>{pick.title ?? t.name}</span>
                         {meta && <span className={styles.repLinkItemMeta}>{meta}</span>}
                       </span>
                       <span className={isCurrent ? styles.repLinkItemCurrent : styles.repLinkItemPick}>
                         {isCurrent ? 'Linked' : 'Link →'}
                       </span>
                     </button>
+                    </Fragment>
                   );
                     })}
                   </div>

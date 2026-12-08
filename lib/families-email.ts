@@ -374,7 +374,7 @@ export async function sendFamilyEmailToClub(ctx: AuthContextWithRole, body: Reco
   if ('status' in resolved) return { ok: false, status: resolved.status, body: resolved.body };
   const { scope, level } = resolved;
   const pick = scopeNeedsPick(scope);
-  // A level with no live team is nobody to send to (the window's words), never "Pick a team".
+  // A level with no live team is nobody to send to (the window's words), never "Choose a team".
   if (level && pick === 'teams') return refuse(400, W.levelNobody(level.name), 'nobody');
   if (pick === 'teams') return refuse(400, W.pickTeams, 'teams_required');
   if (pick === 'season') return refuse(400, W.pickSeason, 'season_required');

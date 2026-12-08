@@ -15,8 +15,11 @@
 import { MAX_NAMES } from './filter-summary.ts';
 
 /** A choice in a headed tick list. `group` is its heading's words (consecutive choices share one heading); `headId` is the
- *  id the heading's tick stores when the list saves the level itself (every choice in the run carries the same one). */
-export type HeadedChoice = { id: string; label: string; group?: string; headId?: string };
+ *  id the heading's tick stores when the list saves the level itself (every choice in the run carries the same one).
+ *  `sub` is a second heading inside it (an age group inside its level, Email families): consecutive choices with one
+ *  `sub.key` share it, and its tick takes just those. */
+export type HeadedChoice = { id: string; label: string; group?: string; headId?: string; sub?: SubHeading };
+export type SubHeading = { key: string; label: string; detail?: string };
 
 /** A run of consecutive choices under one heading (`heading` null: a run with no heading, drawn as plain rows). */
 export type HeadedRun<T extends HeadedChoice> = { key: string; heading: string | null; headId: string | null; choices: T[] };
@@ -30,6 +33,17 @@ export function headedRuns<T extends HeadedChoice>(choices: readonly T[]): Heade
     // Two levels that happen to share a name stay two runs: a run is its heading's level as well as its words.
     if (last && last.heading === heading && last.headId === (c.headId ?? null)) last.choices.push(c);
     else out.push({ key: `${out.length}:${heading ?? ''}`, heading, headId: c.headId ?? null, choices: [c] });
+  }
+  return out;
+}
+
+/** A run's choices split under their second headings, in the order given (`sub` null: choices with none). */
+export function subRuns<T extends HeadedChoice>(choices: readonly T[]): { sub: SubHeading | null; choices: T[] }[] {
+  const out: { sub: SubHeading | null; choices: T[] }[] = [];
+  for (const c of choices) {
+    const last = out[out.length - 1];
+    if (last && (last.sub?.key ?? null) === (c.sub?.key ?? null)) last.choices.push(c);
+    else out.push({ sub: c.sub ?? null, choices: [c] });
   }
   return out;
 }

@@ -7,7 +7,8 @@ import usePhonePillSheet from './usePhonePillSheet';
 import { FilterSheetRow, useFilterGroupMember } from './FilterGroup';
 import { filterSummary } from '@/lib/filter-summary';
 import { PICK_FIND_FROM, PICK_FIND_NONE, PICK_FIND_PLACEHOLDER, findMatches, findWords } from '@/lib/pick-find';
-import { firstUncovered, headTick, headedRuns, headedSummary, isCovered, tickHeading } from '@/lib/pick-headings';
+import { firstUncovered, headTick, headedRuns, headedSummary, isCovered, subRuns, tickBox, tickHeading, tickOf, type SubHeading } from '@/lib/pick-headings';
+import PickRowName from '../shared/PickRowName';
 import { claimEscape } from './escapeOwnership';
 import styles from '../shared/FilterPill.module.css';
 
@@ -82,6 +83,9 @@ export default function MultiSelectDropdown({
     group?: string;
     /** The id a heading's tick stores when the list saves the level itself (every option under it carries the same one). */
     headId?: string;
+    /** A second heading inside `group`, with its own tick (a team's age group — owner 2026-12-08). `row`: what the row
+     *  shows in place of `label`, when its headings say the rest. `find`: more words Type to find matches. */
+    sub?: SubHeading; row?: string; find?: string;
   }[];
   /** Empty = every option, i.e. "All". */
   selected: ReadonlySet<string>;
@@ -132,7 +136,7 @@ export default function MultiSelectDropdown({
   }
   const searchable = findable && options.length > PICK_FIND_FROM;
   const words = searchable ? findWords(find) : '';
-  const listed = words ? options.filter(o => findMatches(words, o.label)) : options;
+  const listed = words ? options.filter(o => findMatches(words, o.label, o.find)) : options;
   const headed = options.some(o => o.group != null);
 
   /* One wording for the pill and the phone sheet's row: the choices by name, up to three (Filter Counts D2/D3); a whole
@@ -145,10 +149,10 @@ export default function MultiSelectDropdown({
     onChange(next);
   }
 
-  const row = (o: (typeof options)[number], i: number, opts: { inRun: boolean; covered: boolean }) => (
+  const row = (o: (typeof options)[number], i: number, opts: { depth: number; covered: boolean }) => (
     <Fragment key={o.id}>
       {o.apart && i > 0 && <div className={styles.multiSelectDivider} />}
-      <label className={`${styles.multiSelectOption}${opts.inRun ? ` ${styles.multiSelectIn}` : ''}${opts.covered ? ` ${styles.multiSelectCovered}` : ''}`}>
+      <label className={`${styles.multiSelectOption}${opts.depth ? ` ${opts.depth > 1 ? styles.multiSelectIn2 : styles.multiSelectIn}` : ''}${opts.covered ? ` ${styles.multiSelectCovered}` : ''}`}>
         <input type="checkbox" checked={opts.covered || selected.has(o.id)} disabled={opts.covered} onChange={() => toggle(o.id)} />
         {o.swatch && (
           <span
@@ -156,16 +160,50 @@ export default function MultiSelectDropdown({
             aria-hidden
           />
         )}
-        {o.label}
+        <PickRowName label={o.label} row={o.row} />
         {o.count != null && <span className={styles.multiSelectCount}>{o.count}</span>}
       </label>
     </Fragment>
   );
 
+  /** A run's rows, each stretch that shares an age group under its heading, whose tick takes just those (as the permit and
+   *  schedule tick list does). `depth` is how far the level heading has stepped them in; `at` is the run's place. */
+  const inner = (choices: (typeof options)[number][], opts: { depth: number; covered: boolean; at: number; key: string }) =>
+    subRuns(choices).map((part, p) => {
+      if (!part.sub) return part.choices.map((o, i) => row(o, opts.at + i, opts));
+      const id = `${headId}-${opts.key}-${p}`;
+      const ids = part.choices.map(o => o.id);
+      const { checked, mixed } = tickBox(opts.covered ? 'on' : tickOf(ids, selected));
+      const name = (
+        <>
+          <span id={id}>{part.sub.label}</span>
+          {part.sub.detail && <span className={styles.multiSelectSubDetail}>{part.sub.detail}</span>}
+        </>
+      );
+      const indent = opts.depth ? ` ${styles.multiSelectIn}` : '';
+      return (
+        <div key={part.sub.key} role="group" aria-labelledby={id}>
+          {words ? <div className={`${styles.multiSelectSubHead}${indent}`}>{name}</div> : (
+            <label className={`${styles.multiSelectOption} ${styles.multiSelectSubTick}${indent}`}>
+              <input type="checkbox" checked={checked} disabled={opts.covered}
+                ref={el => { if (el) el.indeterminate = mixed; }}
+                onChange={() => {
+                  const next = new Set(selected);
+                  for (const x of ids) { if (checked) next.delete(x); else next.add(x); }
+                  onChange(next);
+                }} />
+              {name}
+            </label>
+          )}
+          {part.choices.map((o, i) => row(o, i, { depth: opts.depth + 1, covered: opts.covered }))}
+        </div>
+      );
+    });
+
   /* The sheet draws its own copy of the rows while the closed panel keeps its own, so a heading's id is spelt per copy. */
   const rowsFor = (copy: 'p' | 's' | 'r') => headedRuns(listed).map((run, r) => {
     // The apart line counts the whole list: a plain run after a headed one still draws it.
-    if (run.heading == null) return run.choices.map((o, i) => row(o, r + i, { inRun: false, covered: false }));
+    if (run.heading == null) return inner(run.choices, { depth: 0, covered: false, at: r, key: `${copy}${r}` });
     const id = `${headId}-${copy}${r}`;
     const tick = headTick(run, selected);
     const covered = isCovered(run, selected);
@@ -182,7 +220,7 @@ export default function MultiSelectDropdown({
             {headCount && <span className={styles.multiSelectCount}>{headCount(run.choices.length)}</span>}
           </label>
         )}
-        {run.choices.map((o, i) => row(o, i, { inRun: true, covered }))}
+        {inner(run.choices, { depth: 1, covered, at: 0, key: `${copy}${r}` })}
       </div>
     );
   });

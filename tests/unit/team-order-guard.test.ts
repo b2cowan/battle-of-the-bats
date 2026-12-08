@@ -194,14 +194,20 @@ test('Session 2: the schedule screens band with scheduleBands, never the engine 
   assert.match(read('lib/club-schedule-server.ts'), /teamOrder: teams\.map\(t => t\.id\)/);
 });
 
+test('§636 question 1: a schedule heads house league "Programs" wherever it heads the levels', () => {
+  assert.match(read('app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx'), /banded && g\.band\.key === PROGRAM_BAND[\s\S]{0,120}W\.programs/);
+  assert.match(read('components/admin/kit/club/schedules/BillWindow.tsx'), /grouped && band\.key === PROGRAM_BAND[\s\S]{0,300}W\.programs/);
+  assert.match(read('components/admin/kit/club/schedules/FairShares.tsx'), /!model\.withGroups \? null : b\.key === PROGRAM_BAND \? programsRow/);
+});
+
 // ── Item 4, the team picker standard (ruled 2026-12-07; drawing 3jGnorh76tXHBAATT94gD1 tab 5) ─────────────────────────────
 test('Item 4: a pick-one team list is our dropdown, under level headings, with Type to find', () => {
   const pickOne: Record<string, RegExp> = {
-    'components/admin/kit/club/PermitWindows.tsx': /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,200}teamPickOptions\(teams, TW\.noLevel\)/,
-    'components/admin/kit/club/photos/ClubPhotoWindows.tsx': /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,300}teamPickOptions\(picksFromLevels\(teams\)/,
-    'components/admin/kit/club/photos/ClubPhotoAnswers.tsx': /teamPickOptions\(picksFromLevels\(read\.teams\)[\s\S]{0,800}<SingleSelectDropdown lead shrink findable/,
-    'components/admin/kit/club/TemplateDialogs.tsx': /teamPickOptions\(picksFromLevels\([\s\S]{0,600}<SingleSelectDropdown face="field"[^>]*findable/,
-    'components/admin/kit/club/schedules/NewScheduleWindow.tsx': /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,120}options=\{teamPickChoices\}/,
+    'components/admin/kit/club/PermitWindows.tsx': /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,200}teamPickOneOptions\(teams, TW\.noLevel\)/,
+    'components/admin/kit/club/photos/ClubPhotoWindows.tsx': /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,300}teamPickOneOptions\(picksFromLevels\(teams\)/,
+    'components/admin/kit/club/photos/ClubPhotoAnswers.tsx': /teamPickOneOptions\(picksFromLevels\(read\.teams\)[\s\S]{0,800}<SingleSelectDropdown lead shrink findable/,
+    'components/admin/kit/club/TemplateDialogs.tsx': /teamPickOneOptions\(picksFromLevels\([\s\S]{0,600}<SingleSelectDropdown face="field"[^>]*findable/,
+    'components/admin/kit/club/schedules/NewScheduleWindow.tsx': /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,120}options=\{teamPickChoices\.map\(asPickOne\)\}/,
     'components/admin/kit/club/schedules/ScheduleWindows.tsx': /const running = runningBands\.flatMap[\s\S]*options=\{giveItToOptions\}/,
     'app/[orgSlug]/admin/accounting/teams/[teamId]/page.tsx': /<SingleSelectDropdown lead shrink fill findable label=\{W\.pill\}/,
     'app/[orgSlug]/admin/tournaments/registrations/page.tsx': /pickSections\(picksFromLevels\(matches\), TW\.noLevel\)/,
@@ -209,7 +215,7 @@ test('Item 4: a pick-one team list is our dropdown, under level headings, with T
   for (const [f, re] of Object.entries(pickOne)) assert.match(read(f), re, f);
   // The trophy case, last (third sitting): add one, and add several with "Type a name" last below a line.
   const trophy = read('components/admin/kit/club/trophies/TrophyWindows.tsx');
-  assert.match(trophy, /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,200}options=\{teamPickOptions\(picksFromLevels\(teams\), TW\.noLevel\)\}/);
+  assert.match(trophy, /<SingleSelectDropdown face="field"[^>]*findable[\s\S]{0,200}options=\{teamPickOneOptions\(picksFromLevels\(teams\), TW\.noLevel\)\}/);
   assert.match(trophy, /\{ id: TYPE_A_NAME, label: W\.typeTeam, apart: true \}/);
   assert.doesNotMatch(trophy, /<select[^>]*(teamId|r\.teamId)/);
   assert.match(read('lib/club-trophies-desk.ts'), /levelId: placeOf\(t\)\.level\?\.id \?\? null/);
@@ -220,6 +226,26 @@ test('Item 4: a pick-one team list is our dropdown, under level headings, with T
     'components/admin/kit/club/schedules/ScheduleWindows.tsx']) {
     assert.doesNotMatch(read(f), /<select[^>]*(team|Team)/, f);
   }
+});
+
+// Owner 2026-12-08: every team dropdown groups as Email families does — an age group heading inside each level.
+test('Item 4: every team dropdown carries the age group headings', () => {
+  const ages: Record<string, RegExp> = {
+    'components/coaches/SingleSelectDropdown.tsx': /multiSelectSubHead/,
+    'components/coaches/MultiSelectDropdown.tsx': /subRuns\(choices\)/,
+    'lib/team-order-server.ts': /pickAges\(teams/,
+    'lib/club-trophies-desk.ts': /pickAges\(teams/,
+    'lib/club-photos-club.ts': /pickAges\(out/,
+    'app/api/admin/rep-teams/teams/route.ts': /pickAges\(visible/,
+    'app/api/admin/events/listing/route.ts': /sub: t\.sub/,
+    'components/admin/kit/club/news/NewsWindows.tsx': /pickAgeChoice\(/,
+    'components/admin/kit/club/schedules/NewScheduleWindow.tsx': /bandPickAges\(/,
+    'components/admin/kit/club/schedules/ScheduleWindows.tsx': /bandPickAges\(/,
+    'app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx': /bandPickAges\(/,
+    'app/[orgSlug]/admin/accounting/teams/[teamId]/page.tsx': /pickAges\(list/,
+    'app/[orgSlug]/admin/tournaments/registrations/page.tsx': /repLinkSubHead/,
+  };
+  for (const [f, re] of Object.entries(ages)) assert.match(read(f), re, f);
 });
 
 test('Item 4: a pick-several team list ticks a whole level from its heading, with Type to find', () => {
@@ -237,7 +263,7 @@ test('Item 4: a pick-several team list ticks a whole level from its heading, wit
   // New schedule: a level's heading in the rules that take levels IS the level (its g: id), never its teams one by one.
   assert.match(read('components/admin/kit/club/schedules/NewScheduleWindow.tsx'), /headId: `g:\$\{level\}`/);
   // Both tick lists draw headings from the one shared piece.
-  for (const f of ['components/coaches/MultiSelectDropdown.tsx', 'components/admin/kit/club/PermitWindows.tsx']) {
+  for (const f of ['components/coaches/MultiSelectDropdown.tsx', 'components/admin/kit/club/PickField.tsx']) {
     assert.match(read(f), /from '@\/lib\/pick-headings'/, f);
     assert.match(read(f), /tickHeading\(run, /, f);
   }
@@ -246,7 +272,6 @@ test('Item 4: a pick-several team list ticks a whole level from its heading, wit
 test('Item 4: the long lists tick a level (and, where ruled, an age group) by the one rule, in the one order', () => {
   // Every long list's heading box reads its tick from the shared piece; none counts its own.
   const longLists = [
-    'components/admin/kit/club/families/EmailFamiliesWindow.tsx',
     'components/admin/kit/club/money/AllocationWindow.tsx',
     'components/admin/kit/club/schedules/NewScheduleWindow.tsx',
     'components/admin/kit/club/schedules/SendWindow.tsx',
@@ -256,6 +281,11 @@ test('Item 4: the long lists tick a level (and, where ruled, an age group) by th
     assert.match(read(f), /tickOf\(/, f);
     assert.doesNotMatch(read(f), /=== 0 \? 'none'/, f);
   }
+  // Email families is a pick field now (owner 2026-12-07): level and age headings tick inside it, by the same rule.
+  const email = read('components/admin/kit/club/families/EmailFamiliesWindow.tsx');
+  assert.match(email, /<PickField id="email-families-teams"/);
+  assert.match(email, /sub: ageName \? \{ key: age\.key/);
+  assert.match(read('components/admin/kit/club/PickField.tsx'), /subRuns\(choices\)[\s\S]{0,600}tickOf\(ids, ticked\)/);
   assert.match(read('components/shared/FormTable.tsx'), /state: HeadTick;/);
   // Schedule send: the rep teams under their levels, in the schedule's one order.
   assert.match(read('components/admin/kit/club/schedules/SendWindow.tsx'), /scheduleBands\(view, shown\?\.teams \?\? \[\], t => t\.teamId\)/);
@@ -265,7 +295,7 @@ test('Item 4: the long lists tick a level (and, where ruled, an age group) by th
 });
 
 test('Item 4: on a phone the permit and schedule tick list rises in the portal\'s sheet', () => {
-  const code = read('components/admin/kit/club/PermitWindows.tsx');
+  const code = read('components/admin/kit/club/PickField.tsx');
   assert.match(code, /usePhonePillSheet\(wrap, !disabled\)/);
   assert.match(code, /<SheetFrame label=\{label\} \{\.\.\.frameProps\}/);
   // A phone's click is the sheet's: the floating list stays shut.

@@ -52,7 +52,7 @@ import { planMove, type WeeksScope } from '@/lib/club-schedule-engine';
 import { sharingPools } from '@/lib/club-schedule-settings';
 import { matchesScheduleTeamFilter, scheduleOutsideWords } from '@/lib/club-schedule-overview';
 import { AgeCell, TeamTitle } from '@/components/admin/kit/club/TeamList';
-import { LEVEL_NONE } from '@/lib/team-order';
+import { LEVEL_NONE, bandPickAges, pickAgeChoice } from '@/lib/team-order';
 import { TEAM_STRUCTURE_WORDS as TSW } from '@/lib/team-structure-words';
 import { PART_WORDS as P, SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W, labelGroup, mergeChangeTeams, ruleWhoFor, type ChangeGroup } from '@/lib/club-schedule-words';
 import { addTeamResults, familyShown, memberView, partChangeLines, type PartRead } from '@/lib/club-schedule-family';
@@ -603,8 +603,8 @@ export default function SchedulePage() {
   const resultById = new Map(partResults.map(r => [r.teamId, r]));
   const resultOf = (id: string) => resultById.get(id);
   // The teams in the club's one order (Team Structure Stage 3b, tab 5): a band per level, an age group inside it once the club
-  // has checked, the label as the row; house league after them under no heading. Keyed as the Level filter reads a team
-  // (its level's id, `NO_GROUP` for none).
+  // has checked, the label as the row; house league after them, under "Programs" in a banded By team. Keyed as the Level
+  // filter reads a team (its level's id, `NO_GROUP` for none).
   const teamBands = scheduleBands(v, teamsInSlots, t => t.id);
   const ordered = !!v.teamPlaces && !!v.teamsOrdered;
   const teamGroups = new Map(teamBands.map(b => [b.key === LEVEL_NONE ? NO_GROUP : b.key, {
@@ -619,9 +619,10 @@ export default function SchedulePage() {
   const selectedGroups = new Set([...groupFilter].filter(id => teamGroups.has(id)));
   // Each team under its level's heading, whose tick takes the level (the team picker standard, Stage 3b item 4); house
   // league after them, under none.
+  const pickAge = bandPickAges(teamBands.filter(b => b.key !== PROGRAM_BAND), t => t.id, ordered);
   const teamOptions = [...teamGroups.values()].flatMap(g => g.teams.map(t => ({ t, group: banded && g.band.drawn ? g.name : undefined })))
     .filter(({ t }) => !selectedGroups.size || selectedGroups.has(t.groupId ?? NO_GROUP))
-    .map(({ t, group }) => ({ id: t.id, label: t.name, ...(group != null ? { group } : {}) }));
+    .map(({ t, group }) => ({ id: t.id, label: t.name, ...(group != null ? { group } : {}), ...pickAgeChoice(t.name, pickAge.get(t.id), group) }));
   const availableTeams = new Set(teamOptions.map(t => t.id));
   const selectedTeams = new Set([...teamFilter].filter(id => availableTeams.has(id)));
   const changeGroups = (next: Set<string>) => {
@@ -666,6 +667,8 @@ export default function SchedulePage() {
                   <td colSpan={ordered ? 8 : 7}>{W.bandGroup(g.name, g.teams.length, g.teams.reduce((n, t) => n + (resultOf(t.id)?.got ?? 0), 0))}</td>
                 </tr>
               )] : []),
+              // House league's heading: no count and no total, its one row says both.
+              ...(banded && g.band.key === PROGRAM_BAND ? [<tr key={`b-${key}`} className={repKit.band}><td colSpan={ordered ? 8 : 7}>{W.programs}</td></tr>] : []),
               ...g.band.ages.flatMap(age => age.rows.map(({ item: t, title }, i) => {
                 const r = resultOf(t.id);
                 return (
@@ -693,7 +696,7 @@ export default function SchedulePage() {
       <div className={sch.pday}>
         {[...teamGroups].map(([key, g]) => (
           <div key={key}>
-            {banded && g.band.drawn && <h3 className={sch.pdayHead}>{g.name}</h3>}
+            {banded && (g.band.drawn || g.band.key === PROGRAM_BAND) && <h3 className={sch.pdayHead}>{g.band.key === PROGRAM_BAND ? W.programs : g.name}</h3>}
             {g.band.ages.flatMap(age => [
               ordered && g.band.key !== PROGRAM_BAND
                 ? <p key={`a-${age.key}`} className={sch.pAge}><strong>{age.age ? age.age.name : TSW.ageNotSet}</strong>{age.age?.born ? ` ${age.age.born}` : ''}</p>

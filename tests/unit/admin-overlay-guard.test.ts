@@ -86,7 +86,7 @@ const WINDOWS: Record<string, { layers: string[] } | { notAForm: string }> = {
   'components/shared/KitDialog.tsx': { layers: ['kitForm'] },
   'components/admin/kit/club/money/AllocationWindow.tsx': { notAForm: 'reads its KitDialog (`closest(\'[role="dialog"]\')`); draws none' },
   'components/admin/kit/club/CreateLeagueSeasonDialog.tsx': { notAForm: 'Start from’s phone drawer (House League 9f-2, s14) is a MENU: the club’s seasons, a pick closes it; a SheetFrame `overWindow` above its own KitDialog, which is the form' },
-  'components/admin/kit/club/PermitWindows.tsx': { notAForm: 'PickField’s choices on a phone (the team picker standard, Team Structure Stage 3b item 4) are a MENU: ticks apply as made, nothing is lost; a SheetFrame `overWindow` above its own KitDialog, which is the form' },
+  'components/admin/kit/club/PickField.tsx': { notAForm: 'PickField’s choices on a phone (the team picker standard, Team Structure Stage 3b item 4) are a MENU: ticks apply as made, nothing is lost; a SheetFrame `overWindow` above the window that opened it, which is the form' },
   'components/admin/kit/club/places/TickPicker.tsx': { notAForm: 'Close a place’s Places and diamond drawers on a phone (Club Website Stage 2, 2D, M7) are a MENU: ticks apply as made, nothing is lost; a SheetFrame `overWindow` above its own KitDialog, which is the form' },
   'components/admin/kit/club/PhoneWindow.tsx': { notAForm: 'an INERT preview in the page\'s flow (the Look card\'s band at a phone\'s width): its createPortal fills its own iframe, never an overlay; no focus, no clicks, no input' },
   // (MoneyKit.tsx left 2026-10-19: FormError is KitDialog's own refusal line now, `DialogReason`, One Window 2b.)

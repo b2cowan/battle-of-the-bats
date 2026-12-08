@@ -6,6 +6,7 @@
  * Pure: no database, so the window can import it, the server can search by exactly the words the window draws, and the
  * finding, counting, ordering and paging can be tested.
  */
+import type { PickAge } from './team-order.ts';
 import { CLUB_PHOTO_WORDS, type CoachPhotoEventKind } from './club-photo-words';
 import { ledgerRowMatches, ledgerSearchWords } from './ledger-format';
 import { formatStoredDate } from './timezone';
@@ -22,7 +23,7 @@ export interface NewsPickRow {
 }
 /** `levelId`/`level`: its level, once the read has put the teams in the club's one order (`clubNewsPickShelf`; the team
  *  picker standard, Team Structure Stage 3b item 4). Absent from `pickPage`, which knows only names. */
-export interface NewsPickTeam { id: string; name: string; count: number; levelId?: string | null; level?: string | null }
+export interface NewsPickTeam extends Partial<PickAge> { id: string; name: string; count: number; levelId?: string | null; level?: string | null }
 
 /**
  * What a photo's second caption line says (A5): a game reads "Lakeside game, Nov 30", a tournament "Fall Classic, Nov 30",

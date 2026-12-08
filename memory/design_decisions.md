@@ -7,6 +7,11 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-07 — Email families: Some rep teams is one box that opens the team list, not a list drawn out in the window (owner, from a screenshot of 10 teams: "very long and requires a lot of scrolling" → "go ahead with the first option, build it")
+**Decision:** Under "Some rep teams" one "Pick teams" box opens the headed tick list: a tick on each level and age group, each team’s family count at the row’s end, Type to find past 7 teams, the level heading pinned, the portal’s sheet on a phone. Closed, it reads up to three names (a whole level by its name), then the number of teams. New allocation’s list stays in its window: its rows are where each share is typed.
+**Rationale:** the whole window is one scroll, so a list of every team put Subject and Message below all of it; search alone would not have shortened it. Trade: the ticked teams are not all visible while the box is closed.
+**Applies to:** a team list that only picks who. Replaces the 2026-12-07 "long lists keep what you already approved" for Email families only.
+
 ### [2026-12-07] — Team pickers: one standard, two shapes (club admin)
 **Decision:** Picking one team is our dropdown (never a browser select) with level headings; picking several is a tick list with the same headings and a tick on each heading that takes the level. Both use the club's one team order and full team names; a club with no levels sees no headings. Owner: "yes, add it to session 2 and draw both shapes". Four calls ruled the same day, all as recommended (drawing claude.ai/artifact/3jGnorh76tXHBAATT94gD1): "Type to find" in every team list longer than 7 choices; the level heading stays at the top while the list scrolls; a whole level ticked reads as the level's name on the closed box; age group ticks only in the long lists (Email families, New allocation).
 **Rationale:** about 20 team lists were built several ways and only 4 showed levels; a 20-team club needs the headings.

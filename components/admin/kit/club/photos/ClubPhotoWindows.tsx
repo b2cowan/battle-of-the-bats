@@ -29,7 +29,7 @@ import {
 import { fitForSending, pickPhotos, type PickedPhoto } from '@/lib/club-photo-send';
 import type { ClubPhotoDetail, ClubPhotoGroup, ClubPhotoHold, ClubPhotoTeam } from '@/lib/club-photos-club';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
-import { picksFromLevels, teamPickOptions } from '@/lib/team-order';
+import { picksFromLevels, teamPickOneOptions } from '@/lib/team-order';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import type { RosterPhotoAnswer } from '@/lib/club-photo-answers';
 import { agoText, day, dayWithYear, groupTitle, photoImg, photosApi, postJson, shelfTitle } from './club-photos-client';
@@ -625,7 +625,7 @@ export function UploadPhotos({ orgSlug, teams, full, limit, onClose, onChanged, 
             headings, Type to find past seven. */}
         <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy="club-photo-team-label" findable
           label={W.fileUnder} disabled={busy} value={team}
-          options={[{ id: 'none', label: W.noTeamOption }, ...teamPickOptions(picksFromLevels(teams), TW.noLevel)]}
+          options={[{ id: 'none', label: W.noTeamOption }, ...teamPickOneOptions(picksFromLevels(teams), TW.noLevel)]}
           onChange={v => { setTeam(v); setTick(false); }} />
         <p className={ck.hint}>{W.fileUnderHint}</p>
       </div>

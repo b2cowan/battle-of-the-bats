@@ -20,7 +20,7 @@ import { isUuid } from './utils';
 import { names } from './club-photos-club';
 import { nameChecks } from './club-name-check';
 import { readTeamPlaces } from './team-order-server';
-import { orderTeams, placeByName } from './team-order';
+import { orderTeams, pickAges, placeByName, type PickAge } from './team-order';
 import { fetchAllIn } from './supabase-paging';
 import {
   SEVERAL_MAX, TROPHY_MAX, cleanText, readEventPart, readFinishPart, readTypedTeam,
@@ -69,7 +69,7 @@ export type TrophyDeskRow = TrophyListRow & {
 };
 /** A team the Add window offers: the copy it would save today. */
 /** `levelId`: the heading the Add windows' team list puts it under (the team picker standard, Stage 3b item 4). */
-export type TrophyTeamOption = { id: string; name: string; ageGroup: string | null; levelId: string | null; level: string | null };
+export type TrophyTeamOption = { id: string; name: string; ageGroup: string | null; levelId: string | null; level: string | null } & Partial<PickAge>;
 
 /** One item in "To approve" (T8, T12): a coach's answer or one of the product's own results, as the Add window would save it. */
 export type TrophyApproveItem = {
@@ -119,8 +119,9 @@ export async function trophyTeamOptions(org: Organization, onlyIds?: readonly st
   if (teams.length === 0) return [];
   const read = await readTeamPlaces(org, teams);
   const placeOf = (t: { id: string; name: string }) => read.places.get(t.id) ?? placeByName(t.name);
+  const ages = pickAges(teams, t => t.id, placeOf, read.ordered);
   return orderTeams(teams, placeOf, read.ordered)
-    .map(t => ({ id: t.id, name: t.name, ageGroup: placeOf(t).age?.name ?? null, levelId: placeOf(t).level?.id ?? null, level: placeOf(t).level?.name ?? null }));
+    .map(t => ({ id: t.id, name: t.name, ageGroup: placeOf(t).age?.name ?? null, levelId: placeOf(t).level?.id ?? null, level: placeOf(t).level?.name ?? null, ...ages.get(t.id) }));
 }
 
 /** The copies the given teams give today, read from the teams (never from the window), by id. A team that is not the club's,

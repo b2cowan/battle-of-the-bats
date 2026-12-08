@@ -24,7 +24,7 @@ import { orgDayKey, tournamentToday } from './timezone';
 import { isUuid } from './utils';
 import { NEWS_PICK_NO_TEAM, pickPage, type NewsPickRow, type NewsPickTeam } from './club-news-pick';
 import { NEWS_CLUB_WORDS } from './club-news-words';
-import { orderTeams, placeOr } from './team-order';
+import { orderTeams, pickAges, placeOr, type PickAge } from './team-order';
 import { readTeamPlaces, readTeamPlacesByIds, teamPicksByIds, type PlaceTeam, PLACE_TEAM_COLUMNS, placeTeamOf } from './team-order-server';
 import type { AgeOrg } from './team-age-group-server';
 
@@ -73,7 +73,7 @@ export async function names(orgId: string, users: Iterable<string | null>): Prom
 
 /** The rep teams a club's photos can be filed under, each with its working (live) season (the team's own year, A14).
  *  In the club's one order for a list; `{ order: false }` for a caller that only looks a team up (no place reads). */
-export interface ClubPhotoTeam {
+export interface ClubPhotoTeam extends Partial<PickAge> {
   id: string; name: string; programYearId: string; programYearCreatedAt: string | null; year: number;
   /** Its level (the team picker standard, Stage 3b item 4: the upload's File under and the Answers pill head their teams
    *  by level). Null for a team with none, and on a `{ order: false }` read, which reads no places. */
@@ -108,8 +108,10 @@ export async function clubPhotoTeams(org: AgeOrg, opts: { order?: boolean; level
   const placed = await readTeamPlaces(org, placeRows);
   const placeOf = (t: ClubPhotoTeam) => placeOr(placed.places, t.id, t.name);
   const ordered = orderTeams(out, placeOf, placed.ordered);
+  const ages = pickAges(out, t => t.id, placeOf, placed.ordered);
+  // No age headings without level headings: ages run level by level, so they would repeat and give the levels away.
   return opts.levels === false ? ordered
-    : ordered.map(t => ({ ...t, levelId: placeOf(t).level?.id ?? null, level: placeOf(t).level?.name ?? null }));
+    : ordered.map(t => ({ ...t, levelId: placeOf(t).level?.id ?? null, level: placeOf(t).level?.name ?? null, ...ages.get(t.id) }));
 }
 
 // ── To look at (the inbox) ──────────────────────────────────────────────────────────────────────────────────────────
@@ -946,7 +948,7 @@ async function newsPickTeamsInOrder(org: AgeOrg, teams: readonly NewsPickTeam[],
   const byId = new Map(teams.map(t => [t.id, t]));
   const picks = await teamPicksByIds(org, teams.filter(t => t.id !== NEWS_PICK_NO_TEAM));
   return [
-    ...picks.teams.map(p => ({ ...byId.get(p.id)!, levelId: levels ? p.levelId : null, level: levels ? p.level : null })),
+    ...picks.teams.map(p => ({ ...byId.get(p.id)!, levelId: levels ? p.levelId : null, level: levels ? p.level : null, ...(levels && p.sub ? { title: p.title, sub: p.sub } : {}) })),
     ...teams.filter(t => t.id === NEWS_PICK_NO_TEAM),
   ];
 }

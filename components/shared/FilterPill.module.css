@@ -133,6 +133,22 @@
   font-family: var(--font-sans, system-ui, sans-serif); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-tertiary);
 }
 .multiSelectIn { padding-left: 1.6rem; }
+/* The age group inside a level (owner 2026-12-08: every team dropdown groups as Email families does): a quiet second
+   heading — with its own tick in a tick list — and its rows one step further in. It scrolls; only the level stays put. */
+.multiSelectSubHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.4rem 0.4rem 0.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.multiSelectSubHead.multiSelectIn { padding-left: 1.6rem; }
+.multiSelectOption.multiSelectSubTick { font-weight: 700; color: var(--text-primary); }
+.multiSelectSubDetail { font-weight: 400; font-size: var(--type-support); color: var(--text-tertiary); }
+.multiSelectIn2 { padding-left: 3rem; }
+/* Pick one: a row keeps its dot and steps in under its age group (two classes, to outrank the row's own padding). */
+.multiSelectOption.multiSelectUnderSub { padding-left: 1.9rem; }
 .multiSelectCovered { opacity: 0.55; cursor: default; }
 /* ⚖ TYPE TO FIND (ask 1 ruled A; `findable`, past seven choices — lib/pick-find.ts). The search row is pinned to the
    list's top, one fixed height so the headings know where to stop; the panel gives up its top padding to it. */

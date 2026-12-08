@@ -25,7 +25,7 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { tournamentToday } from '@/lib/timezone';
 import { CLUB_PHOTO_WORDS as W, clubAnswerHowText } from '@/lib/club-photo-words';
 import type { ClubPhotoTeam } from '@/lib/club-photos-club';
-import { picksFromLevels, teamPickOptions } from '@/lib/team-order';
+import { picksFromLevels, teamPickOneOptions } from '@/lib/team-order';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import type { PhotoAnswerHistoryEntry, PhotoRosterPlace, RosterPhotoAnswer } from '@/lib/club-photo-answers';
 import { day, photosApi, postJson } from './club-photos-client';
@@ -126,7 +126,7 @@ export default function ClubPhotoAnswers({ orgSlug, onChanged }: {
   const answers = read.answers ?? [];
   const callUps = answers.filter(a => a.callUp).length;
   // The team picker standard (Stage 3b item 4): the club's order under level headings, Type to find past seven.
-  const options = teamPickOptions(picksFromLevels(read.teams), TW.noLevel).map(o => {
+  const options = teamPickOneOptions(picksFromLevels(read.teams), TW.noLevel).map(o => {
     const n = read.noAnswer?.[o.id] ?? 0;
     return { ...o, detail: n > 0 ? W.teamNoAnswer(n) : W.teamAllAnswered };
   });

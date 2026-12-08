@@ -18,7 +18,7 @@ import {
   partnersKey, practiceRuleProblems, ruleIsHere, teamLabel, MAX_PRACTICE_RULES, PRACTICE_RULE_WORDS as RW,
 } from '@/lib/league-practice-rules';
 import type { PracticeRule } from '@/lib/league-practice-time';
-import { PickField } from '../../PermitWindows';
+import { PickField } from '../../PickField';
 import sch from '../../schedules/Schedules.module.css';
 import s from './LeagueTime.module.css';
 import p from './PracticeTime.module.css';

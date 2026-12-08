@@ -194,7 +194,7 @@ export const DEAL_WORDS = {
     showsUntil: 'Shows until',
     lastDayPassed: (on: string) => `The package’s last day, ${dayYear(on)}, has passed.`,
     lastYearPlace: (name: string) => `Last year: ${name}`,
-    pickTeam: 'Pick a team',
+    pickTeam: 'Choose a team',
     pickDivision: (name: string) => `Pick a ${name} division`,
     pickTournament: 'Pick a tournament',
     pickEvent: 'Pick an event', // DRAFT (Stage 5D)

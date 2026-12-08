@@ -27,7 +27,7 @@ import type { RepDocumentType } from '@/lib/types';
 import { possessive } from '@/lib/utils';
 import { DOCUMENT_TYPE_LABEL, DOCUMENT_TYPE_ORDER, VALIDITY_LABEL, VALIDITY_HINT } from '@/lib/document-state';
 import { DOCUMENT_VALIDITIES, defaultValidity, type DocumentValidity } from '@/lib/forms-coverage';
-import { picksFromLevels, teamPickOptions } from '@/lib/team-order';
+import { picksFromLevels, teamPickOneOptions, type PickAge } from '@/lib/team-order';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 
@@ -52,7 +52,7 @@ function ValiditySelect({ value, onChange, disabled }: {
     </label>
   );
 }
-export interface PickerTeam { id: string; name: string; groupId: string | null; groupName: string | null; isArchived?: boolean }
+export interface PickerTeam extends Partial<PickAge> { id: string; name: string; groupId: string | null; groupName: string | null; isArchived?: boolean }
 
 const EVERY_TEAM = '';
 
@@ -70,8 +70,12 @@ function AppliesToSelect({ value, teams, onChange, labelledBy, disabled, everyTe
   const byId = new Map(offered.map(t => [t.id, t]));
   const options = [
     ...(everyTeam ? [{ id: EVERY_TEAM, label: 'Every team' }] : []),
-    ...teamPickOptions(picksFromLevels(offered.map(t => ({ id: t.id, name: t.name, levelId: t.groupId, level: t.groupName }))), TW.noLevel)
-      .map(o => ({ ...o, label: pickerLabel(byId.get(o.id) ?? { id: o.id, name: o.label, groupId: null, groupName: null }) })),
+    ...teamPickOneOptions(picksFromLevels(offered.map(t => ({ id: t.id, name: t.name, levelId: t.groupId, level: t.groupName, title: t.title, sub: t.sub }))), TW.noLevel)
+      .map(o => {
+        // An archived team's row says so in full, never its short title.
+        const label = pickerLabel(byId.get(o.id) ?? { id: o.id, name: o.label, groupId: null, groupName: null });
+        return { ...o, label, row: label === o.label ? o.row : undefined };
+      }),
   ];
   return (
     <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={labelledBy} findable label="Applies to"

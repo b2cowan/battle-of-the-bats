@@ -22,10 +22,11 @@ export const NO_LISTING: EventListing = { repTeams: null, seasons: [] };
 /** What the window may offer: the club's running rep teams, and the house league seasons running on the event's day. */
 export type ListingOptions = {
   /** The window's read gives each its level, in the club's one order (the team picker standard); the save path reads none. */
-  repTeams: { id: string; name: string; levelId?: string | null; level?: string | null }[];
+  repTeams: ({ id: string; name: string; levelId?: string | null; level?: string | null } & Partial<PickAge>)[];
   seasons: { id: string; name: string; divisions: { id: string; name: string }[] }[];
 };
 
+import type { PickAge } from './team-order.ts';
 import { joinWithAnd, pluralize } from './utils';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

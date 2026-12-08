@@ -14,7 +14,7 @@ import KitDialog, { DialogCancel } from '../KitDialog';
 import { RecordDelete } from '../RepKit';
 import ChoicePair from '@/components/shared/ChoicePair';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
-import { picksFromLevels, teamPickOptions } from '@/lib/team-order';
+import { picksFromLevels, teamPickOneOptions } from '@/lib/team-order';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import DateInput from '@/components/shared/DateInput';
 import { tournamentToday } from '@/lib/timezone';
@@ -280,7 +280,7 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose
                 {/* The team picker standard (Stage 3b item 4): our dropdown, the club's one order under level headings. */}
                 <div className={css.below}>
                   <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={teamLabel} findable label={W.team}
-                    placeholder={W.pickTeam} disabled={busy} options={teamPickOptions(picksFromLevels(teams), TW.noLevel)}
+                    placeholder={W.pickTeam} disabled={busy} options={teamPickOneOptions(picksFromLevels(teams), TW.noLevel)}
                     value={teamId} onChange={edit(setTeamId)} />
                 </div>
                 {picked && <span className={ck.hint}>{teamCopyHint(picked.ageGroup, picked.level)}</span>}
@@ -392,7 +392,7 @@ export function SeveralWindow({ orgSlug, teams, thisYear, onClose, onChanged }: 
   const teamRowId = useId();
   /** Each row's team list (the team picker standard, Stage 3b item 4): the one order under level headings, "Type a name"
    *  last below a line. */
-  const teamChoices = [...teamPickOptions(picksFromLevels(teams), TW.noLevel), { id: TYPE_A_NAME, label: W.typeTeam, apart: true }];
+  const teamChoices = [...teamPickOneOptions(picksFromLevels(teams), TW.noLevel), { id: TYPE_A_NAME, label: W.typeTeam, apart: true }];
 
   const touch = <T,>(set: (v: T) => void) => (v: T) => { set(v); setDirty(true); setError(null); };
   const change = (key: number, patch: Partial<SeveralRow>) => {

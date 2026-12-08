@@ -52,9 +52,11 @@ import type { SeasonEmailPreview } from '@/lib/house-league-email';
 import { SEASON_STATUS_KEYS, type SeasonStatusKey } from '@/lib/families-audience';
 import { joinWithAnd } from '@/lib/utils';
 import { bandTeams, placeByName } from '@/lib/team-order';
-import { tickBox, tickOf } from '@/lib/pick-headings';
+import { headedNames } from '@/lib/pick-headings';
+import { MAX_NAMES } from '@/lib/filter-summary';
+import { PickField } from '../PickField';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
-import { TeamTitle, bandCaption } from '../TeamList';
+import { TeamTitle } from '../TeamList';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { ReplyChoice, useReplyChoice } from '../communications/ReplyParts';
 
@@ -303,13 +305,6 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
     set(xs => (xs.includes(id) ? xs.filter(x => x !== id) : [...xs, id]));
     clearRefusal();
   };
-  const toggleTeam = (id: string, on: boolean) => toggleTeams([id], on);
-  /** A level's or an age group's box (Team Structure Stage 3b, ruling g): every team under it, on or off. */
-  const toggleTeams = (ids: readonly string[], on: boolean) => {
-    setTeamIds(now => (on ? [...new Set([...now, ...ids])] : now.filter(x => !ids.includes(x))));
-    setStanding(null);
-  };
-  const teamSet = new Set(teamIds);
 
   const reason = season ? sPreview?.reason : preview?.reason;
   const orgName = season ? sPreview?.orgName : preview?.orgName;
@@ -425,6 +420,45 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
     </KitDialog>
   );
 
+  /**
+   * Some rep teams: one box under its own row, opening the headed tick list (owner 2026-12-07 — ten teams drawn out in the
+   * window pushed Subject and Message far below it). The club's one order: a tick on each level and, once the club has
+   * checked its age groups, on each age group (Team Structure Stage 3b, ruling g). "A level" stays its own choice: it
+   * follows the level's live teams on the day it goes.
+   */
+  function teamsField() {
+    if (!choices) return null;
+    const ages = choices.teamsOrdered;
+    const options = bandTeams(choices.teams, t => t.place ?? placeByName(t.teamName), {
+      checked: !!ages, clubHasLevels: !!choices.teamsHaveLevels,
+    }).flatMap(band => {
+      const level = band.drawn ? band.level?.name ?? TW.noLevel : undefined;
+      return band.ages.flatMap(age => {
+        const ageName = ages ? age.age?.name ?? TW.ageNotSet : undefined;
+        return age.rows.map(({ item: t, title }) => ({
+          id: t.teamId,
+          label: t.teamName,
+          row: <TeamTitle title={title} fullName={t.teamName} />,
+          count: W.count(t.families),
+          group: level,
+          sub: ageName ? { key: age.key, label: ageName, detail: age.age?.born ?? undefined } : undefined,
+          // The words its headings say, so "u11" or a level's name finds the teams under it.
+          find: [ageName, level].filter(Boolean).join(' '),
+        }));
+      });
+    });
+    return (
+      <PickField id="email-families-teams" label={W.teams} hideLabel options={options} selected={teamIds}
+        placeholder={W.chooseTeams} headCount={TW.levelTeamCount}
+        onChange={next => { setTeamIds(next); setStanding(null); }}
+        // A whole level by its name, up to three names; past that, how many teams.
+        valueWords={ids => {
+          const { names } = headedNames(options, new Set(ids));
+          return names.length <= MAX_NAMES ? names.join(', ') : TW.levelTeamCount(ids.length);
+        }} />
+    );
+  }
+
   // ── Families' Who (Stage 7c; the season choice widened by 9d1·6) ──
   function clubWho() {
     if (!choices || !preview) return null;
@@ -456,7 +490,8 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
             <SendRow
               pick={{ checked: kind === 'teams', onChange: on => on && pickKind('teams'), radio: 'email-families-who' }}
               title={W.teams}
-              sub={W.teamsSub}
+              sub={kind === 'teams' ? undefined : W.teamsSub}
+              below={kind === 'teams' ? teamsField() : null}
             />
           )}
           {hasLeague && (
@@ -475,39 +510,6 @@ export default function EmailFamiliesWindow({ q, initialList, level, season, eye
           )}
         </SendRows>
         {kind === 'level' && levelPicker()}
-        {kind === 'teams' && (
-          <SendRows group={{ label: W.teams }}>
-            {/* The club's one order, banded (Team Structure Stage 3b, tab 6): a box on each level and, once the club has
-                checked its age groups, on each age group, ticking every team under it (ruling g; a dash when some are).
-                "A level" stays its own choice above: it follows the level's live teams on the day it goes. */}
-            {bandTeams(choices.teams, t => t.place ?? placeByName(t.teamName), {
-              checked: !!choices.teamsOrdered, clubHasLevels: !!choices.teamsHaveLevels,
-            }).flatMap(band => {
-              // The one rule for a heading's tick (lib/pick-headings.ts): every team under it, some (the dash), or none.
-              const tick = (ids: string[]) => ({ ...tickBox(tickOf(ids, teamSet)), onChange: (next: boolean) => toggleTeams(ids, next) });
-              const bandIds = band.ages.flatMap(a => a.rows.map(r => r.item.teamId));
-              const ages = choices.teamsOrdered;
-              const rowDepth = ((band.drawn ? 1 : 0) + (ages ? 1 : 0)) as 0 | 1 | 2;
-              return [
-                band.drawn && <SendRow key={`b-${band.key}`} band="level" title={bandCaption(band)} pick={tick(bandIds)} />,
-                ...band.ages.flatMap(age => [
-                  ages && (
-                    <SendRow key={`a-${age.key}`} band="age" depth={band.drawn ? 1 : undefined}
-                      // Two levels each have a "U11" box: a screen reader hears which level's (/review).
-                      title={<>{age.age ? age.age.name : TW.ageNotSet}{band.drawn && <span className={shared.srOnly}>, in {band.level?.name ?? TW.noLevel}</span>}</>}
-                      sub={age.age?.born ?? undefined}
-                      pick={tick(age.rows.map(r => r.item.teamId))} />
-                  ),
-                  ...age.rows.map(({ item: t, title }) => (
-                    <SendRow key={t.teamId} depth={rowDepth || undefined} title={<TeamTitle title={title} fullName={t.teamName} />}
-                      sub={W.count(t.families)}
-                      pick={{ checked: teamIds.includes(t.teamId), onChange: on => toggleTeam(t.teamId, on) }} />
-                  )),
-                ]),
-              ];
-            })}
-          </SendRows>
-        )}
         {/* The name on the first line, its state and count smaller below — the portal's two-line dropdown (the kit's
             Role picker shape). A native `<select>` could only run them together on one line. */}
         {kind === 'season' && !oneSeason && (

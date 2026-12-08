@@ -1119,6 +1119,8 @@ export const SCHEDULE_SCREEN_WORDS = {
   noSeason: (n: number) => `${pluralize(n, 'team')} ${n === 1 ? 'has' : 'have'} no season running`,
   tick: (team: string) => `Give ${team} time`,
   tickGroup: (group: string) => `Give every team in ${group} time`,
+  tickAge: (age: string, level: string | null) => (level ? `Give every ${age} team in ${level} time` : `Give every ${age} team time`),
+  seasonForAll: (season: string) => `${season} for every team below`,
   groupFigure: (group: string, what: string) => `${possessive(group)} ${what}`,
   rulesOn: (n: number) => `${n} on`,
   // Rules as sentences (Stage 11c Ask 6): only the rules the club added, each its sentence and a pencil; one Add a rule

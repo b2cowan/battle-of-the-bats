@@ -7,6 +7,8 @@ import useDetailsOutsideClick from './useDetailsOutsideClick';
 import usePhonePillSheet from './usePhonePillSheet';
 import { claimEscape } from './escapeOwnership';
 import { PICK_FIND_FROM, PICK_FIND_NONE, PICK_FIND_PLACEHOLDER, findMatches, findWords } from '@/lib/pick-find';
+import type { SubHeading } from '@/lib/pick-headings';
+import PickRowName from '../shared/PickRowName';
 import styles from '../shared/FilterPill.module.css';
 
 /**
@@ -80,7 +82,7 @@ export default function SingleSelectDropdown({
   labelledBy?: string;
   /** `face="field"`: the id of a hint under the field, read after its value (a select's `aria-describedby`). */
   describedBy?: string;
-  /** `face="field"`: what the closed field says while no option is chosen ("Pick a team"). */
+  /** `face="field"`: what the closed field says while no option is chosen ("Choose a team"). */
   placeholder?: string;
   /** `face="field"`: greyed, opening nothing (a form while it saves). */
   disabled?: boolean;
@@ -119,7 +121,11 @@ export default function SingleSelectDropdown({
    *  pill, "Your check of Oct 31 is saved for later" (bank check S7, drawing tab 4). `apart` draws a line above an option
    *  with no heading: a different kind of choice from the ones before it (`MultiSelectDropdown`'s own word) — the team
    *  picker standard's "Type a name", last below a line (Stage 3b item 4). All opt-in; no portal strip passes one. */
-  options: readonly { id: string; label: string; detail?: ReactNode; sub?: string; note?: string; trail?: ReactNode; mark?: ReactNode; pillMark?: ReactNode; rowMark?: ReactNode; faceLabel?: string; group?: string; apart?: boolean }[];
+  options: readonly { id: string; label: string; detail?: ReactNode; sub?: string; note?: string; trail?: ReactNode; mark?: ReactNode; pillMark?: ReactNode; rowMark?: ReactNode; faceLabel?: string; group?: string; apart?: boolean;
+    /** A second heading inside `group`, quieter and never a choice (a team's age group — owner 2026-12-08); consecutive
+     *  options with one `key` share it. `row`: what the row shows in place of `label`, when its headings say the rest (the
+     *  closed control still says `label`). `find`: more words Type to find matches. */
+    subHead?: SubHeading; row?: string; find?: string }[];
   value: string;
   onChange: (next: string) => void;
   /**
@@ -187,7 +193,7 @@ export default function SingleSelectDropdown({
   }
   const searchable = findable && options.length > PICK_FIND_FROM;
   const words = searchable ? findWords(find) : '';
-  const listed = words ? options.filter(o => findMatches(words, o.label, o.sub)) : options;
+  const listed = words ? options.filter(o => findMatches(words, o.label, o.sub, o.find)) : options;
   /** Set by a key that opened the list: which row takes focus once it is open (a letter's match, else the chosen). */
   const focusOnOpen = useRef<string | null>(null);
   // Focus opens on the pick in force, as a native select does (the Tools menu's rule for a menu of choices).
@@ -329,7 +335,7 @@ export default function SingleSelectDropdown({
     <button
       key={o.id}
       type="button"
-      className={`${styles.multiSelectOption} ${styles.multiSelectPick} ${o.id === value ? styles.multiSelectPickOn : ''}${o.sub != null ? ` ${styles.multiSelectPickSubbed}` : ''}`}
+      className={`${styles.multiSelectOption} ${styles.multiSelectPick} ${o.id === value ? styles.multiSelectPickOn : ''}${o.sub != null ? ` ${styles.multiSelectPickSubbed}` : ''}${o.subHead ? ` ${styles.multiSelectUnderSub}` : ''}`}
       aria-pressed={o.id === value}
       onClick={inSheet ? () => pickFromSheet(o.id) : () => pickHere(o.id)}
     >
@@ -342,7 +348,7 @@ export default function SingleSelectDropdown({
           </span>
           {o.trail != null && <span className={styles.multiSelectPickTrail}>{o.trail}</span>}
         </>
-      ) : <>{o.label}{o.mark}{o.rowMark}</>}
+      ) : <><PickRowName label={o.label} row={o.row} />{o.mark}{o.rowMark}</>}
       {o.detail != null && <span className={styles.multiSelectCount}>{o.detail}</span>}
     </button>
   );
@@ -352,14 +358,38 @@ export default function SingleSelectDropdown({
     if (last && last.group === o.group) last.items.push(o);
     else sections.push({ group: o.group, items: [o] });
   }
+  /** A run's rows, each stretch that shares an age group under its quiet heading. */
+  const underSubs = (items: (typeof options)[number][], inSheet: boolean, key: string) => {
+    const parts: { sub: SubHeading | undefined; items: (typeof options)[number][] }[] = [];
+    for (const o of items) {
+      const last = parts[parts.length - 1];
+      if (last && last.sub?.key === o.subHead?.key) last.items.push(o);
+      else parts.push({ sub: o.subHead, items: [o] });
+    }
+    return parts.flatMap(({ sub, items: rows }, p) => {
+      if (!sub) return rows.flatMap(o => (o.apart ? [<div key={`apart-${o.id}`} className={styles.multiSelectDivider} />, choice(o, inSheet)] : [choice(o, inSheet)]));
+      const id = `${groupId}-${inSheet ? 's' : 'p'}${key}-${p}`;
+      return [(
+        <div key={sub.key} role="group" aria-labelledby={id}>
+          <div id={id} className={styles.multiSelectSubHead}>
+            <span>{sub.label}</span>
+            {sub.detail && <span className={styles.multiSelectSubDetail}>{sub.detail}</span>}
+          </div>
+          {rows.map(o => choice(o, inSheet))}
+        </div>
+      )];
+    });
+  };
   // The sheet draws its own copy of the rows while the closed panel keeps its own, so a heading's id is spelt per
   // copy — one id, two elements, and the sheet's group would be named by the hidden panel's heading.
-  const choicesFor = (inSheet: boolean) => sections.flatMap((sec, i) => (sec.group == null
+  // A club with no levels still heads its teams by age group (a list with no age headings renders as before).
+  const agesAlone = (sec: (typeof sections)[number]) => sec.group == null && sec.items.some(o => o.subHead);
+  const choicesFor = (inSheet: boolean) => sections.flatMap((sec, i) => (agesAlone(sec) ? underSubs(sec.items, inSheet, String(i)) : sec.group == null
     ? sec.items.flatMap((o, j) => (o.apart && (i > 0 || j > 0) ? [<div key={`apart-${o.id}`} className={styles.multiSelectDivider} />, choice(o, inSheet)] : [choice(o, inSheet)]))
     : [(
       <div key={`group-${i}`} role="group" aria-labelledby={`${groupId}-${inSheet ? 's' : 'p'}${i}`}>
         <div id={`${groupId}-${inSheet ? 's' : 'p'}${i}`} className={styles.multiSelectGroupHead}>{sec.group}</div>
-        {sec.items.map(o => choice(o, inSheet))}
+        {underSubs(sec.items, inSheet, String(i))}
       </div>
     )]));
   const choices = choicesFor(false);

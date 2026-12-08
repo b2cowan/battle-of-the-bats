@@ -357,6 +357,11 @@ says → `/docs` → one walk.
       export, New schedule, Fair shares, permits' use, Document templates and Past seasons. **`/legal`:** not needed.
       **Walk §636** published 2026-12-07 (50 boxes, one owner question: a "Programs" heading for house league on a
       schedule's page); `check:layout` not run (its test sign-in expired; refreshing signs every session out).
+      **§636 passed 50 of 50 (owner 2026-12-08); question 1 ruled B**, built the same day: "Programs" over house league in
+      By team (computer and phone), the bill and Fair shares, only where the levels are headed, no count or total. Not
+      changed: the schedule page's Team filter (owner 2026-12-08: leave it). Not seen in a browser.
+      **At the commit:** the multi-pick field moved from `PermitWindows.tsx` to its own `PickField.tsx`, no change on
+      screen. Email families borrowing it made six screens read as PDF-capable and the pre-commit PDF check refused.
     - **Item 4, the team pickers, built on dev 2026-12-07 in three sittings (all 22 lists of the drawing's "Every list"
       tab).** No migration. **First:** our pick-one field (`SingleSelectDropdown` `face="field"`, `findable`, a select's
       keys; `lib/pick-find.ts`, `teamPickOptions`); the goal window's Shown by and a permit's Held for. **Second:** every
@@ -367,6 +372,9 @@ says → `/docs` → one walk.
       `PickField` rises in the portal's sheet on a phone (every `PickField`, so Days and Facilities too); the trophy case's
       Add a trophy and Add several on our field, "Type a name" last below a line (`apart`). **Departures:** no
       type-to-find on the long lists (the drawing shows none); age ticks only on Email families and New allocation (call 4).
+      **Changed the same day (owner, on screen):** Email families' Some rep teams is no longer a long list in the window. One
+      "Pick teams" box under that choice opens the headed tick list (`PickField`, now with a second heading for age groups),
+      so it has Type to find and the pinned level. §636 section B was corrected to it on 2026-12-08.
       **`/marketing`:** all four new or moved words kept (§10). **`/simplify` applied** (`tickOf` shared by five lists,
       `setKeys`); not done: Add our teams onto `FormTable`. **`/review` (high-risk, four lenses), fixed:** a lead read
       other levels' names in Photos, News's photo picker and an event's team list (and "No level" on an event); Enter in
@@ -375,6 +383,20 @@ says → `/docs` → one walk.
       trophy row's team cannot go back to blank; the permit Team field's only loading cue is its grey; a field holding
       only a level no longer offered reads blank (as before). **`/docs`:** Calendar filters, a schedule's page and its rules, Take time back, Send for review, Add a permit, Photos and Answers, News photos, Events, Payment requests, Add our teams and the rep-team link FAQs, Document templates; no anchor renamed; no article describes the trophy case. **Walk §638** published 2026-12-07;
       `check:layout` not run (its test sign-in expired, as for §636).
+    - **New schedule's team list and the bill gain their age groups (owner on screen, 2026-12-07).** Session 2 built level
+      bands only, short of the gate drawing's tab 5. New schedule: an age sub-heading inside each level with its own tick
+      (**owner ruled the tick, widening call 4 to a third list**), rows by label, the season said once above when shared
+      (checked clubs only; unchecked unchanged). Bill the teams: an Age group column, rows by label. Send for review
+      keeps level headings and full names (a pick list). §636 walk D step 3 corrected, help updated. Not seen in a
+      browser; no walk step opens the bill.
+    - **Every team dropdown groups as Email families does (owner 2026-12-08: "do every team dropdown, not just this
+      one").** Replaces call 4 below (age ticks only in the long lists) and "full names" for rows under an age heading:
+      once checked, an age group heading inside each level (a tick in tick lists, a plain heading in pick-one), the row
+      reading the label, the closed control the full name. One place works them out (`pickAges`/`bandPickAges`,
+      `lib/team-order.ts`). A member limited to some levels gets no age headings where level headings are withheld
+      (Photos, News, Events). Not changed: Send for review and Add our teams (lists in a window), the sponsor window's
+      place picker, house league lists. `check:layout` not run.
+    - **Walk §638 passed 48 of 48 (owner 2026-12-08)**, its steps corrected for the age headings above.
 - [ ] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
   Enhancements whole-site pass, using Stage 0's end state as a fixed input. Built here, because it reads this
   structure, or there if that project reaches it first. Either way it is drawn once.
@@ -651,7 +673,8 @@ session 1 plan):
   permit window's Team placeholder "Choose a team" (was "Loading…"; the schedule and permit family says "Choose"); the
   trophy case's "Type a name", now last below a line (same words, new place). Known split, not changed: "pick a team" is
   "Choose" in the schedule, permit and template files and "Pick" in trophies, sponsorships and families, each file keeping
-  its own verb; one phrase is the owner's call.
+  its own verb; one phrase is the owner's call. **Ruled 2026-12-08 (§638 question 1, A): "Choose a team" everywhere**,
+  changed in trophies, sponsorships and families the same day.
 
 ## Progress
 

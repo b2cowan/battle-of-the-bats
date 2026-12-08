@@ -54,7 +54,8 @@ import { downloadCSVBlob, downloadXLSX, generateCSV, buildFilename } from '@/lib
 import { pluralize, possessive } from '@/lib/utils';
 import type { AccountRow, TeamAccount, TeamCashHeld } from '@/lib/club-money-figures';
 import type { CarriedIn, NeedsYouBillRow, NeedsYouRequestRow, NeedsYouRow, TeamNeedsYou } from '@/lib/club-team-needs';
-import type { TeamPlace } from '@/lib/team-order';
+import { asPickOne, pickAgeChoice, pickAges, placeByName, type TeamPlace } from '@/lib/team-order';
+import type { SubHeading } from '@/lib/pick-headings';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import type { TeamAccountSeason, TeamWithTheClub } from '@/lib/club-money-reads';
 import LoadingState from '@/components/shared/LoadingState';
@@ -324,12 +325,15 @@ export default function TeamAccountPage({ params }: { params: Promise<{ orgSlug:
 function teamPillOptions(teams: readonly (TeamWithTheClub & { place?: TeamPlace })[] | null, current: { id: string; name: string }) {
   const list = teams ?? [];
   const leveled = list.some(t => t.place?.level);
-  const options: { id: string; label: string; detail?: string; group?: string; rowMark?: ReactNode }[] = [
+  // Age headings once checked (a place carries an age group only then).
+  const ages = pickAges(list, t => t.teamId, t => t.place ?? placeByName(t.teamName), list.some(t => t.place?.age));
+  const options: { id: string; label: string; detail?: string; group?: string; subHead?: SubHeading; row?: string; find?: string; rowMark?: ReactNode }[] = [
     { id: ALL_TEAMS, label: W.allTeams, detail: teams ? W.allTeamsDetail(teams.length) : undefined },
     ...list.map(t => ({
       id: t.teamId,
       label: t.teamName,
       group: leveled ? t.place?.level?.name ?? TW.noLevel : undefined,
+      ...asPickOne(pickAgeChoice(t.teamName, ages.get(t.teamId), leveled ? t.place?.level?.name : null)),
       rowMark: t.requestsWaiting > 0 ? <WaitingCount n={t.requestsWaiting} /> : undefined,
       detail: money(t.outstanding),
     })),

@@ -27,7 +27,10 @@ async function inTeamOrder(ctx: AuthContextWithRole, options: ListingOptions): P
   const picks = await teamPicksByIds(ctx.org, options.repTeams, ctx.repGroupIds);
   return {
     ...options,
-    repTeams: picks.teams.map(t => ({ id: t.id, name: t.name, levelId: limited ? null : t.levelId, level: limited ? null : t.level })),
+    repTeams: picks.teams.map(t => ({
+      id: t.id, name: t.name, levelId: limited ? null : t.levelId, level: limited ? null : t.level,
+      ...(!limited && t.sub ? { title: t.title, sub: t.sub } : {}),
+    })),
   };
 }
 

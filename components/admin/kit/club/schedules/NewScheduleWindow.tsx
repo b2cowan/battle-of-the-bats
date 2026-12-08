@@ -48,7 +48,7 @@ import { AlertTriangle, Check, ChevronDown, ChevronRight, Download, Pencil, Plus
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { ClubRow, ClubRowList, RecordAction, repKit } from '../RepKit';
-import { PickField } from '../PermitWindows';
+import { PickField } from '../PickField';
 import VenuePicker from '../events/VenuePicker';
 import type { ClubVenueOption } from '@/lib/types';
 import { FormError, jsonInit, moneyFetch, refusalText } from '../money/MoneyKit';
@@ -73,11 +73,11 @@ import { GAP_WORDS as GAPS, scheduleGaps, teamSubject, teamsWords } from '@/lib/
 import { bookedWords } from '@/lib/club-schedule-document';
 import { familyUseOf, partFromFor, partLabelFor, type PartRead } from '@/lib/club-schedule-family';
 import {
-  NO_GROUP, PRIME_DAYS, scheduleBands, closingNote, isStale, facilityNoun, footCount, nightsWords, placeKey, placeName, scheduleDates, summaryLine, teamColour, yearOn,
+  NO_GROUP, PRIME_DAYS, PROGRAM_BAND, scheduleBands, closingNote, isStale, facilityNoun, footCount, nightsWords, placeKey, placeName, scheduleDates, summaryLine, teamColour, yearOn,
   type GenerateSummary, type ScheduleView,
 } from '@/lib/club-schedule-view';
 import { exportScheduleFile } from '@/lib/export/club-schedule-export';
-import { picksFromLevels, teamPickOptions, type TeamPlace } from '@/lib/team-order';
+import { asPickOne, bandPickAges, picksFromLevels, teamPickOptions, type TeamPlace } from '@/lib/team-order';
 import { tickOf } from '@/lib/pick-headings';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import type { DraftMeasure, TeamResult } from '@/lib/club-schedule-engine';
@@ -635,12 +635,15 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   const wholeHouseLeague = inOrder.length === 1 && isProgramHolder(inOrder[0].id);
   const houseLeagueShare = !wholeHouseLeague && inOrder.some(t => isProgramHolder(t.id));
   const groupKeyOf = (t: InputTeam) => (isProgramHolder(t.id) ? PROGRAMS : t.groupId ?? NO_GROUP);
-  /** The list as it shows: the club's one order under each level, house league after (Team Structure Stage 3b, tab 5). The
-   *  form's own order (`running`, what it saves) is readClubTeams', which the schedule builder breaks its ties by. */
-  const shownRunning = useMemo(() => scheduleBands(
+  /** The list as it shows: the club's one order under each level, an age group inside it once the club has checked, house
+   *  league after (Team Structure Stage 3b, tab 5). The form's own order (`running`, what it saves) is readClubTeams',
+   *  which the schedule builder breaks its ties by. */
+  const bands = useMemo(() => scheduleBands(
     { teams: running, teamPlaces: inputs?.teamPlaces, teamsOrdered: inputs?.teamsOrdered, teamsHaveLevels: inputs?.teamsHaveLevels },
     running, t => t.id,
-  ).flatMap(b => b.ages.flatMap(a => a.rows.map(r => r.item))), [running, inputs]);
+  ), [running, inputs]);
+  const shownRunning = useMemo(() => bands.flatMap(b => b.ages.flatMap(a => a.rows.map(r => r.item))), [bands]);
+  const ordered = !!inputs?.teamPlaces && !!inputs.teamsOrdered;
   /** The rep teams alone in the order they show: a rule's team pickers list them so (/review), never the saved order. */
   const shownTeams = useMemo(() => shownRunning.filter(t => !isProgramHolder(t.id)), [shownRunning]);
   const groupKeys = useMemo(() => (running.some(t => t.groupId) ? [...new Set(shownRunning.map(groupKeyOf))] : []), [running, shownRunning]);
@@ -1398,16 +1401,27 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   const dayLimit = shown?.dayLimit ?? null;
   const canGetOf = (teamId: string) => targetById.get(teamId)?.canGet ?? null;
   const limitedWords = (got: number | null, share: number | null) => (share == null ? '—' : dayLimit && got != null ? W.ofSlots(got, share) : String(share));
+  // Once the club has checked its age groups, a row is its label under its age group (ruling c) and the season is said
+  // once above the list when every team is on it (ruling e) — otherwise each row says its own.
+  const ageBands = ordered ? bands.filter(b => b.key !== PROGRAM_BAND).flatMap(b => b.ages.map(a => ({ band: b, age: a }))) : [];
+  const agePlace = new Map(ageBands.flatMap(({ age }) => age.rows.map(r => [r.item.id, { age: age.key, title: r.title }] as const)));
+  const seasonNames = new Set(runningTeams.map(t => t.season!.name));
+  const commonSeason = ordered && seasonNames.size === 1 ? [...seasonNames][0] : null;
   const rows: FormTableRow[] = shownRunning.map(t => {
     const isIn = tickedSet.has(t.id);
     const slots = isIn ? targetOf(t.id) : null;
     // House league's row says who divides it (k1), where a team's says its season.
-    const season = isProgramHolder(t.id) ? (wholeHouseLeague ? W.houseLeagueWhole : W.houseLeagueShare) : t.season!.name;
+    const season = isProgramHolder(t.id) ? (wholeHouseLeague ? W.houseLeagueWhole : W.houseLeagueShare)
+      : t.season!.name === commonSeason ? null : t.season!.name;
     // Add time lists every running team, one the schedule doesn't have too (ruling 6; tab 3, note 5).
-    const note = partOf && !isProgramHolder(t.id) && !partOf.schedule.settings.teamIds.includes(t.id)
-      ? `${season} · ${PART_WORDS.teamNotOnParent(partOf.schedule.name)}` : season;
+    const notOnParent = partOf && !isProgramHolder(t.id) && !partOf.schedule.settings.teamIds.includes(t.id)
+      ? PART_WORDS.teamNotOnParent(partOf.schedule.name) : null;
+    // dot-join-ok: a quiet caption, two items at most (a season that differs, a team the schedule doesn't have yet)
+    const note = [season, notOnParent].filter(Boolean).join(' · ') || undefined;
     return {
-      key: t.id, name: t.name, group: groupKeys.length ? groupKeyOf(t) : undefined, nameNote: note,
+      // The row is its label under its age group; its tick and figure box keep the full name.
+      key: t.id, name: agePlace.get(t.id)?.title ?? t.name, group: groupKeys.length ? groupKeyOf(t) : undefined,
+      subgroup: agePlace.get(t.id)?.age, nameNote: note,
       ticked: isIn, tickLabel: W.tick(t.name), onTick: next => tickTo(next ? [...draft.ticked, t.id] : draft.ticked.filter(x => x !== t.id)),
       cells: { figure: isIn && !wholeHouseLeague ? figureCell(t) : '', slots: isIn ? limitedWords(canGetOf(t.id), slots) : '' },
       phoneLine: note,
@@ -1426,6 +1440,17 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       tickLabel: W.tickGroup(groupLabel(key)),
       cells: { figure: groupFigureCell(key), slots: on.length ? limitedWords(got, slots) : '' },
       phoneFigure: groupFigureCell(key) || undefined,
+    };
+  });
+  // An age group's own tick, inside its level (owner 2026-12-07: as New allocation). Its figures stay on the level's heading.
+  const subgroups: FormTableGroup[] = ageBands.map(({ band, age }) => {
+    const ids = age.rows.map(r => r.item.id);
+    const label = age.age?.name ?? TSW.ageNotSet;
+    return {
+      key: age.key, label, count: age.age?.born ?? '',
+      state: tickOf(ids, tickedSet),
+      onTick: next => tickTo(next ? [...new Set([...draft.ticked, ...ids])] : draft.ticked.filter(x => !ids.includes(x))),
+      tickLabel: W.tickAge(label, band.drawn ? band.level?.name ?? W.notInGroup : null),
     };
   });
   const weeklySum = draft.method === 'weekly' ? inOrder.reduce((s, t) => s + (wholeWeekly(draft.values[t.id]) ?? 0), 0) : 0;
@@ -1553,6 +1578,8 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
       </div>
       </>)}
       {!inputs ? <LoadingState inline label={W.loadingInputs} /> : running.length === 0 ? <p className={ck.hint}>{inputs.leaguePlan ? R.nothingToScheduleLeague : R.nothingToSchedule}</p> : (
+        <>
+        {commonSeason && <p className={ck.hint}>{W.seasonForAll(commonSeason)}</p>}
         <FormTable
           ariaLabel={W.sectionWho}
           leadLabel={<>{W.colTeam}{allNone}</>}
@@ -1562,6 +1589,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
           ]}
           rows={rows}
           groups={groups}
+          subgroups={subgroups}
           closing={{
             label: W.teamsCount(inOrder.length),
             cells: {
@@ -1572,6 +1600,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
             note: note?.words, noteBad: note?.over, noteRow: true,
           }}
         />
+        </>
       )}
       {wholeHouseLeague && <p className={sch.quiet}>{W.houseLeagueWholeHint}</p>}
       {houseLeagueShare && <p className={sch.quiet}>{W.houseLeagueShareHint}</p>}
@@ -1622,9 +1651,10 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
   );
 
   // ── Rules: only the rules the club added, each its sentence; a rule opens in place; one Add a rule ──
-  /** A team field's choices (the team picker standard, Stage 3b item 4): the order they show, under level headings. A
-   *  heading's tick in the Windows rule picks the teams there now. */
-  const teamPickChoices = teamPickOptions(picksFromLevels(shownTeams.map(t => ({ id: t.id, name: t.name, levelId: t.groupId, level: t.groupName }))), TSW.noLevel);
+  /** A team field's choices (the team picker standard, Stage 3b item 4): the order they show, under level headings and,
+   *  once checked, age group headings (owner 2026-12-08). A heading's tick in the Windows rule picks the teams there now. */
+  const pickAge = bandPickAges(bands.filter(b => b.key !== PROGRAM_BAND), t => t.id, ordered);
+  const teamPickChoices = teamPickOptions(picksFromLevels(shownTeams.map(t => ({ id: t.id, name: t.name, levelId: t.groupId, level: t.groupName, ...pickAge.get(t.id) }))), TSW.noLevel);
   const allFacilities = places.filter(p => p.venueId === draft.venueId || draft.rows.some(r => r.place?.venueId === p.venueId))
     .flatMap(p => p.facilities.map(f => ({ id: f.id, label: f.name })));
   /** The rules that take levels or teams: the same list, and a level's heading IS the level (`g:`, which follows its teams,
@@ -1673,7 +1703,7 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
           <div className={ck.field}>
             <span className={ck.label} id={id('team-label')}>{W.ruleTeam}<span className={repKit.req} aria-hidden>*</span></span>
             <SingleSelectDropdown face="field" fieldClassName={ck.select} labelledBy={id('team-label')} findable label={W.ruleTeam}
-              placeholder={W.chooseTeam} options={teamPickChoices} value={d.teamId}
+              placeholder={W.chooseTeam} options={teamPickChoices.map(asPickOne)} value={d.teamId}
               onChange={v => patchIn('daysOff', d.key, { teamId: v })} />
           </div>
           <label className={ck.field} htmlFor={id('when')}>

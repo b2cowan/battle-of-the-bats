@@ -37,6 +37,8 @@ import type { SendKind } from '@/lib/club-schedule-send';
 import { breakTip, dayHead, dropLanding, engineSlotsOf, heldWords, scheduleBands, slotTime, type ScheduleAsk, type ScheduleView, type SharingRead, type SlotView } from '@/lib/club-schedule-view';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
 import { TEAM_STRUCTURE_WORDS as TSW } from '@/lib/team-structure-words';
+import { asPickOne, bandPickAges, pickAgeChoice } from '@/lib/team-order';
+import type { SubHeading } from '@/lib/pick-headings';
 import { rulesBrokenBy } from '@/lib/club-schedule-rules-kept';
 import { Swatch } from './ScheduleParts';
 import sch from './Schedules.module.css';
@@ -150,6 +152,7 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
   // The team picker standard (Team Structure Stage 3b item 4): in the club's one order, each under its level's heading.
   const runningBands = scheduleBands(view, view.teams.filter(t => t.season && !isProgramHolder(t.id)), t => t.id);
   const running = runningBands.flatMap(b => b.ages.flatMap(a => a.rows.map(r => r.item)));
+  const pickAge = bandPickAges(runningBands, t => t.id, !!view.teamPlaces && !!view.teamsOrdered);
   const houseLeagueHere = slot.teamIds.some(isProgramHolder);
   const offerHouseLeague = view.houseLeague || houseLeagueHere;
   // Board Ready Stage 5 Part 2 (drawing tab 3, ruling 4): a club event holds the slot alone; Give it to's Club events group
@@ -184,12 +187,14 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
   /** Give it to's choices: Nobody; the rep teams under their levels (one "Rep teams" heading for a club with no levels, only
    *  beside the other kinds); Programs; Club events; Share with. The team holding it stays a choice even when its season
    *  is not running (its value must be in the list). */
-  const giveItToOptions: { id: string; label: string; group?: string }[] = [
+  const giveItToOptions: { id: string; label: string; group?: string; subHead?: SubHeading; row?: string; find?: string }[] = [
     { id: '', label: W.nobody },
     ...(one && !isProgramHolder(one) && !isEventHolder(one) && !running.some(t => t.id === one) ? [{ id: one, label: nameOf(one) }] : []),
     ...runningBands.flatMap(b => {
       const group = b.drawn ? b.level?.name ?? TSW.noLevel : grouped ? W.repTeams : undefined;
-      return b.ages.flatMap(a => a.rows.map(r => ({ id: r.item.id, label: r.item.name, ...(group ? { group } : {}) })));
+      return b.ages.flatMap(a => a.rows.map(r => ({
+        id: r.item.id, label: r.item.name, ...(group ? { group } : {}), ...asPickOne(pickAgeChoice(r.item.name, pickAge.get(r.item.id), group)),
+      })));
     }),
     ...(offerHouseLeague ? [{ id: HOUSE_LEAGUE, label: W.heldByHouseLeague, group: W.programs }] : []),
     ...(eventHere && !eventsHere.some(e => eventHolder(e.id) === eventHere) ? [{ id: eventHere, label: nameOf(eventHere), group: W.clubEvents }] : []),
