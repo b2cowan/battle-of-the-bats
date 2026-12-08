@@ -3,15 +3,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { requirePublicClubPage } from '@/lib/public-club-page';
-import { clubPageMetadata, getClubSiteContent } from '@/lib/club-page-meta';
+import { clubPageMetadata } from '@/lib/club-page-meta';
 import { orgLinks } from '@/lib/org-links';
-import { usableContactEmail } from '@/lib/email-club-identity';
 import { tournamentToday } from '@/lib/timezone';
 import { readPublicTrophyCase } from '@/lib/club-trophies-public';
 import { medalCount, sinceYear } from '@/lib/club-trophies-public-rules';
 import { TROPHY_PUBLIC_WORDS as W, caseDescription, casePlacingsLine } from '@/lib/club-trophies-words';
 import ClubTrophyCase from '@/components/public/ClubTrophyCase';
-import ClubContactLine from '@/components/public/ClubContactLine';
 import PublicPage from '@/components/public/PublicPage';
 import kit from '@/components/public/ClubKit.module.css';
 
@@ -29,9 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ orgSlug: 
  *
  * Its door is one row on About (T1), so it keeps About's back link. From the top: the headline titles (champions at provincial
  * and up, newest six), the club's record (the medal count and the titles per season, club level only, T7), then every placing,
- * opening on this season, banded by the event's level (T6). The club's contact closes it (/legal MUST 17), over the club footer, which
- * carries the address again with Copy and, when About lists who to contact, "Contacts and documents": with no address saved, that
- * footer link is the page's route to the club (/legal 2026-12-07), so the page adds no second one.
+ * opening on this season, banded by the event's level (T6). The club footer is the page's route to the club (/legal MUST 17): the
+ * contact address with Copy and, when About lists who to contact, "Contacts and documents". The page adds no contact line of its
+ * own, which only repeated the footer's (owner 2026-12-08, walk §641 call 1).
  *
  * Only what the club has on its site (`readPublicTrophyCase`, the one public reader). A club with no trophies has no page
  * (the drawing's tab 3): "not found", as About is with nothing to say. The title and description never carry a row's text
@@ -42,13 +40,8 @@ export default async function ClubTrophyCasePage({ params }: { params: Promise<{
   await forwardToOwnAddress(orgSlug, '/trophy-case');
   // The one rule (Club Tier Stage 4a): the switch on, the club not cancelled, the plan carrying the public site.
   const org = await requirePublicClubPage(orgSlug, 'trophies');
-  const [trophies, content, href] = await Promise.all([
-    readPublicTrophyCase(org.id),
-    getClubSiteContent(org.id),
-    orgLinks(orgSlug),
-  ]);
+  const [trophies, href] = await Promise.all([readPublicTrophyCase(org.id), orgLinks(orgSlug)]);
   if (trophies.length === 0) notFound();
-  const email = usableContactEmail(content?.contactEmail);
   const since = sinceYear(trophies)!;
 
   return (
@@ -62,7 +55,6 @@ export default async function ClubTrophyCasePage({ params }: { params: Promise<{
         </div>
       </div>
       <ClubTrophyCase trophies={trophies} thisYear={Number(tournamentToday().slice(0, 4))} since={since} />
-      <ClubContactLine email={email} />
     </PublicPage>
   );
 }

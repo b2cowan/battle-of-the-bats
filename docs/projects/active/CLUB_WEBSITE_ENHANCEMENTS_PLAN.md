@@ -3821,6 +3821,9 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   `/simplify`, `/review` (7 fixed), `/design` (2 applied), `check:layout` on the admin screens, `/legal` (every MUST passes;
   MUST 17 met by the club footer; no new policy version needed), `/docs`. 8C-2 next: News both ways, the 12-month clean-up, the
   Stage 8 close.
+- 2026-12-08 — **Walk §641 (8C-1, the public page) passed 31 of 31**, no notes. Five calls ruled, all as recommended: the page's
+  own email line was dropped the same day (the club footer carries the address); By team opens on every season; the phone row's "team ·
+  finish" stays as drawn; a very large case loads whole; a club that lists no contact shows nothing.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

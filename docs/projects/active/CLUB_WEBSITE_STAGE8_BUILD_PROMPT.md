@@ -301,7 +301,9 @@ is not covered by this ruling: an offer's own choices stay as drawn.
 each other.
 
 **⚖ Split by the owner (2026-12-07), and the two "settle before code" answers ruled.** **8C-1** = the public page, the About row,
-the held-back words, the Event level hint and the tab's help article; built on dev 2026-12-07, walk §641 (Owner QA Ledger).
+the held-back words, the Event level hint and the tab's help article; built on dev 2026-12-07, walk §641 passed 31 of 31 on
+2026-12-08 (Owner QA Ledger). Its call 1, built the same day: the page has no email line of its
+own, and its guard holds that (the club footer is the route to the club).
 **8C-2** = News both ways (build item 3), the 12-month clean-up of coach answers (the skipped ones too, ruled at §637 call 3 and
 again 2026-12-07; "Put it back" starts a fresh 12 months, settled with `/db`), and the Stage 8 close; its own session, after §641.
 Rulings 2026-12-07, all as recommended:

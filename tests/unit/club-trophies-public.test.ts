@@ -196,10 +196,12 @@ describe('the page: behind the club page check, fixed words, no photo', () => {
     assert.equal(headlineTitle.length, 2);
     assert.doesNotMatch(RULES + BODY, /player|mvp|captain|roster/i);
   });
-  it('the club’s contact closes the page (MUST 17)', () => {
-    assert.match(PAGE, /<ClubContactLine email=\{email\} \/>/);
-    // With no address saved, the club footer's "Contacts and documents" (About's lists) is the route (/legal 2026-12-07).
-    assert.match(readCode('components/public/ClubFooter.tsx'), /Contacts and documents/);
+  it('the club footer is the route to the club, and the page repeats none of it (MUST 17; walk §641 call 1)', () => {
+    assert.doesNotMatch(PAGE, /ClubContactLine|contactEmail/);
+    // The footer: the address with Copy, and "Contacts and documents" (About's lists) when none is saved (/legal 2026-12-07).
+    const footer = readCode('components/public/ClubFooter.tsx');
+    assert.match(footer, /mailto:\$\{club\.contactEmail\}/);
+    assert.match(footer, /Contacts and documents/);
     assert.match(PAGE, /<PublicPage frame="club">/);
   });
 });
