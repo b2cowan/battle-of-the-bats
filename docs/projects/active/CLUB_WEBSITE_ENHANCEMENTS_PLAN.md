@@ -3808,6 +3808,9 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   back returns the answer to To approve as the coach sent it (the club's edits to the removed trophy are not kept) and the coach may
   change it again. The remove window says "You can put it back from Skipped." for these. Typed and imported trophies are still gone
   for good. No migration, no backfill (dev only; the trophy case is not on production). Round trip checked on Kestrel Bay.
+- 2026-12-07 — **The 12-month clean-up covers skipped coach answers too** (owner: "yes clear skipped answers too"): an answer never
+  acted on is cleared 12 months after it was sent, a skipped one (a removed coach trophy included) 12 months after the skip. This
+  widens §637 call 3 to /legal's full SHOULD. Built with Session 8C; detail in the build prompt's 8C item 4.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

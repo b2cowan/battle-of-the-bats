@@ -300,6 +300,42 @@ is not covered by this ruling: an offer's own choices stay as drawn.
 **Goal.** A visitor sees a club's best titles first and can find any team's year in two taps. A trophy and its story link to
 each other.
 
+**What 8A and 8B leave for this session (added 2026-12-07, after walk §637 passed 50 of 50).** Last trophy commit: `9224aa72c`.
+
+*Owed to the public page, because it now exists:*
+- **Words that were held back.** `lib/club-trophies-words.ts`: restore the drawn empty state ("…and it shows on your site"), turn
+  the name question's "will be on your public site" into "is on", and use "site" where the drawing does and the page is meant
+  (the comments there mark each). **The coach's fixed line under "How did you finish?" does not change without `/legal`**
+  (`lib/trophy-report-words.ts`).
+- **The Event level hint must be true** (8A walk call 3): the level now decides the headline band.
+- **The tab's help article** is still owed; the "?" points at the site editor's guide (`lib/admin-page-help.ts`).
+
+*Traps in the code:*
+- **`tests/unit/club-trophies-guard.test.ts` says nothing public reads the case.** Change it deliberately: name the public reader
+  and what it may select. Do not just loosen the list.
+- **The public read is its own, narrow one.** Never the desk's (`lib/club-trophies-desk.ts`) and never
+  `lib/club-trophy-placings.ts`, which returns hidden rows for the coach's card. Select no `hidden_reason`, no staff column, no
+  source id and no `fact_seen`; add the guard. Show only `state = 'on_site'`.
+- **A thousand rows needs paging:** one read returns at most 1,000. `trophyRows` in the desk shows the loop.
+
+*State of the club's tab now (built after the 8B walk, so the drawing does not show it):*
+- Two views, **In the trophy case** and **Skipped** (Put it back); the shared toolbar line; Import past years and Add several in
+  Tools. A removed coach-answer or product trophy waits in Skipped; typed and imported ones are gone for good.
+- Ruled keep as built (§637): no count on the Trophy case tab; an archived team's tournament win is not offered; a repeated
+  import adds twice.
+
+*Settle before code, and say which way (not ruled):*
+- **What "By team" groups on.** Every row keeps the team's name as saved that year, and a rep team's age group and name can
+  change between seasons. Check the drawing's tabs 2 to 4, then say whether one team's years are held together or split.
+
+*Shared work and the dev server:*
+- Prod order for the trophy case: **609 → 611 → 612 → 614**, then the code. Next free migration number was 615.
+- Another session may have files staged in the shared index: check `git diff --staged` before any commit, and never reset it.
+- A new export in a `lib/` file can 500 on the running dev server ("is not a function") until it is restarted.
+- Fixture: **Kestrel Bay** (`president@` and `rep.coach@kestrel-bay.example.test`), reset with `.probe/trophy-8b/seed.sql`.
+  Walk C3 and C6 words from §637 are stale: the coach's closed card now reads the club's finish (`6d4ef5d79`), not re-walked, so
+  carry that check into 8C's walk.
+
 **Build.**
 1. **`/{club}/trophy-case`.**
    - Behind the public club page check, on the same rules as the club site (finding 7). Add the route to every public-route list
@@ -331,9 +367,18 @@ each other.
      check runs when the club posts.
    - **"Add to the trophy case"** on a News post opens the Add window with the team and year filled where the post knows them.
    - The trophy page never shows or fetches the post's photo.
-4. **Clear old coach answers (ruled 2026-12-07, walk §637 call 3; /legal's SHOULD).** A coach's answer the club never acts on,
-   with who sent it, is deleted after 12 months. It needs a scheduled clean-up: the ruling covers the behavior, and the job
+4. **Clear old coach answers (ruled 2026-12-07: walk §637 call 3, then "yes clear skipped answers too"; /legal's SHOULD,
+   "declined or never-actioned").** A coach's answer, with who sent it, is deleted 12 months after:
+   - **it was sent,** when the club never acts on it;
+   - **it was skipped,** when the club skipped it, a removed coach trophy included (it then leaves the Skipped view).
+   A trophy still in the case keeps its answer. A skipped tournament or house league result is not a person's answer: it stays.
+   **⚠ Put it back clears the skip date**, so an old answer put back would otherwise be cleared the next night: it must get a
+   fresh 12 months. Nothing records that date today; settle it with `/db`.
+   It needs a scheduled clean-up: the ruling covers the behavior, and the job
    itself (anything that runs by itself or against production) needs the owner's go **in this session**, in its own commit.
+   - **Build it last**, so a "not yet" on the job holds nothing else back. Follow how the photo clear-out is scheduled.
+   - **Run `/db` first: empty the answer, don't delete the row.** The same row holds the one reminder's stamp and how the club
+     closed it, so deleting it would ask the coach again.
 
 **Guards (tests).**
 - The product writes no player's name: the fixed sentences use only team, age, level and event.
