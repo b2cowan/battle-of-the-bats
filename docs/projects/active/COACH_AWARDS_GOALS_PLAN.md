@@ -327,4 +327,4 @@ scouting banner is unchanged. A target number on a goal (G3).
   link has no phone tap floor, like the links beside it; the player list does not hand focus back after a pick (shared
   control); if the re-read after a save fails, the old figures stay with the load error.
   **The certificate paragraphs in help are NOT in the Stage 3 commit:** Stage 2 item (3)'s code was not committed.
-  Next: the Stage 3 walk.
+  Committed `c0fdb74a5` 2026-12-08. Next: the Stage 3 walk.

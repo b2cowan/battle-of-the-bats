@@ -451,7 +451,7 @@
     { "id": "coach-awards-goals", "name": "Coach awards and goals", "track": "product", "state": "open", "checked": true,
       "files": ["COACH_AWARDS_GOALS_PLAN.md","COACH_AWARDS_GOALS_STAGE1_WALK.html","COACH_AWARDS_GOALS_STAGE1_BUILD_PROMPT.md","COACH_AWARDS_GOALS_PM_BRIEF.md","COACH_AWARDS_GOALS_DEEP_DIVE.html","COACH_AWARDS_ONE_TAG_IDIOM_PLAN.md","COACH_AWARDS_GOALS_STAGE3_BUILD_PROMPT.md","COACH_AWARDS_GOALS_STAGE3_CLOSE_PROMPT.md"], "ledger": ["Awards and goals"],
       "goals": ["after"], "lane": "later", "order": 61, "phase": "Building",
-      "stage": "Now: Stage 3 on dev 8 Dec, cleaned up, reviewed and committed (Add goal from the overview, a first review date, the no-review-date line, Last reviewed on Coverage) → Next: the Stage 3 walk",
+      "stage": "Now: Stage 3 on dev 8 Dec, cleaned up, reviewed and committed c0fdb74a5 (Add goal from the overview, a first review date, the no-review-date line, Last reviewed on Coverage) → Next: the Stage 3 walk",
       "next": "Stage 3 walk. Stage 1 releases with migration 610 on production before the code, only on your go.",
       "remains": "Stage 3's walk, with three small calls (plan, Progress); the Stage 2 certificate-link change still to commit; Stage 4 the award picture in team colours and logo, after the legal review; Stage 5 the Awards shelf on the closed-season page.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] }
