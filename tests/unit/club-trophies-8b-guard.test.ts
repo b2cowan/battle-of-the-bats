@@ -456,6 +456,10 @@ describe('a coach’s old answer is cleared after a year (mig 615, Session 8C-2 
     assert.match(CLEAR, /REVOKE ALL ON FUNCTION public\.club_trophy_reports_clear_old\(\) FROM PUBLIC, anon, authenticated;/);
     assert.doesNotMatch(CLEAR.replace(/^--.*$/gm, ''), /cron\./);
   });
+  it('mig 616 runs it nightly, and does nothing else (watched automation, owner’s go 2026-12-08)', () => {
+    const job = readSource('supabase/migrations/616_a_coachs_old_answer_is_cleared_nightly.sql').replace(/^--.*$/gm, '').trim();
+    assert.match(job, /^select cron\.schedule\(\s*'trophy-answers-clear-nightly',\s*'19 9 \* \* \*',\s*\$job\$ set statement_timeout = '60s'; select public\.club_trophy_reports_clear_old\(\); \$job\$\s*\);$/);
+  });
   it('“Put it back” starts a fresh 12 months', () => {
     assert.match(functionBody(REPORTS, 'reopenDismissedReport'), /closed_how: null, closed_by: null, closed_at: null, reopened_at: new Date\(\)\.toISOString\(\)/);
   });
