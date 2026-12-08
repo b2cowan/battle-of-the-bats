@@ -109,31 +109,31 @@ says → `/docs` → one walk.
     with four levels and a boys/girls split (to test O3).
   - Bring the model decision (O2) and the owner calls in §7, each with a recommendation.
   - Milton's answers on how the two VPs split the work go into the drawing's feedback slot (board: owner step).
-- [ ] **Stage 1 — The structure itself.** Build prompt: [TEAM_STRUCTURE_STAGE1_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE1_BUILD_PROMPT.md).
-  **Built on dev 2026-12-04 (Session B); walk §623 published, owner walk owed; committed 2cf6acb96 (2026-12-04).** Migration
-  596 on dev only (two tables, `rep_teams.label_id` deferred, the same-club trigger, the checked mark, the one-call
+- [x] **Stage 1 — The structure itself.** Build prompt: [TEAM_STRUCTURE_STAGE1_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE1_BUILD_PROMPT.md).
+  **Built 2026-12-04 (Session B), committed 2cf6acb96; walk §623 PASSED 42 of 42 (2026-12-04).** Migration
+  596, applied to production 2026-12-05 (28e6aa89b) (two tables, `rep_teams.label_id` deferred, the same-club trigger, the checked mark, the one-call
   check). One age read for every surface (`lib/team-age-group.ts`, `lib/team-age-group-server.ts`); Check your age
   groups and Levels and age groups (`components/admin/kit/club/team-structure/`); Add team starts the first season through
   the one shared path (`lib/rep-first-season.ts`, also the first-season route); one label rule (`refuseLabel`); Start
   next season's landing and label; the scheduler, Permits and tournament entry read birth years, never names (`ageOf`,
   `sortByAge` and the NAME step gone, grep guard); coach Team settings and the Overview badge; every other club-team
   Division reader shows the age group once checked and today's Division until then. Reviewed (`/simplify`, `/review`:
-  one Critical fixed, the auth context dropping the checked mark). Five owner calls on the walk. Not done: the Milton seed
-  run (needs the owner's go), `check:layout` (stale fixtures; the repair signs everyone out).
-  - [ ] Migration: the club age list (ages, ordered) and the club label list (ordered); a team's optional label.
+  one Critical fixed, the auth context dropping the checked mark). Five owner calls on the walk. The Milton seed run followed
+  (2026-12-05); `check:layout` was not run for this stage (stale fixtures; the repair signs everyone out).
+  - [x] Migration: the club age list (ages, ordered) and the club label list (ordered); a team's optional label.
     Groups stay `rep_team_groups`, shown as "Level". **No stored age group** (§8 AD-1): it is read from the season's
     birth years. `division` is not migrated or parsed (ask r).
-  - [ ] `docs/agents/db/DATA_DICTIONARY.md` updated; `npm run refresh:snapshots` (dev and prod).
-  - [ ] One shared read: a team's age group for a season (live season, else latest; spanning years → older; none or
+  - [x] `docs/agents/db/DATA_DICTIONARY.md` updated; `npm run refresh:snapshots` (dev and prod).
+  - [x] One shared read: a team's age group for a season (live season, else latest; spanning years → older; none or
     outside the list → "Age not set").
-  - [ ] "Check your age groups" (first visit, ask r) and the Levels and age groups window replacing Team groups (folds
+  - [x] "Check your age groups" (first visit, ask r) and the Levels and age groups window replacing Team groups (folds
     in parked S2-07: the window says what a level limits).
-  - [ ] Add team (Level, Label, birth years) and Team details (Division gone on club teams; "That's U11").
-  - [ ] Start next season: where the team lands, the suggested label, the name read-only with a rename door (ask t).
-  - [ ] The schedule engine and tournament own-team entry read the age group (not the name, not `division`).
-  - [ ] Coach Team settings on a club team shows the age group read-only; standalone teams keep their typed division.
-  - [ ] The Milton seed and the riverdale demo set age lists and labels as data.
-- [ ] **Stage 2 — People who run a level.** `/legal` before the drawing is handed off. Gate prompt:
+  - [x] Add team (Level, Label, birth years) and Team details (Division gone on club teams; "That's U11").
+  - [x] Start next season: where the team lands, the suggested label, the name read-only with a rename door (ask t).
+  - [x] The schedule engine and tournament own-team entry read the age group (not the name, not `division`).
+  - [x] Coach Team settings on a club team shows the age group read-only; standalone teams keep their typed division.
+  - [x] The Milton seed sets age lists and labels as data (the riverdale demo has since been retired).
+- [x] **Stage 2 — People who run a level.** `/legal` before the drawing is handed off. Gate prompt:
   [TEAM_STRUCTURE_STAGE2_GATE_PROMPT.md](TEAM_STRUCTURE_STAGE2_GATE_PROMPT.md) (written 2026-12-04; a gate, not a build).
   - [x] **Gate drawn 2026-12-04** (Session A, nothing built):
     [TEAM_STRUCTURE_STAGE2_GATE_DRAWINGS.html](TEAM_STRUCTURE_STAGE2_GATE_DRAWINGS.html),
@@ -147,11 +147,11 @@ says → `/docs` → one walk.
     owner/admin, **z** audit every club-side team change, **aa** Accounting and Members never for a limited member, **ab**
     "Not yours" names the level, **ac** drop the consent IP from the club tryout list, **ad** field time read-only, **af**
     one email allowance for the club (2b). **Ruled 2026-12-04, all A (§7).**
-  - [ ] **Stage 2a build** — build prompt [TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md)
+  - [x] **Stage 2a build** — build prompt [TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md)
     (written 2026-12-04, the owner's go): Run or Look only on the person, one "may change this team" rule, Manage member,
     a lead's screens, the leaks, every club-side team change audited, the consent IP out of the tryout list.
     **Built on dev 2026-12-04 (Session B), committed 1d9b0f200 (2026-12-04); walk §624 published** (https://claude.ai/artifact/FaPvumUNnoZKbYyeycoqiW, 30 boxes,
-    five calls). Migration 598 on dev only (`organization_members.runs_rep_groups`,
+    five calls). Migration 598, applied to production 2026-12-05 (28e6aa89b) (`organization_members.runs_rep_groups`,
     default false, no CHECK; read beside the limit in `getAuthContextWithRole`, never in `getAcceptedMember`, so a missing
     column can't fail every gate). One rule, `mayChangeClubTeam` (`lib/club-team-access.ts`): owner, admin, or a limited
     member who runs the team's level; asked by `resolveClubTeam` and `refuseUnlessMayChangeTeam` (`lib/club-team-route.ts`)
@@ -182,7 +182,7 @@ says → `/docs` → one walk.
     **Walk §624 passed 2026-12-04, 30 of 30; calls ruled, all the recommendation:** keep the by-name refusal; "limited" as
     its own fact **with Stage 3**; consent IP off the Coaches Portal tryout check-in as a TODO chore; reword the Privacy
     Policy line in the next version (no notice); "Added the team" recorded now (built same day, uncommitted at writing; browser look owed).
-  - [ ] **Stage 2b** — email a level (rulings k, af); build prompt [TEAM_STRUCTURE_STAGE2B_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE2B_BUILD_PROMPT.md)
+  - [x] **Stage 2b** — email a level (rulings k, af); build prompt [TEAM_STRUCTURE_STAGE2B_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE2B_BUILD_PROMPT.md)
     (written 2026-12-04 at the owner's ask, the go). **Calls 1–3 ruled 2026-12-04, all the recommendation:** (1) a lead needs
     BOTH Run the teams and the Communications switch; (2) a lead reads the sends to their own levels by anyone (date, who,
     subject, counts), never a family name; (3) the level's coaches email stays outside the family allowance.
@@ -204,15 +204,15 @@ says → `/docs` → one walk.
     there" was wrong; owner call on the walk). `/review` added: a limited league seat who runs a level read board mail it
     received (closed); a coach's other-level team line in an owner's level send (narrowed); a lead without Rep teams (no lead).
     `/legal`: five conditions hold, no policy version (`TEAM_STRUCTURE_STAGE2_LEVEL_LEADS_REVIEW.md`, last section).
-  - [ ] What a level lead can open and change (O5), drawn as one table of rights by area.
-  - [ ] The write guard admits a level lead on their own level's teams (`lib/club-team-route.ts:39` and every route
+  - [x] What a level lead can open and change (O5), drawn as one table of rights by area.
+  - [x] The write guard admits a level lead on their own level's teams (`lib/club-team-route.ts:39` and every route
     that copies its rule; census in Stage 0).
-  - [ ] Fold in: S2-08 (create, rename and delete of a group checks the limit), Stage 13's silent count request for a
+  - [x] Fold in: S2-08 (create, rename and delete of a group checks the limit), Stage 13's silent count request for a
     limited admin (`CLUB_TIER_STAGE13_NAVIGATION_JOURNEYS_PLAN.md` ~680), Access Sweep 3's club-wide permit a limited
     member can save, and journey J10's one line of orientation for a limited member.
-  - [ ] Communications: "email a level" as an audience, for the club and for the level's own lead.
-  - [ ] `/legal`: the in-club visibility promises, and whether a level lead may have their level's families.
-- [ ] **Stage 3 — Every admin screen that lists teams, as one set.** The Rep Teams board as a grid (level → age group
+  - [x] Communications: "email a level" as an audience, for the club and for the level's own lead.
+  - [x] `/legal`: the in-club visibility promises, and whether a level lead may have their level's families.
+- [x] **Stage 3 — Every admin screen that lists teams, as one set.** The Rep Teams board as a grid (level → age group
   → teams side by side), and the same order everywhere else: Accounting's filter, the budget report, the dome bill,
   Families, the club schedule, permits and tryouts. One shared ordering helper replaces `boardBands()` and its copies.
   - [x] **Gate drawn 2026-12-05** (nothing built): [TEAM_STRUCTURE_STAGE3_GATE_DRAWINGS.html](TEAM_STRUCTURE_STAGE3_GATE_DRAWINGS.html),
@@ -231,7 +231,7 @@ says → `/docs` → one walk.
     is inferred in ~7 functions plus ~20 inline `!!repGroupIds` tests (37 files). Archived teams ARE listed today, behind
     the board pill's "Archived" (the way back to Bring back).
   - [x] Asks **ag–ap** RULED 2026-12-06, all A as recommended (§7). The stage splits in two (ap):
-  - [ ] **Stage 3a — "limited" as its own fact** (ruling ap; walk §624 call 2). Build prompt
+  - [x] **Stage 3a — "limited" as its own fact** (ruling ap; walk §624 call 2). Build prompt
     [TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md) (written 2026-12-06 at the owner's ask,
     the go). Its own session and its own `/review`, first. No visible change.
     **Built on dev 2026-12-06; walk §630 published** (https://claude.ai/artifact/Qzdx3bZ6iRq4uAakTCKkSn, 14 boxes,
@@ -267,7 +267,7 @@ says → `/docs` → one walk.
     widening); two saves at once can leave a member limited to none (narrower; a retry fixes it). `/review` high-risk, 3
     lenses (widening, write order and CHECKs, contract): no widening; 2 confirmed and fixed, 4 small fixes, the rest above.
     Tests: `tests/unit/team-structure-stage3a.test.ts` (24) plus five guards updated.
-  - [ ] **Stage 3b — every admin team list in one order** (rulings ag–ao). Build prompt
+  - [x] **Stage 3b — every admin team list in one order** (rulings ag–ao). Build prompt
     [TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE3B_BUILD_PROMPT.md) (written 2026-12-06, runs after 3a is
     committed).
     - [x] **Session 1 — the one order, Rep teams, Accounting and the exports. Built on dev 2026-12-06** (calls 3b-1 to 3b-3
@@ -411,16 +411,37 @@ says → `/docs` → one walk.
       (Photos, News, Events). Not changed: Send for review and Add our teams (lists in a window), the sponsor window's
       place picker, house league lists. `check:layout` not run.
     - **Walk §638 passed 48 of 48 (owner 2026-12-08)**, its steps corrected for the age headings above.
-- [ ] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
-  Enhancements whole-site pass, using Stage 0's end state as a fixed input. Built here, because it reads this
-  structure, or there if that project reaches it first. Either way it is drawn once.
-
   - **Added to Session 2 (owner 2026-12-07): one standard for team pickers**, two shapes (pick one; pick several with a
     tick on each level heading), drawn https://claude.ai/artifact/3jGnorh76tXHBAATT94gD1; 22 lists.
     **Four calls RULED 2026-12-07, all as recommended:** (1) "Type to find" in every team list longer than 7 choices;
     (2) the level heading stays at the top while the list scrolls; (3) a whole level ticked reads as the level's name on
     the closed box, not a count; (4) age group ticks only in the long lists (Email families, New allocation).
     Scope and rules: the Stage 3b build prompt, Session 2 item 4.
+- [ ] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
+  Enhancements whole-site pass, using Stage 0's end state as a fixed input. Built here, because it reads this
+  structure, or there if that project reaches it first. Either way it is drawn once.
+  - **Gate prompt:** [TEAM_STRUCTURE_STAGE4_GATE_PROMPT.md](TEAM_STRUCTURE_STAGE4_GATE_PROMPT.md) (written 2026-12-08; a gate,
+    not a build). **Its own drawing session:** the website's whole-site pass was ruled 2026-11-24, before this project's
+    Stage 0, and left these pages to it, so "inside the whole-site pass" above is superseded. All three pages already exist
+    (Club Tier 4b and 4c); Stage 4 moves them onto the structure.
+  - **Gate drawing, 2026-12-08:** https://claude.ai/artifact/2HG1xkvStaEkXU4TTr56vr (source `.probe/team-structure-s4/build.cjs`;
+    walked on dev the same day, Milton, UAT Rep Club, UAT Lakeshore Lynx, 390 and 1,280px). `/design`, `/ux` and `/marketing`
+    read it before hand-off; `/legal` not needed (no list gains anything about a person). **Seven asks, RULED 2026-12-08, all A (§7b is the record)**
+    (recommendation first): **S4-1** the home's Teams section = one line per level ("10 teams · born 2008–2017", a chip naming
+    the one open age group, "U11 tryouts open"; "All teams" in the head), replacing DC-01's tiles; a club with no levels gets
+    one line per age group. **S4-2** "Other teams" stays on public pages (ask ai read as the club's screens). **S4-3** ruling p
+    covers Tryouts too (the sign-up never checks the birth year). **S4-4** house league: last under a pick, and one quiet line
+    with no pick ("Looking for house league? See House league."). **S4-5** a team with no live season is listed in its
+    place (ruling b), no born line, no chip. **S4-6** a team with no birth years shows after the matches under "The club
+    hasn't listed birth years for these teams yet." **S4-7** (added 2026-12-08 at the owner's request, drawing tab 7) a public Level pill beside "Born in" on Teams and Tryouts: the club screens' several-at-once pill and phone sheet in the club's colours, shown only when the page holds 2+ levels, kept in the web address (not on the device); "Other teams" is a choice, house league never; both pills apply together with ruling p still marking; a new empty line + "Show all levels" when the two leave nothing; the home's level lines still scroll, not tick. Earns its place at 3+ levels; little at Milton's two. Drawn but not asked (say so if wrong): Tryouts gains a computer table
+    with a When column; Tryouts rows drop the season when the page line says it once (kept when two seasons are open); the
+    marked row wears the club's edge wash with `aria-current`; the age cell is not a door; the full name stays on each row
+    for find-in-page and screen readers. Walk findings: public order is already level then name with numbers, so Milton's
+    order doesn't move (the shape does); "Born in" filters on both pages today; an undated team shows for every year; the
+    born line reads only a live season while the age group falls back to the latest; Milton dev still listed the walk's
+    "U9 Rep Purple" (§636 step 3b-3 was to archive it); archived 2026-12-08 on the owner's word, as the owner (audited). Census: Teams, Tryouts and the home move onto `lib/team-order.ts`
+    (Tryouts needs the team id carried through `lib/club-tryouts.ts`); Open now, the sitemap, the trophy case, News and the
+    games list stay. Milton's two questions (the VPs' split; does a team move up) sit in the drawing's feedback slot.
 
 ## 7. Owner calls — RULED 2026-12-03 (Stage 0 asks a–u, all A as recommended)
 
@@ -545,22 +566,54 @@ session 1 plan):
 - [x] **O1 What the product calls a level.** The club's own word (Level, Tier, Program, Stream, Division) on its
   screens, with one fixed word in the product's own chrome and help? Watch for "Division": tournaments and house league
   already use it for something else.
-- [ ] **O2 A grid or a tree.** A grid (levels × age groups, teams side by side) fits Milton and most clubs, and every
+- [x] *(ruled: ask a)* **O2 A grid or a tree.** A grid (levels × age groups, teams side by side) fits Milton and most clubs, and every
   screen can draw it the same way. A tree (groups inside groups, any depth) fits anything but every screen has to draw
   any depth. Working recommendation: the grid.
-- [ ] **O3 Boys and girls.** A third axis, or levels named "Girls Rep" and "Boys Rep"? Test it on the four-level
+- [x] *(ruled: ask h)* **O3 Boys and girls.** A third axis, or levels named "Girls Rep" and "Boys Rep"? Test it on the four-level
   drawing.
-- [ ] **O4 Age groups as one club list.** One list (U7 to U19, each knowing its birth years for a season) shared by
+- [x] *(ruled: ask i)* **O4 Age groups as one club list.** One list (U7 to U19, each knowing its birth years for a season) shared by
   rep teams, tryouts and tournament entry? Do house league divisions also read it, or stay their own?
-- [ ] **O5 What a level lead runs.** Teams, staff, tryouts, schedules and permits for their level: yes in the working
+- [x] *(ruled: asks j and l)* **O5 What a level lead runs.** Teams, staff, tryouts, schedules and permits for their level: yes in the working
   proposal. Their level's money: reading the club's figure for those teams, or more? Their level's families: a `/legal`
   question first. Can one person lead two levels? (The limit already allows several.)
-- [ ] **O6 The lead on the public site.** Does "VP of Select" with a name show on the public Teams page or the About
+- [x] *(ruled: ask n)* **O6 The lead on the public site.** Does "VP of Select" with a name show on the public Teams page or the About
   contacts? That puts a person's name on a public page by role, so it is a `/legal` look.
-- [ ] **O7 A tryout for a whole age group** (one U13 Rep tryout that fills Purple and White). Out of scope here, but
+- [x] *(ruled: ask o)* **O7 A tryout for a whole age group** (one U13 Rep tryout that fills Purple and White). Out of scope here, but
   the structure must not make it harder. An idea for `IDEAS_BACKLOG.md` if the owner wants it kept.
 
 </details>
+
+### 7b. Stage 4 calls — RULED 2026-12-08 (S4-1 to S4-7, all A as recommended)
+
+Owner's pasted answers on the Stage 4 gate drawing (https://claude.ai/artifact/2HG1xkvStaEkXU4TTr56vr), every ask **A**.
+The drawing is the picture; these entries are the record.
+- **S4-1 = A** the home's Teams section is one line per level: the level's name, its team count and birth years ("10 teams ·
+  born 2008–2017"), a chip naming the age group when only one is open ("U11 tryouts open", else "Tryouts open"), the line
+  opening the Teams page scrolled to that level; "All teams" in the section head. Replaces Club Tier DC-01's tiles. A club
+  with no levels gets one line per age group; one with neither levels nor checked age groups keeps today's team list.
+- **S4-2 = A** a team with no level reads "Other teams" on public pages, as today. Ask ai ("No level") stays the club's screens.
+- **S4-3 = A** ruling p covers Tryouts: under Born in, the age group keeps both teams and the one for that year is marked.
+- **S4-4 = A** house league, for a club with both: under a Born in pick its division is a last band, as today; with no pick,
+  one quiet line under the count, "Looking for house league? See House league."
+- **S4-5 = A** a team with no live season is listed in its place, read from its latest season (ruling b), with no born line
+  and no chip.
+- **S4-6 = A** under a Born in pick, a team with no birth years shows after the matches, under "The club hasn't listed birth
+  years for these teams yet.", in its own level band, not counted as a place.
+- **S4-7 = A** a public Level pill beside Born in on Teams and Tryouts: the club screens' several-at-once pill (quiet at rest,
+  names up to three, tinted when narrowed) and its phone sheet, in the club's colours; shown only when the page holds two or
+  more levels; the choice kept in the web address, not remembered on the device. "Other teams" is a choice when some team
+  has none; house league and Archived never are. Both pills apply together (ruling p still marks); the count line reads
+  "Girls AAA and Girls AA, 5 of 9 teams" / "1 place in Girls AA for a player born in 2016"; when the two leave nothing, one
+  line and "Show all levels". The home's level lines still scroll to the band, not tick the pill.
+- **Drawn, not asked, and not objected to** (carried into the build as drawn): Tryouts gains a computer table with a When
+  column; Tryouts rows drop the season when the page line says it once (kept when two seasons are open); the marked row
+  wears the club's edge wash with `aria-current`; the age cell is not a door; the full name stays on each row for
+  find-in-page and screen readers; Tryouts has no visible page title (the lit tab names it).
+- **Milton's two answers (feedback slot):** (1) the VP of Rep runs Rep and the VP of Select runs Select: the level limits of
+  Stage 3a fit them as built. (2) A team keeps its players (plus tryout changes) and moves up: U11 Purple becomes U13 White,
+  U13 White becomes U13 Purple. Purple is the older birth year, White the younger, so the label follows the year, not the
+  team. Start next season already suggests exactly this (`suggestLabel`, ruling t); the team's NAME stays the club's words
+  (ruling t), so a Milton team named "U11 Rep Purple" keeps that name on its own page until the club renames it at rollover.
 
 ## 8. Architectural decisions (ruled 2026-12-03 with the Stage 0 asks)
 
@@ -610,9 +663,10 @@ session 1 plan):
 - [x] (census) Accounting orders groups A to Z (`teamsByGroup`, `lib/club-team-needs.ts` ~75; Accounting Teams filter);
   every other reader uses `display_order`. Fixed by Stage 3b session 1 (2026-12-06): `teamsByGroup` retired, Accounting
   reads the one order.
-- [ ] (census) ~30 copies of the owner-or-admin write rule (`lib/club-team-route.ts:39` plus inline copies under
-  `app/api/admin/rep-teams/**` and 7 screen `canWrite` flags): Stage 2's real size.
-- [ ] (walk) There is no club-wide admin tryouts list and no budget group column (§6 Stage 3 named both). Stage 3's
+- [x] (census) ~30 copies of the owner-or-admin write rule (`lib/club-team-route.ts:39` plus inline copies under
+  `app/api/admin/rep-teams/**` and 7 screen `canWrite` flags): Stage 2's real size. Done in 2a: one per-team rule; the
+  club-wide actions stay owner and admin.
+- [x] (walk) There is no club-wide admin tryouts list and no budget group column (§6 Stage 3 named both). Stage 3's
   list corrected in the drawing's tab 5.
 - [x] (Stage 1 gate, 2026-12-04) Renaming or deleting a team group checked only the group's id, not its club
   (`lib/db.ts` `updateRepTeamGroup` / `deleteRepTeamGroup`). Ask w = A: fixed 2026-12-04 as a chore, both scoped to the
@@ -620,8 +674,8 @@ session 1 plan):
 - [x] (Stage 1 review, 2026-12-04) The new changes to levels, age groups and labels are audited but not listed in Members ›
   Audit log (`AUDIT_LOG_ACTIONS`, `lib/member-audit.ts`): owner call 4 on walk §623 = add now; listed 2026-12-04 (twelve
   actions, sentences, a "To" of Levels / Age groups / Labels). Browser look owed.
-- [ ] (Stage 1 review) Accounting's and the club schedule's lists still say "group" / "No group" (pinned by their guards):
-  Stage 3, which redraws them (owner call 5 on walk §623, ruled 2026-12-04: rename WITH Stage 3, not now).
+- [x] (Stage 1 review) Accounting's and the club schedule's lists still say "group" / "No group" (pinned by their guards):
+  Stage 3, which redraws them (owner call 5 on walk §623, ruled 2026-12-04: rename WITH Stage 3, not now). Done in 3b.
 - [x] (Stage 1 review) One "what to show for this club team" function would replace the ten hand-made "checked ? age group :
   Division" choices (`/simplify` altitude): done in Stage 3b session 1 (`ageOrDivision`, twelve places). The label rule is soft (a birth-year edit, a re-aged age group or
   two saves at once can make a pair); the dictionary says so.
@@ -695,6 +749,8 @@ session 1 plan):
 
 ## Progress
 
+- 2026-12-08: walks §636 (50 of 50) and §638 (48 of 48) passed; their follow-ups reviewed and committed (e14167a7e,
+  8ae764713, 48909f4f2). Stage list ticked to match: Stages 0 to 3 complete, Stage 4 open.
 - 2026-12-07: Stage 3b item 4, the team pickers, built on dev (three sittings, all 22 lists): levels as headings, a tick
   on a level, type to find past seven, the phone sheet, the trophy case; `/marketing`, `/simplify`, `/review` (9 fixed),
   `/docs`. No migration. Walk §638 owed.

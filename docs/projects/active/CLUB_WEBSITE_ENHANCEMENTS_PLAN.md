@@ -90,7 +90,9 @@ marked ◦ are helper findings that were NOT re-opened; a build session re-check
 - **How rep teams are grouped** (levels, then age groups, then teams; who runs each level): the Team structure project,
   `TEAM_STRUCTURE_PLAN.md` (owner 2026-11-24). The public Teams page, the home's Teams section and Tryouts are drawn
   from **its** Stage 0 end state, as a fixed input. Stage 0 here does not invent a team layout of its own, and it does
-  not read levels or ages out of team names.
+  not read levels or ages out of team names. **Drawn 2026-12-08 at that project's Stage 4 gate**
+  (https://claude.ai/artifact/2HG1xkvStaEkXU4TTr56vr; its §6 Stage 4 holds the asks): this plan's tab 13 placeholders are
+  superseded by it, and its ask S4-1, RULED A 2026-12-08, makes the home's Teams section one line per level, replacing DC-01's tiles (Team structure plan §7b).
 
 ## 3. Rulings that bound every idea here
 

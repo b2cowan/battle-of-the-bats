@@ -37,12 +37,17 @@ Walkthrough, The 641–768 Band, A Payment Learns Who Paid It, The Demo's Word P
 (2026-12-07, Club Website 8B: five more deleted on the owner's yes — Installment Row Redesign, Seven Steps Not
 Sixty-One, New Money or Money Back, What Happens Above 24px, The Forms Left Behind.)
 (2026-12-07, Team structure 3b pickers: four more deleted on the owner's yes — One Money Book, Promises and Cheques, The Refusal That Waits To Be Asked, GC Scout Leaders.)
+(2026-12-07, refilled: 10 more, 2026-09-01 to 2026-09-02, from a full walk of the account listing; 20 queued.)
+(2026-12-07, Coach Awards Stage 2: five more deleted on the owner's yes — Fundraiser Drill-In Redesign, Guarded Deletes
+Walkthrough, Maintenance Team List, Teams Page, Installments Only.)
 (2026-12-08, Club Website 8C-1: five more deleted on the owner's yes — One Tag Idiom, Tag Drawer Prototype, The
 Account Popover, The Account Menu — QA Walk, The Dues Forms Walk.)
+(2026-12-08, Team structure Stage 4 gate: five more deleted on the owner’s yes — Exceptions First, New Money or
+Money Back — QA Walk, The Club Tab’s Shape, Headroom Tie-Out, The Consequence Lines.)
 
-- 2026-08-31 [Fundraiser Drill-In Redesign](https://claude.ai/artifact/Mjmu9jAnjA7cCivbpmKc1w)
-- 2026-08-31 [Guarded Deletes Walkthrough](https://claude.ai/artifact/SdJYWR8yyroWmfM7aZvz1u)
-- 2026-09-01 [Maintenance Team List](https://claude.ai/artifact/SjK9Dd8jupLZsJKKxTFX1k)
-- 2026-09-01 [Teams Page](https://claude.ai/artifact/1Cz3aMUgZTQBrPoUcHYSw1)
-- 2026-09-01 [Installments Only](https://claude.ai/artifact/YGSCYatNu1L8uNyZzXLLUr)
+- 2026-09-02 [Exceptions First QA Walk](https://claude.ai/artifact/QKg4S3yyvP6KBGZ97ydHSe)
+- 2026-09-02 [Consequence Lines Walk](https://claude.ai/artifact/FuF1kjNCtpcNGhn6aNbyUQ)
+- 2026-09-02 [Ledger Toolbar Rows](https://claude.ai/artifact/9uEzYmSvVmFYvMVTBfKRvr)
+- 2026-09-02 [Money Returned Walkthrough](https://claude.ai/artifact/GbVR3S8pBgVipBsaW5nbJJ)
+- 2026-09-02 [One Tag Idiom Walk](https://claude.ai/artifact/RBQJzXsjpd4BHTbceJqLKK)
 
