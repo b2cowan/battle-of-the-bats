@@ -408,3 +408,26 @@ describe('the words (never "Championships" or "automatic")', () => {
     }
   });
 });
+
+describe('a skip can be undone (the Skipped view, owner 2026-12-07)', () => {
+  const CASE = readCode('components/admin/kit/club/trophies/TrophyCase.tsx');
+  const INBOX = readCode('components/admin/kit/club/trophies/TrophyInbox.tsx');
+  const ROUTE = readCode('app/api/admin/trophy-case/route.ts');
+  it('the list has a Skipped view, and each skipped item a Put it back', () => {
+    assert.match(CASE, /<ViewPills\b[\s\S]*?id: 'skipped'/, 'the view pill offers Skipped');
+    assert.match(functionBody(INBOX, 'SkippedList'), /action: 'unskip'/);
+    assert.match(ROUTE, /case 'unskip': result = await unskipOffer\(/);
+  });
+  it('the Skipped view reads its items with To approve’s own derivation, so a put-back item reads as it did', () => {
+    assert.match(functionBody(DESK, 'readTrophyDesk'), /approvables\([^)]*'skipped'\)/);
+    assert.match(functionBody(DESK, 'unskipOffer'), /approvables\([^)]*'skipped'\)/);
+  });
+  it('Put it back only clears the skip: a coach’s answer reopens only from dismissed; a result forgets only its own skip', () => {
+    const reopen = functionBody(REPORTS, 'reopenDismissedReport');
+    assert.match(reopen, /clubOutsideTournament\(org\.id/);
+    assert.match(reopen, /\.eq\('closed_how', 'dismissed'\)/);
+    const unskip = functionBody(DESK, 'unskipOffer');
+    assert.match(unskip, /club_trophy_offer_skips'\)\.delete\(\)\.eq\('org_id', org\.id\)/);
+    assert.doesNotMatch(unskip, /from\('club_trophies'\)/, 'Put it back never adds a trophy: it is added only from To approve');
+  });
+});

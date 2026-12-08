@@ -9,6 +9,7 @@
  * ⚖ The coach's name is staff, shown here only (/legal Redraw §1). "Remind the coaches" reaches that team's current staff only.
  * ⚖ The changed notice's choices are decisions, not the row's door: pressing one never also opens the row (owner 2026-12-07).
  * ⚖ No dotted joins in a cell (owner 2026-11-26): a desk shows facts in columns; a phone row keeps two facts a line.
+ * ⚖ A skip can be undone (owner 2026-12-07): the list's Skipped view holds what was skipped, each with Put it back.
  */
 import { useState } from 'react';
 import KitDialog, { DialogCancel } from '../KitDialog';
@@ -19,9 +20,9 @@ import { postJson } from '../photos/club-photos-client';
 import { TROPHY_FINISHES, type TrophyFinish } from '@/lib/club-trophies-rules';
 import {
   TROPHY_8B_WORDS as W8, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W, addAll, changedNow, endedOn, finishShown, nameAskSeveralLead, nameAskSeveralRow,
-  SEVERAL_FIELD_WORDS,
+  SEVERAL_FIELD_WORDS, skippedBy,
 } from '@/lib/club-trophies-words';
-import type { TrophyApproveItem, TrophyDeskRow, TrophyNameHit } from '@/lib/club-trophies-desk';
+import type { TrophyApproveItem, TrophyDeskRow, TrophyNameHit, TrophySkippedItem } from '@/lib/club-trophies-desk';
 import type { WaitingItem } from '@/lib/club-trophy-reports';
 import { trophyApi } from './TrophyWindows';
 import css from './Trophies.module.css';
@@ -37,8 +38,82 @@ export function FinishMark({ finish, finishText }: { finish: TrophyFinish; finis
   );
 }
 
+/** The day it was won when the club said it, else the year alone. A day outside the season's year says its own year. */
+export const whenWon = (r: { wonOn: string | null; year: number }) => (r.wonOn ? formatStoredDate(r.wonOn) : String(r.year));
+
 type Done = (message: string) => void;
 type Refusal = { code?: string; hits?: TrophyNameHit[] };
+
+// ── Skipped (owner 2026-12-07) ─────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The list's Skipped view: what the club skipped from To approve (or removed after adding one of the product's own results), read
+ * the way To approve read it, plus who skipped it and when. "Put it back" returns it to To approve, nothing more: it is still
+ * added only from there. The caller has already narrowed the items (season, level, finish, search).
+ */
+export function SkippedList({ orgSlug, items, phone, everySeason, onDone }: {
+  orgSlug: string; items: TrophySkippedItem[]; phone: boolean; everySeason: boolean; onDone: Done;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function putBack(item: TrophySkippedItem) {
+    setBusy(true); setError(null);
+    try {
+      const r = await postJson(trophyApi(orgSlug), { action: 'unskip', key: item.key });
+      if (r.ok) onDone(W8.unskippedToast);
+      else if ((r.data as Refusal).code === 'offer_gone') onDone(W8.offerGone);
+      else setError(W.failed);
+    } catch { setError(W.failed); } finally { setBusy(false); }
+  }
+
+  const skipped = (i: TrophySkippedItem) => skippedBy(i.skipped.by, formatStoredDate(i.skipped.on));
+  const button = (i: TrophySkippedItem) => <RowAction disabled={busy} onClick={() => void putBack(i)}>{W.putBack}</RowAction>;
+
+  return (
+    <>
+      {error && <p className={`${ck.notice} ${ck.noticeBad}`} role="alert">{error}</p>}
+      {phone ? (
+        <ClubRowList inset label={W8.viewSkipped}>
+          {items.map(i => (
+            <ClubRow key={i.key} lead={<FinishMark finish={i.finish} finishText={i.finishText} />} leadOwnLine
+              title={i.teamName} caption={<>{everySeason ? `${i.event}, ${whenWon(i)}` : i.event}<span className={css.sub}>{skipped(i)}</span></>}
+              trail={<span className={css.trail}>{TROPHY_LEVEL_WORDS[i.eventLevel]}</span>}
+              actions={button(i)} />
+          ))}
+        </ClubRowList>
+      ) : (
+        <div className={repKit.tableFrame}>
+          <table className={`${repKit.table} ${css.grid}`}>
+            <colgroup>
+              <col className={css.colFinish} /><col /><col className={css.colTeam} /><col className={css.colFrom} /><col className={css.colFrom} />
+              <col className={css.colPutBack} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">{W.colFinish}</th><th scope="col">{W.colEvent}</th><th scope="col">{W.colTeam}</th>
+                <th scope="col">{W.colAdded}</th><th scope="col">{W8.colSkipped}</th>
+                <th scope="col"><span className={repKit.srOnly}>{W.putBack}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map(i => (
+                <tr key={i.key}>
+                  <td><FinishMark finish={i.finish} finishText={i.finishText} /></td>
+                  <td><span className={css.eventName}>{i.event}</span><span className={css.sub}>{whenWon(i)}</span><span className={css.sub}>{TROPHY_LEVEL_WORDS[i.eventLevel]}</span></td>
+                  <td><span>{i.teamName}</span>{(i.ageGroup || i.teamLevel) && <span className={css.sub}>{[i.ageGroup, i.teamLevel].filter(Boolean).join(' ')}</span>}</td>
+                  <td><span className={css.added}>{i.from}</span></td>
+                  <td><span className={css.added}>{skipped(i)}</span></td>
+                  <td><span className={css.inboxActions}>{button(i)}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
 
 // ── To approve ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -65,7 +140,9 @@ export function ToApprove({ orgSlug, items, phone, onEdit, onDone }: {
     setBusy(true); setError(null);
     try {
       const r = await postJson(trophyApi(orgSlug), { action: 'skip', key: item.key, answeredAt: item.answeredAt });
-      onDone(r.ok ? W8.skippedToast : W8.offerGone);
+      if (r.ok) onDone(W8.skippedToast);
+      else if ((r.data as Refusal).code === 'offer_gone') onDone(W8.offerGone);
+      else setError(W.failed);
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 

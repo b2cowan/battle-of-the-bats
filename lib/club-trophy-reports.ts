@@ -171,11 +171,14 @@ const DAY_MS = 24 * 3600 * 1000;
  * working season (owner 2026-12-07); an answer already sent stays to add even once its season has closed.
  */
 export type ReportOfferRead = Omit<ReportOffer, 'answeredBy'> & { answeredById: string | null };
+/** An answer as the club's lists read it; a skipped one carries who closed it, when (the Skipped view). */
+export type ReportRead = ReportOfferRead & { closedAt?: string; closedById?: string | null };
 export async function readClubReports(org: OrgLike): Promise<{ toApprove: ReportOfferRead[]; waiting: WaitingItem[] }> {
   if (isTeamWorkspaceOrg(org)) return { toApprove: [], waiting: [] };
   const [teams, seasons] = await Promise.all([
     supabaseAdmin.from('rep_teams').select('id, name, is_archived').eq('org_id', org.id),
-    supabaseAdmin.from('rep_program_years').select('id, team_id, year, status, created_at').eq('org_id', org.id).in('status', ['draft', 'active']),
+    // Every season, so an answer keeps its year once its season closes (review 2026-12-07); liveSeasonOf picks the working one.
+    supabaseAdmin.from('rep_program_years').select('id, team_id, year, status, created_at').eq('org_id', org.id),
   ]);
   if (teams.error) throw teams.error;
   if (seasons.error) throw seasons.error;
@@ -186,20 +189,7 @@ export async function readClubReports(org: OrgLike): Promise<{ toApprove: Report
     .map(s => ({ id: s.id as string, status: s.status as string, createdAt: s.created_at as string })))?.id).filter((x): x is string => !!x);
 
   // Answers to add: any season, the event still the club's.
-  const { data: answered, error: aErr } = await supabaseAdmin.from('club_trophy_reports')
-    .select(`${REPORT_COLS}, rep_team_events!inner(${EVENT_COLS})`)
-    .eq('rep_team_events.org_id', org.id).in('answer', ['champions', 'second', 'third', 'other']).is('closed_how', null);
-  if (aErr) throw aErr;
-  const toApprove = ((answered ?? []) as unknown as Array<ReportRow & { rep_team_events: EventRow }>)
-    .filter(r => r.rep_team_events.status !== 'cancelled')
-    .map(r => {
-      const e = r.rep_team_events;
-      return {
-        eventId: e.id, teamId: e.team_id, teamName: teamName.get(e.team_id) ?? '', event: e.name, where: e.location,
-        lastDay: lastDayOf(e) ?? '', seasonYear: seasonYear.get(e.program_year_id) ?? null,
-        answer: r.answer as Exclude<TrophyReportAnswer, 'none'>, finishText: r.finish_text, answeredAt: r.answered_at!, answeredById: r.answered_by,
-      };
-    });
+  const toApprove = await answeredReports(org, teamName, seasonYear, 'open');
 
   // Waiting: this season's ended outside tournaments with no answer and not closed.
   const today = tournamentToday();
@@ -218,6 +208,52 @@ export async function readClubReports(org: OrgLike): Promise<{ toApprove: Report
     .sort((a, b) => b.lastDay.localeCompare(a.lastDay) || a.teamName.localeCompare(b.teamName));
 
   return { toApprove, waiting };
+}
+
+/** The coaches' answers with a finish on the club's (not cancelled) events: open (To approve) or the club's skips (Skipped). */
+async function answeredReports(
+  org: OrgLike, teamName: ReadonlyMap<string, string>, seasonYear: ReadonlyMap<string, number>, which: 'open' | 'dismissed',
+): Promise<ReportRead[]> {
+  const q = supabaseAdmin.from('club_trophy_reports')
+    .select(`${REPORT_COLS}, closed_by, closed_at, rep_team_events!inner(${EVENT_COLS})`)
+    .eq('rep_team_events.org_id', org.id).in('answer', ['champions', 'second', 'third', 'other']);
+  const { data, error } = await (which === 'open' ? q.is('closed_how', null) : q.eq('closed_how', 'dismissed'));
+  if (error) throw error;
+  return ((data ?? []) as unknown as Array<ReportRow & { closed_by: string | null; closed_at: string | null; rep_team_events: EventRow }>)
+    .filter(r => r.rep_team_events.status !== 'cancelled')
+    .map(r => {
+      const e = r.rep_team_events;
+      return {
+        eventId: e.id, teamId: e.team_id, teamName: teamName.get(e.team_id) ?? '', event: e.name, where: e.location,
+        lastDay: lastDayOf(e) ?? '', seasonYear: seasonYear.get(e.program_year_id) ?? null,
+        answer: r.answer as Exclude<TrophyReportAnswer, 'none'>, finishText: r.finish_text, answeredAt: r.answered_at!, answeredById: r.answered_by,
+        ...(which === 'dismissed' && r.closed_at ? { closedAt: r.closed_at, closedById: r.closed_by } : {}),
+      };
+    });
+}
+
+/** The answers the club skipped (the trophy case's Skipped view, owner 2026-12-07), with who skipped each and when. */
+export async function readDismissedReports(org: OrgLike): Promise<ReportRead[]> {
+  if (isTeamWorkspaceOrg(org)) return [];
+  const [teams, seasons] = await Promise.all([
+    supabaseAdmin.from('rep_teams').select('id, name').eq('org_id', org.id),
+    supabaseAdmin.from('rep_program_years').select('id, year').eq('org_id', org.id),
+  ]);
+  if (teams.error) throw teams.error;
+  if (seasons.error) throw seasons.error;
+  return answeredReports(org, new Map((teams.data ?? []).map(t => [t.id as string, t.name as string])),
+    new Map((seasons.data ?? []).map(s => [s.id as string, s.year as number])), 'dismissed');
+}
+
+/** "Put it back" on a skipped answer: open again, so it is back in To approve and the coach may change it, as before the skip. */
+export async function reopenDismissedReport(org: OrgLike, eventId: string): Promise<boolean> {
+  const ev = await clubOutsideTournament(org.id, eventId);
+  if (!ev || ev.status === 'cancelled') return false;
+  const { data, error } = await supabaseAdmin.from('club_trophy_reports')
+    .update({ closed_how: null, closed_by: null, closed_at: null })
+    .eq('event_id', ev.id).eq('closed_how', 'dismissed').select('event_id');
+  if (error) throw error;
+  return (data ?? []).length > 0;
 }
 
 /** One of the club's events, re-read for an action (the club's own, an outside tournament). */

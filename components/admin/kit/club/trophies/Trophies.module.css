@@ -2,13 +2,12 @@
    (ClubKit, RepKit, KitDialog) carry the rest: this file holds only the list's columns, the finish disc and the windows' parts. */
 
 .stack { display: flex; flex-direction: column; gap: 1rem; }
-.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.filters > select { width: auto; }
 
-/* The table: Finish 150 · Event · Level 120 · Team 190 · Added 180 · chevron 44. */
+/* The table: Finish 150 · Event · Level 150 · Team 190 · Added 180 · chevron 44. Level holds "House league" on one line
+   (owner 2026-12-07); Event takes what is left. */
 .grid { table-layout: fixed; width: 100%; }
 .colFinish { width: 150px; }
-.colLevel { width: 120px; }
+.colLevel { width: 150px; }
 .colTeam { width: 190px; }
 .colAdded { width: 180px; }
 .colGo { width: 44px; }
@@ -29,6 +28,8 @@
 .colFrom { width: 160px; }
 .colEnded { width: 130px; }
 .colActions { width: 240px; }
+/* The Skipped view's one button (Put it back). */
+.colPutBack { width: 140px; }
 .inboxActions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem; width: 100%; }
 .sectionLead { padding: 0 1.1rem 0.6rem; }
 .changed { margin: 0.5rem 0 0; text-align: left; cursor: default; }
@@ -36,6 +37,7 @@
 .changed .inboxActions { justify-content: flex-start; }
 
 /* Import past years (tab 8): the paste box, and the preview's columns; a row to look at wears the warning tint. */
+/* type-ok: code (pasted spreadsheet cells keep their columns) */
 .paste { min-height: 14rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--type-support); white-space: pre; }
 /* Year 70 · Team 180 · Event · Level and Finish 170 (their pickers) · Where 130. */
 .colYear { width: 70px; }
@@ -88,7 +90,6 @@
 
 @media (max-width: 640px) {
   .pair { grid-template-columns: 1fr; gap: 0.25rem; }
-  .filters > select { flex: 1 1 calc(50% - 0.5rem); min-height: 44px; }
   .teamRow { grid-template-columns: minmax(0, 1fr) 44px; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle); }
   .teamRow:last-child { padding-bottom: 0; border-bottom: 0; }
   .teamFinish { grid-column: 1; }

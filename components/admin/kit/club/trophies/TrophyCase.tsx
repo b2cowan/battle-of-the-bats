@@ -1,47 +1,61 @@
 'use client';
 /**
  * PUBLIC SITE › TROPHY CASE, the club's side (Club Website Stage 8, Session 8A; the drawing's tab 7, 1280 and 390). The tab's
- * buttons (Add several, then the lime Add to the trophy case), the filters (season, event level, finish, and a search for a
- * team or event: the public page's set, T6), then the list in the one order (lib/club-trophies-rules.ts compareTrophies).
+ * buttons (Tools, then the lime Add to the trophy case), the toolbar (the season and the views on the left; a search for a team or
+ * event, then Level and Finish, on the right: the public page's set, T6, on the shared toolbar line — owner 2026-12-07, over the
+ * drawing's row of native dropdowns), then the list in the one order (lib/club-trophies-rules.ts compareTrophies). The Skipped
+ * view holds what the club skipped from To approve, each with Put it back (owner 2026-12-07).
  *
- * At a desk the list is a table (Finish · Event · Level · Team, as named that year · Added); the whole row opens the trophy and
+ * At a desk the list is a table (Finish · Event · Level · Team · Added); the whole row opens the trophy and
  * ends in a chevron (owner 2026-12-07, over the drawing's Edit button). On a phone each trophy is a two-line row, the second
  * line smaller. Who typed a row shows only here (/legal MUST 13).
  *
  * Session 8B (tabs 7–9): "To approve" and "Waiting on coaches" head the tab when they hold anything (TrophyInbox.tsx); Import past
- * years joins the tab's buttons at a desk (a computer only, the drawing); a product result whose source changed carries the
- * changed notice in its row at a desk, and in its window on a phone (its choices never open the row).
+ * years waits in Tools at a desk (a computer only, the drawing); a product result whose source changed carries the changed notice
+ * in its row at a desk, and in its window on a phone (its choices never open the row).
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import LoadingState from '@/components/shared/LoadingState';
-import { formatStoredDate } from '@/lib/timezone';
 import SearchField from '@/components/shared/SearchField';
+import ViewPills from '@/components/shared/ViewPills';
+import { CoachListToolbar } from '@/components/coaches/kit';
+import { CoachToolbarMenu, CoachToolbarMenuItem } from '@/components/coaches/CoachToolbarMenu';
+import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
+import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
+import FilterGroup from '@/components/coaches/FilterGroup';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { TabActions } from '../PlaceFrame';
 import { ClubRow, ClubRowList, LoadFailed, NoticePill, repKit, useLatestRead } from '../RepKit';
 import ck from '../ClubKit.module.css';
-import { filterTrophies, trophySeasons, TROPHY_FINISHES, TROPHY_LEVELS, type TrophyFilter, type TrophyFinish, type TrophyLevel } from '@/lib/club-trophies-rules';
+import tb from '@/components/admin/tournament/AdminToolbar.module.css';
+import { filterTrophies, trophySeasons, TROPHY_FINISHES, TROPHY_LEVELS, type TrophyFilter, type TrophyListRow } from '@/lib/club-trophies-rules';
 import {
-  TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W, addedBy, seasonWord, showingOf,
+  TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W, addedBy, seasonWord,
 } from '@/lib/club-trophies-words';
 import type { TrophyApproveItem, TrophyDesk, TrophyDeskRow } from '@/lib/club-trophies-desk';
 import type { WaitingItem } from '@/lib/club-trophy-reports';
 import { SeveralWindow, TrophyWindow, trophyApi } from './TrophyWindows';
-import { ChangedNotice, FinishMark, ToApprove, WaitingOnCoaches } from './TrophyInbox';
+import { ChangedNotice, FinishMark, SkippedList, ToApprove, WaitingOnCoaches, whenWon } from './TrophyInbox';
 import ImportWindow from './ImportWindow';
 import css from './Trophies.module.css';
 
 type DeskRead = TrophyDesk & { thisYear: number };
 type Opened = { kind: 'add' } | { kind: 'several' } | { kind: 'edit'; id: string } | { kind: 'import' }
   | { kind: 'approve'; item: TrophyApproveItem } | { kind: 'waiting'; w: WaitingItem };
+type View = 'case' | 'skipped';
+/** The season and the search; Level and Finish are tick filters (empty = every one), so they sit beside it. */
+type Scope = Pick<TrophyFilter, 'season' | 'q'>;
 
 export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
   const [desk, setDesk] = useState<DeskRead | null>(null);
   const [failed, setFailed] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [open, setOpen] = useState<Opened | null>(null);
-  const [filter, setFilter] = useState<TrophyFilter | null>(null);
+  const [filter, setFilter] = useState<Scope | null>(null);
+  const [levels, setLevels] = useState<Set<string>>(() => new Set());
+  const [finishes, setFinishes] = useState<Set<string>>(() => new Set());
+  const [view, setView] = useState<View>('case');
   const begin = useLatestRead();
   const phone = useIsPhone();
 
@@ -51,7 +65,10 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
       const res = await fetch(trophyApi(orgSlug), { cache: 'no-store' });
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json() as DeskRead;
-      if (current()) { setDesk(data); setFailed(false); }
+      if (!current()) return;
+      setDesk(data); setFailed(false);
+      // With nothing in either list the toolbar goes, so it comes back on the case, not on a Skipped view left behind.
+      if (data.rows.length === 0 && data.skipped.length === 0) setView('case');
     } catch {
       if (current()) setFailed(true);
     }
@@ -61,29 +78,44 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
   // A trophy saved into another season moves the list there, so the club sees what it just added (an "every season" list stays).
   const changed = useCallback((message: string, year?: number) => {
     setToast(message);
-    if (year !== undefined) setFilter(cur => (cur?.season === 'all' ? cur : { ...(cur ?? { level: 'all', finish: 'all', q: '' }), season: year }));
+    if (year !== undefined) {
+      setView('case');
+      setFilter(cur => (cur?.season === 'all' ? cur : { q: cur?.q ?? '', season: year }));
+    }
     void load();
   }, [load]);
 
   // The list opens on this season (T6), once the read says which year that is.
   const thisYear = desk?.thisYear;
-  const f: TrophyFilter = useMemo(() => filter ?? { season: thisYear ?? 'all', level: 'all', finish: 'all', q: '' }, [filter, thisYear]);
-  const set = (patch: Partial<TrophyFilter>) => setFilter({ ...f, ...patch });
+  const f: Scope = useMemo(() => filter ?? { season: thisYear ?? 'all', q: '' }, [filter, thisYear]);
+  const set = (patch: Partial<Scope>) => setFilter({ ...f, ...patch });
+  const skippedRows = useMemo(() => (desk?.skipped ?? []).map(s => ({ ...s, id: s.key })), [desk]);
   // The picked season stays offered even once its last trophy is removed, so the picker never shows a value it doesn't hold.
   const seasons = useMemo(() => {
-    const all = desk ? trophySeasons(desk.rows, desk.thisYear) : [];
+    const all = desk ? trophySeasons([...desk.rows, ...skippedRows], desk.thisYear) : [];
     return typeof f.season === 'number' && !all.includes(f.season) ? [...all, f.season].sort((a, b) => b - a) : all;
-  }, [desk, f.season]);
-  const shown = useMemo(() => (desk ? filterTrophies(desk.rows, f) : []), [desk, f]);
-  const inSeason = useMemo(() => (!desk ? 0 : f.season === 'all' ? desk.rows.length : desk.rows.filter(r => r.year === f.season).length), [desk, f.season]);
+  }, [desk, skippedRows, f.season]);
+  // One narrowing for both views: the season and the search, in the one order, then the Level and Finish ticks.
+  const narrow = useCallback(<R extends TrophyListRow>(list: readonly R[]): R[] =>
+    filterTrophies(list, { season: f.season, level: 'all', finish: 'all', q: f.q })
+      .filter(r => (levels.size === 0 || levels.has(r.eventLevel)) && (finishes.size === 0 || finishes.has(r.finish))), [f, levels, finishes]);
+  const shown = useMemo(() => narrow(desk?.rows ?? []), [desk, narrow]);
+  const shownSkipped = useMemo(() => narrow(skippedRows), [skippedRows, narrow]);
+  const inSeason = (list: readonly { year: number }[]) => (f.season === 'all' ? list.length : list.filter(r => r.year === f.season).length);
   const editing = open?.kind === 'edit' ? desk?.rows.find(r => r.id === open.id) ?? null : null;
+  const hasList = !!desk && (desk.rows.length > 0 || desk.skipped.length > 0);
+  const search = <SearchField value={f.q} onChange={q => set({ q })} label={W.search} layout={phone ? 'fill' : 'desk'} />;
 
   return (
     <>
+      {/* The tab's own buttons stay where the Public site keeps them (Toolbar Rules, Rule 3; owner 2026-12-07): Tools, then the
+          lime add. Import past years (a computer's, the drawing's tab 8) and Add several are used now and then, so they wait in Tools. */}
       <TabActions>
-        {/* Import past years is a computer's (the drawing's tab 8). */}
-        {!phone && <button type="button" className="btn btn-outline" disabled={!desk} onClick={() => setOpen({ kind: 'import' })}>{W8.importPast}</button>}
-        <button type="button" className="btn btn-outline" disabled={!desk} onClick={() => setOpen({ kind: 'several' })}>{W.addSeveral}</button>
+        <CoachToolbarMenu label={W8.tools} icon={<MoreHorizontal size={15} aria-hidden />} disabled={!desk}
+          collapseOnPhone bareOnPhone drawerOnPhone drawerTitle={W8.tools}>
+          {!phone && <CoachToolbarMenuItem label={W8.importPast} onSelect={() => setOpen({ kind: 'import' })} />}
+          <CoachToolbarMenuItem label={W.addSeveral} onSelect={() => setOpen({ kind: 'several' })} />
+        </CoachToolbarMenu>
         <button type="button" className="btn btn-lime" disabled={!desk} onClick={() => setOpen({ kind: 'add' })}>{W.add}</button>
       </TabActions>
 
@@ -98,33 +130,46 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
 
       {failed && !desk ? <LoadFailed title={W.loadFailed} onRetry={() => void load()} />
         : !desk ? <LoadingState label={W.loading} />
-        : desk.rows.length === 0 ? <p className={ck.hint}>{W.emptyCase}</p>
+        : !hasList ? <p className={ck.hint}>{W.emptyCase}</p>
         : (
-          <div className={css.stack}>
-            <div className={css.filters}>
-              <select className={`${ck.select} ${ck.toolbarSelect}`} aria-label={W.seasonFilter} value={String(f.season)}
-                onChange={e => set({ season: e.target.value === 'all' ? 'all' : Number(e.target.value) })}>
-                {seasons.map(y => <option key={y} value={String(y)}>{seasonWord(y)}</option>)}
-                <option value="all">{W.everySeason}</option>
-              </select>
-              <select className={`${ck.select} ${ck.toolbarSelect}`} aria-label={W.levelFilter} value={f.level}
-                onChange={e => set({ level: e.target.value as TrophyLevel | 'all' })}>
-                <option value="all">{W.everyLevel}</option>
-                {TROPHY_LEVELS.map(l => <option key={l} value={l}>{TROPHY_LEVEL_WORDS[l]}</option>)}
-              </select>
-              <select className={`${ck.select} ${ck.toolbarSelect}`} aria-label={W.finishFilter} value={f.finish}
-                onChange={e => set({ finish: e.target.value as TrophyFinish | 'all' })}>
-                <option value="all">{W.everyFinish}</option>
-                {TROPHY_FINISHES.map(x => <option key={x} value={x}>{TROPHY_FINISH_WORDS[x]}</option>)}
-              </select>
-              <SearchField value={f.q} onChange={q => set({ q })} label={W.search} layout={phone ? 'fill' : 'desk'} />
-            </div>
+          <>
+            {/* The one toolbar line (Toolbar Rules, Rules 1, 2 and 6; owner 2026-12-07): which list on the left (the season, the
+                olive pick, then the views with their counts in that season), find and narrow on the right (Search, then Level and
+                Finish, ticks that fold into one Filter on a phone). On a phone Search takes its own row under the line. */}
+            <CoachListToolbar filters={(
+              <>
+                {!phone && search}
+                <FilterGroup>
+                  <MultiSelectDropdown restQuiet label={W.levelFilter} allLabel={W.everyLevel} selected={levels} onChange={setLevels}
+                    options={TROPHY_LEVELS.map(l => ({ id: l, label: TROPHY_LEVEL_WORDS[l] }))} />
+                  <MultiSelectDropdown restQuiet label={W.finishFilter} allLabel={W.everyFinish} selected={finishes} onChange={setFinishes}
+                    options={TROPHY_FINISHES.map(x => ({ id: x, label: TROPHY_FINISH_WORDS[x] }))} />
+                </FilterGroup>
+              </>
+            )}>
+              <SingleSelectDropdown label={W.seasonFilter} lead value={String(f.season)}
+                options={[...seasons.map(y => ({ id: String(y), label: seasonWord(y) })), { id: 'all', label: W.everySeason }]}
+                onChange={v => set({ season: v === 'all' ? 'all' : Number(v) })} />
+              <ViewPills label={W8.views} value={view} onChange={setView} views={[
+                { id: 'case', label: W8.viewCase, count: inSeason(desk.rows) },
+                { id: 'skipped', label: W8.viewSkipped, count: inSeason(skippedRows) },
+              ]} />
+            </CoachListToolbar>
+            {phone && <div className={tb.phoneSearchRow}>{search}</div>}
 
-            {shown.length === 0 ? <p className={ck.hint}>{W.noMatch}</p>
-              : phone ? <TrophyRows rows={shown} everySeason={f.season === 'all'} onOpen={id => setOpen({ kind: 'edit', id })} />
-              : <TrophyTable rows={shown} onOpen={id => setOpen({ kind: 'edit', id })} notice={r => <ChangedNotice orgSlug={orgSlug} row={r} onDone={m => changed(m)} />} />}
-            <p className={ck.hint}>{showingOf(shown.length, inSeason)} {W.addedHereOnly}</p>
-          </div>
+            {view === 'skipped' ? (
+              shownSkipped.length > 0 ? <SkippedList orgSlug={orgSlug} items={shownSkipped} phone={phone} everySeason={f.season === 'all'} onDone={m => changed(m)} />
+                : <p className={ck.hint}>{desk.skipped.length === 0 ? W8.noSkippedEver : inSeason(skippedRows) === 0 ? W8.noSkipped : W.noMatch}</p>
+            ) : (
+              <div className={css.stack}>
+                {desk.rows.length === 0 ? <p className={ck.hint}>{W.emptyCase}</p>
+                  : shown.length === 0 ? <p className={ck.hint}>{inSeason(desk.rows) === 0 ? W8.noneThisSeason : W.noMatch}</p>
+                  : phone ? <TrophyRows rows={shown} everySeason={f.season === 'all'} onOpen={id => setOpen({ kind: 'edit', id })} />
+                  : <TrophyTable rows={shown} onOpen={id => setOpen({ kind: 'edit', id })} notice={r => <ChangedNotice orgSlug={orgSlug} row={r} onDone={m => changed(m)} />} />}
+                {shown.length > 0 && <p className={ck.hint}>{W.addedHereOnly}</p>}
+              </div>
+            )}
+          </>
         )}
 
       {desk && open?.kind === 'add' && (
@@ -140,7 +185,7 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
       {desk && open?.kind === 'waiting' && (
         <TrophyWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} row={null} seed={{ waiting: open.w }} onClose={() => setOpen(null)} onChanged={changed} />
       )}
-      {desk && open?.kind === 'import' && <ImportWindow orgSlug={orgSlug} onClose={() => setOpen(null)} onChanged={m => changed(m)} />}
+      {desk && open?.kind === 'import' && <ImportWindow orgSlug={orgSlug} onClose={() => setOpen(null)} onChanged={m => { setView('case'); changed(m); }} />}
       {desk && open?.kind === 'several' && (
         <SeveralWindow orgSlug={orgSlug} teams={desk.teams} thisYear={desk.thisYear} onClose={() => setOpen(null)} onChanged={changed} />
       )}
@@ -169,9 +214,6 @@ function Typed({ r }: { r: TrophyDeskRow }) {
   const { lead, by } = addedBy(r.source, r.added.by);
   return by ? <>{lead} <span className={css.keepWhole}>{by}</span></> : <>{lead}</>;
 }
-
-/** The day it was won when the club said it, else the year alone. A day outside the season's year says its own year. */
-const whenWon = (r: TrophyDeskRow) => (r.wonOn ? formatStoredDate(r.wonOn) : String(r.year));
 
 const teamLine = (r: TrophyDeskRow) => [r.ageGroup, r.teamLevel].filter(Boolean).join(' ');
 

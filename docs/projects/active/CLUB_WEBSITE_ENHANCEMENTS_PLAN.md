@@ -3779,6 +3779,30 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   have no link and no backfill. `/review` (2026-12-07): "Add it yourself" links and closes only with the tournament's OWN team
   (the window can pick another, which is then an ordinary add). The 8B walk's C3 and C6 expect the old words. **Not built, not ruled:** the ordinary Add window doesn't ask which tournament a trophy is for, so
   a trophy added there leaves the coach's question open and can be offered a second time.
+- 2026-12-07 — **A skip can be undone; the list's toolbar is the standard one** (owner, asked mid-walk at B3: "after I skip it
+  there is no way to revert that decision?"; then "description is enough to build, go ahead"). The list gains two views,
+  **In the trophy case** and **Skipped**, each counted in the picked season (Toolbar Rules, Rule 6). Skipped holds what the club
+  skipped from To approve (a coach's answer, or one of the product's own results, including one removed after adding), read the
+  way To approve read it, plus "Skipped by …, date" and **Put it back**, which returns it to To approve and nothing more: a coach's
+  answer reopens (so the coach may change it again), a product result forgets its skip. Only what would be offered today shows; a
+  result that no longer holds is not offered back. The toolbar moves onto the shared line: the season as the olive pick on the
+  left, then the views; Search, then Level and Finish as tick filters (one Filter on a phone, which replaces 8A's phone ruling of
+  three pills and a search), on the right; "Showing N of M" goes (the pills carry the counts). **Ruled with it (owner, asked):**
+  the tab's buttons stay in its own row at the top (Rule 3: where the Public site keeps them), Tools (⋯) then the lime Add;
+  Import past years and Add several moved into Tools. No migration. The 8B walk gains part F (6 boxes); B3 and E1 updated.
+- 2026-12-07 — **Walk §637 passed 50 of 50, no notes; the five calls ruled, all as recommended** (owner paste-back): (1) no count on
+  the Trophy case tab; (2) an archived team's tournament win stays un-offered; (3) **a coach's answer the club never acts on, and
+  who sent it, is cleared after 12 months, built with Session 8C** (it needs a scheduled clean-up, so the 8C session asks for the
+  owner's go on the schedule itself); (4) the import window gains "Put the headings in the first row." (added on dev the same day);
+  (5) a repeated import stays as built. The coach's closed card, changed mid-walk, was not re-walked (C3, C6 expect the old words).
+  Next: Session 8C.
+- 2026-12-07 — **`/review` of the Skipped view and toolbar (high-risk, four lenses; no Critical or High), fixes applied after the walk:**
+  a save or import shows the case, not Skipped; Skipped rows say when the trophy was won; a failed Put it back or Skip says it
+  failed rather than "this one changed"; an empty season says "No trophies this season." instead of blaming the filters; an answer
+  keeps its season's year once that season closes; To approve and Skipped split one read of the product's results. Left as is: a
+  failed read of the product's results shows none (so Put it back can answer "changed"); the skipped lists are not paged; an item
+  skipped and later typed by hand can be added twice; the Skipped table's width at tablet size is unchecked. **Open for the owner:**
+  removing a trophy that came from a coach's answer leaves it in neither To approve nor Skipped (a product result goes to Skipped).
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

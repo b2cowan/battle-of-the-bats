@@ -48,7 +48,7 @@ export const TROPHY_WORDS = {
   colFinish: 'Finish',
   colEvent: 'Event',
   colLevel: 'Level',
-  colTeam: 'Team, as named that year',
+  colTeam: 'Team',
   colAdded: 'Added',
   open: 'Open',
   typedByLead: 'Typed by',
@@ -139,8 +139,20 @@ export const TROPHY_8B_WORDS = {
   editIt: 'Edit',
   addIt: 'Add it',
   approveTitle: 'Add to the trophy case',
-  skippedToast: 'Skipped. It won’t be offered again.',
+  // A skip can be undone from the Skipped view (owner 2026-12-07), as News puts back a skipped win.
+  skippedToast: 'Skipped. You can put it back from Skipped.',
   offerGone: 'This one changed or was already added. Your list is up to date now.',
+
+  // The list's toolbar (Toolbar Rules; owner 2026-12-07): which list on the left, then find and narrow; the rare buttons in Tools.
+  views: 'Which list',
+  viewCase: 'In the trophy case',
+  viewSkipped: 'Skipped',
+  tools: 'Tools',
+  colSkipped: 'Skipped',
+  noneThisSeason: 'No trophies this season.',
+  noSkipped: 'Nothing skipped this season.',
+  noSkippedEver: 'Nothing skipped. What you skip from To approve waits here, in case you change your mind.',
+  unskippedToast: 'Put back in To approve.',
 
   // Waiting on coaches (tab 7).
   waiting: 'Waiting on coaches',
@@ -165,7 +177,7 @@ export const TROPHY_8B_WORDS = {
   // Import past years (tab 8; T15, T16). A computer only.
   importPast: 'Import past years',
   importTitle: 'Import past years',
-  importBody: 'Copy the rows from your spreadsheet and paste them here. One trophy a row, with a column for each of: year, team, event, level, finish, where. A date column is optional.',
+  importBody: 'Copy the rows from your spreadsheet and paste them here. One trophy a row, with a column for each of: year, team, event, level, finish, where. A date column is optional. Put the headings in the first row.',
   importPasteLabel: 'Your rows',
   importCheck: 'Check my rows',
   checkTitle: 'Check your past years',
@@ -237,8 +249,8 @@ export function importNameRow(line: number, field: string, words: string, name: 
   return `Line ${line}, ${field.toLowerCase()}: “${words}” ${who}`;
 }
 
-/** "Showing 8 of 85." */
-export const showingOf = (shown: number, total: number): string => `Showing ${shown} of ${total}.`;
+/** Who skipped an item, and when (the Skipped view; staff names, the club's side only). */
+export const skippedBy = (by: string | null, day: string): string => (by ? `Skipped by ${by}, ${day}` : `Skipped ${day}`);
 /** "2026 season". */
 export const seasonWord = (year: number): string => `${year} season`;
 /** "Add 4 placings" (tab 8). */

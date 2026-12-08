@@ -4,6 +4,7 @@ import { publicSiteEditor } from '@/lib/public-site-access';
 import { houseLeagueAccess } from '@/lib/house-league-access';
 import {
   addOffers, checkImport, hideTrophy, importTrophies, putTrophyBack, readTrophyDesk, removeTrophy, saveSeveral, saveTrophy, settleChanged, skipOffer,
+  unskipOffer,
 } from '@/lib/club-trophies-desk';
 import { remindCoaches } from '@/lib/club-trophy-reports';
 import { tournamentToday } from '@/lib/timezone';
@@ -17,7 +18,7 @@ import { tournamentToday } from '@/lib/timezone';
  * GET                   the club's list and the teams the Add window offers; 8B: To approve, Waiting on coaches, each row's changed
  *                       notice.
  * POST { action, … }    save (add one, or edit with trophyId; 8B: fromOffer, fromWaiting), several, hide, put_back, remove;
- *                       8B: add_offers (Add it / Add all), skip, remind (Remind the coaches, the one notice the club sends: amended
+ *                       8B: add_offers (Add it / Add all), skip, unskip (the Skipped view's Put it back), remind (Remind the coaches, the one notice the club sends: amended
  *                       MUST 18), changed (Update / Keep / Remove), import_check (the preview; the paste is not kept), import.
  */
 export const dynamic = 'force-dynamic';
@@ -51,6 +52,8 @@ export const POST = withObservability(async (req: Request) => {
     case 'remove': result = await removeTrophy(ctx.org, userId, body); break;
     case 'add_offers': result = await addOffers(ctx.org, userId, body, seesLeague, today); break;
     case 'skip': result = await skipOffer(ctx.org, userId, body, today, seesLeague); break;
+    // The Skipped view's Put it back (owner 2026-12-07): back to To approve.
+    case 'unskip': result = await unskipOffer(ctx.org, body, today, seesLeague); break;
     case 'remind': result = await remindCoaches(ctx.org, userId, body); break;
     case 'changed': result = await settleChanged(ctx.org, userId, body); break;
     // The preview: nothing is written and the paste is not kept.

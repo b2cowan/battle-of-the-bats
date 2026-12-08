@@ -331,6 +331,9 @@ each other.
      check runs when the club posts.
    - **"Add to the trophy case"** on a News post opens the Add window with the team and year filled where the post knows them.
    - The trophy page never shows or fetches the post's photo.
+4. **Clear old coach answers (ruled 2026-12-07, walk §637 call 3; /legal's SHOULD).** A coach's answer the club never acts on,
+   with who sent it, is deleted after 12 months. It needs a scheduled clean-up: the ruling covers the behavior, and the job
+   itself (anything that runs by itself or against production) needs the owner's go **in this session**, in its own commit.
 
 **Guards (tests).**
 - The product writes no player's name: the fixed sentences use only team, age, level and event.

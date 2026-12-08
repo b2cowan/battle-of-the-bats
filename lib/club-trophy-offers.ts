@@ -196,7 +196,10 @@ export async function readChanged(rows: Array<{ id: string; source: string; fact
 
 /** The current standings of one league division (its season's sport). Empty when the division is gone. */
 async function leagueRows(leagueDivisionId: string) {
-  const { data, error } = await supabaseAdmin.from('league_divisions').select('id, season_id, league_seasons!inner(sport)').eq('id', leagueDivisionId).maybeSingle();
+  // ⚠ The join is NAMED: practice times (league_practice_time) are a second path from a division to a season, so an unnamed
+  // `league_seasons(...)` is refused as ambiguous and the notice never showed (walk §D5, 2026-12-07).
+  const { data, error } = await supabaseAdmin.from('league_divisions')
+    .select('id, season_id, league_seasons!league_divisions_season_id_fkey!inner(sport)').eq('id', leagueDivisionId).maybeSingle();
   if (error) throw error;
   if (!data) return [];
   const season = (Array.isArray(data.league_seasons) ? data.league_seasons[0] : data.league_seasons) as { sport: string | null } | null;

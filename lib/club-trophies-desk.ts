@@ -28,7 +28,8 @@ import {
 } from './club-trophies-rules';
 import { fromCoach, fromHouseLeague, fromOurTournament } from './club-trophies-words';
 import {
-  closeReport, dismissReport, endedOutsideTournament, readClubReports, reopenReports, type ReportOfferRead, type WaitingItem,
+  closeReport, dismissReport, endedOutsideTournament, readClubReports, readDismissedReports, reopenDismissedReport, reopenReports,
+  type ReportRead, type WaitingItem,
 } from './club-trophy-reports';
 import { finishFor, offerKey, readChanged, readProductOffers, standingNow, type FactSeen } from './club-trophy-offers';
 import { applyFix, isReady, readImport, type ImportFix, type ImportRead } from './club-trophies-import';
@@ -79,7 +80,12 @@ export type TrophyApproveItem = {
   /** Where it came from, in fixed words (the coach's name is staff, the club's side only). */
   from: string;
 };
-export type TrophyDesk = { rows: TrophyDeskRow[]; teams: TrophyTeamOption[]; toApprove: TrophyApproveItem[]; waiting: WaitingItem[] };
+/** One item the club skipped (the Skipped view, owner 2026-12-07): the item as To approve showed it, and who skipped it, when.
+ *  Only what would be offered today if it had not been skipped; Put it back returns it to To approve. */
+export type TrophySkippedItem = TrophyApproveItem & { skipped: { on: string; by: string | null } };
+export type TrophyDesk = {
+  rows: TrophyDeskRow[]; teams: TrophyTeamOption[]; toApprove: TrophyApproveItem[]; waiting: WaitingItem[]; skipped: TrophySkippedItem[];
+};
 
 const PAGE = 1000;
 const MAX_ROWS = 20000;
@@ -133,22 +139,26 @@ async function teamCopy(org: Organization, repTeamId: unknown): Promise<(TeamCop
 
 export async function readTrophyDesk(org: Organization, seesLeague: boolean): Promise<TrophyDesk> {
   const today = tournamentToday();
-  const [rows, teams, reports] = await Promise.all([trophyRows(org.id), trophyTeamOptions(org), readClubReports(org)]);
+  const [rows, teams, reports, dismissed, facts] = await Promise.all([
+    trophyRows(org.id), trophyTeamOptions(org), readClubReports(org), readDismissedReports(org), productFacts(org, today, seesLeague),
+  ]);
+  // To approve and Skipped split ONE read of the product's results and skips, so an item is never in both (review 2026-12-07).
+  const approve = approvables(today, rows, reports.toApprove, teams, facts);
+  const skippedItems = approvables(today, rows, dismissed, teams, facts, 'skipped');
   // The coach who reported a row is the one who answered (the report row), not the admin who added it.
   const reportedBy = await reportersOf(rows.flatMap(r => (r.source === 'coach_report' && r.source_event_id ? [r.source_event_id] : [])));
-  const [approve, changed] = await Promise.all([
-    approvables(org, today, rows, reports.toApprove, teams, seesLeague),
-    // House league's standings are read only by a club that sees house league (the plan's door, review 2026-12-07).
-    readChanged(rows.filter(r => r.fact_seen && (seesLeague || r.source !== 'house_league')).map(r => ({ id: r.id, source: r.source, fact: r.fact_seen!, tournamentId: r.source_tournament_id }))),
-  ]);
+  // House league's standings are read only by a club that sees house league (the plan's door, review 2026-12-07).
+  const changed = await readChanged(rows.filter(r => r.fact_seen && (seesLeague || r.source !== 'house_league'))
+    .map(r => ({ id: r.id, source: r.source, fact: r.fact_seen!, tournamentId: r.source_tournament_id })));
   const people = await names(org.id, [
     ...rows.flatMap(r => [r.created_by, r.hidden_by, r.names_player_confirmed_by]), ...reportedBy.values(),
-    ...reports.toApprove.map(a => a.answeredById),
+    ...reports.toApprove.map(a => a.answeredById), ...dismissed.map(a => a.answeredById), ...skippedItems.map(a => a.skipped?.by ?? null),
   ]);
   const person = (id: string | null | undefined): string | null => (id ? people[id] || null : null);
   return {
     teams,
     toApprove: approve.map(a => toItem(a, person)),
+    skipped: skippedItems.map(a => ({ ...toItem(a, person), skipped: { on: orgDayKey(a.skipped!.at), by: person(a.skipped!.by) } })),
     waiting: reports.waiting,
     rows: rows.map(r => {
       const c = changed.get(r.id);
@@ -187,6 +197,8 @@ type Approvable = {
   sourceIds: { source_event_id?: string; source_tournament_id?: string; source_division_id?: string; source_league_division_id?: string };
   factSeen: FactSeen | null;
   from: { coachId?: string | null; answeredAt?: string; division?: string; shared?: boolean };
+  /** The Skipped view's: who skipped it, when (a coach's answer: who closed it). Null in To approve. */
+  skipped: { at: string; by: string | null } | null;
 };
 
 /** The day it was won, from the source's last day: only when it has passed and fits the year (mig 611). The club can clear it. */
@@ -199,12 +211,13 @@ function cut(v: string | null | undefined, max: number): string | null { return 
 /**
  * Everything "To approve" holds today, re-derived on the server: the coaches' open answers, and the product's results the club
  * has not added (one-per-fact, mig 609's uniques) or skipped (mig 612). `rows` is the club's saved list (read once by the caller).
+ * `which: 'skipped'` is the Skipped view (owner 2026-12-07): the same derivation, keeping only the results the club skipped, with
+ * `reports` the coaches' DISMISSED answers. One derivation for both, so a put-back item reads exactly as it did before the skip.
  */
-async function approvables(
-  org: Organization, today: string, rows: readonly DbRow[], reports: readonly ReportOfferRead[], teams: readonly TrophyTeamOption[],
-  seesLeague: boolean,
-): Promise<Approvable[]> {
-  const [offers, skips] = await Promise.all([readProductOffers(org.id, today, { league: seesLeague }), offerSkips(org.id)]);
+function approvables(
+  today: string, rows: readonly DbRow[], reports: readonly ReportRead[], teams: readonly TrophyTeamOption[],
+  { offers, skips }: ProductFacts, which: 'open' | 'skipped' = 'open',
+): Approvable[] {
   // A coach's answer whose trophy is already saved is never offered again (a claim that outlived its write, review 2026-12-07).
   const reported = new Set(rows.flatMap(r => (r.source_event_id ? [r.source_event_id] : [])));
   const added = new Set(rows.flatMap(r => [
@@ -228,11 +241,12 @@ async function approvables(
       where: cut(r.where, TROPHY_MAX.where), year, wonOn: dayFor(r.lastDay, year, today),
       sourceIds: { source_event_id: r.eventId }, factSeen: null,
       from: { coachId: r.answeredById, answeredAt: r.answeredAt },
+      skipped: r.closedAt ? { at: r.closedAt, by: r.closedById ?? null } : null,
     };
   });
-  const skipped = new Set(skips);
   for (const o of offers) {
-    if (skipped.has(offerKey(o))) continue;
+    const skip = skips.get(offerKey(o)) ?? null;
+    if (!!skip !== (which === 'skipped')) continue;
     if (o.kind === 'our_tournament') {
       if (added.has(`t:${o.divisionId}:${o.repTeamId}`)) continue;
       out.push({
@@ -241,7 +255,7 @@ async function approvables(
         year: o.year, wonOn: dayFor(o.lastDay, o.year, today),
         sourceIds: { source_tournament_id: o.tournamentId, source_division_id: o.divisionId },
         factSeen: { team_id: o.teamId, division_id: o.divisionId, year: o.year, standing: 'champions' },
-        from: { division: o.divisionName },
+        from: { division: o.divisionName }, skipped: skip,
       });
     } else {
       if (added.has(`h:${o.leagueDivisionId}:${o.leagueTeamId}`)) continue;
@@ -252,12 +266,19 @@ async function approvables(
         year: o.year, wonOn: dayFor(o.lastDay, o.year, today),
         sourceIds: { source_league_division_id: o.leagueDivisionId },
         factSeen: { team_id: o.leagueTeamId, league_division_id: o.leagueDivisionId, year: o.year, standing: o.shared ? 'first_shared' : 'first' },
-        from: { division: o.divisionName, shared: o.shared },
+        from: { division: o.divisionName, shared: o.shared }, skipped: skip,
       });
     }
   }
   return out.filter(a => a.team.teamName !== '' && a.event !== '');
 }
+
+/** The product's results today and the ones the club skipped: what `approvables` splits. */
+async function productFacts(org: Organization, today: string, seesLeague: boolean) {
+  const [offers, skips] = await Promise.all([readProductOffers(org.id, today, { league: seesLeague }), offerSkips(org.id)]);
+  return { offers, skips };
+}
+type ProductFacts = Awaited<ReturnType<typeof productFacts>>;
 
 function toItem(a: Approvable, person: (id: string | null | undefined) => string | null): TrophyApproveItem {
   const from = a.kind === 'coach_report' ? fromCoach(person(a.from.coachId), formatStoredDate(orgDayKey(a.from.answeredAt!)))
@@ -269,11 +290,15 @@ function toItem(a: Approvable, person: (id: string | null | undefined) => string
   };
 }
 
-/** The product results this club skipped, by offer key. */
-async function offerSkips(orgId: string): Promise<string[]> {
-  const { data, error } = await supabaseAdmin.from('club_trophy_offer_skips').select('source, division_id, team_id, league_division_id, league_team_id').eq('org_id', orgId);
+/** The product results this club skipped, by offer key, with who skipped each and when (the Skipped view). */
+async function offerSkips(orgId: string): Promise<Map<string, { at: string; by: string | null }>> {
+  const { data, error } = await supabaseAdmin.from('club_trophy_offer_skips')
+    .select('source, division_id, team_id, league_division_id, league_team_id, skipped_by, skipped_at').eq('org_id', orgId);
   if (error) throw error;
-  return (data ?? []).map(s => (s.source === 'our_tournament' ? `t:${s.division_id}:${s.team_id}` : `h:${s.league_division_id}:${s.league_team_id}`));
+  return new Map((data ?? []).map(s => [
+    s.source === 'our_tournament' ? `t:${s.division_id}:${s.team_id}` : `h:${s.league_division_id}:${s.league_team_id}`,
+    { at: s.skipped_at as string, by: (s.skipped_by as string | null) ?? null },
+  ]));
 }
 
 /** Remember a product result the club doesn't want offered again (a skip, or a product trophy removed). Already there is fine. */
@@ -432,8 +457,10 @@ async function findApprovable(org: Organization, today: string, ref: Record<stri
   return (await currentApprovables(org, today, seesLeague)).find(a => a.key === ref.key && (a.kind !== 'coach_report' || a.answeredAt === ref.answeredAt)) ?? null;
 }
 async function currentApprovables(org: Organization, today: string, seesLeague: boolean): Promise<Approvable[]> {
-  const [rows, teams, reports] = await Promise.all([trophyRows(org.id), trophyTeamOptions(org), readClubReports(org)]);
-  return approvables(org, today, rows, reports.toApprove, teams, seesLeague);
+  const [rows, teams, reports, facts] = await Promise.all([
+    trophyRows(org.id), trophyTeamOptions(org), readClubReports(org), productFacts(org, today, seesLeague),
+  ]);
+  return approvables(today, rows, reports.toApprove, teams, facts);
 }
 
 /**
@@ -489,6 +516,26 @@ export async function skipOffer(org: Organization, userId: string, input: Record
   if (!a?.factSeen) return { ok: false, code: 'offer_gone' };
   await rememberSkip(org.id, userId, a.factSeen);
   return { ok: true, added: 0 };
+}
+
+/**
+ * "Put it back" in the Skipped view (owner 2026-12-07): the item returns to To approve as it was. A coach's answer reopens (the
+ * coach may change it again, as before the skip); a product result forgets its skip. Only an item the Skipped view holds now:
+ * one whose source no longer offers it (the result changed, the tournament was removed) is refused as gone.
+ */
+export async function unskipOffer(org: Organization, input: Record<string, unknown>, today: string, seesLeague: boolean): Promise<TrophySaved | TrophyRefusal> {
+  const key = typeof input.key === 'string' ? input.key : '';
+  if (key.startsWith('r:')) return (await reopenDismissedReport(org, key.slice(2))) ? { ok: true, added: 0 } : { ok: false, code: 'offer_gone' };
+  const [rows, teams, facts] = await Promise.all([trophyRows(org.id), trophyTeamOptions(org), productFacts(org, today, seesLeague)]);
+  const a = approvables(today, rows, [], teams, facts, 'skipped').find(x => x.key === key);
+  if (!a?.factSeen) return { ok: false, code: 'offer_gone' };
+  const f = a.factSeen;
+  const q = supabaseAdmin.from('club_trophy_offer_skips').delete().eq('org_id', org.id);
+  const { data, error } = await ('division_id' in f
+    ? q.eq('source', 'our_tournament').eq('division_id', f.division_id).eq('team_id', f.team_id)
+    : q.eq('source', 'house_league').eq('league_division_id', f.league_division_id).eq('league_team_id', f.team_id)).select('id');
+  if (error) throw error;
+  return (data ?? []).length > 0 ? { ok: true, added: 0 } : { ok: false, code: 'offer_gone' };
 }
 
 /**
