@@ -385,7 +385,9 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   value in this big board, you can close this part of the project"). Walked, drawn and heard the same day (Progress 2026-12-06, Parts 1
   to 3); its 17 asks B1–B17 were never ruled and are void. The census supports the call: most tournament games carry no running score,
   so a board is mostly the schedule laid out by field. Three defects the walk found stand on their own and are routed in §9.
-- [ ] **Stage 8 — Trophy case (idea 8).** Independent; placed late only because nothing waits on it. *(Drawing prompt
+- [x] **Stage 8 — Trophy case (idea 8).** Independent; placed late only because nothing waits on it. **CLOSED 2026-12-08
+  (owner: "close stage 8"): sessions 8A, 8B, 8C-1 and 8C-2 built, walks §634, §637, §641 and §642 passed. On dev; production
+  gets migrations 609, 611, 612, 614, 615 and 616 before the code. Follow-ups: `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PLAN.md`.** *(Drawing prompt
   written 2026-12-06: `CLUB_WEBSITE_STAGE8_DRAWING_PROMPT.md`. Walked and drawn 2026-12-06 (Progress; A and B both drawn); no club has a
   recorded own-team championship today, so the case is typed by hand. Redrawn the same day at Milton's scale (coaches report, the club approves); 20 asks T1–T20 RULED all A the same day (§7). Build prompt written 2026-12-06: `CLUB_WEBSITE_STAGE8_BUILD_PROMPT.md`, three sessions 8A–8C.)*
 - [ ] **Stage 9 — Share kit (idea 10).** Last, so the poster and the social images carry the finished pages.
@@ -3826,6 +3828,9 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 - 2026-12-08 — **Walk §641 (8C-1, the public page) passed 31 of 31**, no notes. Five calls ruled, all as recommended: the page's
   own email line was dropped the same day (the club footer carries the address); By team opens on every season; the phone row's "team ·
   finish" stays as drawn; a very large case loads whole; a club that lists no contact shows nothing.
+- 2026-12-08 — **Walk §642 (8C-2, News both ways) passed 45 of 45**, no notes. Four calls ruled as recommended: the 12-month
+  sentence rides the next dated Privacy policy and Data Terms; T17 and the four Stage 8 walk findings planned
+  (`CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PLAN.md`); T18 logged in the business decisions log. **Stage 8 closed the same day** (owner: "close stage 8"; §6).
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 
@@ -3856,7 +3861,7 @@ Answered 2026-11-24 (Stage 0 Part 1); evidence in the Progress block.
   so a page left open shows yesterday's "Today" until reloaded, and with a slow host (over 15 s) it never updates at all; (4) smaller:
   **the tournament schedule shows no field on any game**, though the feed carries it (`components/public/PublicSchedule.tsx:188` passes
   `null`), and the house league schedule opens on its first division even when that one has no games.
-- [ ] **From the Stage 8 walk (2026-12-06; stand with or without a trophy case), for `/plan`:** (1) **a sealed tournament names one
+- [x] **From the Stage 8 walk (2026-12-06; stand with or without a trophy case): PLANNED 2026-12-08** (walk §642 call 4; `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PLAN.md` phases A–C, with T17 as phase D). As found: (1) **a sealed tournament names one
   champion, and can name the wrong one**: sealing stores one winner per tournament from the first `FIN` final it finds in ANY division,
   ignores GF/GF2 and tiers, and gives a tied final to the home team (`>=`) (`app/api/admin/seal-tournament/route.ts:169-176`); the club's
   public Past tournaments list and the archive page show it as "Champion"; (2) **Past tournaments shows "—" under Champion for a finished

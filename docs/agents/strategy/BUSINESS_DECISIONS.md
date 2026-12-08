@@ -8,6 +8,29 @@
 
 ---
 
+### 2026-12-08 — The trophy case is part of the club website as sold: no new gate, and never an upgrade lever (Decided; Club website Stage 8, ask T18)
+**Status:** **Decided** (owner, 2026-12-06, Stage 8's 20 asks all A; logged 2026-12-08 at walk §642 call 3, "Log it").
+**Decision:**
+1. **The trophy case is part of the club website** and rides the public site module (`module_public_site`): **League Plus, Club
+   and Club · Association.** **No new feature key, price, band, limit or SKU.**
+2. **Never an upgrade lever.** It is not a reason offered for moving from League Plus to Club.
+3. **Tournament-only organizers get nothing new.**
+**Rationale:** it is the club site's own content, like News (2026-12-01, N20) and the photo shelf (2026-11-27). The option
+passed over was a Club-plan extra (ask T18's option B).
+**Affects:** nothing to change. `lib/plan-config.ts` does not change: `module_public_site` already sits on `league`, `club` and
+`club_large` (verified 2026-12-08).
+**Where the record lives:** `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §7 "Stage 8 (Trophy case)"; drawing
+`CLUB_WEBSITE_STAGE8_DRAWINGS.html`, ask T18.
+**Handoff:**
+```
+HANDOFF → /marketing
+- Nothing to claim while the trophy case is not on production. With its release: it is part of the club site on League Plus
+  and both Club plans, never presented as a reason to move up.
+HANDOFF → /billing, /plan
+- Nothing.
+```
+**Supersedes:** nothing.
+
 ### 2026-12-07 — Broad functionality, minimal limits: the flexible option by default, doubtful calls to the owner (Decided; standing product rule)
 **Status:** **Decided** (owner, 2026-12-07, standing: *"in general I want our app to apply broad functionality with minimal
 limitations as different clubs and orgs operate differently, so we want to accommodate many use cases. when there is ever a
