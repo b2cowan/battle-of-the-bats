@@ -144,8 +144,9 @@ describe('the season report page — Edit sits beside the existing Print and Rem
     const at = reportPanel.indexOf('const ok = await confirm({', reportPanel.indexOf('async function handleDelete'));
     const del = reportPanel.slice(at, reportPanel.indexOf('});', at));
     assert.doesNotMatch(del, /Undo /, '"Undo MVP for …? This can\'t be undone." offered and denied an undo');
-    assert.match(del, /title: `Remove \$\{possessive\(award\.playerName \?\? 'this player'\)\} \$\{award\.awardType\?\.name \?\? 'award'\}\?`/);
-    assert.match(del, /message: 'This can’t be undone\.'/);
+    // One question for both screens since Coach Awards and Goals Stage 2 (defect 3): `removeAwardQuestion`,
+    // whose words tests/unit/awards-by-player.test.ts pins ("Remove Ava’s Hustle Award?" / "This can’t be undone.").
+    assert.match(del, /\.\.\.removeAwardQuestion\(award\)/);
   });
 });
 

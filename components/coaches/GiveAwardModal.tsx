@@ -8,6 +8,7 @@ import {
   AWARD_FOR_WORDS, awardForSubline, awardNotePlaceholder, nearDuplicateAward, nearDuplicateSentence, type AwardForOption,
 } from '@/lib/rep-award-occasion';
 import { tournamentToday } from '@/lib/timezone';
+import { AWARDS_BY_PLAYER_WORDS, lastAwardByPlayer, playerWithNumber } from '@/lib/awards-by-player';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coaches/QuestionShell';
 
@@ -39,6 +40,11 @@ import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coac
  * `eventContext` that matches `editing` itself (or null for a general award). ⚠ R0 (owner
  * ruling): this form carries no delete control of its own — removing an award is the row's own
  * trash icon with its own confirm, one job per control.
+ *
+ * ⚖ EACH PLAYER'S LAST AWARD (Coach Awards and Goals Stage 2, A4, owner 2026-12-06): Player is the For field's
+ * two-line list — the name, the player's last award as the second line, its date at the right, or "No award yet this
+ * season". This is where the choice is made, so this is where the fact sits. ROSTER ORDER, as before: nothing moves to
+ * the top, nothing sorts by who has waited longest. The closed field shows the name only.
  *
  * ⚖ THE ONE WINDOW (One Window Stage 2c, owner ruling B3, 2026-10-19): a stray tap outside does nothing (it dropped a
  * half-given award before), and with anything changed — the player, the award, the occasion, its day or the note —
@@ -125,6 +131,24 @@ export default function GiveAwardModal({
   const dirty = playerId !== (editing?.playerId ?? '') || typeId !== (editing?.awardTypeId ?? '')
     || tournamentLabel !== (editing?.tournamentLabel ?? '') || note !== (editing?.note ?? '') || occasionDay !== today;
   const ids = useId();
+
+  // The Player list (A4). Each player's newest award of any kind, from the season's own awards.
+  const lastAwards = existingAwards ? lastAwardByPlayer(existingAwards) : null;
+  const playerOptions = players.map((p): SublinedOption<string> => {
+    const last = lastAwards?.get(p.id);
+    return {
+      value: p.id,
+      name: playerWithNumber(p),
+      // Without the season's awards there is nothing true to say, so no second line at all.
+      sub: lastAwards ? last?.label ?? AWARDS_BY_PLAYER_WORDS.noAwardYet : '',
+      trail: last ? { text: last.date, tone: 'quiet' } : undefined,
+    };
+  });
+  // An award being fixed for a player who has since left keeps its own player, listed last — the
+  // server allows that keep (an award's OWN player always is), and a blank field would read as none.
+  if (editing && !players.some(p => p.id === editing.playerId)) {
+    playerOptions.push({ value: editing.playerId, name: editing.playerName ?? 'This player', sub: AWARDS_BY_PLAYER_WORDS.former });
+  }
 
   // The day this award will carry — what the double-check compares against.
   const awardDay = eventContext?.day
@@ -265,12 +289,14 @@ export default function GiveAwardModal({
 
         <div className={styles.formSection}>
           <h4 className={styles.formSectionTitle}>Player<span aria-hidden> *</span></h4>
-          <select className={styles.select} value={playerId} onChange={e => setPlayerId(e.target.value)}>
-            <option value="">Choose a player…</option>
-            {players.map(p => (
-              <option key={p.id} value={p.id}>{p.number ? `#${p.number} ` : ''}{p.name}</option>
-            ))}
-          </select>
+          <SublinedChoice
+            id={`${ids}-player`}
+            label="Player"
+            options={playerOptions}
+            value={playerId || null}
+            onChange={setPlayerId}
+            placeholder="Choose a player…"
+          />
         </div>
 
         <div className={styles.formSection}>

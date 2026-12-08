@@ -1,6 +1,7 @@
 import { COACH_GAME_EVENT_TYPES } from './coach-tournament-games';
 import { gameHasStarted } from './coach-game-day';
 import { daysBetweenDateStrings, formatStoredDate, orgDayKey } from './timezone';
+import { possessive } from './utils.ts';
 
 /**
  * R5 (owner, 2026-09-11): a player holds a given award ONCE PER OCCASION. This is the pure
@@ -48,6 +49,20 @@ export function awardEventKind(eventType: string | null | undefined): AwardEvent
  *  spelling for the report's two tables, the award's sheet and the certificate. */
 export function awardTypeLabel(type: { emoji?: string | null; name?: string } | null | undefined, fallback = 'Award'): string {
   return `${type?.emoji ? `${type.emoji} ` : ''}${type?.name ?? fallback}`;
+}
+
+/**
+ * The one question before an award is removed — "Remove Ava’s Hustle Award?" / "This can’t be
+ * undone." — asked the same way from the Awards screen and from the event it was given at.
+ * ⚠ It once asked "Undo MVP for Blake Test? This can’t be undone." — offering an undo and denying one
+ * in the same breath (found 2026-09-25); the Awards screen was fixed then and the schedule's sheet
+ * kept the old words until Stage 2 (defect 3, 2026-12-07). One home so the two cannot part again.
+ */
+export function removeAwardQuestion(award: { playerName?: string | null; awardType?: { name?: string } | null }): { title: string; message: string } {
+  return {
+    title: `Remove ${possessive(award.playerName ?? 'this player')} ${award.awardType?.name ?? 'award'}?`,
+    message: 'This can’t be undone.',
+  };
 }
 
 /** The note field's example — a game's is a play; any other event's is effort. The Give window and

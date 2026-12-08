@@ -468,8 +468,8 @@ export function coverageDenominator(recorded: number, total: number, def: Pick<R
   if (def === 'focus') return `${players} a goal being worked on`;
   return `${players} a ${def.name} ${def.kind === 'skill' ? 'observation' : 'result'} this season`;
 }
-/** "4 of 12 players have" · "1 of 12 players has" — the one spelling of the count line's opening, on Coverage and Team progress alike. */
-function playersHave(n: number, total: number): string {
+/** "4 of 12 players have" · "1 of 12 players has" — the one spelling of the count line's opening, on Coverage, Team progress and Insights › Awards. */
+export function playersHave(n: number, total: number): string {
   return `${n} of ${total} player${total === 1 ? '' : 's'} ${n === 1 ? 'has' : 'have'}`;
 }
 export const COVERAGE_ORDER_NOTE = 'roster order, not a ranking';

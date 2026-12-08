@@ -59,6 +59,9 @@ export default function AwardCertificatePage({
   const searchParams = useSearchParams();
   const awardId = searchParams.get('awardId');
   const typeId = searchParams.get('typeId');
+  // The Awards screen's Player filter (Stage 2, A3): "Print N certificates" prints what its history
+  // shows — that award for the chosen players only. Absent = everyone who holds it.
+  const playerIds = searchParams.get('players')?.split(',').filter(Boolean) ?? [];
   /**
    * ⚠⚠ THE LEVEL BELOW THE DOOR, which is where this rail's expensive defects have always been.
    *
@@ -112,7 +115,7 @@ export default function AwardCertificatePage({
   const selected = awardId
     ? awards.filter(a => a.id === awardId)
     : typeId
-      ? awards.filter(a => a.awardTypeId === typeId)
+      ? awards.filter(a => a.awardTypeId === typeId && (playerIds.length === 0 || playerIds.includes(a.playerId)))
       : [];
 
   // The team's own colour is the certificate's frame. Falls back to the platform primary via

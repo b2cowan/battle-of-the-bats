@@ -342,6 +342,9 @@ Cited for their reasons, per the 2026-09-09 ruling that past decisions are refer
    is "any record duty", money included, so a treasurer can give a player award today. The
    schedule panel mirrors the route (pinned in `coach-schedule-doors.test.ts`); flagged for the
    preset work in pass 2 rather than narrowed on the way past.
+   **Answered 2026-12-07** (Coach Awards and Goals Stage 2, defect 1): money does not count. A
+   money-only treasurer no longer gives, edits or prints awards
+   ([COACH_AWARDS_GOALS_PLAN.md](COACH_AWARDS_GOALS_PLAN.md) Progress).
 5. Treasurer bundle — Contacts & birthdates off by default (drawn), on the reasoning that dues
    reminders go out without exposing addresses? A treasurer who records e-transfers by payer name
    needs the roster names, which are baseline, not the guardian email.

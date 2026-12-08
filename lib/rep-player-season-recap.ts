@@ -5,7 +5,7 @@ import {
   getRepPlayerDevelopmentGoalsForPlayer,
   getRepPlayerMeasurablesForPlayer,
   getRepPlayerAwardsForPlayer,
-  getRepTeamAwardTypeLibrary,
+  getRepAwardTypesByIds,
   getRepTeamSeasonLineups,
   getRepTeamLineupTemplates,
   getRepTeamMeasurableTypes,
@@ -64,7 +64,7 @@ export async function assemblePlayerSeasonRecap(
   // label the lineup engine's players.
   const [
     roster, attendanceByPlayer, goals, measurables, measurableTypes,
-    playerAwardRows, awardTypes, lineups, templates, events,
+    playerAwardRows, lineups, templates, events,
   ] = await Promise.all([
     getRepRosterPlayers(programYear.id),
     getRepTeamAttendanceReliability(programYear.id),
@@ -78,7 +78,6 @@ export async function assemblePlayerSeasonRecap(
     // payload may carry. Fetching a child's name in order to throw it away is the wrong shape
     // for a module whose whole discipline is first-name-only.
     getRepPlayerAwardsForPlayer(playerId),
-    getRepTeamAwardTypeLibrary(team.id, team.orgId, { includeRetired: true }),
     getRepTeamSeasonLineups(programYear.id),
     getRepTeamLineupTemplates(team.id, programYear.id),
     getRepTeamEvents(programYear.id),
@@ -90,6 +89,8 @@ export async function assemblePlayerSeasonRecap(
   if (!player) return null;
 
   const typeById = new Map(measurableTypes.map(t => [t.id, t]));
+  // Named by the ids the awards hold, a retired club-wide award included (Stage 2, defect 2).
+  const awardTypes = await getRepAwardTypesByIds(playerAwardRows.map(a => a.awardTypeId));
   const awardTypeById = new Map(awardTypes.map(t => [t.id, t]));
   // One test per definition the player has results under — the definition decides what the line
   // follows (its aim, headline and range), and the readings are every attempt, any order (G6: the

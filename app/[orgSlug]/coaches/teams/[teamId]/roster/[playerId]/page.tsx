@@ -14,6 +14,7 @@ import { CoachFigureRows, CoachFigureRow } from '@/components/coaches/CoachFigur
 import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import CoachPageSection from '@/components/coaches/CoachPageSection';
+import CoachScrollX from '@/components/coaches/CoachScrollX';
 import HubTabBar from '@/components/shared/HubTabBar';
 import KitDialog from '@/components/shared/KitDialog';
 import PlayerDocumentsSection from '@/components/coaches/PlayerDocumentsSection';
@@ -22,7 +23,8 @@ import PlayerGuardiansCard from '@/components/coaches/PlayerGuardiansCard';
 import PlayerDevelopmentSection from '@/components/coaches/PlayerDevelopmentSection';
 import PlayerRecapPreview from '@/components/coaches/PlayerRecapPreview';
 import PlayerNotesTab from '@/components/coaches/PlayerNotesTab';
-import { canViewDevelopmentGoals, canViewMeasurables, canViewPlayerDocuments, canManagePlayerDocuments } from '@/lib/coach-capabilities';
+import { awardTypeLabel } from '@/lib/rep-award-occasion';
+import { canManageAwards, canViewDevelopmentGoals, canViewMeasurables, canViewPlayerDocuments, canManagePlayerDocuments } from '@/lib/coach-capabilities';
 import PositionProfileEditor, { type PositionProfileValue } from '@/components/coaches/PositionProfileEditor';
 import UnsavedChangesGuard from '@/components/coaches/UnsavedChangesGuard';
 import SaveStatusPill from '@/components/coaches/SaveStatusPill';
@@ -1106,25 +1108,37 @@ export default function PlayerDetailPage({
         </CoachPageSection>
       )}
 
-      {/* Awards (owner R2-6): award + count, the shape of the other summaries, and one door to the
-          log of when each was given. The dates live in Insights; this page does not carry them. */}
+      {/* Awards — Award / Last given / Times (Coach Awards and Goals Stage 2, A3, owner 2026-12-06; it was
+          "award ×count" with the dates left to Insights, R2-6). Three facts, three columns, newest first. The
+          door keeps its words and lands on Insights › Awards narrowed to THIS player. ⚠ The door shows only
+          to someone the Awards report admits — a link onto a screen that turns the reader away is the
+          dead end the closed-season rule warns about. */}
       <CoachPageSection sectionId="awards" title="Awards"
         meta={awards && awards.total > 0 ? `${awards.total} this season` : undefined}>
         {!awards || awards.total === 0 ? (
           <p className={styles.detailPlaceholder} style={{ margin: 0 }}>No awards yet this season.</p>
         ) : (
           <>
-            <ul className={styles.miniList}>
-              {awards.byType.map(t => (
-                <li key={t.awardTypeId} className={styles.miniRow}>
-                  <span className={styles.miniRowMain}>{t.emoji ? `${t.emoji} ` : ''}{t.name}</span>
-                  <span className={styles.miniRowMeta}>×{t.count}</span>
-                </li>
-              ))}
-            </ul>
-            <p className={styles.sectionFoot}>
-              <Link href={insightsSectionHref(base, 'awards')} className={styles.contactLink}>When each was given →</Link>
-            </p>
+            {/* Three short columns that fit a phone; the scroller is only the overflow's safety net. */}
+            <CoachScrollX hint="Swipe for the count" scrollerClassName={styles.insightsTableWrap} wrapCells>
+              <table className={styles.insightsTable}>
+                <thead><tr><th>Award</th><th className={styles.tdShrink}>Last given</th><th className={`${styles.tdShrink} ${styles.insightsNumHead}`}>Times</th></tr></thead>
+                <tbody>
+                  {awards.byType.map(t => (
+                    <tr key={t.awardTypeId}>
+                      <td>{awardTypeLabel(t)}</td>
+                      <td className={styles.tdShrink}>{formatStoredDate(t.lastAwardedAt, { withYear: false })}</td>
+                      <td className={`${styles.tdShrink} ${styles.insightsNum}`}>{t.count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </CoachScrollX>
+            {caps && canManageAwards(caps) && (
+              <p className={styles.sectionFoot}>
+                <Link href={insightsSectionHref(base, 'awards', { player: playerId })} className={styles.contactLink}>When each was given →</Link>
+              </p>
+            )}
           </>
         )}
       </CoachPageSection>

@@ -46,23 +46,23 @@ describe('R1 · R2 — every report table on a phone is a table, a pinned scroll
     }
     assert.equal(count(results, /<CoachScrollX sticky hint=\{[^}]*\} scrollerClassName=\{styles\.insightsTableWrap\}>/), 1, 'Results');
     assert.equal(count(playing, /<CoachScrollX sticky hint="[^"]+" scrollerClassName=\{styles\.insightsTableWrap\}>/), 4, 'Playing time: all four tables');
-    // The leaderboard FITS and its first column is the rank: a scroller for the overflow, never a pinned rank
-    // with the names swiped away (/review, 2026-09-24).
-    // Three unpinned scrollers since §14.13: the leaderboard, the phone's history (it fits — the scroller
+    // By player FITS: a scroller for the overflow only, nothing pinned (/review, 2026-09-24).
+    // Three unpinned scrollers since §14.13: By player, the phone's history (it fits — the scroller
     // is the overflow's safety net) and the desktop's five-column history.
-    assert.equal(count(awards, /<CoachScrollX hint="[^"]+" scrollerClassName=\{styles\.insightsTableWrap\}( wrapCells)?>/), 3, 'Awards: leaderboard + both histories, unpinned');
+    assert.equal(count(awards, /<CoachScrollX hint="[^"]+" scrollerClassName=\{styles\.insightsTableWrap\}( wrapCells)?>/), 3, 'Awards: By player + both histories, unpinned');
     // the phone history FITS: the scroller's wrap-cells option, not a per-table override of K-05
     assert.match(awards, /<CoachScrollX hint="Swipe for the award" scrollerClassName=\{styles\.insightsTableWrap\} wrapCells>/);
     assert.doesNotMatch(css, /awardsHistoryPhone td \{ white-space/);
-    assert.equal(count(awards, /<CoachScrollX sticky/), 0, 'the leaderboard must not pin its rank column');
-    assert.match(awards, /<td className=\{styles\.insightsNameCell\}>\{row\.playerName\}<\/td>/, 'a long name wraps rather than widening the leaderboard');
+    // By player (Coach Awards and Goals Stage 2) replaced the leaderboard: no rank column now, and still none pinned.
+    assert.equal(count(awards, /<CoachScrollX sticky/), 0, 'the Awards tables pin no column');
+    assert.match(awards, /<td className=\{styles\.insightsNameCell\}>\s*\{row\.number && /, 'a long name wraps rather than widening By player');
   });
 
   it('inside the scroller every cell is one line on a phone; the pinned name may take two', () => {
     const block = css.slice(css.indexOf('K-05 FINISHED — EVERY CELL ON ONE LINE'));
     assert.match(block, /\.scrollX \.insightsTable td \{ white-space: nowrap; \}/);
     assert.match(block, /\.scrollX \.insightsTable td\.insightsNameCell \{ white-space: normal; \}/);
-    // the 8.5rem floor only where the name is the PINNED column (the unpinned leaderboard must still fit 360)
+    // the 8.5rem floor only where the name is the PINNED column (unpinned By player must still fit 360)
     assert.match(block, /\.scrollXSticky \.insightsTable td\.insightsNameCell \{ width: 8\.5rem; min-width: 8\.5rem; \}/);
     assert.equal(count(playing, 'className={styles.insightsNameCell}'), 3, 'the three player-row tables mark the pinned name');
   });
@@ -84,8 +84,9 @@ describe('R1 · R2 — every report table on a phone is a table, a pinned scroll
   it('Awards history on a phone is a table that fits, and no report table takes the card reflow', () => {
     const hist = awards.slice(awards.indexOf('Full history'));
     assert.doesNotMatch(awards, /tableAsCards/, 'the history is no longer cards');
-    assert.match(hist, /\{isPhone \? \(/, 'the phone draws its own table; the desktop keeps five columns');
-    const phone = hist.slice(hist.indexOf('{isPhone ? ('), hist.indexOf(') : ('));
+    assert.match(hist, /: isPhone \? \(/, 'the phone draws its own table; the desktop keeps five columns');
+    const from = hist.indexOf(': isPhone ? (');
+    const phone = hist.slice(from, hist.indexOf(') : (', from));
     assert.match(phone, /<th className=\{styles\.tdShrink\}>Date<\/th><th>Player<\/th><th>Award<\/th><th aria-hidden \/>/);
     assert.doesNotMatch(phone, /a\.note/, 'the note is read in the award\'s sheet, never in the phone row');
     assert.match(phone, /<span className=\{styles\.listRowSub\}>\{forText\}<\/span>/, 'what it was for sits under the award');
@@ -94,7 +95,8 @@ describe('R1 · R2 — every report table on a phone is a table, a pinned scroll
 
   it('the whole row opens the award, and its last column is a real, named chevron button (2026-09-01 / 09-03)', () => {
     const hist = awards.slice(awards.indexOf('Full history'));
-    const phone = hist.slice(hist.indexOf('{isPhone ? ('), hist.indexOf(') : ('));
+    const from = hist.indexOf(': isPhone ? (');
+    const phone = hist.slice(from, hist.indexOf(') : (', from));
     // The row and the chevron both name the chevron as what opened the sheet — where it hands focus back (Sheet Frame step 4).
     assert.match(phone, /className=\{styles\.rowTappable\}\s*onClick=\{e => \{ if \(window\.getSelection\(\)\?\.toString\(\)\) return; openAwardFrom\(a\.id, e\.currentTarget\.querySelector\('button'\)\); \}\}/);
     assert.match(phone, /<button\s+type="button"\s+className=\{`\$\{styles\.linkBtn\} \$\{styles\.listRowToggle\}`\}\s+aria-label=\{`Open /);

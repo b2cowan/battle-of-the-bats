@@ -231,3 +231,45 @@ scouting banner is unchanged. A target number on a goal (G3).
   (a) a review dated back keeps the latest result; (b) a wrong kept result comes off only with its review, until a coach
   asks. Nothing in the build changes. Owed: migration 610 to production before the code, on the owner's go. Next:
   Stage 2 on the owner's go.
+- 2026-12-07 — **Stage 2 built on dev** (owner go 2026-12-07, "go on Stage 2"). No migration, no new stored data. One
+  home for the facts (`lib/awards-by-player.ts`): By player replaces the Leaderboard (whole roster in roster order,
+  jersey number, chips, Last given; no rank, no Total; a former player below the roster only with an award, under "No
+  longer on the roster"); the count line reuses Coverage's sentence; the Award filter keeps every player's row ("None
+  yet this season", the column headed by the one award); a Player tick-list filter narrows both tables and is what a
+  player page's "When each was given →" now lands on (`?player=`); Print N certificates prints the chosen players only
+  when the Player filter is set (`&players=` on the certificate page). The Give window's Player field is the For
+  field's two-line list (last award + its date, or "No award yet this season"; roster order); the player page reads
+  Award / Last given / Times, newest first. The dashboard line ("N players have no award yet this season. Awards →",
+  ≥3 with, ≥2 without) is passed by the Insights dashboard only, never the Sunday digest. **The four defects:**
+  (1) **the treasurer — the GIVING side was wrong:** `canManageAwards` is now the Insights door's own non-money rule
+  (owner ruling 3, 2026-08-18: Insights is player statistics, the treasurer's home is Money); a money-only treasurer
+  no longer gives, edits or prints awards, and the player page shows "When each was given →" only to someone the
+  report admits. This closes COACH_STAFF_ACCESS_REVIEW.md question 4b, open since 2026-09. (2) A retired club-wide
+  award keeps its name on past awards (the readers that name past awards take retired shared types; the pickers
+  still do not), its awards show in the Award filter, and editing such an award no longer refuses its own type.
+  (3) The schedule sheet's remove question is the Awards screen's (`removeAwardQuestion`): "Remove Ava's Hustle
+  Award?" / "This can't be undone." (4) Help says "By player" and Insights → Awards; "Who's earning it?" is gone from
+  every article (kept as a search word). **Build calls:** (a) with the Player filter set the count line is not shown
+  (a count of the coach's own pick says nothing); (b) the Player filter carries no count beside a name (A2's rule);
+  (c) the Sunday digest does not carry the awards line (A5 drew the dashboard only). Guard
+  `tests/unit/awards-by-player.test.ts`. Typecheck clean; 22,201 of 22,209 unit tests (the 2 failures are another
+  session's unsaved Milton seed script). Next: /simplify, /review, then the walk.
+- 2026-12-07 — **Stage 2 cleaned up and reviewed on dev** (/simplify, four angles; /review, high-risk, four lenses; no
+  critical or high finding, no cross-team read, every award write behind the narrowed rule). **Fixed:** (1) the Player
+  filter was silently set by Attendance and Development, which write a `player=` of their own on the same hub — only the
+  Awards address seeds it now; (2) the dashboard line kept its old number after an award was given on the sibling tab —
+  re-read on each visit to the Dashboard; (3) a filter that left nothing drew headings over an empty table — "No awards
+  for these choices."; (4) two awards from one day could swap places on the player page; (5) help: a money-only
+  treasurer does not open Insights or give, edit or print awards (the staff article said Insights opened); certificates
+  are one page per time given, not per player; (6) past awards are now named by the type ids they hold
+  (`getRepAwardTypesByIds`, replacing the `namesPastAwards` switch), so the duplicate-award message names a retired club
+  award too; (7) the data dictionary, the capability comment and staff-access question 4b now say the narrowed rule.
+  Tidy-ups: the count line, order note, award label and name join reuse the existing helpers (two files joined the
+  stage by a line each: `lib/development-report.ts`, `lib/rep-season-wrapped.ts`). Typecheck clean; 22,212 of 22,220
+  unit tests, 6 skipped, the 2 failures from another session’s unsaved Milton seed script.
+  **Left as built, found in review (none holds the walk):** a money-only treasurer still READS a player’s awards on the
+  player page (a walk question); with only one award type ever given there is no Award filter, so no "Print N
+  certificates" (as before this stage; a walk question); with no awards at all the screen says "No awards given yet"
+  rather than listing the roster; the Player filter stays set when the coach changes tabs and comes back (the pill names
+  it), and a player-page link’s filter returns on Back or refresh; the phone’s award sheet still words a departed player
+  "(not on the roster)"; a retired club award cannot be tapped back to once another is picked on the phone sheet.

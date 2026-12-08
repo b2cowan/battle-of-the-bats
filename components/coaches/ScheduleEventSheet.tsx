@@ -36,7 +36,7 @@ import { practiceHasPlan } from '@/lib/practice-state';
 import { playerDisplayName, playerFirstName } from '@/lib/coach-roster-name';
 import { isMirroredEvent, type MovedGame } from '@/lib/coach-tournament-games';
 import { gameHasStarted } from '@/lib/coach-game-day';
-import { awardEventKind, awardOccasionLabel, awardUnlockState } from '@/lib/rep-award-occasion';
+import { awardEventKind, awardOccasionLabel, awardUnlockState, removeAwardQuestion } from '@/lib/rep-award-occasion';
 import { lineupBuilderHref } from '@/lib/lineups-address';
 import { sheetOrder } from '@/lib/coach-schedule-phone';
 import { normalizeOpponentName, recordChip, type OpponentBookEntry } from '@/lib/coach-opponents';
@@ -499,9 +499,10 @@ export default function ScheduleEventSheet({
   // Removing an already-given award (Awards One Tag Idiom Part A) — the same undo-a-mis-click
   // confirm the season report page already offers, now reachable from the game it was given on.
   async function handleRemoveAward(award: RepPlayerAward) {
+    // The Awards screen's own question (`removeAwardQuestion`, Stage 2 defect 3) — it asked "Undo
+    // MVP for…? This can’t be undone.", offering an undo and denying one in one breath.
     const ok = await confirm({
-      title: 'Remove this award?',
-      message: `Undo ${award.awardType?.name ?? 'this award'} for ${award.playerName}? This can’t be undone.`,
+      ...removeAwardQuestion(award),
       confirmText: 'Remove',
       cancelText: 'Cancel',
       tone: 'danger',

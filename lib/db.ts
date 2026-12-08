@@ -7599,7 +7599,10 @@ export async function updateRepTeamAwardType(
 
 /** The full award-type library a team sees: its OWN types plus the org's shared, admin-authored
  *  types (team_id NULL). Shared types are always active-only (a retired shared type is gone for
- *  everyone); team types honor includeRetired for the team's own manager modal. */
+ *  everyone); team types honor includeRetired for the team's own manager modal.
+ *
+ *  ⚠ This is the list of what a team can OFFER. Never name an award already given from it — a retired
+ *  club award is not here. Use `getRepAwardTypesByIds` with the ids the awards hold. */
 export async function getRepTeamAwardTypeLibrary(
   teamId: string, orgId: string, opts?: { includeRetired?: boolean },
 ): Promise<RepTeamAwardType[]> {
@@ -7609,6 +7612,18 @@ export async function getRepTeamAwardTypeLibrary(
   ]);
   // Shared first so they head the picker, then the team's own.
   return [...orgTypes, ...teamTypes];
+}
+
+/** The award types behind awards ALREADY GIVEN, by the ids those awards hold — retired or not, the
+ *  team's own or the club's, so a past award always keeps its name (Coach Awards and Goals Stage 2,
+ *  defect 2, 2026-12-07: a retired club-wide award read as just "Award"). Pass only ids read off the
+ *  caller's own award rows; it does not scope by team. */
+export async function getRepAwardTypesByIds(ids: readonly string[]): Promise<RepTeamAwardType[]> {
+  const unique = Array.from(new Set(ids));
+  if (unique.length === 0) return [];
+  const { data, error } = await supabaseAdmin.from('rep_team_award_types').select('*').in('id', unique);
+  if (error) throw error;
+  return (data ?? []).map(mapRepTeamAwardType);
 }
 
 export async function getOrgSharedAwardTypes(
@@ -7823,7 +7838,7 @@ export async function getRepTeamPlayerAwards(teamId: string): Promise<RepPlayerA
 
 /** Team awards joined with the award type (incl. retired, so history still resolves a name/
  *  emoji) and the player's display name, plus the opponent for event-linked awards — the
- *  single fetch the "Who's earning it?" report page needs (leaderboard + history table). */
+ *  single fetch Insights › Awards needs (By player + Full history). */
 /**
  * ⚠⚠ AWARDS ARE TEAM-SCOPED, NOT SEASON-SCOPED — apply this to anything showing ONE season.
  *
@@ -7832,7 +7847,7 @@ export async function getRepTeamPlayerAwards(teamId: string): Promise<RepPlayerA
  * player id already belongs to exactly one year. But the lookups above filter by `team_id`, which
  * spans every season the team has ever had. A screen that shows one season must therefore narrow
  * by that season's ROSTER, and the narrowing is invisible when it is missing: every row renders,
- * the leaderboard adds up, and a second-year team is quietly told last year's awards are this
+ * the counts add up, and a second-year team is quietly told last year's awards are this
  * year's.
  *
  * That is exactly what the "Who's earning it?" report did until 2026-08-16 — it printed "N awards
@@ -7848,18 +7863,14 @@ export function scopeAwardsToSeasonRoster<T extends { playerId: string }>(
   return awards.filter(a => rosterIds.has(a.playerId));
 }
 
-export async function getRepTeamPlayerAwardsHydrated(teamId: string, orgId: string): Promise<RepPlayerAward[]> {
-  const [awards, types] = await Promise.all([
-    getRepTeamPlayerAwards(teamId),
-    // Include org-shared types (team_id NULL) so an award given with a shared type still resolves
-    // its name/emoji, not just the team's own types.
-    getRepTeamAwardTypeLibrary(teamId, orgId, { includeRetired: true }),
-  ]);
+export async function getRepTeamPlayerAwardsHydrated(teamId: string): Promise<RepPlayerAward[]> {
+  const awards = await getRepTeamPlayerAwards(teamId);
   if (awards.length === 0) return [];
 
   const playerIds = Array.from(new Set(awards.map(a => a.playerId)));
   const eventIds = Array.from(new Set(awards.map(a => a.eventId).filter((id): id is string => !!id)));
-  const [playersRes, eventsRes] = await Promise.all([
+  const [types, playersRes, eventsRes] = await Promise.all([
+    getRepAwardTypesByIds(awards.map(a => a.awardTypeId)),
     supabaseAdmin.from('rep_roster_players').select('id, player_first_name, player_last_name').in('id', playerIds),
     eventIds.length
       ? supabaseAdmin.from('rep_team_events').select('id, event_type, name, opponent').in('id', eventIds)
@@ -7888,7 +7899,8 @@ export async function getRepPlayerAwardsForPlayer(playerId: string): Promise<Rep
     .from('rep_player_awards')
     .select('*')
     .eq('player_id', playerId)
-    .order('awarded_at', { ascending: false });
+    .order('awarded_at', { ascending: false })
+    .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []).map(mapRepPlayerAward);
 }
@@ -8035,7 +8047,9 @@ export async function deleteRepPlayerAward(id: string, teamId: string): Promise<
 
 export interface RepPlayerAwardsSummary {
   total: number;
-  byType: { awardTypeId: string; name: string; emoji: string | null; count: number }[];
+  /** One row per award the player holds: how many times, and the day it was LAST given (YYYY-MM-DD).
+   *  Newest first (Stage 2, A3: the player page reads Award / Last given / Times). */
+  byType: { awardTypeId: string; name: string; emoji: string | null; count: number; lastAwardedAt: string }[];
 }
 
 /** No program-year filter needed — playerId itself is season-scoped (rollover mints a new
@@ -8044,23 +8058,24 @@ export async function getRepPlayerAwardsSummary(playerId: string): Promise<RepPl
   const awards = await getRepPlayerAwardsForPlayer(playerId);
   if (awards.length === 0) return { total: 0, byType: [] };
 
-  const typeIds = Array.from(new Set(awards.map(a => a.awardTypeId)));
-  const { data, error } = await supabaseAdmin
-    .from('rep_team_award_types')
-    .select('id, name, emoji')
-    .in('id', typeIds);
-  if (error) throw error;
-  const typeById = new Map((data ?? []).map(t => [t.id, t]));
+  const types = await getRepAwardTypesByIds(awards.map(a => a.awardTypeId));
+  const typeById = new Map(types.map(t => [t.id, t]));
 
-  const counts = new Map<string, number>();
-  for (const a of awards) counts.set(a.awardTypeId, (counts.get(a.awardTypeId) ?? 0) + 1);
+  // The awards arrive newest first (day, then save), so the first one met of each type is its last
+  // given, and the types come out newest first — the order of the player's own season, not of how
+  // many (Stage 2, A2's rule). Do not re-sort.
+  const counts = new Map<string, { count: number; last: string }>();
+  for (const a of awards) {
+    const held = counts.get(a.awardTypeId);
+    if (held) held.count += 1;
+    else counts.set(a.awardTypeId, { count: 1, last: a.awardedAt });
+  }
 
   const byType = Array.from(counts.entries())
-    .map(([awardTypeId, count]) => {
+    .map(([awardTypeId, { count, last }]) => {
       const t = typeById.get(awardTypeId);
-      return { awardTypeId, name: t?.name ?? 'Award', emoji: t?.emoji ?? null, count };
-    })
-    .sort((a, b) => b.count - a.count);
+      return { awardTypeId, name: t?.name ?? 'Award', emoji: t?.emoji ?? null, count, lastAwardedAt: last };
+    });
 
   return { total: awards.length, byType };
 }

@@ -102,10 +102,11 @@ describe('a money-only treasurer reads the panel and changes the schedule nowher
     assert.equal(d.scoreForm, false);
     assert.equal(d.editEvent, false);
     assert.equal(d.scoutingTab, true);
-    // ⚠ Awards MIRROR the API's own rule (`canManageAwards` = any record duty, money included), so
-    // a treasurer holds this door today. Whether money should count towards awards is a question
-    // for the capability model, not for the panel — the panel's job is to agree with its route.
+    // ⚠ Awards MIRROR the API's own rule (`canManageAwards`), and since Coach Awards and Goals
+    // Stage 2 (defect 1, 2026-12-07) that rule is a NON-money duty — the Insights door's own — so a
+    // money-only treasurer no longer gives awards from the schedule.
     assert.equal(d.awards, canManageAwards(treasurer()));
+    assert.equal(d.awards, false);
   });
 });
 

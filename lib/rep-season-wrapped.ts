@@ -69,7 +69,7 @@ export async function assembleSeasonWrapped(
     getRepTeamEvents(programYear.id),
     getRepTeamAttendanceReliability(programYear.id),
     getRepRosterPlayers(programYear.id),
-    getRepTeamPlayerAwardsHydrated(team.id, team.orgId),
+    getRepTeamPlayerAwardsHydrated(team.id),
     getRepTeamSeasonLineups(programYear.id),
     getRepTeamLineupTemplates(team.id, programYear.id),
     // ⚠ The one place a moment reaches a FINISHED season (owner ruling 2026-08-05): a moment is

@@ -40,7 +40,7 @@ export const GET = withObservability(async (_req: Request,
   // picker works for a schedule-only coach too, without widening the more tightly-scoped
   // `roster` capability that the full `/roster` endpoint requires.
   const [allAwards, roster] = await Promise.all([
-    getRepTeamPlayerAwardsHydrated(teamId, ctx.org.id),
+    getRepTeamPlayerAwardsHydrated(teamId),
     getRepRosterPlayers(programYear.id),
   ]);
   /**
@@ -58,15 +58,24 @@ export const GET = withObservability(async (_req: Request,
    * different question from "what happened".
    */
   const awards = scopeAwardsToSeasonRoster(allAwards, roster);
-  const players = roster
-    .filter(p => p.status === 'active')
-    .map(p => ({
-      id: p.id,
-      name: [p.playerFirstName, p.playerLastName].filter(Boolean).join(' '),
-      number: p.playerNumber,
-    }));
+  const slice = (p: (typeof roster)[number]) => ({
+    id: p.id,
+    name: formatPlayerFirstLast(p),
+    number: p.playerNumber,
+  });
+  // Both lists keep the roster's own order (display order, then last name) — the only order the
+  // Awards screen shows (Stage 2, A1: roster order, not a ranking).
+  const players = roster.filter(p => p.status === 'active').map(slice);
+  /**
+   * Players who have LEFT and hold an award this season (Stage 2, A1) — listed below the roster on
+   * "By player" so the history and the table agree. Only those with an award: a departed player
+   * with none has nothing to say here. A call-up is not "no longer on the roster", and cannot be
+   * given an award (POST above), so only `inactive` counts.
+   */
+  const holders = new Set(awards.map(a => a.playerId));
+  const formerPlayers = roster.filter(p => p.status === 'inactive' && holders.has(p.id)).map(slice);
 
-  return NextResponse.json({ awards, players });
+  return NextResponse.json({ awards, players, formerPlayers });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/awards' });
 
 export const POST = withObservability(async (req: Request,

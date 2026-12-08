@@ -648,8 +648,17 @@ export const canManagePlayerDocuments = (c: CoachCapabilities) => canManageDocum
  * API — the nav never offered it (awards sit inside Insights, which a helper cannot open), but the
  * route is the last line and it said yes. Keying on record access closes it and costs no real coach
  * anything: every assistant carries attendance, lineups and documents from the defaults.
+ *
+ * ⚖ **NARROWED AGAIN, to a NON-MONEY duty (Coach Awards and Goals Stage 2, defect 1, 2026-12-07).**
+ * Keyed on `hasRecordAccess`, money counted, so a treasurer whose only duty is money could give,
+ * edit and print player awards from the schedule — while Insights, the Awards report's own door,
+ * turned them away (`hasNonMoneyRecordAccess`, owner ruling 3, 2026-08-18: Insights is "player and
+ * team statistics with nothing of theirs on it; their home is the Money hub"). The two doors had to
+ * agree, and the ruling decides which side was wrong: an award is recognition of a player, not money.
+ * A head coach who wants their treasurer handing out awards grants them a player duty. This was
+ * question 4b in COACH_STAFF_ACCESS_REVIEW.md, left open in 2026-09; the owner folded it into Stage 2.
  */
-export const canManageAwards = (c: CoachCapabilities) => hasRecordAccess(c);
+export const canManageAwards = (c: CoachCapabilities) => hasNonMoneyRecordAccess(c);
 // Player Development (Phase 3, D1): goals are coach-judgment content about a minor — same
 // sensitivity class as notes; measurables ride roster visibility.
 export const canViewDevelopmentGoals = (c: CoachCapabilities) => c.notes;
@@ -863,7 +872,8 @@ export const hasRecordAccess = (c: CoachCapabilities) =>
  * loses it.
  *
  * ⚠ Every OTHER record surface stays on `hasRecordAccess`: the roster page, Season's End and the
- * development board are records a treasurer has a real claim on. This narrows exactly one door.
+ * development board are records a treasurer has a real claim on. This narrows two doors: Insights,
+ * and player awards (`canManageAwards`, 2026-12-07) — change it and both move.
  */
 export const hasNonMoneyRecordAccess = (c: CoachCapabilities) =>
   c.isHeadCoach || hasNonMoneyRecordDuty(c);

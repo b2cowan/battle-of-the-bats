@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   getRepRosterPlayers,
-  getRepTeamAwardTypeLibrary,
+  getRepTeamAwardTypeLibrary, getRepAwardTypesByIds,
   findRepPlayerAwardCollision,
   getRepPlayerAwardById,
   getRepTeamEventById,
@@ -82,12 +82,10 @@ export const PATCH = withObservability(async (req: Request,
     if (typeof body.awardTypeId !== 'string') {
       return NextResponse.json({ error: 'awardTypeId must be a string' }, { status: 400 });
     }
-    // Retired types don't come back from `getRepTeamAwardTypeLibrary`'s active default, so an
-    // award already given under one that has since been retired must still be an allowed KEEP —
-    // otherwise saving an unrelated field on the same award would fail on a type the coach never
-    // touched. Accepting the incoming id when it matches an award that already carries it (below)
-    // covers that; a genuinely unknown id is refused either way.
-    if (!awardTypes.some(t => t.id === body.awardTypeId)) {
+    // The award's OWN type is always a keep: fixing the note on an award given under a retired type
+    // (a retired CLUB-WIDE one is not in the library at all) must not be refused. Any other id has to
+    // be in the team's library.
+    if (body.awardTypeId !== current.awardTypeId && !awardTypes.some(t => t.id === body.awardTypeId)) {
       return NextResponse.json({ error: 'That award type is not available for this team' }, { status: 400 });
     }
     fields.awardTypeId = body.awardTypeId;
@@ -133,7 +131,7 @@ export const PATCH = withObservability(async (req: Request,
   };
   const collision = await findRepPlayerAwardCollision(teamId, playerId, awardTypeId, occasion, awardId);
   if (collision) {
-    const type = awardTypes.find(t => t.id === awardTypeId);
+    const [type] = await getRepAwardTypesByIds([awardTypeId]);
     const player = roster.find(p => p.id === playerId);
     const playerName = formatPlayerFirstLast(player) || 'That player';
     return NextResponse.json(
@@ -150,7 +148,7 @@ export const PATCH = withObservability(async (req: Request,
     // R5 backstop: the check above is check-then-act; migration 289's partial unique indexes
     // close the race, and a race that slips past the check still lands on the same sentence.
     if ((error as { code?: string })?.code === '23505') {
-      const type = awardTypes.find(t => t.id === awardTypeId);
+      const [type] = await getRepAwardTypesByIds([awardTypeId]);
       const player = roster.find(p => p.id === playerId);
       const playerName = formatPlayerFirstLast(player) || 'That player';
       return NextResponse.json(

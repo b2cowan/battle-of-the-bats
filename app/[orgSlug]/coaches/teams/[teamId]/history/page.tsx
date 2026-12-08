@@ -25,6 +25,7 @@ import {
   canManageAwards, canViewMeasurables, canViewScoutingBook, hasNonMoneyRecordAccess, type CoachCapabilities,
 } from '@/lib/coach-capabilities';
 import CoachNotGranted from '@/components/coaches/CoachNotGranted';
+import { awardsCoverage, type AwardsCoverage } from '@/lib/awards-by-player';
 import { formatRecord } from '@/lib/coach-season-record';
 import { countsTowardRecord } from '@/lib/season-wrapped';
 import { COACH_GAME_EVENT_TYPES as GAME_EVENT_TYPES } from '@/lib/coach-tournament-games';
@@ -201,6 +202,7 @@ export default function CoachesInsightsPage({
   const canLineups = visibleIds.has('playing-time');
   const canAttendance = visibleIds.has('attendance');
   const canDevelopment = visibleIds.has('development');
+  const canAwards = visibleIds.has('awards');
   /* A coach can land on a tab their grants don't open — an old bookmark, a link from a coach with
      more access. Rather than a dead end (a tab row with no active tab and nothing under it), fall
      back to the Dashboard, the same way the old hub simply didn't draw that tile. */
@@ -287,6 +289,29 @@ export default function CoachesInsightsPage({
       .catch(() => { /* the coverage finding simply doesn't fire */ });
     return () => { cancelled = true; };
   }, [canDevelopment, onDashboard, orgSlug, teamId]);
+
+  /**
+   * The awards read feeds a FINDINGS RULE only (Stage 2, A5: "N players have no award yet this season.
+   * Awards →"), so it is lazy (the Dashboard only) and a failed or refused read leaves the line unsaid.
+   * ⚠ READ ON EVERY VISIT TO THE DASHBOARD, not once per team like the development read above: awards
+   * are given on the sibling tab of this same mounted page, and a coach who followed the line, gave
+   * one and came back was still told the old number.
+   */
+  const [awardsSummary, setAwardsSummary] = useState<AwardsCoverage | null>(null);
+  useEffect(() => { setAwardsSummary(null); }, [teamId]);
+  useEffect(() => {
+    if (!canAwards || !onDashboard) return;
+    let cancelled = false;
+    fetch(`/api/coaches/${orgSlug}/teams/${teamId}/awards`)
+      .then(res => res.ok ? res.json() : null)
+      .then((data: { awards?: { playerId: string }[]; players?: { id: string }[] } | null) => {
+        if (cancelled || !data) return;
+        // `players` is the active roster; an award held by a player who has left does not count.
+        setAwardsSummary(awardsCoverage(data.players ?? [], data.awards ?? []));
+      })
+      .catch(() => { /* the awards line simply doesn't show */ });
+    return () => { cancelled = true; };
+  }, [canAwards, onDashboard, orgSlug, teamId]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -518,6 +543,7 @@ export default function CoachesInsightsPage({
     // in the engine gates on, so omitting it is what makes "no money in Insights" true rather than
     // merely tidy; `todayISO` fed only the dues-deadline rule and has nothing left to time.
     development: canDevelopment ? devSummary : null,
+    awards: canAwards ? awardsSummary : null,
   });
 
   /**
@@ -534,6 +560,7 @@ export default function CoachesInsightsPage({
     results:        { label: 'Results',      href: insightsSectionHref(base, 'results') },
     attendance:     { label: 'Attendance',   href: insightsSectionHref(base, 'attendance') },
     development:    { label: 'Development',  href: insightsSectionHref(base, 'development') },
+    awards:         { label: 'Awards',       href: insightsSectionHref(base, 'awards') },
     money:          { label: 'Money',        href: `${base}/accounting` },
   };
 

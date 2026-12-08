@@ -23,11 +23,12 @@ import type { SeasonLineupAnalytics } from './lineup-season-analytics';
 // same convention as lineup-season-analytics.ts → lineup-analysis.ts).
 import { isNeverPaidPlayer, pastDueInstallments } from './dues-status.ts';
 import { FACT_LABELS, capFactList, factRow, noticeFacts, type NoticeFacts } from './notification-facts.ts';
+import type { AwardsCoverage } from './awards-by-player.ts';
 
-export type InsightTier = 'safety' | 'money' | 'attendance' | 'fairness' | 'development' | 'good-news';
+export type InsightTier = 'safety' | 'money' | 'attendance' | 'fairness' | 'development' | 'recognition' | 'good-news';
 export type InsightTone = 'warn' | 'info' | 'good';
 /** Which report the finding links to (the page maps these to hrefs). */
-export type InsightReport = 'playing-time' | 'results' | 'attendance' | 'money' | 'development';
+export type InsightReport = 'playing-time' | 'results' | 'attendance' | 'money' | 'development' | 'awards';
 
 export interface InsightFinding {
   tier: InsightTier;
@@ -99,6 +100,14 @@ export interface FindingsInputs {
   attendance?: FindingsAttendanceRow[] | null;
   dues?: FindingsDuesSummary | null;
   development?: FindingsDevelopmentSummary | null;
+  /**
+   * Awards coverage (Coach Awards and Goals Stage 2, A5) — counts only, never names: the names are one
+   * press away, on Insights › Awards' "By player" table, in roster order.
+   * ⚠ THE INSIGHTS DASHBOARD ONLY (A5 drew "one nameless line on the Insights dashboard"). The weekly
+   * digest (`lib/insights-digest.ts`) does not pass it, so a coach who gives few awards is never
+   * nagged by a notification about them.
+   */
+  awards?: AwardsCoverage | null;
   /** "Today" as YYYY-MM-DD — passed in (never Date.now() here) so the engine stays pure
    *  and deterministic in tests. Only the dues-deadline rule reads it. */
   todayISO?: string;
@@ -130,8 +139,11 @@ const MILESTONE_EVERY = 5;           // celebrate win #10, #15, #20…
 const MILESTONE_MIN = 10;
 const DEV_MIN_USAGE = 3;             // development nudge: silent until ≥3 players have a measurable…
 const DEV_MIN_GAP = 2;               // …AND ≥2 players have none (a real gap, not a rounding error)
+// Exported so the guard test states the A5 thresholds by name (owner 2026-12-06, as drawn).
+export const AWARDS_MIN_GIVEN = 3;   // awards nudge: silent until ≥3 players have an award…
+export const AWARDS_MIN_GAP = 2;     // …AND ≥2 players have none
 
-const TIER_ORDER: InsightTier[] = ['safety', 'money', 'attendance', 'fairness', 'development', 'good-news'];
+const TIER_ORDER: InsightTier[] = ['safety', 'money', 'attendance', 'fairness', 'development', 'recognition', 'good-news'];
 
 /** EXPORTED for Ask the Front Office, which writes sentences about the same figures on the same
  *  page — two copies of the money format would have let a finding and an answer render the same
@@ -312,6 +324,22 @@ export function computeInsightFindings(inputs: FindingsInputs): InsightFinding[]
         report: 'development',
         // One word per thing (re-evaluation stage 4, G3): a test produces a RESULT, and it is a SESSION.
         text: `${uncovered} player${plural(uncovered)} do${uncovered === 1 ? 'es' : ''}n't have a result yet this season — one session covers everyone.`,
+      });
+    }
+  }
+
+  // ── RECOGNITION — the awards nudge (Stage 2, A5): count-only and nameless, the twin of the
+  // development rule above. Silent until awards are clearly in use AND a real gap exists, so a coach
+  // who gives none, or has reached everyone, never sees it. Never "due", never a name. ──
+  if (inputs.awards) {
+    const a = inputs.awards;
+    const without = a.rosterCount - a.withAward;
+    if (a.withAward >= AWARDS_MIN_GIVEN && without >= AWARDS_MIN_GAP) {
+      out.push({
+        tier: 'recognition',
+        tone: 'info',
+        report: 'awards',
+        text: `${without} player${plural(without)} ${without === 1 ? 'has' : 'have'} no award yet this season.`,
       });
     }
   }
