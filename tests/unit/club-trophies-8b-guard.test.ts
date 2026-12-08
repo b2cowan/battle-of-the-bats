@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { filesUnder, readCode, readSource } from './_source-code.ts';
 import { reminderDue, readReportAnswer, REMINDER_AFTER_DAYS, REMINDER_WINDOW_DAYS } from '../../lib/trophy-report-rules.ts';
-import { finishReminder, sentTo, TROPHY_REPORT_WORDS } from '../../lib/trophy-report-words.ts';
+import { closedCard, finishReminder, sentTo, TROPHY_REPORT_WORDS } from '../../lib/trophy-report-words.ts';
 import {
   finishFor, firstPlaces, isCrowned, leagueStandingOf, tournamentStanding, type Picture,
 } from '../../lib/club-trophy-offer-rules.ts';
@@ -102,6 +102,32 @@ describe('the coach’s answer (T8, /legal MUSTs)', () => {
   it('says nothing shows publicly until the club says yes (legal’s fixed line)', () => {
     assert.equal(sentTo('Milton Bats'), 'Sent to Milton Bats for approval; nothing shows publicly until the club says yes.');
     assert.equal(TROPHY_REPORT_WORDS.question, 'How did you finish?');
+  });
+});
+
+describe('once closed, the coach reads what the club’s trophy case says (owner 2026-12-07; mig 614)', () => {
+  const sent = { club: 'Milton Bats', answer: 'champions' as const, finishText: null };
+  it('shows the club’s finish, not what the coach sent', () => {
+    assert.deepEqual(closedCard({ ...sent, placed: { finish: 'second', finishText: null } }), { head: 'Second', line: 'Milton Bats added it to its trophy case.' });
+    assert.deepEqual(closedCard({ ...sent, answer: null, placed: { finish: 'other', finishText: 'Semi-finalist' } }), { head: 'Semi-finalist', line: 'Milton Bats added it to its trophy case.' });
+  });
+  it('never claims a trophy that is not there', () => {
+    assert.deepEqual(closedCard({ ...sent, placed: null }), { head: 'Champions, sent to the club.', line: 'Milton Bats has seen your answer.' });
+    assert.equal(closedCard({ ...sent, answer: null, placed: null }), null);
+  });
+  it('the card’s finish comes from the trophy case, and a failed read hides only the closed cards', () => {
+    const read = functionBody(REPORTS, 'coachTrophyQuestions');
+    assert.match(read, /trophyPlacingsByEvent\(p\.org\.id, closedIds\)/);
+    assert.match(read, /placed: placings\?\.get\(e\.id\) \?\? null/);
+    assert.match(read, /const shown = placings \? ended : ended\.filter/);
+  });
+  it('"Add it yourself" keeps its tournament only for that tournament’s own team, and the database allows it', () => {
+    const save = functionBody(DESK, 'saveTrophy');
+    assert.match(save, /const own = waiting && \(team\.repTeamId === waiting\.team_id \|\|/);
+    assert.match(save, /: own \? \{ id: own\.id, how: 'added_by_club' as const \} : null/);
+    assert.match(save, /\{ source: 'typed', source_event_id: own\?\.id \?\? null \}/);
+    assert.match(readSource('supabase/migrations/614_a_club_added_trophy_keeps_its_tournament.sql'),
+      /source = 'typed'\s+AND num_nonnulls\(source_tournament_id, source_division_id, source_league_division_id\) = 0/);
   });
 });
 

@@ -143,10 +143,19 @@ describe('only an owner or a club admin keeps the trophy case', () => {
 });
 
 describe('nothing public reads the trophy case yet (8C adds the public page and the route lists)', () => {
-  it('only the desk touches the table, and only the admin route and its screens use the desk', () => {
+  it('only the desk and the coach card’s read touch the table, and only the admin route and its screens use the desk', () => {
     const touching = [...filesUnder('app', '.ts'), ...filesUnder('app', '.tsx'), ...filesUnder('lib', '.ts'), ...filesUnder('components', '.tsx')]
       .filter(f => readCode(f).includes("'club_trophies'"));
-    assert.deepEqual(touching.map(f => f.replace(/\\/g, '/')), ['lib/club-trophies-desk.ts']);
+    assert.deepEqual(touching.map(f => f.replace(/\\/g, '/')).sort(), ['lib/club-trophies-desk.ts', 'lib/club-trophy-placings.ts']);
+    // The coach card's read (mig 614): the club's own rows, the finish and nothing else, never a write.
+    const placings = readCode('lib/club-trophy-placings.ts');
+    assert.match(placings, /\.select\('source_event_id, finish, finish_text'\)/);
+    assert.match(placings, /\.eq\('org_id', orgId\)/);
+    assert.doesNotMatch(placings, /\.(insert|update|upsert|delete)\(/);
+    // It returns hidden trophies too, so only the coach's question may use it.
+    const readers = [...filesUnder('app', '.ts'), ...filesUnder('app', '.tsx'), ...filesUnder('lib', '.ts'), ...filesUnder('components', '.tsx')]
+      .filter(f => /from '(?:@\/lib\/|\.\/)club-trophy-placings'/.test(readCode(f))).map(f => f.replace(/\\/g, '/'));
+    assert.deepEqual(readers, ['lib/club-trophy-reports.ts']);
     const users = [...filesUnder('app', '.ts'), ...filesUnder('app', '.tsx'), ...filesUnder('components', '.tsx')]
       .filter(f => /from '@\/lib\/club-trophies-desk'/.test(readCode(f)));
     for (const f of users) {

@@ -3770,6 +3770,15 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   Walk §637 handed over (44 boxes, five owner calls), not passed; fixture Kestrel Bay, `.probe/trophy-8b/seed.sql`. **Open for the
   owner:** /legal's SHOULD to clear an unacted coach answer after 12 months (needs a scheduled clean-up; recommended with 8C). Next:
   the walk, then Session 8C.
+- 2026-12-07 — **The coach's closed card reads the club's trophy case** (owner: "build the card fix now"). Ruled after the owner
+  saw "added this one itself" with no finish: once the club has closed a tournament, the card shows the finish the club's trophy
+  holds ("added it to its trophy case"), however it got there, following a later edit. No trophy (skipped, or removed): the
+  coach's own answer, "has seen your answer". Neither: no card. This replaces "added this one itself" (the 8B walk's C6). A
+  trophy hidden from the website still reads. Migration 614 (a `typed` row may carry `source_event_id`, so "Add it yourself"
+  keeps its tournament) applied to dev, prod pending in `MANUAL_PROD_STEPS.json` before the code; earlier "Add it yourself" rows
+  have no link and no backfill. `/review` (2026-12-07): "Add it yourself" links and closes only with the tournament's OWN team
+  (the window can pick another, which is then an ordinary add). The 8B walk's C3 and C6 expect the old words. **Not built, not ruled:** the ordinary Add window doesn't ask which tournament a trophy is for, so
+  a trophy added there leaves the coach's question open and can be offered a second time.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

@@ -60137,7 +60137,7 @@
         "kind": "CHECK",
         "table_name": "club_trophies",
         "detail": "club_trophies_source_ids_fit_source",
-        "check_clause": "(((source = ANY (ARRAY['typed'::text, 'import'::text])) AND (num_nonnulls(source_event_id, source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'coach_report'::text) AND (num_nonnulls(source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'our_tournament'::text) AND (num_nonnulls(source_event_id, source_league_division_id) = 0)) OR ((source = 'house_league'::text) AND (num_nonnulls(source_event_id, source_tournament_id, source_division_id) = 0)))"
+        "check_clause": "(((source = 'typed'::text) AND (num_nonnulls(source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'import'::text) AND (num_nonnulls(source_event_id, source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'coach_report'::text) AND (num_nonnulls(source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'our_tournament'::text) AND (num_nonnulls(source_event_id, source_league_division_id) = 0)) OR ((source = 'house_league'::text) AND (num_nonnulls(source_event_id, source_tournament_id, source_division_id) = 0)))"
       },
       {
         "kind": "CHECK",

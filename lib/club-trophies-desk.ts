@@ -398,14 +398,20 @@ export async function saveTrophy(
   }
   // The coach's question is CLAIMED before the trophy is written (review 2026-12-07): a coach who changed the answer, or answered
   // after Waiting was read, refuses the save rather than leaving a trophy and a still-open answer. A failed write reopens it.
+  // "Add it yourself" answers the tournament's question only with that tournament's OWN team (review 2026-12-07): the window lets
+  // the club pick another, and that team's finish must never close this one's question or reach its coach. Another team = an
+  // ordinary add, and the row stays in Waiting. (A team the picker can't offer is typed, and that still counts as its own.)
+  const own = waiting && (team.repTeamId === waiting.team_id || (!team.repTeamId && !(await teamCopy(org, waiting.team_id))))
+    ? waiting : null;
   const claim = offer?.kind === 'coach_report' ? { id: offer.sourceIds.source_event_id!, how: 'added' as const }
-    : waiting ? { id: waiting.id, how: 'added_by_club' as const } : null;
+    : own ? { id: own.id, how: 'added_by_club' as const } : null;
   if (claim && !(await closeReport(claim.id, claim.how, userId, claim.how === 'added' ? offer!.answeredAt! : undefined))) {
     return { ok: false, code: 'offer_gone' };
   }
   const { data, error } = await supabaseAdmin.from('club_trophies').insert({
     ...words, org_id: org.id, rep_team_id: team.repTeamId,
-    ...(offer ? sourceOf(offer) : { source: 'typed' }),
+    // "Add it yourself" keeps its tournament (mig 614), so the coach's card can read the finish the club saved.
+    ...(offer ? sourceOf(offer) : { source: 'typed', source_event_id: own?.id ?? null }),
     created_by: userId, created_at: now, confirmed_by: userId, confirmed_at: now,
   }).select('id').single();
   if (error && claim) await reopenReports([claim.id], claim.how, userId);

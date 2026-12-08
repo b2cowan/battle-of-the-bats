@@ -4,7 +4,8 @@
  * portal's warm look on the shipped sheet, at the top of its body: the shipped sheet lists no games, unlike the drawing).
  *
  * Three states: the question (Champions, Second, Third, Another finish in the coach's words, Nothing to report, then Send to the
- * club); sent (what was sent, and Change it until the club adds it); closed (the club added it, added it itself, or has seen it).
+ * club); sent (what was sent, and Change it until the club adds it); closed (the finish the club's trophy case holds, or the
+ * coach's answer as seen; no card when there is neither).
  * Under the question, /legal's fixed line says where the answer goes (Redraw §1). The typed finish carries the don't-name-a-player
  * hint; the club's name check runs again when it adds it.
  */
@@ -14,7 +15,7 @@ import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import own from './TrophyFinish.module.css';
 import { TROPHY_MAX } from '@/lib/club-trophies-rules';
 import { TROPHY_REPORT_ANSWERS, type CoachTrophyQuestion, type TrophyReportAnswer } from '@/lib/trophy-report-rules';
-import { TROPHY_REPORT_WORDS as W, closedLine, sentLine, sentTo, waitingForClub } from '@/lib/trophy-report-words';
+import { TROPHY_REPORT_WORDS as W, closedCard, sentLine, sentTo, waitingForClub } from '@/lib/trophy-report-words';
 
 /** The medal beside each finish: the club trophy case's own numbering (1 champions, 2 second, 3 third, 4 another finish). */
 const MEDAL: Record<Exclude<TrophyReportAnswer, 'none'>, 1 | 2 | 3 | 4> = { champions: 1, second: 2, third: 3, other: 4 };
@@ -49,11 +50,13 @@ export default function TrophyFinishQuestion({ orgSlug, teamId, eventId, questio
   );
 
   if (question.closed) {
+    const done = closedCard(question);
+    if (!done) return null;
     return (
       <section className={own.card} aria-labelledby={`${id}-t`}>
         <span id={`${id}-t`} className={styles.srOnly}>{W.question}</span>
-        <p className={own.sent}><Trophy size={16} aria-hidden className={own.titleMark} />{question.answer ? sentLine(question.answer, question.finishText) : W.question}</p>
-        <p className={styles.formHint}>{closedLine(question.closed, question.club)}</p>
+        <p className={own.sent}><Trophy size={16} aria-hidden className={own.titleMark} />{done.head}</p>
+        <p className={styles.formHint}>{done.line}</p>
       </section>
     );
   }

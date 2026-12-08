@@ -24,6 +24,7 @@ import { tournamentSpan } from './coach-schedule-view';
 import { tournamentToday } from './timezone';
 import { isUuid } from './utils';
 import { fetchAllIn } from './supabase-paging';
+import { trophyPlacingsByEvent } from './club-trophy-placings';
 import { isLiveSeasonStatus, liveSeasonOf } from './season-live';
 import { hasEnded, readReportAnswer, reminderDue, type CoachTrophyQuestion, type TrophyReportAnswer } from './trophy-report-rules';
 import { finishReminder } from './trophy-report-words';
@@ -104,9 +105,18 @@ export async function coachTrophyQuestions(p: {
     }
   }
 
-  return Object.fromEntries(ended.map(({ e }) => {
+  // A closed question reads its finish from the club's trophy case, never from what the coach sent.
+  // If that read fails, the closed ones show no card this time (never a wrong one); the open questions still show.
+  const closedIds = ended.filter(({ e }) => reports.get(e.id)?.closed_how).map(({ e }) => e.id);
+  const placings = await trophyPlacingsByEvent(p.org.id, closedIds).catch((err: unknown) => {
+    console.error('[club-trophy-reports] the trophy case read failed (closed cards left out):', err);
+    return null;
+  });
+  const shown = placings ? ended : ended.filter(({ e }) => !closedIds.includes(e.id));
+
+  return Object.fromEntries(shown.map(({ e }) => {
     const r = reports.get(e.id);
-    return [e.id, { club: p.org.name, answer: r?.answer ?? null, finishText: r?.finish_text ?? null, closed: r?.closed_how ?? null }];
+    return [e.id, { club: p.org.name, answer: r?.answer ?? null, finishText: r?.finish_text ?? null, closed: r?.closed_how ?? null, placed: placings?.get(e.id) ?? null }];
   }));
 }
 
@@ -138,7 +148,7 @@ export async function answerTrophyQuestion(p: {
   if (saveErr) throw saveErr;
   const row = (saved ?? [])[0] as ReportRow | undefined;
   if (!row) return { ok: false, code: 'closed' };
-  return { ok: true, question: { club: p.org.name, answer: row.answer, finishText: row.finish_text, closed: row.closed_how } };
+  return { ok: true, question: { club: p.org.name, answer: row.answer, finishText: row.finish_text, closed: row.closed_how, placed: null } };
 }
 
 // ── The club's side ────────────────────────────────────────────────────────────────────────────────────────────

@@ -8,7 +8,8 @@
  *   The reminder is fixed words: the team, the event, "tell us how you finished". No link to a plan, a price or an offer.
  * ⚖ Never "automatic" (/strategy).
  */
-import type { TrophyReportAnswer } from './trophy-report-rules';
+import { finishShown } from './club-trophies-words';
+import type { CoachTrophyQuestion, TrophyReportAnswer } from './trophy-report-rules';
 
 export const TROPHY_REPORT_WORDS = {
   question: 'How did you finish?',
@@ -41,11 +42,15 @@ export function sentLine(answer: TrophyReportAnswer, finishText: string | null):
 }
 export const waitingForClub = 'Waiting for the club. You can change it until the club adds it.';
 
-/** Once the club has closed it. The club's own choice is never explained further. */
-export function closedLine(how: 'added' | 'dismissed' | 'added_by_club', club: string): string {
-  if (how === 'added') return `${club} added it to its trophy case.`;
-  if (how === 'added_by_club') return `${club} added this one itself.`;
-  return `${club} has seen your answer.`;
+/**
+ * The card once the club has closed it (owner 2026-12-07: the coach reads what the club's trophy case says).
+ * In the case: the CLUB's finish, however it got there. Not in it (skipped, or removed since): the coach's own answer, seen; the
+ * club's choice is never explained further. Nothing sent and nothing in the case: no card (null), there is nothing left to say.
+ */
+export function closedCard(q: Pick<CoachTrophyQuestion, 'club' | 'answer' | 'finishText' | 'placed'>): { head: string; line: string } | null {
+  if (q.placed) return { head: finishShown(q.placed.finish, q.placed.finishText), line: `${q.club} added it to its trophy case.` };
+  if (q.answer) return { head: sentLine(q.answer, q.finishText), line: `${q.club} has seen your answer.` };
+  return null;
 }
 
 /** The ONE reminder (T9; /legal Redraw §2): fixed words, the team and the event only. */

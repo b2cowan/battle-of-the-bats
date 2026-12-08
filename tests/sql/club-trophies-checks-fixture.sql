@@ -76,6 +76,17 @@ DO $$ BEGIN
     RAISE EXCEPTION 'FAIL 8a: a typed row pointed at a division';
   EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN
+    INSERT INTO public.club_trophies (org_id, year, team_name, event_name, event_level, finish, source, source_event_id)
+    SELECT id, 2026, 'T', 'E', 'tournament', 'champions', 'import', gen_random_uuid() FROM t_org;
+    RAISE EXCEPTION 'FAIL 8d: an imported row pointed at a team event';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  -- mig 614: a typed row may point at a team event. The made-up id gets PAST the check and stops at the foreign key.
+  BEGIN
+    INSERT INTO public.club_trophies (org_id, year, team_name, event_name, event_level, finish, source, source_event_id)
+    SELECT id, 2026, 'T', 'E', 'tournament', 'champions', 'typed', gen_random_uuid() FROM t_org;
+    RAISE EXCEPTION 'FAIL 8e: a made-up team event was accepted';
+  EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+  BEGIN
     INSERT INTO public.club_trophies (org_id, year, team_name, event_name, event_level, finish, source, source_event_id, fact_seen)
     SELECT id, 2026, 'T', 'E', 'tournament', 'champions', 'our_tournament', gen_random_uuid(), '{"x":1}'::jsonb FROM t_org;
     RAISE EXCEPTION 'FAIL 8b: our own tournament pointed at a team event';

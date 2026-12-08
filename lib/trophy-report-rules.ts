@@ -1,4 +1,4 @@
-import { TROPHY_MAX, cleanText } from './club-trophies-rules';
+import { TROPHY_MAX, cleanText, type TrophyFinish } from './club-trophies-rules';
 import { daysBetween } from './coach-schedule-view';
 
 /**
@@ -44,10 +44,15 @@ export function readReportAnswer(raw: Record<string, unknown>): ReadAnswer {
   return { ok: true, answer: 'other', finishText: text };
 }
 
+/** The finish the club's trophy case holds for a tournament (the club's words for another finish). */
+export type TrophyPlacing = { finish: TrophyFinish; finishText: string | null };
+
 /** What the coach's sheet shows for one tournament. `club` is the club's name for the fixed line. */
 export type CoachTrophyQuestion = {
   club: string;
   answer: TrophyReportAnswer | null;
   finishText: string | null;
   closed: 'added' | 'dismissed' | 'added_by_club' | null;
+  /** Set only on a closed question whose trophy is still in the case; null once the club removes it. */
+  placed: TrophyPlacing | null;
 };
