@@ -263,19 +263,21 @@ export function AwardsPanel({
   const playerChoices = [...players, ...formerPlayers];
   const pickedPlayers = new Set([...selectedPlayerIds].filter(id => playerChoices.some(p => p.id === id)));
   const visibleAwards = pickedPlayers.size ? typeAwards.filter(a => pickedPlayers.has(a.playerId)) : typeAwards;
-  // Print is for ONE award at a time — a stack of mixed certificates is not a thing a coach prints.
-  const printType = selected.size === 1 ? typeChips.find(c => selected.has(c.type.id))?.type ?? null : null;
+  const chosenType = selected.size === 1 ? typeChips.find(c => selected.has(c.type.id))?.type ?? null : null;
+  // Print is for ONE award at a time — a stack of mixed certificates is not a thing a coach prints. A team
+  // that has only ever given one kind has that award without a filter to tick (owner 2026-12-08, §639 Q3).
+  const printType = chosenType ?? (typeChips.length === 1 && typeChips[0].count === awards.length ? typeChips[0].type : null);
   const openAward = openAwardId ? awards.find(a => a.id === openAwardId) ?? null : null;
 
   /* By player (A1, A2): every roster player, then each former player holding one of the awards the
      Award filter left; the Player filter then keeps its players' rows. The Awards column and Last
      given speak only about the chosen award(s). ⚠ NO SORT, EVER — roster order is the only order. */
-  const filterShape: AwardsFilterShape = printType
-    ? { kind: 'one', name: printType.name }
+  const filterShape: AwardsFilterShape = chosenType
+    ? { kind: 'one', name: chosenType.name }
     : selected.size ? { kind: 'some' } : { kind: 'all' };
   const allRows = awardsByPlayer(players, formerPlayers, typeAwards, typesInUse.map(t => t.id));
   const byPlayerRows = pickedPlayers.size ? allRows.filter(r => pickedPlayers.has(r.playerId)) : allRows;
-  // The certificates print for what the history shows: one award, and the chosen players when any.
+  // The certificates print for what the history shows: that one award, and the chosen players when any.
   const printHref = printType
     ? `${base}/history/awards/certificate?typeId=${printType.id}${pickedPlayers.size ? `&players=${[...pickedPlayers].join(',')}` : ''}`
     : null;
@@ -447,7 +449,7 @@ export function AwardsPanel({
                 {/* Print N certificates sits at the heading's right, beside the rows it prints (phone plan
                     §14.13): the toolbar that carried it is now the filter's row, which has no room for it
                     at 390 once the filter is narrowed. Chunk D 3.4 — awards night, printed — offered only
-                    for ONE chosen award type: "print every award this season" is a stack of mismatched
+                    for ONE award type, chosen or the only one given: "print every award this season" is a stack of mismatched
                     certificates, not a thing a coach wants. ⚠ Carries the year: the certificate names the
                     season it was won in, and that page reads it from the URL. */}
                 <div className={styles.awardsHistoryHead}>

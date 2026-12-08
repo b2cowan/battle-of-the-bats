@@ -40,8 +40,17 @@ export interface UndatedGoalsRow {
   goals: readonly { status: string; reviewOn: string | null }[];
 }
 
-/** How many players the line names before "and N more". */
-const UNDATED_NAMES_SHOWN = 4;
+/** How many players a Needs-attention line names before "and N more". */
+const ATTENTION_NAMES_SHOWN = 4;
+
+/**
+ * The names under a Needs-attention line, one rule for both amber lines (owner, walk §644 question 3): "Ana, Ben and Cy",
+ * and past four "Ana, Ben, Cy, Dee and 2 more".
+ */
+export function attentionNames(players: readonly string[]): string {
+  const more = players.length - ATTENTION_NAMES_SHOWN;
+  return more > 0 ? `${players.slice(0, ATTENTION_NAMES_SHOWN).join(', ')} and ${more} more` : joinWithAnd([...players]);
+}
 
 /**
  * The amber line: the HEADLINE counts working goals with no review date; the names are the players who hold them, in
@@ -58,10 +67,9 @@ export function undatedGoalsLine(rows: readonly UndatedGoalsRow[]): { headline: 
     players.push(r.name);
   }
   if (goals === 0) return null;
-  const more = players.length - UNDATED_NAMES_SHOWN;
   return {
     headline: goals === 1 ? '1 goal has no review date' : `${goals} goals have no review date`,
-    names: more > 0 ? `${players.slice(0, UNDATED_NAMES_SHOWN).join(', ')} and ${more} more` : joinWithAnd(players),
+    names: attentionNames(players),
   };
 }
 

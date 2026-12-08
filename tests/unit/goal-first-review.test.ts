@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   firstReviewOn, firstReviewHint, FIRST_REVIEW_DEFAULT, FIRST_REVIEW_OPTIONS,
-  undatedGoalsLine, hasDatedWorkingGoal, lastReviewedWords, NOT_REVIEWED_YET,
+  attentionNames, undatedGoalsLine, hasDatedWorkingGoal, lastReviewedWords, NOT_REVIEWED_YET,
 } from '../../lib/development-goal-review-dates.ts';
 import { formatShortDate } from '../../lib/measurable-format.ts';
 
@@ -91,6 +91,22 @@ describe('The amber line (L3)', () => {
       { name: 'C', goals: [goal('working')] },
     ]);
     assert.equal(line?.names, 'A and C');
+  });
+});
+
+describe('A coach without Internal notes, and the two amber lines (walk §644 answers)', () => {
+  const page = read(PAGE);
+  it('is told the goals are hidden: no count, no door, no review wording in the all-clear', () => {
+    assert.match(page, /goalsHidden=\{caps \? !canViewDevelopmentGoals\(caps\) : false\}/);
+    assert.match(page, /boardReady && !goalsHidden \? <>\{working\.length\}/);
+    assert.match(page, /goalsHidden \? 'Goals are hidden from you\. They need Internal notes\.'/);
+    assert.match(page, /\{!goalsHidden && \(\s*<div className=\{kit\.foot\}>\s*<Link href=\{focusHref\}/);
+    assert.match(page, /\{goalsHidden \? '' : 'no review is due, '\}every player has a result/);
+  });
+  it('joins names the same way under both lines', () => {
+    assert.equal(attentionNames(['Ana', 'Ben', 'Cy']), 'Ana, Ben and Cy');
+    assert.equal(attentionNames(['A', 'B', 'C', 'D', 'E', 'F']), 'A, B, C, D and 2 more');
+    assert.match(page, /<small>\{attentionNames\(unmeasured\.map\(playerName\)\)\}<\/small>/);
   });
 });
 

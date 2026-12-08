@@ -218,6 +218,10 @@ describe('the Awards screen (source)', () => {
   it('a filter that leaves nothing says so instead of drawing an empty table', () => {
     assert.equal(panel.match(/AWARDS_BY_PLAYER_WORDS\.noMatch/g)?.length, 2);
   });
+  it('one kind of award ever given can be printed as a set, and the headings stay unfiltered (§639 Q3)', () => {
+    assert.match(panel, /chosenType \?\? \(typeChips\.length === 1 && typeChips\[0\]\.count === awards\.length/);
+    assert.match(panel, /const filterShape: AwardsFilterShape = chosenType/);
+  });
   it('the player page’s door lands on that player', () => {
     assert.match(read('app/[orgSlug]/coaches/teams/[teamId]/roster/[playerId]/page.tsx'), /insightsSectionHref\(base, 'awards', \{ player: playerId \}\)/);
   });

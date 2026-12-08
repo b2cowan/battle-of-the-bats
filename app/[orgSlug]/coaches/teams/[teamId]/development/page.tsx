@@ -13,11 +13,11 @@ import { developmentReports } from '@/lib/development-report';
 import { lastPlanMetricIds, lastPlannedCounts, lastRunDates, planCandidates, scopeSummary, sessionState, sessionTitle } from '@/lib/development-session-view';
 import SessionSheet, { type SessionRosterRow, type SessionEventOption, type SessionFacts } from '@/components/coaches/SessionSheet';
 import MetricDefinitionSheet from '@/components/coaches/MetricDefinitionSheet';
-import { canManageSchedule, canViewMeasurables, canWriteDevelopment, canWriteDevelopmentGoals } from '@/lib/coach-capabilities';
+import { canManageSchedule, canViewDevelopmentGoals, canViewMeasurables, canWriteDevelopment, canWriteDevelopmentGoals } from '@/lib/coach-capabilities';
 import GoalSheet, { type GoalSheetAdd, type GoalSheetPlayer, type GoalSheetValues } from '@/components/coaches/GoalSheet';
 import { useFocusTags } from '@/components/coaches/use-focus-tags';
 import { playerWithNumber } from '@/lib/awards-by-player';
-import { hasDatedWorkingGoal, undatedGoalsLine } from '@/lib/development-goal-review-dates';
+import { attentionNames, hasDatedWorkingGoal, undatedGoalsLine } from '@/lib/development-goal-review-dates';
 import { playerName as rosterPlayerName } from '@/lib/coach-roster-name';
 import { skillsAndGoalsHref, parseSkillsAndGoalsSection, parseMetricEdit, playerDevelopmentHref, insightsDevelopmentHref, COVERAGE_FOCUS, type SkillsAndGoalsSection } from '@/lib/development-address';
 import { activeMeasuredTests, recordMeaning } from '@/lib/measurable-definition';
@@ -369,6 +369,7 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
               reportCount={developmentReports(caps ? canManageSchedule(caps) : false).length}
               onStart={openScope}
               onAddGoal={openAddGoal}
+              goalsHidden={caps ? !canViewDevelopmentGoals(caps) : false}
               goalAdded={goalAdded}
               onHelp={() => openHelp(helpRequest)}
             />
@@ -615,7 +616,7 @@ function Arc({ stage }: { stage: OverviewStage }) {
  * every figure is the same reader Insights → Coverage uses, and every tile is a door — the roster
  * doors open Coverage (stage 4, G1), the Goals card's on Current focus.
  */
-function OverviewView({ base, stage, types, sessions, board, boardError, reportCount, onStart, onAddGoal, goalAdded, onHelp }: {
+function OverviewView({ base, stage, types, sessions, board, boardError, reportCount, onStart, onAddGoal, goalsHidden, goalAdded, onHelp }: {
   base: string;
   stage: OverviewStage;
   types: RepTeamMeasurableType[];
@@ -627,6 +628,8 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
   onStart: () => void;
   /** Opens Add a goal (Stage 3, L1) — absent for a coach who may not write a goal, or before the roster has loaded. */
   onAddGoal?: () => void;
+  /** No Internal notes: the board sends this coach no goals, so nothing here may count them or call them clear. */
+  goalsHidden: boolean;
   /** The goal just added from here, for the getting-started cards' confirmation line. */
   goalAdded: { playerId: string; goalId?: string; name: string } | null;
   onHelp: () => void;
@@ -789,22 +792,26 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
           >
             Goals
           </CoachEyebrow>
-          <CoachFigure>{boardReady ? <>{working.length} <small>working</small></> : dash}</CoachFigure>
+          {/* Hidden is not none (owner, walk §644 question 1): no count, and no door to a view without goals. */}
+          <CoachFigure>{boardReady && !goalsHidden ? <>{working.length} <small>working</small></> : dash}</CoachFigure>
           <p className={kit.sub}>
-            {!boardReady ? (boardError || 'Loading…')
+            {goalsHidden ? 'Goals are hidden from you. They need Internal notes.'
+              : !boardReady ? (boardError || 'Loading…')
               : reviewsDue.length > 0 ? <>Due: <b>{reviewsDue[0].playerName}</b>{reviewsDue.length > 1 ? ` and ${reviewsDue.length - 1} more` : ''}</>
               : nextReview ? <>Next review <b>{formatShortDate(nextReview.reviewOn!)}</b> · {nextReview.playerName}</>
               : working.length > 0 ? 'No review dates set' : 'No goals set yet'}
           </p>
-          <div className={kit.foot}>
-            <Link href={focusHref} className={kit.footLink}>Coverage →</Link>
-            {/* Small and WHITE (Stage 3, L1 as drawn): the screen's one lime stays "+ Start session". */}
-            {onAddGoal && (
-              <button type="button" className={`${styles.btnSecondary} ${styles.devSectionAction} ${ov.footAdd}`} onClick={onAddGoal}>
-                <Plus size={14} aria-hidden /> Add goal
-              </button>
-            )}
-          </div>
+          {!goalsHidden && (
+            <div className={kit.foot}>
+              <Link href={focusHref} className={kit.footLink}>Coverage →</Link>
+              {/* Small and WHITE (Stage 3, L1 as drawn): the screen's one lime stays "+ Start session". */}
+              {onAddGoal && (
+                <button type="button" className={`${styles.btnSecondary} ${styles.devSectionAction} ${ov.footAdd}`} onClick={onAddGoal}>
+                  <Plus size={14} aria-hidden /> Add goal
+                </button>
+              )}
+            </div>
+          )}
         </CoachCard>
       </div>
 
@@ -821,7 +828,7 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
           </CoachEyebrow>
           {boardError && <p className={styles.errorText} role="alert">{boardError}</p>}
           {boardReady && attentionCount === 0 ? (
-            <p className={ov.allClear}>Nothing waiting — no review is due, every player has a result, every session is complete.</p>
+            <p className={ov.allClear}>Nothing waiting — {goalsHidden ? '' : 'no review is due, '}every player has a result, every session is complete.</p>
           ) : (
             <ul className={ov.attn}>
               {reviewsDue.map(g => (
@@ -859,7 +866,7 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
                   <span className={`${ov.attnDot} ${ov.attnWarn}`} aria-hidden />
                   <span className={ov.attnMain}>
                     <b>{unmeasured.length === 1 ? '1 player has' : `${unmeasured.length} players have`} no result this season</b>
-                    <small>{unmeasured.slice(0, 4).map(playerName).join(', ')}{unmeasured.length > 4 ? ` and ${unmeasured.length - 4} more` : ''}</small>
+                    <small>{attentionNames(unmeasured.map(playerName))}</small>
                   </span>
                   <Link href={coverageHref} className={ov.attnLink}>Coverage →</Link>
                 </li>
