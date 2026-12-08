@@ -3,6 +3,28 @@ import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 're
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 
 /**
+ * Runs `then` once a closing sheet's Back step has landed. The frame stands one history entry while a sheet is open, and
+ * closing it consumes that entry with `history.back()` once the press settles (`useBackStep`); a navigation still
+ * fetching when that Back lands is dropped by the router's traversal (/review 2026-10-18, High). So: its popstate, or a
+ * short wait when there was no entry to consume. Returns a cancel, for a pill that goes away in the wait.
+ */
+export function afterSheetBack(then: () => void): () => void {
+  let timer = 0;
+  const cancel = () => {
+    window.removeEventListener('popstate', settle);
+    window.clearTimeout(timer);
+  };
+  // A task after the popstate, so the router has finished answering the traversal before the caller moves the address.
+  function settle() {
+    cancel();
+    window.setTimeout(then, 0);
+  }
+  window.addEventListener('popstate', settle);
+  timer = window.setTimeout(settle, 800);
+  return cancel;
+}
+
+/**
  * ON A PHONE A PILL'S CHOICES RISE IN THE PORTAL'S SHEET (owner 2026-10-18: "we have a standard convention") — the one
  * home for how a `<details>` pill does it, shared by `SingleSelectDropdown` and `MultiSelectDropdown`.
  *

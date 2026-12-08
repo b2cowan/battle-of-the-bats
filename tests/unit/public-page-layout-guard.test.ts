@@ -258,7 +258,7 @@ const CLUB_SHEETS = [
   'components/public/ClubSiteHome.module.css',
   'components/public/ClubNews.module.css',
   'components/public/ClubSponsors.module.css',
-  `${CLUB}/teams/ClubTeams.module.css`,
+  'components/public/ClubTeamList.module.css',
   `${CLUB}/teams/[teamSlug]/TeamPage.module.css`,
   'components/public/TryoutPage.module.css',
   `${CLUB}/league/league-column.module.css`,

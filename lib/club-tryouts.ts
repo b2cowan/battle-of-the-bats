@@ -22,7 +22,7 @@ import type { RepProgramYear, RepTeam, RepTeamGroup } from './types';
  */
 
 const DAY_COLUMNS = 'program_year_id, starts_at, ends_at, status, location, location_address, field_number';
-const SEASON_COLUMNS = 'id, name, year, team_id, org_id, status, created_at, tryout_open, born_from_year, born_to_year, rep_teams!team_id(name, slug, is_archived, group_id, sport)';
+const SEASON_COLUMNS = 'id, name, year, team_id, org_id, status, created_at, tryout_open, born_from_year, born_to_year, rep_teams!team_id(name, slug, is_archived, group_id, label_id, sport)';
 /** An `.in()` list is a URL: the batched reads go in slices this long. */
 const IN_SLICE = 100;
 /** The database hands back at most this many rows per request; a longer answer is read page by page. */
@@ -48,7 +48,7 @@ interface LiveSeasonRow {
   tryout_open: boolean;
   born_from_year: number | null;
   born_to_year: number | null;
-  rep_teams: { name: string; slug: string; is_archived: boolean; group_id: string | null; sport: string | null } | null;
+  rep_teams: { name: string; slug: string; is_archived: boolean; group_id: string | null; label_id: string | null; sport: string | null } | null;
 }
 type DayRow = TryoutDay & { programYearId: string };
 
@@ -95,7 +95,7 @@ async function liveSeasonsOf(orgIds: readonly string[]): Promise<LiveSeasonRow[]
 /** One club's live seasons, once per request: the org layout's Tryouts tab, the home and the Tryouts page share it. */
 const liveClubSeasons = cache((orgId: string) => liveSeasonsOf([orgId]));
 
-/** The club's team groups, once per request (the Tryouts page's bands and the Teams page's). */
+/** The club's team groups, once per request (the tryouts read, which Open now groups its days by). */
 export const getClubTeamGroups = cache(getRepTeamGroups);
 
 /** One season's tryout days, once per request (the tryout page, its title and its card ask the same question). */
@@ -122,6 +122,9 @@ export async function readTeamTryout(
 }
 
 export interface ClubTryoutTeam {
+  /** The team's id and label (Team Structure Stage 4, S4-3): its place in the one order is read from them. */
+  teamId: string;
+  labelId: string | null;
   name: string;
   slug: string;
   groupId: string | null;
@@ -146,6 +149,8 @@ async function tryoutTeamsOf(seasons: readonly LiveSeasonRow[], today: string): 
   for (const r of seasons) {
     const days = daysBySeason.get(r.id) ?? [];
     byClub.set(r.org_id, [...(byClub.get(r.org_id) ?? []), {
+      teamId: r.team_id,
+      labelId: r.rep_teams?.label_id ?? null,
       name: r.rep_teams?.name ?? '',
       slug: r.rep_teams?.slug ?? '',
       groupId: r.rep_teams?.group_id ?? null,

@@ -1,9 +1,9 @@
 'use client';
-import { Fragment, useId, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import SheetFrame from './SheetFrame';
 import useDetailsOutsideClick from './useDetailsOutsideClick';
-import usePhonePillSheet from './usePhonePillSheet';
+import usePhonePillSheet, { afterSheetBack } from './usePhonePillSheet';
 import { FilterSheetRow, useFilterGroupMember } from './FilterGroup';
 import { filterSummary } from '@/lib/filter-summary';
 import { PICK_FIND_FROM, PICK_FIND_NONE, PICK_FIND_PLACEHOLDER, findMatches, findWords } from '@/lib/pick-find';
@@ -30,7 +30,8 @@ import styles from '../shared/FilterPill.module.css';
  * pill since 2026-12-07 — `usePhonePillSheet`). The sheet stays open while boxes are ticked and the list updates behind
  * it. A pill inside a `FilterGroup` is already a row of that sheet, and a greyed pill opens nothing: neither raises one.
  * ⚠ A tick applies while the sheet's Back step still stands, so `onChange` must not navigate: a `router.replace` there
- * can be lost when the sheet closes (`SingleSelectDropdown` holds its pick for that reason).
+ * can be lost when the sheet closes (`SingleSelectDropdown` holds its pick for that reason). A caller whose choice lives
+ * in the address writes it in `onClosed`, which waits for that Back step (Team Structure Stage 4, the public Level pill).
  *
  * ⚖ HEADINGS THAT TICK (the team picker standard — Team Structure Stage 3b item 4, ruled A 2026-12-07): options with a
  * `group` sit under its heading, and the heading carries a tick that takes every choice under it (a dash when only some
@@ -51,6 +52,7 @@ export default function MultiSelectDropdown({
   allCount,
   findable = false,
   headCount,
+  onClosed,
 }: {
   /** Sits to the left of the summary value — "Show", "Item". */
   label: string;
@@ -112,6 +114,14 @@ export default function MultiSelectDropdown({
   findable?: boolean;
   /** Quiet words at a heading's end: how many choices are under it ("11 teams"). */
   headCount?: (n: number) => string;
+  /**
+   * The list has closed: the computer's panel at once, the phone's sheet once its Back step has landed (`afterSheetBack`).
+   * Where a choice that lives in the address is written (the club site's Level pill, Team Structure Stage 4): never in
+   * `onChange`, which lands while the sheet still stands. Never called for a pill that is a row of a `FilterGroup` sheet.
+   * `viaSheet`: it was the phone's sheet, whose Back step has just been walked back, so the caller must not ADD a history
+   * entry (replace, never push): Chrome skips one added that way, and Back would jump past the whole site.
+   */
+  onClosed?: (viaSheet: boolean) => void;
 }) {
   /* Off its rest: the pill's tint below, and — inside a `FilterGroup` (the Ledgers' phone Filter sheet) — a
      count on the Filter button, with Reset putting it back to rest: a seeded subset where there is one,
@@ -134,6 +144,17 @@ export default function MultiSelectDropdown({
     setSheetWas(asSheet);
     if (!asSheet) setFind('');
   }
+  // The latest `onClosed`, for the wait below (it may outlive the render that started it).
+  const onClosedRef = useRef(onClosed);
+  useEffect(() => { onClosedRef.current = onClosed; });
+  const sheetSeen = useRef(false);
+  useEffect(() => {
+    if (asSheet) { sheetSeen.current = true; return; }
+    if (!sheetSeen.current) return;
+    sheetSeen.current = false;
+    return afterSheetBack(() => onClosedRef.current?.(true));
+  }, [asSheet]);
+
   const searchable = findable && options.length > PICK_FIND_FROM;
   const words = searchable ? findWords(find) : '';
   const listed = words ? options.filter(o => findMatches(words, o.label, o.find)) : options;
@@ -289,7 +310,7 @@ export default function MultiSelectDropdown({
 
   return (
     <>
-      <details ref={ref} className={styles.multiSelect} onToggle={ev => { if (!ev.currentTarget.open) setFind(''); }}
+      <details ref={ref} className={styles.multiSelect} onToggle={ev => { if (!ev.currentTarget.open) { setFind(''); onClosed?.(false); } }}
         onKeyDown={e => {
           // Escape closes the open list, never the window under it (the dropdowns' contract, escapeOwnership.ts).
           const d = e.currentTarget;

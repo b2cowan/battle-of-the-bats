@@ -1,23 +1,32 @@
 import { forwardToOwnAddress } from '@/lib/club-forward';
 import type { Metadata } from 'next';
-import { Fragment } from 'react';
 import Link from 'next/link';
 import { clubTeamsAddress, isPublicClubSiteOpen } from '@/lib/public-club-access';
 import { requirePublicClubPage } from '@/lib/public-club-page';
 import { forwardClubShortcut } from '@/lib/club-shortcut';
 import { orgLinks } from '@/lib/org-links';
 import { stripClubPrefix } from '@/lib/club-base';
-import { clubPageMetadata, getClubBySlug } from '@/lib/club-page-meta';
-import { readClubLeagueDivisions, readClubTeams } from '@/lib/club-public-teams';
+import { clubPageMetadata, getClubBySlug, getClubSiteContent } from '@/lib/club-page-meta';
+import { readClubLeagueDivisions, readClubTeams, type ClubListedTeam } from '@/lib/club-public-teams';
 import { bornPickOf, bornPlacesSentence, joinSub, keepsBornYear } from '@/lib/club-born-public';
+import {
+  ageColumn, HOUSE_LEAGUE_LEVEL, levelPlaces, pickedLevels, pickQuery, publicLevelChoices, publicTeamList, TEAMS_PAGE_WORDS,
+} from '@/lib/club-public-team-list';
+import { placeOr } from '@/lib/team-order';
+import { houseLeagueTabShows } from '@/lib/org-section-availability';
 import { tournamentToday } from '@/lib/timezone';
 import { pluralize } from '@/lib/utils';
-import BornInPill from '@/components/public/BornInPill';
+import AnchorToVisible from '@/components/public/AnchorToVisible';
+import ClubListTools from '@/components/public/ClubListTools';
 import kit from '@/components/public/ClubKit.module.css';
 import PublicPage from '@/components/public/PublicPage';
-import styles from './ClubTeams.module.css';
+import { framedLevels, RowLine, TeamFrames } from '@/components/public/ClubTeamList';
+import styles from '@/components/public/ClubTeamList.module.css';
+import TryoutChip from '@/components/public/TryoutChip';
 
 export const dynamic = 'force-dynamic';
+
+const OPEN_CHIP = <TryoutChip state="open" />;
 
 /** "Teams · Lakeshore Lynx" — the Teams page names itself like every club page (End state 8). An org whose `/teams` is
  *  still the shortcut forwards before anything renders, so its title is never seen. */
@@ -41,17 +50,24 @@ export async function generateMetadata({ params }: { params: Promise<{ orgSlug: 
  * formats it), and one pick-one pill, Born in, narrows the page to a year (`?born=2015`, so a filtered list can be
  * shared): it keeps the teams whose years overlap that year, every team with none, and adds the club's house-league
  * divisions for it under their own band. The meta then counts places — a team or a division.
+ *
+ * Team Structure Stage 4 (plan §7b; drawing 2HG1xkvStaEkXU4TTr56vr tabs 2 and 5): the teams in the club's ONE order. Once the
+ * club has checked its age groups, the level is a band, the age group is said once beside its teams with its birth years,
+ * and each row reads its label (ruling c; the full name stays for a screen reader and find-in-page). Born in then KEEPS each
+ * age group with a team for the year and MARKS that team (ruling p); a team with no birth years shows after the matches
+ * (S4-6). With no year picked, one line points a house league family to their tab (S4-4). Before the club checks, nothing
+ * changes (rulings r, ah). Each level band carries an anchor from its id, which the home's level lines open (S4-1).
  */
 export default async function ClubTeamsPage({
   params,
   searchParams,
 }: {
   params: Promise<{ orgSlug: string }>;
-  searchParams: Promise<{ born?: string | string[] }>;
+  searchParams: Promise<{ born?: string | string[]; level?: string | string[] }>;
 }) {
   const { orgSlug } = await params;
-  const born = (await searchParams).born;
-  await forwardToOwnAddress(orgSlug, `/teams${typeof born === 'string' ? `?born=${encodeURIComponent(born)}` : ''}`);
+  const asked = await searchParams;
+  await forwardToOwnAddress(orgSlug, `/teams${pickQuery(asked)}`);
 
   // Wherever there is no Teams page to show, the address stays the old shortcut — printed tournament links and QR codes
   // carry `/{org}/teams` — forwarding into the running tournament, else the club's "not found" (Ask 9A): an org whose plan
@@ -64,11 +80,13 @@ export default async function ClubTeamsPage({
   // The one rule (Club Tier Stage 4a).
   const org = await requirePublicClubPage(orgSlug, 'teams');
 
-  // A failed house-league read costs the divisions a pick would add, never the page.
-  const [{ bands, count }, league] = await Promise.all([
+  // A failed house-league read costs the divisions a pick would add, never the page; a failed tab question costs the line.
+  const [read, league, hlTab] = await Promise.all([
     readClubTeams(org.id, org.birthdayCutoffs, org.ageGroupsCheckedAt),
     readClubLeagueDivisions(org, orgSlug).catch(() => null),
+    getClubSiteContent(org.id).then(site => houseLeagueTabShows(org, site)).catch(() => false),
   ]);
+  const { count } = read;
   // A club that lists no team has no Teams tab and no list to show — never "0 teams".
   if (count === 0) return forwardClubShortcut(orgSlug, 'teams');
   const orgHref = await orgLinks(orgSlug);
@@ -76,110 +94,113 @@ export default async function ClubTeamsPage({
   // The league links are spelled by lib/club-public-teams.ts with the club's name in front; put them in the address the visitor is on.
   const leagueHref = league ? orgHref(stripClubPrefix(league.href, orgSlug)) : null;
 
-  // Born in: the menu offers every year a team or a house-league division names; no year, no pill. A pick narrows the
-  // teams (a team with no years always stays) and adds the divisions for that year, under their own band.
+  // Born in: the menu offers every year a team or a house-league division names; no year, no pill. A pick adds the
+  // divisions for that year, under their own band, last.
   const { menu, pick } = bornPickOf(
-    [...bands.flatMap(b => b.teams.map(t => t.born)), ...(league?.divisions.map(d => d.born) ?? [])],
-    (await searchParams).born,
+    [...read.teams.map(t => t.born), ...(league?.divisions.map(d => d.born) ?? [])],
+    asked.born,
     Number(tournamentToday().slice(0, 4)),
   );
-  // Each row's line under its name is worked out once; the phone list and the desk table both draw it.
-  const shown = (pick == null ? bands : bands
-    .map(b => ({ ...b, teams: b.teams.filter(t => keepsBornYear(t.born, pick)) }))
-    .filter(b => b.teams.length > 0))
-    .map(b => ({ ...b, teams: b.teams.map(t => ({ ...t, sub: joinSub([t.born.line, t.division]) })) }));
+  // The list in the one order (Team Structure Stage 4): before the club checks its age groups, today's list and today's
+  // filter; once checked, the age group said once, each team by its label, and a pick MARKS its team (ruling p).
+  const placeOf = (t: ClubListedTeam) => placeOr(read.places, t.id, t.name);
+  const list = publicTeamList(read.teams, placeOf, { shaped: read.shaped, pick });
+  // The Level pill (S4-7): the page's levels, once it holds two or more; the ticks the address names (an unknown one dropped).
+  const levelChoices = publicLevelChoices(read.teams, placeOf);
+  const levelPicked = pickedLevels(asked.level, levelChoices);
+  // Each row's line under its name: its own birth years (bold when Born in marks it); before checking, the typed division
+  // too, as before.
+  const rows = {
+    keyOf: (t: ClubListedTeam) => t.slug,
+    nameOf: (t: ClubListedTeam) => t.name,
+    hrefOf: (t: ClubListedTeam) => href(t.slug),
+    linesOf: (t: ClubListedTeam, marked: boolean) => <RowLine text={list.shaped ? t.born.line : joinSub([t.born.line, t.division])} marked={marked} />,
+    chipOf: (t: ClubListedTeam) => (t.tryoutsOpen ? OPEN_CHIP : null),
+  };
+  // The computer's Tryouts cell: before checking, today's dash on a team that is not open; once checked, the chip shows only
+  // on an open team (Stage 0, tab 8). A screen reader hears the state either way.
+  const deskRows = {
+    ...rows,
+    chipOf: (t: ClubListedTeam) => (t.tryoutsOpen ? OPEN_CHIP
+      : <>{!list.shaped && <span aria-hidden="true" className={styles.none}>—</span>}<span className={kit.srOnly}>Not taking sign-ups</span></>),
+  };
   const divisions = pick == null || !league ? [] : league.divisions.filter(d => keepsBornYear(d.born, pick));
-  const places = shown.reduce((n, b) => n + b.teams.length, 0) + divisions.length;
+  const places = list.places + divisions.length;
   const divisionRows = divisions.map(d => ({
     key: d.id,
     name: `${d.name} house league`,
     sub: joinSub([d.born.line, league?.seasonWords]),
   }));
+  const anything = list.levels.length > 0 || divisionRows.length > 0;
+  // The computer's Age group column, only while some listed team has an age group.
+  const ageCol = ageColumn(list.shaped, list.levels);
+  // The house league divisions a pick adds, after the teams, in each frame's own shape.
+  const houseLeague = !league || divisionRows.length === 0 ? undefined : {
+    level: HOUSE_LEAGUE_LEVEL,
+    phone: (
+      <>
+        <div className={`${kit.listBand} ${styles.phoneBand}`} data-level={HOUSE_LEAGUE_LEVEL}>House league</div>
+        {divisionRows.map(r => (
+          <Link key={r.key} href={leagueHref ?? league.href} className={kit.row} data-level={HOUSE_LEAGUE_LEVEL}>
+            <span className={kit.rowMain}>
+              <span className={kit.rowName}>{r.name}</span>
+              {r.sub && <span className={kit.rowSub}>{r.sub}</span>}
+            </span>
+          </Link>
+        ))}
+      </>
+    ),
+    desk: (
+      <tbody data-level={HOUSE_LEAGUE_LEVEL}>
+        <tr className={styles.bandRow}><th scope="colgroup" colSpan={ageCol ? 4 : 3} className={kit.listBand}>House league</th></tr>
+        {divisionRows.map(r => (
+          <tr key={r.key} className={styles.teamRow}>
+            {ageCol && <td className={styles.age} />}
+            <td>
+              <Link href={leagueHref ?? league.href} className={styles.teamLink}>{r.name}</Link>
+              {r.sub && <span className={kit.rowSub}>{r.sub}</span>}
+            </td>
+            <td className={styles.tryCol}>{!list.shaped && <span aria-hidden="true" className={styles.none}>—</span>}</td>
+            <td className={styles.chev} aria-hidden="true" />
+          </tr>
+        ))}
+      </tbody>
+    ),
+  };
 
   return (
     <PublicPage frame="club">
       {/* C3: the lit Teams tab names the page, so no visible title; its line sits under the Born in pill. */}
       <h1 className={kit.srOnly}>Teams</h1>
-      <div className={kit.toolLine}>
-        {menu.length > 0 && <BornInPill path={orgHref('/teams')} years={menu} picked={pick} />}
-        <p className={kit.sub}>{pick == null ? pluralize(count, 'team') : bornPlacesSentence(places, pick)}</p>
-      </div>
-
-      {places > 0 && <>
-      {/* Phone: the table standard's phone form — one frame, the whole row the door, the chevron last. */}
-      <div className={`${kit.list} ${styles.phone}`}>
-        {shown.map((band, i) => (
-          <Fragment key={i}>
-            {band.name && <div className={kit.listBand}>{band.name}</div>}
-            {band.teams.map(t => (
-              <Link key={t.slug} href={href(t.slug)} className={kit.row}>
-                <span className={kit.rowMain}>
-                  <span className={kit.rowName}>{t.name}</span>
-                  {t.sub && <span className={kit.rowSub}>{t.sub}</span>}
-                </span>
-                {t.tryoutsOpen && <span className={`${kit.chip} ${kit.chipOk}`}>Tryouts open</span>}
-              </Link>
-            ))}
-          </Fragment>
-        ))}
-        {league && divisionRows.length > 0 && (
-          <>
-            <div className={kit.listBand}>House league</div>
-            {divisionRows.map(r => (
-              <Link key={r.key} href={leagueHref ?? league.href} className={kit.row}>
-                <span className={kit.rowMain}>
-                  <span className={kit.rowName}>{r.name}</span>
-                  {r.sub && <span className={kit.rowSub}>{r.sub}</span>}
-                </span>
-              </Link>
-            ))}
-          </>
+      <AnchorToVisible />
+      {/* Born in, the Level pill beside it (S4-7), and the count line. */}
+      <ClubListTools
+        path={orgHref('/teams')}
+        years={menu}
+        born={pick}
+        choices={levelChoices}
+        picked={levelPicked}
+        places={levelPlaces(list, pick)}
+        line={pick == null ? pluralize(count, 'team') : bornPlacesSentence(places, pick)}
+        narrowCount
+        // S4-4: a house league family who opens Teams with no year picked is pointed to their tab, which the club shows.
+        afterLine={pick == null && hlTab && (
+          <p className={kit.sub}><Link href={orgHref('/league')} className={styles.inlineLink}>{TEAMS_PAGE_WORDS.houseLeagueLine}</Link></p>
         )}
-      </div>
+      />
 
-      {/* Desk: a table. The name is the link; the row is the shortcut; one chevron column. */}
-      <div className={`${kit.list} ${styles.desk}`}>
-        <table className={styles.table}>
-          <thead>
-            <tr><th scope="col">Team</th><th scope="col">Tryouts</th><th aria-hidden="true" /></tr>
-          </thead>
-          {shown.map((band, i) => (
-            <tbody key={i}>
-              {band.name && <tr className={styles.bandRow}><th scope="colgroup" colSpan={3} className={kit.listBand}>{band.name}</th></tr>}
-              {band.teams.map(t => (
-                <tr key={t.slug} className={styles.teamRow}>
-                  <td>
-                    <Link href={href(t.slug)} className={styles.teamLink}>{t.name}</Link>
-                    {t.sub && <span className={kit.rowSub}>{t.sub}</span>}
-                  </td>
-                  <td>
-                    {t.tryoutsOpen
-                      ? <span className={`${kit.chip} ${kit.chipOk}`}>Tryouts open</span>
-                      : <><span aria-hidden="true" className={styles.none}>—</span><span className={kit.srOnly}>Not taking sign-ups</span></>}
-                  </td>
-                  <td className={styles.chev} aria-hidden="true" />
-                </tr>
-              ))}
-            </tbody>
-          ))}
-          {league && divisionRows.length > 0 && (
-            <tbody>
-              <tr className={styles.bandRow}><th scope="colgroup" colSpan={3} className={kit.listBand}>House league</th></tr>
-              {divisionRows.map(r => (
-                <tr key={r.key} className={styles.teamRow}>
-                  <td>
-                    <Link href={leagueHref ?? league.href} className={styles.teamLink}>{r.name}</Link>
-                    {r.sub && <span className={kit.rowSub}>{r.sub}</span>}
-                  </td>
-                  <td><span aria-hidden="true" className={styles.none}>—</span></td>
-                  <td className={styles.chev} aria-hidden="true" />
-                </tr>
-              ))}
-            </tbody>
-          )}
-        </table>
-      </div>
+      {/* Phone: the table standard's phone form — one frame, the whole row the door, the chevron last. Desk: a table; the
+          name is the link, the row the shortcut, one chevron column. Once checked, the age group is a column of its own,
+          said once beside its teams (a cell, not a door). */}
+      {anything && <TeamFrames levels={list.levels} rows={rows} deskRows={deskRows} ageCol={ageCol} head extra={houseLeague} />}
+
+      {/* S4-6: under a pick, a team with no birth years this season still shows — it might be a place — after the matches,
+          saying why it is there, and is not counted. */}
+      {list.undated.length > 0 && <>
+        <p className={`${kit.sub} ${styles.undatedLine}`} data-levels={framedLevels(list.undated)}>{TEAMS_PAGE_WORDS.undatedLine}</p>
+        <TeamFrames levels={list.undated} rows={rows} deskRows={deskRows} ageCol={false} />
       </>}
     </PublicPage>
   );
 }
+

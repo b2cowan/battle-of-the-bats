@@ -1,5 +1,5 @@
 /* The club's Tournaments page (Club Tier Stage 4f; drawings ruled 2026-10-25, frames c1–c7). The Teams page's shape
-   (app/[orgSlug]/teams/ClubTeams.module.css): the club's tokens come from its frame, the list, row and chip pieces are
+   (components/public/ClubTeamList.module.css): the club's tokens come from its frame, the list, row and chip pieces are
    the club kit's. Phone: one frame of hairlined rows per part. Desk: one table per part, one question per column. */
 
 /* The page column is the club page's (PublicPage frame="club"; club round C2 + C5): 960 on the logo edge, 24 between. */

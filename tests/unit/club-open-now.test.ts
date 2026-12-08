@@ -18,7 +18,7 @@ const season = (over: Partial<LeagueSeason>): LeagueSeason => ({
   registrationOpenAt: '2020-01-01T00:00Z', registrationCloseAt: null, registrationClosedAt: null, ...over,
 } as LeagueSeason);
 const tryoutTeam = (name: string, state: 'open' | 'notOpenYet' | 'closed'): ClubTryoutTeam => ({
-  name, slug: name.toLowerCase().replace(/\s+/g, '-'), groupId: null,
+  teamId: `t-${name}`, labelId: null, name, slug: name.toLowerCase().replace(/\s+/g, '-'), groupId: null,
   season: { id: `y-${name}`, name: '2027', year: 2027 }, bornYears: {} as ClubTryoutTeam['bornYears'], sport: null,
   standing: { state, upcoming: [], heldDays: [] } as unknown as ClubTryoutTeam['standing'],
 });

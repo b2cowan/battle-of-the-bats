@@ -25,7 +25,9 @@ import { siteSectionCarries } from '@/lib/public-site-editor-facts';
 import { clubAboutPageOpens } from '@/lib/club-about';
 import { hasPublicTrophies } from '@/lib/club-trophies-public';
 import { publicSponsorsFor } from '@/lib/club-sponsorships-server';
-import { readClubTeams } from '@/lib/club-public-teams';
+import { readClubTeams, type ClubTeamsRead } from '@/lib/club-public-teams';
+import { homeTeamLines, publicTeamList } from '@/lib/club-public-team-list';
+import { placeOr } from '@/lib/team-order';
 import { readClubTryouts } from '@/lib/club-tryouts';
 import { formatEventDateRange, tournamentToday } from '@/lib/timezone';
 import { getRegistrationState } from '@/lib/registration-state';
@@ -37,6 +39,9 @@ import type { ClubSiteHomeProps } from '@/components/public/ClubSiteHome';
 import { clubPhotosOn } from '@/lib/club-photos-switch';
 import { photoShowingOn, photoSrc } from '@/lib/club-photos';
 import type { Organization, Tournament } from '@/lib/types';
+
+/** A club whose plan does not carry rep teams lists none. */
+const NO_TEAMS: ClubTeamsRead = { count: 0, teams: [], places: new Map(), shaped: false };
 
 /**
  * A tournament's row as the home prints it — and the Tournaments page's Current and upcoming part (Stage 4f), so the two
@@ -103,7 +108,7 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
     getClubSiteContent(org.id),
     hasModuleEntitlement(org, 'module_house_league') ? getLeagueSeasons(org.id) : Promise.resolve([]),
     // The club's listed teams and its open tryouts — the same read the Teams page makes.
-    withTeams ? readClubTeams(org.id, org.birthdayCutoffs, org.ageGroupsCheckedAt) : Promise.resolve({ bands: [], count: 0 }),
+    withTeams ? readClubTeams(org.id, org.birthdayCutoffs, org.ageGroupsCheckedAt) : Promise.resolve(NO_TEAMS),
     // Every listed team's tryout and its days, for Open now's tryouts (Stage 4b-2b) — the Tryouts page's own read.
     // A failed tryout read costs the home its tryouts row, never the page.
     withTeams ? readClubTryouts(org.id, today).catch(() => ({ teams: [], groups: [] })) : Promise.resolve({ teams: [], groups: [] }),
@@ -165,7 +170,12 @@ export async function loadClubHome(org: Organization, orgSlug: string, base?: { 
     bannerUrl: shelfBanner ? photoSrc(shelfBanner) : org.heroBannerUrl ?? null,
     bannerOnPhones: photosOn,
     openNow,
-    teamBands: clubTeams.bands,
+    teams: clubTeams.teams,
+    // S4-1: one line per level (or, with no levels, per age group), each opening the Teams page at its band; null = the
+    // club has neither levels nor checked age groups, and keeps its short list of tiles.
+    teamLines: homeTeamLines(publicTeamList(clubTeams.teams, t => placeOr(clubTeams.places, t.id, t.name), { shaped: clubTeams.shaped, pick: null }))
+      ?.map(l => ({ ...l, href: href(l.anchor ? `/teams#${l.anchor}` : '/teams') })) ?? null,
+    allTeamsHref: href('/teams'),
     league,
     tournaments,
     // Absent when the read found nothing to show (G1); a failed read is drawn as its line (G11).

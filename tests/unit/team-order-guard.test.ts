@@ -9,7 +9,8 @@
  * ("U17" before "U9"), by a hand-made level band with its own "no group" word, or by a numeric compare
  * that put "Select U11" before "AAA U9". This scan fails when a list does that again.
  *
- * THE RULES (a source scan of app/[orgSlug]/admin, app/api/admin, components/admin and lib):
+ * THE RULES (a source scan of app/[orgSlug] — the club's screens AND its public pages — app/api/admin, components/admin,
+ * components/public and lib; Team Structure Stage 4 added the public pages and components/public):
  *   1. `repTeamsByName` — the rep_teams table read in name order (`.from('rep_teams') … .order('name')`).
  *   2. `teamNameSort`  — a sort over a team's name (`teamName.localeCompare`, `team.name.localeCompare`).
  *   3. `numericSort`   — a numeric name compare in a file that reads rep teams.
@@ -24,7 +25,8 @@
  *   - `people`     — a list of people, not teams (Assistant coaches; Bring in a coach's team; one child's own seasons).
  *   - `notAList`   — the match is not a list of teams a person reads (venues, a sitemap, an engine key, the schedule
  *                    builder's input order, schedule names).
- *   - `outOfScope` — public pages (Stage 4), the coaches portal, house league, standings.
+ *   - `outOfScope` — a signed-in family's own view, the coaches portal, house league, standings. (The public pages
+ *                    moved onto the one order in Stage 4 and left this class.)
  *   - `baseRead`   — `getRepTeams` keeps `.order('name')` as a stable base; lists stop relying on it.
  * Session 2 (2026-12-07) moved every `session2` entry onto the one order; the class is gone.
  *
@@ -39,7 +41,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pickAgeChoice } from '../../lib/team-order.ts';
 
-const ROOTS = ['app/[orgSlug]/admin', 'app/api/admin', 'components/admin', 'lib'];
+/** `app/[orgSlug]` holds the club's screens (`admin`) and its public pages; `components/public` the public site's pieces. */
+const ROOTS = ['app/[orgSlug]', 'app/api/admin', 'components/admin', 'components/public', 'lib'];
 /** The order's own modules are where sorting a team list is SUPPOSED to happen. */
 const OWN = new Set(['lib/team-order.ts', 'lib/team-order-server.ts']);
 
@@ -67,7 +70,7 @@ const EXCEPTIONS: Record<keyof typeof RULES, Record<string, [Why, string]>> = {
   repTeamsByName: {
     'lib/club-band-read.ts': ['worklist', 'the Overview band, unchanged by ruling'],
     'lib/db.ts': ['baseRead', 'getRepTeams: a stable base order; lists order with orderTeams'],
-    'lib/family-view.ts': ['outOfScope', "a family's own view (Stage 4)"],
+    'lib/family-view.ts': ['outOfScope', "a signed-in family's own view: not the public pages, still open (Team Structure Stage 4 left it)"],
   },
   teamNameSort: {
     'lib/club-fiscal-reads.ts': ['worklist', 'year-close'],
@@ -88,7 +91,6 @@ const EXCEPTIONS: Record<keyof typeof RULES, Record<string, [Why, string]>> = {
     'lib/club-payee-report.ts': ['worklist', 'Payees'],
     'lib/club-photo-answers.ts': ['people', "one child's own seasons, newest year first; a team name only breaks a tie inside a year"],
     'lib/club-schedule-server.ts': ['notAList', "readClubTeams: the schedule builder's input order (its ties, the bill's rounding cents), kept so a stored schedule reads back as built; the screens order with scheduleBands"],
-    'lib/club-site-home.ts': ['outOfScope', 'the public site (Stage 4)'],
     'lib/directory.ts': ['notAList', "the sitemap's team addresses"],
     'lib/permit-server.ts': ['notAList', "the schedules handing a permit out, by schedule name (the use strip orders with whoInOrder)"],
     'lib/venue-library-server.ts': ['notAList', 'venue names'],
@@ -100,7 +102,8 @@ const EXCEPTIONS: Record<keyof typeof RULES, Record<string, [Why, string]>> = {
 
 test('the scan reads the code (not vacuous)', () => {
   assert.ok(FILES.length > 400, `only ${FILES.length} files scanned — a root moved?`);
-  for (const f of ['app/api/admin/rep-teams/teams/route.ts', 'lib/club-budget-report.ts', 'components/admin/kit/club/money/TeamsTable.tsx']) {
+  for (const f of ['app/api/admin/rep-teams/teams/route.ts', 'lib/club-budget-report.ts', 'components/admin/kit/club/money/TeamsTable.tsx',
+    'app/[orgSlug]/teams/page.tsx', 'app/[orgSlug]/tryouts/page.tsx', 'components/public/ClubSiteHome.tsx']) {
     assert.ok(FILES.includes(f), `${f} is not scanned`);
   }
 });

@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { FilterSheetRow, useFilterGroupMember } from './FilterGroup';
 import SheetFrame from './SheetFrame';
 import useDetailsOutsideClick from './useDetailsOutsideClick';
-import usePhonePillSheet from './usePhonePillSheet';
+import usePhonePillSheet, { afterSheetBack } from './usePhonePillSheet';
 import { claimEscape } from './escapeOwnership';
 import { PICK_FIND_FROM, PICK_FIND_NONE, PICK_FIND_PLACEHOLDER, findMatches, findWords } from '@/lib/pick-find';
 import type { SubHeading } from '@/lib/pick-headings';
@@ -204,32 +204,16 @@ export default function SingleSelectDropdown({
     (on ?? picks?.[0])?.focus({ preventScroll: true });
   }, [asSheet]);
 
-  /* ⚠⚠ A PICK FROM THE SHEET WAITS FOR THE SHEET'S BACK STEP (/review 2026-10-18, High). The frame stands one history
-     entry while the sheet is open, and closing it consumes that entry with `history.back()` once the press settles
-     (`useBackStep`). Many callers' `onChange` is a `router.replace` — Families' Show, the club's Team, Book and
-     Allocations' View — and a replace still fetching when that Back lands is dropped by the router's traversal: the
-     pick does nothing, or leaves a stray entry. So the sheet closes first and the pick is applied once the Back has
-     landed (its popstate), or after a short wait when there was no entry to consume. A pill that unmounts in the wait
-     applies nothing. */
+  /* ⚠⚠ A PICK FROM THE SHEET WAITS FOR THE SHEET'S BACK STEP (`afterSheetBack`). Many callers' `onChange` is a
+     `router.replace` — Families' Show, the club's Team, Book and Allocations' View — which that Back would drop: the
+     pick does nothing, or leaves a stray entry. So the sheet closes first. A pill that unmounts in the wait applies
+     nothing. */
   const pendingPick = useRef<(() => void) | null>(null);
   useEffect(() => () => pendingPick.current?.(), []);
   const pickFromSheet = (id: string) => {
     pendingPick.current?.();
     closeSheet();
-    let timer = 0;
-    const cancel = () => {
-      window.removeEventListener('popstate', settle);
-      window.clearTimeout(timer);
-      pendingPick.current = null;
-    };
-    // A task after the popstate, so the router has finished answering the traversal before the replace is asked.
-    function settle() {
-      cancel();
-      window.setTimeout(() => onChange(id), 0);
-    }
-    window.addEventListener('popstate', settle);
-    timer = window.setTimeout(settle, 800);
-    pendingPick.current = cancel;
+    pendingPick.current = afterSheetBack(() => onChange(id));
   };
 
   /** The rows the keyboard walks, in the open panel (never the sheet's copy). */

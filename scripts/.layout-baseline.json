@@ -1,6 +1,18 @@
 {
-  "generated": "2026-12-02T01:04:32.814Z",
+  "generated": "2026-12-08T19:11:50.358Z",
   "entries": {
+    "club-teams|320|tap-floor|input·<input>": {
+      "reason": "The shared filter pill’s option checkbox (the club screens’ Level pill, MultiSelectDropdown) — the whole row is its tap target, as on admin-calendar. Team Structure Stage 4 (S4-7), the Teams page’s Level pill, 2026-12-08.",
+      "detail": "16px tall (floor 44)"
+    },
+    "club-teams|361|tap-floor|input·<input>": {
+      "reason": "The shared filter pill’s option checkbox (the club screens’ Level pill, MultiSelectDropdown) — the whole row is its tap target, as on admin-calendar. Team Structure Stage 4 (S4-7), the Teams page’s Level pill, 2026-12-08.",
+      "detail": "16px tall (floor 44)"
+    },
+    "club-teams|768|tap-floor|input·<input>": {
+      "reason": "The shared filter pill’s option checkbox (the club screens’ Level pill, MultiSelectDropdown) — the whole row is its tap target, as on admin-calendar. Team Structure Stage 4 (S4-7), the Teams page’s Level pill, 2026-12-08.",
+      "detail": "16px tall (floor 44)"
+    },
     "coach-roster-add-player|390|tap-floor|button·Add parent / guardian contact": {
       "reason": "FOUND, NOT FIXED (Club Tier Stage 14 S3 measured Add Player for the first time, 2026-11-04). The shared CoachFormDisclosure toggle is 37px at touch widths on every form that uses it; the fix belongs to that shared control (one change, every form), not to this session. Raised with the owner in the S3 hand-off.",
       "detail": "37px tall (floor 44)"

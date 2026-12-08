@@ -10,6 +10,7 @@
  * show/hide — are decided in lib/club-site-sections.ts (`clubHomeSectionsFor`).
  */
 import { addCalendarDays, mondayOfDay } from './timezone';
+import { OTHER_TEAMS_BAND } from './club-public-team-list';
 
 /** Open now's rows, nearest deadline first; a row with no deadline (a tryout, until 4b-2b reads its days) keeps its
  *  place after them. `deadline` is a sortable date or instant string. */
@@ -151,8 +152,8 @@ export function teamGridOneColumn(names: readonly string[]): boolean {
   return names.some(n => n.length > HALF_WIDTH_CHARS);
 }
 
-/** The band for teams outside every group, beside grouped ones (/marketing 2026-10-20). */
-export const OTHER_TEAMS_BAND = 'Other teams';
+/** The band for teams outside every group, beside grouped ones (/marketing 2026-10-20; S4-2). One home for the word. */
+export { OTHER_TEAMS_BAND };
 
 export interface TeamBand<T> {
   /** The group's name; null when the club set no groups at all (one list, no band). */
@@ -162,20 +163,20 @@ export interface TeamBand<T> {
 
 /**
  * The club's teams under the club's own groups (the admin's group on each team, `rep_team_groups`), in the club's group
- * order; each band's teams by name with numbers read as numbers ("9U" before "11U") — the order the club's other team
- * lists use (`readClubTeams`). Teams in no group come last, under "Other teams"; a club with no groups gets one list.
+ * order. Inside a band the teams keep the order they were handed in: the caller hands them in the one order (Team
+ * Structure Stage 4, ruling ag: `orderTeams` / `bandTeams` in lib/team-order.ts), so this never sorts a team itself. Teams
+ * in no group come last, under "Other teams"; a club with no groups gets one list.
  */
-export function clubTeamBands<T extends { name: string; groupId: string | null }>(
+export function clubTeamBands<T extends { groupId: string | null }>(
   teams: readonly T[],
   groups: readonly { id: string; name: string; displayOrder: number }[],
 ): TeamBand<T>[] {
-  const byName = (a: T, b: T) => a.name.localeCompare(b.name, 'en-CA', { numeric: true });
   const known = new Set(groups.map(g => g.id));
   const ordered = [...groups].sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name));
   const bands: TeamBand<T>[] = ordered
-    .map(g => ({ name: g.name, teams: teams.filter(t => t.groupId === g.id).sort(byName) }))
+    .map(g => ({ name: g.name, teams: teams.filter(t => t.groupId === g.id) }))
     .filter(b => b.teams.length > 0);
-  const loose = teams.filter(t => !t.groupId || !known.has(t.groupId)).sort(byName);
+  const loose = teams.filter(t => !t.groupId || !known.has(t.groupId));
   if (loose.length > 0) bands.push({ name: bands.length > 0 ? OTHER_TEAMS_BAND : null, teams: loose });
   return bands;
 }

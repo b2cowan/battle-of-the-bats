@@ -60,7 +60,12 @@ Teams section, so it should be drawn before that project draws the Teams page.
    season said once, "Run by" on each level's band, exports in the same order. Built in two parts: **3a** makes
    "limited to some levels" a fact the club sets rather than one the product guesses (no visible change, safer), then
    **3b** the lists.
-5. **The public pages (Stage 4).** Done with the website project.
+5. **The public pages (Stage 4).** Drawn and ruled in its own session (2026-12-08, seven calls as recommended), built on
+   dev the same day. Once a club has checked its age groups, its public Teams page and Tryouts read the club's way: the
+   age group said once with its birth years, each team by its label, and Born in marks the team for a year instead of
+   hiding its sister team. A new Level pill narrows either page and keeps the choice in the link, so a family can share a
+   filtered list. The home's Teams section becomes one line per level instead of a tile per team. Success: a family finds
+   their child's team, and its sister team, in one look. Committed 2026-12-08; walk §643 is next.
 
 The owner's 21 calls are recorded in the plan (§7). The main ones: a level is called "Level"; boys and girls go in a
 level's name; one row per team on every list (teams side by side was drawn and declined, because money and coaches read

@@ -88,11 +88,6 @@ export function bornPlacesSentence(count: number, year: number): string {
   return `${pluralize(count, 'place')} for a player born in ${year}`;
 }
 
-/** The address a pick lives in, so a filtered list can be shared: `?born=2015`, nothing for "Any year". */
-export function bornPickHref(path: string, year: number | null): string {
-  return year == null ? path : `${path}?born=${year}`;
-}
-
 /** A line made of whatever parts exist, joined the product's way. */
 export function joinSub(parts: readonly (string | null | undefined | false)[]): string | null {
   const kept = parts.filter((p): p is string => !!p);

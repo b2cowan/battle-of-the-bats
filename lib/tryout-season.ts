@@ -21,6 +21,7 @@ import { formatTimeRange, joinWithAnd } from './utils';
 import { surfaceLabel } from './sports';
 import { directionsHref, scheduleDayLabel as dayLabel } from './family-schedule-format';
 import { OTHER_TEAMS_BAND } from './club-site-home';
+import { joinSub } from './club-born-public';
 
 export type TryoutState = 'open' | 'notOpenYet' | 'finished' | 'closed';
 
@@ -212,13 +213,17 @@ export function tryoutSeasonMeta(season: TryoutSeasonName, born?: string | null)
  *  last year — the four-week window can cross New Year); none, its season. Given the team's born line (`bornLine`:
  *  "Born 2017–2018"), it leads: "Born 2017–2018 · Mon, Sep 7 · Lions Park" (D8); a team with no years starts at the day. */
 export function tryoutsRowSub(s: TryoutStanding, season: TryoutSeasonName, today: string, born?: string | null): string {
-  const lead = born ? `${born} · ` : '';
+  const w = tryoutWhen(s, today);
+  return joinSub([born, ...(w ? [w.day, w.place] : [tryoutSeasonMeta(season)])]) ?? '';
+}
+
+/** A Tryouts row's day and place, apart (Team Structure Stage 4, tab 4: the computer's When column says the day over the
+ *  place): the next day; a finished team, its last day (with its year when that was last year); null when it has no day. */
+export function tryoutWhen(s: TryoutStanding, today: string): { day: string; place: string | null } | null {
   const next = s.upcoming[0];
   const d = next ?? (s.state === 'finished' ? s.last : null);
-  if (!d) return `${lead}${tryoutSeasonMeta(season)}`;
-  const when = next || !s.lastDay ? dayLabel(d.startsAt) : pastDay(s.lastDay, today);
-  const venue = d.location?.trim();
-  return `${lead}${venue ? `${when} · ${venue}` : when}`;
+  if (!d) return null;
+  return { day: next || !s.lastDay ? dayLabel(d.startsAt) : pastDay(s.lastDay, today), place: d.location?.trim() || null };
 }
 
 /** The home's one tryouts row: "7 teams · Rep Sep 7–9 · Select Sep 11–13" when the groups are honest, else one range. */

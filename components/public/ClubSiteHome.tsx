@@ -14,7 +14,6 @@ import styles from './ClubSiteHome.module.css';
 import {
   teamGridOneColumn,
   TOURNAMENT_STATUS_WORD,
-  type TeamBand,
   type TournamentHomeStatus,
 } from '@/lib/club-site-home';
 import { clubHomeSectionsFor, type ClubHomeSection, type SectionCarries, type SectionPrefs } from '@/lib/club-site-sections';
@@ -26,6 +25,7 @@ import { GAMES_HOME_WORDS } from '@/lib/club-games-home';
 import type { ClubGamesRead } from '@/lib/club-games-read';
 import { NewsRows, type NewsRow } from './ClubNewsParts';
 import { NEWS_PUBLIC_WORDS } from '@/lib/club-news-words';
+import { HOME_TEAMS_WORDS, type HomeTeamLine } from '@/lib/club-public-team-list';
 
 /**
  * A CLUB'S HOME (Club Tier Stage 4b-2a; End state 1, Ask 3A, ruled 2026-10-19) — the home of an org whose plan carries
@@ -79,7 +79,13 @@ export interface ClubSiteHomeProps {
   /** A9 B (with the photo switch): phones draw it too, a 130 px band under the club bar, the same photo and centre crop. */
   bannerOnPhones?: boolean;
   openNow: OpenNowRow[];
-  teamBands: TeamBand<HomeTeam>[];
+  /** The listed teams in the club's one order (the tiles, and the section's own count). */
+  teams: HomeTeam[];
+  /** S4-1: the Teams section's lines, one per level (or age group), each a door to the Teams page at its band; null =
+   *  the club has neither levels nor checked age groups, and the section keeps its tiles. */
+  teamLines: (HomeTeamLine & { href: string })[] | null;
+  /** "All teams" in the section's head, opening the Teams page at the top. */
+  allTeamsHref: string;
   /** House league: every live season as a row (Stage 9a, Q14); with none live, the one row to the league page. */
   league: { href: string; title: string; sub: string; seasons: PublicLeagueSeason[]; today: string } | null;
   tournaments: HomeTournament[];
@@ -106,12 +112,11 @@ export interface ClubSiteHomeProps {
 export default async function ClubSiteHome(p: ClubSiteHomeProps) {
   // The team tiles are spelled here (the loader's other links arrive in the props, spelled by the same address rule).
   const href = await orgLinks(p.orgSlug);
-  const teamCount = p.teamBands.reduce((n, b) => n + b.teams.length, 0);
   const sections = clubHomeSectionsFor({
     openNow: p.openNow.length,
     games: !!p.games,
     news: !!p.news?.rows.length,
-    teams: teamCount,
+    teams: p.teams.length,
     league: !!p.league,
     tournaments: p.tournaments.length,
     about: !!p.about || p.showFollow || !!p.aboutPageHref,
@@ -142,22 +147,37 @@ export default async function ClubSiteHome(p: ClubSiteHomeProps) {
 
   const teams = sections.includes('teams') && (
     <section className={kit.section} aria-labelledby="teams" {...siteEdit('home')}>
-      <PublicSectionHead id="teams" title="Teams" />
-      {/* The home's team finder (DC-01): a grid of doors, its own treatment — no tile chevrons, no "All teams" link
-          (the grid shows every team; the Teams tab is one tap away). */}
-      <div className={`${kit.list} ${styles.grid}`}>
-        {p.teamBands.map((band, i) => (
-          <div key={i} className={`${styles.tiles} ${teamGridOneColumn(band.teams.map(t => t.name)) ? styles.one : ''}`}>
-            {band.name && <div className={styles.tileBand}>{band.name}</div>}
-            {band.teams.map(t => (
+      {/* S4-1 (Team Structure Stage 4, ruled 2026-12-08; replaces DC-01's tiles, which predate levels): one line per level
+          — its teams and their birth years, a chip when its tryouts are open — each opening the Teams page at that level's
+          band, and "All teams" in the head. The page lists every team one tap away. */}
+      <PublicSectionHead id="teams" title="Teams" link={p.teamLines ? { href: p.allTeamsHref, label: HOME_TEAMS_WORDS.allTeams } : undefined} />
+      {p.teamLines ? (
+        <div className={kit.list}>
+          {p.teamLines.map(l => (
+            <Link key={l.key} href={l.href} className={kit.row}>
+              <span className={kit.rowMain}>
+                <span className={kit.rowName}>{l.name}</span>
+                <span className={kit.rowSub}>{l.sub}</span>
+              </span>
+              {l.chip && <span className={`${kit.chip} ${kit.chipOk}`}>{l.chip}</span>}
+            </Link>
+          ))}
+        </div>
+      ) : (
+        // A club with neither levels nor checked age groups keeps the team finder (DC-01): a grid of doors, its own
+        // treatment — no tile chevrons, no "All teams" link (its list is short; the Teams tab is one tap away). No level,
+        // so no band: one grid.
+        <div className={`${kit.list} ${styles.grid}`}>
+          <div className={`${styles.tiles} ${teamGridOneColumn(p.teams.map(t => t.name)) ? styles.one : ''}`}>
+            {p.teams.map(t => (
               <Link key={t.slug} href={href(`/teams/${t.slug}`)} className={styles.tile}>
                 {t.name}
                 {t.tryoutsOpen && <span className={`${kit.chip} ${kit.chipOk}`}>Tryouts open</span>}
               </Link>
             ))}
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </section>
   );
 

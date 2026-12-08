@@ -1,0 +1,240 @@
+/* The club's team lists: its Teams page (Club Tier Stage 4b-2a; End state 2) and, once the club has checked its age
+   groups, its Tryouts page (Team Structure Stage 4) — one set of styles for both (ClubTeamList.tsx). Not the tournament's
+   teams list (that is components/public/PublicTeams.module.css). The club's tokens come from its frame
+   (ClubFrame.module.css `.site`); the list, row, band and chip pieces are the club kit's.
+   Phone: one frame of hairlined rows. Desk: a table — Team · Tryouts — headings in the text face, capitals, soft ink. */
+
+/* The page column is the club page's (PublicPage frame="club"; club round C2 + C5): 960 on the logo edge, 24 between. */
+
+.desk {
+  display: none;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead th {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--club-line);
+  text-align: left;
+  font: 700 0.75rem/1.2 var(--club-text-face);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--club-soft);
+}
+
+/* A group's band row wears the kit's band (ClubKit `.listBand`); a table heading cell needs only its alignment. */
+.bandRow th {
+  text-align: left;
+}
+
+/* The name is the link; its box stretches over the row, so the whole row is the shortcut. */
+.teamRow {
+  position: relative;
+}
+
+.teamRow td {
+  padding: 12px 16px;
+  border-top: 1px solid var(--club-line);
+  vertical-align: middle;
+  font: 400 0.875rem var(--club-text-face);
+  color: var(--club-text);
+}
+
+/* The age cell is part of its first team's row, so pointing at it must not light that team. `:where` keeps the rule's
+   weight, so a Born in mark still wins over the hover. */
+.teamRow:hover:where(:not(:has(> .age:hover))) td {
+  background: var(--club-ground);
+}
+
+.teamLink {
+  font: 600 1rem/1.3 var(--club-text-face);
+  color: var(--club-text);
+  text-decoration: none;
+}
+
+.teamLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.teamLink:focus-visible {
+  outline: none;
+}
+
+.teamLink:focus-visible::after {
+  outline: 2px solid var(--club-ink);
+  outline-offset: -2px;
+}
+
+/* The Tryouts column keeps the chip near the name (/design). A class, not a column number: the age cell spans its rows. */
+.tryCol {
+  width: 200px;
+}
+
+.teamName {
+  font: inherit;
+}
+
+/* Tryouts on a computer (Team Structure Stage 4, tab 4): a When column, the day over the place. */
+.whenCol {
+  width: 200px;
+}
+
+.whenDay {
+  display: block;
+  font: 600 0.875rem/1.3 var(--club-text-face);
+  color: var(--club-text);
+}
+
+/* Team Structure Stage 4 (drawing tab 2): once the club has checked its age groups, the age group is said once beside its
+   teams — a cell, not a door, so it sits over the row's stretched link and keeps the card under a hovered row. */
+.table .age {
+  width: 136px;
+  vertical-align: top;
+  border-right: 1px solid var(--club-line);
+  position: relative;
+  z-index: 1;
+  background: var(--club-card);
+  cursor: default;
+}
+
+.age b {
+  display: block;
+  font: 700 0.875rem/1.3 var(--club-text-face);
+  color: var(--club-text);
+}
+
+.age span {
+  display: block;
+  margin-top: 2px;
+  font: 400 0.75rem/1.4 var(--club-text-face);
+  color: var(--club-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.teamRow:hover .age {
+  background: var(--club-card);
+}
+
+/* The phone's age group line, under its level's band: the age group bold, its birth years beside it. */
+.ageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 16px 4px;
+  border-top: 1px solid var(--club-line);
+  font: 400 0.75rem/1.4 var(--club-text-face);
+  color: var(--club-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.ageHead b {
+  font-weight: 700;
+  color: var(--club-text);
+}
+
+/* The line right under a band or an age group line draws no second hairline. */
+.phone .flush {
+  border-top: 0;
+}
+
+/* Born in, once checked (ruling p): the team for the year is tinted with the club's edge wash and its year goes bold. */
+.phone .marked,
+.marked td:not(.age) {
+  background: var(--club-edge-wash);
+}
+
+.year {
+  font-weight: 600;
+  color: var(--club-text);
+}
+
+/* The home's level lines open the page here (S4-1); a little air above the band. */
+.anchored {
+  scroll-margin-top: 16px;
+}
+
+/* S4-4: the house league line is a link in the club's ink. Its tap area reaches the 44 px floor above and below the
+   words without moving the line (padding taken back by margin). */
+.inlineLink {
+  display: inline-block;
+  padding: 14px 0;
+  margin: -14px 0;
+  color: var(--club-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* S4-7: Born in and the Level pill side by side, wrapping on a narrow phone. */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* "Show all levels" after the nothing-left line: a button that reads as the line's link. */
+.inlineButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--club-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.inlineButton:focus-visible {
+  outline: 2px solid var(--club-ink);
+  outline-offset: 2px;
+}
+
+/* A phone band overlaps the line above it by its hairline, so a band left first by the Level pill draws no second line
+   under the frame's edge. */
+.phoneBand {
+  margin-top: -1px;
+}
+
+/* S4-6: the line over the teams with no birth years, after the matches. */
+.undatedLine {
+  margin: 24px 0 8px;
+}
+
+.none {
+  color: var(--club-dim);
+}
+
+.chev {
+  width: 40px;
+  position: relative;
+}
+
+.chev::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: solid var(--club-dim);
+  border-width: 2px 2px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+@media (min-width: 901px) {
+  .phone {
+    display: none;
+  }
+
+  .desk {
+    display: block;
+  }
+}

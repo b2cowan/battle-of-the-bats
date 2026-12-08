@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Structure Stage 4 Walk</title>
+<meta name="claude:search" content="A step-by-step test walk with tick boxes, notes and pass or issue verdicts for a club's public Teams page, Tryouts page and home page Teams section: the age group said once, teams by label, Born in marking the team for a year, and a Level filter kept in the page address. The tester follows each step in a browser, answers two questions and copies a summary at the end.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Team structure · Stage 4 · the public pages · walk §643</span>
+    <h1>A family reads a club’s teams the way the club does</h1>
+    <p class="lead">Once a club has checked its age groups, its public Teams page and its Tryouts page say each age group once beside its teams, with its birth years, and each team by its label (“Purple”). Born in keeps the age group and marks the team for that year instead of hiding its sister team. A new <b>Level</b> pill narrows either page to one or more levels and keeps the choice in the web address, so a shared link opens filtered, and on a computer Back undoes it. The home page’s Teams section is now one line per level. A club that has not checked keeps today’s pages, plus the Level pill.</p>
+    <p class="lead">Seven short walks, in order, written Dec 8, 2026 on this computer’s dev data. Every page here is public: you stay signed out, and nothing is saved, sent or changed.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Nobody (every walk)</dt><dd>A <b>private window, signed out</b>: these are the pages a family reads. Every address is on <code>http://localhost:3000</code>, <b>this computer</b>.</dd>
+      <dt>Computer width</dt><dd>A normal window, about 1,280 wide.</dd>
+      <dt>Phone width (walk D, walk E step 3)</dt><dd>390 wide: in Chrome press F12, then the device toolbar button (Ctrl+Shift+M), and pick a 390-wide phone or type 390 in Responsive. Or use a real phone on the same network.</dd>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Step zero: what is already true (not a box)</h2>
+    <p class="note"><b>These are not boxes.</b> If one thing below is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b> (<code>npm run dev</code>), restarted Dec 8, 2026 after this build.</li>
+      <li><b>Milton Bats</b> (<code>/milton-bats</code>) has checked its age groups. Levels <b>Rep</b> (10 teams) then <b>Select</b> (10), each with U11 to U19, a Purple and a White team in each, all on the 2027 season. Only <b>U11 Rep Purple</b> and <b>U11 Rep White</b> are taking tryout sign-ups, and they have no tryout days entered. Its House league tab shows the <b>2027 Summer House League</b>.</li>
+      <li><b>UAT Lakeshore Lynx</b> (<code>/uat-rep-only</code>) has <b>not</b> checked its age groups. Levels AAA (2 teams), AA (6) and Development (1). No House league tab.</li>
+      <li><b>UAT Rep Club</b> (<code>/uat-rep-club</code>) has checked its age groups, but none of its teams has birth years. Levels Senior (4) and Junior (4), and 3 teams with no level.</li>
+      <li><b>Not in this walk:</b> Tryouts’ <b>When</b> column (no club that has checked its age groups has a tryout day ahead on the dev data; the tests cover it); the Level pill on Tryouts (no such club’s tryouts span two levels); two seasons recruiting at once; a team with no live season or no label (the tests cover the five edge rows); production (nothing here needs a database change).</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Two questions for you (not walk steps)</h2>
+    <div class="opts">
+      <p><b>Question 1. The home’s level lines for a club that has not checked.</b> The build prompt said a club that has not checked its age groups sees nothing new but the Level pill. Ruling S4-1 says the home’s Teams section is one line per level for any club with levels, so I built that: Lakeshore’s home now shows AAA, AA and Development lines (walk F, step 1) instead of team tiles. Only a club with neither levels nor checked age groups keeps the tiles.</p>
+      <label><input type="radio" name="q1" data-call="q1" value="A"> <span><b>A (recommended)</b>: keep it. The lines read well before checking (a count and the birth years), and the home stops changing shape the day a club checks.</span></label>
+      <label><input type="radio" name="q1" data-call="q1" value="B"> <span><b>B</b>: keep the team tiles on the home until the club checks its age groups.</span></label>
+    </div>
+    <div class="opts">
+      <p><b>Question 2. House league under a Level tick.</b> On the Teams page a Born in year also lists the house league divisions for that year, in their own House league band. Ticking a level hides that band (walk C, step 3): the family asked about rep levels, and the Level list never offers House league.</p>
+      <label><input type="radio" name="q2" data-call="q2" value="A"> <span><b>A (recommended)</b>: hide it while a level is ticked, as built.</span></label>
+      <label><input type="radio" name="q2" data-call="q2" value="B"> <span><b>B</b>: keep the House league band showing under any level tick.</span></label>
+    </div>
+    <label for="notes-calls"><h3>Notes</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "team-structure-stage4-walk-v1";
+  var PAGE = "Team structure Stage 4 · the public pages (walk §643)";
+  var C = "Signed out · computer width", P = "Signed out · phone width (390)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "Milton’s home: one line per level",
+  "job": "Signed out · computer width",
+  "forText": "The home’s Teams section is one line per level instead of a tile per team, and each line opens the Teams page at its level.",
+  "passes": "Two lines, Rep and Select, each with its team count and birth years, a chip only on Rep; each line lands on its band; All teams opens the whole page.",
+  "notIn": "The home’s other sections (unchanged).",
+  "who": "Nobody: a private window, signed out.",
+  "where": "<code>http://localhost:3000/milton-bats</code>",
+  "steps": [
+   {
+    "who": "Signed out · computer width",
+    "d": "In a private window, open <code>http://localhost:3000/milton-bats</code> and scroll to <b>Teams</b>.",
+    "s": "<b>All teams</b> at the right of the Teams heading. Under it two rows: <b>Rep</b> with <b>10 teams · born 2008–2017</b> and a green chip <b>U11 tryouts open</b>, then <b>Select</b> with <b>10 teams · born 2008–2017</b> and no chip. No team tiles."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Click the <b>Select</b> row.",
+    "s": "The Teams page opens scrolled to the <b>SELECT</b> band of the table, with <b>U11 · Born 2016–2017</b> under it. The Rep teams are above, off the screen."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Press Back, then click <b>All teams</b>.",
+    "s": "The Teams page from the top, with the line <b>20 teams</b>."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Milton’s Teams page: the age group once, teams by label",
+  "job": "Signed out · computer width",
+  "forText": "Once checked, the page reads the way the club’s own screens do: the age group said once with its birth years, each team by its label, the chip only on an open team.",
+  "passes": "Columns Age group · Team · Tryouts; each age group once beside its two teams; rows read Purple and White with their own year; the chip on U11 Rep only; the age cell opens nothing; the house league line leads to the House league tab.",
+  "notIn": "Born in and the Level pill (walk C).",
+  "who": "Nobody: a private window, signed out.",
+  "where": "<code>http://localhost:3000/milton-bats/teams</code>",
+  "steps": [
+   {
+    "who": "Signed out · computer width",
+    "d": "Open <code>http://localhost:3000/milton-bats/teams</code>.",
+    "s": "No page title. Two pills, <b>Born in: any year</b> and <b>Level</b>. The line <b>20 teams</b>, and under it the link <b>Looking for house league? See House league.</b>"
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Read the table down to the <b>SELECT</b> band.",
+    "s": "Columns <b>AGE GROUP · TEAM · TRYOUTS</b>. Band <b>REP</b>. <b>U11</b> over <b>Born 2016–2017</b>, once, in its own cell beside two rows: <b>Purple</b> (<b>Born 2016</b>) and <b>White</b> (<b>Born 2017</b>), each with a green <b>Tryouts open</b>. U13 to U19 follow the same way with an empty Tryouts cell, no dash. Then <b>SELECT</b>, built the same, with no chips."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Click the <b>U13</b> age cell itself (the words U13 · Born 2014–2015, not a team).",
+    "s": "Nothing happens: the age cell is not a link, and it stays white while you hover the rows beside it."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Click <b>Purple</b> in the Rep U13 row.",
+    "s": "The team’s own page, <b>Milton Bats U13 Rep Purple</b>."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Press Back, then click <b>Looking for house league? See House league.</b>",
+    "s": "The House league page, showing the <b>2027 Summer House League</b>."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "Born in and the Level pill, together",
+  "job": "Signed out · computer width",
+  "forText": "Born in keeps the age group and marks the team for the year (ruling p). The Level pill narrows to the levels ticked, keeps them in the address, and works with Born in.",
+  "passes": "The marked team is tinted with its year in bold and its sister team stays; a tick changes the line and the address only when the list closes; Back and Forward step through the choices; a shared address opens filtered; “Show all levels” clears the levels and keeps the year.",
+  "notIn": "The phone (walk D). Tryouts (walk E).",
+  "who": "Nobody: a private window, signed out.",
+  "where": "<code>http://localhost:3000/milton-bats/teams</code>",
+  "steps": [
+   {
+    "who": "Signed out · computer width",
+    "d": "Pick <b>Born in</b>, then <b>2014</b>.",
+    "s": "<b>Born in: 2014</b> and the line <b>3 places for a player born in 2014</b>; the house league link is gone. Under <b>REP</b>, <b>U13 · Born 2014–2015</b> with <b>Purple</b> tinted and its <b>Born 2014</b> in bold, and <b>White</b> plain below it. <b>SELECT</b> shows the same. Then a <b>HOUSE LEAGUE</b> band with <b>U13 house league</b>. The address ends <code>?born=2014</code>."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Open the <b>Level</b> pill.",
+    "s": "A list: <b>All levels</b> 20, <b>Rep</b> 10, <b>Select</b> 10. No House league, no Archived."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Tick <b>Select</b>, then click anywhere outside the list.",
+    "s": "The pill reads <b>Level Select</b>. The line reads <b>1 place in Select for a player born in 2014</b>. Only Select’s U13 shows (Purple tinted). The REP and HOUSE LEAGUE bands are gone. The address ends <code>?born=2014&amp;level=select</code>."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Press the browser’s <b>Back</b>.",
+    "s": "The Select tick is gone: <b>3 places for a player born in 2014</b>, both levels and the house league band again. The address ends <code>?born=2014</code>."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Press the browser’s <b>Forward</b>.",
+    "s": "Back to <b>Level Select</b> and <b>1 place in Select for a player born in 2014</b>."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Pick <b>Born in</b>, then <b>2021</b>.",
+    "s": "The Level pill still reads Select. The line reads <b>No places in Select for a player born in 2021.</b> followed by <b>Show all levels</b>. No teams are listed."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Click <b>Show all levels</b>.",
+    "s": "The Level pill is plain again. The line reads <b>1 place for a player born in 2021</b>, over a <b>HOUSE LEAGUE</b> band with <b>U7 house league</b>. The address ends <code>?born=2021</code>."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Pick <b>Born in</b>, then <b>Any year</b>. Then open <b>Level</b>, tick <b>Rep</b> and click outside the list.",
+    "s": "The line reads <b>Rep, 10 of 20 teams</b> and only the REP band shows. The house league link is not under it. The address ends <code>?level=rep</code>."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Copy the address and paste it into a new tab.",
+    "s": "The same list: <b>Level Rep</b>, <b>Rep, 10 of 20 teams</b>. Open the pill and <b>Rep</b> is ticked."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "Milton at phone width",
+  "job": "Signed out · phone width (390)",
+  "forText": "On a phone the same list is one frame of rows: the level band, the age group on its own line, the team by its label. The Level pill rises as a sheet. On a phone, as with Born in, a pick adds no Back step: Back goes to the page you came from.",
+  "passes": "The pills sit side by side; the age group line sits over its rows; the sheet closes onto the filtered list; one Back after a pick returns to the page you came from, never past the site; the home’s line lands on its band.",
+  "notIn": "Tryouts on a phone (walk E, step 3).",
+  "who": "Nobody: a private window, signed out.",
+  "where": "<code>http://localhost:3000/milton-bats/teams</code>; <code>http://localhost:3000/milton-bats</code>",
+  "steps": [
+   {
+    "who": "Signed out · phone width (390)",
+    "d": "At phone width (390), open <code>http://localhost:3000/milton-bats</code> and tap the <b>Teams</b> tab.",
+    "s": "<b>Born in: any year</b> and <b>Level</b> side by side, <b>20 teams</b>, the house league link. One list: band <b>REP</b>, a line <b>U11 Born 2016–2017</b>, then the rows <b>Purple</b> (<b>Born 2016</b>, <b>Tryouts open</b>) and <b>White</b> (<b>Born 2017</b>, <b>Tryouts open</b>), and so on down."
+   },
+   {
+    "who": "Signed out · phone width (390)",
+    "d": "Tap <b>Level</b>.",
+    "s": "A sheet rises from the bottom with <b>All levels</b>, <b>Rep</b> and <b>Select</b>."
+   },
+   {
+    "who": "Signed out · phone width (390)",
+    "d": "Tick <b>Select</b>, then tap the dim area above the sheet.",
+    "s": "The sheet closes. Only the SELECT list shows, under the line <b>Select, 10 of 20 teams</b>. The address ends <code>?level=select</code>."
+   },
+   {
+    "who": "Signed out · phone width (390)",
+    "d": "Press the browser’s <b>Back</b> once.",
+    "s": "Milton’s home page, in one press: the page you came from. The sheet does not reopen."
+   },
+   {
+    "who": "Signed out · phone width (390)",
+    "d": "Open <code>http://localhost:3000/milton-bats/teams</code>, pick <b>Born in</b>, then <b>2014</b>.",
+    "s": "<b>3 places for a player born in 2014</b>. In each level, the line <b>U13 Born 2014–2015</b>, the <b>Purple</b> row tinted with <b>Born 2014</b> in bold, and <b>White</b> plain under it."
+   },
+   {
+    "who": "Signed out · phone width (390)",
+    "d": "Open <code>http://localhost:3000/milton-bats</code> and tap the <b>Select</b> line under Teams.",
+    "s": "The Teams page opens with the <b>SELECT</b> band at the top of the screen."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "Milton’s Tryouts page",
+  "job": "Signed out · computer width",
+  "forText": "Tryouts takes the Teams page’s shape once the club has checked: the age group once, each team by its label, the season said once in the line under the pills.",
+  "passes": "Age group · Team · Tryouts with U11 once; rows read Purple and White with their own year and no season; no When column (no days entered) and no Level pill (one level); Born in marks Purple and keeps White.",
+  "notIn": "The When column and the Level pill on Tryouts (see Step zero).",
+  "who": "Nobody: a private window, signed out.",
+  "where": "<code>http://localhost:3000/milton-bats/tryouts</code>",
+  "steps": [
+   {
+    "who": "Signed out · computer width",
+    "d": "Open <code>http://localhost:3000/milton-bats/tryouts</code>.",
+    "s": "A <b>Born in</b> pill and no Level pill. The line <b>Rep teams for the 2027 season</b>. Columns <b>AGE GROUP · TEAM · TRYOUTS</b> (no When column). Band <b>REP</b>, then <b>U11 · Born 2016–2017</b> once beside <b>Purple</b> (<b>Born 2016</b>) and <b>White</b> (<b>Born 2017</b>), each <b>Tryouts open</b>. No row says “For the 2027 season”."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Pick <b>Born in</b>, then <b>2016</b>.",
+    "s": "<b>1 place for a player born in 2016</b>. <b>Purple</b> is tinted with <b>Born 2016</b> in bold. <b>White</b> stays, plain."
+   },
+   {
+    "who": "Signed out · phone width (390)",
+    "d": "Switch to phone width (390).",
+    "s": "One list: band <b>REP</b>, the line <b>U11 Born 2016–2017</b>, then <b>Purple</b> (tinted, <b>Born 2016</b> in bold) and <b>White</b>, each with <b>Tryouts open</b>."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "Lakeshore: a club that has not checked",
+  "job": "Signed out · computer width",
+  "forText": "Before a club checks its age groups its Teams and Tryouts pages stay as they were, with the Level pill added. Its home gains the level lines (Question 1).",
+  "passes": "Home lines for AAA, AA and Development; the Teams page lists full team names with no Age group column and the dash as before, with the Level pill working; Tryouts unchanged.",
+  "notIn": "Born in here (unchanged; walked in Club Tier 4c).",
+  "who": "Nobody: a private window, signed out.",
+  "where": "<code>http://localhost:3000/uat-rep-only</code>",
+  "steps": [
+   {
+    "who": "Signed out · computer width",
+    "d": "Open <code>http://localhost:3000/uat-rep-only</code> and scroll to <b>Teams</b>.",
+    "s": "Three rows: <b>AAA</b> (<b>2 teams · born 2012–2015</b>, green <b>Tryouts open</b>), <b>AA</b> (<b>6 teams · born 2011 or later</b>) and <b>Development</b> (<b>1 team</b>). <b>All teams</b> at the right of the heading."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Click the <b>AA</b> row.",
+    "s": "The Teams page, scrolled to the <b>AA</b> band."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Scroll to the top of the page.",
+    "s": "Pills <b>Born in: any year</b> and <b>Level</b>, then <b>9 teams</b>, and no house league link. Columns <b>TEAM · TRYOUTS</b> with no Age group column. Rows read the full name over the years (<b>13U AAA</b>, <b>Born 2014–2015</b>), with a <b>—</b> in Tryouts where a team is not open, as before."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Open <b>Level</b>, tick <b>AA</b> and <b>Development</b>, then click outside the list.",
+    "s": "<b>AA and Development, 7 of 9 teams</b>. The AAA band is gone."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Open <code>http://localhost:3000/uat-rep-only/tryouts</code>.",
+    "s": "As before: <b>AAA teams for the 2026 season</b>, band <b>AAA · Nov 8–15</b>, <b>13U AAA</b> (<b>Born 2014–2015 · Sun, Nov 15 · Sherwood Park</b>, <b>Finished</b>) and <b>15U AAA</b> (<b>Born 2012–2013 · For the 2026 season</b>, <b>Tryouts open</b>). No Level pill."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "UAT Rep Club: checked, but no birth years",
+  "job": "Signed out · computer width",
+  "forText": "A club that has checked but whose teams carry no birth years still gets the level lines and the Level pill, without an empty Age group column or a Born in pill.",
+  "passes": "Home lines for Senior, Junior and Other teams; Teams with the Level pill and no Born in; columns Team · Tryouts only; Other teams last and pickable.",
+  "notIn": "Tryouts (the club’s last tryouts finished on Oct 20, so the page shows only that sentence).",
+  "who": "Nobody: a private window, signed out.",
+  "where": "<code>http://localhost:3000/uat-rep-club</code>",
+  "steps": [
+   {
+    "who": "Signed out · computer width",
+    "d": "Open <code>http://localhost:3000/uat-rep-club</code> and scroll to <b>Teams</b>.",
+    "s": "Three rows with no chips: <b>Senior</b> (<b>4 teams</b>), <b>Junior</b> (<b>4 teams</b>) and <b>Other teams</b> (<b>3 teams</b>)."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Click <b>All teams</b>.",
+    "s": "A <b>Level</b> pill and no Born in pill. <b>11 teams</b> and the house league link. Columns <b>TEAM · TRYOUTS</b> only, with no empty column. Bands <b>SENIOR</b>, <b>JUNIOR</b>, then <b>OTHER TEAMS</b> (UAT Between Seasons, UAT Free Team, UAT Test Team)."
+   },
+   {
+    "who": "Signed out · computer width",
+    "d": "Open <b>Level</b>, tick <b>Other teams</b>, then click outside the list.",
+    "s": "<b>Other teams, 3 of 11 teams</b>, only the OTHER TEAMS band, and the address ends <code>?level=other</code>."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Questions for the owner and anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Question " + id.replace("q", "") + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>
+</body>
+</html>

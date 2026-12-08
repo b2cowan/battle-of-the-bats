@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 import {
   bornFactsOf,
   bornMenuYears,
-  bornPickHref,
   bornPlacesSentence,
   hasBornYears,
   joinSub,
@@ -12,6 +11,7 @@ import {
   bornPickOf,
 } from '../../lib/club-born-public.ts';
 import { tryoutSeasonMeta, tryoutsRowSub, type TryoutStanding } from '../../lib/tryout-season.ts';
+import { listPickHref } from '../../lib/club-public-team-list.ts';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -97,8 +97,8 @@ describe('the Born in menu (D17)', () => {
     assert.deepEqual(bornPickOf([], '2014', 2026), { menu: [], pick: null });
   });
   it('the pick lives in the address; "Any year" is the bare path', () => {
-    assert.equal(bornPickHref('/lynx/teams', 2015), '/lynx/teams?born=2015');
-    assert.equal(bornPickHref('/lynx/teams', null), '/lynx/teams');
+    assert.equal(listPickHref('/lynx/teams', 2015, []), '/lynx/teams?born=2015');
+    assert.equal(listPickHref('/lynx/teams', null, []), '/lynx/teams');
   });
 });
 

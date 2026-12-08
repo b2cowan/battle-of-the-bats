@@ -45,10 +45,10 @@ describe('1 · the home (End state 1, Ask 3A)', () => {
     assert.match(readCode(HOME), /bannerStrip/);
     assert.doesNotMatch(readCode('components/public/ClubSiteHome.module.css'), /color-mix\(in srgb, var\(--club-ground\) 90%/);
   });
-  it('the home grid opens each team page, with no "All teams" link (DC-01)', () => {
+  it('the home grid opens each team page; "All teams" heads the level lines only, never the grid (DC-01, S4-1)', () => {
     const code = readCode(HOME);
     assert.match(code, /teamGridOneColumn\(/);
-    assert.doesNotMatch(code, /All teams/);
+    assert.match(code, /link=\{p\.teamLines \? \{ href: p\.allTeamsHref, label: HOME_TEAMS_WORDS\.allTeams \} : undefined\}/);
   });
 });
 
@@ -59,13 +59,14 @@ describe('2 · the Teams page and tab (End state 2, Asks 4A + 9A)', () => {
     assert.match(availability, /clubTeamsAddress\(org\) === 'teams-page'/, 'the tab asks the same question as the page');
     assert.match(availability, /\.eq\('is_archived', false\)/);
   });
-  it('the page lists through the club\'s groups and names itself', () => {
+  it('the page lists through the club\'s one order and names itself', () => {
     const code = readCode(`${ORG}/teams/page.tsx`);
     assert.match(code, /readClubTeams\(org\.id,/, 'the one read the home grid makes too');
-    assert.match(readCode('lib/club-public-teams.ts'), /clubTeamBands\(/);
+    assert.match(readCode('lib/club-public-teams.ts'), /orderTeams\(listed,/);
     assert.match(readCode('lib/club-home-data.ts'), /readClubTeams\(org\.id,/);
     assert.match(code, /clubPageMetadata\(/);
     assert.doesNotMatch(code, /player|coach/i, 'not on a row: players, coaches (End state 2)');
+    assert.doesNotMatch(readCode('components/public/ClubTeamList.tsx'), /player|coach/i, 'the rows are drawn here (Team Structure Stage 4)');
   });
 });
 

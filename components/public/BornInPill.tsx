@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import SingleSelectDropdown from '@/components/coaches/SingleSelectDropdown';
-import { bornPickHref } from '@/lib/club-born-public';
+import { listPickHref } from '@/lib/club-public-team-list';
 import { useClubBase } from '@/lib/use-public-pathname';
 import kit from './ClubKit.module.css';
 
@@ -20,11 +20,16 @@ import kit from './ClubKit.module.css';
  */
 const ANY = 'any';
 
-export default function BornInPill({ path, years, picked }: { path: string; years: readonly number[]; picked: number | null }) {
-  const router = useRouter();
-  // `path` arrives club-named (`/lakeshore-lynx/teams`); on a club's own web address the pick moves THAT address (`/teams`).
+/** `path` arrives club-named (`/lakeshore-lynx/teams`); on a club's own web address a pick moves THAT address (`/teams`). */
+export function useClubHere(path: string): string {
   const base = useClubBase();
-  const here = base?.ownHost && (path === `/${base.slug}` || path.startsWith(`/${base.slug}/`)) ? path.slice(base.slug.length + 1) || '/' : path;
+  return base?.ownHost && (path === `/${base.slug}` || path.startsWith(`/${base.slug}/`)) ? path.slice(base.slug.length + 1) || '/' : path;
+}
+
+/** `levels`: the Level pill's ticks as the address spells them (Team Structure Stage 4, S4-7), kept when the year moves. */
+export default function BornInPill({ path, years, picked, levels = [] }: { path: string; years: readonly number[]; picked: number | null; levels?: readonly string[] }) {
+  const router = useRouter();
+  const here = useClubHere(path);
   return (
     <div className={kit.pickRow}>
       <SingleSelectDropdown
@@ -32,7 +37,7 @@ export default function BornInPill({ path, years, picked }: { path: string; year
         options={[{ id: ANY, label: 'Any year', faceLabel: 'any year' }, ...years.map(y => ({ id: String(y), label: String(y) }))]}
         value={picked == null ? ANY : String(picked)}
         labelSuffix=":"
-        onChange={id => router.replace(bornPickHref(here, id === ANY ? null : Number(id)), { scroll: false })}
+        onChange={id => router.replace(listPickHref(here, id === ANY ? null : Number(id), levels), { scroll: false })}
       />
     </div>
   );

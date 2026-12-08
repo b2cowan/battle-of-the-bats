@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { hasModuleEntitlement } from '@/lib/module-entitlements';
 import { orgSectionsFor, type OrgSection } from '@/lib/org-public-sections';
@@ -28,8 +29,9 @@ import { normalizeHiddenSections, normalizeSectionOrder, shownByClub } from './c
  */
 
 /** True when at least one row matches. `head: true` = a count, so no row data crosses the wire.
- *  Fails QUIET and closed: a hiccup here costs a tab, never the page. */
-async function anyLeagueSeasonPublished(orgId: string): Promise<boolean> {
+ *  Fails QUIET and closed: a hiccup here costs a tab, never the page. Asked once a request: the tab row and the Teams
+ *  page's house league line both want it. */
+const anyLeagueSeasonPublished = cache(async (orgId: string): Promise<boolean> => {
   const { count, error } = await supabaseAdmin
     .from('league_seasons')
     .select('id', { count: 'exact', head: true })
@@ -40,6 +42,21 @@ async function anyLeagueSeasonPublished(orgId: string): Promise<boolean> {
     return false;
   }
   return (count ?? 0) > 0;
+});
+
+/** The House league tab's data question: the plan carries house league and a season is public. */
+const leagueHasSeason = (org: Organization) =>
+  hasModuleEntitlement(org, 'module_house_league') ? anyLeagueSeasonPublished(org.id) : Promise.resolve(false);
+
+/**
+ * Does the club's House league tab show? The one rule: the tab row (`resolveOrgSections`) asks it, and so does a page that
+ * points at the tab (Team Structure Stage 4, S4-4: the Teams page's "Looking for house league?" line), so a page never points at a
+ * tab the club does not show. `siteContent`: the club's site content the page already read (its hide switches).
+ */
+export async function houseLeagueTabShows(org: Organization, siteContent: OrgPublicSiteContent | null): Promise<boolean> {
+  if (!isPublicClubSiteOpen(org) || !hasModuleEntitlement(org, 'module_public_site')) return false;
+  if (normalizeHiddenSections(siteContent?.homeSectionsHidden).includes('league')) return false;
+  return leagueHasSeason(org);
 }
 
 /** How many teams the club lists — not archived (Club Tier Stage 4b-2a: the Teams tab's own question; an archived team's
@@ -155,9 +172,7 @@ export async function resolveOrgSections(
 
   const withTeams = clubTeamsAddress(org) === 'teams-page';
   const [league, teams, tryouts, tournaments, news, siteContent] = await Promise.all([
-    hasModuleEntitlement(org, 'module_house_league')
-      ? anyLeagueSeasonPublished(org.id)
-      : Promise.resolve(false),
+    siteContentRead.then(c => houseLeagueTabShows(org, c)),
     // The Teams tab (Stage 4b-2a): the plan carries rep teams (the same question the Teams page asks —
     // `clubTeamsAddress`) and the club lists at least one. A tab that opens an empty list is worse than no tab.
     withTeams ? anyListedTeam(org.id) : Promise.resolve(false),
@@ -180,7 +195,7 @@ export async function resolveOrgSections(
   const hidden = normalizeHiddenSections(siteContent?.homeSectionsHidden);
   return orgSectionsFor(
     {
-      league: league && !hidden.includes('league'),
+      league,
       teams: teams && !hidden.includes('teams'),
       tryouts,
       tournaments,

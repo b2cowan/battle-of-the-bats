@@ -142,6 +142,8 @@ describe('6 · birth years: one rule, pinned on every surface they show (Stage 4
   const BORN_SURFACES = [
     'lib/club-public-teams.ts',
     'lib/club-born-public.ts',
+    'lib/club-public-team-list.ts',
+    'components/public/ClubTeamList.tsx',
     'lib/club-home-data.ts',
     'components/public/ClubSiteHome.tsx',
     `${ORG}/teams/page.tsx`,
@@ -164,8 +166,8 @@ describe('6 · birth years: one rule, pinned on every surface they show (Stage 4
     // The Tryouts row leads with the line; the house-league division card reads it under the season's sport.
     assert.match(readCode(TRYOUTS_PAGE), /tryoutsRowSub\(t\.standing, t\.season, today, t\.born\.line\)/);
     assert.match(readCode(`${ORG}/league/[seasonSlug]/page.tsx`), /bornFactsOf\(\{ from: d\.bornFromYear, to: d\.bornToYear \}, org\.birthdayCutoffs, season\.sport\)/);
-    // The home's team grid carries NO birth years (owner 2026-10-22: a tile is a name and the Tryouts open chip; the years live on
-    // the Teams page, the Tryouts pages and the team's own pages).
+    // The home's team grid carries NO birth years (owner 2026-10-22: a tile is a name and the Tryouts open chip). The level
+    // lines that replace it for most clubs say a range (S4-1), built by lib/club-public-team-list.ts, never in the component.
     assert.doesNotMatch(readCode('components/public/ClubSiteHome.tsx'), /\.born\b/);
   });
   it('no surface builds a born line by hand', () => {
@@ -178,9 +180,11 @@ describe('6 · birth years: one rule, pinned on every surface they show (Stage 4
     assert.match(pill, /import SingleSelectDropdown from '@\/components\/coaches\/SingleSelectDropdown';/);
     assert.match(pill, /label="Born in"/);
     assert.doesNotMatch(pill, /ViewPills/);
+    // Team Structure Stage 4 (S4-7): the pill sits in the pages' shared tool line, beside the Level pill.
+    assert.match(readCode('components/public/ClubListTools.tsx'), /<BornInPill\b/);
     for (const f of [`${ORG}/teams/page.tsx`, TRYOUTS_PAGE]) {
       const code = readCode(f);
-      assert.match(code, /<BornInPill\b/, `${f} renders the pill`);
+      assert.match(code, /<ClubListTools\b/, `${f} renders the pill`);
       assert.match(code, /bornPickOf\(/, `${f} reads the pick from the address`);
       assert.doesNotMatch(code, /ViewPills/, `${f}: a pick-one pill, not a view pill`);
     }

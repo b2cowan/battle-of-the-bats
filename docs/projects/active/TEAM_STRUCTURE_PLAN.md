@@ -424,6 +424,9 @@ says → `/docs` → one walk.
     not a build). **Its own drawing session:** the website's whole-site pass was ruled 2026-11-24, before this project's
     Stage 0, and left these pages to it, so "inside the whole-site pass" above is superseded. All three pages already exist
     (Club Tier 4b and 4c); Stage 4 moves them onto the structure.
+  - **Build prompt:** [TEAM_STRUCTURE_STAGE4_BUILD_PROMPT.md](TEAM_STRUCTURE_STAGE4_BUILD_PROMPT.md) (written 2026-12-08 on the
+    owner's word; not a go to build). Session 1 the one order on the public site and the Teams page (the guard widened to
+    public pages); Session 2 Tryouts and the home's Teams section; Session 3 the Level pill. No migration expected.
   - **Gate drawing, 2026-12-08:** https://claude.ai/artifact/2HG1xkvStaEkXU4TTr56vr (source `.probe/team-structure-s4/build.cjs`;
     walked on dev the same day, Milton, UAT Rep Club, UAT Lakeshore Lynx, 390 and 1,280px). `/design`, `/ux` and `/marketing`
     read it before hand-off; `/legal` not needed (no list gains anything about a person). **Seven asks, RULED 2026-12-08, all A (§7b is the record)**
@@ -442,6 +445,45 @@ says → `/docs` → one walk.
     "U9 Rep Purple" (§636 step 3b-3 was to archive it); archived 2026-12-08 on the owner's word, as the owner (audited). Census: Teams, Tryouts and the home move onto `lib/team-order.ts`
     (Tryouts needs the team id carried through `lib/club-tryouts.ts`); Open now, the sitemap, the trophy case, News and the
     games list stay. Milton's two questions (the VPs' split; does a team move up) sit in the drawing's feedback slot.
+  - **Built on dev 2026-12-08, all three sessions in one sitting (the owner's go: "execute" the build prompt).** Walk
+    **§643** published (34 boxes, two owner questions). No migration. Committed 2026-12-08 on the owner's go.
+    - *Session 1:* the public Teams page reads the one order through `readTeamPlaces` (`readClubTeams` no longer sorts by
+      name; `clubTeamBands` keeps its input order); one pure shaper, `publicTeamList` in `lib/club-public-team-list.ts`
+      (unchecked = today's list and filter, proven by a copy of the old page in the tests; checked = level band, age run
+      with its live-only born line, label rows, ruling p marking, S4-6 undated list); one drawing shared by Teams and
+      Tryouts, `components/public/ClubTeamList.tsx` (the stylesheet moved there); the S4-4 line, shown only when the
+      House league tab shows (`houseLeagueTabShows`); level and age anchors, with `AnchorToVisible` for the phone/computer
+      twins. The team-order guard now reads `app/[orgSlug]` and `components/public`; its one public exception left is
+      `lib/family-view.ts` (the signed-in family's own view, out of this stage).
+    - *Session 2:* `lib/club-tryouts.ts` carries the team id and label; Tryouts takes the same shape (phone rows: born line,
+      then the day and place; computer: Age group · Team · When · Tryouts); the season said once (rows keep it when two
+      seasons are open); the home's Teams section is `homeTeamLines` (per level; per age group for a club with no levels;
+      the tiles only for a club with neither).
+    - *Session 3:* the Level pill (`ClubListTools`, the club screens' `MultiSelectDropdown` with a new `onClosed`, which on
+      a phone waits for the sheet's own Back step before writing the address); the levels in the address by name
+      (`?level=girls-aaa,girls-aa`, "other"; the id only on a name clash); the page renders every level and a style rule
+      hides the unticked ones, so nothing flashes; the ticks follow the address inside the tool line, so Back resets them.
+    - *Departures (said on the walk):* an unchecked club with levels gets the home's level lines (S4-1; the prompt's family
+      section said "nothing new but the Level pill"; §643 question 1); a Level tick hides the House league band a year adds
+      (§643 question 2); the Age group and When columns are drawn only while some team fills them (found while writing the
+      walk: UAT Rep Club's empty Age group column, Milton's empty When column); the house league line (S4-4) shows on an
+      unchecked club with a House league tab too (the ruling names no checked condition).
+    - *Checks:* typecheck clean; the list tests (21) and every touched guard pass; `/marketing` kept every sentence (§10);
+      `/docs` updated the club guide's public-page articles and Rep teams' levels article; `check:layout --only` on the four
+      public screens (the house league link's tap height fixed; the pill's option boxes recorded as the shared pill's).
+      `/legal` not needed. **`/simplify` (4 lenses):** one `TeamFrames` draws both pages' phone and computer pair; one
+      wait for a sheet's Back step (`afterSheetBack`, both shared pills); the home's second banding, an unused year-address
+      builder and a dead prop removed; the House league tab rule asked in one place; the teams and places reads run beside
+      the tryouts read. **`/review` (high-risk, 4 lenses; no security finding):** fixed — a team or tab clicked with the
+      Level list open was swallowed (reproduced); a year picked right after a level dropped the level from the address, and
+      a pick undone before the page returned came back (both reproduced); a birth-year pair the cut-off made unshowable was
+      marked and counted for every year; an empty When column under a year; a checked club with no levels and no age groups
+      got one "Other teams" home line; a failed tryout read claimed no birth years were listed; a link ending "#%" broke the
+      page; a level named "Other" took Other teams' address; five help sentences. A browser probe went 13 of 18 before to
+      22 of 22 after. **Ruled by the owner (B, §7b):** on a phone a Level pick no longer adds a Back step (Chrome's history
+      rule would have skipped past the site); a computer keeps Back-undoes. Walk §643 D rewritten to match; the probe, with the phone's Back steps added,
+      passes 28 of 28.
+      Left as they are: under Born in a phone row with no age group follows the group above with no break.
 
 ## 7. Owner calls — RULED 2026-12-03 (Stage 0 asks a–u, all A as recommended)
 
@@ -605,6 +647,9 @@ The drawing is the picture; these entries are the record.
   has none; house league and Archived never are. Both pills apply together (ruling p still marks); the count line reads
   "Girls AAA and Girls AA, 5 of 9 teams" / "1 place in Girls AA for a player born in 2016"; when the two leave nothing, one
   line and "Show all levels". The home's level lines still scroll to the band, not tick the pill.
+- **S4-7, Back (2026-12-08, from `/review`; owner: "b"):** a Level pick is undone by the browser's Back **on a computer
+  only**. On a phone the address is replaced, as "Born in" does, so Back goes to the page before: a history step added
+  after the pop-up list's own Back is one Chrome skips, which would have jumped past the club's site.
 - **Drawn, not asked, and not objected to** (carried into the build as drawn): Tryouts gains a computer table with a When
   column; Tryouts rows drop the season when the page line says it once (kept when two seasons are open); the marked row
   wears the club's edge wash with `aria-current`; the age cell is not a door; the full name stays on each row for
@@ -746,9 +791,32 @@ The drawing is the picture; these entries are the record.
   2026-12-08):** "Choose the teams", the box "Choose teams" and "Choose at least one team.", with its help article. Walk
   §636's text keeps "Pick teams", as walked. **And the team refusals (owner 2026-12-08):** "Choose the team the permit is
   for.", "Choose the team again." (permits) and "Choose the teams again." (a schedule's rules).
+- [x] **Stage 4 words (/marketing, 2026-12-08)** (public Teams, Tryouts and home; strings in `lib/club-public-team-list.ts`).
+  All kept as written; nothing changed by the pass.
+  - `houseLeagueLine` "Looking for house league? See House league." KEEP: the link names the tab as it is spelled
+    ("House league", home section and `/league` title); lower-case in the question, as a family would say it.
+  - `undatedLine` "The club hasn’t listed birth years for these teams yet." KEEP: plain, no blame, "birth years" is the one
+    spelling on every public page.
+  - Home line "10 teams · born 2008–2017" KEEP: lower-case "born" after the dot is the existing `joinSub` rule
+    (`lib/club-born-public.ts`); the age run's own "Born 2016–2017" starts a line, so it keeps the capital.
+  - `HOME_TEAMS_WORDS` "U11 tryouts open" / "Tryouts open" / "All teams" KEEP: "Tryouts open" is the chip every other
+    public page already wears; the age group in front of it reads naturally in lower case.
+  - `PUBLIC_LEVEL_WORDS` "Level", "All levels", "Show all levels" KEEP: the first two are the club screens' own words.
+  - `placesIn` "1 place in Girls AA for a player born in 2016" KEEP: the existing "3 places for a player born in 2014"
+    with the levels added. Past three names the levels drop and the existing sentence returns, which is the same limit the
+    pill itself uses to name them.
+  - `nothingLeft` "No places in Girls AAA for a player born in 2019." KEEP (past three: "…in these levels…"): matches the
+    existing "No places for a player born in 2019." and its full stop; "Show all levels" is the way out, as "Pick another
+    year." is there.
+  - Count line "Girls AAA and Girls AA, 5 of 9 teams" KEEP: the admin's `narrowed`, same sentence on both sides.
+  - Tryouts' When column KEEP: "When" already heads the date column in the budget tables and the team schedule's detail rows.
+  - One-spelling grep: no competing "birth years" (only "Player birthdates" on a tournament form and "Birth date not on
+    file" on a child's page, both other subjects), no "No level" or "team group" on a public page ("Other teams" holds).
 
 ## Progress
 
+- 2026-12-08: Stage 4 built on dev, all three sessions (the public Teams page, Tryouts and the home's Teams section on the
+  one order; Born in marks; the Level pill in the address); `/marketing`, `/docs`; walk §643 published. No migration.
 - 2026-12-08: walks §636 (50 of 50) and §638 (48 of 48) passed; their follow-ups reviewed and committed (e14167a7e,
   8ae764713, 48909f4f2). Stage list ticked to match: Stages 0 to 3 complete, Stage 4 open.
 - 2026-12-07: Stage 3b item 4, the team pickers, built on dev (three sittings, all 22 lists): levels as headings, a tick

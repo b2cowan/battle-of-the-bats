@@ -150,15 +150,17 @@ describe('the club’s own groups (Ask 4A)', () => {
   ];
   const team = (name: string, groupId: string | null) => ({ name, groupId });
 
-  it('bands follow the club’s group order; teams sort by name, numbers as numbers', () => {
+  // Team Structure Stage 4 (ruling ag): the teams arrive in the one order (lib/team-order.ts) and keep it inside each band;
+  // the band itself never sorts a team (tests/unit/club-public-team-list.test.ts pins the order the pages draw).
+  it('bands follow the club’s group order; inside a band the teams keep the order they were handed in', () => {
     const bands = clubTeamBands([team('9U AA', 'g-aa'), team('15U AAA', 'g-aaa'), team('11U AA', 'g-aa'), team('13U AAA', 'g-aaa')], groups);
     assert.deepEqual(bands.map(b => [b.name, b.teams.map(t => t.name)]), [
-      ['AAA', ['13U AAA', '15U AAA']],
+      ['AAA', ['15U AAA', '13U AAA']],
       ['AA', ['9U AA', '11U AA']],
     ]);
   });
   it('a club that never set groups gets one list with no band', () => {
-    const bands = clubTeamBands([team('12U', null), team('10U', null)], []);
+    const bands = clubTeamBands([team('10U', null), team('12U', null)], []);
     assert.deepEqual(bands.map(b => [b.name, b.teams.map(t => t.name)]), [[null, ['10U', '12U']]]);
   });
   it('teams outside every group, beside grouped ones, come last under "Other teams"', () => {
