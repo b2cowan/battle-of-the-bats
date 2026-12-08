@@ -53,11 +53,8 @@ Walk, Ledger Toolbar Rows, Money Returned Walkthrough, One Tag Idiom Walk.)
 
 (2026-12-08, Team structure Stage 4: three deleted on the owner's yes — Budget Plan Deep Dive, Budget Revamp Walk,
 Club Tab Room Walk; List, Room, Question and Budget vs Actual Deep Dive moved to Kept.)
-- 2026-09-03 [Two Truths QA Walk](https://claude.ai/artifact/TjrSqXkf5kx55Pm4Tq82SK)
-- 2026-09-03 [Fundraising Rooms Walk](https://claude.ai/artifact/94XRQekMpjEdrmhruxbPgA)
-- 2026-09-03 [Fundraising Rooms Gate](https://claude.ai/artifact/Ddiq7WuxpeKoqGZ2smv5Zn)
-- 2026-09-04 [The Money Banner Standard](https://claude.ai/artifact/6MYGtgQXQxPnXAbXZBfMAD)
-- 2026-09-04 [Player Dues Walk §137](https://claude.ai/artifact/NEdxiskpJGcMqrnw9NTwLc)
+(2026-12-08, Coach Awards Stage 3 walk: five more deleted on the owner’s yes — Two Truths QA Walk, Fundraising Rooms Walk,
+Fundraising Rooms Gate, The Money Banner Standard, Player Dues Walk §137.)
 - 2026-09-04 [Coach Notifications Redraw](https://claude.ai/artifact/BjrM8N9awhdRMDiV338ZK1)
 - 2026-09-04 [GC Scout History Boards](https://claude.ai/artifact/Jw3mEKhfc4gwZ6qsViK7pM)
 - 2026-09-04 [Set Once, Chase Weekly](https://claude.ai/artifact/EKJBKoPUyWvuMM2S2bV2j4)

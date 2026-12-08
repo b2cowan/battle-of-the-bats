@@ -328,3 +328,8 @@ scouting banner is unchanged. A target number on a goal (G3).
   control); if the re-read after a save fails, the old figures stay with the load error.
   **The certificate paragraphs in help are NOT in the Stage 3 commit:** Stage 2 item (3)'s code was not committed.
   Committed `c0fdb74a5` 2026-12-08. Next: the Stage 3 walk.
+- 2026-12-08 — **Stage 3 walk §644 published:** [interactive walk](https://claude.ai/artifact/YAty7sp4KbFGis6Z7DqSTd) ·
+  [repository HTML](COACH_AWARDS_GOALS_STAGE3_WALK.html) (47 boxes, walks A–H, the four questions above). On **UAT
+  Standalone Team** and its No Metrics sister team rather than UAT Test Team, so no plan switch is needed. Added to
+  dev: seven undated goals and four past reviews; the session removes them and the walk’s own goals when the summary
+  comes back (`.probe/cag3-tidy.mjs`). No product code changed. Next: the owner’s walk.
