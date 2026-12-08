@@ -3803,6 +3803,11 @@ the demos follow the product and are curated with `/demos`, never as a build ste
   failed read of the product's results shows none (so Put it back can answer "changed"); the skipped lists are not paged; an item
   skipped and later typed by hand can be added twice; the Skipped table's width at tablet size is unchecked. **Open for the owner:**
   removing a trophy that came from a coach's answer leaves it in neither To approve nor Skipped (a product result goes to Skipped).
+- 2026-12-07 — **A removed coach trophy waits in Skipped** (owner: "yes put removed coach trophies in Skipped, then commit"; answers
+  the open question above). Removing it marks the coach's answer skipped (before the delete), so the coach reads it as seen; Put it
+  back returns the answer to To approve as the coach sent it (the club's edits to the removed trophy are not kept) and the coach may
+  change it again. The remove window says "You can put it back from Skipped." for these. Typed and imported trophies are still gone
+  for good. No migration, no backfill (dev only; the trophy case is not on production). Round trip checked on Kestrel Bay.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

@@ -422,6 +422,13 @@ describe('a skip can be undone (the Skipped view, owner 2026-12-07)', () => {
     assert.match(functionBody(DESK, 'readTrophyDesk'), /approvables\([^)]*'skipped'\)/);
     assert.match(functionBody(DESK, 'unskipOffer'), /approvables\([^)]*'skipped'\)/);
   });
+  it('removing a trophy added from a coach’s answer leaves the answer in Skipped, marked before the delete', () => {
+    const remove = functionBody(DESK, 'removeTrophy');
+    assert.match(remove, /await skipRemovedAnswer\([\s\S]*?from\('club_trophies'\)\.delete\(\)/, 'a failed mark leaves the trophy in place');
+    const mark = functionBody(REPORTS, 'skipRemovedAnswer');
+    assert.match(mark, /closed_how: 'dismissed'/);
+    assert.match(mark, /\.eq\('closed_how', 'added'\)/, 'only an added answer moves');
+  });
   it('Put it back only clears the skip: a coach’s answer reopens only from dismissed; a result forgets only its own skip', () => {
     const reopen = functionBody(REPORTS, 'reopenDismissedReport');
     assert.match(reopen, /clubOutsideTournament\(org\.id/);

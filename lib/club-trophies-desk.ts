@@ -28,7 +28,7 @@ import {
 } from './club-trophies-rules';
 import { fromCoach, fromHouseLeague, fromOurTournament } from './club-trophies-words';
 import {
-  closeReport, dismissReport, endedOutsideTournament, readClubReports, readDismissedReports, reopenDismissedReport, reopenReports,
+  closeReport, dismissReport, endedOutsideTournament, readClubReports, readDismissedReports, reopenDismissedReport, reopenReports, skipRemovedAnswer,
   type ReportRead, type WaitingItem,
 } from './club-trophy-reports';
 import { finishFor, offerKey, readChanged, readProductOffers, standingNow, type FactSeen } from './club-trophy-offers';
@@ -58,6 +58,8 @@ export type TrophyDeskRow = TrophyListRow & {
   repTeamId: string | null;
   state: 'on_site' | 'hidden';
   source: TrophySource;
+  /** Added from a coach's answer that still exists, so removing it leaves the answer in Skipped. */
+  fromAnswer: boolean;
   /** Who added it: the admin who typed or imported it, or the coach who reported it (staff; the club's side only). */
   added: { on: string; by: string | null };
   hidden: { on: string; by: string | null; reason: string } | null;
@@ -165,7 +167,7 @@ export async function readTrophyDesk(org: Organization, seesLeague: boolean): Pr
       return {
         id: r.id, year: r.year, wonOn: r.won_on, teamName: r.team_name, ageGroup: r.age_group, teamLevel: r.team_level, repTeamId: r.rep_team_id,
         event: r.event_name, eventLevel: r.event_level, where: r.where_text, finish: r.finish, finishText: r.finish_text,
-        source: r.source, state: r.state,
+        source: r.source, state: r.state, fromAnswer: r.source === 'coach_report' && !!r.source_event_id,
         added: {
           on: orgDayKey(r.created_at),
           by: r.source === 'coach_report' && r.source_event_id ? person(reportedBy.get(r.source_event_id)) : person(r.created_by),
@@ -650,13 +652,15 @@ export async function putTrophyBack(
   return { ok: true, trophyId: row.id };
 }
 
-/** Remove a trophy for good (confirmed in the window). Gone from the page at once (MUST 14). One of the product's own results is
- *  remembered as skipped, so removing it doesn't bring it straight back to To approve (/db 2026-12-07). */
+/** Remove a trophy (confirmed in the window). Gone from the page at once (MUST 14). One of the product's own results is
+ *  remembered as skipped, so removing it doesn't bring it straight back to To approve (/db 2026-12-07); a coach's answer is marked
+ *  skipped. Both then wait in Skipped (owner 2026-12-07). A typed or imported trophy is gone for good. */
 export async function removeTrophy(org: Organization, userId: string, input: Record<string, unknown>): Promise<TrophySaved | TrophyRefusal> {
   const row = await ownRow(org.id, input.trophyId);
   if (!row) return { ok: false, code: 'gone' };
   // Remembered BEFORE the delete (review 2026-12-07): a failed remember leaves the trophy, never a removed result offered again.
   if (row.fact_seen) await rememberSkip(org.id, userId, row.fact_seen);
+  if (row.source === 'coach_report' && row.source_event_id) await skipRemovedAnswer(row.source_event_id, userId);
   const { data, error } = await supabaseAdmin.from('club_trophies').delete().eq('org_id', org.id).eq('id', row.id).select('id');
   if (error) throw error;
   if (!data || data.length === 0) return { ok: false, code: 'gone' };

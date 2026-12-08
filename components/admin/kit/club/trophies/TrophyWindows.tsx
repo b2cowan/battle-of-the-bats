@@ -325,7 +325,7 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose
           {row && (
             <div className={css.rareDoor}>
               <RecordDelete onClick={() => { setError(null); setAsk({ kind: 'remove' }); }} disabled={busy}>{W.remove}</RecordDelete>
-              <p className={ck.hint}>{W.removeHint}</p>
+              <p className={ck.hint}>{row.fromAnswer ? W.removeAnswerHint : W.removeHint}</p>
             </div>
           )}
         </div>
@@ -361,7 +361,7 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, onClose
               <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void act('remove')}>{W.removeIt}</button>
             </>
           )}>
-          <p>{W.removeBody}</p>
+          <p>{row?.fromAnswer ? W.removeAnswerBody : W.removeBody}</p>
         </KitDialog>
       )}
     </>

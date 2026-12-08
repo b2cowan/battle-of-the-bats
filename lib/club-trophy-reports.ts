@@ -290,6 +290,15 @@ export async function closeReport(eventId: string, how: 'added' | 'dismissed' | 
   return (data ?? []).length > 0;
 }
 
+/** The club is removing the trophy it added from a coach's answer: the answer waits in Skipped, where it can be put back (owner
+ *  2026-12-07). Only an 'added' answer moves, and the coach then reads it as seen, as for any skip. */
+export async function skipRemovedAnswer(eventId: string, userId: string): Promise<void> {
+  const { error } = await supabaseAdmin.from('club_trophy_reports')
+    .update({ closed_how: 'dismissed', closed_by: userId, closed_at: new Date().toISOString() })
+    .eq('event_id', eventId).eq('closed_how', 'added');
+  if (error) throw error;
+}
+
 /** Undo this person's claim on reports whose trophy could not be written (only the claim just made: same how, same person). */
 export async function reopenReports(eventIds: readonly string[], how: 'added' | 'added_by_club', userId: string): Promise<void> {
   if (eventIds.length === 0) return;

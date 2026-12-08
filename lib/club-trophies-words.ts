@@ -99,6 +99,8 @@ export const TROPHY_WORDS = {
   putBack: 'Put it back',
   remove: 'Remove from the trophy case',
   removeHint: 'Gone for good. To keep it but not show it, hide it instead.',
+  // A trophy added from a coach's answer waits in Skipped once removed (owner 2026-12-07).
+  removeAnswerHint: 'You can put it back from Skipped. To keep it but not show it, hide it instead.',
 
   // Hide (with the club's reason).
   hideTitle: 'Hide this trophy?',
@@ -109,6 +111,7 @@ export const TROPHY_WORDS = {
   // Remove (confirmed).
   removeTitle: 'Remove this trophy?',
   removeBody: 'It’s gone from your trophy case for good.',
+  removeAnswerBody: 'It leaves your trophy case. You can put it back from Skipped.',
   removeIt: 'Remove it',
 
   // The name question (T16, /legal MUST 1): asked once in each window, never refused.
