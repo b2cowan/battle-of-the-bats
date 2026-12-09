@@ -75,10 +75,46 @@
 .listMain { flex: 1; min-width: 12rem; font-size: var(--type-body); color: var(--text-primary); }
 .listSub { display: block; margin-top: 0.5rem; font-size: var(--type-support); line-height: 1.4; color: var(--text-tertiary); }
 
-/* ── Rare doors: they end the tab's body, never a pinned foot row ── */
+/* ── Rare doors: red words that end a body (the person record's Ban and Delete, the club's in-callout doors). The club's own
+   Access tab no longer uses the run: its doors are the two grouped sections below. ── */
 .rareDoors { display: flex; gap: 1.25rem; flex-wrap: wrap; padding-top: 0.25rem; }
 .redDoor { color: var(--danger); font-weight: 650; font-size: var(--type-body); background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }
 .redDoor:hover { text-decoration: underline; }
+
+/* ── Door groups: they end the tab's body, never a pinned foot row. One row per door; the whole row opens its window ── */
+.sectionCaption { font-size: var(--type-support); color: var(--text-tertiary); margin: -0.2rem 0 0; }
+.doorRow {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.75rem 1.25rem;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--home-line);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+/* The card does not clip, so the first and last row round their own corners for the hover tint. */
+.doorRow:first-child { border-top: 0; border-top-left-radius: 7px; border-top-right-radius: 7px; }
+.doorRow:last-child { border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }
+.doorRow:hover { background: var(--pa-row-hover); }
+.doorRow:focus-visible { outline: 2px solid var(--home-olive); outline-offset: -2px; }
+.doorRowTitle { font-size: var(--type-body); font-weight: 600; color: var(--text-primary); }
+.doorRowTitleRed { font-size: var(--type-body); font-weight: 650; color: var(--danger); }
+.doorRowCaption { font-size: var(--type-support); color: var(--text-secondary); }
+.doorRowChevron { color: var(--text-tertiary); }
+/* A phone: the sentence drops under the title, the chevron spans both lines, the row keeps the touch floor. Every cell is
+   placed by hand: the chevron comes last in the markup, so auto-placement would push it onto a third line. */
+@media (max-width: 768px) {
+  .doorRow { grid-template-columns: minmax(0, 1fr) 1.25rem; padding: 0.75rem 1rem; min-height: var(--tap-min, 44px); }
+  .doorRowTitle, .doorRowTitleRed { grid-column: 1; grid-row: 1; }
+  .doorRowCaption { grid-column: 1; grid-row: 2; }
+  .doorRowChevron { grid-column: 2; grid-row: 1 / span 2; }
+}
 
 /* ── The record while editing ── */
 .form { display: grid; gap: 1rem; }

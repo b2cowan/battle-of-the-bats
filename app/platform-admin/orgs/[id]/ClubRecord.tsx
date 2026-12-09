@@ -13,7 +13,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Check, Flag, Mail, Pencil, X } from 'lucide-react';
+import { Check, ChevronRight, Flag, Mail, Pencil, X } from 'lucide-react';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import UnsavedChangesGuard from '@/components/shared/UnsavedChangesGuard';
 import { filterStory, type StoryEntry, type StoryKind } from '@/lib/platform-story-view';
@@ -923,7 +923,18 @@ export default function ClubRecord(props: ClubRecordProps) {
   );
 }
 
-// ── Access: plan and limits, sections, overrides, the own web address; the rare doors end it ─────────────────────────
+/** One row of a door group: the title, what it does in a sentence, a chevron; the whole row opens the window. `danger` wears the red. */
+function DoorRow({ title, caption, onClick, danger }: { title: string; caption: string; onClick: () => void; danger?: boolean }) {
+  return (
+    <button type="button" className={styles.doorRow} onClick={onClick}>
+      <span className={danger ? styles.doorRowTitleRed : styles.doorRowTitle}>{title}</span>
+      <span className={styles.doorRowCaption}>{caption}</span>
+      <ChevronRight size={18} aria-hidden="true" className={styles.doorRowChevron} />
+    </button>
+  );
+}
+
+// ── Access: plan and limits, sections, overrides, the own web address; the two door groups end it ───────────────────
 function AccessTab(props: ClubRecordProps & {
   onGive: () => void; onChangeEnd: (row: FreeTimeRow) => void; onEndNow: (row: FreeTimeRow) => void;
   onPortal: (kind: 'portalGive' | 'portalChange' | 'portalEnd') => void;
@@ -1042,14 +1053,29 @@ function AccessTab(props: ClubRecordProps & {
         </div>
       </section>
 
-      {!props.portalReadFailed && (canCancel || can.delete || photoDoor || instagramDoor || siteItemDoor) && (
-        <div className={styles.rareDoors}>
-          {canCancel && <button type="button" className={styles.redDoor} onClick={props.onCancel}>Cancel the subscription</button>}
-          {can.delete && <button type="button" className={styles.redDoor} onClick={props.onDelete}>Delete the club</button>}
-          {photoDoor && <button type="button" className={styles.redDoor} onClick={props.onPhotos}>Take a photo off the club’s site</button>}
-          {instagramDoor && <button type="button" className={styles.redDoor} onClick={props.onInstagram}>Switch off an Instagram post on the club’s site</button>}
-          {siteItemDoor && <button type="button" className={styles.redDoor} onClick={props.onSiteItems}>Take a News post or trophy off the club’s site</button>}
-        </div>
+      {/* Two groups, because they are two kinds of act (owner 2026-12-09, from a screenshot: "this looks like 1 run on red
+          sentence"): hiding one piece of the club's public site (every one can be put back, so plain words) and ending the
+          account (red: the one place red is used). Each row opens its window, as before; a group with no row is not drawn. */}
+      {!props.portalReadFailed && (photoDoor || instagramDoor || siteItemDoor) && (
+        <section className={kit.section}>
+          <h2 className={kit.sectionTitle}>On the club’s public site</h2>
+          <p className={styles.sectionCaption}>A row appears only when the club has something of that kind to take off.</p>
+          <div className={kit.card}>
+            {photoDoor && <DoorRow title="Photos" caption="Take a photo off the club’s site, or put one back." onClick={props.onPhotos} />}
+            {instagramDoor && <DoorRow title="Instagram posts" caption="Switch off an Instagram post on the club’s site, or switch it back on." onClick={props.onInstagram} />}
+            {siteItemDoor && <DoorRow title="News posts and trophies" caption="Take a News post or trophy off the club’s site, or put it back." onClick={props.onSiteItems} />}
+          </div>
+        </section>
+      )}
+
+      {!props.portalReadFailed && (canCancel || can.delete) && (
+        <section className={kit.section}>
+          <h2 className={kit.sectionTitle}>Ending the account</h2>
+          <div className={kit.card}>
+            {canCancel && <DoorRow danger title="Cancel the subscription" caption="Ends the club’s paid plan. The next window says exactly when." onClick={props.onCancel} />}
+            {can.delete && <DoorRow danger title="Delete the club" caption="Suspends the club now. This cannot be put back." onClick={props.onDelete} />}
+          </div>
+        </section>
       )}
     </div>
   );

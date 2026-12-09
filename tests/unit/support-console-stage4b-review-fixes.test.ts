@@ -53,7 +53,10 @@ describe('a failed read is said, never read as "not a free-time portal"', () => 
   it('the portal record holds back its status and its cancel and delete doors', () => {
     assert.match(readCode('app/platform-admin/orgs/[id]/page.tsx'), /\.catch\(\(\) => \{ portalReadFailed = true; return null; \}\)/);
     const record = readCode('app/platform-admin/orgs/[id]/ClubRecord.tsx');
-    assert.match(record, /\{!props\.portalReadFailed && \(canCancel \|\| can\.delete \|\| photoDoor \|\| instagramDoor \|\| siteItemDoor\) && \(/);
+    // The take-down doors (photos, Instagram, News posts and trophies) and the account-ending doors are two sections on
+    // the Access tab (owner 2026-12-09); both hold back on a failed read.
+    assert.match(record, /\{!props\.portalReadFailed && \(photoDoor \|\| instagramDoor \|\| siteItemDoor\) && \(/);
+    assert.match(record, /\{!props\.portalReadFailed && \(canCancel \|\| can\.delete\) && \(/);
     assert.match(record, /Status unread/);
   });
 });
