@@ -40,7 +40,7 @@ This file is the **index** of open work: **one line per project**. **A project's
 - [ ] **Club Website Enhancements** — status on the board · plan [CLUB_WEBSITE_ENHANCEMENTS_PLAN.md](docs/projects/active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md)
 - [ ] **Team structure (levels, age groups, who runs each)** — status on the board · plan [TEAM_STRUCTURE_PLAN.md](docs/projects/active/TEAM_STRUCTURE_PLAN.md)
 - [ ] **Scheduling, end to end: building a house league schedule** — status on the board · plan [SCHEDULING_END_TO_END_PLAN.md](docs/projects/active/SCHEDULING_END_TO_END_PLAN.md)
-- [ ] **Coach awards and goals** — status on the board · plan [COACH_AWARDS_GOALS_PLAN.md](docs/projects/active/COACH_AWARDS_GOALS_PLAN.md)
+- [ ] **Coach awards and goals leftovers (project closed 2026-12-09)** — release Stages 1 to 5 (migrations 610, 620 and 622 on production before the code); put the award share picture's words into the Privacy file, recompute its fingerprint, run the legal tests; the owner's browser look at "Who is it for?" on a test or skill · plan [COACH_AWARDS_GOALS_PLAN.md](docs/projects/archive/COACH_AWARDS_GOALS_PLAN.md)
 
 ## Chores
 

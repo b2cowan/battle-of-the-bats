@@ -6,7 +6,7 @@ Pasting it into a fresh chat is the go for **Part 1 (a short check of the drawin
 
 **Plan of record:** [COACH_AWARDS_GOALS_PLAN.md](COACH_AWARDS_GOALS_PLAN.md): read §3 (rules that bound it), §6 "Stage 5"
 and §7 (asks P1–P3). **Closed-season rules:** the CLAUDE.md section "A SEASON IS LIVE UNTIL IT IS CLOSED, AND A CLOSED
-SEASON IS ONE PAGE" and [COACH_SEASON_CLOSE_AND_ARCHIVE_PLAN.md](COACH_SEASON_CLOSE_AND_ARCHIVE_PLAN.md). **Drawing already
+SEASON IS ONE PAGE" and [COACH_SEASON_CLOSE_AND_ARCHIVE_PLAN.md](../active/COACH_SEASON_CLOSE_AND_ARCHIVE_PLAN.md). **Drawing already
 made:** [COACH_AWARDS_GOALS_DEEP_DIVE.html](COACH_AWARDS_GOALS_DEEP_DIVE.html), the tab `id="past-awards"` (drawings `d-s5-1`
 and `d-s5-2`, asks `ask-P1`..`ask-P3`). The file is ~840 KB: have a helper read the tab's text; open the drawings yourself.
 

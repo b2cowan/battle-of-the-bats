@@ -451,3 +451,9 @@ scouting banner is unchanged. A target number on a goal (G3).
   calls ruled as recommended: fold into the 2026-12-06 Privacy file if the Stage 1–5 release promotes it; the Season Wrapped
   and keepsake sentence is in; the "Made with FieldLogicHQ" credit stays a plain line. Data Terms and Terms need no change.
   Owed at the release: put the words into the Privacy file, recompute its fingerprint, run the legal tests.
+- 2026-12-09 — **Project closed by the owner.** Stages 1 to 5 built, walked and committed on `dev` (Stage 5 `7a09c93d6`);
+  the stage ladder is complete and the work goes out with the next release. Nothing is left to build. Leftovers, kept as one
+  line under Chores in `TODO.md`: the release itself (migrations 610, 620 and 622 on production before the code, 622 being the
+  "Who is it for?" change added outside the ladder); the award share picture's Privacy words into the Privacy file (recompute its
+  fingerprint, run the legal tests); the owner's browser look at "Who is it for?"; and the Lows recorded as left as built above.
+  Plan, brief, prompts, walks and drawings moved to `docs/projects/archive/`.

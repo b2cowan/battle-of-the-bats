@@ -5,7 +5,7 @@ Stage 5 work only, fixing what they find, and (2) delete three named artifacts. 
 promote or touch production. Stage 5's walk (§649) has not come back yet.
 
 **Read first:** [COACH_AWARDS_GOALS_PLAN.md](COACH_AWARDS_GOALS_PLAN.md) §6 "Stage 5", §7 (the 2026-12-09 rows) and the
-last Progress line; ledger §649 in [OWNER_QA_LEDGER.md](OWNER_QA_LEDGER.md). The rulings there are settled: a fix that
+last Progress line; ledger §649 in [OWNER_QA_LEDGER.md](../active/OWNER_QA_LEDGER.md). The rulings there are settled: a fix that
 would change what the owner ruled (the shelf's layout, its gate, per-kind printing, "Left during the season", no note on
 the shelf) is an owner question, not a clean-up.
 

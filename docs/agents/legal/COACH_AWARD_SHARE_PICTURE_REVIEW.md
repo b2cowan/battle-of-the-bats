@@ -5,7 +5,7 @@ a per-family "don't name my child" answer ships; the picture gains a photo, a li
 **Depends on facts:** `LEGAL_FACTS.md` "FieldLogicHQ's two privacy roles" (service provider for Customer Data); Privacy
 Policy, Data Terms and Terms version 2026-12-06 as published in `lib/legal-documents/`.
 
-Drawings read: `docs/projects/active/COACH_AWARDS_GOALS_STAGE4_SHARE_PICTURE.html` (tabs 1–4), rendered at a computer and
+Drawings read: `docs/projects/archive/COACH_AWARDS_GOALS_STAGE4_SHARE_PICTURE.html` (tabs 1–4), rendered at a computer and
 a phone width.
 
 ## Question(s) this answers

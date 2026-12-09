@@ -30,7 +30,7 @@ Yes. No policy, Data Terms or consent change is owed.
 ## Recommendation
 1. Ship as built.
 2. **Optional, not required:** let a coach take a wrong copy off a review without losing the review's note and status
-   (recorded as an owner question in `docs/projects/active/COACH_AWARDS_GOALS_PLAN.md`).
+   (recorded as an owner question in `docs/projects/archive/COACH_AWARDS_GOALS_PLAN.md`).
 3. **At the next privacy version (not caused by this change):** §3 names "development notes" and "tryout results" but
    not development test results or goals. Naming "development records (test results, goals and reviews)" would be
    clearer. Fold into backlog L9 with the retention work.
