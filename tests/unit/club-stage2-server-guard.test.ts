@@ -282,7 +282,7 @@ describe('The coach is told when the club changes the season', () => {
   it('the three notices, in words, naming only what actually carried', () => {
     assert.deepEqual(
       clubSeasonNotice({ clubName: 'Northfield Minor Ball', teamName: '9U A', action: 'closed', seasonName: '2026 Season' }),
-      { title: 'Northfield Minor Ball closed the 2026 Season', body: '9U A · Its page keeps the results, roster, practices and money.' },
+      { title: 'Northfield Minor Ball closed the 2026 Season', body: '9U A · Its page keeps the results, roster, awards, practices and money.' },
     );
     assert.deepEqual(
       clubSeasonNotice({

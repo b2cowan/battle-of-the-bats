@@ -419,23 +419,24 @@ export const PITCH_SLIDES = {
    * than two side by side — which is the only lever that has ever moved phone legibility on this
    * project. So the deck keeps a real screen shown whole AND the picture reads on a phone.
    *
-   * ⚠ The claim still names all four shelves ("the record, the roster, the practices, the money")
+   * ⚠ The claim names the shelves ("the record, the roster, the awards, the practices, the money"; the awards
+   * shelf joined at Coach Awards and Goals Stage 5, 2026-12-09)
    * while the picture now shows only the front of that page. Deliberate — the caption carries what
    * the card does not — but if the claim is ever reworded, do NOT narrow it to match the crop: one
-   * page with four shelves is the binding product ruling, not a description of a photograph.
+   * page with its shelves is the binding product ruling, not a description of a photograph.
    */
   '#09': {
     id: '#09',
     imageClass: 'proof',
     shotId: 'coach-season-wrapped',
     pain: 'The season ends and nobody writes down what happened.',
-    claim: 'A closed season becomes one page — the record, the roster, the practices, the money — and it stays that way for years.',
+    claim: 'A closed season becomes one page — the record, the roster, the awards, the practices, the money — and it stays that way for years.',
     // ⚠ "one page" is the owner's binding ruling (CLAUDE.md), not a simplification for copy:
     // a closed season is ONE page, the same page whether it closed yesterday or three years ago.
-    // The four shelves named here are the four that exist — do not add a fifth to this sentence
+    // The shelves named here are the five that exist — do not add a sixth to this sentence
     // without adding it to the page.
     pageAnswer:
-      'Close the season and the whole team workspace becomes one page: Season Wrapped — the record, the longest run, the closest game, who was on the field most — above four shelves holding the results, the roster, the practices you ran and how the money came out. It reads the same in three years as it does the week you close it, and starting next season does not take it away.',
+      'Close the season and the whole team workspace becomes one page: Season Wrapped — the record, the longest run, the closest game, who was on the field most — above five shelves holding the results, the roster, the awards you gave, the practices you ran and how the money came out. It reads the same in three years as it does the week you close it, and starting next season does not take it away.',
     seoPhrase: 'a closed season kept on one page for good',
     // PROOF, never ringed. The class exists for a screen designed to be looked at whole.
   },

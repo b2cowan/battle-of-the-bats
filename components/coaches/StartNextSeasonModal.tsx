@@ -340,7 +340,7 @@ export default function StartNextSeasonModal({
             </p>
             <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--white-70)', lineHeight: 1.55 }}>
               <strong>{currentSeasonName}</strong> becomes a record you can open any time — results,
-              roster, practices and money. Nothing is lost, but you will not be able to change it.
+              roster, awards, practices and money. Nothing is lost, but you will not be able to change it.
             </p>
           </div>
 
@@ -549,7 +549,7 @@ export default function StartNextSeasonModal({
               </li>
             )}
             <li>
-              <strong>Awards</strong> stay on the team&apos;s all-time record — nothing to carry.
+              <strong>Awards</strong> stay with the season they were given in. Read and print them from that season&apos;s page.
             </li>
           </ul>
 

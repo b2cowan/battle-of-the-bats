@@ -40,7 +40,8 @@ export function clubSeasonNotice(p: {
   if (p.action === 'closed') {
     return {
       title: `${clubName} closed the ${seasonName}`,
-      body: `${teamName} · Its page keeps the results, roster, practices and money.`,
+      // dot-join-ok: a quiet notice caption, two items (the team, then one sentence); reworded at Coach Awards Stage 5.
+      body: `${teamName} · Its page keeps the results, roster, awards, practices and money.`,
     };
   }
   if (p.action === 'reopened') {

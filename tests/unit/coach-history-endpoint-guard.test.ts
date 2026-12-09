@@ -143,6 +143,20 @@ const WRITE_VERBS = ['POST', 'PATCH', 'PUT', 'DELETE'] as const;
  *   that ruling covers names and stops there. Not one guardian, medical or emergency-contact field
  *   leaves that route; its projection is the whole answer.
  *
+ * · `season-awards` — what the team GAVE that season, for the Awards shelf on the closed-season page
+ *   and for the certificate page its Print opens (Coach Awards and Goals Stage 5, owner rulings
+ *   2026-12-09, drawing `3N67MBwsN8dqsDyBGd9WVA`).
+ *     1. **RECORD.** An award already given is a finished fact. Giving, editing and removing stay on
+ *        the Awards screen and its `/awards` route, which carries POST/PATCH and so never reads a
+ *        year. This route is GET-only.
+ *     2. **YES.** No shelf row opens anything. The one door is Print, and the certificate page it
+ *        opens reads its awards AND the season name it prints from this route with the same year
+ *        (it is in `HISTORY_PAGES` below). Back returns to that season's page.
+ *     3. **YES, STRUCTURALLY.** The closed-season page is titled with the season's name, and every
+ *        certificate prints it.
+ *   ⚠ Its gate is `canManageAwards`, the Awards screen's own — not the page's `hasRecordAccess`,
+ *   which a money-only treasurer passes without being able to open Awards.
+ *
  * ⚠ **THE ARCHIVE-AS-A-PLACE IS STILL DELETED.** Two entries arriving at once is not `?year=`
  * coming back across the record screens — it is the closed-season page gaining the two shelves the
  * owner named, on exactly the terms the practices and money shelves already ship on. If a change
@@ -156,6 +170,7 @@ const HISTORY_ENDPOINTS = [
   'budget-vs-actual',
   'season-results',
   'season-roster',
+  'season-awards',
 ];
 
 /**
@@ -168,10 +183,15 @@ const HISTORY_ENDPOINTS = [
  *   is no longer on, so a row opened from there names an event outside the working season. Its
  *   three answers are the `.../practice-plan/read` entry above — the page and its route are one
  *   decision, and both are listed so neither can move without the other.
+ * · `history/awards/certificate` — the certificate page, when the Awards shelf on Season's End opens
+ *   it (Stage 5, 2026-12-09). With a year it prints THAT season's awards under THAT season's name,
+ *   both read from `season-awards`; its three answers are that entry's. Without one it is the
+ *   Awards screen's print page, unchanged.
  */
 const HISTORY_PAGES = [
   'teams/[teamId]/season-end',
   'teams/[teamId]/history/development/practices/[eventId]',
+  'teams/[teamId]/history/awards/certificate',
 ];
 
 /**

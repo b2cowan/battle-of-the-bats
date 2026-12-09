@@ -9683,6 +9683,16 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   font-variant-numeric: tabular-nums;
 }
 .seasonSplitName { color: var(--text-secondary); }
+/* The Awards shelf's "What you gave" (Coach Awards and Goals Stage 5): one line per kind, the COUNT
+   first in its own figure column so "4 Player of the Game" reads as a count, never a score, and the
+   kind's Print link at the line's end. The link's 44px floor below 900px is `.awardsPrintLink`'s. */
+.seasonAwardKind {
+  display: flex; align-items: center; gap: 0.6rem;
+  min-height: 2.1rem;
+  font-size: var(--type-body); color: var(--text-primary);
+}
+.seasonAwardCount { flex: 0 0 1.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.seasonAwardName { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
 /* The month layer. Native <details>, so keyboard and find-in-page work for free. */
 .seasonMonths { display: flex; flex-direction: column; }

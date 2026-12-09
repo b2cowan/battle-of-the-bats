@@ -48,7 +48,7 @@ export function startLead(p: { fromName: string; fromIsLive: boolean }): string 
   // "the 2026 Season", "the Fall 2026 season" — the one rule the coach's window uses too (Stage 14a).
   const the = theSeason(p.fromName);
   return p.fromIsLive
-    ? `${closesLine(p.fromName)} It becomes a record that you and the team’s coaches can open any time: results, roster, practices and money. Nothing is lost, but it can’t be changed.`
+    ? `${closesLine(p.fromName)} It becomes a record that you and the team’s coaches can open any time: results, roster, awards, practices and money. Nothing is lost, but it can’t be changed.`
     : `${the.charAt(0).toUpperCase()}${the.slice(1)} stays closed, as a record. The new season starts from it.`;
 }
 
@@ -99,7 +99,7 @@ export function closeTitle(seasonName: string): string {
   return `Close the ${seasonName}?`;
 }
 export const CLOSE_BODY =
-  'This season becomes a record. Everything is kept on one page you can open any time: the results, the roster, the money and the practices.';
+  'This season becomes a record. Everything is kept on one page you can open any time: the results, the roster, the awards, the money and the practices.';
 export const CLOSE_LATER = 'You can start a new season later; closing now doesn’t prevent it.';
 /** The Close warning, one sentence, counts only, never blocking. */
 export function closeWarning(u: UnsettledCounts | null | undefined, owed?: OwedToClub | null): string | null {

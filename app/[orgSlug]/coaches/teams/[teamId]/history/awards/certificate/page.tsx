@@ -9,7 +9,7 @@ import { useOrg } from '@/lib/org-context';
 import { canManageAwards } from '@/lib/coach-capabilities';
 import { insightsSectionHref } from '@/lib/coach-insights-links';
 import { formatStoredDate } from '@/lib/timezone';
-import { awardTypeLabel } from '@/lib/rep-award-occasion';
+import { awardTypeLabel, type PrintableAward, type SeasonAward } from '@/lib/rep-award-occasion';
 import type { RepPlayerAward } from '@/lib/types';
 import styles from '../../../../../coaches.module.css';
 import LoadingState from '@/components/shared/LoadingState';
@@ -63,6 +63,17 @@ export default function AwardCertificatePage({
   // shows — that award for the chosen players only. Absent = everyone who holds it.
   const playerIds = searchParams.get('players')?.split(',').filter(Boolean) ?? [];
   /**
+   * ⚠⚠ **A CLOSED SEASON'S CERTIFICATES** (Coach Awards and Goals Stage 5, owner 2026-12-09). The
+   * Awards shelf on Season's End opens this page WITH that season's year. Then the awards, the
+   * season NAME printed on the paper, the access answer and the way back all come from that season —
+   * the `season-awards` history route — and none of them from the live assignment or from the team's
+   * newest closed season, which is what `page.programYearName` resolves to. Before this, a coach
+   * printing 2025's awards from a team now in 2027 would have printed nothing (the Awards route reads
+   * the working season only), and a team with no live season could not reach this page at all.
+   * Without a year it is the Awards screen's print page, exactly as before.
+   */
+  const yearParam = searchParams.get('year');
+  /**
    * ⚠⚠ THE LEVEL BELOW THE DOOR, which is where this rail's expensive defects have always been.
    *
    * Archive rail Phase 2 made the awards report an archive door; this page is one step past it and
@@ -75,7 +86,11 @@ export default function AwardCertificatePage({
   const page = useCoachSeasonPage(orgSlug, teamId);
   const caps = page.capabilities;
 
-  const [awards, setAwards] = useState<RepPlayerAward[]>([]);
+  const [awards, setAwards] = useState<PrintableAward[]>([]);
+  /** The printed season's name, from the history route, when a year was named. */
+  const [yearSeasonName, setYearSeasonName] = useState<string | null>(null);
+  /** The history route refused this season's awards (403) — answered as "No access", not an error. */
+  const [refused, setRefused] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -83,6 +98,15 @@ export default function AwardCertificatePage({
     setLoading(true);
     setError('');
     try {
+      if (yearParam) {
+        const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/season-awards?year=${encodeURIComponent(yearParam)}`, { cache: 'no-store' });
+        if (res.status === 403) { setRefused(true); return; }
+        if (!res.ok) throw new Error();
+        const data = await res.json() as { season?: { name?: string }; awards?: SeasonAward[] };
+        setAwards(data.awards ?? []);
+        setYearSeasonName(data.season?.name ?? null);
+        return;
+      }
       const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/awards`, { cache: 'no-store' });
       if (!res.ok) throw new Error();
       const data = await res.json();
@@ -92,7 +116,7 @@ export default function AwardCertificatePage({
     } finally {
       setLoading(false);
     }
-  }, [orgSlug, teamId]);
+  }, [orgSlug, teamId, yearParam]);
 
   useEffect(() => {
     if (ctxLoading) return;
@@ -100,9 +124,11 @@ export default function AwardCertificatePage({
   }, [ctxLoading, load]);
 
   if (ctxLoading) return <div className={styles.loadingState}>Loading…</div>;
-  // ⚠ THAT season's grant (rule 1) and `hasAccess`, not the live assignment — a coach printing
-  // 2024's certificates may hold no live assignment at all.
-  if (!page.hasAccess || !caps || !canManageAwards(caps)) {
+  // ⚠ The Awards grant either way. Without a year this is the live Awards screen's print page and
+  // needs a live season (`hasAccess`); WITH one, the season may be closed and the team between
+  // seasons, so the live-season check would refuse exactly the coach this exists for — that season's
+  // own answer is the history route's, which repeats the Awards grant server-side (`refused`).
+  if ((yearParam ? refused : !page.hasAccess) || !caps || !canManageAwards(caps)) {
     return (
       <div className={styles.notAssigned}>
         <h2>No access</h2>
@@ -122,7 +148,14 @@ export default function AwardCertificatePage({
   // the same token the rest of the portal uses, so a colourless team still prints deliberately.
   const certColor = currentOrg?.themePrimary || 'var(--platform-primary)';
 
-  const sheet = (a: RepPlayerAward) => (
+  /** The season the paper names: the one the history route read, else the one on screen. */
+  const seasonName = yearParam ? (yearSeasonName ?? '') : page.programYearName;
+  /** Back goes where the coach came from: that season's page, or the Awards screen. */
+  const backHref = yearParam
+    ? `${base}/season-end?year=${encodeURIComponent(yearParam)}`
+    : insightsSectionHref(base, 'awards');
+
+  const sheet = (a: PrintableAward) => (
     <div
       key={a.id}
       className={cert.sheet}
@@ -137,11 +170,12 @@ export default function AwardCertificatePage({
       {/* ⚠ THE SEASON PRINTED HERE IS THE ONE THE AWARD WAS WON IN, not the one running
           today. This read `assignment.programYearName` — the coach's CURRENT season — which
           on a certificate for a past year's award is a wrong fact on paper handed to a
-          child. `page.programYearName` resolves the season on screen.
+          child. `page.programYearName` resolves the season on screen; a closed season's certificate
+          (`?year=`) names the season the history route read instead — see `yearParam` above.
           ⚠ The date is the house formatter's, month in full ("May 14"): the old browser-locale
           one printed "14 May" for one coach and "May 14" for the next (2026-09-25). */}
       <span className={cert.meta}>
-        {[page.teamName, page.programYearName, formatStoredDate(a.awardedAt, { withYear: false, longMonth: true })]
+        {[page.teamName, seasonName, formatStoredDate(a.awardedAt, { withYear: false, longMonth: true })]
           .filter(Boolean).join(' · ')}
       </span>
       {/* The coach's own words about this award, when they wrote any. Absent otherwise —
@@ -161,7 +195,7 @@ export default function AwardCertificatePage({
             ⚰ The "Letter, landscape — turn on background graphics…" note is gone (owner,
             2026-09-25): the page now sets the paper itself, and the frame is a border, which
             prints without the background-graphics setting. */}
-        <CoachBackLink href={insightsSectionHref(base, 'awards')}>Awards</CoachBackLink>
+        <CoachBackLink href={backHref}>{yearParam ? (yearSeasonName ?? 'Season’s End') : 'Awards'}</CoachBackLink>
         <button type="button" className={`${styles.btnPrimary} ${styles.tapFloor} ${cert.printBtn}`} onClick={() => window.print()} disabled={selected.length === 0}>
           <Printer size={14} aria-hidden /> Print {selected.length > 1 ? `${selected.length} certificates` : 'certificate'}
         </button>

@@ -16,7 +16,7 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import type { RepPlayerAward, RepTeamAwardType, RepTeamEvent } from '@/lib/types';
 import type { AwardShareLook } from '@/lib/award-share-picture';
 import { formatStoredDate } from '@/lib/timezone';
-import { awardForOptions, awardTypeLabel, removeAwardQuestion, type AwardForOption } from '@/lib/rep-award-occasion';
+import { awardForOptions, awardForText, awardTypeLabel, removeAwardQuestion, type AwardForOption } from '@/lib/rep-award-occasion';
 import { possessive } from '@/lib/utils';
 import {
   AWARDS_BY_PLAYER_WORDS, awardsByPlayer, awardsColumnHeading, awardsCountLine, awardsCoverage, emptyAwardsCell, playerWithNumber,
@@ -25,8 +25,6 @@ import {
 
 /** "Apr 28" — the house formatter, never the browser's locale (the certificate's own lesson). */
 const shortDate = (day: string) => formatStoredDate(day, { withYear: false });
-/** What an award was for, as both history tables print it. */
-const awardFor = (a: RepPlayerAward) => a.occasionLabel ?? (a.tournamentLabel || 'General');
 
 // Insights › Awards — "By player" over "Full history". Owner-confirmed placement as the Insights
 // hub's 5th tile, 2026-07-12 (COACH_TAGS_AWARDS_PLAN.md P2).
@@ -493,7 +491,7 @@ export function AwardsPanel({
                       <tbody>
                         {visibleAwards.map(a => {
                           const awardText = awardTypeLabel(a.awardType, '—');
-                          const forText = awardFor(a);
+                          const forText = awardForText(a);
                           return (
                             <tr
                               key={a.id}
@@ -533,7 +531,7 @@ export function AwardsPanel({
                       <tbody>
                         {visibleAwards.map(a => {
                           const awardText = awardTypeLabel(a.awardType, '—');
-                          const forText = awardFor(a);
+                          const forText = awardForText(a);
                           // Opening an award clears a page-level "Could not remove" left from an earlier one — the window
                           // says its own failures in its foot (/review 2026-12-08).
                           const openEdit = () => { if (busyId === a.id) return; setDeleteError(''); setEditingAward(a); setGiveOpen(true); };

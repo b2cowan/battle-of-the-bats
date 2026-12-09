@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 
 /**
@@ -44,6 +44,7 @@ export default function CoachTeamSeasonGate({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
   /**
    * ⚠⚠ **"ONE PAGE" MEANS ONE PAGE OF THE SEASON — NOT ONE ROUTE.** The first build of this gate
@@ -52,22 +53,36 @@ export default function CoachTeamSeasonGate({
    * on. A shelf whose every row loops is worse than no shelf, and it looked like a rendering bug
    * rather than a routing one.
    *
-   * So the allowance is the closed season's RECORD surfaces, and there are exactly two of them:
-   * the page itself, and the one read-only plan page it opens. Both are records; neither can be
-   * written to; the plan page's only link goes back here.
+   * So the allowance is the closed season's RECORD surfaces, and there are exactly three of them:
+   * the page itself, the one read-only plan page it opens, and the certificate page its Awards shelf
+   * prints from. All are records; none can be written to; each one's only link goes back here.
    *
-   * ⚠ **THE TEST FOR ADDING A THIRD IS NOT "IS IT USEFUL"** — it is "is this a record with no way
+   * ⚠ **THE TEST FOR ADDING ANOTHER IS NOT "IS IT USEFUL"** — it is "is this a record with no way
    * to act on it, reached FROM the closed-season page?". A live tool that happens to render
    * something read-only does not qualify; that is the twenty-nine branches coming back one route
-   * at a time.
+   * at a time. The certificate page passed it (Coach Awards and Goals Stage 5, owner 2026-12-09):
+   * it prints awards already given and changes nothing, and with the shelf's `?year=` it reads that
+   * season's awards and name from the history route. Exact path — no deeper page rides along.
    */
-  const RECORD_PATHS = [closedHref, `${teamBase}/history/development/practices/`];
+  const RECORD_PATHS = [
+    closedHref,
+    `${teamBase}/history/development/practices/`,
+    `${teamBase}/history/awards/certificate`,
+  ];
   /**
    * ⚠ Compared to the PATHNAME alone, never the full URL. The closed-season page is also reached
    * with `?year=`, and a coach opening an older year of a team that is itself between seasons must
    * not be bounced back to the default one.
    */
-  const onRecordSurface = RECORD_PATHS.some(p => (p.endsWith('/') ? pathname.startsWith(p) : pathname === p));
+  /**
+   * ⚠ **THE CERTIFICATE PAGE IS A RECORD ONLY WHEN IT NAMES A SEASON** (`/review` 2026-12-09). Without
+   * `?year=` it is the live Awards screen's print page, which needs a live season — letting a
+   * year-less link through on a finished team ends on "No access" instead of the season's page, where
+   * the gate sent it before Stage 5. The shelf's Print always carries the year.
+   */
+  const certificatePath = `${teamBase}/history/awards/certificate`;
+  const onRecordSurface = RECORD_PATHS.some(p => (p.endsWith('/') ? pathname.startsWith(p) : pathname === p))
+    && (pathname !== certificatePath || !!searchParams.get('year'));
   const redirecting = seasonFinished && !onRecordSurface;
 
   useEffect(() => {

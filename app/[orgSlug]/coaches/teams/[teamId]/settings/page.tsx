@@ -735,7 +735,7 @@ export default function TeamSettingsPage({
                     <span className={styles.settingRowDesc}>
                       {/* Stage 14a: the window ASKS who comes — the roster no longer carries by itself. */}
                       Asks whether the same players are moving up or a new group is starting; the schedule
-                      starts fresh; and {season.name} closes into one page — its wrap-up, results, roster,
+                      starts fresh; and {season.name} closes into one page — its wrap-up, results, roster, awards,
                       practices and money.
                     </span>
                   </div>

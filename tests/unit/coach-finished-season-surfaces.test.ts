@@ -120,6 +120,15 @@ describe('the keepsakes a finished season is opened for', () => {
       /assignment\.teamName|assignment\.programYearName/.test(code(certificate)), false,
       'the certificate must not read the live assignment for its printed facts.',
     );
+    // Stage 5 (owner 2026-12-09): opened from a closed season's Awards shelf WITH a year, the awards
+    // and the season name both come from the history route. `page.programYearName` is the live or the
+    // newest closed season, which is the wrong name for an older year.
+    assert.match(certificate, /season-awards\?year=\$\{encodeURIComponent\(yearParam\)\}/,
+      'with ?year= the certificate must read THAT season\'s awards from the season-awards history route.');
+    assert.match(certificate, /const seasonName = yearParam \? \(yearSeasonName \?\? ''\) : page\.programYearName;/,
+      'with ?year= the printed season name must be the one the history route read.');
+    assert.match(certificate, /\[page\.teamName, seasonName, formatStoredDate/,
+      'and the paper must print that name.');
   });
 
   /**
@@ -613,6 +622,8 @@ describe('the look-back layer', () => {
   for (const [sectionId, label] of [
     ['season-results', 'Results'],
     ['season-roster', 'The roster'],
+    // Coach Awards and Goals Stage 5 (owner 2026-12-09): the fifth shelf, on the same terms.
+    ['season-awards', 'Awards'],
   ] as const) {
     it(`the ${label} shelf is COLLAPSED by default`, () => {
       assert.match(
@@ -632,7 +643,7 @@ describe('the look-back layer', () => {
   it('no row of the results or roster shelf is a link', () => {
     for (const [sectionId, until] of [
       ['season-results', 'sectionId="season-roster"'],
-      ['season-roster', '── "Practices"'],
+      ['season-roster', '── "Awards"'],
     ] as const) {
       const shelf = seasonEnd.slice(seasonEnd.indexOf(`sectionId="${sectionId}"`), seasonEnd.indexOf(until));
       assert.ok(shelf.length > 400, `expected to find the ${sectionId} shelf to inspect`);
@@ -645,6 +656,29 @@ describe('the look-back layer', () => {
         );
       }
     }
+  });
+
+  /**
+   * ⚠⚠ **THE AWARDS SHELF IS FLAT TOO, WITH ONE STATED EXCEPTION: PRINT** (Coach Awards and Goals
+   * Stage 5, owner 2026-12-09). On the live Awards screen the same row opens the Edit award window;
+   * here no row opens anything. Its one door is "Print certificates", one per kind of award, and it
+   * opens the certificate page WITH this season's id: the gate's third record path. So no onClick,
+   * exactly one Link, and that Link is a certificate link carrying the season id from the route.
+   */
+  it('no row of the awards shelf opens anything; Print is its one door, and it carries the year', () => {
+    const shelf = code(seasonEnd.slice(seasonEnd.indexOf('sectionId="season-awards"'), seasonEnd.indexOf('── "Practices"')));
+    assert.ok(shelf.length > 400, 'expected to find the season-awards shelf to inspect');
+    assert.equal(shelf.includes('onClick'), false,
+      'the awards shelf renders "onClick". A record row must not open anything; on the live Awards '
+      + 'screen this row opens the Edit award window.');
+    const links = shelf.split('<Link').length - 1;
+    assert.equal(links, 1, `the awards shelf must have exactly one link (Print, per kind), found ${links}`);
+    assert.match(shelf, /\/history\/awards\/certificate\?typeId=\$\{encodeURIComponent\(k\.typeId\)\}&year=\$\{encodeURIComponent\(awardsSeasonId\)\}/,
+      'Print must open the certificate page with this season\'s id FROM THE ROUTE (awardsSeasonId); '
+      + 'without it the certificate cannot know which season to print or name.');
+    assert.match(seasonEnd, /const mayReadAwards = mayReadWrapped\s*&& \(!page\.capabilities \|\| canManageAwards\(page\.capabilities\)\)/,
+      'the shelf rides the Awards screen\'s gate (canManageAwards), not the page\'s: a money-only '
+      + 'treasurer opens this page but cannot open Awards.');
   });
 
   /**
@@ -936,7 +970,9 @@ describe('a closed season is one page, not a read-only copy of the portal', () =
    * `/season-end`, so every row bounced straight back to the page it was on. It read as a
    * rendering bug and was a routing one.
    *
-   * ⚠ The allowance is exactly TWO record surfaces, and this test is what keeps it at two. A third
+   * ⚠ The allowance is exactly THREE record surfaces, and this test is what keeps it at three. The
+   * third, the certificate page, passed the bar (Coach Awards and Goals Stage 5, owner 2026-12-09):
+   * it prints awards already given, changes nothing, and is reached from the Awards shelf. A fourth
    * entry is the twenty-nine branches returning one route at a time — the bar is "a record with no
    * way to act on it, reached FROM the closed-season page", not "useful".
    */
@@ -948,9 +984,19 @@ describe('a closed season is one page, not a read-only copy of the portal', () =
       'the read-only past-plan page must be allowed — it is what every row of the practices shelf '
       + 'opens, and without it the shelf loops back to the page it sits on.',
     );
+    assert.ok(
+      list.includes('/history/awards/certificate`'),
+      'the certificate page must be allowed, by its EXACT path: it is what the Awards shelf\'s Print '
+      + 'opens, and without it Print loops back to the page it sits on.',
+    );
+    assert.match(
+      code(gate), /pathname !== certificatePath \|\| !!searchParams\.get\('year'\)/,
+      'the certificate page is a record only WITH ?year= — a year-less link on a finished team is the live '
+      + 'Awards print page and must go back to the season\'s page, not end on "No access".',
+    );
     assert.equal(
-      list.split(',').filter(s => s.trim()).length, 2,
-      'exactly two record surfaces. A third is a live screen coming back through the door the '
+      list.split(',').filter(s => s.trim()).length, 3,
+      'exactly three record surfaces. A fourth is a live screen coming back through the door the '
       + 'twenty-nine branches used to hold open.',
     );
   });

@@ -78,7 +78,14 @@ describe('every label reads the one occasion helper', () => {
   });
 
   it('the report reads occasionLabel for its "For" column and its edit form', () => {
-    assert.match(reportPanel, /const awardFor = \(a: RepPlayerAward\) => a\.occasionLabel \?\? \(a\.tournamentLabel \|\| 'General'\)/);
+    // The words live in one shared helper since Stage 5 (2026-12-09): the closed season's Awards shelf
+    // says what each award was for exactly as the report does.
+    assert.match(reportPanel, /const forText = awardForText\(a\);/);
+    assert.doesNotMatch(reportPanel, /const awardFor\b/, 'the panel calls the helper itself — no local alias');
+    assert.match(
+      read('lib/rep-award-occasion.ts'),
+      /export const awardForText = \(a: Pick<RepPlayerAward, 'occasionLabel' \| 'tournamentLabel'>\) =>\s*a\.occasionLabel \?\? \(a\.tournamentLabel \|\| 'General'\);/,
+    );
     assert.doesNotMatch(reportPanel, /eventOpponent/);
   });
 

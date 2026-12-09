@@ -142,8 +142,8 @@ export default function CloseSeasonModal({
         </button>
       </>}>
       <p style={{ margin: '0 0 0.6rem', fontSize: '0.9rem', color: 'var(--white-80)', lineHeight: 1.55 }}>
-        This season becomes a record. You keep everything — the results, the roster, the money, the
-        practices — on one page you can open any time.
+        This season becomes a record. You keep everything — the results, the roster, the awards, the
+        money, the practices — on one page you can open any time.
       </p>
       <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: 'var(--white-55)' }}>
         You can start a new season later; closing now does not prevent it.

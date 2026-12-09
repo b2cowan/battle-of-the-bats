@@ -2,7 +2,7 @@
 import { use, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ChevronRight, Trophy } from 'lucide-react';
+import { ChevronRight, Printer, Trophy } from 'lucide-react';
 import { useCoaches, resolveClosedSeason, useCoachSeasonPage } from '@/lib/coaches-context';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import CoachCollapseSection from '@/components/coaches/CoachCollapseSection';
@@ -10,9 +10,11 @@ import { useOrg } from '@/lib/org-context';
 import type { SeasonWrappedPayload } from '@/lib/rep-season-wrapped';
 import SeasonWrappedCard from '@/components/coaches/SeasonWrappedCard';
 import CoachSeasonFinishedNotice from '@/components/coaches/CoachSeasonFinishedNotice';
-import { canReadPastPracticePlans, canViewMoney, canViewSchedule, hasRecordAccess } from '@/lib/coach-capabilities';
+import { canManageAwards, canReadPastPracticePlans, canViewMoney, canViewSchedule, hasRecordAccess } from '@/lib/coach-capabilities';
+import CoachScrollX from '@/components/coaches/CoachScrollX';
+import { awardForText, awardTypeLabel, type SeasonAward } from '@/lib/rep-award-occasion';
 import StartNextSeasonModal from '@/components/coaches/StartNextSeasonModal';
-import { formatInOrgZone, orgDayKey } from '@/lib/timezone';
+import { formatInOrgZone, formatStoredDate, orgDayKey } from '@/lib/timezone';
 import { formatRecord, tallyResults, type WltTally } from '@/lib/coach-season-record';
 import { SCRIMMAGE_LABEL } from '@/lib/coach-schedule-vocab';
 import { countsTowardRecord, type Competition } from '@/lib/season-wrapped';
@@ -224,7 +226,7 @@ type SeasonPlayer = {
  * **THE CLOSED-SEASON PAGE** — everything a finished season is (owner ruling 2026-08-18,
  * COACH_SEASON_CLOSE_AND_ARCHIVE_PLAN §3.3; the mockups are the spec).
  *
- * The season's story, four collapsed shelves, and the door to the compare list. Nothing else — no
+ * The season's story, five collapsed shelves (awards joined at Coach Awards and Goals Stage 5), and the door to the compare list. Nothing else — no
  * nav for this season, no read-only copies of the live tools. The menu belongs to the TEAM and
  * always shows the season the team is on now.
  *
@@ -245,10 +247,11 @@ type SeasonPlayer = {
  * route to a season that is not the team's own current one. Without the parameter this page is the
  * team's newest closed season — which is how a coach lands here when their season ends.
  *
- * ⚠ **FOUR GATES LIVE ON THIS PAGE**, and a fifth shelf must state which it belongs to rather than
+ * ⚠ **FIVE GATES LIVE ON THIS PAGE**, and a sixth shelf must state which it belongs to rather than
  * inheriting whichever it is pasted beside: the page itself (`hasRecordAccess`), practices
  * (`canReadPastPracticePlans` — the plan door's narrower pair), money (`canViewMoney`), results
- * (record access AND schedule). The roster shelf rides the page's own gate, because player names
+ * (record access AND schedule), awards (`canManageAwards` — the Awards screen's own gate, which a
+ * money-only treasurer does not pass although the page's does; owner 2026-12-09). The roster shelf rides the page's own gate, because player names
  * are baseline (owner, 2026-08-03) — and that ruling covers names and stops there, which is why the
  * route behind it emits no guardian or medical field at all.
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -336,6 +339,23 @@ export default function SeasonEndPage({
   const practiceMonths = useMemo(() => byMonth(practices ?? [], p => p.startsAt), [practices]);
   /** The roster (2026-08-18). */
   const [roster, setRoster] = useState<SeasonPlayer[] | null>(null);
+  /**
+   * Awards (Coach Awards and Goals Stage 5, 2026-12-09) and the season they belong to. ⚠ The season
+   * id comes back FROM THE ROUTE, the practices shelf's rule: Print carries it to the certificate
+   * page, which must print THIS season's name even when the URL named no year.
+   */
+  const [seasonAwards, setSeasonAwards] = useState<SeasonAward[] | null>(null);
+  const [awardsSeasonId, setAwardsSeasonId] = useState<string | null>(null);
+  /** "What you gave" — one line per kind, most given first. Counted over every award the season holds. */
+  const awardKinds = useMemo(() => {
+    const kinds = new Map<string, { typeId: string; label: string; name: string; count: number }>();
+    for (const a of seasonAwards ?? []) {
+      const k = kinds.get(a.awardTypeId);
+      if (k) k.count += 1;
+      else kinds.set(a.awardTypeId, { typeId: a.awardTypeId, label: awardTypeLabel(a.awardType), name: a.awardType?.name ?? 'Award', count: 1 });
+    }
+    return [...kinds.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }, [seasonAwards]);
 
   /**
    * ⚠ The guards below run at RENDER time, and effects fire regardless of which branch renders —
@@ -371,6 +391,13 @@ export default function SeasonEndPage({
    */
   const mayReadResults = mayReadWrapped
     && (!page.capabilities || canViewSchedule(page.capabilities));
+  /**
+   * ⚠ **THE AWARDS SHELF RIDES THE AWARDS SCREEN'S GATE** (owner, 2026-12-09) — not the page's. A
+   * treasurer whose only duty is money opens this page and cannot open Awards today; a record must
+   * not be wider than the live screen it records. The route behind it repeats the same predicate.
+   */
+  const mayReadAwards = mayReadWrapped
+    && (!page.capabilities || canManageAwards(page.capabilities));
 
   useEffect(() => {
     if (loading || !mayReadWrapped || seasonStillUnderWay) return;
@@ -486,6 +513,23 @@ export default function SeasonEndPage({
     return () => { cancelled = true; };
   }, [loading, mayReadWrapped, seasonStillUnderWay, orgSlug, teamId, yearParam]);
 
+  /** Awards — what the team gave that season (Stage 5). Same clearing rule, same quiet failure. */
+  useEffect(() => {
+    if (loading || !mayReadAwards || seasonStillUnderWay) return;
+    let cancelled = false;
+    setSeasonAwards(null);
+    setAwardsSeasonId(null);
+    fetch(`/api/coaches/${orgSlug}/teams/${teamId}/season-awards${yearParam ? `?year=${encodeURIComponent(yearParam)}` : ''}`)
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((json: { season?: { programYearId?: string }; awards?: SeasonAward[] }) => {
+        if (cancelled) return;
+        setSeasonAwards(json.awards ?? []);
+        setAwardsSeasonId(json.season?.programYearId ?? null);
+      })
+      .catch(() => { /* quiet by design */ });
+    return () => { cancelled = true; };
+  }, [loading, mayReadAwards, seasonStillUnderWay, orgSlug, teamId, yearParam]);
+
   async function handleReopen() {
     setReopening(true);
     setReopenError('');
@@ -556,7 +600,7 @@ export default function SeasonEndPage({
           <p className={styles.seasonEndNote} style={{ marginTop: 0 }}>
             <strong>{page.programYearName}</strong> is still under way — a season stays live until
             you close it. When it does, this is where it gets kept: the season&apos;s story, the
-            results, the roster, the practices and how it added up.
+            results, the roster, the awards, the practices and how it added up.
           </p>
           {/* ⚠⚠ **THE "COMPARE EVERY SEASON" DOOR IS DELETED** (owner, 2026-08-19), and it had to go
               in the same change as the list it opened. That list lived at the foot of the Insights
@@ -824,6 +868,64 @@ export default function SeasonEndPage({
                   </div>
                 ))}
               </div>
+            </CoachCollapseSection>
+          )}
+
+          {/* ── "Awards" (Coach Awards and Goals Stage 5, owner 2026-12-09; drawing `3N67MBwsN8dqsDyBGd9WVA`) ──
+              ⚠ **COLLAPSED, AND FLAT.** The rows open nothing — on the live Awards screen the same row
+              opens the Edit award window, and a record must never be a way back into an instrument.
+              ⚠ **PRINT IS THE ONE DOOR**, one per kind (owner call 3: one kind at a time, one
+              certificate per player who got it). It opens the certificate page with THIS season's
+              id from the route, so the paper names this season — and that page is the gate's third
+              record path, the only other place a closed team can go.
+              ⚠ A player who left keeps their award, and the row says so in The roster's own words.
+              ⚠ No awards = no shelf, like every shelf here. */}
+          {seasonAwards && seasonAwards.length > 0 && (
+            <CoachCollapseSection
+              sectionId="season-awards"
+              title="Awards"
+              meta={`${seasonAwards.length} award${seasonAwards.length === 1 ? '' : 's'}`}
+              defaultOpen={false}
+            >
+              {/* What you gave — the answer first, one line per kind, its count leading so
+                  "4 Player of the Game" reads as a count and not a score (owner call 2). */}
+              <div className={styles.seasonAnswer}>
+                <p className={styles.seasonAnswerKey}>What you gave</p>
+                {awardKinds.map(k => (
+                  <div key={k.typeId} className={styles.seasonAwardKind}>
+                    <strong className={styles.seasonAwardCount}>{k.count}</strong>
+                    <span className={styles.seasonAwardName}>{k.label}</span>
+                    {awardsSeasonId && (
+                      <Link
+                        href={`${base}/history/awards/certificate?typeId=${encodeURIComponent(k.typeId)}&year=${encodeURIComponent(awardsSeasonId)}`}
+                        className={`${styles.linkBtnAccent} ${styles.awardsPrintLink}`}
+                        aria-label={`Print ${k.count} ${k.name} certificate${k.count === 1 ? '' : 's'}`}
+                      >
+                        <Printer size={13} aria-hidden /> Print certificate{k.count === 1 ? '' : 's'}
+                      </Link>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {/* The Awards screen's phone table (Date, Player, Award with what it was for beneath),
+                  on every size, without its chevron — nothing here opens. */}
+              <CoachScrollX hint="Swipe for the award" scrollerClassName={styles.insightsTableWrap} wrapCells>
+                <table className={`${styles.insightsTable} ${styles.awardsHistoryPhone}`}>
+                  <thead><tr><th className={styles.tdShrink}>Date</th><th>Player</th><th>Award</th></tr></thead>
+                  <tbody>
+                    {seasonAwards.map(a => (
+                      <tr key={a.id}>
+                        <td className={styles.tdShrink}>{formatStoredDate(a.awardedAt, { withYear: false })}</td>
+                        <td className={styles.awardsPlayerCell}>
+                          {a.playerName}
+                          {a.playerLeft && <span className={styles.listRowSub}>Left during the season</span>}
+                        </td>
+                        <td>{awardTypeLabel(a.awardType, '—')}<span className={styles.listRowSub}>{awardForText(a)}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </CoachScrollX>
             </CoachCollapseSection>
           )}
 

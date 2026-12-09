@@ -2,6 +2,21 @@ import { COACH_GAME_EVENT_TYPES } from './coach-tournament-games';
 import { gameHasStarted } from './coach-game-day';
 import { daysBetweenDateStrings, formatStoredDate, orgDayKey } from './timezone';
 import { possessive } from './utils.ts';
+import type { RepPlayerAward } from './types';
+
+/** What a certificate prints — the fields the Awards screen's rows and a closed season's shelf rows share. */
+export type PrintableAward = Pick<RepPlayerAward, 'id' | 'playerId' | 'awardTypeId' | 'awardedAt' | 'note' | 'awardType' | 'playerName'>;
+
+/**
+ * One award as a CLOSED season's page and its certificates read it (Coach Awards and Goals Stage 5):
+ * the season-awards route's projection — what a certificate prints and a shelf row shows, and no
+ * more. `playerLeft` is the season's own roster saying this player left during it.
+ */
+export type SeasonAward = PrintableAward & Pick<RepPlayerAward, 'occasionLabel' | 'tournamentLabel'> & { playerLeft: boolean };
+
+/** What an award was FOR, as every list of awards words it: the occasion, a typed label, or "General". */
+export const awardForText = (a: Pick<RepPlayerAward, 'occasionLabel' | 'tournamentLabel'>) =>
+  a.occasionLabel ?? (a.tournamentLabel || 'General');
 
 /**
  * R5 (owner, 2026-09-11): a player holds a given award ONCE PER OCCASION. This is the pure
