@@ -291,14 +291,12 @@ describe('11 · a hand-back may ask for money back (Stage 11d)', () => {
     assert.match(readCode('components/coaches/ScheduleCalendarViews.tsx'), /\{clubSource\?\.ask && !cancelled && <HandBackAskedPill \/>\}/);
     assert.match(readCode(SHEET), /WithdrawAskQuestion/);
   });
-  it('on a phone the ask’s status ends the body; the pinned foot keeps only its door (owner, 2026-10-13)', () => {
+  it('the club’s time is never pinned on a phone; a waiting status reads with the doors at every width (owner, 2026-12-08)', () => {
     const sheet = readCode(SHEET);
-    assert.match(sheet, /const askStatusBlock = isPhone && canAddEvents && clubSource\?\.ask && !clubSource\.ask\.late \? <HandBackAskStatus ask=\{clubSource\.ask\} inBody \/> : null;/);
-    // Club schedules Stage 4: an open trade's waiting sentence ends the body in the same place (never both: a practice in a
-    // waiting ask can't be offered, Ask 6 A).
-    assert.equal(sheet.match(/\{descriptionBlock\}\{resourcesBlock\}\{tradeWaitingBlock\}\{askStatusBlock\}\{actionsBlock\}/g)?.length, 2, 'in both orders, just before the actions');
-    assert.match(sheet, /askInBody=\{isPhone\}/);
-    assert.match(parts, /\{!askInBody && <HandBackAskStatus ask=\{ask\} \/>\}/);
+    assert.match(sheet, /const pinFoot = isPhone && !clubSource;/);
+    assert.equal(sheet.match(/\{descriptionBlock\}\{resourcesBlock\}\{actionsBlock\}/g)?.length, 2, 'in both orders, the actions end the body');
+    assert.match(sheet, /waiting=\{offered \? <TradeWaiting open=\{offered\} \/> : null\}/);
+    assert.match(parts, /<HandBackAskStatus ask=\{ask\} \/>\s*\{onWithdraw && <ClubDoor/);
   });
   it('the club answers a waiting ask in ONE window: the sentence at the foot’s left, Decline… then Accept', () => {
     const answer = readCode('components/admin/kit/club/money/AnswerWindow.tsx');

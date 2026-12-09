@@ -11,7 +11,8 @@
  *                     game · Cancel this practice · the one pass-on door), a game's three (Make it a practice again · Cancel
  *                     this game · Hand back this time), Put it back when cancelled; then "Only the club can move or remove
  *                     this time." where Delete would be. While an offer is open or a money ask waits, that state's door
- *                     takes the pass-on door's place (Stage 4, Stage 11d specimen 2).
+ *                     takes the pass-on door's place (Stage 4, Stage 11d specimen 2). Never pinned on a phone (owner
+ *                     2026-12-08): it ends the sheet's body in every state.
  *   PassOnQuestion  — Trade, give or hand back: one row per way the time can go, each opening its own built window.
  *   HandBackQuestion— the repeating-event question in the coach's words (the series pencil's three rows, 2026-10-09):
  *                     This practice only · This & future · All practices, each naming the dates it reaches; one sentence
@@ -111,11 +112,11 @@ export function HandedBackEnd({ handBack, thisDay, teamName, canSchedule, canMon
   );
 }
 
-/** What the ask asked, under its amber pill (specimen 2) — at the practice's end at a desk; at the end of the sheet's body on a
- *  phone, where it reads with the record and leaves the pinned foot its door (owner 2026-10-13, the /design pass). */
-export function HandBackAskStatus({ ask, inBody = false }: { ask: ClubSourceAskView; inBody?: boolean }) {
+/** What the ask asked, under its amber pill (specimen 2) — at the practice's end, over Withdraw the ask, at every width
+ *  (the 10-13 phone split went with the pinned foot, owner 2026-12-08). */
+function HandBackAskStatus({ ask }: { ask: ClubSourceAskView }) {
   return (
-    <div className={`${own.asked}${inBody ? ` ${own.askedInBody}` : ''}`}>
+    <div className={own.asked}>
       <HandBackAskedPill />
       <p className={own.askedLine}>{keepDatesTogether(H.askedLine({ askedOn: ask.askedAt.slice(0, 10), count: ask.count, first: ask.first, last: ask.last, cents: ask.cents }))}</p>
     </div>
@@ -144,7 +145,7 @@ export function ClubTimeStrip({ teamName }: { teamName: string }) {
  * Nothing lime, nothing red: none of them destroys anything.
  */
 export function ClubTimeEnd({ kind, cancelled, holds = true, hasScore, canHandBack, onHandBack, onPassOn, onMakeGame, onMakePractice, onToggle,
-  ask = null, askInBody = false, onWithdraw, trade = null, waiting = null, onWithdrawTrade }: {
+  ask = null, onWithdraw, trade = null, waiting = null, onWithdrawTrade }: {
   kind: 'practice' | 'game';
   cancelled: boolean;
   /** C1: the team still holds the time. A cancelled practice whose time went elsewhere has no doors (not even Put it back). */
@@ -160,7 +161,6 @@ export function ClubTimeEnd({ kind, cancelled, holds = true, hasScore, canHandBa
   /** Cancel, or Put it back once cancelled — the sheet's one door for every event. */
   onToggle: () => void;
   ask?: ClubSourceAskView | null;
-  askInBody?: boolean;
   onWithdraw?: () => void;
   trade?: TradeMark | null;
   waiting?: ReactNode;
@@ -190,7 +190,7 @@ export function ClubTimeEnd({ kind, cancelled, holds = true, hasScore, canHandBa
       : !ask && canHandBack && handBackDoor)
     : ask ? (
       <>
-        {!askInBody && <HandBackAskStatus ask={ask} />}
+        <HandBackAskStatus ask={ask} />
         {onWithdraw && <ClubDoor icon={<Undo2 size={14} aria-hidden />} label={H.withdrawDoor} onClick={onWithdraw} />}
       </>
     )

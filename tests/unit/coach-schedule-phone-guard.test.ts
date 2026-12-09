@@ -264,7 +264,9 @@ describe('C3 — the sheet by the clock; the row is the tap; the RSVP sheet is a
     // The foot row is PINNED (owner, 2026-09-21): it rides the form sheets' `.modalFooter` sticky
     // recipe, on the phone branch only — a second sticky rule on `.slideOverFoot` is the trap the
     // stylesheet's `:has(.modalFooter)` note records eight panels falling into.
-    assert.match(fn, /className=\{`\$\{styles\.slideOverActions\}\$\{isPhone \? ` \$\{styles\.slideOverFoot\} \$\{styles\.modalFooter\}` : ''\}`\}/);
+    // Not on the club's time (owner, 2026-12-08): three stacked doors and a sentence end the body instead.
+    assert.match(fn, /const pinFoot = isPhone && !clubSource;/);
+    assert.match(fn, /className=\{`\$\{styles\.slideOverActions\}\$\{pinFoot \? ` \$\{styles\.slideOverFoot\} \$\{styles\.modalFooter\}` : ''\}`\}/);
     assert.ok(!/\.slideOverFoot\s*\{[^}]*position:\s*sticky/.test(phoneCss), 'the pin is the shared recipe, not a second sticky rule');
     assert.match(phoneCss, /\.slideOverFoot \.slideOverActionsRight \{ display: contents; \}/, 'two equal cells — the right-hand group dissolves (Edit became the head’s pencil, 2026-10-09)');
   });

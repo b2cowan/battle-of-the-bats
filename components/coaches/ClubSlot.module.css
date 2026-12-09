@@ -3,10 +3,10 @@
    ⚠ TOKENS ONLY — the coaches portal's own. */
 
 /* The body's END: the rare door, then the sentence where Delete would be. */
-/* No rule of its own: the sheet's actions (and a phone's pinned foot) already draw the hairline above it — a second one
-   stacked two rules 30px apart (/design 2026-10-13). */
-/* The whole width of its row (a phone's pinned foot is a right-justified flex row): the door and the sentence start at the
-   left edge, never a block drifting right with its words. */
+/* No rule of its own: the sheet's actions already draw the hairline above it — a second one stacked two rules 30px
+   apart (/design 2026-10-13). */
+/* The whole width of its row (the sheet's actions are a wrapping flex row): the door and the sentence start at the left
+   edge, never a block drifting right with its words. */
 .end { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; flex: 1 1 100%; }
 /* Hand back — the rare door's shape (icon and words at body weight, underlined on hover), in the text's own colour: it
    frees time, it destroys nothing (never red). */
@@ -49,8 +49,6 @@
 /* Stage 11d (specimen 2): the practice's end while its ask waits — the amber pill over what was asked. */
 .asked { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
 .askedLine { margin: 0; font-size: var(--type-body); line-height: 1.5; color: var(--text-secondary); }
-/* A phone: the status ends the sheet's body, a hairline above it like the rows it follows (owner 2026-10-13). */
-.askedInBody { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--home-line); }
 
 /* Stage 11d part C (C2): a HANDED-BACK practice's end — what happened in one sentence, then its ways back (Ask the club
    for $X back · Take it back, each a rare door — never red, never lime), then the club's sentence. At a desk the doors

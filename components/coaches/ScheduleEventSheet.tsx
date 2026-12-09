@@ -47,7 +47,7 @@ import { orgDayKey } from '@/lib/timezone';
 import { SERIES_SCOPE_ROWS, reachHint, type SeriesReach, type SeriesScope } from '@/lib/coach-series-scope';
 import { scheduleDayLabel } from '@/lib/family-schedule-format';
 import {
-  ClubTimeEnd, ClubTimeStrip, PassOnQuestion, HandBackAskStatus, HandBackQuestion, HandedBackEnd, LateAskQuestion, TakeBackQuestion, WithdrawAskQuestion,
+  ClubTimeEnd, ClubTimeStrip, PassOnQuestion, HandBackQuestion, HandedBackEnd, LateAskQuestion, TakeBackQuestion, WithdrawAskQuestion,
   notOnWord, type ClubSource,
 } from './ClubSlotParts';
 import { TradeAnswerQuestion, TradeOfferCallout, TradeWaiting, TradeWindow, TradedLine } from './ClubTradeParts';
@@ -279,6 +279,13 @@ export default function ScheduleEventSheet({
   const wantsRead = drawerDoors.lineupTab || drawerDoors.attendanceTab;
   const [attendanceRows, setAttendanceRowsState] = useState<AttendanceRoomRow[]>([]);
   /**
+  /** The club's time has no pinned foot (owner, 2026-12-08): its question and error land at the end of a scrolling body, so
+   *  bring them into view where they are taller than the doors they replace. */
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const onClubTime = !!clubSource;
+  useEffect(() => {
+    if (onClubTime && (cancelAsk || footError)) actionsRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [onClubTime, cancelAsk, footError]);
    * The rows AS THEY NOW STAND, kept in step with the state by the one setter below (never a render behind). A save chained behind
    * another reads this when it RUNS, not the render it was asked from, so a tap made in between is neither missed nor re-sent from a
    * stale baseline (One attendance record /review).
@@ -1347,7 +1354,9 @@ export default function ScheduleEventSheet({
          question says so and points at Cancel — the lost rained-out game is the delete worth stopping.
        · Cancel / Restore — the secondary button at the foot's END. It tells families at once, so where they see the
          schedule it asks once first ("a change that tells families asks"); elsewhere it stays one press.
-     A question takes the whole foot in place of the controls it suspends (§134). */
+     A question takes the whole foot in place of the controls it suspends (§134).
+     ⚠ NOT PINNED ON THE CLUB'S TIME (owner, 2026-12-08): its three rare doors and the club's sentence stack, and pinned
+     they took almost a third of a phone's sheet and covered its rows. They end the body, in every state of that time. */
   // B4 (owner 2026-12-08): "Put it back" everywhere in the coach's sheet, the coach's own events too (was "Restore").
   // On the club's time the question counts the connected families it reaches and says the team keeps the time.
   const clubNoun = ev.eventType === 'league_game' ? 'game' as const : 'practice' as const;
@@ -1391,13 +1400,12 @@ export default function ScheduleEventSheet({
         onTakeBack={() => setTakingBack(true)} onAskLater={() => setAskingLater(true)} onWithdraw={() => setWithdrawingAsk(true)} />
     </div>
   ) : null;
-  // Club schedules Stage 4: the offering team's waiting sentence. At a desk it heads the practice's end, over Withdraw the
-  // offer and under one hairline, as a waiting hand-back ask does; on a phone it ends the body (tab 4, frame 1).
+  // Club schedules Stage 4: the offering team's waiting sentence heads the practice's end, over Withdraw the offer and
+  // under one hairline, as a waiting hand-back ask does — at every width, now that a phone pins nothing here.
   const offered = canAddEvents && clubSource?.trade?.open?.side === 'offered' ? clubSource.trade.open : null;
-  const tradeWaiting = offered ? <TradeWaiting open={offered} inBody={isPhone} /> : null;
-  const tradeWaitingBlock = isPhone ? tradeWaiting : null;
+  const pinFoot = isPhone && !clubSource;
   const actionsBlock = handedBackBlock ?? (canAddEvents ? (
-    <div className={`${styles.slideOverActions}${isPhone ? ` ${styles.slideOverFoot} ${styles.modalFooter}` : ''}`}>
+    <div ref={actionsRef} className={`${styles.slideOverActions}${pinFoot ? ` ${styles.slideOverFoot} ${styles.modalFooter}` : ''}`}>
       {cancelAsk ? (
         /* Not a delete: the question's shape without the danger tint (`.sheetAskCalm`). */
         <div className={`${styles.dangerConfirm} ${styles.sheetAskCalm}`} role="alertdialog" aria-label={toggle.title}>
@@ -1423,10 +1431,10 @@ export default function ScheduleEventSheet({
           // Ruling 11 (pass ask 6): the coach cancels and puts back, as on any event.
           onToggle={askToggle}
           // Stage 11d (specimen 2): while an ask waits, what was asked and Withdraw the ask (the team's money access).
-          ask={clubSource.ask ?? null} askInBody={isPhone} onWithdraw={capabilities && canWriteMoney(capabilities) ? () => setWithdrawingAsk(true) : undefined}
+          ask={clubSource.ask ?? null} onWithdraw={capabilities && canWriteMoney(capabilities) ? () => setWithdrawingAsk(true) : undefined}
           // Club schedules Stage 4: Withdraw the offer while it waits (tab 2 A, tab 4).
           trade={clubSource.trade ?? null} onWithdrawTrade={() => setTradeWindow('withdraw')}
-          waiting={isPhone ? null : tradeWaiting} />
+          waiting={offered ? <TradeWaiting open={offered} /> : null} />
       ) : mirroredGame ? (
         /* A mirrored game isn't the coach's to cancel or delete — and it wouldn't stick: the next sync would
            restore it from the organizer's schedule, minus the attendance and lineup a delete would have
@@ -1476,10 +1484,6 @@ export default function ScheduleEventSheet({
     ? <TradeOfferCallout open={trade.open} onAccept={() => setTradeWindow('accept')} onDecline={() => setTradeWindow('decline')} /> : null;
   const tradedBlock = trade?.traded && !trade.open ? <TradedLine traded={trade.traded} /> : null;
   const summary = <>{titleBlock}{whenLine}{closedBlock}{tradeCallout}{whereBlock}{placeNote}{tradedBlock}{sourceBlock}{movedBlock}</>;
-  // A phone (Stage 11d, owner 2026-10-13): a waiting ask's status ends the body — it is the record's state, not an action —
-  // and the pinned foot keeps Withdraw the ask and the club's sentence, Hand back's own weight.
-  // (A LATE ask waits on a handed-back practice, whose own end says it — part C — so this is the ticked ask's alone.)
-  const askStatusBlock = isPhone && canAddEvents && clubSource?.ask && !clubSource.ask.late ? <HandBackAskStatus ask={clubSource.ask} inBody /> : null;
   // Club Website Stage 8B (T8; tab 6): the question heads an ended outside tournament's body, above its rows.
   const finishBlock = trophyQuestion && ev.eventType === 'external_tournament' ? (
     <TrophyFinishQuestion orgSlug={orgSlug} teamId={teamId} eventId={ev.id} question={trophyQuestion}
@@ -1490,7 +1494,7 @@ export default function ScheduleEventSheet({
       {summary}{finishBlock}
       {scoreBlock}{tagsBlock}{awardsBlock}
       {doorRows}
-      {descriptionBlock}{resourcesBlock}{tradeWaitingBlock}{askStatusBlock}{actionsBlock}
+      {descriptionBlock}{resourcesBlock}{actionsBlock}
     </>
   ) : (
     <>
@@ -1498,7 +1502,7 @@ export default function ScheduleEventSheet({
       {awardsBlock}
       {doorRows}
       {scoreBlock}{tagsBlock}
-      {descriptionBlock}{resourcesBlock}{tradeWaitingBlock}{askStatusBlock}{actionsBlock}
+      {descriptionBlock}{resourcesBlock}{actionsBlock}
     </>
   );
 

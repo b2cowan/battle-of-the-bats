@@ -7,6 +7,12 @@ a date does not, and "we decided this before" is never an argument. Many entries
 side-clauses of a larger decision, context-specific, or the assistant's own inference recorded as
 binding — weight them accordingly, and say so when citing one.
 
+### 2026-12-08 — On the club's time, a phone's event window pins nothing: the doors and the club's sentence end the body (owner, from a screenshot of a home game on club time: "do we need to pin these like this where scouting falls behind…?" → "yes, make that change")
+**Decision:** A club practice or game, in every state (upcoming, cancelled, waiting on a trade, give or money answer), scrolls its three doors and "Only the club can move or remove this time." with the rest of the window. A waiting status reads with the doors at every width, as at a desk: a money ask directly over Withdraw the ask, a trade or give offer heading the doors. A team's own events keep their pinned Delete · Cancel row.
+**Rationale:** three stacked rare doors and a sentence took almost a third of the sheet and covered Scouting. A pinned row has to earn its height; the slim two-cell row does, this stack did not.
+**Replaces:** the phone half of 2026-10-13 ("a record's status ends its body; the pinned foot keeps only the door") for club time, and extends the handed-back practice's no-pinned-foot ruling to all of it.
+**Applies to:** the coach's event window (`ScheduleEventSheet`, `ClubSlotParts`, `ClubTradeParts`).
+
 ### 2026-12-08 — A goal's Next review date is changed by tapping it, with no history line (owner, from a screenshot of the open goal: "how do i edit the next review date here?")
 **Decision (owner):** The date beside **Next review** on an open goal is the door to move or remove it, and a working goal with no date offers **Set a date**. Nothing is added to the goal's history: "history is just for actual reviews and metrics tracking". Review goal still sets the date as part of a review.
 **Then (owner, same day):** Review goal's **Next review** opens with the goal's date while that day is still ahead, so an early review does not take it away. Today or past starts blank (assistant's call: pre-filling it would leave the goal still due). A suggested date is still only offered, never filled in.
