@@ -378,8 +378,14 @@ export const PATCH = withObservability(async (req: Request,
   }
 
   // Ruling 13: the way back holds only while no score is saved — the guard's write first, then the rest of the save.
-  if (clubChange?.turnsBack && !(await turnBackGuarded(ctx.org.id, teamId, eventId))) {
-    return NextResponse.json({ error: CLUB_TIME_EVENT_REFUSALS.hasScore, code: 'has_score' }, { status: 409 });
+  if (clubChange?.turnsBack) {
+    const turned = await turnBackGuarded(ctx.org.id, teamId, eventId);
+    if (turned === 'score') return NextResponse.json({ error: CLUB_TIME_EVENT_REFUSALS.hasScore, code: 'has_score' }, { status: 409 });
+    if (turned === 'already') {
+      // A second press of the same turn-back (a double tap, or another device was first): the practice is already what was
+      // asked. Answer with it as it stands; the first press ran the rest of the save and told the families, so this one does not.
+      return NextResponse.json({ event: (await getRepTeamEventById(eventId)) ?? event, clashes: [], permits: {} });
+    }
   }
   // A save with nothing to write (a re-save) answers with the event already read.
   const updated = Object.keys(fields).length ? await updateRepTeamEvent(eventId, fields) : event;

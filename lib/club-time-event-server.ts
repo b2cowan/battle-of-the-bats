@@ -24,6 +24,7 @@ import type { Organization } from './types';
 import { ownTimeFor, type OwnTimeSlot } from './club-time-event';
 import { EVENT_NAME_PREFIX } from './coach-schedule-vocab';
 import { readGivenSlots } from './club-time-server';
+import { fetchAllIn } from './supabase-paging';
 
 /** How many connected families a notice about this team reaches — null when its schedule is closed to them. */
 export async function connectedFamilies(teamId: string, scheduleVisibility?: string | null): Promise<number | null> {
@@ -121,7 +122,7 @@ export async function endWaitingOnEvent(p: {
 /** THE WAY BACK'S GUARD (ruling 13): the event becomes a practice only while no score or result is saved — the type, and
  *  the scrimmage box the type's CHECK needs off. The rest of the practice's fields (`clubEventChange`'s, the one list) ride
  *  the route's ordinary write after it. False: a score landed first — the route answers `has_score`. */
-export async function turnBackGuarded(orgId: string, teamId: string, eventId: string): Promise<boolean> {
+export async function turnBackGuarded(orgId: string, teamId: string, eventId: string): Promise<'turned' | 'already' | 'score'> {
   // /review 2026-12-08: the guard writes the whole way back (the game's fields cleared, the practice's name) so a failure of the
   // ordinary write after it never leaves a practice reading "vs X"; that write then repeats these values harmlessly.
   const { data, error } = await supabaseAdmin.from('rep_team_events')
@@ -130,7 +131,12 @@ export async function turnBackGuarded(orgId: string, teamId: string, eventId: st
     .is('team_score', null).is('opponent_score', null).is('result', null)
     .select('id');
   if (error) throw error;
-  return (data ?? []).length === 1;
+  if ((data ?? []).length === 1) return 'turned';
+  // Nothing written: either a score landed, or the event is already a practice — a second press of the same turn-back (a double
+  // tap, or another device got there first). That one is done, not refused: saying "has a score" would be untrue.
+  const now = await supabaseAdmin.from('rep_team_events').select('event_type').eq('id', eventId).eq('org_id', orgId).eq('team_id', teamId).maybeSingle();
+  if (now.error) throw now.error;
+  return (now.data as { event_type: string } | null)?.event_type === 'practice' ? 'already' : 'score';
 }
 
 /** PUT IT BACK'S GUARD (C1, owner 2026-12-08): a cancelled event on the club's time comes back on only while the team
@@ -146,17 +152,41 @@ export async function teamHoldsSlot(orgId: string, teamId: string, slotId: strin
  * The team's own club time under a one-off game (ruling 14): the final schedules' live slots this team holds there
  * (`readGivenSlots`, the one read of the time the club gave), with the team's live practice on each — then `ownTimeFor`.
  * A handed-back slot's practice is cancelled, so it never answers. Null when there is none (the game is an ordinary add).
+ * `sharedWith`: the other teams given the same time, by name (a game there shares the field with their practice).
  */
-export async function readOwnTime(orgId: string, teamId: string, game: { venueId: string; facilityId: string | null; startsAt: string; endsAt: string | null }): Promise<OwnTimeSlot | null> {
-  const startMs = Date.parse(game.startsAt);
-  if (!Number.isFinite(startMs)) return null;
-  const held = (await readGivenSlots(orgId, [game.venueId], startMs, startMs + 1)).filter(s => s.teamIds.includes(teamId));
-  if (!held.length) return null;
-  const { data, error } = await supabaseAdmin.from('rep_team_events').select('id, club_schedule_slot_id').eq('org_id', orgId).eq('team_id', teamId)
-    .eq('status', 'scheduled').eq('event_type', 'practice').in('club_schedule_slot_id', held.map(s => s.id));
-  if (error) throw error;
-  const eventOf = new Map(((data ?? []) as { id: string; club_schedule_slot_id: string }[]).map(e => [e.club_schedule_slot_id, e.id]));
+export type OwnTimeFound = OwnTimeSlot & { sharedWith: string[] };
+type OwnTimeGame = { venueId: string; facilityId: string | null; startsAt: string; endsAt: string | null };
+
+/** The same read for many games at once (a weekly series asks every date in one read, not one per date): one answer per game. */
+export async function readOwnTimes(orgId: string, teamId: string, games: readonly OwnTimeGame[]): Promise<(OwnTimeFound | null)[]> {
+  const starts = games.map(g => Date.parse(g.startsAt));
+  const real = starts.filter(Number.isFinite);
+  if (!real.length) return games.map(() => null);
+  const venueIds = [...new Set(games.map(g => g.venueId))];
+  const held = (await readGivenSlots(orgId, venueIds, Math.min(...real), Math.max(...real) + 1)).filter(s => s.teamIds.includes(teamId));
+  if (!held.length) return games.map(() => null);
+  // Paged by slot id: a series asks about every slot the team holds over its whole run (a long list of ids in one request).
+  const data = await fetchAllIn<{ id: string; club_schedule_slot_id: string }>(held.map(s => s.id), (c, a, b) => supabaseAdmin.from('rep_team_events')
+    .select('id, club_schedule_slot_id').eq('org_id', orgId).eq('team_id', teamId).eq('status', 'scheduled').eq('event_type', 'practice')
+    .in('club_schedule_slot_id', c).order('id').range(a, b));
+  const eventOf = new Map(data.map(e => [e.club_schedule_slot_id, e.id]));
   const candidates: OwnTimeSlot[] = held.filter(s => eventOf.has(s.id))
     .map(s => ({ slotId: s.id, eventId: eventOf.get(s.id)!, venueId: s.venueId, facilityId: s.facilityId, startMs: s.startMs, endMs: s.endMs }));
-  return ownTimeFor({ venueId: game.venueId, facilityId: game.facilityId, startMs, endMs: game.endsAt ? Date.parse(game.endsAt) : null }, candidates);
+  const found = games.map((g, i) => (Number.isFinite(starts[i])
+    ? ownTimeFor({ venueId: g.venueId, facilityId: g.facilityId, startMs: starts[i], endMs: g.endsAt ? Date.parse(g.endsAt) : null }, candidates) : null));
+  const holders = new Map(held.map(s => [s.id, s.teamIds.filter(id => id !== teamId)]));
+  const otherIds = [...new Set(found.flatMap(f => (f ? holders.get(f.slotId) ?? [] : [])))];
+  const names = new Map<string, string>();
+  if (otherIds.length) {
+    // The names only feed a warning: a failed read says nothing more, and never fails the Add Game that also runs this read.
+    const res = await supabaseAdmin.from('rep_teams').select('id, name').eq('org_id', orgId).in('id', otherIds);
+    if (res.error) console.error('[club-time-event-server] the sharing teams’ names could not be read (the warning is left out):', res.error.message);
+    else for (const r of (res.data ?? []) as { id: string; name: string }[]) names.set(r.id, r.name);
+  }
+  return found.map(f => (f ? { ...f, sharedWith: (holders.get(f.slotId) ?? []).map(id => names.get(id) ?? '').filter(Boolean) } : null));
+}
+
+/** One game's answer (Add Game's one-off). */
+export async function readOwnTime(orgId: string, teamId: string, game: OwnTimeGame): Promise<OwnTimeFound | null> {
+  return (await readOwnTimes(orgId, teamId, [game]))[0] ?? null;
 }

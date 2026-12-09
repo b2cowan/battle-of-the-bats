@@ -10,7 +10,7 @@ import { clubTimeSeat, readClubTimeQuietly } from '@/lib/club-time-server';
 import { clubTimeForReply, type ClubTime } from '@/lib/club-time';
 import { maskOf } from '@/lib/field-parts';
 import { repEventBooking, type ClubBooking, type ClashFinding } from '@/lib/venue-clash';
-import { readOwnTime } from '@/lib/club-time-event-server';
+import { readOwnTimes } from '@/lib/club-time-event-server';
 
 /** The most dates one check reads — a season of weekly practices, with room. */
 const MAX_OCCURRENCES = 60;
@@ -75,21 +75,23 @@ export const POST = withObservability(async (req: Request,
   // The seat is read beside the clash check; only the club's-time answer waits on it.
   // A seat that can't be read refuses nothing here (the save still asks), and never costs the clash line (/review 2026-12-07).
   const seatRead = clubTimeSeat(ctx.org, ctx.user.id).catch(() => ({ exempt: true, readsPermits: false }));
-  // Ruling 14 (Session B): one game inside the team's own club time — the form says the practice there becomes it, and Save
-  // sends that practice. Only an Add asks (`ownTime: true`); a failed read says nothing (the save asks again).
-  const first = occurrences.length === 1 ? placed[0] : null;
-  const rawEnd = occurrences[0]?.endsAt;
-  const ownRead = body.ownTime === true && eventType === 'league_game' && first
-    ? readOwnTime(ctx.org.id, teamId, {
-      venueId: venue.id, facilityId: facility?.id ?? null, startsAt: new Date(first.startMs).toISOString(),
-      endsAt: typeof rawEnd === 'string' && rawEnd ? wallClockStringToUtc(rawEnd) : null,
-    }).catch(() => null)
-    : Promise.resolve(null);
-  const [found, [seat, clubTime], own] = await Promise.all([
+  // Ruling 14 (Session B): a game inside the team's own club time — for one game, the practice there becomes it and Save sends that
+  // practice; for a series, the dates that fall on it are counted so the form can say so (each would be a second booking beside
+  // its practice). Only an Add asks (`ownTime: true`); a failed read says nothing (the save asks again).
+  const ownIdx = body.ownTime === true && eventType === 'league_game' ? proposed.flatMap((p, i) => (p ? [i] : [])) : [];
+  const ownRead = ownIdx.length ? readOwnTimes(ctx.org.id, teamId, ownIdx.map(i => {
+    const rawEnd = occurrences[i]?.endsAt;
+    return { venueId: venue.id, facilityId: facility?.id ?? null, startsAt: new Date(proposed[i]!.startMs).toISOString(), endsAt: typeof rawEnd === 'string' && rawEnd ? wallClockStringToUtc(rawEnd) : null };
+  })).catch(() => null) : Promise.resolve(null);
+  const [found, [seat, clubTime], ownAll] = await Promise.all([
     checkClubClashes(ctx.org.id, placed),
     seatRead.then(async s => [s, await readClubTimeQuietly(ctx.org.id, { kind: 'team', teamId }, placed, { exempt: s.exempt })] as const),
     ownRead,
   ]);
+  const ownOne = occurrences.length === 1 ? ownAll?.[0] ?? null : null;
+  // A series: which of its dates fall on the team's own time (aligned to the dates asked, like the clash results).
+  // Sent whenever any date is on it: the form reads it only for a series (a series of one date included), and ignores it for one game.
+  const ownSeries = ownAll?.some(Boolean) ? occurrences.map((_, i) => !!ownAll[ownIdx.indexOf(i)]) : null;
   const results = proposed.map(p => (p ? found.get(p.key) ?? [] : []));
   return NextResponse.json({
     results,
@@ -99,6 +101,7 @@ export const POST = withObservability(async (req: Request,
     })),
     readsPermits: seat.readsPermits,
     booker: team.name,
-    ...(own ? { ownTimeEventId: own.eventId } : {}),
+    ...(ownOne ? { ownTimeEventId: ownOne.eventId, ownTimeSharedWith: ownOne.sharedWith } : {}),
+    ...(ownSeries ? { ownTimeDates: ownSeries } : {}),
   });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/venue-clashes' });

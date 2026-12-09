@@ -124,7 +124,7 @@ export const HAND_BACK_WORDS = {
   withdrawDoor: 'Withdraw the ask',
   withdrawQuestion: 'Withdraw your ask?',
   /** `late`: an ask made after the hand-back (part C) — its practices were already handed back. */
-  withdrawWhat: (count: number, late = false) => `The ${count === 1 ? 'practice stays' : 'practices stay'} ${late ? 'handed back' : 'yours'}, and the club no longer sees the ask. You can ask again.`,
+  withdrawWhat: (count: number, late = false) => `${count === 1 ? 'The practice stays' : `All ${count} practices in this ask stay`} ${late ? 'handed back' : 'yours'}, and the club no longer sees the ask. You can ask again.`,
   withdrawKeep: 'Keep it',
   withdrawConfirm: 'Withdraw',
   withdrawing: 'Withdrawing…',

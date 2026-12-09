@@ -47,9 +47,26 @@ const KIND: Record<NonNullable<ChangeGroup['kind']>, FamilyRunKind> = {
   moved: 'moved', gains: 'added', loses: 'cancelled', handed_back: 'cancelled',
 };
 
-/** The runs a send's groups hold. A carried line (no plain values: house league's rows) is not a rep practice and is left out. */
-export function familyRuns(groups: readonly ChangeGroup[]): FamilyRun[] {
-  return groups.flatMap(g => (g.kind && g.facts && g.facts.days.length ? [{ kind: KIND[g.kind], facts: g.facts }] : []));
+/** A run cut to the dates from `today` on (club-zone `YYYY-MM-DD`), or null when none is left. A moved date is kept while it still
+ *  lands on or after today, even from a past date (the new date is news); its landing dates (the same shift, sorted the same way)
+ *  are cut with it. */
+function fromToday(f: GroupFacts, today: string): GroupFacts | null {
+  const lands = f.toDays.length === f.days.length ? f.toDays : f.days;
+  const keep = f.days.map((d, i) => (d >= today || lands[i] >= today ? i : -1)).filter(i => i >= 0);
+  if (!keep.length) return null;
+  if (keep.length === f.days.length) return f;
+  return { ...f, days: keep.map(i => f.days[i]), toDays: f.toDays.length === f.days.length ? keep.map(i => f.toDays[i]) : f.toDays };
+}
+
+/** The runs a send's groups hold. A carried line (no plain values: house league's rows) is not a rep practice and is left out.
+ *  ⚖ `today` (owner 2026-12-09, "option A"): a family is never told about a date already past — as the coach's own changes
+ *  never are (ruling 16). The coaches' email still lists every date; only this notice is cut. Left out, nothing is cut. */
+export function familyRuns(groups: readonly ChangeGroup[], today?: string): FamilyRun[] {
+  return groups.flatMap(g => {
+    if (!g.kind || !g.facts || !g.facts.days.length) return [];
+    const facts = today ? fromToday(g.facts, today) : g.facts;
+    return facts ? [{ kind: KIND[g.kind], facts }] : [];
+  });
 }
 
 const at = (place: string) => (place ? ` at ${place}` : '');

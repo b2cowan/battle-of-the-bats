@@ -1069,7 +1069,7 @@ export async function previewSend(sctx: SchedulerCtx, asked: LoadedSchedule, kin
       if (told.billNotTold) billNotTold.push({ teamId: t.id, teamName: t.name, sentence: billNotToldSentence(t.name, !teamBill && !billedCents && !partBills.length) });
       // Stage 8: the team's families, said as counts, and the email they read — from the SAME groups the coaches' email lists.
       const reach = familyRead?.byTeam.get(t.id);
-      const summary = reach ? familySummary(t.name, familyRuns(groups)) : null;
+      const summary = reach ? familySummary(t.name, familyRuns(groups, tournamentToday())) : null;
       const emailed = reach && !reach.closed ? reach.emails.length : 0;
       teams.push({
         teamId: t.id, teamName: t.name, recipients: p.people, slots, lines, groups, bill: teamBill, billedCents, lost: teamLost, partBills, sample: told.sample, plainSample: told.plainSample,
@@ -1524,7 +1524,7 @@ async function tellFamilies(sctx: SchedulerCtx, teams: readonly PreviewTeam[], r
     const told: ToldTeam[] = teams.flatMap(t => {
       const families = read.byTeam.get(t.teamId);
       return families ? [{
-        teamId: t.teamId, teamName: t.teamName, runs: familyRuns(t.groups), families,
+        teamId: t.teamId, teamName: t.teamName, runs: familyRuns(t.groups, tournamentToday()), families,
         skipBellUserIds: [sctx.ctx.user.id, ...(staff.get(t.teamId) ?? []).map(s => s.userId)],
       }] : [];
     });

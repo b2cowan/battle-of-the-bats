@@ -142,3 +142,37 @@ describe('C2 (Scheduling simplicity pass, owner 2026-12-08): a home game on the 
     assert.equal(groups[0].head, 'Moves 2 home games');
   });
 });
+
+// Owner 2026-12-09 ("option A"): a family is never told about a date already past (as the coach's own changes never are).
+describe('a family is told only of dates from today on', () => {
+  const told = (list: TeamChange[], today?: string) => familySummary('13U AA', familyRuns(changeGroups(list, clockOf), today));
+  it('the past dates of a run are left out, the rest read as they did', () => {
+    const days = thursdays(4); // Apr 8, 15, 22, 29
+    const s = told(days.map(d => cancel(d)), '2027-04-22')!;
+    assert.deepEqual(s.lines, ['2 Thursday practices at 6:00 p.m. are cancelled, from Apr 22 to Apr 29.']);
+  });
+  it('a send of past dates only tells no family at all', () => {
+    assert.equal(told([cancel('2027-04-08'), cancel('2027-04-15')], '2027-05-01'), null);
+  });
+  it('today itself is still told', () => {
+    assert.deepEqual(told([cancel('2027-04-22')], '2027-04-22')!.lines, ['The Thu, Apr 22 practice at 6:00 p.m. is cancelled.']);
+  });
+  it('a moved run is cut by the date it moves from, and its landing dates go with it', () => {
+    const days = thursdays(3); // Apr 8, 15, 22 → Fridays
+    const to = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    const s = told(days.map(d => move(d, to(d))), '2027-04-15')!;
+    assert.deepEqual(s.lines, ['2 Thursday practices move to Fridays at 7:15 p.m., from Apr 15 to Apr 22.']);
+  });
+  it('a move from a past date to a future one is still told: the new date is news', () => {
+    const s = told([move('2027-04-08', '2027-04-23')], '2027-04-15')!;
+    assert.deepEqual(s.lines, ['The Thu, Apr 8 practice at 6:00 p.m. moves to Fri, Apr 23 at 7:15 p.m. at Field 3.']);
+    assert.equal(told([move('2027-04-08', '2027-04-09')], '2027-04-15'), null, 'past to past is not');
+  });
+  it('with no day given nothing is cut (the hand-back notices, and every caller that did not ask)', () => {
+    assert.equal(told([cancel('2020-01-02')])!.lines.length, 1);
+  });
+  it('the Send window’s preview and the send itself both cut at today, the club’s today', () => {
+    const send = readCode('lib/club-schedule-send.ts');
+    assert.equal(send.match(/familyRuns\([\w.]+, tournamentToday\(\)\)/g)?.length, 2, 'one rule, read by the preview and by the send');
+  });
+});

@@ -182,3 +182,60 @@ describe('/marketing 2026-12-08: a family notice’s clock reads “p.m.”', ()
     assert.equal(formatInOrgZone('2027-04-15T22:00:00Z', { hour: 'numeric', minute: '2-digit' }), '6:00 p.m.');
   });
 });
+
+// The gaps follow-up (owner 2026-12-09): five things the §646 close left alone, each now said or held.
+describe('the Session B gaps follow-up', () => {
+  it('a hand-back ask that reaches several dates says it withdraws all of them', async () => {
+    const { HAND_BACK_WORDS: H } = await import('../../lib/club-hand-back-words.ts');
+    assert.equal(H.withdrawWhat(1), 'The practice stays yours, and the club no longer sees the ask. You can ask again.');
+    assert.equal(H.withdrawWhat(3), 'All 3 practices in this ask stay yours, and the club no longer sees the ask. You can ask again.');
+    assert.match(H.withdrawWhat(2, true), /^All 2 practices in this ask stay handed back/);
+  });
+  it('Add Game on the team’s own time reads Home and never offers Away; the save already makes it the home game', () => {
+    const form = readCode('components/coaches/ScheduleEventForm.tsx');
+    assert.match(form, /value=\{ownTimeEventId \? 'home' : form\.homeAway\} disabled=\{!!ownTimeEventId\}/);
+    assert.match(form, /ownTimeEventId \? CLUB_TIME_WORDS\.ownTimeHome/);
+    assert.equal(W.ownTimeHome, 'A game on your club time is always a home game.');
+  });
+  it('Add Game onto shared time warns, in the pencil’s own sentence, from the names the check returns', () => {
+    const form = readCode('components/coaches/ScheduleEventForm.tsx');
+    assert.match(form, /ownTime\.sharedWith\.length > 0 && <WhereLine tone="warn" rest=\{CLUB_TIME_WORDS\.sharedWarning\(ownTime\.sharedWith\)\}/);
+    const route = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/venue-clashes/route.ts');
+    assert.match(route, /ownTimeSharedWith: ownOne\.sharedWith/);
+    const server = readCode('lib/club-time-event-server.ts');
+    assert.match(server, /from\('rep_teams'\)\.select\('id, name'\)\.eq\('org_id', orgId\)/, 'the other teams’ names, this club’s only');
+    assert.equal(W.sharedWarning(['13U AAA']), '13U AAA also has this time. A home game here shares the field with their practice.');
+  });
+  it('a second press of the turn-back is answered with the practice and tells nobody again', () => {
+    const server = readCode('lib/club-time-event-server.ts');
+    assert.match(server, /Promise<'turned' \| 'already' \| 'score'>/);
+    assert.match(server, /=== 'practice' \? 'already' : 'score'/);
+    const patch = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/route.ts');
+    assert.match(patch, /if \(turned === 'score'\) return NextResponse\.json\(\{ error: CLUB_TIME_EVENT_REFUSALS\.hasScore/);
+    const already = patch.slice(patch.indexOf("if (turned === 'already')"), patch.indexOf('const updated = Object.keys(fields)'));
+    assert.match(already, /return NextResponse\.json\(\{ event: \(await getRepTeamEventById\(eventId\)\) \?\? event/);
+    assert.doesNotMatch(already, /notifyFamiliesOfGameUpdate/, 'the first press told the families');
+  });
+  it('a weekly game series says which dates sit on the team’s own time, and still saves (never refuses)', () => {
+    assert.equal(W.seriesOnOwnTime(1, '15U AAA'), '1 of these dates is on 15U AAA’s club time, where a game would sit beside the practice as a second booking. To turn a practice into the game instead, open it and tap Make it a home game.');
+    assert.match(W.seriesOnOwnTime(4, '15U AAA'), /^4 of these dates are on /);
+    const form = readCode('components/coaches/ScheduleEventForm.tsx');
+    assert.match(form, /keptOnly\(check\.ownTimeDates\)\.filter\(Boolean\)\.length/, 'a removed date is nothing to warn about');
+    assert.match(form, /<WhereLine tone="warn" rest=\{CLUB_TIME_WORDS\.seriesOnOwnTime\(seriesOnOwn/);
+    const route = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/venue-clashes/route.ts');
+    assert.match(route, /ownTimeDates: ownSeries/);
+    const server = readCode('lib/club-time-event-server.ts');
+    assert.match(server, /export async function readOwnTimes\(/, 'one read for every date, not one per date');
+  });
+  it('review 2026-12-09: a one-date series is still a series; the names never fail the save; the 409 carries them; a long run is paged', () => {
+    const route = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/venue-clashes/route.ts');
+    assert.match(route, /const ownSeries = ownAll\?\.some\(Boolean\) \? occurrences\.map/, 'not only for more than one date');
+    const server = readCode('lib/club-time-event-server.ts');
+    assert.match(server, /could not be read \(the warning is left out\)/);
+    assert.match(server, /fetchAllIn<\{ id: string; club_schedule_slot_id: string \}>\(held\.map/);
+    assert.match(readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/route.ts'), /code: 'own_time', ownTimeEventId: own\.eventId, ownTimeSharedWith: own\.sharedWith/);
+    const form = readCode('components/coaches/ScheduleEventForm.tsx');
+    assert.match(form, /const sideShown = ownTimeEventId \? 'home' : form\.homeAway;/);
+    assert.match(form, /deriveGameName\(form\.eventType, form\.opponent \|\| 'opponent', sideShown\)/, 'the name preview says what saves');
+  });
+});

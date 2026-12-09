@@ -389,7 +389,7 @@ export const POST = withObservability(async (req: Request,
     // The form says so before Save and sends the practice it named; a save that didn't (an old screen, or the time changed
     // hands since) is answered with the sentence instead of a second booking on the team's own time.
     if (body.ownTimeEventId !== own.eventId) {
-      return NextResponse.json({ error: CLUB_TIME_WORDS.ownTime(team.name), code: 'own_time', ownTimeEventId: own.eventId }, { status: 409 });
+      return NextResponse.json({ error: CLUB_TIME_WORDS.ownTime(team.name), code: 'own_time', ownTimeEventId: own.eventId, ownTimeSharedWith: own.sharedWith }, { status: 409 });
     }
     // The pencil's own rule: a scheduled practice on the slot (what `readOwnTime` found) becoming the team's home game.
     const change = clubEventChange({

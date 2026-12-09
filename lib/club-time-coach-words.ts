@@ -104,6 +104,11 @@ export const CLUB_TIME_WORDS = {
   ownTime: (teamName: string) => `This is ${possessive(teamName)} club time. Saving turns the practice there into this game.`,
   /** The lime button on Add Game over the team's own time: the same act as the door, so the same words. */
   ownTimeSave: MAKE_GAME,
+  /** Under the (read-only) Home on that form: the side is not a choice there. */
+  ownTimeHome: 'A game on your club time is always a home game.',
+  /** A weekly series of games where some dates sit on the team's own time: each would be a second booking beside its practice. */
+  seriesOnOwnTime: (count: number, teamName: string) =>
+    `${count === 1 ? '1 of these dates is' : `${count} of these dates are`} on ${possessive(teamName)} club time, where a game would sit beside the practice as a second booking. To turn a practice into the game instead, open it and tap ${MAKE_GAME}.`,
 
   // ── A place closure on a game on the club's time (the club moves it, never the coach) ──
   /** The chip's hover on the club's time (the coach's own game reads "Give the game a new date"). */
