@@ -1,5 +1,6 @@
 'use client';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import { CLUB_TIME_WORDS } from '@/lib/club-time-coach-words';
 import { HandBackAskedPill, MoneyAskedPill, notOnWord } from './ClubSlotParts';
 import { TradePill } from './ClubTradePill';
 import { GIVE_WORDS, type PracticeOfferRow, type TradeMark } from '@/lib/club-schedule-trade-words';
@@ -16,7 +17,6 @@ import { opponentSuffix } from '@/lib/coach-tournament-games';
 import type { CoachScheduleTournamentGame } from '@/lib/basic-coach-teams';
 import { WEEK_EMPTY_SUFFIX, groupWeekDays, weekEmptyLine } from '@/lib/coach-schedule-phone';
 import { SCRIMMAGE_LABEL } from '@/lib/coach-schedule-vocab';
-import { SCHEDULE_COACH_WORDS } from '@/lib/club-schedule-words';
 import { formatEventDateRange, formatInOrgZone, formatWeekdayDate, orgDayKey, tournamentToday } from '@/lib/timezone';
 import {
   WEEKDAY_HEADS, dayHeading, dayOfMonth, dayWords, monthCells, monthWords, nowLineAt, weekDays, weekRangeWords,
@@ -59,8 +59,8 @@ export interface ScheduleRowDecor {
   gameDayHrefById: Map<string, string>;
   openEvent: (e: RepTeamEvent) => void;
   /**
-   * A CLUB practice's source (Club Tier 11a — specimen 11, Ask 16): the schedule it came from, said after the practice's
-   * name ("Practice · From Winter dome 2026–27", the mirror's construction — never a bare "From the club", P11-03), and
+   * A CLUB practice's source (Club Tier 11a — specimen 11, Ask 16; pass ask 10): "From the club" after the practice's name
+   * (the schedule's name stays on the club's own calendar — Scheduling simplicity pass Session B), and
    * whether this team handed its slot back (a struck-through row reading "Handed back", never hidden — C9). Absent: a
    * page that doesn't read club sources (an admin's read of a team).
    */
@@ -205,7 +205,8 @@ function ClubEventChip({ row, dayKey, listRow, onOpen }: { row: ClubEventDay; da
   const time = row.allDay ? CW.allDay : fmtTime(row.startsAt);
   // dot-join-ok: the list's date column, a day and its time (C8, as every row beside it).
   const lead = dayKey ? time : `${dayWords(row.day)} · ${time}`;
-  const from = CW.from(e.clubName);
+  // Pass ask 10 (Session B): the coach's list reads "From the club" on a club event and a practice the club gave alike.
+  const from = CLUB_TIME_WORDS.fromTheClub;
   // dot-join-ok: the name and its grey source, two items, drawn and ruled (ruling 4: "Rep year-end banquet · From …").
   const named = <>{e.name}<span className={styles.eventChipOpp}> · {from}</span></>;
   const mark = <Calendar size={12} style={{ color: 'var(--text-secondary)' }} aria-hidden />;
@@ -340,7 +341,7 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
       )}
       {/* Club Website Stage 2 (K9): the club closed this game's place; it waits for the coach to give it a new date. */}
       {placeClosed && !cancelled && (
-        <span className={styles.eventChipClosed} title={MARK_WORDS.chipTitle}>{MARK_WORDS.coachPill}</span>
+        <span className={styles.eventChipClosed} title={clubSource ? CLUB_TIME_WORDS.closedChip : MARK_WORDS.chipTitle}>{MARK_WORDS.coachPill}</span>
       )}
       {/* Scouting book glance: your record vs this opponent, upcoming games only (the
           caller passes null once a score exists — the trail slot is the score's then). */}
@@ -384,7 +385,9 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
   const name = (
     <>
       {event.name}{oppSuffix && <span className={styles.eventChipOpp}>{oppSuffix}</span>}
-      {clubSource && <span className={styles.eventChipOpp}> · {SCHEDULE_COACH_WORDS.sourceLead} {clubSource.scheduleName}</span>}
+      {/* dot-join-ok: the name and its grey source, as a club event's chip (ruling 4); /design 2026-12-08 asked to drop it
+          from 390 cells, recorded as an owner call. */}
+      {clubSource && <span className={styles.eventChipOpp}> · {CLUB_TIME_WORDS.fromTheClub}</span>}
     </>
   );
   // The list row's title: the name (a game's opponent beside it, no dot), and for a row that isn't happening the strike
@@ -401,7 +404,7 @@ function EventChip({ event, onClick, dayKey, mismatch, awardCount, moved, bookRe
   // Stage 5 (drawing tab 5): a practice this team gave away stays struck, saying to whom — in place of its source.
   const listDetail = cancelled && clubSource?.trade?.traded?.kind === 'given'
     ? GIVE_WORDS.givenLine(clubSource.trade.traded.otherTeam, clubSource.trade.traded.at)
-    : clubSource ? `${SCHEDULE_COACH_WORDS.sourceLead} ${clubSource.scheduleName}` : undefined;
+    : clubSource ? CLUB_TIME_WORDS.fromTheClub : undefined;
   // The LIST view's face (standard §3.10, F-26 — owner-ruled 2026-09-16): one row in one frame,
   // the type icon as the one lead mark (the colour edge stays in the calendar cell, K-21), the
   // date-time as a date column, the name as a record read (400). The row is a real button that

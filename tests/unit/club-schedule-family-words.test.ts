@@ -103,3 +103,42 @@ describe('nothing but the team, the day, the time and the place can reach a fami
     }
   });
 });
+
+describe('C2 (Scheduling simplicity pass, owner 2026-12-08): a home game on the club\'s time is told as the game it is', () => {
+  const OWLS = { opponent: 'Oakville Owls 15U' };
+  it('one practice and one game moved: each reads as what it is, and the notice says both', () => {
+    const days = thursdays(2);
+    const s = summary([move(days[0], days[0]), { ...move(days[1], days[1]), game: OWLS } as TeamChange])!;
+    assert.equal(s.title, '13U AA — practices and games changed');
+    assert.equal(s.intro, 'Schedule changes');
+    assert.deepEqual(s.lines, [
+      'The Thu, Apr 8 practice at 6:00 p.m. moves to Thu, Apr 8 at 7:15 p.m. at Field 3.',
+      'The Thu, Apr 15 home game vs Oakville Owls 15U at 6:00 p.m. moves to Thu, Apr 15 at 7:15 p.m. at Field 3.',
+    ]);
+  });
+  it('a game never runs with the practices around it', () => {
+    const days = thursdays(4);
+    const list = days.map((d, i) => (i === 2 ? { ...move(d, d), game: OWLS } as TeamChange : move(d, d)));
+    assert.equal(summary(list)!.lines.length, 2);
+    assert.equal(changeGroups(list, clockOf).filter(g => g.facts?.game).length, 1);
+  });
+  it('the club takes the time away: the game is off, as a game', () => {
+    const s = summary([{ ...cancel('2027-04-08'), game: OWLS } as TeamChange])!;
+    assert.equal(s.title, '13U AA — home game cancelled');
+    assert.equal(s.intro, 'Game changes');
+    assert.deepEqual(s.lines, ['The Thu, Apr 8 home game vs Oakville Owls 15U at 6:00 p.m. is cancelled.']);
+  });
+  it('a game with no opponent yet is a home game, never "vs" nothing', () =>
+    assert.deepEqual(summary([{ ...cancel('2027-04-08'), game: { opponent: null } } as TeamChange])!.lines,
+      ['The Thu, Apr 8 home game at 6:00 p.m. is cancelled.']));
+  it('practices alone read as they always did', () => {
+    const s = summary([cancel('2027-04-08')])!;
+    assert.equal(s.intro, 'Practice changes');
+    assert.equal(s.title, '13U AA — practice cancelled');
+  });
+  it('the club\'s own row names a run of games as games', () => {
+    const days = thursdays(2);
+    const groups = changeGroups(days.map(d => ({ ...move(d, d), game: OWLS } as TeamChange)), clockOf);
+    assert.equal(groups[0].head, 'Moves 2 home games');
+  });
+});

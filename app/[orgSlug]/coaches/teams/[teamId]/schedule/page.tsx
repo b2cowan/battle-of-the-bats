@@ -3,6 +3,7 @@ import { use, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { ClubSourceAskView } from '@/components/coaches/ClubSlotParts';
 import type { PracticeHandBack } from '@/lib/club-hand-back-reads';
 import type { PracticeOfferRow, TradeMark } from '@/lib/club-schedule-trade-words';
+import { scoreSaved, toClubKind, type ClubTimeKind } from '@/lib/club-time-event';
 import { PracticeOfferWindow } from '@/components/coaches/ClubGiveParts';
 import { Calendar, CalendarDays, CalendarPlus, CalendarRange, List, Plus, Upload, X } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
@@ -202,7 +203,7 @@ export default function CoachesSchedulePage({
   const [importToast, setImportToast] = useState('');
   /** Each CLUB practice's schedule, by its slot (Club Tier 11a — `clubSources` on the events read): "From {schedule}",
    *  and the team that handed the slot back. */
-  const [clubSources, setClubSources] = useState<Record<string, { scheduleId: string; scheduleName: string; handedBackTeamId: string | null; ask?: ClubSourceAskView | null; handBack?: PracticeHandBack | null; handedBack?: boolean }>>({});
+  const [clubSources, setClubSources] = useState<Record<string, { scheduleId: string; scheduleName: string; handedBackTeamId: string | null; ask?: ClubSourceAskView | null; handBack?: PracticeHandBack | null; handedBack?: boolean; sharedWith?: string[]; holds?: boolean }>>({});
   /** Each club practice's trade state, by EVENT (Club schedules Stage 4 — `clubTrades` on the events read; only for whoever
    *  can change the schedule): the door, the open offer it is in, the "Traded with" line. */
   const [clubTrades, setClubTrades] = useState<Record<string, TradeMark>>({});
@@ -234,6 +235,8 @@ export default function CoachesSchedulePage({
   /** Whether a cancel / restore reaches families — the event window asks once before it tells them. Unknown is
    *  TRUE (/review 2026-10-09): an unread flag must ask, never tell families on one press. */
   const [familiesSeeSchedule, setFamiliesSeeSchedule] = useState(true);
+  /** Session B (ask 8): how many connected families a change on the club's time reaches; null = closed to families. */
+  const [connectedFamilies, setConnectedFamilies] = useState<number | null | undefined>(undefined);
   // Signed-in family accounts Stage 4b: who is coming, per upcoming event (counts only). Null = families can't answer on this
   // team (the guardian tier, the switch or family visibility is off): every row and window is then exactly as before.
   const [familyHeadcounts, setFamilyHeadcounts] = useState<Record<string, Headcount> | null>(null);
@@ -410,6 +413,7 @@ export default function CoachesSchedulePage({
       setUsualFacilityByVenue(data.usualFacilityByVenue ?? {});
       if (data.arrivalDefaults) setArrivalDefaults({ game: data.arrivalDefaults.game ?? null, practice: data.arrivalDefaults.practice ?? null });
       setFamiliesSeeSchedule(data.familiesSeeSchedule !== false);
+      setConnectedFamilies(data.connectedFamilies);
       setFamilyHeadcounts(data.familyHeadcounts ?? null);
       // Tryout sessions are projected onto the calendar as read-only markers. Non-fatal: if this
       // fails the schedule still works, tryout dates just won't show.
@@ -604,7 +608,7 @@ export default function CoachesSchedulePage({
     setFormInit({ form: seedAddForm(type, { cursorDate, arrivalDefaults, overrides }), editing: null });
   }
 
-  function openEditForm(event: RepTeamEvent, scope: SeriesScope = 'one', dates: readonly string[] = []) {
+  function openEditForm(event: RepTeamEvent, scope: SeriesScope = 'one', dates: readonly string[] = [], asKind?: ClubTimeKind) {
     // The form stands where the sheet stood (a modal over a slide-over would be two overlays), so
     // it remembers the game it was opened from and returns there — Back, Cancel, Escape or Save
     // (owner, 2026-09-21: "back … brings me back to the schedule, not back to the game where I
@@ -614,7 +618,9 @@ export default function CoachesSchedulePage({
     returnToEventId.current = event.id;
     setSelectedEvent(null);
     setFormInit({
-      form: seedEditForm(event, tagsByEventId[event.id] ?? []),
+      // Session B: "Make it a home game" / "Make it a practice again" open the pencil with that choice already made.
+      form: asKind ? toClubKind(seedEditForm(event, tagsByEventId[event.id] ?? []), asKind, event.opponent ?? null)
+        : seedEditForm(event, tagsByEventId[event.id] ?? []),
       // Batch 4: editing a mirrored tournament game opens the form in restricted mode — the
       // organizer's facts render as context, only the coach's own fields are editable.
       // A repeating event arrives with the dates its pencil's menu row named (owner ruling 2026-10-09): a This &
@@ -624,7 +630,22 @@ export default function CoachesSchedulePage({
         // The club's practice opens the restricted form, in the club's words (Club Tier 11a).
         // Its part rides along so the read-only Where says "Field 1, side A" (Club schedules Stage 2).
         club: event.clubScheduleSlotId && clubSources[event.clubScheduleSlotId]
-          ? { scheduleName: clubSources[event.clubScheduleSlotId].scheduleName, sectionMask: event.sectionMask, fieldSections: event.fieldSections }
+          ? {
+            sectionMask: event.sectionMask, fieldSections: event.fieldSections,
+            // Session B: what the pencil on the club's time says — whose time, who else is on it (ruling 10), who is told
+            // (ask 8), what waits on it and ends with a change to a game (B5), and whether a score holds it a game (ruling 13).
+            teamName: assignment?.teamName ?? '', sharedWith: clubSources[event.clubScheduleSlotId].sharedWith ?? [],
+            reached: connectedFamilies ?? null, wasKind: (event.eventType === 'league_game' ? 'league_game' : 'practice') as ClubTimeKind,
+            wasOpponent: event.opponent ?? null,
+            hasScore: scoreSaved(event),
+            past: !!event.startsAt && Date.parse(event.startsAt) < Date.now(),
+            waiting: {
+              offered: clubTrades[event.id]?.open?.side === 'offered',
+              give: clubTrades[event.id]?.open?.kind === 'give',
+              asked: clubTrades[event.id]?.open?.side === 'asked',
+              handBack: !!clubSources[event.clubScheduleSlotId].ask && !clubSources[event.clubScheduleSlotId].ask?.late,
+            },
+          }
           : null,
       },
     });
@@ -811,7 +832,7 @@ export default function CoachesSchedulePage({
     // hand-back that took a cancelled one (its end: the sentence and the ways back), read from the hand-back's record.
     return src ? {
       scheduleName: src.scheduleName, handedBack: !!src.handedBack, ask: src.ask ?? null,
-      handBack: src.handBack ?? null, teamName: assignment?.teamName ?? '',
+      handBack: src.handBack ?? null, teamName: assignment?.teamName ?? '', holds: src.holds !== false,
       // Club schedules Stage 4: the practice's trade state (the pill on its row; the door, callout and lines on its page).
       trade: clubTrades[e.id] ?? null,
     } : null;
@@ -1118,6 +1139,7 @@ export default function CoachesSchedulePage({
           bookEntry={selectedEvent.opponent ? bookByKey.get(normalizeOpponentName(selectedEvent.opponent)) ?? null : null}
           gameDayLive={gameDayHrefById.has(selectedEvent.id)}
           familiesSeeSchedule={familiesSeeSchedule}
+          connectedFamilies={connectedFamilies ?? null}
           familyAnswersOn={familyHeadcounts !== null}
           seriesReach={selectedReach}
           clubSource={clubSourceOf(selectedEvent)}

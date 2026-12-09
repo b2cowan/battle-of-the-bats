@@ -23,12 +23,14 @@ import { resolveRepEventWhere } from '@/lib/rep-event-where';
 import { clashesForSavedRepEvents } from '@/lib/venue-clash-lookup';
 import { coachClubTimeRefusal, seriesEditDates } from '@/lib/club-time-server';
 import { withObservability } from '@/lib/observability';
-import { denyUnless, canManageSchedule, canWriteDevelopment } from '@/lib/coach-capabilities';
+import { denyUnless, canManageSchedule, canWriteDevelopment, canWriteMoney } from '@/lib/coach-capabilities';
 import { isMirroredEvent } from '@/lib/coach-tournament-games';
 import { scrimmageFlagFor } from '@/lib/coach-schedule-vocab';
 import { ORGANIZER_OWNED_API_FIELDS } from '@/lib/tournament-game-mirror';
 import { CLUB_OWNED_API_FIELDS, CLUB_SLOT_REFUSALS, isClubSlotEvent } from '@/lib/club-slot-event';
-import { scheduleNameOfSlot } from '@/lib/club-schedule-server';
+import { CLUB_TIME_EVENT_REFUSALS, clubEventChange, type ClubTimeChange } from '@/lib/club-time-event';
+import { endWaitingOnEvent, teamHoldsSlot, turnBackGuarded, waitingForGame, type WaitingOnEvent } from '@/lib/club-time-event-server';
+import { CLUB_TIME_WORDS } from '@/lib/club-time-coach-words';
 import { notifyFamiliesOfGameUpdate } from '@/lib/family-notify';
 import { deriveGameResult, toGameDayEventShape, validateQuietScoreWrite } from '@/lib/coach-game-day';
 
@@ -90,17 +92,39 @@ export const PATCH = withObservability(async (req: Request,
     }
   }
 
-  // Club Tier Stage 11a (mig 326): the CLUB's practice — a club schedule's slot. Its time, place, name and whether it
-  // happens are the club's (written at Finalize, changed at Send the changes); the coach keeps arrival, notes, uniform,
-  // links and tags (and attendance, the lineup and the plan, on their own routes), and hands a practice back on its own
-  // route. Refused here, the server's guarantee — not only the screen's.
+  // Club Tier Stage 11a (mig 326): the CLUB's time — a club schedule's slot. Its time and place are the club's (written at
+  // Finalize, changed at Send the changes); refused here, the server's guarantee — not only the screen's. ⚖ Scheduling
+  // simplicity pass Session B: what is ON the time is the coach's — a practice or the team's home game, its opponent, score
+  // and scrimmage box, and whether it happens (Cancel, Put it back) — through the one rule `clubEventChange`.
+  let clubChange: Extract<ClubTimeChange, { ok: true }> | null = null;
+  let clubWaiting: WaitingOnEvent | null = null;
   if (isClubSlotEvent(event)) {
     const attempted = CLUB_OWNED_API_FIELDS.filter(field => body[field] !== undefined);
     if (attempted.length > 0) {
       return NextResponse.json(
-        { error: CLUB_SLOT_REFUSALS.change(await scheduleNameOfSlot(event.clubScheduleSlotId!)), clubOwnedFields: attempted, code: 'club_slot' },
+        { error: CLUB_SLOT_REFUSALS.change, clubOwnedFields: attempted, code: 'club_slot' },
         { status: 409 },
       );
+    }
+    const change = clubEventChange({
+      eventType: event.eventType, status: event.status, opponent: event.opponent ?? null, homeAway: event.homeAway ?? null,
+      isScrimmage: !!event.isScrimmage, teamScore: event.teamScore ?? null, opponentScore: event.opponentScore ?? null,
+      result: event.result ?? null, startsAt: event.startsAt,
+    }, body, Date.now());
+    if (!change.ok) return NextResponse.json({ error: change.error, code: change.code }, { status: change.status });
+    // C1: a cancelled event on time the team no longer holds (handed back — Take it back is its way — or given away) is the
+    // other team's time now: nothing on it changes, Put it back included (/review 2026-12-08).
+    if (event.status === 'cancelled' && Object.keys(change.fields).length > 0
+        && !(await teamHoldsSlot(ctx.org.id, teamId, event.clubScheduleSlotId!))) {
+      return NextResponse.json({ error: CLUB_TIME_EVENT_REFUSALS.notTheTeams, code: 'not_the_teams' }, { status: 409 });
+    }
+    clubChange = change;
+    // B5 (owner 2026-12-08): a game is not traded or given, so what waits on the practice ends with the change. A waiting
+    // hand-back request is the team's MONEY's to withdraw (its own route asks for it), so a coach without it is told who can.
+    if (change.becomesGame) {
+      const waiting = await waitingForGame(ctx.org.id, teamId, event, canWriteMoney(assignment.capabilities));
+      if (waiting === 'ask_waits' || waiting === 'money_waits') return NextResponse.json({ error: waiting === 'ask_waits' ? CLUB_TIME_WORDS.askWaitsNoMoney : CLUB_TIME_WORDS.moneyWaitsNoMoney, code: waiting }, { status: 409 });
+      clubWaiting = waiting;
     }
   }
 
@@ -248,6 +272,10 @@ export const PATCH = withObservability(async (req: Request,
     fields.status = s;
   }
 
+  // Session B: on the club's time the rule's fields win over the generic reading above (a home game's side is "home", the
+  // name is the product's, the scrimmage box belongs to the kind it is becoming; the way back clears the game's fields).
+  if (clubChange) Object.assign(fields, clubChange.fields);
+
   // Game-Day Mode P1: when a score lands WITHOUT an explicit `result`, derive it server-side —
   // this closes the long-standing gap where API-set scores left `result` NULL (derivation lived
   // only in the schedule page's client, which keeps sending all three fields and is unaffected).
@@ -349,7 +377,16 @@ export const PATCH = withObservability(async (req: Request,
     }
   }
 
-  const updated = await updateRepTeamEvent(eventId, fields);
+  // Ruling 13: the way back holds only while no score is saved — the guard's write first, then the rest of the save.
+  if (clubChange?.turnsBack && !(await turnBackGuarded(ctx.org.id, teamId, eventId))) {
+    return NextResponse.json({ error: CLUB_TIME_EVENT_REFUSALS.hasScore, code: 'has_score' }, { status: 409 });
+  }
+  // A save with nothing to write (a re-save) answers with the event already read.
+  const updated = Object.keys(fields).length ? await updateRepTeamEvent(eventId, fields) : event;
+  // B5: the practice is a game now, so a trade or give on it, or a hand-back request, ends (each tells whom it tells).
+  if (clubChange?.becomesGame && clubWaiting) {
+    await endWaitingOnEvent({ org: ctx.org, teamId, teamName: team.name, teamGroupId: team.groupId ?? null, actorUserId: ctx.user.id, waiting: clubWaiting });
+  }
   if (tagIds !== null) {
     await setRepTeamEventTagsOfKind(eventId, 'game', tagIds);
   }
@@ -379,7 +416,8 @@ export const PATCH = withObservability(async (req: Request,
     : changed('status') && fields.status === 'scheduled' ? 'reinstated' as const
     : changed('startsAt') || changed('location')
       ? 'schedule_change' as const
-    : null;
+    // Session B (ruling 6, 16): what is on the club's time changed — never told for a date already past.
+    : clubChange?.notice ?? null;
 
   if (familyUpdateKind) {
     await notifyFamiliesOfGameUpdate({
@@ -424,7 +462,7 @@ export const DELETE = withObservability(async (req: Request,
   // the slot for another team.
   if (isClubSlotEvent(event)) {
     return NextResponse.json(
-      { error: CLUB_SLOT_REFUSALS.remove(await scheduleNameOfSlot(event.clubScheduleSlotId!)), code: 'club_slot' },
+      { error: CLUB_SLOT_REFUSALS.remove, code: 'club_slot' },
       { status: 409 },
     );
   }

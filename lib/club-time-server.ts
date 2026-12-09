@@ -91,8 +91,9 @@ function wholeClubDays(fromMs: number, toMs: number): [number, number] {
   return [Number.isFinite(from) ? Math.min(from, fromMs) : fromMs, Number.isFinite(to) ? Math.max(to, toMs) : toMs];
 }
 
-/** The live slots of final schedules at these venues meeting [fromMs, toMs), with their holders. */
-async function readGivenSlots(orgId: string, venueIds: readonly string[], fromMs: number, toMs: number): Promise<GivenSlot[]> {
+/** The live slots of final schedules at these venues meeting [fromMs, toMs), with their holders. Also Add Game's own-time read
+ *  (`readOwnTime`, Scheduling simplicity pass Session B): one statement of "the time the club gave". */
+export async function readGivenSlots(orgId: string, venueIds: readonly string[], fromMs: number, toMs: number): Promise<GivenSlot[]> {
   const rows = await fetchAll<SlotRow>((a, b) => supabaseAdmin.from('club_schedule_slots')
     .select('id, org_venue_id, facility_id, starts_at, ends_at, club_schedules!inner(state, league_season_id), club_schedule_slot_teams(team_id), club_schedule_slot_programs(program)')
     .eq('org_id', orgId).is('removed_at', null).eq('club_schedules.state', 'final').in('org_venue_id', [...venueIds])

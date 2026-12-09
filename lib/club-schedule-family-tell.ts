@@ -72,7 +72,7 @@ export function familySample(p: { teamName: string; summary: FamilySummary }): E
     subject: p.summary.title,
     greeting: p.teamName,
     paragraphs: [],
-    lists: [{ title: NOTICE_INTRO, items: p.summary.lines }],
+    lists: [{ title: p.summary.intro, items: p.summary.lines }],
     link: { label: NOTICE_CTA, path: '' },
     outro: null,
   };
@@ -93,8 +93,8 @@ export async function familyEmailFace(org: ClubEmailOrg): Promise<FamilyEmailFac
   }
 }
 
-/** The notice's fixed words, once: the real email and the window's sample both read them, so the sample can never differ. */
-const NOTICE_INTRO = 'Practice changes';
+/** The notice's fixed words, once: the real email and the window's sample both read them, so the sample can never differ.
+ *  (The list's heading is the summary's own `intro`: "Practice changes", or a game's words, C2.) */
 const NOTICE_CTA = 'See the full schedule';
 const teamLink = (teamId: string) => `/family/teams/${teamId}`;
 
@@ -130,7 +130,7 @@ export async function tellRepFamilies(p: {
     const results = await inParallel(sends, 8, s => sendFamilyEmail({
       kind: 'family_game_update', orgId: p.org.id, to: s.to, subject: s.summary.title, suppressed: p.suppressed,
       content: {
-        teamName: s.t.teamName, orgName: p.org.name, title: s.summary.title, body: NOTICE_INTRO, list: s.summary.lines,
+        teamName: s.t.teamName, orgName: p.org.name, title: s.summary.title, body: s.summary.intro, list: s.summary.lines,
         cta: { href: `${appUrl}${teamLink(s.t.teamId)}`, label: NOTICE_CTA },
         reason: familyNoticeReason(s.t.teamName), club: face?.club, replyLine: face?.replyLine,
       },
@@ -163,11 +163,23 @@ export async function tellFamiliesOfPractices(p: {
   startsAt: readonly string[];
 }): Promise<FamiliesTold> {
     try {
-    const when = p.startsAt.map(iso => Date.parse(iso)).filter(ms => Number.isFinite(ms));
+    const when = p.startsAt.filter(iso => Number.isFinite(Date.parse(iso)));
     if (!when.length) return noneTold();
+    // C2: one that is the team's home game on the club's time (Session B; a game hands back on its own) is told as the game it
+    // is, with its opponent — read here, so every caller (hand back, take back, the club's Accept) says it the same way.
+    // Paged (a season's hand-back can name a hundred instants). A failed read still tells the families — as practices, which is
+    // how this notice read before C2.
+    const games = await fetchAllIn<{ starts_at: string; opponent: string | null }>(when, (c, a, b) => supabaseAdmin.from('rep_team_events')
+      .select('starts_at, opponent').eq('org_id', p.orgId).eq('team_id', p.teamId).not('club_schedule_slot_id', 'is', null)
+      .eq('event_type', 'league_game').in('starts_at', c).order('id').range(a, b))
+      .catch(err => { console.error('[club-schedule-family-tell] the home games could not be read (told as practices):', err); return []; });
+    const gameAt = new Map(games.map(g => [Date.parse(g.starts_at), (g.opponent ?? '').trim() || null]));
     const clockOf = (ms: number) => { const z = utcToZonedInputs(new Date(ms).toISOString()); return { day: z.date, time: z.time }; };
     // A cancelled or restored practice is said by its day and time, so the place is left out and runs merge on the time alone.
-    const groups = changeGroups(when.map(ms => ({ kind: 'handed_back' as const, startMs: ms, endMs: ms, place: '' })), clockOf);
+    const groups = changeGroups(when.map(iso => {
+      const ms = Date.parse(iso);
+      return { kind: 'handed_back' as const, startMs: ms, endMs: ms, place: '', ...(gameAt.has(ms) ? { game: { opponent: gameAt.get(ms) ?? null } } : {}) };
+    }), clockOf);
     const [org, read] = await Promise.all([readClubEmailOrg(p.orgId), readRepFamilies(p.orgId, [p.teamId])]);
     const families = read.byTeam.get(p.teamId);
     if (!families) return noneTold();

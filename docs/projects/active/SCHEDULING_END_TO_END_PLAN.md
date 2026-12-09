@@ -815,6 +815,10 @@ Each item is its own drawing and asks before any build.
   11 Call off for a game or practice, time kept · 12 Trade/Give only while a practice, a game hands back alone · 13 turning
   back offered until a score · 14 adding a game on own time converts that practice · 15 families' answers carry over · 16 a
   past practice can become a game, no family told · 17 times outside the permit's hours not checked.
+  **Built 2026-12-08 as the simplicity pass's Session B, on dev** (migrations 617 and 619, dev only; production takes 617, then
+  619, before the code). Closed the same day (reviews, help, records); its owner's walk is §646 in the Owner QA Ledger, with six
+  calls. Two changes from the asks above, both ruled 2026-12-08 (C1, C2 in the pass plan): a practice its coach cancelled can
+  still be handed back or given (never traded), and a club move or removal names a game as a home game to families.
 - **A Schedules permission** (16): the gate is `lib/club-schedule-gate.ts`; every door that reads it follows.
 - **Rep families told** (17): through the family notice a coach's change sends (`lib/family-notify.ts`). `/legal` before
   the drawing, as it changes what the product emails people. **Drawn and asks ruled 2026-12-04 (Session H, all five A; no

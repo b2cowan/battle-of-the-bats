@@ -19,7 +19,7 @@ import { billLineOrNone, readTradeWorld, scheduleOfPractice, setCoachGives, setC
 import { loadSchedule, scheduleView } from './club-schedule-server';
 import { clubAccountingUserIds, clubMoneyLinks } from './club-money-notify';
 import {
-  readTradeSwitches, tradeSwitchSteps, type TradeSwitches, askedPaysCents, pairKind, skippedDays, slotDifference, tradeBreakLines, tradeDoor,
+  readTradeSwitches, tradeSwitchSteps, type TradeSwitches, askedPaysCents, pairKind, sideRefusal, skippedDays, slotDifference, tradeBreakLines, tradeDoor,
   type TradeCadence, type TradeEndReason, type TradeKind, type TradePractice, type TradeSlot,
 } from './club-schedule-trade-rules';
 import {
@@ -589,7 +589,8 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
   await Promise.all(toSweep.map(scheduleId => sweepOnce(p.swept, p.orgId, scheduleId)));
 
   const nowMs = Date.now();
-  const upcoming = new Set(club.filter(e => e.status !== 'cancelled' && Date.parse(e.startsAt) > nowMs).map(scheduleOf));
+  // C1: a cancelled practice still upcoming can be given, so its schedule is read too.
+  const upcoming = new Set(club.filter(e => Date.parse(e.startsAt) > nowMs).map(scheduleOf));
   const inFull = on.filter(id => upcoming.has(id));
   const [rooms, places] = await Promise.all([
     Promise.all(inFull.map(id => readTradeWorld(p.orgId, id))),
@@ -619,8 +620,9 @@ export async function coachTradeMarks(p: { orgId: string; teamId: string; userId
     const door = room && practice ? tradeDoor(room.world, practice) : null;
     const mark: TradeMark = { door, open: null, traded: null };
     // "Give to another team" (Stage 5, Ask 2 A): the second switch on, and — where the give would move money — only for a
-    // coach who may change the team's money (Ask 3 A: no give door where a give would move money).
-    if (room && practice && door === 'trade' && room.givesOn) {
+    // coach who may change the team's money (Ask 3 A: no give door where a give would move money). The give's own side
+    // check, so a practice its coach cancelled can still be given (C1); for a live one it is the trade door's check.
+    if (room && practice && room.givesOn && sideRefusal(room.world, practice, true) === null) {
       const moves = askedPaysCents(room.world, [{ give: practice }]) !== 0;
       if ((!moves || canMoney) && !(moves && room.unpricedSlotIds.has(practice.slotId))) mark.give = true;
     }

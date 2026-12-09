@@ -111,14 +111,16 @@ export function countFindings(perDate: readonly (readonly ClashFinding[])[]): nu
  * Permits (the door after the line). A told line never holds Save; a refusal does, and `countCoachCheck` counts it with the
  * findings, so a refusal that appears between the last look and Save is shown before the save is sent.
  */
-export interface CoachCheck { findings: ClashFinding[][]; clubTime: (ClubTime | null)[]; readsPermits: boolean; booker: string }
+/** `ownTimeEventId` (Session B, ruling 14): one game added inside the team's own club time — the practice it becomes. */
+export interface CoachCheck { findings: ClashFinding[][]; clubTime: (ClubTime | null)[]; readsPermits: boolean; booker: string; ownTimeEventId: string | null }
 export function readCoachCheck(json: unknown): CoachCheck {
-  const j = json as { clubTime?: unknown; readsPermits?: unknown; booker?: unknown } | null;
+  const j = json as { clubTime?: unknown; readsPermits?: unknown; booker?: unknown; ownTimeEventId?: unknown } | null;
   return {
     findings: readFindingsPerDate(json),
     clubTime: Array.isArray(j?.clubTime) ? j!.clubTime as (ClubTime | null)[] : [],
     readsPermits: j?.readsPermits === true,
     booker: typeof j?.booker === 'string' ? j.booker : '',
+    ownTimeEventId: typeof j?.ownTimeEventId === 'string' ? j.ownTimeEventId : null,
   };
 }
 export const countCoachCheck = (c: CoachCheck) => countFindings(c.findings) + c.clubTime.filter(refusesSave).length;

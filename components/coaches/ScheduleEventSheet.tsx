@@ -4,6 +4,9 @@ import { ArrowLeft, ChevronRight, ClipboardList, ExternalLink, Eye, FileText, Im
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
 import UnsavedChangesGuard from '@/components/coaches/UnsavedChangesGuard';
 import { MARK_WORDS, type MarkWords } from '@/lib/place-closures';
+import { CLUB_TIME_WORDS } from '@/lib/club-time-coach-words';
+import { scoreSaved, type ClubTimeKind } from '@/lib/club-time-event';
+import { eventWhenWords } from '@/lib/calendar-recipe';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
 import { useDialogFloor } from '@/components/coaches/useDialogFloor';
 import { useBackStep } from '@/components/coaches/useBackStep';
@@ -44,7 +47,7 @@ import { orgDayKey } from '@/lib/timezone';
 import { SERIES_SCOPE_ROWS, reachHint, type SeriesReach, type SeriesScope } from '@/lib/coach-series-scope';
 import { scheduleDayLabel } from '@/lib/family-schedule-format';
 import {
-  ClubPracticeEnd, ClubSourceNote, HandBackAskStatus, HandBackQuestion, HandedBackEnd, LateAskQuestion, TakeBackQuestion, WithdrawAskQuestion,
+  ClubTimeEnd, ClubTimeStrip, PassOnQuestion, HandBackAskStatus, HandBackQuestion, HandedBackEnd, LateAskQuestion, TakeBackQuestion, WithdrawAskQuestion,
   notOnWord, type ClubSource,
 } from './ClubSlotParts';
 import { TradeAnswerQuestion, TradeOfferCallout, TradeWaiting, TradeWindow, TradedLine } from './ClubTradeParts';
@@ -165,7 +168,7 @@ export async function deleteEventRequest(orgSlug: string, teamId: string, eventI
 export default function ScheduleEventSheet({
   orgSlug, teamId, base, event: ev, initialView, isPhone, nowMs, sportPack, capabilities, drawerDoors,
   places, teamTags, tagIds, teamAwards, awardTypes, awardPlayers, moved: selectedMoved, mirroredGameSource,
-  bookEntry, gameDayLive, familiesSeeSchedule, seriesReach, clubSource = null, familyAnswersOn = false, closureMark = null, clubName = '',
+  bookEntry, gameDayLive, familiesSeeSchedule, connectedFamilies = null, seriesReach, clubSource = null, familyAnswersOn = false, closureMark = null, clubName = '',
   trophyQuestion = null, onTrophyAnswered,
   onClose, onEdit, onAddGame, onEventChanged, onDeleted, refresh, onBookChanged, onAwardsChanged, onHandedBack,
 }: {
@@ -203,14 +206,18 @@ export default function ScheduleEventSheet({
   gameDayLive: boolean;
   /** Families can see this team's schedule — a cancel or restore tells them, so it asks once first. */
   familiesSeeSchedule: boolean;
+  /** Session B (ask 8): how many connected families a change on the club's time reaches — null when the schedule is
+   *  closed to them. Read only for a team that holds club time. */
+  connectedFamilies?: number | null;
   /** Families can answer In / Out / Maybe on this team (Signed-in family accounts Stage 4b): the room asks what they said. */
   familyAnswersOn?: boolean;
   /** A repeating event's dates, per answer (null on a one-off): the pencil asks which before the form opens. */
   seriesReach: SeriesReach | null;
   /**
-   * The CLUB'S practice (Club Tier 11a, `clubScheduleSlotId`): the schedule it came from, and whether this team handed
-   * its slot back. The sheet says where it came from, ends with Hand back and the club's sentence, and offers no Cancel
-   * or Delete — the club owns whether it happens (the server refuses them too, `CLUB_OWNED_API_FIELDS`).
+   * The CLUB'S time (Club Tier 11a, `clubScheduleSlotId`): whose time it is, and whether this team handed its slot back.
+   * Session B (hub tab 5): the strip says whose time it is; the foot is the three doors — on a practice Make it a home
+   * game · Cancel this practice · Trade, give or hand back; on a game Make it a practice again · Cancel this game · Hand
+   * back this time — then the club's sentence. No Delete: the club owns the time (`CLUB_OWNED_API_FIELDS`).
    */
   clubSource?: ClubSource | null;
   /** The club closed this game's place (Club Website Stage 2, K9): its words and the club, while the mark stands. */
@@ -227,7 +234,7 @@ export default function ScheduleEventSheet({
   onClose: () => void;
   /** The head's pencil — opens the edit form for the dates chosen (a series: the days its menu row named), and the form
    *  returns to this event when it closes. */
-  onEdit: (event: RepTeamEvent, scope?: SeriesScope, dates?: readonly string[]) => void;
+  onEdit: (event: RepTeamEvent, scope?: SeriesScope, dates?: readonly string[], asKind?: ClubTimeKind) => void;
   /** A tournament's "+ Add game". */
   onAddGame: (event: RepTeamEvent) => void;
   /** A save changed the event (a score, cancel / restore) — the fresh record. */
@@ -264,6 +271,8 @@ export default function ScheduleEventSheet({
   const [saveError, setSaveError] = useState('');
   /** Cancel / Restore's one question, docked in the foot in place of its controls (it tells families). */
   const [cancelAsk, setCancelAsk] = useState(false);
+  /** The club's time: Trade, give or hand back (pass Session B, hub tab 5). */
+  const [passingOn, setPassingOn] = useState(false);
   /** A failed cancel, restore or delete — said in the foot, where it was pressed. */
   const [footError, setFootError] = useState('');
   /** Ask only for what this coach's grants open (the same answer the rows read). */
@@ -601,6 +610,13 @@ export default function ScheduleEventSheet({
     }
   }
 
+  /** The Cancel / Put it back door, every kind of event: it asks first where families see the schedule (it tells them). */
+  function askToggle() {
+    setFootError('');
+    if (familiesSeeSchedule) setCancelAsk(true);
+    else void handleToggleCancel();
+  }
+
   // ── Delete ──────────────────────────────────────────────────────────────────
 
   async function handleDelete(eventId: string, scope: SeriesScope) {
@@ -931,7 +947,7 @@ export default function ScheduleEventSheet({
   // tap further, as Fan view on that page. A coach who cannot open it gets the plain note, never a
   // row that leads nowhere.
   const sourceTournament = mirroredGameSource?.tournamentName || ev.name;
-  const sourceBlock = clubSource ? <ClubSourceNote source={clubSource} /> : mirroredGame ? (
+  const sourceBlock = clubSource ? <ClubTimeStrip teamName={clubSource.teamName ?? ''} /> : mirroredGame ? (
     mirroredGameSource?.recordHref ? (
       // A wrapper carries the gap: `ul.rowList { margin: 0 }` outweighs a class on the list itself, so the
       // row would sit flush against the doors below it.
@@ -963,7 +979,8 @@ export default function ScheduleEventSheet({
   const closedBlock = closureMark && ev.status !== 'cancelled' ? (
     <div className={`${styles.infoBanner} ${styles.sourceNote}`} role="status">
       <ClipboardList size={13} aria-hidden style={{ flexShrink: 0 }} />
-      <span><strong>{MARK_WORDS.sheetTitle}</strong> {MARK_WORDS.sheetNote(clubName, closureMark)}</span>
+      {/* Session B: a home game on the club's time moves only with the club's time — never "with Edit". */}
+      <span><strong>{MARK_WORDS.sheetTitle}</strong> {clubSource ? CLUB_TIME_WORDS.closedClubTime(closureMark) : MARK_WORDS.sheetNote(clubName, closureMark)}</span>
     </div>
   ) : null;
 
@@ -1331,10 +1348,22 @@ export default function ScheduleEventSheet({
        · Cancel / Restore — the secondary button at the foot's END. It tells families at once, so where they see the
          schedule it asks once first ("a change that tells families asks"); elsewhere it stays one press.
      A question takes the whole foot in place of the controls it suspends (§134). */
-  const toggle = ev.status === 'cancelled' ? {
-    door: `Restore this ${word}`, title: `Restore this ${word}?`,
+  // B4 (owner 2026-12-08): "Put it back" everywhere in the coach's sheet, the coach's own events too (was "Restore").
+  // On the club's time the question counts the connected families it reaches and says the team keeps the time.
+  const clubNoun = ev.eventType === 'league_game' ? 'game' as const : 'practice' as const;
+  const reached = familiesSeeSchedule ? connectedFamilies : null;
+  const toggle = clubSource ? (ev.status === 'cancelled' ? {
+    door: CLUB_TIME_WORDS.putBack, title: CLUB_TIME_WORDS.putBackTitle(clubNoun),
+    body: <>{CLUB_TIME_WORDS.putBackBody(reached, clubNoun)}</>,
+    keep: CLUB_TIME_WORDS.keepCancelled, go: CLUB_TIME_WORDS.putBack, goClass: styles.btnSecondary,
+  } : {
+    door: CLUB_TIME_WORDS.cancel(clubNoun), title: CLUB_TIME_WORDS.cancelTitle(clubNoun),
+    body: <>{CLUB_TIME_WORDS.cancelBody(reached, clubSource.teamName ?? '')}</>,
+    keep: CLUB_TIME_WORDS.keepIt, go: CLUB_TIME_WORDS.cancelGo(clubNoun), goClass: styles.btnSecondary,
+  }) : ev.status === 'cancelled' ? {
+    door: CLUB_TIME_WORDS.putBack, title: `Put this ${word} back?`,
     body: <>It comes off Cancelled, and families who follow the team are told it&rsquo;s back on.</>,
-    keep: 'Keep it cancelled', go: `Restore ${word}`, goClass: styles.btnSecondary,
+    keep: CLUB_TIME_WORDS.keepCancelled, go: CLUB_TIME_WORDS.putBack, goClass: styles.btnSecondary,
   } : {
     door: `Cancel this ${word}`, title: `Cancel this ${word}?`,
     body: <>It stays on the schedule, marked Cancelled, and families who follow the team are told it&rsquo;s off.</>,
@@ -1382,15 +1411,22 @@ export default function ScheduleEventSheet({
       ) : clubSource ? (
         /* The CLUB'S practice (Club Tier 11a, specimen 11): its time, place and whether it happens are the club's. The
            coach's one new door is Hand back (a rare door, not red), then the club's sentence where Delete would be. */
-        <ClubPracticeEnd canHandBack={ev.status !== 'cancelled' && !!ev.startsAt && Date.parse(ev.startsAt) > nowMs}
+        <ClubTimeEnd kind={clubNoun} cancelled={ev.status === 'cancelled'} holds={clubSource.holds !== false}
+          hasScore={scoreSaved(ev)}
+          // C1 (owner 2026-12-08): a cancelled one still passes on, so the field doesn't sit empty — while the time is the team's.
+          canHandBack={clubSource.holds !== false && !!ev.startsAt && Date.parse(ev.startsAt) > nowMs}
           onHandBack={() => setHandingBack(true)}
+          onPassOn={() => setPassingOn(true)}
+          // Rulings 13, 14: the pencil's form, opened already on the other kind ("What's on this time").
+          onMakeGame={() => onEdit(ev, 'one', [], 'league_game')}
+          onMakePractice={() => onEdit(ev, 'one', [], 'practice')}
+          // Ruling 11 (pass ask 6): the coach cancels and puts back, as on any event.
+          onToggle={askToggle}
           // Stage 11d (specimen 2): while an ask waits, what was asked and Withdraw the ask (the team's money access).
           ask={clubSource.ask ?? null} askInBody={isPhone} onWithdraw={capabilities && canWriteMoney(capabilities) ? () => setWithdrawingAsk(true) : undefined}
-          // Club schedules Stage 4: Trade this practice above Hand back; Withdraw the offer while it waits (tab 2 A, tab 4).
-          trade={clubSource.trade ?? null} onTrade={() => setTradeWindow('offer')} onWithdrawTrade={() => setTradeWindow('withdraw')}
-          waiting={isPhone ? null : tradeWaiting}
-          // Stage 5 (drawing tab 2, Ask 2 A): Give to another team, its own door between Trade and Hand back.
-          onGive={() => setTradeWindow('give')} />
+          // Club schedules Stage 4: Withdraw the offer while it waits (tab 2 A, tab 4).
+          trade={clubSource.trade ?? null} onWithdrawTrade={() => setTradeWindow('withdraw')}
+          waiting={isPhone ? null : tradeWaiting} />
       ) : mirroredGame ? (
         /* A mirrored game isn't the coach's to cancel or delete — and it wouldn't stick: the next sync would
            restore it from the organizer's schedule, minus the attendance and lineup a delete would have
@@ -1418,7 +1454,7 @@ export default function ScheduleEventSheet({
           <div className={styles.slideOverActionsRight}>
             {!isPhone && addGameButton}
             <button className={styles.btnSecondary} disabled={saving}
-              onClick={() => { setFootError(''); if (familiesSeeSchedule) setCancelAsk(true); else void handleToggleCancel(); }}>
+              onClick={askToggle}>
               {toggle.door}
             </button>
           </div>
@@ -1618,6 +1654,15 @@ export default function ScheduleEventSheet({
       {handingBack && clubSource && (
         <HandBackQuestion orgSlug={orgSlug} teamId={teamId} eventId={ev.id} onClose={() => setHandingBack(false)}
           onDone={text => { setHandingBack(false); finishClubMove(text); }} />
+      )}
+      {/* Trade, give or hand back (pass Session B, hub tab 5): each row opens the window already built for it. */}
+      {passingOn && clubSource && (
+        <PassOnQuestion teamName={clubSource.teamName ?? ''}
+          when={ev.startsAt ? eventWhenWords(ev.startsAt, ev.endsAt) : ''}
+          trade={clubSource.trade?.door ?? null} give={!!clubSource.trade?.give}
+          reached={reached} cancelled={ev.status === 'cancelled'}
+          onPick={way => { setPassingOn(false); if (way === 'handBack') setHandingBack(true); else setTradeWindow(way === 'trade' ? 'offer' : 'give'); }}
+          onClose={() => setPassingOn(false)} />
       )}
       {withdrawingAsk && clubSource?.ask && (
         <WithdrawAskQuestion orgSlug={orgSlug} teamId={teamId} eventId={ev.id} count={clubSource.ask.count} late={clubSource.ask.late}

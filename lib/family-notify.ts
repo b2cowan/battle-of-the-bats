@@ -30,7 +30,10 @@ import { isVisibleToFamilies, verifiedLinksReachingRepTeam } from './family-acce
  * 2026-10-06 (owner) — a result is something a family looks up, not something they act on, so it
  * notifies nobody, from End game or from the Schedule.
  */
-export type FamilyGameUpdateKind = 'schedule_change' | 'cancelled' | 'reinstated' | 'added';
+export type FamilyGameUpdateKind = 'schedule_change' | 'cancelled' | 'reinstated' | 'added'
+  // Scheduling simplicity pass Session B (rep home games ruling 6): what is ON the club's time changed — a practice became the
+  // team's home game, a home game became a practice again (it names no opponent), or the home game's opponent changed.
+  | 'now_game' | 'now_practice' | 'opponent_change';
 
 export interface EventFacts {
   id: string;
@@ -64,6 +67,30 @@ function describe(event: EventFacts, teamName: string, kind: FamilyGameUpdateKin
     return {
       title: `${teamName} — ${noun} added`,
       body: endSentence(`A ${noun} has been added on ${when}${event.location ? ` at ${event.location}` : ''}${untilWords ? `, and every week after, until ${untilWords}` : ''}`),
+    };
+  }
+  // [legal] [marketing] Session B: what is on the time changed; its day, time and place did not. The way back names no
+  // opponent (the game is off the table, not moved).
+  // /marketing 2026-12-08: a day, then "at" a time, as the club's summary reads ("The Thu, Apr 15 home game vs X at 6:00 p.m.").
+  const at = event.location ? ` at ${event.location}` : '';
+  const day = formatInOrgZone(event.startsAt, { weekday: 'short', month: 'short', day: 'numeric' });
+  const time = formatInOrgZone(event.startsAt, { hour: 'numeric', minute: '2-digit' });
+  if (kind === 'now_game') {
+    return {
+      title: `${teamName} — ${day} is now a home game`,
+      body: endSentence(`The ${day} practice at ${time} is now a home game${event.opponent ? ` against ${event.opponent}` : ''}${at}`),
+    };
+  }
+  if (kind === 'now_practice') {
+    return {
+      title: `${teamName} — ${day} is a practice again`,
+      body: endSentence(`The ${day} home game at ${time} is a practice again${at}`),
+    };
+  }
+  if (kind === 'opponent_change') {
+    return {
+      title: `${teamName} — new opponent for the ${day} game`,
+      body: endSentence(`The ${day} home game at ${time} is now against ${event.opponent ?? event.name}${at}`),
     };
   }
   // A family told a game was off must be told when it is back on — otherwise the last thing

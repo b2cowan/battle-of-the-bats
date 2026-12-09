@@ -9,6 +9,10 @@
  *
  * A run reads once ("12 Thursday practices move to 7:15 p.m. at Field 3, from Apr 8 to Jun 17"), never one line per date. A
  * cancelled practice reads by its day. Times are built only with `formatTime` ("7:15 p.m.").
+ *
+ * C2 (Scheduling simplicity pass, owner 2026-12-08): a home game the team made on the club's time reads as the game it is —
+ * "The Sun, Jan 10 home game vs Oakville Owls 15U at 9:00 a.m. is cancelled." — the opponent being the one more fact, as the
+ * coach's own game notices already say it (`lib/family-notify.ts`).
  */
 import { formatTime, joinWithAnd, pluralize } from './utils';
 import { daysBetweenDateStrings, formatShortWeekdayDate, formatStoredDate } from './timezone';
@@ -30,6 +34,8 @@ export const FAMILY_LINES_MAX = 10;
 
 export interface FamilySummary {
   title: string;
+  /** The list's heading in the email: "Practice changes", "Game changes", or "Schedule changes" for both. */
+  intro: string;
   /** One sentence per run, soonest first. */
   lines: string[];
   /** The bell's body: the same sentences, one paragraph. */
@@ -53,8 +59,12 @@ const dayPlural = (days: readonly string[]) => weekdaysOf(days).map(weekdayPlura
 const sameDays = (a: readonly string[], b: readonly string[]) => dayName(a) === dayName(b);
 const monthDay = (day: string) => formatStoredDate(day, { withYear: false });
 
-/** "Thursday practices" / "12 Thursday practices" — the run's weekdays, said once. */
-const runNoun = (f: GroupFacts) => `${f.days.length} ${dayName(f.days)} practices`;
+/** What a run is to a family: "practice", or the team's "home game vs Oakville Owls 15U" (C2). */
+const noun = (f: GroupFacts, n: number) => (f.game
+  ? `home ${n === 1 ? 'game' : 'games'}${f.game.opponent ? ` vs ${f.game.opponent}` : ''}`
+  : n === 1 ? 'practice' : 'practices');
+/** "12 Thursday practices" / "2 Sunday home games vs Oakville Owls 15U" — the run's weekdays, said once. */
+const runNoun = (f: GroupFacts) => `${f.days.length} ${dayName(f.days)} ${noun(f, f.days.length)}`;
 /** Every weekday in the run recurs every 7 days, so "from the first to the last" says exactly the days it holds. A run is keyed on
  *  time and place only, so a skipped week (a holiday) still merges into it: "from Jun 3 to Jun 24" would then read as the skipped
  *  week too. */
@@ -79,14 +89,14 @@ function sentence(run: FamilyRun): string {
   const time = formatTime(f.time);
   if (run.kind === 'cancelled' || run.kind === 'back_on') {
     const state = run.kind === 'cancelled' ? 'cancelled' : 'back on';
-    return n === 1 ? `The ${day} practice at ${time} is ${state}.` : `${runNoun(f)} at ${time} are ${state}${range(f)}.`;
+    return n === 1 ? `The ${day} ${noun(f, 1)} at ${time} is ${state}.` : `${runNoun(f)} at ${time} are ${state}${range(f)}.`;
   }
   if (run.kind === 'added') {
     return n === 1 ? `A practice is added on ${day} for ${time}${at(f.place)}.` : `${runNoun(f)} are added for ${time}${at(f.place)}${range(f)}.`;
   }
   // moved
   const toTime = formatTime(f.toTime);
-  if (n === 1) return `The ${day} practice at ${time} moves to ${formatShortWeekdayDate(f.toDays[0] ?? f.days[0])} at ${toTime}${at(f.toPlace)}.`;
+  if (n === 1) return `The ${day} ${noun(f, 1)} at ${time} moves to ${formatShortWeekdayDate(f.toDays[0] ?? f.days[0])} at ${toTime}${at(f.toPlace)}.`;
   const dayChanged = !sameDays(f.days, f.toDays.length ? f.toDays : f.days);
   const timeChanged = f.time !== f.toTime;
   const placeChanged = f.place !== f.toPlace;
@@ -102,12 +112,18 @@ export function familySummary(teamName: string, runs: readonly FamilyRun[]): Fam
   const total = runs.reduce((n, r) => n + r.facts.days.length, 0);
   const only = (k: FamilyRunKind) => runs.every(r => r.kind === k);
   const what = only('added') ? 'added' : only('cancelled') ? 'cancelled' : only('back_on') ? 'back on' : 'changed';
-  const title = `${teamName} — ${total === 1 ? 'practice' : 'practices'} ${what}`;
+  // C2: games and practices are each named; a notice holding both says both.
+  const games = runs.filter(r => r.facts.game).length;
+  const said = games === 0 ? (total === 1 ? 'practice' : 'practices')
+    : games === runs.length ? (total === 1 ? 'home game' : 'home games')
+    : 'practices and games';
+  const title = `${teamName} — ${said} ${what}`;
+  const intro = games === 0 ? 'Practice changes' : games === runs.length ? 'Game changes' : 'Schedule changes';
   const all = runs.map(sentence);
   const lines = all.length > FAMILY_LINES_MAX
     ? [...all.slice(0, FAMILY_LINES_MAX), `And ${pluralize(all.length - FAMILY_LINES_MAX, 'more change')}. The full schedule lists every one.`]
     : all;
-  return { title, lines, body: lines.join(' ') };
+  return { title, intro, lines, body: lines.join(' ') };
 }
 
 /** The club's four kinds' runs, said as a hand-back or a take-back sends them: every run takes the one kind. */

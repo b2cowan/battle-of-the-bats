@@ -58,6 +58,8 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
       bill: { one: billOne, weekly: billWeekly },
       cents: { one: onePv.askedPaysCents, weekly: weeklyPv.ok ? weeklyPv.askedPaysCents : onePv.askedPaysCents },
       familiesTold: isVisibleToFamilies(r.team.scheduleVisibility),
+      // C1 (/review 2026-12-08): a cancelled practice is already off, so giving it tells this team's families nothing again.
+      cancelled: r.event.status === 'cancelled',
     });
   }
   // A coach read of trades: the sweep first (4B's owed item 1).

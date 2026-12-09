@@ -147,8 +147,10 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   chat_message:                      'A new message is posted in a tournament chat you are part of.',
   chat_mention:                      'Someone @mentions you in a tournament chat (always delivered).',
   tryout_offer_response:             'A tryout family accepts or declines an offer via their link — you confirm the roster spot.',
-  // Club schedules Stage 5 (Ask 10 A; the /legal lead): another team gave the team a practice — families are told it was added.
-  family_game_update:                'A team you follow as family moves a game or practice, cancels one, puts one back on, or gets a practice from another team or from the club.',
+  // Club schedules Stage 5 (Ask 10 A; the /legal lead): another team gave the team a practice; Scheduling simplicity pass
+  // Session B (/legal 2026-12-08, item 3 of the 12-07 review): a practice made a home game, or back.
+  // (Stage 5:) another team gave the team a practice — families are told it was added.
+  family_game_update:                'A team you follow as family moves a game or practice, cancels one, puts one back on, turns a practice into a home game or back, or gets a practice from another team or from the club.',
   family_availability_reminder:      'Your child’s coach asked whether your player is coming to an event you haven’t answered.',
   family_availability_response:      'When a family says Out, or changes an answer in the 48 hours before an event.',
   assistant_coach_joined:            'An assistant coach you invited accepted and joined the team.',

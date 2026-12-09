@@ -165,21 +165,23 @@ export function likeForLike(a: TradeSlot, b: TradeSlot, billed: boolean): boolea
     && (!billed || (a.cents ?? 0) === (b.cents ?? 0));
 }
 
-/** The practice still stands on its slot as the team was sent it (mig 567 `club_schedule_trade_row_stands`). */
-function asSent(p: TradePractice, s: TradeSlot): boolean {
-  return p.status === 'scheduled'
+/** The practice still stands on its slot as the team was sent it (mig 567 `club_schedule_trade_row_stands`). `give`: a
+ *  give also takes one its coach cancelled (mig 619, C1); a trade never does. */
+function asSent(p: TradePractice, s: TradeSlot, give = false): boolean {
+  return (p.status === 'scheduled' || (give && p.status === 'cancelled'))
     && Date.parse(p.startsAt) === s.startMs && p.endsAt !== null && Date.parse(p.endsAt) === s.endMs
     && (p.venueId ?? null) === s.venueId && (p.facilityId ?? null) === (s.facilityId ?? null)
     && s.teamIds.includes(p.teamId);
 }
 
-/** Can this practice be one side of a trade at all — the side its team gives? */
-export function sideRefusal(w: TradeWorld, p: TradePractice): TradeRefusal | null {
+/** Can this practice be one side of a trade at all — the side its team gives? `give`: the side of a give, which may be a
+ *  practice its coach cancelled (mig 619, C1: handed back or given, never traded). */
+export function sideRefusal(w: TradeWorld, p: TradePractice, give = false): TradeRefusal | null {
   const s = w.slots.get(p.slotId);
-  if (!s || p.status !== 'scheduled') return 'not_a_practice';
+  if (!s || !(p.status === 'scheduled' || (give && p.status === 'cancelled'))) return 'not_a_practice';
   if (s.startMs <= w.nowMs || Date.parse(p.startsAt) <= w.nowMs) return 'started';
   if (p.programYearId !== w.liveSeason(p.teamId)) return 'season_closed';
-  if (!asSent(p, s)) return 'not_as_sent';
+  if (!asSent(p, s, give)) return 'not_as_sent';
   if (w.unsentSlotIds.has(s.id)) return 'unsent_change';
   if (w.handBacks.some(h => h.slotId === s.id && h.waiting)) return 'waiting_ask';
   if (w.openSlotIds.has(s.id) || w.openEventIds.has(p.id)) return 'in_a_trade';
@@ -365,9 +367,10 @@ export function tradeWeeks(w: TradeWorld, give: TradePractice, take: TradePracti
 const zonedAt = (p: TradePractice) => utcToZonedInputs(p.startsAt);
 /** The row's last slot's club day: a weekly offer runs to it. */
 const lastDayOf = (w: TradeWorld) => utcToZonedInputs(new Date(Math.max(...[...w.slots.values()].map(s => s.startMs))).toISOString()).date;
-/** A team's live practice on the row on a club day at a clock. */
-const practiceOnDay = (w: TradeWorld, teamId: string, day: string, clock: string) => w.practices.find(p => {
-  if (p.teamId !== teamId || p.status !== 'scheduled' || !w.slots.has(p.slotId)) return false;
+/** A team's live practice on the row on a club day at a clock. `give`: a cancelled one too (mig 619, C1 — a weekly give takes
+ *  the week its coach cancelled, as a weekly hand-back does; /review 2026-12-08). */
+const practiceOnDay = (w: TradeWorld, teamId: string, day: string, clock: string, give = false) => w.practices.find(p => {
+  if (p.teamId !== teamId || !(p.status === 'scheduled' || (give && p.status === 'cancelled')) || !w.slots.has(p.slotId)) return false;
   const z = zonedAt(p);
   return z.date === day && z.time === clock;
 });
@@ -387,7 +390,7 @@ export function giveWhy(w: TradeWorld, give: TradePractice, toTeam: string, allo
   const a = allowOf(allow);
   if (!a.give) return { code: 'kind_off', teamId: null, atMs: null };
   if (give.teamId === toTeam) return { code: 'same_team', teamId: toTeam, atMs: null };
-  const r = sideRefusal(w, give);
+  const r = sideRefusal(w, give, true);
   if (r) return { code: r, teamId: give.teamId, atMs: Date.parse(give.startsAt) };
   const x = w.slots.get(give.slotId)!;
   if (!w.liveSeason(toTeam)) return { code: 'season_closed', teamId: toTeam, atMs: x.startMs };
@@ -400,7 +403,7 @@ export function giveWhy(w: TradeWorld, give: TradePractice, toTeam: string, allo
  *  order given, and how many can't (the caption counts them; T4: never why). */
 export function giveTeams(w: TradeWorld, give: TradePractice, teamIds: readonly string[], allow?: TradeAllow): { teams: string[]; cant: number } {
   const others = [...new Set(teamIds)].filter(t => t !== give.teamId);
-  if (sideRefusal(w, give)) return { teams: [], cant: others.length };
+  if (sideRefusal(w, give, true)) return { teams: [], cant: others.length };
   const teams = others.filter(t => giveWhy(w, give, t, allow) === null);
   return { teams, cant: others.length - teams.length };
 }
@@ -421,7 +424,7 @@ export function giveWeeks(w: TradeWorld, give: TradePractice, toTeam: string, ca
   for (let k = 1; ; k++) {
     const day = addCalendarDays(g0.date, 7 * k);
     if (day > lastDay) break;
-    const g = practiceOnDay(w, give.teamId, day, g0.time);
+    const g = practiceOnDay(w, give.teamId, day, g0.time, true);
     if (!g) continue;
     const why = giveWhy(w, g, toTeam, allow);
     if (why) { leftOut.push({ week: k, day, reason: why.code, teamId: why.teamId }); continue; }

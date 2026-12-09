@@ -30,6 +30,9 @@
 }
 .choice[data-on] { border-color: var(--home-olive); background: var(--home-olive-soft); }
 .choice input { margin-top: 0.2rem; accent-color: var(--home-olive); }
+/* A row that can't be chosen now (the pencil's Practice row once a score is saved, ruling 13): its reason reads in the caption. */
+.choice[data-off] { cursor: not-allowed; }
+.choice[data-off] b { color: var(--text-tertiary); }
 .choice b { display: block; font-size: var(--type-body); font-weight: 650; color: var(--text-primary); }
 .choice small { display: block; margin-top: 0.1rem; font-size: var(--type-support); color: var(--text-tertiary); }
 

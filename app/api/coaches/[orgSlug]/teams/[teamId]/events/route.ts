@@ -11,6 +11,7 @@ import {
   getRepTeamLineupReadinessByEvent,
   createRepTeamEvent,
   createRepTeamEvents,
+  updateRepTeamEvent,
   getRepTeamTagLibrary,
   getRepTeamEventTagsMap,
   setRepTeamEventTagsOfKind,
@@ -37,6 +38,11 @@ import { resolveCoachTeamRead } from '@/lib/coach-team-read';
 import { isVisibleToFamilies } from '@/lib/family-access';
 import { getSportPack, DEFAULT_SPORT } from '@/lib/sports';
 import { clubSourcesFor } from '@/lib/club-schedule-coach';
+import { connectedFamilies, endWaitingOnEvent, readOwnTime, waitingForGame } from '@/lib/club-time-event-server';
+import { clubEventChange } from '@/lib/club-time-event';
+import { CLUB_TIME_WORDS } from '@/lib/club-time-coach-words';
+import { notifyFamiliesOfGameUpdate } from '@/lib/family-notify';
+import { wallClockStringToUtc } from '@/lib/timezone';
 import { readListedEvents } from '@/lib/club-events-server';
 import { withoutClubMoney } from '@/lib/club-hand-back-money';
 import { scheduleHeadcounts } from '@/lib/family-availability-coach';
@@ -140,6 +146,12 @@ export const GET = withObservability(async (req: Request,
     // (a Club staff event stays with the team's staff). Empty while the club's plan doesn't carry Events (the hold included).
     readListedEvents(ctx.org.id, { kind: 'rep', teamId }, 'staff', { fromDay: from?.slice(0, 10), toDay: to?.slice(0, 10) }),
   ])]);
+  // Scheduling simplicity pass Session B (ask 8): how many connected families a change on the club's time reaches — every
+  // new window's foot says it. Read only when the team holds club time, beside the reads below; null = the schedule is
+  // closed to families; undefined = not read (or the read failed: never fatal, the foot then says nothing).
+  const familyCountRead: Promise<number | null | undefined> = events.some(e => e.clubScheduleSlotId)
+    ? connectedFamilies(teamId, team.scheduleVisibility ?? null).catch(e => { console.error('[events] the family count failed (the schedule went):', e); return undefined; })
+    : Promise.resolve(undefined);
   // Club schedules Stage 4 (Session 4C): each club practice's trade state — the door, the open offer, the "Traded with"
   // line — for whoever can change the team's schedule (T5), on the live season, where the club's plan carries the
   // scheduler. The read sweeps first (ending is on read). Omitted otherwise: the page is then exactly as before.
@@ -158,6 +170,7 @@ export const GET = withObservability(async (req: Request,
   // id, and the ONE reminder raised on this read (owner 2026-12-07: no scheduled job). Omitted on a standalone team. Never fatal.
   const trophyQuestions = await coachTrophyQuestions({ org: ctx.org, team, programYear })
     .catch(e => { console.error('[events] the finish question read failed (the schedule went):', e); return null; });
+  const connectedFamilyCount = await familyCountRead;
   const lineupStatusByEvent = lineupReadiness?.statusByEvent ?? null;
   // D11: beside the badge, how many innings still need a decision — a Ready lineup may carry open
   // innings the coach means to fill at the field, and the hub's chip says so ("Ready · 3 open").
@@ -185,6 +198,8 @@ export const GET = withObservability(async (req: Request,
     // Whether a cancel / restore reaches families (`notifyFamiliesOfGameUpdate`'s own gate): the event window asks
     // once before it tells them, and says nothing extra when nobody is told (owner, 2026-10-09).
     familiesSeeSchedule: isVisibleToFamilies(team.scheduleVisibility),
+    // Session B: the count the club-time windows' feet say (absent when not read; null when closed to families).
+    ...(connectedFamilyCount !== undefined ? { connectedFamilies: connectedFamilyCount } : {}),
     // Event id → the closed place and the game's day (the chip, and the sheet's "From {club} · …" note).
     closureMarks,
     // E12: the club's events listed on this team (when, where, the club's lines; nothing about who comes).
@@ -353,12 +368,54 @@ export const POST = withObservability(async (req: Request,
     }
   }
 
-  // ⚖ The club's time, as for a series above: refused before the write when the club's switch is off.
-  const refusedOne = await coachClubTimeRefusal({
-    org: ctx.org, userId: ctx.user.id, team, eventType: type, venueId: where.fields.orgVenueId, facilityId: where.fields.orgVenueFacilityId,
-    occurrences: [{ startsAt, endsAt: endsAt || null }], mode: 'add',
-  });
+  // ⚖ The club's time, as for a series above: refused before the write when the club's switch is off. Beside it (the two
+  // reads are independent), ADD GAME ON THE TEAM'S OWN CLUB TIME (ruling 14; Session B): a one-off game inside a time the
+  // club gave this team on a final schedule turns the practice there into this game — one booking, the club's time and
+  // place kept, everything else on the practice kept (B1). Decided from the schedule's slots, with or without a permit.
+  const startUtc = type === 'league_game' && where.fields.orgVenueId ? wallClockStringToUtc(startsAt) : null;
+  const [refusedOne, own] = await Promise.all([
+    coachClubTimeRefusal({
+      org: ctx.org, userId: ctx.user.id, team, eventType: type, venueId: where.fields.orgVenueId, facilityId: where.fields.orgVenueFacilityId,
+      occurrences: [{ startsAt, endsAt: endsAt || null }], mode: 'add',
+    }),
+    startUtc && where.fields.orgVenueId ? readOwnTime(ctx.org.id, team.id, {
+      venueId: where.fields.orgVenueId, facilityId: where.fields.orgVenueFacilityId ?? null,
+      startsAt: startUtc, endsAt: wallClockStringToUtc(endsAt || null),
+    }) : null,
+  ]);
   if (refusedOne) return NextResponse.json({ error: refusedOne, code: 'club_time' }, { status: 409 });
+
+  if (own) {
+    // The form says so before Save and sends the practice it named; a save that didn't (an old screen, or the time changed
+    // hands since) is answered with the sentence instead of a second booking on the team's own time.
+    if (body.ownTimeEventId !== own.eventId) {
+      return NextResponse.json({ error: CLUB_TIME_WORDS.ownTime(team.name), code: 'own_time', ownTimeEventId: own.eventId }, { status: 409 });
+    }
+    // The pencil's own rule: a scheduled practice on the slot (what `readOwnTime` found) becoming the team's home game.
+    const change = clubEventChange({
+      eventType: 'practice', status: 'scheduled', opponent: null, homeAway: null, isScrimmage: false,
+      teamScore: null, opponentScore: null, result: null, startsAt: new Date(own.startMs).toISOString(),
+    }, { eventType: 'league_game', opponent, isScrimmage }, Date.now());
+    if (!change.ok) return NextResponse.json({ error: change.error, code: change.code }, { status: change.status });
+    const waiting = await waitingForGame(ctx.org.id, team.id, { id: own.eventId, clubScheduleSlotId: own.slotId }, canWriteMoney(assignment.capabilities));
+    if (waiting === 'ask_waits' || waiting === 'money_waits') return NextResponse.json({ error: waiting === 'ask_waits' ? CLUB_TIME_WORDS.askWaitsNoMoney : CLUB_TIME_WORDS.moneyWaitsNoMoney, code: waiting }, { status: 409 });
+    const game = await updateRepTeamEvent(own.eventId, {
+      ...change.fields,
+      // What the coach wrote on the game's form joins the practice's; an empty box never clears what the practice held.
+      ...(description?.trim() ? { description: description.trim() } : {}),
+      ...(arrivalTime?.trim() ? { arrivalTime: arrivalTime.trim() } : {}),
+      ...(uniform?.trim() ? { uniform: uniform.trim() } : {}),
+      ...(resources.length ? { resources } : {}),
+    });
+    // After the write (a trade's accept refuses a game), side by side: B5's endings, the tags, and the families (ruling 6;
+    // never about a date already past, ruling 16 — the rule's `notice`).
+    await Promise.all([
+      endWaitingOnEvent({ org: ctx.org, teamId: team.id, teamName: team.name, teamGroupId: team.groupId ?? null, actorUserId: ctx.user.id, waiting }),
+      tagIds.length > 0 ? setRepTeamEventTagsOfKind(game.id, 'game', tagIds) : null,
+      change.notice ? notifyFamiliesOfGameUpdate({ eventId: game.id, kind: change.notice, actorUserId: ctx.user.id }) : null,
+    ]);
+    return NextResponse.json({ event: game, onOwnTime: true, clashes: [], permits: {} }, { status: 200 });
+  }
 
   const event = await createRepTeamEvent({
     programYearId: programYear.id,

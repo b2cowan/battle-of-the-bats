@@ -5,14 +5,14 @@
  * club owns the practice's time, place and whether it happens — the server refuses a coach's change to them — and the
  * coach keeps arrival, notes, attendance and the practice plan.
  *
- *   ClubSourceNote  — the sheet's source line, the mirror's own construction: "From **Winter dome 2026–27** · the club's
- *                     schedule" (Ask 16 — never a bare "From the club", which the coach's Money already says of money
- *                     the club pays: P11-03).
- *   ClubPracticeEnd — the body's END: **Hand back this practice** (the coach's one new door, a rare one — not red: it
- *                     frees time, it destroys nothing), then "Only the club can move or remove this practice." where the
- *                     mirror puts its own sentence and where Delete would be (the /design review, specimen 11). Stage 11d
- *                     (specimen 2): while an ask for money back waits, the amber **Hand-back asked** pill, what was asked,
- *                     and **Withdraw the ask** where Hand back was (the rare door; not red).
+ *   ClubTimeStrip   — the sheet's strip: "{team}'s time from the club" (Scheduling simplicity pass, ask 10 — whose time it is,
+ *                     never the schedule's name; it replaced the "From {schedule} · the club's schedule" note).
+ *   ClubTimeEnd     — the body's END on the club's time (pass Session B, hub tab 5): a practice's three doors (Make it a home
+ *                     game · Cancel this practice · the one pass-on door), a game's three (Make it a practice again · Cancel
+ *                     this game · Hand back this time), Put it back when cancelled; then "Only the club can move or remove
+ *                     this time." where Delete would be. While an offer is open or a money ask waits, that state's door
+ *                     takes the pass-on door's place (Stage 4, Stage 11d specimen 2).
+ *   PassOnQuestion  — Trade, give or hand back: one row per way the time can go, each opening its own built window.
  *   HandBackQuestion— the repeating-event question in the coach's words (the series pencil's three rows, 2026-10-09):
  *                     This practice only · This & future · All practices, each naming the dates it reaches; one sentence
  *                     of what it does; Keep it · Hand back. Lands at once (the coach's own act); the builders get a notice.
@@ -36,7 +36,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { keepDatesTogether } from '@/lib/utils';
-import { ArrowLeftRight, ArrowRight, ClipboardList, DollarSign, LogIn, Undo2 } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Ban, ClipboardList, DollarSign, Flag, LogIn, RotateCcw, Undo2 } from 'lucide-react';
 import QuestionShell, { QuestionCancel, QuestionReason } from './QuestionShell';
 import LoadingState from '@/components/shared/LoadingState';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
@@ -47,24 +47,18 @@ import { STATE_WORDS } from '@/lib/calendar-recipe';
 import type { ClubSourceAsk } from '@/lib/club-schedule-coach';
 import type { AskOffer, LateAskOffer, TakeBackChoices } from '@/lib/club-hand-back';
 import type { PracticeHandBack } from '@/lib/club-hand-back-reads';
-import { GIVE_WORDS, TRADE_WORDS, type TradeMark } from '@/lib/club-schedule-trade-words';
-import t from './ClubTrade.module.css';
+import { TRADE_WORDS, type TradeMark } from '@/lib/club-schedule-trade-words';
+import { CLUB_TIME_WORDS as W } from '@/lib/club-time-coach-words';
+import { CoachRow, CoachRowList } from '@/components/coaches/CoachRowList';
 
 /** A waiting ask on the practice (Stage 11d): its live figure and the practices it still reaches. */
 export type ClubSourceAskView = ClubSourceAsk;
 
 /** The club practice's source, as the page reads it from `clubSources`. Part C: `handBack` — the hand-back that took
  *  this (cancelled) practice, for its end. Club schedules Stage 4: `trade` — its trade state (`clubTrades`, by event). */
-export interface ClubSource { scheduleName: string; handedBack: boolean; ask?: ClubSourceAskView | null; handBack?: PracticeHandBack | null; teamName?: string; trade?: TradeMark | null }
-
-export function ClubSourceNote({ source }: { source: ClubSource }) {
-  return (
-    <div className={`${styles.infoBanner} ${styles.sourceNote}`}>
-      <ClipboardList size={13} aria-hidden style={{ flexShrink: 0 }} />
-      <span>{C.sourceLead} <strong>{source.scheduleName}</strong> {C.sourceTail}</span>
-    </div>
-  );
-}
+export interface ClubSource { scheduleName: string; handedBack: boolean; ask?: ClubSourceAskView | null; handBack?: PracticeHandBack | null; teamName?: string; trade?: TradeMark | null;
+  /** C1: the team still holds the time (false once handed back or given away: a cancelled practice there has no doors). */
+  holds?: boolean }
 
 /** The word a row that isn't happening wears beside its struck title (part C, Ask 14): Handed back for a club practice
  *  this team handed back, else Cancelled — the list row, a calendar cell, the sheet's head. */
@@ -128,79 +122,135 @@ export function HandBackAskStatus({ ask, inBody = false }: { ask: ClubSourceAskV
   );
 }
 
-export function ClubPracticeEnd({ canHandBack, onHandBack, ask = null, askInBody = false, onWithdraw, trade = null, waiting = null, onTrade, onWithdrawTrade, onGive }: {
+/** The sheet's strip on the club's time (pass ask 10): whose time it is — never the schedule's name. */
+export function ClubTimeStrip({ teamName }: { teamName: string }) {
+  return (
+    <div className={`${styles.infoBanner} ${styles.sourceNote}`}>
+      <ClipboardList size={13} aria-hidden style={{ flexShrink: 0 }} />
+      <span>{W.strip(teamName)}</span>
+    </div>
+  );
+}
+
+/**
+ * THE CLUB'S TIME — ITS END (Scheduling simplicity pass Session B; hub tab 5, rep home games rulings 11–14, owner B1–B5
+ * 2026-12-08). Three rare doors, then the club's sentence where Delete would be:
+ *   · a practice — Make it a home game · Cancel this practice · the one door that passes the time on (B2: it names only
+ *     what is inside — Trade, give or hand back / Trade or hand back / Give or hand back / Hand back this practice);
+ *   · a game     — Make it a practice again (gone once a score is saved, ruling 13) · Cancel this game · Hand back this time;
+ *   · cancelled  — Put it back (B4), and while upcoming the time can still go on (C1, owner 2026-12-08): "Give or hand back"
+ *     where gives are on, else Hand back — never traded. Once the time was handed back or given away (`holds` false), nothing.
+ * While an offer is open or a hand-back ask waits, that state's own door takes the pass-on door's place (Stage 4, 11d).
+ * Nothing lime, nothing red: none of them destroys anything.
+ */
+export function ClubTimeEnd({ kind, cancelled, holds = true, hasScore, canHandBack, onHandBack, onPassOn, onMakeGame, onMakePractice, onToggle,
+  ask = null, askInBody = false, onWithdraw, trade = null, waiting = null, onWithdrawTrade }: {
+  kind: 'practice' | 'game';
+  cancelled: boolean;
+  /** C1: the team still holds the time. A cancelled practice whose time went elsewhere has no doors (not even Put it back). */
+  holds?: boolean;
+  hasScore: boolean;
+  /** Upcoming, and the team holds the time: hand back (and, on a practice, trade or give) are offered — cancelled too (C1). */
   canHandBack: boolean;
   onHandBack: () => void;
-  /** Stage 11d: the waiting ask this practice is in — Withdraw the ask replaces Hand back while it waits. */
+  /** The pass-on window (trade, give or hand back); used only where trade or give is open, else the door is Hand back's own. */
+  onPassOn: () => void;
+  onMakeGame: () => void;
+  onMakePractice: () => void;
+  /** Cancel, or Put it back once cancelled — the sheet's one door for every event. */
+  onToggle: () => void;
   ask?: ClubSourceAskView | null;
-  /** A phone: the ask's status sits at the end of the body (`HandBackAskStatus`), so this foot keeps only its door. */
   askInBody?: boolean;
-  /** Absent for a coach who can't use the team's money: the ask reads without Withdraw. */
   onWithdraw?: () => void;
-  /** Club schedules Stage 4 (drawing tab 2 A, tab 4): the practice's trade state, for whoever can change the schedule. */
   trade?: TradeMark | null;
-  /** The offering team's waiting sentence at a desk, over Withdraw the offer; null on a phone, where it ends the body. */
   waiting?: ReactNode;
-  onTrade?: () => void;
   onWithdrawTrade?: () => void;
-  /** Stage 5 (drawing tab 2, Ask 2 A): "Give to another team" — its own door, between Trade and Hand back. */
-  onGive?: () => void;
 }) {
-  const open = trade?.open ?? null;
-  // While an offer is open (tab 4 note 2): the offering team keeps one door, Withdraw the offer; the team asked answers on
-  // the offer's callout and may still hand the practice back, which ends the offer (Stage 5, /review R6, ruled 3A).
-  // Neither can offer it again (Ask 9). The club's sentence drops its second half.
-  if (open) {
-    return (
-      <div className={own.end}>
-        {waiting}
-        {open.side === 'offered' && onWithdrawTrade && (
-          <button type="button" className={own.handBack} onClick={onWithdrawTrade}>
-            <Undo2 size={14} aria-hidden /> {TRADE_WORDS.withdrawDoor}
-          </button>
-        )}
-        {open.side === 'asked' && !ask && canHandBack && (
-          <button type="button" className={own.handBack} onClick={onHandBack}>
-            <Undo2 size={14} aria-hidden /> {SCHEDULE_WORDS.handBackDoor}
-          </button>
-        )}
-        <p className={styles.formHint}>{SCHEDULE_WORDS.onlyTheClub}</p>
-      </div>
-    );
-  }
-  const door = !ask && onTrade ? trade?.door ?? null : null;
-  // Ask 4 A: the club changed this practice and hasn't sent it — it can't trade until the change is sent.
-  const changing = door === 'changing';
-  const give = !ask && !!onGive && !!trade?.give && door === 'trade';
+  const open = kind === 'practice' ? trade?.open ?? null : null;
+  // The first two doors: what is on the time, then Cancel (a scored game keeps its kind, ruling 13); Put it back once
+  // cancelled, while the time is still the team's.
+  const lead = cancelled ? holds && <ClubDoor icon={<RotateCcw size={14} aria-hidden />} label={W.putBack} onClick={onToggle} /> : (
+    <>
+      {kind === 'practice'
+        ? <ClubDoor icon={<Flag size={14} aria-hidden />} label={W.makeGame} onClick={onMakeGame} />
+        : !hasScore && <ClubDoor icon={<ClipboardList size={14} aria-hidden />} label={W.makePractice} onClick={onMakePractice} />}
+      <ClubDoor icon={<Ban size={14} aria-hidden />} label={W.cancel(kind)} onClick={onToggle} />
+    </>
+  );
+  // The third: an open offer's own door (the offering team withdraws it; the team asked answers on the offer's callout and
+  // may still hand back — Stage 4, /review R6), a waiting money ask's Withdraw (Stage 11d), or the way the time goes on —
+  // the one pass-on door where trade or give is open (B2), else Hand back. A game hands back alone (ruling 12); a cancelled
+  // practice is never traded (C1: the server's mark carries no trade door for it, only `give`).
+  const passes = !ask && canHandBack && kind === 'practice';
+  const tradeDoor = passes ? trade?.door ?? null : null;
+  const give = passes && !!trade?.give;
+  const handBackDoor = <ClubDoor icon={<Undo2 size={14} aria-hidden />} label={kind === 'game' || open ? W.handBackGame : W.passOn({ trade: false, give: false })} onClick={onHandBack} />;
+  const tail = open ? (open.side === 'offered'
+      ? onWithdrawTrade && <ClubDoor icon={<Undo2 size={14} aria-hidden />} label={TRADE_WORDS.withdrawDoor} onClick={onWithdrawTrade} />
+      : !ask && canHandBack && handBackDoor)
+    : ask ? (
+      <>
+        {!askInBody && <HandBackAskStatus ask={ask} />}
+        {onWithdraw && <ClubDoor icon={<Undo2 size={14} aria-hidden />} label={H.withdrawDoor} onClick={onWithdraw} />}
+      </>
+    )
+    : canHandBack && (tradeDoor || give
+      ? <ClubDoor icon={<ArrowLeftRight size={14} aria-hidden />} label={W.passOn({ trade: tradeDoor !== null, give })} onClick={onPassOn} />
+      : handBackDoor);
   return (
     <div className={own.end}>
-      {door && (
-        <button type="button" className={changing ? `${own.handBack} ${t.doorOff}` : own.handBack} onClick={onTrade} disabled={changing}>
-          <ArrowLeftRight size={14} aria-hidden /> {changing ? TRADE_WORDS.changingDoor : TRADE_WORDS.door}
-        </button>
-      )}
-      {give && (
-        <button type="button" className={own.handBack} onClick={onGive}>
-          <ArrowRight size={14} aria-hidden /> {GIVE_WORDS.door}
-        </button>
-      )}
-      {ask ? (
-        <>
-          {!askInBody && <HandBackAskStatus ask={ask} />}
-          {onWithdraw && (
-            <button type="button" className={own.handBack} onClick={onWithdraw}>
-              <Undo2 size={14} aria-hidden /> {H.withdrawDoor}
-            </button>
-          )}
-        </>
-      ) : canHandBack && (
-        <button type="button" className={own.handBack} onClick={onHandBack}>
-          <Undo2 size={14} aria-hidden /> {SCHEDULE_WORDS.handBackDoor}
-        </button>
-      )}
-      {/* Tab 2 note 2: while trades are on (and this practice could trade), the club's sentence gains its second sentence. */}
-      <p className={styles.formHint}>{SCHEDULE_WORDS.onlyTheClub}{door === 'trade' ? ` ${give ? GIVE_WORDS.canTradeOrGive : TRADE_WORDS.canTrade}` : ''}</p>
+      {open && waiting}
+      {lead}
+      {tail}
+      <p className={styles.formHint}>{W.onlyTheClub}</p>
     </div>
+  );
+}
+
+/** A rare door on the club's time (not lime, not red: none of them destroys anything). */
+function ClubDoor({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
+  return <button type="button" className={own.handBack} onClick={onClick}>{icon} {label}</button>;
+}
+
+/**
+ * TRADE, GIVE OR HAND BACK (hub tab 5, "the one door for the time"): the portal's question window with one row per way the
+ * time can go — each opens the window that was already built for it (Trade, Give, Hand back). A row the club's switches
+ * keep off is not drawn; a trade the club is changing reads disabled with its reason. Foot: who is told, and Keep it.
+ */
+export function PassOnQuestion({ teamName, when, trade, give, reached, cancelled = false, onPick, onClose }: {
+  teamName: string;
+  /** The time's when and where, as the sheet says it. */
+  when: string;
+  /** 'changing': the club changed this practice and hasn't sent it (Ask 4 A) — the trade row is drawn, off. */
+  trade: 'trade' | 'changing' | null;
+  give: boolean;
+  reached: number | null;
+  /** C1: the practice is already cancelled, so passing it on tells this team's families nothing again. */
+  cancelled?: boolean;
+  onPick: (way: 'trade' | 'give' | 'handBack') => void;
+  onClose: () => void;
+}) {
+  const R = W.passOnRows;
+  const label = W.passOn({ trade: trade !== null, give });
+  return (
+    <QuestionShell kind="question" open onClose={onClose} ariaLabel={label}
+      eyebrow={W.strip(teamName)} title={label} subtitle={when}
+      footerStart={<span className={styles.formHint}>{reached === null ? W.passOnFootClosed : cancelled ? W.passOnFootCancelled : reached === 0 ? W.passOnFootNoneYet : W.passOnFoot}</span>}
+      footer={<QuestionCancel className={styles.btnGhost}>{W.keepIt}</QuestionCancel>}>
+      <CoachRowList label={label}>
+        {trade && (
+          <CoachRow as="button" mark={<ArrowLeftRight size={16} aria-hidden />} title={R.trade.title}
+            caption={trade === 'changing' ? TRADE_WORDS.changingDoor : R.trade.caption} disabled={trade === 'changing'}
+            door="chevron" onClick={() => onPick('trade')} />
+        )}
+        {give && (
+          <CoachRow as="button" mark={<ArrowRight size={16} aria-hidden />} title={R.give.title} caption={R.give.caption}
+            door="chevron" onClick={() => onPick('give')} />
+        )}
+        <CoachRow as="button" mark={<Undo2 size={16} aria-hidden />} title={R.handBack.title} caption={R.handBack.caption}
+          door="chevron" onClick={() => onPick('handBack')} />
+      </CoachRowList>
+    </QuestionShell>
   );
 }
 

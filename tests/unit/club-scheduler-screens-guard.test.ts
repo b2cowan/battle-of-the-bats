@@ -10,9 +10,11 @@
  *   3. EVERY HAND CHANGE ENDS IN THE UNDO NOTICE (specimen 7), and Undo puts each slot back exactly (the route's `undo`).
  *   4. WHO-GETS-WHAT IS NEW ALLOCATION'S FORM TABLE (Ask 18) — the shared part, never a second table.
  *   5. THE GENERATOR'S LOOK, OUR OWN CODE: nothing imports from the tournament generator's files.
- *   6. "FROM THE CLUB" ALREADY MEANS MONEY (P11-03): a practice says "From {schedule} · the club’s schedule".
+ *   6. WHOSE TIME IT IS (pass ask 10, Session B — it replaced P11-03 on the coach's schedule): the strip "{team}’s time from
+ *      the club" and the rows' "From the club"; the schedule's name stays on the club's own calendar.
  *   7. THE DOORS INTO A SCHEDULE are gated like the page: the calendar's From row, a permit's "Hand out this time".
- *   8. A CLUB PRACTICE IS THE CLUB'S: the coach's sheet ends in Hand back and the club's sentence — no Cancel, no Delete.
+ *   8. THE CLUB'S TIME IS THE CLUB'S: the coach's sheet ends in its own doors (Session B: a home game, Cancel, pass on) and
+ *      the club's sentence — no Delete.
  *   9. A SEND TELLS THE CLUB'S COACHES ONLY (owner 2026-10-12, walk §300 W7: "this is between clubs and their coaches";
  *      amends Ask 7): no send reads the venue's bookings contact, and the Send window has no row for it. The venue keeps
  *      the contact on its window (Venue library); a club hands a venue the schedule through Export.
@@ -33,6 +35,7 @@ import { readCode } from './_source-code.ts';
 import { kitSchedulesLink } from '../../lib/admin-kit-nav.ts';
 import { SCHEDULE_COACH_WORDS, SCHEDULE_SCREEN_WORDS } from '../../lib/club-schedule-words.ts';
 import { scheduleOutsideWords } from '../../lib/club-schedule-overview.ts';
+import { CLUB_TIME_WORDS } from '../../lib/club-time-coach-words.ts';
 
 const LIST = 'app/[orgSlug]/admin/schedules/page.tsx';
 const PAGE = 'app/[orgSlug]/admin/schedules/[scheduleId]/page.tsx';
@@ -47,10 +50,6 @@ const CAL_READ = 'lib/club-calendar.ts';
 const PERMIT = 'components/admin/kit/club/PermitWindows.tsx';
 const SHEET = 'components/coaches/ScheduleEventSheet.tsx';
 const SLOT_PARTS = 'components/coaches/ClubSlotParts.tsx';
-const COACH_PRACTICE_FILES = [
-  SHEET, SLOT_PARTS, 'components/coaches/ScheduleEventForm.tsx', 'components/coaches/ScheduleCalendarViews.tsx',
-  'components/coaches/ClubReviewCard.tsx', 'app/[orgSlug]/coaches/teams/[teamId]/schedule/page.tsx',
-];
 
 const filesUnder = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? filesUnder(path.join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(dir, e.name)] : []);
@@ -161,16 +160,12 @@ describe('4 + 5 · New schedule wears the shared parts; nothing borrows the tour
   });
 });
 
-describe('6 · "From the club" stays money’s phrase (P11-03)', () => {
-  it('a practice says "From {schedule} · the club’s schedule"', () => {
-    assert.equal(SCHEDULE_COACH_WORDS.sourceLead, 'From');
-    assert.equal(SCHEDULE_COACH_WORDS.sourceTail, '· the club’s schedule');
-    assert.match(readCode(SLOT_PARTS), /\{C\.sourceLead\} <strong>\{source\.scheduleName\}<\/strong> \{C\.sourceTail\}/);
-  });
-  it('no coach practice surface, and no coach word, says "From the club"', () => {
-    for (const f of COACH_PRACTICE_FILES) assert.doesNotMatch(readCode(f), /From the club/i, f);
-    const words = Object.values(SCHEDULE_COACH_WORDS).map(v => typeof v === 'function' ? (v as (...a: unknown[]) => unknown)('Winter dome 2026–27', 3) : v);
-    assert.doesNotMatch(JSON.stringify(words), /From the club/i);
+describe('6 · the coach reads whose time it is: "From the club" (pass ask 10, which replaced P11-03 on the schedule)', () => {
+  it('the sheet’s strip names the team and the rows say "From the club", never the schedule’s name', () => {
+    assert.ok(readCode(SLOT_PARTS).includes('<span>{W.strip(teamName)}</span>'));
+    assert.ok(readCode(SHEET).includes("<ClubTimeStrip teamName={clubSource.teamName ?? ''} />"));
+    assert.ok(!readCode('components/coaches/ScheduleCalendarViews.tsx').includes('clubSource.scheduleName'));
+    assert.equal(CLUB_TIME_WORDS.fromTheClub, 'From the club');
   });
 });
 
@@ -189,13 +184,13 @@ describe('7 · the doors into a schedule are gated like the page', () => {
   });
 });
 
-describe('8 · a club practice is the club’s: the sheet ends in Hand back', () => {
+describe('8 · the club’s time is the club’s: the sheet ends in its own doors (Session B)', () => {
   it('the club branch comes before the coach’s own Cancel and Delete, and replaces them', () => {
     const sheet = readCode(SHEET);
     const club = sheet.indexOf(') : clubSource ? (');
     assert.ok(club > 0, 'the sheet’s foot has a club branch');
-    assert.ok(club < sheet.indexOf('<ClubPracticeEnd'), 'the club branch renders ClubPracticeEnd');
-    assert.ok(sheet.indexOf('<ClubPracticeEnd') < sheet.indexOf('<GuardedDelete'), 'Delete is the other branch, never beside it');
+    assert.ok(club < sheet.indexOf('<ClubTimeEnd'), 'the club branch renders ClubTimeEnd');
+    assert.ok(sheet.indexOf('<ClubTimeEnd') < sheet.indexOf('<GuardedDelete'), 'Delete is the other branch, never beside it');
   });
   it('a handed-back practice reads "Handed back", never "Cancelled"', () => {
     assert.match(readCode(SHEET), /\{notOnWord\(clubSource\?\.handedBack\)\}/);

@@ -87,8 +87,9 @@ async function summarize(orgId: string, rows: readonly Row[]): Promise<AskSummar
     fetchAllIn<{ slot_id: string; team_id: string }>(slotIds, (c, a, b) => supabaseAdmin
       .from('club_schedule_slot_teams').select('slot_id, team_id').eq('org_id', orgId).in('team_id', teamIds).in('slot_id', c).order('slot_id').range(a, b)),
     fetchAllIn<{ club_schedule_slot_id: string; team_id: string }>(slotIds, (c, a, b) => supabaseAdmin
+      // C1 (mig 619): a practice its coach cancelled still counts — Accept hands it back (the step reads it the same way).
       .from('rep_team_events').select('club_schedule_slot_id, team_id').eq('org_id', orgId).in('team_id', teamIds).in('club_schedule_slot_id', c)
-      .neq('status', 'cancelled').order('id').range(a, b)),
+      .order('id').range(a, b)),
   ]) : [[], []];
   const holds = new Set(held.map(h => `${h.slot_id}|${h.team_id}`));
   const practiced = new Set(practices.map(e => `${e.club_schedule_slot_id}|${e.team_id}`));

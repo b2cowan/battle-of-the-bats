@@ -18,13 +18,16 @@ import CoachFormDisclosure from '@/components/coaches/CoachFormDisclosure';
 import TagSearchCombobox, { GAME_TAG_MANAGE } from '@/components/coaches/TagSearchCombobox';
 import { snapshotEqual } from '@/components/coaches/useDiscardGuard';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
-import { joinWithAnd, pluralize } from '@/lib/utils';
+import { formatTimeRange, joinWithAnd, pluralize } from '@/lib/utils';
 import { groupDoor, seriesDateGroups, SERIES_LIST_WORDS as LW } from '@/lib/series-date-groups';
 import { fieldNounFor } from '@/lib/sports';
 import { pickPlace, pickedVenueKinds, whereBody, whereOf, type WhereValue } from '@/lib/where-field';
 import { clashLine, seriesDateMark, seriesSummary, NOT_CHECKED_LINE } from '@/lib/venue-clash-words';
 import { clashSaysIt, clubTimeDateMark, clubTimeLine, clubTimeSeriesLine, ownTimeInputs } from '@/lib/club-time-words';
 import { refusesSave } from '@/lib/club-time';
+import { CLUB_TIME_WORDS } from '@/lib/club-time-coach-words';
+import { toClubKind, type ClubTimeKind } from '@/lib/club-time-event';
+import own from './ClubSlot.module.css';
 import { ClubTimeLine } from '@/components/venue/ClubTimeLine';
 import type { SeriesScope } from '@/lib/coach-series-scope';
 import { sessionTitle } from '@/lib/development-session-view';
@@ -247,6 +250,26 @@ export function seedEditForm(event: RepTeamEvent, tagIds: string[]): EventForm {
   return withWhenPieces(f);
 }
 
+/**
+ * THE PENCIL ON THE CLUB'S TIME (Scheduling simplicity pass Session B, hub tab 5 "the pencil, as ruled"): what the form
+ * needs to say who it tells, what else is on the time, and what ends with a change to a game.
+ */
+export type ClubTimeEditing = EventPart & {
+  teamName: string;
+  /** The other teams given the same time (ruling 10: a shared time can still become a game, with a warning). */
+  sharedWith: string[];
+  /** Connected families a change reaches; null when the team's schedule is closed to them. */
+  reached: number | null;
+  wasKind: ClubTimeKind;
+  wasOpponent: string | null;
+  /** Ruling 13: a saved score keeps it a game. */
+  hasScore: boolean;
+  /** Ruling 16: a date already past changes without telling anyone. */
+  past: boolean;
+  /** B5: what waits on the practice and ends when it becomes a game. */
+  waiting: { offered: boolean; give: boolean; asked: boolean; handBack: boolean };
+};
+
 /** What the page opens the form with. `editing` is null on an Add. */
 export interface ScheduleFormInit {
   form: EventForm;
@@ -259,7 +282,7 @@ export interface ScheduleFormInit {
      * club's (`CLUB_OWNED_API_FIELDS`; the PATCH refuses them with `409 club_slot`), so they read as context and only the
      * coach's own fields are sent: arrival, notes, links. Null on any other event.
      */
-    club?: ({ scheduleName: string } & EventPart) | null;
+    club?: ClubTimeEditing | null;
     /**
      * Which dates of a repeating event the edit reaches — chosen at the pencil, BEFORE the form opens (owner ruling
      * 2026-10-09). 'one' on a one-off. It replaced the "Apply your changes to:" chooser Save used to open, which came
@@ -319,6 +342,8 @@ export default function ScheduleEventForm({
   const [formBaseline] = useState<unknown>(() => ({ form: init.form, occurrenceOpponents: {}, removed: [] }));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  /** A save that met the team's own club time before the check said so (409 own_time): the practice, for the start it was asked at. */
+  const [ownTimeAnswer, setOwnTimeAnswer] = useState<{ eventId: string; at: string; said: string } | null>(null);
   const [tagError, setTagError] = useState('');
 
   // Tag ids on the open form that still exist in the library — recomputed on every render (not
@@ -537,6 +562,8 @@ export default function ScheduleEventForm({
   // The live check (Ask 5): as soon as the dates, the times and one of the club's venues are set — one date, or
   // every date of a series, or every date a series EDIT changes — and again on any change. A coach's own place or
   // typed words are never compared.
+  /** Add, one game (not a series): the case where it can land on the team's own club time (ruling 14). */
+  const addsOneGame = !editingEventId && form.eventType === 'league_game' && !recurringSeries;
   const checkOccurrences: { startsAt: string; endsAt: string }[] =
     restricted || form.eventType === 'external_tournament' || where.source !== 'club'
       ? []
@@ -556,7 +583,11 @@ export default function ScheduleEventForm({
   const { result: check, lineIsCurrent } = useClashCheck(
     checkOccurrences.length ? {
       path: `/api/coaches/${orgSlug}/teams/${teamId}/venue-clashes`,
-      body: { orgVenueId: where.orgVenueId, orgVenueFacilityId: where.orgVenueFacilityId, eventType: form.eventType, occurrences: checkOccurrences },
+      body: {
+        orgVenueId: where.orgVenueId, orgVenueFacilityId: where.orgVenueFacilityId, eventType: form.eventType, occurrences: checkOccurrences,
+        // Ruling 14: Add asks whether one game sits on the team's own club time.
+        ...(addsOneGame ? { ownTime: true } : {}),
+      },
     } : null,
     readCoachCheck,
     (c: CoachCheck) => countFindings(keptOnly(c.findings)) + (stands ? 0 : keptOnly(c.clubTime).filter(refusesSave).length),
@@ -604,10 +635,20 @@ export default function ScheduleEventForm({
       return next;
     });
   };
+  // ⚖ Ruling 14 (Session B): the game sits inside the team's own club time, so Save turns the practice there into it. The
+  // check says so as the place is picked; a save that met it first (the 409) says it too, and the second press sends it.
+  const ownTime = !addsOneGame || where.source !== 'club' ? null
+    : check?.ownTimeEventId ? { eventId: check.ownTimeEventId, said: CLUB_TIME_WORDS.ownTime(check.booker) }
+    : ownTimeAnswer?.at === form.startsAt ? ownTimeAnswer : null;
+  const ownTimeEventId = ownTime?.eventId ?? null;
   const timeLine = timeShown
     ? <ClubTimeLine line={timeShown} permitHref={check?.readsPermits ? `/${orgSlug}/admin/permits` : null} onUse={useOwnTime} />
     : null;
-  if (said || timeLine) {
+  const ownTimeLine = ownTime ? <WhereLine tone="quiet" rest={ownTime.said} /> : null;
+  if (ownTimeLine) {
+    // The team's own time: the one thing to say (its own practice is no clash, and the time is theirs).
+    whereLine = ownTimeLine;
+  } else if (said || timeLine) {
     // A refusal reads first (tab 4 note 6); otherwise who is already there, then whose time it is.
     const refusedFirst = timeShown?.tone === 'refuse';
     whereLine = (
@@ -637,6 +678,14 @@ export default function ScheduleEventForm({
   // mount only, so editing an event that already carries any of these opens the group; the summary
   // keeps a collapsed group honest about what's inside — especially a link error that blocks Save.
   // The legacy Address box (D8): only on an older event that holds an address and neither a place nor a club venue.
+  // Session B: the pencil on the club's time — what waits and ends (B5), and who this save tells (ask 8), left of the buttons.
+  const clubEndsOnChange = editingClub ? CLUB_TIME_WORDS.endsOnChange(editingClub.waiting) : null;
+  const clubFoot = editingClub ? CLUB_TIME_WORDS.formFoot({
+    reached: editingClub.reached, past: editingClub.past,
+    becomes: editingClub.wasKind === 'practice' && form.eventType === 'league_game' ? 'game'
+      : editingClub.wasKind === 'league_game' && form.eventType === 'practice' ? 'practice'
+      : form.eventType === 'league_game' && (form.opponent.trim() || null) !== (editingClub.wasOpponent ?? null) ? 'opponent' : null,
+  }) : null;
   const legacyAddress = !restricted && !form.placeId && !form.orgVenueId && form.locationAddress.trim() !== '';
   const eventDetailCount = [
     // The facility sits beside Venue now (Ask 13) — More keeps it only on a mirrored game, whose venue is the organizer's.
@@ -668,7 +717,13 @@ export default function ScheduleEventForm({
         tagIds: needsOpponent(form.eventType) ? validFormTagIds : undefined,
       };
       // The club's practice: the coach's fields only, and never the facility — it is the club's place (`CLUB_OWNED_API_FIELDS`).
-      const clubOwned = { description: coachOwned.description, arrivalTime: coachOwned.arrivalTime, uniform: coachOwned.uniform, resources: coachOwned.resources };
+      // Session B (rulings 13, 14): what's on the time is the coach's too — a practice or a home game, its opponent and the
+      // scrimmage box. Home or away is not (the server makes it the team's home game).
+      const clubOwned = {
+        description: coachOwned.description, arrivalTime: coachOwned.arrivalTime, uniform: coachOwned.uniform, resources: coachOwned.resources,
+        eventType: form.eventType,
+        ...(form.eventType === 'league_game' ? { opponent: form.opponent.trim() || null, isScrimmage: form.isScrimmage } : {}),
+      };
       const payload = editingClub ? clubOwned : editingMirrored ? coachOwned : {
         ...coachOwned,
         name: eventNameForSave(form),
@@ -744,6 +799,7 @@ export default function ScheduleEventForm({
         homeAway: form.homeAway || null,
         isScrimmage: form.eventType === 'league_game' && form.isScrimmage,
         parentEventId: form.parentEventId || null,
+        ...(ownTimeEventId ? { ownTimeEventId } : {}),
       };
       // Tags apply to a specific one-off game only — never sent on a recurring series create
       // (a coach tags an occurrence later, from its own edit form).
@@ -786,6 +842,11 @@ export default function ScheduleEventForm({
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({ error: res.statusText }));
+        // Ruling 14: the time turned out to be the team's own — the line says so and Save reads "Make it a home game".
+        if (res.status === 409 && d.code === 'own_time' && typeof d.ownTimeEventId === 'string') {
+          setOwnTimeAnswer({ eventId: d.ownTimeEventId, at: form.startsAt, said: String(d.error ?? '') });
+          return;
+        }
         throw new Error(d.error ?? 'Save failed');
       }
       await onCreated();
@@ -945,6 +1006,7 @@ export default function ScheduleEventForm({
         }
         // ⚰ "Apply your changes to: This event only · This & future · All events" (→ 2026-10-09): the question moved to the
         // pencil, before the form opens, so the form knows the dates it checks. Save saves them in one press.
+        footerStart={clubFoot ? <span className={styles.formHint}>{clubFoot}</span> : undefined}
         footer={<>
           <QuestionCancel className={styles.btnGhost} />
           <button
@@ -962,7 +1024,8 @@ export default function ScheduleEventForm({
                 : recurringSeries && keptDates.length
                   ? `Add ${keptDates.length} ${recurrenceNoun}${keptDates.length === 1 ? '' : 's'}`
                   // The title's verb, in the portal's sentence case: "Add game", "Add practice".
-                  : `Add ${recurrenceNoun}`}
+                  // Ruling 14: on the team's own club time the save turns its practice into this game.
+                  : ownTimeEventId ? CLUB_TIME_WORDS.ownTimeSave : `Add ${recurrenceNoun}`}
           </button>
         </>}
       >
@@ -1021,15 +1084,61 @@ export default function ScheduleEventForm({
             {editingClub ? (
               <>
                 <section className={styles.formSection}>
-                  <h4 className={styles.formSectionTitle}>{SCHEDULE_COACH_WORDS.formFromClub}</h4>
-                  <p className={styles.formHint} style={{ marginTop: 0 }}>{SCHEDULE_COACH_WORDS.formFromClubHint(editingClub.scheduleName)}</p>
+                  {/* Pass ask 10: whose time it is, never the schedule's name. */}
+                  <h4 className={styles.formSectionTitle}>{CLUB_TIME_WORDS.strip(editingClub.teamName)}</h4>
+                  <p className={styles.formHint} style={{ marginTop: 0 }}>{CLUB_TIME_WORDS.onlyTheClub}</p>
                   <dl className={styles.sourceFacts}>
-                    <div><dt>When</dt><dd>{form.startsAt ? `${fmtDate(form.startsAt)} · ${fmtTime(form.startsAt)}${form.endsAt ? ` – ${fmtTime(form.endsAt)}` : ''}` : 'To be scheduled'}</dd></div>
-                    {(form.location || form.fieldNumber) && <div><dt>Where</dt><dd>{[form.location, eventFieldName(form.fieldNumber, editingClub)].filter(Boolean).join(' · ')}</dd></div>}
+                    <div><dt>When</dt><dd>{form.startsAt ? `${fmtDate(form.startsAt)}, ${formatTimeRange(form.startTime, form.endTime)}` : 'To be scheduled'}</dd></div>
+                    {(form.location || form.fieldNumber) && <div><dt>Where</dt><dd>{[form.location, eventFieldName(form.fieldNumber, editingClub)].filter(Boolean).join(', ')}</dd></div>}
                   </dl>
                 </section>
+                {/* WHAT'S ON THIS TIME (hub tab 5, rulings 13, 14): a practice or a home game. The Practice row is off once a
+                    score is saved; a game names its opponent, reads Home (never chosen), and may be a scrimmage. */}
                 <section className={styles.formSection}>
-                  <h4 className={styles.formSectionTitle}>{SCHEDULE_COACH_WORDS.formYourPlan}</h4>
+                  <h4 className={styles.formSectionTitle}>{CLUB_TIME_WORDS.whatsOn}</h4>
+                  <div className={own.choices} role="radiogroup" aria-label={CLUB_TIME_WORDS.whatsOn}>
+                    {([['practice', CLUB_TIME_WORDS.practiceChoice], ['league_game', CLUB_TIME_WORDS.gameChoice]] as const).map(([kind, words]) => {
+                      const off = kind === 'practice' && editingClub.wasKind === 'league_game' && editingClub.hasScore;
+                      return (
+                        <label key={kind} className={own.choice} data-on={form.eventType === kind || undefined} data-off={off || undefined}>
+                          <input type="radio" name="club-time-kind" value={kind} checked={form.eventType === kind} disabled={off}
+                            // Back to a practice, the game's fields go with it (B1: everything else on the event stays).
+                            onChange={() => setForm(f => toClubKind(f, kind, editingClub.wasOpponent))} />
+                          <span>
+                            <b>{words.title}</b>
+                            <small>{off ? CLUB_TIME_WORDS.practiceAfterScore : words.hint}</small>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  {form.eventType === 'league_game' && (
+                    <>
+                      <div className={styles.formSectionGrid}>
+                        <div className={styles.field}>
+                          <label className={styles.label} htmlFor="event-opponent">Opponent</label>
+                          <OpponentCombobox value={form.opponent} onChange={text => setForm(f => ({ ...f, opponent: text }))}
+                            entries={bookEntries} clubSpellings={clubSpellings} onOpen={loadBook} />
+                        </div>
+                        <div className={styles.field}>
+                          {/* The team's home game, read, never chosen (the drawing's read-only "Home"). */}
+                          <label className={styles.label} htmlFor="club-time-side">Home / Away</label>
+                          <select id="club-time-side" className={styles.select} value="home" disabled>
+                            <option value="home">{CLUB_TIME_WORDS.homeOnly}</option>
+                          </select>
+                        </div>
+                      </div>
+                      <label className={styles.formCheck}>
+                        <input type="checkbox" checked={form.isScrimmage} onChange={e => setForm(f => ({ ...f, isScrimmage: e.target.checked }))} />
+                        <span>This is a scrimmage</span>
+                      </label>
+                      {editingClub.sharedWith.length > 0 && <p className={styles.formHint}>{CLUB_TIME_WORDS.sharedWarning(editingClub.sharedWith)}</p>}
+                      {editingClub.wasKind === 'practice' && clubEndsOnChange && <p className={styles.formHint}>{clubEndsOnChange}</p>}
+                    </>
+                  )}
+                </section>
+                <section className={styles.formSection}>
+                  <h4 className={styles.formSectionTitle}>{form.eventType === 'league_game' ? 'Your game-day plan' : SCHEDULE_COACH_WORDS.formYourPlan}</h4>
                   <ArrivalSelect startTime={form.startTime} value={form.arrivalTime} onChange={v => setForm(f => ({ ...f, arrivalTime: v }))} />
                 </section>
               </>

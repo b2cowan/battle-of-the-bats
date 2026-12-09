@@ -40,10 +40,7 @@ export const SCHEDULE_WORDS = {
   // Stage 11c Ask 5: the same each week ranks Best overall · Another mix · Youngest earliest; Moved around ranks three
   // mixes that all move. "Prime time rotated" retired in both.
   strategy: { best: 'Best overall', youngest: 'Youngest earliest', mix: 'Another mix', third: 'A third mix' } satisfies Record<DraftStrategy, string>,
-  /** The coach's practice (Ask 16): the mirror's construction. */
-  sourceLine: (schedule: string) => `From ${schedule} · the club’s schedule`,
   onlyTheClub: 'Only the club can move or remove this practice.',
-  handBackDoor: 'Hand back this practice',
   handBackQuestion: 'Hand back which practices?',
   // Stage 11d part C (C3, Ask 10): every handed-back practice stays, marked Cancelled on the team's schedule — "stop seeing it"
   // was true only of the untouched ones the hand-back used to delete. The words say nothing of families (S1·6, 2026-11-27: a
@@ -551,12 +548,16 @@ export function billEmail(p: {
   };
 }
 
-/** One team's change, as the email, the preview and the log say it. */
+/** A home game the team made on the club's time (Scheduling simplicity pass Session B, C2): what a family is told it is. */
+export interface ClubTimeGame { opponent: string | null }
+
+/** One team's change, as the email, the preview and the log say it. `game`: the time holds the team's home game, not a
+ *  practice (C2, owner 2026-12-08: families are told a game as a game). A gained time is always a practice. */
 export type TeamChange =
-  | { kind: 'moved'; fromStartMs: number; fromPlace: string; toStartMs: number; toEndMs: number; toPlace: string }
+  | { kind: 'moved'; fromStartMs: number; fromPlace: string; toStartMs: number; toEndMs: number; toPlace: string; game?: ClubTimeGame }
   | { kind: 'gains'; startMs: number; endMs: number; place: string }
-  | { kind: 'loses'; startMs: number; endMs: number; place: string }
-  | { kind: 'handed_back'; startMs: number; endMs: number; place: string };
+  | { kind: 'loses'; startMs: number; endMs: number; place: string; game?: ClubTimeGame }
+  | { kind: 'handed_back'; startMs: number; endMs: number; place: string; game?: ClubTimeGame };
 
 const at = (ms: number, clockOf: (ms: number) => { day: string; time: string }) => {
   const c = clockOf(ms);
@@ -605,15 +606,17 @@ export interface GroupFacts {
   toDays: string[];
   toTime: string;
   toPlace: string;
+  /** C2: the run is the team's home game (a run holds one opponent); absent on a run of practices. */
+  game?: ClubTimeGame;
 }
 
 /** A run's head ("Gains 17 practices") and the one-line total's word for it ("17 gained") — /marketing settled 2026-11-17. */
-const GROUP_WORDS: Record<TeamChange['kind'], { head: (n: number) => string; total: string }> = {
-  gains: { head: n => `Gains ${pluralize(n, 'practice')}`, total: 'gained' },
+const GROUP_WORDS: Record<TeamChange['kind'], { head: (n: number, noun: string) => string; total: string }> = {
+  gains: { head: (n, noun) => `Gains ${pluralize(n, noun)}`, total: 'gained' },
   // /marketing 2026-11-17: "lost", not "taken off" — that already means a permit taken off, or money off what a team owes.
-  loses: { head: n => `Loses ${pluralize(n, 'practice')}`, total: 'lost' },
-  moved: { head: n => `Moves ${pluralize(n, 'practice')}`, total: 'moved' },
-  handed_back: { head: n => `Handed back ${pluralize(n, 'practice')}`, total: 'handed back' },
+  loses: { head: (n, noun) => `Loses ${pluralize(n, noun)}`, total: 'lost' },
+  moved: { head: (n, noun) => `Moves ${pluralize(n, noun)}`, total: 'moved' },
+  handed_back: { head: (n, noun) => `Handed back ${pluralize(n, noun)}`, total: 'handed back' },
 };
 
 /** A run's dates, one row per month, in order. */
@@ -643,6 +646,8 @@ export function changeGroups(list: readonly TeamChange[], clockOf: (ms: number) 
       toDay = to.day;
       key = JSON.stringify(['moved', from.time, c.fromPlace, to.time, c.toPlace, daysBetweenDateStrings(from.day, to.day)]);
     } else key = JSON.stringify([c.kind, from.time, c.place]);
+    // C2: a home game never runs with practices, nor with a game against another team.
+    if (c.kind !== 'gains' && c.game) key += JSON.stringify(['game', c.game.opponent ?? '']);
     const run = runs.get(key) ?? runs.set(key, { kind: c.kind, changes: [], days: [], toDays: [] }).get(key)!;
     run.changes.push(c);
     run.days.push(from.day);
@@ -654,9 +659,10 @@ export function changeGroups(list: readonly TeamChange[], clockOf: (ms: number) 
     const days = order.map(i => run.days[i]);
     const first = run.changes[order[0]];
     const toDays = [...run.toDays].sort();
+    const game = first.kind !== 'gains' && first.game ? { game: { opponent: first.game.opponent } } : {};
     const facts: GroupFacts = first.kind === 'moved'
-      ? { days, time: clockOf(first.fromStartMs).time, place: first.fromPlace, toDays, toTime: clockOf(first.toStartMs).time, toPlace: first.toPlace }
-      : { days, time: clockOf(first.startMs).time, place: first.place, toDays: [], toTime: '', toPlace: '' };
+      ? { days, time: clockOf(first.fromStartMs).time, place: first.fromPlace, toDays, toTime: clockOf(first.toStartMs).time, toPlace: first.toPlace, ...game }
+      : { days, time: clockOf(first.startMs).time, place: first.place, toDays: [], toTime: '', toPlace: '', ...game };
     if (run.changes.length === 1) {
       groups.push({ kind: run.kind, count: 1, head: `${changeLine(first, clockOf)}`, pattern: null, months: [], firstDay: soonest(days[0], run.toDays), facts });
       continue;
@@ -675,7 +681,7 @@ export function changeGroups(list: readonly TeamChange[], clockOf: (ms: number) 
     } else {
       pattern = [weekdays, formatTime(clockOf(first.startMs).time), first.place, range].filter(Boolean).join(' · ');
     }
-    groups.push({ kind: run.kind, count: run.changes.length, head: GROUP_WORDS[run.kind].head(run.changes.length), pattern, months: monthRows(days), firstDay: soonest(days[0], run.toDays), facts });
+    groups.push({ kind: run.kind, count: run.changes.length, head: GROUP_WORDS[run.kind].head(run.changes.length, facts.game ? 'home game' : 'practice'), pattern, months: monthRows(days), firstDay: soonest(days[0], run.toDays), facts });
   }
   return groups.sort((a, b) => a.firstDay.localeCompare(b.firstDay));
 }
@@ -1689,11 +1695,8 @@ export const SCHEDULE_SCREEN_WORDS = {
 
 /** [marketing] The coach's side (specimens 11, 14): the review card and its window, Hand back, the Budget's callout. */
 export const SCHEDULE_COACH_WORDS = {
-  sourceLead: 'From',
   sourceTail: '· the club’s schedule',
   handedBack: 'Handed back',
-  formFromClub: 'The club’s schedule',
-  formFromClubHint: (schedule: string) => `Time and place come from ${schedule}. Only the club can move or remove this practice.`,
   formYourPlan: 'Your practice plan',
   // The proposals' rows in the Overview's tail (owner 2026-11-14, Overview drawings A1–A6): one row per proposal under
   // a label that counts what still needs a reply. Never "From the club" (Money says that of money the club pays).

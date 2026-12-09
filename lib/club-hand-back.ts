@@ -125,7 +125,8 @@ export async function askHandBack(p: {
 }): Promise<{ ok: true; handBackId: string; requestId: string; cents: number; count: number } | Fail> {
   const scope = readHandBackScope(p.scope);
   if (!scope) return fail(400, 'bad_scope', 'Choose which practices to hand back.');
-  if (!p.event.clubScheduleSlotId || p.event.status === 'cancelled' || p.event.startsAt < new Date().toISOString()) return fail(409, 'changed', W.refuse.changed);
+  // C1 (mig 619): a practice its coach cancelled can still be handed back with a money ask.
+  if (!p.event.clubScheduleSlotId || p.event.startsAt < new Date().toISOString()) return fail(409, 'changed', W.refuse.changed);
   const found = await practiceSeries(p.org.id, p.teamId, p.event);
   if (!found) return fail(409, 'changed', W.refuse.changed);
   if (found.askedSlots.has(p.event.clubScheduleSlotId)) return fail(409, 'asked', W.refuse.changed);
@@ -256,7 +257,7 @@ export interface AnswerView {
   id: string; state: AskSummary['state']; scheduleId: string; scheduleName: string; teamId: string; teamName: string; requestId: string | null;
   askedAt: string; askedBy: { name: string | null; headCoach: boolean };
   /** The Sundays still to come that the team still holds (Ask 7), in time order. */
-  sundays: { day: string; startsAt: string; endsAt: string; place: string }[];
+  sundays: { day: string; startsAt: string; endsAt: string; place: string; slotId: string | null }[];
   weekday: number | null; count: number; cents: number; eachCents: number | null;
   /** The team's bills from this schedule (its first bill and corrections — one pool). */
   bill: { billedCents: number; creditedCents: number; paidCents: number; owedCents: number; owedDates: string[] };
@@ -337,6 +338,7 @@ export async function answerView(orgId: string, handBackId: string, canMove: boo
     sundays: summary.sundays.map(s => ({
       day: utcToZonedInputs(s.startsAt).date, startsAt: s.startsAt, endsAt: s.endsAt,
       place: s.venueId ? clubPlaceWords(places, s.venueId, s.facilityId, s.sectionMask) : '',
+      slotId: s.slotId,
     })),
     weekday: summary.weekday, count: summary.count, cents, eachCents: eachCents(capped),
     bill: {
@@ -363,7 +365,7 @@ export async function acceptAsk(ctx: AuthContextWithRole, handBackId: string): P
   });
   if (error && isClosedYearError(error)) return refused(409, { error: W.refuse.yearClosed(null), code: 'year_closed' });
   if (error) throw error;
-  const r = data as { ok: boolean; code?: string; credited?: number; toPay?: number; slots?: string[]; count?: number; late?: boolean };
+  const r = data as { ok: boolean; code?: string; credited?: number; toPay?: number; slots?: string[]; count?: number; late?: boolean; kept?: string[] };
   if (!r.ok) {
     const words = r.code === 'lapsed' ? W.refuse.lapsed : r.code === 'stale' ? (view.late ? W.refuse.lateStale : W.refuse.stale) : r.code === 'not_found' ? W.refuse.notFound : W.refuse.answered;
     return refused(r.code === 'not_found' ? 404 : 409, { error: words, code: r.code ?? 'answered' });
@@ -383,9 +385,11 @@ export async function acceptAsk(ctx: AuthContextWithRole, handBackId: string): P
   // coach asked. A late ask opens nothing (its practices were off and told at the hand-back), so it tells nobody. Never the money.
   if (!late && r.slots?.length) {
     const nowIso = new Date().toISOString();
+    // C1: one its coach had already cancelled (`kept`) was told then, never again.
+    const kept = new Set(r.kept ?? []);
     await tellFamiliesOfPractices({
       orgId: ctx.org.id, teamId: view.teamId, teamName: view.teamName, actorUserId: ctx.user.id, kind: 'cancelled',
-      startsAt: view.sundays.map(s => s.startsAt).filter(at => at >= nowIso),
+      startsAt: view.sundays.filter(s => !s.slotId || !kept.has(s.slotId)).map(s => s.startsAt).filter(at => at >= nowIso),
     });
   }
   return { ok: true, creditCents, payCents, count, teamName: view.teamName, what: namePractices(Math.max(1, count), view.weekday), late };
@@ -555,13 +559,16 @@ export async function takeBack(p: {
     p_org: p.orgId, p_team: p.teamId, p_actor: p.actorUserId, p_hand_back: plan.choices.handBackId, p_slots: chosen.map(r => r.slotId),
   });
   if (error) throw error;
-  const r = data as { ok: boolean; code?: string; slots?: string[] };
+  const r = data as { ok: boolean; code?: string; slots?: string[]; kept?: string[] };
   if (!r.ok || !r.slots?.length) return fail(409, r.code ?? 'nothing', W.refuse.takeBackNothing);
   const back = chosen.filter(x => r.slots!.includes(x.slotId));
+  // C1 (mig 619): a practice its coach cancelled before handing it back comes back cancelled — only the time returns, and
+  // its families are not told it is on.
+  const kept = new Set(r.kept ?? []);
   const words = SCHEDULE_NOTICES.takenBack({ teamName: p.teamName, scheduleName: plan.choices.scheduleName, practices: r.slots.length, first: back[0]?.day ?? tournamentToday() });
   await tellBuilders({ orgId: p.orgId, orgSlug: p.orgSlug, scheduleId: plan.choices.scheduleId, actorUserId: p.actorUserId, eventType: 'club_schedule_taken_back', ...words });
   // ⚖ Stage 8 (S8·5): the practices are back on, so the team's families who were told they were off are told. Only when and which.
-  await tellFamiliesOfPractices({ orgId: p.orgId, teamId: p.teamId, teamName: p.teamName, actorUserId: p.actorUserId, kind: 'back_on', startsAt: back.map(x => x.startsAt) });
+  await tellFamiliesOfPractices({ orgId: p.orgId, teamId: p.teamId, teamName: p.teamName, actorUserId: p.actorUserId, kind: 'back_on', startsAt: back.filter(x => !kept.has(x.slotId)).map(x => x.startsAt) });
   // Needs attention clears itself (owner 2026-10-16): every copy of what this settles leaves Needs attention now.
   await clearSettled({ orgIds: [p.orgId], kinds: ['club_hand_back_unasked'] });
   return { ok: true, takenBack: r.slots.length };

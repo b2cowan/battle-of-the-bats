@@ -1128,6 +1128,52 @@ together: on dev the new code's Generate saves fail until 607 is applied; on pro
 (MANUAL_PROD_STEPS.json), and between the two the old code's Generate saves would fail, which reaches nothing (production
 holds 0 house-league divisions).
 
+### [2026-12-08] — Finding #65: A game on the club's time was deleted when the club took the time away (Scheduling simplicity pass Session B)
+**Severity:** High
+**Finding:** Read from live dev `pg_get_functiondef`. `club_practice_retire` (mig 326), reached from Send the changes
+(`club_schedule_apply_changes`, mig 583) and from a give's accept (`club_schedule_trade_accept`, mig 574), cancels a club-slot
+event `club_practice_worked_on` calls worked on and DELETES any other. "Worked on" read only a practice's own fields and the
+coach's records; it never read `event_type`, `opponent`, the scores or `result`. Session B lets a coach make the club's practice
+a home game (rep ruling 7: "a removal cancels and never deletes"), so a game with a score but no lineup or attendance was
+deleted, score and all, when the club removed its slot.
+**Tables affected:** rep_team_events (reader), functions `club_practice_worked_on`, `club_practice_retire` (unchanged),
+`club_schedule_apply_changes` and `club_schedule_trade_accept` (callers, unchanged)
+**Recommendation:** Mig 617: `club_practice_worked_on` also reads `event_type <> 'practice'` (club time arrives only as a
+practice; the coach's change to `league_game` is the only way off it, so "not a practice" = "never delete"), a typed opponent,
+either score and a result (a practice turned back from a game keeps what was typed). Same signature; `search_path` now
+`public, pg_temp` (#57/#58); server-only privileges re-stated. **The change between practice and game needs no migration**: a
+guarded field on the coach's events PATCH, written before the waiting trade or hand-back ask is withdrawn, because
+`club_schedule_trade_row_stands` already refuses a non-practice row at accept; a concurrent club accept of a waiting hand-back
+ask lands the coach's own earlier request (a cancelled game), which is acceptable. Turning back clears `is_scrimmage` in the same
+write (`rep_team_events_scrimmage_is_a_game_check`). An offer ANOTHER team made for this practice is declined on the change, so
+its sender is not left waiting on an accept that would fail.
+**Status:** Addressed — mig 617 applied to dev 2026-12-08; `tests/sql/club-time-home-game-fixture.sql` 5/5 (failed case 2
+before the fix); coach-gives 18/18 and coach-trades 8/8 unchanged. Production: MANUAL_PROD_STEPS.json, with Session B's code.
+
+### [2026-12-08] — Finding #66: A practice its coach cancelled could not be passed on, and Take it back would have revived it (Scheduling simplicity pass Session B close, C1)
+**Severity:** Medium
+**Finding:** Read from live dev `pg_get_functiondef`. Owner ruling C1 (2026-12-08): a cancelled practice on the club's time can be
+handed back or given, never traded. Every path refused it: `club_schedule_hand_back` and `club_hand_back_ask` required
+`status <> 'cancelled'`; `club_hand_back_events` skipped such a slot (so an ask's Accept handed nothing back);
+`club_hand_back_accept` and `club_hand_back_sweep` counted only live practices; `club_schedule_trade_row_stands` (shared by
+the offer, accept and sweep of trades AND gives) required `status = 'scheduled'`. Loosening those alone was unsafe:
+`club_hand_back_take_back` (mig 330) sets EVERY cancelled practice on the slot back to `scheduled`, so one cancelled before the
+hand-back would come back on, and a give's accept calls `club_practice_retire`, which deletes an untouched practice.
+**Tables affected:** club_schedule_hand_back_slots (new column `cancelled_before`), functions `club_hand_back_events`,
+`club_schedule_hand_back`, `club_hand_back_ask`, `club_hand_back_accept`, `club_hand_back_sweep`, `club_hand_back_take_back`,
+`club_schedule_trade_row_stands`, `club_schedule_trade_offer`, `club_schedule_trade_accept`, `club_schedule_trade_sweep`
+**Recommendation:** Mig 619. A boolean `cancelled_before` on the hand-back's slot row (no derivable fact can tell "cancelled by
+the hand-back" from "cancelled first"); `club_hand_back_events` reads a live practice first, leaves a cancelled one as it is and
+returns it as `kept` (not counted in `cancelled`, so the app tells no family again; `club_schedule_hand_back` and Accept pass `kept` on in their own results, added on /review 2026-12-08 after the hand-back first dropped it); the hand-back and Accept write
+`cancelled_before` from it; Take it back leaves such a practice cancelled and returns it as `kept`. The row check gains
+`p_give boolean default false` (the 7-argument version dropped; every caller passes `kind = 'give'`): a trade keeps refusing.
+A give leaves the giver's cancelled practice as `kept` instead of `club_practice_retire`. Every re-created function pins
+`search_path = public, pg_temp` (#57/#58/#65) and re-states server-only privileges. Function bodies were generated from the live
+definitions by exact substitution and diffed line by line against them.
+**Status:** Addressed — mig 619 applied to dev 2026-12-08 on the owner's word; `tests/sql/club-time-cancelled-pass-on-fixture.sql`
+7/7 (dry-run rolled back first; re-applied after the /review fix, and the fixture asserts the hand-back's own `kept`), coach-gives 18/18, coach-trades 8/8, club-time-home-game 5/5, check:club-money-atomicity green.
+Production: MANUAL_PROD_STEPS.json, after mig 617, with Session B's code.
+
 ---
 
 ## Trigger checklist — when to re-run `/dba`

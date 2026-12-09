@@ -411,6 +411,35 @@ bullet holds the `/dba` read and a census; read it with these.
 - **B5 · A trade offer that is waiting when the practice becomes a game.** A game is not traded or given. Recommended:
   making it a home game withdraws a waiting offer, and the window says so before the save.
 
+**⚖ Ruled 2026-12-08, all as recommended** (owner: "all as recommended, yes to dev"):
+- **B1:** nothing is deleted by a change either way. Each side's pieces (a practice plan; a lineup, scouting) are hidden
+  while the event is the other kind and come back if it changes again; families' answers carry over (ruling 15).
+- **B2:** the door names only what is inside ("Trade or hand back", "Give or hand back"; the club's two switches are
+  separate), and the window shows only those rows.
+- **B3:** no family login exists on dev (the fixture families are roster addresses only; 2026-12-07's "timeouts" were a
+  failed sign-in sitting on the form). The walk uses one of the owner's own linked family aliases if one reaches 15U AAA;
+  otherwise one family login is created for an address on 15U AAA's roster, only with the owner's yes.
+- **B4:** "Put it back" everywhere in the coach's sheet, the coach's own practices and games included (was "Restore this
+  …"). The tournament's "Reinstate" and house league's "Put it back on" wait for stage 4.
+- **B5:** making it a home game withdraws a waiting trade or give offer the team made and a waiting hand-back request, and
+  declines one another team made for this practice (/dba 2026-12-08); the window says so before the save.
+- **Found before building (no ruling needed):** "the team's own time" on Add Game is decided from the final schedule's slots
+  themselves, not Session A's permit-based answer (a club can give time with no permit; parent plan §2.2 Q1, ruling 11); a
+  "this and future"/"all" hand-back sweeps practices only; a place closure never tells a coach to Edit a game on the club's
+  time.
+- **The defect:** fixed first, mig 617 (/dba Finding #65), applied to dev 2026-12-08; `tests/sql/club-time-home-game-fixture.sql` 5/5.
+
+**⚖ Ruled 2026-12-08, after the build** (owner: "1. go with recommendation 2. reword it 3. that is fine"):
+- **C1 · A cancelled practice can still be passed on** (this prompt's "can still be passed on so the field does not sit
+  empty"). The database refuses it today: hand back, a money ask and a trade's row check all require a practice that is
+  not cancelled. Ruled: a cancelled practice on the club's time can be **handed back or given**; it is **not traded** (a
+  trade swaps two times both teams mean to use). Needs a migration, `/dba` first, applied to dev at the owner's word.
+- **C2 · Families are told a game as a game when the club moves it.** Send the changes tells a team's families with one
+  "Practice changes" summary; a home game on a moved slot is reworded so it reads as the game it is. Family words:
+  through `/legal` built.
+- **C3 · A waiting money request blocks the change for a coach without money access** (as built: they are told who can
+  withdraw it; nothing is withdrawn for them). Stands.
+
 ## Tests and checks
 
 - **Unit:** each flip and its way back; the score gate on turning back; cancel and put back keeping the time; the pass-on
@@ -462,10 +491,10 @@ parent plan's Stage 8 record. Ask before any commit.
 - [x] Close: reviews, help, the walk published and recorded, records, the owner's yes to commit — `/simplify` and `/review` done 2026-12-07 (12 review findings fixed); `/design`, `/marketing`, `/docs` and the records done 2026-12-07 from [SCHEDULING_SIMPLICITY_PASS_SESSION_A_CLOSE_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_SESSION_A_CLOSE_PROMPT.md); walk §640 published (https://claude.ai/artifact/7xSoos23YgEkZZDY48s9s5), **passed 41/41 on 2026-12-08**, its four calls ruled as recommended (the one build, "See the permit" on the house league practice form, done the same day)
 
 **Session B** (after the owner's walk of A)
-- [ ] Plans, both drawings and code leads opened; open points B1 to B5 answered
-- [ ] The defect fixed first, with its SQL fixture
-- [ ] The two flips, cancel and put back, the pass-on door; Add Game on the team's own time
-- [ ] Families told; `/legal` on the built words
-- [ ] The club's side: the slot's change and removal, hand-back sweeps, closures, the calendar and the schedule
-- [ ] Tests and checks
-- [ ] Close: reviews, help, the walk published and recorded, records, the owner's yes to commit
+- [x] Plans, both drawings and code leads opened; open points B1 to B5 answered (2026-12-08, all as recommended)
+- [x] The defect fixed first, with its SQL fixture (mig 617 on dev 2026-12-08, fixture 5/5)
+- [x] The two flips, cancel and put back, the pass-on door; Add Game on the team's own time (2026-12-08; C1, a cancelled practice passed on, goes to the close)
+- [x] Families told (built 2026-12-08; C2 built and `/legal` on the built words done in the close, 2026-12-08)
+- [x] The club's side: the slot's change and removal, hand-back sweeps, closures, the calendar and the schedule (2026-12-08)
+- [x] Tests and checks (2026-12-08; `/simplify` done)
+- [ ] Close: reviews, help, the walk published and recorded, records, the owner's yes to commit — from [SCHEDULING_SIMPLICITY_PASS_SESSION_B_CLOSE_PROMPT.md](SCHEDULING_SIMPLICITY_PASS_SESSION_B_CLOSE_PROMPT.md) — C1 and C2 built, `/review`, `/design`, `/marketing`, `/legal`, `/docs` and the records done 2026-12-08; walk §646 published (https://claude.ai/artifact/Gms3iPDusKVfrqHwa2Yq7y); the owner's yes to commit asked

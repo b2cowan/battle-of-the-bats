@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Club time · Session B walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: a coach turns a practice on the club’s time into a home game and back, cancels and puts it back, passes it on, and the club moves and clears that time. Each step has a box to tick, an issue button and notes, and a button copies a summary.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §646 · Scheduling simplicity pass · Session B</span>
+    <h1>A team’s club time: home games, cancel, pass on, and what families are told</h1>
+    <p class="lead">One purpose: check what a coach can now do with a practice the club gave the team, and what families hear about it. Four walks, 41 steps, in order (D needs C). Written Dec 8, 2026, on dev data made for this walk. <b>These walks save:</b> they change only the walk’s own schedule, which can be removed afterwards.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer. <b>Not the staging site.</b> The club is <b>UAT Rep Club</b> (<code>uat-rep-club</code>); its pages start at <code>http://localhost:3000/uat-rep-club</code>.</dd>
+      <dt>Coach</dt><dd><code>uat-club-coach-15aaa@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walks A to C, and the last box of D.</dd>
+      <dt>Club owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walk D.</dd>
+      <dt>Families</dt><dd>Your own <code>b2cowan+p1@gmail.com</code> inbox (linked to 15U AAA).</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The dev server is up on <code>http://localhost:3000</code></b> (restarted Dec 8 after these edits). A server started earlier shows old sentences.</li>
+      <li>Phone width means 390 pixels in the browser’s device toolbar (walks A to C). Walk D is at computer width.</li>
+      <li><b>Each family count reads 3</b> today (three of your aliases). If it reads another number, note it but carry on.</li>
+      <li>Only press a lime button where a step says so.</li>
+      <li>If a page fails with an error, stop and tell me.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="owed-h">
+    <h2 id="owed-h">Browser checks owed (not boxes)</h2>
+    
+    <ul class="plain">
+      <li><b>The hub’s tab 5:</b> /design read the built screens against the rules, not against the drawing (it could not reach tab 5). Glance at the windows in walks A and B against <a href="https://claude.ai/artifact/7XsduQX9bKUCbAGyWA2DgT">the hub</a>.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Tell me, and I remove the walk’s schedule and everything on it (a script is ready; nothing else is touched). The Jan 10 practice is left cancelled by walk B; it goes with the schedule.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "sb-close-646-walk-v1";
+  var PAGE = "Club schedules · Close walk";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "A practice on the club’s time becomes a home game, and back",
+  "job": "Coach of 15U AAA · phone width (390) · the team’s Schedule",
+  "forText": "A coach can turn a practice on the club’s time into a home game, change its opponent and make it a practice again; the window says how many families hear about each, and each one sends them an email.",
+  "passes": "The doors read as quoted; the foot counts the families before each save; a scored game never offers “Make it a practice again”; and three emails arrive at the +p1 inbox, each naming the day, then “at” the time.",
+  "notIn": "A family login’s bell (the owner’s aliases are linked; no new login was made). The opponent box’s list of past opponents.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule at 390 px wide (device toolbar).",
+  "data": "The walk’s own schedule, <b>Club time walk · Jan–Feb 2027<\/b> (made for this walk on dev, Dec 8). 15U AAA holds Sundays at 1:00 p.m. at Lakeshore Dome: <b>Jan 10<\/b> (Field 2), <b>Jan 17<\/b> (Field 3, shared with 13U AAA), <b>Jan 24<\/b> (Field 2, already a home game vs Oakville Owls 15U with a 4–2 score), <b>Jan 31<\/b> (Field 2, with an open trade offer to 13U AAA), <b>Feb 7<\/b> (Field 5) and <b>Feb 14<\/b> (Field 2). Three connected families reach 15U AAA, all your own <code>b2cowan+p1/+p2/+p3<\/code> aliases.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Coach",
+    "d": "Sign in as the 15U AAA coach, set the browser to 390 px wide, and open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule<\/code>. Scroll the list to Sun, Jan 10.",
+    "s": "A practice row on Sun, Jan 10 at 1:00 p.m. with <b>From the club<\/b> in its source column."
+   },
+   {
+    "d": "Tap the Jan 10 practice.",
+    "s": "A strip reading <b>15U AAA’s time from the club<\/b>; three doors: <b>Make it a home game<\/b>, <b>Cancel this practice<\/b>, <b>Trade, give or hand back<\/b>; under them “Only the club can move or remove this time.”"
+   },
+   {
+    "d": "Tap <b>Make it a home game<\/b>.",
+    "s": "The edit window. A section <b>What’s on this time<\/b> with two rows: <b>Practice<\/b> (“Your practice plan and attendance.”) and <b>Home game<\/b> (“You host a game on this time. Families see a home game.”), Home game picked. Below: <b>Opponent<\/b>, <b>Home / Away<\/b> reading Home and greyed, and “This is a scrimmage”. The foot reads “<b>3<\/b> connected families are notified that it’s now a home game.”” The lime button reads <b>Save changes<\/b>."
+   },
+   {
+    "d": "Type <code>Oakville Owls 15U<\/code> in Opponent and tap <b>Save changes<\/b>.",
+    "s": "The Jan 10 row is now a game against Oakville Owls 15U, still marked From the club."
+   },
+   {
+    "d": "Tap the Jan 10 game.",
+    "s": "Three doors: <b>Make it a practice again<\/b>, <b>Cancel this game<\/b>, <b>Hand back this time<\/b>."
+   },
+   {
+    "d": "Tap the pencil at the top of the window, and replace the opponent with <code>Milton Bats 15U<\/code>.",
+    "s": "The foot now reads “<b>3<\/b> connected families are notified of the new opponent.””"
+   },
+   {
+    "d": "Tap <b>Save changes<\/b>.",
+    "s": "The Jan 10 row reads against Milton Bats 15U."
+   },
+   {
+    "d": "Tap the Jan 10 game, then <b>Make it a practice again<\/b>.",
+    "s": "The edit window with <b>Practice<\/b> picked and no Opponent box. The foot reads “<b>3<\/b> connected families are notified that it’s a practice again.””"
+   },
+   {
+    "d": "Tap <b>Save changes<\/b>.",
+    "s": "The Jan 10 row is a practice again, From the club."
+   },
+   {
+    "d": "Open the Gmail inbox that receives <code>b2cowan+p1@gmail.com<\/code>.",
+    "s": "Three new emails about 15U AAA, titled <b>15U AAA — Sun, Jan 10 is now a home game<\/b> (“The Sun, Jan 10 practice at 1:00 p.m. is now a home game against Oakville Owls 15U at …”), <b>15U AAA — new opponent for the Sun, Jan 10 game<\/b> (“… home game at 1:00 p.m. is now against Milton Bats 15U …”) and <b>15U AAA — Sun, Jan 10 is a practice again<\/b>. Every time reads “p.m.”, never “PM”. (If none arrive within five minutes, tick Issue: the dev mailer may be off.)"
+   },
+   {
+    "d": "Back on the schedule, tap the Sun, Jan 24 game against Oakville Owls 15U.",
+    "s": "Two doors only: <b>Cancel this game<\/b> and <b>Hand back this time<\/b>. No “Make it a practice again” (a 4–2 score is saved)."
+   },
+   {
+    "d": "Tap the pencil.",
+    "s": "In What’s on this time the <b>Practice<\/b> row is greyed and reads “A score is saved, so this stays a game. Clear the score to make it a practice.” Close the window with its × without saving."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "Cancel, put back, and pass on (a cancelled practice too)",
+  "job": "Coach of 15U AAA · phone width (390) · the team’s Schedule",
+  "forText": "Cancel and Put it back count the families they reach; the one pass-on door names only the ways open; a cancelled practice can still be given or handed back, never traded, and tells no family twice.",
+  "passes": "Every question reads as quoted; after a cancel the pass-on door reads “Give or hand back” with no trade row; the give window does not promise the families an email.",
+  "notIn": "Sending the give, 13U AAA accepting it, and handing a cancelled practice back and taking it back (the database steps are held by a 7-case test run on dev). The Jan 10 practice is left cancelled: see “When you are done”.",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule at 390 px.",
+  "data": "The Jan 10 practice (a practice again after walk A). 13U AAA has a practice the same afternoon at 3:00 p.m. on Field 2, so a trade can point at it and 13U AAA is free at 1:00 p.m. to be given this one.",
+  "steps": [
+   {
+    "d": "Tap the Jan 10 practice, then <b>Cancel this practice<\/b>.",
+    "s": "A question <b>Cancel this practice?<\/b> reading “<b>3<\/b> connected families are notified that it’s off. 15U AAA keeps the time.”” Buttons <b>Keep it<\/b> and <b>Cancel practice<\/b> (neither red)."
+   },
+   {
+    "d": "Tap <b>Cancel practice<\/b>.",
+    "s": "The practice shows as cancelled. Its window has <b>Put it back<\/b> and a door reading <b>Give or hand back<\/b> (no “Trade”)."
+   },
+   {
+    "d": "Tap <b>Put it back<\/b>.",
+    "s": "<b>Put this practice back?<\/b> reading “<b>3<\/b> connected families are notified that the practice is on again.”” Buttons <b>Keep it cancelled<\/b> and <b>Put it back<\/b>."
+   },
+   {
+    "d": "Tap <b>Put it back<\/b>.",
+    "s": "The practice is on again, with its three doors."
+   },
+   {
+    "d": "Tap <b>Trade, give or hand back<\/b>.",
+    "s": "A window titled <b>Trade, give or hand back<\/b> with three rows: <b>Trade it with another team<\/b> (“You get one of their times. They have to accept.”), <b>Give it to another team<\/b> (“They get this time. They have to accept.”), <b>Hand it back to the club<\/b> (“The club can give it to another team. Until it does, you can take it back.”). The foot: “Connected families are notified once it changes.” and a <b>Keep it<\/b> button."
+   },
+   {
+    "d": "Tap <b>Keep it<\/b>, then cancel the practice again (<b>Cancel this practice<\/b>, then <b>Cancel practice<\/b>).",
+    "s": "It is cancelled; the door reads <b>Give or hand back<\/b>."
+   },
+   {
+    "d": "Tap <b>Give or hand back<\/b>.",
+    "s": "A window titled <b>Give or hand back<\/b> with two rows only, Give and Hand back (no Trade row). The foot reads “It’s already off, so no family is notified again.”"
+   },
+   {
+    "d": "Tap <b>Give it to another team<\/b>.",
+    "s": "<b>Give it to which team?<\/b> listing <b>13U AAA<\/b>."
+   },
+   {
+    "d": "Tap <b>13U AAA<\/b>.",
+    "s": "<b>Give 13U AAA this practice?<\/b> with “If a 13U AAA coach says yes, the practice is theirs, the club is told. Your plan and attendance answers stay with your team. Until then it stays yours.” It does <b>not<\/b> say your families are told it’s off. The lime button reads <b>Send the offer<\/b>. Close the window with its × without sending."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "What ends with a game, shared time, and Add Game on your own time",
+  "job": "Coach of 15U AAA · phone width (390) · the team’s Schedule",
+  "forText": "Making a practice a game says first what ends with it (an open trade offer); a shared time warns that the field is shared; and Add Game on the team’s own club time turns that practice into the game instead of adding a second booking.",
+  "passes": "The sentence and the warning read as quoted; the offer is gone after the save; Feb 7 and Feb 14 each show one home game and no practice beside it.",
+  "notIn": "Add Game on club time under a permit: the dev permit does not cover Sunday afternoons, so no walk time sits under one. Add Game decides from the club’s final schedule either way (held by tests).",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule at 390 px.",
+  "data": "Jan 31: your open trade offer to 13U AAA. Jan 17: 13U AAA holds the same time. Feb 7 (Field 5) and Feb 14 (Field 2): plain practices.",
+  "steps": [
+   {
+    "d": "Tap the Sun, Jan 31 practice.",
+    "s": "A line saying you offered 13U AAA this practice for their Sun, Jan 31 at 1:00 p.m., that they haven’t answered yet, and when the offer ends; doors <b>Make it a home game<\/b>, <b>Cancel this practice<\/b> and <b>Withdraw the offer<\/b>."
+   },
+   {
+    "d": "Tap <b>Make it a home game<\/b>.",
+    "s": "Under the scrimmage box: “A game can’t be traded or given, so your offer to trade this practice is withdrawn.”"
+   },
+   {
+    "d": "Type <code>Oakville Owls 15U<\/code> and tap <b>Save changes<\/b>, then tap the Jan 31 game.",
+    "s": "A home game; its window has no offer line and no Withdraw door."
+   },
+   {
+    "d": "Tap the Sun, Jan 17 practice, then <b>Make it a home game<\/b>.",
+    "s": "Under the scrimmage box: “13U AAA also has this time. A home game here shares the field with their practice.”"
+   },
+   {
+    "d": "Type <code>Ancaster 15U<\/code> and tap <b>Save changes<\/b>.",
+    "s": "Jan 17 is a home game against Ancaster 15U."
+   },
+   {
+    "d": "Tap the lime <b>+<\/b> (Add event) and choose <b>Game<\/b>.",
+    "s": "The Add game form."
+   },
+   {
+    "d": "Set the date to Sun, Feb 7, 2027, the start to 1:00 p.m. and the place to Lakeshore Dome, Field 5.",
+    "s": "Under the place: “This is 15U AAA’s club time. Saving turns the practice there into this game.” The lime button reads <b>Make it a home game<\/b>."
+   },
+   {
+    "d": "Type <code>Brampton Bats 15U<\/code> as the opponent and tap <b>Make it a home game<\/b>.",
+    "s": "Feb 7 shows one home game against Brampton Bats 15U, From the club, and no practice beside it."
+   },
+   {
+    "d": "Do the same for Sun, Feb 14, 1:00 p.m., Lakeshore Dome, Field 2, opponent <code>Milton Bats 15U<\/code>.",
+    "s": "The same line and button; Feb 14 shows one home game against Milton Bats 15U and no practice."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The club’s side: the calendar, a move and a removal",
+  "job": "Club owner · computer width · Calendar, then the walk’s schedule",
+  "forText": "The club’s calendar shows a team’s game on shared time as its own row; when the club moves one home game and clears the time under another, the email to families names them as home games, and the cleared one is cancelled, not deleted.",
+  "passes": "Two rows on Jan 17; the family email reads “15U AAA — home games changed” with “Game changes” over two lines naming each home game; and the coach still sees the Feb 7 game, cancelled.",
+  "notIn": "Swapping a slot; a shared slot (it cannot be dragged). The coach’s own email for the send.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/calendar, then http://localhost:3000/uat-rep-club/admin/schedules/c8a8c1aa-9496-4593-9619-efe881e7d5e7. Computer width.",
+  "data": "Walk C must be done first (the games it made are what this walk moves and clears).",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Club owner",
+    "d": "Sign in as the club owner (a different browser, or sign out first) and open <code>http://localhost:3000/uat-rep-club/admin/calendar<\/code>. Go to Sun, Jan 17, 2027.",
+    "s": "Two rows at 1:00 p.m.: <b>15U AAA · vs Ancaster 15U<\/b> and <b>13U AAA · Practice<\/b>, neither marked as a clash."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/uat-rep-club/admin/schedules/c8a8c1aa-9496-4593-9619-efe881e7d5e7<\/code> and go to the week of Feb 14.",
+    "s": "<b>Club time walk · Jan–Feb 2027<\/b>. Sunday has 15U AAA at 1:00 p.m. and an open slot at 3:00 p.m."
+   },
+   {
+    "d": "Drag the 15U AAA slot at 1:00 p.m. onto the open 3:00 p.m. slot.",
+    "s": "A menu headed “Move 15U AAA’s … slot to …” with <b>This week only<\/b>, <b>This & later weeks<\/b> and <b>Every week<\/b>."
+   },
+   {
+    "d": "Choose <b>This week only<\/b>.",
+    "s": "A notice that 15U AAA moved. The slot now sits at 3:00 p.m."
+   },
+   {
+    "d": "Go to the week of Feb 7 and click 15U AAA’s 1:00 p.m. slot on Field 5.",
+    "s": "A window for the slot with <b>Clear this slot<\/b>. (No sentence warns that a home game is on it: that is a call below.)"
+   },
+   {
+    "d": "Click <b>Clear this slot<\/b>.",
+    "s": "“1 slot cleared”."
+   },
+   {
+    "d": "In <b>Needs attention<\/b>, press <b>Send the changes<\/b>.",
+    "s": "A window titled <b>Send the changes<\/b>. The 15U AAA row says how many family members are emailed. The lime button reads “Send to … people”."
+   },
+   {
+    "d": "Click <b>See a family’s email<\/b> for 15U AAA.",
+    "s": "Titled <b>15U AAA — home games changed<\/b>, headed <b>Game changes<\/b>, with “The Sun, Feb 7 home game vs Brampton Bats 15U at 1:00 p.m. is cancelled.” and “The Sun, Feb 14 home game vs Milton Bats 15U at 1:00 p.m. moves to Sun, Feb 14 at 3:00 p.m. at …”."
+   },
+   {
+    "d": "Press the lime <b>Send to … people<\/b>.",
+    "s": "The window closes; the Unsent change row is gone."
+   },
+   {
+    "d": "Open the <code>b2cowan+p1@gmail.com<\/code> inbox.",
+    "s": "An email titled <b>15U AAA — home games changed<\/b> with the same two lines."
+   },
+   {
+    "d": "Sign in again as the coach and open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule<\/code> at Sun, Feb 7.",
+    "s": "The Feb 7 game against Brampton Bats 15U is still there, shown as <b>cancelled<\/b> (not gone). It has no Put it back door: the time is no longer the team’s."
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "On a phone, the club-time doors sit in the pinned foot (about a quarter of the screen).",
+  "why": "/design suggests putting them at the end of the window’s body on a phone, as the handed-back window already does. A = keep the pinned foot; B = move them into the body."
+ },
+ {
+  "id": "2",
+  "q": "“Practice · From the club” in the small calendar cells.",
+  "why": "/design: on a 390 week or month cell the words say the same thing on every club practice. A = keep (as club events read); B = drop it from cells, keep it in the list and the tooltip."
+ },
+ {
+  "id": "3",
+  "q": "Cancel says nothing about an open offer or hand-back request on that practice.",
+  "why": "Making it a game says what ends (walk C). Cancel does not, though an offer on a cancelled practice cannot go through. A = as built; B = add the same sentence to Cancel."
+ },
+ {
+  "id": "4",
+  "q": "Clear this slot gives no warning when a home game is on it.",
+  "why": "It clears at once; the game is cancelled at the send and families are told. A = as built (the send window and the family email name it); B = ask first when a game is on the slot."
+ },
+ {
+  "id": "5",
+  "q": "The club’s Send window says a single game change without the word “game”.",
+  "why": "Two or more read “Moves 2 home games”; one reads “No longer Sun, Feb 7, 1:00 p.m. · …”. The family email does say home game. A = as built; B = say “home game” on a single line too."
+ },
+ {
+  "id": "6",
+  "q": "The family count may include a coach who is also linked as family, and the coach making the change.",
+  "why": "/legal (a Should, not law): “3 connected families are notified” counts every verified link. A = as built; B = leave the person making the change out of the count."
+ }
+];
+  var NOTIN = [
+ "A family login: the owner’s own +p1/+p2/+p3 aliases are already linked to 15U AAA, so no login was created (B3).",
+ "Add Game on time under a permit (walk C says why).",
+ "Sending or accepting a give, and a hand-back of a cancelled practice (held by the database test run, 7 of 7)."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Left out", w.notIn], ["Sign in as", w.who], ["Where", w.where], ["Data on dev", w.data]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

@@ -19,7 +19,7 @@ const handBack: PracticeHandBack = {
   settled: { on: '2026-10-19', creditedCents: 43_200, toPayCents: 100 },
 };
 const source: ClubSourceRead = {
-  scheduleId: 's1', scheduleName: 'Winter dome', handedBackTeamId: 't1', handedBack: true, handBack,
+  scheduleId: 's1', scheduleName: 'Winter dome', handedBackTeamId: 't1', handedBack: true, handBack, sharedWith: [], holds: false,
   ask: { id: 'a1', askedAt: '2026-10-12T10:00:00Z', count: 4, first: '2027-03-07', last: '2027-03-28', cents: 43_200, late: false },
 };
 

@@ -158,10 +158,7 @@ const unbilledUneven = (o: TradeOpenMark) => o.kind === 'uneven' && o.billed ===
 
 export const TRADE_WORDS = {
   // ── The door and the club's sentence (tab 2 A) ──
-  door: 'Trade this practice',
   changingDoor: 'The club is changing this practice',
-  /** The club's sentence's second sentence, while trades are on and the practice is in no open offer. */
-  canTrade: 'You can trade it with another team on this schedule.',
   offeredPill: 'Trade offered',
   offerPill: 'Trade offer',
   withdrawDoor: 'Withdraw the offer',
@@ -742,9 +739,6 @@ export function differenceWords(d: { minutes: number; part: number | null; teams
 
 /** A give, said for the coach (drawing tabs 2, 4 and 5). Working words until Stage 5's one words pass (5E). */
 export const GIVE_WORDS = {
-  door: 'Give to another team',
-  /** The club's sentence's second sentence when both doors show. */
-  canTradeOrGive: 'You can trade it or give it to another team on this schedule.',
   // ── Which team (tab 2, frame 3) ──
   teamTitle: 'Give it to which team?',
   teamCaption: (others: number) =>

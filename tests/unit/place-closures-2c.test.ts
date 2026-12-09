@@ -283,7 +283,8 @@ describe('every surface that can show a marked rep game shows the mark', () => {
     assert.match(route, /^ {4}closureMarks,$/m);
     const views = read('components/coaches/ScheduleCalendarViews.tsx');
     assert.match(views, /placeClosed=\{!!decor\.closureMarks\?\.\[event\.id\]\}/);
-    assert.match(views, /className=\{styles\.eventChipClosed\} title=\{MARK_WORDS\.chipTitle\}>\{MARK_WORDS\.coachPill\}/);
+    // Scheduling simplicity pass Session B: on the club's time the chip's hover says only the club can move it.
+    assert.match(views, /className=\{styles\.eventChipClosed\} title=\{clubSource \? CLUB_TIME_WORDS\.closedChip : MARK_WORDS\.chipTitle\}>\{MARK_WORDS\.coachPill\}/);
     const sheet = read('components/coaches/ScheduleEventSheet.tsx');
     assert.match(sheet, /MARK_WORDS\.sheetNote\(clubName, closureMark\)/);
     assert.match(sheet, /\{titleBlock\}\{whenLine\}\{closedBlock\}/);

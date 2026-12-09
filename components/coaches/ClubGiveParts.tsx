@@ -30,7 +30,7 @@ const giveUrl = (orgSlug: string, teamId: string, eventId: string) => `/api/coac
 const offerUrl = (orgSlug: string, teamId: string, tradeId: string) => `/api/coaches/${orgSlug}/teams/${teamId}/practice-offers/${tradeId}`;
 
 interface GiveList { scheduleName: string; teamName: string; give: TradeTime; teams: { id: string; name: string }[]; cant: number }
-interface GiveRead { weekly: TradeWeeklyChoice | null; bill: Record<TradeCadence, TradeBillLine | null>; cents: Record<TradeCadence, number>; familiesTold: boolean }
+interface GiveRead { weekly: TradeWeeklyChoice | null; bill: Record<TradeCadence, TradeBillLine | null>; cents: Record<TradeCadence, number>; familiesTold: boolean; cancelled?: boolean }
 
 /** "Give it to which team?", then "Give {team} this practice?" — one window, its second view behind a back arrow. */
 export function GiveWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
@@ -127,7 +127,7 @@ export function GiveWindow({ orgSlug, teamId, eventId, onClose, onDone }: {
           {/* Your own bill, never theirs (drawing tab 2, note 3): it changes with the choice above it. */}
           {bill && <BillFacts bill={bill} />}
           <OfferNote id="give-note" teamName={to.name} value={note} onChange={setNote} />
-          <p className={t.lead}>{G.offerLead(to.name, money, read.familiesTold, weekly)}</p>
+          <p className={t.lead}>{G.offerLead(to.name, money, read.familiesTold && !(read.cancelled && !weekly), weekly)}</p>
           <QuestionReason className={styles.errorText}>{error}</QuestionReason>
         </div>
       </QuestionShell>

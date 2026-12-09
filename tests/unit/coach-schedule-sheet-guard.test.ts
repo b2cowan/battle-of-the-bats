@@ -214,7 +214,9 @@ describe('the event window wears the portal record standard — pencil in the he
   });
   it('Cancel / Restore is the secondary button at the foot\'s END, and asks once only where families are told', () => {
     const foot = sheet.slice(sheet.indexOf('const actionsBlock = handedBackBlock ?? (canAddEvents ? ('), sheet.indexOf('const summary ='));
-    assert.match(foot, /<button className=\{styles\.btnSecondary\} disabled=\{saving\}\s+onClick=\{\(\) => \{ setFootError\(''\); if \(familiesSeeSchedule\) setCancelAsk\(true\); else void handleToggleCancel\(\); \}\}>/);
+    // Scheduling simplicity pass Session B: the button and the club time's Cancel door share one handler, `askToggle`.
+    assert.match(foot, /<button className=\{styles\.btnSecondary\} disabled=\{saving\}\s+onClick=\{askToggle\}>/);
+    assert.match(sheet, /function askToggle\(\) \{\s+setFootError\(''\);\s+if \(familiesSeeSchedule\) setCancelAsk\(true\);\s+else void handleToggleCancel\(\);\s+\}/);
     assert.match(sheet, /families who follow the team are told it&rsquo;s off\./);
     assert.match(readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/route.ts'), /familiesSeeSchedule: isVisibleToFamilies\(team\.scheduleVisibility\)/,
       'the same gate the notice itself checks (notifyFamiliesOfGameUpdate)');

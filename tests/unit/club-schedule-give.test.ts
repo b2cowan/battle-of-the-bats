@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  readTradeSwitches, tradeSwitchSteps, askedPaysCents, giveOfferRows, giveTeams, giveWeeks, giveWhy, pairKind, pairRefusal, tradeCandidates, tradeInstallments, tradeWeeks, trimToRoom,
+  readTradeSwitches, tradeSwitchSteps, askedPaysCents, giveOfferRows, giveTeams, giveWeeks, giveWhy, pairKind, pairRefusal, sideRefusal, tradeCandidates, tradeInstallments, tradeWeeks, trimToRoom,
   type TeamBusy, type TradePractice, type TradeSlot, type TradeWorld,
 } from '../../lib/club-schedule-trade-rules.ts';
 import { CLUB_TRADE_WORDS as CW } from '../../lib/club-schedule-trade-words.ts';
@@ -514,5 +514,31 @@ describe('the second switch is an add-on to the first (owner 2026-12-01)', () =>
     assert.equal(CW.offBody(2, true), '2 open offers end, and both teams’ coaches are told. Gives and uneven trades turn off too. Trades and gives already made stay.');
     assert.equal(CW.offBody(0, true), 'Coaches can no longer offer trades or gives on this schedule. Gives and uneven trades turn off too. Trades and gives already made stay.');
     assert.equal(CW.offBody(1, false), '1 open offer ends, and both teams’ coaches are told. Trades already made stay.');
+  });
+});
+
+describe('C1 (Scheduling simplicity pass, owner 2026-12-08; mig 619): a cancelled practice is given, never traded', () => {
+  const w = worldOf([...TUESDAYS, ...THURSDAYS]);
+  const off = ev(w, 'tue0', GIVER);
+  (off as { status: string }).status = 'cancelled';
+  it('a trade side refuses it', () => {
+    assert.equal(sideRefusal(w, off), 'not_a_practice');
+    assert.equal(pairRefusal(w, off, ev(w, 'thu0', TAKER), GIVES_ON), 'not_a_practice');
+  });
+  it('a give takes it, and the taker can have it', () => {
+    assert.equal(sideRefusal(w, off, true), null);
+    assert.equal(giveWhy(w, off, TAKER, GIVES_ON), null);
+    assert.deepEqual(giveTeams(w, off, [GIVER, TAKER], GIVES_ON).teams, [TAKER]);
+  });
+  it('a live practice reads the same either way', () => assert.equal(sideRefusal(w, ev(w, 'tue1', GIVER), true), sideRefusal(w, ev(w, 'tue1', GIVER))));
+});
+
+describe('/review 2026-12-08: a weekly give takes a week its coach cancelled', () => {
+  const w = worldOf([...TUESDAYS, ...THURSDAYS]);
+  (ev(w, 'tue2', GIVER) as { status: string }).status = 'cancelled';
+  it('every Tuesday goes, the cancelled one with them', () => {
+    const r = giveWeeks(w, ev(w, 'tue0', GIVER), TAKER, 'weekly', GIVES_ON);
+    assert.ok(r.ok);
+    if (r.ok) assert.deepEqual(r.gives.map(g => g.give.slotId), ['tue0', 'tue1', 'tue2', 'tue3']);
   });
 });

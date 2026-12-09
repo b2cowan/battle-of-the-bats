@@ -1543,13 +1543,6 @@ export async function editSlotsStep(orgId: string, scheduleId: string, actor: st
   return r.ok ? { ok: true, version: r.out.version } : r;
 }
 
-/** The schedule's name for the coach's refusal (a club practice names where it came from). */
-export async function scheduleNameOfSlot(slotId: string): Promise<string> {
-  const { data, error } = await supabaseAdmin.from('club_schedule_slots').select('club_schedules ( name )').eq('id', slotId).maybeSingle();
-  if (error) throw error;
-  return ((data as { club_schedules?: { name?: string } | null } | null)?.club_schedules?.name) || 'the club’s schedule';
-}
-
 /** The club's teams by id, for words. */
 export const teamNamer = (teams: readonly { id: string; name: string }[]) => (id: string) => teams.find(t => t.id === id)?.name ?? 'A team';
 

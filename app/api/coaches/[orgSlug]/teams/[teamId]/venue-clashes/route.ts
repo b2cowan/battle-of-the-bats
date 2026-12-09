@@ -10,6 +10,7 @@ import { clubTimeSeat, readClubTimeQuietly } from '@/lib/club-time-server';
 import { clubTimeForReply, type ClubTime } from '@/lib/club-time';
 import { maskOf } from '@/lib/field-parts';
 import { repEventBooking, type ClubBooking, type ClashFinding } from '@/lib/venue-clash';
+import { readOwnTime } from '@/lib/club-time-event-server';
 
 /** The most dates one check reads — a season of weekly practices, with room. */
 const MAX_OCCURRENCES = 60;
@@ -74,9 +75,20 @@ export const POST = withObservability(async (req: Request,
   // The seat is read beside the clash check; only the club's-time answer waits on it.
   // A seat that can't be read refuses nothing here (the save still asks), and never costs the clash line (/review 2026-12-07).
   const seatRead = clubTimeSeat(ctx.org, ctx.user.id).catch(() => ({ exempt: true, readsPermits: false }));
-  const [found, [seat, clubTime]] = await Promise.all([
+  // Ruling 14 (Session B): one game inside the team's own club time — the form says the practice there becomes it, and Save
+  // sends that practice. Only an Add asks (`ownTime: true`); a failed read says nothing (the save asks again).
+  const first = occurrences.length === 1 ? placed[0] : null;
+  const rawEnd = occurrences[0]?.endsAt;
+  const ownRead = body.ownTime === true && eventType === 'league_game' && first
+    ? readOwnTime(ctx.org.id, teamId, {
+      venueId: venue.id, facilityId: facility?.id ?? null, startsAt: new Date(first.startMs).toISOString(),
+      endsAt: typeof rawEnd === 'string' && rawEnd ? wallClockStringToUtc(rawEnd) : null,
+    }).catch(() => null)
+    : Promise.resolve(null);
+  const [found, [seat, clubTime], own] = await Promise.all([
     checkClubClashes(ctx.org.id, placed),
     seatRead.then(async s => [s, await readClubTimeQuietly(ctx.org.id, { kind: 'team', teamId }, placed, { exempt: s.exempt })] as const),
+    ownRead,
   ]);
   const results = proposed.map(p => (p ? found.get(p.key) ?? [] : []));
   return NextResponse.json({
@@ -87,5 +99,6 @@ export const POST = withObservability(async (req: Request,
     })),
     readsPermits: seat.readsPermits,
     booker: team.name,
+    ...(own ? { ownTimeEventId: own.eventId } : {}),
   });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/venue-clashes' });

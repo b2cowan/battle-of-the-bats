@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { functionBody, readCode, readSource } from './_source-code.ts';
 import { hasPlanFeature, requiresPlanCopy, requiresTournamentPlusCopy } from '../../lib/plan-features.ts';
 import { CLUB_OWNED_API_FIELDS, CLUB_SLOT_REFUSALS } from '../../lib/club-slot-event.ts';
-import { SCHEDULE_WORDS } from '../../lib/club-schedule-words.ts';
+import { CLUB_TIME_WORDS } from '../../lib/club-time-coach-words.ts';
 import {
   NOTIFICATION_CATEGORY, NOTIFICATION_EVENT_DESCRIPTIONS, NOTIFICATION_EVENT_LABELS, NOTIFICATION_SECTIONS, PUSH_DEFAULT_ON_EVENTS,
 } from '../../lib/notification-labels.ts';
@@ -193,22 +193,24 @@ describe('the club\'s practice is the club\'s; the coach keeps their own parts (
   });
   it('DELETE refuses it: the coach hands it back instead', () => {
     const del = route.slice(route.indexOf('export const DELETE'));
-    assert.match(del, /if \(isClubSlotEvent\(event\)\) \{\s*return NextResponse\.json\(\s*\{ error: CLUB_SLOT_REFUSALS\.remove\(/);
+    assert.match(del, /if \(isClubSlotEvent\(event\)\) \{\s*return NextResponse\.json\(\s*\{ error: CLUB_SLOT_REFUSALS\.remove,/);
   });
-  it('the club owns when, where, what and whether; the coach owns arrival, notes, uniform, links and tags', () => {
-    for (const f of ['name', 'startsAt', 'endsAt', 'location', 'fieldNumber', 'orgVenueId', 'orgVenueFacilityId', 'placeId', 'status']) {
+  it('the club owns when and where; the coach owns what is on it, whether it happens, arrival, notes, links and tags (Session B)', () => {
+    for (const f of ['name', 'startsAt', 'endsAt', 'location', 'fieldNumber', 'orgVenueId', 'orgVenueFacilityId', 'placeId']) {
       assert.ok((CLUB_OWNED_API_FIELDS as readonly string[]).includes(f), f);
     }
-    for (const f of ['arrivalTime', 'description', 'uniform', 'resources', 'tagIds']) {
+    // Rulings 11, 13, 14 (pass asks 6, 7): Cancel and Put it back, a home game and back, are the coach's, through
+    // `clubEventChange`, which keeps the side the team's home and holds a scored game a game.
+    for (const f of ['arrivalTime', 'description', 'uniform', 'resources', 'tagIds', 'status', 'opponent', 'isScrimmage', 'teamScore']) {
       assert.ok(!(CLUB_OWNED_API_FIELDS as readonly string[]).includes(f), `${f} stays the coach's`);
     }
   });
-  it('a practice reads "From {schedule} · the club\'s schedule" — never "From the club", which means money (P11-03)', () => {
-    assert.equal(SCHEDULE_WORDS.sourceLine('Winter dome 2026–27'), 'From Winter dome 2026–27 · the club’s schedule');
-    assert.equal(SCHEDULE_WORDS.onlyTheClub, 'Only the club can move or remove this practice.');
-    for (const w of [CLUB_SLOT_REFUSALS.change('X'), CLUB_SLOT_REFUSALS.remove('X'), SCHEDULE_WORDS.sourceLine('X')]) {
-      assert.doesNotMatch(w, /From the club\b/);
-    }
+  it('the coach reads whose time it is, never the schedule name (pass ask 10, Session B)', () => {
+    // Pass ask 10 (Session B) replaced P11-03 on the coach's side: whose time it is, never the schedule's name.
+    assert.equal(CLUB_TIME_WORDS.strip('15U AAA'), '15U AAA’s time from the club');
+    assert.equal(CLUB_TIME_WORDS.fromTheClub, 'From the club');
+    assert.equal(CLUB_TIME_WORDS.onlyTheClub, 'Only the club can move or remove this time.');
+    for (const w of [CLUB_SLOT_REFUSALS.change, CLUB_SLOT_REFUSALS.remove]) assert.doesNotMatch(w, /schedule/);
   });
   it('the schedule import never changes one: never matched, and skipped if it ever were (/review 2026-10-11)', () => {
     const imp = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/import/route.ts');

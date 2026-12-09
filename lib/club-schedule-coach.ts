@@ -46,8 +46,10 @@ export async function clubSourcesFor(orgId: string, events: readonly Pick<RepTea
   if (!slotIds.length) return {};
   const cancelled = [...new Set(events.filter(e => e.status === 'cancelled' && e.clubScheduleSlotId).map(e => e.clubScheduleSlotId!))];
   const [rows, asks, handBacks] = await Promise.all([
-    fetchAllIn<{ id: string; schedule_id: string; handed_back_team_id: string | null; club_schedules: { name: string } | null }>(slotIds, (c, a, b) => supabaseAdmin
-      .from('club_schedule_slots').select('id, schedule_id, handed_back_team_id, club_schedules ( name )').eq('org_id', orgId).in('id', c).order('id').range(a, b)),
+    fetchAllIn<{ id: string; schedule_id: string; handed_back_team_id: string | null; club_schedules: { name: string } | null;
+                 club_schedule_slot_teams: { team_id: string; rep_teams: { name: string } | null }[] | null }>(slotIds, (c, a, b) => supabaseAdmin
+      .from('club_schedule_slots').select('id, schedule_id, handed_back_team_id, club_schedules ( name ), club_schedule_slot_teams ( team_id, rep_teams ( name ) )')
+      .eq('org_id', orgId).in('id', c).order('id').range(a, b)),
     teamId ? waitingAsksOn(orgId, teamId) : Promise.resolve(new Map<string, ClubSourceAsk>()),
     teamId && cancelled.length ? practiceHandBacks(orgId, teamId, cancelled) : Promise.resolve(new Map<string, PracticeHandBack>()),
   ]);
@@ -57,6 +59,12 @@ export async function clubSourcesFor(orgId: string, events: readonly Pick<RepTea
     handBack: handBacks.get(r.id) ?? null,
     // This team handed it back: its hand-back's record says so (part C), or — before any record — the slot's last one.
     handedBack: handBacks.has(r.id) || (!!teamId && r.handed_back_team_id === teamId),
+    // Scheduling simplicity pass Session B (ruling 10): the other teams on a shared slot, by name — the warning a coach reads
+    // before making a home game there. Names only, of the club's own teams on the same time.
+    sharedWith: (r.club_schedule_slot_teams ?? []).filter(t => t.team_id !== teamId).map(t => t.rep_teams?.name ?? '').filter(Boolean),
+    // Session B close (C1): the team still holds the time. A cancelled practice whose time was handed back or given away
+    // shows no doors (the edit route refuses Put it back there too).
+    holds: !!teamId && (r.club_schedule_slot_teams ?? []).some(t => t.team_id === teamId),
   }]));
 }
 
@@ -69,6 +77,10 @@ export interface ClubSourceRead {
   handBack: PracticeHandBack | null;
   /** This team handed the slot back — what the row's not-on word reads (Handed back, never Cancelled). */
   handedBack: boolean;
+  /** Session B (ruling 10): the other teams on this slot, by name (empty when the team has it alone). */
+  sharedWith: string[];
+  /** Session B close (C1): this team still holds the slot (false once it was handed back or given away). */
+  holds: boolean;
 }
 
 /** The team's WAITING asks, by slot — its live figure, read as the club's Answer reads it (`askSummaries`: Ask 7). An
@@ -234,7 +246,7 @@ export type HandBackScope = 'one' | 'remaining' | 'all';
 
 export const readHandBackScope = (v: unknown): HandBackScope | null => (v === 'one' || v === 'remaining' || v === 'all' ? v : null);
 
-export interface ClubPractice { id: string; starts_at: string; ends_at: string | null; status: string; club_schedule_slot_id: string; org_venue_id: string | null; org_venue_facility_id: string | null; section_mask?: number | null }
+export interface ClubPractice { id: string; starts_at: string; ends_at: string | null; status: string; club_schedule_slot_id: string; org_venue_id: string | null; org_venue_facility_id: string | null; section_mask?: number | null; event_type?: string }
 
 export interface PracticeSeries {
   scheduleId: string;
@@ -250,7 +262,9 @@ export interface PracticeSeries {
 }
 
 /** The team's practices from the same club schedule at the same place in the week (weekday, start, facility) that
- *  haven't started — the series a hand-back reaches. A practice already in a waiting ask is left out (Stage 11d). */
+ *  haven't started — the series a hand-back reaches. A practice already in a waiting ask is left out (Stage 11d). A
+ *  practice its coach cancelled is in it while the team still holds its time (C1, mig 619: it hands back too, so the field
+ *  doesn't sit empty); one already handed back or given away is not. */
 export async function practiceSeries(orgId: string, teamId: string, event: RepTeamEvent): Promise<PracticeSeries | null> {
   if (!event.clubScheduleSlotId) return null;
   const { data: slot, error } = await supabaseAdmin.from('club_schedule_slots').select('schedule_id, section_mask, club_schedules ( name, state )')
@@ -259,11 +273,14 @@ export async function practiceSeries(orgId: string, teamId: string, event: RepTe
   if (!slot) return null;
   const scheduleId = slot.schedule_id as string;
   const scheduleName = (slot.club_schedules as { name?: string } | null)?.name ?? '';
-  const slotIds = (await fetchAll<{ id: string }>((a, b) => supabaseAdmin.from('club_schedule_slots').select('id').eq('org_id', orgId).eq('schedule_id', scheduleId).order('id').range(a, b))).map(s => s.id);
+  const slots = await fetchAll<{ id: string; club_schedule_slot_teams: { team_id: string }[] | null }>((a, b) => supabaseAdmin.from('club_schedule_slots')
+    .select('id, club_schedule_slot_teams ( team_id )').eq('org_id', orgId).eq('schedule_id', scheduleId).order('id').range(a, b));
+  const slotIds = slots.map(s => s.id);
+  const held = new Set(slots.filter(s => (s.club_schedule_slot_teams ?? []).some(t => t.team_id === teamId)).map(s => s.id));
   const [practices, waiting, traded] = await Promise.all([
     fetchAllIn<ClubPractice>(slotIds, (c, a, b) => supabaseAdmin.from('rep_team_events')
-      .select('id, starts_at, ends_at, status, club_schedule_slot_id, org_venue_id, org_venue_facility_id, section_mask')
-      .eq('org_id', orgId).eq('team_id', teamId).in('club_schedule_slot_id', c).neq('status', 'cancelled').order('id').range(a, b)),
+      .select('id, starts_at, ends_at, status, club_schedule_slot_id, org_venue_id, org_venue_facility_id, section_mask, event_type')
+      .eq('org_id', orgId).eq('team_id', teamId).in('club_schedule_slot_id', c).order('id').range(a, b)),
     // The schedule's slots in a waiting ask — by the schedule (`club_schedule_hand_backs_schedule_idx`), never a list of every slot.
     fetchAll<{ slot_id: string }>((a, b) => supabaseAdmin.from('club_schedule_hand_back_slots')
       .select('slot_id, club_schedule_hand_backs!inner ( schedule_id )').eq('org_id', orgId).eq('waiting', true)
@@ -285,7 +302,11 @@ export async function practiceSeries(orgId: string, teamId: string, event: RepTe
   const nowIso = new Date().toISOString();
   return {
     scheduleId, scheduleName, askedSlots, tradedEvents,
-    series: practices.filter(p => placeKey(p) === mine && p.starts_at >= nowIso && !askedSlots.has(p.club_schedule_slot_id) && !tradedEvents.has(p.id))
+    // ⚖ Session B (ruling 12): a home game on the club's time hands back ON ITS OWN, and "this & future" or "all" from a
+    // practice sweeps practices only — never a game the team made on its time (the opponent agreed to it).
+    series: practices.filter(p => (event.eventType === 'practice' ? p.event_type === 'practice' : p.id === event.id)
+        && (p.status !== 'cancelled' || held.has(p.club_schedule_slot_id))
+        && placeKey(p) === mine && p.starts_at >= nowIso && !askedSlots.has(p.club_schedule_slot_id) && !tradedEvents.has(p.id))
       .sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
   };
 }
@@ -347,7 +368,7 @@ export async function handBack(p: {
 }): Promise<{ ok: true; handedBack: number; cancelled: number; deleted: number; handBackId: string } | { ok: false; status: number; code: string; error: string }> {
   const scope = readHandBackScope(p.scope);
   if (!scope) return { ok: false, status: 400, code: 'bad_scope', error: 'Choose which practices to hand back.' };
-  if (!p.event.clubScheduleSlotId || p.event.status === 'cancelled') return { ok: false, status: 409, code: 'not_the_clubs', error: R.handBackNothing };
+  if (!p.event.clubScheduleSlotId) return { ok: false, status: 409, code: 'not_the_clubs', error: R.handBackNothing };
   if (p.event.startsAt < new Date().toISOString()) return { ok: false, status: 409, code: 'already_started', error: 'That practice has already started, so it can’t be handed back.' };
   const found = await practiceSeries(p.orgId, p.teamId, p.event);
   if (!found) return { ok: false, status: 409, code: 'not_the_clubs', error: R.handBackNothing };
@@ -361,13 +382,14 @@ export async function handBack(p: {
     p_org: p.orgId, p_team: p.teamId, p_actor: p.actorUserId, p_schedule: found.scheduleId, p_scope: scope, p_slots: priced.figures,
   });
   if (error) throw error;
-  const r = data as { ok: boolean; slots: string[]; cancelled: number; deleted: number; handBackId: string };
+  const r = data as { ok: boolean; slots: string[]; cancelled: number; deleted: number; handBackId: string; kept?: string[] };
   if (!r.ok || !r.slots.length) return { ok: false, status: 409, code: 'not_the_clubs', error: R.handBackNothing };
   const words = SCHEDULE_NOTICES.handedBack({ teamName: p.teamName, scheduleName: found.scheduleName, practices: r.slots.length, first: utcToZonedInputs(p.event.startsAt).date || tournamentToday() });
   await tellBuilders({ orgId: p.orgId, orgSlug: p.orgSlug, scheduleId: found.scheduleId, actorUserId: p.actorUserId, eventType: 'club_schedule_handed_back', ...words });
   // ⚖ Stage 8 (S8·5): the team's families hear that those practices are off — only when and which, never the club's side. It never
-  // throws; the hand-back has landed.
-  const handed = new Set(r.slots);
+  // throws; the hand-back has landed. C1: a practice its coach had already cancelled (`kept`) was told then, never again.
+  const kept = new Set(r.kept ?? []);
+  const handed = new Set(r.slots.filter(s => !kept.has(s)));
   await tellFamiliesOfPractices({
     orgId: p.orgId, teamId: p.teamId, teamName: p.teamName, actorUserId: p.actorUserId, kind: 'cancelled',
     startsAt: practices.filter(x => handed.has(x.club_schedule_slot_id)).map(x => x.starts_at),

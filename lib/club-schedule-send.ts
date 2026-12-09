@@ -389,7 +389,9 @@ async function lineAllocatedCents(orgId: string, lineId: string): Promise<number
 
 // ── Send the changes: the difference between the slots and the practices the teams were sent ──────
 
-interface Practice { id: string; team_id: string; program_year_id: string; club_schedule_slot_id: string; status: string; starts_at: string; ends_at: string | null }
+interface Practice { id: string; team_id: string; program_year_id: string; club_schedule_slot_id: string; status: string; starts_at: string; ends_at: string | null;
+  /** C2: a coach may have made it the team's home game (Session B); families are told a game as a game. */
+  event_type: string; opponent: string | null }
 
 export interface ChangesPlan {
   inserts: FinalizeRow[];
@@ -420,7 +422,7 @@ function rowFor(c: Context, slot: Slot, teamId: string, programYearId: string): 
 /** The practices the schedule's teams have now (every slot it ever had, removed ones included) — what they were sent. */
 async function readPractices(orgId: string, slotIds: readonly string[]): Promise<Practice[]> {
   return fetchAllIn<Practice>(slotIds, (ch, a, b) => supabaseAdmin.from('rep_team_events')
-    .select('id, team_id, program_year_id, club_schedule_slot_id, status, starts_at, ends_at').eq('org_id', orgId).in('club_schedule_slot_id', ch).order('id').range(a, b));
+    .select('id, team_id, program_year_id, club_schedule_slot_id, status, starts_at, ends_at, event_type, opponent').eq('org_id', orgId).in('club_schedule_slot_id', ch).order('id').range(a, b));
 }
 
 /**
@@ -444,6 +446,8 @@ export function planChanges(c: Context, practices: readonly Practice[]): Changes
   // The gained slot as the bill reads it, with EVERY team on it (Finding #56): a shared slot's hours are this team's share.
   const gained = (t: string, g: Slot) => (plan.gainedSlots.get(t) ?? plan.gainedSlots.set(t, []).get(t)!)
     .push(...billSlotsOf([g], c.assignments, c.prices.priceKeyOf));
+  // C2: a home game on the slot moves or comes off as the game it is (mig 617 cancels it, never deletes it).
+  const gameOf = (p: Practice) => (p.event_type === 'league_game' ? { game: { opponent: p.opponent?.trim() || null } } : {});
   const placeOfPractice = (p: Practice) => {
     const from = slotById.get(p.club_schedule_slot_id);
     return from ? changePlaceOf(c, from) : '';
@@ -452,7 +456,7 @@ export function planChanges(c: Context, practices: readonly Practice[]): Changes
     const p = practiceById.get(m.practiceId)!, g = slotByKey.get(m.toKey)!;
     const row = rowFor(c, g, m.teamId, p.program_year_id);
     plan.updates.push({ eventId: p.id, slotId: row.slotId, startsAt: row.startsAt, endsAt: row.endsAt, venueId: row.venueId, facilityId: row.facilityId, location: row.location, locationAddress: row.locationAddress, fieldNumber: row.fieldNumber });
-    push(m.teamId, { kind: 'moved', fromStartMs: Date.parse(p.starts_at), fromPlace: placeOfPractice(p), toStartMs: g.startMs, toEndMs: g.endMs, toPlace: changePlaceOf(c, g) });
+    push(m.teamId, { kind: 'moved', fromStartMs: Date.parse(p.starts_at), fromPlace: placeOfPractice(p), toStartMs: g.startMs, toEndMs: g.endMs, toPlace: changePlaceOf(c, g), ...gameOf(p) });
     gained(m.teamId, g);
   }
   for (const gn of diff.gains) {
@@ -466,7 +470,7 @@ export function planChanges(c: Context, practices: readonly Practice[]): Changes
   for (const l of diff.losses) {
     const p = practiceById.get(l.practiceId)!;
     plan.retire.push(p.id);
-    push(l.teamId, { kind: 'loses', startMs: Date.parse(p.starts_at), endMs: Date.parse(p.ends_at ?? p.starts_at), place: placeOfPractice(p) });
+    push(l.teamId, { kind: 'loses', startMs: Date.parse(p.starts_at), endMs: Date.parse(p.ends_at ?? p.starts_at), place: placeOfPractice(p), ...gameOf(p) });
   }
   return plan;
 }

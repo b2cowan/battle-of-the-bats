@@ -173,8 +173,9 @@ describe('who and where (read as source)', () => {
     assert.match(functionBody(readCode('lib/club-hand-back.ts'), 'askHandBack'), /found\.tradedEvents\.has\(p\.event\.id\)[\s\S]*'in_a_trade'/);
   });
   it('R6: the team asked keeps Hand back, and either way of handing it back ends the offer', () => {
-    const door = between(readCode('components/coaches/ClubSlotParts.tsx'), 'function ClubPracticeEnd', 'type Scope');
-    assert.match(door, /open\.side === 'asked' && !ask && canHandBack && \(\s*<button[^>]*onClick=\{onHandBack\}/);
+    const door = between(readCode('components/coaches/ClubSlotParts.tsx'), 'function ClubTimeEnd', 'export function PassOnQuestion');
+    assert.match(door, /open \? \(open\.side === 'offered'[\s\S]*?: !ask && canHandBack && handBackDoor\)/);
+    assert.match(door, /const handBackDoor = <ClubDoor [^\n]*onClick=\{onHandBack\} \/>/);
     // A plain hand back changes the practice, which the sweep reads; a money ask leaves it standing, so the sweep reads
     // the waiting ask of the practice's own team.
     const hb = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/hand-back/route.ts');
