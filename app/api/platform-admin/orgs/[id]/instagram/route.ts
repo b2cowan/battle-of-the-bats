@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requirePlatformPower } from '@/lib/platform-auth';
 import { writePlatformAuditLog } from '@/lib/platform-audit';
 import {
-  staffInstagramDoor, switchInstagramOff, switchInstagramOn, tellClubInstagram, type StaffInstagramFacts,
+  staffInstagramDoor, staffInstagramDoorProbe, switchInstagramOff, switchInstagramOn, tellClubInstagram, type StaffInstagramFacts,
 } from '@/lib/club-news-instagram-server';
 import { withObservability } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
@@ -11,7 +11,7 @@ import { isUuid } from '@/lib/utils';
  * Our staff's door for an Instagram post a club shows on a news post (Club Website Stage 4 add-on; owner call 9, /legal MUST 14).
  * The photo take-down's shape (../photos/route.ts): tell the club, switch it off after 10 days, switch it back on.
  *
- * GET  -> { door, posts, requests }: `door` is false for a club with no up news post showing an Instagram post and no open request.
+ * GET  -> { door, posts, requests } (or, with ?probe=1, just { door }): `door` is false for a club with no up news post showing an Instagram post and no open request.
  * POST { step: 'tell' | 'switch_off' | 'switch_on', ... }: each step needs its reason, written to the club's Story
  *      (`news_instagram_told`, `news_instagram_switched_off`, `news_instagram_switched_on`); the values carry the news post's id and
  *      the Instagram code, never a person. Nothing is sent to Meta; nothing comes off Instagram.
@@ -20,12 +20,14 @@ import { isUuid } from '@/lib/utils';
  *   switch_off  { requestId, reason } — only after the 10th day. Sticky: only staff switch it back on.
  *   switch_on   { requestId, reason } — the family withdrew, or the post changed on Instagram.
  */
-export const GET = withObservability(async (_req: NextRequest,
+export const GET = withObservability(async (req: NextRequest,
   { params }: { params: Promise<{ id: string }> }) => {
   const auth = await requirePlatformPower('club_support');
   if (auth.response) return auth.response;
   const { id } = await params;
   if (!isUuid(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  // ?probe=1: only the yes/no the Access tab needs to draw the link; the full read is for when the window opens.
+  if (req.nextUrl.searchParams.get('probe') === '1') return NextResponse.json({ door: await staffInstagramDoorProbe(id) });
   const state = await staffInstagramDoor(id);
   return NextResponse.json({ door: state.posts.some(p => p.showsBox) || state.requests.length > 0, ...state });
 }, { route: '/api/platform-admin/orgs/[id]/instagram' });

@@ -42,9 +42,10 @@ import { hasPlanFeature } from '@/lib/plan-features';
 import type { ClubOnlinePayments } from '@/lib/platform-online-payments';
 import type { OrgPlan } from '@/lib/types';
 import OnlinePaymentsTab from './OnlinePaymentsTab';
-import PhotoTakedownWindow, { usePhotoDoor } from './PhotoTakedownWindow';
-import InstagramSwitchWindow, { useInstagramDoor } from './InstagramSwitchWindow';
-import SiteItemTakedownWindow, { useSiteItemDoor } from './SiteItemTakedownWindow';
+import PhotoTakedownWindow from './PhotoTakedownWindow';
+import InstagramSwitchWindow from './InstagramSwitchWindow';
+import SiteItemTakedownWindow from './SiteItemTakedownWindow';
+import { useDoorProbe } from './StaffTakedownKit';
 import type { EndingSection } from '@/lib/online-payment-endings';
 import type { StaffDeletionRequest } from '@/lib/org-deletion-requests';
 import { wholeDaysUntil } from '@/lib/format-date';
@@ -214,7 +215,7 @@ export default function ClubRecord(props: ClubRecordProps) {
   const [win, setWin] = useState<Window>(null);
   const [notice, setNotice] = useState<RecordNotice | null>(null);
   // Bumped when a photo take-down step is done, so the Access tab asks again whether its door still has something to open.
-  const [photoVersion, setPhotoVersion] = useState(0);
+  const [doorVersion, setDoorVersion] = useState(0);
   const doneWithNotice = (message: RecordNotice | null) => { setWin(null); setNotice(message); router.refresh(); };
 
   // Recent (Find's open-empty list) remembers this record in this browser only.
@@ -786,7 +787,7 @@ export default function ClubRecord(props: ClubRecordProps) {
               onGive={() => setWin({ kind: 'give' })} onChangeEnd={row => setWin({ kind: 'changeEnd', row })}
               onEndNow={row => setWin({ kind: 'endNow', row })} onRelease={() => setWin({ kind: 'release' })}
               onCancel={() => setWin({ kind: 'cancel' })} onDelete={() => setWin({ kind: 'delete' })}
-              onPhotos={() => setWin({ kind: 'photos' })} photoVersion={photoVersion}
+              onPhotos={() => setWin({ kind: 'photos' })} doorVersion={doorVersion}
               onInstagram={() => setWin({ kind: 'instagram' })} onSiteItems={() => setWin({ kind: 'siteItems' })} />
           )}
 
@@ -908,15 +909,15 @@ export default function ClubRecord(props: ClubRecordProps) {
       )}
       {win?.kind === 'photos' && (
         <PhotoTakedownWindow orgId={org.id} orgName={org.name}
-          onDone={() => { setWin(null); setPhotoVersion(v => v + 1); router.refresh(); }} onClose={() => setWin(null)} />
+          onDone={() => { setWin(null); setDoorVersion(v => v + 1); router.refresh(); }} onClose={() => setWin(null)} />
       )}
       {win?.kind === 'instagram' && (
         <InstagramSwitchWindow orgId={org.id} orgName={org.name}
-          onDone={() => { setWin(null); setPhotoVersion(v => v + 1); router.refresh(); }} onClose={() => setWin(null)} />
+          onDone={() => { setWin(null); setDoorVersion(v => v + 1); router.refresh(); }} onClose={() => setWin(null)} />
       )}
       {win?.kind === 'siteItems' && (
         <SiteItemTakedownWindow orgId={org.id} orgName={org.name}
-          onDone={() => { setWin(null); setPhotoVersion(v => v + 1); router.refresh(); }} onClose={() => setWin(null)} />
+          onDone={() => { setWin(null); setDoorVersion(v => v + 1); router.refresh(); }} onClose={() => setWin(null)} />
       )}
     </div>
   );
@@ -926,22 +927,20 @@ export default function ClubRecord(props: ClubRecordProps) {
 function AccessTab(props: ClubRecordProps & {
   onGive: () => void; onChangeEnd: (row: FreeTimeRow) => void; onEndNow: (row: FreeTimeRow) => void;
   onPortal: (kind: 'portalGive' | 'portalChange' | 'portalEnd') => void;
-  onRelease: () => void; onCancel: () => void; onDelete: () => void; onPhotos: () => void; photoVersion: number;
+  onRelease: () => void; onCancel: () => void; onDelete: () => void; onPhotos: () => void; doorVersion: number;
   onInstagram: () => void; onSiteItems: () => void;
 }) {
   const { org, can } = props;
   // Our staff's photo take-down (Club Website Stage 3, 3E): the last rare door, only for a club with a photo on its site
-  // now or a request still open. The door's own read says; it is empty while photos are off.
-  const photos = usePhotoDoor(org.id, can.support, props.photoVersion);
-  const photoDoor = can.support && photos.read?.door === true;
+  // now or a request still open. The door's own yes/no (`?probe=1`; the full list is read only when its window opens); it is
+  // no while photos are off.
+  const photoDoor = useDoorProbe(org.id, 'photos', can.support, props.doorVersion);
   // Its sibling for an Instagram post a club shows on a news post (Stage 4 add-on, call 9): a club with a news post showing one
-  // behind a tap, or a request still open (the same version counter re-reads both doors after either window).
-  const instagram = useInstagramDoor(org.id, can.support, props.photoVersion);
-  const instagramDoor = can.support && instagram.read?.door === true;
+  // behind a tap, or a request still open (the same version counter asks all three doors again after any window).
+  const instagramDoor = useDoorProbe(org.id, 'instagram', can.support, props.doorVersion);
   // And for a News post's words or a trophy (Stage 8 follow-ups, Phase D; T17): a club with any News post or trophy, or a
   // request still open (held items stay listed until our staff lift the hold).
-  const siteItems = useSiteItemDoor(org.id, can.support, props.photoVersion);
-  const siteItemDoor = can.support && siteItems.read?.door === true;
+  const siteItemDoor = useDoorProbe(org.id, 'site-items', can.support, props.doorVersion);
   // Only a portal staff gave free time; any other portal (paying, comped) keeps Stage 4's list, door-less.
   const pft = props.portalFreeTime?.freeTime ? props.portalFreeTime : null;
   // Running free time only: ended free time stays in the Story, not here. Soonest end first.

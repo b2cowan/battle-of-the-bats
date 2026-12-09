@@ -6,6 +6,7 @@ import { staffDeadline, staffTakeOffOpen } from './club-photo-staff-clock';
 import { addCalendarDays, formatStoredDate, isCalendarDate, orgDayKey, tournamentToday } from './timezone';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { forgetClubNews } from './club-news-server';
+import { reasonOf } from './club-staff-takedown';
 import { isUuid } from './utils';
 
 /**
@@ -29,8 +30,6 @@ import { isUuid } from './utils';
 
 /** A request the club has acted on is still shown to staff for this many days, so the answer "already off" is read once. */
 export const ACTED_SHOWN_DAYS = 30;
-
-const REASON_MAX = 1000;
 
 /** `inPosts`: the photo is live in a News post too (as well as `place`, when that is a page): our take-off clears it from all. */
 export interface StaffPhotoFacts { photoId: string; place: PhotoPlace; team: string | null; inPosts: boolean }
@@ -241,18 +240,13 @@ export async function staffPhotoToView(orgId: string, photoId: string): Promise<
 
 // ── Step 1: tell the club (and, with the urgent tick, take it off in the same breath) ──────────────────────────────────
 
-const cleanReason = (v: unknown): string | null => {
-  const s = typeof v === 'string' ? v.trim() : '';
-  return s.length >= 1 && s.length <= REASON_MAX ? s : null;
-};
-
 export type TellResult = { ok: true; requestId: string; facts: StaffPhotoFacts; takenOff: boolean; deadline: string } | StaffRefusal;
 
 export async function tellClub(orgId: string, actor: StaffActor, input: {
   photoId?: unknown; parentWroteOn?: unknown; reason?: unknown; urgent?: unknown;
 }): Promise<TellResult> {
   if (!clubPhotosOn()) return refuse(404, 'Photos are not on yet.');
-  const reason = cleanReason(input.reason);
+  const reason = reasonOf(input.reason);
   if (!reason) return refuse(400, 'Reason is required.');
   if (!isUuid(input.photoId)) return refuse(400, 'Pick the photo.');
   if (typeof input.parentWroteOn !== 'string' || !isCalendarDate(input.parentWroteOn)) return refuse(400, 'Say the day the parent wrote to us.');
@@ -313,7 +307,7 @@ export type TakeOffResult = { ok: true; facts: StaffPhotoFacts } | StaffRefusal;
 
 export async function takeOff(orgId: string, actor: StaffActor, input: { requestId?: unknown; reason?: unknown }): Promise<TakeOffResult> {
   if (!clubPhotosOn()) return refuse(404, 'Photos are not on yet.');
-  const reason = cleanReason(input.reason);
+  const reason = reasonOf(input.reason);
   if (!reason) return refuse(400, 'Reason is required.');
   if (!isUuid(input.requestId)) return refuse(404, 'That request is gone. Close this window and open it again.');
   const door = await staffPhotoDoor(orgId);
@@ -342,7 +336,7 @@ export type PutBackResult = { ok: true; facts: StaffPhotoFacts } | StaffRefusal;
  */
 export async function putBack(orgId: string, actor: StaffActor, input: { requestId?: unknown; reason?: unknown }): Promise<PutBackResult> {
   if (!clubPhotosOn()) return refuse(404, 'Photos are not on yet.');
-  const reason = cleanReason(input.reason);
+  const reason = reasonOf(input.reason);
   if (!reason) return refuse(400, 'Reason is required.');
   if (!isUuid(input.requestId)) return refuse(404, 'That request is gone. Close this window and open it again.');
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requirePlatformPower } from '@/lib/platform-auth';
 import { writePlatformAuditLog } from '@/lib/platform-audit';
-import { putSiteItemBack, staffSiteDoor, takeSiteItemOff, tellClubSiteItem, type StaffSiteFacts } from '@/lib/club-site-staff';
+import { putSiteItemBack, staffSiteDoor, staffSiteDoorProbe, takeSiteItemOff, tellClubSiteItem, type StaffSiteFacts } from '@/lib/club-site-staff';
 import { withObservability } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 
@@ -9,7 +9,7 @@ import { isUuid } from '@/lib/utils';
  * Our staff's door for a News post or a trophy on a club's site (Club Website Stage 8 follow-ups, Phase D, Session 2; T17, D1,
  * D2; mig 623). The photo and Instagram doors' shape (../photos/route.ts, ../instagram/route.ts).
  *
- * GET  -> { door, items, requests }: `door` is false for a club with no News post, no trophy and no open request.
+ * GET  -> { door, items, requests } (or, with ?probe=1, just { door }): `door` is false for a club with no News post, no trophy and no open request.
  * POST { step: 'tell' | 'take_off' | 'put_back', ... }: each step needs its reason, written to the club's Story
  *      (`site_item_told`, `site_item_taken_off`, `site_item_put_back`, `site_item_released`); the values carry the kind and the
  *      item's id, never a person and never the words.
@@ -19,12 +19,14 @@ import { isUuid } from '@/lib/utils';
  *   take_off  { requestId, reason } — only after the 10th day.
  *   put_back  { requestId, reason } — staff only (D1): back where it was, or released when we never took it off (Q2).
  */
-export const GET = withObservability(async (_req: NextRequest,
+export const GET = withObservability(async (req: NextRequest,
   { params }: { params: Promise<{ id: string }> }) => {
   const auth = await requirePlatformPower('club_support');
   if (auth.response) return auth.response;
   const { id } = await params;
   if (!isUuid(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  // ?probe=1: only the yes/no the Access tab needs to draw the link; the full read is for when the window opens.
+  if (req.nextUrl.searchParams.get('probe') === '1') return NextResponse.json({ door: await staffSiteDoorProbe(id) });
   const state = await staffSiteDoor(id);
   return NextResponse.json({ door: state.items.length > 0 || state.requests.length > 0, ...state });
 }, { route: '/api/platform-admin/orgs/[id]/site-items' });

@@ -8,7 +8,7 @@ import { isUuid } from '@/lib/utils';
 /**
  * Our staff's photo take-down door (Club Website Stage 3, Session 3E; owner rulings Q6a–Q6f).
  *
- * GET  -> { door, showing, requests }: what the club's door shows. `door` is false while photos are off, and for a club with
+ * GET  -> { door, showing, requests } (or, with ?probe=1, just { door }): what the club's door shows. `door` is false while photos are off, and for a club with
  *         no photo on its site and no request to act on (the Access tab then draws no link).
  * POST { step: 'tell' | 'take_off' | 'put_back', ... }: each step needs its reason, written to the club's Story
  *         (`photo_takedown_told`, `photo_takedown_taken_off`, `photo_takedown_put_back`). The Story's old and new values carry only
@@ -18,15 +18,19 @@ import { isUuid } from '@/lib/utils';
  *   take_off  { requestId, reason } — only after the 10th day.
  *   put_back  { requestId, reason } — staff undo a take-off.
  */
-export const GET = withObservability(async (_req: NextRequest,
+export const GET = withObservability(async (req: NextRequest,
   { params }: { params: Promise<{ id: string }> }) => {
   const auth = await requirePlatformPower('club_support');
   if (auth.response) return auth.response;
   const { id } = await params;
   if (!isUuid(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   const state = await staffPhotoDoor(id);
+  const door = !!state && (state.showing.length > 0 || state.requests.length > 0);
+  // ?probe=1: only the yes/no the Access tab needs to draw the link. Which photos truly show now (held pages, photos also in posts)
+  // is the full read's own logic, so the yes/no comes from it: this saves the download, not the reads.
+  if (req.nextUrl.searchParams.get('probe') === '1') return NextResponse.json({ door });
   if (!state) return NextResponse.json({ door: false, showing: [], requests: [] });
-  return NextResponse.json({ door: state.showing.length > 0 || state.requests.length > 0, ...state });
+  return NextResponse.json({ door, ...state });
 }, { route: '/api/platform-admin/orgs/[id]/photos' });
 
 type Body = { step?: unknown; photoId?: unknown; parentWroteOn?: unknown; reason?: unknown; urgent?: unknown; requestId?: unknown };

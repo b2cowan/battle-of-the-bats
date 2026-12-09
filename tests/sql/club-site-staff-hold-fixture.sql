@@ -1,5 +1,5 @@
 -- club-site-staff-hold-fixture.sql — our staff take a News post or a trophy off a club's site, and nothing the club can press
--- brings it back (mig 623; Club Website Stage 8 follow-ups, Phase D, Session 2; owner rulings 2026-12-09 Q1 and Q2).
+-- brings it back (mig 623, its refusals marked by mig 624; Club Website Stage 8 follow-ups, Phase D, Session 2; owner rulings 2026-12-09 Q1 and Q2).
 --
 -- DEV ONLY. Run:  node scripts/db-query.mjs --dev -f tests/sql/club-site-staff-hold-fixture.sql
 -- ONE DO block that ENDS BY RAISING: 'CLUB SITE STAFF HOLD FIXTURE OK: n/n' on success, '… FAIL …' at the first broken rule.
@@ -17,11 +17,13 @@
 --   7. trophies: urgent take-off needs no club reason; put back, a story post and re-adding the same result are refused; a
 --      typed row with no game cannot be stopped; release lets the club put back its own hidden row;
 --   8. the record is a record (each step once, the club's own item, no take-off at insert unless urgent) and holds no words.
+--   Every refusal in 2, 3 and 7 carries HINT 'club_site_hold' (mig 624): the club desks recognise the hold by it, not by the words.
+--   A failure reads 'FAIL 9'; the OK line still counts the eight sections.
 do $fixture$
 declare
   v_org uuid; v_org2 uuid; v_team uuid; y1 uuid; v_user uuid; v_post uuid; v_post2 uuid; v_win uuid; v_skip uuid;
   v_game uuid; v_game2 uuid; v_game3 uuid; v_req uuid; v_tro uuid; v_tro2 uuid; v_res text; v_ok integer := 0;
-  v_cols text[];
+  v_cols text[]; v_hint text;
 begin
   insert into organizations(name, slug, plan_id) values ('CHECK staff hold', 'check-hold-' || substr(md5(random()::text), 1, 10), 'club')
     returning id into v_org;
@@ -56,12 +58,12 @@ begin
   begin
     update news_posts set state = 'on_site', taken_down_reason = null, taken_down_by = null, taken_down_at = null where id = v_post;
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 2: a plain update put it back';
-  exception when check_violation then null; end;
+  exception when check_violation then get stacked diagnostics v_hint = pg_exception_hint; if v_hint is distinct from 'club_site_hold' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 9: a hold refusal carries no marker (hint %)', v_hint; end if; end;
   if news_post_reopen(v_post, v_user) is distinct from 'draft' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 2: the club could not reopen it to edit'; end if;
   begin
     update news_posts set state = 'on_site' where id = v_post;
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 2: the reopened draft was posted';
-  exception when check_violation then null; end;
+  exception when check_violation then get stacked diagnostics v_hint = pg_exception_hint; if v_hint is distinct from 'club_site_hold' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 9: a hold refusal carries no marker (hint %)', v_hint; end if; end;
   if news_post_delete(v_post) is distinct from 'deleted' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 2: the club could not delete it'; end if;
   if not exists (select 1 from club_site_staff_requests where id = v_req and news_post_id is null and put_back_at is null) then
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 2: the request did not survive the delete';
@@ -88,7 +90,7 @@ begin
   begin
     update news_posts set taken_down_reason = 'club' where id = v_post2;
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 3: the staff reason was rewritten outside a staff step';
-  exception when check_violation then null; end;
+  exception when check_violation then get stacked diagnostics v_hint = pg_exception_hint; if v_hint is distinct from 'club_site_hold' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 9: a hold refusal carries no marker (hint %)', v_hint; end if; end;
   if club_site_staff_put_back(v_req, 'staff@example.test', 'The name is out.') is distinct from 'put_back' then
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 3: staff could not put it back';
   end if;
@@ -99,7 +101,7 @@ begin
   begin
     perform news_post_take_down(v_post2, 'staff', null);
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 3: a post came down as staff outside a staff step';
-  exception when check_violation then null; end;
+  exception when check_violation then get stacked diagnostics v_hint = pg_exception_hint; if v_hint is distinct from 'club_site_hold' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 9: a hold refusal carries no marker (hint %)', v_hint; end if; end;
   v_ok := v_ok + 1;
 
   -- 4. wins
@@ -188,12 +190,12 @@ begin
   begin
     update club_trophies set state = 'on_site', hidden_at = null, hidden_reason = null where id = v_tro;
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 7: the club put a held trophy back';
-  exception when check_violation then null; end;
+  exception when check_violation then get stacked diagnostics v_hint = pg_exception_hint; if v_hint is distinct from 'club_site_hold' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 9: a hold refusal carries no marker (hint %)', v_hint; end if; end;
   insert into news_posts (org_id, kind, state, headline, created_by) values (v_org, 'club', 'draft', 'Champions!', v_user) returning id into v_post;
   begin
     update club_trophies set news_post_id = v_post where id = v_tro;
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 7: a held trophy got a story post';
-  exception when check_violation then null; end;
+  exception when check_violation then get stacked diagnostics v_hint = pg_exception_hint; if v_hint is distinct from 'club_site_hold' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 9: a hold refusal carries no marker (hint %)', v_hint; end if; end;
   select id into v_req from club_site_staff_requests where trophy_id = v_tro;
   delete from club_trophies where id = v_tro;
   if not exists (select 1 from club_site_staff_requests where id = v_req and trophy_id is null and trophy_source_event_id = v_game3) then
@@ -203,7 +205,7 @@ begin
     insert into club_trophies (org_id, year, team_name, event_name, event_level, finish, source, source_event_id, rep_team_id)
       values (v_org, 2026, 'CHECK U13', 'Spring Classic', 'tournament', 'champions', 'coach_report', v_game3, v_team);
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 7: the removed held trophy was added again';
-  exception when check_violation then null; end;
+  exception when check_violation then get stacked diagnostics v_hint = pg_exception_hint; if v_hint is distinct from 'club_site_hold' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 9: a hold refusal carries no marker (hint %)', v_hint; end if; end;
   -- a typed row with no game has no identity: it cannot be stopped (a repeat is a new request)
   insert into club_trophies (org_id, year, team_name, event_name, event_level, finish, source)
     values (v_org, 2026, 'CHECK U13', 'Spring Classic', 'tournament', 'champions', 'typed') returning id into v_tro2;
@@ -218,7 +220,7 @@ begin
   begin
     update club_trophies set state = 'on_site', hidden_at = null, hidden_reason = null, hidden_by = null where id = v_tro2;
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 7: the club put back a trophy it hid while told';
-  exception when check_violation then null; end;
+  exception when check_violation then get stacked diagnostics v_hint = pg_exception_hint; if v_hint is distinct from 'club_site_hold' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 9: a hold refusal carries no marker (hint %)', v_hint; end if; end;
   select id into v_req from club_site_staff_requests where trophy_id = v_tro2 and put_back_at is null;
   -- One call per statement: Postgres may evaluate the two sides of an OR in either order.
   v_res := club_site_staff_put_back(v_req, 'staff@example.test', 'Name is out.');
@@ -229,7 +231,7 @@ begin
   begin
     update club_trophies set state = 'hidden', hidden_at = now(), hidden_by_staff = true where id = v_tro2;
     raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 7: the staff marker was written outside a staff step';
-  exception when check_violation then null; end;
+  exception when check_violation then get stacked diagnostics v_hint = pg_exception_hint; if v_hint is distinct from 'club_site_hold' then raise exception 'CLUB SITE STAFF HOLD FIXTURE FAIL 9: a hold refusal carries no marker (hint %)', v_hint; end if; end;
   v_ok := v_ok + 1;
 
   -- 8. a record, with no words

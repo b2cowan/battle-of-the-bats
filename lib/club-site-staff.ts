@@ -6,6 +6,7 @@ import { finishShown } from './club-trophies-words';
 import type { TrophyFinish } from './club-trophies-rules';
 import { fetchAll } from './supabase-paging';
 import { formatStoredDate, isCalendarDate, orgDayKey, tournamentToday } from './timezone';
+import { GONE, openRequestOf, reasonOf, SAY_WHY, type StaffEmailActor, type StaffFail } from './club-staff-takedown';
 import { isUuid } from './utils';
 
 /**
@@ -22,7 +23,6 @@ import { isUuid } from './utils';
  * staff member; staff READ the words live here, to check them, and nothing of them is stored or written to the Story.
  */
 
-const REASON_MAX = 1000;
 const REQUEST_COLUMNS = 'id, item_kind, news_post_id, trophy_id, parent_wrote_on, told_at, told_by_email, urgent, taken_off_at, taken_off_by_email, put_back_at';
 
 export type SiteItemKind = 'news_post' | 'trophy';
@@ -145,15 +145,33 @@ export async function staffSiteDoor(orgId: string, today: string = tournamentTod
   return { items, requests };
 }
 
-type Actor = { email: string };
-type Fail = { ok: false; status: number; error: string };
+/**
+ * Does the Access tab draw this door's link? The same answer as `staffSiteDoor`'s `door` (any News post that carries the club's
+ * words, any trophy, or any open request), found by asking whether one exists rather than reading them all. A club post carries
+ * words when it has a headline; a win only when its game is still there, so wins are asked last, and only when nothing else answered.
+ */
+export async function staffSiteDoorProbe(orgId: string): Promise<boolean> {
+  const one = async (query: PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<boolean> => {
+    const { data, error } = await query;
+    if (error) throw error;
+    return !!data?.length;
+  };
+  const notSkipped = 'taken_down_reason.is.null,taken_down_reason.neq.skipped';
+  const [request, trophy, clubPost] = await Promise.all([
+    one(supabaseAdmin.from('club_site_staff_requests').select('id').eq('org_id', orgId).is('put_back_at', null).limit(1)),
+    one(supabaseAdmin.from('club_trophies').select('id').eq('org_id', orgId).limit(1)),
+    one(supabaseAdmin.from('news_posts').select('id').eq('org_id', orgId).eq('kind', 'club').not('headline', 'is', null).neq('headline', '')
+      .or(notSkipped).limit(1)),
+  ]);
+  if (request || trophy || clubPost) return true;
+  const wins = await fetchAll<{ id: string }>((from, to) => supabaseAdmin.from('news_posts').select('id')
+    .eq('org_id', orgId).eq('kind', 'win').or(notSkipped).order('id').range(from, to));
+  return wins.length > 0 && (await newsPostTitles(orgId, wins.map(w => w.id))).size > 0;
+}
 
-const reasonOf = (v: unknown): string | null => {
-  const s = typeof v === 'string' ? v.trim() : '';
-  return s.length >= 1 && s.length <= REASON_MAX ? s : null;
-};
-const SAY_WHY: Fail = { ok: false, status: 400, error: 'Say why, in up to 1,000 characters.' };
-const GONE: Fail = { ok: false, status: 404, error: 'That request is gone. Reload the window.' };
+type Actor = StaffEmailActor;
+type Fail = StaffFail;
+
 const isKind = (v: unknown): v is SiteItemKind => v === 'news_post' || v === 'trophy';
 
 /** Step 1: tell the club (urgent: and take it off at once, in the same database step). */
@@ -185,15 +203,16 @@ async function requestOf(orgId: string, requestId: unknown): Promise<RequestRow 
   return (data as RequestRow | null) ?? null;
 }
 
+const openRequest = (orgId: string, body: { requestId?: unknown; reason?: unknown }) => openRequestOf((id) => requestOf(orgId, id), body);
+
 const factsOf = (r: RequestRow): StaffSiteFacts => ({ kind: r.item_kind, itemId: itemIdOf(r) });
 
 /** Step 2: take it off, only after the 10th day. */
 export async function takeSiteItemOff(orgId: string, actor: Actor, body: { requestId?: unknown; reason?: unknown },
   today: string = tournamentToday()): Promise<{ ok: true; facts: StaffSiteFacts } | Fail> {
-  const reason = reasonOf(body.reason);
-  if (!reason) return SAY_WHY;
-  const r = await requestOf(orgId, body.requestId);
-  if (!r || r.put_back_at) return GONE;
+  const got = await openRequest(orgId, body);
+  if ('ok' in got) return got;
+  const { r, reason } = got;
   if (r.taken_off_at) return { ok: false, status: 409, error: 'It is already off the site. Reload the window.' };
   if (!staffTakeOffOpen(staffDeadline(r.told_at), today)) return { ok: false, status: 409, error: 'The club still has its 10 days.' };
   const { data, error } = await supabaseAdmin.rpc('club_site_staff_take_off', { p_request_id: r.id, p_email: actor.email, p_reason: reason });
@@ -208,10 +227,9 @@ export async function takeSiteItemOff(orgId: string, actor: Actor, body: { reque
 /** Our staff end the hold: put back an item we took off, or release one we never did (Q2). */
 export async function putSiteItemBack(orgId: string, actor: Actor, body: { requestId?: unknown; reason?: unknown }):
   Promise<{ ok: true; facts: StaffSiteFacts; outcome: 'put_back' | 'not_a_win' | 'released' } | Fail> {
-  const reason = reasonOf(body.reason);
-  if (!reason) return SAY_WHY;
-  const r = await requestOf(orgId, body.requestId);
-  if (!r || r.put_back_at) return GONE;
+  const got = await openRequest(orgId, body);
+  if ('ok' in got) return got;
+  const { r, reason } = got;
   const { data, error } = await supabaseAdmin.rpc('club_site_staff_put_back', { p_request_id: r.id, p_email: actor.email, p_reason: reason });
   if (error) throw error;
   if (data !== 'put_back' && data !== 'not_a_win' && data !== 'released') return GONE;

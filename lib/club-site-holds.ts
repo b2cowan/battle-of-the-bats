@@ -46,6 +46,9 @@ export function resultHeld(holds: ClubSiteHolds, row: {
     || (!!h.leagueDivisionId && !!h.leagueTeamId && h.leagueDivisionId === row.source_league_division_id && h.leagueTeamId === row.league_team_id));
 }
 
-/** Is a database refusal our staff's hold? (The trigger's message; a plain check_violation otherwise.) */
-export const isHoldRefusal = (e: { code?: string; message?: string } | null | undefined): boolean =>
-  !!e && e.code === '23514' && /FieldLogicHQ is holding|FieldLogicHQ's own step/.test(e.message ?? '');
+/** The marker the hold triggers' refusals carry as the error's hint (mig 624). */
+export const CLUB_SITE_HOLD_HINT = 'club_site_hold';
+
+/** Is a database refusal our staff's hold? A check_violation carrying the hold's marker (mig 624); never the message's wording. */
+export const isHoldRefusal = (e: { code?: string; hint?: string | null } | null | undefined): boolean =>
+  !!e && e.code === '23514' && e.hint === CLUB_SITE_HOLD_HINT;

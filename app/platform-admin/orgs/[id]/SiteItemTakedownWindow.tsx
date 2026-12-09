@@ -16,36 +16,20 @@
  * ⚠ It never asks for, shows or keeps the parent's name or the child's name, and never keeps the words: staff read them here
  * live, to check them. Every step writes to the club's Story (`site_item_*`).
  */
-import { useEffect, useState, type ReactNode } from 'react';
-import KitDialog, { DialogCancel } from '@/components/admin/kit/club/KitDialog';
+import { useState, type ReactNode } from 'react';
+import { DialogCancel } from '@/components/admin/kit/club/KitDialog';
 import type { StaffOffHow, StaffSiteItem, StaffSiteRequest } from '@/lib/club-site-staff';
 import DateInput from '@/components/shared/DateInput';
 import { consoleDay } from '@/lib/console-dates';
-import { formatStoredDate, tournamentToday } from '@/lib/timezone';
+import { tournamentToday } from '@/lib/timezone';
 import { possessive } from '@/lib/utils';
-import { errorOf, sendJson } from '../../console-fetch';
 import kit from '../../console.module.css';
 import styles from '../../record.module.css';
 import mine from './PhotoTakedownWindow.module.css';
+import { Choices as PickOne, Frame, TRIED, WhyField, dayWords, postStep, useDoorRead } from './StaffTakedownKit';
 
 export type SiteItemDoorRead = { door: boolean; items: StaffSiteItem[]; requests: StaffSiteRequest[] };
 
-/** The door's state for a club (the Access tab asks whether to draw the link; the window asks again, fresh, when it opens). */
-export function useSiteItemDoor(orgId: string, enabled: boolean, version = 0): { read: SiteItemDoorRead | null; failed: boolean } {
-  const [answer, setAnswer] = useState<{ read: SiteItemDoorRead | null } | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    let alive = true;
-    void sendJson(`/api/platform-admin/orgs/${orgId}/site-items`, 'GET').then(({ ok, data }) => {
-      if (alive) setAnswer({ read: ok ? (data as unknown as SiteItemDoorRead) : null });
-    });
-    return () => { alive = false; };
-  }, [orgId, enabled, version]);
-  return { read: answer?.read ?? null, failed: !!answer && answer.read === null };
-}
-
-/** A day key ("2026-12-19"), not an instant: `consoleDay` would read it as UTC midnight and shift it a day before the year test. */
-const dayWords = (key: string): string => formatStoredDate(key, { withYear: key.slice(0, 4) !== tournamentToday().slice(0, 4) });
 const thing =(r: StaffSiteRequest): string => (r.kind === 'trophy' ? 'trophy' : 'post');
 const nameOf = (r: StaffSiteRequest): string => r.item?.name ?? (r.kind === 'trophy' ? 'A trophy the club removed' : 'A News post the club deleted');
 const ACTED_WORDS: Record<StaffOffHow, string> = {
@@ -73,28 +57,7 @@ function groupsOf(read: SiteItemDoorRead) {
 type Groups = ReturnType<typeof groupsOf>;
 
 // ── Pieces ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
-function Choices({ items, selectedId, onPick, label, hint }: {
-  items: { id: string; name: string; sub: string }[]; selectedId: string; onPick: (id: string) => void; label?: string; hint?: ReactNode;
-}) {
-  return (
-    <div className={kit.fieldGroup}>
-      {label && <span className={kit.label}>{label}</span>}
-      {items.length === 1 ? (
-        <div className={mine.row}><span className={mine.text}><span className={mine.name}>{items[0].name}</span><span className={mine.sub}>{items[0].sub}</span></span></div>
-      ) : (
-        <div className={styles.choices} role="radiogroup" aria-label={label}>
-          {items.map(it => (
-            <label key={it.id} className={`${styles.choice} ${it.id === selectedId ? styles.choiceOn : ''}`}>
-              <input type="radio" name="siteitem" checked={it.id === selectedId} onChange={() => onPick(it.id)} />
-              <span className={mine.text}><span className={mine.name}>{it.name}</span><span className={mine.sub}>{it.sub}</span></span>
-            </label>
-          ))}
-        </div>
-      )}
-      {hint && <span className={kit.hint}>{hint}</span>}
-    </div>
-  );
-}
+const Choices = (p: Omit<Parameters<typeof PickOne>[0], 'radioName'>) => <PickOne radioName="siteitem" {...p} />;
 
 /** What the post or trophy says today, read live (never kept). */
 function Words({ item }: { item: StaffSiteItem | null }) {
@@ -109,40 +72,11 @@ function Words({ item }: { item: StaffSiteItem | null }) {
   );
 }
 
-function WhyField({ value, onChange, placeholder, hint }: { value: string; onChange: (v: string) => void; placeholder: string; hint?: string }) {
-  return (
-    <label className={kit.fieldGroup}>
-      <span className={kit.label}>Why<span className={kit.req} aria-hidden>*</span></span>
-      <textarea className={kit.textarea} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} maxLength={1000} required aria-required />
-      {hint && <span className={kit.hint}>{hint}</span>}
-    </label>
-  );
-}
-
-function Frame({ title, sub, children, footNote, warn = false, buttons, busy = false, dirty = false, onClose }: {
-  title: string; sub?: string; children: ReactNode; footNote?: ReactNode; warn?: boolean; buttons: ReactNode; busy?: boolean; dirty?: boolean; onClose: () => void;
-}) {
-  return (
-    <KitDialog kind="form" title={title} onClose={onClose} busy={busy} dirty={dirty}
-      footerStart={footNote ? <span className={`${styles.footNote} ${warn ? styles.soon : ''}`}>{footNote}</span> : undefined}
-      footer={buttons}>
-      <div className={styles.windowBody}>
-        {sub && <p className={kit.caption}>{sub}</p>}
-        {children}
-      </div>
-    </KitDialog>
-  );
-}
-
 interface ViewProps { orgId: string; orgName: string; groups: Groups; more: ReactNode; onDone: () => void; onClose: () => void }
 
-async function post(orgId: string, body: Record<string, unknown>, failed: string): Promise<string | null> {
-  const { ok, data } = await sendJson(`/api/platform-admin/orgs/${orgId}/site-items`, 'POST', body);
-  return ok ? null : errorOf(data, failed);
-}
+const post = (orgId: string, body: Record<string, unknown>, failed: string) => postStep(orgId, 'site-items', body, failed);
 
 const offTitle = (orgName: string) => `Take a News post or trophy off ${possessive(orgName)} site`;
-const TRIED = 'That did not go through. Try again in a moment.';
 
 // ── Step 1: tell the club ────────────────────────────────────────────────────────────────────────────────────────────────
 function TellView({ orgId, orgName, groups: { choosable }, more, onDone, onClose }: ViewProps) {
@@ -347,7 +281,7 @@ function BackView(props: ViewProps) {
 export default function SiteItemTakedownWindow({ orgId, orgName, onDone, onClose }: {
   orgId: string; orgName: string; onDone: () => void; onClose: () => void;
 }) {
-  const { read, failed } = useSiteItemDoor(orgId, true);
+  const { read, failed } = useDoorRead<SiteItemDoorRead>(orgId, 'site-items', true);
   const [picked, setPicked] = useState<Mode | null>(null);
 
   if (!read) {

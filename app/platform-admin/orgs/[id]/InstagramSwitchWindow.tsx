@@ -15,92 +15,28 @@
  *
  * ⚠ It never asks for, shows or keeps the parent's name or email. Every step writes to the club's Story (`news_instagram_*`).
  */
-import { useEffect, useState, type ReactNode } from 'react';
-import KitDialog, { DialogCancel } from '@/components/admin/kit/club/KitDialog';
+import { useState, type ReactNode } from 'react';
+import { DialogCancel } from '@/components/admin/kit/club/KitDialog';
 import type { StaffInstagramPost, StaffInstagramRequest } from '@/lib/club-news-instagram-server';
 import DateInput from '@/components/shared/DateInput';
 import { consoleDay } from '@/lib/console-dates';
-import { formatStoredDate, tournamentToday } from '@/lib/timezone';
+import { tournamentToday } from '@/lib/timezone';
 import { possessive } from '@/lib/utils';
-import { errorOf, sendJson } from '../../console-fetch';
 import kit from '../../console.module.css';
 import styles from '../../record.module.css';
 import mine from './PhotoTakedownWindow.module.css';
+import { Choices as PickOne, Frame, TRIED, WhyField, dayWords, postStep, useDoorRead } from './StaffTakedownKit';
 
 export type InstagramDoorRead = { door: boolean; posts: StaffInstagramPost[]; requests: StaffInstagramRequest[] };
 
-/** The door's state for a club (the Access tab asks whether to draw the link; the window asks again, fresh, when it opens). */
-export function useInstagramDoor(orgId: string, enabled: boolean, version = 0): { read: InstagramDoorRead | null; failed: boolean } {
-  const [answer, setAnswer] = useState<{ read: InstagramDoorRead | null } | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    let alive = true;
-    void sendJson(`/api/platform-admin/orgs/${orgId}/instagram`, 'GET').then(({ ok, data }) => {
-      if (alive) setAnswer({ read: ok ? (data as unknown as InstagramDoorRead) : null });
-    });
-    return () => { alive = false; };
-  }, [orgId, enabled, version]);
-  return { read: answer?.read ?? null, failed: !!answer && answer.read === null };
-}
-
-const dayWords = (key: string): string => formatStoredDate(key, { withYear: key.slice(0, 4) !== tournamentToday().slice(0, 4) });
 const postName = (headline: string | null, code: string): string => (headline ? `“${headline}”` : `Instagram post ${code}`);
 type Mode = 'tell' | 'off' | 'back';
 
-function Choices({ items, selectedId, onPick, label, hint }: {
-  items: { id: string; name: string; sub: string }[]; selectedId: string; onPick: (id: string) => void; label?: string; hint?: ReactNode;
-}) {
-  return (
-    <div className={kit.fieldGroup}>
-      {label && <span className={kit.label}>{label}</span>}
-      {items.length === 1 ? (
-        <div className={mine.row}><span className={mine.text}><span className={mine.name}>{items[0].name}</span><span className={mine.sub}>{items[0].sub}</span></span></div>
-      ) : (
-        <div className={styles.choices} role="radiogroup" aria-label={label}>
-          {items.map(it => (
-            <label key={it.id} className={`${styles.choice} ${it.id === selectedId ? styles.choiceOn : ''}`}>
-              <input type="radio" name="igpost" checked={it.id === selectedId} onChange={() => onPick(it.id)} />
-              <span className={mine.text}><span className={mine.name}>{it.name}</span><span className={mine.sub}>{it.sub}</span></span>
-            </label>
-          ))}
-        </div>
-      )}
-      {hint && <span className={kit.hint}>{hint}</span>}
-    </div>
-  );
-}
-
-function WhyField({ value, onChange, placeholder, hint }: { value: string; onChange: (v: string) => void; placeholder: string; hint?: string }) {
-  return (
-    <label className={kit.fieldGroup}>
-      <span className={kit.label}>Why<span className={kit.req} aria-hidden>*</span></span>
-      <textarea className={kit.textarea} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} maxLength={1000} required aria-required />
-      {hint && <span className={kit.hint}>{hint}</span>}
-    </label>
-  );
-}
-
-function Frame({ title, sub, children, footNote, warn = false, buttons, busy = false, dirty = false, onClose }: {
-  title: string; sub?: string; children: ReactNode; footNote?: ReactNode; warn?: boolean; buttons: ReactNode; busy?: boolean; dirty?: boolean; onClose: () => void;
-}) {
-  return (
-    <KitDialog kind="form" title={title} onClose={onClose} busy={busy} dirty={dirty}
-      footerStart={footNote ? <span className={`${styles.footNote} ${warn ? styles.soon : ''}`}>{footNote}</span> : undefined}
-      footer={buttons}>
-      <div className={styles.windowBody}>
-        {sub && <p className={kit.caption}>{sub}</p>}
-        {children}
-      </div>
-    </KitDialog>
-  );
-}
+const Choices = (p: Omit<Parameters<typeof PickOne>[0], 'radioName'>) => <PickOne radioName="igpost" {...p} />;
 
 interface ViewProps { orgId: string; orgName: string; state: InstagramDoorRead; more: ReactNode; onDone: () => void; onClose: () => void }
 
-async function post(orgId: string, body: Record<string, unknown>, failed: string): Promise<string | null> {
-  const { ok, data } = await sendJson(`/api/platform-admin/orgs/${orgId}/instagram`, 'POST', body);
-  return ok ? null : errorOf(data, failed);
-}
+const post = (orgId: string, body: Record<string, unknown>, failed: string) => postStep(orgId, 'instagram', body, failed);
 
 const offTitle = (orgName: string) => `Switch off an Instagram post on ${possessive(orgName)} site`;
 
@@ -125,7 +61,7 @@ function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
     setBusy(true);
     setError(null);
     const failed = await post(orgId, { step: 'tell', postId, parentWroteOn: wrote, reason: reason.trim(), urgent }, 'The club could not be told. Nothing was changed.')
-      .catch(() => 'That did not go through. Try again in a moment.');
+      .catch(() => TRIED);
     setBusy(false);
     if (failed) setError(failed); else onDone();
   }
@@ -185,7 +121,7 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
     setBusy(true);
     setError(null);
     const failed = await post(orgId, { step: 'switch_off', requestId: request.id, reason: reason.trim() }, 'It could not be switched off. Nothing was changed.')
-      .catch(() => 'That did not go through. Try again in a moment.');
+      .catch(() => TRIED);
     setBusy(false);
     if (failed) setError(failed); else onDone();
   }
@@ -238,7 +174,7 @@ function BackOne({ orgId, orgName, request, list, onPick, more, onDone, onClose 
     setBusy(true);
     setError(null);
     const failed = await post(orgId, { step: 'switch_on', requestId: request.id, reason: reason.trim() }, 'It could not be switched back on. Nothing was changed.')
-      .catch(() => 'That did not go through. Try again in a moment.');
+      .catch(() => TRIED);
     setBusy(false);
     if (failed) setError(failed); else onDone();
   }
@@ -277,7 +213,7 @@ function BackView(props: ViewProps) {
 export default function InstagramSwitchWindow({ orgId, orgName, onDone, onClose }: {
   orgId: string; orgName: string; onDone: () => void; onClose: () => void;
 }) {
-  const { read, failed } = useInstagramDoor(orgId, true);
+  const { read, failed } = useDoorRead<InstagramDoorRead>(orgId, 'instagram', true);
   const [picked, setPicked] = useState<Mode | null>(null);
 
   if (!read) {

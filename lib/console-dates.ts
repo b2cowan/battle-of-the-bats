@@ -13,7 +13,10 @@ export function consoleDate(iso: string | null | undefined): string {
 /** "Oct 25" — a date in the current year; other years keep theirs. */
 export function consoleDay(iso: string | null | undefined): string {
   if (!iso) return '—';
-  const sameYear = orgDayKey(iso).slice(0, 4) === tournamentToday().slice(0, 4);
+  // A bare day key ("2027-01-01") is the day itself: `orgDayKey` would read it as UTC midnight and shift it to the day
+  // before in Toronto, so a January 1 key would get the wrong year decision. (`formatStoredDate` already prints a key as is.)
+  const day = iso.length > 10 ? orgDayKey(iso) : iso;
+  const sameYear = day.slice(0, 4) === tournamentToday().slice(0, 4);
   return formatStoredDate(iso, { withYear: !sameYear });
 }
 

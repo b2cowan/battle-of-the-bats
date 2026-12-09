@@ -7,6 +7,7 @@ import { NEWS_INSTAGRAM_VERSION } from './club-news-words';
 import type { InstagramRecord, InstagramStaffNotice } from './club-news-instagram';
 import { fetchAll } from './supabase-paging';
 import { isCalendarDate, tournamentToday } from './timezone';
+import { openRequestOf as sharedOpenRequestOf, reasonOf, SAY_WHY, type StaffEmailActor, type StaffFail } from './club-staff-takedown';
 import { isUuid } from './utils';
 
 /**
@@ -24,7 +25,6 @@ import { isUuid } from './utils';
  * ⚠ NEVER KEPT: the parent's name or email. The reason says what was asked, never who.
  */
 
-const REASON_MAX = 1000;
 const REQUEST_COLUMNS = 'id, instagram_code, news_post_id, parent_wrote_on, told_at, told_by_email, told_reason, urgent, taken_off_at, taken_off_by_email, put_back_at';
 
 type RequestRow = {
@@ -137,17 +137,28 @@ export async function staffInstagramDoor(orgId: string, today: string = tourname
   return { posts, requests };
 }
 
-type Actor = { email: string };
-type Fail = { ok: false; status: number; error: string };
+/**
+ * Does the Access tab draw this door's link? The same answer as `staffInstagramDoor`'s `door` (a post up with an Instagram post
+ * whose two boxes are ticked on the current words, or any open request), without reading headlines or building the request list:
+ * the open requests are counted, and only a post that could show its box is read.
+ */
+export async function staffInstagramDoorProbe(orgId: string): Promise<boolean> {
+  const { data: open, error } = await supabaseAdmin.from('news_instagram_staff_requests').select('id')
+    .eq('org_id', orgId).is('put_back_at', null).limit(1);
+  if (error) throw error;
+  if (open?.length) return true;
+  const rows = await fetchAll<{ id: string; link_url: string | null }>((from, to) => supabaseAdmin.from('news_posts').select('id, link_url')
+    .eq('org_id', orgId).eq('kind', 'club').eq('state', 'on_site').not('link_url', 'is', null)
+    .not('link_own_post_at', 'is', null).eq('link_own_post_version', NEWS_INSTAGRAM_VERSION)
+    .not('link_nobody_said_no_at', 'is', null).eq('link_nobody_said_no_version', NEWS_INSTAGRAM_VERSION)
+    .order('id').range(from, to));
+  return rows.some(r => !!instagramPostOf(r.link_url));
+}
+
+type Actor = StaffEmailActor;
+type Fail = StaffFail;
 /** What the Story records: the post's id and the Instagram code; never a person. */
 export interface StaffInstagramFacts { postId: string | null; code: string }
-
-const reasonOf = (v: unknown): string | null => {
-  const s = typeof v === 'string' ? v.trim() : '';
-  return s.length >= 1 && s.length <= REASON_MAX ? s : null;
-};
-
-const SAY_WHY: Fail = { ok: false, status: 400, error: 'Say why, in up to 1,000 characters.' };
 
 /** Step 1: tell the club (and, urgent, switch the box off at once in the same write). */
 export async function tellClubInstagram(orgId: string, actor: Actor, body: { postId?: unknown; parentWroteOn?: unknown; reason?: unknown; urgent?: unknown },
@@ -186,13 +197,7 @@ async function requestOf(orgId: string, requestId: unknown): Promise<RequestRow 
 }
 
 /** The reason and the open request a step 2 or switch-back names (the same first four checks). */
-async function openRequestOf(orgId: string, body: { requestId?: unknown; reason?: unknown }): Promise<{ r: RequestRow; reason: string } | Fail> {
-  const reason = reasonOf(body.reason);
-  if (!reason) return SAY_WHY;
-  const r = await requestOf(orgId, body.requestId);
-  if (!r || r.put_back_at) return { ok: false, status: 404, error: 'That request is gone. Reload the window.' };
-  return { r, reason };
-}
+const openRequestOf = (orgId: string, body: { requestId?: unknown; reason?: unknown }) => sharedOpenRequestOf((id) => requestOf(orgId, id), body);
 
 /** Step 2: switch the box off, only after the 10th day. */
 export async function switchInstagramOff(orgId: string, actor: Actor, body: { requestId?: unknown; reason?: unknown },

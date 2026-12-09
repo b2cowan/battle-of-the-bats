@@ -18,34 +18,20 @@
  * It does not use `RecordWindow`: that window's Why starts empty and carries no hint, and step 2's Why is prefilled ("The club
  * hasn't acted in 10 days.") and step 1's says it is kept for good. The classes and the foot's shape are the same.
  */
-import { useEffect, useState, type ReactNode } from 'react';
-import KitDialog, { DialogCancel } from '@/components/admin/kit/club/KitDialog';
+import { useState, type ReactNode } from 'react';
+import { DialogCancel } from '@/components/admin/kit/club/KitDialog';
 import type { StaffDoorState, StaffPhotoFacts, StaffRequest, StaffShowingPhoto } from '@/lib/club-photos-staff';
 import { placedPhotoName } from '@/lib/club-photo-words';
 import DateInput from '@/components/shared/DateInput';
 import { consoleDay } from '@/lib/console-dates';
-import { formatStoredDate, tournamentToday } from '@/lib/timezone';
+import { tournamentToday } from '@/lib/timezone';
 import { possessive } from '@/lib/utils';
-import { errorOf, sendJson } from '../../console-fetch';
 import kit from '../../console.module.css';
 import styles from '../../record.module.css';
 import mine from './PhotoTakedownWindow.module.css';
+import { Frame, TRIED, WhyField, dayWords, postStep, useDoorRead } from './StaffTakedownKit';
 
 export type PhotoDoorRead = StaffDoorState & { door: boolean };
-
-/** The door's state for a club (the Access tab asks whether to draw the link; the window asks again, fresh, when it opens). */
-export function usePhotoDoor(orgId: string, enabled: boolean, version = 0): { read: PhotoDoorRead | null; failed: boolean } {
-  const [answer, setAnswer] = useState<{ read: PhotoDoorRead | null } | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    let alive = true;
-    void sendJson(`/api/platform-admin/orgs/${orgId}/photos`, 'GET').then(({ ok, data }) => {
-      if (alive) setAnswer({ read: ok ? (data as unknown as PhotoDoorRead) : null });
-    });
-    return () => { alive = false; };
-  }, [orgId, enabled, version]);
-  return { read: answer?.read ?? null, failed: !!answer && answer.read === null };
-}
 
 // ── Words ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const nameOf = (f: StaffPhotoFacts): string => placedPhotoName(f.place, f.team);
@@ -56,8 +42,6 @@ const offWords = (f: StaffPhotoFacts): string => (f.place === 'banner' ? 'the ba
 /** Our take-off clears every place at once (mig 585): a page photo that is in a post too says so (Session 4B carry-in 4). */
 const andPosts = (f: StaffPhotoFacts): string => (f.place !== 'news' && f.inPosts ? ' and out of every News post' : '');
 const pageWords = (f: StaffPhotoFacts): string => (f.place === 'banner' ? 'the home page' : f.place === 'news' ? 'the News page' : 'the team page');
-/** A day key ("2026-12-08") as "Dec 8"; the year only when it is not this one. */
-const dayWords = (key: string): string => formatStoredDate(key, { withYear: key.slice(0, 4) !== tournamentToday().slice(0, 4) });
 const ACTED_WORDS: Record<NonNullable<StaffRequest['actedHow']>, string> = {
   club_took_down: 'The club took it down.',
   deleted: 'The club deleted it.',
@@ -103,44 +87,9 @@ function PhotoChoices<T extends { id: string; facts: StaffPhotoFacts; sub: strin
   );
 }
 
-function WhyField({ value, onChange, placeholder, hint }: { value: string; onChange: (v: string) => void; placeholder: string; hint?: string }) {
-  return (
-    <label className={kit.fieldGroup}>
-      <span className={kit.label}>Why<span className={kit.req} aria-hidden>*</span></span>
-      <textarea className={kit.textarea} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} maxLength={1000} required aria-required />
-      {hint && <span className={kit.hint}>{hint}</span>}
-    </label>
-  );
-}
-
-/** The window itself: the record window's shell, its sub-line, body, foot sentence at the left, buttons at the right. */
-function Frame({ title, sub, children, footNote, warn = false, buttons, busy = false, dirty = false, onClose }: {
-  title: string; sub?: string; children: ReactNode; footNote?: ReactNode; warn?: boolean; buttons: ReactNode; busy?: boolean; dirty?: boolean; onClose: () => void;
-}) {
-  return (
-    <KitDialog
-      kind="form"
-      title={title}
-      onClose={onClose}
-      busy={busy}
-      dirty={dirty}
-      footerStart={footNote ? <span className={`${styles.footNote} ${warn ? styles.soon : ''}`}>{footNote}</span> : undefined}
-      footer={buttons}
-    >
-      <div className={styles.windowBody}>
-        {sub && <p className={kit.caption}>{sub}</p>}
-        {children}
-      </div>
-    </KitDialog>
-  );
-}
-
 interface ViewProps { orgId: string; orgName: string; state: PhotoDoorRead; more: ReactNode; onDone: () => void; onClose: () => void }
 
-async function post(orgId: string, body: Record<string, unknown>, failed: string): Promise<string | null> {
-  const { ok, data } = await sendJson(`/api/platform-admin/orgs/${orgId}/photos`, 'POST', body);
-  return ok ? null : errorOf(data, failed);
-}
+const post = (orgId: string, body: Record<string, unknown>, failed: string) => postStep(orgId, 'photos', body, failed);
 
 // ── Step 1 of 2: tell the club ───────────────────────────────────────────────────────────────────────────────────────────
 function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
@@ -162,7 +111,7 @@ function TellView({ orgId, orgName, state, more, onDone, onClose }: ViewProps) {
     setBusy(true);
     setError(null);
     const failed = await post(orgId, { step: 'tell', photoId, parentWroteOn: wrote, reason: reason.trim(), urgent }, 'The club could not be told. Nothing was changed.')
-      .catch(() => 'That did not go through. Try again in a moment.');
+      .catch(() => TRIED);
     setBusy(false);
     if (failed) setError(failed); else onDone();
   }
@@ -228,7 +177,7 @@ function OffOne({ orgId, orgName, request, pending, onPick, more, onDone, onClos
     setBusy(true);
     setError(null);
     const failed = await post(orgId, { step: 'take_off', requestId: request.id, reason: reason.trim() }, 'The photo could not be taken off. Nothing was changed.')
-      .catch(() => 'That did not go through. Try again in a moment.');
+      .catch(() => TRIED);
     setBusy(false);
     if (failed) setError(failed); else onDone();
   }
@@ -304,7 +253,7 @@ function BackOne({ orgId, orgName, request, list, onPick, more, onDone, onClose 
     setBusy(true);
     setError(null);
     const failed = await post(orgId, { step: 'put_back', requestId: request.id, reason: reason.trim() }, 'The photo could not be put back. Nothing was changed.')
-      .catch(() => 'That did not go through. Try again in a moment.');
+      .catch(() => TRIED);
     setBusy(false);
     if (failed) setError(failed); else onDone();
   }
@@ -348,7 +297,7 @@ function BackView(props: ViewProps) {
 export default function PhotoTakedownWindow({ orgId, orgName, onDone, onClose }: {
   orgId: string; orgName: string; onDone: () => void; onClose: () => void;
 }) {
-  const { read, failed } = usePhotoDoor(orgId, true);
+  const { read, failed } = useDoorRead<PhotoDoorRead>(orgId, 'photos', true);
   const [picked, setPicked] = useState<Mode | null>(null);
 
   if (!read) {

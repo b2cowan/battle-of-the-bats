@@ -97,18 +97,25 @@ describe('only our staff reach the staff steps', () => {
     assert.doesNotMatch(staff, /from\('(news_posts|club_trophies|club_site_staff_requests)'\)[\s\S]{0,40}\.(update|insert|upsert|delete)\(/);
   });
 
-  it('every refusal the hold triggers raise is one the club desks read as held (else a stale screen gets a 500)', () => {
-    // isHoldRefusal's pattern, read from the source (the module is server-only, so it is not imported here).
+  it('every refusal that is a hold carries the marker, and the club desks read the marker, never the wording (else a stale screen gets a 500)', () => {
+    // The current definitions of the hold triggers are mig 624's (it replaced 623's, changing nothing but the marker).
+    const holds = readSource('supabase/migrations/624_the_staff_hold_refusals_carry_a_marker.sql');
+    const raised = ['news_posts_staff_hold', 'club_trophies_staff_hold'].flatMap(name => {
+      const start = holds.indexOf(`FUNCTION public.${name}(`);
+      assert.ok(start >= 0, `mig 624 defines ${name}`);
+      return [...holds.slice(start, holds.indexOf('END $$;', start)).matchAll(/RAISE EXCEPTION '((?:[^']|'')+)' USING ERRCODE = 'check_violation'(, HINT = '([a-z_]+)')?;/g)]
+        .map(m => ({ message: m[1].replace(/''/g, "'"), hint: m[3] ?? null }));
+    });
+    assert.ok(raised.length >= 5, 'the hold triggers raise their refusals');
+    // Left unmarked on purpose: "never written already taken down/off" (no club write ever creates a row already down by our staff).
+    for (const r of raised) {
+      assert.equal(r.hint, /never written already/.test(r.message) ? null : 'club_site_hold', r.message);
+    }
+    assert.equal(raised.filter(r => r.hint).length, 5);
+    // The test lives in one place and reads the hint, not the message.
     const src = readCode('lib/club-site-holds.ts');
-    const m = /export const isHoldRefusal[\s\S]*?e\.code === '23514' && \/((?:[^/\\]|\\.)+)\/\.test/.exec(src);
-    assert.ok(m, 'isHoldRefusal tests check_violation against one pattern');
-    const pattern = new RegExp(m[1]);
-    const isHoldRefusal = (e: { code: string; message: string }) => e.code === '23514' && pattern.test(e.message);
-    // Left out: "never written already taken off" (no club write ever creates a row already down by our staff).
-    const raised = [...['news_posts_staff_hold', 'club_trophies_staff_hold'].map(fn).join('\n')
-      .matchAll(/RAISE EXCEPTION '((?:[^']|'')+)' USING ERRCODE = 'check_violation'/g)].map(m => m[1].replace(/''/g, "'"))
-      .filter(message => !/never written already/.test(message));
-    assert.ok(raised.length >= 4, 'the hold triggers raise their refusals');
-    for (const message of raised) assert.ok(isHoldRefusal({ code: '23514', message }), `read as held: ${message}`);
+    assert.match(src, /CLUB_SITE_HOLD_HINT = 'club_site_hold'/);
+    assert.match(src, /export const isHoldRefusal[\s\S]*?e\.code === '23514' && e\.hint === CLUB_SITE_HOLD_HINT/);
+    assert.doesNotMatch(src, /FieldLogicHQ is holding|own step/);
   });
 });
