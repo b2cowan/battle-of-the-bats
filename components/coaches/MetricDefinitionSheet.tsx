@@ -3,6 +3,9 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coaches/QuestionShell';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
 import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
+import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
+import { audienceLabel, effectiveAudience, isForPlayer, type AudienceOption } from '@/lib/test-audience';
+import { joinWithAnd, pluralize } from '@/lib/utils';
 import {
   KIND_LABELS, AIM_LABELS, HEADLINE_LABELS, MEASURABLE_AIMS, MEASURABLE_KINDS, UNIT_FIXED_MESSAGE,
   headlineOptionsFor, defaultHeadlineFor, aimSentence, previewChange,
@@ -76,14 +79,19 @@ type Draft = {
   method: string;
   headline: MeasurableHeadline;
   descriptors: string;
+  /** "Who is it for?" — position codes joined by commas, in field order; empty = everyone. */
+  forPositions: string;
 };
+
+/** The sport's positions, and each active player with the ones they count for. */
+type Audience = { positions: AudienceOption[]; players: { name: string; positions: string[] }[] };
 
 /** The preview's example session runs three attempts — enough to show how a headline is read. */
 const PREVIEW_ATTEMPTS = 3;
 
 const EMPTY: Draft = {
   kind: 'test', name: '', unit: '', aim: 'lower', rangeFrom: '', rangeTo: '', method: '',
-  headline: 'best', descriptors: '',
+  headline: 'best', descriptors: '', forPositions: '',
 };
 
 /** A new definition's starting draft — of the fixed kind when the door fixed one. */
@@ -100,6 +108,7 @@ function draftFrom(t: RepTeamMeasurableType): Draft {
     method: t.method ?? '',
     headline: t.headline,
     descriptors: t.descriptors.join('\n'),
+    forPositions: t.forPositions.join(','),
   };
 }
 
@@ -117,7 +126,24 @@ function bodyFrom(d: Draft): Record<string, unknown> {
     method: isTest ? d.method : null,
     headline: isTest ? d.headline : 'last',
     descriptors: isTest ? [] : d.descriptors.split('\n').map(s => s.trim()).filter(Boolean),
+    forPositions: d.forPositions ? d.forPositions.split(',') : [],
   };
+}
+
+/** The line under "Who is it for?": who the choice covers today, so an empty one shows before it is saved. */
+function audienceHint(chosen: string[], audience: Audience, isTest: boolean): string {
+  if (chosen.length === 0) {
+    return isTest ? 'Counts as missing for any player without a result.' : 'Every player is counted on Coverage and Team progress.';
+  }
+  const matched = audience.players.filter(p => isForPlayer(chosen, p.positions)).map(p => p.name).filter(Boolean);
+  if (matched.length === 0) {
+    const tail = isTest ? 'so it won’t show as missing for anyone' : 'so no one is counted for it';
+    return `No one on this season’s roster plays ${chosen.length === 1 ? 'that position' : 'those positions'} yet, ${tail}. Set Best positions and pitching on each player’s page.`;
+  }
+  const who = matched.length > 3 ? pluralize(matched.length, 'player') : joinWithAnd(matched);
+  return isTest
+    ? `Counts as missing only for ${who}. You can still record it for anyone.`
+    : `Counts only ${who} on Coverage and Team progress. You can still record it for anyone.`;
 }
 
 /** Sample attempts for the preview — a sprint's, or the band's neighbours for a range test. */
@@ -180,6 +206,17 @@ export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
+  // Null until read, and on a failed read: the field is then not drawn, and a save leaves the setting as it was.
+  const [audience, setAudience] = useState<Audience | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${apiBase}?audience=1`)
+      .then(res => (res.ok ? res.json() : null))
+      .then(json => { if (!cancelled && Array.isArray(json?.positions)) setAudience(json as Audience); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [apiBase]);
 
   useEffect(() => {
     if (!typeId) return;
@@ -346,6 +383,10 @@ export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial
     </div>
   );
 
+  // "Who is it for?" — offered only for a sport that has positions.
+  const positions = audience?.positions ?? [];
+  const chosenPositions = effectiveAudience(draft.forPositions.split(','), positions);
+
   // The form is on screen (not loading, not "Metric not found"): only then does the foot have anything to act on.
   const formShown = !loading && (isNew || !!current);
 
@@ -404,6 +445,26 @@ export default function MetricDefinitionSheet({ orgSlug, teamId, typeId, initial
             {field('Name', 'metric-name',
               <input id="metric-name" className={shared.input} type="text" value={draft.name} maxLength={MAX_TYPE_NAME_LEN} required
                 onChange={e => set('name', e.target.value)} placeholder={isTest ? 'e.g. 60-yd sprint' : 'e.g. Sets feet before throwing'} />,
+            )}
+
+            {audience && positions.length > 0 && (
+              <div className={shared.field}>
+                <span className={shared.label} id="metric-for-label">Who is it for?</span>
+                {retired
+                  ? <p className={css.value}>{audienceLabel(chosenPositions, positions)}</p>
+                  : (
+                    <>
+                      <MultiSelectDropdown
+                        face="field" fieldClassName={shared.select} labelledBy="metric-for-label" describedBy="metric-for-hint"
+                        label="Who is it for?" allLabel="Everyone" allCount={audience.players.length}
+                        options={positions.map(o => ({ id: o.code, label: o.label, count: audience.players.filter(p => p.positions.includes(o.code)).length }))}
+                        selected={new Set(chosenPositions)}
+                        onChange={next => set('forPositions', effectiveAudience([...next], positions).join(','))}
+                      />
+                      <p className={css.help} id="metric-for-hint">{audienceHint(chosenPositions, audience, isTest)}</p>
+                    </>
+                  )}
+              </div>
             )}
 
             {isTest && (

@@ -321,9 +321,11 @@ export function teamChangeSummary(c: TeamMetricCounts, def: Pick<ReportDefinitio
 }
 
 /** "4 of 12" for a test · "3 of 12 observed" for a skill · null with nothing recorded (the dash). */
-export function teamPlayersCell(c: TeamMetricCounts, total: number, def: Pick<ReportDefinition, 'kind'>): string | null {
-  if (c.withResult === 0 && c.notAssessed === 0) return null;
-  return def.kind === 'skill' ? `${c.withResult} of ${total} observed` : `${c.withResult} of ${total}`;
+export function teamPlayersCell(c: TeamMetricCounts, total: number, def: Pick<ReportDefinition, 'kind'>, who?: string): string | null {
+  if (total === 0 || (c.withResult === 0 && c.notAssessed === 0)) return null;
+  // `who` names a narrowed denominator ("1 of 2 catchers") — absent for a metric that is for everyone.
+  const count = `${c.withResult} of ${total}${who ? ` ${who}` : ''}`;
+  return def.kind === 'skill' ? `${count} observed` : count;
 }
 
 /**
@@ -463,8 +465,10 @@ export function coverageCell(input: CoverageCellInput, def: Pick<ReportDefinitio
  * before throwing observation this season". The explicit denominator (plan §9) in one sentence; the
  * description, the disclaimer and the heading it used to sit under live in the help.
  */
-export function coverageDenominator(recorded: number, total: number, def: Pick<ReportDefinition, 'kind' | 'name'> | 'focus'): string {
-  const players = playersHave(recorded, total);
+export function coverageDenominator(recorded: number, total: number, def: Pick<ReportDefinition, 'kind' | 'name'> | 'focus', who?: string): string {
+  // `who` names a narrowed denominator (a metric for certain positions): "1 of 2 catchers has …".
+  if (who && def !== 'focus' && total === 0) return `No one on this season’s roster plays a position ${def.name} is for`;
+  const players = who ? `${recorded} of ${total} ${who} ${recorded === 1 ? 'has' : 'have'}` : playersHave(recorded, total);
   if (def === 'focus') return `${players} a goal being worked on`;
   return `${players} a ${def.name} ${def.kind === 'skill' ? 'observation' : 'result'} this season`;
 }

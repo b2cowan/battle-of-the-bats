@@ -17,7 +17,7 @@ import type {
 
 const exitVelo: RepTeamMeasurableType = {
   id: 'T1', orgId: 'o', teamId: 't', name: 'Exit velocity off the tee', kind: 'test', unit: 'km/h', aim: 'higher',
-  rangeFrom: null, rangeTo: null, method: null, attemptsPerSession: 3, headline: 'best', descriptors: [], sortOrder: 0,
+  rangeFrom: null, rangeTo: null, method: null, attemptsPerSession: 3, headline: 'best', descriptors: [], forPositions: [], sortOrder: 0,
   isActive: true, createdBy: null, createdAt: '2026-09-01T00:00:00Z', updatedAt: '2026-09-01T00:00:00Z',
 } as RepTeamMeasurableType;
 const groundBalls: RepTeamMeasurableType = {

@@ -16,6 +16,7 @@ import {
   type SessionResult,
 } from '@/lib/measurable-series';
 import { activeMeasuredTests, measuredTestsWithHistory } from '@/lib/measurable-definition';
+import { isForPlayer } from '@/lib/test-audience';
 import { goalTimeline, originSentence, shownLine, GOAL_STATUS_LABELS, type GoalEvent } from '@/lib/development-goal-history';
 import { goalShownFacts } from '@/lib/goal-shown-by';
 import { GoalShownByBlock } from '@/components/coaches/GoalShownBy';
@@ -57,6 +58,8 @@ interface DevelopmentData {
   /** user id → display name, for "entered by" / "written by". */
   authors: Record<string, string>;
   archive: ArchiveSeason[];
+  /** The positions this player counts for ("Who is it for?"). */
+  playerPositions: string[];
   /**
    * The frozen tryout snapshot, when this player was seeded from a tryout (Phase 2, R4).
    * ⚠ Null for everyone else, AND null for any coach without the tryouts capability — the server
@@ -225,8 +228,10 @@ export default function PlayerDevelopmentSection({
       })
       .filter(r => r.sessions.length > 0)
       .sort((a, b) => Number(!a.type.isActive) - Number(!b.type.isActive));
-    // A test the library holds that this player has never run is a caption, not a row (E6).
-    const neverRun = activeMeasuredTests(data?.types ?? []).filter(t => !entriesByType.has(t.id));
+    // A test the library holds that this player has never run is a caption, not a row (E6) — and only
+    // a test that is FOR them: a catching test is not missing from an outfielder.
+    const neverRun = activeMeasuredTests(data?.types ?? [])
+      .filter(t => !entriesByType.has(t.id) && isForPlayer(t.forPositions, data?.playerPositions ?? []));
     return {
       typeRows,
       neverRun,
@@ -947,7 +952,7 @@ export default function PlayerDevelopmentSection({
 
       {/* ── Previous seasons — a shut fold at the tab's foot, under whichever view is open, titled by
           the season's NAME (E1; the closed-season ruling's answer to "which year am I reading?").
-          Absent when the player has no linked season. A scrapbook: dated records, NO cross-season
+          Absent when no linked season holds anything. A scrapbook: dated records, NO cross-season
           computation anywhere. ── */}
       {data.archive.map(season => {
         const expanded = expandedSeasonId === season.priorRosterId;
@@ -964,7 +969,7 @@ export default function PlayerDevelopmentSection({
               onClick={() => setExpandedSeasonId(id => (id === season.priorRosterId ? null : season.priorRosterId))}>
               <b>{season.seasonLabel}</b>
               <span className={`${styles.badge} ${styles.badgeDraft}`}>Archive</span>
-              <span className={css.archiveHint}>{hint.length > 0 ? `${hint.length === 1 ? hint[0] : `${hint.slice(0, -1).join(', ')} and ${hint.at(-1)}`} from that season` : 'no development records that season'}</span>
+              <span className={css.archiveHint}>{hint.length === 1 ? hint[0] : `${hint.slice(0, -1).join(', ')} and ${hint.at(-1)}`} from that season</span>
               <span className={css.chev} aria-hidden>{expanded ? <ChevronUp size={16} /> : <ChevronRight size={16} />}</span>
             </button>
             {expanded && (
@@ -993,9 +998,7 @@ export default function PlayerDevelopmentSection({
                     ))}
                   </>
                 )}
-                {season.attendancePct != null && <p className={css.captionLine}>Attendance that season: {season.attendancePct}%.</p>}
-                {hint.length === 0 && <p className={css.captionLine}>Nothing was recorded for {firstName} that season.</p>}
-              </div>
+                {season.attendancePct != null && <p className={css.captionLine}>Attendance that season: {season.attendancePct}%.</p>}              </div>
             )}
           </div>
         );

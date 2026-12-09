@@ -4722,6 +4722,9 @@ touches `status`, `note` or `updated_by`). Proved by `tests/sql/one-attendance-r
 <!-- dict:col:rep_team_measurable_types.headline -->
 **`headline`** (text, NOT NULL, default `'last'` — mig 293 set `'best'`, mig 294 moved it back so a raw insert on the defaults satisfies `record_has_no_best`; legacy rows carry `'last'`; CHECK `best | average | last | in_range`; `headline_by_aim` + `record_has_no_best` CHECKs; migs 293 + 294) — which attempt rows and charts lead with. The reader supplies the ruled default (best, for a directional aim). Computed from attempts by `sessionHeadline()` (lib/measurable-series.ts, ONE home), never stored as a result.
 
+<!-- dict:col:rep_team_measurable_types.for_positions -->
+**`for_positions`** (text[], NOT NULL, default `'{}'`; mig 622) — the position codes this metric is for, from the team's sport; empty = everyone. Decides what counts as "not yet recorded" and who a team count is out of, never who may be recorded. A player matches on a Best position (any rank), or for the pitcher code on pitching being switched on (`lib/test-audience.ts`). Codes the sport does not know are dropped on write and ignored on read. Positions only, never named players, so it carries into next season.
+
 <!-- dict:col:rep_team_measurable_types.descriptors -->
 **`descriptors`** (text[], NOT NULL, default `'{}'`; CHECK: empty on a test, ≤ 10; mig 293) — a skill's coach-written words for what they saw, in the coach's order. Never a scale, never averaged.
 

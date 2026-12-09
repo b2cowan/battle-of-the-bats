@@ -24,6 +24,7 @@ import {
   denyUnless, canViewDevelopmentGoals, canViewMeasurables, canWriteDevelopment, canWriteDevelopmentGoals,
 } from '@/lib/coach-capabilities';
 import { linkCurrentId } from '@/lib/continuity-match';
+import { playerAudienceCodes, typesForSport } from '@/lib/test-audience';
 
 async function resolveContext(orgSlug: string, teamId: string, playerId: string) {
   const ctx = await getAuthContext({ orgSlug, requireOrgSlug: true });
@@ -182,6 +183,9 @@ export const GET = withObservability(async (_req: Request,
         attendancePct: att && known > 0 ? Math.round((att.attending / known) * 100) : null,
       };
     });
+    // A linked season with nothing to read is not a fold (owner, 2026-12-08). Dropped HERE, so an
+    // old `view=archive` link opens the first season that holds something.
+    archive = archive.filter(s => s.goals.length > 0 || s.tests.length > 0 || s.attendancePct != null);
     // Oldest season first (M5: dated, oldest→newest).
     archive.reverse();
   }
@@ -195,12 +199,16 @@ export const GET = withObservability(async (_req: Request,
     ...observations.map(o => o.createdBy ?? ''), ...reviews.map(r => r.createdBy ?? ''),
   ]);
 
+  const sport = assignment.teamSport;
+
   return NextResponse.json({
     canWrite,
     canWriteGoals,
     showGoals,
     showMeasurables,
-    types,
+    types: typesForSport(types as RepTeamMeasurableType[], sport),
+    // The positions this player counts for — what decides which tests are theirs to be missing.
+    playerPositions: playerAudienceCodes(player, sport),
     measurables,
     goals,
     observations,

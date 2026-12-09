@@ -181,7 +181,7 @@
    was its first draft, and the practices library promoted it on the day a second table wanted it;
    the shared style kit (owner ruling F) folded this copy and Coverage's into it. */
 /* The never-run caption under the table, in caption type. */
-.captionLine { margin: 0.5rem 0 0; font-size: var(--type-support); color: var(--text-tertiary); }
+.captionLine { margin: 0.75rem 0 0;font-size: var(--type-support); color: var(--text-tertiary); }
 .captionLine b { color: var(--text-secondary); font-weight: 600; }
 
 /* ── the sheets (the attempt boxes are the session grid's own — `DevelopmentSession.module.css`, imported by the result

@@ -18,7 +18,7 @@ import type { RepTeamMeasurableType } from '../../lib/types.ts';
 const base: RepTeamMeasurableType = {
   id: 't1', orgId: 'o', teamId: 'tm', name: '60-yd sprint', kind: 'test', unit: 'seconds',
   aim: 'lower', rangeFrom: null, rangeTo: null, method: 'Standing start, same course.',
-  attemptsPerSession: 3, headline: 'best', descriptors: [],
+  attemptsPerSession: 3, headline: 'best', descriptors: [], forPositions: [],
   sortOrder: 0, isActive: true, createdBy: null, createdAt: '2026-05-01T00:00:00Z', updatedAt: '2026-05-01T00:00:00Z',
 };
 const def = (over: Partial<RepTeamMeasurableType>): RepTeamMeasurableType => ({ ...base, ...over });
@@ -114,7 +114,7 @@ describe('readMeasurableTypeInput — a definition, whole', () => {
     assert.deepEqual(readMeasurableTypeInput({ name: ' Throw speed ', unit: ' mph ' }, 'create'), {
       fields: {
         kind: 'test', name: 'Throw speed', unit: 'mph', aim: 'record', rangeFrom: null, rangeTo: null,
-        method: null, attemptsPerSession: 1, headline: 'last', descriptors: [],
+        method: null, attemptsPerSession: 1, headline: 'last', descriptors: [], forPositions: [],
       },
     });
   });

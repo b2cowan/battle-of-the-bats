@@ -8100,6 +8100,7 @@ function mapRepTeamMeasurableType(r: any): RepTeamMeasurableType {
     attemptsPerSession: r.attempts_per_session ?? 1,
     headline: r.headline ?? 'last',
     descriptors: Array.isArray(r.descriptors) ? r.descriptors : [],
+    forPositions: Array.isArray(r.for_positions) ? r.for_positions : [],
     sortOrder: r.sort_order,
     isActive: r.is_active,
     createdBy: r.created_by ?? null,
@@ -8121,6 +8122,7 @@ function measurableDefinitionColumns(fields: Partial<MeasurableTypeCreateFields>
   if (fields.attemptsPerSession !== undefined) cols.attempts_per_session = fields.attemptsPerSession;
   if (fields.headline !== undefined) cols.headline = fields.headline;
   if (fields.descriptors !== undefined) cols.descriptors = fields.descriptors;
+  if (fields.forPositions !== undefined) cols.for_positions = fields.forPositions;
   return cols;
 }
 
@@ -8139,13 +8141,17 @@ export async function getRepTeamMeasurableTypes(
 export async function createRepTeamMeasurableType(fields: MeasurableTypeCreateFields & {
   orgId: string; teamId: string; createdBy?: string | null;
 }): Promise<RepTeamMeasurableType> {
+  const cols = measurableDefinitionColumns(fields);
+  // Written only when set (the column's default is "everyone"), so defining a metric still works on a
+  // database that has not received the column yet.
+  if (!fields.forPositions?.length) delete cols.for_positions;
   const { data, error } = await supabaseAdmin
     .from('rep_team_measurable_types')
     .insert({
       org_id: fields.orgId,
       team_id: fields.teamId,
       created_by: fields.createdBy ?? null,
-      ...measurableDefinitionColumns(fields),
+      ...cols,
     })
     .select()
     .single();

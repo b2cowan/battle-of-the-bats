@@ -3,7 +3,9 @@ import { use, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { TrendingUp, Plus, HelpCircle, ArrowRight, ChevronRight } from 'lucide-react';
-import { useCoachSeasonPage } from '@/lib/coaches-context';
+import { useCoaches, useCoachSeasonPage } from '@/lib/coaches-context';
+import { audienceLabel, audienceOptions, type AudienceOption } from '@/lib/test-audience';
+import { DEFAULT_SPORT } from '@/lib/sports';
 import CoachPageHeader from '@/components/coaches/CoachPageHeader';
 import HubTabBar from '@/components/shared/HubTabBar';
 import CoachEmptyState from '@/components/coaches/CoachEmptyState';
@@ -106,6 +108,8 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
   // season's. ⚠ `page.canWrite()` is GONE (2026-08-18): it folded read-only into every write
   // flag, and a closed season no longer renders this screen at all.
   const page = useCoachSeasonPage(orgSlug, teamId);
+  const { assignments } = useCoaches();
+  const positionOptions = audienceOptions(assignments.find(a => a.teamId === teamId)?.teamSport ?? DEFAULT_SPORT);
   // Chunk F: THAT season's grants (governing rule 1), not the coach's current ones.
   const caps = page.capabilities;
   const base = `/${orgSlug}/coaches/teams/${teamId}`;
@@ -386,7 +390,7 @@ function DevelopmentHub({ orgSlug, teamId }: { orgSlug: string; teamId: string }
             />
           )}
           {section === 'metrics' && (
-            <MetricsView base={base} types={types ?? []} canWrite={canWrite} />
+            <MetricsView base={base} types={types ?? []} canWrite={canWrite} positionOptions={positionOptions} />
           )}
         </div>
       )}
@@ -908,14 +912,14 @@ function OverviewView({ base, stage, types, sessions, board, boardError, reportC
  * UNFINISHED chip and Finish → door B6 drew were reversed on the build (owner, 2026-09-14).
  * Retired metrics are the SAME rows under a fold (B11), a step quieter.
  */
-function MetricsView({ base, types, canWrite }: { base: string; types: RepTeamMeasurableType[]; canWrite: boolean }) {
+function MetricsView({ base, types, canWrite, positionOptions }: { base: string; types: RepTeamMeasurableType[]; canWrite: boolean; positionOptions: AudienceOption[] }) {
   const active = types.filter(t => t.isActive);
   const retired = types.filter(t => !t.isActive);
   const editorHref = (id: string) => skillsAndGoalsHref(base, 'metrics', { edit: id });
 
-  // One row shape for a live and a retired metric — the name column says the unit or the kind
-  // once (B3); the second column says what a record means, and for a retired metric, that it is
-  // retired. The retired rows are the SAME table (owner, 2026-09-14: the fold used to open on a
+  // One row shape for a live and a retired metric — each fact in its own column (the unit, who it
+  // is for, what a record means); a skill says so under its name; a retired metric says it is
+  // retired. A sport with no positions has no "For" column. The retired rows are the SAME table (owner, 2026-09-14: the fold used to open on a
   // pill list from an older idiom — a difference the table standard calls a bug).
   const row = (t: RepTeamMeasurableType) => {
     const meaning = t.isActive ? recordMeaning(t) : `retired · ${recordMeaning(t)}`;
@@ -923,8 +927,10 @@ function MetricsView({ base, types, canWrite }: { base: string; types: RepTeamMe
       <tr key={t.id} className={t.isActive ? undefined : styles.devRetiredRow}>
         <td>
           <Link href={editorHref(t.id)} className={styles.devCellLink}>{t.name}</Link>
-          {t.kind === 'skill' ? <Muted> · skill</Muted> : t.unit && <Muted> · {t.unit}</Muted>}
+          {t.kind === 'skill' && <span className={styles.listRowSub}>Skill</span>}
         </td>
+        <td data-label="Unit">{t.unit ?? <Muted>—</Muted>}</td>
+        {positionOptions.length > 0 && <td data-label="For">{audienceLabel(t.forPositions, positionOptions)}</td>}
         <td data-label="What a record means">{meaning}</td>
       </tr>
     );
@@ -935,6 +941,8 @@ function MetricsView({ base, types, canWrite }: { base: string; types: RepTeamMe
         <thead>
           <tr>
             <th>Metric</th>
+            <th>Unit</th>
+            {positionOptions.length > 0 && <th>For</th>}
             <th>What a record means</th>
           </tr>
         </thead>

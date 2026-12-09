@@ -2376,6 +2376,8 @@ export interface RepTeamMeasurableType {
   headline: MeasurableHeadline;
   /** A skill's coach-written descriptors, in the coach's order. Empty on a test. */
   descriptors: string[];
+  /** The position codes this metric is for (mig 622); empty = everyone. The rule: `lib/test-audience.ts`. */
+  forPositions: string[];
   sortOrder: number;
   isActive: boolean;
   createdBy: string | null;

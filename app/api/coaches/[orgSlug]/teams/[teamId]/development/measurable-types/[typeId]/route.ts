@@ -7,6 +7,7 @@ import { withObservability } from '@/lib/observability';
 import { resolveCoachTeamAssignment as resolveContext } from '@/lib/coach-route-context';
 import { denyUnless, canWriteDevelopment, DEVELOPMENT_GRANT_MESSAGE } from '@/lib/coach-capabilities';
 import { readMeasurableTypeInput, applyDefinitionPatch } from '@/lib/development-input';
+import { audienceForSport, typesForSport } from '@/lib/test-audience';
 
 /** The definition, whether any result points at it, and whether ANY record does — one round trip. */
 const readDefinition = (typeId: string, teamId: string) =>
@@ -27,7 +28,7 @@ export const GET = withObservability(async (_req: Request,
 
   const [type, hasReadings, hasRecords] = await readDefinition(typeId, teamId);
   if (!type) return NextResponse.json({ error: 'Metric not found' }, { status: 404 });
-  return NextResponse.json({ type, hasReadings, hasRecords, canWrite: canWriteDevelopment(resolved.assignment.capabilities) });
+  return NextResponse.json({ type: typesForSport([type], resolved.team.sport)[0], hasReadings, hasRecords, canWrite: canWriteDevelopment(resolved.assignment.capabilities) });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/development/measurable-types/[typeId]' });
 
 /**
@@ -60,13 +61,17 @@ export const PATCH = withObservability(async (req: Request,
   const [current, hasReadings] = await readDefinition(typeId, teamId);
   if (!current) return NextResponse.json({ error: 'Metric not found' }, { status: 404 });
 
+  if (read.fields.forPositions) {
+    read.fields.forPositions = audienceForSport(read.fields.forPositions, resolved.team.sport);
+  }
+
   const applied = applyDefinitionPatch(current, read.fields, hasReadings);
   if ('error' in applied) return NextResponse.json({ error: applied.error }, { status: 400 });
 
   try {
     const type = await updateRepTeamMeasurableType(typeId, teamId, read.fields);
     if (!type) return NextResponse.json({ error: 'Metric not found' }, { status: 404 });
-    return NextResponse.json({ type });
+    return NextResponse.json({ type: typesForSport([type], resolved.team.sport)[0] });
   } catch (error: unknown) {
     if (typeof error === 'object' && error !== null && (error as { code?: string }).code === '23505') {
       return NextResponse.json({ error: 'A metric with that name already exists.' }, { status: 409 });

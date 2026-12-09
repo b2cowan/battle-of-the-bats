@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getRepTeamMeasurableTypes, createRepTeamMeasurableType } from '@/lib/db';
+import { getRepTeamMeasurableTypes, createRepTeamMeasurableType, getActiveRepProgramYear, getRepRosterPlayers } from '@/lib/db';
+import { audienceForSport, audienceOptions, playerAudienceCodes, typesForSport } from '@/lib/test-audience';
 import { withObservability } from '@/lib/observability';
 import { resolveCoachTeamAssignment } from '@/lib/coach-route-context';
 import { denyUnless, canWriteDevelopment, DEVELOPMENT_GRANT_MESSAGE } from '@/lib/coach-capabilities';
@@ -21,9 +22,25 @@ export const GET = withObservability(async (req: Request,
   const denied = denyUnless(canWriteDevelopment(resolved.assignment.capabilities), DEVELOPMENT_GRANT_MESSAGE);
   if (denied) return denied;
 
-  const includeRetired = new URL(req.url).searchParams.get('all') === '1';
+  const search = new URL(req.url).searchParams;
+  // `?audience=1` — what the definition sheet's "Who is it for?" needs: the sport's positions, and each
+  // active player's name with the positions they count for.
+  if (search.get('audience') === '1') {
+    const sport = resolved.team.sport;
+    const year = await getActiveRepProgramYear(teamId);
+    const players = year ? (await getRepRosterPlayers(year.id)).filter(p => p.status === 'active') : [];
+    return NextResponse.json({
+      positions: audienceOptions(sport),
+      players: players.map(p => ({
+        name: [p.playerFirstName, p.playerLastName].filter(Boolean).join(' '),
+        positions: playerAudienceCodes(p, sport),
+      })),
+    });
+  }
+
+  const includeRetired = search.get('all') === '1';
   const types = await getRepTeamMeasurableTypes(teamId, { includeRetired });
-  return NextResponse.json({ types });
+  return NextResponse.json({ types: typesForSport(types, resolved.team.sport) });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/development/measurable-types' });
 
 /**
@@ -39,7 +56,7 @@ export const POST = withObservability(async (req: Request,
   const { orgSlug, teamId } = await params;
   const resolved = await resolveContext(orgSlug, teamId);
   if ('error' in resolved) return resolved.error!;
-  const { ctx, assignment } = resolved;
+  const { ctx, team, assignment } = resolved;
   const denied = denyUnless(canWriteDevelopment(assignment.capabilities), DEVELOPMENT_GRANT_MESSAGE);
   if (denied) return denied;
 
@@ -52,6 +69,8 @@ export const POST = withObservability(async (req: Request,
 
   const read = readMeasurableTypeInput(body, 'create');
   if ('error' in read) return NextResponse.json({ error: read.error }, { status: 400 });
+
+  read.fields.forPositions = audienceForSport(read.fields.forPositions, team.sport);
 
   try {
     const type = await createRepTeamMeasurableType({

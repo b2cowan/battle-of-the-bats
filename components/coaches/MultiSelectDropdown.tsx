@@ -53,7 +53,20 @@ export default function MultiSelectDropdown({
   findable = false,
   headCount,
   onClosed,
+  face = 'pill',
+  fieldClassName,
+  labelledBy,
+  describedBy,
 }: {
+  /**
+   * `field`: a field in a form, as `SingleSelectDropdown`'s is — the closed box is the portal's own select class
+   * (`fieldClassName`), says its value even at rest ("Everyone"), and is read as the label `labelledBy` names, then the
+   * value. The list, the phone's sheet and the rows are the pill's own.
+   */
+  face?: 'pill' | 'field';
+  fieldClassName?: string;
+  labelledBy?: string;
+  describedBy?: string;
   /** Sits to the left of the summary value — "Show", "Item". */
   label: string;
   /**
@@ -136,6 +149,7 @@ export default function MultiSelectDropdown({
   const ref = useDetailsOutsideClick(group?.mode !== 'row' && !disabled);
   const { asSheet, summaryProps, frameProps } = usePhonePillSheet(ref, group == null && !disabled);
   const headId = useId();
+  const summaryId = useId();
 
   /* Type to find. What is typed lasts while the list is open; closing it starts the next opening clean. */
   const [find, setFind] = useState('');
@@ -310,7 +324,7 @@ export default function MultiSelectDropdown({
 
   return (
     <>
-      <details ref={ref} className={styles.multiSelect} onToggle={ev => { if (!ev.currentTarget.open) { setFind(''); onClosed?.(false); } }}
+      <details ref={ref} className={`${styles.multiSelect}${face === 'field' ? ` ${styles.multiSelectField}` : ''}`} onToggle={ev => { if (!ev.currentTarget.open) { setFind(''); onClosed?.(false); } }}
         onKeyDown={e => {
           // Escape closes the open list, never the window under it (the dropdowns' contract, escapeOwnership.ts).
           const d = e.currentTarget;
@@ -323,11 +337,24 @@ export default function MultiSelectDropdown({
         <summary
           {...summaryProps}
           data-pill="summary"
-          className={`${styles.multiSelectSummary} ${restQuiet && !atRest ? styles.multiSelectActive : ''}`}
+          id={summaryId}
+          className={face === 'field' ? `${fieldClassName ?? ''} ${styles.multiSelectFieldFace}`
+            : `${styles.multiSelectSummary} ${restQuiet && !atRest ? styles.multiSelectActive : ''}`}
+          aria-labelledby={face === 'field' && labelledBy ? `${labelledBy} ${summaryId}` : undefined}
+          aria-describedby={face === 'field' ? describedBy : undefined}
         >
-          <span className={styles.multiSelectLabel}>{label}</span>
-          {!(restQuiet && atRest) && <span className={styles.multiSelectValue}>{summary}</span>}
-          <ChevronDown size={14} aria-hidden />
+          {face === 'field' ? (
+            <>
+              <span className={styles.multiSelectFieldValue}>{summary}</span>
+              <ChevronDown size={15} aria-hidden />
+            </>
+          ) : (
+            <>
+              <span className={styles.multiSelectLabel}>{label}</span>
+              {!(restQuiet && atRest) && <span className={styles.multiSelectValue}>{summary}</span>}
+              <ChevronDown size={14} aria-hidden />
+            </>
+          )}
         </summary>
         <div data-pill="panel" className={`${styles.multiSelectPanel}${searchable ? ` ${styles.multiSelectFindable}` : ''}`} role="group" aria-label={label}>
           {choicesFor('p')}

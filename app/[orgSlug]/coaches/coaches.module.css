@@ -5701,6 +5701,9 @@ a.oneChip:hover { border-color: currentColor; }
    so the table's own border goes and it runs to the card's edges under the heading. Documents is the only one today. */
 .pageSectionBody > .tableWrap { border: 0; border-radius: 0; background: transparent; margin-inline: -1.1rem; margin-bottom: -1.1rem; }
 .pageSectionBody > .tableWrap tbody tr:last-child .td { border-bottom: 0; }
+/* The pull to the card's foot is only for a table that ENDS the card: with a line of text after it,
+   that pull drags the text up into the last row (owner, 2026-12-08). */
+.pageSectionBody > .tableWrap:has(+ p) { margin-bottom: 0; }
 /* A section with no heading (the Skills & goals tab's one section, a month group) opens with the
    full top padding its missing head row would have left. A class, not an inline style — a size
    set inline is invisible to every CSS-reading guard, which is the roster's 13.6px lesson. */

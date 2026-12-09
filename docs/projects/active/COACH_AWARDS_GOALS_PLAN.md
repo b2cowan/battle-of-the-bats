@@ -345,3 +345,8 @@ scouting banner is unchanged. A target number on a goal (G3).
 - 2026-12-08 — Stage 4 prompt written ([COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md](COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md)):
   Part 1 draws the logo version and runs `/legal`, then stops. It raises a question no ask covered: the keepsake card's
   own header forbids a second picture that names a child. Nothing built.
+- 2026-12-08 — **Added outside the ladder: "Who is it for?" on tests and skills** (owner report from the player page,
+  drawn then ruled "build it now"; the decision is in `memory/design_decisions.md` 2026-12-08). Built on dev: migration
+  622 (`for_positions`, applied to dev), one rule in `lib/test-audience.ts`, the definition window, Metrics list, player
+  page, Coverage, Team progress, help. The same report also fixed the crowded "Not yet recorded" line and the empty past
+  season fold. Owed: the owner's browser check; migration 622 to production before the code.

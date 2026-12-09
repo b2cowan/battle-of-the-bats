@@ -31,6 +31,7 @@ export const MAX_METHOD_LEN = 600;
 export const MAX_DESCRIPTORS = 10;
 export const MAX_DESCRIPTOR_LEN = 60;
 export const MAX_ATTEMPTS = 5;
+export const MAX_FOR_POSITIONS = 20;
 export const MAX_GOAL_NOTE_LEN = 280;
 export const MAX_GOAL_SUCCESS_LEN = 280;
 export const MAX_READING_NOTE_LEN = 200;
@@ -119,6 +120,8 @@ export interface MeasurableTypeCreateFields {
   attemptsPerSession: number;
   headline: MeasurableHeadline;
   descriptors: string[];
+  /** Position codes; empty = everyone. Shape only — the route proves they are the team's sport's. */
+  forPositions: string[];
 }
 /** A patch: any subset of the definition — never the kind — plus retire/restore. */
 export type MeasurableTypeFields = Partial<Omit<MeasurableTypeCreateFields, 'kind'>> & { isActive?: boolean };
@@ -209,6 +212,13 @@ export function readMeasurableTypeInput(raw: unknown, mode: 'create' | 'patch'):
     if (list.some(d => d.length > MAX_DESCRIPTOR_LEN)) return { error: `A descriptor is at most ${MAX_DESCRIPTOR_LEN} characters.` };
     fields.descriptors = list;
   }
+  if (body.forPositions !== undefined) {
+    const list = body.forPositions;
+    if (!Array.isArray(list) || list.length > MAX_FOR_POSITIONS || list.some(c => typeof c !== 'string' || !c || c.length > 4)) {
+      return { error: 'Who it is for must be a list of positions.' };
+    }
+    fields.forPositions = [...new Set(list as string[])];
+  }
   if (mode === 'patch' && body.isActive !== undefined) {
     if (typeof body.isActive !== 'boolean') return { error: 'isActive must be a boolean' };
     fields.isActive = body.isActive;
@@ -231,6 +241,7 @@ export function readMeasurableTypeInput(raw: unknown, mode: 'create' | 'patch'):
     attemptsPerSession: fields.attemptsPerSession ?? 1,
     headline: fields.headline ?? defaultHeadlineFor(aim),
     descriptors: fields.descriptors ?? [],
+    forPositions: fields.forPositions ?? [],
   };
   const shape = validateDefinitionShape(whole);
   if (shape) return { error: shape };
@@ -304,6 +315,7 @@ export function applyDefinitionPatch(
     attemptsPerSession: fields.attemptsPerSession ?? current.attemptsPerSession,
     headline,
     descriptors: fields.descriptors ?? current.descriptors,
+    forPositions: fields.forPositions ?? current.forPositions,
     isActive: fields.isActive ?? current.isActive,
   };
   const shape = validateDefinitionShape(next);
