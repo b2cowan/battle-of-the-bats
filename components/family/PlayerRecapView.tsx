@@ -9,14 +9,9 @@ import styles from './PlayerRecapView.module.css';
 import { possessive } from '@/lib/utils';
 
 /**
- * The player season recap (S7) — ONE component, rendered on TWO surfaces.
- *
- * The family reads it at /family/teams/[teamId]/recap; the coach previews it from the player
- * page. That is deliberately the same component and not two renderings of one payload: a
- * "preview" drawn by different code is not a preview, it is a second opinion. The coach page
- * wraps this in the consumer warm shell so the tokens below resolve there too, which also
- * means the coach is looking at the family's actual skin, the way an email preview pane shows
- * the recipient's rendering rather than the sender's.
+ * The player season recap (S7). The family reads it at /family/teams/[teamId]/recap. (A coach-side
+ * preview on the player page was removed 2026-12-09 at the owner's call — not valuable to coaches — so
+ * this has one surface.)
  *
  * ⚠ THE HONESTY RULE IS THE WHOLE DESIGN. Every block below is behind a null check on a field
  * the engine sets to null when the coach never recorded that kind of thing. A null block
@@ -43,11 +38,8 @@ const BAND_LABEL: Record<'in_band' | 'above_band' | 'below_band', string> = {
   below_band: 'Below the team’s middle for time on the field',
 };
 
-export default function PlayerRecapView({ recap, isPreview = false }: {
+export default function PlayerRecapView({ recap }: {
   recap: PlayerSeasonRecapPayload;
-  /** Coach-side framing: this is what the family will read. Changes the surrounding copy
-   *  only — never what is shown, which is the entire point of a preview. */
-  isPreview?: boolean;
 }) {
   const [shareState, setShareState] = useState<'idle' | 'working' | 'done' | 'failed'>('idle');
 
@@ -82,14 +74,6 @@ export default function PlayerRecapView({ recap, isPreview = false }: {
 
   return (
     <div className={styles.recap}>
-      {isPreview && (
-        <p className={styles.previewNote}>
-          This is exactly what {possessive(recap.playerFirstName)} family reads once you close the season.
-          Sections you never recorded anything for simply aren’t here — nothing is invented, and
-          nothing says a section is missing.
-        </p>
-      )}
-
       {/* Hero — fixed team-colour ground with white ink in both themes, the Wrapped-card recipe. */}
       <div
         className={styles.hero}

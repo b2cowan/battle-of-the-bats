@@ -25,10 +25,8 @@ import { grantMembershipsFromSeasonRows, clearMemberships } from './_coach-membe
  *     whatever the guardian receives, it is never the other child's name.
  *  4. THE COACH WITHOUT `rosterPii`. Owner ruling for 3.5: the engagement counts are for a
  *     coach trusted with family contacts. An assistant without that grant gets no counts.
- *  5. THE COACH WITHOUT `notes`. The recap preview carries development content, which rides
- *     the notes capability everywhere else in the portal.
- *  6. THE ARCHIVE EXEMPTION IS ONE-WAY. A family may read their own closed season; the
- *     COACH's preview route must still refuse to address a past one.
+ *  5–6. (Retired 2026-12-09 with the coach's recap preview and its route — there is no coach-side
+ *     recap read left to probe.)
  *  7. NO READ RECEIPTS. Nothing anywhere returns a row from `family_recap_views` — the
  *     coach-facing payload is two integers and nothing more.
  *
@@ -83,10 +81,9 @@ let closedYearId = '';
 let playerAId = '';
 let playerBId = '';
 
-/** A team with a LIVE season — the coach preview's home, and the archive probe's control. */
+/** A team with a LIVE season — the engagement-count probes' home. */
 let liveTeamId = '';
 let liveYearId = '';
-let livePlayerId = '';
 let livePastYearId = '';
 
 const YEAR = new Date().getFullYear() + 1;
@@ -221,9 +218,9 @@ test.beforeAll(async () => {
 
   const live = await makeTeam('live', 'active');
   liveTeamId = live.teamId; liveYearId = live.yearId;
-  livePlayerId = await makePlayer(liveYearId, liveTeamId, `${MARK}Live`);
+  await makePlayer(liveYearId, liveTeamId, `${MARK}Live`);
 
-  // A PAST season on the live team — the archive probe's target.
+  // A PAST season on the live team — the target of the wrapped `?year=` probes.
   const { data: past, error: pastErr } = await admin.from('rep_program_years')
     .insert({ team_id: liveTeamId, org_id: orgId, name: `${MARK} ${YEAR - 1}`, year: YEAR - 1, status: 'completed' })
     .select('id').single();
@@ -241,9 +238,9 @@ test.beforeAll(async () => {
    * has nothing to do with what it tests. PROJECTED from the season rows rather than restated,
    * so the pair can never disagree — see tests/uat/scenarios/_coach-membership-fixture.ts.
    */
-  // ⚠ BOTH teams. This spec provisions a closed team AND a live one, and four of its probes call
-  // the LIVE team's routes — granting only the closed team left those probes 403ing at the
-  // membership gate, where two of them would have passed vacuously behind an `if (status === 200)`.
+  // ⚠ BOTH teams. This spec provisions a closed team AND a live one, and the wrapped-counts probes
+  // call the LIVE team's routes — granting only the closed team left those probes 403ing at the
+  // membership gate, where they would have passed vacuously behind an `if (status === 200)`.
   await grantMembershipsFromSeasonRows(admin, teamId);
   await grantMembershipsFromSeasonRows(admin, liveTeamId);
 });
@@ -333,16 +330,9 @@ test.describe('one guardian, one child', () => {
   });
 });
 
-// ── 4 & 5. The under-granted coach ────────────────────────────────────────────
+// ── 4. The under-granted coach ────────────────────────────────────────────
 
-test.describe('the coach\'s preview and counts are capability-gated', () => {
-  test('an assistant without notes cannot preview a player\'s recap', async ({ page }) => {
-    await signIn(page, ASSISTANT_EMAIL);
-    const res = await apiGet(page, `/api/coaches/${ORG_SLUG}/teams/${liveTeamId}/roster/${livePlayerId}/recap`);
-    expect([403, 404]).toContain(res.status);
-    expect(JSON.stringify(res.body ?? {})).not.toContain(MARK);
-  });
-
+test.describe('the coach\'s counts are capability-gated', () => {
   test('an assistant without rosterPii is told no engagement counts', async ({ page }) => {
     await signIn(page, ASSISTANT_EMAIL);
     const res = await apiGet(page, `/api/coaches/${ORG_SLUG}/teams/${liveTeamId}/wrapped?year=${livePastYearId}`);
@@ -366,33 +356,6 @@ test.describe('the coach\'s preview and counts are capability-gated', () => {
     expect(raw).not.toContain('@');
     expect(raw).not.toContain('link');
     expect(raw).not.toContain('viewedAt');
-  });
-});
-
-// ── 6. The archive exemption is one-way ───────────────────────────────────────
-
-test.describe('the archive is opt-in — the coach preview stays live-season only', () => {
-  test('a ?year= on the preview route cannot reach a past season', async ({ page }) => {
-    await signIn(page, HEAD_EMAIL);
-    const res = await apiGet(
-      page,
-      `/api/coaches/${ORG_SLUG}/teams/${liveTeamId}/roster/${livePlayerId}/recap?year=${livePastYearId}`,
-    );
-    // The route ignores the parameter entirely and resolves the ACTIVE season, so the LIVE
-    // player still resolves. What must never happen is a past season's roster answering.
-    if (res.status === 200) {
-      const body = JSON.stringify(res.body ?? {});
-      expect(body).toContain(`${MARK}Live`);
-    }
-  });
-
-  test('a player who belongs only to a CLOSED season is unreachable from the preview', async ({ page }) => {
-    await signIn(page, HEAD_EMAIL);
-    // playerA lives on the closed team's completed season; that team has no active year at
-    // all, so the preview route must refuse rather than fall back to something.
-    const res = await apiGet(page, `/api/coaches/${ORG_SLUG}/teams/${teamId}/roster/${playerAId}/recap`);
-    expect([403, 404]).toContain(res.status);
-    expect(JSON.stringify(res.body ?? {})).not.toContain(CHILD_A);
   });
 });
 

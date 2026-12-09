@@ -5772,24 +5772,6 @@ a.oneChip:hover { border-color: currentColor; }
 .recordLink:hover { text-decoration: underline; }
 .recordLinkChevron { flex: none; color: var(--text-tertiary); }
 
-/* The family season recap as ONE quiet row at the foot of the record tab (hub F11): an eye and a
-   sentence, the preview opening beneath it in place. The tinted box it lived in is gone. */
-.recapRow {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 0.25rem;
-  font-size: var(--type-support);
-  color: var(--text-secondary);
-}
-.recapRowBtn {
-  composes: linkBtn quietUnderline;
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  color: var(--text-secondary);
-}
-.recapRowBtn:hover, .recapRowBtn:focus-visible { color: var(--text-primary); }
-.recapPreview { margin: 0.25rem 0 1rem; }
-
 /* ── The Notes tab (hub F20) ──────────────────────────────────────────────────────────────
    The pinned About note, one Add-a-note door, then the timeline: months, then entries — date ·
    source chip · the words · who wrote it. The source chip is the only colour on the tab, and
@@ -5888,7 +5870,6 @@ a.noteAbout:hover, a.noteAbout:focus-visible { color: var(--text-primary); borde
   .notesToolbar button,
   .noteForm button, .noteForm select, .noteForm input,
   .noteList .noteAction,
-  .recapRowBtn,
   .playerDangerZone > button { min-height: var(--tap-min, 44px); }
   .noteList a.noteAbout { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
   .noteSide .noteAction { padding: 0 0.4rem; }
@@ -5978,8 +5959,7 @@ a.noteAbout:hover, a.noteAbout:focus-visible { color: var(--text-primary); borde
 /* Medical-info flag in the player status row */
 
 /* ⚰ `.sectionHeadRow` retired 2026-09-13 — its last two renderers (the recap box and "Moments you
-   logged" on the player page) left with the five-tab rebuild. The 15px `Preview` control it once
-   floored at 768 is now `.recapRowBtn`, which carries its own floor. */
+   logged" on the player page) left with the five-tab rebuild. */
 
 /* Read-only row of stat BOXES (attendance / dues roll-ups on a player's profile).
    ⚠⚠ RENAMED FROM `.statStrip` ON 2026-09-01 (cleanup tranche 6), and the rename is the bug fix.

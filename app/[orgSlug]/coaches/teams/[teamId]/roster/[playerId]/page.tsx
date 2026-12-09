@@ -21,7 +21,6 @@ import PlayerDocumentsSection from '@/components/coaches/PlayerDocumentsSection'
 import { healthAskTitle, healthAskLine } from '@/lib/document-state';
 import PlayerGuardiansCard from '@/components/coaches/PlayerGuardiansCard';
 import PlayerDevelopmentSection from '@/components/coaches/PlayerDevelopmentSection';
-import PlayerRecapPreview from '@/components/coaches/PlayerRecapPreview';
 import PlayerNotesTab from '@/components/coaches/PlayerNotesTab';
 import { awardTypeLabel } from '@/lib/rep-award-occasion';
 import { canManageAwards, canViewDevelopmentGoals, canViewMeasurables, canViewPlayerDocuments, canManagePlayerDocuments } from '@/lib/coach-capabilities';
@@ -1221,17 +1220,6 @@ export default function PlayerDetailPage({
       </CoachPageSection>
       )}
 
-      {/* The family season recap — one quiet row at the foot of the record tab (hub F11). Gated
-          on `notes`, matching the payload's development content and the route's own gate. */}
-      {caps && canViewDevelopmentGoals(caps) && (
-        <PlayerRecapPreview
-          key={playerId}
-          orgSlug={orgSlug}
-          teamId={teamId}
-          playerId={playerId}
-          playerFirstName={firstName}
-        />
-      )}
       </>)}
 
       {/* ── SKILLS & GOALS: the judgement tab. The Development section, wholesale, with the tab's

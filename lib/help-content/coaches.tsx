@@ -1370,7 +1370,7 @@ const coachesHelp: HelpPageContent = {
             <li>Export your roster to Excel, CSV, or a print-ready PDF.</li>
             <li>Document storage for waivers and team forms (see below).</li>
             <li>A <strong>Team settings</strong> area for your division, the season you&apos;re in, and the <strong>lineup rules</strong> game-day auto-fill follows (see below).</li>
-            <li><strong>Families and your schedule</strong> — a <strong>Schedule visibility</strong> setting (Staff only / Families / Public) in Team settings, a <strong>Subscribe</strong> button on your team&apos;s public page at Public, and a <strong>season recap</strong> for each player&apos;s family that you can preview all season (see below).</li>
+            <li><strong>Families and your schedule</strong> — a <strong>Schedule visibility</strong> setting (Staff only / Families / Public) in Team settings, a <strong>Subscribe</strong> button on your team&apos;s public page at Public, and a <strong>season recap</strong> each player&apos;s family reads once you close the season (see below).</li>
           </ul>
           <p>If your organization later joins FieldLogicHQ, your team and its history carry over automatically.</p>
         </>
@@ -6328,36 +6328,36 @@ const coachesHelp: HelpPageContent = {
       // Chunk D. This guide once led with the team family LINK — a coach shared one, relatives asked
       // to follow, the coach approved. The link and the follower tier were removed on 2026-09-12
       // (owner), and Schedule visibility moved to Team settings. What is left for a coach to know
-      // about families is the recap they can preview today and the guardian tier that is not yet
+      // about families is the recap they read when the season closes and the guardian tier that is not yet
       // open, so the guide now leads with those. The section id is kept so every existing link
       // into it still lands.
       id: 'premium-family-access',
       group: 'Premium Coaches Portal',
       heading: 'Families and your season recap (Premium)',
-      summary: 'What a player’s family will read when your season closes, how to preview it today, and where the schedule setting lives.',
+      summary: 'What a player’s family reads when you close your season, and where the schedule setting lives.',
       keywords: ['guardians', 'guardian', 'parent access', 'connect a parent', 'invite a guardian', 'family', 'families', 'family access', 'parents see schedule', 'let parents see', 'share schedule', 'share my schedule', 'who can see my schedule', 'schedule visibility', 'staff only', 'public', 'public link', 'are practices public', 'hide practices', 'calendar', 'subscribe calendar',
-        // Chunk D Slice 3 — the recap the coach can preview today, and the keepsake families save.
-        'season recap', 'player season recap', 'family season recap', 'recap', 'preview recap',
+        // Chunk D Slice 3 — the recap families read when the season closes, and the keepsake they save.
+        'season recap', 'player season recap', 'family season recap', 'recap',
         'what parents see', 'what the family sees', 'end of season recap', 'keepsake',
         'keepsake card', 'save keepsake', 'player card', 'share card', 'publish recap',
         'release recap', 'when do families get the recap', 'family link', 'follow the team', 'where did family access go',
         'family app', 'send invitation', 'cancel invite', 'dont send me invitations', 'invitation works 30 days', 'invited guardian', 'invite expired', 'approve a guardian', 'copy invite link', 'guardians section', 'two guardians per player', 'club home page', 'games on the club site', 'club website', 'away games public'],
-      searchText: 'families family access parents guardians what a family sees season recap preview what the parent sees attendance worked on focus areas each test line first to latest result change in words how many results working on it got there parked stays off awards playing time typical range nothing invented absent not empty never called an improvement never compares players closing the season releases recaps no publish button invite a guardian send invitation emails the invitation works 30 days invited row cancel invite don’t send me invitations the app refuses that address a different signed-in email is refused no approval queue no invite link to copy nothing happens when you add a player to the roster player 18 or older gets no invitation two guardians per player club team needs the club’s contact email and mailing address keepsake card first name and jersey saved to their phone no public link guardian parent tier not switched on yet premium coaches portal schedule visibility moved to team settings sharing staff only families public link who can see games practices public page shows games and tournaments never practices calendar subscription ics feed family gets alerts when a game moves family link removed no longer a team link followers removed where did the family access card go roster page',
+      searchText: 'families family access parents guardians what a family sees season recap what the parent sees attendance worked on focus areas each test line first to latest result change in words how many results working on it got there parked stays off awards playing time typical range nothing invented absent not empty never called an improvement never compares players closing the season releases recaps no publish button invite a guardian send invitation emails the invitation works 30 days invited row cancel invite don’t send me invitations the app refuses that address a different signed-in email is refused no approval queue no invite link to copy nothing happens when you add a player to the roster player 18 or older gets no invitation two guardians per player club team needs the club’s contact email and mailing address keepsake card first name and jersey saved to their phone no public link guardian parent tier not switched on yet premium coaches portal schedule visibility moved to team settings sharing staff only families public link who can see games practices public page shows games and tournaments never practices calendar subscription ics feed family gets alerts when a game moves family link removed no longer a team link followers removed where did the family access card go roster page keepsake team colour and logo leave out of share pictures mark does not reach the keepsake',
       content: (
-        <p>What a player&rsquo;s family reads — the schedule and results during the season, and their child&rsquo;s <strong>season recap</strong> once it closes, which you can <strong>preview today</strong> from any player&rsquo;s page — and where the <strong>Schedule visibility</strong> setting now lives (<strong>Team settings → Sharing</strong>). Inviting a parent or guardian to a player happens from that player&rsquo;s page once FieldLogicHQ switches the family app on; the old <em>Team family access</em> card and its shareable link were removed.</p>
+        <p>What a player&rsquo;s family reads — the schedule and results during the season, and their child&rsquo;s <strong>season recap</strong> once you close the season — and where the <strong>Schedule visibility</strong> setting now lives (<strong>Team settings → Sharing</strong>). Inviting a parent or guardian to a player happens from that player&rsquo;s page once FieldLogicHQ switches the family app on; the old <em>Team family access</em> card and its shareable link were removed.</p>
       ),
       subtopics: [
         {
           id: 'premium-family-recap',
-          title: 'The season recap you can already look at',
+          title: 'The season recap families read',
           content: (
             <>
-              <p>Open any player from your <strong>Roster</strong>, open their <strong>This season</strong> tab, and at its foot you&rsquo;ll find one line: <strong>Preview what &hellip;&rsquo;s family will read at season&rsquo;s end</strong>. Press it and the recap opens in place — exactly what that player&rsquo;s parent or guardian will read once your season closes. You&rsquo;re looking at their screen, not a summary of it.</p>
+              <p>When you close your season, each player&rsquo;s connected parent or guardian gets a <strong>season recap</strong> for their child. You don&rsquo;t write or publish anything.</p>
               <p>It&rsquo;s built entirely from things you already record: <strong>attendance</strong>, what you <strong>worked on</strong> with them (their focus areas as <em>working on it</em> or <em>got there</em> — a parked goal stays off — and each test read the way Player progress reads it: <em>8.62 → 8.28 seconds</em>, the change in words, and how many results), their <strong>awards</strong>, and how their <strong>playing time</strong> sat against your team&rsquo;s typical range — plus your team&rsquo;s season record. There is nothing extra to write.</p>
               <p><strong>Anything you didn&rsquo;t record simply isn&rsquo;t there.</strong> A team that never logged a test has no &ldquo;worked on&rdquo; section — not an empty one, not a prompt. Nothing is invented, and nothing tells a family a section is missing. A recap built from one feature you used all season is a short, true recap.</p>
               <p>Two things it deliberately does <em>not</em> do: it never calls a result an improvement (the change is stated in the test&rsquo;s own unit and aim — <em>0.34 seconds lower since 6 May</em> — never as better or worse), and it never compares one player to another.</p>
               <HelpNote variant="tip" title="Closing your season is what hands recaps to families">
-                <p>There&rsquo;s no separate publish step. That&rsquo;s why the preview lives here during the season: it&rsquo;s while the season is open that you can still record a last result or hand out an award. Preview needs player-notes access.</p>
+                <p>There&rsquo;s no separate publish step. Record any last result or hand out an award while the season is still open — once it&rsquo;s closed, the season is locked.</p>
               </HelpNote>
             </>
           ),
@@ -6403,13 +6403,13 @@ const coachesHelp: HelpPageContent = {
         {
           id: 'faq-family-link-gone',
           question: 'Where did the Team family access card and the family link go?',
-          answerText: 'They were removed. The card at the bottom of your Roster page held a shareable family link, an approval queue for relatives asking to follow the team, and the Schedule visibility setting. The link and the followers it let in are gone — nobody can ask to follow your team any more, and there is no queue to tend. Schedule visibility moved to Team settings under Sharing, with the same three settings. The family season recap preview is still on each player page.',
+          answerText: 'They were removed. The card at the bottom of your Roster page held a shareable family link, an approval queue for relatives asking to follow the team, and the Schedule visibility setting. The link and the followers it let in are gone — nobody can ask to follow your team any more, and there is no queue to tend. Schedule visibility moved to Team settings under Sharing, with the same three settings. Families still get their season recap when you close the season.',
           keywords: ['family link', 'create link', 'reset link', 'followers', 'family followers', 'approval queue', 'requests waiting', 'where did it go', 'roster page card', 'team family access'],
           popular: true,
           answer: (
             <>
               <p>They were removed. That card held a shareable <strong>family link</strong>, an approval queue for relatives asking to follow the team, and the <strong>Schedule visibility</strong> setting.</p>
-              <p>The link and the &ldquo;followers&rdquo; it let in are gone — nobody can ask to follow your team any more, and there&rsquo;s no queue to tend. <strong>Schedule visibility</strong> moved to <strong>Team settings → Sharing</strong>, with the same three settings. The <strong>Family season recap</strong> preview is still on each player&rsquo;s page.</p>
+              <p>The link and the &ldquo;followers&rdquo; it let in are gone — nobody can ask to follow your team any more, and there&rsquo;s no queue to tend. <strong>Schedule visibility</strong> moved to <strong>Team settings → Sharing</strong>, with the same three settings. Families still get their <strong>season recap</strong> when you close the season.</p>
             </>
           ),
         },
@@ -6427,28 +6427,28 @@ const coachesHelp: HelpPageContent = {
         },
         {
           id: 'faq-family-recap-preview',
-          question: 'What is the “Family season recap” on a player’s page?',
-          answerText: 'It is what that player\'s connected parent or guardian reads when your season closes. The preview line at the foot of the player\'s This season tab — Preview what their family will read at season\'s end — shows you their actual screen. It is assembled from what you already record: attendance, the focus areas you worked on (working on it, or got there — a parked goal stays off), each test read the way Player progress reads it — a line from first to latest result ("8.62 → 8.28 seconds"), the change in words and how many results — awards, and how their playing time sat against your team\'s typical range, plus the team\'s season record. Nothing extra to write. Anything you never recorded is simply absent — a team that logged no tests has no worked-on section at all, not an empty one, and nothing tells the family a section is missing. It never calls a result an improvement — the change is stated in the test\'s own unit and aim, never as better or worse — and it never compares one player to another. You need player-notes access to preview it. It is available while the season is running, which is the point — that is when you can still record a result or give an award.',
-          keywords: ['season recap', 'family season recap', 'player recap', 'preview', 'what parents see', 'what the family sees', 'end of season', 'recap sections missing', 'empty recap', 'no data'],
+          question: 'What is the season recap my players’ families get?',
+          answerText: 'It is what that player\'s connected parent or guardian reads when your season closes. It is assembled from what you already record: attendance, the focus areas you worked on (working on it, or got there — a parked goal stays off), each test read the way Player progress reads it — a line from first to latest result ("8.62 → 8.28 seconds"), the change in words and how many results — awards, and how their playing time sat against your team\'s typical range, plus the team\'s season record. Nothing extra to write. Anything you never recorded is simply absent — a team that logged no tests has no worked-on section at all, not an empty one, and nothing tells the family a section is missing. It never calls a result an improvement — the change is stated in the test\'s own unit and aim, never as better or worse — and it never compares one player to another. Record any last result or give an award before you close the season — once it is closed, the season is locked.',
+          keywords: ['season recap', 'family season recap', 'player recap', 'what parents see', 'what the family sees', 'end of season', 'recap sections missing', 'empty recap', 'no data'],
           popular: true,
           answer: (
             <>
-              <p>It&apos;s what that player&apos;s connected parent or guardian reads once your season closes — and the preview line at the foot of their <strong>This season</strong> tab (<em>Preview what &hellip;&apos;s family will read at season&apos;s end</em>) shows you their actual screen, not a summary of it.</p>
+              <p>It&apos;s what that player&apos;s connected parent or guardian reads once your season closes.</p>
               <p>It&apos;s assembled from what you already record: <strong>attendance</strong>, the <strong>focus areas</strong> you worked on (<em>working on it</em> or <em>got there</em> — a parked goal stays off), each test read the way Player progress reads it — <strong>a line from first to latest result</strong> (<em>8.62 → 8.28 seconds</em>), the change in words and how many results — <strong>awards</strong>, and how their <strong>playing time</strong> sat against your team&apos;s typical range. Nothing extra to write.</p>
               <p><strong>Anything you never recorded is simply absent.</strong> A team that logged no tests has no &ldquo;worked on&rdquo; section at all — not an empty one — and nothing tells a family a section is missing.</p>
-              <p>It never calls a result an <em>improvement</em> — the change is stated in the test&rsquo;s own unit and aim, never as better or worse — and it never compares one player to another. Previewing needs <strong>roster</strong> and <strong>notes</strong> access.</p>
+              <p>It never calls a result an <em>improvement</em> — the change is stated in the test&rsquo;s own unit and aim, never as better or worse — and it never compares one player to another.</p>
             </>
           ),
         },
         {
           id: 'faq-family-recap-release',
           question: 'How do I publish the season recaps to families?',
-          answerText: 'There is no publish button. Closing your season is what hands recaps to connected families — the same action that produces your Season Wrapped. That is deliberate: once a season is closed nothing in it can be edited, so what you previewed during the season is exactly what families read. Preview each player while the season is still open, because that is when you can still record a last result or hand out an award. Note that recaps go to a player\'s connected parent or guardian, and that connection type is not switched on yet, so nothing reaches a family until it is.',
+          answerText: 'There is no publish button. Closing your season is what hands recaps to connected families — the same action that produces your Season Wrapped. That is deliberate: once a season is closed it is locked, so what you recorded during the season is exactly what families read. Record any last result or hand out an award while the season is still open. Note that recaps go to a player\'s connected parent or guardian, and that connection type is not switched on yet, so nothing reaches a family until it is.',
           keywords: ['publish recap', 'release recap', 'send recap', 'when do families get the recap', 'share recap', 'no publish button'],
           answer: (
             <>
               <p>There isn&apos;t one. <strong>Closing your season</strong> is what hands recaps to connected families — the same action that produces your Season Wrapped.</p>
-              <p>That&apos;s deliberate: once a season is closed nothing in it can be changed, so what you previewed <em>during</em> the season is exactly what families read. Preview while the season is still open — that&apos;s when you can still record a last result or hand out an award.</p>
+              <p>That&apos;s deliberate: once a season is closed it is locked, so what you recorded <em>during</em> the season is exactly what families read. Record any last result or hand out an award while the season is still open.</p>
               <p>Recaps go to a player&apos;s connected <strong>parent or guardian</strong>, and that connection isn&apos;t switched on yet — so nothing reaches a family until it is.</p>
             </>
           ),
