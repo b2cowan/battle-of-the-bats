@@ -393,7 +393,7 @@ scouting banner is unchanged. A target number on a goal (G3).
 - 2026-12-09 — **Walk §647 PASSED 45 of 45** (no notes). All three questions ruled as recommended: club logo on every plan
   (crest on document-branding plans only); the note warning counts capitalised words only; the warning reads today's roster
   and the mark belongs to the team. Nothing to build. Walk data tidied on dev (`.probe/cag4-tidy.sql`, plus the crest the
-  walk left on UAT Standalone Team). **Stage 4 committed 2026-12-09** (owner's go); production needs migration 620 before the code.
+  walk left on UAT Standalone Team). **Stage 4 committed `c7119ff0d` 2026-12-09** (owner's go); production needs migration 620 before the code.
   Typecheck clean; the full test run's only failures are in other sessions' areas (club schedule parts, house league permit
   window, Stripe-mode allow-list). Left out of the commit because other sessions' work shares the file: the schema snapshots,
   `memory/reference_db_schema.md` and the artifact cleanup queue note.
