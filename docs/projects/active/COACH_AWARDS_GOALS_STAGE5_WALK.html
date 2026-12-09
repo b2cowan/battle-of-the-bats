@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past Awards Shelf Walk</title>
+<meta name="claude:search" content="A step-by-step test walk with tick boxes, notes and pass or issue verdicts for a youth sports coaching screen: the awards a team gave stay on a closed season’s page, and their certificates still print, naming that season. The tester follows each step in the app and copies a summary at the end.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+h3.q { text-transform: none; letter-spacing: 0; color: var(--ink); font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Coach Awards and Goals · Stage 5 · walk §649</span>
+    <h1>Past awards keep their promise</h1>
+    <p class="lead">A closed season’s page gains an <b>Awards</b> shelf: what the team gave that season, one line per kind with its count and a Print link, then every award, newest first. Print opens the certificate page for that season, and each certificate names it. Only staff who can open Awards see the shelf. Five sentences that promised this now say where awards are kept.</p>
+    <p class="lead">Five short walks, 27 steps, <b>in order</b>. Written Dec 9, 2026, on this computer’s dev data. Nothing is emailed, and nothing in the walk changes data.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>The head coach (walks A, B, C, E)</dt><dd><code>uat-coach@uat-test-org.local</code>, password <code>UATPassword2026!</code></dd>
+      <dt>A money-only treasurer (walk D)</dt><dd><code>uat-asst-treasurer@uat-test-org.local</code>, same password</dd>
+      <dt>An assistant without money (walk D)</dt><dd><code>uat-asst-nomoney@uat-test-org.local</code>, same password</dd>
+      <dt>Sign-in page</dt><dd><code>http://localhost:3000/auth/login</code></dd>
+      <dt>Teams</dt><dd><b>UAT Between Seasons</b> on the <b>uat-rep-club</b> club (walks A–D; it has no live season, so it opens straight onto its closed 2025 Season), <b>UAT Standalone Team</b> (walk E). Chrome or Edge, computer width, unless a walk says phone.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private. Every address is on <code>http://localhost:3000</code>, <b>this computer</b>.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Step zero: what is already true (not a box)</h2>
+    <p class="note"><b>These are not boxes.</b> If one thing below is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b>, restarted after the build.</li>
+      <li><b>I added six 2025 awards on UAT Between Seasons</b> in three new kinds: Player of the Game for Avery, Blake and Devon; Hustle Award for Casey and Indigo; Coach’s Award for Emerson. Avery’s carries a note.</li>
+      <li><b>I marked Indigo Past as having left</b> during the 2025 Season.</li>
+      <li><b>Production:</b> no database change. The code alone goes.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="tidy-h">
+    <h2 id="tidy-h">Tidy-up is mine, not yours (no boxes)</h2>
+    <p>Send me your summary and I put this computer’s practice data back: the six 2025 awards and the three award kinds removed, and Indigo Past back on the roster as active.</p>
+  </section>
+
+  <section class="card" aria-labelledby="not-h">
+    <h2 id="not-h">Not walkable here, covered by the code and tests</h2>
+    <ul class="plain">
+      <li><b>A real phone.</b> A phone cannot reach this computer’s app; walk C uses a phone-sized window.</li>
+      <li><b>An older closed season from the compare list</b> while the team is mid-season. The shelf and the certificate read the year the page was opened with; a test pins that the certificate prints the name the season’s own read returns.</li>
+      <li><b>A season that gave no awards</b> has no shelf, like the other shelves (the 2024 Season here has none).</li>
+      <li><b>Nothing on the shelf can change an award:</b> the season’s read accepts no write, and a test holds the shelf to one link per kind, Print.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Two questions owed from the Stage 4 review (not walk steps)</h2>
+    <p class="lead">Neither is part of this stage, and neither holds it. Tick one answer for each.</p>
+    <h3 class="q">1. “Leave out of share pictures” is kept on each season’s own roster row, and a closed season can’t be changed. So a mark set after the season closed never reaches that season’s Season Wrapped picture, which sits on this same page. Should a mark set later also keep the player off a closed season’s picture?</h3>
+    <p>It is a family’s privacy wish, and it usually arrives after the season.</p>
+    <div class="opts">
+    <label><input type="checkbox" data-call="q1" value="reach"> Yes: a mark set later reaches past seasons’ pictures too (recommended)</label>
+    <label><input type="checkbox" data-call="q1" value="leave"> No: a closed season keeps what it had</label>
+    </div>
+    <h3 class="q">2. The player page saves the whole form as you type, so a tab left open from before the mark was set can switch it back off when someone edits that player there. Fix it so a save changes only the field that was edited?</h3>
+    <div class="opts">
+    <label><input type="checkbox" data-call="q2" value="fix"> Fix it as a small follow-up (recommended)</label>
+    <label><input type="checkbox" data-call="q2" value="leave"> Leave it</label>
+    </div>
+    <h3>Anything else you saw</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "coach-awards-goals-stage5-walk-v1";
+  var PAGE = "Coach Awards and Goals Stage 5 · Past awards keep their promise (walk §649)";
+  var WALKS = [
+  {
+   "id": "A",
+   "title": "The shelf, shut and open",
+   "job": "Head coach · computer width",
+   "forText": "A closed season’s page gains an Awards shelf between The roster and Practices. It arrives shut, like the others.",
+   "passes": "The shelf says 6 awards when shut; open, it lists the three kinds with their counts and a Print link each, then six flat rows, newest first, with Indigo marked as having left.",
+   "notIn": "Printing (walk B), a phone (walk C), other staff (walk D).",
+   "who": "The head coach.",
+   "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/season-end\" target=\"_blank\" rel=\"noopener\">UAT Between Seasons › 2025 Season</a>",
+   "steps": [
+    {
+     "who": "Head coach · computer width",
+     "d": "Sign in at <a href=\"http://localhost:3000/auth/login\" target=\"_blank\" rel=\"noopener\">the sign-in page</a> as <code>uat-coach@uat-test-org.local</code>.",
+     "s": "You are signed in to the coaches portal."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/season-end\" target=\"_blank\" rel=\"noopener\">UAT Between Seasons › 2025 Season</a>.",
+     "s": "The page is titled <b>2025 Season</b>. Below Season Wrapped sit the shut shelves, in this order: <b>Results</b>, <b>The roster</b>, <b>Awards</b>, <b>Practices</b>, then the money shelf. <b>Awards</b> reads <b>6 awards</b> at its right."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Click <b>Awards</b>.",
+     "s": "It opens. A <b>WHAT YOU GAVE</b> strip with a green edge lists three lines, the count first: <b>3</b> 🏅 Player of the Game, <b>2</b> 🧢 Hustle Award, <b>1</b> ⭐ Coach’s Award. Each line ends with a <b>Print certificates</b> link (<b>Print certificate</b> on the Coach’s Award line)."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Read the table under the strip.",
+     "s": "Columns <b>DATE</b>, <b>PLAYER</b>, <b>AWARD</b>, newest first: <b>Aug 30</b> Emerson Past, ⭐ Coach’s Award, <b>General</b> under it · <b>Jun 25</b> Devon Past, Player of the Game, vs Fairhaven · <b>Jun 18</b> Indigo Past with <b>Left during the season</b> under the name, Hustle Award, vs Northgate · <b>Jun 11</b> Blake Past (Player of the Game) and Casey Past (Hustle Award), vs Lakeside, in either order · <b>Jun 4</b> Avery Past, Player of the Game, vs Ridgeview."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Click Devon Past’s row.",
+     "s": "Nothing opens. No row has an arrow, and the pointer does not change to a hand over a row."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Click <b>The roster</b>.",
+     "s": "Indigo Past reads <b>Left during the season</b> under the name: the same words as on the Awards shelf."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Reload the page.",
+     "s": "Every shelf is shut again, Awards included."
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "title": "Print one kind at a time, for that season",
+   "job": "Head coach · computer width",
+   "forText": "Print opens the certificate page for this season: that kind’s certificates, one per player, each naming the 2025 Season. Before today a closed team could not reach this page at all.",
+   "passes": "Every certificate says 2025 Season; Back returns to the 2025 Season page; a player who left still gets theirs.",
+   "notIn": "A phone (walk C).",
+   "who": "The head coach.",
+   "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/season-end\" target=\"_blank\" rel=\"noopener\">UAT Between Seasons › 2025 Season</a>",
+   "steps": [
+    {
+     "who": "Head coach · computer width",
+     "d": "Open <b>Awards</b> and press <b>Print certificates</b> on the Player of the Game line.",
+     "s": "The certificate page. At the top: a back link <b>2025 Season</b> on the left and <b>Print 3 certificates</b> on the right. Below, three certificates: Devon Past, Blake Past, Avery Past, each <b>🏅 Player of the Game</b>, “presented to” the name."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Read the small line under each name.",
+     "s": "<b>UAT Between Seasons · 2025 Season · June 25</b> (Devon), <b>June 11</b> (Blake), <b>June 4</b> (Avery). It says <b>2025 Season</b>, never 2026."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Look at Avery Past’s certificate.",
+     "s": "It carries the note <b>“Three hits and a diving catch.”</b> The other two have no note line."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Press <b>Print 3 certificates</b>.",
+     "s": "The browser’s print preview: three landscape pages, one certificate each, and nothing of the portal (no sidebar, no header)."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Cancel the print preview, then press the <b>2025 Season</b> back link.",
+     "s": "You are back on the 2025 Season page, with every shelf shut."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Open <b>Awards</b> and press <b>Print certificate</b> on the Coach’s Award line.",
+     "s": "One certificate: Emerson Past, <b>⭐ Coach’s Award</b>, <b>UAT Between Seasons · 2025 Season · August 30</b>. The button reads <b>Print certificate</b>."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Press <b>2025 Season</b>, open <b>Awards</b>, and press <b>Print certificates</b> on the Hustle Award line.",
+     "s": "Two certificates: Indigo Past (<b>June 18</b>) and Casey Past (<b>June 11</b>). Indigo, who left during the season, still gets theirs."
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "title": "On a phone-sized window",
+   "job": "Head coach · phone width",
+   "forText": "The shelf uses the Awards screen’s phone table, so it fits a phone with nothing to swipe.",
+   "passes": "At 390 and 360 wide the three columns fit; each Print link is a full-height target.",
+   "notIn": "A real phone: a phone cannot reach this computer’s app.",
+   "who": "The head coach.",
+   "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/season-end\" target=\"_blank\" rel=\"noopener\">UAT Between Seasons › 2025 Season</a>",
+   "steps": [
+    {
+     "who": "Head coach · phone width",
+     "d": "On the 2025 Season page, press <b>F12</b>, then the phone icon (Toggle device toolbar), and pick <b>iPhone 12 Pro</b> (390 wide).",
+     "s": "The page redraws at phone width, with the phone’s bottom bar."
+    },
+    {
+     "who": "Head coach · phone width",
+     "d": "Tap <b>Awards</b>.",
+     "s": "The strip’s three lines each end with their Print link, tall enough to tap. The table’s three columns fit across the screen with nothing cut off. A long award name may wrap onto a second line."
+    },
+    {
+     "who": "Head coach · phone width",
+     "d": "In the device list, pick <b>Galaxy S8+</b> (360 wide).",
+     "s": "Still no sideways scrolling on the page. If the table is a touch too wide, it scrolls on its own and says <b>Swipe for the award</b>."
+    },
+    {
+     "who": "Head coach · phone width",
+     "d": "Tap <b>Print certificates</b> on the Hustle Award line.",
+     "s": "The certificate page with Indigo Past and Casey Past, and the <b>2025 Season</b> back link. Close the device toolbar (F12) afterwards."
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "title": "Who sees it",
+   "job": "Other staff · computer width",
+   "forText": "The shelf follows the Awards screen’s rule, not the page’s: a treasurer who only does money opens this page but cannot open Awards today, so the shelf stays hidden for them.",
+   "passes": "The money-only treasurer sees no Awards shelf and cannot print; an assistant who can open Awards sees it.",
+   "notIn": "The head coach (walks A–C).",
+   "who": "<code>uat-asst-treasurer@uat-test-org.local</code>, then <code>uat-asst-nomoney@uat-test-org.local</code>.",
+   "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/season-end\" target=\"_blank\" rel=\"noopener\">UAT Between Seasons › 2025 Season</a>",
+   "steps": [
+    {
+     "who": "Treasurer · computer width",
+     "d": "Sign out, then sign in at <a href=\"http://localhost:3000/auth/login\" target=\"_blank\" rel=\"noopener\">the sign-in page</a> as <code>uat-asst-treasurer@uat-test-org.local</code>.",
+     "s": "You are signed in."
+    },
+    {
+     "who": "Treasurer · computer width",
+     "d": "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/season-end\" target=\"_blank\" rel=\"noopener\">UAT Between Seasons › 2025 Season</a>.",
+     "s": "The 2025 Season page with its money shelf, and <b>no Awards shelf</b>."
+    },
+    {
+     "who": "Treasurer · computer width",
+     "d": "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/history/awards/certificate?typeId=c5a50000-0000-4000-8000-0000000000a1&year=c92d7d63-8a89-4994-9672-6e3a57c2bc42\" target=\"_blank\" rel=\"noopener\">the certificate page for this season</a> directly.",
+     "s": "<b>No access</b>: “You don’t have access to awards for this team.” No certificate is shown."
+    },
+    {
+     "who": "Assistant · computer width",
+     "d": "Sign out, sign in as <code>uat-asst-nomoney@uat-test-org.local</code>, and open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/season-end\" target=\"_blank\" rel=\"noopener\">UAT Between Seasons › 2025 Season</a>.",
+     "s": "The <b>Awards · 6 awards</b> shelf is there, between The roster and Practices."
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "title": "The words that promised it",
+   "job": "Head coach · computer width",
+   "forText": "Five places told coaches awards live on an “all-time record”, or listed the closed page without awards. They now say where awards are kept.",
+   "passes": "Each sentence below reads as quoted.",
+   "notIn": "Starting a season (you cancel every window).",
+   "who": "The head coach, on <b>UAT Standalone Team</b> (a live season).",
+   "where": "<a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/settings?section=season\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Team settings › Season</a>",
+   "steps": [
+    {
+     "who": "Head coach · computer width",
+     "d": "Sign out, sign back in as <code>uat-coach@uat-test-org.local</code>, and open <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/settings?section=season\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Team settings › Season</a>.",
+     "s": "The Season section is open. Under <b>Start next season</b>: “…and 2026 Season closes into one page — its wrap-up, results, roster, <b>awards</b>, practices and money.”"
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Press <b>Start next season</b>. Do not press anything that starts it.",
+     "s": "Near the top: “<b>2026 Season</b> becomes a record you can open any time — results, roster, <b>awards</b>, practices and money.” In the list near the bottom: “<b>Awards</b> stay with the season they were given in. Read and print them from that season’s page.”"
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Cancel the window.",
+     "s": "It closes. Nothing has changed: the team is still on its 2026 Season."
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Open <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/season-end\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Season’s End</a>.",
+     "s": "“<b>2026 Season</b> is still under way … the season’s story, the results, the roster, <b>the awards</b>, the practices and how it added up.”"
+    },
+    {
+     "who": "Head coach · computer width",
+     "d": "Open <a href=\"http://localhost:3000/uat-standalone/coaches/help\" target=\"_blank\" rel=\"noopener\">Help</a> and search for <b>closed season awards</b>.",
+     "s": "The article <b>How do I see which players have had an award this season?</b> In it: “<b>Once a season is closed, its awards stay with it.</b> Open that season’s page — Season’s End — and the Awards shelf lists every award…”"
+    }
+   ]
+  }
+ ];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Questions for the owner and anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Question " + id.replace("q", "") + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>
+</body>
+</html>

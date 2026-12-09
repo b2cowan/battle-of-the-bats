@@ -174,10 +174,15 @@ reads the first's window. Help articles are updated for each stage as it is buil
 
 ### Stage 5 · Past awards keep their promise (P1–P3)
 
-- **Closed-season page:** a collapsed "Awards" shelf after "The roster", closed by default, showing its name and
-  count. Open: a summary line ("What you gave 4 Player of the Game · 2 Hustle Award"), then a flat table, newest first:
-  Date / Player / Award with occasion. Nothing in it opens. Under it, "Print certificates": one button per award with
-  its count ("Player of the Game (4)"); each certificate names its season. No awards = no shelf. Read-only.
+- **Closed-season page (as redrawn and ruled 2026-12-09, S1–S3 and calls 1–4 in §7):** a collapsed "Awards" shelf after
+  "The roster", closed by default, showing "N awards". Open: "What you gave", one line per kind with its count first
+  ("4 Player of the Game") and its own "Print certificates" link (one certificate per player who got it); then a flat
+  table, newest first: Date / Player / Award with what it was for. A player who left reads "Left during the season"
+  (The roster's words). No note on the shelf (the certificate prints it). Nothing in a row opens. No awards = no shelf.
+  Seen only by staff who can open Awards (`canManageAwards`; a money-only treasurer cannot).
+- **Printing:** Print opens the existing certificate page with that season's year; with a year it reads the awards and
+  the season's NAME from the history route, and Back returns to that season's page. The page is the gate's third record
+  path (Coach Season Gate) and joins `HISTORY_PAGES`.
 - **Year parameter:** the shelf and any route it calls join `HISTORY_ENDPOINTS` (the build-enforced look-back list);
   nothing else learns a year.
 - **The sentences (P3, shelf built):** Start next season → "Awards stay with the season they were given in. Read and
@@ -205,6 +210,13 @@ reads the first's window. Help articles are updated for each stage as it is buil
 | P1 Awards shelf on the closed-season page | Build as drawn |
 | P2 Certificates from a closed season | One award at a time, from the shelf |
 | P3 The sentences about past awards | Correct them |
+| 2026-12-09 · Drawing for the shelf | A short redraw first ([drawing](https://claude.ai/artifact/3N67MBwsN8dqsDyBGd9WVA)) |
+| 2026-12-09 · How a closed season prints | Reuse the certificate page, reading the season from the history route |
+| 2026-12-09 · What one Print prints | One kind at a time, one certificate per player who got it |
+| 2026-12-09 · Who sees the shelf, and names | Staff who can open Awards; full roster names |
+| 2026-12-09 · S1 a player who left | "Left during the season", The roster's words |
+| 2026-12-09 · S2 what you gave | One line per kind, count first, Print beside it (no dotted line) |
+| 2026-12-09 · S3 the coach's note | Not on the shelf; the certificate prints it |
 | O1 Order of the stages | As listed |
 | — The four small defects | Into Stage 2 (owner, same day) |
 
@@ -409,3 +421,33 @@ scouting banner is unchanged. A target number on a goal (G3).
   622 (`for_positions`, applied to dev), one rule in `lib/test-audience.ts`, the definition window, Metrics list, player
   page, Coverage, Team progress, help. The same report also fixed the crowded "Not yet recorded" line and the empty past
   season fold. Owed: the owner's browser check; migration 622 to production before the code.
+- 2026-12-09 — **Stage 5 built on dev; not committed, not seen in a browser.** Part 1: the open shelf redrawn
+  ([COACH_AWARDS_GOALS_STAGE5_SHELF_DRAWING.html](COACH_AWARDS_GOALS_STAGE5_SHELF_DRAWING.html)), `/design`'s eight fixes
+  applied, all seven calls ruled as recommended (§7). Part 2: a GET-only `season-awards` history route
+  (`canManageAwards`, scoped by that season's roster, players who left included) in `HISTORY_ENDPOINTS`; the Awards shelf on
+  Season's End; the certificate page reads a year (awards and the printed season name from that route; Back to that
+  season) and is the gate's third record path; every list of what the closed page holds names the awards, and the Help
+  Awards article tells the truth about printing. No migration. Walk §649 published
+  ([COACH_AWARDS_GOALS_STAGE5_WALK.html](COACH_AWARDS_GOALS_STAGE5_WALK.html), 27 boxes); dev fixture
+  `.probe/cag5-fixtures.sql`, tidy `.probe/cag5-tidy.sql`.
+- 2026-12-09 — **Walk §649 PASSED 27 of 27** (no notes). Both Stage 4 review questions ruled as recommended: a "leave out"
+  mark set later reaches past seasons' pictures, and a stale player-page tab must not clear it. Nothing to build: both are
+  already on `dev` in `103561dbf`. Walk data tidied on dev (`.probe/cag5-tidy.sql`, counts checked). Stage 5's `/simplify` and `/review` pass
+  ([COACH_AWARDS_GOALS_STAGE5_CLEANUP_PROMPT.md](COACH_AWARDS_GOALS_STAGE5_CLEANUP_PROMPT.md)) is the next line. Then the release of Stages 1–5: migrations 610 and 620 on production before the code.
+- 2026-12-09 — **`/simplify` then `/review` run on Stage 5**, then **Stage 5 committed `7a09c93d6`** on the owner's word (code, tests, help and wording; 18 files, no migration; proved in a clean checkout: typecheck clean, 115 tests pass). `/simplify`: the certificate's own
+  award type and the new season award type now share one definition, and the Awards panel calls the shared "what it was
+  for" helper directly instead of through a local alias (the one test that pinned the alias follows); the shelf's per-kind
+  count is not a duplicate of `lib/awards-by-player.ts` (that groups per player), so it stays. `/review`: one real find,
+  fixed. A coach whose team is between seasons, opening an old year-less certificate link (a bookmark or history entry
+  from the Awards screen), now lands on the closed season's page as before Stage 5, not on "No access"; the gate lets the
+  certificate page through only when the link names a season, which the shelf's Print always does. Nothing a coach sees
+  on the walk changed (walk not republished). Read and found sound: the certificate's access answer with and without
+  `?year=`, a coach with a live season opening an older year, the gate's exact-path match, the shelf's quiet failure, the
+  route's roster scope. Gate: the three guard tests 66 of 66, typecheck clean, spelling clean; the full unit run's only
+  failures are in other sessions' areas (club schedule parts, house league permit window, Stripe-mode allow-list,
+  platform-admin console record, and the team-move table list now naming `club_site_staff_requests`).
+- 2026-12-09 — **Privacy words for the award share picture drafted and owner-approved** (`/legal`; draft
+  `docs/agents/legal/drafts/PRIVACY_POLICY_AWARD_SHARE_PICTURE_ADDENDUM.md`, not rendered, no version bumped). All three
+  calls ruled as recommended: fold into the 2026-12-06 Privacy file if the Stage 1–5 release promotes it; the Season Wrapped
+  and keepsake sentence is in; the "Made with FieldLogicHQ" credit stays a plain line. Data Terms and Terms need no change.
+  Owed at the release: put the words into the Privacy file, recompute its fingerprint, run the legal tests.

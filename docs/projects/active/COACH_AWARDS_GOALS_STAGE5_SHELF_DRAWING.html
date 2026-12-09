@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past awards shelf drawing</title>
+<meta name="claude:search" content="A design drawing for a coaches portal shelf that lists the awards a team gave in a season that has been closed, with a print button for each kind of award, and the certificate page reached from it. Tabs show the shelf shut and open on a computer and a phone, the printing path, and three decisions to answer with a copy button.">
+<style>
+/* VOICE work: a drawing the owner rules on, true size, quiet chrome
+   IDEA the closed-season page itself, specimen frames on a different ground
+   PICTURE the Awards shelf, open, at true size; the certificate page beside it
+   COLOUR the warm coaches portal's own tokens inside frames; neutral warm ground outside
+   TYPE Inter, as the portal
+   LAYOUT tabs; computer/phone switch; frames stack on a phone */
+:root{--bg:#EFEDE8;--panel:#FFF;--ink:#1F1B16;--ink2:#4D463C;--ink3:#6B6358;--line:#DDD6C9;--accent:#4F5D18;--soft:#E9EDD8;--new:#1B6335;--newbg:#E1F2E5;--res:#7E5200;--resbg:#FAEDCB;--same:#4A5160;--samebg:#E6E8EE;--bad:#8A1F12;--badbg:#F8E1DC}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16140F;--panel:#1F1C16;--ink:#F2EDE3;--ink2:#D2CABB;--ink3:#A49B8C;--line:#3A3528;--accent:#C3D977;--soft:#2B301A;--new:#8ED7A2;--newbg:#16301F;--res:#F1C865;--resbg:#332710;--same:#C2C8D6;--samebg:#252935;--bad:#F3A596;--badbg:#3A1C16}}
+:root[data-theme="dark"]{--bg:#16140F;--panel:#1F1C16;--ink:#F2EDE3;--ink2:#D2CABB;--ink3:#A49B8C;--line:#3A3528;--accent:#C3D977;--soft:#2B301A;--new:#8ED7A2;--newbg:#16301F;--res:#F1C865;--resbg:#332710;--same:#C2C8D6;--samebg:#252935;--bad:#F3A596;--badbg:#3A1C16}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+h1{font-size:24px;line-height:1.2;margin:20px 0 4px}
+h2{font-size:19px;margin:0 0 4px}
+h3{font-size:15px;margin:26px 0 8px}
+p{margin:6px 0;max-width:80ch}
+.lede{color:var(--ink2)}
+.bar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs a{padding:11px 12px;color:var(--ink2);text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs a.on{color:var(--accent);border-bottom-color:var(--accent)}
+.view{display:flex;gap:14px;flex-wrap:wrap;padding:8px 0}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{font:600 13px Inter,system-ui,sans-serif;border:0;background:none;color:var(--ink2);padding:5px 13px;border-radius:999px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--accent)}
+section{display:none;padding:20px 0 80px}
+section.on{display:block}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tag{font:600 12.5px Inter,system-ui,sans-serif;border:1px solid transparent;border-radius:6px;padding:6px 10px;cursor:pointer;min-height:44px;text-align:left}
+.t-new{background:var(--newbg);color:var(--new)}.t-res{background:var(--resbg);color:var(--res)}.t-same{background:var(--samebg);color:var(--same)}.t-bad{background:var(--badbg);color:var(--bad)}
+.tag[aria-expanded="true"]{border-color:currentColor}
+.tagnote{display:none;flex-basis:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14px}
+.tagnote.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{margin:0;max-width:100%;overflow-x:auto;padding-bottom:4px}
+figcaption{font-size:13px;font-weight:600;color:var(--ink3);margin:0 0 6px}
+.scroll{overflow-x:auto;max-width:100%;padding-bottom:4px}
+body.vd .ph{display:none}
+body.vp .dk{display:none}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin-top:22px}
+.notes li{margin:4px 0}
+
+/* ── product specimens: the warm coaches portal, true size ── */
+.app{--paper:#F8F4ED;--card:#FFF;--pink:#241E15;--soft2:#4A4235;--dim:#615A54;--hl:rgba(70,55,30,.12);--hls:rgba(70,55,30,.20);--olive:#57651E;--lime:#9DBA2F;background:var(--paper);color:var(--pink);font:14px/1.45 Inter,system-ui,sans-serif;border:1px solid var(--hls);border-radius:10px;overflow:hidden;padding:20px}
+.desk{width:760px}
+.phone{width:390px;padding:16px}
+.p360{width:360px}
+.ptitle{font-size:20px;font-weight:700;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--hl)}
+.ptitle span{color:var(--dim);font-weight:400;margin-right:8px}
+.shelves{display:flex;flex-direction:column;gap:11px}
+.sh{background:var(--card);border:1px solid var(--hl);border-radius:8px}
+.sh.ctx{opacity:.55}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13.6px 17.6px;min-height:44px;font-weight:700}
+.meta{display:inline-flex;align-items:center;gap:8px;font:600 11px ui-monospace,"SF Mono",Consolas,monospace;color:var(--dim)}
+.meta svg{width:16px;height:16px;flex:none}
+.sh.open .meta svg{transform:rotate(180deg)}
+.body{padding:0 17.6px 17.6px}
+.ans{border-left:2px solid var(--lime);padding:2px 0 2px 11px;margin:0 0 14px}
+.akey{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.kind{display:flex;align-items:center;gap:10px;min-height:34px}
+.phone .kind{min-height:44px}
+.kn{flex:0 0 1.6em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.kname{flex:1;color:var(--pink)}
+.pr{display:inline-flex;align-items:center;gap:4px;color:var(--olive);font-size:12px;font-weight:600;white-space:nowrap}
+.pr svg{width:13px;height:13px}
+.phone .pr{min-height:44px}
+table.t{border-collapse:collapse;width:100%}
+table.t{margin:0 -9.6px;width:calc(100% + 19.2px)}
+table.t th{text-align:left;padding:6.7px 9.6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft2);border-bottom:1px solid var(--hl);white-space:nowrap;font-weight:700}
+table.t td{padding:11.2px 9.6px;border-bottom:1px solid var(--hl);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+.dt{white-space:nowrap;font-variant-numeric:tabular-nums;width:1%}
+.pl{min-width:104px}
+.sub{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.mark{outline:2px dashed var(--olive);outline-offset:3px;border-radius:4px}
+.cbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--soft2);font-weight:600;min-height:44px}
+.back svg,.btnp svg{width:14px;height:14px}
+.btnp{background:var(--olive);color:#fff;border-radius:6px;padding:0 14px;min-height:44px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.cert{background:#fff;border:3px solid #1F5FA8;border-radius:4px;padding:28px 24px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.cert .o{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.cert .a{font-size:26px;font-weight:800;margin:4px 0}
+.cert .k{font-size:22px;font-weight:700}
+.cert .m{font-size:12px;color:var(--soft2)}
+.cert .m b{background:#FCE9A8;padding:0 3px;border-radius:3px}
+.noacc h4{margin:0 0 4px;font-size:16px}
+
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.ask fieldset{border:0;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.ask label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.ask label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.ask input[type=radio]{margin-top:4px}
+.rec{font-size:12px;font-weight:700;color:var(--accent)}
+.ask textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);font:16px Inter,system-ui,sans-serif}
+.copy{font:700 14px Inter,system-ui,sans-serif;background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;cursor:pointer;min-height:44px}
+pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px}
+</style>
+</head>
+<body class="vd">
+<div class="wrap">
+  <h1>Past awards on a closed season</h1>
+  <p class="lede">A drawing, nothing built. The awards a team gave stay on that season's page after it closes, and their certificates still print, naming that season. Names are invented.</p>
+</div>
+<div class="bar"><div class="wrap">
+  <nav class="tabs">
+    <a href="#shelf">1 · The shelf</a>
+    <a href="#print">2 · Printing</a>
+    <a href="#calls">3 · Your calls (3)</a>
+  </nav>
+  <div class="view">
+    <span class="seg" data-g="size"><button type="button" data-v="vd" aria-pressed="true">Computer</button><button type="button" data-v="vp" aria-pressed="false">Phone</button></span>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+<!-- ═════ 1 ═════ -->
+<section id="s-shelf">
+  <h2>An Awards shelf, after The roster</h2>
+  <p>Shut, like every other shelf on the page. Only staff who can open Awards today see it, and a season that gave no awards has no shelf.</p>
+  <div class="tags">
+    <button type="button" class="tag t-new" data-n="n1">NEW · the Awards shelf</button>
+    <button type="button" class="tag t-new" data-n="n2">NEW · what you gave, with Print</button>
+    <button type="button" class="tag t-new" data-n="n3">NEW · a player who left</button>
+    <button type="button" class="tag t-same" data-n="n4">UNCHANGED · the other shelves</button>
+    <div class="tagnote" id="n1">Built on the page's existing shelf, so it opens and shuts like Results and The roster and never arrives open. Shut, it says its count ("7 awards"). It sits after The roster because it is about the same people, and before Practices.</div>
+    <div class="tagnote" id="n2">One line per kind of award, with how many were given and a Print link beside it. Print opens the certificate page with that kind's certificates for this season, one per player who got it (your call 3, per kind). This replaces the plan's single line "4 Player of the Game · 2 Hustle Award": that line breaks the dot rule once a season gives three kinds, and it left the Print buttons in a separate row at the foot. See call 2.</div>
+    <div class="tagnote" id="n3">Leah left during the season, and her award stays on the record. The words under her name are the ones The roster shelf already uses for the same fact, on the same page. See call 1.</div>
+    <div class="tagnote" id="n4">Season Wrapped, Results, The roster, Practices and the money shelf are as built, sketched here only to place the new one.</div>
+  </div>
+
+  <div class="row">
+    <figure class="dk"><figcaption>Computer · shut, as it arrives</figcaption>
+      <div class="scroll"><div class="app desk">
+        <p class="ptitle"><span>←</span>2025 Season</p>
+        <div class="shelves">
+          <div class="sh ctx"><div class="sum">Results <span class="meta">26 games · 14-10-2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+          <div class="sh ctx"><div class="sum">The roster <span class="meta">13 players<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+          <div class="sh mark"><div class="sum">Awards <span class="meta">7 awards<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+          <div class="sh ctx"><div class="sum">Practices <span class="meta">38<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+          <div class="sh ctx"><div class="sum">How the season added up <span class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        </div>
+      </div></div>
+    </figure>
+    <figure class="ph"><figcaption>Phone · shut, as it arrives</figcaption>
+      <div class="app phone">
+        <p class="ptitle"><span>←</span>2025 Season</p>
+        <div class="shelves">
+          <div class="sh ctx"><div class="sum">Results <span class="meta">26 games · 14-10-2<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+          <div class="sh ctx"><div class="sum">The roster <span class="meta">13 players<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+          <div class="sh mark"><div class="sum">Awards <span class="meta">7 awards<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+          <div class="sh ctx"><div class="sum">Practices <span class="meta">38<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <h3>Opened</h3>
+  <div class="row">
+    <figure class="dk"><figcaption>Computer · open, true size</figcaption>
+      <div class="scroll"><div class="app desk" id="openDesk"></div></div>
+    </figure>
+    <figure class="ph"><figcaption>Phone 390 · open, true size</figcaption>
+      <div class="app phone" id="openPhone"></div>
+    </figure>
+    <figure class="ph"><figcaption>Phone 360 · the narrowest, true size</figcaption>
+      <div class="app phone p360" id="openPhone360"></div>
+    </figure>
+  </div>
+
+  <div class="notes">
+    <b>Build notes</b>
+    <ul>
+      <li>The page's shelf component, shut by default, with the count as its summary. The "What you gave" strip is the Results shelf's answer strip (lime edge, the label above).</li>
+      <li>The table is the Awards screen's phone table (Date, Player, Award with what it was for beneath) on both sizes. It fits at 360 wide. No chevron, no row click: nothing in a row opens.</li>
+      <li>The Print links are the only thing on the shelf that goes anywhere: the Awards screen's print link (small, olive, 13px printer), 44px tall up to tablet width. Each is named for screen readers as "Print 4 Player of the Game certificates".</li>
+      <li>Rows are Comfortable density (they carry two lines). The count leads each kind in its own figure column, so "4 Player of the Game" reads as a count, not a score.</li>
+      <li>Newest first. Full roster names, as the Awards screen shows them.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═════ 2 ═════ -->
+<section id="s-print">
+  <h2>Print takes you to the certificate page, for that season</h2>
+  <p>The certificate page already exists, so there is one certificate layout. What changes is that it reads the season you came from: which awards, which season's name goes on the paper, and where Back goes.</p>
+  <div class="tags">
+    <button type="button" class="tag t-bad" data-n="p1">TODAY · a closed season can't print</button>
+    <button type="button" class="tag t-res" data-n="p2">CHANGED · the season on the paper</button>
+    <button type="button" class="tag t-res" data-n="p3">CHANGED · Back</button>
+    <div class="tagnote" id="p1">Today the certificate page sends a coach whose team has no live season straight back to the closed page. A coach who does have a live season and opens an old season from the compare list reaches a page that reads only the live season's awards and names the live season. The Help article says printing from a finished season works. It doesn't, yet.</div>
+    <div class="tagnote" id="p2">The season named on the certificate comes from the season being printed: "2025 Season" here, even if the team is now in 2027, or has closed 2026 since. The name on paper handed to a child has to be right first time.</div>
+    <div class="tagnote" id="p3">From a closed season, Back returns to that season's page, not to the live Awards screen (which a closed team cannot open).</div>
+  </div>
+  <div class="row">
+    <figure><figcaption>Today · from the 2025 shelf, team between seasons</figcaption>
+      <div class="app phone noacc">
+        <p class="ptitle" style="border:0;margin:0 0 8px"><span>←</span>2025 Season</p>
+        <p style="margin:0;color:var(--soft2)">You are sent back here. The certificate page is not one of the pages a closed team can open.</p>
+      </div>
+    </figure>
+    <figure><figcaption>Proposed · Print beside Player of the Game</figcaption>
+      <div class="app desk" style="width:640px">
+        <div class="cbar mark"><span class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>2025 Season</span><span class="btnp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print 4 certificates</span></div>
+        <div class="cert">
+          <span class="o">Harbour Minor Baseball</span>
+          <span class="a">🏅 Player of the Game</span>
+          <span style="font-size:12px;color:var(--dim)">presented to</span>
+          <span class="k">Zoe Nguyen</span>
+          <span class="m">Harbour Bats U13 · <b>2025 Season</b> · October 3</span>
+          <span style="margin-top:18px;font-size:12px;color:var(--dim)">Coach</span>
+        </div>
+        <p style="margin:10px 0 0;font-size:12px;color:var(--dim)">and three more sheets, one per player. On paper, one certificate per page, as today.</p>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ═════ 3 ═════ -->
+<section id="s-calls">
+  <h2>Your calls</h2>
+  <p>You've already ruled who sees the shelf, that Print goes through the certificate page, and that it prints one kind at a time. These three come from drawing it.</p>
+
+  <div class="ask" data-q="1 · A player who left">
+    <b>1 · What does the row say for a player who left?</b>
+    <p>I asked this as "left the roster". The Roster shelf, on the same page, already says "Left during the season" for the same player. One page shouldn't say the same thing two ways.</p>
+    <fieldset>
+      <label><input type="radio" name="q1" value="Left during the season (the roster's words)"><span><b>"Left during the season"</b> <span class="rec">Recommended</span><br>The Roster shelf's words, under the name.</span></label>
+      <label><input type="radio" name="q1" value="Left the roster, on both shelves"><span><b>"Left the roster", on both shelves</b><br>Changes the Roster shelf's words too.</span></label>
+    </fieldset>
+    <textarea placeholder="Note (optional)"></textarea>
+  </div>
+
+  <div class="ask" data-q="2 · What you gave">
+    <b>2 · How does the shelf say what was given?</b>
+    <p>The plan drew one line ("4 Player of the Game · 2 Hustle Award") and the Print buttons in a row at the foot of the shelf.</p>
+    <fieldset>
+      <label><input type="radio" name="q2" value="One line per kind, Print beside it"><span><b>One line per kind, with Print beside it</b> <span class="rec">Recommended</span><br>As drawn. Any number of kinds reads cleanly, and each Print sits next to what it prints.</span></label>
+      <label><input type="radio" name="q2" value="The plan's one line, Print buttons at the foot"><span><b>The plan's one line, Print buttons at the foot</b><br>Breaks the dot rule once a season gives three kinds.</span></label>
+    </fieldset>
+    <textarea placeholder="Note (optional)"></textarea>
+  </div>
+
+  <div class="ask" data-q="3 · The coach's note">
+    <b>3 · Does the coach's note show on the shelf?</b>
+    <p>An award can carry a note ("Three diving catches in the fifth"). The Awards screen shows it on a computer; the certificate prints it.</p>
+    <fieldset>
+      <label><input type="radio" name="q3" value="Not on the shelf; the certificate prints it"><span><b>Not on the shelf; the certificate prints it</b> <span class="rec">Recommended</span><br>Three columns, as the plan drew them, and the same on a phone.</span></label>
+      <label><input type="radio" name="q3" value="Under the award, when there is one"><span><b>Under the award, when there is one</b><br>A third line on those rows.</span></label>
+    </fieldset>
+    <textarea placeholder="Note (optional)"></textarea>
+  </div>
+
+  <p><button type="button" class="copy" id="copy">Copy summary</button> <span id="copied" role="status"></span></p>
+  <pre id="summary"></pre>
+</section>
+</div>
+
+<script>
+{
+  const kinds=[['🏅 Player of the Game',4],['🧢 Hustle Award',2],['⭐ Coach’s Award',1]];
+  const rows=[
+    ['Oct 10','Nora Haddad','','🧢 Hustle Award','vs Cedar Line Storm'],
+    ['Oct 3','Zoe Nguyen','','🏅 Player of the Game','vs Harrison Hollow Hornets'],
+    ['Sep 26','Chloe Tremblay','','🏅 Player of the Game','vs Kelso Ridge Raptors'],
+    ['Sep 19','Maya Okafor','','🏅 Player of the Game','vs Harrison Hollow Hornets'],
+    ['Aug 30','Ava Mendoza','','⭐ Coach’s Award','The season so far'],
+    ['Jul 12','Ava Mendoza','','🏅 Player of the Game','vs Kelso Ridge Raptors'],
+    ['Jun 21','Leah Kowalski','Left during the season','🧢 Hustle Award','vs Cedar Line Storm']
+  ];
+  const chev=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  const printIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
+  const shelf=()=>`<p class="ptitle"><span>←</span>2025 Season</p>
+    <div class="shelves">
+      <div class="sh ctx"><div class="sum">The roster <span class="meta">13 players<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+      <div class="sh open mark"><div class="sum">Awards <span class="meta">7 awards<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div>
+        <div class="body">
+          <div class="ans"><p class="akey">What you gave</p>
+            ${kinds.map(k=>`<div class="kind"><span class="kn">${k[1]}</span><span class="kname">${k[0]}</span><span class="pr">${printIcon}Print certificate${k[1]===1?'':'s'}</span></div>`).join('')}
+          </div>
+          <table class="t"><thead><tr><th>Date</th><th>Player</th><th>Award</th></tr></thead><tbody>
+            ${rows.map(r=>`<tr><td class="dt">${r[0]}</td><td class="pl">${r[1]}${r[2]?`<span class="sub">${r[2]}</span>`:''}</td><td>${r[3]}<span class="sub">${r[4]}</span></td></tr>`).join('')}
+          </tbody></table>
+        </div>
+      </div>
+      <div class="sh ctx"><div class="sum">Practices <span class="meta">38<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+    </div>`;
+  document.getElementById('openDesk').innerHTML=shelf();
+  document.getElementById('openPhone').innerHTML=shelf();
+  document.getElementById('openPhone360').innerHTML=shelf();
+
+  const ids=['shelf','print','calls'];
+  const show=()=>{
+    let h=location.hash.slice(1); if(ids.indexOf(h)<0) h='shelf';
+    ids.forEach(i=>document.getElementById('s-'+i).classList.toggle('on',i===h));
+    document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));
+    window.scrollTo(0,0);
+  };
+  addEventListener('hashchange',show); show();
+  document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    document.body.classList.remove('vd','vp'); document.body.classList.add(b.dataset.v);
+  }));
+  document.querySelectorAll('.tag').forEach(t=>{
+    t.setAttribute('aria-expanded','false');
+    t.addEventListener('click',()=>{
+      const n=document.getElementById(t.dataset.n), open=!n.classList.contains('on');
+      t.parentNode.querySelectorAll('.tagnote').forEach(x=>x.classList.remove('on'));
+      t.parentNode.querySelectorAll('.tag').forEach(x=>x.setAttribute('aria-expanded','false'));
+      if(open){n.classList.add('on');t.setAttribute('aria-expanded','true');}
+    });
+  });
+  const KEY='stage5-awards-shelf-calls';
+  const asks=[...document.querySelectorAll('.ask')];
+  const text=()=>'Past awards shelf drawing: my calls\n'+asks.map(a=>{
+    const c=a.querySelector('input:checked'), n=a.querySelector('textarea').value.trim();
+    return a.dataset.q+' → '+(c?c.value:'(not answered)')+(n?' — '+n:'');
+  }).join('\n');
+  const save=()=>{
+    document.getElementById('summary').textContent=text();
+    try{localStorage.setItem(KEY,JSON.stringify(asks.map(a=>{const c=a.querySelector('input:checked');return [c?c.value:'',a.querySelector('textarea').value];})));}catch(e){}
+  };
+  try{(JSON.parse(localStorage.getItem(KEY))||[]).forEach((v,i)=>{
+    if(!asks[i]) return;
+    asks[i].querySelectorAll('input').forEach(r=>{r.checked=r.value===v[0];});
+    asks[i].querySelector('textarea').value=v[1];
+  });}catch(e){}
+  document.getElementById('s-calls').addEventListener('input',save); save();
+  document.getElementById('copy').addEventListener('click',()=>{
+    const done=document.getElementById('copied');
+    navigator.clipboard.writeText(text()).then(()=>{done.textContent='Copied.';},()=>{done.textContent='Could not copy. Select the text below.';});
+  });
+}
+</script>
+</body>
+</html>
