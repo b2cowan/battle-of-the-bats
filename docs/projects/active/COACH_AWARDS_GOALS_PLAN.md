@@ -397,6 +397,13 @@ scouting banner is unchanged. A target number on a goal (G3).
   Typecheck clean; the full test run's only failures are in other sessions' areas (club schedule parts, house league permit
   window, Stripe-mode allow-list). Left out of the commit because other sessions' work shares the file: the schema snapshots,
   `memory/reference_db_schema.md` and the artifact cleanup queue note.
+- 2026-12-09 — **`/review` of `c7119ff0d` and its two release blockers fixed** (owner's go, own commit). (1) Season Wrapped now
+  reads the "Leave out of share pictures" mark by CHILD across the team's seasons, so a mark set after a close or on next
+  season's entry reaches an earlier season's picture (a closed entry is read-only); it only ever adds. (2) The player page's
+  autosave sends the tick only when the coach changed it, so a stale tab can't clear it and a database without migration 620
+  can still save a player edit. Left as Lows: colours at the foot of the picture, the Wrapped medal and button on lime teams,
+  an unbroken long word in a note, caseless-script names in the note warning, a silent download on a non-cancel share failure,
+  the keepsake's crest sent inside the page, no record of who ticked the mark (owner question).
 - 2026-12-08 — **Added outside the ladder: "Who is it for?" on tests and skills** (owner report from the player page,
   drawn then ruled "build it now"; the decision is in `memory/design_decisions.md` 2026-12-08). Built on dev: migration
   622 (`for_positions`, applied to dev), one rule in `lib/test-audience.ts`, the definition window, Metrics list, player

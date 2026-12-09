@@ -186,3 +186,18 @@ export function pictureLogoSource(opts: {
   if (opts.canUseCrest && opts.crestSrc) return opts.crestSrc;
   return opts.clubLogoUrl?.trim() || null;
 }
+
+/**
+ * ⚖ L4 across seasons (Coach Awards and Goals Stage 4 review, 2026-12-09): which of a season's roster entries are left out
+ * of share pictures. The mark is stored on one season's entry, and a closed season's entries can no longer be edited, so
+ * reading only the closed season's own entry meant a mark set AFTER the close, or on next season's entry after a roll,
+ * never reached that season's Wrapped picture. A child is left out when ANY of their entries on this team carries the
+ * mark (`markedChildIds`, one read of the team's marked entries). The unsafe direction is the one a quiet lapse would
+ * take, so this only ever adds: un-ticking a child later changes next season's pictures, never an earlier season's.
+ */
+export function entriesLeftOutOfPictures(
+  roster: ReadonlyArray<{ id: string; childId: string; leaveOutOfSharePictures: boolean }>,
+  markedChildIds: ReadonlySet<string>,
+): Set<string> {
+  return new Set(roster.filter(p => p.leaveOutOfSharePictures || markedChildIds.has(p.childId)).map(p => p.id));
+}

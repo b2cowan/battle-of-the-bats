@@ -5342,6 +5342,21 @@ export async function getRepRosterPlayers(
 }
 
 /**
+ * The children this team has marked "Leave out of share pictures" on ANY season's entry (mig 620, Coach Awards and
+ * Goals Stage 4). A closed season's entries cannot be edited, so a picture of a closed season asks about the child, not
+ * only about that season's entry (`entriesLeftOutOfPictures`). Team-scoped: the mark belongs to the team's entry.
+ */
+export async function getRepChildIdsLeftOutOfSharePictures(teamId: string): Promise<Set<string>> {
+  const { data, error } = await supabaseAdmin
+    .from('rep_roster_players')
+    .select('child_id')
+    .eq('team_id', teamId)
+    .eq('leave_out_of_share_pictures', true);
+  if (error) throw error;
+  return new Set((data ?? []).map((r: { child_id: string | null }) => r.child_id).filter((id): id is string => !!id));
+}
+
+/**
  * ONE roster player by id — and, by the same default, **not a call-up**.
  *
  * ⚠ This closes nine side doors at once. The player page's own route was taught to 404 on a call-up

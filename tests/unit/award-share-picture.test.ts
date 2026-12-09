@@ -20,7 +20,7 @@ import {
   AWARD_PICTURE_FIELDS, awardPictureData, awardPictureFileName, awardPictureName, type AwardPictureSource,
 } from '../../lib/award-share-picture.ts';
 import { noteNamesWarning, otherPlayersNamedInNote } from '../../lib/award-note-names.ts';
-import { pictureLook, PLATFORM_BLUE } from '../../lib/share-picture-look.ts';
+import { pictureLook, PLATFORM_BLUE, entriesLeftOutOfPictures } from '../../lib/share-picture-look.ts';
 import { contrastRatio } from '../../lib/color-contrast.ts';
 import { wrappedShareCardData } from '../../lib/season-wrapped.ts';
 import { carriedEntryFields } from '../../lib/past-player-rules.ts';
@@ -195,5 +195,30 @@ describe('the "Leave out of share pictures" mark (L4)', () => {
   it('rides a roll-forward to next season', () => {
     const carried = carriedEntryFields({ leaveOutOfSharePictures: true } as unknown as RepRosterPlayer);
     assert.equal(carried.leaveOutOfSharePictures, true);
+  });
+});
+
+describe('the mark reaches a closed season, and a stale page cannot clear it (/review of Stage 4, 2026-12-09)', () => {
+  const roster = [
+    { id: 'e1', childId: 'c1', leaveOutOfSharePictures: false }, // a closed season's entry, marked only on next season's
+    { id: 'e2', childId: 'c2', leaveOutOfSharePictures: true },  // marked on its own entry
+    { id: 'e3', childId: 'c3', leaveOutOfSharePictures: false },
+  ];
+  it("a child marked on ANY of their entries on the team is left out of that season's picture", () => {
+    const out = entriesLeftOutOfPictures(roster, new Set(['c1']));
+    assert.deepEqual([...out].sort(), ['e1', 'e2']);
+  });
+  it('nobody is left out when nobody is marked', () => {
+    assert.equal(entriesLeftOutOfPictures([roster[2]], new Set()).size, 0);
+  });
+  it("Season Wrapped asks the team's marked children, not only the season's own entries", () => {
+    const wrapped = readFileSync(join(process.cwd(), 'lib/rep-season-wrapped.ts'), 'utf8');
+    assert.ok(wrapped.includes('getRepChildIdsLeftOutOfSharePictures(team.id)'));
+    assert.ok(wrapped.includes('entriesLeftOutOfPictures(roster, markedChildIds)'));
+  });
+  it('the player page keeps the tick out of an autosave body unless it differs from what the page loaded or saved', () => {
+    const page = readFileSync(join(process.cwd(), 'app/[orgSlug]/coaches/teams/[teamId]/roster/[playerId]/page.tsx'), 'utf8');
+    assert.ok(page.includes('body.leaveOutOfSharePictures === storedMark) delete body.leaveOutOfSharePictures'));
+    assert.ok(page.includes('body: JSON.stringify(body)'));
   });
 });

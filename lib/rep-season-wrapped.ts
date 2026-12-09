@@ -3,6 +3,7 @@ import {
   getRepTeamEvents,
   getRepTeamAttendanceReliability,
   getRepRosterPlayers,
+  getRepChildIdsLeftOutOfSharePictures,
   getRepTeamGameMomentsForSeason,
   getRepTeamPlayerAwardsHydrated,
   scopeAwardsToSeasonRoster,
@@ -15,7 +16,7 @@ import { cleanNamePart } from './coach-roster-name';
 import { computeSeasonLineupAnalytics } from './lineup-season-analytics';
 import { computeSeasonWrapped, type SeasonWrappedStats } from './season-wrapped';
 import { deriveWrappedMomentSlot, type WrappedMomentSlot } from './coach-game-moments';
-import { normalizeHexColor } from './share-picture-look';
+import { normalizeHexColor, entriesLeftOutOfPictures } from './share-picture-look';
 
 export interface SeasonWrappedPayload extends SeasonWrappedStats {
   seasonId: string;
@@ -78,7 +79,7 @@ export async function assembleSeasonWrapped(
     pictureLogoSrc?: string | null;
   },
 ): Promise<SeasonWrappedPayload> {
-  const [events, attendanceByPlayer, roster, allAwards, lineups, templates, moments] = await Promise.all([
+  const [events, attendanceByPlayer, roster, allAwards, lineups, templates, moments, markedChildIds] = await Promise.all([
     getRepTeamEvents(programYear.id),
     getRepTeamAttendanceReliability(programYear.id),
     getRepRosterPlayers(programYear.id),
@@ -91,6 +92,8 @@ export async function assembleSeasonWrapped(
     // write, so a closed season shows moments and offers no way to change one.
     // Gated at the SOURCE, like every other moments read: no grant, no payload.
     opts?.includeMoments ? getRepTeamGameMomentsForSeason(team.id, programYear.id) : Promise.resolve([]),
+    // L4: the mark is read by CHILD across the team's seasons, not only from this season's own (read-only) entry.
+    getRepChildIdsLeftOutOfSharePictures(team.id),
   ]);
 
   // Awards carry no year column — they scope through the year's roster rows. The shared helper
@@ -161,7 +164,7 @@ export async function assembleSeasonWrapped(
   const awardCount = new Map<string, number>();
   for (const a of awards) awardCount.set(a.playerId, (awardCount.get(a.playerId) ?? 0) + 1);
   const most = awardCount.size ? Math.max(...awardCount.values()) : 0;
-  const leftOut = new Set(roster.filter(p => p.leaveOutOfSharePictures).map(p => p.id));
+  const leftOut = entriesLeftOutOfPictures(roster, markedChildIds);
   const topAwardLeftOut = [...awardCount].some(([id, n]) => n === most && leftOut.has(id));
 
   // The dateline reads "vs Oakville Thunder", from the game the moment was captured at.

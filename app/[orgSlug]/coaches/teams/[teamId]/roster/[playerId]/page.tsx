@@ -307,12 +307,20 @@ export default function PlayerDetailPage({
      flight keeps every keystroke (the hook keeps the record dirty for the next pass). */
   // The body IS the signature — the form as it will be stored — so the write depends on strings only.
   const sig = form ? JSON.stringify(formToPayload(form, pitcherPos)) : '';
+  /* ⚖ THE SAFETY MARK IS SENT ONLY WHEN THE COACH CHANGED IT (/review of Stage 4, 2026-12-09). The page autosaves the
+     whole form, so a tab that loaded before the mark was set would re-send "false" with an edit to a jersey number and
+     silently switch off a control that exists for a child who must not be locatable; and a database without mig 620 could
+     not save ANY player edit. The tick stays in `sig` (so the autosave still knows the form changed); it leaves the BODY
+     whenever it still equals what this page last loaded or saved. */
+  const storedMark = player ? player.leaveOutOfSharePictures : null;
   const write = useCallback(async (signal: AbortSignal) => {
     if (!sig) return;
+    const body = JSON.parse(sig) as Record<string, unknown>;
+    if (storedMark !== null && body.leaveOutOfSharePictures === storedMark) delete body.leaveOutOfSharePictures;
     const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/roster/${playerId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: sig,
+      body: JSON.stringify(body),
       signal,
     });
     const data = await res.json().catch(() => ({}));
@@ -335,7 +343,7 @@ export default function PlayerDetailPage({
       }
       return next;
     });
-  }, [sig, orgSlug, teamId, playerId, pitcherPos]);
+  }, [sig, orgSlug, teamId, playerId, pitcherPos, storedMark]);
   const { saving, dirty, saveError, touch, settle, handleSave } = useRecordAutosave({
     enabled: !!page.capabilities?.rosterWrite,
     loading: fetching, write,
