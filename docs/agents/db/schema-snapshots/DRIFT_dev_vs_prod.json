@@ -1,14 +1,66 @@
 {
   "generated": "2026-12-09",
-  "total": 167,
+  "total": 216,
   "counts": {
-    "tables": 3,
-    "columns": 69,
-    "indexes": 29,
-    "constraints": 27,
-    "rls": 39
+    "tables": 4,
+    "columns": 91,
+    "indexes": 36,
+    "constraints": 31,
+    "rls": 54
   },
   "items": [
+    {
+      "key": "check:changed:news_posts.news_posts_reason_fits_kind",
+      "sig": "((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'staff'::text])) OR ((kind = 'win'::text) AND (taken_down_reason = ANY (ARRAY['skipped'::text, 'not_a_win'::text, 'not_public'::text])))) :: ((taken_down_reason IS NULL) OR (taken_down_reason = 'club'::text) OR ((kind = 'win'::text) AND (taken_down_reason = ANY (ARRAY['skipped'::text, 'not_a_win'::text, 'not_public'::text]))))"
+    },
+    {
+      "key": "check:changed:news_posts.news_posts_taken_down_reason_check",
+      "sig": "((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'skipped'::text, 'not_a_win'::text, 'not_public'::text, 'staff'::text]))) :: ((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'skipped'::text, 'not_a_win'::text, 'not_public'::text])))"
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_identity_is_a_trophys",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_item_kind_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_pointer_fits_kind",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_put_back_by_email_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_put_back_reason_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_put_back_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_taken_off_by_email_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_taken_off_reason_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_taken_off_shape",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_told_by_email_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_told_reason_check",
+      "sig": ""
+    },
     {
       "key": "check:only-dev:club_trophies.club_trophies_age_group_check",
       "sig": ""
@@ -71,6 +123,10 @@
     },
     {
       "key": "check:only-dev:club_trophies.club_trophies_source_ids_fit_source",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_trophies.club_trophies_staff_marker_only_when_hidden",
       "sig": ""
     },
     {
@@ -150,6 +206,10 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:news_posts.news_posts_staff_down_names_nobody",
+      "sig": ""
+    },
+    {
       "key": "check:only-dev:organization_members.organization_members_runs_only_when_limited",
       "sig": ""
     },
@@ -171,6 +231,90 @@
     },
     {
       "key": "column:only-dev:club_schedule_hand_back_slots.cancelled_before",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.item_kind",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.news_post_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.org_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.parent_wrote_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.put_back_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.put_back_by_email",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.put_back_reason",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.taken_off_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.taken_off_by_email",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.taken_off_reason",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.told_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.told_by_email",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.told_reason",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.trophy_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.trophy_league_team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.trophy_rep_team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.trophy_source_division_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.trophy_source_event_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.trophy_source_league_division_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_site_staff_requests.urgent",
       "sig": ""
     },
     {
@@ -227,6 +371,10 @@
     },
     {
       "key": "column:only-dev:club_trophies.hidden_by",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_trophies.hidden_by_staff",
       "sig": ""
     },
     {
@@ -442,6 +590,22 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_site_staff_requests.club_site_staff_requests_news_post_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_site_staff_requests.club_site_staff_requests_org_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_site_staff_requests.club_site_staff_requests_pkey",
+      "sig": ""
+    },
+    {
+      "key": "constraint:only-dev:club_site_staff_requests.club_site_staff_requests_trophy_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_trophies.club_trophies_confirmed_by_fkey",
       "sig": ""
     },
@@ -547,6 +711,34 @@
     },
     {
       "key": "constraint:only-dev:rep_player_development_goals.rep_player_development_goals_shown_by_type_fkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_site_staff_requests_one_open_post",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_site_staff_requests_one_open_trophy",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_site_staff_requests_open_trophy_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_site_staff_requests_org_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_site_staff_requests_pkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_site_staff_requests_post_idx",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_site_staff_requests_trophy_idx",
       "sig": ""
     },
     {
@@ -663,6 +855,10 @@
     },
     {
       "key": "index:only-dev:rep_team_events_outside_tournament_end_idx",
+      "sig": ""
+    },
+    {
+      "key": "table:only-dev:club_site_staff_requests",
       "sig": ""
     },
     {

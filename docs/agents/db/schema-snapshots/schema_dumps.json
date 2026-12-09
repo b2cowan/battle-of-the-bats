@@ -8273,6 +8273,195 @@
         "column_default": null
       },
       {
+        "table_name": "club_site_staff_requests",
+        "pos": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": "gen_random_uuid()"
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 2,
+        "column_name": "org_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 3,
+        "column_name": "item_kind",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 4,
+        "column_name": "news_post_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 5,
+        "column_name": "trophy_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 6,
+        "column_name": "trophy_source_event_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 7,
+        "column_name": "trophy_source_division_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 8,
+        "column_name": "trophy_rep_team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 9,
+        "column_name": "trophy_source_league_division_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 10,
+        "column_name": "trophy_league_team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 11,
+        "column_name": "parent_wrote_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 12,
+        "column_name": "told_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 13,
+        "column_name": "told_by_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 14,
+        "column_name": "told_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 15,
+        "column_name": "urgent",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 16,
+        "column_name": "taken_off_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 17,
+        "column_name": "taken_off_by_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 18,
+        "column_name": "taken_off_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 19,
+        "column_name": "put_back_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 20,
+        "column_name": "put_back_by_email",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "pos": 21,
+        "column_name": "put_back_reason",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_sponsor_counting",
         "pos": 1,
         "column_name": "org_id",
@@ -10602,6 +10791,15 @@
         "udt_name": "date",
         "is_nullable": "YES",
         "column_default": null
+      },
+      {
+        "table_name": "club_trophies",
+        "pos": 34,
+        "column_name": "hidden_by_staff",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
       },
       {
         "table_name": "club_trophy_offer_skips",
@@ -42796,6 +42994,27 @@
         "constraint_name": "club_schedules_updated_by_fkey"
       },
       {
+        "table_name": "club_site_staff_requests",
+        "column_name": "news_post_id",
+        "foreign_table": "news_posts",
+        "foreign_column": "id",
+        "constraint_name": "club_site_staff_requests_news_post_id_fkey"
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "column_name": "org_id",
+        "foreign_table": "organizations",
+        "foreign_column": "id",
+        "constraint_name": "club_site_staff_requests_org_id_fkey"
+      },
+      {
+        "table_name": "club_site_staff_requests",
+        "column_name": "trophy_id",
+        "foreign_table": "club_trophies",
+        "foreign_column": "id",
+        "constraint_name": "club_site_staff_requests_trophy_id_fkey"
+      },
+      {
         "table_name": "club_sponsor_counting",
         "column_name": "org_id",
         "foreign_table": "organizations",
@@ -50850,6 +51069,41 @@
         "tablename": "club_schedules",
         "indexname": "club_schedules_updated_by_idx",
         "indexdef": "CREATE INDEX club_schedules_updated_by_idx ON public.club_schedules USING btree (updated_by) WHERE (updated_by IS NOT NULL)"
+      },
+      {
+        "tablename": "club_site_staff_requests",
+        "indexname": "club_site_staff_requests_one_open_post",
+        "indexdef": "CREATE UNIQUE INDEX club_site_staff_requests_one_open_post ON public.club_site_staff_requests USING btree (news_post_id) WHERE ((put_back_at IS NULL) AND (news_post_id IS NOT NULL))"
+      },
+      {
+        "tablename": "club_site_staff_requests",
+        "indexname": "club_site_staff_requests_one_open_trophy",
+        "indexdef": "CREATE UNIQUE INDEX club_site_staff_requests_one_open_trophy ON public.club_site_staff_requests USING btree (trophy_id) WHERE ((put_back_at IS NULL) AND (trophy_id IS NOT NULL))"
+      },
+      {
+        "tablename": "club_site_staff_requests",
+        "indexname": "club_site_staff_requests_open_trophy_org_idx",
+        "indexdef": "CREATE INDEX club_site_staff_requests_open_trophy_org_idx ON public.club_site_staff_requests USING btree (org_id) WHERE ((put_back_at IS NULL) AND (item_kind = 'trophy'::text))"
+      },
+      {
+        "tablename": "club_site_staff_requests",
+        "indexname": "club_site_staff_requests_org_idx",
+        "indexdef": "CREATE INDEX club_site_staff_requests_org_idx ON public.club_site_staff_requests USING btree (org_id, told_at)"
+      },
+      {
+        "tablename": "club_site_staff_requests",
+        "indexname": "club_site_staff_requests_pkey",
+        "indexdef": "CREATE UNIQUE INDEX club_site_staff_requests_pkey ON public.club_site_staff_requests USING btree (id)"
+      },
+      {
+        "tablename": "club_site_staff_requests",
+        "indexname": "club_site_staff_requests_post_idx",
+        "indexdef": "CREATE INDEX club_site_staff_requests_post_idx ON public.club_site_staff_requests USING btree (news_post_id) WHERE (news_post_id IS NOT NULL)"
+      },
+      {
+        "tablename": "club_site_staff_requests",
+        "indexname": "club_site_staff_requests_trophy_idx",
+        "indexdef": "CREATE INDEX club_site_staff_requests_trophy_idx ON public.club_site_staff_requests USING btree (trophy_id) WHERE (trophy_id IS NOT NULL)"
       },
       {
         "tablename": "club_sponsor_counting",
@@ -59354,6 +59608,78 @@
         "check_clause": null
       },
       {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_identity_is_a_trophys",
+        "check_clause": "((item_kind = 'trophy'::text) OR (num_nonnulls(trophy_source_event_id, trophy_source_division_id, trophy_rep_team_id, trophy_source_league_division_id, trophy_league_team_id) = 0))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_item_kind_check",
+        "check_clause": "(item_kind = ANY (ARRAY['news_post'::text, 'trophy'::text]))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_pointer_fits_kind",
+        "check_clause": "(((item_kind = 'news_post'::text) OR (news_post_id IS NULL)) AND ((item_kind = 'trophy'::text) OR (trophy_id IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_put_back_by_email_check",
+        "check_clause": "((put_back_by_email IS NULL) OR ((char_length(btrim(put_back_by_email)) >= 1) AND (char_length(btrim(put_back_by_email)) <= 320)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_put_back_reason_check",
+        "check_clause": "((put_back_reason IS NULL) OR ((char_length(btrim(put_back_reason)) >= 1) AND (char_length(btrim(put_back_reason)) <= 1000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_put_back_shape",
+        "check_clause": "(((put_back_at IS NULL) = (put_back_by_email IS NULL)) AND ((put_back_at IS NULL) = (put_back_reason IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_taken_off_by_email_check",
+        "check_clause": "((taken_off_by_email IS NULL) OR ((char_length(btrim(taken_off_by_email)) >= 1) AND (char_length(btrim(taken_off_by_email)) <= 320)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_taken_off_reason_check",
+        "check_clause": "((taken_off_reason IS NULL) OR ((char_length(btrim(taken_off_reason)) >= 1) AND (char_length(btrim(taken_off_reason)) <= 1000)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_taken_off_shape",
+        "check_clause": "(((taken_off_at IS NULL) = (taken_off_by_email IS NULL)) AND ((taken_off_at IS NULL) = (taken_off_reason IS NULL)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_told_by_email_check",
+        "check_clause": "((char_length(btrim(told_by_email)) >= 1) AND (char_length(btrim(told_by_email)) <= 320))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_site_staff_requests",
+        "detail": "club_site_staff_requests_told_reason_check",
+        "check_clause": "((char_length(btrim(told_reason)) >= 1) AND (char_length(btrim(told_reason)) <= 1000))"
+      },
+      {
+        "kind": "RLS",
+        "table_name": "club_site_staff_requests",
+        "detail": "ENABLED",
+        "check_clause": null
+      },
+      {
         "kind": "RLS",
         "table_name": "club_sponsor_counting",
         "detail": "ENABLED",
@@ -60173,7 +60499,7 @@
         "kind": "CHECK",
         "table_name": "club_trophies",
         "detail": "club_trophies_hidden_has_why_and_when",
-        "check_clause": "(((state = 'hidden'::text) = (hidden_reason IS NOT NULL)) AND ((state = 'hidden'::text) = (hidden_at IS NOT NULL)))"
+        "check_clause": "(((state = 'hidden'::text) = (hidden_at IS NOT NULL)) AND ((state = 'hidden'::text) OR (hidden_reason IS NULL)) AND ((state <> 'hidden'::text) OR (hidden_reason IS NOT NULL) OR hidden_by_staff))"
       },
       {
         "kind": "CHECK",
@@ -60192,6 +60518,12 @@
         "table_name": "club_trophies",
         "detail": "club_trophies_source_ids_fit_source",
         "check_clause": "(((source = 'typed'::text) AND (num_nonnulls(source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'import'::text) AND (num_nonnulls(source_event_id, source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'coach_report'::text) AND (num_nonnulls(source_tournament_id, source_division_id, source_league_division_id) = 0)) OR ((source = 'our_tournament'::text) AND (num_nonnulls(source_event_id, source_league_division_id) = 0)) OR ((source = 'house_league'::text) AND (num_nonnulls(source_event_id, source_tournament_id, source_division_id) = 0)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_trophies",
+        "detail": "club_trophies_staff_marker_only_when_hidden",
+        "check_clause": "((NOT hidden_by_staff) OR (state = 'hidden'::text))"
       },
       {
         "kind": "CHECK",
@@ -61769,13 +62101,19 @@
         "kind": "CHECK",
         "table_name": "news_posts",
         "detail": "news_posts_reason_fits_kind",
-        "check_clause": "((taken_down_reason IS NULL) OR (taken_down_reason = 'club'::text) OR ((kind = 'win'::text) AND (taken_down_reason = ANY (ARRAY['skipped'::text, 'not_a_win'::text, 'not_public'::text]))))"
+        "check_clause": "((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'staff'::text])) OR ((kind = 'win'::text) AND (taken_down_reason = ANY (ARRAY['skipped'::text, 'not_a_win'::text, 'not_public'::text]))))"
       },
       {
         "kind": "CHECK",
         "table_name": "news_posts",
         "detail": "news_posts_source_fits_kind",
         "check_clause": "(((kind = 'club'::text) AND (num_nonnulls(source_event_id, source_program_year_id, source_division_id) = 0)) OR ((kind = 'win'::text) AND (source_event_id IS NOT NULL) AND (num_nonnulls(source_event_id, source_program_year_id, source_division_id) = 1)) OR ((kind = 'tryouts'::text) AND (source_program_year_id IS NOT NULL) AND (num_nonnulls(source_event_id, source_program_year_id, source_division_id) = 1)) OR ((kind = 'spots'::text) AND (source_division_id IS NOT NULL) AND (num_nonnulls(source_event_id, source_program_year_id, source_division_id) = 1)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "news_posts",
+        "detail": "news_posts_staff_down_names_nobody",
+        "check_clause": "((taken_down_reason IS DISTINCT FROM 'staff'::text) OR (taken_down_by IS NULL))"
       },
       {
         "kind": "CHECK",
@@ -61793,7 +62131,7 @@
         "kind": "CHECK",
         "table_name": "news_posts",
         "detail": "news_posts_taken_down_reason_check",
-        "check_clause": "((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'skipped'::text, 'not_a_win'::text, 'not_public'::text])))"
+        "check_clause": "((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'skipped'::text, 'not_a_win'::text, 'not_public'::text, 'staff'::text])))"
       },
       {
         "kind": "CHECK",

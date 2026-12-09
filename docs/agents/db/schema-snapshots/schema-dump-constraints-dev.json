@@ -3400,6 +3400,46 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_site_staff_requests",
+    "constraint_name": "club_site_staff_requests_news_post_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "news_post_id",
+    "foreign_table": "news_posts",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_site_staff_requests",
+    "constraint_name": "club_site_staff_requests_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_site_staff_requests",
+    "constraint_name": "club_site_staff_requests_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_site_staff_requests",
+    "constraint_name": "club_site_staff_requests_trophy_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "trophy_id",
+    "foreign_table": "club_trophies",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_sponsor_counting",
     "constraint_name": "club_sponsor_counting_org_id_fkey",
     "constraint_type": "FOREIGN KEY",

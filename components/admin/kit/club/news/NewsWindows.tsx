@@ -61,6 +61,15 @@ const askText = (r: Refusal | null | undefined): string => {
   return r?.hit?.name && r.hit.team ? nameAskBody(r.hit.name, r.hit.team, photos) : photos > 0 ? nameAskAnonPhotos(photos) : NAME_ASK_ANON;
 };
 
+/** A refused save, post, put back or delete, in the club's words (each code comes from one action only). */
+const refusedWords = (code: string | undefined): string =>
+  code === 'link' ? LINK_REFUSED
+    : code === 'told' ? W.deleteTold
+      : code === 'held' ? W.heldRefused
+        : code === 'not_a_win' ? W.stillNotAWin
+          : code === 'gone' ? W.gone
+            : W.failed;
+
 /** The Team filter's choices (the team picker standard, Team Structure Stage 3b item 4): the read's one order under level
  *  headings when the club has levels, each with its count; "No team" last, under none. */
 function newsTeamOptions(teams: NewsPickPage['teams']) {
@@ -389,7 +398,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
         return;
       }
       if (code === 'name_ask') { setAskHit(r.data as Refusal); setAsk('name'); return; }
-      setError(code === 'link' ? LINK_REFUSED : code === 'gone' ? W.gone : W.failed);
+      setError(refusedWords(code));
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 
@@ -406,7 +415,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
       // Put it back asks the same name question as Post (the 2026-12-02 policies: asked before the post goes up).
       if (code === 'name_ask') { setAskHit(r.data as Refusal); setAsk('name'); return; }
       setAsk(null);
-      setError(code === 'told' ? W.deleteTold : code === 'not_a_win' ? W.stillNotAWin : code === 'gone' ? W.gone : W.failed);
+      setError(refusedWords(code));
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 
@@ -441,7 +450,8 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
     : editable && isDraft ? (
       <>
         <button type="button" className="btn btn-outline" disabled={busy || !headline.trim()} onClick={() => void send('draft')}>{W.saveDraft}</button>
-        <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad} onClick={() => void send('post')}>{W.post}</button>
+        {/* A draft our staff hold never goes up by the club's hand (mig 623): no Post. */}
+        {!post?.held && <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad} onClick={() => void send('post')}>{W.post}</button>}
       </>
     ) : post && isUp ? (
       <>
@@ -670,7 +680,7 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
       const code = (r.data as Refusal).code;
       // Put it back asks the same name question as Post (the 2026-12-02 policies: asked before the post goes up).
       if (code === 'name_ask') { setAskHit(r.data as Refusal); return; }
-      setError(code === 'not_a_win' ? W.stillNotAWin : code === 'gone' ? W.gone : W.failed);
+      setError(refusedWords(code));
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
 

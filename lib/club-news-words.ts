@@ -215,6 +215,11 @@ export const NEWS_CLUB_WORDS = {
   settingsSavedToast: 'Saved.',
   winPostedToast: 'Posted. It’s on your site now.',
   stillNotAWin: 'This game still isn’t a win, so the post can’t go back up.',
+  // Our staff's hold (Stage 8 follow-ups, Phase D; T17, D1; owner 2026-12-09 Q1: it starts when the club is told). The row's two
+  // words are drawing tab 5's (the News list, after); the refusal is new (/marketing) and follows the drawn window's sentence.
+  takenDownByStaff: 'Taken down by FieldLogicHQ, at a parent’s request',
+  byFieldLogicHQ: 'FieldLogicHQ',
+  heldRefused: 'Only FieldLogicHQ can put this post back up. Once the name is out, email FieldLogicHQ support to ask for it to go back up.',
 } as const;
 
 /** "Add 2 photos" (w7's foot follows the selection). */

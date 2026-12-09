@@ -165,12 +165,13 @@ export async function takePostDown(orgId: string, postId: string, userId: string
   return data === 'taken_down' ? 'taken_down' : 'gone';
 }
 
-/** Put it back: up again with the photos that came down with it; a skipped win back to Ready to post. */
-export async function putPostBack(orgId: string, postId: string, userId: string): Promise<'put_back' | 'ready' | 'not_a_win' | 'gone'> {
+/** Put it back: up again with the photos that came down with it; a skipped win back to Ready to post. 'held': our staff hold
+ *  it (mig 623), and only they put it back. */
+export async function putPostBack(orgId: string, postId: string, userId: string): Promise<'put_back' | 'ready' | 'not_a_win' | 'held' | 'gone'> {
   if (!(await postIsTheClubs(orgId, postId))) return 'gone';
   const { data, error } = await supabaseAdmin.rpc('news_post_put_back', { p_post_id: postId, p_user_id: userId });
   if (error) throw error;
-  return data === 'put_back' || data === 'ready' || data === 'not_a_win' ? data : 'gone';
+  return data === 'put_back' || data === 'ready' || data === 'not_a_win' || data === 'held' ? data : 'gone';
 }
 
 /** Reopen a club post the club took down as a draft, with the photos that came off with it (mig 587, owner 2026-12-02 Q-C). */

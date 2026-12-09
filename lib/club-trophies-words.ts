@@ -129,6 +129,8 @@ export const TROPHY_WORDS = {
   removedToast: 'Removed.',
   failed: 'That didn’t save. Try again.',
   gone: 'This trophy was removed. Close this window to see your list.',
+  // Our staff's hold (Stage 8 follow-ups, Phase D; T17, D1; mig 623). New (/marketing): follows the drawn trophy window's sentence.
+  heldRefused: 'Only FieldLogicHQ can put this trophy back. Once the name is out, email FieldLogicHQ support to ask for it to go back up.',
   teamGone: 'That team isn’t one of your teams any more. Pick another, or type a name.',
 } as const;
 

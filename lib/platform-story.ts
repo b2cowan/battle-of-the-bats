@@ -348,6 +348,23 @@ export async function buildClubStory(orgId: string, opts: { money?: boolean; lea
       entries.push({ key, at: r.created_at, kind: 'staff', title, sub, who, ...whyFields(r, true) });
       continue;
     }
+    // Our staff take a News post or a trophy off a club's site (Stage 8 follow-ups, Phase D; T17, D1, D2): the values carry the
+    // kind and the item's id, never a person and never the words.
+    if (r.action === 'site_item_told' || r.action === 'site_item_taken_off' || r.action === 'site_item_put_back'
+        || r.action === 'site_item_released') {
+      const v = obj(r.new_value);
+      const what = str(v?.kind) === 'trophy' ? 'Trophy' : 'News post';
+      const title = r.action === 'site_item_told' ? `${what} take-down: club told`
+        : r.action === 'site_item_taken_off' ? `${what} taken off the club’s site`
+        : r.action === 'site_item_put_back' ? `${what} put back on the club’s site`
+        : `${what}: our hold lifted`;
+      const sub = r.action === 'site_item_taken_off' && v?.urgent === true ? 'It couldn’t wait.'
+        : r.action === 'site_item_put_back' && str(v?.stillDown) === 'not_a_win' ? 'Stays down until the game is a win again.'
+        : r.action === 'site_item_released' ? 'The club decides whether it goes back up.'
+        : undefined;
+      entries.push({ key, at: r.created_at, kind: 'staff', title, sub, who, ...whyFields(r, true) });
+      continue;
+    }
     if (r.action === 'cancel_subscription') {
       // Plans end at renewal (Stage 1): a cancel on a paying subscription waits for the renewal date.
       if (str(obj(r.new_value)?.status) === 'ends_at_renewal') {

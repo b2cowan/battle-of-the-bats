@@ -44,6 +44,7 @@ import type { OrgPlan } from '@/lib/types';
 import OnlinePaymentsTab from './OnlinePaymentsTab';
 import PhotoTakedownWindow, { usePhotoDoor } from './PhotoTakedownWindow';
 import InstagramSwitchWindow, { useInstagramDoor } from './InstagramSwitchWindow';
+import SiteItemTakedownWindow, { useSiteItemDoor } from './SiteItemTakedownWindow';
 import type { EndingSection } from '@/lib/online-payment-endings';
 import type { StaffDeletionRequest } from '@/lib/org-deletion-requests';
 import { wholeDaysUntil } from '@/lib/format-date';
@@ -163,6 +164,7 @@ type Window =
   | { kind: 'delete' }
   | { kind: 'photos' }
   | { kind: 'instagram' }
+  | { kind: 'siteItems' }
   | { kind: 'closeDeletion'; status: 'answered' | 'withdrawn' }
   | null;
 
@@ -785,7 +787,7 @@ export default function ClubRecord(props: ClubRecordProps) {
               onEndNow={row => setWin({ kind: 'endNow', row })} onRelease={() => setWin({ kind: 'release' })}
               onCancel={() => setWin({ kind: 'cancel' })} onDelete={() => setWin({ kind: 'delete' })}
               onPhotos={() => setWin({ kind: 'photos' })} photoVersion={photoVersion}
-              onInstagram={() => setWin({ kind: 'instagram' })} />
+              onInstagram={() => setWin({ kind: 'instagram' })} onSiteItems={() => setWin({ kind: 'siteItems' })} />
           )}
 
           {tab === 'people' && (
@@ -912,6 +914,10 @@ export default function ClubRecord(props: ClubRecordProps) {
         <InstagramSwitchWindow orgId={org.id} orgName={org.name}
           onDone={() => { setWin(null); setPhotoVersion(v => v + 1); router.refresh(); }} onClose={() => setWin(null)} />
       )}
+      {win?.kind === 'siteItems' && (
+        <SiteItemTakedownWindow orgId={org.id} orgName={org.name}
+          onDone={() => { setWin(null); setPhotoVersion(v => v + 1); router.refresh(); }} onClose={() => setWin(null)} />
+      )}
     </div>
   );
 }
@@ -921,7 +927,7 @@ function AccessTab(props: ClubRecordProps & {
   onGive: () => void; onChangeEnd: (row: FreeTimeRow) => void; onEndNow: (row: FreeTimeRow) => void;
   onPortal: (kind: 'portalGive' | 'portalChange' | 'portalEnd') => void;
   onRelease: () => void; onCancel: () => void; onDelete: () => void; onPhotos: () => void; photoVersion: number;
-  onInstagram: () => void;
+  onInstagram: () => void; onSiteItems: () => void;
 }) {
   const { org, can } = props;
   // Our staff's photo take-down (Club Website Stage 3, 3E): the last rare door, only for a club with a photo on its site
@@ -932,6 +938,10 @@ function AccessTab(props: ClubRecordProps & {
   // behind a tap, or a request still open (the same version counter re-reads both doors after either window).
   const instagram = useInstagramDoor(org.id, can.support, props.photoVersion);
   const instagramDoor = can.support && instagram.read?.door === true;
+  // And for a News post's words or a trophy (Stage 8 follow-ups, Phase D; T17): a club with any News post or trophy, or a
+  // request still open (held items stay listed until our staff lift the hold).
+  const siteItems = useSiteItemDoor(org.id, can.support, props.photoVersion);
+  const siteItemDoor = can.support && siteItems.read?.door === true;
   // Only a portal staff gave free time; any other portal (paying, comped) keeps Stage 4's list, door-less.
   const pft = props.portalFreeTime?.freeTime ? props.portalFreeTime : null;
   // Running free time only: ended free time stays in the Story, not here. Soonest end first.
@@ -1033,12 +1043,13 @@ function AccessTab(props: ClubRecordProps & {
         </div>
       </section>
 
-      {!props.portalReadFailed && (canCancel || can.delete || photoDoor || instagramDoor) && (
+      {!props.portalReadFailed && (canCancel || can.delete || photoDoor || instagramDoor || siteItemDoor) && (
         <div className={styles.rareDoors}>
           {canCancel && <button type="button" className={styles.redDoor} onClick={props.onCancel}>Cancel the subscription</button>}
           {can.delete && <button type="button" className={styles.redDoor} onClick={props.onDelete}>Delete the club</button>}
           {photoDoor && <button type="button" className={styles.redDoor} onClick={props.onPhotos}>Take a photo off the club’s site</button>}
           {instagramDoor && <button type="button" className={styles.redDoor} onClick={props.onInstagram}>Switch off an Instagram post on the club’s site</button>}
+          {siteItemDoor && <button type="button" className={styles.redDoor} onClick={props.onSiteItems}>Take a News post or trophy off the club’s site</button>}
         </div>
       )}
     </div>

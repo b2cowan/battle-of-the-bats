@@ -18,6 +18,7 @@ import {
 import { nameCheck, type NameHitOf } from './club-name-check';
 import { NEWS_CLUB_WORDS as W, NEWS_INSTAGRAM_VERSION, NEWS_OWN_POST_VERSION, clubPhotoCount, takenDownWhy } from './club-news-words';
 import { instagramNotices } from './club-news-instagram-server';
+import { readClubSiteHolds } from './club-site-holds';
 import { linkRecords, type InstagramStaffNotice, type LinkRecordRow } from './club-news-instagram';
 import type { Organization } from './types';
 
@@ -109,10 +110,12 @@ export async function readNewsDesk(org: Organization, today: string): Promise<Ne
         const g = core.games.find(x => x.id === r.source_event_id);
         if (!g || !inReadyWindow(orgDayKey(g.starts_at), today)) continue;
       }
-      // A club take-down with nobody's name on it came from the retired name re-check (before 2026-12-02): "Automatic".
+      // A club take-down with nobody's name on it came from the retired name re-check (before 2026-12-02): "Automatic". Our
+      // staff's take-down (mig 623) names nobody too, and is never "Automatic" (Phase D's guard).
       const nobody = reason === 'club' && !r.taken_down_by;
-      const sub = reason === 'skipped' ? W.skipped : reason === 'club' ? W.takenDownByClub : autoWhy(r, core);
-      const by = reason === 'not_a_win' || reason === 'not_public' || nobody ? W.automatic : person(r.taken_down_by);
+      const sub = reason === 'skipped' ? W.skipped : reason === 'club' ? W.takenDownByClub : reason === 'staff' ? W.takenDownByStaff : autoWhy(r, core);
+      const by = reason === 'staff' ? W.byFieldLogicHQ
+        : reason === 'not_a_win' || reason === 'not_public' || nobody ? W.automatic : person(r.taken_down_by);
       down.push({ id: r.id, kind: r.kind, title, sub, day: ddmm(r.taken_down_at, today), by });
     }
   }
@@ -154,6 +157,8 @@ export interface DeskPost {
   /** A post that came down: why (null when the club took it down or skipped it). */
   why: string | null;
   canPutBack: boolean;
+  /** Our staff hold it (mig 623): no Put it back and no Post; the club may still edit or delete it (D1). */
+  held: boolean;
   /** A club post the club took down: Edit it reopens it as a draft (owner 2026-12-02, Q-C; mig 587). */
   canReopen: boolean;
   canDelete: boolean;
@@ -179,12 +184,15 @@ export async function readDeskPost(org: Organization, today: string, postId: str
   const nobodySaidNo = !!ig && !!confirmRow?.link_nobody_said_no_at && confirmRow?.link_nobody_said_no_version === NEWS_INSTAGRAM_VERSION;
   const confirmedAt: string | null = confirmRow?.names_player_confirmed_at ?? null;
   const confirmedBy: string | null = confirmRow?.names_player_confirmed_by ?? null;
-  const [placed, showing, people, notices] = await Promise.all([
+  const [placed, showing, people, notices, holds] = await Promise.all([
     postPhotos(org.id, [row.id]),
     postPhotosShowing(org.id, [row.id]),
     names(org.id, [row.posted_by, row.created_by, row.edited_by, row.taken_down_by, confirmedBy]),
     ig ? instagramNotices(org.id) : Promise.resolve<InstagramStaffNotice[]>([]),
+    readClubSiteHolds(org.id),
   ]);
+  // Our staff hold it (mig 623; from the moment the club was told): nothing here brings it back up.
+  const held = holds.posts.has(row.id) || row.taken_down_reason === 'staff';
   const instagramStaff = ig ? notices.find(n => n.code === ig.code) ?? null : null;
   const list = placed.get(row.id) ?? [];
   const shown = new Set((showing.get(row.id) ?? []).map(p => p.photoId));
@@ -205,9 +213,10 @@ export async function readDeskPost(org: Organization, today: string, postId: str
     namesConfirmed: confirmedAt && row.state !== 'draft' ? { on: ddmm(confirmedAt, today), by: name(confirmedBy) } : null,
     why: row.state === 'taken_down' && auto ? autoWhy(row, core) : null,
     // A skipped win goes back to Ready while under 14 days old; a win taken down by the club goes back only while it is a win.
-    canPutBack: row.state === 'taken_down' && (row.taken_down_reason === 'skipped'
+    canPutBack: !held && row.state === 'taken_down' && (row.taken_down_reason === 'skipped'
       ? !!game && inReadyWindow(orgDayKey(game.starts_at), today)
       : row.taken_down_reason === 'club'),
+    held,
     canReopen: row.kind === 'club' && row.state === 'taken_down' && row.taken_down_reason === 'club',
     canDelete: row.kind === 'club' && row.state !== 'on_site',
   };
@@ -257,7 +266,7 @@ const confirmRecord = (confirm: boolean, userId: string, now: string): { names_p
 
 export type DeskRefusal =
   | { ok: false; code: 'name_ask'; hit: NameHit; photos: number }
-  | { ok: false; code: 'link' | 'headline' | 'too_long' | 'gone' | 'not_a_win' | 'told' };
+  | { ok: false; code: 'link' | 'headline' | 'too_long' | 'gone' | 'not_a_win' | 'told' | 'held' };
 export type DeskSaved = { ok: true; postId: string; state: NewsPostRow['state']; photos: Partial<Record<NewsPhotoPlaced, number>> };
 
 const clean = (v: unknown, max: number): string | null | 'too_long' => {
@@ -310,6 +319,9 @@ export async function saveClubPost(org: Organization, userId: string, input: {
     if (!existing || existing.kind !== 'club' || existing.state === 'taken_down') return { ok: false, code: 'gone' };
     if (input.action === 'save' && existing.state !== 'on_site') return { ok: false, code: 'gone' };
     if (input.action !== 'save' && existing.state !== 'draft') return { ok: false, code: 'gone' };
+    // A draft our staff hold (reopened from the club's own take-down after the club was told) never goes up by the club's hand;
+    // its words can still be saved as a draft (D1). The database refuses it too (mig 623).
+    if (input.action === 'post' && (await readClubSiteHolds(org.id)).posts.has(existing.id)) return { ok: false, code: 'held' };
   } else if (input.action === 'save') return { ok: false, code: 'gone' };
 
   // The name check, every save that puts words up, every typed field (headline and details); photos counted for the wording.
@@ -438,6 +450,8 @@ export async function putDeskPostBack(
     .select('kind, state, taken_down_reason, source_event_id, headline, details, own_line').eq('org_id', org.id).eq('id', postId).maybeSingle();
   if (error) throw error;
   if (!row) return { ok: false, code: 'gone' };
+  // Our staff hold it (mig 623): asked before the name question, and the database answers 'held' too.
+  if (row.taken_down_reason === 'staff' || (await readClubSiteHolds(org.id)).posts.has(postId)) return { ok: false, code: 'held' };
   // A skipped win goes back to Ready only while its game is inside the 14 days: the screen hides the button, and the server
   // holds the same line (a stale window must not delete the skip, which would let "Post every win by itself" post it).
   if (row.state === 'taken_down' && row.taken_down_reason === 'skipped') {
@@ -460,6 +474,7 @@ export async function putDeskPostBack(
     if (recordError) throw recordError;
   }
   const r = await putPostBack(org.id, postId, userId);
+  if (r === 'held') return { ok: false, code: 'held' };
   if (r === 'not_a_win') return { ok: false, code: 'not_a_win' };
   if (r === 'gone') return { ok: false, code: 'gone' };
   forgetClubNews(org.id);

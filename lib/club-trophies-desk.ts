@@ -39,6 +39,11 @@ import {
 import { finishFor, offerKey, readChanged, readProductOffers, standingNow, type FactSeen } from './club-trophy-offers';
 import { applyFix, isReady, readImport, type ImportFix, type ImportRead } from './club-trophies-import';
 import type { Organization } from './types';
+import { isHoldRefusal, readClubSiteHolds, resultHeld, type ClubSiteHolds } from './club-site-holds';
+
+/** Is this offer a result our staff hold (a removed held trophy, offered again)? The offer's ids, in the row's column names. */
+const offerHeld = (holds: ClubSiteHolds, a: { sourceIds: Parameters<typeof resultHeld>[1]; team: { repTeamId: string | null; leagueTeamId: string | null } }): boolean =>
+  resultHeld(holds, { ...a.sourceIds, rep_team_id: a.team.repTeamId, league_team_id: a.team.leagueTeamId });
 
 // ── Reading ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -74,6 +79,9 @@ export type TrophyDeskRow = TrophyListRow & {
   changed: { league: boolean; teamName: string; now: string; canUpdate: boolean } | null;
   /** 8C-2 (T10): the club's News post this trophy links to (its story), or null. */
   newsPostId: string | null;
+  /** Our staff hold it (mig 623; from the moment the club was told): no Put it back, no News link; the club may still edit or
+   *  remove it (D1). */
+  held: boolean;
 };
 /** One of the club's own written posts, as the Add window's "News post" picker lists it (8C-2). Only a club post can be linked:
  *  the automatic posts (a win, tryouts, open spots) come and go by themselves (owner 2026-12-08). */
@@ -160,9 +168,10 @@ async function teamCopy(org: Organization, repTeamId: unknown): Promise<(TeamCop
 /** `news`: the seat opens News (the News door's own rule, read by the route): only then are the club's posts listed. */
 export async function readTrophyDesk(org: Organization, seesLeague: boolean, news = false): Promise<TrophyDesk> {
   const today = tournamentToday();
-  const [rows, teams, reports, dismissed, facts, newsPosts] = await Promise.all([
+  const [rows, teams, reports, dismissed, facts, newsPosts, holds] = await Promise.all([
     trophyRows(org.id), trophyTeamOptions(org), readClubReports(org), readDismissedReports(org), productFacts(org, today, seesLeague),
     news ? clubPostsToLink(org.id) : Promise.resolve(null),
+    readClubSiteHolds(org.id),
   ]);
   // To approve and Skipped split ONE read of the product's results and skips, so an item is never in both (review 2026-12-07).
   const approve = approvables(today, rows, reports.toApprove, teams, facts);
@@ -199,6 +208,7 @@ export async function readTrophyDesk(org: Organization, seesLeague: boolean, new
           ? { on: orgDayKey(r.names_player_confirmed_at), by: person(r.names_player_confirmed_by) } : null,
         changed: c ? { league: r.source === 'house_league', teamName: c.teamName || r.team_name, now: c.now, canUpdate: finishFor(c.now) !== null } : null,
         newsPostId: r.news_post_id,
+        held: holds.trophies.has(r.id),
       };
     }),
   };
@@ -423,7 +433,7 @@ export type TrophyNameHit = { row: number | null; field: TrophyWordField; name: 
 export type TrophyRefusal =
   | TrophyInputRefusal
   | { ok: false; code: 'name_ask'; hits: TrophyNameHit[] }
-  | { ok: false; code: 'gone' | 'team_gone' | 'offer_gone' | 'today' | 'post_gone' };
+  | { ok: false; code: 'gone' | 'team_gone' | 'offer_gone' | 'today' | 'post_gone' | 'held' };
 
 /** Every matched place across the words given, one per row (the first matching field of each). One roster read in all. */
 async function nameHits(
@@ -507,6 +517,14 @@ export async function saveTrophy(
   const link = await readNewsLink(org.id, input, news, existing?.news_post_id);
   if (!link.ok) return link;
   const newsLink = link.value === undefined ? {} : { news_post_id: link.value };
+  // Our staff's hold (mig 623), asked before the name question: an edit is the club's (D1), but a story post or "Also post it in
+  // News" on a held trophy would be a way round it; and a held result the club removed is not added again from To approve.
+  // Read only when the save could meet a hold: a plain edit never can.
+  const linksNews = !!existing && ((news && input.alsoNews === true) || (!!link.value && link.value !== existing.news_post_id));
+  if (linksNews || offer) {
+    const holds = await readClubSiteHolds(org.id);
+    if ((linksNews && holds.trophies.has(existing!.id)) || (offer && offerHeld(holds, offer))) return { ok: false, code: 'held' };
+  }
 
   const hits = await nameHits(org.id, [{
     row: null,
@@ -537,6 +555,7 @@ export async function saveTrophy(
     const { data, error } = await supabaseAdmin.from('club_trophies')
       .update({ ...words, edited_by: userId, edited_at: now })
       .eq('org_id', org.id).eq('id', existing.id).select('id');
+    if (isHoldRefusal(error)) return { ok: false, code: 'held' };
     if (error) throw error;
     if (!data || data.length === 0) return { ok: false, code: 'gone' };
     return withDraft(existing.id);
@@ -562,6 +581,8 @@ export async function saveTrophy(
   if (error && claim) await reopenReports([claim.id], claim.how, userId);
   // 23505: the same result was added a moment ago (mig 609's one-per-fact uniques).
   if (error?.code === '23505') return { ok: false, code: 'offer_gone' };
+  // Our staff hold this result (mig 623's insert check; "Add it yourself" for a game whose trophy they hold).
+  if (isHoldRefusal(error)) return { ok: false, code: 'held' };
   if (error) throw error;
   return withDraft(data.id as string);
 }
@@ -597,6 +618,9 @@ export async function addOffers(org: Organization, userId: string, input: Record
     if (!a) return { ok: false, code: 'offer_gone' };
     if (!items.includes(a)) items.push(a);
   }
+  // A result our staff hold (removed, then offered again) refuses the whole Add, before the name question (mig 623).
+  const holds = await readClubSiteHolds(org.id);
+  if (items.some(a => offerHeld(holds, a))) return { ok: false, code: 'held' };
   const hits = await nameHits(org.id, items.map((a, i) => ({
     row: i, fields: { ...teamWords(a.team), event: a.event, where: a.where, finishText: a.finishText },
   })), seesLeague);
@@ -621,6 +645,7 @@ export async function addOffers(org: Organization, userId: string, input: Record
   }))).select('id');
   if (error) await reopenReports(claimed, 'added', userId);
   if (error?.code === '23505') return { ok: false, code: 'offer_gone' };
+  if (isHoldRefusal(error)) return { ok: false, code: 'held' };
   if (error) throw error;
   return { ok: true, added: (data ?? []).length };
 }
@@ -756,6 +781,8 @@ export async function putTrophyBack(
 ): Promise<TrophySaved | TrophyRefusal> {
   const row = await ownRow(org.id, input.trophyId);
   if (!row || row.state !== 'hidden') return { ok: false, code: 'gone' };
+  // Our staff hold it (mig 623): only FieldLogicHQ puts it back (D1). Asked before the name question; the database refuses too.
+  if ((await readClubSiteHolds(org.id)).trophies.has(row.id)) return { ok: false, code: 'held' };
   const hits = await nameHits(org.id, [{
     row: null,
     fields: { team: row.team_name, age: row.age_group, teamLevel: row.team_level, event: row.event_name, where: row.where_text, finishText: row.finish_text },
@@ -765,6 +792,7 @@ export async function putTrophyBack(
   const { data, error } = await supabaseAdmin.from('club_trophies')
     .update({ state: 'on_site', hidden_reason: null, hidden_by: null, hidden_at: null, ...confirmRecord(hits.length > 0, userId, now) })
     .eq('org_id', org.id).eq('id', row.id).eq('state', 'hidden').select('id');
+  if (isHoldRefusal(error)) return { ok: false, code: 'held' };
   if (error) throw error;
   if (!data || data.length === 0) return { ok: false, code: 'gone' };
   return { ok: true, trophyId: row.id };

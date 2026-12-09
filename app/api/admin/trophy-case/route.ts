@@ -74,6 +74,7 @@ export const POST = withObservability(async (req: Request) => {
   }
   if (result.ok) return NextResponse.json(result);
   // 409 for a trophy, team or item that changed underneath; 422 for what the club can fix (the name question among them).
-  const stale = result.code === 'gone' || result.code === 'team_gone' || result.code === 'offer_gone' || result.code === 'post_gone';
+  const stale = result.code === 'gone' || result.code === 'team_gone' || result.code === 'offer_gone' || result.code === 'post_gone'
+    || result.code === 'held';
   return NextResponse.json(result, { status: stale ? 409 : 422 });
 }, { route: '/api/admin/trophy-case' });

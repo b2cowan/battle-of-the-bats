@@ -133,7 +133,7 @@ export function ToApprove({ orgSlug, items, phone, onEdit, onDone }: {
       if (data.code === 'name_ask' && data.hits) { setAsk({ items: list, hits: data.hits }); return; }
       setAsk(null);
       if (data.code === 'offer_gone') { onDone(W8.offerGone); return; }
-      setError(W.failed);
+      setError(data.code === 'held' ? W.heldRefused : W.failed);
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
   async function skip(item: TrophyApproveItem) {

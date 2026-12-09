@@ -2,18 +2,19 @@
 
 **Generated:** 2026-12-09 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 167 divergence(s)** across dev/prod.
+**⚠️ 216 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
-| Tables | 3 | 0 | — |
-| Columns | 69 | 0 | 0 |
-| Indexes | 29 | 0 | 0 |
-| Constraints | 27 | 0 | — |
-| RLS / CHECK | 39 | 0 | 0 (RLS state) |
+| Tables | 4 | 0 | — |
+| Columns | 91 | 0 | 0 |
+| Indexes | 36 | 0 | 0 |
+| Constraints | 31 | 0 | — |
+| RLS / CHECK | 52 | 0 | 0 (RLS state) |
 
 ## Tables
-### Only in DEV (3)
+### Only in DEV (4)
+- `club_site_staff_requests`
 - `club_trophies`
 - `club_trophy_offer_skips`
 - `club_trophy_reports`
@@ -22,9 +23,30 @@
 _none_
 
 ## Columns
-### Only in DEV (69)
+### Only in DEV (91)
 - `club_event_refunds.fee_returned_at`
 - `club_schedule_hand_back_slots.cancelled_before`
+- `club_site_staff_requests.id`
+- `club_site_staff_requests.item_kind`
+- `club_site_staff_requests.news_post_id`
+- `club_site_staff_requests.org_id`
+- `club_site_staff_requests.parent_wrote_on`
+- `club_site_staff_requests.put_back_at`
+- `club_site_staff_requests.put_back_by_email`
+- `club_site_staff_requests.put_back_reason`
+- `club_site_staff_requests.taken_off_at`
+- `club_site_staff_requests.taken_off_by_email`
+- `club_site_staff_requests.taken_off_reason`
+- `club_site_staff_requests.told_at`
+- `club_site_staff_requests.told_by_email`
+- `club_site_staff_requests.told_reason`
+- `club_site_staff_requests.trophy_id`
+- `club_site_staff_requests.trophy_league_team_id`
+- `club_site_staff_requests.trophy_rep_team_id`
+- `club_site_staff_requests.trophy_source_division_id`
+- `club_site_staff_requests.trophy_source_event_id`
+- `club_site_staff_requests.trophy_source_league_division_id`
+- `club_site_staff_requests.urgent`
 - `club_trophies.age_group`
 - `club_trophies.confirmed_at`
 - `club_trophies.confirmed_by`
@@ -39,6 +61,7 @@ _none_
 - `club_trophies.finish_text`
 - `club_trophies.hidden_at`
 - `club_trophies.hidden_by`
+- `club_trophies.hidden_by_staff`
 - `club_trophies.hidden_reason`
 - `club_trophies.id`
 - `club_trophies.league_team_id`
@@ -100,7 +123,14 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (29)
+### Only in DEV (36)
+- `club_site_staff_requests_one_open_post`
+- `club_site_staff_requests_one_open_trophy`
+- `club_site_staff_requests_open_trophy_org_idx`
+- `club_site_staff_requests_org_idx`
+- `club_site_staff_requests_pkey`
+- `club_site_staff_requests_post_idx`
+- `club_site_staff_requests_trophy_idx`
 - `club_trophies_confirmed_by_idx`
 - `club_trophies_created_by_idx`
 - `club_trophies_edited_by_idx`
@@ -138,7 +168,11 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (27)
+### Only in DEV (31)
+- `club_site_staff_requests.club_site_staff_requests_news_post_id_fkey`
+- `club_site_staff_requests.club_site_staff_requests_org_id_fkey`
+- `club_site_staff_requests.club_site_staff_requests_pkey`
+- `club_site_staff_requests.club_site_staff_requests_trophy_id_fkey`
 - `club_trophies.club_trophies_confirmed_by_fkey`
 - `club_trophies.club_trophies_created_by_fkey`
 - `club_trophies.club_trophies_edited_by_fkey`
@@ -174,7 +208,18 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (39)
+### CHECK only in DEV (52)
+- `club_site_staff_requests.club_site_staff_requests_identity_is_a_trophys`
+- `club_site_staff_requests.club_site_staff_requests_item_kind_check`
+- `club_site_staff_requests.club_site_staff_requests_pointer_fits_kind`
+- `club_site_staff_requests.club_site_staff_requests_put_back_by_email_check`
+- `club_site_staff_requests.club_site_staff_requests_put_back_reason_check`
+- `club_site_staff_requests.club_site_staff_requests_put_back_shape`
+- `club_site_staff_requests.club_site_staff_requests_taken_off_by_email_check`
+- `club_site_staff_requests.club_site_staff_requests_taken_off_reason_check`
+- `club_site_staff_requests.club_site_staff_requests_taken_off_shape`
+- `club_site_staff_requests.club_site_staff_requests_told_by_email_check`
+- `club_site_staff_requests.club_site_staff_requests_told_reason_check`
 - `club_trophies.club_trophies_age_group_check`
 - `club_trophies.club_trophies_confirmed_has_when`
 - `club_trophies.club_trophies_edited_has_when`
@@ -191,6 +236,7 @@ _none_
 - `club_trophies.club_trophies_hidden_reason_check`
 - `club_trophies.club_trophies_source_check`
 - `club_trophies.club_trophies_source_ids_fit_source`
+- `club_trophies.club_trophies_staff_marker_only_when_hidden`
 - `club_trophies.club_trophies_state_check`
 - `club_trophies.club_trophies_team_level_check`
 - `club_trophies.club_trophies_team_name_check`
@@ -210,6 +256,7 @@ _none_
 - `club_trophy_reports.club_trophy_reports_finish_text_check`
 - `club_trophy_reports.club_trophy_reports_finish_text_only_for_other`
 - `league_divisions.league_divisions_game_minutes_check`
+- `news_posts.news_posts_staff_down_names_nobody`
 - `organization_members.organization_members_runs_only_when_limited`
 - `organization_members.organization_members_unscoped_roles_never_limited`
 - `rep_development_goal_reviews.rep_development_goal_reviews_shown_check`

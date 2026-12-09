@@ -48,6 +48,7 @@ type Changed = (message: string, year?: number) => void;
 /** What a refusal says in the foot. */
 function refusalWords(r: Refusal, thisYear: number): string {
   if (r.code === 'gone') return W.gone;
+  if (r.code === 'held') return W.heldRefused;
   if (r.code === 'team_gone') return W.teamGone;
   if (r.code === 'offer_gone') return W8.offerGone;
   if (r.code === 'post_gone') return NW.postGone;
@@ -224,6 +225,9 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPos
   const [reason, setReason] = useState('');
   const picked = teams.find(t => t.id === teamId) ?? null;
   const hidden = row?.state === 'hidden';
+  // The News lines (8C-2) show only for a seat that opens News, and never on a trophy our staff hold (mig 623: a story post or
+  // "Also post it in News" would be a way round the hold). The link is sent only when they showed.
+  const newsLines = !!newsPosts && !row?.held;
   /** The draft's sentence once the trophy is complete (the server writes the same one from what it saves); null until then. */
   const draftTeam = (mode === 'pick' ? picked?.name : teamName.trim()) ?? '';
   const draftSentence = newsPosts && draftTeam && event.trim() && level && finish && (finish !== 'other' || finishText.trim())
@@ -253,7 +257,7 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPos
         year, wonOn, event, eventLevel: level, finish, finishText: finish === 'other' ? finishText : '', where, allowName,
         // 8C-2: sent only when the News lines showed, so a seat without News never changes a link. A draft is started only when
         // the trophy ends up with no post (the server's rule; the tick hides once a post is picked).
-        ...(newsPosts ? { newsPostId, alsoNews } : {}),
+        ...(newsLines ? { newsPostId, alsoNews } : {}),
       });
       if (r.ok) {
         const saved = r.data as { draftId?: string; draftFailed?: true };
@@ -296,7 +300,8 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPos
   ) : hidden ? (
     <>
       <button type="button" className="btn btn-outline" disabled={busy || !dirty} onClick={() => void save()}>{W.saveChanges}</button>
-      <button type="button" className="btn btn-lime" disabled={busy || dirty} onClick={() => void act('put_back')}>{W.putBack}</button>
+      {/* A trophy our staff hold has no Put it back (mig 623; D1): only FieldLogicHQ puts it back. */}
+      {!row?.held && <button type="button" className="btn btn-lime" disabled={busy || dirty} onClick={() => void act('put_back')}>{W.putBack}</button>}
     </>
   ) : (
     <>
@@ -369,8 +374,8 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPos
               </>
             )} />
 
-          {/* 8C-2 (T10; tab 8): its News post, or a draft started on save. Only for a seat that opens News. */}
-          {newsPosts && (
+          {/* 8C-2 (T10; tab 8): its News post, or a draft started on save (see newsLines). */}
+          {newsLines && (
             <>
               <div className={ck.field}>
                 <span className={ck.label} id={postLabel}>{NW.newsPost}<Optional /></span>

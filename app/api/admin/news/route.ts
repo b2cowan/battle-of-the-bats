@@ -93,5 +93,5 @@ export const POST = withObservability(async (req: Request) => {
   }
   if (result.ok) return NextResponse.json(result);
   // A refusal the window words itself: 409 for a post that changed underneath, 422 for what the club can fix.
-  return NextResponse.json(result, { status: result.code === 'gone' || result.code === 'not_a_win' || result.code === 'told' ? 409 : 422 });
+  return NextResponse.json(result, { status: result.code === 'gone' || result.code === 'not_a_win' || result.code === 'told' || result.code === 'held' ? 409 : 422 });
 }, { route: '/api/admin/news' });

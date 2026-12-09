@@ -1565,6 +1565,41 @@
     "indexdef": "CREATE INDEX club_schedules_updated_by_idx ON public.club_schedules USING btree (updated_by) WHERE (updated_by IS NOT NULL)"
   },
   {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_one_open_post",
+    "indexdef": "CREATE UNIQUE INDEX club_site_staff_requests_one_open_post ON public.club_site_staff_requests USING btree (news_post_id) WHERE ((put_back_at IS NULL) AND (news_post_id IS NOT NULL))"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_one_open_trophy",
+    "indexdef": "CREATE UNIQUE INDEX club_site_staff_requests_one_open_trophy ON public.club_site_staff_requests USING btree (trophy_id) WHERE ((put_back_at IS NULL) AND (trophy_id IS NOT NULL))"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_open_trophy_org_idx",
+    "indexdef": "CREATE INDEX club_site_staff_requests_open_trophy_org_idx ON public.club_site_staff_requests USING btree (org_id) WHERE ((put_back_at IS NULL) AND (item_kind = 'trophy'::text))"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_org_idx",
+    "indexdef": "CREATE INDEX club_site_staff_requests_org_idx ON public.club_site_staff_requests USING btree (org_id, told_at)"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_site_staff_requests_pkey ON public.club_site_staff_requests USING btree (id)"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_post_idx",
+    "indexdef": "CREATE INDEX club_site_staff_requests_post_idx ON public.club_site_staff_requests USING btree (news_post_id) WHERE (news_post_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_trophy_idx",
+    "indexdef": "CREATE INDEX club_site_staff_requests_trophy_idx ON public.club_site_staff_requests USING btree (trophy_id) WHERE (trophy_id IS NOT NULL)"
+  },
+  {
     "tablename": "club_sponsor_counting",
     "indexname": "club_sponsor_counting_pkey",
     "indexdef": "CREATE UNIQUE INDEX club_sponsor_counting_pkey ON public.club_sponsor_counting USING btree (org_id)"

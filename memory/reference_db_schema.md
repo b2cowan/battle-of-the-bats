@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-07 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-09 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-07
+# DB Schema Reference — 2026-12-09
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -64,7 +64,7 @@ id (uuid), tournament_id (uuid) → tournaments.id, division_id (uuid) → divis
 - Indexes: idx_teams_slot_id, teams_division_id_idx, teams_pool_id_idx, teams_tournament_id_idx
 
 ### tournament_archives
-id (uuid), tournament_id (uuid) → tournaments.id, org_id (uuid) → organizations.id NOT NULL, tournament_name NOT NULL, season NOT NULL, division, final_snapshot (jsonb) NOT NULL, winner_team_id (uuid) → teams.id, winner_team_name, runner_up_name, total_teams (integer), total_games (integer), integrity_hash NOT NULL, sealed_at, sealed_by (uuid)
+id (uuid), tournament_id (uuid) → tournaments.id, org_id (uuid) → organizations.id NOT NULL, tournament_name NOT NULL, season NOT NULL, division, final_snapshot (jsonb) NOT NULL, winner_team_id (uuid) → teams.id, winner_team_name, runner_up_name, total_teams (integer), total_games (integer), integrity_hash NOT NULL, sealed_at, sealed_by (uuid), champions (jsonb), public_division_ids_at_delete
 - Indexes: tournament_archives_org_season, tournament_archives_tournament_id_unique, tournament_archives_winner_team_id_idx
 
 ### tournament_registration_field_answers
@@ -324,7 +324,7 @@ id (uuid), team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizat
 - Indexes: rep_program_years_org_id_idx, rep_program_years_team_id_year_key
 
 ### rep_roster_players
-id (uuid), program_year_id (uuid) → rep_program_years.id NOT NULL, team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, player_first_name NOT NULL, player_last_name, player_date_of_birth, player_number, guardian_first_name, guardian_last_name, guardian_email, guardian_phone, status, source, tryout_registration_id (uuid) → rep_tryout_registrations.id, notes, admin_notes, created_at, updated_at, primary_position, secondary_position, display_order (integer), source_basic_player_id (uuid), medical_notes, emergency_contact_name, emergency_contact_phone, bats, throws, jersey_size, lineup_profile (jsonb), person_id (uuid) → org_people.id, child_id (uuid) → org_children.id NOT NULL, health_confirmed_at, health_confirmed_by (uuid)
+id (uuid), program_year_id (uuid) → rep_program_years.id NOT NULL, team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, player_first_name NOT NULL, player_last_name, player_date_of_birth, player_number, guardian_first_name, guardian_last_name, guardian_email, guardian_phone, status, source, tryout_registration_id (uuid) → rep_tryout_registrations.id, notes, admin_notes, created_at, updated_at, primary_position, secondary_position, display_order (integer), source_basic_player_id (uuid), medical_notes, emergency_contact_name, emergency_contact_phone, bats, throws, jersey_size, lineup_profile (jsonb), person_id (uuid) → org_people.id, child_id (uuid) → org_children.id NOT NULL, health_confirmed_at, health_confirmed_by (uuid), leave_out_of_share_pictures (boolean)
 - Indexes: rep_roster_players_child_idx, rep_roster_players_email_idx, rep_roster_players_id_team_uniq, rep_roster_players_one_child_per_season, rep_roster_players_org_id_idx, rep_roster_players_person_id_idx, rep_roster_players_src_basic_player_uq, rep_roster_players_team_id_idx, rep_roster_players_tryout_registration_id_idx, rep_roster_players_year_idx, rep_roster_players_year_status_idx
 
 ### rep_season_refund_adjustments
@@ -385,7 +385,7 @@ event_id (uuid) → rep_team_events.id NOT NULL, tag_id (uuid) → rep_team_tags
 
 ### rep_team_events
 id (uuid), program_year_id (uuid) → rep_program_years.id NOT NULL, team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, event_type NOT NULL, name NOT NULL, description, starts_at NOT NULL, ends_at, location, opponent, home_away, team_score (integer), opponent_score (integer), result, parent_event_id (uuid) → rep_team_events.id, is_recurring (boolean), recurrence_rule (jsonb), recurrence_parent_id (uuid) → rep_team_events.id, created_at, updated_at, status, source_basic_event_id (uuid), arrival_time, field_number, uniform, location_address, resources (jsonb), source_tournament_game_id (uuid), practice_plan (jsonb), family_shared_at, family_shared_by (uuid), practice_recap, practice_plan_sent_at, practice_plan_sent_by (uuid), practice_plan_sent_audience, practice_plan_sent_count, practice_plan_sent_email (boolean), practice_plan_sent_to, is_scrimmage (boolean), place_id (uuid) → rep_team_places.id, org_venue_id (uuid) → org_venues.id, org_venue_facility_id (uuid) → org_venue_facilities.id, club_schedule_slot_id (uuid), section_mask
-- Indexes: rep_team_events_club_booking_idx, rep_team_events_club_slot_idx, rep_team_events_club_slot_uq, rep_team_events_family_shared_idx, rep_team_events_org_id_idx, rep_team_events_org_venue_facility_idx, rep_team_events_org_venue_idx, rep_team_events_parent_idx, rep_team_events_place_idx, rep_team_events_recurrence_parent_id_idx, rep_team_events_src_basic_event_uq, rep_team_events_src_tournament_game_uq, rep_team_events_team_id_idx, rep_team_events_year_idx
+- Indexes: rep_team_events_club_booking_idx, rep_team_events_club_slot_idx, rep_team_events_club_slot_uq, rep_team_events_family_shared_idx, rep_team_events_org_id_idx, rep_team_events_org_venue_facility_idx, rep_team_events_org_venue_idx, rep_team_events_outside_tournament_end_idx, rep_team_events_parent_idx, rep_team_events_place_idx, rep_team_events_recurrence_parent_id_idx, rep_team_events_src_basic_event_uq, rep_team_events_src_tournament_game_uq, rep_team_events_team_id_idx, rep_team_events_year_idx
 
 ### rep_team_expense_tags
 expense_id (uuid) → rep_team_expenses.id NOT NULL, tag_id (uuid) → rep_team_tags.id NOT NULL, created_at
@@ -428,7 +428,7 @@ id (uuid), event_id (uuid) → rep_team_events.id NOT NULL, program_year_id (uui
 - Indexes: rep_team_lineups_event_id_key, rep_team_lineups_event_idx, rep_team_lineups_org_idx, rep_team_lineups_program_year_id_idx, rep_team_lineups_team_idx
 
 ### rep_team_measurable_types
-id (uuid), org_id (uuid) → organizations.id NOT NULL, team_id (uuid) → rep_teams.id NOT NULL, name NOT NULL, unit, sort_order (integer), is_active (boolean), created_by (uuid), created_at, updated_at, kind, aim, range_from (numeric), range_to (numeric), method, attempts_per_session, headline, descriptors
+id (uuid), org_id (uuid) → organizations.id NOT NULL, team_id (uuid) → rep_teams.id NOT NULL, name NOT NULL, unit, sort_order (integer), is_active (boolean), created_by (uuid), created_at, updated_at, kind, aim, range_from (numeric), range_to (numeric), method, attempts_per_session, headline, descriptors, for_positions
 - Indexes: rep_team_measurable_types_id_team_kind_uniq, rep_team_measurable_types_id_team_uniq, rep_team_measurable_types_name_uniq, rep_team_measurable_types_org_idx, rep_team_measurable_types_team_idx
 
 ### rep_team_money_in
@@ -964,7 +964,7 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, schedule_id (uuid) → c
 - Indexes: club_schedule_bill_rates_org_idx, club_schedule_bill_rates_permit_idx, club_schedule_bill_rates_schedule_permit_key, club_schedule_bill_rates_send_idx
 
 ### club_schedule_hand_back_slots
-id (uuid), hand_back_id (uuid) → club_schedule_hand_backs.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, slot_id (uuid) → club_schedule_slots.id, event_id (uuid), starts_at NOT NULL, ends_at NOT NULL, priced_minutes (numeric) NOT NULL, cents (bigint) NOT NULL, waiting (boolean), handed_back (boolean)
+id (uuid), hand_back_id (uuid) → club_schedule_hand_backs.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, slot_id (uuid) → club_schedule_slots.id, event_id (uuid), starts_at NOT NULL, ends_at NOT NULL, priced_minutes (numeric) NOT NULL, cents (bigint) NOT NULL, waiting (boolean), handed_back (boolean), cancelled_before (boolean)
 - Indexes: club_schedule_hand_back_slots_hand_back_idx, club_schedule_hand_back_slots_one_waiting, club_schedule_hand_back_slots_org_idx, club_schedule_hand_back_slots_slot_idx
 
 ### club_schedule_hand_backs
@@ -1006,6 +1006,10 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, schedule_id (uuid) → c
 ### club_schedules
 id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, state, starts_on NOT NULL, ends_on NOT NULL, settings (jsonb), version (integer), started_from_permit_id (uuid) → org_permits.id, started_from_schedule_id (uuid) → club_schedules.id, reply_by, sent_at, sent_by (uuid), finalized_at, finalized_by (uuid), changed_since_sent (boolean), bill_line_id (uuid) → org_budget_lines.id, bill_permit_id (uuid) → org_permits.id, bill_amount (numeric), bill_plan, bill_first_due, bill_dates, bill_scale (numeric), allocation_id (uuid) → rep_cost_allocations.id, created_by (uuid), updated_by (uuid), created_at, updated_at, bill_price_mode, part_of_schedule_id (uuid) → club_schedules.id, part_label, bill_dismissed_at, bill_dismissed_by (uuid), coach_trades_on (boolean), coach_gives_on (boolean), league_season_id (uuid) → league_seasons.id
 - Indexes: club_schedules_allocation_idx, club_schedules_bill_line_idx, club_schedules_bill_permit_idx, club_schedules_created_by_idx, club_schedules_finalized_by_idx, club_schedules_from_schedule_idx, club_schedules_league_season_idx, club_schedules_org_idx, club_schedules_part_label_once, club_schedules_part_of_idx, club_schedules_permit_idx, club_schedules_sent_by_idx, club_schedules_updated_by_idx
+
+### club_site_staff_requests
+id (uuid), org_id (uuid) → organizations.id NOT NULL, item_kind NOT NULL, news_post_id (uuid) → news_posts.id, trophy_id (uuid) → club_trophies.id, trophy_source_event_id (uuid), trophy_source_division_id (uuid), trophy_rep_team_id (uuid), trophy_source_league_division_id (uuid), trophy_league_team_id (uuid), parent_wrote_on NOT NULL, told_at, told_by_email NOT NULL, told_reason NOT NULL, urgent (boolean), taken_off_at, taken_off_by_email, taken_off_reason, put_back_at, put_back_by_email, put_back_reason
+- Indexes: club_site_staff_requests_one_open_post, club_site_staff_requests_one_open_trophy, club_site_staff_requests_open_trophy_org_idx, club_site_staff_requests_org_idx, club_site_staff_requests_post_idx, club_site_staff_requests_trophy_idx
 
 ### club_sponsor_counting
 org_id (uuid) → organizations.id NOT NULL, began_on NOT NULL
@@ -1060,8 +1064,16 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, price (nu
 org_id (uuid) → organizations.id NOT NULL, gst_hst_registered (boolean), gst_hst_number, etransfer_to, cheques_payable_to, payment_due_days (integer), sponsor_contact_name, sponsor_contact_email, updated_by (uuid), updated_at, gst_hst_registered_from
 
 ### club_trophies
-id (uuid), org_id (uuid) → organizations.id NOT NULL, year (integer) NOT NULL, team_name NOT NULL, age_group, team_level, rep_team_id (uuid) → rep_teams.id, league_team_id (uuid) → league_teams.id, event_name NOT NULL, event_level NOT NULL, where_text, finish NOT NULL, finish_text, news_post_id (uuid) → news_posts.id, source NOT NULL, source_event_id (uuid) → rep_team_events.id, source_tournament_id (uuid) → tournaments.id, source_division_id (uuid) → divisions.id, source_league_division_id (uuid) → league_divisions.id, fact_seen (jsonb), state, hidden_reason, hidden_by (uuid), hidden_at, created_by (uuid), created_at, confirmed_by (uuid), confirmed_at, edited_by (uuid), edited_at, names_player_confirmed_by (uuid), names_player_confirmed_at, won_on
+id (uuid), org_id (uuid) → organizations.id NOT NULL, year (integer) NOT NULL, team_name NOT NULL, age_group, team_level, rep_team_id (uuid) → rep_teams.id, league_team_id (uuid) → league_teams.id, event_name NOT NULL, event_level NOT NULL, where_text, finish NOT NULL, finish_text, news_post_id (uuid) → news_posts.id, source NOT NULL, source_event_id (uuid) → rep_team_events.id, source_tournament_id (uuid) → tournaments.id, source_division_id (uuid) → divisions.id, source_league_division_id (uuid) → league_divisions.id, fact_seen (jsonb), state, hidden_reason, hidden_by (uuid), hidden_at, created_by (uuid), created_at, confirmed_by (uuid), confirmed_at, edited_by (uuid), edited_at, names_player_confirmed_by (uuid), names_player_confirmed_at, won_on, hidden_by_staff (boolean)
 - Indexes: club_trophies_confirmed_by_idx, club_trophies_created_by_idx, club_trophies_edited_by_idx, club_trophies_hidden_by_idx, club_trophies_league_team_idx, club_trophies_names_player_confirmed_by_idx, club_trophies_news_post_idx, club_trophies_one_per_league_team, club_trophies_one_per_team_event, club_trophies_one_per_tournament_team, club_trophies_org_year_idx, club_trophies_rep_team_idx, club_trophies_source_division_idx, club_trophies_source_league_division_idx, club_trophies_source_tournament_idx
+
+### club_trophy_offer_skips
+id (uuid), org_id (uuid) → organizations.id NOT NULL, source NOT NULL, division_id (uuid) → divisions.id, team_id (uuid) → teams.id, league_division_id (uuid) → league_divisions.id, league_team_id (uuid) → league_teams.id, skipped_by (uuid), skipped_at
+- Indexes: club_trophy_offer_skips_league_team_idx, club_trophy_offer_skips_one_per_league_team, club_trophy_offer_skips_one_per_tournament_team, club_trophy_offer_skips_org_idx, club_trophy_offer_skips_skipped_by_idx, club_trophy_offer_skips_team_idx
+
+### club_trophy_reports
+event_id (uuid) → rep_team_events.id NOT NULL, answer, finish_text, answered_by (uuid), answered_at, reminded_at, club_reminded_at, club_reminded_by (uuid), closed_how, closed_by (uuid), closed_at, created_at, reopened_at
+- Indexes: club_trophy_reports_answered_by_idx, club_trophy_reports_closed_by_idx, club_trophy_reports_club_reminded_by_idx
 
 ### cron_call_receipts
 id (uuid), job_name NOT NULL, path NOT NULL, issued_at, used_at
@@ -1425,7 +1437,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **353 tables** across 10 modules.
+Total: **356 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1436,4 +1448,4 @@ Total: **353 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 166 tables
+- Other: 169 tables

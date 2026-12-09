@@ -132,7 +132,8 @@ export interface ClubNews { settings: NewsSettings; posts: NewsPost[]; comingUp:
 /** A news_posts row as the reads take it (the club's side reads who and when too). */
 export type NewsPostRow = {
   id: string; kind: 'club' | 'win' | 'tryouts' | 'spots'; state: 'draft' | 'on_site' | 'taken_down';
-  taken_down_reason: 'club' | 'skipped' | 'not_a_win' | 'not_public' | null;
+  /** 'staff': our staff took it off at a parent's request (mig 623). */
+  taken_down_reason: 'club' | 'skipped' | 'not_a_win' | 'not_public' | 'staff' | null;
   headline: string | null; details: string | null; own_line: string | null; link_url: string | null; link_own_post_at: string | null;
   source_event_id: string | null; source_program_year_id: string | null; source_division_id: string | null;
   first_seen_at: string; created_by: string | null; created_at: string; posted_by: string | null; posted_at: string | null;

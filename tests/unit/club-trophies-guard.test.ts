@@ -148,8 +148,10 @@ describe('who reads the trophy case (8C-1 named the one public reader; finding 7
   it('only the desk, the coach card’s read and the public read touch the table, and only the admin route and its screens use the desk', () => {
     const touching = [...filesUnder('app', '.ts'), ...filesUnder('app', '.tsx'), ...filesUnder('lib', '.ts'), ...filesUnder('components', '.tsx')]
       .filter(f => readCode(f).includes("'club_trophies'"));
+    // lib/club-site-staff.ts: our staff's take-down door (Stage 8 follow-ups, Phase D; mig 623) READS the club's trophies to list
+    // them for staff; every write it makes goes through the database's staff steps (tests/unit/club-site-staff-hold-guard.test.ts).
     assert.deepEqual(touching.map(f => f.replace(/\\/g, '/')).sort(),
-      ['lib/club-trophies-desk.ts', 'lib/club-trophies-public.ts', 'lib/club-trophy-placings.ts']);
+      ['lib/club-site-staff.ts', 'lib/club-trophies-desk.ts', 'lib/club-trophies-public.ts', 'lib/club-trophy-placings.ts']);
     // The coach card's read (mig 614): the club's own rows, the finish and nothing else, never a write.
     const placings = readCode('lib/club-trophy-placings.ts');
     assert.match(placings, /\.select\('source_event_id, finish, finish_text'\)/);
@@ -416,7 +418,9 @@ describe('News both ways (8C-2, T10): the draft is fixed words, a draft only, an
   });
   it('the window sends the link only when its News lines showed', () => {
     const win = readCode('components/admin/kit/club/trophies/TrophyWindows.tsx');
-    assert.match(win, /\.\.\.\(newsPosts \? \{ newsPostId, alsoNews \} : \{\}\)/);
-    assert.match(win, /\{newsPosts && \(/);
+    // One condition for both (Stage 8 follow-ups, Phase D: the lines hide on a trophy our staff hold, mig 623).
+    assert.match(win, /const newsLines = !!newsPosts && !row\?\.held;/);
+    assert.match(win, /\.\.\.\(newsLines \? \{ newsPostId, alsoNews \} : \{\}\)/);
+    assert.match(win, /\{newsLines && \(/);
   });
 });
