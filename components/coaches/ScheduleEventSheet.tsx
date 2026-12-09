@@ -279,10 +279,6 @@ export default function ScheduleEventSheet({
   const [passingOn, setPassingOn] = useState(false);
   /** A failed cancel, restore or delete — said in the foot, where it was pressed. */
   const [footError, setFootError] = useState('');
-  /** Ask only for what this coach's grants open (the same answer the rows read). */
-  const wantsRead = drawerDoors.lineupTab || drawerDoors.attendanceTab;
-  const [attendanceRows, setAttendanceRowsState] = useState<AttendanceRoomRow[]>([]);
-  /**
   /** The club's time has no pinned foot (owner, 2026-12-08): its question and error land at the end of a scrolling body, so
    *  bring them into view where they are taller than the doors they replace. */
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -290,6 +286,10 @@ export default function ScheduleEventSheet({
   useEffect(() => {
     if (onClubTime && (cancelAsk || footError)) actionsRef.current?.scrollIntoView({ block: 'nearest' });
   }, [onClubTime, cancelAsk, footError]);
+  /** Ask only for what this coach's grants open (the same answer the rows read). */
+  const wantsRead = drawerDoors.lineupTab || drawerDoors.attendanceTab;
+  const [attendanceRows, setAttendanceRowsState] = useState<AttendanceRoomRow[]>([]);
+  /**
    * The rows AS THEY NOW STAND, kept in step with the state by the one setter below (never a render behind). A save chained behind
    * another reads this when it RUNS, not the render it was asked from, so a tap made in between is neither missed nor re-sent from a
    * stale baseline (One attendance record /review).
