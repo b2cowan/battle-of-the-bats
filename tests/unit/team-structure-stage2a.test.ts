@@ -13,7 +13,7 @@ import type { OrgRole } from '../../lib/types.ts';
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * TEAM STRUCTURE STAGE 2a — PEOPLE WHO RUN A LEVEL (rulings j, m, y, z, aa, ab, ac, ad; owner 2026-12-04).
- * Build prompt: docs/projects/active/TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md.
+ * Build prompt: docs/projects/archive/TEAM_STRUCTURE_STAGE2A_BUILD_PROMPT.md.
  *
  *   1. One rule decides who may change ONE club team: the owner, an admin, or a member limited to some levels who RUNS
  *      them, on a team in one of those levels. Never a treasurer, never an unlimited Staff member, never someone who only

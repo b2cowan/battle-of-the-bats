@@ -12,7 +12,7 @@ only after the owner rules them.
 
 **It is its own session.** The plan used to say Stage 4 would be drawn inside the website project's whole-site pass. That
 pass was ruled 2026-11-24, before this project's Stage 0, and left these three pages to Stage 0 here
-([CLUB_WEBSITE_ENHANCEMENTS_PLAN.md](CLUB_WEBSITE_ENHANCEMENTS_PLAN.md) §2, ~90-93). Its tab 13 holds placeholders.
+([CLUB_WEBSITE_ENHANCEMENTS_PLAN.md](../active/CLUB_WEBSITE_ENHANCEMENTS_PLAN.md) §2, ~90-93). Its tab 13 holds placeholders.
 
 ## What every session here keeps to
 

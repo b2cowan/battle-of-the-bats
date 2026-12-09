@@ -65,7 +65,7 @@ Teams section, so it should be drawn before that project draws the Teams page.
    age group said once with its birth years, each team by its label, and Born in marks the team for a year instead of
    hiding its sister team. A new Level pill narrows either page and keeps the choice in the link, so a family can share a
    filtered list. The home's Teams section becomes one line per level instead of a tile per team. Success: a family finds
-   their child's team, and its sister team, in one look. Committed 2026-12-08; walk §643 is next.
+   their child's team, and its sister team, in one look. Committed 2026-12-08; walk §643 passed 34 of 34 the same day.
 
 The owner's 21 calls are recorded in the plan (§7). The main ones: a level is called "Level"; boys and girls go in a
 level's name; one row per team on every list (teams side by side was drawn and declined, because money and coaches read

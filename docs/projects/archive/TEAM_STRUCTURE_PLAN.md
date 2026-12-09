@@ -417,7 +417,7 @@ says → `/docs` → one walk.
     (2) the level heading stays at the top while the list scrolls; (3) a whole level ticked reads as the level's name on
     the closed box, not a count; (4) age group ticks only in the long lists (Email families, New allocation).
     Scope and rules: the Stage 3b build prompt, Session 2 item 4.
-- [ ] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
+- [x] **Stage 4 — The public Teams page, the club home's Teams section and Tryouts.** Drawn inside the Club Website
   Enhancements whole-site pass, using Stage 0's end state as a fixed input. Built here, because it reads this
   structure, or there if that project reaches it first. Either way it is drawn once.
   - **Gate prompt:** [TEAM_STRUCTURE_STAGE4_GATE_PROMPT.md](TEAM_STRUCTURE_STAGE4_GATE_PROMPT.md) (written 2026-12-08; a gate,
@@ -650,6 +650,10 @@ The drawing is the picture; these entries are the record.
 - **S4-7, Back (2026-12-08, from `/review`; owner: "b"):** a Level pick is undone by the browser's Back **on a computer
   only**. On a phone the address is replaced, as "Born in" does, so Back goes to the page before: a history step added
   after the pop-up list's own Back is one Chrome skips, which would have jumped past the club's site.
+- **§643 question 1 = A (2026-12-08):** a club that has not checked its age groups still gets the home's level lines
+  (S4-1 holds for it too): they read well before checking (a count and the birth years), and the home does not change
+  shape the day the club checks. Its Teams and Tryouts pages stay as before, plus the Level pill.
+- **§643 question 2 = A (2026-12-08):** while a level is ticked, the House league band that a Born in year adds is hidden.
 - **Drawn, not asked, and not objected to** (carried into the build as drawn): Tryouts gains a computer table with a When
   column; Tryouts rows drop the season when the page line says it once (kept when two seasons are open); the marked row
   wears the club's edge wash with `aria-current`; the age cell is not a door; the full name stays on each row for
@@ -698,7 +702,7 @@ The drawing is the picture; these entries are the record.
 - [ ] (Stage 2 gate, not this project) Accounting holders: team-ledger reads return a coach's book entries
   (`app/api/admin/accounting/ledgers/**`); `team-budget-items` isn't narrowed to a limited member's levels. For the
   coach-money owners, not Stage 2.
-- [ ] Parked S2-07 and S2-08 in `CLUB_TIER_PRODUCTION_READINESS_PLAN.md` ~670 move here (Stages 1 and 2). That plan's
+- [x] (ticked at the close, 2026-12-08: folded into Stages 1 and 2) Parked S2-07 and S2-08 in `CLUB_TIER_PRODUCTION_READINESS_PLAN.md` ~670 move here (Stages 1 and 2). That plan's
   line points here once this plan is accepted.
 - [x] (Stage 0 census, 2026-12-03) Add team (`app/api/admin/rep-teams/teams/route.ts` ~135) writes `groupId` without
   checking the group is the org's; the PATCH checks. Ask q = A: fixed as a chore, committed with Stage 1 (2026-12-04);
@@ -815,6 +819,12 @@ The drawing is the picture; these entries are the record.
 
 ## Progress
 
+- 2026-12-08: **CLOSED by the owner** ("you can close the project now"). Not done at the close, carried as one line under
+  Chores in `TODO.md`: the release of Stages 3 and 4 (migration 605 before the code), the owner's two looks (the Audit
+  log's team and level rows; the e14167a7e fixes), the next Privacy Policy version's roster/schedule wording, the
+  signed-in family view's own team order. The §9 team-ledger read is its own chore line.
+- 2026-12-08: walk §643 passed 34 of 34, both questions A (§7b). Stages 0 to 4 are all complete; closing the project is
+  the owner's word.
 - 2026-12-08: Stage 4 built on dev, all three sessions (the public Teams page, Tryouts and the home's Teams section on the
   one order; Born in marks; the Level pill in the address); `/marketing`, `/docs`; walk §643 published. No migration.
 - 2026-12-08: walks §636 (50 of 50) and §638 (48 of 48) passed; their follow-ups reviewed and committed (e14167a7e,

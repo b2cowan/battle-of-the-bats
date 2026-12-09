@@ -1,5 +1,5 @@
 /**
- * OUR FEE RECORD — the figures the owner reads (Club Stage 12 ruling 12 / 13; plan docs/projects/active/OUR_FEE_RECORD_PLAN.md;
+ * OUR FEE RECORD — the figures the owner reads (Club Stage 12 ruling 12 / 13; plan docs/projects/archive/OUR_FEE_RECORD_PLAN.md;
  * /accounting docs/agents/accounting/OUR_FEE_RECORD_PLAN_REVIEW.md). Pure and client-safe: the rows come from
  * `online_payment_fee_records` and `online_payment_fee_credit_records` (mig 604), written by the database in the transaction that
  * stamps a payment paid; nothing here writes or recomputes a stored fee or its tax.

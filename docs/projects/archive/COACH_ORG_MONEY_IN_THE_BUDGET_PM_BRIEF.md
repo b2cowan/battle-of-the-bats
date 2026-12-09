@@ -1,5 +1,7 @@
 # PM brief — Club money belongs in the team's plan
 
+> **CLOSED by the owner 2026-12-08 ("close all three").** Built, walked (ledger section 126, 43/43) and on production; the "walk owed" and "dev only" lines below are history.
+
 **Plan:** `COACH_ORG_MONEY_IN_THE_BUDGET_PLAN.md` · **Status:** ⚙ **BUILT ON DEV 2026-08-30
 (migration 271) — owner walk owed (ledger §126)**; approved 2026-08-15, re-validated 2026-08-28,
 all five decisions ratified 2026-08-30 · **Priority:** high — it was a report quietly misreading

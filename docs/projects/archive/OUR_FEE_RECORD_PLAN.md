@@ -1,5 +1,7 @@
 # Our fee record (per-fee tax record for the online-payment fee) — Implementation Plan
 
+> **CLOSED by the owner 2026-12-08 ("close all three").** Committed 682bdcfb1; migration 604 applied to production 2026-12-05. The "uncommitted" and "production untouched" words below are history. What was left is one line under Chores in TODO.md.
+
 > **Status:** BUILT on dev 2026-12-05 after the owner's "go" (migration 604 on dev only; uncommitted; production untouched). `/accounting` reviewed the plan first and re-checked the build.
 > **Created:** 2026-12-05
 > **Branch:** dev

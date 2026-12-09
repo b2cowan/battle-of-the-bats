@@ -1,5 +1,7 @@
 # Our fee record — PM Brief
 
+> **CLOSED by the owner 2026-12-08 ("close all three").** Built and on production; the "Planning" status below is history.
+
 > Plan: [OUR_FEE_RECORD_PLAN.md](OUR_FEE_RECORD_PLAN.md) · Status: Planning, no build until the owner says go (2026-12-05)
 
 **What it does:** Every time a family pays a club online, FieldLogicHQ keeps a fee. This adds our own permanent record of each of those fees, written the instant the payment lands: how much we kept, which province or country it was taxed in, the rate, and the GST/HST sitting inside the fee. When we give a fee back (a family's late payment we refund), a second record notes that, on its own date. Nobody outside FieldLogicHQ sees or touches it; the owner gets one read-only page of it.

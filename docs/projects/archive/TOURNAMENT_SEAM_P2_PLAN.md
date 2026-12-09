@@ -69,7 +69,7 @@ Three items, all repairing a coach-side seam where the *correct* data/screen alr
 - **Backfill:** a best-effort, human-confirmed candidate-match admin tool (name + org + rough division text) writing `link_source='backfill'` — NOT an automatic migration step. Built last (non-blocking cleanup).
 - **Build sequence:** Layer 1 (email-match, no migration) → migration + dictionary (`/dba`) → admin link control (mockup → build) → resolver (+`/review`) → backfill tool.
 
-**Owner product decision (2026-07-22): PASSIVE.** A quiet "Link to rep team" action in the expanded registration row (no proactive match-prompts anywhere). Coverage grows as staff link + via the one-time backfill tool. This drops all loose-match/prompt logic from scope → simpler build (a picker + a link write, no suggestion engine), and makes the backfill tool the primary path for existing registrations.
+**Owner product decision (2026-07-22): PASSIVE.** A quiet "Link to rep team" action in the expanded registration row (no proactive match-prompts anywhere). Coverage grows as staff link + via the one-time backfill tool. This drops all loose-match/prompt logic from scope → simpler build (a picker + a link write, no suggestion engine), and makes the backfill tool the primary path for existing registrations. *(Narrowed 2026-12-08: one quiet line on the club's trophy case tab is allowed; `docs/projects/active/CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PLAN.md`, ask B1.)*
 
 **Build sequence (finalized):**
 1. **WI-2C.1 — Layer 1 (email-match, NO migration)** — buildable now, ships baseline coverage, no gate.

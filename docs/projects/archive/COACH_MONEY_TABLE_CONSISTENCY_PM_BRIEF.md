@@ -1,5 +1,7 @@
 # PM Brief — Money Hub Table Consistency
 
+> **CLOSED by the owner 2026-12-08 ("close all three").** Live since 2026-08-14 (job 256). Its walk was closed unwalked 2026-10-19; no testing is pending.
+
 **Plan:** `COACH_MONEY_TABLE_CONSISTENCY_PLAN.md` · **Mockup:**
 `COACH_MONEY_TABLE_CONSISTENCY_MOCKUP.html` (the saved copy; the published page was deleted 2026-12-04)
 **Status:** **on prod 2026-08-14 (job 256; built 08-13)**, owner QA pending · **Priority:** medium — polish, not a

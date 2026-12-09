@@ -10,7 +10,7 @@ import {
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * TEAM STRUCTURE STAGE 3a — "LIMITED" IS ITS OWN FACT (walk §624 owner call 2; gate ask ap, 2026-12-06).
- * Build prompt: docs/projects/active/TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md. Migration 605.
+ * Build prompt: docs/projects/archive/TEAM_STRUCTURE_STAGE3A_BUILD_PROMPT.md. Migration 605.
  *
  *   Before: "limited to some levels" was GUESSED from level rows, and no rows read as EVERY level, so any slip that
  *   removed a person's last row handed them the whole club. After: the club SETS it on the person

@@ -1,5 +1,7 @@
 # Club money belongs in the team's plan
 
+> **CLOSED by the owner 2026-12-08 ("close all three").** Built, walked (ledger section 126, 43/43) and on production.
+
 **Status:** ✅ **BUILT (migration 271, dev 2026-08-30) — owner walk §126 PASSED 43/43, closed
 2026-09-02** (truth-up 2026-09-02: this line said "owner walk owed" after the ledger had already
 recorded the pass). All five

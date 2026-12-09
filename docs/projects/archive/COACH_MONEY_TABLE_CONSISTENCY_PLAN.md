@@ -1,9 +1,11 @@
 # Coach Portal — Money Hub Table Consistency
 
+> **CLOSED by the owner 2026-12-08 ("close all three").** Live since 2026-08-14 (job 256). Its walk (ledger section 12) was closed unwalked 2026-10-19, so the owner testing named below is not pending.
+
 **Status:** **Built 2026-08-13 — all four passes, owner-approved in full · ON PROD 2026-08-14 (Amplify job 256).** Owner QA pending
 (`OWNER_QA_LEDGER.md` §12, Group 1C).
 **Binding visual spec (once approved):** `COACH_MONEY_TABLE_CONSISTENCY_MOCKUP.html` (the saved copy of the drawing; the published page was deleted 2026-12-04)
-(source: `docs/projects/active/COACH_MONEY_TABLE_CONSISTENCY_MOCKUP.html`)
+(source: `docs/projects/archive/COACH_MONEY_TABLE_CONSISTENCY_MOCKUP.html`)
 **PM brief:** `COACH_MONEY_TABLE_CONSISTENCY_PM_BRIEF.md`
 **Extends (does not reopen):** the 2026-08-13 action ruling and the two 2026-08-13 export rulings in
 `memory/design_decisions.md`; the Chunk A/Chunk H mobile rulings (`.tableAsCards` vs `CoachScrollX`)

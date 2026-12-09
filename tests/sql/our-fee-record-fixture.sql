@@ -1,5 +1,5 @@
 -- our-fee-record-fixture.sql — Club Stage 12 ruling 12 / ruling 13 (mig 604): our own record of every application fee.
--- (Plan docs/projects/active/OUR_FEE_RECORD_PLAN.md; /accounting docs/agents/accounting/OUR_FEE_RECORD_PLAN_REVIEW.md.)
+-- (Plan docs/projects/archive/OUR_FEE_RECORD_PLAN.md; /accounting docs/agents/accounting/OUR_FEE_RECORD_PLAN_REVIEW.md.)
 --
 -- DEV ONLY. Run:  node scripts/db-query.mjs --dev -f tests/sql/our-fee-record-fixture.sql
 -- ONE DO block that ENDS BY RAISING: 'OUR FEE RECORD FIXTURE OK: n/n' on success, 'OUR FEE RECORD FIXTURE FAIL …' at the first

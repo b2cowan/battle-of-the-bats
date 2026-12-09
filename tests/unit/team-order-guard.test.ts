@@ -1,7 +1,7 @@
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
  * **A TEAM LIST DOES NOT SORT ITSELF** (Team Structure Stage 3b, ruling ag; plan
- * docs/projects/active/TEAM_STRUCTURE_PLAN.md §7 and the Stage 3b record).
+ * docs/projects/archive/TEAM_STRUCTURE_PLAN.md §7 and the Stage 3b record).
  *
  * There is ONE order for a club's teams — level, then age group youngest first, then label, then the
  * name with its numbers in order — and it lives in `lib/team-order.ts` (`orderTeams`, `bandTeams`),
