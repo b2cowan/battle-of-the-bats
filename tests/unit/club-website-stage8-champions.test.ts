@@ -182,7 +182,9 @@ describe('one source for who won, on every past-tournament surface', () => {
     // Standings and pool results count every game with a result, forfeits included (the shared helper's reading).
     assert.equal((page.match(/isPlayedStatus\(g\.status\)/g) ?? []).length, 2);
     assert.match(readCode('lib/playoff-feeds.ts'), /isPlayedStatus = \(s: string \| null \| undefined\) => s === 'submitted' \|\| s === 'completed' \|\| s === 'forfeit'/);
-    assert.match(page, /championCards\(archive\.champions/);
+    // The cards are the record's champions, less any division the public doesn't see (walk §645 call 1).
+    assert.match(page, /const champions = archive\.champions && /);
+    assert.match(page, /championCards\(champions, /);
   });
   it('the record cannot be rewritten after the seal (mig 618)', () => {
     const sql = readSource('supabase/migrations/618_a_sealed_record_keeps_every_champion.sql');

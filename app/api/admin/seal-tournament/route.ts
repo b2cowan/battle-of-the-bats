@@ -5,11 +5,12 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { hasPlanFeature, requiresTournamentPlusCopy } from '@/lib/plan-features';
 import { withObservability } from '@/lib/observability';
 import { readSealPicture, sealRecord } from '@/lib/tournament-seal';
-import { sealPreview } from '@/lib/tournament-seal-preview';
+import { sealHeldBack, sealPreview } from '@/lib/tournament-seal-preview';
+import { publishedDivisionIds } from '@/lib/public-games';
 
 /**
- * SEALING A TOURNAMENT. GET is the seal window's preview (who will be recorded as champion, and why a division or tier
- * has none); POST seals. Both read through lib/tournament-seal.ts, so the window lists exactly what the seal writes.
+ * SEALING A TOURNAMENT. GET is the seal window's preview (who will be recorded as champion, why a division or tier
+ * has none, and what the public record would hold back); POST seals. Both read through lib/tournament-seal.ts, so the window lists exactly what the seal writes.
  * A failed read refuses the seal: the record is permanent (Club Website Stage 8 follow-ups A).
  */
 
@@ -43,7 +44,14 @@ export const GET = withObservability(async (req: Request) => {
   if ('refusal' in g) return g.refusal;
   const picture = await readSealPicture(g.ctx.org.id, tournamentId!);
   if (!picture) return NextResponse.json({ error: 'Tournament not found' }, { status: 404 });
-  return NextResponse.json({ rows: sealPreview(picture.verdicts) });
+  const divisions = picture.divisions.map(d => ({ id: d.id, name: d.name, scheduleVisibility: d.schedule_visibility }));
+  return NextResponse.json({
+    rows: sealPreview(picture.verdicts),
+    heldBack: sealHeldBack(
+      { status: picture.tournament.status, hiddenPages: picture.tournament.public_hidden_pages },
+      divisions, publishedDivisionIds(divisions),
+    ),
+  });
 }, { route: '/api/admin/seal-tournament' });
 
 export const POST = withObservability(async (req: Request) => {

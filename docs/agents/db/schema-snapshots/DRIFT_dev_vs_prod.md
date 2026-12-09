@@ -1,13 +1,13 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-08 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-09 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 164 divergence(s)** across dev/prod.
+**⚠️ 167 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 3 | 0 | — |
-| Columns | 66 | 0 | 0 |
+| Columns | 69 | 0 | 0 |
 | Indexes | 29 | 0 | 0 |
 | Constraints | 27 | 0 | — |
 | RLS / CHECK | 39 | 0 | 0 (RLS state) |
@@ -22,7 +22,7 @@
 _none_
 
 ## Columns
-### Only in DEV (66)
+### Only in DEV (69)
 - `club_event_refunds.fee_returned_at`
 - `club_schedule_hand_back_slots.cancelled_before`
 - `club_trophies.age_group`
@@ -88,7 +88,10 @@ _none_
 - `rep_development_goal_reviews.shown_type_id`
 - `rep_development_goal_reviews.shown_type_name`
 - `rep_player_development_goals.shown_by_type_id`
+- `rep_roster_players.leave_out_of_share_pictures`
+- `rep_team_measurable_types.for_positions`
 - `tournament_archives.champions`
+- `tournament_archives.public_division_ids_at_delete`
 
 ### Only in PROD (0)
 _none_

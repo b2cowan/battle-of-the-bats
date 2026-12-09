@@ -178,6 +178,17 @@ export const SEAL_PREVIEW_WORDS = {
     withdrawn: 'The final’s winner has withdrawn or been removed.',
     no_playoffs: 'This division had no playoffs.',
   },
+  // What the public record would hold back (owner 2026-12-08). Said here because a finished tournament can't publish a
+  // schedule and a sealed one can't be reopened: this is the last moment to act. An archived one offers only Bring back.
+  unpublished: (names: string, one: boolean, archived: boolean) => {
+    const way = archived ? 'bring the tournament back, reopen it' : 'reopen the tournament';
+    return one
+      ? `The schedule for ${names} isn’t published, so it won’t show on the public record. To show it, ${way} and publish it before you seal.`
+      : `The schedules for ${names} aren’t published, so they won’t show on the public record. To show them, ${way} and publish them before you seal.`;
+  },
+  standingsOff: (archived: boolean) => `Your Standings page is off, so the public record won’t show any results while it stays off. ${archived
+    ? 'To turn it on, before or after sealing, bring the tournament back first.'
+    : 'You can turn it on after sealing.'}`,
 } as const;
 
 export type ConfirmFacts = {

@@ -32771,6 +32771,15 @@
         "column_default": null
       },
       {
+        "table_name": "rep_roster_players",
+        "pos": 35,
+        "column_name": "leave_out_of_share_pictures",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
         "table_name": "rep_season_refund_adjustments",
         "pos": 1,
         "column_name": "id",
@@ -35519,6 +35528,15 @@
         "table_name": "rep_team_measurable_types",
         "pos": 18,
         "column_name": "descriptors",
+        "data_type": "ARRAY",
+        "udt_name": "_text",
+        "is_nullable": "NO",
+        "column_default": "'{}'::text[]"
+      },
+      {
+        "table_name": "rep_team_measurable_types",
+        "pos": 20,
+        "column_name": "for_positions",
         "data_type": "ARRAY",
         "udt_name": "_text",
         "is_nullable": "NO",
@@ -39508,6 +39526,15 @@
         "column_name": "champions",
         "data_type": "jsonb",
         "udt_name": "jsonb",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "tournament_archives",
+        "pos": 17,
+        "column_name": "public_division_ids_at_delete",
+        "data_type": "ARRAY",
+        "udt_name": "_uuid",
         "is_nullable": "YES",
         "column_default": null
       },

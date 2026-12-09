@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-08",
-  "total": 164,
+  "generated": "2026-12-09",
+  "total": 167,
   "counts": {
     "tables": 3,
-    "columns": 66,
+    "columns": 69,
     "indexes": 29,
     "constraints": 27,
     "rls": 39
@@ -426,7 +426,19 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:rep_roster_players.leave_out_of_share_pictures",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:rep_team_measurable_types.for_positions",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:tournament_archives.champions",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_archives.public_division_ids_at_delete",
       "sig": ""
     },
     {

@@ -6,6 +6,8 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getArchiveById } from '@/lib/db';
+import { archivePublicDivisionIds } from '@/lib/club-archives';
+import { sealedView } from '@/lib/sealed-record-public';
 import { requirePublicClubPage } from '@/lib/public-club-page';
 import { clubPageMetadata } from '@/lib/club-page-meta';
 import kit from '@/components/public/ClubKit.module.css';
@@ -20,6 +22,9 @@ import { championCards } from '@/lib/public-host-card';
 import { isPlayedStatus } from '@/lib/playoff-feeds';
 import PublicChampions from '@/components/public/PublicChampions';
 import type { Game, Team } from '@/lib/types';
+
+// What shows follows the tournament's settings each time it is read, so this page is never kept.
+export const dynamic = 'force-dynamic';
 
 // The archive row is large (it carries the whole frozen snapshot), so the title and the page share one read.
 const getArchive = cache(getArchiveById);
@@ -105,7 +110,18 @@ export default async function ArchiveDetailPage({
   if (archive.orgId !== org.id) notFound();
 
   const { finalSnapshot: snap, tournamentName, season, sealedAt } = archive;
-  const { divisions, teams, games } = snap;
+  const { teams } = snap;
+  // The record keeps every division and shows only what the tournament's settings show now (owner 2026-12-08, walk §645
+  // call 1; lib/sealed-record-public.ts). Held-back games leave here, before anything reads them.
+  const view = sealedView(snap.divisions, await archivePublicDivisionIds(archive.id));
+  const { divisions } = view;
+  const shown = new Set(divisions.map(d => d.id));
+  // A record shown whole keeps every game, one with no division included.
+  const games = view.whole ? snap.games : snap.games.filter(g => shown.has(g.divisionId));
+  const champions = archive.champions && (view.whole ? archive.champions : archive.champions.filter(c => shown.has(c.divisionId)));
+  const nothingShown = !view.whole && divisions.length === 0;
+  // A record of several divisions names them even when only one shows.
+  const multiDivision = snap.divisions.length > 1;
 
   // A game decided by forfeit is a result: it is listed and it counts in the standings (Stage 8 follow-ups A). Its row
   // reads Final, as a forfeit does on the live pages (lib/public-game-row.ts).
@@ -118,7 +134,8 @@ export default async function ArchiveDetailPage({
 
   const sealedDate = formatDate(sealedAt);
   // "Pool play standings" with one division; "Pool play standings · U11" with several.
-  const titled = (words: string, division: string) => divisions.length > 1 ? `${words} · ${division}` : words;
+  // dot-join-ok: the heading this page already had, a title and its division
+  const titled = (words: string, division: string) => multiDivision ? `${words} · ${division}` : words;
   // No tab row without the public site (a Tournament-plan org): the tab is not there to be the way back, so the page
   // keeps one, to the list this record sits on (review 2026-10-25).
   const backToList = !hasModuleEntitlement(org, 'module_public_site') ? (await orgLinks(orgSlug))('/tournaments#past') : null;
@@ -142,15 +159,17 @@ export default async function ArchiveDetailPage({
         <p className={kit.sub}>Results final {sealedDate}</p>
       </div>
 
+      {nothingShown && <p className={kit.sub}>The organizer has hidden results and standings for this tournament.</p>}
+
       {/* Every division's and tier's champion, on the live Champions page's own cards (Stage 8 follow-ups A, ruling A1).
           A record sealed before mig 618 has no list: it keeps its one two-name card below, because its snapshot cannot
           tell the tiers apart. */}
-      {archive.champions ? (
+      {champions ? (
         <PublicChampions
-          cards={championCards(archive.champions, divisions.length > 1)}
-          heading={<PublicSectionHead id="overview-champions" title="Champions" count={archive.champions.length} />}
+          cards={championCards(champions, multiDivision)}
+          heading={<PublicSectionHead id="overview-champions" title="Champions" count={champions.length} />}
         />
-      ) : (archive.winnerTeamName || archive.runnerUpName) && (
+      ) : view.whole && (archive.winnerTeamName || archive.runnerUpName) && (
         <div
           className={kit.card}
           style={{
@@ -248,7 +267,7 @@ export default async function ArchiveDetailPage({
           <ul className={`${kit.list} ${parts.gameList}`}>
             {playoffGames.map(g => (
               <ResultRow key={g.id} game={g} teamName={teamName}
-                context={divisions.length > 1 ? divisions.find(d => d.id === g.divisionId)?.name ?? null : null}
+                context={multiDivision ? divisions.find(d => d.id === g.divisionId)?.name ?? null : null}
                 round={bracketRoundLabel(g.bracketCode)} />
             ))}
           </ul>

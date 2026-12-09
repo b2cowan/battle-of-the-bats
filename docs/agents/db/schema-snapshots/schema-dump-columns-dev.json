@@ -32769,6 +32769,15 @@
     "ordinal_position": 34
   },
   {
+    "table_name": "rep_roster_players",
+    "column_name": "leave_out_of_share_pictures",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 35
+  },
+  {
     "table_name": "rep_season_refund_adjustments",
     "column_name": "id",
     "data_type": "uuid",
@@ -35521,6 +35530,15 @@
     "is_nullable": "NO",
     "column_default": "'{}'::text[]",
     "ordinal_position": 18
+  },
+  {
+    "table_name": "rep_team_measurable_types",
+    "column_name": "for_positions",
+    "data_type": "ARRAY",
+    "udt_name": "_text",
+    "is_nullable": "NO",
+    "column_default": "'{}'::text[]",
+    "ordinal_position": 20
   },
   {
     "table_name": "rep_team_money_in",
@@ -39508,6 +39526,15 @@
     "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 16
+  },
+  {
+    "table_name": "tournament_archives",
+    "column_name": "public_division_ids_at_delete",
+    "data_type": "ARRAY",
+    "udt_name": "_uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 17
   },
   {
     "table_name": "tournament_fee_book_settings",

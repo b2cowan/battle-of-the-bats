@@ -113,6 +113,8 @@ export default function TournamentRecord(props: TournamentRecordProps) {
   // ── The question window (every change asks first) ──
   const [ask, setAsk] = useState<StatusChange | 'link' | null>(null);
   const [busy, setBusy] = useState(false);
+  // The seal window's list has loaded: Seal waits for it, so the warning is always seen before Seal can be pressed.
+  const [sealListed, setSealListed] = useState(false);
   const [askError, setAskError] = useState('');
   /** What to do once the link question is answered "Change the link" (✓, ✕, a step). */
   const afterLink = useRef<(() => void) | null>(null);
@@ -476,7 +478,7 @@ export default function TournamentRecord(props: TournamentRecordProps) {
           footer={(
             <>
               <button type="button" className="btn btn-outline" onClick={() => setAsk(null)} disabled={busy}>Cancel</button>
-              <button type="button" className={`btn ${confirm.danger ? 'btn-danger' : 'btn-lime'}`} onClick={() => void doChange(ask as StatusChange)} disabled={busy}>
+              <button type="button" className={`btn ${confirm.danger ? 'btn-danger' : 'btn-lime'}`} onClick={() => void doChange(ask as StatusChange)} disabled={busy || (ask === 'seal' && !sealListed)}>
                 {confirm.action}
               </button>
             </>
@@ -484,7 +486,7 @@ export default function TournamentRecord(props: TournamentRecordProps) {
         >
           <p>{confirm.body}</p>
           {/* Who the seal will record as champion, and why a division or tier has none (ruling A2). */}
-          {ask === 'seal' && <SealPreview tournamentId={event.id} orgQuery={orgQuery} />}
+          {ask === 'seal' && <SealPreview tournamentId={event.id} orgQuery={orgQuery} onReady={setSealListed} />}
           {askError && <p className={screenParts.recordBefore} role="alert">{askError}</p>}
         </KitDialog>
       )}

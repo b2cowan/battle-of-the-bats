@@ -3,6 +3,8 @@
 **Re-verify by:** the seal gains a visibility filter or a take-down; a sealed record gains a name, photo or any field about a person; the next Privacy / Data Terms version; the first Québec club; the first production seal.
 **Depends on facts:** `LEGAL_FACTS.md` (privacy roles: the club decides what it publishes, FieldLogicHQ is its service provider; production has 0 sealed records, counted by the owner's session); owner ruling 2026-12-02 on a club's own words.
 
+**Owner ruled 2026-12-08 (walk §645):** (c) the live public rule applied when the record is read (built on dev 2026-12-08, migration 621; no production seal until it is live); (d)2 the sentence rides the next dated Privacy policy and Data Terms, no version of its own. The findings below describe the code as reviewed. **Ruled otherwise:** not (c)'s "if the tournament has been deleted, read as hidden" (it blanked a record the delete window and help say stays): a deleted tournament's record shows what was public at the delete. **Premise corrected:** a finished tournament's publish state is locked, so after finishing only the Standings switch changes what shows.
+
 ## Question(s) this answers
 (a) Does a permanent public record of team names and champions create exposure? (b) Old records keep coach names and emails in a snapshot a trigger now locks: does the page show them, and is an unerasable copy a problem? (c) Is publishing a hidden division's champion a privacy defect? (d) Does a policy promise something the product doesn't do?
 
