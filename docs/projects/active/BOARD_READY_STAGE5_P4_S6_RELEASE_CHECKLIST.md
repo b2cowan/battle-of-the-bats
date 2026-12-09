@@ -24,28 +24,24 @@
 
 ## 0 · Four things that hold the promote (settle before section 1)
 
-1. **A new dated Privacy Policy version (owner action plus a build session, `/legal` read).** The award share-picture sentence
-   (draft `docs/agents/legal/drafts/PRIVACY_POLICY_AWARD_SHARE_PICTURE_ADDENDUM.md`, "Effective date: none yet") must be in force no
-   later than the day Coach Awards and Goals Stage 4 reaches production, and migration 620 goes first. Also owed to "the next
-   version": Team Structure's roster/schedule line and the trophy-case sentence "its teams' results and championships"
-   (`docs/agents/legal/CLUB_WEBSITE_STAGE8_TROPHY_REVIEW.md`, `TODO.md`). `lib/legal-documents.ts` still comments the 2026-12-06 versions
-   as "UPCOMING / provisional", but they reached production with job 300 on 2026-12-06, so they are frozen: **never rename or
-   re-hash them.** The new version is a new file dated the promote day in `lib/legal-documents/privacy/`, a registry entry with
-   its hash, and a decision on the notice email (minor, no notice has been the pattern while production has no customers; owner decides).
-   Confirm 2026-12-06 is on production in the release history before relying on this. Run the legal tests.
-   The first checklist said "no frozen policy text in the range": true of the code diff, not of what the range ships.
-2. **The gate's `tests` step is red until one decision is made (owner ruling, then a one-line build fix).**
-   `tests/unit/team-move-coverage.test.ts` fails on dev HEAD (re-run: `node --import ./tests/ts-resolver.mjs --test
-   tests/unit/team-move-coverage.test.ts`): the new `club_site_staff_requests` table (mig 623) carries `org_id`, and nobody has ruled
-   whether a club's staff take-down requests **move with a team** or **stay** with the club. The ruling is the owner's; the fix is
-   one classification in that test's lists with its written reason (`OWNER_QA_LEDGER.md` near "Session 2's decision").
+1. **SETTLED 2026-12-09: new Privacy, Data Terms and Terms versions dated the promote day (today); `/legal` decided which, no notice email.**
+   Files `lib/legal-documents/{privacy,data-terms,terms}/2026-12-09.md`, registered in `lib/legal-documents.ts`. The legal tests, the notice
+   tests and the spelling check pass. Privacy: the award share picture (§5, with the leave-out clause, Season Wrapped and the keepsake),
+   championships in what a club may publish, the trophy-case answer's 12 months and the sealed record (§9), the audit-log example
+   corrected (§3). Data Terms: championships and the same two §11 lines. Terms: a carrier file, text unchanged. The list of companies and
+   the Payments Terms stay as they are. Minor under Terms §18: `oldestAccepted` unchanged. The 2026-12-06 versions are frozen (on
+   production, job 300). **If the promote slips past today, the new date may be renamed before production serves it (same text; never
+   after).** The trophy-case sentence says answers are removed after 12 months, which is true only once migration 616 (the nightly job)
+   is on production: step 8 of section 2 goes in the same sitting, with the owner's word.
+2. **SETTLED 2026-12-09: the `tests` step is green.** The owner agreed `club_site_staff_requests` **stays with the club** (a club's public
+   site, never a team's data; the same reasoning as the trophy and Instagram take-down tables). It is classified in
+   `tests/unit/team-move-coverage.test.ts`; five other guards that had not caught up with deliberate changes were brought up to date
+   (commit `606a810ea`). The whole unit suite passed.
 3. **No release note exists for this range (build action, `/marketing` pass, then the owner's announce / don't-announce call).**
    `lib/release-notes.ts` is unchanged since the 2026-12-06 entry. See section 1.
-4. **The working copy must be clean (owner action).** Five files show line-ending changes only (about 1,309 lines each,
-   `git diff --ignore-space-at-eol` is empty): the sponsorship pay route, the sponsor route, `DealsList.tsx`,
-   `SponsorDealContent.tsx` and the coach development route. They are not meant to ship; `git restore` them or leave them out of
-   the commit set, and expect §1a's clean-tree check to trip. `docs/projects/active/FieldLogicHQ - What's new since November 24.pdf`
-   is an untracked handout: never commit it.
+4. **SETTLED 2026-12-09: the five line-ending files were restored (their real difference was empty).** The What's-new PDF stays
+   untracked: never commit it. Another session's take-down window edits were still uncommitted when this was written; they ship only if
+   committed finished before the push.
 
 ## 1 · Release note (committed to dev before the staging build)
 

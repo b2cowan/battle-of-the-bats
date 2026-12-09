@@ -137,7 +137,7 @@ registered with ServiceOntario 2026-11-06** (renewal date still to be read off t
 - **A sealed tournament record** (Tournament Plus; `tournament_archives`): team names, scores and champions on a public page, kept
   while the organization exists and after its tournament is deleted; no person's name from migration 618 (2026-12-08) on, older
   records still hold coach name and email, shown nowhere. No club-side way to hide or remove one today; Phase E (planned
-  2026-12-09, not built) adds a reversible hide. **No published policy mentions it** (searched every version, 2026-12-09); the
+  2026-12-09, not built) adds a reversible hide. **Privacy §9 and Data Terms §11 say so from 2026-12-09** (the promote day); until then no published policy did (searched every version, 2026-12-09); the
   sentence is owed in the next version before the first production seal. Production held none at the 2026-12-08 count. Topics:
   `CLUB_WEBSITE_STAGE8_SEALED_RECORD_REVIEW.md`, `CLUB_WEBSITE_STAGE8_SEALED_RECORD_TAKE_OFF_REVIEW.md`.
 - No public sharing of a child's data (`BUSINESS_DECISIONS.md` ~L2871); no one-to-one adult–minor

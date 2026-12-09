@@ -101,8 +101,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       // never ahead of any promote day; the release may rename it to its own promote day. Minor (no notice email: owner
       // 2026-12-02, production has no families or paying customers).
       { version: '2026-12-02', sha256: '44675e48912333962cfd58d927193321d915a75e687982148bf3fc1cb1769edf' },
-      // UPCOMING — the Instagram post in place version (Club Website Stage 4 add-on). PROVISIONAL date: the release that promotes it renames it to its own promote day; minor, no notice email while production has no customers (owner 2026-12-04).
+      // The Instagram post in place version (Club Website Stage 4 add-on). On production 2026-12-06 (master job 300): SERVED, so frozen: never rename or re-hash it.
       { version: '2026-12-06', sha256: 'eb0cc9f10b0b69e9b2d3bb8f63f02669b01ace6c07c7b16286cf03a082095a8d' },
+      // The carrier of the 2026-12-09 Data Terms (a Data Terms version exists only at a Terms date). Its text is the 2026-12-06 text, word for word.
+      { version: '2026-12-09', sha256: 'eb0cc9f10b0b69e9b2d3bb8f63f02669b01ace6c07c7b16286cf03a082095a8d' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -117,8 +119,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       // the club's own words + event take-offs (see terms), joined by the sponsor counts sentence (Club Website Stage 5, 5B;
       // owner 2026-12-03 "fold into the Dec 2 version": one release, one version; re-frozen while production had not served it)
       { version: '2026-12-02', sha256: '170205f47a972a7367df6d343d99dc66e254f515e46cbe52e58ae2f5d11f26f3' },
-      // UPCOMING — the Instagram post in place version (Club Website Stage 4 add-on). PROVISIONAL date: the release that promotes it renames it to its own promote day; minor, no notice email while production has no customers (owner 2026-12-04).
+      // The Instagram post in place version (Club Website Stage 4 add-on). On production 2026-12-06 (master job 300): SERVED, so frozen: never rename or re-hash it.
       { version: '2026-12-06', sha256: 'e728674792706e9d2ed454fb5600888c98bca066f88990623045ba00f171fe90' },
+      // The 2026-12-09 version (Club Website Stage 8 trophy case and sealed record, Coach Awards and Goals, Team Structure): dated its promote day. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email, none of it is a new use or a new company (/legal 2026-12-09, owner left the call to /legal).
+      { version: '2026-12-09', sha256: '4506839cb9703638ec11c7956fe4c3270e9cbba0b50c4be16b715428e5e98398' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -158,7 +162,8 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-28', sha256: 'b19c83f15ee4cfafe14250164a6be8c994cca3569920a3f81747e0611b42387d' },
   { version: '2026-12-01', sha256: 'b51e8503f3cc46635dc2adc754a168c8777c4679595d5fcc30a324507bac09c8' }, // the Terms' date, its promote day
   { version: '2026-12-02', sha256: '41076288a313b92ff7708c77f9c405cc500a256aff443fd698575413561772b9' }, // the club's own words + event take-offs
-  { version: '2026-12-06', sha256: '8adaf2077d362971b8f7507264bac6013faac31b12008576a25d24683f351844' }, // UPCOMING: the Instagram post in place version, the Terms' date (provisional; minor, no notice email, owner 2026-12-04)
+  { version: '2026-12-06', sha256: '8adaf2077d362971b8f7507264bac6013faac31b12008576a25d24683f351844' }, // the Instagram post in place version, the Terms' date; on production 2026-12-06 (job 300): frozen
+  { version: '2026-12-09', sha256: 'e4a004d816dd42ab1f24e925e366aadacdb960fc415d220573bc3bbbd6a38b53' }, // the trophy case answer's 12 months, a sealed record, and championships in what you may publish; the Terms' date
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },
@@ -166,7 +171,7 @@ export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
 ];
 export const SUBPROCESSOR_LIST_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '45de07d8b2a178bbb17bde58bca2235878490b979be74e116233fc04368078e8' },
-  { version: '2026-12-06', sha256: '37b0c1986587feba9fd5bee26da0dfc060ea47e4b20a719a05baf89a05941766' }, // UPCOMING: Instagram's post box added to "not on this list" (provisional date; no notice: Meta handles nothing for us)
+  { version: '2026-12-06', sha256: '37b0c1986587feba9fd5bee26da0dfc060ea47e4b20a719a05baf89a05941766' }, // Instagram's post box added to "not on this list" (no notice: Meta handles nothing for us); on production 2026-12-06 (job 300): frozen
 ];
 
 /** Is this one of the two documents a door records (rather than a page that is only read)? */

@@ -152,7 +152,9 @@ describe('when the notice can be sent (zero days, then 7 days late: owner 2026-1
     assert.equal(POLICY_NOTICE_LATE_DAYS, 7);
     assert.equal(sendByDate(due.effectiveOn), addCalendarDays(due.effectiveOn, 7));
     for (const days of [0, 1, 7]) assert.equal(policyNoticeFor(addCalendarDays(due.effectiveOn, days))?.key, due.key, String(days));
-    assert.equal(policyNoticeFor(addCalendarDays(due.effectiveOn, 8)), null);
+    // Not an eighth day for THIS notice. (A later registered version may be due that day with its own key: the registry's
+    // 2026-12-01 and 2026-12-09 are eight days apart, so "no notice at all" would fail on real dates.)
+    assert.notEqual(policyNoticeFor(addCalendarDays(due.effectiveOn, 8))?.key, due.key);
   });
 
   it('sent after its day, the email says it in the past', () => {
