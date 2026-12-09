@@ -22,9 +22,9 @@ export type ChampionCells =
   | { kind: 'counted'; count: number; divisions: string; champions: string }
   | { kind: 'none' };
 
-/** "U13 · Tier 1", or "U11" for a division with one bracket. */
+/** "U13 Tier 1" (one name, no dot: owner 2026-12-08), or "U11" for a division with one bracket. */
 export const championLabel = (c: Pick<PastChampion, 'division' | 'tierLabel'>): string =>
-  (c.tierLabel ? `${c.division} · ${c.tierLabel}` : c.division);
+  (c.tierLabel ? `${c.division} ${c.tierLabel}` : c.division);
 
 export function championCells(champions: readonly PastChampion[]): ChampionCells {
   if (champions.length === 0) return { kind: 'none' };

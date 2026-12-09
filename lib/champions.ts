@@ -262,10 +262,9 @@ export function deriveTierChampions(
 
 /** Fan-facing badge label for a tier-champion row. Shared by the /champions recap page
  *  and the completed-home champion banner so tier wording can never drift between the two.
- *  Top tier reads "{Tier} · Champion" (or just "Champion" when the division has one bracket);
- *  a lower tier reads "{Tier} Champion" (it medalled — its own bracket winner). */
-export function tierBadgeLabel(tierLabel: string | null, isTopTier: boolean): string {
-  if (isTopTier) return tierLabel ? `${tierLabel} · Champion` : 'Champion';
+ *  Every tier reads "{Tier} Champion", with no dot (owner 2026-12-08); just "Champion" when the
+ *  division has one bracket. */
+export function tierBadgeLabel(tierLabel: string | null): string {
   return tierLabel ? `${tierLabel} Champion` : 'Champion';
 }
 

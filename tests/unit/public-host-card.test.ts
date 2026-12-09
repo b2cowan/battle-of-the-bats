@@ -55,7 +55,7 @@ describe('the champions', () => {
   });
   it('tiers carry the shipped badge words; a lower tier is not "the championship"', () => {
     const [top, lower] = championCards([champ({ tierLabel: 'Gold' }), champ({ tierLabel: 'Silver', isTopTier: false, champion: 'Storm' })], true);
-    assert.equal(top.badge, 'Gold · Champion');
+    assert.equal(top.badge, 'Gold Champion');
     assert.equal(lower.badge, 'Silver Champion');
     assert.equal(lower.beat, 'Beat Pirates 7–4');
   });

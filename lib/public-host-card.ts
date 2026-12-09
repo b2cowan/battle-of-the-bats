@@ -53,7 +53,7 @@ export interface ChampionCardView {
   key: string;
   /** The division's name; shown when the event has more than one. */
   division: string | null;
-  /** "Champion" or the tier's own badge ("Gold · Champion"); null for a single bracket in a single division. */
+  /** "Champion" or the tier's own badge ("Gold Champion"); null for a single bracket in a single division. */
   badge: string | null;
   name: string;
   /** "Beat Pirates 7–4 in the championship"; null when the final names no loser. */
@@ -74,7 +74,7 @@ export function championCards(champions: readonly TierChampion[], multiDivision:
     return {
       key: `${c.division}-${c.tierLabel ?? 'single'}-${i}`,
       division: multiDivision ? c.division : null,
-      badge: c.tierLabel || !c.isTopTier ? tierBadgeLabel(c.tierLabel, c.isTopTier) : null,
+      badge: c.tierLabel || !c.isTopTier ? tierBadgeLabel(c.tierLabel) : null,
       name: c.champion,
       beat: c.runnerUp ? `Beat ${c.runnerUp}${score}${c.isTopTier ? ' in the championship' : ''}` : null,
       top: c.isTopTier,

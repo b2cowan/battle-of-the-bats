@@ -82,7 +82,7 @@ export default async function ClubTournamentsPage({ params }: { params: Promise<
       return {
         key: t.id, href: href(cells.kind === 'counted' ? `/${t.slug}/champions` : `/${t.slug}`), name: t.name,
         season: (t.endDate ?? t.startDate)?.slice(0, 4) ?? String(t.year),
-        sub: formatEventDateRange(t.startDate, t.endDate, true),
+        sub: [formatEventDateRange(t.startDate, t.endDate, true)],
         ...shown(cells, null, r?.teams ?? null, r?.games ?? null),
       };
     }),
@@ -94,8 +94,8 @@ export default async function ClubTournamentsPage({ params }: { params: Promise<
         : shownOld(a.winnerTeamName, a.division, a.totalTeams, a.totalGames);
       return {
         key: a.id, href: href(`/archives/${a.id}`), name: a.tournamentName, season: a.season,
-        // The phone's line under the name: the season, and the divisions when no champion line names them.
-        sub: (named ? a.season : [a.season, a.division].filter(Boolean).join(' · ')) || null,
+        // The phone's lines under the name: the season, then the divisions when no champion line names them.
+        sub: [a.season, named ? null : a.division],
         ...row,
       };
     }),
@@ -159,7 +159,7 @@ export default async function ClubTournamentsPage({ params }: { params: Promise<
                 <Link key={r.key} href={r.href} className={kit.row}>
                   <span className={kit.rowMain}>
                     <span className={kit.rowName}>{r.name}</span>
-                    {r.sub && <span className={kit.rowSub}>{r.sub}</span>}
+                    {r.sub.map((line, i) => line && <span key={i} className={kit.rowSub}>{line}</span>)}
                     {facts.length > 0 && (
                       <span className={styles.facts}>
                         {facts.map(([label, value], i) => (
@@ -209,8 +209,8 @@ interface PastRow extends Shown {
   href: string;
   name: string;
   season: string;
-  /** The phone row's line under the name: the dates, or the season (and the divisions when no champion names them). */
-  sub: string | null;
+  /** The phone row's lines under the name: the dates, or the season and (when no champion names them) the divisions. */
+  sub: Array<string | null>;
 }
 
 /** What a row shows, resolved once: the desk's Division and Champion cells (one line each), Teams, Games, and the

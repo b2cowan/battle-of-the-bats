@@ -90,7 +90,7 @@ describe('the Past tournaments row (ruling A1)', () => {
   const c = (division: string, tierLabel: string | null, champion: string) => ({ division, tierLabel, champion });
   it('one to three champions are named beside their divisions', () => {
     assert.deepEqual(championCells([c('U13', 'Tier 1', 'X'), c('U13', 'Tier 2', 'Y')]), {
-      kind: 'named', lines: [{ label: 'U13 · Tier 1', champion: 'X' }, { label: 'U13 · Tier 2', champion: 'Y' }],
+      kind: 'named', lines: [{ label: 'U13 Tier 1', champion: 'X' }, { label: 'U13 Tier 2', champion: 'Y' }],
     });
   });
   it('four or more are counted', () => {

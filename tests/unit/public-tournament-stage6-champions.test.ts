@@ -129,7 +129,7 @@ describe('Stage 6 Part 3: the live and preview Champions readers use the existin
     const gold = { ...data.games[0], bracketId: 'gold', bracketLabel: 'Gold' };
     data.games = [gold, { ...gold, id: 'silver-final', bracketId: 'silver', bracketLabel: 'Silver', homeTeamId: 'a2', awayTeamId: 'a1' }];
     const html = await renderPage(data);
-    assert.match(html, /Gold · Champion/); assert.match(html, /Silver Champion/);
+    assert.match(html, /Gold Champion/); assert.match(html, /Silver Champion/);
     assert.equal((html.match(/<article/g) ?? []).length, 2);
     assert.doesNotMatch(html, /Share results/);
   });

@@ -46,7 +46,7 @@ export const FINISH_WORDS = {
   /** The board's and Summary's row caption (without the final's day — `finalDay` adds it at a desk). */
   caption(f: DivisionFinish): string {
     if (f.kind === 'champion') {
-      const who = f.tierLabel ? `${f.divisionName} · ${f.tierLabel} champion` : `${f.divisionName} champion`;
+      const who = f.tierLabel ? `${f.divisionName} ${f.tierLabel} champion` : `${f.divisionName} champion`;
       return `${who} · ${finalWords(f)}`;
     }
     return `${f.divisionName} · ${standingsTail(f)}`;
