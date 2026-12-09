@@ -8,6 +8,8 @@ import {
 } from './family-access';
 import { guardianLinkEarnsPlayerData } from './family-guardian-view';
 import type { RepProgramYear, RepTeam } from './types';
+import { hasPlanFeature } from './plan-features';
+import { clubPictureColour, pictureLogoSource } from './share-picture-look';
 
 /**
  * lib/family-recap.ts — may this family read their child's season recap, and which season?
@@ -38,6 +40,9 @@ export type FamilyRecapAvailability =
       playerId: string;
       linkId: string;
       orgName: string;
+      /** The keepsake picture's fallback colour (the club's theme) and logo (D2, Coach Awards and Goals Stage 4). */
+      pictureColour: string;
+      pictureLogoSrc: string | null;
     }
   /** Connected, but the season is still being played — the recap is not written yet. */
   | { status: 'season_open'; seasonName: string }
@@ -67,7 +72,7 @@ export async function resolveFamilyRecapAvailability(params: {
    * passing it through saves that request a second entitlement round-trip; a caller that
    * omits it is never LESS gated, only slower.
    */
-  org?: { name: string } | null;
+  org?: Awaited<ReturnType<typeof getEnabledFamilyOrg>>;
 }): Promise<FamilyRecapAvailability> {
   const { link, repTeamId } = params;
 
@@ -110,5 +115,13 @@ export async function resolveFamilyRecapAvailability(params: {
     playerId: link.playerId,
     linkId: link.id,
     orgName: org.name,
+    // D2 (Coach Awards and Goals Stage 4): the keepsake picture takes the award picture's look — the club's colour
+    // when the team has none, and the same logo order (crest on a plan that can set one, else the club's logo).
+    pictureColour: clubPictureColour(org),
+    pictureLogoSrc: pictureLogoSource({
+      crestSrc: team.pdfLook?.logoDataUrl ?? null,
+      canUseCrest: hasPlanFeature(org.planId, 'pdf_template_settings'),
+      clubLogoUrl: org.logoUrl,
+    }),
   };
 }

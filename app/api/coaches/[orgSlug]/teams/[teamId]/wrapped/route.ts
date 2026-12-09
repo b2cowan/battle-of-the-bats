@@ -4,6 +4,10 @@ import { canLogGameMoment, hasRecordAccess } from '@/lib/coach-capabilities';
 import { assembleSeasonWrapped } from '@/lib/rep-season-wrapped';
 import { countRecapViewers } from '@/lib/family-engagement';
 import { withObservability } from '@/lib/observability';
+import { crestBytes, crestVersion } from '@/lib/team-crest';
+import { teamCrestUrl } from '@/lib/coach-team-tile';
+import { hasPlanFeature } from '@/lib/plan-features';
+import { clubPictureColour, pictureLogoSource } from '@/lib/share-picture-look';
 
 /**
  * Season Wrapped (Coach Portal Batch 3, wow #7). GET-only, and only for CLOSED seasons —
@@ -63,8 +67,16 @@ export const GET = withObservability(async (req: Request,
     return NextResponse.json({ error: 'This season has finished.' }, { status: 403 });
   }
 
+  // D2 (Coach Awards and Goals Stage 4, owner 2026-12-08): the picture takes the award picture's look — the club's theme
+  // colour as the fallback (its preset's too, not only a custom one), and the same logo order.
+  const crest = crestBytes(team.pdfLook?.logoDataUrl);
   const wrapped = await assembleSeasonWrapped(team, programYear, {
-    fallbackColor: resolved.ctx.org.themePrimary ?? null,
+    fallbackColor: clubPictureColour(resolved.ctx.org),
+    pictureLogoSrc: pictureLogoSource({
+      crestSrc: crest ? teamCrestUrl(orgSlug, team.id, crestVersion(crest)) : null,
+      canUseCrest: hasPlanFeature(resolved.ctx.org.planId, 'pdf_template_settings'),
+      clubLogoUrl: resolved.ctx.org.logoUrl,
+    }),
     /**
      * Game-Day P2 — the bench moment rides a NARROWER door than the rest of this card.
      *

@@ -203,6 +203,8 @@ export const PATCH = withObservability(async (req: Request,
     bats:        body.bats        !== undefined ? normalizeOption(body.bats, BATS_OPTIONS)               : undefined,
     throws:      body.throws      !== undefined ? normalizeOption(body.throws, THROWS_OPTIONS)           : undefined,
     jerseySize:  body.jerseySize  !== undefined ? normalizeOption(body.jerseySize, JERSEY_SIZE_OPTIONS)  : undefined,
+    // L4 (mig 620): "Leave out of share pictures". Only a real boolean is a change; anything else is ignored.
+    leaveOutOfSharePictures: typeof body.leaveOutOfSharePictures === 'boolean' ? body.leaveOutOfSharePictures : undefined,
     healthConfirmedBy,
   });
 

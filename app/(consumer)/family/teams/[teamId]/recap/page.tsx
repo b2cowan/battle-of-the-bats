@@ -91,7 +91,10 @@ export default async function FamilyRecapPage({ params }: { params: Promise<{ te
 
   const recap = state.status === 'ready'
     ? await assemblePlayerSeasonRecap(
-        state.team, state.programYear, state.playerId, { orgName: state.orgName },
+        state.team, state.programYear, state.playerId,
+        // D2: the club's colour when the team has none (the coach's preview already did this; the family's card
+        // fell to the platform blue), and the keepsake picture's logo.
+        { orgName: state.orgName, fallbackColor: state.pictureColour, pictureLogoSrc: state.pictureLogoSrc },
       )
     : null;
 

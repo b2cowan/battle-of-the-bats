@@ -71,3 +71,17 @@
   text-decoration: none;
 }
 .printRow > svg { color: var(--home-olive, var(--logic-lime)); flex: none; }
+/* Share as a picture (Stage 4) is the same row as a button — the browser's button look taken off so the two read as one
+   list. */
+button.printRow {
+  width: calc(100% + 4px);
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* A marked player's quiet line where Share would be (L4): above the hairline, not a row, so it is never tapped. */
+.leftOut { margin: 0.75rem 0 0.5rem; font-size: var(--type-body); color: var(--text-tertiary); }

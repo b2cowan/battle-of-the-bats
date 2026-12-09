@@ -7,15 +7,20 @@
  * sheet. There is no server image route, no stored asset and NO PUBLIC URL — the image exists
  * on the family's own device and the human decides where it goes.
  *
- * ⚠ SHARE-SAFE PAYLOAD, ENFORCED BY THE TYPE. `KeepsakeCardData` has a `firstName` field and
- * no surname field, because this is the one artifact in the product designed to leave the app.
- * The recap payload it is built from is first-name-only for the same reason. The printed
- * certificate is the deliberate exception — paper handed over by a coach — and it is a
- * separate surface with a separate justification (§8.2, owner-approved). Do not add a surname
- * here, and do not add a second surface that names a child.
+ * ⚖ THE RULE FOR EVERY PICTURE THAT NAMES A CHILD lives in lib/share-picture-look.ts (owner ruling L1,
+ * 2026-12-08). It replaced this header's old "do not add a second surface that names a child": three
+ * pictures now name one (this card, Season Wrapped, the award share picture), and each meets the five
+ * parts written there. `KeepsakeCardData` has a `firstName` field and no surname field, and the recap
+ * payload it is built from is first-name-only, for that rule's part 3. The printed certificate stays the
+ * paper exception (§8.2, owner-approved).
+ *
+ * The family's own: a coach's "Leave out of share pictures" mark (L4) does NOT reach this card. Look
+ * (colour, ink, logo tile) is the shared one (D2).
  */
 import { roundRect, fitText } from '@/lib/share-card';
-import { shadeHex } from '@/lib/wrapped-share-card';
+import {
+  canvasToPng, drawCredit, drawLogoTile, inkAt, loadPictureLogo, paintGround, pictureLook,
+} from '@/lib/share-picture-look';
 
 export interface KeepsakeCardData {
   /** First name only — see the header. */
@@ -35,7 +40,6 @@ const SIZE = 1080;
 const PAD = 84;
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MONO = 'ui-monospace, "SFMono-Regular", Menlo, monospace';
-const LIME = '#D9F99D';
 
 /**
  * "🏆 MVP · Hustle ×2" — awards collapsed to name + count, longest-standing first.
@@ -52,35 +56,39 @@ export function awardSummaryLine(awardNames: string[]): string | null {
     .join(' · ');
 }
 
-export async function generateKeepsakeCardBlob(data: KeepsakeCardData): Promise<Blob> {
+export async function generateKeepsakeCardBlob(
+  data: KeepsakeCardData,
+  opts: { logoSrc?: string | null } = {},
+): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
 
-  // ── Ground: the team's colour, deep enough for white ink at any hue. The no-colour
-  //    fallback is the platform primary, matching the Wrapped card's owner-settled call. ──
-  const g = ctx.createLinearGradient(0, 0, SIZE * 0.4, SIZE);
-  g.addColorStop(0, shadeHex(data.teamColor, 0.66));
-  g.addColorStop(1, shadeHex(data.teamColor, 0.3));
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, SIZE, SIZE);
+  // ── Ground: the team's true colour, ink picked to read on it (D1/D2, lib/share-picture-look.ts). The
+  //    payload's colour already fell back to the club's when the team has none. ──
+  const look = pictureLook(data.teamColor);
+  paintGround(ctx, SIZE, look);
+  const logo = await loadPictureLogo(opts.logoSrc);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
+  // ── The logo on its white tile (D3), above the eyebrow; without one the eyebrow keeps its old place. ──
+  if (logo) drawLogoTile(ctx, logo, SIZE / 2, 70, 150, 420, look);
+
   // ── Eyebrow: team · season ──
-  ctx.fillStyle = LIME;
+  ctx.fillStyle = look.accent;
   ctx.font = `800 30px ${MONO}`;
   ctx.fillText(
     fitText(ctx, `${data.teamName.toUpperCase()} · ${data.seasonName.toUpperCase()}`, SIZE - PAD * 2),
-    SIZE / 2, 150,
+    SIZE / 2, logo ? 290 : 150,
   );
 
   // ── The name. First name + jersey, the whole point of the card. ──
   const label = data.jerseyNumber ? `${data.firstName} #${data.jerseyNumber}` : data.firstName;
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = look.ink;
   ctx.font = `800 150px ${SANS}`;
   ctx.fillText(fitText(ctx, label, SIZE - PAD * 2), SIZE / 2, 470);
 
@@ -96,26 +104,20 @@ export async function generateKeepsakeCardBlob(data: KeepsakeCardData): Promise<
   lines.forEach((line, i) => {
     const y = boxTop + i * (lineH + 20);
     roundRect(ctx, PAD, y, SIZE - PAD * 2, lineH, 24);
-    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    ctx.fillStyle = inkAt(look, 0.08);
     ctx.fill();
     roundRect(ctx, PAD, y, SIZE - PAD * 2, lineH, 24);
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.strokeStyle = inkAt(look, 0.16);
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = look.ink;
     ctx.font = `700 42px ${SANS}`;
     ctx.fillText(fitText(ctx, line, SIZE - PAD * 2 - 56), SIZE / 2, y + 62);
   });
 
-  // ── Footer brand ──
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.fillRect(PAD, 950, SIZE - PAD * 2, 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  ctx.font = `700 28px ${MONO}`;
-  ctx.fillText('Made with FieldLogicHQ', SIZE / 2, 1006);
+  // ── Footer: the plain credit, never a link ──
+  drawCredit(ctx, SIZE, PAD, look);
 
-  return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('Export failed'))), 'image/png', 0.95);
-  });
+  return canvasToPng(canvas);
 }

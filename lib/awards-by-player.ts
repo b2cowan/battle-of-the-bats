@@ -41,6 +41,9 @@ export interface AwardsRosterPlayer {
   id: string;
   name: string;
   number: string | null;
+  /** The first name alone and the L4 mark — what the award share door reads (Stage 4; the awards list sends both). */
+  firstName?: string;
+  leftOutOfPictures?: boolean;
 }
 
 /** The fields this module reads off an award (`RepPlayerAward` carries them all). */

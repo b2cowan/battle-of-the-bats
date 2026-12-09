@@ -5,9 +5,17 @@
  * hand it to the OS share sheet — no server image infra, no public route, the coach
  * decides where it goes. Share-safe by construction: the payload's award line already
  * carries first name + jersey only, and no money data exists in the payload at all.
+ *
+ * ⚖ Meets the rule for every picture that names a child — its single home is the header of
+ * lib/share-picture-look.ts (owner ruling L1, 2026-12-08). Its Most awarded tile is the line that names one;
+ * a player marked "Leave out of share pictures" takes that tile off (L4, in `wrappedShareCardData`).
+ * ⚖ D1/D2: the team's TRUE colour with text picked for it, and the team's logo on a white tile, from the same
+ * rule as the award picture. Without a logo the layout is exactly the pre-Stage-4 one; with one, the stack
+ * moves down under the tile.
  */
 import { wrappedShareCardData, type WrappedShareCardData } from '@/lib/season-wrapped';
 import { roundRect, fitText } from '@/lib/share-card';
+import { canvasToPng, drawCredit, drawLogoTile, inkAt, loadPictureLogo, pictureLook } from '@/lib/share-picture-look';
 // ⚠ THE SHARED FORMATTER. This file DRAWS the record onto the downloadable PNG - the one
 // artifact of Season Wrapped that leaves the app. It hand-rolled its own spelling, so the
 // on-screen card and the image a coach shares disagreed about the same season.
@@ -24,20 +32,6 @@ const SIZE = 1080;
 const PAD = 84;
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const MONO = 'ui-monospace, "SFMono-Regular", Menlo, monospace';
-const LIME = '#D9F99D';
-
-/** Mix a hex color toward black by `amount` (0..1). The no-color-anywhere fallback is the
- *  PLATFORM primary (--platform-primary #1E3A8A) — a colorless team's card then reads as
- *  deliberate FieldLogicHQ branding, not as a dark-theme leak (owner call, Batch 3 QA).
- *  Kept as a literal on purpose: canvas can't read CSS vars, and the card must render
- *  identically on-page and in the exported PNG. */
-export function shadeHex(hex: string | null | undefined, amount: number, fallback = '#1E3A8A'): string {
-  const source = hex && /^#[0-9a-f]{6}$/i.test(hex) ? hex : fallback;
-  const n = parseInt(source.slice(1), 16);
-  const ch = (shift: number) => Math.round(((n >> shift) & 0xff) * (1 - amount));
-  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0')}`;
-}
-
 function fmtDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
 }
@@ -51,49 +45,58 @@ function fmtDate(iso: string): string {
  * silently returned to "safe because the drawing code happens not to read it", the exact state
  * Game-Day P2 found and fixed. Narrowing at the door means every caller is safe by default.
  */
-export async function generateWrappedCardBlob(payload: WrappedCardData): Promise<Blob> {
+export async function generateWrappedCardBlob(
+  payload: WrappedCardData,
+  opts: { logoSrc?: string | null } = {},
+): Promise<Blob> {
   const data = wrappedShareCardData(payload);
+  const logo = await loadPictureLogo(opts.logoSrc);
+  const look = pictureLook(data.teamColor);
+  // With a logo the whole stack moves down under its tile (120 tall from y 64); without one, nothing moves.
+  const dy = logo ? 104 : 0;
+  const tight = logo ? 1 : 0;
   const canvas = document.createElement('canvas');
   canvas.width = SIZE;
   canvas.height = SIZE;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas unavailable');
 
-  // ── Ground: team color, deep and dark enough for white ink at any hue ──
-  const top = shadeHex(data.teamColor, 0.62);
-  const bottom = shadeHex(data.teamColor, 0.34);
+  // ── Ground: the team's own colour (D1), the club's when it has none, else the platform blue ──
   const g = ctx.createLinearGradient(0, 0, SIZE * 0.4, SIZE);
-  g.addColorStop(0, top);
-  g.addColorStop(1, bottom);
+  g.addColorStop(0, look.colour);
+  g.addColorStop(1, look.colourDeep);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, SIZE, SIZE);
 
+  if (logo) drawLogoTile(ctx, logo, SIZE / 2, 64, 120, SIZE - PAD * 2, look);
+
   // ── Eyebrow + identity ──
-  ctx.fillStyle = LIME;
+  ctx.fillStyle = look.accent;
   ctx.font = `800 34px ${MONO}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('SEASON WRAPPED', SIZE / 2, 128);
+  ctx.fillText('SEASON WRAPPED', SIZE / 2, 128 + dy);
 
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillStyle = inkAt(look, 0.85);
   ctx.font = `700 44px ${SANS}`;
-  ctx.fillText(fitText(ctx, data.teamName, SIZE - PAD * 2), SIZE / 2, 196);
-  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillText(fitText(ctx, data.teamName, SIZE - PAD * 2), SIZE / 2, 196 + dy - 14 * tight);
+  ctx.fillStyle = inkAt(look, 0.6);
   ctx.font = `600 30px ${SANS}`;
-  ctx.fillText(fitText(ctx, data.seasonName, SIZE - PAD * 2), SIZE / 2, 244);
+  ctx.fillText(fitText(ctx, data.seasonName, SIZE - PAD * 2), SIZE / 2, 244 + dy - 22 * tight);
 
   // ── Record ──
   const rec = data.record;
   const recText = rec.games > 0
     ? formatRecord({ w: rec.wins, l: rec.losses, t: rec.ties })
     : 'That’s a wrap';
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = look.ink;
   ctx.font = `800 ${rec.games > 0 ? 176 : 96}px ${MONO}`;
-  ctx.fillText(recText, SIZE / 2, rec.games > 0 ? 430 : 400);
+  ctx.fillText(recText, SIZE / 2, (rec.games > 0 ? 430 : 400) + dy - 44 * tight);
   if (rec.games > 0) {
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillStyle = inkAt(look, 0.6);
     ctx.font = `600 30px ${SANS}`;
-    ctx.fillText(`${rec.games} game${rec.games === 1 ? '' : 's'} · league & tournament play`, SIZE / 2, 486);
+    // dot-join-ok: the record's quiet caption, two items (unchanged words; Stage 4 only moved the line)
+    ctx.fillText(`${rec.games} game${rec.games === 1 ? '' : 's'} · league & tournament play`, SIZE / 2, 486 + dy - 52 * tight);
   }
 
   // ── Stat tiles (only the earned ones; up to 4, two per row) ──
@@ -145,7 +148,7 @@ export async function generateWrappedCardBlob(payload: WrappedCardData): Promise
   const rows = Math.ceil(shown.length / cols);
   const tileW = cols === 1 ? SIZE - PAD * 2 : (SIZE - PAD * 2 - 24) / 2;
   const tileH = 150;
-  const gridTop = 560;
+  const gridTop = 560 + dy - 86 * tight;
   shown.forEach((t, i) => {
     const col = i % cols;
     const row = Math.floor(i / cols);
@@ -156,34 +159,27 @@ export async function generateWrappedCardBlob(payload: WrappedCardData): Promise
     const x = PAD + offsetX + col * (tileW + 24);
     const y = gridTop + row * (tileH + 24);
     roundRect(ctx, x, y, tileW, tileH, 20);
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillStyle = inkAt(look, 0.08);
     ctx.fill();
     roundRect(ctx, x, y, tileW, tileH, 20);
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.strokeStyle = inkAt(look, 0.14);
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillStyle = inkAt(look, 0.6);
     ctx.font = `700 22px ${MONO}`;
     ctx.fillText(t.label, x + 28, y + 46);
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = look.ink;
     ctx.font = `800 44px ${SANS}`;
     ctx.fillText(fitText(ctx, t.value, tileW - 56), x + 28, y + 96);
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.fillStyle = inkAt(look, 0.7);
     ctx.font = `500 24px ${SANS}`;
     ctx.fillText(fitText(ctx, t.sub, tileW - 56), x + 28, y + 130);
   });
 
-  // ── Footer brand ──
-  ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  ctx.fillRect(PAD, 950, SIZE - PAD * 2, 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  ctx.font = `700 28px ${MONO}`;
-  ctx.fillText('Made with FieldLogicHQ', SIZE / 2, 1006);
+  // ── Footer brand: a plain credit, never a link ──
+  drawCredit(ctx, SIZE, PAD, look);
 
-  return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('Export failed'))), 'image/png', 0.95);
-  });
+  return canvasToPng(canvas);
 }

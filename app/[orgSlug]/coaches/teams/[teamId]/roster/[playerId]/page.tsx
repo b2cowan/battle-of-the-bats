@@ -48,6 +48,7 @@ import type { CoachCapabilities } from '@/lib/coach-capabilities';
 import type { RepPlayerAttendanceSummary, RepPlayerDuesSummary, RepPlayerAwardsSummary } from '@/lib/db';
 import type { FairPlayRow } from '@/lib/lineup-season-analytics';
 import PhoneInput from '@/components/shared/PhoneInput';
+import { SHARE_PICTURES_WORDS } from '@/lib/award-share-picture';
 
 const ATTN_CHIP: Record<string, string> = {
   attending: styles.badgeActive,
@@ -103,6 +104,8 @@ interface EditForm {
   notes: string;
   medicalNotes: string; emergencyContactName: string; emergencyContactPhone: string;
   bats: string; throws: string; jerseySize: string;
+  /** L4 (mig 620): "Leave out of share pictures" — in the Safety section. */
+  leaveOutOfSharePictures: boolean;
 }
 
 /** This player's row of the season's playing-time roll-up, plus the season's lineup count. */
@@ -131,6 +134,7 @@ function playerToForm(p: RepRosterPlayer, pitcherPos: string | null): EditForm {
     bats:        p.bats ?? '',
     throws:      p.throws ?? '',
     jerseySize:  p.jerseySize ?? '',
+    leaveOutOfSharePictures: p.leaveOutOfSharePictures,
   };
 }
 
@@ -162,6 +166,7 @@ function formToPayload(form: EditForm, pitcherPos: string | null) {
     bats:        form.bats || null,
     throws:      form.throws || null,
     jerseySize:  form.jerseySize || null,
+    leaveOutOfSharePictures: form.leaveOutOfSharePictures,
   };
 }
 /** One field as it would be stored — what "has this section changed?" compares. */
@@ -236,7 +241,7 @@ type EditSection = 'player' | 'guardian' | 'safety';
 const SECTION_FIELDS: Record<EditSection, (keyof EditForm)[]> = {
   player: ['playerFirstName', 'playerLastName', 'playerDateOfBirth', 'playerNumber', 'positions', 'pitcher', 'aSquad', 'bats', 'throws', 'jerseySize'],
   guardian: ['guardianFirstName', 'guardianLastName', 'guardianEmail', 'guardianPhone'],
-  safety: ['medicalNotes', 'emergencyContactName', 'emergencyContactPhone'],
+  safety: ['medicalNotes', 'emergencyContactName', 'emergencyContactPhone', 'leaveOutOfSharePictures'],
 };
 /** Where focus lands when a section opens for editing — its first writable field's id. */
 const SECTION_FIRST_FIELD: Record<EditSection, string> = { player: 'pfn', guardian: 'gfn', safety: 'medical' };
@@ -1374,6 +1379,17 @@ export default function PlayerDetailPage({
               <a className={styles.contactLink} href={telHref(form.emergencyContactPhone)}>Call</a>
             )}
           </div>
+          {/* ⚖ L4 (owner 2026-12-08; drawing "Award Share Picture" tab 7): the Pitching field's shape — a label above, a
+              plain tick with its words, a small dim line under. Off by default; saved with the section. */}
+          <div className={`${styles.field} ${styles.formGridFull}`}>
+            <span className={styles.label}>Share pictures</span>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, cursor: 'pointer', color: 'var(--home-ink, rgba(255,255,255,0.85))' }}>
+              <input type="checkbox" checked={form.leaveOutOfSharePictures}
+                onChange={e => { const on = e.target.checked; edit(f => ({ ...f, leaveOutOfSharePictures: on })); }} />
+              <span>{SHARE_PICTURES_WORDS.tick}</span>
+            </label>
+            <p style={{ marginTop: 8, fontSize: 12, color: 'var(--home-dim, rgba(255,255,255,0.5))' }}>{SHARE_PICTURES_WORDS.help}</p>
+          </div>
         </div>
         ) : (
         <dl className={styles.recordList}>
@@ -1384,6 +1400,10 @@ export default function PlayerDetailPage({
           <RecordRow label="Emergency contact" value={player.emergencyContactName} kept={!pii} />
           <RecordRow label="Emergency phone" value={player.emergencyContactPhone} kept={!pii}
             href={isPhone && player.emergencyContactPhone ? telHref(player.emergencyContactPhone) : undefined} />
+          {/* Shown to EVERY coach who can open the page, never "Kept to the head coach": the award window already tells
+              any award-giver this player is left out, so hiding it here would contradict it (/design 2026-12-08). */}
+          <RecordRow label={SHARE_PICTURES_WORDS.label}
+            value={player.leaveOutOfSharePictures ? SHARE_PICTURES_WORDS.leftOut : SHARE_PICTURES_WORDS.included} />
         </dl>
         )}
       </CoachPageSection>

@@ -1,7 +1,9 @@
 'use client';
-import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import Link from 'next/link';
-import { Check, Pencil, Printer, Trash2 } from 'lucide-react';
+import { Check, Pencil, Printer, Share, Trash2 } from 'lucide-react';
+import AwardShareWindow from '@/components/coaches/AwardShareWindow';
+import { AWARD_SHARE_WORDS as SHARE_WORDS, type AwardShareLook } from '@/lib/award-share-picture';
 import SaveStatusPill from '@/components/coaches/SaveStatusPill';
 import SheetFrame from '@/components/coaches/SheetFrame';
 import { useAwardTypePicker } from '@/components/coaches/AwardTypePicker';
@@ -67,6 +69,7 @@ export default function AwardSheet({
   awardTypes,
   players,
   certificateHref,
+  shareLook,
   dateText,
   onClose,
   onSaved,
@@ -80,8 +83,11 @@ export default function AwardSheet({
   /** The season's awards — the once-per-occasion check reads them before a save is sent. */
   awards: RepPlayerAward[];
   awardTypes: RepTeamAwardType[];
-  players: { id: string; name: string; number: string | null }[];
+  /** `firstName` / `leftOutOfPictures` (the awards list's own slice) are what the share door reads. */
+  players: { id: string; name: string; number: string | null; firstName?: string; leftOutOfPictures?: boolean }[];
   certificateHref: string;
+  /** The team's side of the share picture (the awards list's `share`); left out, no share door. */
+  shareLook?: AwardShareLook | null;
   /** "Apr 28" — the date as the history row prints it. */
   dateText: string;
   onClose: () => void;
@@ -98,6 +104,7 @@ export default function AwardSheet({
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [removeError, setRemoveError] = useState('');
+  const [sharing, setSharing] = useState(false);
   const initial: AwardForm = {
     playerId: award.playerId,
     typeId: award.awardTypeId,
@@ -217,6 +224,26 @@ export default function AwardSheet({
   const forText = award.eventId ? (award.occasionLabel ?? 'This event') : (saved.label || 'General');
   const notePlaceholder = awardNotePlaceholder(!!award.eventId, award.eventType);
 
+  // ── The share door (Stage 4): the award as last written, its player on the roster (L3) and not marked (L4) ──
+  const sharePlayer = shareLook ? players.find(p => p.id === saved.playerId) ?? null : null;
+  const shareLeftOut = !!sharePlayer?.leftOutOfPictures;
+  const shareSource = useMemo(() => sharePlayer?.firstName && shareLook && readType ? {
+    playerId: saved.playerId,
+    firstName: sharePlayer.firstName,
+    jerseyNumber: sharePlayer.number,
+    teamName: shareLook.teamName,
+    seasonName: shareLook.seasonName,
+    awardName: readType.name,
+    awardEmoji: readType.emoji,
+    eventId: award.eventId,
+    occasionLabel: award.occasionLabel,
+    tournamentLabel: award.eventId ? award.tournamentLabel : (saved.label || null),
+    awardedAt: award.awardedAt,
+    note: saved.note || null,
+  } : null, [sharePlayer?.firstName, sharePlayer?.number, shareLook, readType, saved, award]);
+  const canShareAward = !!shareSource && !shareLeftOut;
+  const shareRoster = useMemo(() => players.filter(p => p.firstName).map(p => ({ id: p.id, firstName: p.firstName! })), [players]);
+
   return (
     <>
       {/* A form covers the nav; a menu sits on top of it — only while editing does the bar go (the frame). */}
@@ -319,6 +346,15 @@ export default function AwardSheet({
                 <dt>Note</dt>
                 <dd>{saved.note ? <span className={own.note}>“{saved.note}”</span> : <span className={own.none}>No note</span>}</dd>
               </dl>
+              {/* Stage 4: Share sits above Print (plan §6 Stage 4). A marked player (L4) gets a quiet line saying
+                  why — outside the row, so it is not tappable; a player off the roster (L3) gets neither. */}
+              {canShareAward ? (
+                <button type="button" className={own.printRow} onClick={() => setSharing(true)}>
+                  <Share size={16} aria-hidden /> {SHARE_WORDS.door}
+                </button>
+              ) : shareLeftOut && sharePlayer?.firstName ? (
+                <p className={own.leftOut}>{SHARE_WORDS.leftOut(sharePlayer.firstName)}</p>
+              ) : null}
               <Link href={certificateHref} className={own.printRow}>
                 <Printer size={16} aria-hidden /> Print certificate
               </Link>
@@ -332,6 +368,11 @@ export default function AwardSheet({
         </div>
       </SheetFrame>
       {picker.overlays}
+      {/* Beside the sheet, never inside its panel (the frame answers every key inside it). Edits here save as they go,
+          so the picture is the award as last written (`saved`) and there is nothing unsaved to ask about. */}
+      {sharing && shareSource && shareLook && (
+        <AwardShareWindow source={shareSource} look={shareLook} roster={shareRoster} onClose={() => setSharing(false)} />
+      )}
     </>
   );
 }

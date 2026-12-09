@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { PlayerSeasonRecapPayload } from '@/lib/rep-player-season-recap';
 import { generateKeepsakeCardBlob, awardSummaryLine } from '@/lib/keepsake-card';
 import { shareScoreImage } from '@/lib/share-card';
-import { shadeHex } from '@/lib/wrapped-share-card';
+import { pictureLook } from '@/lib/share-picture-look';
 import { formatShortDate } from '@/lib/measurable-format';
 import styles from './PlayerRecapView.module.css';
 import { possessive } from '@/lib/utils';
@@ -48,6 +48,8 @@ export default function PlayerRecapView({ recap }: {
     : recap.playerFirstName;
   const rec = recap.teamRecord;
   const hasRecord = rec.games > 0;
+  // The keepsake's look (D2): the team's true colour with ink picked to read on it, the same on screen as in the picture.
+  const look = pictureLook(recap.teamColor);
 
   async function handleShare() {
     setShareState('working');
@@ -60,7 +62,7 @@ export default function PlayerRecapView({ recap }: {
         teamColor: recap.teamColor,
         awardNames: recap.awards?.items.map(a => a.name) ?? [],
         attendancePct: recap.attendance?.pct ?? null,
-      });
+      }, { logoSrc: recap.pictureLogoSrc });
       await shareScoreImage(
         blob,
         `${recap.playerFirstName.toLowerCase()}-${recap.seasonYear}-keepsake.png`,
@@ -74,12 +76,12 @@ export default function PlayerRecapView({ recap }: {
 
   return (
     <div className={styles.recap}>
-      {/* Hero — fixed team-colour ground with white ink in both themes, the Wrapped-card recipe. */}
+      {/* Hero — the team's true colour with picked ink in both themes, the keepsake picture's look (D2). */}
       <div
         className={styles.hero}
-        style={{ background: `linear-gradient(160deg, ${shadeHex(recap.teamColor, 0.66)}, ${shadeHex(recap.teamColor, 0.3)})` }}
+        style={{ background: `linear-gradient(160deg, ${look.colour}, ${look.colourDeep})`, color: look.ink }}
       >
-        <p className={styles.heroEyebrow}>{recap.seasonName} Season Recap</p>
+        <p className={styles.heroEyebrow} style={{ color: look.accent }}>{recap.seasonName} Season Recap</p>
         <h2 className={styles.heroName}>{possessive(recap.playerFirstName)} season</h2>
         <p className={styles.heroSub}>
           {recap.teamName}

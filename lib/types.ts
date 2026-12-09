@@ -1594,6 +1594,9 @@ export interface RepRosterPlayer {
   jerseySize: string | null;  // YS|YM|YL|AS|AM|AL|AXL
   // Lineup Intelligence profile (mig 171) — enriches auto-fill; null on legacy/non-picker rows.
   lineupProfile: LineupProfile | null;
+  /** "Leave out of share pictures" (mig 620, Coach Awards and Goals Stage 4, L4): no award share picture, and Season
+   *  Wrapped's picture drops its Most awarded tile for this player. Not the family keepsake. Carried by the roll. */
+  leaveOutOfSharePictures: boolean;
   createdAt: string;
   updatedAt: string;
 }

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Award Share Picture</title>
+<meta name="claude:search" content="Drawings of a one-award share picture for a youth sports coaching app: a square image in the team's colour with a team crest, club logo or no logo, the award, the player's first name and number, the occasion and date. Tabs compare logo versions, pale and dark team colours, the share window on a computer and a phone, hard cases, a legal review, the owner's asks and a per-player mark that keeps a child off share pictures. A design review sheet in the style of a product mockup gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a review sheet the owner rules from, calm and exact
+   IDEA the drawings sheet the owner already reads (sticky numbered tabs, one section at a time, framed specimens)
+   PICTURE the 1080 share picture itself, drawn at true proportions and scaled, in every logo and colour version
+   COLOUR warm paper ground and olive accent of the coaches portal; specimens sit on a grey stage so they read as specimens
+   TYPE Inter for text, IBM Plex Mono for the picture's eyebrows (the canvas uses the system mono), Barlow Condensed for labels
+   LAYOUT tabs on top, a View row where versions compare, a grid of pictures that wraps to one column on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#FAF8F3,#14120E);--panel:light-dark(#FFFFFF,#1E1B16);--ink:light-dark(#1F1B16,#EDE8DE);--ink2:light-dark(#4D463C,#C9C1B3);--ink3:light-dark(#6B6358,#A39A8B);--line:light-dark(#E3DCCF,#3A342B);--accent:light-dark(#4F5D18,#C5D38A);--new:light-dark(#1B6335,#8FD3A4);--newbg:light-dark(#E1F2E5,#18301F);--res:light-dark(#7E5200,#E9C07A);--resbg:light-dark(#FAEDCB,#33280F);--same:light-dark(#565A61,#B8BCC3);--samebg:light-dark(#EBECEE,#2A2C30);--flag:light-dark(#A2301B,#F0A08F);--flagbg:light-dark(#FBE8E3,#3A1C16);--stage:light-dark(#E9E4DA,#25221C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header.top{padding:28px max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lede{max-width:70ch;color:var(--ink2);margin:0}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:16px}
+nav.tabs .in{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:none;font:600 15px Inter,sans-serif;color:var(--ink2);background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px;min-height:48px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs button:focus-visible,.seg button:focus-visible,.mk:focus-visible,.pin:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 64px}
+section.tab{display:none}section.tab.on{display:block}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:8px 0 8px}
+h3{font-size:18px;margin:28px 0 6px}
+p{max-width:75ch}
+.muted{color:var(--ink3)}
+.view{display:flex;align-items:center;gap:12px;margin:12px 0 18px;flex-wrap:wrap}
+.view .lab{font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}
+.seg{display:inline-flex;background:#fff;border:1px solid #CBC2B1;border-radius:999px;padding:3px}
+.seg button{font:600 14px Inter,sans-serif;border:0;background:none;color:#4A4235;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#EEF0E6;color:#3F4A12}
+.stage{background:var(--stage);border-radius:12px;padding:22px;margin:10px 0}
+.stage{grid-template-columns:minmax(0,1fr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--ink2);margin-top:10px}
+figcaption b{color:var(--ink)}
+.mk{display:inline-block;font:700 12px "IBM Plex Mono",monospace;border-radius:4px;padding:2px 7px;margin-right:6px;cursor:pointer;border:0;vertical-align:1px}
+.mk.new{background:var(--newbg);color:var(--new)}.mk.res{background:var(--resbg);color:var(--res)}.mk.same{background:var(--samebg);color:var(--same)}.mk.flag{background:var(--flagbg);color:var(--flag)}
+.pin{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1B6335;color:#fff;font:700 13px Inter,sans-serif;border:2px solid #fff;cursor:pointer;vertical-align:middle}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--res);border-radius:8px;padding:14px 16px;margin:14px 0;max-width:80ch}
+.note.flag{border-left-color:var(--flag)}.note.ok{border-left-color:var(--new)}
+/* ── the share picture: laid out in the canvas's own 1080 px units, then scaled ── */
+.pw{position:relative;width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.16)}
+.pic{position:absolute;left:0;top:0;width:1080px;height:1080px;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:84px 84px 130px;font-family:system-ui,-apple-system,"Segoe UI",Inter,sans-serif}
+.pic .logo{width:200px;height:200px;border-radius:32px;background:#fff;display:grid;place-items:center;flex:none;margin-bottom:34px}
+.pic.light .logo{box-shadow:inset 0 0 0 3px rgba(0,0,0,.12)}
+.pic .logo svg{width:160px;height:160px}
+.pic .team{font:800 34px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;line-height:1.2;max-width:912px}
+.pic .season{font:600 30px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-top:6px}
+.pic .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;padding-bottom:24px}
+.pic .aw{font-weight:800;font-size:54px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1;max-width:912px}
+.pic .aw i{font-style:normal;display:inline;font-size:60px;margin-right:14px;vertical-align:-4px}
+.pic .who{font-weight:800;font-size:150px;line-height:1.02;letter-spacing:-.02em;margin-top:18px;white-space:nowrap}
+.pic .occ{font-weight:600;font-size:44px;margin-top:22px;opacity:.9;max-width:912px;line-height:1.2}
+.pic .dt{font-weight:600;font-size:40px;margin-top:6px;opacity:.8}
+.pic .logo.wide{width:auto;padding:20px 28px}.pic .logo.wide svg{width:auto;height:150px}
+.pic .mid .team{margin-bottom:0}.pic .mid .season{margin-bottom:56px}
+.pic .nt{font-style:italic;font-weight:500;font-size:40px;line-height:1.3;margin-top:30px;max-width:860px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pic .ft{position:absolute;left:84px;right:84px;bottom:0;height:130px;border-top:2px solid currentColor;display:grid;place-items:center;font:700 28px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em}
+.pic .ft{border-top-color:rgba(127,127,127,.35)}
+.pic.withnote .who{font-size:124px}
+/* ── product windows, drawn from the shipped warm portal ── */
+.spec{--pi:#241E15;--p2:#4A4235;--p3:#615A54;--ph:rgba(70,55,30,.12);--phs:rgba(70,55,30,.2);--po:#57651E;--pl:#D9F99D;color:var(--pi);font-family:Inter,sans-serif}
+.dlg{background:#fff;border-radius:12px;box-shadow:0 20px 50px rgba(30,20,5,.3);width:520px;max-width:100%;overflow:hidden}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--ph);font-weight:700;font-size:16px}
+.dh span.x{font-size:20px;color:var(--p3)}
+.db{padding:18px 20px}
+.df{display:flex;gap:8px;align-items:center;padding:14px 20px;border-top:1px solid var(--ph);flex-wrap:wrap}
+.df .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--phs);background:#fff;font:600 14px Inter,sans-serif;color:var(--pi);white-space:nowrap}
+.btn.ghost{border-color:transparent;color:var(--p2)}
+.btn.pri{background:var(--pl);border-color:var(--pl);color:#1A1F05;font-weight:700}
+.btn.rm{border-color:transparent;color:#B03A22}
+.chk{display:flex;gap:10px;align-items:center;margin-top:16px;font-weight:600;font-size:15px}
+.chk span.b{width:18px;height:18px;border:1.5px solid #8A8170;border-radius:4px;flex:none;display:grid;place-items:center;font-size:13px;font-weight:800;color:#1A1F05}
+.chk span.b.on{background:var(--pl);border-color:#9DB86A}
+.fld{border:1px solid var(--phs);border-radius:6px;padding:8px 10px;font-size:15px;background:#fff;min-height:40px}
+.fld.sel::after{content:" ▾";color:var(--p3)}
+.chipx{display:inline-block;border:1px solid var(--phs);border-radius:999px;padding:4px 10px;font-size:14px;margin:0 6px 6px 0}
+.chipx.on{background:#EEF0E6;border-color:#9AA46A;font-weight:600}
+.links{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--ph)}
+.links span{color:var(--po);font-weight:600;font-size:14.5px;display:inline-flex;gap:6px;align-items:center;min-height:40px}
+.help{font-size:13.5px;color:var(--p3);margin:6px 0 0 32px}
+.facts{display:grid;grid-template-columns:90px 1fr;gap:8px 14px;font-size:15px;margin:0}
+.facts dt{font:700 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--p3);padding-top:2px}
+.facts dd{margin:0}
+.phone{width:390px;max-width:100%;background:#F8F4ED;border-radius:28px;border:10px solid #1d1a15;overflow:hidden}
+.sheet{background:#fff;border-radius:18px 18px 0 0;margin-top:70px;padding:10px 18px 22px;box-shadow:0 -4px 20px rgba(0,0,0,.12)}
+.grab{width:40px;height:5px;border-radius:3px;background:#D4CEC2;margin:0 auto 12px}
+.row{display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid var(--ph);font-weight:600;font-size:15px;color:var(--po)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;align-items:start}
+.pair.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+.t th{text-align:left;font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);border-bottom:1px solid var(--line);padding:8px 10px}
+.t td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+.scroll{overflow-x:auto}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.ask h3{margin:0 0 6px}
+.ask .rec{color:var(--new);font-weight:700}
+.copy{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+dialog{border:0;border-radius:12px;padding:0;max-width:min(560px,92vw);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,16,10,.45)}
+dialog .in{padding:20px 22px}
+dialog h4{margin:0 0 8px;font-size:18px}
+dialog .close{margin:0 22px 18px;min-height:44px}
+body.differs .pic .same-part{opacity:.18}
+@media(max-width:600px){.stage{padding:14px}.dlg{width:100%}.t th,.t td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font:700 13px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--ink3)}}
+@media(prefers-reduced-motion:no-preference){section.tab.on{animation:f .18s ease-out}@keyframes f{from{opacity:.4}to{opacity:1}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Award share picture, with the team's colour and logo</h1>
+  <p class="lede">Stage 4, Part 1 of Coach Awards and Goals. The deep dive drew the picture in one fixed purple with no logo. These drawings add the team's colour and logo, which you added when you ruled R1, and they are what the legal review read. Sample team, player and games throughout.</p>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
+  <button role="tab" data-t="t1" aria-selected="true">1 · The picture</button>
+  <button role="tab" data-t="t2" aria-selected="false">2 · Pale colours</button>
+  <button role="tab" data-t="t3" aria-selected="false">3 · The window</button>
+  <button role="tab" data-t="t4" aria-selected="false">4 · Hard cases</button>
+  <button role="tab" data-t="t5" aria-selected="false">5 · Legal review</button>
+  <button role="tab" data-t="t6" aria-selected="false">6 · Asks</button>
+  <button role="tab" data-t="t7" aria-selected="false">7 · Leave out (L4)</button>
+</div></nav>
+<main>
+
+<section class="tab on" id="t1">
+  <h2>Three logo versions, a dark and a pale team colour</h2>
+  <p>The logo follows team paper's order: the team's document crest, else the club's logo, else none. Each picture is laid out at its real 1,080 pixels and scaled down here. Tap a tag to read about it.</p>
+  <p class="muted">The lettering here stands in for the phone's own: the shipped share pictures draw in the device's system font and emoji, so a picture made on an iPhone looks slightly different from one made on Windows. The build fit-tests long names in the real fonts.</p>
+  <div class="view"><span class="lab">View</span><div class="seg" role="group" aria-label="View">
+    <button type="button" data-v="all" aria-pressed="true">Everything</button>
+    <button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+  <div class="stage"><div class="grid" id="g1"></div></div>
+  <h3>With the coach's note ticked</h3>
+  <p>The note goes in quotation marks under the date, up to three lines. It is off when the window opens (R2).</p>
+  <div class="stage"><div class="grid" id="g2"></div></div>
+</section>
+
+<section class="tab" id="t2">
+  <h2>A pale team colour has to stay the team's colour</h2>
+  <p>Season Wrapped and the family keepsake card darken the team colour until white text reads on it. That works for purple and navy. For gold, orange or white, the result is a brown or a grey that is not the team's colour. The other way keeps the true colour and picks dark or white text for each colour, whichever reads better. Asks D1 and D2.</p>
+  <div class="view"><span class="lab">Show</span><div class="seg" role="group" aria-label="Show">
+    <button type="button" data-m="dark" aria-pressed="false">Darkened, as Season Wrapped</button>
+    <button type="button" data-m="true" aria-pressed="true">True colour, text picked</button></div></div>
+  <div class="stage"><div class="grid" id="g3"></div></div>
+  <div class="note">The rule for the text in "True colour, text picked": whichever of white or near-black reads better against the colour. The worst case is a colour exactly halfway, which still reads at better than 4.5 to 1. With white text, the team name and award are lime where lime reads, else white. With dark text, they take the team colour deepened, so a gold card keeps three levels of text rather than going all near-black. A white tile under the logo keeps a dark crest visible on a dark colour, and gets a fine edge when the colour is white.</div>
+</section>
+
+<section class="tab" id="t3">
+  <h2>Where the coach finds it, and the window it opens</h2>
+  <p>One door per size, in the award's own window, as the plan says. No icon goes back into the row.</p>
+  <div class="pair spec" id="g4"></div>
+  <h3>The share window</h3>
+  <div class="pair wide spec" id="g5"></div>
+  <div class="note"><b>The button follows what the device can do, not its size.</b> Where the browser can hand a picture to the share sheet, the button is Share. Where it cannot, the picture is saved instead, as Share score already does, and the button says "Save picture". The deep dive's "from your phone" is gone because it is untrue on a computer that shares. Ask D4.</div>
+  <div class="note"><b>Close stays beside the one act,</b> the shape of the photo window (2026-11-29). You asked on 2026-12-08 whether a window needs Close when it has ×; this window has nothing to lose, so it is the same question. Kept here until you rule on that one.</div>
+</section>
+
+<section class="tab" id="t4">
+  <h2>Hard cases, drawn</h2>
+  <p>Long names shrink before they wrap. A player with no number is a first name alone. A player who has left the roster keeps the first name the award was given to.</p>
+  <div class="stage"><div class="grid" id="g6"></div></div>
+</section>
+
+<section class="tab" id="t5">
+  <h2>Legal review</h2>
+  <div id="legal">
+  <p><b>Verdict: buildable as drawn, with four musts.</b> Nothing here is FieldLogicHQ disclosing a child's information. The picture is made on the coach's own device from what the coach can already open; we keep no copy, send nothing and publish nothing. The coach is the sender, and any consent that sending needs is the club's (or the standalone coach's), as our Terms already say. No published promise becomes untrue, so <b>no new policy version is needed</b>; one sentence rides the next dated Privacy version.</p>
+  <div class="note"><b>Not legal advice.</b> This is the /legal agent's research and recommendation, not a lawyer's opinion. A lawyer should look at two things when you choose: a Québec club (a child under 14's information needs a parent's consent there, and the club carries it), and the "Made with FieldLogicHQ" line if it ever becomes more than a plain credit.</div>
+  <div class="scroll"><table class="t stack">
+    <thead><tr><th>Severity</th><th>Finding</th><th>What changes</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Severity"><span class="mk flag">MUST</span></td><td data-l="Finding">The picture is identifying: first name, number, team and season name one child to anyone who knows the team. It is acceptable only because it is the least it can carry.</td><td data-l="What changes">Built so it cannot carry more: never a surname, photo, date of birth, health fact, venue, time of day or link of any kind, and no surname in the saved file's name. A test holds it.</td></tr>
+      <tr><td data-l="Severity"><span class="mk flag">MUST</span></td><td data-l="Finding">The coach's note is the real risk. It was written for the coach's record and can name another child or describe an injury, which is health information about a different child.</td><td data-l="What changes">Off when the window opens (R2). Ticked, the preview shows it word for word, and the line under the tick says: "Your note goes on the picture word for word. Leave it off if it names another player or says anything private." Drawn in tab 3.</td></tr>
+      <tr><td data-l="Severity"><span class="mk flag">MUST</span></td><td data-l="Finding">The keepsake card's rule ("do not add a second surface that names a child") stopped being true when Season Wrapped's Most awarded tile shipped. The rule's source allowed only family-made pictures; Season Wrapped and this one are coach-made.</td><td data-l="What changes">Replace it with one boundary covering all three pictures (ask L1).</td></tr>
+      <tr><td data-l="Severity"><span class="mk flag">MUST</span></td><td data-l="Finding">Help says Season Wrapped leaves notes out. The award picture can carry one, and nothing tells a coach what is theirs to check.</td><td data-l="What changes">The Awards help says what the picture carries and never carries, that the note goes only when ticked, that the coach sends it and we keep no copy, and: "Before you post it anywhere public, such as a club page or social media, check that the family is happy with it: it names their child."</td></tr>
+      <tr><td data-l="Severity"><span class="mk res">SHOULD</span></td><td data-l="Finding">A ticked note can name another rostered player.</td><td data-l="What changes">Warn and never refuse, as a club's news post already is (ruled 2026-12-02). Ask L2.</td></tr>
+      <tr><td data-l="Severity"><span class="mk res">SHOULD</span></td><td data-l="Finding">An award stays readable after its player leaves the roster. A picture of a child whose family has left is the case where a coach is least likely to know the family's wishes.</td><td data-l="What changes">No share door for a player off the roster; Print stays. Ask L3.</td></tr>
+      <tr><td data-l="Severity"><span class="mk res">SHOULD</span></td><td data-l="Finding">No rule about content covers a child who must not be locatable, for example in a custody or protection situation. Nothing in the product records that today.</td><td data-l="What changes">A per-player "Leave out of share pictures" mark a coach or the club sets, off by default. It hides this door and drops the child from Season Wrapped's Most awarded tile. Ask L4.</td></tr>
+      <tr><td data-l="Severity"><span class="mk same">NOTE</span></td><td data-l="Finding">The occasion and date say where the team was on a past day, never where a child will be. A tournament name often names a town.</td><td data-l="What changes">Acceptable. The venue, field and time never go on it.</td></tr>
+      <tr><td data-l="Severity"><span class="mk same">NOTE</span></td><td data-l="Finding">The club's logo goes out on a coach's say-so. That is the club's own volunteer using the club's own mark for the club's own player, and the logo is already public on its site.</td><td data-l="What changes">No club setting now. If a club asks to keep its logo off, that becomes a club setting with logo on as the default.</td></tr>
+      <tr><td data-l="Severity"><span class="mk same">NOTE</span></td><td data-l="Finding">Our Data Terms say we never use a club's information to advertise. "Made with FieldLogicHQ" is a maker's credit on a picture the customer chose to make, as Season Wrapped and the keepsake already carry.</td><td data-l="What changes">Keep it as a plain line. Never a link, web address, QR code or offer.</td></tr>
+      <tr><td data-l="Severity"><span class="mk same">NOTE</span></td><td data-l="Finding">Our published promises (no player's name on a public page by us, no photo in a share image, the family's photo question) all stay true: we host nothing, and there is no photo.</td><td data-l="What changes">One sentence in the next dated Privacy version, no version of its own: "A coach can make a picture of one award, with the player's first name and number and never a surname or a photo, on their own device and send it themselves; we keep no copy and send nothing."</td></tr>
+    </tbody></table></div>
+  <h3>Your July call, "awards are internal only"</h3>
+  <p>It was made because a child's name in front of an audience needed its own consent conversation. That conversation was never had: the product has no answer from any family about sharing a name. The review's view is that it does not need to be had inside the product for this picture. The content is kept to the least that still names the child. The coach is the visible sender. The consent stays where our Terms already put it, with the club, and help tells the coach to check with the family before anything public. L4 is the safety net for the one family that must say no.</p>
+</div>
+</section>
+
+<section class="tab" id="t6">
+  <h2>Your calls before any code</h2>
+  <p><button class="copy" id="copy" type="button">Copy summary</button> <span id="copied" class="muted" aria-live="polite"></span></p>
+  <div id="asks"></div>
+</section>
+
+<section class="tab" id="t7">
+  <h2>“Leave out of share pictures”, the mark you ruled (L4)</h2>
+  <p>Added after the rulings, before it is built. A tick on the player’s page, off by default, in the Safety section. Only the head coach edits a roster entry today, and the club’s roster screen is read-only, so the head coach is the one who sets it. It carries into next season and when a past player is brought back.</p>
+  <h3>Where it is set</h3>
+  <div class="pair spec" id="g7"></div>
+  <h3>The award window for a marked player</h3>
+  <p>The share door is gone and a quiet line says why, so a missing door never reads as a fault. Print certificate stays.</p>
+  <div class="pair spec" id="g8"></div>
+  <div class="note"><b>Season Wrapped’s picture</b> leaves out the Most awarded tile entirely when the top player, or anyone tied with them, is marked. A count with no name reads like a mistake, and naming the next player would say something untrue. Another earned tile takes the place, as it already does in a season with no awards. The Season Wrapped card on the screen is unchanged: it never leaves the app. The family’s own keepsake card is not covered; help says so.</div>
+</section>
+</main>
+
+<dialog id="dlg"><div class="in"><h4 id="dlgT"></h4><div id="dlgB"></div></div><button class="copy close" type="button" id="dlgX">Close</button></dialog>
+
+<script>
+window.ASKS=[
+ {id:'L1',q:'Does R1 replace the keepsake rule "do not add a second surface that names a child"?',why:'The rule came from your 2026-08-01 ruling, which allowed only a picture the FAMILY makes. Season Wrapped already broke it: a coach-made picture with a child\u2019s first name and number in its Most awarded tile, never legally reviewed. Rather than make this picture a second exception, replace the rule with one boundary for every picture: made by someone who may already open the child\u2019s record, on their own device and sent by them; first name and number only, never a surname, photo, date of birth, health fact, place or link; no stored copy, no public address, nothing sent by FieldLogicHQ; any free text off until ticked and shown in full. The printed certificate stays the paper exception.',rec:'Yes. Replace it with the five-part boundary, covering Season Wrapped, the keepsake and this picture',alt:'Keep the old rule and treat this picture as a named exception; or no share picture'},
+ {id:'L2',q:'Warn when a ticked note names another player on the roster?',why:'A note can name or describe another child, here one who was hurt. Your 2026-12-02 ruling for a club\u2019s news post is to warn and confirm, never refuse.',rec:'Yes. Warn and never refuse ("Your note names Liam, another player.")',alt:'No warning; the line under the tick is enough'},
+ {id:'L3',q:'Can a coach share an award for a player who has left the roster?',why:'The award stays readable and printable after the player leaves. A picture of a child whose family has left the team is where a coach is least likely to know the family\u2019s wishes.',rec:'No share door for a player off the roster; Print certificate stays',alt:'Allow it, as Print does'},
+ {id:'L4',q:'A per-player "Leave out of share pictures" mark?',why:'The content rule cannot protect a child who must not be locatable, for example in a custody or protection situation, and nothing in the product records that today. A coach or the club sets the mark on the player, off by default. It hides this door and drops the child from Season Wrapped\u2019s Most awarded tile. Strictness follows what the club enters.',rec:'Yes, built in Stage 4',alt:'Not now (to the ideas list)'},
+ {id:'D1',q:'The picture\u2019s colour: the true team colour with dark or white text picked, or the darkened colour Season Wrapped uses?',why:'Darkening keeps white text readable but turns gold into brown and white into grey (tab 2). True colour keeps the team\u2019s colour; text is white or near-black, whichever reads better, and the headings take the team colour deepened on a pale team.',rec:'True colour, text picked',alt:'Darkened, as Season Wrapped'},
+ {id:'D2',q:'If D1 is true colour, do Season Wrapped and the keepsake card follow?',why:'Otherwise the same team\u2019s award picture is gold and its season picture is brown, which reads as two brands. One shared colour rule changes both in a few lines.',rec:'Yes, in Stage 4, one colour rule for all three pictures',alt:'Award picture only; the other two later'},
+ {id:'D3',q:'The logo on a white tile that widens for a wide logo?',why:'Team crests are made for white paper (they are the team-paper logo) and a dark crest disappears on a dark colour. A wide club logo would be tiny in a square tile.',rec:'Yes, a white tile, contained and never cropped, widening to the logo, with a fine edge on a white team colour',alt:'The logo straight on the colour'},
+ {id:'D4',q:'The button follows what the device can do: Share where it can share a picture, else Save picture?',why:'Many computers can share a picture and some phones cannot; "from your phone" is untrue for both. Share score already saves where it cannot share.',rec:'Yes. Share or Save picture by what the device can do, with words that say which',alt:'Share everywhere, as the deep dive drew'},
+ {id:'D5',q:'Print certificate moves from the Edit award window\u2019s foot to the end of its body, beside Share as a picture?',why:'With Share added, the foot holds Remove award, Print certificate and Share on the left, and Cancel and Save changes wrap to a second row. Ending the body with the two links matches the phone sheet. This amends your 2026-12-08 ruling that put Print at the foot\u2019s left.',rec:'Yes. Remove award alone at the foot\u2019s left; Share and Print end the body',alt:'Keep Print in the foot and add Share there too (two-row foot)'}
+];
+</script>
+<script>
+{
+const CREST=`<svg viewBox="0 0 100 100" aria-label="Team crest"><path d="M50 4 88 16v32c0 24-17 40-38 48C29 88 12 72 12 48V16z" fill="#4B1F73"/><path d="M50 11 81 21v27c0 20-14 34-31 41-17-7-31-21-31-41V21z" fill="none" stroke="#F2C230" stroke-width="4"/><text x="50" y="52" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="28" fill="#fff">MB</text><text x="50" y="72" text-anchor="middle" font-family="Inter,Arial" font-weight="700" font-size="11" fill="#F2C230">U15</text></svg>`;
+const CLUB=`<svg viewBox="0 0 100 100" aria-label="Club logo"><circle cx="50" cy="50" r="46" fill="#1B2A4A"/><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="3"/><rect x="47" y="18" width="6" height="58" rx="3" transform="rotate(35 50 50)" fill="#E9C07A"/><circle cx="64" cy="66" r="7" fill="#fff"/><text x="34" y="44" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="13" fill="#fff" transform="translate(-2 0)">MB</text></svg>`;
+const WIDE=`<svg viewBox="0 0 300 100" aria-label="Wide club wordmark"><rect x="4" y="20" width="60" height="60" rx="12" fill="#1B2A4A"/><text x="34" y="60" text-anchor="middle" font-family="Inter,Arial" font-weight="800" font-size="24" fill="#E9C07A">MB</text><text x="78" y="50" font-family="Inter,Arial" font-weight="800" font-size="30" fill="#1B2A4A">Milton Bats</text><text x="78" y="78" font-family="Inter,Arial" font-weight="600" font-size="19" fill="#57606E">Baseball Club</text></svg>`;
+const lum=h=>{const n=parseInt(h.slice(1),16),c=[16,8,0].map(s=>{let v=((n>>s)&255)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const shade=(h,a)=>{const n=parseInt(h.slice(1),16),ch=s=>Math.round(((n>>s)&255)*(1-a));return '#'+((ch(16)<<16)|(ch(8)<<8)|ch(0)).toString(16).padStart(6,'0')};
+const LIME='#D9F99D',DARK='#0F1123';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function look(color,mode){
+  const c=color||'#1E3A8A';
+  if(mode==='dark'){const top=shade(c,.62),bot=shade(c,.34);return {bg:`linear-gradient(155deg,${top},${bot})`,ink:'#fff',acc:LIME,light:false,mid:bot}}
+  const ink=ratio(c,'#ffffff')>=ratio(c,DARK)?'#fff':DARK;
+  /* white text: lime where it reads. dark text: the team colour deepened, where it reads, so the
+     eyebrow and award keep a level of their own instead of all going near-black */
+  const deep=shade(c,.62);
+  const acc=ink==='#fff'?(ratio(c,LIME)>=3?LIME:'#fff'):(ratio(c,deep)>=3?deep:ink);
+  return {bg:`linear-gradient(155deg,${c},${shade(c,.14)})`,ink,acc,light:ink===DARK,mid:c};
+}
+const base={team:'Milton Bats U15 Rep Purple',season:'2027 Season',emoji:'🏅',award:'Player of the Game',who:'Ava #7',occ:'vs Kelso Ridge Raptors',dt:'Sat, Sep 12',note:'',logo:'crest',color:'#4B1F73',mode:'true'};
+function pic(o){
+  o={...base,...o};const L=look(o.color,o.mode);
+  const logo=o.logo==='none'?'':`<div class="logo ${o.logo==='wide'?'wide':''}">${o.logo==='club'?CLUB:o.logo==='wide'?WIDE:CREST}</div>`;
+  const head=`<div class="team same-part" style="color:${L.acc}">${esc(o.team)}</div><div class="season same-part">${esc(o.season)}</div>`;
+  const none=o.logo==='none';
+  return `<div class="pw" data-pic><div class="pic ${none?'nologo':''} ${L.light?'light':''} ${o.note?'withnote':''}" style="background:${L.bg};color:${L.ink}">
+  ${logo}${none?'':head}
+  <div class="mid">${none?head:''}<div class="aw same-part" style="color:${L.acc}"><i>${o.emoji}</i>${esc(o.award)}</div>
+  <div class="who same-part">${esc(o.who)}</div>
+  ${o.occ?`<div class="occ same-part">${esc(o.occ)}</div>`:''}<div class="dt same-part">${esc(o.dt)}</div>
+  ${o.note?`<div class="nt">“${esc(o.note)}”</div>`:''}</div>
+  <div class="ft same-part">Made with FieldLogicHQ</div></div></div>`;
+}
+const fig=(o,cap)=>`<figure>${pic(o)}<figcaption>${cap}</figcaption></figure>`;
+const tag=(k,t,n)=>`<button type="button" class="mk ${k}" data-note="${esc(n)}">${t}</button>`;
+const PURPLE='#4B1F73',GOLD='#F2C230';
+const gold={team:'Milton Bats U13 Rep Gold',color:GOLD};
+document.getElementById('g1').innerHTML=[
+  fig({logo:'crest'},`${tag('new','NEW','The team crest a head coach sets for team paper. Only plans with document branding can set one. It sits on a white tile so a crest drawn for white paper looks the way it does on a PDF.')}<b>Team crest</b>, dark team colour`),
+  fig({logo:'crest',...gold},`${tag('new','NEW','The same crest on a pale team colour. The text turns near-black because white would not read on gold.')}<b>Team crest</b>, pale team colour`),
+  fig({logo:'club'},`${tag('new','NEW','No team crest set, so the club logo is used, as team paper already does. On a club team this is the club’s mark going out on a coach’s say-so. The legal review reads this case.')}<b>Club logo</b>, dark team colour`),
+  fig({logo:'club',...gold},`<b>Club logo</b>, pale team colour`),
+  fig({logo:'none'},`${tag('same','UNCHANGED','No crest and no club logo: the picture is the Season Wrapped family look in the team colour, with the words centred as one group.')}<b>No logo</b>, dark team colour`),
+  fig({logo:'none',...gold},`<b>No logo</b>, pale team colour`)
+].join('');
+const NOTE='Three hits, and the tag at second to end it.';
+document.getElementById('g2').innerHTML=[
+  fig({logo:'crest',note:NOTE},`${tag('new','NEW','The coach’s note, ticked. Written for the coach’s record; shown only when the coach ticks “Include your note”.')}<b>Note ticked</b>, team crest`),
+  fig({logo:'none',note:NOTE,...gold},`<b>Note ticked</b>, no logo, pale colour`)
+].join('');
+function g3(mode){
+  const cols=[['Purple',PURPLE],['Navy','#1B2A4A'],['Red','#C8102E'],['Orange','#F28C28'],['Gold',GOLD],['White','#FFFFFF'],['No colour set',null]];
+  document.getElementById('g3').innerHTML=cols.map(([n,c])=>fig({logo:'crest',color:c,mode,team:`Milton Bats U13 Rep ${n==='No colour set'?'':n}`.trim()},`<b>${n}</b>${c?` · ${c}`:' · the club’s colour, else the platform blue'}`)).join('');
+  fit();
+}
+const desk=`<figure><div class="stage" style="display:grid;place-items:center"><div class="dlg">
+  <div class="dh">Edit award <span class="x">×</span></div>
+  <div class="db"><dl class="facts"><dt>Award</dt><dd><span class="chipx on">🏅 Player of the Game</span><span class="chipx">🧢 Hustle Award</span></dd><dt>Player</dt><dd><div class="fld sel">#7 Ava Martin</div></dd><dt>For</dt><dd>vs Kelso Ridge Raptors</dd><dt>Date</dt><dd>Sat, Sep 12</dd><dt>Note</dt><dd><div class="fld" style="min-height:58px">Three hits, and the tag at second to end it.</div></dd></dl>
+  <div class="links"><span>${tag('new','NEW','Share as a picture ends the window’s body, beside Print certificate, the way the phone sheet ends its body with the same two rows. It opens the share window on top, so nothing typed here is lost; the picture shows the SAVED award, so with a change typed it asks first, as Print certificate does.')}⇪ Share as a picture</span><span>${tag('res','MOVED','Print certificate leaves the foot for the end of the body. With Share added, the foot’s left held three doors and wrapped Cancel and Save onto a second row. This amends the 2026-12-08 ruling that put it at the foot’s left: ask D5.')}⎙ Print certificate</span></div></div>
+  <div class="df"><span class="btn rm">🗑 Remove award</span><span class="sp"></span><span class="btn ghost">Cancel</span><span class="btn pri">Save changes</span></div>
+  </div></div><figcaption><b>Computer</b> · the Edit award window, drawn from its form. It shows the player’s full name, as today; the picture never does.</figcaption></figure>`;
+const ph=`<figure><div class="stage" style="display:grid;place-items:center"><div class="phone"><div class="sheet"><div class="grab"></div>
+  <dl class="facts"><dt>Award</dt><dd>🏅 Player of the Game</dd><dt>Player</dt><dd>#7 Ava Martin</dd><dt>For</dt><dd>vs Kelso Ridge Raptors</dd><dt>Date</dt><dd>Sat, Sep 12</dd><dt>Note</dt><dd>“Three hits, and the tag at second to end it.”</dd></dl>
+  <div class="row" style="margin-top:14px">⇪ ${tag('new','NEW','Above Print certificate in the award’s sheet, as the plan places it. Same order as the computer.')}Share as a picture</div><div class="row">⎙ Print certificate</div></div></div></div>
+  <figcaption><b>Phone</b> · the award’s sheet, read mode</figcaption></figure>`;
+document.getElementById('g4').innerHTML=desk+ph;
+const win=(o)=>`<figure><div class="stage" style="display:grid;place-items:center"><div class="dlg">
+  <div class="dh">Share this award <span class="x">×</span></div>
+  <div class="db"><div style="width:300px;max-width:100%;margin:0 auto">${pic(o.pic)}</div>
+  ${o.hasNote?`<div class="chk"><span class="b ${o.on?'on':''}">${o.on?'✓':''}</span>Include your note</div><p class="help">Your note goes on the picture word for word. Leave it off if it names another player or says anything private.</p>${o.warn?`<p class="help" style="color:#835006;font-weight:600">${o.warn}</p>`:''}`:''}
+  <p class="help" style="${o.hasNote?'':'margin-left:0;margin-top:14px'}">${o.help}</p></div>
+  <div class="df"><span class="sp"></span><span class="btn ghost">Close</span><span class="btn pri">${o.act}</span></div></div></div>
+  <figcaption>${o.cap}</figcaption></figure>`;
+const shareA=win({pic:{logo:'crest'},hasNote:true,on:false,act:'Share',help:`${tag('res','CHANGED','Keyed to what the device can do, not its size. Where the browser can hand a picture to the share sheet (most phones, and Edge, Chrome and Safari on many computers) the button is Share. The deep dive’s “from your phone” would be untrue on a computer that shares.')}You send this picture yourself. It shows a first name and number, never a surname.`,cap:`<b>Can share a picture</b> · note unticked, the default`});
+const shareB=win({pic:{logo:'none',award:'Hustle Award',emoji:'🧢',color:'#2E7D4F',team:'Milton Bats U11 Rep Green',occ:'',dt:'Sun, Oct 4'},hasNote:false,act:'Save picture',help:`${tag('new','NEW','Where the browser cannot share a picture, it saves it, as Share score already does. The button and the line say so.')}Saves the picture to this device. You send it yourself.`,cap:`<b>Cannot share a picture</b> · an award with no note: no “Include your note” row at all`});
+const shareP=`<figure><div class="stage" style="display:grid;place-items:center"><div class="phone"><div style="background:#fff;padding:0 0 18px">
+  <div class="dh">← Share this award <span></span></div>
+  <div class="db"><div style="width:310px;max-width:100%;margin:0 auto">${pic({logo:'crest',note:NOTE})}</div>
+  <div class="chk"><span class="b on">✓</span>Include your note</div>
+  <p class="help">Your note goes on the picture word for word. Leave it off if it names another player or says anything private.</p>
+  <p class="help" style="margin-top:12px">You send this picture yourself. It shows a first name and number, never a surname.</p></div>
+  <div class="df"><span class="sp"></span><span class="btn ghost">Close</span><span class="btn pri">Share</span></div></div></div></div>
+  <figcaption><b>Phone</b> · note ticked. Share opens the phone’s own share sheet; the window closes after.</figcaption></figure>`;
+const shareW=win({pic:{who:'Noah #12',award:'Hustle Award',emoji:'🧢',note:'Stayed with Liam after his fall, then finished the inning.',color:'#1B2A4A'},hasNote:true,on:true,warn:`${tag('res','ASK L2','The legal review recommends a warning, never a refusal, when a ticked note contains the first name of another player on the roster, as a club news post already gets (ruled 2026-12-02).')}Your note names Liam, another player.`,act:'Share',help:'You send this picture yourself. It shows a first name and number, never a surname.',cap:`<b>A ticked note that names another player</b>: warned, never refused (ask L2)`});
+document.getElementById('g5').innerHTML=shareA+shareB+shareP+shareW;
+document.getElementById('g6').innerHTML=[
+  fig({team:'Halton Hills Thunder U18 AAA Rep Blue Development',color:'#1B4F9C'},`<b>Long team name</b>: shrinks, then wraps to two lines`),
+  fig({who:'Ava',award:'Most Improved Defensive Player',emoji:'🧤'},`<b>No jersey number</b>, long award name`),
+  fig({occ:'Milton Slo-Pitch Classic',dt:'Sat, Sep 12',color:'#C8102E',logo:'club'},`${tag('flag','LEGAL','A tournament name is often a town. With a date it tells a stranger where the child was that day. Read in the legal review.')}<b>A tournament</b> as the occasion`),
+  fig({occ:'',award:'Hustle Award',emoji:'🧢',dt:'Sun, Oct 4',logo:'none',color:'#2E7D4F',team:'Milton Bats U11 Rep Green'},`<b>No occasion</b> (a general recognition): the date alone`),
+  fig({who:'Noah #12',award:'Hustle Award',emoji:'🧢',note:'Stayed with Liam after his fall, then finished the inning.',color:'#1B2A4A'},`${tag('flag','LEGAL','A free-text note can name another child, here one who was hurt. Read in the legal review.')}<b>A note that names another child</b>`),
+  fig({who:'Maya #3',award:'Player of the Game',color:'#F28C28'},`<b>Off the roster since</b>: the award keeps the first name it was given to`),
+  fig({logo:'wide',color:'#1B2A4A'},`${tag('new','NEW','A club logo wider than it is tall would be tiny in a square tile. The tile widens to the logo, contained and never cropped, as sponsor logos are (2026-10-23).')}<b>A wide club logo</b>: the tile widens to it`),
+  fig({logo:'crest',...gold,note:'Three hits, and the tag at second to end it.'},`<b>Pale colour with the note</b>: three levels of text, the award in the team’s gold deepened`),
+  fig({logo:'crest',color:'#FFFFFF',team:'Milton Bats U13 Rep White'},`<b>White team colour</b>: the logo tile takes a fine edge`)
+].join('');
+const LEAVE_HELP='Their name stays off award pictures and the Season Wrapped picture. The family’s own keepsake card is the family’s choice.';
+const LBL='display:block;font:600 13px Inter,sans-serif;color:var(--p2);margin-bottom:6px';
+const safetyDesk=`<figure><div class="stage"><div style="background:#fff;border-radius:12px;border:1px solid var(--ph);padding:18px 20px;max-width:720px">
+  <div style="font:700 16px Inter,sans-serif;margin-bottom:14px">Safety</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 16px">
+    <div style="grid-column:1/-1"><span style="${LBL}">Allergies / medical notes</span><div class="fld" style="min-height:70px">Peanut allergy, EpiPen in the blue bag.</div></div>
+    <div><span style="${LBL}">Emergency contact name</span><div class="fld">Sam Martin</div></div>
+    <div><span style="${LBL}">Emergency contact phone</span><div class="fld">(905) 555-0143</div><span style="color:var(--po);font-weight:600;font-size:14px">Call</span></div>
+    <div style="grid-column:1/-1"><span style="${LBL}">${tag('new','NEW','Drawn from the Pitching field on the same page: a label above, a plain tick box with its words, a small dim line under it. Off by default; saved as the coach leaves the section, like every field on the page. Only someone who may edit the roster entry sees the box: today the head coach.')}Share pictures</span>
+      <label style="display:inline-flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" checked disabled style="width:16px;height:16px;accent-color:#57651E"> Leave out of share pictures</label>
+      <p style="margin:8px 0 0;font-size:12px;color:var(--p3)">${LEAVE_HELP}</p></div>
+  </div></div></div>
+  <figcaption><b>Computer</b> · the player page’s Safety section, which is always open for the head coach. Ticked here to show it; it starts unticked.</figcaption></figure>`;
+const safetyPhone=`<figure><div class="stage" style="display:grid;place-items:center"><div class="phone"><div style="background:#fff;padding:14px 18px 22px">
+  <div class="dh" style="padding:6px 0 12px">Safety <span style="display:grid;place-items:center;width:44px;height:44px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A4235" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Edit Safety"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span></div>
+  <dl class="facts" style="grid-template-columns:130px 1fr"><dt>Allergies / medical</dt><dd>Peanut allergy, EpiPen in the blue bag.</dd><dt>Emergency contact</dt><dd>Sam Martin</dd><dt>Emergency phone</dt><dd style="color:var(--po);font-weight:600">(905) 555-0143 ›</dd><dt>Share pictures</dt><dd>${tag('new','NEW','The record row a phone shows: Left out, or Included when the box is not ticked. Shown to every coach who can open the page, unlike the three rows above: the award window already tells any award-giver that this player is left out, so hiding the row would contradict it.')}Left out</dd></dl>
+  </div></div></div><figcaption><b>Phone</b> · the Safety section as a record. The pencil opens the same tick box and line as the computer.</figcaption></figure>`;
+document.getElementById('g7').innerHTML=safetyDesk+safetyPhone;
+const markedDesk=`<figure><div class="stage" style="display:grid;place-items:center"><div class="dlg">
+  <div class="dh">Edit award <span class="x">×</span></div>
+  <div class="db"><dl class="facts"><dt>Award</dt><dd><span class="chipx on">🏅 Player of the Game</span><span class="chipx">🧢 Hustle Award</span></dd><dt>Player</dt><dd><div class="fld sel">#7 Ava Martin</div></dd><dt>For</dt><dd>vs Kelso Ridge Raptors</dd><dt>Date</dt><dd>Sat, Sep 12</dd></dl>
+  <div class="links" style="align-items:center"><span style="color:var(--p3);font-weight:500">${tag('new','NEW','Where Share as a picture would be. Plain words, not a link. It names the reason so the coach is not left looking for a door.')}Ava is left out of share pictures.</span><span>⎙ Print certificate</span></div></div>
+  <div class="df"><span class="btn rm">🗑 Remove award</span><span class="sp"></span><span class="btn ghost">Cancel</span><span class="btn pri">Save changes</span></div>
+  </div></div><figcaption><b>Computer</b> · a marked player’s award</figcaption></figure>`;
+const markedPhone=`<figure><div class="stage" style="display:grid;place-items:center"><div class="phone"><div class="sheet"><div class="grab"></div>
+  <dl class="facts"><dt>Award</dt><dd>🏅 Player of the Game</dd><dt>Player</dt><dd>#7 Ava Martin</dd><dt>For</dt><dd>vs Kelso Ridge Raptors</dd><dt>Date</dt><dd>Sat, Sep 12</dd></dl>
+  <p style="margin:14px 0 8px;color:var(--p3);font-size:14.5px">Ava is left out of share pictures.</p><div class="row" style="min-height:44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#57651E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Print certificate</div></div></div></div>
+  <figcaption><b>Phone</b> · the award’s sheet for a marked player</figcaption></figure>`;
+document.getElementById('g8').innerHTML=markedDesk+markedPhone;
+function fit(){for(const w of document.querySelectorAll('[data-pic]')){const p=w.firstElementChild;p.style.transform=`scale(${w.clientWidth/1080})`;
+  if(!w.offsetParent)continue;
+  for(const el of p.querySelectorAll('.who,.team,.aw')){el.style.fontSize='';let s=parseFloat(getComputedStyle(el).fontSize);
+    const k=el.classList.contains('who')?'who':el.classList.contains('team')?'team':'aw';
+    const over=()=>k==='who'?el.offsetWidth>912:k==='team'?el.offsetHeight>90:el.offsetHeight>(p.classList.contains('withnote')?140:230);
+    const min=k==='who'?90:k==='team'?24:34;
+    while(over()&&s>min){s-=2;el.style.fontSize=s+'px'}}}}
+const ro=new ResizeObserver(fit);ro.observe(document.body);
+g3('true');
+for(const b of document.querySelectorAll('[data-m]'))b.addEventListener('click',()=>{for(const x of document.querySelectorAll('[data-m]'))x.setAttribute('aria-pressed',x===b);g3(b.dataset.m)});
+for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>{for(const x of document.querySelectorAll('[data-v]'))x.setAttribute('aria-pressed',x===b);document.body.classList.toggle('differs',b.dataset.v==='diff')});
+function show(t){for(const b of document.querySelectorAll('nav.tabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const s of document.querySelectorAll('section.tab'))s.classList.toggle('on',s.id===t);if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);fit()}
+for(const b of document.querySelectorAll('nav.tabs button'))b.addEventListener('click',()=>show(b.dataset.t));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/^t[1-7]$/.test(h))show(h)});
+{const h=location.hash.slice(1);if(/^t[1-7]$/.test(h))show(h)}
+const dlg=document.getElementById('dlg');
+document.addEventListener('click',e=>{const m=e.target.closest('[data-note]');if(!m)return;e.preventDefault();e.stopPropagation();
+  document.getElementById('dlgT').textContent=m.textContent.trim();document.getElementById('dlgB').textContent=m.dataset.note;dlg.showModal()},true);
+document.getElementById('dlgX').addEventListener('click',()=>dlg.close());
+const ASKS=window.ASKS||[];
+document.getElementById('asks').innerHTML=ASKS.map(a=>`<div class="ask"><h3>${esc(a.id)} · ${esc(a.q)}</h3><p>${esc(a.why)}</p><p><span class="rec">Recommended: ${esc(a.rec)}</span></p>${a.alt?`<p class="muted">Other answers: ${esc(a.alt)}</p>`:''}</div>`).join('')||'<p class="muted">Written after the legal review.</p>';
+document.getElementById('copy').addEventListener('click',async()=>{const txt='Award share picture: asks\n'+ASKS.map(a=>`${a.id} ${a.q}: recommended ${a.rec}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);document.getElementById('copied').textContent='Copied'}catch(_){document.getElementById('copied').textContent='Copy was blocked here'}});
+}
+</script>
+</body>
+</html>

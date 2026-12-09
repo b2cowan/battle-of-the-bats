@@ -17,6 +17,7 @@ import { cleanNamePart } from './coach-roster-name';
 import { computeSeasonLineupAnalytics } from './lineup-season-analytics';
 import { computeSeasonWrapped } from './season-wrapped';
 import { computePlayerSeasonRecap, isRecapEmpty, type PlayerSeasonRecapStats } from './player-season-recap';
+import { normalizeHexColor } from './share-picture-look';
 
 /**
  * lib/rep-player-season-recap.ts — assemble ONE player's season recap (Chunk D 3.2).
@@ -46,6 +47,9 @@ export interface PlayerSeasonRecapPayload extends PlayerSeasonRecapStats {
   seasonStatus: string;
   teamName: string;
   teamColor: string | null;
+  /** The keepsake picture's logo (D2/D3): the team crest as a data URL on a plan that can set one, else the club's
+   *  logo, else null. A data URL, not the coach-only crest address — the family side cannot call that. */
+  pictureLogoSrc: string | null;
   orgName: string;
   /** The team's season, for the "12–6–2" line under the player's name. */
   teamRecord: { wins: number; losses: number; ties: number; games: number };
@@ -57,7 +61,7 @@ export async function assemblePlayerSeasonRecap(
   team: RepTeam,
   programYear: RepProgramYear,
   playerId: string,
-  context: { orgName: string; fallbackColor?: string | null },
+  context: { orgName: string; fallbackColor?: string | null; pictureLogoSrc?: string | null },
 ): Promise<PlayerSeasonRecapPayload | null> {
   // Nothing below depends on the roster, so the "is this player on this season" check does
   // not gate the batch — it is applied to the result. The roster IS needed afterwards, to
@@ -204,7 +208,9 @@ export async function assemblePlayerSeasonRecap(
     seasonYear: programYear.year,
     seasonStatus: programYear.status,
     teamName: team.name,
-    teamColor: team.color ?? context.fallbackColor ?? null,
+    // A free-text colour that is not a colour falls to the club's (D1, lib/share-picture-look.ts).
+    teamColor: normalizeHexColor(team.color) ?? context.fallbackColor ?? null,
+    pictureLogoSrc: context.pictureLogoSrc ?? null,
     orgName: context.orgName,
     teamRecord,
     isEmpty: isRecapEmpty(stats),

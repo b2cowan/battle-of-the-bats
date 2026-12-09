@@ -5,7 +5,7 @@
  * chip, date/venue) and opens the native share sheet (Web Share API Level 2) with a
  * download fallback. No server image infra — every shared score is org-branded.
  */
-import { teamColor, teamInitials } from '@/lib/team-color';
+import { teamColor, teamInitials } from './team-color';
 
 export interface ScoreCardData {
   tournamentName: string;
@@ -289,16 +289,33 @@ export async function shareLink(url: string, title: string, text: string): Promi
   }
 }
 
-/** Open the native share sheet with the image; fall back to a download. */
-export async function shareScoreImage(blob: Blob, filename: string, text: string): Promise<void> {
+/**
+ * Can this browser hand a PICTURE FILE to the device's share sheet? Asked before there is a picture, so a button can
+ * say Share or Save picture by what the device can do, not by its size (Coach Awards and Goals D4, 2026-12-08: many
+ * computers share a picture and some phones cannot).
+ */
+export function canShareImageFiles(): boolean {
+  if (typeof navigator === 'undefined' || typeof File === 'undefined') return false;
+  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+  if (typeof nav.canShare !== 'function' || typeof nav.share !== 'function') return false;
+  try {
+    return nav.canShare({ files: [new File([new Uint8Array([0])], 'picture.png', { type: 'image/png' })] });
+  } catch {
+    return false;
+  }
+}
+
+/** Open the native share sheet with the image; fall back to a download. Says which happened ('cancelled' = the person
+ *  closed the share sheet). Older callers ignore the answer. */
+export async function shareScoreImage(blob: Blob, filename: string, text: string): Promise<'shared' | 'saved' | 'cancelled'> {
   const file = new File([blob], filename, { type: 'image/png' });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.canShare && nav.canShare({ files: [file] })) {
     try {
       await nav.share({ files: [file], text });
-      return;
+      return 'shared';
     } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') return; // user cancelled
+      if (err instanceof Error && err.name === 'AbortError') return 'cancelled'; // user cancelled
       // otherwise fall through to download
     }
   }
@@ -310,4 +327,5 @@ export async function shareScoreImage(blob: Blob, filename: string, text: string
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return 'saved';
 }

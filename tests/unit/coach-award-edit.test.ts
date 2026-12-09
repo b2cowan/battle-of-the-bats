@@ -5,7 +5,8 @@
  *
  * R0 (owner ruling, from the mockup, 2026-09-11) — REVERSED BY NAME 2026-12-08: the Awards report's desktop row
  * now opens the edit window, and "Remove award" and "Print certificate" moved into its foot (delete is never a
- * row action). R0's reason survives as the rule pinned below: ONE path to the destructive click — the window
+ * row action). Amended the same day (D5, Coach Awards and Goals Stage 4): Remove stands alone in the foot, and
+ * "Share as a picture" then "Print certificate" end the body. R0's reason survives as the rule pinned below: ONE path to the destructive click — the window
  * offers Remove only when its host passes `onRemove`, and a host that does keeps no bin of its own.
  *
  * "Which game an award is for" is deliberately NOT editable (plan's architectural decisions) — a
@@ -36,11 +37,15 @@ const scheduleAwardSection = (() => {
 const reportPanel = read('app/[orgSlug]/coaches/teams/[teamId]/history/awards/panel.tsx');
 
 describe('GiveAwardModal — edit mode', () => {
-  it('Remove and Print sit in the foot, edit mode only, and only when the host passes them (R0 reversed 2026-12-08)', () => {
+  it('Remove stands alone in the foot; Share then Print end the body, edit mode only, when the host passes them (D5, 2026-12-08)', () => {
     assert.match(modal, /onRemove\?: \(\) => Promise/);
-    assert.match(modal, /footerStart=\{editing && \(onRemove \|\| certificateHref\)/);
+    assert.match(modal, /footerStart=\{editing && onRemove/);
     assert.match(modal, /<SheetRemoveButton label="Remove award"/);
-    assert.match(modal, /Print certificate/);
+    const doors = modal.indexOf('shareStyles.doors');
+    assert.ok(doors > 0, 'the body ends with the award doors');
+    const share = modal.indexOf('SHARE_WORDS.door', doors);
+    const print = modal.indexOf('Print certificate', doors);
+    assert.ok(share > doors && print > share, 'Share as a picture comes before Print certificate');
   });
 
   it('supports an `editing` prop and titles the form "Edit award" when it is set', () => {

@@ -15,6 +15,12 @@ import { resolveCoachTeamRead } from '@/lib/coach-team-read';
 import { resolveLiveCoachTeamContext } from '@/lib/coach-route-context';
 import { AWARD_FOR_WORDS, describeAwardOccasion, awardEventKind, awardUnlockState } from '@/lib/rep-award-occasion';
 import { formatPlayerFirstLast } from '@/lib/player-name';
+import { cleanNamePart } from '@/lib/coach-roster-name';
+import { crestBytes, crestVersion } from '@/lib/team-crest';
+import { teamCrestUrl } from '@/lib/coach-team-tile';
+import { hasPlanFeature } from '@/lib/plan-features';
+import { clubPictureColour, pictureLogoSource } from '@/lib/share-picture-look';
+import type { AwardShareLook } from '@/lib/award-share-picture';
 
 async function resolveTeamCoachContext(orgSlug: string, teamId: string) {
   const resolved = await resolveLiveCoachTeamContext(orgSlug, teamId);
@@ -62,6 +68,12 @@ export const GET = withObservability(async (_req: Request,
     id: p.id,
     name: formatPlayerFirstLast(p),
     number: p.playerNumber,
+    // Stage 4 (the award share picture): the FIRST name on its own — the picture never splits a full name, so a
+    // two-word first name stays whole and a surname can never ride in — and the L4 mark, which hides the share door.
+    // ⚠ The mark is read for every award-giver, not only one cleared for family details: an assistant must not be
+    // offered a picture of a child the head coach has kept off them.
+    firstName: cleanNamePart(p.playerFirstName),
+    leftOutOfPictures: p.leaveOutOfSharePictures,
   });
   // Both lists keep the roster's own order (display order, then last name) — the only order the
   // Awards screen shows (Stage 2, A1: roster order, not a ranking).
@@ -75,7 +87,22 @@ export const GET = withObservability(async (_req: Request,
   const holders = new Set(awards.map(a => a.playerId));
   const formerPlayers = roster.filter(p => p.status === 'inactive' && holders.has(p.id)).map(slice);
 
-  return NextResponse.json({ awards, players, formerPlayers });
+  // The share picture's look (D1–D3): the team's colour with the club's as its fallback, and where its logo comes from.
+  // Addresses only — the picture is made in the coach's browser, and nothing here makes, stores or sends one.
+  const crest = crestBytes(resolved.team.pdfLook?.logoDataUrl);
+  const share: AwardShareLook = {
+    teamName: resolved.team.name,
+    seasonName: programYear.name,
+    teamColour: resolved.team.color ?? null,
+    clubColour: clubPictureColour(ctx.org),
+    logoSrc: pictureLogoSource({
+      crestSrc: crest ? teamCrestUrl(orgSlug, teamId, crestVersion(crest)) : null,
+      canUseCrest: hasPlanFeature(ctx.org.planId, 'pdf_template_settings'),
+      clubLogoUrl: ctx.org.logoUrl,
+    }),
+  };
+
+  return NextResponse.json({ awards, players, formerPlayers, share });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/awards' });
 
 export const POST = withObservability(async (req: Request,

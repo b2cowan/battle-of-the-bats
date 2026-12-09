@@ -184,10 +184,14 @@ export async function getEnabledFamilyOrg(orgId: string, repTeamId: string) {
  *  learned this in audit J3-068. (/review 2026-08-06.) */
 export async function getOrgForGate(
   orgId: string,
-): Promise<Pick<Organization, 'id' | 'accountKind' | 'planId'> & { name: string; slug: string; logoUrl: string | null } | null> {
+): Promise<Pick<Organization, 'id' | 'accountKind' | 'planId'> & {
+  name: string; slug: string; logoUrl: string | null;
+  /** The club's theme (the keepsake picture's fallback colour, Coach Awards and Goals D2). */
+  themePreset: string | null; themePrimary: string | null; themeAccent: string | null;
+} | null> {
   const { data, error } = await supabaseAdmin
     .from('organizations')
-    .select(`${DOOR_COLUMNS}, name, slug, logo_url, account_kind`)
+    .select(`${DOOR_COLUMNS}, name, slug, logo_url, account_kind, theme_preset, theme_primary, theme_accent`)
     .eq('id', orgId)
     .maybeSingle();
   if (error) throw error;
@@ -195,6 +199,7 @@ export async function getOrgForGate(
   const row = data as DoorRow & {
     name: string; slug: string; logo_url: string | null;
     account_kind: Organization['accountKind'];
+    theme_preset: string | null; theme_primary: string | null; theme_accent: string | null;
   };
   // The door's answer (free time included): a null status is a pre-billing org, not a cancelled one. Only
   // 'canceled' closes the door — past_due keeps working, exactly as it does everywhere else on the rail.
@@ -207,6 +212,9 @@ export async function getOrgForGate(
     logoUrl: row.logo_url,
     accountKind: row.account_kind,
     planId: facts.planId,
+    themePreset: row.theme_preset ?? null,
+    themePrimary: row.theme_primary ?? null,
+    themeAccent: row.theme_accent ?? null,
   };
 }
 

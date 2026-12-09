@@ -449,11 +449,11 @@
       "remains": "Nothing to build. Its database fix for the warnings it found (28 Nov) is on production since 1 Dec (job 298). Closing the project is your word.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] },
     { "id": "coach-awards-goals", "name": "Coach awards and goals", "track": "product", "state": "open", "checked": true,
-      "files": ["COACH_AWARDS_GOALS_PLAN.md","COACH_AWARDS_GOALS_STAGE1_WALK.html","COACH_AWARDS_GOALS_STAGE1_BUILD_PROMPT.md","COACH_AWARDS_GOALS_PM_BRIEF.md","COACH_AWARDS_GOALS_DEEP_DIVE.html","COACH_AWARDS_ONE_TAG_IDIOM_PLAN.md","COACH_AWARDS_GOALS_STAGE3_BUILD_PROMPT.md","COACH_AWARDS_GOALS_STAGE3_CLOSE_PROMPT.md","COACH_AWARDS_GOALS_STAGE3_WALK_PROMPT.md","COACH_AWARDS_GOALS_STAGE3_WALK.html","COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md"], "ledger": ["Awards and goals"],
+      "files": ["COACH_AWARDS_GOALS_PLAN.md","COACH_AWARDS_GOALS_STAGE1_WALK.html","COACH_AWARDS_GOALS_STAGE1_BUILD_PROMPT.md","COACH_AWARDS_GOALS_PM_BRIEF.md","COACH_AWARDS_GOALS_DEEP_DIVE.html","COACH_AWARDS_ONE_TAG_IDIOM_PLAN.md","COACH_AWARDS_GOALS_STAGE3_BUILD_PROMPT.md","COACH_AWARDS_GOALS_STAGE3_CLOSE_PROMPT.md","COACH_AWARDS_GOALS_STAGE3_WALK_PROMPT.md","COACH_AWARDS_GOALS_STAGE3_WALK.html","COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md","COACH_AWARDS_GOALS_STAGE4_SHARE_PICTURE.html","COACH_AWARDS_GOALS_STAGE4_WALK.html"], "ledger": ["Awards and goals"],
       "goals": ["after"], "lane": "later", "order": 61, "phase": "Building",
-      "stage": "Now: Stage 3 walked §644 (47/47) and its fixes committed d5ba07707 8 Dec; Stage 4 prompt written → Next: you start Stage 4",
-      "next": "Paste the Stage 4 prompt into a fresh chat; it stops after the legal review for your answers. Stage 1 releases with migration 610 before the code, on your go.",
-      "remains": "Stage 4: the award picture in team colours and logo, after the legal review. Stage 5: the Awards shelf on the closed-season page.",
+      "stage": "Now: Stage 4 committed 9 Dec after walk §647 passed 45 of 45 (award picture, team colours on all three pictures, the leave-out mark; migration 620 on dev) → Next: release, then Stage 5",
+      "next": "Release Stage 4 with migration 620 on production first (610 first for Stage 1). Then Stage 5, the Awards shelf: it needs your shelf drawing session.",
+      "remains": "Stage 4's release. Stage 5: the Awards shelf on the closed-season page, with corrected past-award sentences.",
       "waitsOn": [], "finishesAfter": [], "youOwe": [] }
   ]
 }

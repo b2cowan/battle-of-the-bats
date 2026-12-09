@@ -1,16 +1,19 @@
 'use client';
-import { useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Trophy } from 'lucide-react';
 import type { SeasonWrappedPayload } from '@/lib/rep-season-wrapped';
-import { generateWrappedCardBlob, shadeHex } from '@/lib/wrapped-share-card';
+import { generateWrappedCardBlob } from '@/lib/wrapped-share-card';
+import { inkAt, pictureLook } from '@/lib/share-picture-look';
 import { shareScoreImage } from '@/lib/share-card';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import { formatRecord } from '@/lib/coach-season-record';
 
 /**
  * The Season Wrapped highlight card (Batch 3, wow #7 — approved mockups = spec).
- * A FIXED-COLOR artifact: team-color gradient + white ink in both themes, exactly like the
- * share image it generates. Tiles render only the stats the season earned (the sparse-data
+ * A FIXED-COLOR artifact in both themes, exactly like the share image it generates: since D1/D2
+ * (Coach Awards and Goals Stage 4, owner 2026-12-08) the TRUE team colour with white or near-black
+ * text picked for it — the one rule in lib/share-picture-look.ts, which the picture uses too.
+ * The picture also carries the team's logo tile; this card keeps its medal (its layout is unchanged). Tiles render only the stats the season earned (the sparse-data
  * honesty rule) — never an empty slot, never an apology.
  */
 export default function SeasonWrappedCard({ wrapped }: { wrapped: SeasonWrappedPayload }) {
@@ -25,7 +28,7 @@ export default function SeasonWrappedCard({ wrapped }: { wrapped: SeasonWrappedP
     try {
       // The generator narrows to the share-safe allow-list itself — the exported PNG leaves
       // the app, and a coach's bench moment is free text about a child.
-      const blob = await generateWrappedCardBlob(wrapped);
+      const blob = await generateWrappedCardBlob(wrapped, { logoSrc: wrapped.pictureLogoSrc });
       await shareScoreImage(
         blob,
         `${wrapped.teamName.replace(/\s+/g, '-').toLowerCase()}-season-wrapped.png`,
@@ -38,11 +41,21 @@ export default function SeasonWrappedCard({ wrapped }: { wrapped: SeasonWrappedP
   }
 
   const cg = wrapped.closestGame;
+  const look = useMemo(() => pictureLook(wrapped.teamColor), [wrapped.teamColor]);
+  const lookStyle = {
+    background: `linear-gradient(165deg, ${look.colour}, ${look.colourDeep})`,
+    '--wrapped-ink': look.ink,
+    '--wrapped-accent': look.accent,
+    '--wrapped-dim': inkAt(look, 0.72),
+    '--wrapped-soft': inkAt(look, 0.85),
+    '--wrapped-wash': inkAt(look, 0.07),
+    '--wrapped-line': inkAt(look, 0.13),
+  } as CSSProperties;
 
   return (
     <div
       className={styles.wrappedCard}
-      style={{ background: `linear-gradient(165deg, ${shadeHex(wrapped.teamColor, 0.62)}, ${shadeHex(wrapped.teamColor, 0.34)})` }}
+      style={lookStyle}
     >
       <div className={styles.wrappedMedal} aria-hidden><Trophy size={16} /></div>
       <p className={styles.wrappedEyebrow}>Season Wrapped · {wrapped.seasonName}</p>

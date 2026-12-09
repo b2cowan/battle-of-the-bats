@@ -5299,6 +5299,7 @@ function mapRepRosterPlayer(r: any): RepRosterPlayer {
     throws: r.throws ?? null,
     jerseySize: r.jersey_size ?? null,
     lineupProfile: dropLegacyLineupProfileKeys((r.lineup_profile ?? null) as LineupProfile | null),
+    leaveOutOfSharePictures: r.leave_out_of_share_pictures === true,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -5410,6 +5411,8 @@ export async function createRepRosterPlayer(fields: {
   throws?: string | null;
   jerseySize?: string | null;
   lineupProfile?: LineupProfile | null;
+  /** L4 (mig 620): carried by the roll and the past-player picker (`carriedEntryFields`). */
+  leaveOutOfSharePictures?: boolean;
   sourceBasicPlayerId?: string | null;
   /**
    * The child this entry is another season of (`org_children`, mig 435). Omit for a new child — the database's
@@ -5472,6 +5475,8 @@ export async function createRepRosterPlayer(fields: {
       throws: fields.throws ?? null,
       jersey_size: fields.jerseySize ?? null,
       lineup_profile: fields.lineupProfile ?? null,
+      // Sent only when set, so an ordinary add never depends on mig 620 (its column defaults to false).
+      ...(fields.leaveOutOfSharePictures ? { leave_out_of_share_pictures: true } : {}),
       display_order: nextDisplayOrder,
       source_basic_player_id: fields.sourceBasicPlayerId ?? null,
     })
@@ -5504,6 +5509,7 @@ export async function updateRepRosterPlayer(playerId: string, fields: {
   throws?: string | null;
   jerseySize?: string | null;
   lineupProfile?: LineupProfile | null;
+  leaveOutOfSharePictures?: boolean;
 }): Promise<RepRosterPlayer> {
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (fields.healthConfirmedBy !== undefined) {
@@ -5530,6 +5536,7 @@ export async function updateRepRosterPlayer(playerId: string, fields: {
   if (fields.throws !== undefined) patch.throws = fields.throws;
   if (fields.jerseySize !== undefined) patch.jersey_size = fields.jerseySize;
   if (fields.lineupProfile !== undefined) patch.lineup_profile = fields.lineupProfile;
+  if (fields.leaveOutOfSharePictures !== undefined) patch.leave_out_of_share_pictures = fields.leaveOutOfSharePictures;
   const { data, error } = await supabaseAdmin
     .from('rep_roster_players')
     .update(patch)

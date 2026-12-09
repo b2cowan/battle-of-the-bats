@@ -1,4 +1,6 @@
 'use client';
+import type { AwardShareLook } from '@/lib/award-share-picture';
+import type { AwardsRosterPlayer } from '@/lib/awards-by-player';
 import { use, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { ClubSourceAskView } from '@/components/coaches/ClubSlotParts';
 import type { PracticeHandBack } from '@/lib/club-hand-back-reads';
@@ -246,7 +248,9 @@ export default function CoachesSchedulePage({
   // give-award picker, and per-event counts for the schedule list's trophy badge.
   const [awardTypes, setAwardTypes] = useState<RepTeamAwardType[]>([]);
   const [teamAwards, setTeamAwards] = useState<RepPlayerAward[]>([]);
-  const [awardPlayers, setAwardPlayers] = useState<{ id: string; name: string; number: string | null }[]>([]);
+  const [awardPlayers, setAwardPlayers] = useState<AwardsRosterPlayer[]>([]);
+  // The award share picture's team side (Stage 4), from the same awards read.
+  const [awardShareLook, setAwardShareLook] = useState<AwardShareLook | null>(null);
   const confirm = useConfirm();
   const { openHelp } = useHelpDrawer();
 
@@ -451,6 +455,7 @@ export default function CoachesSchedulePage({
         const awardsData = await awardsRes.json();
         setTeamAwards(awardsData.awards ?? []);
         setAwardPlayers(awardsData.players ?? []);
+        setAwardShareLook(awardsData.share ?? null);
       }
     } catch { /* non-fatal — the schedule still works without award data */ }
   }, [orgSlug, teamId]);
@@ -1127,6 +1132,7 @@ export default function CoachesSchedulePage({
           teamAwards={teamAwards}
           awardTypes={awardTypes}
           awardPlayers={awardPlayers}
+          awardShareLook={awardShareLook}
           moved={movedGames.find(m => m.eventId === selectedEvent.id) ?? null}
           // Stage 7d (drawing 8): the road back to the coach's tournament page — behind the Tournaments
           // door, so a coach without it gets a plain note, never a row that leads nowhere.

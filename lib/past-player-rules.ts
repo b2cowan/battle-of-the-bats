@@ -141,6 +141,9 @@ export function carriedEntryFields(p: RepRosterPlayer) {
     throws: p.throws,
     jerseySize: p.jerseySize,
     lineupProfile: p.lineupProfile,
+    // ⚖ L4 (2026-12-08): a child who must be kept off share pictures stays kept off next season — the reason (custody,
+    // protection) does not end with a season, and a mark that silently lapsed would be the worst kind of fault.
+    leaveOutOfSharePictures: p.leaveOutOfSharePictures,
   };
 }
 

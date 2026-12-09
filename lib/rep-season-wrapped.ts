@@ -15,6 +15,7 @@ import { cleanNamePart } from './coach-roster-name';
 import { computeSeasonLineupAnalytics } from './lineup-season-analytics';
 import { computeSeasonWrapped, type SeasonWrappedStats } from './season-wrapped';
 import { deriveWrappedMomentSlot, type WrappedMomentSlot } from './coach-game-moments';
+import { normalizeHexColor } from './share-picture-look';
 
 export interface SeasonWrappedPayload extends SeasonWrappedStats {
   seasonId: string;
@@ -34,6 +35,16 @@ export interface SeasonWrappedPayload extends SeasonWrappedStats {
    * construction (`wrappedShareCardData`).
    */
   momentSlot: WrappedMomentSlot | null;
+  /**
+   * ⚖ L4 (Coach Awards and Goals Stage 4, owner 2026-12-08): the most-awarded player, or one tied with them, is marked
+   * "Leave out of share pictures". The PICTURE then leaves its Most awarded tile out entirely (`wrappedShareCardData`):
+   * never the next player instead (that would say something untrue), never a count with no name (it reads as a fault).
+   * The on-screen card is unchanged — it never leaves the app. A sibling of the stats, like the moment, because the
+   * stats are key-locked by test.
+   */
+  topAwardLeftOut: boolean;
+  /** The picture's logo (team crest on a plan that can set one, else the club's logo, else null) — D2/D3. */
+  pictureLogoSrc: string | null;
 }
 
 
@@ -63,6 +74,8 @@ export async function assembleSeasonWrapped(
      * forgets this flag gets no moment, which is the safe way to be forgotten.
      */
     includeMoments?: boolean;
+    /** The picture's logo address (`pictureLogoSource`), resolved by the route that knows the plan. */
+    pictureLogoSrc?: string | null;
   },
 ): Promise<SeasonWrappedPayload> {
   const [events, attendanceByPlayer, roster, allAwards, lineups, templates, moments] = await Promise.all([
@@ -144,6 +157,13 @@ export async function assembleSeasonWrapped(
     rosterCount: roster.length,
   });
 
+  // L4: is any of the most-awarded players marked? Counted from the same scoped awards the stats count.
+  const awardCount = new Map<string, number>();
+  for (const a of awards) awardCount.set(a.playerId, (awardCount.get(a.playerId) ?? 0) + 1);
+  const most = awardCount.size ? Math.max(...awardCount.values()) : 0;
+  const leftOut = new Set(roster.filter(p => p.leaveOutOfSharePictures).map(p => p.id));
+  const topAwardLeftOut = [...awardCount].some(([id, n]) => n === most && leftOut.has(id));
+
   // The dateline reads "vs Oakville Thunder", from the game the moment was captured at.
   const gameLabelById = new Map(events.map(e => [
     e.id,
@@ -153,12 +173,15 @@ export async function assembleSeasonWrapped(
   return {
     ...stats,
     momentSlot: deriveWrappedMomentSlot(moments, gameLabelById),
+    topAwardLeftOut,
+    pictureLogoSrc: opts?.pictureLogoSrc ?? null,
     seasonId: programYear.id,
     seasonName: programYear.name,
     seasonYear: programYear.year,
     seasonStatus: programYear.status,
     teamName: team.name,
-    teamColor: team.color ?? opts?.fallbackColor ?? null,
+    // A free-text colour that is not a colour falls to the club's (D1, lib/share-picture-look.ts).
+    teamColor: normalizeHexColor(team.color) ?? opts?.fallbackColor ?? null,
     teamSport: team.sport ?? DEFAULT_SPORT,
   };
 }

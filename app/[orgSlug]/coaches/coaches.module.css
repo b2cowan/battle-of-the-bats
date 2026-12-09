@@ -9487,15 +9487,18 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 }
 
 /* ═══════════════ Season's End + Season Wrapped (Batch 3) ═══════════════
-   The Wrapped card is a FIXED-COLOR artifact (team-color gradient, white ink, true-lime
-   accents) — identical in dark and warm, like the share image it generates. Its literals
-   are token-exempt by design: theme tokens (--white*, --logic-lime) are remapped under the
-   warm gate, which would put ink-colored text on the dark gradient. */
+   The Wrapped card is a FIXED-COLOR artifact (team-color gradient, true-lime accents) — identical
+   in dark and warm, like the share image it generates. Its literals are token-exempt by design:
+   theme tokens (--white*, --logic-lime) are remapped under the warm gate.
+   ⚖ D1/D2 (Coach Awards and Goals Stage 4, owner 2026-12-08): the TRUE team colour, never darkened,
+   with white or near-black text picked for it (lib/share-picture-look.ts, the one rule). The card sets
+   --wrapped-ink / -accent / -dim / -soft / -wash / -line inline from that rule; the literals after
+   each comma are the old white-on-dark values, kept as the fallback. */
 
 .wrappedCard {
   border-radius: var(--home-radius, 14px);
   padding: 1.1rem 1rem 1rem;
-  color: #F2F5FA; /* token-exempt: fixed-color card on team-color gradient, theme-independent */
+  color: var(--wrapped-ink, #F2F5FA); /* token-exempt: fixed-color card on team-color gradient, theme-independent */
   border: 1px solid rgba(0, 0, 0, 0.25); /* token-exempt: hairline on the fixed dark gradient */
   /* background set inline from the TEAM color (computed, not a literal) */
 }
@@ -9519,7 +9522,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-weight: 700;
-  color: var(--logic-lime-fixed);
+  color: var(--wrapped-accent, var(--logic-lime-fixed));
 }
 .wrappedTeamName {
   margin: 0.15rem 0 0;
@@ -9537,7 +9540,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 .wrappedSub {
   margin: 0;
   font-size: var(--type-support);
-  color: #B9C4D8; /* token-exempt: dim ink on the fixed dark gradient */
+  color: var(--wrapped-dim, #B9C4D8); /* token-exempt: dim ink on the fixed dark gradient */
 }
 .wrappedTiles {
   display: grid;
@@ -9546,8 +9549,8 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   margin-top: 0.8rem;
 }
 .wrappedTile {
-  background: rgba(255, 255, 255, 0.07); /* token-exempt: tile wash on the fixed gradient */
-  border: 1px solid rgba(255, 255, 255, 0.13); /* token-exempt: tile hairline on the fixed gradient */
+  background: var(--wrapped-wash, rgba(255, 255, 255, 0.07)); /* token-exempt: tile wash on the fixed gradient */
+  border: 1px solid var(--wrapped-line, rgba(255, 255, 255, 0.13)); /* token-exempt: tile hairline on the fixed gradient */
   border-radius: var(--home-radius-sm, 9px);
   padding: 0.5rem 0.6rem;
   min-width: 0;
@@ -9558,7 +9561,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   font-size: var(--type-token);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #B9C4D8; /* token-exempt: dim label on the fixed dark gradient */
+  color: var(--wrapped-dim, #B9C4D8); /* token-exempt: dim label on the fixed dark gradient */
 }
 .wrappedTileValue {
   display: block;
@@ -9572,7 +9575,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 .wrappedTileSub {
   display: block;
   font-size: var(--type-label);
-  color: #D5DDEA; /* token-exempt: soft ink on the fixed dark gradient */
+  color: var(--wrapped-soft, #D5DDEA); /* token-exempt: soft ink on the fixed dark gradient */
   margin-top: 0.1rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -9585,8 +9588,8 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   margin-top: 0.7rem;
   padding: 0.6rem 0.7rem;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.08);
-  border-left: 3px solid var(--logic-lime);
+  background: var(--wrapped-wash, rgba(255, 255, 255, 0.08));
+  border-left: 3px solid var(--wrapped-accent, var(--logic-lime));
 }
 .wrappedMomentLabel {
   display: block;
@@ -9595,20 +9598,20 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--logic-lime);
+  color: var(--wrapped-accent, var(--logic-lime));
 }
 .wrappedMomentBody {
   margin: 0.25rem 0 0.2rem;
   font-size: var(--type-support);
   line-height: 1.45;
-  color: #FFFFFF; /* token-exempt: ink on the fixed dark gradient */
+  color: var(--wrapped-ink, #FFFFFF); /* token-exempt: ink on the fixed dark gradient */
   overflow-wrap: anywhere;
 }
 .wrappedMomentMeta {
   display: block;
   font-family: var(--font-data);
   font-size: var(--type-token);
-  color: #B9C4D8; /* token-exempt: dim meta on the fixed dark gradient */
+  color: var(--wrapped-dim, #B9C4D8); /* token-exempt: dim meta on the fixed dark gradient */
 }
 
 .wrappedShareRow { margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0.35rem; }
@@ -9619,7 +9622,7 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
 .wrappedShareNote {
   margin: 0;
   font-size: var(--type-label);
-  color: #B9C4D8; /* token-exempt: dim note on the fixed dark gradient */
+  color: var(--wrapped-dim, #B9C4D8); /* token-exempt: dim note on the fixed dark gradient */
 }
 
 /* Season's End page chrome (theme-following, unlike the card above) */

@@ -1,4 +1,6 @@
 'use client';
+import type { AwardShareLook } from '@/lib/award-share-picture';
+import type { AwardsRosterPlayer } from '@/lib/awards-by-player';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from 'react';
 import { ArrowLeft, ChevronRight, ClipboardList, ExternalLink, Eye, FileText, Image as ImageIcon, Link2, ListOrdered, MapPin, Pencil, Trophy, Users, Video, X } from 'lucide-react';
 import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
@@ -167,7 +169,7 @@ export async function deleteEventRequest(orgSlug: string, teamId: string, eventI
 
 export default function ScheduleEventSheet({
   orgSlug, teamId, base, event: ev, initialView, isPhone, nowMs, sportPack, capabilities, drawerDoors,
-  places, teamTags, tagIds, teamAwards, awardTypes, awardPlayers, moved: selectedMoved, mirroredGameSource,
+  places, teamTags, tagIds, teamAwards, awardTypes, awardPlayers, awardShareLook = null, moved: selectedMoved, mirroredGameSource,
   bookEntry, gameDayLive, familiesSeeSchedule, connectedFamilies = null, seriesReach, clubSource = null, familyAnswersOn = false, closureMark = null, clubName = '',
   trophyQuestion = null, onTrophyAnswered,
   onClose, onEdit, onAddGame, onEventChanged, onDeleted, refresh, onBookChanged, onAwardsChanged, onHandedBack,
@@ -193,7 +195,9 @@ export default function ScheduleEventSheet({
   tagIds: string[];
   teamAwards: RepPlayerAward[];
   awardTypes: RepTeamAwardType[];
-  awardPlayers: { id: string; name: string; number: string | null }[];
+  awardPlayers: AwardsRosterPlayer[];
+  /** The award share picture's team side (Stage 4) — the Edit award window's Share door; null, no door. */
+  awardShareLook?: AwardShareLook | null;
   /** Batch 4: the organizer moved this game since this device last showed it. */
   moved: MovedGame | null;
   /** Where a mirrored game came from (Stage 7d, drawing 8): its tournament's name, and the coach's own
@@ -1646,6 +1650,8 @@ export default function ScheduleEventSheet({
           // The award's own doors, in the window's foot (owner 2026-12-08 — they left the row, as on the Awards report).
           // The certificate page is gated as this section is (`canManageAwards`), so the door never leads to a refusal.
           certificateHref={editingAward ? `/${orgSlug}/coaches/teams/${teamId}/history/awards/certificate?awardId=${editingAward.id}` : undefined}
+          // Stage 4: the same window, so the same Share door (L3/L4 withhold it the same way).
+          shareLook={awardShareLook}
           onRemove={editingAward ? () => handleRemoveAward(editingAward) : undefined}
           onClose={() => { setGiveAwardOpen(false); setEditingAward(null); }}
           onChanged={onAwardsChanged}

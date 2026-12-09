@@ -24,7 +24,8 @@ The deep dive names screens in product words only; a build session finds the cod
   defaults to the nearest occasion. Player is a plain list: the coach cannot see who has had an award.
 - **Insights → Awards:** one Award filter, then "Leaderboard", then "Full history". The Leaderboard is built from
   awards, not the roster, so only 6 of 12 players appear, and six players tied on one award each are ranked 1–6 by
-  recency. No player filter. "Print certificates" only after one award is filtered. An award never leaves the portal.
+  recency. No player filter. "Print certificates" only after one award is filtered. An award never left the portal (true at the walk; Stage 4
+  changes it under the five-part rule in §3).
 - **Player page:** "Awards · 1 this season", the list reads "Player of the Game ×1" with no date; "When each was
   given →" opens the whole team's history, not this player's.
 - **After close:** the closed-season page has results, roster, practices and money shelves, none for awards. Start
@@ -54,6 +55,13 @@ The deep dive names screens in product words only; a build session finds the cod
 - **2026-07-12:** the Give window keeps two choices plus Save and closes on Save.
 - **2026-07-09, "awards are internal only":** reopened by R1 (2026-12-06) for one thing only, a picture the coach
   sends from their own phone, and only after the `/legal` review (Stage 4).
+- **The rule for every picture that names a child (L1, ruled 2026-12-08)** — the award picture, Season Wrapped and
+  the family keepsake. A picture leaves the app only when (1) it is made by someone who may already open that child's
+  record; (2) it is made on their own device and sent by them; (3) it carries a first name and number only, never a
+  surname, photo, date of birth, health fact, place or link; (4) there is no stored copy, no public address, and
+  nothing sent by FieldLogicHQ; (5) any free text stays off until the person ticks it, and is shown in full before it
+  goes. The printed certificate stays the paper exception. Its one home in code is the header of
+  `lib/share-picture-look.ts`; the three picture files point there.
 - **2026-10-06:** result emails stay removed. No family email anywhere in this project.
 - **Closed season = one page** (CLAUDE.md, 2026-08-18): Stage 5 adds a shelf to that page, nothing else learns a year.
   The deep dive's Stage 5 tab was offered as the owner's shelf mockup session, and P1 ruled it "build as drawn".
@@ -146,12 +154,18 @@ reads the first's window. Help articles are updated for each stage as it is buil
 - **Gate:** the `/legal` review runs and its findings are applied or put to the owner **before** any build. It must
   see the version with the team's logo (below). The Season Wrapped share card is the precedent to test, not a pass.
 - **Doors:** the award's own window on both sizes — no icon in the row (the desktop row's print · pencil · bin left
-  the row 2026-12-08; it opens the Edit award window, whose foot carries Remove award and Print certificate). On a
-  desktop, "Share as a picture" joins that foot; on a phone, it sits above "Print certificate" in the award's sheet.
+  the row 2026-12-08; it opens the Edit award window). On a desktop, "Share as a picture" then "Print certificate" end
+  the Edit award window's body, and Remove award stays alone at the foot's left (D5, 2026-12-08, amending the same
+  day's foot); on a phone, Share sits above "Print certificate" in the award's sheet. No door for a player who has left
+  the roster (L3) or who carries the "Leave out of share pictures" mark (L4); Print stays for both.
 - **"Share this award" window:** a 1080×1080 picture in the Season Wrapped share card style: team and season, award,
   "Ava #7" (first name and number only), occasion and date, "Made with FieldLogicHQ". "Include your note" unticked by
-  default; ticked, the note is added in quotes. "You send this picture yourself, from your phone." Close and Share;
-  Share opens the phone's share sheet, as Share score does.
+  default; ticked, the note is added in quotes, with a warning (never a refusal) when it names another rostered player
+  (L2). Share where the device can share a picture file, else Save picture (D4). Words and the rest: the Stage 4 prompt.
+- **Ruled 2026-12-08 after Part 1 (all as recommended):** L1 one five-part rule for every picture that names a child
+  replaces the keepsake card's "no second surface"; L4 a per-player "Leave out of share pictures" mark (the stage's one
+  migration); D1 true team colour, text picked; D2 Season Wrapped and the keepsake follow; D3 the logo on a white tile.
+  Full table: [COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md](COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md) Part 1.
 - **Team colours and logo (owner note on R1, 2026-12-06):** the picture wears the team's colour and its logo when it
   has one. Logo order is the one team paper already uses: the team's document crest, else the club's logo, else none.
   The crest is settable only on plans with document branding, so other plans get the club logo or no logo. Check the
@@ -345,6 +359,44 @@ scouting banner is unchanged. A target number on a goal (G3).
 - 2026-12-08 — Stage 4 prompt written ([COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md](COACH_AWARDS_GOALS_STAGE4_BUILD_PROMPT.md)):
   Part 1 draws the logo version and runs `/legal`, then stops. It raises a question no ask covered: the keepsake card's
   own header forbids a second picture that names a child. Nothing built.
+- 2026-12-08 — **Stage 4 Part 1 done; nothing built.** The picture drawn for the first time in the team's colour and logo
+  ("Award Share Picture", https://claude.ai/artifact/7NjVeJtXuHAnwuzPk6BigY, saved copy
+  [COACH_AWARDS_GOALS_STAGE4_SHARE_PICTURE.html](COACH_AWARDS_GOALS_STAGE4_SHARE_PICTURE.html)), `/design` applied, then
+  `/legal` on the drawings ([COACH_AWARD_SHARE_PICTURE_REVIEW.md](../../agents/legal/COACH_AWARD_SHARE_PICTURE_REVIEW.md)):
+  buildable as drawn with four musts, no new policy version. Nine calls put to the owner (L1–L4, D1–D5), listed in the
+  build prompt's Part 1 record; the §3 line "An award never leaves the portal" (§2) and the 2026-07-09 rule change with L1.
+  Next: the owner's answers, then Part 2.
+- 2026-12-08 — **The nine calls ruled, all as recommended** (table in the build prompt's Part 1). The prompt's Part 2
+  is rewritten as the build to run: true colour and logo on all three pictures, Share and Print in the Edit window's body,
+  the note warning, and the "Leave out of share pictures" mark (one migration; its frame is drawn before it is coded).
+  Next: Part 2 in a fresh chat, on the owner's go.
+- 2026-12-08 — **Stage 4 Part 2 built on dev; not committed, not seen in a browser.** The Edit award window ends its
+  body with "Share as a picture" then "Print certificate" (Remove award alone in the foot); the phone's award sheet has
+  Share above Print; the schedule's game window opens the same window, so it has the door too. "Share this award" makes
+  the 1080×1080 picture in the browser (`lib/award-share-picture.ts`, `components/coaches/AwardShareWindow.tsx`), with
+  the note off until ticked, the line under the tick, the L2 warning, and Share or Save picture by what the device can
+  do. One look for all three pictures (`lib/share-picture-look.ts`, whose header is now the five-part rule's one home,
+  §3): true colour, text picked, the logo on a white tile; Season Wrapped and the keepsake follow, on screen and in the
+  picture. The L4 mark: migration **620** (`rep_roster_players.leave_out_of_share_pictures`, applied to dev; **production
+  needs 620 before this code is promoted**), the player page's Safety section ("Share pictures", drawing tab 7), carried
+  by a roll-forward; it hides the door and takes Wrapped's Most awarded tile off the picture only. Guard test
+  `tests/unit/award-share-picture.test.ts`; help (a new "Can I share an award as a picture?" answer, the Edit window's
+  doors, Season Wrapped and the keepsake); the Privacy §5 sentence listed as owed in `LEGAL_INDEX.md`. **Build calls,
+  for the owner:** the club's logo goes on the picture on every plan, while the crest stays on document-branding plans
+  (team paper itself shows no logo below those plans); the L2 warning counts only a capitalised word, so "will" is not
+  Will (a name opening a sentence can still warn); the mark is set by a coach who can edit the roster, and the club
+  side cannot set it (its roster is read-only); a free-text team colour that is not a colour now falls to the club's
+  colour on Wrapped and the keepsake too; the family's keepsake gets the team crest (it had none before). `/legal`
+  re-check of the built work: all four musts met, no must-fix; its "word for word" should is fixed (a long note shrinks,
+  never cut). Walk §647 published ([COACH_AWARDS_GOALS_STAGE4_WALK.html](COACH_AWARDS_GOALS_STAGE4_WALK.html), 45 boxes,
+  three questions). Next: the walk, then the owner's word on a commit.
+- 2026-12-09 — **Walk §647 PASSED 45 of 45** (no notes). All three questions ruled as recommended: club logo on every plan
+  (crest on document-branding plans only); the note warning counts capitalised words only; the warning reads today's roster
+  and the mark belongs to the team. Nothing to build. Walk data tidied on dev (`.probe/cag4-tidy.sql`, plus the crest the
+  walk left on UAT Standalone Team). **Stage 4 committed 2026-12-09** (owner's go); production needs migration 620 before the code.
+  Typecheck clean; the full test run's only failures are in other sessions' areas (club schedule parts, house league permit
+  window, Stripe-mode allow-list). Left out of the commit because other sessions' work shares the file: the schema snapshots,
+  `memory/reference_db_schema.md` and the artifact cleanup queue note.
 - 2026-12-08 — **Added outside the ladder: "Who is it for?" on tests and skills** (owner report from the player page,
   drawn then ruled "build it now"; the decision is in `memory/design_decisions.md` 2026-12-08). Built on dev: migration
   622 (`for_positions`, applied to dev), one rule in `lib/test-audience.ts`, the definition window, Metrics list, player

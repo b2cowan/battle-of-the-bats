@@ -1,7 +1,10 @@
 'use client';
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Printer } from 'lucide-react';
+import { Printer, Share } from 'lucide-react';
+import AwardShareWindow from '@/components/coaches/AwardShareWindow';
+import shareStyles from '@/components/coaches/AwardShareWindow.module.css';
+import { AWARD_SHARE_WORDS as SHARE_WORDS, type AwardShareLook } from '@/lib/award-share-picture';
 import DateInput from '@/components/shared/DateInput';
 import { useAwardTypePicker } from '@/components/coaches/AwardTypePicker';
 import SublinedChoice, { type SublinedOption } from '@/components/coaches/SublinedChoice';
@@ -42,12 +45,19 @@ import SheetRemoveButton from '@/components/coaches/SheetRemoveButton';
  * event is remove-and-re-give, same as a tag on the wrong event — so the caller must pass an
  * `eventContext` that matches `editing` itself (or null for a general award).
  *
- * ⚖ THE AWARD'S DOORS ARE IN ITS FOOT (owner 2026-12-08 — a NAMED REVERSAL of R0, 2026-09-11): the Awards
- * report's desktop row now opens this window (the portal's row-opens-its-record rule) and its print · pencil · bin
- * icons are gone, so "Remove award" (asking first) and "Print certificate" sit at the foot's left, as the phone's
- * award sheet and the goal window carry them. R0's reason — never two paths to one destructive click — still holds:
- * a host that passes `onRemove` must not also keep a bin of its own. Both hosts that edit pass both (the Awards report,
- * and the schedule's game window since the same day: each award under "Awards given" is a row that opens this window).
+ * ⚖ THE AWARD'S DOORS ARE IN THIS WINDOW (owner 2026-12-08 — a NAMED REVERSAL of R0, 2026-09-11): the Awards
+ * report's desktop row opens this window (the portal's row-opens-its-record rule) and its print · pencil · bin icons
+ * are gone. "Remove award" (asking first) stands ALONE at the foot's left; "Share as a picture" then "Print certificate"
+ * end the body (D5, owner 2026-12-08, amending the same day's foot — with Share added the foot wrapped), the order the
+ * phone's award sheet uses. R0's reason — never two paths to one destructive click — still holds: a host that passes
+ * `onRemove` must not also keep a bin of its own. Both hosts that edit pass both (the Awards report, and the schedule's
+ * game window since the same day: each award under "Awards given" is a row that opens this window).
+ *
+ * ⚖ THE SHARE DOOR (Coach Awards and Goals Stage 4, R1/R2, L3/L4, D4): shown when the host passes `shareLook`, the
+ * award's player is on the roster (L3 — a player who has left gets no door and no words; Print stays), and the player
+ * is not marked "Leave out of share pictures" (L4 — then a quiet line says so, so a missing door never reads as a
+ * fault). It opens `AwardShareWindow` RAISED over this one, so nothing typed here is lost; the picture is the SAVED
+ * award, so with a change typed it asks first, as Print certificate does.
  *
  * ⚖ EACH PLAYER'S LAST AWARD (Coach Awards and Goals Stage 2, A4, owner 2026-12-06): Player is the For field's
  * two-line list — the name, the player's last award as the second line, its date at the right, or "No award yet this
@@ -95,13 +105,15 @@ export default function GiveAwardModal({
   existingAwards,
   editing,
   certificateHref,
+  shareLook,
   onRemove,
   onClose,
   onChanged,
 }: {
   orgSlug: string;
   teamId: string;
-  players: { id: string; name: string; number: string | null }[];
+  /** `firstName` / `leftOutOfPictures` (the awards list's own slice) are what the share door reads. */
+  players: { id: string; name: string; number: string | null; firstName?: string; leftOutOfPictures?: boolean }[];
   awardTypes: RepTeamAwardType[];
   /** `day` (YYYY-MM-DD, org zone) lets the double-check compare against the event's own date. */
   eventContext: { id: string; label: string; eventType?: string | null; day?: string } | null;
@@ -112,8 +124,11 @@ export default function GiveAwardModal({
   existingAwards?: readonly RepPlayerAward[];
   /** Set to edit an already-given award in place instead of giving a new one. */
   editing?: RepPlayerAward | null;
-  /** Edit mode: the award's certificate — "Print certificate" at the foot's left. */
+  /** Edit mode: the award's certificate — "Print certificate", which ends the window's body (D5, 2026-12-08). */
   certificateHref?: string;
+  /** Edit mode: the team's side of the share picture (the awards list's `share`). Left out, there is no share door. The
+   *  door also needs the award's player in `players` (on the roster — L3) carrying `firstName`, and not marked (L4). */
+  shareLook?: AwardShareLook | null;
   /** Edit mode: the host asks "Remove …?" and deletes — 'removed' closes the window, 'kept' (the coach said no)
    *  leaves it, anything else is the failure's sentence, shown in the foot. Passed only by a host with no bin of its own. */
   onRemove?: () => Promise<'removed' | 'kept' | string>;
@@ -240,6 +255,29 @@ export default function GiveAwardModal({
     }
   }
 
+  // ── The share door (Stage 4; D5 places it, L3/L4 withhold it) ──
+  // The picture is of the SAVED award — `editing` as it came in — never the fields being typed.
+  const sharePlayer = editing && shareLook ? players.find(p => p.id === editing.playerId) ?? null : null;
+  const shareSource = useMemo(() => editing && sharePlayer?.firstName && shareLook ? {
+    playerId: editing.playerId,
+    firstName: sharePlayer.firstName,
+    jerseyNumber: sharePlayer.number,
+    teamName: shareLook.teamName,
+    seasonName: shareLook.seasonName,
+    awardName: editing.awardType?.name ?? '',
+    awardEmoji: editing.awardType?.emoji ?? null,
+    eventId: editing.eventId,
+    occasionLabel: editing.occasionLabel,
+    tournamentLabel: editing.tournamentLabel,
+    awardedAt: editing.awardedAt,
+    note: editing.note,
+  } : null, [editing, sharePlayer?.firstName, sharePlayer?.number, shareLook]);
+  // L3: a player off the roster is not in `players` — no door and nothing said (Print stays). L4: the mark says why.
+  const shareLeftOut = !!sharePlayer?.leftOutOfPictures;
+  const canShareAward = !!shareSource && !shareLeftOut && !!editing?.awardType;
+  const shareRoster = useMemo(() => players.filter(p => p.firstName).map(p => ({ id: p.id, firstName: p.firstName! })), [players]);
+  const [shareStep, setShareStep] = useState<'ask' | 'open' | null>(null);
+
   async function handleRemove() {
     if (!onRemove) return;
     setError('');
@@ -261,15 +299,11 @@ export default function GiveAwardModal({
       // ⚠ Print certificate is the one LINK in this window — it leaves the page. With a change typed, the route guard
       // asks first (/review 2026-12-08: it dropped the edit silently; the certificate prints the SAVED award).
       leaveGuard={certificateHref ? { message: 'You have unsaved changes to this award. Leave without saving them?' } : undefined}
-      footerStart={editing && (onRemove || certificateHref) ? <>
-        {onRemove && <SheetRemoveButton label="Remove award" busy={busy} onRemove={() => { void handleRemove(); }} />}
-        {certificateHref && (
-          <Link href={certificateHref} className={styles.btnGhost} aria-disabled={busy || undefined}
-            onClick={e => { if (busy) e.preventDefault(); }}>
-            <Printer size={14} aria-hidden /> Print certificate
-          </Link>
-        )}
-      </> : undefined}
+      // ⚖ D5 (owner 2026-12-08, amending the same day's foot): Remove award stands ALONE at the foot's left; Share and
+      // Print end the body, the order the phone's award sheet uses.
+      footerStart={editing && onRemove
+        ? <SheetRemoveButton label="Remove award" busy={busy} onRemove={() => { void handleRemove(); }} />
+        : undefined}
       footer={<>
         <QuestionCancel className={styles.btnGhost} />
         <button type="button" className={styles.btnPrimary} disabled={busy || (asksFor && !forValue)} onClick={handleSave}>{editing ? 'Save changes' : 'Save'}</button>
@@ -364,10 +398,43 @@ export default function GiveAwardModal({
           />
         </div>
 
+        {editing && (canShareAward || shareLeftOut || certificateHref) && (
+          <div className={shareStyles.doors}>
+            {canShareAward ? (
+              <button type="button" className={styles.btnGhost} disabled={busy}
+                onClick={() => setShareStep(dirty ? 'ask' : 'open')}>
+                <Share size={14} aria-hidden /> {SHARE_WORDS.door}
+              </button>
+            ) : shareLeftOut && sharePlayer?.firstName ? (
+              <p className={shareStyles.leftOut}>{SHARE_WORDS.leftOut(sharePlayer.firstName)}</p>
+            ) : null}
+            {certificateHref && (
+              <Link href={certificateHref} className={styles.btnGhost} aria-disabled={busy || undefined}
+                onClick={e => { if (busy) e.preventDefault(); }}>
+                <Printer size={14} aria-hidden /> Print certificate
+              </Link>
+            )}
+          </div>
+        )}
+
         <QuestionReason className={styles.errorText}>{error}</QuestionReason>
       </div>
     </QuestionShell>
     {picker.overlays}
+    {/* Beside the window, never in its body: a question over the form, then the share window raised over it. */}
+    {shareStep === 'ask' && (
+      <QuestionShell kind="question" open onClose={() => setShareStep(null)} ariaLabel={SHARE_WORDS.unsavedTitle}
+        title={SHARE_WORDS.unsavedTitle}
+        footer={<>
+          <QuestionCancel className={styles.btnGhost}>{SHARE_WORDS.unsavedKeep}</QuestionCancel>
+          <button type="button" className={styles.btnPrimary} onClick={() => setShareStep('open')}>{SHARE_WORDS.unsavedGo}</button>
+        </>}>
+        <p className={styles.formHint}>{SHARE_WORDS.unsavedBody}</p>
+      </QuestionShell>
+    )}
+    {shareStep === 'open' && shareSource && shareLook && (
+      <AwardShareWindow raised source={shareSource} look={shareLook} roster={shareRoster} onClose={() => setShareStep(null)} />
+    )}
     </>
   );
 }

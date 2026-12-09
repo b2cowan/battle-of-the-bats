@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Award Share Picture Walk</title>
+<meta name="claude:search" content="A step-by-step test walk with tick boxes, notes and pass or issue verdicts for a youth sports coaching screen that turns one award into a picture the coach shares from their own device. The tester follows each step in the app and copies a summary at the end.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+h3.q { text-transform: none; letter-spacing: 0; color: var(--ink); font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Coach Awards and Goals · Stage 4 · walk §647</span>
+    <h1>An award reaches the player</h1>
+    <p class="lead">A coach can turn one award into a square picture in the team’s colour and logo, with the player’s first name and number, and send it from their own device. The note goes only when ticked. A player who has left, or one the coach marks “Leave out of share pictures”, gets no picture. Season Wrapped and the family keepsake take the same colour and logo.</p>
+    <p class="lead">Eight short walks, 45 steps, <b>in order</b> (later walks use what earlier ones made). Written Dec 8, 2026, on this computer’s dev data. Nothing is emailed.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>The head coach (every walk)</dt><dd><code>uat-coach@uat-test-org.local</code>, password <code>UATPassword2026!</code></dd>
+      <dt>Sign-in page</dt><dd><code>http://localhost:3000/auth/login</code></dd>
+      <dt>Teams</dt><dd><b>UAT Standalone Team</b> (walks A–F), <b>UAT Test Team</b> on the <b>uat-rep-club</b> club (walk G; not the other “UAT Test Team”), <b>UAT Between Seasons</b> on uat-rep-club (walk H). Chrome or Edge, computer width, unless a walk says phone.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-ins. Keep this page private. Every address is on <code>http://localhost:3000</code>, <b>this computer</b>.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Step zero: what is already true (not a box)</h2>
+    <p class="note"><b>These are not boxes.</b> If one thing below is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The app is running on this computer</b>, restarted after the build.</li>
+      <li><b>I gave UAT Standalone Team a pale yellow colour</b> (#F3E3A0) for this walk; it had none.</li>
+      <li><b>I added an MVP for Morgan #99</b>, who has left the roster (Apr 16).</li>
+      <li><b>I added three 2025 awards on UAT Between Seasons</b>, two for Blake and one for Casey, and <b>marked Blake “Leave out of share pictures”</b> on that season, so walk H has a marked top winner.</li>
+      <li><b>On UAT Standalone Team</b>: Blake #2 has two MVPs (Apr 16, and Apr 28 with the note “test”), Casey #3 an MVP, Emerson #5 a “big bat”.</li>
+      <li><b>Chrome or Edge on Windows can share a picture file</b>, so the button reads <b>Share</b> and opens Windows’ share panel. Firefox cannot, so it reads <b>Save picture</b> and downloads. Either is right.</li>
+      <li><b>Production:</b> one database change (the “Leave out of share pictures” mark) goes to production before this code.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" aria-labelledby="tidy-h">
+    <h2 id="tidy-h">Tidy-up is mine, not yours (no boxes)</h2>
+    <p>Send me your summary and I put this computer’s practice data back: the pale colour off UAT Standalone Team, Morgan’s MVP and the three 2025 awards removed, Blake’s 2025 mark cleared, Blake’s Apr 28 note back to “test”, and Casey’s mark cleared if walk D did not. Walks F and G remove the crest and the award they add; if you stop part-way, tell me.</p>
+  </section>
+
+  <section class="card" aria-labelledby="not-h">
+    <h2 id="not-h">Not walkable here, covered by the code and tests</h2>
+    <ul class="plain">
+      <li><b>A real phone’s share sheet.</b> A phone cannot reach this computer’s app; walk D uses a phone-sized window. The phone’s own sheet is walked on staging after the release.</li>
+      <li><b>The family’s own keepsake.</b> It needs a signed-in parent and a closed season; walk F checks the coach’s preview, which is the same card.</li>
+      <li><b>A wide logo, a player with no number, a very long award or team name, a 200-character note, a colour that is not a colour.</b> Drawn and checked in the code; the tests pin the words and the colour rule.</li>
+      <li><b>The mark rolling into next season</b> with “Start next season” (pinned by a test).</li>
+      <li><b>Nothing is stored or sent:</b> a test fails the build if any server route makes or keeps a picture.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="calls-h">
+    <h2 id="calls-h">Three questions for you (not walk steps)</h2>
+    <p class="lead">None holds the build. Tick one answer for each.</p>
+    <h3 class="q">1. The club’s logo goes on the picture on every plan; a team’s own crest only on plans with document branding. Keep that?</h3>
+    <p>Team paper (PDFs) shows no logo at all below those plans. The build prompt said “others get the club logo or nothing”, so I followed it.</p>
+    <div class="opts">
+    <label><input type="checkbox" data-call="q1" value="keep"> Keep it: the club logo on every plan (recommended)</label>
+    <label><input type="checkbox" data-call="q1" value="match"> Match team paper: no logo below document branding</label>
+    </div>
+    <h3 class="q">2. The note warning counts only a capitalised word, so “she will be back” never warns about a player called Will. A sentence that starts with an ordinary word that is also a name (“Grace under pressure”) can still warn. Keep that?</h3>
+    <p>It only ever warns, never blocks.</p>
+    <div class="opts">
+    <label><input type="checkbox" data-call="q2" value="keep"> Keep it (recommended)</label>
+    <label><input type="checkbox" data-call="q2" value="change"> Change it (say how in the box below)</label>
+    </div>
+    <h3 class="q">3. The note warning reads today’s roster, so a note naming a player who has left does not warn; and the mark belongs to the team, so a marked child who joins another team starts unmarked there. Leave both?</h3>
+    <p>Raised by the legal check as a “should”, not a must.</p>
+    <div class="opts">
+    <label><input type="checkbox" data-call="q3" value="leave"> Leave both (recommended: a rare case, and the warning is a courtesy)</label>
+    <label><input type="checkbox" data-call="q3" value="widen"> Widen the warning to players who have left this season</label>
+    </div>
+    <label for="notes-calls"><h3>Anything else you saw</h3></label>
+    <textarea id="notes-calls" placeholder="Anything else you saw"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "coach-awards-goals-stage4-walk-v1";
+  var PAGE = "Coach Awards and Goals Stage 4 · An award reaches the player (walk §647)";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The doors, and the picture in a pale colour with no logo",
+  "job": "Head coach · computer width",
+  "forText": "An award can now leave the portal as a picture the coach sends from their own device. This team has a pale colour and no logo.",
+  "passes": "Share as a picture then Print certificate end the window; the picture has near-black text on the pale colour, a first name and number, and nothing else about the child.",
+  "notIn": "The note (walk B) and a logo (walks E and G).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Insights › Awards</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Insights › Awards</a>. In <b>Full history</b>, click <b>Casey #3</b>’s <b>MVP</b> row (Apr 16).",
+    "s": "The <b>Edit award</b> window. Its body ends with <b>Share as a picture</b>, then <b>Print certificate</b>. The foot has only <b>Remove award</b> on the left, and <b>Cancel</b> and <b>Save changes</b> on the right."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Share as a picture</b>.",
+    "s": "A second window, <b>Share this award</b>, opens over the first. The picture is square and pale yellow, with near-black text and no logo: <b>UAT STANDALONE TEAM</b> and <b>2026 SEASON</b>, then <b>MVP</b>, then large <b>Casey #3</b>, what it was for, <b>Thu, Apr 16</b>, and <b>Made with FieldLogicHQ</b> at the bottom. No surname anywhere. There is no <b>Include your note</b> (this award has no note)."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Read the line under the picture and the buttons.",
+    "s": "In Chrome or Edge: <b>You send this picture yourself. It shows a first name and number, never a surname.</b> and the buttons <b>Close</b> and <b>Share</b>. (In Firefox: <b>Saves the picture to this device. You send it yourself.</b> and <b>Save picture</b>.)"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Share</b>.",
+    "s": "Windows’ share panel opens with one picture. (Firefox: <b>award-casey-2026-04-16.png</b> lands in Downloads, and the window closes.)"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Close the share panel without sending (press Escape).",
+    "s": "<b>Share this award</b> is still open, as it was."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Close</b>.",
+    "s": "The share window closes. The <b>Edit award</b> window is still there, unchanged."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Cancel</b>.",
+    "s": "Back on Awards."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The note goes only when ticked, and warns when it names another player",
+  "job": "Head coach · computer width",
+  "forText": "A coach’s note can say things that should not go on a public picture, so it stays off until ticked, and the window says when it names another player.",
+  "passes": "Unticked, no note; ticked, the note word for word with the warning; Share never blocked; a typed change asks first.",
+  "notIn": "Nothing is saved to the picture: it is made fresh each time.",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Insights › Awards</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "In <b>Full history</b>, click <b>Blake #2</b>’s <b>MVP</b> row dated <b>Apr 28</b>.",
+    "s": "The <b>Edit award</b> window. <b>Note</b> reads <b>test</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Replace the note with <b>Great relay with Casey in the fifth.</b> Do not save.",
+    "s": "The note box shows the new words."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Share as a picture</b>.",
+    "s": "A question: <b>Share the saved award?</b> with <b>The picture shows this award as it was last saved, not the change you’re typing. Your change stays here.</b> and the buttons <b>Keep editing</b> and <b>Share the saved award</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Keep editing</b>.",
+    "s": "Back in the Edit award window with your typing still there."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Save changes</b>.",
+    "s": "The window closes and the row’s note reads the new words."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Click the same <b>Apr 28</b> row again, then press <b>Share as a picture</b>.",
+    "s": "<b>Share this award</b> opens with no question. Under the picture, <b>Include your note</b> is <b>unticked</b>, with <b>Your note goes on the picture word for word. Leave it off if it names another player or says anything private.</b> The picture has no note."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Tick <b>Include your note</b>.",
+    "s": "The picture is made again with <b>“Great relay with Casey in the fifth.”</b> in quotes, word for word. An amber line: <b>Your note names Casey, another player.</b> <b>Share</b> can still be pressed."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Untick <b>Include your note</b>.",
+    "s": "The note leaves the picture and the amber line goes."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Close</b>, then <b>Cancel</b>.",
+    "s": "Back on Awards."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A player who has left, and a player left out of share pictures",
+  "job": "Head coach · computer width",
+  "forText": "No picture of a child who has left the team, or whose family asked to be left out. Print certificate stays for both.",
+  "passes": "No Share for Morgan and nothing said; for Casey, a quiet line saying why.",
+  "notIn": "The phone (walk D).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Insights › Awards</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "In <b>Full history</b>, click <b>Morgan #99</b>’s <b>MVP</b> row (Apr 16). Morgan has left the roster.",
+    "s": "The <b>Edit award</b> window ends with <b>Print certificate</b> only: no Share as a picture, and no words about it."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Cancel</b>.",
+    "s": "Back on Awards."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/roster/caf62b25-13ec-416c-839f-91ad0ac4d5db\" target=\"_blank\" rel=\"noopener\">Casey’s player page</a> and find the <b>Safety</b> section.",
+    "s": "After the emergency contact: <b>Share pictures</b>, an unticked box <b>Leave out of share pictures</b>, and under it <b>Their name stays off award pictures and the Season Wrapped picture. The family’s own keepsake card is the family’s choice.</b>"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Tick <b>Leave out of share pictures</b> and wait a moment for the page to save.",
+    "s": "The box stays ticked after the save."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Go back to <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Insights › Awards</a> and click <b>Casey #3</b>’s <b>MVP</b> row.",
+    "s": "Where Share as a picture was: <b>Casey is left out of share pictures.</b> in quiet grey, then <b>Print certificate</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Cancel</b>.",
+    "s": "Back on Awards."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "The phone: the award sheet and the mark",
+  "job": "Head coach · phone width",
+  "forText": "On a phone the award opens as a sheet, Share sits above Print, and the player page reads the mark as a row.",
+  "passes": "Share above Print; the quiet line for Casey; the row reads Left out, then Included.",
+  "notIn": "A real phone’s share sheet (see “Not walkable here”).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Insights › Awards</a>",
+  "steps": [
+   {
+    "who": "Head coach · phone width",
+    "d": "Make the browser phone-sized: press <b>F12</b>, then the phone icon (top left of the panel), pick <b>iPhone 12 Pro</b>, and reload <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Insights › Awards</a>.",
+    "s": "The phone layout of Awards."
+   },
+   {
+    "who": "Head coach · phone width",
+    "d": "Tap <b>Casey #3</b>’s <b>MVP</b> row.",
+    "s": "The award’s sheet: <b>Casey is left out of share pictures.</b> sits above <b>Print certificate</b>."
+   },
+   {
+    "who": "Head coach · phone width",
+    "d": "Close the sheet, then tap <b>Emerson #5</b>’s <b>big bat</b> row.",
+    "s": "<b>Share as a picture</b> sits above <b>Print certificate</b>."
+   },
+   {
+    "who": "Head coach · phone width",
+    "d": "Tap <b>Share as a picture</b>.",
+    "s": "<b>Share this award</b> with the picture of <b>Emerson #5</b>, pale yellow, near-black text."
+   },
+   {
+    "who": "Head coach · phone width",
+    "d": "Tap <b>Close</b>, then close the sheet.",
+    "s": "Back on Awards."
+   },
+   {
+    "who": "Head coach · phone width",
+    "d": "Open <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/roster/caf62b25-13ec-416c-839f-91ad0ac4d5db\" target=\"_blank\" rel=\"noopener\">Casey’s player page</a> and scroll to <b>Safety</b>.",
+    "s": "Its last row reads <b>Share pictures</b> · <b>Left out</b>."
+   },
+   {
+    "who": "Head coach · phone width",
+    "d": "Tap the pencil on <b>Safety</b>, untick <b>Leave out of share pictures</b>, then tap the check.",
+    "s": "The row reads <b>Share pictures</b> · <b>Included</b>."
+   },
+   {
+    "who": "Head coach · phone width",
+    "d": "Press <b>F12</b> to leave phone size.",
+    "s": "The computer layout again."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "A team crest on the picture",
+  "job": "Head coach · computer width",
+  "forText": "A team with a document crest gets it on the picture, on a white tile so a dark crest still shows.",
+  "passes": "The crest on a white rounded tile at the top, with a fine edge on the pale colour; team and season under it.",
+  "notIn": "The club logo (walk G).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/settings\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Team settings</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/settings\" target=\"_blank\" rel=\"noopener\">Team settings</a> and open <b>How your documents look</b>.",
+    "s": "A <b>Team crest</b> row with <b>Upload crest</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Upload crest</b> and choose <code>C:\\Users\\b2cow\\Documents\\tournament-website\\.probe\\walk-crest.png</code> (a red shield with “ST”).",
+    "s": "The shield shows as the team’s crest."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Standalone Team › Insights › Awards</a>, click <b>Emerson #5</b>’s <b>big bat</b> row and press <b>Share as a picture</b>.",
+    "s": "The picture now has the shield on a <b>white rounded tile</b> at the top, with a thin grey edge against the pale yellow; <b>UAT STANDALONE TEAM</b> and <b>2026 SEASON</b> sit just under the tile."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Close</b>, then <b>Cancel</b>.",
+    "s": "Back on Awards."
+   }
+  ]
+ },
+ {
+  "id": "F",
+  "title": "The family keepsake in the team’s colour",
+  "job": "Head coach · computer width",
+  "forText": "The keepsake a family saves follows the same look: the team’s own colour, text picked to read, and the crest.",
+  "passes": "Pale yellow with near-black text on screen; the picture with the crest tile.",
+  "notIn": "The family’s own screen (see “Not walkable here”).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/roster/d9e85793-155f-421e-84d9-97eaf2b6e80d?tab=season\" target=\"_blank\" rel=\"noopener\">Emerson’s player page, This season</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/roster/d9e85793-155f-421e-84d9-97eaf2b6e80d?tab=season\" target=\"_blank\" rel=\"noopener\">Emerson’s player page</a> (This season) and press <b>Preview what Emerson’s family will read at season’s end</b> at the foot.",
+    "s": "The recap’s top card is <b>pale yellow with near-black text</b> (it used to be a dark shade of the colour with white text)."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Save keepsake card</b>.",
+    "s": "Windows’ share panel opens with one picture (Firefox saves <b>emerson-…-keepsake.png</b> to Downloads). The picture: pale yellow, the shield on a white tile at the top, <b>Emerson #5</b>, the awards line, near-black text. Close the panel."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <a href=\"http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/settings\" target=\"_blank\" rel=\"noopener\">Team settings</a> › <b>How your documents look</b> and press <b>Remove</b> beside the crest.",
+    "s": "The crest is gone; <b>Upload crest</b> is back."
+   }
+  ]
+ },
+ {
+  "id": "G",
+  "title": "A club logo, and the club’s colour for a team with none",
+  "job": "Head coach · computer width",
+  "forText": "A team with no crest gets the club’s logo; a team with no colour takes the club’s colour.",
+  "passes": "The club’s colour, text picked, the club logo on a white tile.",
+  "notIn": "Production plans: here every plan shows the club logo (question 1).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Test Team (uat-rep-club) › Insights › Awards</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/0c656d0b-3f8d-494c-8b12-f1b0b9d670fe/history?section=awards\" target=\"_blank\" rel=\"noopener\">UAT Test Team’s Awards</a> and press <b>Give an award</b>.",
+    "s": "The <b>Give an award</b> window."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "In <b>For</b>, choose <b>The season</b>.",
+    "s": "For reads The season."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "In <b>Player</b>, choose the first player in the list.",
+    "s": "That player is chosen."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Pick any award chip and press <b>Save</b>.",
+    "s": "The window closes; the award is in <b>Full history</b>."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Click that award’s row and press <b>Share as a picture</b>.",
+    "s": "The picture is in the <b>club’s colour</b> with the <b>club’s logo</b> on a white tile at the top; text white or near-black, whichever reads; the player’s first name and number; no occasion line (a whole-season award), just the date."
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Close</b>, then <b>Remove award</b>, and say yes.",
+    "s": "The award is gone."
+   }
+  ]
+ },
+ {
+  "id": "H",
+  "title": "Season Wrapped: the colour, the logo, and the marked top winner",
+  "job": "Head coach · computer width",
+  "forText": "Season Wrapped follows the same look. Blake was the most awarded player in 2025 and is marked “Leave out of share pictures”, so the picture leaves that tile off while the screen still shows it.",
+  "passes": "The card in the club’s colour with picked text; the picture has the logo and no Most awarded tile.",
+  "notIn": "Bench notes (unchanged).",
+  "who": "The head coach above.",
+  "where": "<a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/season-end\" target=\"_blank\" rel=\"noopener\">UAT Between Seasons (uat-rep-club) › Season’s End</a>",
+  "steps": [
+   {
+    "who": "Head coach · computer width",
+    "d": "Open <a href=\"http://localhost:3000/uat-rep-club/coaches/teams/3ce7b2f6-1120-498d-b90f-65633a87b520/season-end\" target=\"_blank\" rel=\"noopener\">UAT Between Seasons’ Season’s End</a>.",
+    "s": "Season Wrapped in the <b>club’s colour</b>, its text white or near-black to read; a <b>Most awarded</b> tile: <b>Blake #2</b>, <b>2 awards</b>. (The page shows the 2025 Season.)"
+   },
+   {
+    "who": "Head coach · computer width",
+    "d": "Press <b>Share your season</b>.",
+    "s": "Windows’ share panel with one picture (Firefox: saved to Downloads). The picture: the <b>club’s logo</b> on a white tile at the top, the same colour, and <b>no Most awarded tile</b>; Blake’s name is nowhere on it. Close the panel."
+   }
+  ]
+ }
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  // A step added after the walk was published carries its own label ("7a"), so every other step keeps its number, and a
+  // tick already saved against it stays on the right step.
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Not in this walk", w.notIn], ["Sign in as", w.who], ["Where and on what", w.where]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), ["", callsSummary()]).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, open: "A" }; save();
+    syncCalls();
+    render();
+  });
+  // The owner calls: one box per option, one answer per call, outside the step count.
+  function callBoxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-call]")); }
+  function syncCalls() {
+    callBoxes().forEach(function (b) { b.checked = state.choice[b.getAttribute("data-call")] === b.value; });
+    document.getElementById("notes-calls").value = state.notes.calls || "";
+  }
+  function callsSummary() {
+    var lines = ["Questions for the owner and anything else (outside the count)"], seen = [];
+    callBoxes().forEach(function (b) {
+      var id = b.getAttribute("data-call"); if (seen.indexOf(id) >= 0) return; seen.push(id);
+      var hit = callBoxes().filter(function (x) { return x.getAttribute("data-call") === id && x.value === state.choice[id]; })[0];
+      lines.push("  Question " + id.replace("q", "") + ": " + (hit ? hit.parentNode.textContent.replace(/\s+/g, " ").trim() : "NOT ANSWERED"));
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  callBoxes().forEach(function (b) {
+    b.addEventListener("change", function () { state.choice[b.getAttribute("data-call")] = b.checked ? b.value : ""; save(); syncCalls(); refresh(); });
+  });
+  document.getElementById("notes-calls").addEventListener("input", function () { state.notes.calls = this.value; save(); refresh(); });
+  syncCalls();
+  render();
+})();
+</script>
+</body>
+</html>

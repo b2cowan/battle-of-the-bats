@@ -153,6 +153,10 @@ export const WRAPPED_SHARE_CARD_FIELDS = [
 export function wrappedShareCardData<T extends WrappedShareCardData>(payload: T): WrappedShareCardData {
   const out: Record<string, unknown> = {};
   for (const field of WRAPPED_SHARE_CARD_FIELDS) out[field] = payload[field];
+  // ⚖ L4 (Coach Awards and Goals Stage 4, owner 2026-12-08): a most-awarded player — or one tied with them — marked
+  // "Leave out of share pictures" takes the whole tile off the PICTURE. Never the next player (untrue), never a count
+  // with no name (reads as a fault); another earned tile takes the place, as in a season with no awards.
+  if ((payload as { topAwardLeftOut?: boolean }).topAwardLeftOut === true) out.topAward = null;
   return out as unknown as WrappedShareCardData;
 }
 

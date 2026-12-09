@@ -14,6 +14,7 @@ import { CoachListToolbar } from '@/components/coaches/kit';
 import CoachScrollX from '@/components/coaches/CoachScrollX';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import type { RepPlayerAward, RepTeamAwardType, RepTeamEvent } from '@/lib/types';
+import type { AwardShareLook } from '@/lib/award-share-picture';
 import { formatStoredDate } from '@/lib/timezone';
 import { awardForOptions, awardTypeLabel, removeAwardQuestion, type AwardForOption } from '@/lib/rep-award-occasion';
 import { possessive } from '@/lib/utils';
@@ -71,6 +72,8 @@ export function AwardsPanel({
   const [players, setPlayers] = useState<AwardsRosterPlayer[]>([]);
   // Off the roster now, holding an award this season — listed below the roster on By player (A1).
   const [formerPlayers, setFormerPlayers] = useState<AwardsRosterPlayer[]>([]);
+  // The share picture's team side (Stage 4) — from the same list read; null until it lands, and then no share door.
+  const [shareLook, setShareLook] = useState<AwardShareLook | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
@@ -194,6 +197,7 @@ export function AwardsPanel({
       setAwards(data.awards ?? []);
       setPlayers(data.players ?? []);
       setFormerPlayers(data.formerPlayers ?? []);
+      setShareLook(data.share ?? null);
     } catch {
       if (!isStale() && !quiet) setError('This report couldn’t be loaded — refresh to try again.');
     } finally {
@@ -588,8 +592,9 @@ export function AwardsPanel({
           forEvents={forEvents}
           existingAwards={awards}
           editing={editingAward}
-          // The award's own doors, in the window's foot (owner 2026-12-08 — they left the row).
+          // The award's own doors, in its window (owner 2026-12-08 — they left the row; D5 placed them).
           certificateHref={editingAward ? `${base}/history/awards/certificate?awardId=${editingAward.id}` : undefined}
+          shareLook={shareLook}
           onRemove={editingAward ? () => handleDelete(editingAward) : undefined}
           onClose={() => { setGiveOpen(false); setEditingAward(null); }}
           onChanged={() => { void load(); }}
@@ -608,6 +613,7 @@ export function AwardsPanel({
           awardTypes={awardTypes}
           players={players}
           certificateHref={`${base}/history/awards/certificate?awardId=${openAward.id}`}
+          shareLook={shareLook}
           dateText={shortDate(openAward.awardedAt)}
           onClose={() => setOpenAwardId(null)}
           onSaved={reloadAwardsQuietly}
