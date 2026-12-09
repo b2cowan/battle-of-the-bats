@@ -1057,6 +1057,83 @@ follow-ups.
 - [ ] When a person without a valid required document is put on a team, the screen **warns and never blocks** (Q4).
 - [ ] Migration first; dictionary + snapshots; `/legal` before drawing (retention of screening records, who sees them).
 
+**3 · Drawn and RULED 2026-12-09** (drawing session per `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_DRAWING_PROMPT.md`).
+Drawing: https://claude.ai/artifact/M5rzpXrPnpFrYTiHoxWeHv, source `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_DRAWINGS.html`
+(after `/legal`, `/design`, `/ux`; a worked example of one person with three roles added the same day).
+`/legal` first: `docs/agents/legal/BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_REVIEW.md` (no gate; draft policy sentences in
+`docs/agents/legal/drafts/PRIVACY_POLICY_PEOPLE_DOCUMENTS_ADDENDUM.md`, no effective date). Words:
+`docs/agents/brand/BOARD_READY_STAGE3_PEOPLE_WORDS.md`. **All 18 asks ruled 2026-12-09 as recommended** (owner: "agree with
+all recommendations"); build prompt `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_BUILD_PROMPT.md`.
+
+Census corrections (2026-12-09, from the code; the 2026-11-10 fact 4 is superseded):
+- There is **no public Board tab**. Ruling R1's board is the admin's Organization › The board, computed from the board
+  seats (owner, admin, league admin, registrar, treasurer). People changes nothing there.
+- No shared record of the adults who help: member seats and rep staff (account required), house-league coaches (name and
+  email; an account only once they accept), the Volunteer role. Communications already counts a coach once by account, then
+  email, at read time. No umpire or referee record exists anywhere.
+- Opening a file is logged today only for house-league sign-up files (log first, no line no link); permit files and
+  players' documents log nothing. People copies the sign-up file pattern.
+- "Volunteer" is a member role's label and "Documents" names players' documents in the coach portal: the place is
+  **People**, never "Volunteers", and "Documents" is used only inside it.
+
+Rulings (the drawing's asks; A = the recommendation):
+1. **The list fills itself** from board seats, the Volunteer role, rep staff (invited ones marked), house-league coaches, plus
+   people the club adds by hand or from a spreadsheet. The same account or the same email is one person (a fact); a close
+   name is a question on a **Duplicates** tab, as Families has, with Undo after joining. When the last role ends the row
+   moves to **Not helping now**; never deleted by itself.
+2. **Two switches in Manage member:** People (list, roles, dates, statuses) and, folded under it, **Open saved files**.
+   People on by default for the owner, admins, league admin and registrar; files for the owner and admins only; either
+   given to anyone else by name; barred for a member limited to some teams; never a coach. Every file open is written on
+   the owner's Audit log first, or the file doesn't open.
+3. **Its own place in the Club group, after Families**, tabs People · Documents · Document types (· Duplicates while a
+   question is open, amber count); a More-sheet row on a phone.
+4. **Roles:** seat roles named as the product names them, plus the club's own (offered from a list with "＋ New role", each
+   ended from its own small window). Needed by ticks from both, with "Every coach" and "The board" as plain groups.
+5. **Document types:** name, Lasts (months after received, or never), Needed by. Editing saves as it goes; a new length
+   applies forward; a Needed by change says what it did, with Undo; Retire stops it being needed and keeps what is held.
+6. **The file is optional**, one per document (PDF, JPEG, PNG, Word, 10 MB). /legal's notice under every file picker.
+   Renewing adds the next document; the earlier file is deleted 30 days later. **No result field, no note.**
+7. **Retention:** the record stays until the club deletes the person; a saved file is deleted 12 months after the person
+   stops helping by default (club choice: when they stop, 12, 36 months, until deleted). One "People and documents" card in
+   Settings with Due soon (30/60/90 days) and Send reminders.
+8. **Documents tab:** one row per document a person needs or holds, banded Missing, Expired, Due soon, Valid (folded);
+   columns Person, Document, Status, Expires, Received, Role, chevron to the document's record; the count band filters;
+   Export (one button, no files or addresses) is written on the Audit log.
+9. **Delete a person** removes the record and every file; while a role is live it says where each ends instead. "What the
+   club holds about {name}" is one printable page.
+10. **Reminders:** one email when Due soon starts and one on the expiry day, per document, /legal's words exactly, no link;
+    stops on renewal, role end or the person's switch; a date already passed when recorded sends nothing; none without a
+    club contact address (Settings and Documents say so). "Email everyone who needs a new one" is the shipped colleague
+    window, counting people, one email each with that person's own documents, kept on Communications for the sender and
+    people who open People.
+11. **The warning** is one amber line where the club puts someone on a team (the house-league team window, the rep invite,
+    the club's staff list), shown to anyone who can open People; never in the coach portal; never blocks. (Departs from
+    /legal's narrower "file openers only" on purpose: the warning shows a status, never a file.)
+12. **A signed-in person** gets a read-only "Your documents" in the account menu: what the club holds or needs, status,
+    dates, Open for their own file (logged). Renewing is replying. (The upload alternative is drawn and not chosen.)
+13. **Phone** as drawn: rows, figure rows, the lime ＋ add door, a full-screen add form with the phone's own picker.
+14. **Gate:** absent below League Plus. The policy sentences ship in the release's one dated version, after the file sweep
+    and the person-delete run on production; no notice email to account holders while production has no customers.
+15. **Titles:** the Role column shows a member's title ("VP of rep") with the seat beside it; The board in Needed by stays the
+    board seats, and Needed by also offers each other seat by name (Staff, Volunteers).
+16. **"＋ Add a role"** on a person's page; Add a person joins the role to an existing row when the email is already there.
+    A house-league role can end with the season (the default there) or last until ended.
+17. **Recording your own document** is allowed and marked "Their own"; the Audit log names it like any other.
+18. **A "Needed for" column** on every person's page.
+
+Routed from `/legal` (must be true before the first production use; the build prompt carries them): a person delete that
+removes files (B1); a production retention sweep (B2); a bucket made by migration and listed for org delete (B3); log-first
+opens with the new Audit log kinds and scope note (B4); the reminder sender's guards (B5); no staff screen opens a person's
+file (B6); the breach procedure line (B7, owner's document); the Privacy §5/§9/§12 and Data Terms sentences G1–G5 in one
+dated version (B9). G6 (person delete leaves files) is answered by B1.
+
+**Stage 5 Part 5 does not need People** (2026-12-09): its team list picks adults from the team's coaching staff, which
+the rep staff seats already hold. Neither build waits on the other.
+
+**Words settled 2026-12-09 (owner's yes):** `docs/agents/brand/BOARD_READY_STAGE3_PEOPLE_WORDS.md` is the words record and
+wins where the drawing differs: "Up to date" (not "Valid"), Saved / No file, Where, Not the same person / Join as one
+person, Add a renewal, "Email everyone who needs a document", Cancel (not "Keep Kelly"), Themselves, Received before Expires.
+
 ### Stage 4 — Forms (item 5) — FOUNDATION: Forms — ✅ COMPLETE (owner's word, 2026-11-22)
 All three parts and 4.P are built, committed and walked (§546 41/41, §551 50/50, §553 32/32, §555 19/19). Left, and not part of the
 stage: the production promote of Parts 1–3 together (call C1, with its release conditions) and the walk fixture's `off` step on dev.
@@ -3276,7 +3353,7 @@ parallel.
 | 5 | **0a-4** Privacy policy + terms published (the legal-pages work in GST/HST Stage 6) | 2 | that plan | no | Not started here (tracked in that plan). Data terms for clubs and the supplier list: not started |
 | 6 | **0c** Board pack: brief, diagrams, questionnaire answers, Security page, the public roadmap | 2 | 1, 3, 4, 5 | the page only | Roadmap drawn and ruled 2026-11-16; everything else not started |
 | 7 | **Stage 2** Group email to coaches | 2 | 1 (done) | yes | **Drawn 2026-11-16** (https://claude.ai/artifact/WVuNq47ywkxKgmFSYew2eF), asks 1–13 owed; nothing built. The public roadmap carries it as Committed for 2026 only if it is built before the roadmap is first shown (roadmap ask 11) |
-| 8 | **Stage 3** The club's people + documents with expiry | 3 | nothing (adds groups to 7) | yes | Not started, not drawn |
+| 8 | **Stage 3** The club's people + documents with expiry | 3 | nothing (adds groups to 7) | yes | **Drawn 2026-12-09** (https://claude.ai/artifact/M5rzpXrPnpFrYTiHoxWeHv, after `/legal`, `/design`, `/ux`); **all 18 asks ruled 2026-12-09 as recommended** (§5 Stage 3); build prompt `BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_BUILD_PROMPT.md` (four sessions); nothing built |
 | 9 | **Stage 4** Custom forms (house-league sign-up first) | 3 | nothing | yes | **✅ COMPLETE 2026-11-22 (owner's word): Parts 1–3 and 4.P built and walked; the production promote of Parts 1–3 is what remains.** History: **Drawn 2026-11-20** (round 2 after `/legal`, `/ux`, `/design`): https://claude.ai/artifact/THVuyR2zxwU8ezeFti5of9, source `BOARD_READY_STAGE4_FORMS_DRAWINGS.html`; **all 20 asks ruled 2026-11-20 as recommended** (§5 Stage 4); build prompt `BOARD_READY_STAGE4_FORMS_BUILD_PROMPT.md` (three parts) and the tournament fixes `BOARD_READY_TOURNAMENT_QUESTION_FIXES_PROMPT.md` written 2026-11-20; nothing built. **First in the owner's order of 2026-11-20** (prompt `BOARD_READY_STAGE4_FORMS_DRAWING_PROMPT.md`) |
 | 10 | **Stage 5** Club events | 3 | ~~Q7~~ (ruled yes 2026-11-15) | yes | **Drawn 2026-11-24** with Stage 7 (https://claude.ai/artifact/RdoaEjuySmXcVLyEQc6RtD); its asks 1–10 and 19 **ruled 2026-11-24, all as recommended** (§5 Stage 5). Round 2, paid events (https://claude.ai/artifact/AZ7sSezJQzbStt7zCiJ2CA), drawn 2026-11-25, **asks 20–33 ruled 2026-11-25, all as recommended**; it builds as Part 4, after the free sign-up and before camps. Round 3, team sign-ups (https://claude.ai/artifact/PYZ1ewhJmPQNBQ1v18v3oB), drawn 2026-11-25, **asks 34–49 ruled 2026-11-25, all as recommended**; it builds as Part 5, after paid events. Not built; no build prompt yet |
 | 11 | **Stage 6** Sponsorships | 4 | 9 (10 no longer, owner 2026-11-20: a club event joins later); live card pay waits on Club Tier Stage 12 | yes | Drawn 2026-11-22 (round 1) and all 15 asks ruled the same day (§5 Stage 6); round 2 (the "sponsor pays the fee" case) and the build prompt next. Not built. Sponsors on the public tournament pages wait for this stage (owner 2026-11-20); their drawing can now start |

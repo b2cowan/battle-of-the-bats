@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People and Documents Drawings</title>
+<meta name="claude:search" content="Product drawings for a sports club admin feature: a list of the people who help run a club, the documents the club keeps for them with expiry dates, a status board of who is due, reminder emails and a warning when someone joins a team. Tabbed design review page with true-size screen mockups for desktop and phone, clickable notes, and a ranked list of decisions with a copyable summary.">
+<style>
+/* Layout: sticky numbered tabs (one decision each) → a View row where a tab compares → framed true-size specimens with their explanation beside them; the last tab is the owner's asks with a paste-back. */
+:root {
+  /* document chrome: a cool neutral, so the warm product frames read as specimens */
+  --doc-bg: #EDEFF1; --doc-panel: #FFFFFF; --doc-ink: #1C2127; --doc-soft: #4C5560; --doc-line: rgba(28,33,39,0.12);
+  --doc-accent: #2F5D8A; --doc-accent-soft: rgba(47,93,138,0.10); --doc-red: #A3261B; --doc-red-bg: rgba(163,38,27,0.10);
+  --tag-new: #2E6B2F; --tag-new-bg: rgba(46,107,47,0.12); --tag-re: #8A5A0B; --tag-re-bg: rgba(138,90,11,0.12); --tag-same: #4C5560; --tag-same-bg: rgba(76,85,96,0.10);
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-data: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* the product's warm palette (globals.css warm block), fixed inside every frame */
+  --home-paper: #F8F4ED; --home-card: #FFFFFF; --home-ink: #241E15; --home-ink-soft: #4A4235; --home-dim: #615A54; --home-faint: #7A726A;
+  --home-line: rgba(70,55,30,0.12); --home-line-strong: rgba(70,55,30,0.20); --home-olive: #57651E; --home-olive-soft: rgba(87,101,30,0.10);
+  --lime: #D9F99D; --lime-ink: #241E15; --warn: #8A5A0B; --warn-bg: rgba(138,90,11,0.10); --amber: #F59E0B;
+  --danger-ink: #B91C1C; --danger-bg: rgba(239,68,68,0.08); --danger-line: rgba(239,68,68,0.35); --good: #2E6B2F; --good-bg: rgba(46,107,47,0.10); --err: #B03A22;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--doc-panel); }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 60px; }
+header.top { display: grid; gap: 6px; margin-bottom: 14px; }
+.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-soft); font-weight: 600; }
+h1 { font-family: var(--font-head); font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--doc-soft); max-width: 84ch; }
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--doc-soft); font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { background: var(--doc-accent-soft); color: var(--doc-accent); }
+nav.tabs button:focus-visible, .btnDoc:focus-visible, .mark:focus-visible, .tag:focus-visible, .fl:focus-visible, .seg button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+.viewRow { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; flex-wrap: wrap; }
+.viewRow .lbl { font-size: 12px; font-weight: 600; color: var(--doc-soft); }
+/* ONE white track, two options (the kit's ViewSwitch look) */
+.seg { display: inline-flex; background: #FFFFFF; border: 1px solid rgba(70,55,30,0.20); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: none; font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; color: #4A4235; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+section.pane { display: grid; gap: 18px; margin-top: 14px; }
+section.pane[hidden], [hidden] { display: none !important; }
+.pane h2 { font-family: var(--font-head); font-size: 20px; margin: 0; text-wrap: balance; }
+.pane > p { margin: 0; max-width: 88ch; color: var(--doc-soft); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 18px; align-items: start; }
+.stack { display: grid; gap: 18px; min-width: 0; }
+.spec { min-width: 0; display: grid; gap: 8px; }
+.specHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.specHead b { font-size: 13px; }
+.chrome { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+.scroll { overflow-x: auto; padding: 14px; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; }
+.explain { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.explain h3 { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explain p, .explain li { margin: 0; color: var(--doc-soft); }
+.explain ul, .explain ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.explain b { color: var(--doc-ink); }
+.tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); vertical-align: middle; }
+.tag.new { color: var(--tag-new); background: var(--tag-new-bg); }
+.tag.re { color: var(--tag-re); background: var(--tag-re-bg); }
+.tag.same { color: var(--tag-same); background: var(--tag-same-bg); }
+.mark { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #2F5D8A; color: #fff; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; vertical-align: middle; flex: 0 0 auto; font-family: var(--font-ui); }
+.fl { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); color: var(--doc-red); background: var(--doc-red-bg); vertical-align: middle; }
+.diffs .same-part { opacity: 0.22; }
+.docTbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.docTbl th { text-align: left; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--doc-soft); padding: 6px 8px; border-bottom: 1px solid var(--doc-line); }
+.docTbl td { padding: 8px; border-bottom: 1px solid var(--doc-line); vertical-align: top; color: var(--doc-ink); }
+.docTbl td.s { color: var(--doc-soft); }
+
+/* ─── product specimens (warm, fixed look) ─── */
+.frame { background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; border-radius: 8px; }
+/* true size: the content box is the product's reading (960) or table (1200) width */
+.adm { box-sizing: content-box; width: 960px; padding: 22px 28px 28px; display: grid; gap: 16px; }
+.adm.wide { width: 1200px; }
+.adm.w620 { width: 620px; } .adm.w560 { width: 560px; } .adm.w700 { width: 700px; } .adm.w520 { width: 520px; }
+.fam { box-sizing: content-box; width: 640px; padding: 28px 40px; }
+.phone { width: 390px; overflow: hidden; border: 1px solid var(--home-line-strong); border-radius: 22px; }
+.phead { display: grid; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid var(--home-line); }
+.phead .back { font-size: 13px; color: var(--home-ink-soft); }
+.phead .ttl { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin: 0; }
+.phead .sub { font-size: 13px; color: var(--home-dim); }
+.lockLine { font-size: 13px; color: var(--home-ink-soft); padding: 9px 13px; background: var(--home-card); border: 1px solid var(--home-line); border-left: 3px solid var(--home-dim); border-radius: 8px; }
+.card { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 12px; }
+.cardTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cardH { font-size: 16px; font-weight: 700; margin: 0; flex: 1; }
+.cardSum { font-size: 13px; color: var(--home-dim); }
+.lede { font-size: 14px; color: var(--home-ink-soft); margin: 0; flex: 1; }
+.lineTop { display: flex; align-items: center; gap: 12px; }
+/* band / group labels: the display face, uppercase, secondary ink (RepKit .rowBand) — mono is only for readouts */
+.capL { font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); }
+.btnOut { font: inherit; font-size: 14px; background: var(--home-card); color: var(--home-ink); border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 7px 14px; white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+.btnLime { font: inherit; font-size: 14px; font-weight: 600; background: var(--lime); color: var(--lime-ink); border: 0; border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+.btnLime.big { font-size: 16px; padding: 12px 20px; display: block; text-align: center; }
+.door { font-size: 14px; font-weight: 650; color: var(--home-olive); }
+.rlist { border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; background: var(--home-card); }
+.band { display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: var(--home-paper); border-top: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line); font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); }
+.band:first-child { border-top: 0; }
+.band .bc { font-family: var(--font-data); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
+.qrow { display: grid; grid-template-columns: 30px minmax(0,1fr) 22px; gap: 8px; align-items: center; padding: 9px 14px 9px 6px; min-height: 52px; background: var(--home-card); }
+.qrow + .qrow { border-top: 1px solid var(--home-line); }
+.qrow.nogrip { grid-template-columns: minmax(0,1fr) 22px; padding-left: 14px; }
+.grip { color: var(--home-dim); font-size: 16px; text-align: center; }
+.qt { font-size: 14px; font-weight: 650; color: var(--home-ink); }
+.qc { font-size: 12px; color: var(--home-dim); margin-top: 1px; }
+.chev { color: var(--home-dim); font-size: 18px; text-align: right; }
+.chipH { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; padding: 1px 5px; border-radius: 4px; background: rgba(70,55,30,0.08); color: var(--home-dim); margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.chip { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--home-olive-soft); color: var(--home-olive); letter-spacing: 0.03em; white-space: nowrap; }
+.chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.good { background: var(--good-bg); color: var(--good); }
+.fixedGrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.fixedGrid ul { margin: 4px 0 0; padding-left: 16px; font-size: 14px; color: var(--home-ink); display: grid; gap: 3px; }
+.small { font-size: 12px; color: var(--home-dim); margin: 0; }
+.empty { display: grid; gap: 4px; padding: 18px; border: 1px dashed var(--home-line-strong); border-radius: 8px; text-align: center; }
+.empty b { font-size: 14px; }
+.facts { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 10px 16px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--home-dim); }
+.facts dd { margin: 0; color: var(--home-ink); }
+.facts dd .s { display: block; font-size: 12px; color: var(--home-dim); }
+/* windows */
+.dimmer { background: rgba(36,30,21,0.18); padding: 28px; border-radius: 8px; }
+.win { width: 600px; background: var(--home-card); border: 1px solid rgba(87,101,30,0.30); border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 6px 28px rgba(36,30,21,0.12); }
+.win.sm { width: 460px; }
+.whead { display: flex; gap: 8px; align-items: flex-start; padding: 17px 22px 6px; }
+.wtitle { font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0; }
+.wmeta { font-size: 12px; color: var(--home-dim); margin-top: 3px; }
+.ico { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; color: var(--home-ink-soft); font-size: 15px; flex: 0 0 auto; }
+.wbody { padding: 8px 22px 16px; display: grid; gap: 14px; }
+.wfoot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 13px 22px; border-top: 1px solid var(--home-line); }
+.wfoot .fs { margin-right: auto; font-size: 13px; color: var(--home-dim); }
+.sec { border-top: 1px solid var(--home-line); padding-top: 12px; display: grid; gap: 10px; }
+.secH { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); margin: 0; display: flex; gap: 8px; align-items: center; }
+.notDrawn { font-size: 12px; color: var(--home-faint); font-style: italic; }
+.recAct { font-size: 14px; color: var(--home-ink-soft); display: inline-flex; gap: 6px; align-items: center; }
+/* fields */
+.fld { display: grid; gap: 5px; }
+.fld .l { font-size: 13px; font-weight: 600; color: var(--home-ink); }
+.req { color: var(--home-ink); }
+.inp { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 8px 11px; font-size: 14px; background: #fff; color: var(--home-ink); min-height: 38px; }
+.inp.ta { min-height: 76px; }
+.inp.sel { display: flex; justify-content: space-between; align-items: center; }
+.inp.err { border-color: var(--err); }
+.inp.locked { background: #F6F3EE; color: var(--home-dim); }
+.hint { font-size: 12px; color: var(--home-dim); }
+.errL { font-size: 12px; color: var(--err); font-weight: 600; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.swRows { display: grid; }
+.sw { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 12px; align-items: center; padding: 10px 0; }
+.sw + .sw { border-top: 1px solid var(--home-line); }
+.sw .t { font-size: 14px; color: var(--home-ink); font-weight: 600; }
+.sw .h { font-size: 12px; color: var(--home-dim); font-weight: 400; display: block; margin-top: 1px; }
+.sw.off { opacity: 0.5; }
+.tog { width: 44px; height: 26px; border-radius: 13px; background: rgba(70,55,30,0.22); position: relative; }
+.tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+.tog.on { background: var(--home-olive); }
+.tog.on::after { left: 21px; }
+.nudge { font-size: 13px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--home-olive); border-radius: 8px; padding: 8px 12px; }
+.radioRow { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; padding: 10px 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; }
+.radioRow.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--home-line-strong); margin-top: 2px; }
+.radioRow.on .dot { border: 5px solid var(--home-olive); }
+.radioRow .t { font-size: 14px; font-weight: 600; }
+.radioRow .h { font-size: 12px; color: var(--home-dim); }
+.box { width: 18px; height: 18px; border: 1.5px solid var(--home-line-strong); border-radius: 4px; flex: 0 0 auto; background: #fff; display: inline-grid; place-items: center; font-size: 12px; color: #fff; }
+.box.on { background: var(--home-olive); border-color: var(--home-olive); }
+.box.off { opacity: 0.5; }
+.tick { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--home-ink); }
+.tick.off { color: var(--home-dim); }
+/* family page */
+.famH { font-family: var(--font-head); font-size: 26px; font-weight: 700; margin: 4px 0 2px; }
+.famSub { font-size: 14px; color: var(--home-dim); margin: 0; }
+.fsec { display: grid; gap: 12px; padding: 20px 0; border-top: 1px solid var(--home-line); }
+.fsecH { font-size: 18px; font-weight: 700; margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.fsecH .rm { font-size: 13px; font-weight: 500; color: var(--home-olive); }
+.divLine { font-size: 14px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-radius: 8px; padding: 10px 12px; }
+.divLine .s { display: block; font-size: 12px; color: var(--home-dim); }
+.friends { border-left: 2px solid var(--home-line-strong); padding-left: 12px; display: grid; gap: 4px; }
+.subH { font-size: 14px; font-weight: 700; margin: 0; }
+.club { display: grid; gap: 12px; }
+.notice { font-size: 13px; color: var(--home-ink-soft); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--home-olive); border-radius: 8px; padding: 10px 13px; line-height: 1.5; }
+.healthL { font-size: 12px; color: var(--home-faint); }
+.choices { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+.choices span { display: inline-flex; gap: 7px; align-items: center; }
+.rad { width: 16px; height: 16px; border: 1.5px solid var(--home-line-strong); border-radius: 50%; display: inline-block; background: #fff; }
+.rad.on { border: 5px solid var(--home-olive); }
+.fileGot { display: flex; gap: 10px; align-items: center; font-size: 14px; padding: 8px 11px; border: 1px solid var(--home-line); border-radius: 8px; background: #fff; flex-wrap: wrap; }
+.fileGot.bad { border-color: rgba(176,58,34,0.35); }
+.bar { flex: 1 1 120px; height: 6px; border-radius: 3px; background: rgba(70,55,30,0.12); position: relative; overflow: hidden; }
+.bar::after { content: ""; position: absolute; inset: 0 40% 0 0; background: var(--home-olive); }
+.pdf { font-size: 10px; font-weight: 800; color: #fff; background: #A13A2A; border-radius: 3px; padding: 2px 4px; letter-spacing: 0.04em; }
+.txtDoc { font-size: 10px; font-weight: 800; color: #fff; background: #6B6255; border-radius: 3px; padding: 2px 4px; letter-spacing: 0.04em; }
+.docBlock { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--home-line); border-radius: 8px; background: #fff; }
+.docName { display: flex; gap: 8px; align-items: center; font-size: 15px; font-weight: 700; }
+.waiverBox { max-height: 96px; overflow: hidden; font-size: 13px; color: var(--home-ink-soft); border: 1px solid var(--home-line); border-radius: 6px; padding: 8px 10px; background: #FBF9F5; }
+.globalErr { font-size: 14px; color: var(--home-ink); background: #fff; border: 1px solid rgba(176,58,34,0.35); border-left: 3px solid var(--err); border-radius: 8px; padding: 10px 13px; }
+.collapsedSec { font-size: 13px; color: var(--home-dim); padding: 12px 0; border-top: 1px solid var(--home-line); }
+/* phone */
+.pbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--home-line); background: var(--home-card); font-size: 15px; font-weight: 700; }
+.pbar .sm { display: block; font-size: 12px; font-weight: 400; color: var(--home-dim); }
+.pbody { padding: 14px 16px 20px; display: grid; gap: 12px; }
+.phone .qrow { grid-template-columns: 44px minmax(0,1fr) 22px; padding-left: 4px; min-height: 60px; }
+.phone .grip { width: 44px; height: 44px; border: 1px solid var(--home-line-strong); border-radius: 8px; display: grid; place-items: center; }
+.phone .card { padding: 14px 14px; }
+/* table */
+.toolbar { display: flex; align-items: center; gap: 8px; }
+.toolbar .sp { flex: 1; }
+.pill { font-size: 14px; border: 1px solid var(--home-line-strong); background: #fff; border-radius: 999px; padding: 6px 12px; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.pill.olive { border-color: rgba(87,101,30,0.45); color: var(--home-olive); font-weight: 600; }
+.amberN { background: #FDE9C4; color: #7A4B05; border-radius: 999px; font-size: 12px; font-weight: 700; padding: 0 7px; }
+.search { width: 16rem; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 6px 12px; font-size: 14px; color: #8F877E; background: #fff; }
+.sq { font-size: 14px; border: 1px solid var(--home-line-strong); background: #fff; border-radius: 8px; padding: 6px 12px; white-space: nowrap; }
+.sq.on { border-color: var(--home-olive); color: var(--home-olive); font-weight: 600; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; }
+.tbl th { font-family: var(--font-head); text-transform: uppercase; font-size: 11px; letter-spacing: 0.06em; color: var(--home-dim); text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--home-line); font-weight: 700; }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--home-line); vertical-align: top; }
+.tbl td .s { display: block; font-size: 12px; color: var(--home-dim); }
+.tbl .nm { font-weight: 650; }
+.tbl th.new, .tbl td.new { background: rgba(46,107,47,0.05); }
+.menuWrap { position: relative; }
+.menu { position: absolute; right: 0; top: 42px; width: 330px; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 9px; box-shadow: 0 8px 26px rgba(36,30,21,0.16); padding: 6px; z-index: 2; display: grid; gap: 1px; }
+.mi { padding: 7px 10px; border-radius: 7px; display: grid; gap: 1px; font-size: 14px; }
+.mi .h { font-size: 12px; color: var(--home-dim); }
+.mi.g { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); padding-top: 10px; }
+.mi.ck { display: flex; gap: 8px; align-items: center; }
+.mdiv { height: 1px; background: var(--home-line); margin: 4px 6px; }
+.boardRow { display: grid; grid-template-columns: 44px minmax(0,1fr) 90px 40px 40px 44px; gap: 8px; align-items: center; padding: 8px 12px; font-size: 14px; background: #fff; border: 1px solid var(--home-line); border-radius: 8px; }
+.noteMk { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--home-olive-soft); color: var(--home-olive); font-size: 14px; }
+.pop { width: 340px; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 10px; box-shadow: 0 8px 26px rgba(36,30,21,0.16); padding: 12px 14px; display: grid; gap: 8px; margin: 6px 0 0 auto; }
+.popTitle { font-size: 14px; font-weight: 700; margin: 0; }
+.popQuote { font-size: 14px; color: var(--home-ink-soft); margin: 0; }
+.popFoot { font-size: 12px; color: var(--home-dim); margin: 0; border-top: 1px solid var(--home-line); padding-top: 8px; }
+/* asks */
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; text-wrap: balance; }
+.ask .why { margin: 0; color: var(--doc-soft); max-width: 90ch; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--doc-line); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.opt input { margin-top: 3px; accent-color: var(--doc-accent); }
+.opt .rec { font-size: 11px; font-weight: 700; color: var(--doc-accent); margin-left: 6px; }
+textarea { width: 100%; min-height: 54px; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-bg); color: var(--doc-ink); }
+.btnDoc { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); color: var(--doc-ink); cursor: pointer; }
+.btnDoc.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+:root[data-theme="dark"] .btnDoc.primary { color: #0B1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btnDoc.primary { color: #0B1520; } }
+pre.out { white-space: pre-wrap; background: var(--doc-bg); border: 1px solid var(--doc-line); border-radius: 8px; padding: 12px; font-size: 13px; min-height: 80px; overflow-x: auto; }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--doc-line); border-radius: 12px; background: var(--doc-panel); color: var(--doc-ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.35); }
+dialog.note h3 { margin: 0 0 8px; font-size: 15px; }
+dialog.note p { margin: 0 0 10px; color: var(--doc-soft); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ─── Stage 6 additions ─── */
+/* the portal's joined money band (MoneySummaryBand): one frame, a hairline between figures */
+.mband { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; }
+.mband > div { padding: 11px 16px; display: grid; gap: 2px; }
+.mband > div + div { border-left: 1px solid var(--home-line); }
+.mband .ml { font-size: 12px; color: var(--home-dim); }
+.mband .mv { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--home-ink); }
+.mband .mc { font-size: 12px; color: var(--home-dim); }
+/* on a phone: figure ROWS, never tiles */
+.frows { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; }
+.frow { display: grid; grid-template-columns: minmax(0,1fr) auto 14px; gap: 10px; align-items: center; padding: 11px 14px; min-height: 52px; }
+.frow + .frow { border-top: 1px solid var(--home-line); }
+.frow .fl1 { font-size: 14px; font-weight: 600; } .frow .fc { display: block; font-size: 12px; color: var(--home-dim); font-weight: 400; }
+.frow .fv { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.tbl th.num { text-align: right; }
+.ptabs { display: flex; gap: 22px; border-bottom: 1px solid var(--home-line); font-size: 14px; }
+.ptabs span { padding: 8px 0 9px; color: var(--home-ink-soft); }
+.ptabs span.on { color: var(--home-ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--home-olive); }
+.stP { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(70,55,30,0.08); color: var(--home-ink-soft); white-space: nowrap; }
+.stP.paid { background: var(--good-bg); color: var(--good); }
+.stP.inv { background: var(--warn-bg); color: var(--warn); }
+.stP.off { background: var(--home-olive-soft); color: var(--home-olive); }
+.callout { font-size: 14px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--home-olive); border-radius: 8px; padding: 12px 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.callout .ct { flex: 1 1 260px; display: grid; gap: 2px; }
+.callout .ct b { font-size: 15px; }
+.callout .ct span { font-size: 13px; color: var(--home-ink-soft); }
+.ck { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 10px; align-items: start; padding: 10px 0; }
+.ck + .ck { border-top: 1px solid var(--home-line); }
+.ck .t { font-size: 14px; font-weight: 600; } .ck .h { display: block; font-size: 12px; color: var(--home-dim); font-weight: 400; }
+.ck .when { font-size: 12px; color: var(--home-dim); white-space: nowrap; }
+.logoT { width: 64px; height: 32px; border: 1px solid var(--home-line); border-radius: 5px; display: grid; place-items: center; font-size: 10px; font-weight: 800; letter-spacing: 0.02em; background: #fff; color: var(--home-ink); flex: 0 0 auto; text-align: center; line-height: 1.1; padding: 0 3px; }
+.logoT.none { border-style: dashed; color: var(--home-faint); font-weight: 600; }
+.lg1 { color: #1F5E8C; } .lg2 { color: #8A3B12; } .lg3 { color: #2E6B2F; } .lg4 { color: #6B2E7A; }
+.srow { display: grid; grid-template-columns: 64px minmax(0,1fr) auto 22px; gap: 12px; align-items: center; padding: 10px 14px; min-height: 56px; background: var(--home-card); }
+.srow + .srow { border-top: 1px solid var(--home-line); }
+.srow .nm { font-size: 14px; font-weight: 650; } .srow .cap { display: block; font-size: 12px; color: var(--home-dim); }
+.srow.ended { opacity: 0.55; }
+.place { display: inline-flex; gap: 5px; align-items: center; font-size: 12px; color: var(--home-ink-soft); }
+.place::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--home-olive); }
+/* the business's page */
+.pub { box-sizing: content-box; width: 640px; padding: 0 0 28px; }
+.pubBand { background: #2B3A1C; color: #F4F1E6; padding: 14px 40px; display: flex; gap: 12px; align-items: center; border-radius: 8px 8px 0 0; }
+.pubBand .crest { width: 34px; height: 34px; border-radius: 50%; background: #D9F99D; color: #2B3A1C; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.pubBand b { font-size: 16px; }
+.pubIn { padding: 22px 40px 0; display: grid; gap: 18px; }
+.phone .pubBand { padding: 12px 16px; border-radius: 0; }
+.phone .pubIn { padding: 16px 16px 0; }
+.pkg { border: 1px solid var(--home-line); border-radius: 8px; background: #fff; padding: 16px; display: grid; gap: 10px; }
+.pkg .pr { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pkg ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.sumT { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sumT td { padding: 6px 0; border-top: 1px solid var(--home-line); }
+.sumT tr:first-child td { border-top: 0; }
+.sumT tr.tot td { font-weight: 700; border-top: 1px solid var(--home-line-strong); }
+.payOpt { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; padding: 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; background: #fff; }
+.payOpt.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.payOpt .t { font-size: 15px; font-weight: 650; } .payOpt .h { font-size: 13px; color: var(--home-dim); }
+.receipt { border: 1px solid var(--home-line); border-radius: 8px; background: #fff; padding: 16px; display: grid; gap: 8px; }
+.receipt .rt { font-size: 18px; font-weight: 700; margin: 0; }
+/* email */
+.mail { width: 600px; background: #fff; border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; color: #241E15; }
+.mailHd { padding: 12px 18px; border-bottom: 1px solid var(--home-line); font-size: 13px; display: grid; gap: 2px; background: #FBF9F5; }
+.mailHd span { color: var(--home-dim); }
+.mailBd { padding: 22px 28px; display: grid; gap: 12px; font-size: 15px; line-height: 1.55; }
+.mailBd p { margin: 0; }
+.mailBtn { justify-self: start; background: #2B3A1C; color: #F4F1E6; font-weight: 700; padding: 11px 18px; border-radius: 8px; font-size: 15px; }
+.mailFt { padding: 14px 28px 20px; border-top: 1px solid var(--home-line); font-size: 12px; color: var(--home-dim); display: grid; gap: 4px; }
+/* invoice paper: Letter at 96 dpi is 816 px wide */
+.paper { width: 816px; background: #fff; color: #1d1d1d; font-family: Helvetica, Arial, sans-serif; border: 1px solid #d6d2ca; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+.paper .acc { height: 8px; background: #2B3A1C; }
+.paper .pin { padding: 34px 56px 40px; display: grid; gap: 18px; font-size: 13px; }
+.paper .idb { display: flex; justify-content: space-between; gap: 20px; }
+.paper .idb b { font-size: 16px; display: block; }
+.paper h4 { font-size: 26px; margin: 0; letter-spacing: 0.01em; }
+.paper .subl { color: #555; margin-top: 2px; }
+.paper .pfig { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #d6d2ca; border-radius: 4px; }
+.paper .pfig > div { padding: 10px 14px; } .paper .pfig > div + div { border-left: 1px solid #d6d2ca; }
+.paper .pfig span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; }
+.paper .pfig b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.paper .lab { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #666; font-weight: 700; margin-bottom: 4px; }
+.paper table { width: 100%; border-collapse: collapse; }
+.paper th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #bbb; padding: 6px 0; }
+.paper td { padding: 8px 0; border-bottom: 1px solid #e3e0da; vertical-align: top; }
+.paper td.r, .paper th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.paper .inc { margin: 4px 0 0; padding-left: 16px; color: #444; }
+.paper .tt td { border-bottom: 0; padding: 4px 0; }
+.paper .tt tr.big td { font-weight: 700; font-size: 15px; border-top: 1px solid #bbb; padding-top: 8px; }
+.paper .stamp { display: inline-block; border: 2px solid #2E6B2F; color: #2E6B2F; font-weight: 800; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 4px; font-size: 13px; }
+.paper .foot { color: #777; font-size: 11px; display: flex; justify-content: space-between; border-top: 1px solid #e3e0da; padding-top: 8px; }
+.paper.mini { width: 816px; }
+/* public club site */
+.site { box-sizing: content-box; width: 960px; padding: 0 0 22px; }
+.siteBar { background: #2B3A1C; color: #F4F1E6; padding: 12px 28px; display: flex; gap: 22px; align-items: center; font-size: 14px; border-radius: 8px 8px 0 0; }
+.siteBar b { font-size: 16px; margin-right: auto; }
+.siteIn { padding: 20px 28px 0; display: grid; gap: 14px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, 184px); gap: 12px; }
+.strip > div { min-height: 72px; border: 1px solid var(--home-line); border-radius: 8px; background: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; text-align: center; padding: 6px; }
+.byLine { display: inline-flex; gap: 10px; align-items: center; font-size: 13px; color: var(--home-dim); border: 1px solid var(--home-line); background: #fff; border-radius: 8px; padding: 6px 10px; }
+.pcard { background: #fff; border: 1px solid var(--home-line); border-radius: 8px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0,1fr) 18px; gap: 4px 8px; }
+.pcard .nm { font-size: 15px; font-weight: 650; } .pcard .s { font-size: 13px; color: var(--home-dim); grid-column: 1; }
+.pcard .chev { grid-row: 1 / span 3; grid-column: 2; align-self: start; }
+.pband { font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); display: flex; gap: 8px; padding-top: 4px; }
+.lockedRow { opacity: 0.6; }
+.planTbl td.y { color: var(--tag-new); font-weight: 700; }
+.planTbl td.n { color: var(--doc-soft); }
+.chip.q { background: rgba(70,55,30,0.08); color: var(--home-dim); }
+.phone .btnLime, .phone .btnOut { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.phone .ptabs span { padding: 12px 0; }
+.phone .ck { min-height: 44px; align-items: center; }
+.tap44 { min-width: 44px; min-height: 44px; padding: 0 10px; }
+.bandBtn { display: flex; gap: 8px; align-items: center; }
+/* ─── Stage 5 + 7 additions ─── */
+nav.tabs .grp { flex: 0 0 auto; align-self: center; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--doc-soft); padding: 0 2px 0 10px; }
+nav.tabs .grp:first-child { padding-left: 4px; }
+.rail { width: 210px; background: var(--home-card); border-right: 1px solid var(--home-line); padding: 14px 10px; display: grid; gap: 2px; align-content: start; font-size: 14px; border-radius: 8px 0 0 8px; }
+.rail .g { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--home-dim); padding: 12px 10px 4px; }
+.rail .i { padding: 7px 10px; border-radius: 7px; color: var(--home-ink-soft); }
+.rail .i.on { background: var(--home-olive-soft); color: var(--home-olive); font-weight: 650; }
+.rail .i.nw { box-shadow: inset 0 0 0 1.5px var(--tag-new); color: var(--home-ink); font-weight: 650; }
+.shell { display: flex; width: 780px; min-height: 330px; }
+.shell .main { flex: 1; padding: 18px 22px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.vsw { display: inline-flex; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 3px; font-size: 13px; }
+.vsw span { padding: 4px 11px; border-radius: 999px; color: var(--home-ink-soft); }
+.vsw span.on { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.wk { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; }
+.wkH { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); padding: 4px 2px; }
+.wkD { display: grid; gap: 6px; align-content: start; min-height: 210px; }
+.bk { background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--c, rgba(70,55,30,0.30)); border-radius: 6px; padding: 5px 7px; font-size: 12px; line-height: 1.35; color: var(--home-ink); }
+.bk b { display: block; font-size: 12px; }
+.bk .w { color: var(--home-dim); }
+.bk.ev { --c: rgba(70,55,30,0.30); }
+.dash { color: var(--home-faint); font-size: 12px; padding: 4px 2px; }
+.sgT { border-collapse: collapse; font-size: 12px; background: #fff; border: 1px solid var(--home-line); }
+.sgT th { font-family: var(--font-head); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--home-dim); text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--home-line); font-weight: 700; }
+.sgT td { padding: 6px; border-bottom: 1px solid var(--home-line); border-left: 1px solid var(--home-line); vertical-align: top; width: 150px; }
+.sgT td.fac { width: 118px; border-left: 0; font-weight: 650; font-size: 13px; }
+.sgT td.fac .s { display: block; font-weight: 400; font-size: 11px; color: var(--home-dim); }
+.slot { border: 1px solid var(--home-line); border-left: 3px solid var(--c, rgba(70,55,30,0.30)); border-radius: 6px; padding: 4px 6px; background: #fff; line-height: 1.35; }
+.slot + .slot { margin-top: 4px; }
+.slot .w { display: block; color: var(--home-dim); }
+.slot.open { border-style: dashed; border-left-width: 1px; color: var(--home-dim); }
+.slot.ev { --c: rgba(70,55,30,0.30); }
+.siteBar .tabsIn { display: flex; gap: 20px; font-size: 15px; font-weight: 600; }
+.siteBar .tabsIn span { padding: 6px 0; }
+.siteBar .tabsIn span.on { box-shadow: inset 0 -3px 0 #D9F99D; }
+.siteBar .tabsIn span.nw { outline: 1.5px dashed #D9F99D; outline-offset: 3px; border-radius: 3px; }
+.siteBar .acct { font-size: 13px; opacity: 0.9; }
+.pTabRow { display: flex; gap: 18px; background: #fff; border-bottom: 1px solid var(--home-line); padding: 0 16px; font-size: 14px; font-weight: 600; overflow: hidden; white-space: nowrap; }
+.pTabRow span { padding: 12px 0; flex: 0 0 auto; }
+.pTabRow span.on { box-shadow: inset 0 -3px 0 var(--home-ink); }
+.pTabRow span.nw { outline: 1.5px dashed var(--tag-new); outline-offset: -2px; border-radius: 3px; padding-inline: 4px; }
+.att { display: grid; grid-template-columns: minmax(0,1fr) 44px 44px; gap: 6px; align-items: center; padding: 6px 10px 6px 14px; min-height: 60px; background: #fff; }
+.att + .att { border-top: 1px solid var(--home-line); }
+.att .nm { font-size: 15px; font-weight: 650; } .att .s { display: block; font-size: 12px; color: var(--home-dim); font-weight: 400; }
+.here { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid var(--home-line-strong); display: grid; place-items: center; font-size: 18px; color: #fff; background: #fff; }
+.here.on { background: var(--home-olive); border-color: var(--home-olive); }
+.hmark { width: 44px; height: 44px; display: grid; place-items: center; color: var(--home-ink-soft); font-size: 13px; font-weight: 800; border-radius: 10px; }
+.hmark.none { color: transparent; }
+.sheet { border: 1px solid var(--home-line-strong); border-radius: 16px 16px 0 0; background: #fff; padding: 16px; display: grid; gap: 10px; box-shadow: 0 -6px 24px rgba(36,30,21,0.12); }
+.sess { display: grid; grid-template-columns: minmax(0,1fr) 110px 90px 22px; gap: 14px; align-items: center; padding: 10px 14px; min-height: 56px; background: #fff; }
+.sess + .sess { border-top: 1px solid var(--home-line); }
+.sess .nm { font-size: 14px; font-weight: 650; } .sess .s { display: block; font-size: 12px; color: var(--home-dim); font-weight: 400; }
+.phone .sess { grid-template-columns: minmax(0,1fr) auto 18px; gap: 10px; }
+.famSess { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; background: #fff; }
+.famSess.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.famSess .t { font-size: 14px; font-weight: 650; } .famSess .h { font-size: 12px; color: var(--home-dim); display: block; font-weight: 400; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.gameL { display: grid; grid-template-columns: 120px minmax(0,1fr) 110px; gap: 10px; padding: 8px 14px; font-size: 14px; background: #fff; align-items: center; }
+.gameL + .gameL { border-top: 1px solid var(--home-line); }
+.gameL .s { color: var(--home-dim); font-size: 12px; }
+.phone .gameL { grid-template-columns: 74px minmax(0,1fr) auto; padding: 10px 12px; }
+.wkPhone { display: grid; gap: 8px; }
+.dayH { font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); }
+.mailMini { width: 520px; }
+.chgT td:first-child { font-weight: 600; white-space: nowrap; }
+.askCh { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.askCh div { font-size: 12px; color: var(--doc-soft); background: var(--doc-bg); border-radius: 8px; padding: 6px 9px; }
+.askCh b { display: block; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-ink); }
+@media (max-width: 700px) { .askCh { grid-template-columns: 1fr; } }
+.ruled { font-size: 11px; font-weight: 700; color: var(--tag-new); }
+.fl.bl { color: var(--doc-accent); background: var(--doc-accent-soft); }
+.prow { display: grid; grid-template-columns: minmax(0,1fr) 18px; gap: 8px; align-items: center; padding: 10px 14px; min-height: 60px; background: #fff; }
+.prow + .prow { border-top: 1px solid var(--home-line); }
+.prow .nm { font-size: 16px; font-weight: 650; } .prow .s { display: block; font-size: 13px; color: var(--home-dim); margin-top: 2px; }
+.gRow { display: grid; gap: 3px; padding: 10px 14px; background: #fff; }
+.gRow + .gRow { border-top: 1px solid var(--home-line); }
+.gRow .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--home-dim); }
+.gRow .tm { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; color: var(--home-ink); } .gRow .tm b { font-variant-numeric: tabular-nums; }
+.gRow .tm.w { font-weight: 700; } .gRow .ns { font-size: 13px; color: var(--home-dim); }
+.linkRow { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; min-height: 48px; font-size: 15px; font-weight: 600; color: var(--home-olive); background: #fff; border-top: 1px solid var(--home-line); }
+.ico44 { width: 44px; height: 44px; display: inline-grid; place-items: center; color: var(--home-ink-soft); font-size: 17px; flex: 0 0 auto; }
+.mrow { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 6px; align-items: center; padding: 8px 4px 8px 14px; background: #fff; }
+.mrow + .mrow { border-top: 1px solid var(--home-line); }
+.mrow .nm { font-size: 15px; font-weight: 650; display: block; } .mrow .s { display: block; font-size: 12px; color: var(--home-dim); }
+.mrow .act { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 650; color: var(--home-olive); }
+.card > .rlist.inset { border: 0; border-radius: 0; background: transparent; border-top: 1px solid var(--home-line); margin: 0 -20px -16px; }
+.site .srow, .pub .srow { min-height: 60px; } .site .srow .nm { font-size: 16px; } .site .srow .cap { font-size: 13px; }
+.pTabRow span { height: 44px; display: inline-flex; align-items: center; padding: 0; }
+</style>
+
+<style>
+/* ─── Part 1 additions ─── */
+/* C5 booking row: a date lead column, the name over its venue, the state trailing, the chevron */
+/* ClubRow with leadWide: the date column is ONE nowrap line, 14.5rem ("Wed, Oct 28 · 10:30–11:30 a.m.", the season schedule's List) */
+.erow { display: grid; grid-template-columns: 14.5rem minmax(0,1fr) auto 22px; gap: 14px; align-items: center; padding: 0.7rem 14px; min-height: 66px; background: var(--home-card); }
+.erow + .erow { border-top: 1px solid var(--home-line); }
+.erow .ld { font-size: 14px; color: var(--home-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.erow .nm { font-size: 14px; font-weight: 650; color: var(--home-ink); } .erow .cap { display: block; font-size: 12px; color: var(--home-dim); }
+/* RepChip, neutral: the badge row's uppercase data-face chip */
+.rchip { font-family: var(--font-data); font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: rgba(70,55,30,0.08); color: var(--home-dim); white-space: nowrap; }
+.btnDanger { font: inherit; font-size: 14px; font-weight: 600; background: var(--danger-ink); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; white-space: nowrap; }
+/* the admin bar, naming a record page ("← Deals │ business", useHandNamedPlace) */
+.abar { display: flex; align-items: baseline; gap: 10px; padding: 10px 28px; margin: -22px -28px 0; border-bottom: 1px solid var(--home-line); background: var(--home-card); border-radius: 8px 8px 0 0; flex-wrap: wrap; }
+.abar .bk { font-size: 14px; color: var(--home-ink-soft); }
+.abar .sep { color: var(--home-line-strong); }
+.abar .nmB { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: var(--home-ink); }
+.abar .fx { font-size: 13px; color: var(--home-dim); }
+.xBtn { margin-left: auto; width: 32px; height: 32px; display: inline-grid; place-items: center; color: var(--home-ink-soft); font-size: 15px; border-radius: 8px; flex: 0 0 auto; }
+.ckBtn { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; background: var(--home-olive-soft); color: var(--home-olive); font-size: 15px; font-weight: 700; flex: 0 0 auto; }
+.floatWrap { position: relative; }
+.floatPill { position: absolute; right: 18px; bottom: 14px; font-size: 13px; font-weight: 600; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 6px 12px; box-shadow: 0 4px 14px rgba(36,30,21,0.12); }
+.floatPill::before { content: "✓ "; color: var(--good); }
+.phone .inp { min-height: 44px; display: flex; align-items: center; }
+.phone .inp.ta { align-items: flex-start; }
+.pbar .bkT { width: 44px; height: 44px; display: inline-grid; place-items: center; margin: -10px 0 -10px -12px; font-size: 18px; }
+/* House league's "Past seasons" shelf, reused: a toggle with a count and a chevron */
+.shelf { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 2px; }
+.shelf .sT { font-size: 16px; font-weight: 700; color: var(--home-ink); }
+.shelf .sC { font-family: var(--font-data); font-size: 12px; font-weight: 600; color: var(--home-dim); }
+.shelf .sV { font-size: 16px; color: var(--home-dim); }
+.rail .i[data-note], .linkRow[data-note] { cursor: pointer; }
+.trash { width: 14px; height: 14px; flex: 0 0 auto; }
+.prow3 { display: grid; grid-template-columns: minmax(0,1fr) auto 18px; gap: 8px; align-items: center; padding: 10px 14px; min-height: 64px; background: #fff; }
+.prow3 + .prow3 { border-top: 1px solid var(--home-line); }
+.prow3 .nm { font-size: 16px; font-weight: 650; } .prow3 .s { display: block; font-size: 13px; color: var(--home-dim); margin-top: 1px; }
+/* headed table, option B */
+.etbl td.ld { width: 130px; color: var(--home-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.etbl td.chev { width: 28px; }
+.etbl tr.bandTr td { background: var(--home-paper); font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--home-dim); padding: 6px 12px; }
+.bandBtn .show { margin-left: auto; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--home-olive); }
+.errLine { font-size: 14px; color: var(--danger-ink); }
+.tickRow { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--home-ink); margin-top: 2px; }
+.timeRow { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: center; }
+.timeRow .to { font-size: 13px; color: var(--home-dim); }
+.dd { border: 1px solid var(--home-line-strong); border-radius: 9px; background: #fff; box-shadow: 0 8px 26px rgba(36,30,21,0.16); padding: 6px; display: grid; gap: 1px; }
+.dd .mi.on { background: var(--home-olive-soft); }
+.dd .add { color: var(--home-olive); font-weight: 650; border-top: 1px solid var(--home-line); border-radius: 0; margin-top: 4px; padding-top: 9px; }
+.qa { display: grid; gap: 3px; }
+.qa .q { font-size: 14px; color: var(--home-dim); }
+.qa .a { font-size: 14px; color: var(--home-ink); margin: 0; }
+.iconBtn { width: 32px; height: 32px; border: 1px solid var(--home-line-strong); border-radius: 8px; display: inline-grid; place-items: center; font-size: 14px; color: var(--home-ink-soft); background: #fff; }
+.delLink { font-size: 14px; color: var(--danger-ink); display: inline-flex; gap: 6px; align-items: center; }
+.bodyEnd { border-top: 1px solid var(--home-line); padding-top: 14px; }
+.savePill { font-size: 12px; font-weight: 600; color: var(--good); background: var(--good-bg); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.whead .sp { flex: 1; }
+.raisedWrap { position: relative; }
+.raisedWrap .under { opacity: 0.45; }
+.raisedWrap .over { position: absolute; left: 70px; top: 60px; }
+.phone.full { min-height: 760px; display: flex; flex-direction: column; }
+.phone.full .pbody { flex: 1; }
+.pfoot { padding: 12px 16px 16px; border-top: 1px solid var(--home-line); background: #fff; }
+.pfoot .btnLime { width: 100%; }
+.toast { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; background: #241E15; color: #F8F4ED; border-radius: 8px; padding: 9px 14px; justify-self: start; }
+.kpill { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(70,55,30,0.08); color: var(--home-ink-soft); white-space: nowrap; }
+.compare { display: grid; gap: 6px; }
+.compare .lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--doc-soft); }
+</style>
+</head><body>
+<style>
+/* ─── Stage 3 additions ─── */
+.st { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+.st.ok { background: var(--good-bg); color: var(--good); }
+.st.soon { background: var(--warn-bg); color: var(--warn); }
+.st.exp { background: var(--danger-bg); color: var(--danger-ink); }
+.st.miss { background: #fff; color: var(--home-ink-soft); box-shadow: inset 0 0 0 1px var(--home-line-strong); }
+.mband .mv.soon { color: var(--warn); } .mband .mv.exp { color: var(--danger-ink); }
+.hat { display: block; font-size: 14px; color: var(--home-ink); } .hat + .hat { margin-top: 3px; }
+.hat .w, .tm { color: var(--home-dim); }
+.warnLine { font-size: 13px; color: var(--home-ink); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--amber); border-radius: 8px; padding: 9px 12px; line-height: 1.45; }
+.drop { border: 1.5px dashed var(--home-line-strong); border-radius: 8px; padding: 14px; text-align: center; font-size: 14px; color: var(--home-ink-soft); background: #FBF9F5; }
+.drop b { color: var(--home-olive); }
+.legalN { font-size: 12px; color: var(--home-ink-soft); line-height: 1.5; margin: 2px 0 0; }
+.coachR { display: grid; grid-template-columns: minmax(0,1fr) auto 22px; gap: 10px; align-items: center; padding: 9px 12px; background: #fff; }
+.coachR + .coachR { border-top: 1px solid var(--home-line); }
+.coachR .nm { font-size: 14px; font-weight: 650; } .coachR .s { display: block; font-size: 12px; color: var(--home-dim); }
+.pRow { display: grid; grid-template-columns: minmax(0,1fr) auto 18px; gap: 10px; align-items: center; padding: 10px 14px; min-height: 64px; background: #fff; }
+.pRow + .pRow { border-top: 1px solid var(--home-line); }
+.pRow .nm { font-size: 16px; font-weight: 650; } .pRow .s { display: block; font-size: 13px; color: var(--home-dim); margin-top: 2px; }
+.pRow .r { display: grid; justify-items: end; gap: 3px; }
+.pRow .r .d { font-size: 12px; color: var(--home-dim); white-space: nowrap; }
+.pend { font-size: 12px; color: var(--warn); font-weight: 600; display: block; }
+/* the admin's pinned bar for a place: the name, then the tab row inside the bar (PlaceFrame, NAV_STANDARD N11) */
+.pinBar { margin: -22px -28px 0; padding: 12px 28px 0; background: var(--home-card); border-bottom: 1px solid var(--home-line); border-radius: 8px 8px 0 0; display: grid; gap: 6px; }
+.pinBar .nmB { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: var(--home-ink); }
+.pinTabs { display: flex; gap: 22px; font-size: 14px; }
+.pinTabs span { padding: 6px 0 9px; color: var(--home-ink-soft); display: inline-flex; gap: 6px; align-items: center; }
+.pinTabs span.on { color: var(--home-ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--home-olive); }
+.plusSq { width: 44px; height: 44px; border-radius: 8px; background: var(--lime); color: var(--lime-ink); display: inline-grid; place-items: center; font-size: 22px; font-weight: 700; flex: 0 0 auto; }
+.coachNew { display: grid; grid-template-columns: minmax(0,1fr) 32px; gap: 8px; align-items: start; }
+.coachNew .f { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.coachNew .f .e { grid-column: 1 / -1; }
+.addLink { font-size: 14px; font-weight: 650; color: var(--home-olive); }
+.foldRow { display: grid; grid-template-columns: minmax(0,1fr) 150px; gap: 10px; align-items: center; padding: 10px 12px 10px 28px; background: #FBF9F5; }
+.editG { width: 32px; height: 32px; display: inline-grid; place-items: center; color: var(--home-ink-soft); font-size: 15px; flex: 0 0 auto; }
+.sendRow { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 10px; padding: 10px 12px; background: #fff; align-items: start; }
+.sendRow + .sendRow { border-top: 1px solid var(--home-line); }
+.sendRow .t { font-size: 14px; font-weight: 650; } .sendRow .h { display: block; font-size: 12px; color: var(--home-dim); font-weight: 400; }
+.sendRow .cnt { font-family: var(--font-data); font-size: 12px; color: var(--home-dim); margin-left: 6px; font-weight: 600; }
+.sendDoors { display: flex; gap: 18px; flex-wrap: wrap; }
+.errL2 { font-size: 13px; color: var(--danger-ink); }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Board Ready · Stage 3 · The club’s people and their documents · round 1 drawings, Dec 9, 2026 · after /legal, /design and /ux · worked example added the same day · ALL 18 ASKS RULED A, Dec 9 (words settled after: BOARD_READY_STAGE3_PEOPLE_WORDS.md wins where it differs)</span>
+    <h1>People: one list of everyone who helps run the club, the documents the club keeps for them, and a warning that never blocks</h1>
+    <p class="lead">Drawn on Riverdale Minor Ball as of Monday, April 12, 2027: a League Plus club with a house league, six rep teams, a five-person board and a handful of parent helpers. The list fills itself from the seats and teams the club already has. The club names its own document types, keeps a file if it wants one, and sees who is due. People and their documents are seen only inside the club’s admin and never on the club site. Every open point is a numbered ask on the last tab, ranked by how much it changes, and the first answer is my recommendation. Click any number, tag or red flag to read what it refers to.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="t1" data-pane="p1" aria-selected="true">1 · Where it sits</button>
+    <button type="button" role="tab" id="t2" data-pane="p2" aria-selected="false">2 · The people list</button>
+    <button type="button" role="tab" id="t3" data-pane="p3" aria-selected="false">3 · One person</button>
+    <button type="button" role="tab" id="t4" data-pane="p4" aria-selected="false">4 · Document types</button>
+    <button type="button" role="tab" id="t5" data-pane="p5" aria-selected="false">5 · Who is due</button>
+    <button type="button" role="tab" id="t6" data-pane="p6" aria-selected="false">6 · Reminders</button>
+    <button type="button" role="tab" id="t7" data-pane="p7" aria-selected="false">7 · The warning</button>
+    <button type="button" role="tab" id="t8" data-pane="p8" aria-selected="false">8 · Leaving, and your own</button>
+    <button type="button" role="tab" id="t10" data-pane="p10" aria-selected="false">9 · One person, three roles</button>
+    <button type="button" role="tab" id="t9" data-pane="p9" aria-selected="false">10 · Asks</button>
+  </nav>
+
+  <!-- 1 · WHERE IT SITS -->
+  <section class="pane" id="p1" role="tabpanel" aria-labelledby="t1">
+    <h2>People is a place in the Club group, after Families, for the people the club gives it to</h2>
+    <p>A club already has Families, the people who play. People is the other half: everyone who helps run the club. It sits beside Families rather than inside Organization, because it has tabs of its own and a coach has no member seat. A club can give two things: opening People (names, roles, dates and statuses) and opening the saved files. They are separate switches because the file is the sensitive part. <button class="fl" type="button" data-f="F1">F1</button> <button class="fl" type="button" data-f="F4">F4</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p1"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>The owner or an admin</b><button class="mark" type="button" data-ask="3">3</button><button class="tag new" type="button" data-note="NEW: People after Families in the Club group, with the shipped amber waiting count while a “same person?” question is open (as Families wears it for its duplicates). It opens the People list (tab 2). Its place is ask 3; who sees it by default is ask 2.">NEW</button></div>
+        <span class="chrome">club admin · desktop · the rail</span>
+        <div class="scroll"><div class="frame" style="width:230px"><div class="rail" style="border-radius:8px;border-right:0">
+          <span class="i same-part">Overview</span><span class="i same-part">Calendar</span><span class="i same-part">Permits</span><span class="i same-part">Schedules</span>
+          <span class="g same-part">Programs</span><span class="i same-part">Rep teams</span><span class="i same-part">House league</span><span class="i same-part">Events</span>
+          <span class="g same-part">Club</span><span class="i same-part">Accounting</span><span class="i same-part">Families</span><span class="i nw" role="button" tabindex="0" style="display:flex;justify-content:space-between" data-note="People, outlined because it is new, after Families: the people who play, then the people who help. The amber 1 is one open “same person?” question. Ask 3.">People <span class="amberN">1</span></span><span class="i same-part">Communications</span><span class="i same-part">Sponsorships</span><span class="i same-part">Public site</span><span class="i same-part">Organization</span>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>The treasurer, not given People</b><button class="mark" type="button" data-ask="2">2</button><button class="tag same" type="button" data-note="UNCHANGED: a person who isn’t given People sees no row and no locked tile. Rows are hidden, never shown locked (the shipped rail).">UNCHANGED</button></div>
+        <span class="chrome">club admin · desktop · the rail</span>
+        <div class="scroll"><div class="frame" style="width:230px"><div class="rail" style="border-radius:8px;border-right:0">
+          <span class="i same-part">Overview</span><span class="i same-part">Calendar</span>
+          <span class="g same-part">Club</span><span class="i same-part">Accounting</span><span class="i same-part">Sponsorships</span>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>A Tournament or Tournament Plus club</b><button class="mark" type="button" data-ask="14">14</button><button class="tag same" type="button" data-note="RULED (gate, 2026-11-10 §9): Board Ready stages ride League Plus and both Club bands. Below that, People is absent: no row, no upsell, no locked tile.">RULED</button></div>
+        <span class="chrome">tournament admin · desktop · the rail</span>
+        <div class="scroll"><div class="frame" style="width:230px"><div class="rail" style="border-radius:8px;border-right:0">
+          <span class="i same-part">Overview</span><span class="i same-part">Tournaments</span><span class="i same-part">Calendar</span>
+          <span class="g same-part">Club</span><span class="i same-part">Public site</span><span class="i same-part">Organization</span>
+        </div></div></div>
+        <p class="small" style="color:var(--doc-soft)">No People row, nothing to click and no dead end.</p>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Phone · the More sheet</b><button class="mark" type="button" data-ask="3">3</button><button class="tag new" type="button" data-note="NEW: the More sheet reads the sidebar’s groups, so People is a row under Club, with the same amber count. It never takes a phone-bar slot.">NEW</button></div>
+        <span class="chrome">club admin · phone · 390 · More</span>
+        <div class="scroll"><div class="frame phone">
+          <div class="sheet" style="border-radius:16px 16px 0 0;box-shadow:none;border:0">
+            <span class="capL same-part">Club</span>
+            <div class="rlist"><div class="linkRow same-part" style="color:var(--home-ink);border-top:0">Families<span class="chev">›</span></div><div class="linkRow" role="button" tabindex="0" data-note="The People row in the More sheet, outlined because it is new." style="color:var(--home-ink);box-shadow:inset 0 0 0 1.5px var(--tag-new)"><span>People <span class="amberN">1</span></span><span class="chev">›</span></div><div class="linkRow same-part" style="color:var(--home-ink)">Communications<span class="chev">›</span></div><div class="linkRow same-part" style="color:var(--home-ink)">Sponsorships<span class="chev">›</span></div></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Manage member · making the registrar the screening officer</b><button class="mark" type="button" data-ask="2">2</button><button class="tag new" type="button" data-note="NEW: one row, People, in the shipped “What they can open” table, after Families. A registrar opens People by default (ask 2). The chevron on the label opens the fold, a full-width row under it, as Tournaments and Rep teams fold today. In it, “Open saved files” has its own On/Off; here the club has turned it on for Aisha, so the row says “Changed for Aisha”.">NEW</button></div>
+        <span class="chrome">club admin · desktop · Manage Aisha Noor (part)</span>
+        <div class="scroll"><div class="frame" style="width:620px;padding:18px 22px">
+          <div style="display:grid;gap:10px">
+            <h3 class="subH">What Aisha can open</h3>
+            <p class="hint" style="margin:0">Each program starts the way every registrar has it.</p>
+            <div class="rlist">
+              <div class="foldRow same-part" style="background:#fff;padding-left:12px"><span style="font-size:14px">Families</span><span class="inp sel" style="min-height:32px;padding:4px 10px">Off<span>▾</span></span></div>
+              <div class="foldRow" style="background:rgba(46,107,47,0.05);padding-left:12px;border-top:1px solid var(--home-line)"><span style="font-size:14px;font-weight:650">People <span style="color:var(--home-dim)">⌃</span></span><span class="inp sel" style="min-height:32px;padding:4px 10px">On<span>▾</span></span></div>
+              <div class="foldRow" style="border-top:1px solid var(--home-line)"><span style="font-size:14px">Open saved files<span class="s" style="display:block;font-size:12px;color:var(--home-dim)">Changed for Aisha</span></span><span class="inp sel" style="min-height:32px;padding:4px 10px">On<span>▾</span></span></div>
+              <div class="foldRow same-part" style="background:#fff;padding-left:12px;border-top:1px solid var(--home-line)"><span style="font-size:14px">Communications</span><span class="inp sel" style="min-height:32px;padding:4px 10px">On<span>▾</span></span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>Who opens People, by default <button class="mark" type="button" data-ask="2">2</button></h3>
+        <table class="docTbl">
+          <thead><tr><th>Person</th><th>Opens People</th><th>Opens saved files</th></tr></thead>
+          <tbody>
+            <tr><td>Owner, admin</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>League admin, registrar</td><td>Yes (they add house-league coaches)</td><td>When the club gives it</td></tr>
+            <tr><td>Treasurer, volunteer</td><td>When the club gives it</td><td>When the club gives it</td></tr>
+            <tr><td>A member limited to some teams</td><td>No: barred, as Families is</td><td>No</td></tr>
+            <tr><td>Any coach</td><td>Never (a coach has no member seat to give it to)</td><td>Never</td></tr>
+            <tr><td>FieldLogicHQ staff</td><td>No screen lists or opens a person’s file</td><td>No</td></tr>
+          </tbody>
+        </table>
+        <p>Every file open is written on the owner’s Audit log before the file opens. If the line can’t be written, the file doesn’t open. <button class="fl" type="button" data-f="F3">F3</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · THE PEOPLE LIST -->
+  <section class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <h2>The list fills itself: everyone with a board role, a rep team seat or a house-league team, plus anyone the club adds</h2>
+    <p>The first time a club opens People, it already holds 31 people, and nobody typed them. A rep head coach who also coaches a house-league team is one row with two roles. Two records count as one person only on a fact: the same account, or the same email address. Communications already uses that rule to send one email per coach. A similar name is a question the club answers on a Duplicates tab, the way Families asks about its own. <button class="fl" type="button" data-f="F2">F2</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p2"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+
+    <div class="spec">
+      <div class="specHead"><b>People · the first visit</b><button class="mark" type="button" data-ask="1">1</button><button class="mark" type="button" data-ask="4">4</button><button class="tag new" type="button" data-note="NEW: the People tab. The place’s name and tabs are in the admin’s pinned bar, never on the page. The Duplicates tab shows only while a question is open, with the amber count. Columns: Name (the link; the email under it), Role (one line per role, the team in quiet ink), Status (the one that needs attention most, the document under it, “and 1 more” when there are two), and the chevron. The toolbar is the shipped one: Role scope, Search, Export (one button), Tools (⋯, holding Add people from a file), and the one create action.">NEW</button></div>
+      <span class="chrome">club admin · desktop · 1200 · People</span>
+      <div class="scroll"><div class="frame adm wide">
+        <div class="pinBar"><span class="nmB">People</span><div class="pinTabs"><span class="on">People</span><span>Documents</span><span>Document types</span><span role="button" tabindex="0" data-note="Duplicates: one row per open “same person?” question, as Families has. It shows only while one is open.">Duplicates <span class="amberN">1</span></span></div></div>
+        <div class="toolbar">
+          <span class="pill">Role: Everyone ▾</span>
+          <span class="sp"></span>
+          <span class="search">Search people</span>
+          <span class="sq">Export</span>
+          <span class="sq" role="button" tabindex="0" data-note="Tools (⋯) holds the rare tool: Add people from a file. One toolbar, rare tools behind Tools (ruled).">⋯</span>
+          <span class="btnLime">＋ Add a person</span>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>Role</th><th>Status</th><th style="width:28px"></th></tr></thead>
+          <tbody>
+            <tr><td><span class="nm">Dana Whitlock</span><span class="s">dana.whitlock@example.ca</span></td><td><span class="hat">Treasurer</span><span class="hat">Manager <span class="w">13U AA</span></span></td><td><span class="st ok">Valid</span></td><td class="chev">›</td></tr>
+            <tr><td><span class="nm">Marcus Feld</span><span class="s">mfeld@example.ca</span></td><td><span class="hat">Head coach <span class="w">15U AAA</span></span><span class="hat">House league coach <span class="w">U11 Blue</span></span></td><td><span class="st exp">Expired</span><span class="s">First aid and 1 more</span></td><td class="chev">›</td></tr>
+            <tr><td><span class="nm">Priya Raman</span><span class="s">priya.r@example.ca</span></td><td><span class="hat">House league coach <span class="w">U9 Red</span></span></td><td><span class="st miss">Missing</span><span class="s">Vulnerable sector check</span></td><td class="chev">›</td></tr>
+            <tr><td><span class="nm">Sam Liu</span><span class="s">sam.liu@example.ca</span></td><td><span class="hat">Bench helper <span class="w">U11 Blue</span></span></td><td><span class="st soon">Due soon</span><span class="s">Vulnerable sector check</span></td><td class="chev">›</td></tr>
+            <tr><td><span class="nm">Tom Okafor</span><span class="s">tom@riverdaleball.ca</span></td><td><span class="hat">Owner</span></td><td><span class="st ok">Valid</span></td><td class="chev">›</td></tr>
+            <tr><td><span class="nm">Jen Castillo</span><span class="s">jcastillo@example.ca</span></td><td><span class="hat">Volunteer <span class="w">Scorekeeper</span></span></td><td><span class="small">None needed</span></td><td class="chev">›</td></tr>
+          </tbody>
+        </table>
+        <div class="shelf same-part"><span class="sT">Not helping now</span><span class="sC">4</span><span class="sV">⌄</span></div>
+      </div></div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Duplicates · one question</b><button class="mark" type="button" data-ask="1">1</button><button class="tag new" type="button" data-note="NEW: the question a close name raises (Ben Hart and Benjamin Hart, two addresses). “Same person” joins them into one row, keeps both roles, and asks which email the reminders use; the toast says “Joined into one person.” with Undo, and the joined page has “Split” in its ⋯ for later. “Not the same” is remembered and never asked again. A match is a question, never a silent merge (standing ruling).">NEW</button></div>
+        <span class="chrome">club admin · People › Duplicates · the question’s window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Are these the same person?</p><p class="wmeta">Their names are close. Nothing changes until you answer.</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody">
+            <table class="tbl"><thead><tr><th></th><th>Ben Hart</th><th>Benjamin Hart</th></tr></thead><tbody>
+              <tr><td class="s" style="color:var(--home-dim)">Email</td><td>ben.hart@example.ca</td><td>bhart@example.ca</td></tr>
+              <tr><td class="s" style="color:var(--home-dim)">Role</td><td>House league coach<span class="s">U9 Red</span></td><td>Assistant coach<span class="s">11U A</span></td></tr>
+              <tr><td class="s" style="color:var(--home-dim)">Documents</td><td>Vulnerable sector check<span class="s">Received Feb 3, 2027</span></td><td>None on file</td></tr>
+            </tbody></table>
+          </div>
+          <div class="wfoot"><span class="btnOut">Not the same</span><span class="btnLime">Same person</span></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Add a person</b><button class="mark" type="button" data-ask="1">1</button><button class="mark" type="button" data-ask="4">4</button><button class="tag new" type="button" data-note="NEW: for a parent helper who will never sign in. Creating asks (the ruled “create asks, edit autosaves”). Role lists the club’s own roles, with “＋ New role” at the end of the list; a team is optional. Email is required because reminders and every request go there; the file import checks each row for one. No date of birth, no phone, no note.">NEW</button></div>
+        <span class="chrome">club admin · window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win sm">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Add a person</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody">
+            <div class="two"><div class="fld"><span class="l">First name <span class="req">*</span></span><span class="inp">Sam</span></div><div class="fld"><span class="l">Last name <span class="req">*</span></span><span class="inp">Liu</span></div></div>
+            <div class="fld"><span class="l">Email <span class="req">*</span></span><span class="inp">sam.liu@example.ca</span><span class="hint">Reminders go here. For a helper under 18, enter a parent’s email.</span></div>
+            <div class="two"><div class="fld"><span class="l">Role <span class="req">*</span></span><span class="inp sel">Bench helper<span>▾</span></span></div><div class="fld"><span class="l">Team</span><span class="inp sel">U11 Blue<span>▾</span></span></div></div>
+          </div>
+          <div class="wfoot"><span class="btnOut">Cancel</span><span class="btnLime">Add the person</span></div>
+        </div></div></div>
+        <p class="small" style="color:var(--doc-soft)">Tools › Add people from a file takes a spreadsheet with First name, Last name, Email, Role and Team, through the club’s shipped import window (check, then add). A row with no email is held at the check with “Needs an email”.</p>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Phone · People</b><button class="mark" type="button" data-ask="13">13</button><button class="tag new" type="button" data-note="NEW: the pinned bar’s tab row scrolls sideways. The toolbar keeps the Role scope and Search; ⋯ holds Export and Add people from a file; the add door is the lime ＋ square (the phone add door, ruled 2026-10-27). One row per person: name, the first role under it, the status trailing with the document under it.">NEW</button></div>
+        <span class="chrome">club admin · phone · 390</span>
+        <div class="scroll"><div class="frame phone">
+          <div class="pbar">People</div>
+          <div class="pTabRow"><span class="on">People</span><span>Documents</span><span>Document types</span><span>Duplicates <span class="amberN">1</span></span></div>
+          <div class="pbody">
+            <div class="toolbar"><span class="pill">Role ▾</span><span class="search" style="width:auto;flex:1">Search</span><span class="ico44">⋯</span><span class="plusSq">＋</span></div>
+            <div class="rlist">
+              <div class="pRow"><div><span class="nm">Marcus Feld</span><span class="s">Head coach <span class="tm">15U AAA</span></span></div><div class="r"><span class="st exp">Expired</span><span class="d">First aid</span></div><span class="chev">›</span></div>
+              <div class="pRow"><div><span class="nm">Priya Raman</span><span class="s">House league coach <span class="tm">U9 Red</span></span></div><div class="r"><span class="st miss">Missing</span><span class="d">Vulnerable sector check</span></div><span class="chev">›</span></div>
+              <div class="pRow"><div><span class="nm">Sam Liu</span><span class="s">Bench helper <span class="tm">U11 Blue</span></span></div><div class="r"><span class="st soon">Due soon</span><span class="d">Vulnerable sector check</span></div><span class="chev">›</span></div>
+              <div class="pRow"><div><span class="nm">Dana Whitlock</span><span class="s">Treasurer</span></div><div class="r"><span class="st ok">Valid</span></div><span class="chev">›</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>Where each row comes from <button class="mark" type="button" data-ask="1">1</button></h3>
+        <table class="docTbl">
+          <thead><tr><th>Source</th><th>Role reads</th><th>Ends when</th></tr></thead>
+          <tbody>
+            <tr><td>A member with a board role</td><td>Owner, Admin, League admin, Registrar, Treasurer</td><td>The role changes or the member is removed</td></tr>
+            <tr><td>A member with the Volunteer role</td><td>Volunteer, and its job (Scorekeeper)</td><td>Same</td></tr>
+            <tr><td>Rep team staff</td><td>The seat and the team</td><td>The seat is removed</td></tr>
+            <tr><td>Rep staff invited, not yet accepted</td><td>The seat, the team, and “Invited”</td><td>The invitation is cancelled</td></tr>
+            <tr><td>A house-league coach (often no account)</td><td>House league coach and the team</td><td>The season ends, or the coach is removed</td></tr>
+            <tr><td>Added by hand or from a file</td><td>The club’s own role, a team if given</td><td>The club ends it on the person’s page</td></tr>
+          </tbody>
+        </table>
+        <p>When a person’s last role ends, the row moves to <b>Not helping now</b>. It is never deleted by itself. <button class="fl" type="button" data-f="F5">F5</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · ONE PERSON -->
+  <section class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <h2>A person’s page: their roles, each document with its dates and file, and adding or renewing one</h2>
+    <p>One level down from the list. Two cards: Roles, then Documents. A document is the type the club named, when the club received it, when it expires and who recorded it. Each row opens the document’s own record, where the file opens and a renewal is added. The file is optional. Some clubs look at a police check and keep only the fact that they saw it, which is a fair way to run it. There is no “result” and no note: the club records that it received a document, never what it said. <button class="fl" type="button" data-f="F6">F6</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p3"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+
+    <div class="spec">
+      <div class="specHead"><b>Marcus Feld · the page</b><button class="mark" type="button" data-ask="6">6</button><button class="mark" type="button" data-ask="9">9</button><button class="tag new" type="button" data-note="NEW: the person’s page, named in the pinned bar (← People │ name). Roles read only: a seat role changes where it came from (Members, the team, the house-league season); a role the club added has a chevron to its own small window with “End this role”. Documents: one row per type Marcus needs, plus any other the club holds; every row ends in the chevron, which opens that document’s record. File is quiet text (Kept, Not kept). Reminders is one switch. Two quiet doors end the body.">NEW</button></div>
+      <span class="chrome">club admin · desktop · 960 · People › Marcus Feld</span>
+      <div class="scroll"><div class="frame adm">
+        <div class="abar"><span class="bk">← People</span><span class="sep">│</span><span class="nmB">Marcus Feld</span><span class="fx">mfeld@example.ca</span></div>
+        <div class="card">
+          <div class="cardTop"><p class="cardH">Roles</p></div>
+          <table class="tbl" style="border:0">
+            <thead><tr><th>Role</th><th>Team</th><th>Season</th><th>From</th></tr></thead>
+            <tbody>
+              <tr class="same-part"><td>Head coach</td><td>15U AAA</td><td>Current</td><td style="color:var(--home-dim)">Rep teams</td></tr>
+              <tr class="same-part"><td>House league coach</td><td>U11 Blue</td><td>2027</td><td style="color:var(--home-dim)">House league</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="cardTop"><p class="cardH">Documents</p><span class="btnOut">＋ Add a document</span></div>
+          <table class="tbl" style="border:0">
+            <thead><tr><th>Document</th><th>Needed for</th><th>Status</th><th>Received</th><th>Expires</th><th>File</th><th>Recorded by</th><th style="width:28px"></th></tr></thead>
+            <tbody>
+              <tr><td class="nm">Vulnerable sector check</td><td><span class="hat">Head coach</span><span class="hat">House league coach</span></td><td><span class="st soon">Due soon</span></td><td>Jun 1, 2024</td><td>Jun 1, 2027</td><td>Kept</td><td>Aisha Noor</td><td class="chev">›</td></tr>
+              <tr><td class="nm">First aid</td><td><span class="hat">Head coach</span></td><td><span class="st exp">Expired</span></td><td>Mar 3, 2024</td><td>Mar 3, 2027</td><td>Kept</td><td>Aisha Noor</td><td class="chev">›</td></tr>
+              <tr><td class="nm">Respect in Sport</td><td><span class="hat">Head coach</span><span class="hat">House league coach</span></td><td><span class="st ok">Valid</span></td><td>Sep 14, 2019</td><td>Never</td><td style="color:var(--home-dim)">Not kept</td><td>Tom Okafor</td><td class="chev">›</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="sw"><span class="t">Send Marcus reminders<span class="h">An email before a document expires and on the day it does. Turn off if Marcus asks you to.</span></span><span class="tog on"></span></div>
+        </div>
+        <div class="bodyEnd" style="display:flex;gap:22px;flex-wrap:wrap"><span class="recAct" role="button" tabindex="0" data-note="What the club holds about Marcus: one printable page of Marcus’s record, roles and every document with its dates and who recorded it. It is what a club answers with when a person asks what it holds. The files open one by one. /legal B8. Ask 9.">What the club holds about Marcus</span><span class="delLink" role="button" tabindex="0" data-note="Marcus still has two live roles, so Delete answers with the refusal drawn below, naming where each role ends. A person who is not helping now gets the delete question (tab 8).">Delete Marcus</span></div>
+      </div></div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>One document’s record · First aid</b><button class="mark" type="button" data-ask="6">6</button><button class="tag new" type="button" data-note="NEW: the document’s record window. It reads first; the pencil edits the dates (saves as it goes). Open the file is the one door to the file: before the one-hour link is made, a line is written on the owner’s Audit log; if it can’t be, the file doesn’t open and the window says so (drawn). Only people with “Open saved files” see Open the file; others read “A file is kept.” Add a new one is the renewal. Delete this document ends the body.">NEW</button></div>
+        <span class="chrome">club admin · record window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win sm">
+          <div class="whead"><div style="flex:1"><p class="wtitle">First aid</p><p class="wmeta">Marcus Feld</p></div><span class="editG">✎</span><span class="xBtn" style="margin-left:4px">✕</span></div>
+          <div class="wbody">
+            <dl class="facts" style="grid-template-columns:120px minmax(0,1fr)"><dt>Status</dt><dd><span class="st exp">Expired</span></dd><dt>Received</dt><dd>Mar 3, 2024</dd><dt>Expires</dt><dd>Mar 3, 2027</dd><dt>Recorded by</dt><dd>Aisha Noor<span class="s">Mar 5, 2024</span></dd><dt>File</dt><dd><span class="door">Open the file</span><span class="errL2" style="display:block;margin-top:4px">The file didn’t open. Try again.</span></dd></dl>
+            <span class="btnOut" style="justify-self:start">Add a new one</span>
+            <div class="bodyEnd"><span class="delLink">Delete this document</span></div>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Add a new one · renewing First aid</b><button class="mark" type="button" data-ask="6">6</button><button class="mark" type="button" data-ask="7">7</button><button class="tag new" type="button" data-note="NEW: renewing is adding the next one. Received starts at today. The new one becomes current; the earlier one stays on the page as a dated line, and its file is deleted 30 days later. That line shows only when there is an earlier file. The add-file notice sits under the file, as under every file picker (/legal). Choosing a type the person already holds in Add a document opens this same window.">NEW</button></div>
+        <span class="chrome">club admin · window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Marcus Feld’s new First aid</p><p class="wmeta">The current one expired on Mar 3, 2027.</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">File</span><div class="fileGot"><span class="pdf">PDF</span>first-aid-2027.pdf<span class="small" style="margin-left:auto">1.2 MB</span></div>
+              <p class="legalN">Marcus should know the club keeps this file. Only people you give document access to can open it, and each time it is opened FieldLogicHQ records who and when. It is deleted 12 months after Marcus stops helping the club, unless you change that in Settings. You can delete it yourself at any time.</p></div>
+            <div class="two"><div class="fld"><span class="l">Received <span class="req">*</span></span><span class="inp sel">Apr 12, 2027<span>▦</span></span></div><div class="fld"><span class="l">Expires</span><span class="inp sel">Apr 12, 2030<span>▦</span></span></div></div>
+            <div class="nudge">The earlier copy is deleted in 30 days and can’t be restored. Its dates stay on Marcus’s page.</div>
+          </div>
+          <div class="wfoot"><span class="btnOut">Cancel</span><span class="btnLime">Add the document</span></div>
+        </div></div></div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Add a document · first one, no file kept</b><button class="mark" type="button" data-ask="6">6</button><button class="tag new" type="button" data-note="NEW: Document lists the club’s types. The file is optional (PDF, JPEG, PNG or Word, up to 10 MB: the permit file checks); a wrong file says why in one line under the picker (“That file is 14 MB. The limit is 10 MB.”). Expires fills itself from the type and can be changed for this one, or set to Never. /legal’s notice sits under the picker every time, never a tick box.">NEW</button></div>
+        <span class="chrome">club admin · window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Add a document for Priya Raman</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Document <span class="req">*</span></span><span class="inp sel">Vulnerable sector check<span>▾</span></span></div>
+            <div class="fld"><span class="l">File</span><div class="drop"><b>Choose a file</b> or drop it here<span class="hint" style="display:block;margin-top:3px">PDF, JPEG, PNG or Word, up to 10 MB. Leave it empty to record the document without keeping a copy.</span></div>
+              <p class="legalN" role="button" tabindex="0" data-note="/legal’s add-file notice (BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_REVIEW.md, Wording). “12 months” is the club’s own setting, shown as set; “until you delete it” reads “It stays until you delete it.”">Priya should know the club keeps this file. Only people you give document access to can open it, and each time it is opened FieldLogicHQ records who and when. It is deleted 12 months after Priya stops helping the club, unless you change that in Settings. You can delete it yourself at any time.</p>
+            </div>
+            <div class="two"><div class="fld"><span class="l">Received <span class="req">*</span></span><span class="inp sel">Apr 12, 2027<span>▦</span></span></div><div class="fld"><span class="l">Expires</span><span class="inp sel">Apr 12, 2030<span>▦</span></span><span class="hint">36 months after it’s received, as set for this type.</span></div></div>
+          </div>
+          <div class="wfoot"><span class="btnOut">Cancel</span><span class="btnLime">Add the document</span></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Delete Marcus · still helping</b><button class="mark" type="button" data-ask="9">9</button><button class="tag new" type="button" data-note="NEW: a person with a live role can’t be deleted: the roles come back from their seats. The window names each and where it ends. The delete question itself is drawn on a person who stopped helping (tab 8).">NEW</button></div>
+        <span class="chrome">club admin · window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win sm">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Marcus Feld is still helping</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody"><p class="lede" style="margin:0">Marcus is head coach of 15U AAA (Rep teams › 15U AAA › Coaches) and coaches U11 Blue in the 2027 house league (House league › Teams). Remove those first, then Marcus can be deleted here.</p></div>
+          <div class="wfoot"><span class="btnLime">OK</span></div>
+        </div></div></div>
+        <div class="specHead" style="margin-top:12px"><b>A role the club added · Sam Liu’s Bench helper</b><button class="mark" type="button" data-ask="4">4</button><button class="tag new" type="button" data-note="NEW: a role the club added (not from a seat) opens its own small window from the Roles card: the role and team change as you go, and End this role ends the body. Ending the last role moves Sam to Not helping now.">NEW</button></div>
+        <div class="scroll"><div class="frame dimmer"><div class="win sm">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Bench helper</p><p class="wmeta">Sam Liu, added by Aisha Noor on Mar 1, 2027</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody"><div class="two"><div class="fld"><span class="l">Role</span><span class="inp sel">Bench helper<span>▾</span></span></div><div class="fld"><span class="l">Team</span><span class="inp sel">U11 Blue<span>▾</span></span></div></div><div class="bodyEnd"><span class="delLink">End this role</span></div></div>
+        </div></div></div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Phone · Marcus Feld</b><button class="mark" type="button" data-ask="13">13</button><button class="tag new" type="button" data-note="NEW: the page as rows. Each role is a row; each document is a row with its status trailing and its expiry under the name, opening the same document record. Add a document is the lime ＋ in the bar.">NEW</button></div>
+        <span class="chrome">club admin · phone · 390</span>
+        <div class="scroll"><div class="frame phone">
+          <div class="pbar"><span class="bkT">‹</span><span style="flex:1">Marcus Feld<span class="sm">mfeld@example.ca</span></span><span class="plusSq" style="margin:-6px 0">＋</span></div>
+          <div class="pbody">
+            <span class="capL">Roles</span>
+            <div class="rlist"><div class="pRow" style="min-height:56px"><div><span class="nm" style="font-size:15px">Head coach</span><span class="s">15U AAA</span></div><span></span><span></span></div><div class="pRow" style="min-height:56px"><div><span class="nm" style="font-size:15px">House league coach</span><span class="s">U11 Blue</span></div><span></span><span></span></div></div>
+            <span class="capL">Documents</span>
+            <div class="rlist">
+              <div class="pRow"><div><span class="nm" style="font-size:15px">Vulnerable sector check</span><span class="s">Expires Jun 1, 2027</span></div><span class="st soon">Due soon</span><span class="chev">›</span></div>
+              <div class="pRow"><div><span class="nm" style="font-size:15px">First aid</span><span class="s">Expired Mar 3, 2027</span></div><span class="st exp">Expired</span><span class="chev">›</span></div>
+              <div class="pRow"><div><span class="nm" style="font-size:15px">Respect in Sport</span><span class="s">Never expires</span></div><span class="st ok">Valid</span><span class="chev">›</span></div>
+            </div>
+            <div class="sw" style="background:#fff;border:1px solid var(--home-line);border-radius:8px;padding:10px 14px"><span class="t">Send Marcus reminders</span><span class="tog on"></span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Phone · adding a document</b><button class="mark" type="button" data-ask="13">13</button><button class="tag new" type="button" data-note="NEW: the same window as a full-screen form on a phone (a form covers the nav, ruled). Choose a file opens the phone’s own picker, which offers the camera, so a coach’s certificate can be photographed at the field. The two dates are the shared date fields (native on touch).">NEW</button></div>
+        <span class="chrome">club admin · phone · 390 · full-screen form</span>
+        <div class="scroll"><div class="frame phone full">
+          <div class="pbar"><span class="xBtn" style="margin:0">✕</span><span style="flex:1">Add a document<span class="sm">Priya Raman</span></span></div>
+          <div class="pbody">
+            <div class="fld"><span class="l">Document <span class="req">*</span></span><span class="inp sel">Vulnerable sector check<span>▾</span></span></div>
+            <div class="fld"><span class="l">File</span><div class="drop"><b>Choose a file</b><span class="hint" style="display:block;margin-top:3px">PDF, JPEG, PNG or Word, up to 10 MB. Optional.</span></div><span class="errL2">That file is 14 MB. The limit is 10 MB.</span>
+              <p class="legalN">Priya should know the club keeps this file. Only people you give document access to can open it, and each time it is opened FieldLogicHQ records who and when. It is deleted 12 months after Priya stops helping the club, unless you change that in Settings. You can delete it yourself at any time.</p></div>
+            <div class="fld"><span class="l">Received <span class="req">*</span></span><span class="inp">Apr 12, 2027</span></div>
+            <div class="fld"><span class="l">Expires</span><span class="inp">Apr 12, 2030</span></div>
+          </div>
+          <div class="pfoot"><span class="btnLime">Add the document</span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · DOCUMENT TYPES -->
+  <section class="pane" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+    <h2>The club names its own document types: how long each lasts, and who needs it</h2>
+    <p>There is no list of allowed or banned documents, and no type comes pre-filled. The club types whatever it calls the thing. Needed by picks from the roles the club’s people hold. That is how “every coach” or “the board” is said, and how a type reaches a parent helper the club added by hand. The club-wide numbers (when Due soon starts, reminders, how long a file is kept) are one card in Settings, because they are about the club rather than one type.</p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p4"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Document types · three set</b><button class="mark" type="button" data-ask="5">5</button><button class="tag new" type="button" data-note="NEW: the Document types tab. Columns: Document, Lasts, Needed by (one line per group), On file (how many current documents of this type the club holds). A row opens the type’s record window.">NEW</button></div>
+        <span class="chrome">club admin · desktop · 960 · People › Document types</span>
+        <div class="scroll"><div class="frame adm">
+          <div class="pinBar"><span class="nmB">People</span><div class="pinTabs"><span>People</span><span>Documents</span><span class="on">Document types</span></div></div>
+          <div class="toolbar"><span class="sp"></span><span class="btnLime">＋ Add a document type</span></div>
+          <table class="tbl">
+            <thead><tr><th>Document</th><th>Lasts</th><th>Needed by</th><th class="num">On file</th><th style="width:28px"></th></tr></thead>
+            <tbody>
+              <tr><td class="nm">Vulnerable sector check</td><td>36 months</td><td><span class="hat">Every coach</span><span class="hat">The board</span><span class="hat">Bench helper</span></td><td class="num">22</td><td class="chev">›</td></tr>
+              <tr><td class="nm">Respect in Sport</td><td>Never expires</td><td><span class="hat">Every coach</span></td><td class="num">19</td><td class="chev">›</td></tr>
+              <tr><td class="nm">First aid</td><td>36 months</td><td><span class="hat">Head coaches</span></td><td class="num">5</td><td class="chev">›</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Document types · none yet</b><button class="tag new" type="button" data-note="NEW: the plain empty state: what a type is, one example, the one action. No suggested list.">NEW</button></div>
+        <span class="chrome">club admin · desktop · People › Document types</span>
+        <div class="scroll"><div class="frame adm w620">
+          <div class="empty"><b>No document types yet</b><span class="small">Add each document your club keeps for the people who help, such as a screening check or a first-aid certificate, with how long it lasts and who needs it.</span><span style="margin-top:8px"><span class="btnLime">＋ Add a document type</span></span></div>
+        </div></div>
+        <p class="small" style="color:var(--doc-soft)">Until a type exists, the Documents tab says the same and links here, and nobody is Missing anything.</p>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Add a document type</b><button class="mark" type="button" data-ask="4">4</button><button class="mark" type="button" data-ask="5">5</button><button class="tag new" type="button" data-note="NEW: Name (anything), Lasts (months after it’s received, or never) and Needed by, as ticks: the seat groups in plain words, then the club’s own roles. Every coach covers rep staff of every seat and every house-league coach; Head coaches is the narrower choice. Leaving Needed by empty is allowed: the type is kept for anyone who has one, and nobody is Missing it. The foot says what the type does before it is added.">NEW</button></div>
+        <span class="chrome">club admin · window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Add a document type</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Name <span class="req">*</span></span><span class="inp">Vulnerable sector check</span></div>
+            <div class="fld"><span class="l">Lasts</span>
+              <div class="radioRow on"><span class="dot"></span><span><span class="t">A set time after it’s received</span><span class="h" style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="inp" style="width:70px;min-height:32px;padding:4px 10px">36</span>months</span></span></div>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">Never expires</span></span></div>
+            </div>
+            <div class="fld"><span class="l">Needed by</span>
+              <div style="display:grid;gap:7px">
+                <span class="tick"><span class="box on">✓</span><span>Every coach<span class="hint" style="display:block">Rep team staff and house-league coaches</span></span></span>
+                <span class="tick"><span class="box"></span>Head coaches</span>
+                <span class="tick"><span class="box on">✓</span><span>The board<span class="hint" style="display:block">Owner, admins, league admin, registrar, treasurer</span></span></span>
+                <span class="tick"><span class="box"></span>Volunteers</span>
+                <span class="tick"><span class="box on">✓</span>Bench helper</span>
+                <span class="tick"><span class="box"></span>Equipment manager</span>
+              </div>
+            </div>
+          </div>
+          <div class="wfoot"><span class="fs">31 people will need it.</span><span class="btnOut">Cancel</span><span class="btnLime">Add the type</span></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>A type in use · its record, then a change</b><button class="mark" type="button" data-ask="5">5</button><button class="tag new" type="button" data-note="NEW: the type reads first; the pencil edits the whole record, which saves as it goes (nothing tells anyone). A new length applies to documents added from then on. A change to Needed by says what it did at once, with Undo, because it can make people Missing. Retire this type ends the body: the type stops being needed and leaves the Add list; documents already held stay on people’s pages until the file clock.">NEW</button></div>
+        <span class="chrome">club admin · record window, editing</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win floatWrap">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Vulnerable sector check</p><p class="wmeta">22 on file</p></div><span class="editG" style="color:var(--home-olive);font-weight:700">✓</span><span class="xBtn" style="margin-left:4px">✕</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Lasts</span>
+              <div class="radioRow on"><span class="dot"></span><span><span class="t">A set time after it’s received</span><span class="h" style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="inp" style="width:70px;min-height:32px;padding:4px 10px">60</span>months</span></span></div>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">Never expires</span></span></div>
+              <span class="hint">Applies to documents added from now on. The 22 on file keep their dates.</span></div>
+            <div class="fld"><span class="l">Needed by</span>
+              <div style="display:grid;gap:7px"><span class="tick"><span class="box on">✓</span>Every coach</span><span class="tick"><span class="box on">✓</span>The board</span><span class="tick"><span class="box on">✓</span>Bench helper</span><span class="tick"><span class="box on">✓</span>Volunteers</span></div>
+              <div class="nudge">3 more people now need it and are Missing. <span class="door" style="font-size:13px">Undo</span></div></div>
+            <div class="bodyEnd"><span class="delLink">Retire this type</span></div>
+          </div>
+          <span class="floatPill">Saved</span>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Settings · People and documents</b><button class="mark" type="button" data-ask="7">7</button><button class="mark" type="button" data-ask="10">10</button><button class="tag new" type="button" data-note="NEW: one card on the club’s Settings page, after Club time. Due soon starts 30, 60 or 90 days before expiry (one window for the whole club). Reminders on or off for everyone (each person also has a switch). Saved files kept until 12 months after the person stops helping (default), or when they stop, 36 months, or until the club deletes them.">NEW</button></div>
+        <span class="chrome">club admin · desktop · Organization › Settings (one card)</span>
+        <div class="scroll"><div class="frame adm w620">
+          <div class="card">
+            <div class="cardTop"><p class="cardH">People and documents</p></div>
+            <div class="fld"><span class="l">Due soon starts</span><span class="inp sel" style="max-width:320px">60 days before a document expires<span>▾</span></span></div>
+            <div class="sw" style="padding-top:0"><span class="t">Send reminders<span class="h">To each person, when Due soon starts and on the day a document expires. Nothing is sent for a date already passed when the document is recorded.</span></span><span class="tog on"></span></div>
+            <div class="fld"><span class="l">Keep saved files</span><span class="inp sel" style="max-width:420px">Until 12 months after a person stops helping<span>▾</span></span><span class="hint">The record of each document (its name and dates) stays until you delete the person.</span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Settings · no contact address</b><button class="mark" type="button" data-ask="10">10</button><button class="tag new" type="button" data-note="NEW: reminders are answered by replying, so with no contact address none are sent (/legal). The card says so, with the fix one click away; the Documents tab carries the same line above its list.">NEW</button></div>
+        <span class="chrome">club admin · desktop · the same card</span>
+        <div class="scroll"><div class="frame adm w620">
+          <div class="card">
+            <div class="cardTop"><p class="cardH">People and documents</p></div>
+            <div class="warnLine">Reminders aren’t going out: the club has no contact email for people to reply to. <span class="door" style="font-size:13px">Add one in Organization details</span></div>
+            <div class="sw same-part" style="padding-top:0"><span class="t">Send reminders</span><span class="tog on"></span></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · WHO IS DUE -->
+  <section class="pane" id="p5" role="tabpanel" aria-labelledby="t5" hidden>
+    <h2>The Documents tab: one row for each document a person needs or holds, grouped by what needs doing</h2>
+    <p>A person who needs three documents has three rows here, because each has its own date. The count band at the top is also the filter. Bands run from the most urgent: Missing, Expired, Due soon, then Valid folded away, each sorted by the soonest date. A row opens that document’s record, so recording a renewal that arrived by email is two clicks from here. People who are not helping now are never on this tab, so last season’s coach is never Missing anything.</p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p5"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="spec">
+      <div class="specHead"><b>Documents · desktop</b><button class="mark" type="button" data-ask="8">8</button><button class="tag new" type="button" data-note="NEW: the status board. The band is the shipped joined figures band, and each figure filters the list. Columns: Person, Document, Status, Expires, Received, Role, and the chevron, which opens the document’s record (tab 3). The toolbar is the same line as People: Role and Document filters, Search, Export (one button), and the one primary action, Email everyone who needs a new one (tab 6). Export is recorded on the owner’s Audit log.">NEW</button></div>
+      <span class="chrome">club admin · desktop · 1200 · People › Documents</span>
+      <div class="scroll"><div class="frame adm wide">
+        <div class="pinBar"><span class="nmB">People</span><div class="pinTabs"><span>People</span><span class="on">Documents</span><span>Document types</span><span>Duplicates <span class="amberN">1</span></span></div></div>
+        <div class="mband">
+          <div><span class="ml">Missing</span><span class="mv">9</span></div>
+          <div><span class="ml">Expired</span><span class="mv exp">3</span></div>
+          <div><span class="ml">Due soon</span><span class="mv soon">6</span><span class="mc">within 60 days</span></div>
+          <div><span class="ml">Valid</span><span class="mv">41</span></div>
+        </div>
+        <div class="toolbar">
+          <span class="pill">Role: Everyone ▾</span><span class="pill">Document: All ▾</span>
+          <span class="sp"></span><span class="search">Search people</span><span class="sq">Export</span><span class="btnLime">Email everyone who needs a new one</span>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Person</th><th>Document</th><th>Status</th><th>Expires</th><th>Received</th><th>Role</th><th style="width:28px"></th></tr></thead>
+          <tbody>
+            <tr><td colspan="7" style="background:var(--home-paper);font-family:var(--font-head);font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--home-dim);padding:6px 12px">Missing <span style="font-family:var(--font-data)">9</span></td></tr>
+            <tr><td class="nm">Priya Raman</td><td>Vulnerable sector check</td><td><span class="st miss">Missing</span></td><td style="color:var(--home-dim)">—</td><td style="color:var(--home-dim)">—</td><td>House league coach<span class="s">U9 Red</span></td><td class="chev">›</td></tr>
+            <tr><td class="nm">Chris Doyle</td><td>First aid</td><td><span class="st miss">Missing</span></td><td style="color:var(--home-dim)">—</td><td style="color:var(--home-dim)">—</td><td>Head coach<span class="s">11U A</span></td><td class="chev">›</td></tr>
+            <tr><td colspan="7" style="background:var(--home-paper);font-family:var(--font-head);font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--home-dim);padding:6px 12px">Expired <span style="font-family:var(--font-data)">3</span></td></tr>
+            <tr><td class="nm">Marcus Feld</td><td>First aid</td><td><span class="st exp">Expired</span></td><td>Mar 3, 2027</td><td>Mar 3, 2024</td><td>Head coach<span class="s">15U AAA</span></td><td class="chev">›</td></tr>
+            <tr><td colspan="7" style="background:var(--home-paper);font-family:var(--font-head);font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--home-dim);padding:6px 12px">Due soon <span style="font-family:var(--font-data)">6</span></td></tr>
+            <tr><td class="nm">Sam Liu</td><td>Vulnerable sector check</td><td><span class="st soon">Due soon</span></td><td>May 18, 2027</td><td>May 18, 2024</td><td>Bench helper<span class="s">U11 Blue</span></td><td class="chev">›</td></tr>
+            <tr><td class="nm">Marcus Feld</td><td>Vulnerable sector check</td><td><span class="st soon">Due soon</span></td><td>Jun 1, 2027</td><td>Jun 1, 2024</td><td>Head coach<span class="s">15U AAA</span></td><td class="chev">›</td></tr>
+          </tbody>
+        </table>
+        <div class="shelf"><span class="sT">Valid</span><span class="sC">41</span><span class="sV">⌄</span></div>
+      </div></div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Phone · Documents</b><button class="mark" type="button" data-ask="13">13</button><button class="tag new" type="button" data-note="NEW: the band becomes figure rows (phone figures are rows, ruled), each a filter. The toolbar keeps Role, Search and ⋯ (Export, Email everyone who needs a new one). One row per document, in the same bands as the desk, Missing first.">NEW</button></div>
+        <span class="chrome">club admin · phone · 390</span>
+        <div class="scroll"><div class="frame phone">
+          <div class="pbar">People</div>
+          <div class="pTabRow"><span>People</span><span class="on">Documents</span><span>Document types</span><span>Duplicates <span class="amberN">1</span></span></div>
+          <div class="pbody">
+            <div class="frows">
+              <div class="frow"><span class="fl1">Missing</span><span class="fv">9</span><span class="chev">›</span></div>
+              <div class="frow"><span class="fl1">Expired</span><span class="fv" style="color:var(--danger-ink)">3</span><span class="chev">›</span></div>
+              <div class="frow"><span class="fl1">Due soon<span class="fc">within 60 days</span></span><span class="fv" style="color:var(--warn)">6</span><span class="chev">›</span></div>
+            </div>
+            <div class="toolbar"><span class="pill">Role ▾</span><span class="search" style="width:auto;flex:1">Search</span><span class="ico44">⋯</span></div>
+            <span class="capL">Missing</span>
+            <div class="rlist">
+              <div class="pRow"><div><span class="nm" style="font-size:15px">Priya Raman</span><span class="s">Vulnerable sector check</span></div><div class="r"><span class="st miss">Missing</span></div><span class="chev">›</span></div>
+            </div>
+            <span class="capL">Expired</span>
+            <div class="rlist">
+              <div class="pRow"><div><span class="nm" style="font-size:15px">Marcus Feld</span><span class="s">First aid</span></div><div class="r"><span class="st exp">Expired</span><span class="d">Mar 3, 2027</span></div><span class="chev">›</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>The four statuses <button class="mark" type="button" data-ask="8">8</button></h3>
+        <table class="docTbl">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+            <tr><td><span class="st ok">Valid</span></td><td>Held, and expires after the Due soon window, or never.</td></tr>
+            <tr><td><span class="st soon">Due soon</span></td><td>Held, and expires within the club’s window (60 days here).</td></tr>
+            <tr><td><span class="st exp">Expired</span></td><td>Held, and its expiry date has passed.</td></tr>
+            <tr><td><span class="st miss">Missing</span></td><td>One of the person’s current roles needs this type, and the club holds none.</td></tr>
+          </tbody>
+        </table>
+        <p>Status comes from dates only. It never says whether a check was “clear”. A person who is not helping now has no status and gets no reminders.</p>
+        <p>Export writes the rows shown (Person, Document, Status, Expires, Received, Role) in the house spreadsheet format. It never includes a file or an email address.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · REMINDERS -->
+  <section class="pane" id="p6" role="tabpanel" aria-labelledby="t6" hidden>
+    <h2>Reminders: two quiet emails a person gets by themselves, and one window for the club to ask everyone at once</h2>
+    <p>The automatic email goes when Due soon starts and again on the expiry day. Each is sent once per document. It stops when a new one is recorded, when the person stops helping, or when their switch is off, and a date already passed when the document is recorded sends nothing. It has no link and no result: the person renews by replying. The subject never names the document, because the club types that name and the address may be shared. These are /legal’s words. A Missing document sends nothing by itself; the club asks for it with the window below. <button class="fl" type="button" data-f="F7">F7</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p6"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>The automatic reminder · Due soon starts</b><button class="mark" type="button" data-ask="10">10</button><button class="tag new" type="button" data-note="NEW: /legal’s approved body (BOARD_READY_STAGE3_PEOPLE_DOCUMENTS_REVIEW.md, Wording). From “Riverdale Minor Ball via FieldLogicHQ”, Reply-To the club’s contact. No unsubscribe link: a notice about the person’s own role carries no offer (CASL, the coach-email finding); the way to stop is to reply, or the club’s switch. The second email, on the expiry day, reads “expired today, May 18, 2027.” and is otherwise the same. The “added your address” line is only in the first email to an address the club typed.">NEW</button></div>
+        <span class="chrome">email · to Sam Liu</span>
+        <div class="scroll"><div class="mail">
+          <div class="mailHd"><div><span>From</span> Riverdale Minor Ball via FieldLogicHQ</div><div><span>Reply to</span> registrar@riverdaleball.ca</div><div><span>Subject</span> <b>A reminder from Riverdale Minor Ball</b></div></div>
+          <div class="mailBd">
+            <p>Hello Sam,</p>
+            <p>Riverdale Minor Ball keeps a few documents for the people who help run it. One of yours needs attention.</p>
+            <p><b>Vulnerable sector check:</b> expires on May 18, 2027.</p>
+            <p>To renew it, get a new one and send it to Riverdale Minor Ball: reply to this email.</p>
+            <p style="font-size:14px;color:var(--home-ink-soft)">You got this because Riverdale Minor Ball lists you as a helper. Riverdale Minor Ball decides what to keep and for how long. To ask what it holds about you, to have something corrected or deleted, or to stop these reminders, reply to this email.</p>
+            <p style="font-size:14px;color:var(--home-ink-soft)">Aisha Noor at Riverdale Minor Ball added your address.</p>
+          </div>
+          <div class="mailFt">Sent through FieldLogicHQ, the software Riverdale Minor Ball uses.</div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Email everyone who needs a new one</b><button class="mark" type="button" data-ask="10">10</button><button class="tag new" type="button" data-note="NEW: the shipped Email colleagues window, opened from the Documents tab. Who is the shipped row list with live counts, in people, not rows (Marcus is in two bands and counts once). Each person gets their own email, with their own documents that need attention listed under the sender’s words; See the email shows one. The readers line and the not-to-promote line are the shipped ones, with the readers changed to who opens People. Last sent is a body hint; the foot’s left slot carries the count, as shipped. Subject is the sender’s, starting from /legal’s neutral line.">NEW</button></div>
+        <span class="chrome">club admin · window (the shipped colleague-email window)</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Email everyone who needs a new one</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Who</span>
+              <div class="rlist">
+                <div class="sendRow"><span class="rad on"></span><span><span class="t">Missing, expired or due soon<span class="cnt">14</span></span><span class="h">Everyone helping now with a document that needs attention</span></span></div>
+                <div class="sendRow"><span class="rad"></span><span><span class="t">Missing or expired<span class="cnt">10</span></span><span class="h">Leave out those still valid until their date</span></span></div>
+                <div class="sendRow"><span class="rad"></span><span><span class="t">People I pick</span><span class="h">From those who need a new one</span></span></div>
+              </div>
+            </div>
+            <div class="fld"><span class="l">Subject <span class="req">*</span></span><span class="inp">A reminder from Riverdale Minor Ball</span></div>
+            <div class="fld"><span class="l">Message <span class="req">*</span></span><span class="inp ta" style="line-height:1.5">Hello, please send the club anything listed below before the season starts on May 1. Reply to this email with it. Thank you, Aisha</span></div>
+            <p class="hint" style="margin:0">The club’s owner and admins, and anyone who opens People, can read this in Communications and see who it reached.</p>
+            <p class="hint" style="margin:0">Keep it to the club’s own business. Don’t use this to sell or promote anything, for you or for a sponsor.</p>
+            <div class="sendDoors"><span class="door">See who gets it</span><span class="door">See the email</span></div>
+            <p class="hint" style="margin:0">Last sent Mar 2, 2027 by Aisha Noor, to 11 people.</p>
+          </div>
+          <div class="wfoot"><span class="fs">14 people, each on their own email.</span><span class="btnOut">Cancel</span><span class="btnLime">Send to 14</span></div>
+        </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · THE WARNING -->
+  <section class="pane" id="p7" role="tabpanel" aria-labelledby="t7" hidden>
+    <h2>The warning: when someone is put on a team without a document their role needs, the screen says so, and the person is still added</h2>
+    <p>It appears in the club’s own windows where a person joins a team: a house-league team’s coaches, the rep team invitation and the club’s staff list. It never blocks and never asks “are you sure”. It never shows in the coach portal, so a head coach inviting an assistant doesn’t see a colleague’s screening status; the club sees it on Documents. <button class="fl" type="button" data-f="F8">F8</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p7"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>House league · the shipped team window, a coach typed in</b><button class="mark" type="button" data-ask="11">11</button><button class="tag new" type="button" data-note="NEW: one amber line under the coach just typed, shown once the row has an email, before ✓. A new coach has no documents yet, so every type a house-league coach needs is named; for a coach already in People, only what is missing or expired. The line links to the person (after ✓). The shipped hint stays: the coach is invited at ✓. Shown only to someone who can open People (ask 11). Nothing is held.">NEW</button></div>
+        <span class="chrome">club admin · window · House league › Teams › U9 Red (editing)</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win">
+          <div class="whead"><div style="flex:1"><p class="wtitle">U9 Red</p><p class="wmeta">2027 season</p></div><span class="editG" style="color:var(--home-olive);font-weight:700">✓</span><span class="xBtn" style="margin-left:4px">✕</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Coaches</span>
+              <div class="coachNew same-part"><div class="f"><span class="inp">Ben</span><span class="inp">Hart</span><span class="inp e">ben.hart@example.ca</span><span class="small e">Invited Apr 2</span></div><span class="editG">✕</span></div>
+              <div class="coachNew"><div class="f"><span class="inp">Priya</span><span class="inp">Raman</span><span class="inp e">priya.r@example.ca</span></div><span class="editG">✕</span></div>
+              <div class="warnLine">Priya Raman has no Vulnerable sector check on file. Priya will still be added; record it in People.</div>
+              <span class="addLink same-part">＋ Add another coach</span>
+              <span class="hint same-part">Priya is invited when you press ✓.</span>
+            </div>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Rep team · invite a coach (club side)</b><button class="mark" type="button" data-ask="11">11</button><button class="tag new" type="button" data-note="NEW: every rep seat is an email invitation. When the typed email is already someone in People, the line names what is missing or expired for the seat chosen. A new address has no record, so the line names what the seat needs. The invitation goes either way.">NEW</button></div>
+        <span class="chrome">club admin · window · Rep teams › 11U A › Coaches</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win sm">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Invite a coach to 11U A</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Email <span class="req">*</span></span><span class="inp">chris.doyle@example.ca</span></div>
+            <div class="fld"><span class="l">Seat <span class="req">*</span></span><span class="inp sel">Head coach<span>▾</span></span></div>
+            <div class="warnLine">Chris Doyle has no First aid on file, which a head coach needs. You can still send the invitation.</div>
+          </div>
+          <div class="wfoot"><span class="btnOut">Cancel</span><span class="btnLime">Send the invitation</span></div>
+        </div></div></div>
+        <div class="specHead" style="margin-top:12px"><b>Rep team · the club’s staff list</b><button class="mark" type="button" data-ask="11">11</button><button class="tag new" type="button" data-note="NEW: on the club’s Coaches page for a team, a staff row with a document needing attention carries the status and the document under it. Same rule: only for someone who can open People.">NEW</button></div>
+        <div class="scroll"><div class="frame adm w520">
+          <div class="rlist">
+            <div class="coachR"><div><span class="nm">Marcus Feld</span><span class="s">Head coach</span></div><div style="display:grid;justify-items:end;gap:2px"><span class="st exp">Expired</span><span class="small">First aid</span></div><span class="chev">›</span></div>
+            <div class="coachR same-part"><div><span class="nm">Dana Whitlock</span><span class="s">Manager</span></div><span></span><span class="chev">›</span></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><b>The coach portal · Staff</b><button class="mark" type="button" data-ask="11">11</button><button class="tag same" type="button" data-note="UNCHANGED: a head coach inviting or managing staff sees no document status for anyone. Screening is the club’s record, not the team’s. /legal: a neutral “check with the club” line still leaks one fact, so nothing is shown.">UNCHANGED</button></div>
+      <span class="chrome">coaches portal · Staff</span>
+      <div class="scroll"><div class="frame adm w520">
+        <div class="rlist same-part">
+          <div class="coachR"><div><span class="nm">Marcus Feld</span><span class="s">Head coach</span></div><span></span><span class="chev">›</span></div>
+          <div class="coachR"><div><span class="nm">Dana Whitlock</span><span class="s">Manager</span></div><span></span><span class="chev">›</span></div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 8 · LEAVING, AND YOUR OWN -->
+  <section class="pane" id="p8" role="tabpanel" aria-labelledby="t8" hidden>
+    <h2>When someone stops helping, and what a person sees of their own</h2>
+    <p>A season ending deletes no one. When a house-league season closes, its coaching roles end. A person with no other role moves to Not helping now, with no status, no reminders, and never Missing. The record stays, and the files are deleted on the club’s clock (12 months by default), with the page giving the date. If they coach again next season, the same row comes back with the same documents.</p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p8"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>A person who stopped helping</b><button class="mark" type="button" data-ask="7">7</button><button class="mark" type="button" data-ask="9">9</button><button class="tag new" type="button" data-note="NEW: the page reads the same, with a quiet line at the top saying when the last role ended and when the files go. Roles shows the ended roles. Documents shows no status, only the dates. The reminder switch is gone. Add a document stays, for a check recorded before someone returns. Delete asks (drawn beside).">NEW</button></div>
+        <span class="chrome">club admin · desktop · 960 · People › Kelly Brandt</span>
+        <div class="scroll"><div class="frame adm">
+          <div class="abar"><span class="bk">← People</span><span class="sep">│</span><span class="nmB">Kelly Brandt</span><span class="fx">kbrandt@example.ca</span></div>
+          <div class="lockLine">Not helping now since Oct 15, 2026. Kelly’s files will be deleted on Oct 15, 2027.</div>
+          <div class="card"><div class="cardTop"><p class="cardH">Roles</p></div>
+            <table class="tbl" style="border:0"><thead><tr><th>Role</th><th>Team</th><th>Season</th><th>Ended</th></tr></thead><tbody>
+              <tr><td>House league coach</td><td>U13 Gold</td><td>2026</td><td>Oct 15, 2026</td></tr>
+            </tbody></table>
+          </div>
+          <div class="card"><div class="cardTop"><p class="cardH">Documents</p><span class="btnOut">＋ Add a document</span></div>
+            <table class="tbl" style="border:0"><thead><tr><th>Document</th><th>Received</th><th>Expires</th><th>File</th><th>Recorded by</th><th style="width:28px"></th></tr></thead><tbody>
+              <tr><td class="nm">Vulnerable sector check</td><td>Apr 2, 2025</td><td>Apr 2, 2028</td><td>Kept</td><td>Aisha Noor</td><td class="chev">›</td></tr>
+            </tbody></table>
+          </div>
+          <div class="bodyEnd" style="display:flex;gap:22px"><span class="recAct">What the club holds about Kelly</span><span class="delLink">Delete Kelly</span></div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Delete Kelly</b><button class="mark" type="button" data-ask="9">9</button><button class="tag new" type="button" data-note="NEW: deleting a person removes the record and every file. /legal’s confirm text. For a person who asks to be removed, or a mistake. A line goes on the owner’s Audit log.">NEW</button></div>
+        <span class="chrome">club admin · window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win sm">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Delete Kelly Brandt?</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody"><p class="lede" style="margin:0">Deletes Kelly’s record and files. Files are in no backup, so this can’t be undone.</p></div>
+          <div class="wfoot"><span class="btnOut">Keep Kelly</span><span class="btnDanger">Delete Kelly</span></div>
+        </div></div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>A · Your documents, read-only (recommended)</b><button class="mark" type="button" data-ask="12">12</button><button class="tag new" type="button" data-note="NEW: a signed-in person whose account is a People row finds “Your documents” in their account menu, listing each club they help. Each document, its status and expiry, and Open for their own file (recorded like any open), including what is Missing. The contact line is the club’s own contact; with none it reads “Ask the club for its contact.” A person with no People row has no menu entry. Renewing is replying, as for everyone.">NEW</button></div>
+        <span class="chrome">account · desktop · Your documents</span>
+        <div class="scroll"><div class="frame adm w620">
+          <div class="abar"><span class="nmB">Your documents at Riverdale Minor Ball</span></div>
+          <p class="lede">What the club keeps for you as a coach. To send a new one, reply to the club’s reminder or email registrar@riverdaleball.ca.</p>
+          <table class="tbl"><thead><tr><th>Document</th><th>Status</th><th>Expires</th><th>File</th></tr></thead><tbody>
+            <tr><td class="nm">Vulnerable sector check</td><td><span class="st soon">Due soon</span></td><td>Jun 1, 2027</td><td><span class="door">Open</span></td></tr>
+            <tr><td class="nm">First aid</td><td><span class="st exp">Expired</span></td><td>Mar 3, 2027</td><td><span class="door">Open</span></td></tr>
+            <tr><td class="nm">Respect in Sport</td><td><span class="st ok">Valid</span></td><td>Never</td><td style="color:var(--home-dim)">Not kept</td></tr>
+            <tr><td class="nm">Concussion training</td><td><span class="st miss">Missing</span></td><td style="color:var(--home-dim)">—</td><td style="color:var(--home-dim)">—</td></tr>
+          </tbody></table>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>B · Your documents, with Send a new one</b><button class="mark" type="button" data-ask="12">12</button><button class="tag re" type="button" data-note="THE ALTERNATIVE: the person uploads a renewal. Their status doesn’t change: the row stays Expired, with “Sent Apr 10, waiting for the club” under it. The club sees the amber count on Documents and the person’s page, and adds the document from the file the person sent. No fifth status. Signed-in only: never a link for someone with no account.">ALTERNATIVE</button></div>
+        <span class="chrome">account · desktop · Your documents (part)</span>
+        <div class="scroll"><div class="frame adm w620">
+          <table class="tbl"><thead><tr><th>Document</th><th>Status</th><th>Expires</th><th style="width:160px"></th></tr></thead><tbody>
+            <tr><td class="nm">First aid<span class="pend">Sent Apr 10, waiting for the club</span></td><td><span class="st exp">Expired</span></td><td>Mar 3, 2027</td><td><span class="door">Open</span></td></tr>
+            <tr><td class="nm">Vulnerable sector check</td><td><span class="st soon">Due soon</span></td><td>Jun 1, 2027</td><td><span class="btnOut">Send a new one</span></td></tr>
+          </tbody></table>
+          <p class="small">The club’s side: <span class="amberN">1</span> on the Documents tab and on Marcus’s page.</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · ONE PERSON, THREE ROLES -->
+  <section class="pane" id="p10" role="tabpanel" aria-labelledby="t10" hidden>
+    <h2>Worked example: Jordan Patel is the VP of rep, an assistant coach on 13U AA, and a house-league umpire</h2>
+    <p>Jordan already has two roles in the product. The member seat is Admin, with the title “VP of rep”, and the rep seat is assistant coach on 13U AA, accepted with the same account. Both are filled in by themselves, and because it’s one account, they make one row. Nothing in the product holds an umpire today, so the club adds Umpire as its own role, to Jordan’s existing row. One Vulnerable sector check covers all three roles: one document, one date and one reminder, never three. <button class="fl" type="button" data-f="F10">F10</button></p>
+    <div class="viewRow"><span class="lbl">View</span><div class="seg" data-seg="p10"><button type="button" data-v="all" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Show only what differs</button></div></div>
+
+    <div class="spec">
+      <div class="specHead"><b>Jordan Patel · the People row</b><button class="mark" type="button" data-ask="15">15</button><button class="tag new" type="button" data-note="NEW: the Role column shows a member’s own title when the club set one (“VP of rep”), with the seat in quiet ink beside it (Admin), so a board reads as the club names its jobs. Three roles, three lines. Status is the one needing attention most: the umpire clinic, Missing.">NEW</button></div>
+      <span class="chrome">club admin · desktop · 1200 · People (one row)</span>
+      <div class="scroll"><div class="frame adm wide">
+        <table class="tbl">
+          <thead><tr><th>Name</th><th>Role</th><th>Status</th><th style="width:28px"></th></tr></thead>
+          <tbody>
+            <tr><td><span class="nm">Jordan Patel</span><span class="s">jordan.patel@example.ca</span></td><td><span class="hat">VP of rep <span class="w">Admin</span></span><span class="hat">Assistant coach <span class="w">13U AA</span></span><span class="hat">Umpire <span class="w">House league</span></span></td><td><span class="st miss">Missing</span><span class="s">Umpire clinic</span></td><td class="chev">›</td></tr>
+          </tbody>
+        </table>
+      </div></div>
+    </div>
+
+    <div class="spec">
+      <div class="specHead"><b>Jordan Patel · the page</b><button class="mark" type="button" data-ask="16">16</button><button class="mark" type="button" data-ask="17">17</button><button class="tag new" type="button" data-note="NEW: the Roles card now has “＋ Add a role”, for a role the club gives someone already listed. The three roles come from three places, and From says which. Documents gains a “Needed for” column: which of this person’s roles needs each one. That answers “why is this here?” for someone with several roles, so the column is on every person’s page (tab 3 too). First aid isn’t listed: only head coaches need it, and Jordan is an assistant.">NEW</button></div>
+      <span class="chrome">club admin · desktop · 960 · People › Jordan Patel</span>
+      <div class="scroll"><div class="frame adm">
+        <div class="abar"><span class="bk">← People</span><span class="sep">│</span><span class="nmB">Jordan Patel</span><span class="fx">jordan.patel@example.ca</span></div>
+        <div class="card">
+          <div class="cardTop"><p class="cardH">Roles</p><span class="btnOut">＋ Add a role</span></div>
+          <table class="tbl" style="border:0">
+            <thead><tr><th>Role</th><th>Team</th><th>Season</th><th>From</th><th style="width:28px"></th></tr></thead>
+            <tbody>
+              <tr><td>VP of rep<span class="s">Admin</span></td><td style="color:var(--home-dim)">—</td><td>Current</td><td style="color:var(--home-dim)">Members</td><td></td></tr>
+              <tr><td>Assistant coach</td><td>13U AA</td><td>Current</td><td style="color:var(--home-dim)">Rep teams</td><td></td></tr>
+              <tr><td>Umpire</td><td>House league</td><td>2027</td><td style="color:var(--home-dim)">Added by Aisha Noor</td><td class="chev">›</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="cardTop"><p class="cardH">Documents</p><span class="btnOut">＋ Add a document</span></div>
+          <table class="tbl" style="border:0">
+            <thead><tr><th>Document</th><th>Needed for</th><th>Status</th><th>Expires</th><th>File</th><th>Recorded by</th><th style="width:28px"></th></tr></thead>
+            <tbody>
+              <tr><td class="nm">Vulnerable sector check</td><td><span class="hat">VP of rep</span><span class="hat">Assistant coach</span><span class="hat">Umpire</span></td><td><span class="st ok">Valid</span></td><td>Sep 9, 2028</td><td>Kept</td><td>Aisha Noor</td><td class="chev">›</td></tr>
+              <tr><td class="nm">Respect in Sport</td><td><span class="hat">Assistant coach</span></td><td><span class="st ok">Valid</span></td><td>Never</td><td style="color:var(--home-dim)">Not kept</td><td>Jordan Patel<span class="s">Their own</span></td><td class="chev">›</td></tr>
+              <tr><td class="nm">Umpire clinic</td><td><span class="hat">Umpire</span></td><td><span class="st miss">Missing</span></td><td style="color:var(--home-dim)">—</td><td style="color:var(--home-dim)">—</td><td style="color:var(--home-dim)">—</td><td class="chev">›</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Add a role · to someone already listed</b><button class="mark" type="button" data-ask="16">16</button><button class="tag new" type="button" data-note="NEW: Role lists the club’s own roles, ending in “＋ New role” (Umpire is typed once, then offered to everyone). Where is the whole club, House league, or one team. Ends offers the house-league season when the role is in the house league, so an umpire’s role ends with the 2027 season the way a house-league coach’s does; otherwise the role lasts until the club ends it. Seat roles (Admin, assistant coach) are never added here: they come from Members and the team.">NEW</button></div>
+        <span class="chrome">club admin · window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win sm">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Add a role for Jordan Patel</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Role <span class="req">*</span></span><span class="inp sel">Umpire<span>▾</span></span></div>
+            <div class="fld"><span class="l">Where</span><span class="inp sel">House league<span>▾</span></span></div>
+            <div class="fld"><span class="l">Ends</span>
+              <div class="radioRow on"><span class="dot"></span><span><span class="t">With the 2027 house-league season</span></span></div>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">When the club ends it</span></span></div>
+            </div>
+            <div class="nudge">Jordan will need an Umpire clinic. Jordan’s Vulnerable sector check already covers this role.</div>
+          </div>
+          <div class="wfoot"><span class="btnOut">Cancel</span><span class="btnLime">Add the role</span></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Add a person · the email is already in People</b><button class="mark" type="button" data-ask="16">16</button><button class="tag new" type="button" data-note="NEW: if the registrar starts from Add a person and types Jordan’s address, it is the same person by fact (the same email), so the window says so and the role joins Jordan’s row. No second row, no question to answer.">NEW</button></div>
+        <span class="chrome">club admin · window</span>
+        <div class="scroll"><div class="frame dimmer"><div class="win sm">
+          <div class="whead"><div style="flex:1"><p class="wtitle">Add a person</p></div><span class="xBtn">✕</span></div>
+          <div class="wbody">
+            <div class="fld"><span class="l">Email <span class="req">*</span></span><span class="inp">jordan.patel@example.ca</span></div>
+            <div class="warnLine" style="border-left-color:var(--home-olive)">Jordan Patel is already in People as VP of rep and assistant coach on 13U AA. The role you pick is added to Jordan’s row.</div>
+            <div class="two"><div class="fld"><span class="l">Role <span class="req">*</span></span><span class="inp sel">Umpire<span>▾</span></span></div><div class="fld"><span class="l">Where</span><span class="inp sel">House league<span>▾</span></span></div></div>
+          </div>
+          <div class="wfoot"><span class="btnOut">Cancel</span><span class="btnLime">Add the role to Jordan</span></div>
+        </div></div></div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>When the coach seat used another account</b><button class="mark" type="button" data-ask="1">1</button><button class="tag new" type="button" data-note="NEW: if Jordan accepted the 13U AA invitation with a personal address and a second account, nothing proves it is the same person. The two rows are a Duplicates question. “Same person” joins them; the club picks the address reminders use. The two accounts stay separate sign-ins: People joins the record, never the accounts.">NEW</button></div>
+        <span class="chrome">club admin · People › Duplicates (one row)</span>
+        <div class="scroll"><div class="frame adm w620">
+          <div class="rlist">
+            <div class="pRow"><div><span class="nm" style="font-size:15px">Jordan Patel and Jordan Patel</span><span class="s">jordan.patel@example.ca, VP of rep</span><span class="s">jpatel.home@example.com, Assistant coach 13U AA</span></div><span class="chip q">Same person?</span><span class="chev">›</span></div>
+          </div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>How Jordan’s row changes over time <button class="mark" type="button" data-ask="16">16</button></h3>
+        <table class="docTbl">
+          <thead><tr><th>When</th><th>Roles</th><th>Needs</th></tr></thead>
+          <tbody>
+            <tr><td>The 2027 house-league season closes</td><td>VP of rep, Assistant coach</td><td>Umpire clinic no longer needed, and no longer Missing</td></tr>
+            <tr><td>Jordan steps down as VP; the member seat is removed</td><td>Assistant coach</td><td>Vulnerable sector check still needed, as a coach</td></tr>
+            <tr><td>The rep season ends and the seat is removed</td><td>None</td><td>Not helping now: no status, no reminders; files go on the club’s clock</td></tr>
+          </tbody>
+        </table>
+        <p><b>Reminders</b> go once per document, never once per role. When the check is due, Jordan gets one email. Its reason line names the roles that need it: “you’re on Riverdale Minor Ball’s board and its coaching staff”. /legal’s rule is that the reason must be true, and here it is.</p>
+        <p><b>What Jordan opens.</b> As an admin, Jordan opens People and the saved files, including Jordan’s own. Ask 17 is whether Jordan may also record Jordan’s own documents.</p>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>Is a VP on a Staff seat “the board”?</b><button class="mark" type="button" data-ask="15">15</button><button class="tag new" type="button" data-note="NEW: since Team Structure, a club can give its VP of rep a Staff seat limited to the rep levels instead of Admin. The Board tab doesn’t count Staff. So Needed by offers each member seat by name below The board, and a club that wants every VP screened ticks Staff too.">NEW</button></div>
+        <span class="chrome">club admin · Add a document type · Needed by (part)</span>
+        <div class="scroll"><div class="frame adm w520">
+          <div style="display:grid;gap:7px">
+            <span class="tick same-part"><span class="box on">✓</span>Every coach</span>
+            <span class="tick"><span class="box on">✓</span><span>The board<span class="hint" style="display:block">Owner, admins, league admin, registrar, treasurer</span></span></span>
+            <span class="tick"><span class="box on">✓</span><span>Staff<span class="hint" style="display:block">Members with the Staff seat, such as a VP limited to rep teams</span></span></span>
+            <span class="tick same-part"><span class="box"></span>Volunteers</span>
+            <span class="tick same-part"><span class="box on">✓</span>Umpire</span>
+          </div>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>What this example changed in round 1</h3>
+        <ul>
+          <li>Every person’s page gets <b>“＋ Add a role”</b> and a <b>Needed for</b> column (tab 3’s drawing reads the same way now).</li>
+          <li>The <b>Role</b> column shows a member’s title when there is one, with the seat in quiet ink beside it.</li>
+          <li>A club-added role in the house league can <b>end with the season</b> (ask 16).</li>
+          <li>Needed by names <b>Staff</b> beside The board (ask 15).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · ASKS -->
+  <section class="pane" id="p9" role="tabpanel" aria-labelledby="t9" hidden>
+    <h2>Your asks</h2>
+    <p>Eighteen points. Asks 1 to 14 are ranked by how much they change; 15 to 18 came from the worked example (Jordan Patel, tab 9). Each says what changes for a person who helps, a coach and a club admin. The first answer is my recommendation and is selected. Change any you disagree with, add a note, then press Build the summary and paste it into the chat. Your picks are kept in this browser only. The red flags on the tabs are findings from reading the code and from /legal; they are listed again at the bottom.</p>
+    <div id="asks" style="display:grid;gap:14px"></div>
+    <div class="ask">
+      <h3>Findings</h3>
+      <div id="flist" style="display:grid;gap:8px"></div>
+    </div>
+    <div class="ask">
+      <h3>Paste-back</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btnDoc primary" id="build" type="button">Build the summary</button><button class="btnDoc" id="copy" type="button">Copy summary</button></div>
+      <pre class="out" id="out">Press Build the summary.</pre>
+    </div>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btnDoc" id="noteGo" type="button" hidden>Go to the ask</button><button class="btnDoc primary" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+(function(){
+var LAST = "p9";
+var ASKS = [
+  {n:1, t:"Who is a person, and how the list fills", why:"There is no shared record of the adults who help run a club today: member seats, rep staff, house-league coaches (often no account) and volunteers are four separate lists. Communications already treats the same account or the same email as one coach.", o:[
+    "Fill from every seat and team automatically (tab 2’s table). The same account or the same email is one person, a fact. A close name is a question on a Duplicates tab, as Families asks about its own, with Undo after joining. Parent helpers are added by hand or from a spreadsheet, with a club-named role and an optional team that lasts until the club ends it. When a person’s last role ends, the row moves to Not helping now; it is never deleted by itself",
+    "Fill from seats automatically, but join two records only when the club says so, even with the same email",
+    "Only people the club adds by hand or from a file; seats are not read"],
+    ch:["Is on the list without doing anything.","Nothing changes in the coach portal.","Opens People to 31 people already listed."]},
+  {n:2, t:"Who opens People and who opens the files", why:"Ruling 5: files open only for seats the club grants. /legal: files to the owner and admins by default, coaches never, statuses and files kept apart, every open recorded first. The league admin and the registrar add house-league coaches, so they need to see the warning (ask 11).", o:[
+    "Two switches in Manage member: People (the list, roles, dates and statuses) and, folded under it, Open saved files. People is on for the owner, admins, the league admin and the registrar; Open saved files for the owner and admins only. Every other role gets either when the club turns it on. Barred for a member limited to some teams, never for a coach. Every file open is written on the owner’s Audit log first, or the file doesn’t open",
+    "One switch, People, that opens the list and the files together",
+    "As A, but People is on only for the owner and admins; the club gives it to a registrar by name"],
+    ch:["Their file is opened only by people the club chose, and every open is recorded.","Nothing.","Gives the screening officer People and saved files by name."]},
+  {n:3, t:"Where People sits, and its tabs", why:"Families is the people who play; People is the people who help. Organization already holds Members, The board and Settings as tabs, but People needs tabs of its own.", o:[
+    "Its own place in the Club group, after Families, with three tabs: People, Documents, Document types. A More sheet row on a phone",
+    "A tab in Organization, beside Members and The board, with Documents and Document types as views inside it"],
+    ch:["Nothing.","Nothing.","Finds People beside Families."]},
+  {n:4, t:"Roles and Needed by", why:"Roles come from seats (board roles, rep seats, house-league coach, volunteer) and from what the club types for a parent helper. The question is whether the club can invent its own.", o:[
+    "Both: the seat roles are fixed and named as the product names them, and the club names its own for people it adds (Bench helper, Equipment manager), offered from a list with “＋ New role”, each ended from its own small window. Needed by ticks from both, with “Every coach” and “The board” as the plain groups",
+    "A fixed list only (Board, Coach, Volunteer, Helper); no club-named roles"],
+    ch:["Their role reads in the club’s own words.","Nothing.","Says “Bench helpers need a check” in one tick."]},
+  {n:5, t:"Document types: length, editing and retiring", why:"Q2 ruled the types generic. Open: what a change does to documents already held, and how a type stops.", o:[
+    "Name, Lasts (months after it’s received, or never) and Needed by. Editing saves as it goes: a new length applies to documents added from then on, and the ones held keep their dates; a change to Needed by changes who is Missing at once. Retire stops it being needed and leaves held documents on people’s pages until the file clock",
+    "A new length re-dates every document already held of that type",
+    "A type can’t be changed once a document uses it; retire it and add a new one"],
+    ch:["Their dates don’t move under them.","Nothing.","Changes a length without re-checking 22 records."]},
+  {n:6, t:"The file", why:"Ruling 5 says “a saved file”. /legal: the record matters more than the paper, and some clubs keep only the fact they saw a check. Files are in no backup.", o:[
+    "Optional, one file per document (PDF, JPEG, PNG or Word, 10 MB: the permit checks). /legal’s notice under the picker. Renewing adds the next document; the earlier one stays as a dated line and its file is deleted 30 days later. No result field and no note",
+    "Required: a document can’t be added without its file",
+    "As A, but the earlier file is kept until the person’s own file clock"],
+    ch:["A copy is kept only if the club chooses to.","Nothing.","Can record “seen, not kept”."]},
+  {n:7, t:"How long files and records are kept", why:"/legal: the record and the file are on different clocks. A stored check nobody looks at is what a board fears, but an insurer may want the paper longer.", o:[
+    "The record stays until the club deletes the person. A saved file is deleted 12 months after the person stops helping, by default; the club can choose when they stop, 36 months, or until it deletes them. One card in Settings, with the due-soon window and reminders",
+    "Files follow the same clock as the record: kept until the club deletes the person"],
+    ch:["Their file doesn’t sit forever after they leave.","Nothing.","Sets the clock once."]},
+  {n:8, t:"The Documents tab (who is due)", why:"Ruling 6: Valid, Due soon, Expired, Missing, filterable by role. A fact gets a column; no dotted lines.", o:[
+    "One row per document a person needs or holds, banded Missing, Expired, Due soon, then Valid folded, each band by soonest date. Columns: Person, Document, Status, Expires, Received, Role, and a chevron to the document’s record, where a renewal is added. The count band filters. Export (one button) writes the shown rows, never files or addresses, and is recorded on the Audit log",
+    "One row per person with a column for each document type"],
+    ch:["Nothing.","Nothing.","Sees who to chase, most urgent first."]},
+  {n:9, t:"Deleting a person, and “what the club holds”", why:"/legal: a person can ask what the club holds and ask for it to be deleted; the club must be able to do both from the screen. Deleting a person today leaves files behind elsewhere in the product.", o:[
+    "“Delete {name}” ends the person’s page and removes the record and every file; while a role is live it explains where each role ends instead. “What the club holds about {name}” is one printable page of the record and the document list",
+    "Delete only; the club builds its answer to a request by hand"],
+    ch:["Can be removed on request.","Nothing.","Answers a request with one page."]},
+  {n:10, t:"Reminders", why:"Ruling 7. /legal approved the wording: a neutral subject, no link, no result, renew by replying, a way to stop.", o:[
+    "Automatic: one email when Due soon starts and one on the expiry day, per document, /legal’s words, stopping on renewal, when the person stops helping or when their switch is off; a date already passed when the document is recorded sends nothing; not sent if the club has no contact address (Settings and Documents say so). A club-wide switch in Settings. Missing sends nothing by itself. “Email everyone who needs a new one” is the shipped colleague-email window, counting people, one email each listing that person’s own documents, kept on Communications for the sender and people who open People",
+    "As A, plus a third email 30 days after expiry",
+    "No automatic emails; the club uses Email everyone who needs a new one"],
+    ch:["Gets two short emails per document, at most, and can stop them by replying.","Nothing.","Doesn’t chase renewals by hand."]},
+  {n:11, t:"The warning on a team, and who sees it", why:"Q4: warn, never block. /legal recommended showing it only to people who can open files. I disagree: the warning shows a status, which People already shows, never a file. Limited to file-openers, it would hide from the registrar adding house-league coaches, which is the moment it matters. This works with ask 2’s default, which gives the registrar People.", o:[
+    "One amber line where the club puts someone on a team (a house-league team’s coaches, the rep invitation and the club’s staff list), shown to anyone who can open People; nothing in the coach portal",
+    "As A, but shown only to people who can open saved files (/legal’s recommendation)",
+    "As A, plus a neutral line in the coach portal (“Check with the club about this person’s documents”)"],
+    ch:["Is still added to the team.","Sees nothing new.","Sees what’s missing at the moment of adding."]},
+  {n:12, t:"What a signed-in person sees of their own", why:"/legal: allowed either way. An upload helps only people with an account, and most of the people who need reminders (parent helpers, house-league coaches) have none.", o:[
+    "A read-only “Your documents” in the person’s account menu (tab 8, A): each document the club holds or needs from them, with its status, dates and Open for their own file. Renewing is replying, for everyone",
+    "B: as A, plus Send a new one, which shows “waiting for the club” under the row and an amber count for the club, with no fifth status",
+    "Nothing for the person in the first pass"],
+    ch:["Sees their own record.","Sees their own record.","Nothing new to check."]},
+  {n:13, t:"The phone", why:"Ruling: phone figures are rows; lists are rows, not tables.", o:[
+    "As drawn: People and Documents as rows (name, the role or document under it, the status trailing), the count band as figure rows, the person’s page as rows, the lime ＋ as the add door. Adding a document is a full-screen form with the phone’s own file picker (which offers the camera)",
+    "Phone reads only; adding a document is desktop-only"],
+    ch:["Nothing.","Nothing.","Checks who’s due from the field."]},
+  {n:14, t:"Below the gate, and the policy notice", why:"Ruling 9: League Plus and both Club bands. /legal: the Privacy Policy and Data Terms need new sentences (G1–G5) in one dated version before the first production use; an email to account holders is an owner call.", o:[
+    "Absent below League Plus (no row, no upsell). The policy sentences ship in the release’s one dated version, after the file sweep and the person-delete run on production; no notice email to account holders while production has no customers",
+    "As A, plus a notice email to every account holder with the new version"],
+    ch:["Reads it in the policy.","Nothing.","Nothing on a Tournament plan."]},
+  {n:15, t:"A member’s title, and who counts as “the board”", why:"Members already carry a free-text title (“VP of rep”), shown on the Members list. The Board tab counts the owner, admins, league admin, registrar and treasurer. Since Team Structure, a VP of rep may hold a Staff seat limited to the rep levels, which the Board tab doesn’t count.", o:[
+    "The Role column shows the title when set, with the seat in quiet ink beside it (VP of rep, Admin). The board in Needed by stays the Board tab’s seats, and Needed by also offers each other member seat by name (Staff, Volunteers), so a club ticks Staff to cover a VP on a Staff seat",
+    "Anyone with a title counts as the board in Needed by",
+    "Show the seat only (Admin), never the title"],
+    ch:["Their job reads as the club names it.","Nothing.","Screens every VP with two ticks."]},
+  {n:16, t:"Adding a role to someone already listed, and when it ends", why:"Round 1 only drew Add a person. An umpire, a trainer or an equipment manager is often someone already in People. Nothing in the product holds an umpire today, and an umpire’s job is seasonal.", o:[
+    "“＋ Add a role” on the person’s Roles card, and Add a person joins the role to the existing row when the email is already there. Where is the whole club, House league or one team. A house-league role can end with the season (the default there) or last until the club ends it; anywhere else it lasts until ended",
+    "A club-added role always lasts until the club ends it, seasons or not"],
+    ch:["Is one person with three roles, not three people.","Nothing.","Adds the umpire role in one window."]},
+  {n:17, t:"Recording your own document", why:"An admin opens People and the files, including their own. A board may want someone else to record a screening check, but some clubs have one volunteer doing everything. Owner rule: a restriction needs a reason.", o:[
+    "Allowed, and marked: the row reads “Recorded by Jordan Patel, Their own”, and the Audit log names it like any other",
+    "Not allowed: a document about yourself has to be recorded by someone else in the club"],
+    ch:["Nothing.","Nothing.","A one-person screening officer can record their own renewal."]},
+  {n:18, t:"“Needed for” on the person’s page", why:"With several roles, a person’s page has to say why each document is there, and which role would stop needing it if that role ended.", o:[
+    "A Needed for column on every person’s page: the roles of theirs that need each document, one per line",
+    "No column; the type’s Needed by on Document types answers it"],
+    ch:["Nothing.","Nothing.","Sees why the umpire clinic is listed."]}
+];
+var NOTES = {
+  1:"Ask 1 · Recommended: the list fills itself, joined by fact (account or email), with a question for a close name. It is the Communications rule, so one coach is one person on both screens.",
+  2:"Ask 2 · Recommended: two switches. People for the owner, admins, league admin and registrar; files for the owner and admins. A screening officer is given files by name.",
+  3:"Ask 3 · Recommended: its own place after Families.",
+  4:"Ask 4 · Recommended: seat roles plus the club’s own.",
+  5:"Ask 5 · Recommended: changes apply forward; retire keeps what’s held.",
+  6:"Ask 6 · Recommended: the file is optional, one per document, the earlier copy gone after 30 days.",
+  7:"Ask 7 · Recommended: files 12 months after the person stops helping, club-settable; records until deleted.",
+  8:"Ask 8 · Recommended: one row per document, banded by urgency.",
+  9:"Ask 9 · Recommended: delete removes files; one “what the club holds” page.",
+  10:"Ask 10 · Recommended: two emails per document at most, plus the club’s own window.",
+  15:"Ask 15 · Recommended: title shown, the board stays the board seats, Staff can be ticked.",
+  16:"Ask 16 · Recommended: Add a role on the page; a house-league role can end with the season.",
+  17:"Ask 17 · Recommended: allowed, and marked as their own.",
+  18:"Ask 18 · Recommended: a Needed for column.",
+  11:"Ask 11 · Recommended: whoever opens People sees it; coaches don’t. This departs from /legal’s narrower recommendation, for the reason given, and leans on ask 2’s default.",
+  12:"Ask 12 · Recommended: read-only now; the upload is the alternative drawn beside it.",
+  13:"Ask 13 · Recommended: as drawn.",
+  14:"Ask 14 · Recommended: absent below the gate; policy sentences in the release version; no notice email yet."
+};
+var FINDINGS = {
+  F1:["F1 · There is no public Board tab", "What the code does: the board in ruling R1 is the admin’s Organization › The board tab, worked out from member roles (owner, admin, league admin, registrar, treasurer), names and roles only. The only names on the club site are rep coaches who chose to show their name.", "What this drawing does: People is admin-only like that tab, and the tab doesn’t change. The prompt’s “public Board tab” was a misnaming."],
+  F2:["F2 · Four separate lists, one join rule already in use", "What the code does: member seats and rep staff need an account; house-league coaches are a name and email until they accept; volunteers are a member role. Communications already counts a coach once, by account and then by email, worked out each time it sends. Nothing matches adults by name anywhere.", "What the build must do: a People row per person with its sources, the same join rule, and a remembered “not the same” answer (the families’ pattern)."],
+  F3:["F3 · Opening a file is logged in one place today", "What the code does: a house-league sign-up file writes an Audit log line before its link is made, and refuses without it. Permit files and players’ documents open with no line.", "What the build must do: copy the sign-up file pattern, not the permit one, and name the new kinds in the Audit log’s scope note."],
+  F4:["F4 · “Volunteer” and “documents” are already taken", "What the code does: “Volunteer” is the on-screen name of a member role and part of a tournament plan line; “Documents” is the players’ tab in the coach portal and a house-league sign-up section.", "What this drawing does: the place is “People”, never “Volunteers”; “Documents” is used only inside People. /marketing settles the words after the rulings."],
+  F5:["F5 · A house-league season copies its coaches with no window", "What the code does: “Start from last season” copies a season’s coaches without any screen a warning could sit on.", "What this drawing does: no warning there; the new season’s Missing rows appear on Documents the same day."],
+  F6:["F6 · No result field, no note (/legal)", "A criminal-record result is the most sensitive thing the register could hold. Status comes from dates only, so it can’t be read as a judgment of the person. A free-text note is the one field whose content can’t be bounded, and the person can ask to see it."],
+  F7:["F7 · The policy texts don’t yet cover People (/legal G1–G5)", "The Privacy Policy doesn’t list the people who help run a club or files about them, doesn’t address them in its rights paragraph, has no clock for these records, and names only coach and board email as mail without an unsubscribe link. The Data Terms’ “every person record they open is recorded” needs the no-staff-screen rule. Draft sentences: docs/agents/legal/drafts/PRIVACY_POLICY_PEOPLE_DOCUMENTS_ADDENDUM.md (no effective date). They ship in one dated version with the first production use, never from this session."],
+  F8:["F8 · Every rep seat is an invitation", "What the code does: a rep coach joins by accepting an email invitation, from the club or from the head coach in the portal. The club side can match a typed email to a person in People before sending; a new address has no record to warn about."],
+  F10:["F10 · Nothing in the product holds an umpire", "What the code does: there is no umpire or referee record. The member role shown as “Volunteer” covers tournament jobs (scorekeeping, checking teams in), and “umpire” appears only as a budget category. A member’s title is free text, shown on the Members list. The Board tab counts board seats, not titles.", "What this drawing does: an umpire is a role the club adds, joined to the existing person by account or email, and ending with the house-league season if the club wants."],
+  F9:["F9 · Stage 5 Part 5 doesn’t need People", "Part 5’s team list picks adults from the team’s coaching staff, which the rep staff seats already hold. It reads those, not People. Recorded in the plan so neither build waits on the other."]
+};
+var KEY = "br-stage3-people-r1b";
+var S = { pick:{}, note:{}, tab:"p1", seg:{} };
+try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); if (got && typeof got === "object") S = Object.assign(S, got); } } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+var host = document.getElementById("asks");
+function pickOf(a){ return S.pick[a.n] != null ? S.pick[a.n] : 0; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+ASKS.forEach(function(a){
+  var box = document.createElement("div"); box.className = "ask"; box.id = "ask" + a.n;
+  var h = "<h3><span class=\"mark\" aria-hidden=\"true\" style=\"cursor:default\">" + a.n + "</span>" + esc(a.t) + "</h3><p class=\"why\">" + esc(a.why) + "</p>";
+  h += "<div class=\"askCh\"><div><b>A person who helps</b>" + esc(a.ch[0]) + "</div><div><b>A coach</b>" + esc(a.ch[1]) + "</div><div><b>A club admin</b>" + esc(a.ch[2]) + "</div></div>";
+  a.o.forEach(function(o, i){
+    var id = "a" + a.n + "o" + i;
+    h += "<label class=\"opt\" for=\"" + id + "\"><input type=\"radio\" name=\"a" + a.n + "\" id=\"" + id + "\" value=\"" + i + "\"><span><b>" + String.fromCharCode(65 + i) + ".</b> " + esc(o) + (i === 0 ? "<span class=\"rec\">RECOMMENDED</span>" : "") + "</span></label>";
+  });
+  h += "<label for=\"n" + a.n + "\" style=\"font-size:12px;color:var(--doc-soft)\">Note</label><textarea id=\"n" + a.n + "\"></textarea>";
+  box.innerHTML = h; host.appendChild(box);
+  var r = document.getElementById("a" + a.n + "o" + pickOf(a)); if (r) r.checked = true;
+  var ta = document.getElementById("n" + a.n); ta.value = S.note[a.n] || "";
+  box.addEventListener("change", function(ev){ if (ev.target.name === "a" + a.n) { S.pick[a.n] = Number(ev.target.value); save(); } });
+  ta.addEventListener("input", function(){ S.note[a.n] = ta.value; save(); });
+});
+var fl = document.getElementById("flist");
+Object.keys(FINDINGS).forEach(function(k){
+  var b = document.createElement("button"); b.type = "button"; b.className = "fl"; b.setAttribute("data-f", k); b.textContent = FINDINGS[k][0];
+  b.style.justifySelf = "start"; b.style.fontSize = "12px"; b.style.padding = "6px 10px"; b.style.textAlign = "left"; fl.appendChild(b);
+});
+
+function build(){
+  var L = ["Board Ready Stage 3, People and their documents, round 1 drawings (Dec 9, 2026)", ""];
+  ASKS.forEach(function(a){
+    var p = pickOf(a);
+    L.push(a.n + String.fromCharCode(65 + p) + " · " + a.t + ": " + a.o[p] + (p === 0 ? " (recommended)" : ""));
+    var n = (S.note[a.n] || "").trim(); if (n) L.push("   note: " + n);
+  });
+  L.push(""); L.push("Short form: " + ASKS.map(function(a){ return a.n + String.fromCharCode(65 + pickOf(a)); }).join(" · "));
+  document.getElementById("out").textContent = L.join("\n");
+}
+document.getElementById("build").addEventListener("click", build);
+document.getElementById("copy").addEventListener("click", function(){
+  build(); var txt = document.getElementById("out").textContent; var btn = this;
+  function sel(){ var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; }
+  try { navigator.clipboard.writeText(txt).then(function(){ btn.textContent = "Copied"; }, sel); } catch (e) { sel(); }
+});
+
+var tabs = Array.prototype.slice.call(document.querySelectorAll("nav.tabs button"));
+function show(id){
+  tabs.forEach(function(b){ var on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+  S.tab = id; save();
+}
+tabs.forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-pane")); }); });
+show(S.tab && document.getElementById(S.tab) ? S.tab : "p1");
+
+Array.prototype.forEach.call(document.querySelectorAll(".seg"), function(seg){
+  var pane = document.getElementById(seg.getAttribute("data-seg"));
+  function set(v){ Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v") === v ? "true" : "false"); }); pane.classList.toggle("diffs", v === "diff"); S.seg[seg.getAttribute("data-seg")] = v; save(); }
+  seg.addEventListener("click", function(ev){ var b = ev.target.closest("button"); if (b) set(b.getAttribute("data-v")); });
+  set(S.seg[seg.getAttribute("data-seg")] || "all");
+});
+
+var dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo"), goTo = null;
+function open(title, paras, ask){
+  document.getElementById("noteT").textContent = title;
+  var b = document.getElementById("noteB"); b.innerHTML = "";
+  paras.forEach(function(t){ var p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  goTo = ask || null; goBtn.hidden = !ask;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+document.getElementById("noteX").addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
+goBtn.addEventListener("click", function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); show(LAST); var el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", function(ev){
+  var m = ev.target.closest(".mark[data-ask]");
+  if (m) { var n = Number(m.getAttribute("data-ask")); var a = ASKS.filter(function(x){ return x.n === n; })[0]; open("Ask " + n + " · " + a.t, [NOTES[n] || a.why, "Recommended: " + a.o[0] + "."], n); return; }
+  var f = ev.target.closest(".fl[data-f]");
+  if (f) { var F = FINDINGS[f.getAttribute("data-f")]; if (F) open(F[0], F.slice(1), null); return; }
+  var t = ev.target.closest("[data-note]");
+  if (t) { ev.preventDefault(); open(t.textContent.trim().slice(0, 80), [t.getAttribute("data-note")], null); }
+});
+document.addEventListener("keydown", function(ev){
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches("[role=button][data-note]")) { ev.preventDefault(); ev.target.click(); }
+});
+})();
+</script>
+</body></html>
