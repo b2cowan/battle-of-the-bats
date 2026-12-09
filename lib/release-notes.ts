@@ -46,6 +46,80 @@ export const CATEGORY_LABELS: Record<ReleaseCategory, string> = {
  */
 export const RELEASE_ENTRIES: ReleaseEntry[] = [
   {
+    date: "2026-12-09",
+    title: "A trophy case for your club site, awards and goals for coaches, and one order for team lists",
+    highlights: [
+      {
+        category: 'new',
+        text: "On League Plus and Club, your public site can have a Trophy case: your championships by year on a page of their own. We offer you your tournament and house league results from the past year, and coaches on Club teams can answer \"How did you finish?\". You approve what appears, can skip an offer and put it back, and can add a trophy by hand or import past years. A trophy and its News story can link to each other.",
+      },
+      {
+        category: 'new',
+        text: "On Tournament Plus, League Plus and Club, sealing a tournament keeps a permanent public record of its team names, scores and champions for the divisions it shows. The record stays if you later delete the tournament, and it holds no coach names or emails.",
+      },
+      {
+        category: 'new',
+        text: "On League Plus and Club, you can take a News post or a trophy off your public site and put it back. If we ever have to hold one off your site, we tell your club, and it stays off until we put it back. You can still edit or remove it.",
+      },
+      {
+        category: 'new',
+        text: "For coaches on a Premium Coaches Portal or a Club team: a goal can name the test or skill that shows it. You can add a goal from the overview with a first review date, change a goal's next review date with a tap, and see when each goal was last reviewed on Coverage.",
+      },
+      {
+        category: 'new',
+        text: "Awards now lists the whole roster, and a coach can make a picture of an award to share. It shows a first name and number only, is made on the coach's own device, and is never stored by us. A head coach can leave a player out of share pictures and out of Season Wrapped, and a season you close keeps its awards.",
+      },
+      {
+        category: 'new',
+        text: "A test or skill can say which positions it is for, so a catching test is not \"not yet recorded\" for a player who does not catch. Coverage and Team progress count out of the players a test is for.",
+      },
+      {
+        category: 'new',
+        text: "On League Plus and Club, picking a place says whose time it is, and a club can switch off its coaches booking its time themselves.",
+      },
+      {
+        category: 'new',
+        text: "On Club, a practice a coach cancelled on club time can still be handed back or given, and a game on club time is never deleted by mistake.",
+      },
+      {
+        category: 'new',
+        text: "On Club, a staff member limited to some levels is now a setting of its own, and a level lead can be given Communications.",
+      },
+      {
+        category: 'new',
+        text: "On Club, your public Teams page, Tryouts and home follow your club's one team order. Every team list on the club screens uses that order, with age-group headings, and the Level pill takes several levels.",
+      },
+      {
+        category: 'new',
+        text: "On League Plus and Club, each house league division can have its own game length for Generate games. It starts on \"The whole slot\", so nothing changes until you choose one.",
+      },
+      {
+        category: 'improved',
+        text: "Coverage in the Development report no longer has the \"In a plan\" column. Tap a row to open that player.",
+      },
+      {
+        category: 'improved',
+        text: "Live changes on tournament and club pages land with a quiet motion: a score rolls up, a changed game rings, a standings row washes. With Reduce Motion on, the change is marked with a still highlight instead.",
+      },
+      {
+        category: 'improved',
+        text: "Email previews (Email families, Message a family, Send the changes) show the club's header band, From line, footer and reply line. In Send the changes, the note about families not yet connected names three teams and counts the rest.",
+      },
+      {
+        category: 'improved',
+        text: "Tryout sessions no longer warn about being \"outside the usual tryout window\".",
+      },
+      {
+        category: 'fixed',
+        text: "\"View it\" straight after posting News no longer says \"we couldn't find that page\".",
+      },
+      {
+        category: 'fixed',
+        text: "A family is never told about a date that has already passed.",
+      },
+    ],
+  },
+  {
     date: '2026-12-06',
     title: "News on your club site, club events and photos, sponsor reports, and team levels and age groups",
     highlights: [

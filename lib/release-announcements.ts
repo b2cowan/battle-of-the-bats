@@ -19,6 +19,7 @@ export interface Announcement {
 }
 
 export const ANNOUNCEMENTS: Announcement[] = [
+  { date: '2026-12-09', line: 'New: a Trophy case for your club site, and awards and goals tools for coaches.' },
   { date: '2026-11-15', line: 'New: two-step sign-in under Account, Sign-in & security. Organizers and coaches also get a clearer sidebar and top bar.' },
 ];
 
