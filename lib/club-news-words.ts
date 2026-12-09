@@ -220,6 +220,16 @@ export const NEWS_CLUB_WORDS = {
   takenDownByStaff: 'Taken down by FieldLogicHQ, at a parent’s request',
   byFieldLogicHQ: 'FieldLogicHQ',
   heldRefused: 'Only FieldLogicHQ can put this post back up. Once the name is out, email FieldLogicHQ support to ask for it to go back up.',
+  // What the club reads once our staff took the post down (Session 3; the drawing's tab 5, the post still editable): it can edit or
+  // delete, and asks us by email; there is no Put it back and no Post.
+  takenDownNotice: 'FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come off. You can edit it, but only FieldLogicHQ can put it back. Once the name is out, email FieldLogicHQ support to ask for it to go back up. You can also delete the post.',
+  /** A win the site wrote, held: its headline is the site’s, but the club’s own line can be cleared (the drawing’s caption). */
+  heldWinNotice: 'FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come off. The site wrote this win, so it can’t be reworded. Your own line can be cleared while FieldLogicHQ holds it, and only FieldLogicHQ can put the post back.',
+  /** The same, when the win carries no line of the club's own: nothing to clear, so nothing is promised. */
+  heldWinNoticeNoLine: 'FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come off. The site wrote this win, so it can’t be reworded, and only FieldLogicHQ can put the post back.',
+  clearLine: 'Clear the line',
+  /** The name question's lead button when the post is one our staff took down (the club saves; nothing goes up). */
+  saveAnyway: 'Save it anyway',
 } as const;
 
 /** "Add 2 photos" (w7's foot follows the selection). */
@@ -351,6 +361,15 @@ export const instagramToldLead = (headline: string | null): string =>
     : 'A parent or guardian asked FieldLogicHQ to stop one of your News posts from showing its Instagram post.';
 export const instagramToldBody = (by: string): string =>
   `Take the News post down, or take the Instagram link out of it. If the Instagram post still shows on your site after ${by}, FieldLogicHQ will switch it off there. It stays on Instagram until you take it down there.`;
+
+/** The row's chip while the club's ten days run (the drawing's tab 5): the last day. */
+export const nameToTakeOutBy = (by: string): string => `A name to take out by ${by}`;
+/** Our staff told the club a parent asked for a child's name to come out of a News post (Phase D, Session 3; the drawing's tab 5):
+ *  the News tab and the post's window. `posted` is the day the post went up. Never why, never who asked. */
+export const staffToldLead = (posted: string): string =>
+  `A parent or guardian asked FieldLogicHQ to take a child’s name out of your ${posted} News post.`;
+export const staffToldBody = (by: string): string =>
+  `Take the name out, or take the post down. If the name is still on your site after ${by}, FieldLogicHQ will take the whole post off.`;
 
 /** Why a win came down by itself (c2). The score sentence is the drawing's; the rest are new (/marketing). */
 export function takenDownWhy(why: { reason: 'not_a_win' | 'not_public'; cancelled: boolean; scrimmage: boolean; copied: boolean;

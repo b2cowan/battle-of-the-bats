@@ -30424,3 +30424,20 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Left out:** production — no migration for stage 5.
 <!-- /§651 -->
+
+## §652 · Club website · Stage 8 follow-ups · Session 3 (D) · What the club reads when our staff take a News post or trophy off its site — **A club admin is told, in the product, while the ten days run, and after we take an item off can edit or delete it but never put it back. Nothing is emailed; the club never sees why or who asked.**
+<!-- §652 -->
+**Walk published 2026-12-09.** [Interactive walk](https://claude.ai/artifact/987hvRpT74DPi1v5ZVfW7v) (25 boxes, walks A–F, three owner calls) · [repository HTML](CLUB_WEBSITE_STAGE8_FOLLOW_UPS_D_SESSION3_WALK.html). Sign in as `uat-club-owner@uat-rep-club.local` / `UATPassword2026!` on `http://localhost:3000`, UAT Rep Club.
+
+**Fixtures (dev only):** `.probe/club-takedown-s3/seed.sql` (re-runnable; `reset.sql` removes them). Two News posts and two typed trophies marked "(walk)": a post and a trophy told today (ten days to Dec 19), and a post and a trophy taken off at once. The walk changes them (B5, C3, E); reseed afterwards.
+
+**Built (uncommitted):** the ten-day notice and the row chip on both tabs; a taken-down post is editable (headline and details only, name-checked, never back up) and deletable; a held win's own line can be cleared; a trophy we took off says so and has no Put it back; a post or trophy the club hid itself while held says why it has no way back. `lib/club-site-holds.ts` now also returns each told item's last day (never the reason or the staff member).
+
+**Checks:** typecheck clean; ten new guard tests (`club-site-staff-notice-guard`) and the existing guards on these files pass (160 of 160); spelling clean. Probed on dev as the club owner: the News and Trophy desks return the dates and nothing else, a staff-down post accepts a words save, and Post, Put it back and Reopen are all refused (409 held / gone).
+
+**`/review` (high-risk, four lenses; no Critical or High):** fixed — words saved on a taken-down post are now name-checked and the confirm recorded; a save that matched no row no longer says "Saved"; a stale "Clear the line" can no longer wipe photos; the name question on a taken-down post saves instead of trying to put back; the stored link is not re-sent for a post we took down; a held draft or hidden trophy explains why it has no Put it back; the tick-both footer and the held-win notice no longer promise what the window cannot do; a missing space in the trophy notice. Left alone, recorded: the normal News save has no state guard against a take-down in the same instant (pre-existing); after the ten days pass with nothing done the chip still reads "by Dec 19" (call 3); two told posts from one day read the same in the notice, the chip tells them apart.
+
+**Not walkable here:** a site-written win we hold (tests pin it); the name question on a taken-down post (the tests pin that it asks); what the public sees (Session 2's database checks). **Not run:** `/design` at 390 and 1280, `check:layout --changed`, `/legal` and `/marketing` on the new words ("Taken off by FieldLogicHQ", "Save it anyway", the held notices). No help article, by ruling, until the policy version carries the News and trophies sentence (owner's go).
+
+**Owner calls (on the walk's last card):** (1) keep a taken-down post's photos and link out of the club's reach (delete is its way out); (2) the trophy chip's words; (3) leave the "by Dec 19" wording after the date passes.
+<!-- /§652 -->

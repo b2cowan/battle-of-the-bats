@@ -5,7 +5,7 @@
 > **From:** walk §642 calls 2 and 4 (owner, 2026-12-08). Parent: `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §9 and §7 (T17, T19).
 > **Drawing:** [Trophy Case Follow-ups](https://claude.ai/artifact/S2f5gQJ19ySR6JgK9saXCS), saved as `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_DRAWINGS.html`.
 > **Build prompt:** `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_BUILD_PROMPT.md` (six sessions, order A, D, B, C, set by the owner 2026-12-08).
-> **Next:** Session 3 (what the club reads during and after a staff take-down); Sessions 1 and 2 are committed (`5bf9a6dcf`, `ee87bad03`, `04a44b5c9`). **Phase E** (take a sealed record off the site, added 2026-12-09) is planned at the foot of this file; its four asks are ruled (2026-12-09, all as recommended) and it is built after Follow-up D.
+> **Next:** Session 3 (what the club reads during and after a staff take-down) is BUILT on dev 2026-12-09, reviewed, its walk (ledger §652) waiting on the owner; then Session 4 (B). Sessions 1 and 2 are committed (`5bf9a6dcf`, `ee87bad03`, `04a44b5c9`). **Phase E** (take a sealed record off the site, added 2026-12-09) is planned at the foot of this file; its four asks are ruled (2026-12-09, all as recommended) and it is built after Follow-up D.
 > **Evidence:** code read, screens walked on dev and counted (production: counts only), 2026-12-08. PM brief: `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PM_BRIEF.md`.
 
 ## Goal

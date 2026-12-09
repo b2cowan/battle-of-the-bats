@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<title>Take-down Walk · What the club reads (Session 3)</title>
+<meta name="claude:search" content="A checkable QA walk for a club admin's News and Trophy case tabs when platform staff take a News post or trophy off the club's site at a parent's request: the ten-day notice and row chip, the taken-down post and trophy windows that can be edited or deleted but never put back, and the phone view. Tick steps, pick on three calls, press Build summary and paste it back.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Club Website Stage 8 follow-ups · Session 3 · What the club reads · 2026-12-09</span>
+    <h1>The club is told, and cannot bring a held item back</h1>
+    <p class="lede">Six short walks, 25 steps, then three calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: E changes what A to D show. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 25</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). One window is enough: the club’s admin, <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>.</li>
+      <li><b>I set UAT Rep Club up for the walk:</b> two News posts and two trophies, each marked <b>(walk)</b>. <b>Great week for our U13s</b> and <b>Spring Classic</b> have been told by our staff today (the ten days run to Dec 19). <b>Banquet photos are up</b> and <b>Fall Showdown</b> were taken off at once.</li>
+      <li><b>What the walk changes:</b> only those four items (steps B5, C3 and E hide, take down and edit them). Nothing is emailed. I reseed them afterwards.</li>
+      <li><b>Not walked, proven by the checks:</b> a site-written win we hold (its own line can be cleared, nothing else); the name question when words are saved on a post we took down (the checks pin that it asks); what the public sees (Session 2’s walk and the database checks cover it).</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · Sign in (club admin, wide) <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In your normal window, open <code>http://localhost:3000/login</code> and sign in as <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>.</span><span class="see">UAT Rep Club’s admin.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/public-site/news</code>.</span><span class="see">The <b>News</b> tab. Make the window wide (a computer).</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · News, while the club’s ten days run <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Read the top of the News tab, above <b>On the site</b>.</span><span class="see">A warning notice: <b>A parent or guardian asked FieldLogicHQ to take a child’s name out of your Dec 2 News post.</b> Then <b>Take the name out, or take the post down. If the name is still on your site after Dec 19, FieldLogicHQ will take the whole post off.</b> Then <b>If you think this is a mistake, contact FieldLogicHQ support.</b> It does not say why, or who asked.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Look at <b>On the site</b>.</span><span class="see"><b>Great week for our U13s (walk)</b> carries a chip <b>A name to take out by Dec 19</b>. The other posts have no chip.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Look at <b>Drafts and taken down</b>.</span><span class="see"><b>Banquet photos are up (walk)</b>, with <b>Taken down by FieldLogicHQ, at a parent’s request</b> under it, and <b>FieldLogicHQ</b> in the By column. It does not say <b>Automatic</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Press <b>Great week for our U13s (walk)</b>.</span><span class="see">Its window, with the same warning notice at the top. Headline, Details, photos and link are editable. Buttons: <b>Take it down</b> and <b>Save changes</b>.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">In <b>Details</b>, take out the word <b>Jordan’s</b> (leave “first home run”), then press <b>Save changes</b>.</span><span class="see">The window closes with <b>Changes saved.</b> The post is still on the site, still with its chip (only FieldLogicHQ’s staff clear it).</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · A post FieldLogicHQ took down <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Press <b>Banquet photos are up (walk)</b> under <b>Drafts and taken down</b>.</span><span class="see">A window with the notice <b>FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come off. You can edit it, but only FieldLogicHQ can put it back. Once the name is out, email FieldLogicHQ support to ask for it to go back up. You can also delete the post.</b></span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Look at the fields and the buttons.</span><span class="see">Headline and Details, both editable. <b>No</b> photos or link part. Buttons: <b>Delete it</b> and <b>Save changes</b> only. <b>No</b> Post, <b>no</b> Put it back, <b>no</b> Edit it.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">In <b>Details</b>, take out the word <b>Jordan</b>, then press <b>Save changes</b>.</span><span class="see"><b>Changes saved.</b> The post stays in Drafts and taken down. It is not back on the site.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Press the post again.</span><span class="see">Your new Details are there.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Press <b>Delete it</b>, read the question, then press <b>Cancel</b>.</span><span class="see"><b>Delete this post?</b> with <b>It’s removed for good. Its photos stay in Photos.</b> Cancel closes the question and the post is still there.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · Trophy case <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/public-site/trophy-case</code>.</span><span class="see">The <b>Trophy case</b> tab, on the 2026 season. Two trophies carry <b>(walk)</b>.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Read the top of the tab.</span><span class="see">A warning notice: <b>A parent or guardian asked FieldLogicHQ to take a child’s name out of this 2026 trophy: Spring Classic (walk), U13 Rep.</b> Then <b>Take the name out, or hide the trophy. If the name is still on your site after Dec 19, FieldLogicHQ will take the whole trophy off. If you think this is a mistake, contact FieldLogicHQ support.</b> One space between the sentences.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Look at the two rows.</span><span class="see"><b>Spring Classic (walk)</b> carries <b>A name to take out by Dec 19</b>. <b>Fall Showdown (walk)</b> is greyed and carries <b>Taken off by FieldLogicHQ</b> (not just <b>Hidden</b>).</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press <b>Spring Classic (walk)</b>.</span><span class="see">Its window, with the same notice at the top. Buttons: <b>Hide it</b> and <b>Save changes</b>, as for any trophy.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Close it. Press <b>Fall Showdown (walk)</b>.</span><span class="see">The notice <b>FieldLogicHQ took this 2026 trophy off your website because a parent or guardian asked for a child’s name to come off. You can edit it, but only FieldLogicHQ can put it back. Once the name is out, email FieldLogicHQ support to ask for it to go back up. You can also remove the trophy.</b> <b>No</b> Put it back button. <b>Remove from the trophy case</b> at the foot of the form.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Type <b>Test</b> in <b>Where</b> and press <b>Save changes</b>.</span><span class="see">Saved. The trophy stays taken off.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · No way back for the club <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Open <b>Spring Classic (walk)</b>, press <b>Hide it</b>, type <b>walk</b> as the reason, and confirm.</span><span class="see">It is hidden. The row now says <b>Hidden</b>, and <b>A name to take out by Dec 19</b> is gone from it (it is not on the site now).</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Press that row again.</span><span class="see">The window shows your own hidden line, then <b>Only FieldLogicHQ can put this trophy back. Once the name is out, email FieldLogicHQ support to ask for it to go back up.</b> <b>No</b> Put it back button.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Back on the News tab, press <b>Great week for our U13s (walk)</b> and press <b>Take it down</b>.</span><span class="see"><b>Taken down.</b> The post moves to Drafts and taken down. The warning notice and the chip are gone from the top and the row.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">Press that post.</span><span class="see">The note <b>Only FieldLogicHQ can put this post back up. Once the name is out, email FieldLogicHQ support to ask for it to go back up.</b> <b>No</b> Put it back button. <b>Edit it</b> is offered.</span></div>
+    <div class="step" data-id="E5"><input type="checkbox" aria-label="E5 done"><span class="id">E5</span><span class="do">Press <b>Edit it</b>.</span><span class="see">It becomes a draft you can edit. Buttons: <b>Save draft</b> only. <b>No</b> Post button, and the same note still explains why.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · A phone-sized window <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Make the window phone-narrow (about 390 wide) and open the <b>News</b> tab.</span><span class="see">The Banquet row reads <b>Taken down by FieldLogicHQ, at a parent’s request</b>. Nothing runs off the screen sideways.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Open the <b>Trophy case</b> tab at the same width.</span><span class="see">Rows carry <b>Hidden</b> (Spring Classic, from step E) and <b>Taken off by FieldLogicHQ</b> (Fall Showdown). Nothing runs off the screen sideways.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Three things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · Photos and link of a post we took down</b><p>The club can edit the headline and details of a post we took down, and delete it. It cannot take a photo or a link out of it; to lose those it deletes the post. That matches the drawing. <b>Recommend:</b> keep it, since a club that cannot fix the post can delete it.</p><div class="pick"><label><input type="radio" name="c-1" value="Keep it"> Keep it (recommended)</label><label><input type="radio" name="c-1" value="Let the club remove photos and the link too"> Let the club remove photos and the link too</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · The trophy chip’s words</b><p>A trophy we took off reads <b>Taken off by FieldLogicHQ</b> on its row (the drawing has no frame for it). A trophy the club hid itself still reads <b>Hidden</b>. <b>Recommend:</b> keep the words, then send them through the marketing pass.</p><div class="pick"><label><input type="radio" name="c-2" value="Keep the words"> Keep the words (recommended)</label><label><input type="radio" name="c-2" value="Different words"> Different words</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · After the ten days, if nobody has acted yet</b><p>The notice and chip keep saying <b>take out by Dec 19</b> after Dec 19 passes, until our staff take the item off or put it back. <b>Recommend:</b> leave it, since staff act on the 11th day and the item then moves to taken down.</p><div class="pick"><label><input type="radio" name="c-3" value="Leave it"> Leave it (recommended)</label><label><input type="radio" name="c-3" value="Say it is overdue"> Say it is overdue</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s8fa-takedown-s3-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Take-down walk, what the club reads (Club Website Stage 8 follow-ups, Session 3): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+

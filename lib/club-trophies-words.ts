@@ -132,7 +132,19 @@ export const TROPHY_WORDS = {
   // Our staff's hold (Stage 8 follow-ups, Phase D; T17, D1; mig 623). New (/marketing): follows the drawn trophy window's sentence.
   heldRefused: 'Only FieldLogicHQ can put this trophy back. Once the name is out, email FieldLogicHQ support to ask for it to go back up.',
   teamGone: 'That team isn’t one of your teams any more. Pick another, or type a name.',
+  /** The row's chip when our staff took the trophy off (Session 3): the word says whose step it was. */
+  takenOffChip: 'Taken off by FieldLogicHQ',
 } as const;
+
+/** Our staff told the club a parent asked for a child's name to come out of a trophy (Phase D, Session 3; the drawing's tab 5): the
+ *  Trophy case tab and the trophy's window. Never why, never who asked. */
+export const staffToldTrophyLead = (year: number, event: string, team: string): string =>
+  `A parent or guardian asked FieldLogicHQ to take a child’s name out of this ${year} trophy: ${event}, ${team}.`;
+export const staffToldTrophyBody = (by: string): string =>
+  `Take the name out, or hide the trophy. If the name is still on your site after ${by}, FieldLogicHQ will take the whole trophy off.`;
+/** The window of a trophy our staff took off (the drawing's "A trophy, 390 wide"): edit or remove, never put back by the club. */
+export const takenOffTrophyNotice = (year: number): string =>
+  `FieldLogicHQ took this ${year} trophy off your website because a parent or guardian asked for a child’s name to come off. You can edit it, but only FieldLogicHQ can put it back. Once the name is out, email FieldLogicHQ support to ask for it to go back up. You can also remove the trophy.`;
 
 /**
  * SESSION 8B's words, the club's side (the drawing's tabs 7, 8 and 9). /marketing's Stage 8 pass held back "your site" until the

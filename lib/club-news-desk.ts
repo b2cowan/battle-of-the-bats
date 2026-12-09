@@ -53,6 +53,9 @@ export interface DeskRow {
   day: string;
   /** A person, or "Automatic". */
   by: string;
+  /** Our staff told the club a parent asked for a name to come out of this post (Phase D, Session 3): the last of the club's ten
+   *  days, a day key. Only on a post that is up; the row says "A name to take out by …". Never why, never who asked. */
+  told: string | null;
 }
 export interface DeskReady { eventId: string; teamId: string; day: string; headline: string; line: string | null; sent: number }
 export interface NewsDesk {
@@ -81,12 +84,13 @@ export async function readNewsDesk(org: Organization, today: string): Promise<Ne
   const core = await readNewsCore(org, today);
   const up = new Set(core.posts.map(p => p.id));
   const photoPostIds = core.rows.filter(r => (r.kind === 'club' || r.kind === 'win') && up.has(r.id)).map(r => r.id);
-  const [placed, showing, sent, people, instagram] = await Promise.all([
+  const [placed, showing, sent, people, instagram, holds] = await Promise.all([
     postPhotos(org.id, photoPostIds),
     postPhotosShowing(org.id, photoPostIds),
     photosSentFromGames(org.id, core.ready.map(r => r.eventId)),
     names(org.id, core.rows.flatMap(r => [r.posted_by, r.created_by, r.edited_by, r.taken_down_by])),
     instagramNotices(org.id),
+    readClubSiteHolds(org.id),
   ]);
   const person = (id: string | null): string => (id ? people[id] ?? '' : '');
 
@@ -100,9 +104,9 @@ export async function readNewsDesk(org: Organization, today: string): Promise<Ne
       const total = placed.get(r.id)?.length ?? 0;
       const sub = r.kind === 'tryouts' ? W.tryoutsSub : r.kind === 'spots' ? W.spotsSub
         : total > 0 ? clubPhotoCount(total, total - (showing.get(r.id)?.length ?? 0)) : null;
-      onSite.push({ id: r.id, kind: r.kind, title, sub, day: ddmm(r.posted_at ?? r.first_seen_at, today), by: r.posted_by ? person(r.posted_by) : W.automatic });
+      onSite.push({ id: r.id, kind: r.kind, title, sub, day: ddmm(r.posted_at ?? r.first_seen_at, today), by: r.posted_by ? person(r.posted_by) : W.automatic, told: holds.toldPosts.get(r.id) ?? null });
     } else if (r.state === 'draft') {
-      down.push({ id: r.id, kind: r.kind, title, sub: W.draft, day: ddmm(r.edited_at ?? r.created_at, today), by: person(r.edited_by ?? r.created_by) });
+      down.push({ id: r.id, kind: r.kind, title, sub: W.draft, day: ddmm(r.edited_at ?? r.created_at, today), by: person(r.edited_by ?? r.created_by), told: null });
     } else {
       const reason = r.taken_down_reason;
       // A skipped win stays listed while it can still go back to Ready to post (14 days); after that it is noise.
@@ -116,7 +120,7 @@ export async function readNewsDesk(org: Organization, today: string): Promise<Ne
       const sub = reason === 'skipped' ? W.skipped : reason === 'club' ? W.takenDownByClub : reason === 'staff' ? W.takenDownByStaff : autoWhy(r, core);
       const by = reason === 'staff' ? W.byFieldLogicHQ
         : reason === 'not_a_win' || reason === 'not_public' || nobody ? W.automatic : person(r.taken_down_by);
-      down.push({ id: r.id, kind: r.kind, title, sub, day: ddmm(r.taken_down_at, today), by });
+      down.push({ id: r.id, kind: r.kind, title, sub, day: ddmm(r.taken_down_at, today), by, told: null });
     }
   }
   const newest = (a: DeskRow, b: DeskRow) => (a.day === b.day ? a.id.localeCompare(b.id) : b.day.localeCompare(a.day));
@@ -159,6 +163,9 @@ export interface DeskPost {
   canPutBack: boolean;
   /** Our staff hold it (mig 623): no Put it back and no Post; the club may still edit or delete it (D1). */
   held: boolean;
+  /** Our staff's step for this post, as the club reads it (Phase D, Session 3): told (the ten days run; `deadline` is their last day)
+   *  while it is still up, or down (we took it off; its words stay the club's to edit, never to put back up). Never why or who. */
+  staff: { state: 'told'; deadline: string } | { state: 'down' } | null;
   /** A club post the club took down: Edit it reopens it as a draft (owner 2026-12-02, Q-C; mig 587). */
   canReopen: boolean;
   canDelete: boolean;
@@ -217,6 +224,8 @@ export async function readDeskPost(org: Organization, today: string, postId: str
       ? !!game && inReadyWindow(orgDayKey(game.starts_at), today)
       : row.taken_down_reason === 'club'),
     held,
+    staff: row.taken_down_reason === 'staff' && row.state === 'taken_down' ? { state: 'down' }
+      : row.state === 'on_site' && holds.toldPosts.has(row.id) ? { state: 'told', deadline: holds.toldPosts.get(row.id)! } : null,
     canReopen: row.kind === 'club' && row.state === 'taken_down' && row.taken_down_reason === 'club',
     canDelete: row.kind === 'club' && row.state !== 'on_site',
   };
@@ -312,11 +321,30 @@ export async function saveClubPost(org: Organization, userId: string, input: {
   if (input.postId !== undefined) {
     if (!isUuid(input.postId)) return { ok: false, code: 'gone' };
     const { data, error } = await supabaseAdmin.from('news_posts')
-      .select('id, kind, state, posted_at, link_url, link_own_post_at, link_own_post_version, link_nobody_said_no_at, link_nobody_said_no_version')
+      .select('id, kind, state, taken_down_reason, posted_at, link_url, link_own_post_at, link_own_post_version, link_nobody_said_no_at, link_nobody_said_no_version')
       .eq('org_id', org.id).eq('id', input.postId).maybeSingle();
     if (error) throw error;
     existing = data as NewsPostRow | null;
-    if (!existing || existing.kind !== 'club' || existing.state === 'taken_down') return { ok: false, code: 'gone' };
+    // A post our staff took down stays the club's to edit (D1): its words only, saved where it is, never put back up by the club.
+    const staffDown = !!existing && existing.state === 'taken_down' && existing.taken_down_reason === 'staff';
+    if (!existing || existing.kind !== 'club' || (existing.state === 'taken_down' && !staffDown)) return { ok: false, code: 'gone' };
+    if (staffDown) {
+      if (input.action !== 'save') return { ok: false, code: 'held' };
+      // The words are checked for a rostered name as for any save that could go up: our staff may put the post back later with
+      // no check of their own, so the club is asked now and the record is kept (asked once, never refused).
+      const savedAt = new Date().toISOString();
+      const gate = await nameGate(org.id, { headline, details }, 0, input.allowName, seesLeague);
+      if (!gate.ok) return gate;
+      const downRecord = confirmRecord(gate.confirm, userId, savedAt);
+      const { data: written, error: wordsError } = await supabaseAdmin.from('news_posts')
+        .update({ headline, details, edited_by: userId, edited_at: savedAt, ...downRecord })
+        .eq('org_id', org.id).eq('id', existing.id).eq('state', 'taken_down').eq('taken_down_reason', 'staff').select('id');
+      if (wordsError) throw wordsError;
+      // Our staff put it back between the read and the write: nothing was saved, and the club is not told it was.
+      if (!written?.length) return { ok: false, code: 'gone' };
+      forgetClubNews(org.id);
+      return { ok: true, postId: existing.id, state: 'taken_down', photos: {} };
+    }
     if (input.action === 'save' && existing.state !== 'on_site') return { ok: false, code: 'gone' };
     if (input.action !== 'save' && existing.state !== 'draft') return { ok: false, code: 'gone' };
     // A draft our staff hold (reopened from the club's own take-down after the club was told) never goes up by the club's hand;
@@ -402,6 +430,19 @@ export async function saveWin(org: Organization, userId: string, input: {
   if (ownLine === 'too_long') return { ok: false, code: 'too_long' };
   const photoIds = photoList(input.photoIds);
   const now = new Date().toISOString();
+  // A win our staff took down: the site's headline can't be reworded, but the club's own line can be CLEARED while we hold it.
+  const { data: was, error: wasError } = await supabaseAdmin.from('news_posts').select('state, taken_down_reason')
+    .eq('org_id', org.id).eq('id', input.postId).eq('kind', 'win').maybeSingle();
+  if (wasError) throw wasError;
+  if (was?.state === 'taken_down' && was.taken_down_reason === 'staff') {
+    if (ownLine) return { ok: false, code: 'held' };
+    const { data: cleared, error: clearError } = await supabaseAdmin.from('news_posts').update({ own_line: null, edited_by: userId, edited_at: now })
+      .eq('org_id', org.id).eq('id', input.postId).eq('kind', 'win').eq('state', 'taken_down').eq('taken_down_reason', 'staff').select('id');
+    if (clearError) throw clearError;
+    if (!cleared?.length) return { ok: false, code: 'gone' };
+    forgetClubNews(org.id);
+    return { ok: true, postId: input.postId, state: 'taken_down', photos: {} };
+  }
   const gate = await nameGate(org.id, { own_line: ownLine }, photoIds.length, input.allowName, seesLeague);
   if (!gate.ok) return gate;
   const { data, error } = await supabaseAdmin.from('news_posts').update({ own_line: ownLine, edited_by: userId, edited_at: now, ...confirmRecord(gate.confirm, userId, now) })

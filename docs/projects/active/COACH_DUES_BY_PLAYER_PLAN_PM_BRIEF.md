@@ -107,4 +107,4 @@ the whole point of this project and none of the above touches it — it just nee
 figures that are already right, so it follows the credits work rather than leading it.
 
 **Decision mockup, with the math on the real fixture:**
-https://claude.ai/code/artifact/0f08e331-7dda-456a-9836-c608f8a72eae
+https://claude.ai/code/artifact/0f08e331-7dda-456a-9836-c608f8a72eae (drawing deleted 2026-12-09; the written rulings in this plan are the record)

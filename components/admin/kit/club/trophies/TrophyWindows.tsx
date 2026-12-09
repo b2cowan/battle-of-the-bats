@@ -20,8 +20,9 @@ import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import DateInput from '@/components/shared/DateInput';
 import { tournamentToday } from '@/lib/timezone';
 import ck from '../ClubKit.module.css';
-import { dayWithYear, postJson } from '../photos/club-photos-client';
+import { day, dayWithYear, postJson } from '../photos/club-photos-client';
 import { namesPlayerConfirmed } from '@/lib/club-news-words';
+import { CLUB_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
 import {
   SEVERAL_MAX, TROPHY_FINISHES, TROPHY_LEVELS, TROPHY_MAX, readYear, trophyDayBounds,
   type TrophyFinish, type TrophyLevel,
@@ -30,7 +31,7 @@ import {
   DATE_REFUSED, FIELD_MISSING, SEVERAL_FIELD_WORDS, TOO_LONG, TOO_MANY_TEAMS, rowRefusal, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_WORDS as W,
   TROPHY_8B_WORDS as W8, TROPHY_NEWS_WORDS as NW,
   addPlacings, alsoNewsHint, draftFailed, hiddenLine, nameAskBody, nameAskSeveralLead, nameAskSeveralRow, newsDraftHeadline, placingsAddedToast,
-  teamCopyHint, yearRange,
+  staffToldTrophyBody, staffToldTrophyLead, takenOffTrophyNotice, teamCopyHint, yearRange,
 } from '@/lib/club-trophies-words';
 import { NEWS_HEADLINE_MAX } from '@/lib/club-news-rules';
 import type {
@@ -317,6 +318,16 @@ export function TrophyWindow({ orgSlug, teams, thisYear, row, seed, top, newsPos
         <div className={css.form}>
           {top}
           {row?.hidden &&<p className={`${ck.notice} ${ck.noticeWarn}`} role="note">{hiddenLine(dayWithYear(row.hidden.on), row.hidden.by, row.hidden.reason)}</p>}
+          {/* Our staff's step (Phase D, Session 3): the ten days run, or it is off and only they put it back. */}
+          {row?.told && (
+            <p className={`${ck.notice} ${ck.noticeWarn}`} role="status">
+              <b>{staffToldTrophyLead(row.year, row.event, [row.ageGroup, row.teamLevel].filter(Boolean).join(' ') || row.teamName)}</b>{' '}
+              {staffToldTrophyBody(day(row.told))} {PW.staffNoticeMistake}
+            </p>
+          )}
+          {row?.staffHidden && <p className={`${ck.notice} ${ck.noticeWarn}`} role="status">{takenOffTrophyNotice(row.year)}</p>}
+          {/* The club hid it itself after being told: the hold stays, so say why there is no Put it back. */}
+          {row?.held && row.state === 'hidden' && !row.staffHidden && <p className={`${ck.notice} ${ck.noticeWarn}`} role="status">{W.heldRefused}</p>}
           {row?.namesConfirmed && <p className={ck.hint}>{namesPlayerConfirmed(dayWithYear(row.namesConfirmed.on), row.namesConfirmed.by)}</p>}
           <WhenFields year={year} setYear={edit(setYear)} wonOn={wonOn} setWonOn={edit(setWonOn)} dayBox={dayBox} disabled={busy} />
 

@@ -10,9 +10,9 @@ prod 2026-09-08 (Amplify job 262).**
 **All three Part F calls ruled at the walk (2026-09-09) — see §11.**
 ⚠ Do not re-word this as "uncommitted"/"not on prod" — a perishable negative goes stale the moment
 another session ships. Deployment state lives in the release history and the Owner QA Ledger.
-**Build mockup:** https://claude.ai/code/artifact/3ac033cd-e589-4220-a7b6-951e947e6dc2 · **PM brief:** `COACH_MONEY_CREDITS_AND_PAYBACKS_PM_BRIEF.md`
+**Build mockup:** https://claude.ai/code/artifact/3ac033cd-e589-4220-a7b6-951e947e6dc2 (drawing deleted 2026-12-09; the written rulings in this plan are the record) · **PM brief:** `COACH_MONEY_CREDITS_AND_PAYBACKS_PM_BRIEF.md`
 **Raised:** fell out of the dues-by-family project's step 2 — see §9 for what it does to that plan.
-**Decision mockup (round 2):** https://claude.ai/code/artifact/0f08e331-7dda-456a-9836-c608f8a72eae
+**Decision mockup (round 2):** https://claude.ai/code/artifact/0f08e331-7dda-456a-9836-c608f8a72eae (drawing deleted 2026-12-09; the written rulings in this plan are the record)
 
 ---
 

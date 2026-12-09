@@ -11,6 +11,8 @@
 .colGo { width: 44px; }
 .sub { display: block; font-size: var(--type-support); color: var(--text-tertiary); margin-top: 0.15rem; }
 .nowrap { white-space: nowrap; }
+/* A status word, not a token: the kit's chip without its data face (the trophy case's Hidden chip, the same). */
+.chip { font-family: inherit; letter-spacing: 0; font-weight: 600; }
 .by { font-size: var(--type-support); color: var(--text-secondary); }
 
 /* The window */

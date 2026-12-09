@@ -49,7 +49,7 @@ const offerHeld = (holds: ClubSiteHolds, a: { sourceIds: Parameters<typeof resul
 
 const COLS = 'id, year, won_on, team_name, age_group, team_level, rep_team_id, league_team_id, event_name, event_level, where_text, finish, finish_text, '
   + 'source, source_event_id, source_tournament_id, source_division_id, source_league_division_id, fact_seen, '
-  + 'state, hidden_reason, hidden_by, hidden_at, created_by, created_at, names_player_confirmed_by, names_player_confirmed_at, news_post_id';
+  + 'state, hidden_reason, hidden_by, hidden_at, hidden_by_staff, created_by, created_at, names_player_confirmed_by, names_player_confirmed_at, news_post_id';
 
 type DbRow = {
   id: string; year: number; won_on: string | null; team_name: string; age_group: string | null; team_level: string | null; rep_team_id: string | null;
@@ -57,7 +57,7 @@ type DbRow = {
   event_name: string; event_level: TrophyLevel; where_text: string | null; finish: TrophyFinish; finish_text: string | null;
   source: TrophySource; source_event_id: string | null; source_tournament_id: string | null; source_division_id: string | null;
   source_league_division_id: string | null; fact_seen: FactSeen | null;
-  state: 'on_site' | 'hidden'; hidden_reason: string | null; hidden_by: string | null; hidden_at: string | null;
+  state: 'on_site' | 'hidden'; hidden_reason: string | null; hidden_by: string | null; hidden_at: string | null; hidden_by_staff: boolean;
   created_by: string | null; created_at: string; names_player_confirmed_by: string | null; names_player_confirmed_at: string | null;
   news_post_id: string | null;
 };
@@ -82,6 +82,10 @@ export type TrophyDeskRow = TrophyListRow & {
   /** Our staff hold it (mig 623; from the moment the club was told): no Put it back, no News link; the club may still edit or
    *  remove it (D1). */
   held: boolean;
+  /** Our staff took it off (mig 623): hidden with no club reason. The window says so; only FieldLogicHQ puts it back. */
+  staffHidden: boolean;
+  /** Told, ten days running, and still on the site: the last of them, a day key. The row says "A name to take out by …". */
+  told: string | null;
 };
 /** One of the club's own written posts, as the Add window's "News post" picker lists it (8C-2). Only a club post can be linked:
  *  the automatic posts (a win, tryouts, open spots) come and go by themselves (owner 2026-12-08). */
@@ -209,6 +213,8 @@ export async function readTrophyDesk(org: Organization, seesLeague: boolean, new
         changed: c ? { league: r.source === 'house_league', teamName: c.teamName || r.team_name, now: c.now, canUpdate: finishFor(c.now) !== null } : null,
         newsPostId: r.news_post_id,
         held: holds.trophies.has(r.id),
+        staffHidden: r.hidden_by_staff,
+        told: r.state === 'on_site' ? holds.toldTrophies.get(r.id) ?? null : null,
       };
     }),
   };

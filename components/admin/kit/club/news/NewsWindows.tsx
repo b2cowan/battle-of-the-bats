@@ -26,9 +26,9 @@ import {
   LINK_REFUSED, NAME_ASK_ANON, NAME_ASK_BACK, NAME_ASK_POST, NAME_ASK_TITLE, nameAskAnonPhotos,
   NEWS_CLUB_WORDS as W, NEWS_NAME_HINT, NEWS_WIN_LINE_HINT, OWN_POST_SMALL, addPhotosButton, autoHint, autoTakeDownHint, downSince,
   draftSince, headlineCount, nameAskBody, namesPlayerConfirmed, ownPostTick, photosWaitLine, pickChosen, pickShowMore, pickWaitingFromGame, pickWaits, postedBody,
-  upSince,
+  staffToldBody, staffToldLead, upSince,
 } from '@/lib/club-news-words';
-import type { DeskPhoto, DeskPost, NameHit } from '@/lib/club-news-desk';
+import type { DeskPhoto, DeskPost, DeskRow, NameHit } from '@/lib/club-news-desk';
 import type { LinkedTrophy } from '@/lib/club-trophies-desk';
 import { TROPHY_NEWS_WORDS as TNW, linkedTrophyLine } from '@/lib/club-trophies-words';
 import type { InstagramStaffNotice } from '@/lib/club-news-instagram';
@@ -89,6 +89,22 @@ export function InstagramToldNotices({ notices }: { notices: readonly (Instagram
         <Callout key={n.code} tone="warn" role="status">
           <b>{instagramToldLead(n.headline ?? null)}</b>{' '}
           {instagramToldBody(day(n.deadline))}
+          <span className={css.small}>{PW.staffNoticeMistake}</span>
+        </Callout>
+      ))}
+    </>
+  );
+}
+
+/** Our staff told the club a parent asked for a child's name to come out of a News post (Phase D, Session 3; the drawing's tab 5):
+ *  one notice per post that is still up and told. Nothing is emailed; this is where the club reads it. */
+export function StaffToldNotices({ rows }: { rows: readonly Pick<DeskRow, 'id' | 'day' | 'told'>[] }) {
+  return (
+    <>
+      {rows.filter(r => r.told).map(r => (
+        <Callout key={r.id} tone="warn" role="status">
+          <b>{staffToldLead(day(r.day))}</b>{' '}
+          {staffToldBody(day(r.told!))}
           <span className={css.small}>{PW.staffNoticeMistake}</span>
         </Callout>
       ))}
@@ -380,13 +396,16 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
   const isUp = post?.state === 'on_site';
   const isDown = post?.state === 'taken_down';
   const auto = post?.kind === 'tryouts' || post?.kind === 'spots';
-  const editable = !auto && (isDraft || isUp);
+  // Our staff took it down (D1): the words stay the club's to edit or delete, never to put back up. Told: the ten days run.
+  const staffDown = !auto && post?.staff?.state === 'down';
+  const staffTold = post?.staff?.state === 'told' ? post.staff : null;
+  const editable = !auto && (isDraft || isUp || staffDown);
 
   async function send(action: 'draft' | 'post' | 'save', allowName = false) {
     setBusy(true); setError(null);
     try {
       const r = await postJson(newsApi(orgSlug), {
-        action, ...(postId ? { postId } : {}), headline, details, link, ownPost: !!link.trim() && ownPost,
+        action, ...(postId ? { postId } : {}), headline, details, link: staffDown ? '' : link, ownPost: !staffDown && !!link.trim() && ownPost,
         nobodySaidNo: !!igPost && nobodySaidNo, photoIds, allowName,
       });
       const code = (r.data as Refusal).code;
@@ -460,6 +479,11 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
           ? <button type="button" className="btn btn-lime" disabled={busy || !headline.trim() || linkBad} onClick={() => void send('save')}>{W.saveChanges}</button>
           : !phone && <DialogCancel>{W.done}</DialogCancel>}
       </>
+    ) : staffDown ? (
+      <>
+        <button type="button" className={`btn btn-outline ${css.danger}`} disabled={busy} onClick={() => { setError(null); setAsk('delete'); }}>{W.delete}</button>
+        <button type="button" className="btn btn-lime" disabled={busy || !headline.trim()} onClick={() => void send('save')}>{W.saveChanges}</button>
+      </>
     ) : isDown && post?.canPutBack ? (
       <>
         {post.canReopen && <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void reopen()}>{W.editIt}</button>}
@@ -477,7 +501,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
         back={level === 'pick' ? { label: isNew ? W.write : W.headline, onBack: () => { setTicked(new Set()); setLevel('form'); } } : undefined}
         footerStart={level === 'pick' ? pickFoot(ticked.size, room, phone) : error ? <span role="alert">{error}</span>
           // Call 6: beside Post, where a tall Instagram box can't push it out of sight. An error wins the slot.
-          : editable && igPost && !igOff && !(ownPost && nobodySaidNo) ? <span className={css.footQuiet}>{IW.tickBoth}</span> : undefined}
+          : editable && !staffDown && igPost && !igOff && !(ownPost && nobodySaidNo) ? <span className={css.footQuiet}>{IW.tickBoth}</span> : undefined}
         footer={foot}>
         {loadFailed && <Callout tone="bad" role="alert">{W.loadFailed}</Callout>}
         {level === 'pick' ? (
@@ -486,6 +510,11 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
         ) : (postId && !post) ? null : (
           <div className={css.form}>
             {hint && <p className={ck.hint}>{hint}</p>}
+            {staffDown && <Callout tone="warn" role="status">{W.takenDownNotice}</Callout>}
+            {post?.held && !staffDown && !staffTold && !isUp && <Callout tone="warn" role="status">{W.heldRefused}</Callout>}
+            {staffTold && (
+              <StaffToldNotices rows={[{ id: post!.id, day: post!.since?.on ?? '', told: staffTold.deadline }]} />
+            )}
             {postId && isUp && siteOrigin && (
               <p className={ck.hint}>
                 <a href={publicHref(siteOrigin, orgSlug, `/news/${postId}`)} target="_blank" rel="noopener noreferrer">{W.viewOnSite} ↗</a>
@@ -521,6 +550,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
                     onChange={e => edit(() => setDetails(e.target.value))} />
                 </label>
                 <p className={ck.hint}>{NEWS_NAME_HINT}</p>
+                {!staffDown && (<>
                 <div className={ck.field}>
                   <span className={ck.label}>{W.photos} <span className={css.optional}>{W.optional}</span></span>
                   <WaitCallout photos={photos} />
@@ -555,6 +585,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
                 {igOff && <Callout tone="warn" role="status">{IW.switchedOff}</Callout>}
                 {igStaff?.state === 'told' && <InstagramToldNotices notices={[{ ...igStaff, headline: post?.headline ?? null }]} />}
                 {linkCheck?.ok && linkCheck.network === 'facebook' && <p className={ck.hint}>{IW.facebookLine}</p>}
+                </>)}
               </>
             ) : post ? (
               <>
@@ -566,7 +597,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
             ) : null}
 
             {post && isUp && auto && <p className={ck.hint}>{autoTakeDownHint(post.kind as 'tryouts' | 'spots')}</p>}
-            {post && isDown && post.canDelete && (
+            {post && isDown && post.canDelete && !staffDown && (
               <div className={css.rareDoor}>
                 <RecordDelete onClick={() => setAsk('delete')} disabled={busy}>{W.delete}</RecordDelete>
                 <p className={ck.hint}>{W.deleteHint}</p>
@@ -583,7 +614,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
             <>
               <DialogCancel>{NAME_ASK_BACK}</DialogCancel>
               <button type="button" className="btn btn-lime" disabled={busy}
-                onClick={() => { setAsk(null); void (isDown ? act('put_back', true) : send(isUp ? 'save' : 'post', true)); }}>{NAME_ASK_POST}</button>
+                onClick={() => { setAsk(null); void (isDown && !staffDown ? act('put_back', true) : send(isUp || staffDown ? 'save' : 'post', true)); }}>{staffDown ? W.saveAnyway : NAME_ASK_POST}</button>
             </>
           )}>
           <p>{askText(askHit)}</p>
@@ -672,6 +703,15 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
       setError(code === 'not_a_win' ? W.notAWin : code === 'gone' ? W.gone : W.failed);
     } catch { setError(W.failed); } finally { setBusy(false); }
   }
+  /** A win our staff hold: its own line can be cleared (never reworded); the site's headline is not the club's. */
+  async function clearLine() {
+    setBusy(true); setError(null);
+    try {
+      const r = await postJson(newsApi(orgSlug), { action: 'save_win', postId: post!.id, ownLine: '', photoIds: post!.photos.map(p => p.id), allowName: false });
+      if (r.ok) { onChanged(W.savedToast); onClose(); return; }
+      setError(refusedWords((r.data as Refusal).code));
+    } catch { setError(W.failed); } finally { setBusy(false); }
+  }
   async function act(body: Record<string, unknown>, done: string) {
     setBusy(true); setError(null);
     try {
@@ -703,6 +743,8 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
           onClick={() => void act({ action: 'take_down', postId: post.id }, W.takenDownToast)}>{W.takeDown}</button>
         <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void send()}>{W.saveChanges}</button>
       </>
+    ) : post.staff?.state === 'down' && post.ownLine ? (
+      <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void clearLine()}>{W.clearLine}</button>
     ) : post.canPutBack ? (
       <button type="button" className="btn btn-lime" disabled={busy} onClick={() => void act({ action: 'put_back', postId: post.id }, W.putBackToast)}>{W.putBack}</button>
     ) : <>{!phone && <DialogCancel>{W.done}</DialogCancel>}</>;
@@ -719,6 +761,8 @@ export function WinWindow({ orgSlug, opened, onClose, onChanged }: {
         ) : win && (
           <div className={css.form}>
             {post && <p className={ck.hint}>{isDown ? (post.why ?? downSince(day(since?.on), since?.by ?? null)) : upSince(day(since?.on), since?.by ?? null)}</p>}
+            {post?.staff?.state === 'down' && <Callout tone="warn" role="status">{post.ownLine ? W.heldWinNotice : W.heldWinNoticeNoLine}</Callout>}
+            {post?.staff?.state === 'told' && <StaffToldNotices rows={[{ id: post.id, day: post.since?.on ?? '', told: post.staff.deadline }]} />}
             <NamesConfirmedLine post={post} />
             <span className={ck.label}>{W.winHeadlineLabel}</span>
             <div className={css.locked}>{win.headline}</div>

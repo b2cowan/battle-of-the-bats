@@ -316,7 +316,7 @@ re-propose it.
    risk from this step. ⚠ **Do not re-propose netting the dues row.** It moves Total revenue to
    $10,908.67 and Season net from ($341.70) to ($2,691.33) for reasons that did not happen in the
    real world, and it double-counts the $1,379.98 of family-paid costs that D8 rules the other way.
-   Decision mockup: https://claude.ai/code/artifact/0f08e331-7dda-456a-9836-c608f8a72eae
+   Decision mockup: https://claude.ai/code/artifact/0f08e331-7dda-456a-9836-c608f8a72eae (drawing deleted 2026-12-09; the written rulings in this plan are the record)
 3. Statement + By activity fold.
 4. Months fold.
 5. Budget tab `Player installments` fold (plan only).

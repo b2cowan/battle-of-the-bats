@@ -27,14 +27,18 @@ import MultiSelectDropdown from '@/components/coaches/MultiSelectDropdown';
 import FilterGroup from '@/components/coaches/FilterGroup';
 import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { TabActions } from '../PlaceFrame';
-import { ClubRow, ClubRowList, LoadFailed, NoticePill, repKit, useLatestRead } from '../RepKit';
+import { Callout, ClubRow, ClubRowList, LoadFailed, NoticePill, repKit, useLatestRead } from '../RepKit';
 import ck from '../ClubKit.module.css';
 import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import { filterTrophies, trophySeasons, TROPHY_FINISHES, TROPHY_LEVELS, type TrophyFilter, type TrophyListRow } from '@/lib/club-trophies-rules';
 import {
   TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_NEWS_WORDS, TROPHY_WORDS as W, addedBy, seasonWord,
+  staffToldTrophyBody, staffToldTrophyLead,
 } from '@/lib/club-trophies-words';
 import type { TrophyApproveItem, TrophyDesk, TrophyDeskRow, TrophyPostSeed } from '@/lib/club-trophies-desk';
+import { nameToTakeOutBy } from '@/lib/club-news-words';
+import { day } from '../photos/club-photos-client';
+import { CLUB_PHOTO_WORDS as PW } from '@/lib/club-photo-words';
 import type { WaitingItem } from '@/lib/club-trophy-reports';
 import { SeveralWindow, TrophyWindow, trophyApi } from './TrophyWindows';
 import { ChangedNotice, FinishMark, SkippedList, ToApprove, WaitingOnCoaches, whenWon } from './TrophyInbox';
@@ -136,6 +140,16 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
         <button type="button" className="btn btn-lime" disabled={!desk} onClick={() => setOpen({ kind: 'add' })}>{W.add}</button>
       </TabActions>
 
+      {/* Our staff told the club a parent asked for a name to come out of a trophy: one notice per trophy still on the site (Phase D,
+          Session 3; the drawing's tab 5). Whatever the season picker says: a notice is not a list row. */}
+      {desk && desk.rows.filter(r => r.told).map(r => (
+        <Callout key={r.id} tone="warn" role="status">
+          <b>{staffToldTrophyLead(r.year, r.event, teamLine(r) || r.teamName)}</b>{' '}
+          {staffToldTrophyBody(day(r.told!))}{' '}
+          {PW.staffNoticeMistake}
+        </Callout>
+      ))}
+
       {desk && desk.toApprove.length > 0 && (
         <ToApprove orgSlug={orgSlug} items={desk.toApprove} phone={phone} onDone={m => changed(m)}
           onEdit={item => setOpen({ kind: 'approve', item })} />
@@ -225,8 +239,13 @@ function ChangedChip() {
 }
 
 /** A status word, not a token: the kit's chip without its data face (/design 2026-12-06). */
-function HiddenChip() {
-  return <span className={`${ck.chip} ${ck.chipWarn} ${css.hiddenChip}`}>{W.hiddenChip}</span>;
+function HiddenChip({ staff = false }: { staff?: boolean }) {
+  return <span className={`${ck.chip} ${ck.chipWarn} ${css.hiddenChip}`}>{staff ? W.takenOffChip : W.hiddenChip}</span>;
+}
+
+/** While the club's ten days run: the last day to take the name out. */
+function ToldChip({ by }: { by: string }) {
+  return <span className={`${ck.chip} ${ck.chipWarn} ${css.hiddenChip}`}>{nameToTakeOutBy(day(by))}</span>;
 }
 
 /** "Typed by Alex Moreau" / "From coach Dana Ross" / "From your results" / "Imported by …": the name kept whole so a narrow column
@@ -263,7 +282,8 @@ function TrophyTable({ rows, onOpen, notice }: { rows: TrophyDeskRow[]; onOpen: 
               <td>
                 <button type="button" className={`${repKit.nameButton} ${repKit.nameLink} ${css.eventName}`} aria-haspopup="dialog"
                   onClick={ev => { ev.stopPropagation(); onOpen(r.id); }}>{r.event}</button>
-                {r.state === 'hidden' && <> <HiddenChip /></>}
+                {r.state === 'hidden' && <> <HiddenChip staff={r.staffHidden} /></>}
+                {r.told && <> <ToldChip by={r.told} /></>}
                 <span className={css.sub}>{whenWon(r)}{r.where ? `, ${r.where}` : ''}</span>
                 {r.changed && notice(r)}
               </td>
@@ -294,7 +314,7 @@ function TrophyRows({ rows, onOpen, everySeason }: { rows: TrophyDeskRow[]; onOp
           lead={<Finish r={r} />} leadOwnLine
           title={r.teamName}
           caption={everySeason ? `${r.event}, ${whenWon(r)}` : r.event}
-          trail={<span className={css.trail}>{TROPHY_LEVEL_WORDS[r.eventLevel]}{r.state === 'hidden' && <HiddenChip />}{r.changed && <ChangedChip />}</span>} chevron />
+          trail={<span className={css.trail}>{TROPHY_LEVEL_WORDS[r.eventLevel]}{r.state === 'hidden' && <HiddenChip staff={r.staffHidden} />}{r.told && <ToldChip by={r.told} />}{r.changed && <ChangedChip />}</span>} chevron />
       ))}
     </ClubRowList>
   );

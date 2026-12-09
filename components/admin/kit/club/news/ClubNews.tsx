@@ -16,11 +16,11 @@ import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import { TabActions } from '../PlaceFrame';
 import { ClubRow, ClubRowList, ClubSection, LoadFailed, NoticePill, repKit, useLatestRead } from '../RepKit';
 import ck from '../ClubKit.module.css';
-import { NEWS_CLUB_WORDS as W, kindsOn, sentFromGame } from '@/lib/club-news-words';
+import { NEWS_CLUB_WORDS as W, kindsOn, nameToTakeOutBy, sentFromGame } from '@/lib/club-news-words';
 import type { DeskReady, DeskRow, NewsDesk } from '@/lib/club-news-desk';
 import { day } from '../photos/club-photos-client';
 import { newsApi } from './news-client';
-import { InstagramToldNotices, PostWindow, PostedWindow, SwitchesWindow, WinWindow, type Opened } from './NewsWindows';
+import { InstagramToldNotices, PostWindow, PostedWindow, StaffToldNotices, SwitchesWindow, WinWindow, type Opened } from './NewsWindows';
 import css from './News.module.css';
 
 export type DeskRead = NewsDesk & { switches: boolean; club: string };
@@ -86,6 +86,7 @@ export default function ClubNews({ orgSlug, club, onChanged }: { orgSlug: string
         : (
           <div className={css.stack}>
             <InstagramToldNotices notices={desk.instagram} />
+            <StaffToldNotices rows={desk.onSite} />
             <Ready ready={desk.ready} autoOn={desk.settings.winsAutoOn} onOpen={w => setOpen({ kind: 'win', eventId: w.eventId, photoIds: [] })} />
             <ClubSection title={W.onSite}>
               <p className={ck.hint}>{W.onSiteSub}</p>
@@ -149,7 +150,7 @@ function PostTable({ rows, head, onOpen }: { rows: DeskRow[]; head: boolean; onO
       <ClubRowList inset>
         {rows.map(r => (
           <ClubRow key={r.id} as="button" aria-haspopup="dialog" onClick={() => onOpen(r)} title={r.title}
-            caption={r.sub ?? undefined} lead={day(r.day)} leadOwnLine trail={<span className={css.by}>{r.by}</span>} chevron />
+            caption={r.told ? nameToTakeOutBy(day(r.told)) : r.sub ?? undefined} lead={day(r.day)} leadOwnLine trail={<span className={css.by}>{r.by}</span>} chevron />
         ))}
       </ClubRowList>
     );
@@ -174,6 +175,7 @@ function PostTable({ rows, head, onOpen }: { rows: DeskRow[]; head: boolean; onO
               <td>
                 <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
                   onClick={ev => { ev.stopPropagation(); onOpen(r); }}>{r.title}</button>
+                {r.told && <> <span className={`${ck.chip} ${ck.chipWarn} ${css.chip}`}>{nameToTakeOutBy(day(r.told))}</span></>}
                 {r.sub && <span className={css.sub}>{r.sub}</span>}
               </td>
               <td className={css.nowrap}>{day(r.day)}</td>
