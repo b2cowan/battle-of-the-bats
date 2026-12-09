@@ -97,7 +97,8 @@ describe('Practice time: a side holds one team (round 2 Ask 5 A)', () => {
   it('no split field: the shape reads exactly as before (no `where`, the same minutes)', () => {
     const slots = sundays('Field 3', `${DOME}|${F3}`).slice(0, 1);
     const [shape] = partsShapes(slots.map(x => ({ weekday: x.weekday, start: x.start, end: x.end, place: x.place })));
-    assert.deepEqual(Object.keys(shape).sort(), ['days', 'minutesAWeek', 'places', 'when']);
+    // `clock` (simplicity pass stage 5) is the time alone, for the window's row sentence; `when` is unchanged.
+    assert.deepEqual(Object.keys(shape).sort(), ['clock', 'days', 'minutesAWeek', 'places', 'when']);
     assert.equal(shape.minutesAWeek, 270);
   });
 });

@@ -18,8 +18,9 @@
  */
 import { formatTimeRange, isUuid, joinWithAnd, pluralize, possessive } from './utils.ts';
 import { formatWeekRange } from './timezone.ts';
-import { facilityListWords, hoursNumber, weekdayPlural, weekdaysWords } from './permit-words.ts';
+import { facilityListWords, hoursNumber, weekdayPlural, weekdaysPlural, weekdaysWords } from './permit-words.ts';
 import { houseLeagueUse, rowPlacesWords } from './club-schedule-words.ts';
+import { CLUB_SCREENS_WORDS } from './club-own-screens-words.ts';
 import { fieldPartName, maskOf, maskSuffix, partFactor, WHOLE, type FieldSections } from './field-parts.ts';
 
 export type LeagueUseKind = 'games' | 'practices';
@@ -170,6 +171,12 @@ export function partsWords(parts: readonly ShapeInput[]): string {
   return partsShapes(parts).map(s => `${s.when} · ${placesWords(s)}`).join('; ');
 }
 
+/** House league's time window's row, as drawn (stage 5, hub tab 6): "Tuesdays, 6:00–9:00 p.m., on Diamond 1 and Diamond 2" —
+ *  no dotted join; a second shape after a semicolon. The bell and the Send window keep `partsWords`. */
+export function rowWords(parts: readonly ShapeInput[]): string {
+  return partsShapes(parts).map(s => `${weekdaysPlural(s.days)}, ${s.clock}, on ${placesWords(s)}`).join('; ');
+}
+
 /** A shape's places in words: "Diamond 1 and Diamond 2", or with a split field's parts folded the way New schedule's box
  *  says them, "Field 1 in two sides, Field 3" (round 2 tab 6). */
 export const placesWords = (s: PartsShape) => s.where ?? facilityListWords(s.places);
@@ -177,7 +184,9 @@ export const placesWords = (s: PartsShape) => s.where ?? facilityListWords(s.pla
 /** One shape of some parts: its days and clock ("Mon and Wed · 6:00–9:00 p.m."), its facilities, and a week's minutes
  *  (the clock on each day at each facility, a part at its share). Practice time lists its division's time one row per
  *  shape (frame h1). `where` is set only when a place is a part of a split field. */
-export interface PartsShape { days: number[]; when: string; places: string[]; minutesAWeek: number; where?: string }
+export interface PartsShape { days: number[]; when: string; places: string[]; minutesAWeek: number; where?: string;
+  /** The clock alone, "6:00–9:00 p.m." (the window's row says it after the days, stage 5). */
+  clock?: string }
 
 type ShapeInput = Pick<LeagueTimePart, 'weekday' | 'start' | 'end' | 'place' | 'field'>;
 
@@ -239,16 +248,18 @@ export function partsShapes(parts: readonly ShapeInput[]): PartsShape[] {
     for (const g of byPlaces.values()) {
       const days = [...g.days].sort((a, b) => a - b);
       const where = foldedWhere(g.places, fieldOf);
+      const clock = formatTimeRange(clockOf(c.start), clockOf(c.end));
       shapes.push({
         firstDay: days[0], start: c.start, days, places: g.places,
-        when: `${weekdaysWords(days)} · ${formatTimeRange(clockOf(c.start), clockOf(c.end))}`,
+        when: `${weekdaysWords(days)} · ${clock}`,
+        clock,
         minutesAWeek: (c.end - c.start) * days.length * g.places.reduce((n, x) => n + weight(x), 0),
         ...(where ? { where } : {}),
       });
     }
   }
   return shapes.sort((a, b) => a.firstDay - b.firstDay || a.start - b.start)
-    .map(({ days, when, places, minutesAWeek, where }) => ({ days, when, places, minutesAWeek, ...(where ? { where } : {}) }));
+    .map(({ days, when, clock, places, minutesAWeek, where }) => ({ days, when, clock, places, minutesAWeek, ...(where ? { where } : {}) }));
 }
 
 /** A stretch's title: the days, the clock and the facilities house league holds in it, as one envelope. */
@@ -327,8 +338,8 @@ export function groupLeagueTime(p: {
             const use = rowParts[0].use;
             return {
               key, use,
-              label: use ? houseLeagueUse(divisionName.get(use.divisionId) ?? LEAGUE_TIME_WORDS.aDivision, use.kind) : LEAGUE_TIME_WORDS.notGiven,
-              detail: partsWords(rowParts),
+              label: use ? houseLeagueUse(divisionName.get(use.divisionId) ?? LEAGUE_TIME_WORDS.aDivision, use.kind) : LEAGUE_TIME_WORDS.notUsed,
+              detail: rowWords(rowParts),
               minutesAWeek: rowParts.reduce((n, x) => n + x.minutes, 0),
               parts: rowParts,
             };
@@ -615,14 +626,13 @@ export const hasNotGiven = (sources: readonly LeagueTimeSource[]) =>
 /** Words. The settled ones are HOUSE_LEAGUE_STAGE9D2_11B_COPY.md's (k2, k4); [marketing] marks the build's own. */
 export const LEAGUE_TIME_WORDS = {
   title: 'House league’s time',
-  source: (schedule: string, dates: string, venues: readonly string[]) =>
-    ['Given by the club in ' + schedule, dates, joinWithAnd([...venues])].filter(Boolean).join(' · '),
-  /** The same line around the schedule's name, which is the door to the club's schedule (drawings tab 5, a). */
-  sourceLead: 'Given by the club in ',
-  sourceRest: (dates: string, venues: readonly string[]) => ['', dates, joinWithAnd([...venues])].filter((x, i) => i === 0 || x).join(' · '),
-  hoursLine: 'Hours add up across facilities: 3 hours on 2 facilities is 6.',
-  notGiven: 'Not given yet',
-  giveItTo: 'Give it to',
+  /** ⚖ Simplicity pass stage 5 (hub tab 6, ch1–ch2): "From the club, at {place}, {dates}." — no schedule name, no hours sum
+   *  (each row says its own hours); the club GIVES, house league USES. The words are CLUB_SCREENS_WORDS.leagueTime's. */
+  source: CLUB_SCREENS_WORDS.leagueTime.source,
+  /** The door to the club's schedule a week at a time, for everyone who reads the window (P2, owner 2026-12-09). */
+  weekDoor: CLUB_SCREENS_WORDS.leagueTime.weekDoor,
+  notUsed: CLUB_SCREENS_WORDS.leagueTime.notUsed,
+  useItFor: CLUB_SCREENS_WORDS.leagueTime.useItFor,
   foot: 'Only an owner or an admin gives house league the club’s time.',
   done: 'Done',
   close: 'Close',
@@ -652,8 +662,7 @@ export const LEAGUE_TIME_WORDS = {
   /** The piece's level (drawings "A piece's window"). */
   piece: {
     /** The two kinds' hints (settled in the drawing). */
-    hint: (division: string, kind: LeagueUseKind) =>
-      `Tick the time for ${possessive(division)} ${kind === 'games' ? 'games' : 'practices'}. A tick gives it to ${division} when you save. Unticked time goes back to Not given yet.`,
+    hint: (division: string, kind: LeagueUseKind) => CLUB_SCREENS_WORDS.leagueTime.pieceHint(division, kind),
     open: (label: string) => `Open ${label}`,
     /** The piece's figure; an empty piece never reads "0 hours a week" (/marketing 2026-10-27). */
     figure: (minutes: number) => (minutes > 0 ? hoursAWeek(minutes) : 'No time yet'),
@@ -677,7 +686,7 @@ export const LEAGUE_TIME_WORDS = {
       const piece = `${possessive(division)} ${kind === 'games' ? 'games' : 'practice time'}`;
       return all ? `Give back all of ${piece}?` : `Give back ${pluralize(parts, 'part')} of ${piece}?`;
     },
-    body: (minutes: number) => `That time, ${hoursAWeek(minutes)}, goes back to Not given yet.`,
+    body: (minutes: number) => CLUB_SCREENS_WORDS.leagueTime.backTo(hoursAWeek(minutes)),
     note: (teams: readonly string[]) =>
       `${teamsWords(teams)} ${teams.length === 1 ? 'has' : 'have'} practices on this time. Saving removes the ones still to come. Past practices stay.`,
     confirm: (n: number) => `Save and remove ${pluralize(n, 'practice')}`,
@@ -692,7 +701,7 @@ export const LEAGUE_TIME_WORDS = {
     /** Not "Schedules": a league admin has no Schedules page of their own (/marketing 2026-10-27). */
     eyebrow: 'The club’s schedule',
     back: 'House league’s time',
-    legend: { houseLeague: 'House league', notGiven: 'Not given yet', rep: 'A rep team', open: 'Open' },
+    legend: { houseLeague: 'House league', notUsed: CLUB_SCREENS_WORDS.leagueTime.notUsed, rep: 'A rep team', open: 'Open' },
     aRepTeam: 'A rep team',
     open: 'Open',
     houseLeague: (use: string) => `House league · ${use}`,

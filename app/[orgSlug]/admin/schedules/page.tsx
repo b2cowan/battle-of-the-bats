@@ -20,8 +20,8 @@
  * New schedule opens its window over the page (`NewScheduleWindow`); a kept draft opens on its own page. The permit
  * window's "Hand out this time in a schedule ›" lands here as `?new=1&permit=<id>`, the window open, started from it.
  * "Give house league time" (every door that does) lands here as `?new=1&league=1` (S1·3): once the list and the permits are known
- * `timeAskDoor` picks — no permit: Permits; otherwise New schedule opens, on the club's one permit when it has one and no
- * schedule yet — with ONLY House league ticked.
+ * `timeAskDoor` picks — New schedule opens, on the club's one permit when it has one and no schedule yet (a club with no
+ * permit types the time, stage 5) — with ONLY House league ticked.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -45,7 +45,7 @@ import { SCHEDULE_REFUSALS as R, SCHEDULE_SCREEN_WORDS as W } from '@/lib/club-s
 import { NotYours } from '@/components/admin/kit/club/NotYours';
 import { scheduleDates, type ScheduleListRow } from '@/lib/club-schedule-view';
 import { OWN_TIME_WORDS } from '@/lib/league-own-time';
-import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskDoor, timeAskHref, type TimeAskDoor } from '@/lib/league-time-handoff';
+import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskDoor, type TimeAskDoor } from '@/lib/league-time-handoff';
 
 /** `leaguePlan`: the plan carries house league. `repTeams`: this member opens Rep Teams (S1·5: what a schedule is, by what the club has). */
 interface ListRead { schedules: ScheduleListRow[]; nothingToSchedule: boolean; canMoney: boolean; leaguePlan?: boolean; repTeams?: boolean }
@@ -119,9 +119,7 @@ export default function SchedulesPage() {
       try {
         if (r?.ok) door = timeAskDoor({ permitIds: r.data.permits.map(p => p.id), schedules: clubSchedules });
       } catch { /* the fallback above stands */ }
-      // Permits, told why (`?for=league`). The doors decide this before the click now (owner 2026-11-27); this is the fallback.
-      if (door.kind === 'permits') { router.replace(timeAskHref(`/${slug}/admin`, door)); return; }
-      if (door.kind === 'new') setDoorPermit(door.permitId);
+      setDoorPermit(door.permitId);
       setNewOpen(true);
     })();
   }, [leagueStart, startPermitParam, read, canNew, slug, q, clubSchedules, router, pathname, search]);

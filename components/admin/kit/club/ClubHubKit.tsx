@@ -63,9 +63,11 @@ import { useBoardPeople } from '@/lib/use-board-people';
 import { boardOwnerName, seasonStarterShort } from '@/lib/board-people';
 import { NOT_YOURS_WORDS } from '@/lib/not-yours-words';
 import { LEAGUE_RUNNER_ROLES } from '@/lib/house-league-access';
-import { PERMIT_WORDS as PW, outsideCardWords } from '@/lib/permit-words';
+import { outsideCardWords } from '@/lib/permit-words';
+import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import { permitDoor } from '@/lib/permit-dates-off-view';
-import { TIME_HANDOFF_WORDS, timeAskHref } from '@/lib/league-time-handoff';
+import { NEW_SCHEDULE_ON_A_COMPUTER, TIME_HANDOFF_WORDS, timeAskHref } from '@/lib/league-time-handoff';
+import { useIsPhone } from '@/lib/hooks/useIsPhone';
 import LevelOrientation from './LevelOrientation';
 
 /** The org's own word for itself on its hub: a Club is a club; a League Plus org, a league. */
@@ -156,6 +158,7 @@ type Checklist = StillToDoChecklist;
 export default function ClubHubKit() {
   const params = useSearchParams();
   const router = useRouter();
+  const isPhone = useIsPhone();
   const [arrivedFromUpgrade] = useState(() => isInPlaceReturn(params));
   const { currentOrg, userRole, userCapabilities, canOpen, loading } = useOrg();
   usePageTitle('Overview');
@@ -279,7 +282,7 @@ export default function ClubHubKit() {
 
   // ── This morning ─────────────────────────────────────────────────────────────────────────────
   const briefCards = brief ? BRIEF_CARDS.filter(c => brief.counts[c.key] !== undefined) : [];
-  const extraCards: { key: string; label: string; n: number; sub: string; href: string }[] = [];
+  const extraCards: { key: string; label: string; n: number; sub: string; href: string | null }[] = [];
   if (attention && canOpen('module_house_league') && attention.pendingLeagueCount > 0) {
     extraCards.push({
       key: 'league', label: 'League registrations', n: attention.pendingLeagueCount, sub: 'waiting for review',
@@ -292,24 +295,25 @@ export default function ClubHubKit() {
       href: `${base}/tournaments/registrations`,
     });
   }
-  // "Outside the permit" (Club Tier 13c Session B, C3 = A): only while true, after the cards that exist (a fifth wraps).
+  // "On a date off" (Club Tier 13c Session B, C3 = A; worded by the simplicity pass, stage 5): only while true, after the cards that exist (a fifth wraps).
   // Owner and admin only — the provider asks for no one else. Its door is a door only for someone who can open Permits:
   // one permit → that permit with its notice; two or more → Permits, whose flagged rows say which.
   if (outside && outside.count > 0 && permitsLink) {
     extraCards.push({
-      key: 'outside-permit', label: PW.outside, n: outside.count, sub: outsideCardWords(outside.count, outside.days, outside.venues),
+      key: 'outside-permit', label: CSW.dateOffCount.cardLabel, n: outside.count, sub: outsideCardWords(outside.count, outside.days, outside.venues),
       href: permitDoor(permitsLink.href, outside.permitIds),
     });
   }
   // "House league asks for time" (Stage 13d, A4; drawing tab 3 note 3): after the cards that exist, only while true. The brief
   // carries it to owners and admins only (Accounting or not: giving time isn't money). Its door opens where time is given —
-  // Schedules, New schedule on the club's one permit, or Permits with no permit (a door only when Permits opens for them).
+  // New schedule, on the club's one permit when it has one, with House league ticked (stage 5: never Permits).
   const asks = brief?.timeAsks;
   if (asks?.seasons.length) {
-    const door = asks.door.kind === 'permits' && !permitsLink ? { kind: 'new' as const, permitId: null } : asks.door;
     extraCards.push({
       key: 'time-asks', label: TIME_HANDOFF_WORDS.card.label, n: asks.seasons.length,
-      sub: TIME_HANDOFF_WORDS.card.sub(asks.seasons, asks.door.kind === 'permits'), href: timeAskHref(base, door),
+      // New schedule is absent on a phone (ruled): there the card says so and is no door, rather than open a list with no way forward.
+      sub: isPhone ? `${TIME_HANDOFF_WORDS.card.sub(asks.seasons)} ${NEW_SCHEDULE_ON_A_COMPUTER}` : TIME_HANDOFF_WORDS.card.sub(asks.seasons),
+      href: isPhone ? null : timeAskHref(base, asks.door),
     });
   }
   // "Places closed" (Club Website Stage 2): only while a closure shows on the site; its door is the Venue library, where
@@ -452,12 +456,18 @@ export default function ClubHubKit() {
                   ? <CoachDoorCard key={c.key} href={href} className={styles.briefCard}>{body}</CoachDoorCard>
                   : <CoachCard key={c.key} className={styles.briefCard}>{body}</CoachCard>;
               })}
-              {extraCards.map(c => (
+              {extraCards.map(c => c.href ? (
                 <CoachDoorCard key={c.key} href={c.href} className={styles.briefCard}>
                   <CoachEyebrow arrow>{c.label}</CoachEyebrow>
                   <CoachFigure>{c.n}</CoachFigure>
                   <p className={kit.sub}>{c.sub}</p>
                 </CoachDoorCard>
+              ) : (
+                <CoachCard key={c.key} className={styles.briefCard}>
+                  <CoachEyebrow>{c.label}</CoachEyebrow>
+                  <CoachFigure>{c.n}</CoachFigure>
+                  <p className={kit.sub}>{c.sub}</p>
+                </CoachCard>
               ))}
             </div>
           )}

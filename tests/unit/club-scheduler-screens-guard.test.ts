@@ -428,8 +428,10 @@ describe('13 · the schedule page is the path (Club Tier 13c Session C — C4, C
   const outside = readCode('lib/permit-dates-off.ts');
   it('the top line opens each permit behind the schedule\'s rows — a door each, no path line (C4 = A; several permits, tab 6)', () => {
     // The Permits place's own gate and link (the rail's row), and one door per permit — absent where Permits is.
-    assert.match(page, /\{v\.fromPermits\.length > 0 && permitsLink && <>/);
-    assert.match(page, /\{v\.fromPermits\.length === 1 \? W\.metaFrom : W\.metaFromMany\}/);
+    // Simplicity pass stage 5 (ask 12): the permit is the facts row's last fact, a door each — absent where Permits is.
+    // One facts list: the Permit fact is its last entry, built only for a Permits reader with a permit behind the rows.
+    assert.match(page, /\.\.\.\(v\.fromPermits\.length > 0 && permitsLink \? \[\{\n\s+key: 'permit', label: v\.fromPermits\.length === 1 \? F\.permit : F\.permits, className: sch\.factPermit,/);
+    assert.match(page, /data-permit-fact=\{f\.key === 'permit' \? '' : undefined\}/);
     assert.match(page, /<Link href=\{permitDoor\(permitsLink\.href, \[fp\.id\]\)\} className=\{`\$\{sch\.door\} \$\{sch\.metaDoor\}`\} data-permit-door>\{fp\.name\} ›<\/Link>/);
     assert.match(page, /const permitsLink = usePermitsLink\(\);/);
     assert.match(server, /fromPermits: fromIds\.filter\(id => names\.has\(id\)\)\.map\(id => \(\{ id, name: names\.get\(id\)! \}\)\),/, 'names, never money; read from the rows');
@@ -445,13 +447,14 @@ describe('13 · the schedule page is the path (Club Tier 13c Session C — C4, C
     assert.match(page, /const stateChip = shown \? <ScheduleStateChip state=\{shown\.schedule\.state\} changed=\{shown\.schedule\.changedSinceSent\} \/> : undefined;/, 'the header wears the pill for every state');
     assert.equal((list.match(/<ScheduleStateChip state=\{r\.state\} changed=\{r\.changedSinceSent\} \/>/g) ?? []).length, 2, 'the list wears it on a computer row and a phone row');
     assert.doesNotMatch(parts + page + list, /tileNotBilled|Not billed/, '"Not billed" is a Bill-tile figure, never a state pill, a header chip or a list row mark');
-    assert.match(fair, /value: finalNoBill \? W\.tileNotBilled : money\(billTotal\), quiet: finalNoBill/, 'the Bill tile is the one place it is said');
+    assert.match(fair, /value: finalNoBill \? T\.notBilled : money\(billTotal\), quiet: finalNoBill/,'the Bill tile is the one place it is said');
   });
   it('the band’s door is the Bill tile for a money reader and the Open tile for anyone else — nobody loses Fair shares', () => {
-    assert.match(fair, /\{ \.\.\.\(showBill \? \{ key: 'bill', label: W\.tileBill, value: finalNoBill \? W\.tileNotBilled : money\(billTotal\), quiet: finalNoBill \} : \{ key: 'open', label: W\.tileOpen, value: String\(t\.open\) \}\), door: true \}/);
+    assert.match(fair, /\{ \.\.\.\(showBill \? \{ key: 'bill', label: T\.billed, value: finalNoBill \? T\.notBilled : money\(billTotal\), quiet: finalNoBill \} : \{ key: 'open', label: T\.open, value: String\(t\.open\) \}\), door: true \}/);
     assert.match(fair, /'door' in t && t\.door && onOpen \? \{ \.\.\.t, onOpen \} : 'gaps' in t && t\.gaps && onGaps \? \{ \.\.\.t, onOpen: onGaps \} : t/);
     // The Short tile is a door only while something is short — never to an empty window (schedule gaps ruling 3).
-    assert.match(fair, /key: 'short', label: W\.tileShort, value: String\(t\.short\), amber: t\.short > 0, gaps: t\.short > 0/);
+    // Stage 5: the tile counts TEAMS short of time (the band's own set); its door still opens only while something is short.
+    assert.match(fair, /key: 'short', label: T\.shortTeams, value: String\(shorts\.size\), amber: shorts\.size > 0, gaps: t\.short > 0/);
     assert.match(parts, /<button key=\{t\.key\} type="button" className=\{`\$\{sch\.bandTile\} \$\{sch\.bandDoor\}`\} onClick=\{t\.onOpen\}>/);
     // 13c: a schedule finalized WITHOUT a bill can still be billed (Send the bill, mig 481), so the door is the money reader's
     // always — it was once shut after Finalize unless a bill existed, which left a finalized, unbilled schedule stuck.
@@ -529,7 +532,8 @@ describe('13 · the schedule page is the path (Club Tier 13c Session C — C4, C
     assert.equal(w.line, '6 practices on this schedule sit on those days: 14U AA, 15U AA and 13U AAA, both Saturdays. The teams still have them.');
     assert.equal(w.league?.line, '2 house-league games on Dec 5 are for the league admins to move.');
     assert.deepEqual(w.league?.door, { label: 'See them', href: '/c/admin/house-league/seasons/s/schedule' });
-    assert.equal(`${w.lead.bold}${w.lead.rest}`, 'Outside the permit: Sat, Dec 5 and Sat, Dec 12 are dates off on Saturday diamonds, December 2026.');
+    // Stage 5: the row says the dates off and the permit's name; "Outside the permit:" went with the club's one word.
+    assert.equal(`${w.lead.bold}${w.lead.rest}`, 'Sat, Dec 5 and Sat, Dec 12 are dates off on Saturday diamonds, December 2026.');
     assert.equal(SCHEDULE_SCREEN_WORDS.takeDaysOff(w.days), 'Take Dec 5 and Dec 12 off');
     // A draft has sent nothing: its teams don't have them yet.
     assert.equal(scheduleOutsideWords(outsideRead, { slots, teams: TEAMS.map(id => ({ id })) }, { draft: true, nameOf: id => names[id] }).line,

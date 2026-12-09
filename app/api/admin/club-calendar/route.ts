@@ -76,11 +76,13 @@ export const GET = withObservability(async (req: Request) => {
   if ('error' in window) return NextResponse.json({ error: window.error, code: 'bad_range' }, { status: 400 });
 
   try {
-    // Permits ride the Venue library's plans; a range wholly past asks nothing.
+    // Permits ride the Venue library's plans; a range wholly past asks nothing. ⚖ A date off is said (and read) only for someone
+    // who can open Permits: nobody else is sent the marks, so nobody else reads the word "permit" (stage 5, /review 2026-12-09).
     const venueLibrary = hasOrgVenueLibrary(ctx.org.planId);
+    const readsPermits = venueLibrary && canReadVenueLibrary(member, ctx.org);
     const [{ calendarKeyOf, ...read }, taken] = await Promise.all([
       readClubCalendar(reader, window.from, window.to, { marks: true }),
-      venueLibrary && window.to >= today
+      readsPermits && window.to >= today
         ? readDatesOffTaken(ctx.org.id, { from: window.from > today ? window.from : today, nowMs: Date.now(), through: window.to }).then(r => r.taken)
           .catch(e => { console.error('[club-calendar] the dates-off read failed (no marks):', e); return null; })
         : Promise.resolve(null),

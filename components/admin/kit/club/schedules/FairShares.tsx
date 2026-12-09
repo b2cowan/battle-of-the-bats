@@ -15,9 +15,10 @@ import { AlertTriangle, ChevronRight } from 'lucide-react';
 import { SCHEDULE_SCREEN_WORDS as W, moneyCents as money } from '@/lib/club-schedule-words';
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
 import { GAP_WORDS as G } from '@/lib/club-schedule-gaps';
-import { PROGRAM_BAND, scheduleBands, dayHead, facilityNoun, fairBill, heldWords, perWeek, primeWords, viewBillSlots, type ScheduleView } from '@/lib/club-schedule-view';
+import { PROGRAM_BAND, scheduleBands, dayHead, facilityNoun, fairBill, perWeek, primeWords, viewBillSlots, type ScheduleView } from '@/lib/club-schedule-view';
 import { clockMinutesByPermit, pricedMinutesByPermit } from '@/lib/club-schedule-bill';
-import { formatTime } from '@/lib/utils';
+import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
+import { clashTimeRange } from '@/lib/venue-clash-words';
 import type { TeamResult } from '@/lib/club-schedule-engine';
 import { HoursCell, JoinedBand, Swatch } from './ScheduleParts';
 import { AgeCell, TeamTitle } from '../TeamList';
@@ -121,18 +122,25 @@ export function fairShares({ view, week, nameOf, placeOf }: FairInput) {
   // one. Who is short and what is open is ONE line, the season's (`scheduleGaps`, the page's `gapLine`).
   const clashes = view.slots.filter(s => inWeek.has(s.day) && s.clash && s.heldBy);
   const clashLines = clashes.length <= CLASH_LINES_EACH
-    ? clashes.map(s => W.clashLine(`${dayHead(s.day)} · ${formatTime(s.startClock)}`, placeOf(s.venueId, s.facilityId), heldWords(s.heldBy!)))
+    ? clashes.map(s => CSW.schedule.clashLine(dayHead(s.day), placeOf(s.venueId, s.facilityId), s.heldBy!,
+      s.heldBy!.startMs != null && s.heldBy!.endMs != null ? clashTimeRange(s.heldBy!.startMs, s.heldBy!.endMs) : null))
     : W.clashGroupLines(clashGroups(clashes));
   const t = fairness.totals;
   // A schedule finalized with no bill: the permit's price is an estimate, not a bill — the tile says so (2026-11-14).
   const finalNoBill = showBill && schedule.state === 'final' && !view.bill;
+  // ⚖ Stage 5 (hub tab 6 note cs2): the tiles say what they count — Given, Teams short of time, Clashes, Billed to teams.
+  // "Given" is the club's one word for the act; its total counts a slot given while a booking holds it, so it never reads
+  // "15 of 0" (small defect 1; equal to the seats when nothing clashes). "Teams short of time" counts TEAMS (the band's own
+  // set), where "Short" summed pieces of time; the pieces are one tap away, in the same window as before.
+  const T = CSW.schedule.tiles;
   const tiles = [
-    { key: 'handed', label: W.tileHandedOut, value: W.ofSlots(t.handedOut, t.seats) },
-    // The door to Fair shares and the bill (13c C4): The bill for a money reader, Open for anyone else.
-    { ...(showBill ? { key: 'bill', label: W.tileBill, value: finalNoBill ? W.tileNotBilled : money(billTotal), quiet: finalNoBill } : { key: 'open', label: W.tileOpen, value: String(t.open) }), door: true },
+    { key: 'handed', label: T.given, value: T.of(t.handedOut, Math.max(t.givenOf ?? t.seats, t.seats)) },
     // A door to "Open slots and short teams" while anything is short (owner 2026-11-24, ruling 3) — never to an empty window.
-    { key: 'short', label: W.tileShort, value: String(t.short), amber: t.short > 0, gaps: t.short > 0 },
-    { key: 'clashes', label: W.tileClashes, value: String(t.clashes), amber: t.clashes > 0 },
+    { key: 'short', label: T.shortTeams, value: String(shorts.size), amber: shorts.size > 0, gaps: t.short > 0 },
+    { key: 'clashes', label: T.clashes, value: String(t.clashes), amber: t.clashes > 0 },
+    // The door to Fair shares and the bill (13c C4): Billed to teams for a money reader (the same figure as "The bill"),
+    // Open for anyone else — the fourth tile either way.
+    { ...(showBill ? { key: 'bill', label: T.billed, value: finalNoBill ? T.notBilled : money(billTotal), quiet: finalNoBill } : { key: 'open', label: T.open, value: String(t.open) }), door: true },
   ];
   // Hours count a shared slot and a half field each half (Stage 11c Ask 3) — said once, where Hours shows and either is on
   // the schedule; "every team has 37.5 full-field hours" when they all do.
@@ -167,7 +175,7 @@ export function FairSharesBand({ model, onOpen, onGaps }: { model: FairModel; on
   const tiles = model.tiles.map(t => ('door' in t && t.door && onOpen ? { ...t, onOpen } : 'gaps' in t && t.gaps && onGaps ? { ...t, onOpen: onGaps } : t));
   return (
     <div className={sch.fairAbove}>
-      <JoinedBand label={W.fairTitle} tiles={tiles} across />
+      <JoinedBand label={W.fairTitle} tiles={tiles} across rowsOnPhone />
     </div>
   );
 }

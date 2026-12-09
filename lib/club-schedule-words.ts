@@ -13,7 +13,7 @@
 import { formatTime, formatTimeRange, joinWithAnd, pluralize, possessive } from './utils';
 import { daysBetweenDateStrings, formatShortWeekdayDate, formatStoredDate, formatWeekRange } from './timezone';
 import { fmt } from './coach-money-summary';
-import { PERMIT_WORDS, hoursWords, weekdayCount, weekdayOne, weekdayPlural, weekdaysWords } from './permit-words';
+import { hoursWords, weekdayCount, weekdayOne, weekdayPlural, weekdaysWords } from './permit-words';
 import { weekdayOf } from './permit-time';
 import type { DraftMeasure, DraftStrategy, ShareWarning, SlotPattern } from './club-schedule-engine';
 import { GAP_WORDS } from './club-schedule-gaps';
@@ -23,6 +23,7 @@ import type { SendKind } from './club-schedule-send';
 import { HAND_BACK_WORDS, type CreditMove } from './club-hand-back-words';
 import { FACT_LABELS, factRow, noticeFacts } from './notification-facts';
 import { facilityListWords } from './permit-words';
+import { CLUB_SCREENS_WORDS } from './club-own-screens-words';
 import { fieldPartName, fieldTicksWords, masksOn, sectionsOf, WHOLE, type FieldSections } from './field-parts';
 
 /** Cents said as money — the schedule's one spelling, on every screen and in every email. */
@@ -1269,9 +1270,6 @@ export const SCHEDULE_SCREEN_WORDS = {
 
   // The schedule's page (specimens 6–10, 14)
   back: 'Schedules',
-  meta: (where: string, dates: string, teams: number) => `${where} · ${dates} · ${pluralize(teams, 'team')}`,
-  metaSent: (where: string, dates: string, day: string, by: string | null) => `${where} · ${dates} · sent ${day}${by ? ` by ${by}` : ''}`,
-  metaReview: (where: string, dates: string, day: string, by: string | null) => `${where} · ${dates} · sent for review ${day}${by ? ` by ${by}` : ''}`,
   viewOverview: 'Overview',
   viewGrid: 'Grid',
   viewTeam: 'By team',
@@ -1316,13 +1314,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   /** Fair shares B (Sidebar Strip & Grid Width, Stage 1 — ratified 2026-10-12): the team table's card under the grid,
    *  and the band's door that scrolls to it. */
   fairTeamsTitle: 'Fair shares by team',
-  tileHandedOut: 'Handed out',
-  tileOpen: 'Open',
-  tileShort: 'Short',
-  tileClashes: 'Clashes',
-  tileBill: 'The bill',
-  /** The Bill tile's figure on a final schedule with no bill: the permit's price is not a bill (owner ruling 2026-11-14). */
-  tileNotBilled: 'Not billed',
+  // The four tiles' words live in CLUB_SCREENS_WORDS.schedule.tiles (stage 5: Given, Teams short of time, Clashes, Billed to teams).
   ofSlots: (a: number, b: number) => `${a} of ${b}`,
   colThisWeek: 'A week',
   colPrimeTime: 'Prime time',
@@ -1350,7 +1342,6 @@ export const SCHEDULE_SCREEN_WORDS = {
   takeOff: (team: string) => `Take ${team} off`,
   primeNote: (prime: string, same: boolean) => `Prime time: ${prime.charAt(0).toLowerCase()}${prime.slice(1)}${same ? ', shared the same way' : ''}.`,
   heldNote: (n: number) => `${n === 2 ? 'Two slots' : n === 1 ? 'One slot' : `${n} slots`} a booking already holds ${n === 1 ? 'is' : 'are'} left out.`,
-  clashLine: (when: string, place: string, owner: string) => `${when} · ${place}: ${owner} holds it.`,
   /** [marketing] Past a few clashes, one line per kind of booking (a draft laid over a schedule already on the books listed
    *  71, owner 2026-10-13): "70 slots clash with practices already booked for 14U AA, 9U AA and 6 more." The last line
    *  says where the rest is: the grid marks each clashing slot. */
@@ -1381,7 +1372,7 @@ export const SCHEDULE_SCREEN_WORDS = {
   /** The Bill tile opens Fair shares and the bill — the window's title; "Fair shares" for a reader without the bill. */
   fairBillTitle: 'Fair shares and the bill',
   /** [marketing] Needs attention's row while the permit's dates off still hold this schedule's slots (C2 = A). */
-  outsideChip: PERMIT_WORDS.outside,
+  outsideChip: CLUB_SCREENS_WORDS.schedule.dateOffChip,
   /** `permit`: named once a schedule's rows come from more than one permit, each its own row (Session B: "Thu, May 13 is a
    *  date off on Milton spring 2027"). */
   outsideHead: (days: readonly string[], permit: string | null = null) => `${datesOffClause(days)} on ${permit ?? 'the permit'}`,
@@ -1399,13 +1390,12 @@ export const SCHEDULE_SCREEN_WORDS = {
   /** The row's one ask: the days into the schedule's own Dates off, then today's Regenerate. */
   /** `at`: the permit's parks, said once the schedule uses more than one ("Take May 13 off Kinsmen Park", Session B, P5 A). */
   takeDaysOff: (days: readonly string[], at: string | null = null) => `Take ${shortDays(days)} off${at ? ` ${at}` : ''}`,
-  /** The warnings' first line, its lead in bold. */
-  outsideWarnLead: (days: readonly string[]) => `${PERMIT_WORDS.outside}: ${datesOffClause(days)}`,
+  /** The warnings' first line, its lead in bold: "Sat, Dec 12 is a date off" (stage 5: "Outside the permit" is kept for nothing). */
+  outsideWarnLead: (days: readonly string[]) => datesOffClause(days),
   outsideWarnTail: (permit: string) => ` on ${permit}.`,
   /** "Different on a date": a pulled day's own row. */
   /** A permit's date off closes every facility at ITS parks; on a schedule over several parks the row names them. */
   outsideDayPlace: (at?: string | null) => (at ? `every facility at ${at}` : 'every facility'),
-  outsideDayLine: (n: number) => `${PERMIT_WORDS.outside} · ${pluralize(n, 'slot')} still on it`,
   whichWeeks: (team: string, from: string, to: string) => `Move ${possessive(team)} ${from} slot to ${to}:`,
   swapWeeks: (team: string, from: string, other: string) => `Swap ${possessive(team)} ${from} slot with ${possessive(other)}:`,
   thisWeek: 'This week only',

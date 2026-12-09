@@ -35,7 +35,7 @@ describe('B1 · "Outside the permit · N": owner and admin only, its own read af
   });
   it('with filters on, a day is marked only while one of its marked bookings is drawn (/review)', () => {
     const views = read('components/admin/kit/club/ClubCalendarViews.tsx');
-    assert.match(views, /day in outside\.days && !!drawn\?\.some\(b => outside\.keys\.has\(b\.key\)\)/);
+    assert.match(views, /day in outside\.days && !!drawn\?\.some\(b => onDateOff\(outside, b\)\)/);
     assert.match(views, /const taken = dayMarked\(outside, d, list\);/, 'Month too');
   });
   it('the route refuses everyone else, and a scoped admin (review item a: a scoped reader never gets a count)', () => {
@@ -50,7 +50,7 @@ describe('B1 · "Outside the permit · N": owner and admin only, its own read af
   });
   it('the Permits row and the More sheet\'s row carry the same N, from the one provider value', () => {
     assert.match(read('components/admin/kit/useAdminKitNav.ts'), /permitsCount: club\.outside\?\.count \?\? 0/);
-    assert.match(read('components/admin/kit/AdminKitRail.tsx'), /count=\{permitsCount\} countLabel=\{PW\.outsideCountLabel\(permitsCount\)\}/);
+    assert.match(read('components/admin/kit/AdminKitRail.tsx'), /count=\{permitsCount\} countLabel=\{CSW\.dateOffCount\.countLabel\(permitsCount\)\}/);
     assert.match(read('components/admin/kit/AdminKitBottomNav.tsx'), /\{permitsLink && row\(permitsLink, permitsCount\)\}/);
   });
 });

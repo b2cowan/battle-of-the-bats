@@ -24,7 +24,7 @@ import type { LeagueOwnTime } from '@/lib/league-time';
 /**
  * HOUSE LEAGUE'S TIME (Club Tier Stage 11b Part 3, frame k2; words HOUSE_LEAGUE_STAGE9D2_11B_COPY.md). Everything the
  * club gave house league, by the club's stretches, and how it is divided: each division's game time and practice time,
- * and Not given yet — which offers Give it to (one pair per division, then Choose parts…) to whoever runs the season. The
+ * and Not used yet — which offers Use it for (one pair per division, then Choose parts…) to whoever runs the season. The
  * registrar reads it with no Give it to. The server (lib/league-time-server.ts) decides what is shown and refuses a Save
  * that went stale.
  *
@@ -38,7 +38,7 @@ import type { LeagueOwnTime } from '@/lib/league-time';
  *
  * ⚖ Nothing to give (k4, adapted 2026-10-27, then /ux + /design; Scheduling end to end Stage 6, ruled 2026-11-30): the
  * club gave nothing → the empty state says so, with Ask for time for a league admin, and the season's own door. Everything
- * divided is not empty: the divisions' rows show with no Not given yet, and an owner or an admin reads k4's "no time left".
+ * divided is not empty: the divisions' rows show with no Not used yet, and an owner or an admin reads k4's "no time left".
  * ⚖ ONE DOOR AT THE BODY'S FOOT (ruling 11, S6·9; `OwnTimeLevel.tsx`): "Add your own time" for whoever runs the season,
  * "Give house league time" for an owner or an admin. It opens the form as a level here: on a place the club holds a
  * permit for, a league admin is refused by the permit's name (with Ask for time), and an owner or an admin gives the
@@ -264,11 +264,12 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, s
                   : <b>{source.own.venueName}</b>}
                 {' · '}{source.dates}
               </p>
-            /* The schedule's name is the door to the club's schedule, a week at a time (drawings tab 5, a). */
+            /* ⚖ Stage 5 (hub tab 6 ch1): "From the club, at {place}, {dates}." — the schedule's name was the club's label, and
+               the hours-sum line goes (each row says its own hours). The door to the club's schedule, a week at a time, stays
+               for everyone who reads this window (P2, owner 2026-12-09): it is where a league admin changes one date. */
             : <p className={ck.hint}>
-                {W.sourceLead}
-                <Link href={`/${orgSlug}/admin/house-league/seasons/${seasonId}/club-schedule/${source.scheduleId}`} className={s.sourceLink}>{source.name}</Link>
-                {W.sourceRest(source.dates, source.venues)}. {W.hoursLine}
+                {W.source(source.venues, source.dates)}{' '}
+                <Link href={`/${orgSlug}/admin/house-league/seasons/${seasonId}/club-schedule/${source.scheduleId}`} className={s.sourceLink}>{W.weekDoor} ›</Link>
               </p>}
           {source.stretches.map(stretch => (
             <div key={stretch.key} className={s.stretch}>
@@ -283,7 +284,7 @@ export default function HouseLeagueTimeWindow({ orgSlug, seasonId, seasonName, s
                     </div>
                     <span className={s.hours}>{hoursAWeek(row.minutesAWeek)}</span>
                     {!row.use && canDivide && time.divisions.length > 0 && (
-                      <CoachToolbarMenu label={W.giveItTo} overWindow align="end" disabled={busy} drawerOnPhone drawerTitle={W.giveItTo}>
+                      <CoachToolbarMenu label={W.useItFor} overWindow align="end" disabled={busy} drawerOnPhone drawerTitle={W.useItFor}>
                         {time.divisions.flatMap(d => (['games', 'practices'] as const).map(kind => (
                           <CoachToolbarMenuItem key={`${d.id}:${kind}`} label={houseLeagueUse(d.name, kind)}
                             onSelect={() => void save(rowChanges(row, { divisionId: d.id, kind }))} />

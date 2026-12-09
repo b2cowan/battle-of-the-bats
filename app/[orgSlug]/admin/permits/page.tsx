@@ -44,7 +44,8 @@ import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import {
   Callout, ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, EmptyCard, LoadFailed, NoticePill, PageLoading, repKit, useDeferredLoad, useLatestRead,
 } from '@/components/admin/kit/club/RepKit';
-import { PERMITS_FOR_LEAGUE_WHY } from '@/lib/league-time-handoff';
+import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskHref } from '@/lib/league-time-handoff';
+import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import { AddPermitWindow, PermitWindow, withAddedVenue, type ClubTimePointer } from '@/components/admin/kit/club/PermitWindows';
 import { clubWorkbookBrand } from '@/lib/export/club-schedule-export';
 import { BudgetLineHandOff } from '@/components/admin/kit/club/money/BudgetWindows';
@@ -52,7 +53,7 @@ import YearPill from '@/components/admin/kit/club/money/YearPill';
 import pm from '@/components/admin/kit/club/Permits.module.css';
 import type { LibraryVenue } from '@/lib/venue-library';
 import {
-  PERMIT_WORDS as PW, facilityListWords, hoursNumber, hoursWords, permitMoney, takenFlag, usedOfWords, usedPercent, usedRatio,
+  PERMIT_WORDS as PW, facilityListWords, hoursNumber, hoursWords, permitMoney, takenAlso, takenFlag, usedOfWords, usedPercent, usedRatio,
 } from '@/lib/permit-words';
 import { buildFilename, downloadXLSX } from '@/lib/export';
 import type { PermitListRow, PermitsYearRead } from '@/lib/permit-server';
@@ -208,7 +209,7 @@ export default function PermitsPage() {
   const flagOf = (p: PermitListRow) => {
     const t = permits?.taken?.[p.id];
     if (!t?.bookings) return null;
-    return <span className={pm.takenFlag}><AlertTriangle size={13} aria-hidden />{takenFlag(t.dates, t.bookings)}</span>;
+    return <span className={pm.takenFlag}><AlertTriangle size={13} aria-hidden />{takenFlag(t.dates, t.bookings)}{t.also && <small>{takenAlso(t.also.bookings, t.bookings, t.also.permits)}</small>}</span>;
   };
 
   const table = permits && (
@@ -310,7 +311,10 @@ export default function PermitsPage() {
             the empty year's own next step (a venue first, or Add permit). Gone once the year has a permit, and only on the year
             they land on (the current one), never a past year picked from the pill, and only to someone who can add the permit it
             asks for (a typed address never tells a reader to add one) (/review). */}
-        {search.get('for') === 'league' && permits.year.current && permits.canSave && <Callout role="note">{PERMITS_FOR_LEAGUE_WHY}</Callout>}
+        {/* ⚖ Stage 5 (ask 11): never "house league's time comes from a permit" (time can be typed) — the one door that gives it. */}
+        {search.get('for') === 'league' && permits.year.current && permits.canSave && (
+          <Callout role="note"><b>{CSW.noPermit.giveLeague}</b>{' '}{isPhone ? NEW_SCHEDULE_ON_A_COMPUTER : <Link href={timeAskHref(`/${slug}/admin`, { kind: 'new', permitId: null })}>{CSW.noPermit.newSchedule} ›</Link>}</Callout>
+        )}
         {venues && venues.length === 0 && permits.canSave ? (
           // No venue, no permit (W1–W3): the Venue library is the way in, as an outline door for those who can add a permit —
           // Add permit stays the screen's one lime. Someone who only reads permits (a league admin, S6·5) is never told to add

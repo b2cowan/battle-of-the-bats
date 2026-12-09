@@ -171,7 +171,7 @@ export function familyShown<V extends ScheduleView>(parent: V, parts: readonly P
     fairness: {
       totals: {
         slots: sum(t => t.slots), seats: sum(t => t.seats), handedOut: sum(t => t.handedOut), open: sum(t => t.open),
-        held: sum(t => t.held), short: sum(t => t.short), clashes: slots.filter(x => x.clash).length,
+        held: sum(t => t.held), short: sum(t => t.short), clashes: slots.filter(x => x.clash).length, givenOf: sum(t => t.givenOf ?? t.seats),
       },
       teams: addTeamResults(members.map(m => m.view.fairness.teams)),
     },

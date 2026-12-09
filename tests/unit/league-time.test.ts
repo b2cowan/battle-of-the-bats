@@ -62,19 +62,20 @@ describe('House league’s time — grouped as the window reads it (k2)', () => 
     assert.equal(titles[1], 'Sat · 10:00 a.m.–1:00 p.m. · Diamond 1 and Diamond 2');
   });
 
-  it('rows follow the divisions, games before practice time, Not given yet last', () => {
-    assert.deepEqual(sources[0].stretches[0].rows.map(r => r.label), ['U12 games', 'U12 practice time', 'Not given yet']);
-    assert.deepEqual(sources[0].stretches[1].rows.map(r => r.label), ['U14 games', 'Not given yet']);
+  it('rows follow the divisions, games before practice time, Not used yet last', () => {
+    assert.deepEqual(sources[0].stretches[0].rows.map(r => r.label), ['U12 games', 'U12 practice time', 'Not used yet']);
+    assert.deepEqual(sources[0].stretches[1].rows.map(r => r.label), ['U14 games', 'Not used yet']);
   });
 
-  it('a row’s detail joins touching clocks and gathers days and facilities that share one', () => {
+  it('a row’s detail joins touching clocks and gathers days and facilities that share one — a sentence, no dotted join (stage 5)', () => {
     const [games, practice, open] = sources[0].stretches[0].rows;
-    assert.equal(games.detail, 'Tue and Thu · 6:00–7:30 p.m. · Diamond 1 and Diamond 2');
-    assert.equal(practice.detail, 'Mon and Wed · 6:00–9:00 p.m. · Diamond 1 and Diamond 2');
-    assert.equal(open.detail, 'Tue and Thu · 7:30–9:00 p.m. · Diamond 1 and Diamond 2');
+    assert.equal(games.detail, 'Tuesdays and Thursdays, 6:00–7:30 p.m., on Diamond 1 and Diamond 2');
+    assert.equal(practice.detail, 'Mondays and Wednesdays, 6:00–9:00 p.m., on Diamond 1 and Diamond 2');
+    assert.equal(open.detail, 'Tuesdays and Thursdays, 7:30–9:00 p.m., on Diamond 1 and Diamond 2');
     // Shapes that don't line up are each said.
     assert.equal(sources[0].stretches[1].rows[1].detail,
-      'Sat · 10:00–11:30 a.m. · Diamond 2; Sat · 11:30 a.m.–1:00 p.m. · Diamond 1');
+      'Saturdays, 10:00–11:30 a.m., on Diamond 2; Saturdays, 11:30 a.m.–1:00 p.m., on Diamond 1');
+    for (const r of sources[0].stretches.flatMap(s => s.rows)) assert.doesNotMatch(r.detail, / · /);
   });
 
   it('hours add up across facilities, one slot a week per part (the hours line)', () => {

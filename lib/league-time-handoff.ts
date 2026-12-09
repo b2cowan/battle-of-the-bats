@@ -106,12 +106,11 @@ export const TIME_HANDOFF_WORDS = {
   /** The owner's and the admins' This morning card (drawing tab 3, note 3). */
   card: {
     label: 'House league asks for time',
-    sub: (seasons: readonly { name: string; askedAt: string }[], noPermit: boolean, now: number = Date.now()) => {
+    sub: (seasons: readonly { name: string; askedAt: string }[], now: number = Date.now()) => {
       const oldest = seasons.reduce((a, s) => (Date.parse(s.askedAt) < Date.parse(a) ? s.askedAt : a), seasons[0].askedAt);
       const days = daysSinceAsked(oldest, now);
       const when = days >= ASK_AGAIN_DAYS ? `asked ${pluralize(days, 'day')} ago` : `asked ${formatStoredDate(oldest, { withYear: false })}`;
       const who = seasons.length === 1 ? seasons[0].name : `${pluralize(seasons.length, 'season')} · oldest`;
-      if (noPermit) return `${who} · ${when} · add a permit to give time`;
       return seasons.length === 1 ? `${who} · ${when} by its league admin` : `${who} ${when}`;
     },
   },
@@ -126,12 +125,12 @@ export const TIME_HANDOFF_WORDS = {
 export interface LeagueTimeLine { leagueAdmins: string[]; givenMinutes: number; takenMinutes: number }
 
 /** Where an ask opens, for someone who gives time (drawing tab 3, note 3; S1·3 2026-11-27): New schedule on the club's one permit
- *  when the club has one permit and no schedule; Permits when it has no permit; otherwise New schedule with no permit chosen
- *  (several permits, or a schedule already), opened with House league ticked. */
-export type TimeAskDoor = { kind: 'new'; permitId: string | null } | { kind: 'permits' };
+ *  when the club has one permit and no schedule; otherwise New schedule with no permit chosen (several permits, a schedule
+ *  already, or no permit at all), opened with House league ticked. ⚖ Simplicity pass stage 5 (ask 11, P4 = owner 2026-12-09):
+ *  a club with no permit is no longer sent to Permits — house league's time can be typed in New schedule. */
+export type TimeAskDoor = { kind: 'new'; permitId: string | null };
 
 export function timeAskDoor(p: { permitIds: readonly string[]; schedules: number }): TimeAskDoor {
-  if (!p.permitIds.length) return { kind: 'permits' };
   if (p.permitIds.length === 1 && p.schedules === 0) return { kind: 'new', permitId: p.permitIds[0] };
   return { kind: 'new', permitId: null };
 }
@@ -139,20 +138,11 @@ export function timeAskDoor(p: { permitIds: readonly string[]; schedules: number
 // Stage 6 (S6·9): `giveHouseLeagueTimeHref` and `giveTimeHref` are gone. Every house-league door that gives time now opens
 // the season's own form in House league's time; New schedule's own `?new=1&league=1` is the Schedules page's (`timeAskHref`).
 
-/** `?for=league` on Permits: the visitor came to give house league time and the club has no permit. */
-export const PERMITS_FOR_LEAGUE = 'for=league';
-
-/** [marketing] Permits, reached from a house league door with no permit at the club: why they are here. */
-// Never "the club has none": the page reads a fiscal year at a time, and another year may hold permits (/review).
-export const PERMITS_FOR_LEAGUE_WHY = 'House league’s time comes from a permit. Add the club’s permit here, then give house league its time in a new schedule.';
-
 /** [marketing] Where a door to New schedule would stand on a phone, where New schedule is absent by ruling (§5.9). */
 export const NEW_SCHEDULE_ON_A_COMPUTER = 'New schedule opens on a computer.';
 
 /** The door's address under `/{org}/admin` (`?new=1&permit=` opens New schedule on that permit, as a permit's own door does). */
 export function timeAskHref(base: string, door: TimeAskDoor): string {
-  // Permits says why they are there (owner 2026-11-27): they came to give house league time.
-  if (door.kind === 'permits') return `${base}/permits?${PERMITS_FOR_LEAGUE}`;
   // `league=1`: the New schedule that opens has House league ticked, and only it (S1·3).
   return `${base}/schedules?new=1&league=1${door.permitId ? `&permit=${encodeURIComponent(door.permitId)}` : ''}`;
 }

@@ -302,6 +302,20 @@
 
 /* ── The schedule's page (specimens 6–10, 14) ── */
 .meta { margin: -0.4rem 0 0.9rem; font-size: var(--type-support); color: var(--text-tertiary); }
+/* Stage 5 (hub tab 6 note cs1): the schedule's facts as a quiet row of labelled facts — no boxes, no dotted joins; the
+   permit last and quietest, a door. On a phone each fact is a label/value row (the drawing's 390 px frame). */
+.facts { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: -0.4rem 0 0.9rem; font-size: var(--type-support); color: var(--text-primary); }
+.facts > div { min-width: 0; }
+.facts dt { font-size: var(--type-label); color: var(--text-tertiary); }
+.facts dd { margin: 0.1rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.facts .factPermit dd { font-weight: 400; }
+@media (max-width: 640px) {
+  .facts { display: block; margin-top: 0; }
+  .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--home-line); }
+  .facts dt { flex: none; font-size: var(--type-support); }
+  .facts dd { margin: 0; text-align: right; }
+  .facts .factPermit dd { display: flex; flex-direction: column; align-items: flex-end; }
+}
 .callout {
   display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap;
   margin: 0 0 0.9rem; padding: 0.8rem 1rem;
@@ -678,6 +692,14 @@ details.chGroup[open] .chToggle > span + span { display: inline; }
 .pquiet { margin: 0 0 0.6rem; padding: 0.5rem 0.75rem; border: 1px dashed var(--home-line-strong); border-radius: 8px; font-size: var(--type-support); color: var(--text-tertiary); }
 
 /* The same row across below 1,100 (the sidebar hub: "Same at ≤1100"), each tile narrower. */
+/* Stage 5 (hub tab 6, the 390 px frame): on a phone the schedule's four figures are label/value rows under its facts, a gap
+   before them — never four squeezed tiles. */
+@media (max-width: 640px) {
+  .bandRows { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .bandRows .bandTile { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; min-width: 0; padding: 0.45rem 0.75rem; border-right: 0; border-bottom: 1px solid var(--home-line); }
+  .bandRows .bandTile:last-child { border-bottom: 0; }
+  .bandRows .bandValue { margin-top: 0; text-align: right; }
+}
 @media (max-width: 1100px) {
   .bandAcross .bandTile { min-width: 7rem; }
   /* Five or more keep no floor here too — the same rule, written once above, wins by order only if this block does not

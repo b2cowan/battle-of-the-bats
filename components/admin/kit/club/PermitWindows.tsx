@@ -70,6 +70,10 @@ import { kit } from '@/components/coaches/kit';
 import type { LibraryVenue } from '@/lib/venue-library';
 import own from './Permits.module.css';
 import { PickField } from './PickField';
+import CoachFormDisclosure from '@/components/coaches/CoachFormDisclosure';
+import { CLUB_SCREENS_WORDS } from '@/lib/club-own-screens-words';
+import { facilityWordAt } from '@/lib/sports';
+import type { FacilityType } from '@/lib/types';
 import { ClubTimeLine } from '@/components/venue/ClubTimeLine';
 import { CLUB_TIME_WORDS } from '@/lib/club-time-words';
 import whereStyles from '@/components/venue/WhereField.module.css';
@@ -200,7 +204,17 @@ function DayBookedNote({ q, permitId, day, draft, saves }: {
   );
 }
 
-function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, money, moneyLocked = null, document, onManagePayees, onAddVenue }: {
+/** Add permit's words (stage 5, ask 12). */
+const AP = CLUB_SCREENS_WORDS.addPermit;
+
+/** The sport's own word for a venue's parts, as the booking forms choose it (hub cp1): "Diamonds" at a ball park, "Fields"
+ *  at the dome, "Facilities" where they mix. No venue yet: "Fields". */
+function partsWord(v: LibraryVenue | undefined): { one: string; plural: string } {
+  const one = facilityWordAt(v?.facilities.map(f => f.facilityType as FacilityType) ?? null, null);
+  return { one, plural: /y$/.test(one) ? `${one.slice(0, -1)}ies` : `${one}s` };
+}
+
+function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, money, moneyLocked = null, document, hasDocument = false, onManagePayees, onAddVenue }: {
   idPrefix: string;
   /** The stored permit the form edits (it autosaves), or null in Add permit — the dates-off count asks with it. */
   permitId?: string | null;
@@ -214,6 +228,8 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
   money: boolean;
   /** The document's field: Add permit's file chooser, or the window's Replace. */
   document: ReactNode;
+  /** A document is attached (or chosen): More opens with the paperwork, so nothing filled in is hidden (stage 5). */
+  hasDocument?: boolean;
   /** The issuer list's last row, "Manage payees…": the host raises the Payees window BESIDE its own (Stage 3d Ask 7a). */
   onManagePayees: () => void;
   /** "＋ Add a venue" at the foot of a block's Venue field (Add permit, S1·2): the host raises the library's Add venue window
@@ -282,10 +298,11 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
     ? { payeeId: draft.issuerPayeeId, payeePayer: draft.issuerPayeeId ? null : draft.issuerName, displayName: draft.issuerName }
     : null;
 
-  return (
-    <>
-      <TextField id={`${idPrefix}-name`} label="Name" required value={draft.name} maxLength={120} placeholder="For example: Fall diamonds 2026"
-        onChange={v => set({ name: v })} />
+  // ⚖ Stage 5 (ask 12 = A, hub tab 6 notes cp1–cp3): asked in the order a person says it — the name, the time (venue,
+  // fields, days, start and end), the first and last day, the cost; the paperwork (issuer, reference, who it's for, the
+  // document, notes) behind More. Nothing removed, nothing saved differently (`permitPayload` unchanged). An admin limited to
+  // some team groups reads For in the first view: their save depends on it (`lib/permit-group-scope.ts`).
+  const issuerFields = (
       <div className={own.pair}>
         {money ? (
           <div className={ck.field}>
@@ -301,6 +318,8 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
         <TextField id={`${idPrefix}-ref`} label={W.reference} value={draft.reference} maxLength={80} placeholder="P-2026-1187"
           onChange={v => set({ reference: v })} />
       </div>
+  );
+  const forFields = (
       <div className={own.pair}>
         <label className={ck.field} htmlFor={`${idPrefix}-for`}>
           <span className={ck.label}>{W.heldFor}</span>
@@ -320,21 +339,19 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
           </div>
         ) : <span />}
       </div>
-      <div className={own.pair}>
-        <label className={ck.field} htmlFor={`${idPrefix}-from`}>
-          <span className={ck.label}>From<span className={repKit.req} aria-hidden>*</span></span>
-          <DateInput id={`${idPrefix}-from`} className={ck.input} value={draft.startsOn} onChange={v => set({ startsOn: v })} />
-        </label>
-        <label className={ck.field} htmlFor={`${idPrefix}-to`}>
-          <span className={ck.label}>To<span className={repKit.req} aria-hidden>*</span></span>
-          <DateInput id={`${idPrefix}-to`} className={ck.input} value={draft.endsOn} min={draft.startsOn || undefined} rangeStart={draft.startsOn || undefined} onChange={v => set({ endsOn: v })} />
-        </label>
-      </div>
+  );
+  const paperwork = [draft.issuerPayeeId || draft.issuerName.trim(), draft.reference.trim(), !limitedToTeamGroups && draft.heldFor !== 'club', hasDocument, draft.notes.trim()].filter(Boolean).length;
 
+  return (
+    <>
+      <TextField id={`${idPrefix}-name`} label="Name" required value={draft.name} maxLength={120} placeholder="For example: Fall diamonds 2026"
+        onChange={v => set({ name: v })} />
+      {limitedToTeamGroups && forFields}
       <h3 className={vl.sectionHead}>{W.sectionTime}</h3>
       {draft.blocks.map((b, i) => {
         const v = venueOf(b.venueId);
         const venueField = `${idPrefix}-b${i}-venue`;
+        const facWord = partsWord(v);
         return (
           <div key={b.key} className={own.block}>
             <div className={own.blockWhere}>
@@ -348,21 +365,21 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
                   onChange={venueId => setBlock(b.key, { venueId, facilityIds: [] })}
                   onAddVenue={onAddVenue ? () => onAddVenue(b.key, venueField) : undefined} />
               </div>
-              <PickField id={`${idPrefix}-b${i}-facs`} label="Facilities"
+              <PickField id={`${idPrefix}-b${i}-facs`} label={facWord.plural}
                 options={(v?.facilities ?? []).map(f => ({ id: f.id, label: f.name }))}
                 selected={b.facilityIds} onChange={ids => setBlock(b.key, { facilityIds: ids })}
-                everyLabel={!v ? undefined : v.facilities.length ? W.everyFacility : 'The whole venue'} disabled={!v} placeholder="Choose a venue first" />
+                everyLabel={!v ? undefined : v.facilities.length ? `Every ${facWord.one.toLowerCase()}` : 'The whole venue'} disabled={!v} placeholder="Choose a venue first" />
             </div>
             <div className={own.blockWhen}>
               <PickField id={`${idPrefix}-b${i}-days`} label="Days" required options={WEEKDAY_OPTIONS}
                 selected={b.weekdays.map(String)} onChange={ids => setBlock(b.key, { weekdays: ids.map(Number).sort((x, y) => x - y) })}
                 placeholder="Choose the days" />
               <label className={ck.field} htmlFor={`${idPrefix}-b${i}-from`}>
-                <span className={ck.label}>From<span className={repKit.req} aria-hidden>*</span></span>
+                <span className={ck.label}>{AP.startTime}<span className={repKit.req} aria-hidden>*</span></span>
                 <TimeInput id={`${idPrefix}-b${i}-from`} step={300} className={ck.input} value={b.startTime} onChange={v => setBlock(b.key, { startTime: v })} />
               </label>
               <label className={ck.field} htmlFor={`${idPrefix}-b${i}-until`}>
-                <span className={ck.label}>Until<span className={repKit.req} aria-hidden>*</span></span>
+                <span className={ck.label}>{AP.endTime}<span className={repKit.req} aria-hidden>*</span></span>
                 <TimeInput id={`${idPrefix}-b${i}-until`} step={300} className={ck.input} value={b.endTime} min={endMinFor(b.startTime) || undefined} onChange={v => setBlock(b.key, { endTime: v })} />
               </label>
               {/* A permit holds at least one block (S1·9): the last one has no X. */}
@@ -399,6 +416,17 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
         <AddDoor onClick={() => set({ datesOff: [...draft.datesOff, { key: newKey('off'), day: '', note: '' }] })}>
           {W.addDateOff}
         </AddDoor>
+      </div>
+
+      <div className={own.pair}>
+        <label className={ck.field} htmlFor={`${idPrefix}-from`}>
+          <span className={ck.label}>{AP.firstDay}<span className={repKit.req} aria-hidden>*</span></span>
+          <DateInput id={`${idPrefix}-from`} className={ck.input} value={draft.startsOn} onChange={v => set({ startsOn: v })} />
+        </label>
+        <label className={ck.field} htmlFor={`${idPrefix}-to`}>
+          <span className={ck.label}>{AP.lastDay}<span className={repKit.req} aria-hidden>*</span></span>
+          <DateInput id={`${idPrefix}-to`} className={ck.input} value={draft.endsOn} min={draft.startsOn || undefined} rangeStart={draft.startsOn || undefined} onChange={v => set({ endsOn: v })} />
+        </label>
       </div>
       {summary && <p className={own.sum}>{summary}</p>}
 
@@ -474,11 +502,18 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
           )}
         </>
       )}
-      {document}
-      <label className={ck.field} htmlFor={`${idPrefix}-notes`} style={{ marginTop: '0.75rem' }}>
-        <span className={ck.label}>{W.notes}</span>
-        <textarea id={`${idPrefix}-notes`} className={ck.textarea} rows={2} maxLength={2000} value={draft.notes} onChange={e => set({ notes: e.target.value })} />
-      </label>
+      <CoachFormDisclosure label={AP.more} title={AP.moreTitle} defaultOpen={paperwork > 0}
+        meta={paperwork > 0 ? AP.moreFilled(paperwork) : undefined}>
+        <div className={own.more}>
+          {issuerFields}
+          {!limitedToTeamGroups && forFields}
+          {document}
+          <label className={ck.field} htmlFor={`${idPrefix}-notes`}>
+            <span className={ck.label}>{W.notes}</span>
+            <textarea id={`${idPrefix}-notes`} className={ck.textarea} rows={2} maxLength={2000} value={draft.notes} onChange={e => set({ notes: e.target.value })} />
+          </label>
+        </div>
+      </CoachFormDisclosure>
     </>
   );
 }
@@ -831,7 +866,7 @@ export function PermitWindow({
         busy={busy}
       >
         {editing ? (
-          <PermitFields idPrefix="permit" q={q} permitId={view.id} draft={draft} onChange={change} venues={formVenues} money={money}
+          <PermitFields idPrefix="permit" q={q} permitId={view.id} draft={draft} onChange={change} venues={formVenues} money={money} hasDocument={!!view.document}
             moneyLocked={view.year.locked ? W.moneyLocked(view.year.name) : null} onManagePayees={() => setManaging(true)}
             document={(
               <div className={ck.field}>
@@ -1191,7 +1226,7 @@ export function AddPermitWindow({ q, venues: givenVenues, money, startVenueId, o
       )}
     >
       <FormError>{error}</FormError>
-      <PermitFields idPrefix="new-permit" q={q} draft={draft} onChange={setDraft} venues={venues} money={money}
+      <PermitFields idPrefix="new-permit" q={q} draft={draft} onChange={setDraft} venues={venues} money={money} hasDocument={!!file}
         onManagePayees={() => setManaging(true)} onAddVenue={(blockKey, fieldId) => setAddingVenue({ blockKey, fieldId })}
         document={(
           <div className={ck.field}>

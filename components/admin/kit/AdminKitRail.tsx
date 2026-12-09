@@ -55,7 +55,7 @@ import { eventSwitchRows, eventTileSource } from '@/lib/admin-event-cell';
 import { useAdminKitNav, useTournamentSettingsTabs } from './useAdminKitNav';
 import EventSwitchMenu from './EventSwitchMenu';
 import { briefPlaceCount } from './club/ClubBriefProvider';
-import { PERMIT_WORDS as PW } from '@/lib/permit-words';
+import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import { useBillingDoorAlert } from './useBillingDoorAlert';
 import styles from './AdminKitFrame.module.css';
 
@@ -255,7 +255,7 @@ export default function AdminKitRail() {
             it hands it out. A place, unheaded like its neighbours (N2). `kitPermitsLink` holds its gate. */}
         {permitsLink && !tournamentOnly && !inEvent && (
           <RailRow href={permitsLink.href} label={permitsLink.label} active={isKitLinkActive(pathname, permitsLink)} icon={permitsLink.icon}
-            count={permitsCount} countLabel={PW.outsideCountLabel(permitsCount)} />
+            count={permitsCount} countLabel={CSW.dateOffCount.countLabel(permitsCount)} />
         )}
         {/* The club scheduler (Club Tier 11a): directly under Calendar — Calendar reads what is booked, Schedules hands the
             club's time out. `kitSchedulesLink` holds its gate (owner or admin, the plan's key, rep teams to hand time to). */}

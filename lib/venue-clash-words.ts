@@ -26,7 +26,7 @@ import type { FacilityType } from './types.ts';
 /** The quiet line under a place the club doesn't own, in a club with a Venue library (Ask 3). */
 export const NOT_CHECKED_LINE = 'Not one of the club’s venues, so it isn’t checked for clashes.';
 
-const KIND_WORD: Record<ClashBookingKind, string> = {
+export const KIND_WORD: Record<ClashBookingKind, string> = {
   practice: 'practice',
   game: 'game',
   tryout: 'tryout',

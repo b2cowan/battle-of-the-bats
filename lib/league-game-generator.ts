@@ -31,6 +31,7 @@ import { formatStoredDate, mondayOfDay } from './timezone.ts';
 import { formatTime, formatTimeRange, pluralize, possessive } from './utils.ts';
 import { dayWords } from './calendar-recipe.ts';
 import { weekdayOne } from './permit-words.ts';
+import { CLUB_SCREENS_WORDS } from './club-own-screens-words.ts';
 import { seededRandom } from './house-league-draft.ts';
 import { cutClock, cutSlot, pieceId } from './slot-cut.ts';
 import { minutesToTime } from './schedule-conflict.ts';
@@ -893,7 +894,8 @@ export const GENERATE_WORDS = {
   close: 'Close',
   // Step 1 with no game time (k3)
   noTime: (division: string) => `${division} has no game time yet. Give it some of house league’s time.`,
-  notGiven: 'Not given yet',
+  // Simplicity pass stage 5: house league's unassigned time reads as House league's time window says it.
+  notGiven: CLUB_SCREENS_WORDS.leagueTime.notUsed,
   slots: (n: number) => pluralize(n, 'slot'),
   notOffered: 'Time already given to a division isn’t offered. Need only part of it, such as one facility? ',
   divideFirst: 'Divide it in House league’s time first',

@@ -27,6 +27,10 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 
 - 2026-09-02 [List, Room, Question](https://claude.ai/artifact/39TQ8F49EN5zDiBW7fVUrP) — kept 2026-12-08 (owner, on Claude's recommendation): code comments (the coach accounting CommitmentView and expenses panel) and the design decisions log point into its sections for rulings D4 and R1–R5; it is still the spec.
 - 2026-09-02 [Budget vs Actual Deep Dive](https://claude.ai/artifact/PvA9Y3UVDCP4DnbBYnCvPg) — kept 2026-12-08 (owner, on Claude's recommendation): `COACH_BVA_TWO_TRUTHS_PLAN.md` names it the mockup of record, and its §7 gate mockups exist only there.
+- 2026-09-06 [The Words in the Template](https://claude.ai/artifact/HTfym1fXKGaWdbCayJjj6X) — kept 2026-12-09 (owner): the §147 walk, with no recorded result yet; deletable once §147 is recorded passed.
+- 2026-09-06 [Dues by Family](https://claude.ai/artifact/FKYCysp7T2AkD9q4LaGEfX) — kept 2026-12-09 (owner): the approved drawing for dues-by-player work, of which only step 1 is built.
+- 2026-09-06 [Table & List Standard](https://claude.ai/artifact/2KBfkrv4ujnijkvRMKBtEL) — kept 2026-12-09 (owner, on Claude's recommendation): `TABLE_AND_LIST_STANDARD.md`, `TABLE_EXCEPTION_REGISTER.md`, the App-wide table consistency plan, PM brief and review prompt link it as the approved mockup; not checked whether the written standard reads on its own.
+- 2026-09-07 [The Dues Ladder](https://claude.ai/artifact/CbrnZ3BzgdX7g6aUGAGBgP) — kept 2026-12-09 (owner, on Claude's recommendation): the owner-approved mockup (round 4) cited by the active `COACH_DUES_LADDER_PLAN.md` and its PM brief.
 
 ## Queue
 
@@ -61,21 +65,21 @@ Fundraising Rooms Gate, The Money Banner Standard, Player Dues Walk §137.)
 (2026-12-08, trophy case follow-ups drawing: five more deleted on the owner's yes — Coach Notifications Redraw, GC Scout
 History Boards, Set Once, Chase Weekly, Notifications Redraw Walk §138, Fundraising Walk §139.)
 (2026-12-08, refilled: 18 oldest remaining, 2026-09-04 to 2026-09-06, from a full walk of the account listing.)
-- 2026-09-04 [Three Things The Drawing Left Out](https://claude.ai/artifact/PfDMMrp6TH1cA2P86mUqdJ)
-- 2026-09-04 [Program Season Timeline](https://claude.ai/artifact/GtQ5G7ZFtVTrraXYspzCqK)
-- 2026-09-04 [One Month Grid](https://claude.ai/artifact/UrBKMs6QF5DxtiBBznX2Uc)
-- 2026-09-04 [Tiles or Dropdowns](https://claude.ai/artifact/Jg3ds7aqqtbsjKjMREs36D)
-- 2026-09-04 [Not In Your Plan Yet](https://claude.ai/artifact/W8QYrhGRitaCUQqT7JnXCo)
-- 2026-09-04 [Shared and Local Categories](https://claude.ai/artifact/NBrYs8wqANrbgGNMJHmAvX)
-- 2026-09-04 [Owner QA §142 · Dues on the Statement](https://claude.ai/artifact/7T4pGq1FYciLnm9zYbXtub)
-- 2026-09-05 [When Column, Compare Row](https://claude.ai/artifact/Jw2fS4Gex1AXr4hoUf8w7Q)
-- 2026-09-05 [The Orphan and the Door](https://claude.ai/artifact/Tb1K9AYWBAPCKbWJe4N8Gp)
-- 2026-09-05 [Walking the To-Date Basis](https://claude.ai/artifact/JLfwzvxRDpfTXE6YpuGFdW)
-- 2026-09-05 [Top of the Sheet](https://claude.ai/artifact/8igZkgLSnJGd2NztPSVecR)
-- 2026-09-05 [The Line and the Door](https://claude.ai/artifact/XJ2eKU8TrkWkrPP9iumV26)
-- 2026-09-05 [Money Reports on One Surface](https://claude.ai/artifact/UQDBnJ3p2vMp7V4ZDiuvwk)
-- 2026-09-06 [Dues Chase Card Walk §136](https://claude.ai/artifact/PSbLHctzgtD7iHrybcMk2e)
-- 2026-09-06 [Export Registry](https://claude.ai/artifact/WBH4foLFSHvcWK4NPC2bxg)
-- 2026-09-06 [One Surface Walk](https://claude.ai/artifact/TFdA8BJdmyhpm1uCUUgJcE)
-- 2026-09-06 [The Words in the Template](https://claude.ai/artifact/HTfym1fXKGaWdbCayJjj6X)
-- 2026-09-06 [Dues by Family](https://claude.ai/artifact/FKYCysp7T2AkD9q4LaGEfX)
+(2026-12-08, Coach Awards Stage 4 walk: five more deleted on the owner’s yes — Three Things The Drawing Left Out,
+Program Season Timeline, One Month Grid, Tiles or Dropdowns, Not In Your Plan Yet.)
+(2026-12-09, Club Website Stage 8 follow-ups hidden-divisions walk: five more deleted on the owner’s yes — Shared and Local Categories, Owner QA §142 · Dues on the Statement, When Column, Compare Row, The Orphan and the Door, Walking the To-Date Basis.)
+(2026-12-09, Coach Awards Stage 5 drawing: five more deleted on the owner’s yes — Top of the Sheet, The Line and the Door,
+Money Reports on One Surface, Dues Chase Card Walk §136, Export Registry.)
+(2026-12-09, Coach Awards Stage 5 clean-up: three more deleted on the owner's yes — One Surface Walk, Four Fixes to the Notification Feed, Bill Room Running Order.)
+(2026-12-09, refilled: 17 oldest remaining, 2026-09-06 to 2026-09-08, from a walk of the account listing.)
+(2026-12-09, Scheduling simplicity stage 5: three deleted on the owner's yes — The Template's Reference Tab, Whose Money Is It, Table Standard Walk; Table & List Standard and The Dues Ladder moved to Kept.)
+- 2026-09-07 [Founding Season 2027 Mockups](https://claude.ai/artifact/D4Qo3fEDHSjjGSvSdd57Q6)
+- 2026-09-07 [Netting the Dues Plan](https://claude.ai/artifact/2rgSMzW9mBWDgNYUhGd4GD)
+- 2026-09-07 [The Offer, Front and Centre](https://claude.ai/artifact/GenHs42rFKVScBfVRHVGpW)
+- 2026-09-07 [Paying Money Back](https://claude.ai/artifact/8Fn9AQFQ96PMZWZU3bWWzV)
+- 2026-09-07 [Three Small Decisions](https://claude.ai/artifact/4vXzZ4uxbpHsGTaUwMeZNE)
+- 2026-09-07 [Doors on the Revenue Side](https://claude.ai/artifact/TMFwCPeZo2hDzrVb7i3CPd)
+- 2026-09-07 [One Question, Not Two](https://claude.ai/artifact/83o8BJX4UgouTErA9iQxYa)
+- 2026-09-07 [Founding Season Desk Mockups](https://claude.ai/artifact/Bvqa3mNmyXZVBnJmHpbdHJ)
+- 2026-09-07 [Credits and Paybacks Walk](https://claude.ai/artifact/EmkwxokpArippWaecq9gMz)
+- 2026-09-08 [Founding Season Send Book](https://claude.ai/artifact/Aha6LR5Xj9xLwkABAFApUF)

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Club’s own screens · Stage 5 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: a club admin reads the calendar’s date-off marks, a permit’s counts, a schedule’s facts and four figures, the Add permit order, house league’s time window and a club with no permits. Each step has a box to tick and a verdict, with a copy-the-summary button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §651 · Scheduling simplicity pass · Stage 5</span>
+    <h1>The club’s own screens: calendar marks, permit counts, a schedule’s top, Add permit, house league’s time</h1>
+    <p class="lead">One purpose: check that a club admin reads the same plain words and the same numbers on the Calendar, the Permits list, a schedule’s page, Add permit and house league’s time. Five walks, 45 steps. Written Dec 9, 2026, on dev data. <b>Nothing here saves</b> (every Add permit window is cancelled). Computer first, then a phone where a step says Phone.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer. <b>Not the staging site.</b> The club is <b>UAT Rep Club</b> (<code>uat-rep-club</code>).</dd>
+      <dt>Club owner</dt><dd><code>uat-club-owner@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walks A to D.</dd>
+      <dt>League admin</dt><dd><code>uat-club-league-admin@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walk E, first five steps.</dd>
+      <dt>No-permit club</dt><dd><code>uat-families-owner@qa-families-fixture.local</code> · password <code>UATPassword2026!</code>. Walk E, last steps.</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The dev server is up on <code>http://localhost:3000</code></b> (restarted Dec 9, after these edits). A server started earlier shows old sentences.</li>
+      <li><b>Walk A and B before Sat, Dec 12, 2026.</b> A date off that has passed marks nothing, and the Calendar opens on this week.</li>
+      <li>Computer width means 1440 pixels; a phone means 390 pixels in the browser’s device toolbar. Steps marked <b>P</b> are the phone’s.</li>
+      <li>If a page fails with an error, stop and tell me.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="owed-h">
+    <h2 id="owed-h">Browser checks owed (not boxes)</h2>
+    <ul class="plain">
+      <li><b>The layout sweep</b> (<code>check:layout --changed</code>) has not run: it needs freshly signed-in sessions, and refreshing them signs every other fixture out. Say the word and I run it.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Tell me, and I remove the second Kinsmen permit made for this walk (“Stage 5 walk · second Kinsmen permit”). Nothing else was added.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "s5-close-651-walk-v1";
+  var PAGE = "Stage 5 · club’s own screens walk";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "The club Calendar says what is wrong on the booking",
+  "job": "Club owner · computer width (1440), then a phone (390) · Calendar",
+  "forText": "A club admin who holds a permit sees, on each booking a permit’s date off took, the words “On a date off”. The whole-day “Outside the permit” chip is gone.",
+  "passes": "Three practices on Sat, Dec 12 each read “On a date off”; the picnic and banquet on the same day read nothing; a booking’s window says the whole sentence with a door to the permit; List, Month and the phone say the same word.",
+  "notIn": "A booking at hours the club doesn’t hold (it says nothing, as ruled; held by the tests). A reader who can’t open Permits (the marks are never sent to them; held by the tests).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/calendar at 1440 px wide, then 390 px.",
+  "data": "Kinsmen Park’s permit has a date off on <b>Sat, Dec 12, 2026</b> (“a city event”) that takes three practices. <b>Do this walk before Dec 12: a date off that has passed marks nothing.</b> A second Kinsmen permit made for this walk (see Walk B) has the same date off; the Calendar still shows each booking once.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "d": "Sign in as the club owner, set the browser to 1440 px wide, and open <code>http://localhost:3000/uat-rep-club/admin/calendar</code>.",
+    "s": "The Week view, <b>Dec 7 – 13, 2026</b> (today’s week), with a List · Week · Month switch. If it shows another week, use the arrows to reach the week of Dec 12."
+   },
+   {
+    "d": "Look at the <b>Sat, Dec 12</b> column.",
+    "s": "Three practices: <b>15U AA · Practice</b> 1:00–2:00 p.m. (Kinsmen Park · Diamond B), <b>14U AA · Practice</b> 1:00–2:00 p.m. (Diamond A) and <b>13U AAA · Practice</b> 2:00–3:00 p.m. (Diamond A). Each carries an amber warning triangle and the words <b>On a date off</b>."
+   },
+   {
+    "d": "Look lower in the same column.",
+    "s": "<b>Walk family picnic</b> (6:00–7:00 p.m.) and <b>Walk banquet</b> (6:00–10:00 p.m.) carry no warning and no extra line."
+   },
+   {
+    "d": "Look at the top of the Sat, Dec 12 column and the rest of the page.",
+    "s": "No chip or band reading “Outside the permit” anywhere. The day is not marked as a whole."
+   },
+   {
+    "d": "Look at the <b>Sun, Dec 13</b> column, the <b>15U AAA · Practice</b> at 8:00–9:30 a.m. (Lakeshore Dome · Field 1).",
+    "s": "A quiet clock line reading <b>Not 15U AAA’s time</b>. No amber line: this booking is not on a date off."
+   },
+   {
+    "d": "Press the <b>15U AA · Practice</b> on Sat, Dec 12.",
+    "s": "A window. <b>When</b> reads Sat, Dec 12 · 1:00–2:00 p.m.; <b>Where</b> Kinsmen Park · Diamond B. Under the From row, one quiet line: <b>Dec 12 is a date off on the club’s permit for Diamond B.</b> followed by a link <b>See the permit</b>."
+   },
+   {
+    "d": "Press <b>See the permit</b>.",
+    "s": "The Permits page opens on a permit’s window (one of the two Kinsmen permits), reading “3 bookings are on a date off: Dec 12.”"
+   },
+   {
+    "d": "Go back to the Calendar and press <b>List</b>.",
+    "s": "Under Sat, Dec 12 the same three practices each show <b>On a date off</b> as a line under their name. The picnic and banquet show nothing."
+   },
+   {
+    "d": "Press <b>Month</b> and find <b>12</b> in December.",
+    "s": "The cell for the 12th reads <b>5 bookings</b> and carries <b>On a date off</b>. No other day in the month carries it."
+   },
+   {
+    "n": "P1",
+    "who": "Phone",
+    "d": "Set the browser to <b>390 px</b> wide and open the Calendar again at <code>http://localhost:3000/uat-rep-club/admin/calendar</code>. Scroll to the <b>Sat, Dec 12</b> card.",
+    "s": "Rows, not columns. 15U AA · Practice, 14U AA · Practice and 13U AAA · Practice each have an amber triangle and <b>On a date off</b> on their own line, above the place. No dots between the words of that line."
+   },
+   {
+    "n": "P2",
+    "who": "Phone",
+    "d": "On the phone, press the <b>15U AA · Practice</b> row.",
+    "s": "The same window as at the computer, with <b>Dec 12 is a date off on the club’s permit for Diamond B.</b> and <b>See the permit</b>, and nothing cut off at the bottom."
+   }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "The permit and its list say the same number",
+  "job": "Club owner · computer width · Permits and the club’s Overview",
+  "forText": "The Permits list, a permit’s own window and the Overview’s card now count the bookings a date off took from one read, so they cannot disagree; when two permits took the same bookings the list says so.",
+  "passes": "The list says 1 date off, with 3 bookings on it, under each of the two Kinsmen permits, with “All of them are also on …”; the permit’s window says 3; the Overview’s card says 3 (not 6).",
+  "notIn": "A permit that shares only some of its bookings with another (the line then reads “2 of them are also on …”; held by the tests).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/permits at 1440 px wide.",
+  "data": "<b>Two Kinsmen permits take the same three practices</b> on Dec 12: “Saturday diamonds, December 2026” and a second one made for this walk, “Stage 5 walk · second Kinsmen permit” (Saturdays 1:00–3:00 p.m., Dec 12 off). It goes with the walk’s data when you are done.",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "d": "At 1440 px, open <code>http://localhost:3000/uat-rep-club/admin/permits</code>.",
+    "s": "The permits list. Under <b>Saturday diamonds, December 2026</b> (Town of Milton): <b>1 date off, with 3 bookings on it</b>."
+   },
+   {
+    "d": "Read the line under that one.",
+    "s": "<b>All of them are also on Stage 5 walk · second Kinsmen permit.</b>"
+   },
+   {
+    "d": "Find <b>Stage 5 walk · second Kinsmen permit</b> in the list.",
+    "s": "It reads <b>1 date off, with 3 bookings on it</b> and <b>All of them are also on Saturday diamonds, December 2026.</b>"
+   },
+   {
+    "d": "Open <b>Saturday diamonds, December 2026</b> (press its row).",
+    "s": "A window. Under its name: <b>3 bookings are on a date off: Dec 12.</b> and <b>They stay booked until someone moves them.</b> Then a list headed Sat, Dec 12 · Kinsmen Park with 1:00 p.m. 14U AA · Diamond A, 1:00 p.m. 15U AA · Diamond B and 2:00 p.m. 13U AAA · Diamond A."
+   },
+   {
+    "d": "Compare that number with the list’s: close the window.",
+    "s": "3 in the list, 3 in the window. The window has no second line about the other permit: that line is the list’s alone."
+   },
+   {
+    "d": "Press <b>Overview</b> in the sidebar and find the card named <b>On a date off</b>.",
+    "s": "<b>ON A DATE OFF · 3</b> with the words “bookings on Sat, Dec 12 · Kinsmen Park”. The number is 3, not 6: a booking two permits took is counted once."
+   }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A schedule’s top: facts, four figures, marks, clashes",
+  "job": "Club owner · computer width, then a phone · three schedules",
+  "forText": "A schedule opens with a labelled row of facts (no dotted run-on line) and four figures that say what they count; a permit is a door; marks are plain.",
+  "passes": "Facts read Place, Days, Dates, Sent, Permit; the figures read Given, Teams short of time, Clashes, Billed to teams; Given never reads “15 of 0”; a schedule from two permits shows both as doors; a clash is one sentence; a phone reads the facts as rows.",
+  "notIn": "The empty-row line “Nothing on this date” (no date on dev shows it; held by the tests). The fourth figure “Open” for someone without Money (held by the tests). Four figures on a phone: this page never drew them there.",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/schedules at 1440 px wide, then 390 px.",
+  "data": "“Winter dome · Sundays” (final), “Winter dome 2026–27” (in review) and “Give walk rep practices” (final, from two permits).",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "d": "At 1440 px, open <code>http://localhost:3000/uat-rep-club/admin/schedules</code> and open <b>Winter dome · Sundays</b>.",
+    "s": "A page titled Winter dome · Sundays with a FINAL badge."
+   },
+   {
+    "d": "Read the row of facts above “Needs attention”.",
+    "s": "Five facts, a small label above each value: <b>Place</b> Lakeshore Dome, Fields 1–6 · <b>Days</b> Sundays · <b>Dates</b> Oct 4, 2026 – Mar 28, 2027 · <b>Sent</b> Dec 5 by Morgan Ellis · <b>Permit</b> Winter dome 2026–27 ›. No dot between facts."
+   },
+   {
+    "d": "Read the four figures under “Needs attention”.",
+    "s": "<b>GIVEN</b> 268 of 300 · <b>TEAMS SHORT OF TIME</b> 4 · <b>CLASHES</b> 0 · <b>BILLED TO TEAMS</b> $24,300.00. Teams short of time and Billed to teams each carry a small arrow."
+   },
+   {
+    "d": "Press <b>Winter dome 2026–27 ›</b> in the facts row.",
+    "s": "The permit’s window opens. Close it."
+   },
+   {
+    "d": "In the schedule’s overview, find the Field 1 rows at 8:00–9:30 a.m. and 9:30–11:00 a.m.",
+    "s": "Under the team’s name a small <b>Set by hand</b>. The “Different on a date” list on the right shows <b>Set by hand</b> on both Sun, Dec 13 · Field 1 lines."
+   },
+   {
+    "d": "In the “Different on a date” list, find Sun, Dec 27 · Field 1.",
+    "s": "Both lines end in <b>Date off</b> (the dome is closed that day)."
+   },
+   {
+    "d": "Change the View to <b>Grid</b>, find <b>Sun, Dec 13</b>, and press the 8:00–9:30 a.m. Field 1 slot.",
+    "s": "The slot’s window. A row <b>Set by hand</b> that reads <b>A regenerate keeps it here while the time still holds it. Unlock it to let a regenerate move it.</b> and an Unlock this slot button. Close the window without pressing anything."
+   },
+   {
+    "d": "Go back to Schedules and open <b>Winter dome 2026–27</b> (IN REVIEW).",
+    "s": "Facts: Place, Days, Dates, <b>Sent for review</b> Oct 28 by Morgan Ellis, Permit Winter dome 2026–27 ›."
+   },
+   {
+    "d": "Read its four figures.",
+    "s": "<b>GIVEN</b> 15 of 15 (never “15 of 0”) · TEAMS SHORT OF TIME 0 · CLASHES 15 · BILLED TO TEAMS $1,080.00."
+   },
+   {
+    "d": "Look above the grid.",
+    "s": "Two clash sentences: <b>Sun, Dec 13: Field 1 is booked by 15U AAA practice, 9:30–11:00 a.m.</b> and <b>Sun, Jan 3: Field 2 is booked by Winter dome · Sundays, 8:00–9:30 a.m.</b> Each starts with its date and has a warning triangle."
+   },
+   {
+    "d": "Open <b>Give walk rep practices</b> from the Schedules list.",
+    "s": "The last fact reads <b>Permits</b> (plural): <b>Give walk Tuesdays ›</b> and <b>Give walk Thursdays ›</b>, each its own link. Figures: GIVEN 11 of 12 · TEAMS SHORT OF TIME 1 · CLASHES 0 · BILLED TO TEAMS $1,500.00."
+   },
+   {
+    "n": "P1",
+    "who": "Phone",
+    "d": "Set the browser to <b>390 px</b> and open <b>Give walk rep practices</b> again.",
+    "s": "The facts are rows, the label on the left and the value on the right: Place, Days, Dates, Sent. <b>Permits</b> has two links, one under the other, each a comfortable tap. There is no row of four figures."
+   },
+   {
+    "n": "P2",
+    "who": "Phone",
+    "d": "Read the line under the Day / By team switch.",
+    "s": "A warning sentence: <b>1 team is 2 slots short of its share, and 1 slot is open, on Tue, Jan 19.</b> with a <b>See why</b> link."
+   }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "Add permit asks in the order a person says it",
+  "job": "Club owner · computer width · Permits › Add permit",
+  "forText": "Add permit asks for the name, then the time, then the dates, then the cost, and keeps the rest behind one “More” disclosure. Nothing was taken away.",
+  "passes": "The order reads as listed; More opens to Issuer, Reference, For, Document, Notes; editing a permit that has a reference opens More by itself; no field is called From twice.",
+  "notIn": "A limited admin’s Add permit (it cannot exist: the database refuses an owner or admin limited to some levels, and only they can add a permit; ruled 2026-12-09). That the saved permit is unchanged (held by a byte-for-byte test).",
+  "who": "uat-club-owner@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/permits at 1440 px wide.",
+  "data": "<b>Press Cancel at the end; nothing here is saved.</b>",
+  "steps": [
+   {
+    "stop": true,
+    "who": "Owner",
+    "d": "At 1440 px, open <code>http://localhost:3000/uat-rep-club/admin/permits</code> and press the lime <b>Add permit</b>.",
+    "s": "A window titled <b>Add permit</b>."
+   },
+   {
+    "d": "Read the window from the top.",
+    "s": "In this order: <b>Name*</b>; a section <b>THE TIME</b> with <b>Venue*</b>, <b>Diamonds</b> (before a venue is picked it reads “Choose a venue first”), <b>Days*</b>, <b>Start time*</b>, <b>End time*</b>, then “Add a block” and “Add a date off”; then <b>First day*</b> and <b>Last day*</b>; then a section <b>COST</b> with <b>Cost</b> and <b>Budget line</b>; then a button <b>More — issuer, reference, who it’s for, document, notes</b>; then Cancel and Add permit."
+   },
+   {
+    "d": "Check the field names.",
+    "s": "No field is called <b>From</b>. The hours are Start time and End time; the permit’s dates are First day and Last day."
+   },
+   {
+    "d": "Press <b>More — issuer, reference, who it’s for, document, notes</b>.",
+    "s": "A section <b>MORE</b> (with Hide) opens with <b>Issuer</b>, <b>Reference</b>, <b>For</b> (The club · Rep teams · House league · One team), <b>Document</b> and <b>Notes</b>."
+   },
+   {
+    "d": "Press <b>Cancel</b>. Then open <b>Winter dome 2026–27</b> in the list and press its edit pencil.",
+    "s": "The form opens with <b>More already open</b> (the permit has an issuer and the reference W26-118), without pressing it."
+   },
+   {
+    "d": "Press Cancel (or close the window).",
+    "s": "Nothing is saved."
+   }
+  ]
+ },
+ {
+  "id": "E",
+  "title": "House league’s time, and a club with no permits",
+  "job": "League admin · computer width, then the no-permit club’s owner",
+  "forText": "A league admin reads “From the club, at …” and uses time for a division; only the club gives. A club with no permits stops meeting permits where it books.",
+  "passes": "The league window reads as quoted with no “Give it to”; the no-permit club’s setup step and New schedule read as quoted.",
+  "notIn": "House league’s ask card on the Overview (the no-permit club has no season asking, so it isn’t on screen; its door and its phone sentence “New schedule opens on a computer.” are held by the tests). The Permits page’s “?for=league” note for an old bell (held by the tests).",
+  "who": "League admin: uat-club-league-admin@uat-rep-club.local. No-permit club: uat-families-owner@qa-families-fixture.local. Both password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/house-league and http://localhost:3000/qa-families-fixture/admin at 1440 px wide.",
+  "data": "The league admin’s season is “Generate Walk League 2027” (time from Generate Walk Park). The no-permit club is qa-families-fixture (a club with no permits).",
+  "steps": [
+   {
+    "stop": true,
+    "who": "League admin",
+    "d": "Sign in as the league admin at 1440 px. Open <code>http://localhost:3000/uat-rep-club/admin/house-league/seasons/2c810459-49ef-42a3-a771-5d1b33a82322/schedule?division=8bc18f30-94c9-46ee-b155-90f3f17880e4</code>, press <b>Tools</b> and then <b>House league’s time</b>.",
+    "s": "A window <b>House league’s time</b> under the eyebrow GENERATE WALK LEAGUE 2027."
+   },
+   {
+    "d": "Read the first line.",
+    "s": "<b>From the club, at Generate Walk Park, Jul 5 – Aug 29, 2027.</b> followed by a link <b>See it a week at a time ›</b>. No schedule’s name, no “Given by the club in”."
+   },
+   {
+    "d": "Read the rows.",
+    "s": "<b>U12 games</b> — Tuesdays, 6:00–9:00 p.m., on Diamond 1 and Diamond 2 — 6 hours a week. <b>U10 games</b> — Thursdays, 6:00–9:00 p.m., on Diamond 1 and Diamond 2 — 6 hours a week. A third row, Wednesdays, 6:00–7:30 p.m., on Diamond 1, 1.5 hours a week, reads <b>Not used yet</b>."
+   },
+   {
+    "d": "Look at the unassigned row’s menu.",
+    "s": "The menu is called <b>Use it for</b>. Nowhere in the window does it say “Give it to” or “Hours add up across facilities”."
+   },
+   {
+    "d": "Look at the foot of the window.",
+    "s": "<b>Add your own time</b>, and the sentence <b>The club’s time changes in the club’s schedule. Your own time changes here.</b> Press Done."
+   },
+   {
+    "stop": true,
+    "who": "No-permit owner",
+    "d": "Sign in as the owner of the no-permit club at 1440 px and open <code>http://localhost:3000/qa-families-fixture/admin/onboarding?plan=club</code> (Overview › Continue setup).",
+    "s": "A checklist titled <b>Set up your club</b>."
+   },
+   {
+    "d": "Find step 5.",
+    "s": "<b>Hold a permit?</b> — to do — <b>Add it, and the club’s time is tracked for you.</b> with a button <b>Permits</b>. Step 6 reads Hand out the time (a later pass owns that wording)."
+   },
+   {
+    "d": "Open <code>http://localhost:3000/qa-families-fixture/admin/schedules</code> and press <b>New schedule</b>.",
+    "s": "A window <b>New schedule</b>, “Step 1 of 2 · settings”. Under “The time”: Name, Venue, dates, Days, hours. <b>No Permits field anywhere.</b>"
+   },
+   {
+    "d": "Look at the club’s sidebar and press <b>Permits</b>.",
+    "s": "The Permits row is still in the sidebar. The page says <b>Add a venue first</b> and “A permit holds time at one of the club’s venues. …”"
+   }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "On a phone, a schedule’s page draws no four figures.",
+  "why": "The row of four figures has only ever drawn on a computer (a phone reads the grid, and the “1 team is 2 slots short…” sentence carries the short count). Stage 5’s phone figure rows therefore never show on this page. A = leave it; B = draw the figures as rows on a phone (a later stage)."
+ },
+ {
+  "id": "2",
+  "q": "The setup step: keep “Hold a permit? Add it, and the club’s time is tracked for you.” as drawn?",
+  "why": "/marketing: “Hold” is the word the Permits page keeps for itself, and “tracked for you” is vague. Offered instead: “Add a permit, if the club has one” / “See how much of each permit is in use, and which bookings land on a date off.” A = as drawn (your 2026-12-07 wording); B = the offered wording."
+ }
+];
+  var NOTIN = [
+ "A limited admin’s Add permit: it cannot exist (the database refuses an owner or admin limited to some levels; only an owner or admin can add a permit). Ruled 2026-12-09: the small branch stays, no drawing or walk.",
+ "The empty schedule row that says “Nothing on this date”, the “Open” figure for someone without Money, a reader without Permits seeing no “permit” word, and the house league ask card on a phone (held by the tests; no screen on dev shows them)."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Left out", w.notIn], ["Sign in as", w.who], ["Where", w.where], ["Data on dev", w.data]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

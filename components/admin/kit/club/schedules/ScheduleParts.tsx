@@ -53,14 +53,16 @@ export function Statement({ lead, rest, bullets }: { lead: ReactNode; rest?: Rea
 
 /** The joined band: tiles CONNECTED, never cards with gaps (2026-10-08) — Fair shares' four figures. `across`: one row of
  *  four, above the toolbar (Fair shares B); otherwise two by two. */
-export function JoinedBand({ tiles, label, across = false }: {
+export function JoinedBand({ tiles, label, across = false, rowsOnPhone = false }: {
   label: string; across?: boolean;
+  /** Stage 5: label/value rows on a phone (a schedule's four figures, hub tab 6's 390 px frame). */
+  rowsOnPhone?: boolean;
   /** `onOpen`: the tile is a door (13c Session C, C4 — the Bill tile opens Fair shares and the bill), its label wearing
    *  the shipped door arrow. */
   tiles: { key: string; label: string; value: ReactNode; amber?: boolean; quiet?: boolean; onOpen?: () => void }[];
 }) {
   return (
-    <div className={`${sch.band}${across ? ` ${sch.bandAcross}` : ''}`} role="group" aria-label={label}>
+    <div className={`${sch.band}${across ? ` ${sch.bandAcross}` : ''}${rowsOnPhone ? ` ${sch.bandRows}` : ''}`} role="group" aria-label={label}>
       {tiles.map(t => {
         const inner = <>
           <span className={sch.bandLabel}>{t.label}{t.onOpen && <ArrowRight size={13} aria-hidden className={sch.bandArrow} />}</span>

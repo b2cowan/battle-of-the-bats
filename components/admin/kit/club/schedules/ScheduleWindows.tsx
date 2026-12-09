@@ -22,6 +22,7 @@ import { ArrowLeftRight, Eraser, Lock, LockOpen } from 'lucide-react';
 import KitDialog from '../KitDialog';
 import ck from '../ClubKit.module.css';
 import { ClubRow, ClubRowBand, ClubRowFrame, ClubRowList, RecordAction } from '../RepKit';
+import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import { useDismissable } from '@/lib/overlay-hooks';
 import { formatMonthYear, formatStoredDate, formatWeekRange, utcToZonedInputs } from '@/lib/timezone';
 import { formatTime, joinWithAnd, pluralize } from '@/lib/utils';
@@ -266,6 +267,8 @@ export function SlotWindow({ view, slot, part = null, sharing, nameOf, colourOf,
           ? <><dt>{CT.slotGiven}</dt><dd>{CT.slotGivenLine(nameOf(slot.traded.fromTeamId), slot.traded.at)}</dd></>
           : <><dt>{CT.slotTraded}</dt><dd>{CT.slotLine(nameOf(slot.traded.fromTeamId), slot.traded.at)}</dd></>)}
         <dt>{W.slotPrime}</dt><dd>{slot.prime ? W.yes : W.no}</dd>
+        {/* Stage 5 (hub cs3): the row's one mark, and what it means said once here, where Unlock lives. */}
+        {(slot.locked || slot.movedByHand) && <><dt>{CSW.schedule.marks.setByHand}</dt><dd>{CSW.schedule.marks.setByHandHint}</dd></>}
       </dl>
       {canChange && !held && (
         <div className={ck.field}>

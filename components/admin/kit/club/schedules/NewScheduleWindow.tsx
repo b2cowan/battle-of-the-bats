@@ -1209,7 +1209,9 @@ export default function NewScheduleWindow({ q, orgSlug, orgName, startPermitId =
             <input id="ns-name" className={ck.input} value={draft.name} maxLength={120} placeholder={W.namePlaceholder} onChange={e => set({ name: e.target.value })} />
           </label>
         )}
-        {showPicker && (
+        {/* ⚖ Stage 5 (ask 11 = A): no Permits field until the club has a permit — the form opens on the place and the time.
+            A schedule that still names a permit since deleted keeps the field, so it can be taken off. */}
+        {showPicker && (permitOptions.length > 0 || draft.permitIds.length > 0) && (
           <div>
             <PickField id="ns-permits" label={W.permits} options={permitOptions} selected={draft.permitIds} onChange={onPermits} placeholder={W.noPermitTyped} />
             <span className={ck.hint}>{permitsHint}</span>

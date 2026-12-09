@@ -914,7 +914,8 @@ export interface SlotView {
   rowPermitId?: string | null;
   handedBack: { at: string; teamId: string | null } | null;
   /** A booking already on the books holds it: drawn as that booking ("Tryout day · 13U AAA"). */
-  heldBy: { ownerName: string; kind: string | null } | null;
+  /** `startMs`/`endMs`: the holding booking's own time, for the one clash sentence (stage 5, hub cs5). */
+  heldBy: { ownerName: string; kind: string | null; startMs?: number; endMs?: number } | null;
   /** Given to a team while a booking holds it — the amber flag (6a's rule). */
   clash: boolean;
   /** A slot House league holds (Stage 11b): how its league admins used it ("U12 games", "U12 practice time" — null: Not
@@ -1055,7 +1056,10 @@ export interface ScheduleView {
   teams: { id: string; name: string; groupId: string | null; groupName: string | null; color: string | null; season: ClubTeam['season'] }[];
   slots: SlotView[];
   fairness: {
-    totals: { slots: number; seats: number; handedOut: number; open: number; held: number; short: number; clashes: number };
+    totals: { slots: number; seats: number; handedOut: number; open: number; held: number; short: number; clashes: number;
+      /** Given's "of": the seats, and the slots given to a team that a booking holds (left out of the seats while the rules
+       *  avoid bookings) — so the tile never reads "15 of 0" (stage 5, small defect 1). Equal to `seats` when nothing clashes. */
+      givenOf?: number };
     teams: TeamResult[];
   };
   bill: BillView | null;
@@ -1298,6 +1302,8 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
   // Slots given to a team — a shared slot once (Stage 11c: "Handed out 250 of 300").
   const handedOut = stored.filter(s => s.teamIds.length > 0 && !eventKeys.has(s.key)).length;
   const clashes = slots.filter(s => held.has(s.key) && (assignments.get(s.key) ?? []).length).length;
+  // Given's total counts what the seats leave out but a team was given anyway (a clash): never fewer than it gives.
+  const givenHeld = avoid ? stored.filter(s => s.teamIds.length > 0 && !eventKeys.has(s.key) && held.has(s.key) && !kept.has(s.key)).length : 0;
   const placeIds = [...new Set(loaded.time.blocks.map(b => b.venueId))];
   const leagueSeason = row.league_season_id ? (await ownSeasons(orgId, [row.league_season_id])).get(row.league_season_id) ?? null : null;
   return {
@@ -1332,7 +1338,7 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
         day: e.day, weekday: e.weekday, week: e.week, startClock: e.startClock, endClock: e.endClock, prime: e.prime, weight: e.weight,
         teamIds: s.teamIds, locked: s.locked, movedByHand: s.movedByHand, pricePermitId: billSlots[i].permitId ?? null, rowPermitId: s.permitId,
         handedBack: s.handedBack ? { at: s.handedBack.at, teamId: s.handedBack.teamId } : null,
-        heldBy: h ? { ownerName: h.ownerName, kind: h.kind ?? null } : null,
+        heldBy: h ? { ownerName: h.ownerName, kind: h.kind ?? null, startMs: h.startMs, endMs: h.endMs } : null,
         clash: !!h && s.teamIds.length > 0,
         houseLeague: s.teamIds.some(isProgramHolder) ? houseLeagueOf.get(s.id) ?? { use: null, division: null, practiceTeams: [], games: null } : null,
         letGoBy: s.teamIds.length ? null : s.letGoBy ?? null,
@@ -1341,8 +1347,8 @@ export async function scheduleView(orgId: string, loaded: LoadedSchedule, canMon
     }),
     fairness: {
       totals: {
-        slots: slots.length, seats, handedOut, open: Math.max(0, seats - handedOut), held: avoid ? slots.filter(s => held.has(s.key) && !kept.has(s.key)).length : 0,
-        short: results.reduce((n, r) => n + r.short, 0), clashes,
+        slots: slots.length, seats, handedOut, open: Math.max(0, seats - (handedOut - givenHeld)), held: avoid ? slots.filter(s => held.has(s.key) && !kept.has(s.key)).length : 0,
+        short: results.reduce((n, r) => n + r.short, 0), clashes, givenOf: seats + givenHeld,
       },
       teams: results,
     },

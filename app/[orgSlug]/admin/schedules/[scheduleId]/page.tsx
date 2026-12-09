@@ -60,7 +60,8 @@ import WhichPartWindow from '@/components/admin/kit/club/schedules/WhichPartWind
 import { HAND_BACK_WORDS as H } from '@/lib/club-hand-back-words';
 import { isEventHolder, isProgramHolder, teamsOnly } from '@/lib/club-schedule-holders';
 import { fetchDoorNote } from '@/lib/needs-attention-door';
-import { facilityListWords, weekdayPlural } from '@/lib/permit-words';
+import { facilityListWords, weekdaysPlural } from '@/lib/permit-words';
+import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 import { permitDoor, type ScheduleOutside } from '@/lib/permit-dates-off-view';
 import { usePermitsLink } from '@/components/admin/kit/useAdminKitNav';
 import type { DateOff } from '@/lib/permit-time';
@@ -401,13 +402,15 @@ export default function SchedulePage() {
 
   // ── The head's facts ──
   // The first line is the schedule's OWN time (its places, its dates); each added part says its own on the line below.
+  // ⚖ Stage 5 (hub tab 6 note cs1): the facts as labelled columns, never a dotted run-on line — Place, Days, Dates, then Sent
+  // (Teams on a draft), then the Permit as the last and quietest fact, a door (only a Permits reader; a schedule built with
+  // no permit has no last fact). On a phone each is a label/value row.
   const placeWords = own.places.map(p => {
     const names = p.facilities.filter(f => own.slots.some(x => x.facilityId === f.id)).map(f => f.name);
-    return names.length ? `${p.venueName} · ${names.length >= 3 ? facilityListWords(names) : names.join(', ')}` : p.venueName;
+    return names.length ? `${p.venueName}, ${facilityListWords(names)}` : p.venueName;
   }).join('; ');
-  const ownWeekday = oneWeekdayOf(own.slots);
+  const ownWeekdays = [...new Set(own.slots.map(x => x.weekday))].sort((a, b) => a - b);
   const ownDates = scheduleDates(own.schedule.startsOn, own.schedule.endsOn);
-  const dates = ownWeekday ? `${weekdayPlural(ownWeekday)}, ${ownDates}` : ownDates;
   const ownTeams = own.teams.filter(t => own.slots.some(x => x.teamIds.includes(t.id)));
   // The Part filter (Phase 8, drawing tab 4 note 3): it narrows the grid and By team, as Team does.
   const partOptions = parts.length ? [{ id: PARENT_PART, label: own.schedule.name }, ...parts.map(x => ({ id: x.id, label: x.label }))] : [];
@@ -415,9 +418,25 @@ export default function SchedulePage() {
   const inParts = (x: Pick<SlotView, 'partId'>) => !selectedParts.size || selectedParts.has(x.partId ?? PARENT_PART);
   const partSlots = selectedParts.size ? v.slots.filter(inParts) : v.slots;
   const teamsInSlots = v.teams.filter(t => partSlots.some(x => x.teamIds.includes(t.id)));
-  const meta = final && s.sent ? W.metaSent(placeWords, dates, formatStoredDate(s.sent.at, { withYear: false }), s.sent.by)
-    : review && s.sent ? W.metaReview(placeWords, dates, formatStoredDate(s.sent.at, { withYear: false }), s.sent.by)
-    : W.meta(placeWords, dates, ownTeams.length);
+  const F = CSW.schedule.facts;
+  const facts: { key: string; label: string; value: React.ReactNode; className?: string }[] = [
+    ...(placeWords ? [{ key: 'place', label: F.place, value: placeWords }] : []),
+    ...(ownWeekdays.length ? [{ key: 'days', label: F.days, value: weekdaysPlural(ownWeekdays) }] : []),
+    { key: 'dates', label: F.dates, value: ownDates },
+    (final || review) && s.sent
+      ? { key: 'sent', label: final ? F.sent : F.sentForReview, value: F.sentOn(formatStoredDate(s.sent.at, { withYear: false }), s.sent.by) }
+      : { key: 'teams', label: F.teams, value: String(ownTeams.length) },
+    // The last and quietest fact, only for a Permits reader, only when the schedule has a permit; each permit is its own door.
+    ...(v.fromPermits.length > 0 && permitsLink ? [{
+      key: 'permit', label: v.fromPermits.length === 1 ? F.permit : F.permits, className: sch.factPermit,
+      value: v.fromPermits.map((fp, i) => (
+        <Fragment key={fp.id}>
+          {!isPhone && i > 0 && (i === v.fromPermits.length - 1 ? ' and ' : ', ')}
+          <Link href={permitDoor(permitsLink.href, [fp.id])} className={`${sch.door} ${sch.metaDoor}`} data-permit-door>{fp.name} ›</Link>
+        </Fragment>
+      )),
+    }] : []),
+  ];
   // ONE line under it for the added parts, never more (ruling 3): the oldest, and "and 2 more ›" opening the Part filter.
   const firstPart = parts[0] ?? null;
   const partLine = firstPart && (() => {
@@ -753,7 +772,7 @@ export default function SchedulePage() {
           })}
         </tbody>
       </table>
-      <p className={repKit.notes}>{`${pluralize(weeks, 'week')} · ${pluralize(v.fairness.totals.handedOut, 'slot')} handed out of ${v.fairness.totals.seats}.`}</p>
+      <p className={repKit.notes}>{`${pluralize(weeks, 'week')} · ${pluralize(v.fairness.totals.handedOut, 'slot')} handed out of ${v.fairness.totals.givenOf ?? v.fairness.totals.seats}.`}</p>
     </div>
   );
 
@@ -825,22 +844,12 @@ export default function SchedulePage() {
   return (
     <div className={ck.pageWide}>
       {header}
-      {/* ⚖ 13c Session C (C4 = A): the page is the path — each permit behind its rows is a door in the top line, in the order
-          its time starts ("From the permits A › and B ›"; a schedule on several permits, tab 6). No path line. On a phone
-          each door is its own 44 px row, so the joining words go. */}
-      <p className={sch.meta}>
-        {v.fromPermits.length > 0 && permitsLink && <>
-          {v.fromPermits.length === 1 ? W.metaFrom : W.metaFromMany}{' '}
-          {v.fromPermits.map((fp, i) => (
-            <Fragment key={fp.id}>
-              {!isPhone && i > 0 && (i === v.fromPermits.length - 1 ? ' and ' : ', ')}
-              <Link href={permitDoor(permitsLink.href, [fp.id])} className={`${sch.door} ${sch.metaDoor}`} data-permit-door>{fp.name} ›</Link>
-            </Fragment>
-          ))}
-          {' · '}
-        </>}
-        {meta}
-      </p>
+      {/* ⚖ 13c Session C (C4 = A), set as columns by stage 5 (hub cs1): the page is the path — each permit behind its rows is a
+          door, in the order its time starts, now the LAST fact ("Permit", or "Permits" on several). Only a Permits reader
+          gets it. On a phone every fact is a label/value row and each door its own 44 px line. */}
+      <dl className={sch.facts} aria-label={F.label}>
+        {facts.map(f => <div key={f.key} className={f.className} data-permit-fact={f.key === 'permit' ? '' : undefined}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+      </dl>
       {firstPart && (
         <p className={sch.meta} data-part-line>
           {parts.length > 1 ? (
@@ -932,7 +941,7 @@ export default function SchedulePage() {
           {lens === 'overview' && cols && <>
             {fair && <FairSharesLines model={fair} lead={outsideWords?.lead} gap={gapLine} />}
             <ScheduleOverview rows={allRows} days={cols.days} slots={v.slots} askedIds={askedIds}
-              nameOf={nameOf} onOpenGrid={openOverviewDate} outsideDays={outsideDays} />
+              nameOf={nameOf} onOpenGrid={openOverviewDate} outsideDays={outsideDays} datesOff={v.time.datesOff} />
           </>}
           {lens === 'grid' && cols ? (
             <>

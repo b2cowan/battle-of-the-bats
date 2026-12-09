@@ -18,6 +18,7 @@ import { daysBetweenDateStrings, formatStoredDate } from './timezone.ts';
 import { facilityWords } from './venue-clash-words.ts';
 import { facilityWordAt } from './sports.ts';
 import type { FacilityType } from './types.ts';
+import { CLUB_SCREENS_WORDS } from './club-own-screens-words.ts';
 import { fmt } from './coach-money-summary.ts';
 import { WEEKDAY_HEADS } from './calendar-recipe.ts';
 import { weekdayOf, type DateOff, type HeldUnused } from './permit-time.ts';
@@ -62,6 +63,12 @@ export function fileSizeWords(bytes: number): string {
 
 /** "Sundays" for one day, else the short list — the summary line's word for a one-day series. */
 export const weekdayPlural = (d: number) => DAY_PLURAL[d] ?? '';
+
+/** "Tuesdays and Thursdays" — a set of days as a sentence's subject, Monday first; every day of the week says "Every day". */
+export const weekdaysPlural = (days: readonly number[]) => {
+  const sorted = sortedDays(days);
+  return sorted.length === 7 ? 'Every day' : joinWithAnd(sorted.map(weekdayPlural));
+};
 
 /** "Sunday" — one of `weekdayPlural`'s days. */
 export const weekdayOne = (d: number) => weekdayPlural(d).replace(/s$/, '');
@@ -112,9 +119,10 @@ export function permitLine(o: PermitOutside | null | undefined, sport: string | 
   return `Outside ${aboutWords(o, sport)}: ${dayWords(o.dateOff.day)} is a date off${note}.`;
 }
 
-/** The club calendar's read window says it ONCE, short (specimen 3's second frame): the same line without the note. */
-export function permitCalendarLine(o: PermitOutside | null | undefined, sport: string | null | undefined): string {
-  return o ? `Outside ${aboutWords(o, sport)}: ${dayWords(o.dateOff.day)} is a date off.` : '';
+/** The club calendar's read window, on a booking a date off took (stage 5, ask 9; "Outside" is kept for nothing there):
+ *  "Dec 12 is a date off of the club’s permit for Diamond B." */
+export function permitDateOffLine(o: PermitOutside | null | undefined, sport: string | null | undefined): string {
+  return o ? CLUB_SCREENS_WORDS.calendar.windowLine(o.dateOff.day, aboutWords(o, sport)) : '';
 }
 
 /**
@@ -437,11 +445,9 @@ export const PERMIT_WORDS = {
   bookedThatDayLabel: 'Booked that day:',
   dayCheckFailed: (saved: boolean) => `What’s booked that day couldn’t be checked.${saved ? ' The date off is saved.' : ''}`,
 
-  // ── Telling people away from the permit (13c Session B, C3 = A; the drawing's words, /marketing pass owed) ──
-  /** The one word, everywhere: the Overview's card, the Calendar's day chip, the schedule's warning. */
-  outside: 'Outside the permit',
-  /** The Permits row's count, read aloud. */
-  outsideCountLabel: (n: number) => `${pluralize(n, 'booking')} outside a permit`,
+  // ── Telling people away from the permit (13c Session B, C3 = A) ──
+  // "Outside the permit" is kept for nothing (Scheduling simplicity pass stage 5, hub tab 6 note cl2): the Overview's card,
+  // the menu's count and the schedule's warnings say "On a date off" — `CLUB_SCREENS_WORDS.dateOffCount`.
 } as const;
 
 /** The card's line: "bookings on Sat, Dec 5 and Sat, Dec 12 · Kinsmen Park". Two days are named; more are counted. */
@@ -485,16 +491,13 @@ export function bookedThatDayWords(bookings: readonly TakenKind[]): string {
   return `${takenCountWords(bookings)}. ${bookings.length === 1 ? 'It stays' : 'They stay'} booked until moved.`;
 }
 
-/** "8 bookings are outside this permit now: Dec 5 and Dec 12 are dates off." */
-export function takenHeading(count: number, days: readonly string[]): string {
-  const named = joinWithAnd(days.map(d => dayWords(d)));
-  return `${pluralize(count, 'booking')} ${count === 1 ? 'is' : 'are'} outside this permit now: ${named} ${days.length === 1 ? 'is a date off' : 'are dates off'}.`;
-}
+/** The permit's own window: "3 bookings are on a date off: Dec 12." — the same fact, the same count and the same words as
+ *  the Permits list's flag (stage 5; both from one function, `readDatesOffTaken` from today). */
+export const takenHeading = (count: number, days: readonly string[]): string => CLUB_SCREENS_WORDS.dateOffCount.heading(count, days);
 
-/** The Permits row's flag: "2 dates off · 8 bookings on them". */
-export function takenFlag(dates: number, bookings: number): string {
-  return `${pluralize(dates, 'date off', 'dates off')} · ${pluralize(bookings, 'booking')} on ${dates === 1 ? 'it' : 'them'}`;
-}
+/** The Permits row's flag: "1 date off, with 3 bookings on it" (no dotted join, stage 5). */
+export const takenFlag = (dates: number, bookings: number): string => CLUB_SCREENS_WORDS.dateOffCount.flag(dates, bookings);
+export const takenAlso = (count: number, bookings: number, permits: readonly string[]): string => CLUB_SCREENS_WORDS.dateOffCount.also(count, bookings, permits);
 
 /**
  * Renew's name for the copy a year on: a year in the name moves with it ("Fall diamonds 2026" → "Fall diamonds 2027",

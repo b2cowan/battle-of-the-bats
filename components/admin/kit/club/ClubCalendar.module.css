@@ -42,22 +42,9 @@
 .dayName { font-family: var(--font-display); font-size: var(--type-body); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
 .dayToday .dayName { color: var(--home-olive); }
 .dayBody { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.5rem; }
-/* What a permit's date off took (Club Tier 13c Session B, B2): the day's chip in the permit's one word with its door, and
-   the 14 px warning beside each booking still standing — the clash mark's amber. Drawn only on the club Calendar. */
-.outsideMark { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-left: 0.75rem; text-transform: none; letter-spacing: 0; font-family: var(--font-sans); font-weight: 400; }
-/* The chip itself is the door to the permit: no underline, a quiet lift on hover. */
-.outsideLink { display: inline-flex; text-decoration: none; border-radius: 999px; cursor: pointer; }
-.outsideLink:hover { filter: brightness(0.95); }
-.outsideLink:focus-visible { outline: 2px solid var(--home-olive); outline-offset: 2px; }
-.outsideGlyph { display: inline-flex; vertical-align: -2px; margin-left: 0.3rem; color: var(--home-amber); }
-/* A Week column (140 px at tablet widths) is narrower than the chip and its door: the mark takes its own line under the
-   date and its words may wrap, so the column never spills (check:layout @768). */
-.dayHead .outsideMark { flex-basis: 100%; min-width: 0; margin-left: 0; }
-.dayHead .outsideMark > * { max-width: 100%; white-space: normal; }
-/* Touch widths: the door is a full tap target (the 44 px floor), as every other door on a tablet or phone is. */
-@media (max-width: 1100px) {
-  .outsideLink { align-items: center; min-height: var(--tap-min, 44px); }
-}
+/* Ask 9 = A: "On a date off" on the booking a date off took — its own amber line under the title, the day chip gone. */
+.dateOff { display: flex; gap: 0.3rem; align-items: center; margin-top: 0.15rem; font-size: var(--type-support); font-weight: 600; color: var(--home-amber); }
+.dateOff svg { flex: none; }
 .dayEmpty { font-size: var(--type-support); color: var(--text-tertiary); padding: 0.25rem 0.1rem; }
 
 .card {
@@ -222,10 +209,7 @@
   .door { min-height: var(--tap-min, 44px); }
 }
 
-/* The permit chip's own words may wrap inside a Week column, and "Go to that week" is a full tap target on touch widths
-   (check:layout @768/1440, 2026-11-16). */
-.dayHead .outsideLink { min-width: 0; max-width: 100%; }
-.dayHead .outsideLink > * { min-width: 0; white-space: normal; }
+/* "Go to that week" is a full tap target on touch widths (check:layout @768/1440, 2026-11-16). */
 @media (max-width: 768px) {
   .nextGo { display: inline-flex; align-items: center; min-height: var(--tap-min, 44px); }
 }

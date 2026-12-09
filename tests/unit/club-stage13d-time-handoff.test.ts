@@ -251,18 +251,19 @@ describe('This morning: "House league asks for time" (A4)', () => {
   });
   it('its line and its door, per the drawing', () => {
     const asked = new Date(NOW - 7 * DAY).toISOString();
-    assert.equal(W.card.sub([{ name: '2026 Fall House League', askedAt: '2026-11-18T15:00:00Z' }], false, NOW), '2026 Fall House League · asked Nov 18 by its league admin');
-    assert.equal(W.card.sub([{ name: '2026 Fall House League', askedAt: '2026-11-11T15:00:00Z' }], false, NOW), '2026 Fall House League · asked 9 days ago by its league admin');
-    assert.equal(W.card.sub([{ name: 'Fall', askedAt: '2026-11-18T15:00:00Z' }], true, NOW), 'Fall · asked Nov 18 · add a permit to give time');
-    assert.equal(W.card.sub([{ name: 'A', askedAt: asked }, { name: 'B', askedAt: '2026-11-18T15:00:00Z' }], false, NOW), '2 seasons · oldest asked 7 days ago');
-    assert.deepEqual(timeAskDoor({ permitIds: [], schedules: 0 }), { kind: 'permits' });
+    assert.equal(W.card.sub([{ name: '2026 Fall House League', askedAt: '2026-11-18T15:00:00Z' }], NOW), '2026 Fall House League · asked Nov 18 by its league admin');
+    assert.equal(W.card.sub([{ name: '2026 Fall House League', askedAt: '2026-11-11T15:00:00Z' }], NOW), '2026 Fall House League · asked 9 days ago by its league admin');
+    assert.equal(W.card.sub([{ name: 'A', askedAt: asked }, { name: 'B', askedAt: '2026-11-18T15:00:00Z' }], NOW), '2 seasons · oldest asked 7 days ago');
+    // Simplicity pass stage 5 (P4, 2026-12-09): a club with no permit goes to New schedule with House league ticked — the
+    // time can be typed there — and the card no longer says "add a permit to give time".
+    assert.deepEqual(timeAskDoor({ permitIds: [], schedules: 0 }), { kind: 'new', permitId: null });
     assert.deepEqual(timeAskDoor({ permitIds: ['p1'], schedules: 0 }), { kind: 'new', permitId: 'p1' });
     // S1·3 (2026-11-27): several permits, or a schedule already, is New schedule with no permit chosen — never the Schedules list.
     assert.deepEqual(timeAskDoor({ permitIds: ['p1'], schedules: 2 }), { kind: 'new', permitId: null });
     assert.deepEqual(timeAskDoor({ permitIds: ['p1', 'p2'], schedules: 0 }), { kind: 'new', permitId: null });
     assert.equal(timeAskHref('/hb/admin', { kind: 'new', permitId: 'p1' }), '/hb/admin/schedules?new=1&league=1&permit=p1');
     assert.equal(timeAskHref('/hb/admin', { kind: 'new', permitId: null }), '/hb/admin/schedules?new=1&league=1');
-    assert.equal(timeAskHref('/hb/admin', { kind: 'permits' }), '/hb/admin/permits?for=league');
+    // An older bell may still carry the Permits link; it still names its destination.
     assert.equal(notificationDestination('/hb/admin/permits?for=league', 'admin'), 'Open Permits');
   });
 });

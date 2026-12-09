@@ -49,7 +49,8 @@ import { WhereLine } from '@/components/venue/WhereField';
 import whereStyles from '@/components/venue/WhereField.module.css';
 import { CLUB_TIME_WORDS } from '@/lib/club-time-words';
 import { EVENTS_WORDS } from '@/lib/club-events-words';
-import { PERMIT_WORDS as PW, permitCalendarLine } from '@/lib/permit-words';
+import { permitDateOffLine } from '@/lib/permit-words';
+import { CLUB_SCREENS_WORDS as CSW } from '@/lib/club-own-screens-words';
 
 type Open = (b: CalendarBooking) => void;
 
@@ -64,38 +65,27 @@ type Open = (b: CalendarBooking) => void;
 export interface OutsideMarks { keys: ReadonlySet<string>; days: Readonly<Record<string, string | null>> }
 export const OutsideMarksContext = createContext<OutsideMarks | null>(null);
 
-function useMarked(b: CalendarBooking): boolean {
-  return !!useContext(OutsideMarksContext)?.keys.has(b.key);
+/** Is this booking on a date off? Marked by the permit's read, and never a called-off booking (it carries no mark). */
+const onDateOff = (marks: OutsideMarks | null, b: CalendarBooking) => !!marks?.keys.has(b.key) && !b.state;
+function useDateOff(b: CalendarBooking): boolean {
+  return onDateOff(useContext(OutsideMarksContext), b);
 }
 
-/** The booking's own sentence, said where the glyph is: "Outside Kinsmen Park's permit: Sat, Dec 5 is a date off." */
-const outsideWords = (b: CalendarBooking) => (b.permit ? permitCalendarLine(b.permit, b.sport) : PW.outside);
-
-/** The 14 px warning beside a booking a date off took — the Week card's clash mark, in the permit's word. */
-function OutsideGlyph({ b }: { b: CalendarBooking }) {
-  const words = outsideWords(b);
-  return <span className={cal.outsideGlyph} title={words}><AlertTriangle size={14} aria-label={words} /></span>;
+/** "On a date off", on the booking a date off took (ask 9 = A, hub tab 6 note cl1): the warning and its words on the
+ *  booking it is about — the whole-day chip is gone, so the picnic and the banquet lower in the day carry nothing. Only a
+ *  Permits reader is sent the marks (the route), and a called-off booking never carries one. */
+function DateOffMark({ b }: { b: CalendarBooking }) {
+  if (!useDateOff(b)) return null;
+  return <span className={cal.dateOff}><AlertTriangle size={12} aria-hidden />{CSW.calendar.onDateOff}</span>;
 }
 
-/** Does the day hold a marked booking among those DRAWN (the page's filters applied)? A day whose marked bookings the
- *  filters hide carries no mark, so a chip never stands over nothing (/review 13c B). */
+/** The marked booking's words for a screen reader, after its title and time. */
+const dateOffAria = (dateOff: boolean) => (dateOff ? `, ${CSW.calendar.onDateOff}` : '');
+
+/** Does the day hold a marked booking among those DRAWN (the page's filters applied)? Month's flag only — a day whose
+ *  marked bookings the filters hide carries no flag (/review 13c B). */
 const dayMarked = (outside: OutsideMarks | null, day: string, drawn: readonly CalendarBooking[] | undefined) =>
-  !!outside && day in outside.days && !!drawn?.some(b => outside.keys.has(b.key));
-
-/** The day's mark: the chip in the permit's one word. For a reader who can open Permits the chip IS the door to the
- *  permit (no second "See the permit ›" row); for everyone else it is the plain chip. */
-function DayMark({ day, drawn }: { day: string; drawn: readonly CalendarBooking[] | undefined }) {
-  const outside = useContext(OutsideMarksContext);
-  if (!dayMarked(outside, day, drawn)) return null;
-  const href = outside!.days[day];
-  return (
-    <span className={cal.outsideMark}>
-      {href
-        ? <Link href={href} className={cal.outsideLink} title={PW.seeThePermit} aria-label={`${PW.outside} — ${PW.seeThePermit}`}><RepChip tone="warn">{PW.outside}</RepChip></Link>
-        : <RepChip tone="warn">{PW.outside}</RepChip>}
-    </span>
-  );
-}
+  !!outside && day in outside.days && !!drawn?.some(b => onDateOff(outside, b));
 
 /** "Not 15U AAA’s time" (Scheduling simplicity pass, ruling 11): its own quiet line on the booking, for Permits readers only
  *  (the read sends it to no one else). Never on a called-off booking. */
@@ -141,15 +131,16 @@ export function ClashLine({ b, size }: { b: CalendarBooking; size: number }) {
 
 /** One booking in a Week column — the calendar recipe's one chip (C6): the range, who and what, where. */
 function BookingCard({ b, onOpen, multiProgram }: { b: CalendarBooking; onOpen: Open; multiProgram: boolean }) {
-  const marked = useMarked(b);
+  const dateOff = useDateOff(b);
   const cls = `${cal.card}${b.state ? ` ${cal.cardOff}` : b.clash === 'booked_by' ? ` ${cal.cardClash}` : b.clash === 'busy_then' ? ` ${cal.cardBusy}` : ''}`;
   const where = [multiProgram ? PROGRAM_TAG[b.program] : null, b.state ? STATE_WORDS[b.state] : whereWords(b)].filter(Boolean).join(' · ');
   return (
     <button type="button" className={cls} style={edge(b)} onClick={() => onOpen(b)} aria-haspopup="dialog"
-      aria-label={`${bookingTitle(b)}, ${timeWords(b)}${b.state ? `, ${STATE_WORDS[b.state]}` : b.clash === 'booked_by' ? ', clashes' : b.clash === 'busy_then' ? ', may clash' : ''}${marked ? `, ${outsideWords(b)}` : ''}${b.notGiven && !b.state ? `, ${b.notGiven.words}` : ''}`}>
+      aria-label={`${bookingTitle(b)}, ${timeWords(b)}${b.state ? `, ${STATE_WORDS[b.state]}` : b.clash === 'booked_by' ? ', clashes' : b.clash === 'busy_then' ? ', may clash' : ''}${dateOffAria(dateOff)}${b.notGiven && !b.state ? `, ${b.notGiven.words}` : ''}`}>
       {b.clash === 'booked_by' && !b.state && <AlertTriangle size={14} className={cal.flag} aria-hidden />}
       <span className={cal.cardTime}>{timeWords(b)}</span>
-      <span className={cal.cardWho}>{bookingTitle(b)}{marked && <OutsideGlyph b={b} />}</span>
+      <span className={cal.cardWho}>{bookingTitle(b)}</span>
+      <DateOffMark b={b} />
       {where && <span className={cal.cardWhere}>{where}</span>}
       <NotGivenMark b={b} />
     </button>
@@ -158,12 +149,13 @@ function BookingCard({ b, onOpen, multiProgram }: { b: CalendarBooking; onOpen: 
 
 /** One booking as a phone row inside its day's frame: the range, who and what, where, its clash in words, a chevron. */
 function PhoneRow({ b, onOpen, multiProgram }: { b: CalendarBooking; onOpen: Open; multiProgram: boolean }) {
-  const marked = useMarked(b);
   const caption = bookingCaption(b, multiProgram);
   return (
+    // No aria-label: the row's own text is its name, "On a date off" included.
     <button type="button" className={`${cal.prow}${b.state ? ` ${cal.prowOff}` : ''}`} style={edge(b)} onClick={() => onOpen(b)} aria-haspopup="dialog">
       <span className={cal.prowTime}>{timeWords(b)}<StateChip b={b} /></span>
-      <span className={cal.prowWho}>{bookingTitle(b)}{marked && <OutsideGlyph b={b} />}</span>
+      <span className={cal.prowWho}>{bookingTitle(b)}</span>
+      <DateOffMark b={b} />
       {caption && <span className={cal.prowWhere}>{caption}</span>}
       <NotGivenMark b={b} />
       <ClashLine b={b} size={14} />
@@ -183,7 +175,7 @@ export function WeekView({ cursor, bookings, onOpen, multiProgram }: { cursor: s
         {days.map(d => (
           <section key={d} className={`${cal.day}${d === today ? ` ${cal.dayToday}` : ''}`} aria-label={dayLong(d)}>
             {/* "Tue, Oct 20" in the display face, in capitals; today's says so in words (C7, C8). */}
-            <div className={cal.dayHead}><span className={cal.dayName}>{dayHeading(d, today)}</span><DayMark day={d} drawn={map.get(d)} /></div>
+            <div className={cal.dayHead}><span className={cal.dayName}>{dayHeading(d, today)}</span></div>
             <div className={cal.dayBody}>
               {(map.get(d) ?? []).length === 0
                 ? <span className={cal.dayEmpty}>—</span>
@@ -195,7 +187,7 @@ export function WeekView({ cursor, bookings, onOpen, multiProgram }: { cursor: s
       <div className={cal.stack}>
         {groups.map(g => g.kind === 'day' ? (
           <section key={g.key} id={`cal-day-${g.key}`} className={`${cal.pday} ${cal.jumpTarget}${g.key === today ? ` ${cal.pdayToday}` : ''}`} aria-label={dayLong(g.key)}>
-            <h3 className={cal.pdayHead}>{dayHeading(g.key, today)}<DayMark day={g.key} drawn={map.get(g.key)} /></h3>
+            <h3 className={cal.pdayHead}>{dayHeading(g.key, today)}</h3>
             {map.get(g.key)!.map(b => <PhoneRow key={b.key} b={b} onOpen={onOpen} multiProgram={multiProgram} />)}
           </section>
         ) : g.today
@@ -206,19 +198,24 @@ export function WeekView({ cursor, bookings, onOpen, multiProgram }: { cursor: s
   );
 }
 
-/** The List row's title, with the date-off mark where the Calendar's marks name it. */
+/** The List row's title (the date-off mark sits in its caption, its own line, as Week's sits under the title). */
 function ListTitle({ b }: { b: CalendarBooking }) {
-  const marked = useMarked(b);
-  return <><span className={b.state ? cal.struck : undefined}>{bookingTitle(b)}</span>{marked && <OutsideGlyph b={b} />}</>;
+  return <span className={b.state ? cal.struck : undefined}>{bookingTitle(b)}</span>;
+}
+
+/** The List row's caption: where, then each mark on its own line — date off, not their time, the clash. */
+function ListCaption({ b, caption }: { b: CalendarBooking; caption: string }) {
+  return <>{caption}<DateOffMark b={b} /><NotGivenMark b={b} /><ClashLine b={b} size={13} /></>;
 }
 
 export function ListView({ bookings, onOpen, multiProgram }: { bookings: readonly CalendarBooking[]; onOpen: Open; multiProgram: boolean }) {
   const map = byDay(bookings);
   const today = tournamentToday();
+  const marks = useContext(OutsideMarksContext);
   return (
     <ClubRowList label="Bookings">
       {[...map].flatMap(([day, list]) => [
-        <ClubRowBand key={`band-${day}`} id={`cal-band-${day}`} className={cal.jumpTarget}>{dayHeading(day, today)}<DayMark day={day} drawn={list} /></ClubRowBand>,
+        <ClubRowBand key={`band-${day}`} id={`cal-band-${day}`} className={cal.jumpTarget}>{dayHeading(day, today)}</ClubRowBand>,
         ...list.map(b => {
           const caption = bookingCaption(b, multiProgram);
           return (
@@ -231,7 +228,8 @@ export function ListView({ bookings, onOpen, multiProgram }: { bookings: readonl
             mark={<span className={cal.swatch} style={edge(b)} />}
             lead={<span className={cal.timeCell}>{timeWords(b)}</span>}
             title={<ListTitle b={b} />}
-            caption={caption || b.clash || (b.notGiven && !b.state) ? <>{caption}<NotGivenMark b={b} /><ClashLine b={b} size={13} /></> : undefined}
+            // A row with nothing to say under its title gets no caption at all (an empty element would still draw a line).
+            caption={caption || b.clash || (b.notGiven && !b.state) || onDateOff(marks, b) ? <ListCaption b={b} caption={caption} /> : undefined}
             trail={b.state ? <StateChip b={b} /> : undefined}
             chevron
           />
@@ -267,14 +265,14 @@ export function MonthView({ cursor, bookings, onDay }: { cursor: string; booking
         const taken = dayMarked(outside, d, list);
         return (
           <button key={d} type="button" className={`${cal.monthCell}${d === today ? ` ${cal.monthToday}` : ''}`} role="gridcell"
-            onClick={() => onDay(d)} aria-label={`${d === today ? 'Today, ' : ''}${dayLong(d)}${list.length ? `, ${pluralize(list.length, 'booking')}` : ''}${clashes ? `, ${W.clashes(clashes)}` : ''}${taken ? `, ${PW.outside}` : ''}`}>
+            onClick={() => onDay(d)} aria-label={`${d === today ? 'Today, ' : ''}${dayLong(d)}${list.length ? `, ${pluralize(list.length, 'booking')}` : ''}${clashes ? `, ${W.clashes(clashes)}` : ''}${taken ? `, ${CSW.calendar.onDateOff}` : ''}`}>
             <span className={cal.monthNum}>{dayOfMonth(d)}</span>
             {list.length > 0 && (
               <span className={cal.monthCount} aria-hidden>
                 <span className={cal.wide}>{pluralize(list.length, 'booking')}</span><span className={cal.narrow}>{list.length}</span>
               </span>
             )}
-            {taken && <MonthFlag wide={PW.outside} />}
+            {taken && <MonthFlag wide={CSW.calendar.onDateOff} />}
             {clashes > 0 && <MonthFlag wide={W.clashes(clashes)} narrow={clashes} />}
           </button>
         );
@@ -300,6 +298,8 @@ export function BookingWindow({ b, onClose }: { b: CalendarBooking; onClose: () 
   const router = useRouter();
   const { currentOrg } = useOrg();
   const { tournaments, setCurrentTournament } = useTournament();
+  const dateOff = useDateOff(b);
+  const permitHref = useContext(OutsideMarksContext)?.days[b.day] ?? null;
   const when = `${dayWords(b.day)} · ${timeWords(b)}`;
   // A club event's Where is its place alone: its fields are its Field time (Board Ready Stage 5 Part 2, drawing tab 4).
   const where = b.clubEvent ? b.where.venueName ?? b.where.text ?? '' : whereWords(b);
@@ -362,8 +362,14 @@ export function BookingWindow({ b, onClose }: { b: CalendarBooking; onClose: () 
       {b.clubEvent?.closed && <p className={cal.closedLine}>{b.clubEvent.closed}</p>}
       {pairBlock(W.clashesWithHeading, exact)}
       {pairBlock(W.mayClashHeading, busy)}
-      {/* Once, here, never on the row (Club Tier 10a, Ask 3): the day is a date off of the club's permit there. Quiet. */}
-      {b.permit && <div className={cal.permitNote}><WhereLine tone="quiet" mark="clock" rest={permitCalendarLine(b.permit, b.sport)} /></div>}
+      {/* A booking a date off took (ask 9): the whole sentence, and the door to the permit the day chip used to be. Said
+          only where the Calendar marks the booking, so the card and its window never disagree. */}
+      {dateOff && (
+        <div className={cal.permitNote}>
+          <WhereLine tone="quiet" mark="clock" rest={b.permit ? permitDateOffLine(b.permit, b.sport) : CSW.calendar.onDateOff}
+            door={permitHref ? <Link href={permitHref} className={whereStyles.lineDoor}>{CSW.calendar.seePermit}</Link> : undefined} />
+        </div>
+      )}
       {/* Ruling 11: whose time it isn't, with the door to the permit it is under (only Permits readers are sent it). */}
       {b.notGiven && !b.state && (
         <div className={cal.permitNote}>

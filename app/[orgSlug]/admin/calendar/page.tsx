@@ -343,9 +343,11 @@ export default function ClubCalendarPage() {
       ) : (
         <ListView bookings={shown} onOpen={setOpen} multiProgram={multiProgram} />
       )}
+      {/* Inside the marks' context: the window says "…is a date off on the club's permit" and carries the door to it only
+          while it reads the same marks the card does (the stage 5 close found it outside, and never saying it). */}
+      {open && <BookingWindow b={open} onClose={() => setOpen(null)} />}
       </OutsideMarksContext.Provider>
 
-      {open && <BookingWindow b={open} onClose={() => setOpen(null)} />}
       {adding && (
         <EventWindow slug={slug} event={null} venues={adding}
           onVenueAdded={v => setAdding(list => (list ? withVenue(list, v) : list))}

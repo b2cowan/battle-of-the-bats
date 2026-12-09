@@ -20,7 +20,7 @@ import { readLinePermits, readPermitWindow, readPermitsYear, schedulesHandingOut
 import { permitChangeOutsideGroups, permitFileOutsideGroups, PERMIT_OUTSIDE_GROUPS_WORDS } from '@/lib/permit-group-scope';
 import { blockFilled, permitPayload, readBlockDrafts, readPermitBody, toBlock, type PermitDraft } from '@/lib/permit-form';
 import { describeDatesOffTaken, readDatesOffTaken, readDayTaken, takenTotals } from '@/lib/permit-dates-off';
-import { clubTaken } from '@/lib/permit-dates-off-view';
+import { clubTaken, takenOnce } from '@/lib/permit-dates-off-view';
 import { PERMIT_WORDS as W, renewedName } from '@/lib/permit-words';
 
 // ---------------------------------------------------------------------------
@@ -193,7 +193,25 @@ export const GET = withObservability(async (req: Request) => {
       levelHeadings().then(levels => readPermitsYear(orgId, { org: ctx.org, levelHeadings: levels, year, setting, today, canSave, canMoney })),
       readDatesOffTaken(orgId, { from: today, nowMs: Date.now() }).then(r => r.taken).catch(e => { console.error('[permits] the dates-off read failed (no flags):', e); return null; }),
     ]);
-    if (taken) list.taken = Object.fromEntries([...taken].map(([pid, days]) => [pid, takenTotals(days)]));
+    if (taken) {
+      // ⚖ Two permits holding the same hour, both with the day off, each took the booking: each row names it, and says so —
+      // 'also on {the other permit}' — so the rows can add up to more than the club's one count (each booking once).
+      const nameOf = new Map(list.permits.map(p => [p.id, p.name]));
+      const shared = new Map<string, { bookings: number; permits: Set<string> }>();
+      for (const { permitIds } of takenOnce(taken).values()) {
+        if (permitIds.length < 2) continue;
+        for (const pid of permitIds) {
+          const s = shared.get(pid) ?? { bookings: 0, permits: new Set<string>() };
+          s.bookings += 1;
+          for (const other of permitIds) if (other !== pid) s.permits.add(nameOf.get(other) ?? 'another permit');
+          shared.set(pid, s);
+        }
+      }
+      list.taken = Object.fromEntries([...taken].map(([pid, days]) => {
+        const s = shared.get(pid);
+        return [pid, { ...takenTotals(days), ...(s ? { also: { bookings: s.bookings, permits: [...s.permits].sort() } } : {}) }];
+      }));
+    }
     return NextResponse.json(list);
   } catch (err) {
     return captureAndJson(err, { error: W.loadFailed, code: 'load_failed' }, 500);

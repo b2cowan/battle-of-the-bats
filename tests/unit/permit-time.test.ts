@@ -6,7 +6,7 @@ import {
   type PermitTime, type UseBooking, type VenueFacilities,
 } from '../../lib/permit-time.ts';
 import {
-  PERMIT_WORDS as W, facilityListWords, fieldHourSentence, fieldPricesSentence, hoursWords, permitCalendarLine, permitLine, permitMoney,
+  PERMIT_WORDS as W, facilityListWords, fieldHourSentence, fieldPricesSentence, hoursWords, permitDateOffLine, permitLine, permitMoney,
   permitNoun, priceGroups, renewedName, shareWords, type PermitOutside, type PricePlace,
 } from '../../lib/permit-words.ts';
 import { zonedWallClockToUtc } from '../../lib/timezone.ts';
@@ -137,8 +137,8 @@ describe('the quiet line\'s words (specimen 3): a date off', () => {
   it('about the venue when no facility is set', () => {
     assert.equal(permitLine(named({ facilityName: null }), 'baseball'), 'Outside the club’s permit at Lions Park: Oct 13 is a date off (Thanksgiving week).');
   });
-  it('the calendar says it once, short', () => {
-    assert.equal(permitCalendarLine(named({}), 'baseball'), 'Outside the club’s permit for Diamond 2: Oct 13 is a date off.');
+  it('the calendar says it once, short — the booking window\'s line (stage 5)', () => {
+    assert.equal(permitDateOffLine(named({}), 'baseball'), 'Oct 13 is a date off on the club’s permit for Diamond 2.');
   });
   it('a run of numbered fields reads as a range', () => {
     assert.equal(facilityListWords(['Field 1', 'Field 2', 'Field 3', 'Field 4', 'Field 5', 'Field 6']), 'Fields 1–6');

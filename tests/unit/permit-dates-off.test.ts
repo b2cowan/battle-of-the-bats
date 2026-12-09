@@ -156,10 +156,11 @@ describe('Session B: the shared answer, before any surface uses it', () => {
 
 describe('the words (the drawing\'s)', () => {
   it('the notice\'s heading, the row flag, the form\'s count', () => {
-    assert.equal(takenHeading(8, [DEC5, DEC12]), '8 bookings are outside this permit now: Dec 5 and Dec 12 are dates off.');
-    assert.equal(takenHeading(1, [DEC5]), '1 booking is outside this permit now: Dec 5 is a date off.');
-    assert.equal(takenFlag(2, 8), '2 dates off · 8 bookings on them');
-    assert.equal(takenFlag(1, 1), '1 date off · 1 booking on it');
+    // Simplicity pass stage 5 (ask 9): "on a date off", the Calendar's own words; no dotted join in the row flag.
+    assert.equal(takenHeading(8, [DEC5, DEC12]), '8 bookings are on dates off: Dec 5 and Dec 12.');
+    assert.equal(takenHeading(1, [DEC5]), '1 booking is on a date off: Dec 5.');
+    assert.equal(takenFlag(2, 8), '2 dates off, with 8 bookings on them');
+    assert.equal(takenFlag(1, 1), '1 date off, with 1 booking on it');
     const dec5 = take(drawn)[0].bookings;
     assert.equal(takenCountWords(dec5), '3 practices and 2 house-league games');
     assert.equal(bookedThatDayWords(dec5), '3 practices and 2 house-league games. They stay booked until moved.');

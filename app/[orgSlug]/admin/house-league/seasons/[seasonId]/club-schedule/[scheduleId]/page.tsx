@@ -97,7 +97,7 @@ export default function LeagueClubSchedulePage() {
 
   const labelOfUse = (u: LeagueUse) => houseLeagueUse(divisionName.get(u.divisionId) ?? W.aDivision, u.kind);
   const who = (x: LeagueClubSlot) => x.holder.kind === 'house_league'
-    ? (x.holder.use ? labelOfUse(x.holder.use) : x.holder.otherSeason ? W.club.legend.houseLeague : W.notGiven)
+    ? (x.holder.use ? labelOfUse(x.holder.use) : x.holder.otherSeason ? W.club.legend.houseLeague : W.notUsed)
     : x.holder.kind === 'rep' ? (x.holder.teams?.length ? joinWithAnd(x.holder.teams) : W.club.aRepTeam)
     : x.holder.kind === 'event' ? x.holder.name : W.club.open;
   const chipClass = (x: LeagueClubSlot) => `${sch.slot} ${x.holder.kind === 'house_league'
@@ -136,7 +136,7 @@ export default function LeagueClubSchedulePage() {
             }} />
             <span className={s.legend} aria-hidden>
               <span><i className={s.keyHl} />{W.club.legend.houseLeague}</span>
-              <span><i className={s.keyNotGiven} />{W.club.legend.notGiven}</span>
+              <span><i className={s.keyNotGiven} />{W.club.legend.notUsed}</span>
               <span><i className={s.keyRep} />{W.club.legend.rep}</span>
               <span><i className={s.keyOpen} />{W.club.legend.open}</span>
             </span>
@@ -236,7 +236,7 @@ function SlotRead({ slot, read, scheduleName, where, who, canChange, labelOfUse,
     setPending(keyOfUse(to));
     const removed = practicesRemovedBy([change], read.practices);
     if (removed.length) {
-      setAsking({ change, count: removed.length, choice: to ? labelOfUse(to) : W.notGiven, teams: [...new Set(removed.map(p => p.team).filter(Boolean))].sort() });
+      setAsking({ change, count: removed.length, choice: to ? labelOfUse(to) : W.notUsed, teams: [...new Set(removed.map(p => p.team).filter(Boolean))].sort() });
       return;
     }
     void save(change);
@@ -267,7 +267,7 @@ function SlotRead({ slot, read, scheduleName, where, who, canChange, labelOfUse,
               <label key={keyOfUse(u)} className={s.choice}>
                 {/* Each its own stop: a radio GROUP fires a change on every arrow key, and each change saves (/review). */}
                 <input type="radio" name={`use-${slot.id}-${keyOfUse(u)}`} checked={chosen === keyOfUse(u)} disabled={saving} onChange={() => pick(u)} />
-                <span>{u ? labelOfUse(u) : W.notGiven}</span>
+                <span>{u ? labelOfUse(u) : W.notUsed}</span>
               </label>
             ))}
             <p className={ck.hint}>{W.club.useHint(dayHead(slot.day))}<Link href={backHref}>{W.title}</Link>.</p>
