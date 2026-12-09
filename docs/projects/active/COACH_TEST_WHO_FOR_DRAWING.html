@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who is this test for? Drawing</title>
+<meta name="claude:search" content="A design drawing for a coaches portal setting that says which player positions a skills test is for, so players outside them are not listed as missing a result. Tabs show the test window, a player's page, the team screens, and three decisions to answer with a copy button.">
+<style>
+:root{--bg:#EFEDE8;--panel:#FFF;--ink:#1F1B16;--ink2:#4D463C;--ink3:#6B6358;--line:#DDD6C9;--accent:#4F5D18;--soft:#E9EDD8;--new:#1B6335;--newbg:#E1F2E5;--res:#7E5200;--resbg:#FAEDCB;--same:#4A5160;--samebg:#E6E8EE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16140F;--panel:#1F1C16;--ink:#F2EDE3;--ink2:#D2CABB;--ink3:#A49B8C;--line:#3A3528;--accent:#C3D977;--soft:#2B301A;--new:#8ED7A2;--newbg:#16301F;--res:#F1C865;--resbg:#332710;--same:#C2C8D6;--samebg:#252935}}
+:root[data-theme="dark"]{--bg:#16140F;--panel:#1F1C16;--ink:#F2EDE3;--ink2:#D2CABB;--ink3:#A49B8C;--line:#3A3528;--accent:#C3D977;--soft:#2B301A;--new:#8ED7A2;--newbg:#16301F;--res:#F1C865;--resbg:#332710;--same:#C2C8D6;--samebg:#252935}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+h1{font-size:24px;line-height:1.2;margin:20px 0 4px}
+h2{font-size:19px;margin:0 0 4px}
+h3{font-size:15px;margin:26px 0 8px}
+p{margin:6px 0;max-width:80ch}
+.lede{color:var(--ink2)}
+.bar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs a{padding:11px 12px;color:var(--ink2);text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:2px solid transparent}
+.tabs a.on{color:var(--accent);border-bottom-color:var(--accent)}
+.view{display:flex;gap:14px;flex-wrap:wrap;padding:8px 0}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{font:600 13px Inter,system-ui,sans-serif;border:0;background:none;color:var(--ink2);padding:5px 13px;border-radius:999px;cursor:pointer;min-height:30px}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--accent)}
+section{display:none;padding:20px 0 80px}
+section.on{display:block}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tag{font:600 12.5px Inter,system-ui,sans-serif;border:1px solid transparent;border-radius:6px;padding:6px 10px;cursor:pointer;min-height:34px;text-align:left}
+.t-new{background:var(--newbg);color:var(--new)}.t-res{background:var(--resbg);color:var(--res)}.t-same{background:var(--samebg);color:var(--same)}
+.tag[aria-expanded="true"]{border-color:currentColor}
+.tagnote{display:none;flex-basis:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14px}
+.tagnote.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+figure{margin:0;max-width:100%}
+figcaption{font:600 12px ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin:0 0 6px}
+.scroll{overflow-x:auto;max-width:100%;padding-bottom:4px}
+body.diff .today{display:none}
+body.diff .ctx{opacity:.25}
+body.vd .ph{display:none}
+body.vp .dk{display:none}
+
+/* ── product specimens: the warm coaches portal, true size ── */
+.app{--paper:#F8F4ED;--card:#FFF;--pink:#241E15;--soft2:#4A4235;--dim:#615A54;--hl:rgba(70,55,30,.12);--hls:rgba(70,55,30,.20);--olive:#57651E;--osoft:rgba(87,101,30,.10);--lime:#D9F99D;background:var(--paper);color:var(--pink);font:14px/1.45 Inter,system-ui,sans-serif;border:1px solid var(--hls);border-radius:10px;overflow:hidden}
+.app *{max-width:none}
+.pad{padding:16px}
+.win{width:520px;background:var(--card)}
+.phone{width:390px}
+.whead{display:flex;justify-content:space-between;align-items:center;padding:18px 24px 6px;font-size:16px;font-weight:700}
+.wbody{padding:8px 24px 18px;display:flex;flex-direction:column;gap:13.6px}
+.phone .whead{padding:14px 20px 6px}.phone .wbody{padding:8px 20px 16px}
+.fld{display:flex;flex-direction:column;gap:5.6px}
+.lab{font-size:12px;font-weight:650;color:var(--soft2)}
+.inp{border:1px solid var(--hls);border-radius:6px;padding:8px 12px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:38px}
+.phone .inp{min-height:44px}
+.inp.open{border-color:var(--olive)}
+.chev::after{content:"▾";color:var(--dim)}
+.hint{margin:-5px 0 0;font-size:12px;color:var(--dim)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12.8px}
+.phone .pair{grid-template-columns:1fr}
+.readline{border-left:3px solid var(--olive);background:var(--osoft);border-radius:0 7px 7px 0;padding:9px 13px;font:12px/1.5 ui-monospace,monospace;color:var(--soft2)}
+.wfoot{display:flex;justify-content:flex-end;gap:8px;align-items:center;border-top:1px solid var(--hl);padding:12px 24px}
+.wfoot .left{margin-right:auto;color:var(--dim)}
+.btn{border-radius:6px;padding:7px 14px;font-weight:700;border:1px solid var(--hls);background:#fff;color:var(--soft2)}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:var(--pink)}
+.ghost{color:var(--dim)}
+.menu{background:#fff;border:1px solid var(--hl);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;margin-top:-1px}
+.opt{display:flex;align-items:center;gap:8px;padding:5px 7px;color:var(--soft2);border-radius:6px}
+.phone .opt{min-height:44px}
+.box{width:14px;height:14px;border:1.5px solid var(--hls);border-radius:3px;display:grid;place-items:center;font-size:11px;line-height:1;color:#fff;flex:none}
+.box.on{background:var(--olive);border-color:var(--olive)}
+.box.on::after{content:"✓"}
+.opt .n{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums;padding-left:12px}
+.div{height:1px;background:var(--hl);margin:5px 3px}
+.sheet{background:#fff;border-radius:16px 16px 0 0;border-top:1px solid var(--hls);padding:10px 16px 16px}
+.sheet h4{margin:4px 0 8px;font-size:16px}
+.scrim{background:rgba(36,30,21,.34);height:70px}
+.card.flush{padding-bottom:0}
+.card{background:var(--card);border:1px solid var(--hl);border-radius:12px;padding:0 17.6px 17.6px}
+table.t{border-collapse:collapse;width:calc(100% + 35.2px);margin:0 -17.6px}
+table.t th{text-align:left;padding:9px 19px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft2);border-bottom:1px solid var(--hl);white-space:nowrap}
+table.t td{padding:12px 19px;border-bottom:1px solid var(--hl);vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t .sub{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+table.t b{font-weight:600}
+.go{color:var(--dim);text-align:right}
+.missing{margin:12px 0 0;font-size:12px;color:var(--dim)}
+.missing b{color:var(--soft2);font-weight:600}
+.cards{display:flex;flex-direction:column;gap:8px}
+.mc{background:#fff;border:1px solid var(--hl);border-radius:10px;padding:10px 13.6px;position:relative}
+.mc b{display:block;font-weight:600;padding-right:18px}
+.mc span{display:block;font-size:12px;color:var(--soft2)}
+.mc i{position:absolute;right:12px;top:10px;font-style:normal;color:var(--dim)}
+.mc .mark{margin-top:5px}
+.kv{display:flex!important;justify-content:space-between;gap:12px;padding-top:3px}
+.kv em{font-style:normal;color:var(--dim)}
+.list{background:#fff;border:1px solid var(--hl);border-radius:8px;overflow:hidden}
+.list table.t{width:100%;margin:0}
+.count{margin:0 0 10px;font-size:13px;color:var(--soft2)}
+.mark{outline:2px dashed var(--olive);outline-offset:3px;border-radius:4px}
+
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.ask fieldset{border:0;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.ask label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.ask label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.ask input[type=radio]{margin-top:4px}
+.rec{font:700 11px ui-monospace,monospace;color:var(--accent);text-transform:uppercase}
+.ask textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);font:inherit}
+.copy{font:700 14px Inter,system-ui,sans-serif;background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;cursor:pointer;min-height:40px}
+pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px}
+</style>
+</head>
+<body class="vd">
+<div class="wrap">
+  <h1>Who is this test for?</h1>
+  <p class="lede">A drawing, nothing built. A test can belong to certain positions, so players outside them stop being listed as missing it. Recording a result for any player stays allowed. Names are invented.</p>
+</div>
+<div class="bar"><div class="wrap">
+  <nav class="tabs">
+    <a href="#setting">1 · The setting</a>
+    <a href="#player">2 · A player’s page</a>
+    <a href="#team">3 · Team screens</a>
+    <a href="#calls">4 · Your calls (3)</a>
+  </nav>
+  <div class="view">
+    <span class="seg" data-g="diff"><button type="button" data-v="" aria-pressed="true">Everything</button><button type="button" data-v="diff" aria-pressed="false">Only what differs</button></span>
+    <span class="seg" data-g="size"><button type="button" data-v="vd" aria-pressed="true">Computer</button><button type="button" data-v="vp" aria-pressed="false">Phone</button></span>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+<!-- ═════ 1 ═════ -->
+<section id="s-setting">
+  <h2>One new field on a test: Who is it for?</h2>
+  <p>It starts at <b>Everyone</b>, so nothing changes until you choose positions. Tick one or more.</p>
+  <div class="tags">
+    <button type="button" class="tag t-new" data-n="n1">NEW · the field</button>
+    <button type="button" class="tag t-new" data-n="n2">NEW · the line under it</button>
+    <button type="button" class="tag t-same" data-n="n3">UNCHANGED · how the list behaves</button>
+    <button type="button" class="tag t-same" data-n="n4">UNCHANGED · the rest of the window</button>
+    <div class="tagnote" id="n1">Sits right under Name. A closed box like the other fields. The ticks are read from each player’s page: a position marked <b>Best</b> (any rank), or <b>This player pitches</b> for Pitcher. A team whose sport has no positions never sees this field.</div>
+    <div class="tagnote" id="n2">Names who the choice covers on this season’s roster, so a wrong or empty choice shows before you save. With more than three players it gives the number instead of the names. A player with no positions filled in is not counted.</div>
+    <div class="tagnote" id="n3">The same tick list the portal already uses: the “all” row on top, a count at the end of each row, and on a phone it rises from the bottom. Up to three choices read by name, more read as a number.</div>
+    <div class="tagnote" id="n4">Unit, aim, headline, method and the buttons stay as they are. Method is cut off the drawing to keep it short.</div>
+  </div>
+
+  <div class="row dk">
+    <figure><figcaption>Closed · a new choice made</figcaption><div class="scroll">
+      <div class="app win">
+        <div class="whead"><span>Catcher transfer time - first base</span><span class="ghost">✕</span></div>
+        <div class="wbody">
+          <div class="fld ctx"><span class="lab">Kind of metric</span><span>Test</span></div>
+          <div class="fld ctx"><span class="lab">Name</span><div class="inp">Catcher transfer time - first base</div></div>
+          <div class="fld mark"><span class="lab">Who is it for?</span><div class="inp chev">Catcher</div></div>
+          <p class="hint">Counts as missing only for Maya Reid and Ava Tran. You can still record it for anyone.</p>
+          <div class="pair ctx"><div class="fld"><span class="lab">Unit</span><div class="inp">seconds</div></div><div class="fld"><span class="lab">What is the aim?</span><div class="inp chev">Lower result</div></div></div>
+          <div class="fld ctx"><span class="lab">Headline result</span><div class="inp chev">Best attempt</div></div>
+          <div class="readline ctx">Reads back as <b>8.05 seconds</b> · best attempt</div>
+        </div>
+        <div class="wfoot ctx"><span class="left">Preview</span><span class="ghost">Cancel</span><span class="btn lime">Save changes</span></div>
+      </div>
+    </div></figure>
+    <figure><figcaption>Open · picking</figcaption>
+      <div class="app" style="width:300px"><div class="pad">
+        <div class="fld"><span class="lab">Who is it for?</span><div class="inp open chev">Catcher</div></div>
+        <div class="menu" style="margin-top:4px">
+          <div class="opt"><span class="box"></span>Everyone<span class="n">12</span></div>
+          <div class="div"></div>
+          <div class="opt"><span class="box"></span>Pitcher<span class="n">4</span></div>
+          <div class="opt"><span class="box on"></span>Catcher<span class="n">2</span></div>
+          <div class="opt"><span class="box"></span>First base<span class="n">3</span></div>
+          <div class="opt"><span class="box"></span>Second base<span class="n">3</span></div>
+          <div class="opt"><span class="box"></span>Third base<span class="n">2</span></div>
+          <div class="opt"><span class="box"></span>Shortstop<span class="n">2</span></div>
+          <div class="opt"><span class="box"></span>Left field<span class="n">4</span></div>
+          <div class="opt"><span class="box"></span>Centre field<span class="n">3</span></div>
+          <div class="opt"><span class="box"></span>Right field<span class="n">4</span></div>
+        </div>
+      </div></div>
+    </figure>
+  </div>
+
+  <div class="row ph">
+    <figure><figcaption>Phone · the window</figcaption><div class="scroll">
+      <div class="app phone" style="background:#fff">
+        <div class="whead"><span>Catcher transfer time - first base</span><span class="ghost">✕</span></div>
+        <div class="wbody">
+          <div class="fld ctx"><span class="lab">Name</span><div class="inp">Catcher transfer time - first base</div></div>
+          <div class="fld mark"><span class="lab">Who is it for?</span><div class="inp chev">Catcher</div></div>
+          <p class="hint">Counts as missing only for Maya Reid and Ava Tran. You can still record it for anyone.</p>
+          <div class="fld ctx"><span class="lab">Unit</span><div class="inp">seconds</div></div>
+          <div class="fld ctx"><span class="lab">What is the aim?</span><div class="inp chev">Lower result</div></div>
+        </div>
+        <div class="wfoot ctx"><span class="left">Preview</span><span class="ghost">Cancel</span><span class="btn lime">Save changes</span></div>
+      </div>
+    </div></figure>
+    <figure><figcaption>Phone · picking</figcaption><div class="scroll">
+      <div class="app phone">
+        <div class="scrim"></div>
+        <div class="sheet">
+          <h4>Who is it for?</h4>
+          <div class="opt"><span class="box"></span>Everyone<span class="n">12</span></div>
+          <div class="div"></div>
+          <div class="opt"><span class="box"></span>Pitcher<span class="n">4</span></div>
+          <div class="opt"><span class="box on"></span>Catcher<span class="n">2</span></div>
+          <div class="opt"><span class="box"></span>First base<span class="n">3</span></div>
+          <div class="opt"><span class="box"></span>Second base<span class="n">3</span></div>
+          <div class="opt"><span class="box"></span>Third base<span class="n">2</span></div>
+          <div class="opt ghost">…Shortstop and the outfield follow</div>
+        </div>
+      </div>
+    </div></figure>
+  </div>
+
+  <h3>The line under the field, in its three states</h3>
+  <div class="app" style="max-width:520px"><div class="pad" style="display:flex;flex-direction:column;gap:14px">
+    <div class="fld"><div class="inp chev">Everyone</div><p class="hint" style="margin:0">Counts as missing for any player without a result.</p></div>
+    <div class="fld"><div class="inp chev">Catcher</div><p class="hint" style="margin:0">Counts as missing only for Maya Reid and Ava Tran. You can still record it for anyone.</p></div>
+    <div class="fld"><div class="inp chev">Catcher</div><p class="hint" style="margin:0">No one on this season’s roster has Catcher as a Best position yet, so it won’t show as missing for anyone. Set positions on each player’s page.</p></div>
+  </div></div>
+</section>
+
+<!-- ═════ 2 ═════ -->
+<section id="s-player">
+  <h2>Only the tests that are theirs</h2>
+  <p>Devon does not catch. Maya does. The three catching tests are set to Catcher.</p>
+  <div class="tags">
+    <button type="button" class="tag t-res" data-n="p1">CHANGED · which tests the line names</button>
+    <button type="button" class="tag t-new" data-n="p2">NEW · no line when nothing is owed</button>
+    <button type="button" class="tag t-same" data-n="p3">UNCHANGED · results rows</button>
+    <div class="tagnote" id="p1">The line keeps its wording and place. It now names only tests that are for this player.</div>
+    <div class="tagnote" id="p2">Devon has every test that applies, so the line goes away instead of listing catching tests.</div>
+    <div class="tagnote" id="p3">A result recorded for Devon on a catching test still shows as an ordinary row. Today each row’s small line also carries the result and attempt counts. That is not part of this change, so the drawing leaves them out.</div>
+  </div>
+
+  <div class="dk">
+    <figure class="today"><figcaption>Today · Devon, who does not catch</figcaption><div class="scroll"><div class="app" style="width:1060px"><div class="pad">
+      <div class="card">
+        <table class="t ctx"><tr><th style="width:50%">Test</th><th>Latest</th><th>Trend</th><th>Date</th><th></th></tr>
+          <tr><td><b>Broad jump</b><span class="sub">inches · higher is the aim</span></td><td>62 inches</td><td>—</td><td>Nov 8</td><td class="go">›</td></tr>
+          <tr><td><b>Home to Home Sprint</b><span class="sub">seconds · lower is the aim</span></td><td>13.13 seconds</td><td>—</td><td>Sep 22</td><td class="go">›</td></tr></table>
+        <p class="missing"><b>Not yet recorded for Devon:</b> Catcher transfer time - first base, Catching transfer time - second base, Catching transfer time - third base.</p>
+      </div>
+    </div></div></div></figure>
+    <h3>Proposed · Devon</h3>
+    <div class="scroll"><div class="app" style="width:1060px"><div class="pad">
+      <div class="card flush">
+        <table class="t ctx"><tr><th style="width:50%">Test</th><th>Latest</th><th>Trend</th><th>Date</th><th></th></tr>
+          <tr><td><b>Broad jump</b><span class="sub">inches · higher is the aim</span></td><td>62 inches</td><td>—</td><td>Nov 8</td><td class="go">›</td></tr>
+          <tr><td><b>Home to Home Sprint</b><span class="sub">seconds · lower is the aim</span></td><td>13.13 seconds</td><td>—</td><td>Sep 22</td><td class="go">›</td></tr></table>
+      </div>
+    </div></div></div>
+    <h3>Proposed · Maya, who catches</h3>
+    <div class="scroll"><div class="app" style="width:1060px"><div class="pad">
+      <div class="card">
+        <table class="t ctx"><tr><th style="width:50%">Test</th><th>Latest</th><th>Trend</th><th>Date</th><th></th></tr>
+          <tr><td><b>Broad jump</b><span class="sub">inches · higher is the aim</span></td><td>58 inches</td><td>—</td><td>Nov 8</td><td class="go">›</td></tr>
+          <tr><td><b>Home to Home Sprint</b><span class="sub">seconds · lower is the aim</span></td><td>13.60 seconds</td><td>—</td><td>Sep 22</td><td class="go">›</td></tr></table>
+        <p class="missing mark"><b>Not yet recorded for Maya:</b> Catcher transfer time - first base, Catching transfer time - second base, Catching transfer time - third base.</p>
+      </div>
+    </div></div></div>
+  </div>
+
+  <div class="row ph">
+    <figure class="today"><figcaption>Today · Devon</figcaption><div class="scroll"><div class="app phone"><div class="pad cards">
+      <div class="mc ctx"><i>›</i><b>Broad jump</b><span><strong>62 inches</strong> · Nov 8</span></div>
+      <div class="mc ctx"><i>›</i><b>Home to Home Sprint</b><span><strong>13.13 seconds</strong> · Sep 22</span></div>
+      <p class="missing"><b>Not yet recorded for Devon:</b> Catcher transfer time - first base, Catching transfer time - second base, Catching transfer time - third base.</p>
+    </div></div></div></figure>
+    <figure><figcaption>Proposed · Devon</figcaption><div class="scroll"><div class="app phone"><div class="pad cards">
+      <div class="mc ctx"><i>›</i><b>Broad jump</b><span><strong>62 inches</strong> · Nov 8</span></div>
+      <div class="mc ctx"><i>›</i><b>Home to Home Sprint</b><span><strong>13.13 seconds</strong> · Sep 22</span></div>
+    </div></div></div></figure>
+    <figure><figcaption>Proposed · Maya</figcaption><div class="scroll"><div class="app phone"><div class="pad cards">
+      <div class="mc ctx"><i>›</i><b>Broad jump</b><span><strong>58 inches</strong> · Nov 8</span></div>
+      <div class="mc ctx"><i>›</i><b>Home to Home Sprint</b><span><strong>13.60 seconds</strong> · Sep 22</span></div>
+      <p class="missing mark"><b>Not yet recorded for Maya:</b> Catcher transfer time - first base, Catching transfer time - second base, Catching transfer time - third base.</p>
+    </div></div></div></figure>
+  </div>
+</section>
+
+<!-- ═════ 3 ═════ -->
+<section id="s-team">
+  <h2>The team screens count the same way</h2>
+  <p>Today Insights measures every test against the whole roster, so a catching test reads like ten players are behind.</p>
+  <div class="tags">
+    <button type="button" class="tag t-res" data-n="s1">CHANGED · Coverage</button>
+    <button type="button" class="tag t-res" data-n="s2">CHANGED · Team progress</button>
+    <button type="button" class="tag t-new" data-n="s3">NEW · a “For” column on Metrics</button>
+    <button type="button" class="tag t-same" data-n="s4">UNCHANGED · sessions</button>
+    <div class="tagnote" id="s1">Lists the players the test is for, plus anyone else who has a result. The count is about the players it is for. With two or more positions the count reads “of 5 players it is for”. Roster order stays, as do the words “roster order, not a ranking” after the count (not drawn, nor is the toolbar).</div>
+    <div class="tagnote" id="s2">“Players with a result” is counted against the players the test is for. The notes under the table stay and are not drawn.</div>
+    <div class="tagnote" id="s3">So you can see which tests are limited without opening each one. The unit moves out from beside the name into its own column.</div>
+    <div class="tagnote" id="s4">Starting a session still ticks the whole roster under Who’s here?, and a session still counts only the players you ticked. The Overview’s “Players measured” counts any result at all, so it does not change either.</div>
+  </div>
+
+  <h3>Insights › Coverage, on a catching test</h3>
+  <div class="row">
+    <figure class="today dk"><figcaption>Today</figcaption><div class="scroll"><div class="app" style="width:520px"><div class="pad">
+      <p class="count">1 of 12 players have a Catcher transfer time - first base result this season</p>
+      <div class="list"><table class="t"><tr><th>Player</th><th style="white-space:normal">Catcher transfer time - first base</th><th>Recorded on</th></tr>
+        <tr><td>Devon Hart</td><td>—</td><td>—</td></tr><tr><td>Maya Reid</td><td>2.31 seconds</td><td>Nov 8</td></tr><tr><td>Priya Nair</td><td>—</td><td>—</td></tr><tr><td>Ava Tran</td><td>—</td><td>—</td></tr><tr><td colspan="3" class="go" style="text-align:left">and 8 more rows</td></tr></table></div>
+    </div></div></div></figure>
+    <figure class="dk"><figcaption>Proposed</figcaption><div class="scroll"><div class="app" style="width:520px"><div class="pad">
+      <p class="count mark">1 of 2 catchers has a Catcher transfer time - first base result this season</p>
+      <div class="list"><table class="t"><tr><th>Player</th><th style="white-space:normal">Catcher transfer time - first base</th><th>Recorded on</th></tr>
+        <tr><td>Maya Reid</td><td>2.31 seconds</td><td>Nov 8</td></tr><tr><td>Ava Tran</td><td>—</td><td>—</td></tr></table></div>
+    </div></div></div></figure>
+    <figure class="ph"><figcaption>Proposed · phone</figcaption><div class="scroll"><div class="app phone"><div class="pad">
+      <p class="count mark">1 of 2 catchers has a Catcher transfer time - first base result this season</p>
+      <div class="list"><table class="t"><tr><td>Maya Reid</td><td style="text-align:right">2.31 seconds</td><td class="go">›</td></tr><tr><td>Ava Tran</td><td style="text-align:right">—</td><td class="go">›</td></tr></table></div>
+    </div></div></div></figure>
+  </div>
+
+  <h3>Insights › Team progress</h3>
+  <div class="dk scroll"><div class="app" style="width:900px"><div class="pad"><div class="list"><table class="t">
+    <tr><th>Metric</th><th>Players with a result</th><th>Since their first result</th><th>Last recorded</th><th></th></tr>
+    <tr class="ctx"><td>Broad jump</td><td>10 of 12</td><td>—</td><td>Nov 8</td><td class="go">›</td></tr>
+    <tr><td>Catcher transfer time - first base</td><td><span class="mark">1 of 2 catchers</span></td><td>—</td><td>Nov 8</td><td class="go">›</td></tr>
+  </table></div></div></div></div>
+  <div class="ph scroll"><div class="app phone"><div class="pad cards">
+    <div class="mc ctx"><i>›</i><b>Broad jump</b><span>10 of 12 players</span></div>
+    <div class="mc"><i>›</i><b>Catcher transfer time - first base</b><span class="mark">1 of 2 catchers</span></div>
+  </div></div></div>
+
+  <h3>Skills &amp; goals › Metrics</h3>
+  <div class="dk scroll"><div class="app" style="width:900px"><div class="pad"><div class="list"><table class="t">
+    <tr><th style="width:40%">Metric</th><th>Unit</th><th>For</th><th>What a record means</th></tr>
+    <tr><td><b>Broad jump</b></td><td>inches</td><td><span class="mark">Everyone</span></td><td>higher is the aim</td></tr>
+    <tr><td><b>Catcher transfer time - first base</b></td><td>seconds</td><td><span class="mark">Catcher</span></td><td>lower is the aim</td></tr>
+  </table></div></div></div></div>
+  <div class="ph scroll"><div class="app phone"><div class="pad cards">
+    <div class="mc"><b>Broad jump</b><span class="kv"><em>Unit</em>inches</span><span class="kv"><em>For</em>Everyone</span><span class="kv"><em>What a record means</em>higher is the aim</span></div>
+    <div class="mc"><b>Catcher transfer time - first base</b><span class="kv"><em>Unit</em>seconds</span><span class="kv"><em>For</em>Catcher</span><span class="kv"><em>What a record means</em>lower is the aim</span></div>
+  </div></div></div>
+</section>
+
+<!-- ═════ 4 ═════ -->
+<section id="s-calls">
+  <h2>Three calls before building</h2>
+
+  <div class="ask" data-q="1 · Positions only, or named players too?">
+    <b>1 · Positions only, or named players too?</b>
+    <p>A backup catcher you have not marked Best at catcher would not be covered by positions alone.</p>
+    <fieldset>
+      <label><input type="radio" name="q1" value="Positions only"><span><b>Positions only</b> <span class="rec">Recommended</span><br>A test keeps its setting into next season and new catchers are picked up. You can still record a backup’s result; it just isn’t counted as missing.</span></label>
+      <label><input type="radio" name="q1" value="Positions plus named players"><span><b>Positions plus named players</b><br>More flexible. Names would need picking again each season, because the roster is new each year.</span></label>
+    </fieldset>
+    <textarea placeholder="Note (optional)"></textarea>
+  </div>
+
+  <div class="ask" data-q="2 · Where should it apply?">
+    <b>2 · Where should it apply?</b>
+    <fieldset>
+      <label><input type="radio" name="q2" value="Player page and team screens"><span><b>Player page and the team screens</b> <span class="rec">Recommended</span><br>Everything in tabs 2 and 3, so the same test never reads two ways.</span></label>
+      <label><input type="radio" name="q2" value="Player page only"><span><b>Player page only</b><br>Smaller build. Coverage and Team progress still count the whole roster.</span></label>
+    </fieldset>
+    <textarea placeholder="Note (optional)"></textarea>
+  </div>
+
+  <div class="ask" data-q="3 · Skills too?">
+    <b>3 · Skills too, or tests only?</b>
+    <p>A skill such as “blocks balls in the dirt” is counted against the whole roster on Coverage and Team progress as well.</p>
+    <fieldset>
+      <label><input type="radio" name="q3" value="Tests and skills"><span><b>Tests and skills</b> <span class="rec">Recommended</span><br>The same field in both windows.</span></label>
+      <label><input type="radio" name="q3" value="Tests only"><span><b>Tests only</b><br>Skills stay open to everyone.</span></label>
+    </fieldset>
+    <textarea placeholder="Note (optional)"></textarea>
+  </div>
+
+  <p><button type="button" class="copy" id="copy">Copy summary</button> <span id="copied" role="status"></span></p>
+  <pre id="summary"></pre>
+</section>
+</div>
+
+<script>
+(function(){
+  var ids=['setting','player','team','calls'];
+  function show(){
+    var h=location.hash.slice(1); if(ids.indexOf(h)<0) h='setting';
+    ids.forEach(function(i){document.getElementById('s-'+i).classList.toggle('on',i===h);});
+    document.querySelectorAll('.tabs a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+h);});
+    window.scrollTo(0,0);
+  }
+  addEventListener('hashchange',show); show();
+  document.querySelectorAll('.seg').forEach(function(seg){
+    seg.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+      if(seg.dataset.g==='diff') document.body.classList.toggle('diff',b.dataset.v==='diff');
+      else { document.body.classList.remove('vd','vp'); document.body.classList.add(b.dataset.v); }
+    });
+  });
+  document.querySelectorAll('.tag').forEach(function(t){
+    t.setAttribute('aria-expanded','false');
+    t.addEventListener('click',function(){
+      var n=document.getElementById(t.dataset.n), open=!n.classList.contains('on');
+      t.parentNode.querySelectorAll('.tagnote').forEach(function(x){x.classList.remove('on');});
+      t.parentNode.querySelectorAll('.tag').forEach(function(x){x.setAttribute('aria-expanded','false');});
+      if(open){n.classList.add('on');t.setAttribute('aria-expanded','true');}
+    });
+  });
+  var KEY='test-who-for-calls';
+  var asks=[].slice.call(document.querySelectorAll('.ask'));
+  function text(){
+    return 'Who is this test for? My calls\n'+asks.map(function(a){
+      var c=a.querySelector('input:checked'), n=a.querySelector('textarea').value.trim();
+      return a.dataset.q+' → '+(c?c.value:'(not answered)')+(n?' — '+n:'');
+    }).join('\n');
+  }
+  function save(){
+    document.getElementById('summary').textContent=text();
+    try{localStorage.setItem(KEY,JSON.stringify(asks.map(function(a){var c=a.querySelector('input:checked');return [c?c.value:'',a.querySelector('textarea').value];})));}catch(e){}
+  }
+  try{(JSON.parse(localStorage.getItem(KEY))||[]).forEach(function(v,i){
+    asks[i].querySelectorAll('input').forEach(function(r){r.checked=r.value===v[0];});
+    asks[i].querySelector('textarea').value=v[1];
+  });}catch(e){}
+  document.getElementById('s-calls').addEventListener('input',save); save();
+  document.getElementById('copy').addEventListener('click',function(){
+    var done=document.getElementById('copied');
+    navigator.clipboard.writeText(text()).then(function(){done.textContent='Copied.';},function(){done.textContent='Could not copy. Select the text below.';});
+  });
+})();
+</script>
+</body>
+</html>

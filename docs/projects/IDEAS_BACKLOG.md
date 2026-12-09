@@ -234,7 +234,20 @@ Carried here when the project closed (2026-12-01, closed without the browser wal
 
 ## Team structure (2026-12-03)
 
-- **One tryout for a whole age group** (Team Structure Stage 0, ruling o: backlog, not that project). One U13 Rep tryout that fills both U13 Rep teams (Purple and White), instead of one tryout per team. The level/age group structure does not make it harder. Plan: `docs/projects/active/TEAM_STRUCTURE_PLAN.md`.
+- **One tryout for a whole age group** (Team Structure Stage 0, ruling o: backlog, not that project). One U13 Rep tryout that fills both U13 Rep teams (Purple and White), instead of one tryout per team. The level/age group structure does not make it harder. Plan: `docs/projects/archive/TEAM_STRUCTURE_PLAN.md`.
 - **A document template for a whole level or age group** (Team Structure Stage 3, ruling am 2026-12-06: backlog). Today a
   template applies to every team or to one team; a club could set one for "all of Select" or "every U13 team", and new
-  teams in it would pick it up. A new kind of template, needing its own drawing. Plan: `docs/projects/active/TEAM_STRUCTURE_PLAN.md`.
+  teams in it would pick it up. A new kind of template, needing its own drawing. Plan: `docs/projects/archive/TEAM_STRUCTURE_PLAN.md`.
+
+## House league: game length per division (2026-12-06)
+
+Ruled "not now" on the game-length drawing (`SCHEDULING_STAGE8_GAME_LENGTH_DRAWINGS.html`, ask 12, S8·GL12 C). Plan of
+record: [SCHEDULING_END_TO_END_PLAN.md](active/SCHEDULING_END_TO_END_PLAN.md) § Stage 8.
+
+- **A break between games in one slot.** Two 45-minute games in a 90-minute slot run back to back on one diamond (9:00 a.m.
+  and 9:45 a.m.) with no time between for the field or the umpires; the club's changeover sits between slots, not inside one.
+  Each game could gain a second choice (none, 5, 10 or 15 minutes). Until then the help says the length includes any break.
+  Practice time has the same property.
+- **Join back-to-back slots before cutting (S8·GL11 ruled A, the /ux check leaned B).** A club that cuts a 3-hour evening into
+  two 90-minute slots gets two 60-minute games from it, not three. Joining a division's back-to-back slots on one facility
+  (where the club set no changeover) would fix it, and Practice time would change with it.

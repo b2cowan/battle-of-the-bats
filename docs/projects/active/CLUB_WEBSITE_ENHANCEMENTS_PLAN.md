@@ -7,10 +7,10 @@
 > entries below that say production waits for the release were written before it. The location fix (`9e751cbcb`) and
 > Stage 3 (club photos, switched on) on prod 2026-12-01 (`15eee28dc`, job 298), with migrations up to 583.
 > **PM brief:** [CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md](CLUB_WEBSITE_ENHANCEMENTS_PM_BRIEF.md)
-> **Where the stages stand (trued 2026-12-02):** Stages 0 to 3 and Track P are done (Stages 1 and 2, Track P and Stage 3 are on
-> production); Stage 4 (News) is built and walked on dev and waits for its promote (migrations 587 and 588 first, Pass 1 and
-> Pass 2 together); Stage 5 is under way (Session 5A, the counting tally and route, built on dev 2026-12-03; 5B next);
-> Stages 6 to 9 are not started. §6's ticks follow this. **Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25,
+> **Where the stages stand (trued 2026-12-08):** Stages 0 to 6, Stage 8 and Track P are done; Stage 7 closed without a
+> build. On production: Stages 1 to 5, scores 6A to 6C and the Instagram post (latest promote 2026-12-06, job 300). On dev
+> for the next promote: scores 6D and the Stage 8 trophy case. Open: Stage 9 (share kit, not drawn), the Instagram add-on’s
+> stricter frame setting and re-walk, and the Stage 8 follow-ups. §6’s ticks follow this. **Stage 0's 26 asks were RULED 2026-11-24** (§7; A on 25,
 > and A12 the middle path after `/legal`; C8 softened).
 > The end state is drawn ([CLUB_WEBSITE_STAGE0_DRAWINGS.html](CLUB_WEBSITE_STAGE0_DRAWINGS.html)). The stage ladder in
 > §6 is ACCEPTED as drawn (C4 = A).
@@ -355,7 +355,7 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   press in platform admin, at least 30 days before. Runs beside 3B. **The photo switch also waits for the clear-out
   schedule** (3F), or the 90-day promise can fall due with nothing running. Both are in the build prompt's release
   order.)*
-- [ ] **Stage 4 — News (idea 4).** *(Built and walked: 4B §612 49/49, 4C §615 49/49, five calls ruled 2026-12-02. **On production 2026-12-06** (promote job 300, prod HEAD `9732d5f72`, migrations 584–604 applied; the release-history record). Unticked only until the owner closes it.)* Third tenant: the automatic posts and the admin's own. *(Club events, E1–E3: the
+- [x] **Stage 4 — News (idea 4). CLOSED 2026-12-08 on the owner’s word.** *(Built and walked: 4B §612 49/49, 4C §615 49/49, five calls ruled 2026-12-02. **On production 2026-12-06** (promote job 300, prod HEAD `9732d5f72`, migrations 584–604 applied; the release-history record).)* Third tenant: the automatic posts and the admin's own. *(Club events, E1–E3: the
   home's "Coming up" rows, the News page opening with "Coming up", the News tab shown for a coming event alone; no
   Events tab.)*
   *(Drawn 2026-12-01: [CLUB_WEBSITE_STAGE4_DRAWINGS.html](CLUB_WEBSITE_STAGE4_DRAWINGS.html),
@@ -377,10 +377,10 @@ prompt → the build → `/simplify`, `/review`, `/legal` or `/accounting` where
   new in public), report after. **Asks S1–S18 ruled 2026-12-03, all as recommended (§7); build prompt written
   ([CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md](CLUB_WEBSITE_STAGE5_BUILD_PROMPT.md)); Session 5A built on dev 2026-12-03 (migration 591,
   the counting route; nothing anyone sees), 5B next.** Progress block, 2026-12-02 "Part 2" and 2026-12-03 "Session 5A".)*
-- [ ] **Stage 6 — Scores that land faster (idea 9; F6).** *(Corrected by Stage 0 Part 1: NOT a wait on `/db` — the
+- [x] **Stage 6 — Scores that land faster (idea 9; F6). CLOSED 2026-12-08 on the owner’s word.** *(Corrected by Stage 0 Part 1: NOT a wait on `/db` — the
   old fast path was deleted. It is a choice: a faster check while a game is live, recommended because it adds no
   exposure, or instant updates over the open games read, only after `/db` says what that read exposes. It can run any
-  time after Stage 1.)* *(Status 2026-12-06: 6A–6C (`43c4937fa`, `2e03047ef`) **on production 2026-12-06** (job 300); 6D committed `bf27c71ac` after that promote, on dev only, rides the next promote. Walks §629 and §631 closed. Closes on the owner's word.)* The motion (rows slide when a final lands) is applied once to every score surface that exists. *(The champs page counts as one.)*
+  time after Stage 1.)* *(Status 2026-12-06: 6A–6C (`43c4937fa`, `2e03047ef`) **on production 2026-12-06** (job 300); 6D committed `bf27c71ac` after that promote, on dev only, rides the next promote. Walks §629 and §631 closed.)* The motion (rows slide when a final lands) is applied once to every score surface that exists. *(The champs page counts as one.)*
 - [x] **Stage 7 — The Big Board (idea 6). CLOSED 2026-12-06 WITHOUT A BUILD, on the owner's word** ("honestly I can't see much
   value in this big board, you can close this part of the project"). Walked, drawn and heard the same day (Progress 2026-12-06, Parts 1
   to 3); its 17 asks B1–B17 were never ruled and are void. The census supports the call: most tournament games carry no running score,
@@ -3831,6 +3831,8 @@ the demos follow the product and are curated with `/demos`, never as a build ste
 - 2026-12-08 — **Walk §642 (8C-2, News both ways) passed 45 of 45**, no notes. Four calls ruled as recommended: the 12-month
   sentence rides the next dated Privacy policy and Data Terms; T17 and the four Stage 8 walk findings planned
   (`CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PLAN.md`); T18 logged in the business decisions log. **Stage 8 closed the same day** (owner: "close stage 8"; §6).
+- 2026-12-08 — **Stages 4 (News) and 6 (Scores) closed** (owner: "close stages 4 and 6"). The Instagram add-on stays open
+  (stricter frame setting, §625 call 4; re-walk of the box). 6D rides the next promote.
 
 ## 8. Census questions for Stage 0 (answer from code, not from this plan)
 

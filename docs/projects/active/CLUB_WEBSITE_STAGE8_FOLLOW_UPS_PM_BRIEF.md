@@ -27,3 +27,30 @@ the same day as recommended. Built in six sessions, champions first.
 a renamed team's closed season still reads the old name; staff can take down a post or trophy and only staff can restore it.
 
 Plan: `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PLAN.md`.
+
+---
+
+## PM Brief — E: take a sealed record off the club's site (added 2026-12-09)
+
+**What it does:** A club can take a sealed past-tournament page off its public site, and put it back. The results stay
+sealed and untouched; only whether the public sees the page changes. When a sealed tournament is deleted, the delete
+window asks whether its record should stay on the site or come off too.
+
+**Why it matters:** Today a sealed record cannot be hidden, corrected or removed by anyone, and it outlives the tournament
+it came from. A club that sealed the wrong event, or deletes a tournament and expects it gone from its site, has no door.
+The only warning is a sentence in the delete window.
+
+**Who benefits:** club admins and anyone who can seal (Tournament Plus and above to seal; taking off and putting back works
+on any plan, so a club that downgrades still controls its own site). The public sees fewer stale pages.
+
+**Expected impact:** a club chooses what its site shows, in two clicks, undoable. "Sealing is permanent" stays true of the
+results and stops being true of the page.
+
+**Priority:** Medium. Nobody has sealed a record on production yet, so no one is stuck today; it should ship before the
+two finished live tournaments are sealed, since that is when a club first meets the problem.
+
+**Success criteria:** a taken-off record's page, list row and Tournaments tab count all disappear for the public and come
+back when put back; its results and fingerprint are unchanged; a deleted tournament's record can still be taken off; the
+help says what "permanent" means.
+
+Plan: `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PLAN.md`, Phase E. Four asks (E1 to E4) are with the owner.

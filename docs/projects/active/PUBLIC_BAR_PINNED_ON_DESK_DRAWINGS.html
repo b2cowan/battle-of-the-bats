@@ -1,0 +1,507 @@
+<title>Pinned Bar On A Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout concept: the house drawings layout. Pinned tab row, one section per tab, a View row, one framed desk specimen
+   at true proportion (1280 x 720) with clickable markers, and the owner's asks last.
+   The page chrome is cool slate so the club's own warm, light site reads as a specimen, not as the page. */
+:root {
+  --bg: #EEF0F4;
+  --card: #FFFFFF;
+  --ink: #1B2230;
+  --soft: #4A5568;
+  --dim: #667085;
+  --line: #D5DAE3;
+  --accent: #0F6E6E;
+  --accent-ink: #FFFFFF;
+  --sel: #E3E8CF;
+  --hl: #D98A00;
+  --hl-soft: rgba(217, 138, 0, 0.16);
+  --new: #1F7A3A;
+  --new-soft: #E2F2E6;
+  --same: #5B6578;
+  --same-soft: #E7EAF0;
+  --lost: #B3362A;
+  --lost-soft: #FBE8E5;
+  --f-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --f-text: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161D; --card: #1B212B; --ink: #E7EAF0; --soft: #AAB2C1; --dim: #8D96A8; --line: #2D3644;
+    --accent: #55C2B8; --accent-ink: #0B1A19; --sel: #343C22; --hl: #F0A91C; --hl-soft: rgba(240, 169, 28, 0.2);
+    --new: #6FD08A; --new-soft: #1D3324; --same: #A9B1C2; --same-soft: #262E3B; --lost: #F28B7E; --lost-soft: #3A1F1C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161D; --card: #1B212B; --ink: #E7EAF0; --soft: #AAB2C1; --dim: #8D96A8; --line: #2D3644;
+  --accent: #55C2B8; --accent-ink: #0B1A19; --sel: #343C22; --hl: #F0A91C; --hl-soft: rgba(240, 169, 28, 0.2);
+  --new: #6FD08A; --new-soft: #1D3324; --same: #A9B1C2; --same-soft: #262E3B; --lost: #F28B7E; --lost-soft: #3A1F1C;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 400 15px/1.5 var(--f-text);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 30; }
+.wrap-page { max-width: 1180px; margin: 0 auto; }
+header.top { padding: 24px 0 14px; display: flex; flex-direction: column; gap: 6px; }
+header.top h1 { margin: 0; font: 700 32px/1.1 var(--f-display); letter-spacing: 0.01em; text-wrap: balance; }
+header.top p { margin: 0; color: var(--soft); max-width: 72ch; }
+.tabs {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg);
+  display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--line); padding: 6px 0 0;
+}
+.tabs button {
+  flex: none; border: 0; background: none; color: var(--soft); font: 600 14px/1 var(--f-text);
+  padding: 12px 14px; min-height: 44px; border-radius: 8px 8px 0 0; cursor: pointer; border-bottom: 3px solid transparent;
+}
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs button:focus-visible, .track button:focus-visible, .mk:focus-visible, .go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewrow { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 14px 0 4px; }
+.viewrow .grp { display: flex; align-items: center; gap: 10px; }
+.viewrow label.lb { font: 700 11px/1 var(--f-text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.track { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.track button { border: 0; background: none; color: var(--soft); font: 600 14px/1 var(--f-text); padding: 0 14px; min-height: 36px; border-radius: 7px; cursor: pointer; }
+.track button[aria-pressed="true"] { background: var(--sel); color: var(--ink); }
+.panel { display: none; padding-top: 14px; }
+.panel.on { display: block; }
+h2 { margin: 0 0 4px; font: 700 26px/1.15 var(--f-display); letter-spacing: 0.01em; text-wrap: balance; }
+.lede { margin: 0 0 14px; color: var(--soft); max-width: 78ch; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 760px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.card h3 { margin: 0 0 6px; font: 700 12px/1.2 var(--f-text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.card p { margin: 0 0 8px; }
+.card p:last-child { margin-bottom: 0; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 700 11px/1.3 var(--f-text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); background: color-mix(in srgb, var(--bg) 55%, var(--card)); }
+td.k { font-weight: 600; white-space: nowrap; }
+.pill { display: inline-block; font: 700 11px/1 var(--f-text); letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 7px; border-radius: 6px; }
+.pill.new { background: var(--new-soft); color: var(--new); }
+.pill.same { background: var(--same-soft); color: var(--same); }
+.pill.rec { background: var(--sel); color: var(--ink); }
+.stagewrap { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 10px; }
+.stagelabel { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 2px 4px 8px; font: 600 12px/1.3 var(--f-text); color: var(--dim); letter-spacing: 0.04em; }
+.frame { position: relative; width: 100%; aspect-ratio: 1280 / 720; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #F6F5F2; }
+.vp { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; transform: scale(0.5); overflow: hidden; background: #F6F5F2; color: #1F1B16; font-family: var(--f-text); }
+.ov { position: absolute; inset: 0; pointer-events: none; }
+.ov > * { pointer-events: auto; }
+.mk { position: absolute; transform: translate(-50%, -50%); border: 2px solid #fff; border-radius: 999px; min-height: 28px; padding: 0 9px 0 5px; display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 var(--f-text); letter-spacing: 0.05em; cursor: pointer; color: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+.mk .n { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); font-size: 11px; }
+.mk.new { background: var(--new); } .mk.new .n { color: var(--new); }
+.mk.same { background: var(--same); } .mk.same .n { color: var(--same); }
+.mk.lost { background: var(--lost); } .mk.lost .n { color: var(--lost); }
+.mk[aria-pressed="true"] { outline: 3px solid var(--hl); outline-offset: 2px; }
+.cap { position: absolute; left: 10px; bottom: 10px; background: rgba(27, 34, 48, 0.88); color: #fff; border-radius: 6px; padding: 6px 9px; font: 600 12px/1.3 var(--f-text); pointer-events: none; }
+.note { margin-top: 10px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; background: var(--card); padding: 12px 14px; min-height: 92px; }
+.note h4 { margin: 0 0 4px; font: 700 15px/1.3 var(--f-text); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.note p { margin: 0; color: var(--soft); max-width: 86ch; }
+.costs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+@media (max-width: 640px) { .costs { grid-template-columns: minmax(0, 1fr); } }
+.cost { display: flex; gap: 12px; align-items: flex-end; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.cost .vpbar { flex: none; width: 54px; background: color-mix(in srgb, var(--dim) 14%, var(--card)); border: 1px solid var(--line); position: relative; border-radius: 3px; overflow: hidden; }
+.cost .vpbar i { position: absolute; left: 0; right: 0; top: 0; background: var(--hl); display: block; }
+.cost b { font: 700 22px/1.1 var(--f-display); display: block; }
+.cost span { color: var(--soft); font-size: 13px; }
+.ask { margin-bottom: 14px; }
+.ask h3 { margin: 0 0 4px; font: 700 18px/1.25 var(--f-text); text-transform: none; letter-spacing: 0; color: var(--ink); }
+.ask .q { color: var(--soft); margin: 0 0 10px; max-width: 80ch; }
+.opts { display: grid; gap: 8px; }
+.opt { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+.opt.rc { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.opt .ltr { font: 700 15px/1 var(--f-text); width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 1px solid var(--line); }
+.opt strong { display: block; }
+.opt span.t { color: var(--soft); }
+.go { border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 600 13px/1 var(--f-text); min-height: 36px; padding: 0 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.reply { margin-top: 6px; border: 1px dashed var(--line); border-radius: 10px; padding: 12px 14px; color: var(--soft); }
+
+/* ---- The specimens: the club's own light site, fixed palette (never follows the visitor's theme) ---- */
+.vp .bar { position: absolute; left: 0; right: 0; top: 0; height: 75px; background: #4A1566; color: #fff; border-bottom: 3px solid #E0B84A; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 0 32px; z-index: 5; }
+.vp .bar .id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.vp .bar .logo { width: 44px; height: 44px; border-radius: 10px; background: #fff; color: #4A1566; display: grid; place-items: center; font: 700 16px/1 "Barlow Condensed", sans-serif; }
+.vp .bar .nm { display: flex; flex-direction: column; gap: 3px; }
+.vp .bar .nm b { font: 700 24px/1.05 "Barlow Condensed", sans-serif; letter-spacing: 0.01em; }
+.vp .bar .nm span { font: 500 12px/1.2 "Inter", sans-serif; opacity: 0.92; }
+.vp .bar .tb { display: flex; gap: 2px; padding-left: 36px; align-items: stretch; height: 72px; }
+.vp .bar .tb a { display: flex; align-items: center; padding: 0 14px; font: 600 18px/1 "Inter", sans-serif; position: relative; color: #fff; text-decoration: none; }
+.vp .bar .tb a.cur::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 6px; height: 3px; border-radius: 3px; background: #fff; }
+.vp .bar .ac { display: flex; align-items: center; gap: 10px; }
+.vp .bar .ac .ic { width: 44px; height: 44px; display: grid; place-items: center; }
+.vp .bar .ac .out { border: 1.5px solid rgba(255, 255, 255, 0.85); border-radius: 999px; min-height: 44px; padding: 0 16px; display: flex; align-items: center; font: 600 16px/1 "Inter", sans-serif; }
+.vp .bar.slide { box-shadow: 0 0 0 0 transparent; }
+.vp .rail { position: absolute; left: 0; width: 240px; bottom: 0; background: #fff; border-right: 1px solid #E4E0D8; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; z-index: 3; }
+.vp .rail a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 6px; font: 600 16px/1.2 "Inter", sans-serif; color: #4E473D; }
+.vp .rail a.cur { background: #F6F5F2; color: #1F1B16; box-shadow: inset 3px 0 0 #4A1566; }
+.vp .page { position: absolute; top: 0; width: 960px; z-index: 1; }
+.vp .page h5 { margin: 0; height: 44px; display: flex; align-items: flex-end; padding-bottom: 8px; font: 700 24px/1.1 "Barlow Condensed", sans-serif; color: #1F1B16; }
+.vp .rows { background: #fff; border: 1px solid #E4E0D8; border-radius: 8px; overflow: hidden; }
+.vp .r { display: grid; grid-template-columns: 112px minmax(0, 1fr) 190px 150px; align-items: center; height: 60px; padding: 0 16px; border-bottom: 1px solid #E4E0D8; font: 400 16px/1.25 "Inter", sans-serif; color: #1F1B16; gap: 12px; }
+.vp .r:last-child { border-bottom: 0; }
+.vp .r b { font-weight: 600; }
+.vp .r small { display: block; font-size: 13px; color: #6F675B; }
+.vp .r .st { font-weight: 600; color: #4E473D; }
+.vp .r .st.live { color: #2C6A2A; }
+.vp .strip { position: absolute; left: 0; right: 0; top: 0; height: 75px; border: 3px dashed var(--hl); background: var(--hl-soft); z-index: 6; display: grid; place-items: center; font: 700 22px/1 "Barlow Condensed", sans-serif; color: #7A4A00; letter-spacing: 0.03em; }
+.vp.diff .page, .vp.diff .rail { opacity: 0.2; }
+.vp.diff .bar { outline: 4px dashed var(--hl); outline-offset: -4px; }
+</style>
+
+<div class="wrap-page">
+<header class="top">
+  <h1>Pinned Bar On A Desk</h1>
+  <p>Should the club site’s top bar, and a tournament’s, stay on screen as you scroll on a computer? Today they scroll away. The phone already keeps its tab row.</p>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-today" data-tab="today" aria-selected="true">1 · Today</button>
+  <button role="tab" id="t-club" data-tab="club" aria-selected="false">2 · Club site</button>
+  <button role="tab" id="t-tournament" data-tab="tournament" aria-selected="false">3 · Tournament</button>
+  <button role="tab" id="t-edges" data-tab="edges" aria-selected="false">4 · Edges</button>
+  <button role="tab" id="t-asks" data-tab="asks" aria-selected="false">5 · Asks</button>
+</nav>
+
+<div class="viewrow" id="viewrow" hidden>
+  <div class="grp"><label class="lb" for="v-all">View</label>
+    <div class="track" role="group" aria-label="View">
+      <button id="v-all" data-diff="0" aria-pressed="true">Everything</button>
+      <button id="v-diff" data-diff="1" aria-pressed="false">Show only what differs</button>
+    </div>
+  </div>
+  <div class="grp"><label class="lb" for="o-today">Draw</label>
+    <div class="track" role="group" aria-label="Draw">
+      <button id="o-today" data-opt="today" aria-pressed="true">Today</button>
+      <button id="o-pin" data-opt="pin" aria-pressed="false">A · Pinned</button>
+      <button id="o-down" data-opt="down" aria-pressed="false">B · Reading down</button>
+      <button id="o-up" data-opt="up" aria-pressed="false">B · Back up</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1 · TODAY -->
+<section class="panel on" id="p-today" aria-labelledby="t-today">
+  <h2>What stays on screen today</h2>
+  <p class="lede">What you saw on the news page: the club name and every tab are above the top of the screen once you scroll. Only a phone keeps anything.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Public site</th><th>Phone and tablet (900 px and under)</th><th>Narrow desk (901 to 1,023 px)</th><th>Desk (1,024 px and up)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Club site</td><td>The tab row stays; the colour band scrolls away</td><td>Nothing stays</td><td>Nothing stays</td></tr>
+        <tr><td class="k">Tournament</td><td>The tab row stays; the colour band scrolls away</td><td>Nothing stays</td><td>The side menu stays in reach; the band scrolls away</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cols" style="margin-top:14px">
+    <div class="card">
+      <h3>Why a desk does not pin</h3>
+      <p>The 2026-10-20 ruling was about phones: the tabs are how a family moves between long pages, and pinning the band too would cost about 100 px of a small screen. It says "at a desk nothing changes".</p>
+      <p>No entry weighs a pinned bar on a computer. It was never argued either way.</p>
+    </div>
+    <div class="card">
+      <h3>What already points the other way</h3>
+      <p>The admin’s bar stays on screen on a desk and never changes size as you scroll (2026-11-07). The coaches portal’s identity bar stays put too (2026-08-19). The public sites are the only place a computer loses its navigation on scroll.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · CLUB SITE -->
+<section class="panel" id="p-club" aria-labelledby="t-club">
+  <h2>The club site on a computer</h2>
+  <p class="lede">The Schedule page of a club, about 700 px down. Pick what to draw above. Tap a marker to read what it points at. The drawing is a 1,280 × 720 computer window shrunk to fit, so open it on a computer to read the type.</p>
+  <div class="stagewrap">
+    <div class="stagelabel"><span id="lab-club">Club site · desk 1,280 × 720</span><span>Bar = 72 px colour band + 3 px accent rule = 75 px</span></div>
+    <div class="frame" id="fr-club"><div class="vp" id="vp-club"></div><div class="ov" id="ov-club"></div></div>
+    <div class="note" id="note-club" aria-live="polite"></div>
+  </div>
+  <div class="costs" id="costs-club"></div>
+</section>
+
+<!-- 3 · TOURNAMENT -->
+<section class="panel" id="p-tournament" aria-labelledby="t-tournament">
+  <h2>A tournament on a computer</h2>
+  <p class="lede">From 1,024 px a tournament has a side menu instead of tabs. The menu already stays in reach; the band above it does not. If the band pins, the menu sticks under it.</p>
+  <div class="stagewrap">
+    <div class="stagelabel"><span id="lab-tournament">Tournament · desk 1,280 × 720</span><span>Band 75 px; side menu 240 px wide</span></div>
+    <div class="frame" id="fr-tournament"><div class="vp" id="vp-tournament"></div><div class="ov" id="ov-tournament"></div></div>
+    <div class="note" id="note-tournament" aria-live="polite"></div>
+  </div>
+  <div class="costs" id="costs-tournament"></div>
+</section>
+
+<!-- 4 · EDGES -->
+<section class="panel" id="p-edges" aria-labelledby="t-edges">
+  <h2>The edges</h2>
+  <p class="lede">What else moves if a bar stays on screen on a computer. Phones and tablets are not touched.</p>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Situation</th><th>What happens with a pinned bar</th><th>Against today</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Phone and tablet, 900 px and under</td><td>Unchanged: the tab row stays, the band scrolls away.</td><td><span class="pill same">Same</span></td></tr>
+        <tr><td class="k">Club name runs to two lines</td><td>The pinned bar is as tall as the band is, so a long name makes it a few pixels taller. It never changes size while you scroll.</td><td><span class="pill same">Same</span></td></tr>
+        <tr><td class="k">A link that jumps down the page, and "Skip to content"</td><td>The target lands below the bar, not under it. The phone already does this.</td><td><span class="pill new">New on a desk</span></td></tr>
+        <tr><td class="k">The club’s closed-fields notice</td><td>Stays where it is, under the bar at the top of the page. It scrolls away with the page and is not pinned.</td><td><span class="pill same">Same</span></td></tr>
+        <tr><td class="k">Tournament side menu</td><td>Sticks under the bar instead of at the very top of the screen, so it never slides beneath it.</td><td><span class="pill new">New</span></td></tr>
+        <tr><td class="k">Tournament, 901 to 1,023 px</td><td>The white tab row sits under the band here. Pin the tab row alone, as the phone does, so the pinned part stays 48 px and not 123 px.</td><td><span class="pill new">New</span></td></tr>
+        <tr><td class="k">The installed app on a desk</td><td>The app’s own bar stays first; the pinned band sits directly under it.</td><td><span class="pill same">Same</span></td></tr>
+        <tr><td class="k">A short window, under 600 px tall</td><td>The bar scrolls away as it does today. At that height 75 px is more than an eighth of the screen.</td><td><span class="pill new">New</span></td></tr>
+        <tr><td class="k">Colour, logo, tabs, wording</td><td>No change. This is the same bar, kept on screen.</td><td><span class="pill same">Same</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 5 · ASKS -->
+<section class="panel" id="p-asks" aria-labelledby="t-asks">
+  <h2>Asks</h2>
+  <p class="lede">Four calls. My recommendation is marked on each. Reply "I agree with your recommendations" or name the ones you want changed.</p>
+
+  <div class="card ask">
+    <h3>Ask 1 · Does the club site’s bar stay on screen on a computer?</h3>
+    <p class="q">This is the one that matters. It costs 75 px of height: 10% of a 720 px window, 8% of 900, 7% of 1,080.</p>
+    <div class="opts">
+      <div class="opt rc"><span class="ltr">A</span><div><strong>Pinned <span class="pill rec">Recommended</span></strong><span class="t">The bar stays on screen at all times, the same band at the same size. Tabs and the account door are always one tap away on Schedule and Standings, the pages families scroll longest. It matches the admin’s bar, which also never changes size.</span></div><button class="go" data-go="club" data-opt="pin">See it</button></div>
+      <div class="opt"><span class="ltr">B</span><div><strong>Slides away going down, back on any scroll up</strong><span class="t">Nothing is lost while someone reads, and the bar returns the moment they scroll back. It moves, so the page jumps a little, and nothing else in the product behaves this way.</span></div><button class="go" data-go="club" data-opt="up">See it</button></div>
+      <div class="opt"><span class="ltr">C</span><div><strong>Leave it as it is</strong><span class="t">Full screen for the page. To change tab, scroll all the way back up.</span></div><button class="go" data-go="club" data-opt="today">See it</button></div>
+    </div>
+  </div>
+
+  <div class="card ask">
+    <h3>Ask 2 · Does a tournament follow the same answer from 1,024 px up?</h3>
+    <p class="q">The side menu already stays in reach. This asks whether the band above it stays too, and the menu then sticks under it. The two sites then behave the same when someone hops from a club into its tournament.</p>
+    <div class="opts">
+      <div class="opt rc"><span class="ltr">A</span><div><strong>Yes, the same answer as Ask 1 <span class="pill rec">Recommended</span></strong><span class="t">The band stays and the side menu sticks under it.</span></div><button class="go" data-go="tournament" data-opt="pin">See it</button></div>
+      <div class="opt"><span class="ltr">B</span><div><strong>No, a tournament keeps scrolling its band away</strong><span class="t">The side menu is already the navigation, so the band adds little. The two sites then differ on a desk.</span></div><button class="go" data-go="tournament" data-opt="today">See it</button></div>
+    </div>
+  </div>
+
+  <div class="card ask">
+    <h3>Ask 3 · A tournament at 901 to 1,023 px wide</h3>
+    <p class="q">At this width the event’s tabs sit in a white row under the band, because there is no room for the side menu.</p>
+    <div class="opts">
+      <div class="opt rc"><span class="ltr">A</span><div><strong>Pin the tab row only, as the phone does <span class="pill rec">Recommended</span></strong><span class="t">48 px stays on screen and the band scrolls away.</span></div></div>
+      <div class="opt"><span class="ltr">B</span><div><strong>Pin the band and the tab row</strong><span class="t">123 px stays on screen, 17% of a 720 px window. Too much for what it gives.</span></div></div>
+    </div>
+  </div>
+
+  <div class="card ask">
+    <h3>Ask 4 · A short window</h3>
+    <p class="q">A laptop with a toolbar-heavy browser can leave under 600 px of page.</p>
+    <div class="opts">
+      <div class="opt rc"><span class="ltr">A</span><div><strong>Under 600 px tall, the bar scrolls away as today <span class="pill rec">Recommended</span></strong><span class="t">The page keeps the room it needs.</span></div></div>
+      <div class="opt"><span class="ltr">B</span><div><strong>Pin at every height</strong><span class="t">One rule with no exception. On a very short window the bar is more than an eighth of the screen.</span></div></div>
+    </div>
+  </div>
+
+  <div class="reply">If Ask 1 is C, the other three fall away. If it is B, Asks 2 to 4 still apply with the bar sliding instead of staying.</div>
+</section>
+</div>
+
+<script>
+(function () {
+  var TABS = ["today", "club", "tournament", "edges", "asks"];
+  var state = { tab: "today", opt: "today", diff: false, sel: { club: 0, tournament: 0 } };
+
+  var GAMES = [
+    ["8:00 a.m.", "Hamilton Hawks", "Burlington Blue Jays", "U13 AA", "Kinsmen Park 2", "Final 6 to 4"],
+    ["9:30 a.m.", "Milton Mets", "Oakville Rays", "U13 AA", "Kinsmen Park 1", "Final 5 to 2"],
+    ["11:00 a.m.", "Georgetown Giants", "Halton Hills Hornets", "U11 A", "Scott Park 3", "Final 9 to 7"],
+    ["12:30 p.m.", "Milton Mets", "Burlington Blue Jays", "U11 A", "Kinsmen Park 1", "Final 4 to 4"],
+    ["2:00 p.m.", "Oakville Rays", "Hamilton Hawks", "U15 AA", "Kinsmen Park 2", "In progress"],
+    ["3:30 p.m.", "Halton Hills Hornets", "Georgetown Giants", "U15 AA", "Scott Park 3", "Starts soon"],
+    ["5:00 p.m.", "Burlington Blue Jays", "Milton Mets", "U13 AA", "Kinsmen Park 1", "Scheduled"],
+    ["6:30 p.m.", "Hamilton Hawks", "Oakville Rays", "U11 A", "Kinsmen Park 2", "Scheduled"],
+    ["8:00 a.m.", "Georgetown Giants", "Milton Mets", "U15 AA", "Scott Park 3", "Scheduled"],
+    ["9:30 a.m.", "Halton Hills Hornets", "Hamilton Hawks", "U13 AA", "Kinsmen Park 1", "Scheduled"]
+  ];
+
+  function rowHtml(g) {
+    var live = g[5] === "In progress";
+    return '<div class="r"><span>' + g[0] + '</span><span><b>' + g[1] + ' at ' + g[2] + '</b><small>' + g[3] + '</small></span><span>' + g[4] + '</span><span class="st' + (live ? ' live' : '') + '">' + g[5] + '</span></div>';
+  }
+
+  function pageHtml(kind) {
+    var left = kind === "club" ? 64 : 272;
+    var rowsA = GAMES.slice(0, 8).map(rowHtml).join("");
+    var rowsB = GAMES.slice(8).map(rowHtml).join("");
+    return '<div class="page" style="left:' + left + 'px;top:-64px">' +
+      '<h5>Saturday, June 13</h5><div class="rows">' + rowsA + '</div>' +
+      '<h5 style="margin-top:12px">Sunday, June 14</h5><div class="rows">' + rowsB + '</div></div>';
+  }
+
+  var PERSON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-4 4-5.5 7.500-5.500s6.300 1.500 7.500 5.500"/></svg>';
+
+  function barHtml(kind, cls) {
+    if (kind === "club") {
+      return '<div class="bar ' + (cls || "") + '"><div class="id"><span class="logo">UR</span><span class="nm"><b>UAT Rep Club</b><span>Competitive rep baseball for 9U to 18U</span></span></div>' +
+        '<div class="tb"><a>Home</a><a>News</a><a>Teams</a><a>House league</a><a class="cur">Tournaments</a></div>' +
+        '<div class="ac"><span class="ic">' + PERSON + '</span><span class="out">Admin</span></div></div>';
+    }
+    return '<div class="bar ' + (cls || "") + '"><div class="id"><span class="logo">UR</span><span class="nm"><b>Milton Spring Classic</b><span>June 12 to 14 in Milton</span></span></div><div></div>' +
+      '<div class="ac"><span class="out">Visit the club</span><span class="ic">' + PERSON + '</span></div></div>';
+  }
+
+  function railHtml(top) {
+    var items = ["Overview", "Schedule", "Standings", "Playoffs", "Teams", "Rules", "Venues"];
+    return '<div class="rail" style="top:' + top + 'px">' + items.map(function (t) { return '<a' + (t === "Schedule" ? ' class="cur"' : '') + '>' + t + '</a>'; }).join("") + '</div>';
+  }
+
+  function vpHtml(kind, opt, diff) {
+    var pinned = (opt === "pin" || opt === "up");
+    var h = '';
+    h += pageHtml(kind);
+    if (kind === "tournament") h += railHtml(pinned ? 75 : 0);
+    if (pinned) h += barHtml(kind, opt === "up" ? "slide" : "");
+    if (!pinned && diff) h += '<div class="strip">THE STRIP A PINNED BAR WOULD COVER · 75 PX</div>';
+    return h;
+  }
+
+  function mk(n, tag, kind, x, y, title, body) { return { n: n, tag: tag, kind: kind, x: x, y: y, title: title, body: body }; }
+
+  function notes(kind, opt) {
+    var club = kind === "club";
+    if (opt === "today") {
+      var a = [
+        mk(1, "SAME", "same", 50, 4, club ? "Nothing on screen to change tab" : "The band is gone, the menu is not", club ? "About 700 px down the Schedule page, the club name and every tab (Home, News, Teams, House league, Tournaments) are above the top of the screen. To go to Teams, a family scrolls all the way back up. This is what you saw on the news article." : "The tournament’s band, with its name and Visit the club, has scrolled off. The side menu rides the scroll, so a family can still switch pages. They cannot reach the club or their account without scrolling up."),
+        mk(2, "AT STAKE", "lost", 90, 11, "The strip a pinned bar would cover", "The top 75 px (the 72 px band and its 3 px accent rule) is the only thing option A takes from the page. Today those 75 px show one more game row and part of the next. Switch to Show only what differs to see the strip outlined.")
+      ];
+      if (!club) a.push(mk(3, "SAME", "same", 8, 30, "The side menu sits at the very top", "Today the menu’s first item is about 16 px from the top of the screen. If the band pins, it starts under the band."));
+      return a;
+    }
+    if (opt === "pin") {
+      var b = [
+        mk(1, "NEW", "new", 50, 5, "The band stays on screen", "The same band, the same height, kept at the top as you scroll. Logo, name at 24 px, " + (club ? "tabs and Admin door are" : "name and Visit the club are") + " always there. Nothing shrinks, hides or changes colour while you scroll."),
+        mk(2, "LOST", "lost", 90, 16, "75 px less page on screen", "The first game row is now under the bar. That is the whole cost: 10% of a 720 px window, 8% of 900, 7% of 1,080. The page itself is unchanged and nothing is hidden for good."),
+        mk(3, "SAME", "same", 22, 10.2, "The accent rule stays attached", "The 3 px accent line under the band comes with it, so the bar looks the way it does at the top of the page.")
+      ];
+      if (!club) b.push(mk(4, "NEW", "new", 8, 24, "The side menu sticks under the band", "The menu’s first item starts below the band instead of at the top of the screen, so the band never covers it. Its height shrinks by 75 px, which still leaves room for all seven items at 720 px tall."));
+      return b;
+    }
+    if (opt === "down") {
+      return [
+        mk(1, "NEW", "new", 50, 5, "Out of the way while you read down", "Scrolling down, the bar slides off the top as it does today, so the page has the full screen. It looks the same as today’s frame, so the difference is in the next picture."),
+        mk(2, "LOST", "lost", 90, 16, "Nothing is covered", "No cost while reading. The cost moves to the moment someone wants a tab: they scroll up, a little, to bring it back.")
+      ];
+    }
+    return [
+      mk(1, "NEW", "new", 50, 5, "Back on any scroll up", "The first small scroll up brings the bar back with a short slide (a fraction of a second). With reduced motion on, it appears without sliding. It also stays whenever you are at the very top of the page."),
+      mk(2, "LOST", "lost", 90, 16, "Covers 75 px only while it is showing", "While the bar is back the first game row sits under it, as in option A. The page does not jump, because the bar covers it and does not push it."),
+      mk(3, "SAME", "same", 22, 10.2, "Same bar", "Same band, size, colour and accent rule as option A. Only the timing differs.")
+    ];
+  }
+
+  function costHtml(kind) {
+    var sizes = [720, 900, 1080];
+    var h = '';
+    sizes.forEach(function (s) {
+      var px = Math.round(s / 6);
+      var tip = Math.round(75 / 6 * 10) / 10;
+      var pct = Math.round(75 / s * 1000) / 10;
+      h += '<div class="cost"><div class="vpbar" style="height:' + px + 'px"><i style="height:' + tip + 'px"></i></div><div><b>' + pct + '%</b><span>of a ' + s + ' px tall window is 75 px</span></div></div>';
+    });
+    return h;
+  }
+
+  function scaleAll() {
+    ["club", "tournament"].forEach(function (k) {
+      var fr = document.getElementById("fr-" + k);
+      var vp = document.getElementById("vp-" + k);
+      if (!fr || !vp) return;
+      var w = fr.clientWidth;
+      if (w > 0) vp.style.transform = "scale(" + (w / 1280) + ")";
+    });
+  }
+
+  function renderOv(kind) {
+    var ov = document.getElementById("ov-" + kind);
+    var list = notes(kind, state.opt);
+    if (state.sel[kind] >= list.length) state.sel[kind] = 0;
+    var h = '';
+    list.forEach(function (m, i) {
+      h += '<button class="mk ' + m.kind + '" style="left:' + m.x + '%;top:' + m.y + '%" data-kind="' + kind + '" data-i="' + i + '" aria-pressed="' + (i === state.sel[kind]) + '" aria-label="Note ' + m.n + ': ' + m.title + '"><span class="n">' + m.n + '</span>' + m.tag + '</button>';
+    });
+    var capText = {
+      today: "Scrolled about 700 px. Nothing pins.",
+      pin: "Scrolled about 700 px. Bar pinned.",
+      down: "Scrolling down. Bar slid away.",
+      up: "Scrolled up a little. Bar back."
+    }[state.opt];
+    h += '<div class="cap">' + capText + '</div>';
+    ov.innerHTML = h;
+    var m = list[state.sel[kind]];
+    var cls = m.kind === "new" ? "new" : (m.kind === "lost" ? "" : "same");
+    var tagText = m.tag === "AT STAKE" ? "At stake" : (m.tag === "LOST" ? "Cost" : (m.tag === "NEW" ? "New" : "Same"));
+    document.getElementById("note-" + kind).innerHTML = '<h4><span class="pill ' + (m.kind === "new" ? "new" : "same") + '">' + tagText + '</span>' + m.n + ' · ' + m.title + '</h4><p>' + m.body + '</p>';
+  }
+
+  function renderStage(kind) {
+    var vp = document.getElementById("vp-" + kind);
+    vp.className = "vp" + (state.diff ? " diff" : "");
+    vp.innerHTML = vpHtml(kind, state.opt, state.diff);
+    renderOv(kind);
+    scaleAll();
+  }
+
+  function show(tab) {
+    if (TABS.indexOf(tab) < 0) tab = "today";
+    state.tab = tab;
+    TABS.forEach(function (t) {
+      document.getElementById("p-" + t).classList.toggle("on", t === tab);
+      document.getElementById("t-" + t).setAttribute("aria-selected", t === tab ? "true" : "false");
+    });
+    document.getElementById("viewrow").hidden = !(tab === "club" || tab === "tournament");
+    if (tab === "club" || tab === "tournament") renderStage(tab);
+    if (location.hash !== "#" + tab) { try { history.replaceState(null, "", "#" + tab); } catch (e) { location.hash = tab; } }
+    window.scrollTo(0, 0);
+  }
+
+  function setOpt(opt) {
+    state.opt = opt;
+    ["today", "pin", "down", "up"].forEach(function (o) { document.getElementById("o-" + o).setAttribute("aria-pressed", o === opt ? "true" : "false"); });
+    if (state.tab === "club" || state.tab === "tournament") renderStage(state.tab);
+  }
+  function setDiff(on) {
+    state.diff = on;
+    document.getElementById("v-all").setAttribute("aria-pressed", on ? "false" : "true");
+    document.getElementById("v-diff").setAttribute("aria-pressed", on ? "true" : "false");
+    if (state.tab === "club" || state.tab === "tournament") renderStage(state.tab);
+  }
+
+  document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-tab")); }); });
+  document.querySelectorAll("[data-opt]").forEach(function (b) {
+    if (b.classList.contains("go")) return;
+    b.addEventListener("click", function () { setOpt(b.getAttribute("data-opt")); });
+  });
+  document.querySelectorAll("[data-diff]").forEach(function (b) { b.addEventListener("click", function () { setDiff(b.getAttribute("data-diff") === "1"); }); });
+  document.querySelectorAll(".go").forEach(function (b) {
+    b.addEventListener("click", function () { state.opt = b.getAttribute("data-opt"); setOpt(state.opt); show(b.getAttribute("data-go")); });
+  });
+  ["club", "tournament"].forEach(function (k) {
+    document.getElementById("ov-" + k).addEventListener("click", function (e) {
+      var t = e.target.closest(".mk");
+      if (!t) return;
+      state.sel[k] = parseInt(t.getAttribute("data-i"), 10);
+      renderOv(k);
+    });
+    document.getElementById("costs-" + k).innerHTML = costHtml(k);
+  });
+
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(scaleAll);
+    ro.observe(document.getElementById("fr-club"));
+    ro.observe(document.getElementById("fr-tournament"));
+  }
+  window.addEventListener("resize", scaleAll);
+  window.addEventListener("hashchange", function () { var h = location.hash.replace("#", ""); if (TABS.indexOf(h) >= 0 && h !== state.tab) show(h); });
+
+  var start = location.hash.replace("#", "");
+  show(TABS.indexOf(start) >= 0 ? start : "today");
+})();
+</script>

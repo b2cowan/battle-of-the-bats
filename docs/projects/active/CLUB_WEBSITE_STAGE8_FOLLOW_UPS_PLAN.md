@@ -5,7 +5,7 @@
 > **From:** walk §642 calls 2 and 4 (owner, 2026-12-08). Parent: `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §9 and §7 (T17, T19).
 > **Drawing:** [Trophy Case Follow-ups](https://claude.ai/artifact/S2f5gQJ19ySR6JgK9saXCS), saved as `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_DRAWINGS.html`.
 > **Build prompt:** `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_BUILD_PROMPT.md` (six sessions, order A, D, B, C, set by the owner 2026-12-08).
-> **Next:** Session 1 (champions).
+> **Next:** Session 1 (champions). **Phase E** (take a sealed record off the site, added 2026-12-09) is planned at the foot of this file; its four asks are open.
 > **Evidence:** code read, screens walked on dev and counted (production: counts only), 2026-12-08. PM brief: `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PM_BRIEF.md`.
 
 ## Goal
@@ -199,7 +199,142 @@ trophy case is not on production yet; C is the largest and no rename has been lo
       even a division the club never published or a tournament whose Standings page is hidden (the archive page's
       every-division results predate Session 1; unsealed rows are safe, all-or-nothing). Breaks "you choose what to
       publish". Owner ask: apply the live public rule when the record is read (recommended: the club can still change its
-      mind) or freeze what was public at seal. Hold sealing on production until ruled. Review:
+      mind) or freeze what was public at seal. Review:
       `docs/agents/legal/CLUB_WEBSITE_STAGE8_SEALED_RECORD_REVIEW.md`.
+      **RULED 2026-12-08 (walk §645 call 1): A, the record follows the tournament's public settings each time it is
+      read.** Stored in full, filtered on read: the sealed record page and the Past list's sealed rows show a division only
+      while the Standings page is on and the division is published.
+      - [x] **RULED 2026-12-08, a deleted tournament's record: A, it keeps showing what was public at the moment of
+        deletion** (not review (c)'s "read as hidden", which blanked a record the delete window says stays).
+      - [x] **Built on dev 2026-12-08:** `lib/sealed-record-public.ts` (the rule; the club's own Standings switch, so a
+        playoffs-only record is not blanked), `lib/club-archives.ts` (list rows come back held back; Teams and Games read a
+        dash while anything is held back), the archive page (all hidden: "The organizer has hidden results and standings
+        for this tournament."), migration 621 (applied to dev; prod BEFORE the code), the two sealing help articles.
+        Checked: `tests/sql/sealed-record-public-at-delete-fixture.sql` 3/3, `tests/unit/sealed-record-public.test.ts`,
+        and over HTTP on the walk fixtures (`.probe/s8a-walk/visibility-check.mjs`). Not seen in a browser; no /review yet.
+      - [x] **Ruled 2026-12-08, yes: the seal window says what the record will hold back** (unpublished schedules by
+        name; Standings off). Built on dev, above the champions list. Prod 2026-12-08 (counts): both finished tournaments
+        have every division published and Standings on.
+      - [x] **`/review` 2026-12-08** (high-risk; leaks, correctness, database, blast radius): no Critical or High. Fixed:
+        an archived tournament's words go through Bring back; a whole record keeps a game with no division; the warning
+        moved above the list; two inaccurate notes.
+      - [x] **Ruled 2026-12-09, yes: Seal waits until the window's list has loaded.** Before, it could be pressed while
+        loading or after the list failed, so the warning might never be seen. Built on dev; a failed list leaves Seal off
+        (its line already says to close and try again).
+      - Known and left alone: an unpublished division with nobody in it still makes the row's Teams and Games read a dash;
+        the all-hidden sentence says "has hidden" also when schedules were never published; the publish lock reads
+        Completed only (an Archived one has no screen); a snapshot from before 2026-05-25 uses another shape (none on prod).
+      - Found by the review, older than this change: the public database key can read games' scores and bracket labels,
+        unpublished divisions' too (checked on dev and prod: privileges only; team and division names are not readable).
+        Not part of this work.
+      - **Side finding, not part of this work:** for the same reason the live Champions page and the unsealed Past row
+        never name a bracket-only tournament's champions (code read 2026-12-08, not walked).
 - **B is not database-free:** the trophy case line's "Dismiss" needs a home, and the shipped skips table (mig 612) requires
   a division and a team. Expect a small migration.
+
+## Phase E — A club can take a sealed record off its public site, and put it back (owner, 2026-12-09)
+
+**Asked:** after the hidden-divisions walk (24 of 24), the owner asked how a club updates or removes a past tournament once
+the tournament is deleted, and why the record stays. Answered from the code, and the owner agreed with the recommendation
+("go ahead", 2026-12-09). **This is the plan, not a build go:** the owner has not yet said build now or in the project (see
+"Asked of the owner"). Parent ruling kept: a deleted tournament's record keeps showing what was public at deletion
+(2026-12-08).
+
+**What is true today (code read 2026-12-09; the census's key lines re-opened)**
+- Nothing edits, hides or deletes a sealed record. The only writer is the seal route; the only readers are the public page,
+  the Past tournaments list, the Tournaments tab's count and the admin list. The delete dialog says "Its sealed public record
+  stays."; the help says the same.
+- The database already blocks changes to the sealed content (`champions`, `final_snapshot`, `integrity_hash`, mig 618); a
+  NEW column is not covered, so it can be switched freely without touching the hash.
+- Three public gates would need the flag: the archive page (`app/[orgSlug]/archives/[archiveId]/page.tsx`, beside the
+  org check), the Past list (`listClubArchives`, `lib/club-archives.ts`) and the Tournaments tab's count
+  (`countArchives`, `lib/org-section-availability.ts`). The site editor's "shows once" hint reads the list, so it follows.
+- A sealed record is on no sitemap and has no own picture or noindex; nothing else (News, trophy case, home, families,
+  coaches, platform admin) reads it. A page already opened or cached elsewhere is out of our hands.
+
+**The design (recommended)**
+- A sealed record gets a **taken-off-the-site** state, reversible by the club. The sealed copy, its hash and its champions
+  are never touched. Off the site = the record's page answers "not found", its row leaves the public Past list, and it no
+  longer counts toward the Tournaments tab showing.
+- Where the club does it: the tournament's record (the Permanent record section: "Sealed ‹date› · Public record ↗" gains
+  "Take off our site"), and the Sealed records band on the manage page. A taken-off row stays in the band, captioned "Off our
+  site", with "Put back on our site". It stays reachable after the tournament is deleted (the band reads by club, not by
+  tournament; a scoped user loses it, as today, because the tournament link is gone).
+- The delete window, for a sealed tournament, offers the choice at the moment it matters: keep its record on the site
+  (today's default) or "Also take its record off our site".
+- Who: anyone who can seal (`seal_tournaments`). **No plan gate**: a club that dropped below Tournament Plus must still be
+  able to control what its site shows, and the list already shows sealed records on any plan.
+
+**Tasks** (order matters; nothing starts until the owner rules the asks below)
+- [ ] **Asks answered** (below), then this section updated with the rulings, as the nine asks were.
+- [x] `/legal` review of the plan, 2026-12-09 (`docs/agents/legal/CLUB_WEBSITE_STAGE8_SEALED_RECORD_TAKE_OFF_REVIEW.md`):
+      no gate, no must-fix against the idea; the findings are in "Legal findings" below. **Still to run:** the `/legal` read
+      of the BUILT words and screens before hand-off (per CLAUDE.md).
+- [ ] `/db` migration, first: next free number after 622 (check the folder, other sessions claim numbers): a nullable
+      `taken_off_site_at` and `taken_off_by` (FK blanked on account erase like `sealed_by`, so add it to
+      `lib/member-account-keep.ts`'s list) on `tournament_archives`. The 618 trigger needs no change; add a SQL fixture that
+      shows the content columns still refuse changes while the new ones switch.
+- [ ] Update `docs/agents/db/DATA_DICTIONARY.md` (`dict:col` entries; the `tournament_archives` gotchas say "a new public
+      reader must apply the rule") and run `npm run refresh:snapshots` (dev + prod).
+- [ ] The one rule, in one helper beside `lib/sealed-record-public.ts`; the three public gates use it; `mapArchive` and the
+      `TournamentArchive` type carry the flag.
+- [ ] A route to take off and put back (own route; capability `seal_tournaments`, scope guard, org-scoped like the seal
+      route, a 409-free idempotent switch, audit line if /legal wants one).
+- [ ] Admin list route returns the flag (its pinned select string is guarded by `club-website-stage8-champions.test.ts`:167;
+      update that test with it); `SealedRecord` type, the manage page band, `RecordFromList`, `TournamentRecord`.
+- [ ] The delete window's second choice for a sealed tournament (`lib/tournament-status-words.ts:291-296` and the delete
+      action it calls).
+- [ ] Words: the take-off confirm, the "Off our site" caption, the delete choice, the empty and put-back lines (list in
+      "Words for /marketing" below).
+- [ ] Tests: the three public gates hide a taken-off record and show it again when put back; org scoping; a deleted tournament's
+      taken-off record stays off; the count and the list agree. Existing guards that match the source text will need the same
+      edit: `club-stage4f` (the list call), `league-season-scope-guard` (:223), `tournament-lists` (:79),
+      `admin-reads-capability-guard` (:234).
+- [ ] `/docs`: the two sealing help articles (`lib/help-content/tournaments.tsx`, ~2908, 2909, 3070-3074) and the delete
+      copy; "permanent" now needs saying precisely: the results are permanent, the page is the club's to show or hide.
+- [ ] Walk (a checkable Artifact, one action per step): seal, take off, check the public page / list / tab, put back,
+      delete the tournament with the record on, then off; both a phone and desk; a club on Tournament and one on Tournament Plus.
+- [ ] Prod order: the migration before the code.
+
+**Asked of the owner (recommendations first; flexible by default)**
+- [ ] **E1 Where it shows when taken off:** does a finished tournament whose record is off come back as an ordinary
+      unsealed past row (it is still the club's finished tournament, and an archived one has no site)? Recommended: yes; the
+      club who wants it gone entirely archives or deletes the tournament as well, and the delete window offers both at once.
+- [ ] **E2 Delete window default:** keep the record on the site (today, no surprise) or take it off. Recommended: keep it
+      on, and ask in the window, with the sentence saying which.
+- [ ] **E3 Wiping a record altogether (a family or club asks for it gone, the data erased):** not built here. Recommended:
+      do not build it now. After mig 618 a record holds team names and scores and no person's name; older records hold coach
+      name and email but none exist on production. If `/legal` disagrees, the answer is a platform-staff-only, audited erase,
+      never a club control.
+- [ ] **E4 Build now or in the project?** The owner's order for the follow-ups is A, D, B, C; this is a fifth, small, and
+      independent of them. Recommended: schedule it in the project after D (it shares D's staff-and-take-down thinking).
+
+**Legal findings (`/legal`, 2026-12-09; not a gate, not a lawyer's opinion)**
+- [ ] **Words say "hidden", never "removed", "deleted" or "erased"**, and never promise that search engines, caches, archives or
+      an already shared link stop showing it. The take-off confirm and the help say the copy stays with us and can be put back.
+- [ ] **The switch sends nothing** (no email, bell or notice to families, coaches or sponsors, on or off).
+- [ ] **No scrub, no wipe: E3 stands.** Taking off is not an erase. The two staff correction paths from 2026-12-08 (delete and
+      re-seal while the tournament exists; else the scripted scrub with the hash recomputed in Node) go in the dictionary's
+      `tournament_archives` gotchas in the same unit of work as the migration.
+- [ ] **Before the first production seal:** the next dated Privacy, Data Terms and Terms version carries one sentence (a sealed
+      record is kept while the organization exists, even after its tournament is deleted; the club can take its page off the
+      site and put it back; hiding is not erasing; to have one corrected or erased, ask us). Minor, no notice email while
+      production has no sealed record and no customer. The owner's go freezes it; the words go through `/marketing`.
+      Re-count production's sealed records before the first seal.
+- [ ] The two columns (who, when) are the whole log; no history table, and they need not outlive the organization. A deleted
+      account blanks `taken_off_by` as it does `sealed_by`.
+- [ ] A staff hold on a sealed record is **not** part of this (a team-level row is outside T17); if ever wanted, it is Phase D's
+      marker pattern, a new ask.
+- [ ] Product note from the review's read of the code: a user scoped to assigned tournaments loses the Sealed records door once
+      their tournament is deleted (the admin list filters by tournament), so the delete window is their only chance to take
+      the record off; an unscoped admin keeps the door.
+
+**Words for /marketing (held until the build; one pass before the walk):**
+- [ ] Button: "Take off our site" / "Put back on our site" (the record's section; the Sealed records band).
+- [ ] Caption: "Off our site" (the band row).
+- [ ] Confirm: says the page leaves the club's public site and the Past list, the results stay sealed and can be put back.
+- [ ] Delete window, sealed event: "Its sealed public record stays on your site." with the checkbox "Also take it off our site".
+- [ ] The help sentence that replaces "Its sealed public record stays even if you later delete the tournament".
+
+**Gates:** none new. Taking off and putting back follow the seal capability with no plan gate; sealing itself is still
+Tournament Plus.
