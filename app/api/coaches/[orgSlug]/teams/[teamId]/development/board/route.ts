@@ -23,7 +23,7 @@ import {
 } from '@/lib/coach-capabilities';
 import { linkCurrentId, linkPriorId } from '@/lib/continuity-match';
 import {
-  planCoverageFinding, summarizePlanCoverage, uncoveredFocusTags,
+  summarizePlanCoverage, uncoveredFocusTags,
 } from '@/lib/rep-practice-coverage';
 import { summarizePracticePlan } from '@/lib/rep-practice-plan';
 import { practiceTruth } from '@/lib/practice-truth';
@@ -49,8 +49,8 @@ const PRACTICE_CAP = 200;
  *  settings page E9 named, which does not exist yet. The option is kept for that page (the shape
  *  is already right — a season label per player, no PII); nothing asks for it today.
  *
- *  `?plans=1` adds the three practice-plan answers the Development report gained in Practice
- *  Plans Phase 3 — coverage ("In a plan"), the focus-area tags no plan was about, and the
+ *  `?plans=1` adds the practice-plan answers the Development report gained in Practice
+ *  Plans Phase 3 — the focus-area tags no plan was about, and the
  *  tag-filtered practice review, each practice labelled by what its records support. Opt-in for the same reason: it walks the season's
  *  practice plans, and the board page and the hub tile render none of it.
  *
@@ -59,7 +59,7 @@ const PRACTICE_CAP = 200;
  *  so a coach who reads the goals reads when they were last reviewed, with or without the practice grant. The overview
  *  never asks for it (it reads review DATES that are due, which every goal already carries as `reviewOn`).
  *
- *  ⚠ All three come from ONE walk of the plans (`summarizePlanCoverage`) rather than three reads.
+ *  ⚠ Both come from ONE walk of the plans (`summarizePlanCoverage`) rather than three reads.
  *  A second copy of that walk is exactly how two sections end up disagreeing about what counts. */
 export const GET = withObservability(async (req: Request,
   { params }: { params: Promise<{ orgSlug: string; teamId: string }> },) => {
@@ -170,17 +170,17 @@ export const GET = withObservability(async (req: Request,
   const practiceTags = tagResult.tags;
   const tagRead = toSectionRead({ failed: tagResult.failed, count: Object.keys(practiceTags).length });
 
-  // ONE walk, three answers. `goals` is already filtered to what this caller may see, so an
+  // ONE walk of the plans. `goals` is already filtered to what this caller may see, so an
   // assistant without `notes` gets an empty uncovered list rather than a leak.
   //
-  // ⚠ Only from a read the report may draw on. A truncated list of plans cannot say who was NOT
-  // named in one, and a failed read cannot say anything — `answerable: false` keeps every
-  // downstream answer (column, finding, uncovered tags) silent, the way too few plans already does.
+  // ⚠ Only from a read the report may draw on. A truncated list of plans cannot say what was NOT
+  // planned, and a failed read cannot say anything — an empty walk keeps the uncovered tags
+  // silent, the way too few plans already does.
   const coverage = sectionUsable(practiceRead)
     ? summarizePlanCoverage(
       practices.map(e => ({ plan: e.practicePlan, tagNames: (practiceTags[e.id] ?? []).map(t => t.name) })),
     )
-    : { ...summarizePlanCoverage([]), answerable: false };
+    : summarizePlanCoverage([]);
   const now = new Date();
 
   /**
@@ -241,8 +241,7 @@ export const GET = withObservability(async (req: Request,
    * ── Team progress (owner rulings T1–T8, 2026-09-16): counts of motion per METRIC, naming nobody. ──
    * Computed HERE, in the walk this route already makes — the readings per (player, metric) are in
    * hand, and the fold runs each player's readings through the same series reader the chart draws
-   * from. ⚠ COUNTS ON THE WIRE, NEVER A PER-PLAYER FIRST (the `inPlan` rule below, one section
-   * up): the wire shape is the no-ranking guarantee, and a per-player change beside a name would be
+   * from. ⚠ COUNTS ON THE WIRE, NEVER A PER-PLAYER FIRST : the wire shape is the no-ranking guarantee, and a per-player change beside a name would be
    * a ranking by eye. A skill rides the notes gate exactly as its observations do — absent without
    * it — and reads coverage only (T6): who has been observed, and when; never a count per descriptor.
    */
@@ -328,25 +327,10 @@ export const GET = withObservability(async (req: Request,
       latestObservation: Object.fromEntries(latestObservationByPlayer.get(p.id) ?? []),
       lastRecordedOn: lastRecordedByPlayer.get(p.id) ?? null,
       historyLinked: historyLabelFor(p),
-      /**
-       * ⚠ **ONE BOOLEAN, and that is the whole no-ranking guarantee in the wire format** (§4).
-       * Not a count of plans, not a percentage, not a streak, not a date — any of those would be
-       * a number beside a child's name that another child's row could be read against. The page
-       * renders it as a quiet ✓ or the flag "— not in a plan yet", and nothing else.
-       *
-       * `null` when the question is unanswerable at all (too few plans, or no plan names anyone),
-       * so the column is ABSENT rather than a screen of flags that say nothing true.
-       */
-      inPlan: showPlans && coverage.answerable ? coverage.namedPlayerIds.has(p.id) : null,
     })),
 
-    // ── The three Phase 3 sections. Absent entirely without `schedule` + `?plans=1`. ──
+    // ── The Phase 3 sections. Absent entirely without `schedule` + `?plans=1`. ──
     showPlans,
-    /**
-     * Count-only and NAMELESS, silent until it means something. This is the findings rule applied
-     * in place rather than a seventh Insights tile, which is explicitly cut.
-     */
-    planFinding: showPlans ? planCoverageFinding(coverage, playerIds) : null,
     /**
      * Focus-area TAGS no planned practice was about. ⚠ Tags, never focus areas and never players:
      * a focus area is the coach's own words about one child, and an UNTAGGED one is never reported

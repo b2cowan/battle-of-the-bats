@@ -2,50 +2,21 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   COVERAGE_MIN_PLANS,
-  planCoverageFinding,
   summarizePlanCoverage,
   uncoveredFocusTags,
 } from '../../lib/rep-practice-coverage.ts';
 import type { PracticePlan } from '../../lib/types.ts';
 
 /**
- * "Is everyone getting attention?" — the coverage answers, Practice Plans Phase 3.
+ * What the season's plans were about — Practice Plans Phase 3.
  *
- * ⚠ This is the ONE surface in the feature that names children, so these tests are as much about
- * what the module must NOT produce as what it must. Every case below corresponds to a §4 rule
- * that would otherwise be enforced only by whoever last edited the page.
+ * ⚠ These tests are as much about what the module must NOT produce as what it must. Each case
+ * corresponds to a §4 rule that would otherwise be enforced only by whoever last edited the page.
  */
 
 const plan = (blocks: PracticePlan['blocks']): PracticePlan => ({ version: 1, blocks });
 
-const namingPlan = (playerIds: string[]): PracticePlan =>
-  plan([{ id: 'b1', title: 'A', duration: { minutes: 10 }, playerIds }]);
-
-/** Enough plans to clear COVERAGE_MIN_PLANS, all naming the given players. */
-const enoughPlans = (playerIds: string[]) =>
-  Array.from({ length: COVERAGE_MIN_PLANS }, () => ({ plan: namingPlan(playerIds) }));
-
-describe('summarizePlanCoverage — one walk, three answers', () => {
-  it('finds players named on a block, on a station, and in a rotation group', () => {
-    const coverage = summarizePlanCoverage([
-      { plan: plan([{ id: 'b1', title: 'A', duration: { minutes: 10 }, playerIds: ['p1'] }]) },
-      { plan: plan([{ id: 'b2', title: 'B', duration: { minutes: 10 }, stations: [{ id: 's', name: 'Tees', playerIds: ['p2'] }] }]) },
-      {
-        // A rotation's groups are its SET's (groups at every level, G3) — counted because it is USED.
-        plan: {
-          ...plan([{ id: 'b3', title: 'C', duration: { minutes: 10 }, rotation: { intervalMinutes: 5, groupingId: 'set' } }]),
-          groupings: [
-            { id: 'set', name: 'Groups', groupSource: 'manual', groups: [{ id: 'g', name: 'A', playerIds: ['p3'] }] },
-            // A set nobody uses is not an activity anyone was planned into — p9 is not counted.
-            { id: 'unused', name: 'Spare', groupSource: 'manual', groups: [{ id: 'h', name: 'B', playerIds: ['p9'] }] },
-          ],
-        },
-      },
-    ]);
-    assert.deepEqual([...coverage.namedPlayerIds].sort(), ['p1', 'p2', 'p3']);
-    assert.equal(coverage.planCount, 3);
-  });
-
+describe('summarizePlanCoverage — what the plans were about', () => {
   it('collects covered tags from the practice, its drill stations, and legacy free text', () => {
     const coverage = summarizePlanCoverage([
       { plan: plan([]), tagNames: ['Hitting'] },
@@ -57,53 +28,11 @@ describe('summarizePlanCoverage — one walk, three answers', () => {
     assert.deepEqual([...coverage.coveredTagNames].sort(), ['fielding', 'hitting', 'pitching']);
   });
 
-  it('⚠ is UNANSWERABLE when no plan names anyone — assigning players is optional', () => {
-    // A coach whose practice is "everyone rotates through four stations" names nobody. Flagging
-    // their entire roster would be the product misreading its own data as a coaching failure.
-    const coverage = summarizePlanCoverage(
-      Array.from({ length: COVERAGE_MIN_PLANS + 2 }, () => ({ plan: plan([{ id: 'b', title: 'A', duration: { minutes: 10 } }]) })),
-    );
-    assert.equal(coverage.answerable, false);
-  });
-
-  it('⚠ is UNANSWERABLE on thin data — one plan in is not a habit', () => {
-    const coverage = summarizePlanCoverage([{ plan: namingPlan(['p1']) }]);
-    assert.equal(coverage.answerable, false);
-    assert.equal(summarizePlanCoverage(enoughPlans(['p1'])).answerable, true);
-  });
-});
-
-describe('planCoverageFinding — count-only, nameless, and silent until it means something', () => {
-  const coverage = summarizePlanCoverage(enoughPlans(['p1']));
-
-  it('states a count and never a name', () => {
-    const text = planCoverageFinding(coverage, ['p1', 'p2', 'p3'])!;
-    assert.match(text, /^2 players haven’t been named in a plan yet/);
-    for (const id of ['p1', 'p2', 'p3']) assert.doesNotMatch(text, new RegExp(id));
-  });
-
-  it('agrees with itself on one', () => {
-    assert.match(planCoverageFinding(coverage, ['p1', 'p2'])!, /^1 player hasn’t been named/);
-  });
-
-  it('says nothing when everyone is covered, when the roster is empty, or when unanswerable', () => {
-    assert.equal(planCoverageFinding(coverage, ['p1']), null);
-    assert.equal(planCoverageFinding(coverage, []), null);
-    assert.equal(planCoverageFinding(summarizePlanCoverage([{ plan: namingPlan(['p1']) }]), ['p1', 'p2']), null);
-  });
-
-  it('⚠ counts by INTERSECTING with the roster, never by subtracting set sizes', () => {
-    // A plan can name a player who has since left. Subtraction under-counts the gap — and with
-    // enough departures it goes NEGATIVE and the finding vanishes, which is the worst possible
-    // failure for the one surface meant to catch a child being missed.
-    const withDepartures = summarizePlanCoverage(enoughPlans(['gone-1', 'gone-2', 'gone-3', 'p1']));
-    assert.equal(withDepartures.namedPlayerIds.size, 4);
-    assert.match(planCoverageFinding(withDepartures, ['p1', 'p2'])!, /^1 player hasn’t been named/);
-  });
-
-  it('never uses done-language about what was planned', () => {
-    const text = planCoverageFinding(coverage, ['p1', 'p2', 'p3'])!;
-    assert.doesNotMatch(text, /\bworked on\b|\bcovered\b|\bdid\b|\bran\b|\bcompleted\b/i);
+  it('⚠ reports nothing about WHO was in a plan (owner removal, 2026-12-08)', () => {
+    const coverage = summarizePlanCoverage([
+      { plan: plan([{ id: 'b', title: 'A', duration: { minutes: 10 }, playerIds: ['p1'] }]) },
+    ]);
+    assert.deepEqual(Object.keys(coverage).sort(), ['coveredTagNames', 'planCount']);
   });
 });
 
@@ -137,9 +66,7 @@ describe('uncoveredFocusTags — tags, never focus areas and never players', () 
 
   it('⚠ says NOTHING until the season has enough plans to judge by', () => {
     // One plan tagged "Fielding" and a player working on "Hitting" is not evidence that hitting is
-    // being neglected — it is evidence the season just started. Gating the per-player column and
-    // the finding while leaving THIS section ungated would let one corner of the screen make a
-    // confident claim its neighbours are refusing to make.
+    // being neglected — it is evidence the season just started.
     const thin = summarizePlanCoverage([{ plan: plan([]), tagNames: ['Fielding'] }]);
     assert.equal(thin.planCount, 1);
     assert.deepEqual(uncoveredFocusTags([{ tagId: 't-hit', tagName: 'Hitting' }], thin), []);
@@ -154,15 +81,10 @@ describe('uncoveredFocusTags — tags, never focus areas and never players', () 
     assert.deepEqual(uncoveredFocusTags([{ tagId: 't-hit', tagName: 'Hitting' }], readFailed), []);
   });
 
-  it('answers once there ARE enough plans, even if no plan ever named a player', () => {
-    // Gated on planCount, NOT on `answerable`: naming players is optional, and this question is
-    // about tags, not people. A coach who plans three practices and assigns nobody still deserves
-    // an honest answer here.
+  it('answers once there ARE enough plans', () => {
     const enough = Array.from({ length: COVERAGE_MIN_PLANS }, () => ({ plan: plan([]), tagNames: ['Fielding'] }));
-    const coverage = summarizePlanCoverage(enough);
-    assert.equal(coverage.answerable, false, 'no plan named anyone, so the per-player column stays away');
     assert.deepEqual(
-      uncoveredFocusTags([{ tagId: 't-hit', tagName: 'Hitting' }], coverage).map(t => t.name),
+      uncoveredFocusTags([{ tagId: 't-hit', tagName: 'Hitting' }], summarizePlanCoverage(enough)).map(t => t.name),
       ['Hitting'],
     );
   });

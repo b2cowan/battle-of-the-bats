@@ -9359,6 +9359,16 @@ button.lineupReadinessDoor:focus-visible { outline: 2px solid var(--primary-ligh
    which are not measurements; those take the body face like every other list (standard §3.4). */
 .devBoardVal { font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .devBoardMuted { color: var(--text-tertiary); }
+/* Coverage's goals, one to a line; the small gap keeps a wrapped goal from reading as two. */
+.devBoardGoal { display: block; }
+.devBoardGoal + .devBoardGoal { margin-top: 0.25rem; }
+/* A Coverage row opens its player (standard §3.6), so it tints on hover — a hovering pointer only, as a tap
+   would leave the tint stuck. The chevron column is as narrow as its mark. */
+@media (hover: hover) {
+  .devBoardTable tr.rowTappable { transition: background 0.1s; }
+  .devBoardTable tr.rowTappable:hover > td { background: var(--home-olive-soft, rgba(255,255,255,0.03)); }
+}
+.devBoardTable td.devBoardChevronCell { width: 1%; }
 /* Mobile reflow comes from the shared .tableAsCards primitive — no bespoke dual tree. */
 
 /* Muted sentence copy inside Development cards — wraps normally (NEVER reuse .miniRowMeta,
@@ -12193,9 +12203,7 @@ span.libCardMain { cursor: default; }
 .reportSectionTitle:first-of-type { margin-top: 0; }
 .reportSectionSub { margin: 0 0 0.7rem; font-size: var(--type-support); color: var(--text-tertiary); max-width: 60ch; }
 
-/* The finding above the coverage table. ⚠ COUNT-ONLY AND NAMELESS — the same rule
-   lib/insight-findings.ts already follows, applied in place rather than as a
-   seventh Insights tile. */
+/* A report's own note: a read that couldn't load or came back incomplete. */
 .reportFinding {
   display: flex; align-items: flex-start; gap: 0.5rem;
   margin: 0 0 0.8rem; padding: 0.6rem 0.75rem;
@@ -12205,12 +12213,6 @@ span.libCardMain { cursor: default; }
   font-size: var(--type-body); line-height: 1.45; color: var(--text-secondary);
 }
 .reportFinding svg { flex: none; margin-top: 0.1rem; color: var(--warning); }
-
-/* ⚠ THE FLAG. Words, never a number: a player is flagged or shows a quiet tick, so
-   nothing on one child's row can be read against another's. The vocabulary is
-   coverage of the coach's ATTENTION — "not in a plan yet" is a fact about where
-   names were typed, never a deficit in a child. */
-.reportFlag { font-size: var(--type-support); font-weight: 600; white-space: nowrap; color: var(--warning); }
 
 /* One practice in "Practices you've run" — the one section allowed to describe what
    actually happened, because a coach sat down afterwards and wrote it. */

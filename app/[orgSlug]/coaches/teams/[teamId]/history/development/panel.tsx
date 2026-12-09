@@ -68,28 +68,24 @@ import { lastReviewedWords } from '@/lib/development-goal-review-dates';
 // such here — whether the player was there is noise the table no longer carries,
 // and the no-legend footer that used to explain the dash is gone with it).
 //
-// Practice Plans Phase 3 added three sections (frames 08–09), and this is the
-// surface where §4's no-ranking rules are sharpest, because it is the one that
-// NAMES CHILDREN WHO HAVE BEEN MISSED:
-//   · ROSTER ORDER ONLY. No sort control on any column, ever — and emphatically
-//     not "least covered first".
-//   · A FLAG OR A BLANK, NEVER A COMPARABLE NUMBER. No count, percentage,
-//     streak or average beside a child's name; no team average, no percentile.
-//   · The vocabulary is coverage of the COACH'S ATTENTION, not assessment of a
-//     player: the column reads "In a plan" — never "worked on", "covered" or
-//     "did".
-//   · The finding is COUNT-ONLY AND NAMELESS, and silent until real usage.
+// Practice Plans Phase 3 added practice-plan answers (frames 08–09). What is left
+// of them: the focus-area TAGS no plan was about, and Practice review. ⚰ The
+// per-player "In a plan" column and its count banner were REMOVED (owner,
+// 2026-12-08): they only measured whether a coach had typed names into a plan (a
+// "Whole team" block counted for nobody), flagged every row in amber and offered no
+// way to act. Do not bring either back. §4's no-ranking rules still hold here:
+//   · ROSTER ORDER ONLY. No sort control on any column, ever.
+//   · No count, percentage, streak or average of one child against another.
 //
 // ⚠ TWO TRUTH STATUSES ON ONE SCREEN, DELIBERATELY KEPT APART (the §10.2
-// "Recorded here" precedent). Coverage says PLANNED. Practice review labels each
+// "Recorded here" precedent). The tag list says PLANNED. Practice review labels each
 // practice by what its records support (F03, 2026-09-11): an upcoming plan, a
 // past plan with no recap, or a recap — and only the recap describes reality,
-// because a coach sat down afterwards and wrote it. A recap existing there does
-// NOT license the coverage table to claim the plan happened.
+// because a coach sat down afterwards and wrote it.
 //
 // ⚠ EACH READ CARRIES ITS STATE (F05). "Couldn't load" and "incomplete" are said
-// in the section, never rendered as "nothing here" — and no gap (the column, the
-// finding, the uncovered tags) is drawn from a read that did not fully arrive.
+// in the section, never rendered as "nothing here" — and no gap (the uncovered
+// tags) is drawn from a read that did not fully arrive.
 // The progress report's own read (one player) says "couldn't load" the same way.
 //
 // ⚠ READS STAY BOUNDED (plan §10): Coverage reads the board once (it already
@@ -110,15 +106,13 @@ interface ReportRow {
   /** The positions this player counts for ("Who is it for?"). */
   positions: string[];
   /** `lastReviewedOn` — the goal's latest review date, sent with `?plans=1` (Stage 3, L4); absent = not read. */
-  goals: { focusArea: string; status: string; lastReviewedOn?: string | null }[];
+  goals: { id: string; focusArea: string; status: string; lastReviewedOn?: string | null }[];
   /** The headline of the player's latest SESSION per metric (Phase 2, 2026-09-13) — the value is
    *  the average for a range test, with the attempt count and how many landed in range. */
   latest: Record<string, { value: number; unit: string; recordedOn: string; attempts: number; inRange: number | null }>;
   /** The latest observation per observed skill — sent only with the notes gate. */
   latestObservation: Record<string, { descriptor: string | null; note: string | null; observedOn: string }>;
   lastRecordedOn: string | null;
-  /** ⚠ ONE boolean, or null when the question can't be answered. Never a count. */
-  inPlan: boolean | null;
 }
 
 interface PracticeRow {
@@ -147,7 +141,6 @@ interface ReportData {
   /** Team progress — metric id → counts, nameless by construction; a skill only with the notes gate. */
   team: Record<string, TeamMetricCounts>;
   showPlans: boolean;
-  planFinding: string | null;
   uncoveredFocus: { id: string; name: string }[];
   practices: PracticeRow[];
   practiceRead: SectionRead;
@@ -256,7 +249,7 @@ function ReportView({ orgSlug, teamId }: { orgSlug: string; teamId: string }) {
         setNoSeason(true);
         setData({
           showGoals: false, showMeasurables: false, canWrite: false, types: [], rows: [], team: {}, positionOptions: [],
-          showPlans: false, planFinding: null, uncoveredFocus: [], practices: [],
+          showPlans: false, uncoveredFocus: [], practices: [],
           practiceRead: { state: 'empty', truncated: false }, practiceCap: 0,
           tagRead: { state: 'empty', truncated: false },
         });
@@ -508,14 +501,8 @@ function ReportView({ orgSlug, teamId }: { orgSlug: string; teamId: string }) {
 function CoverageReport({ data, metric, focus, base, here, tag }: {
   data: ReportData; metric: RepTeamMeasurableType | null; focus: boolean; base: string; here: string; tag: string | null;
 }) {
-  const { rows, showPlans, planFinding, uncoveredFocus, practiceRead, practiceCap, tagRead, canWrite } = data;
-  /**
-   * The coverage column appears only when the question is ANSWERABLE — the API sends `inPlan: null`
-   * on every row otherwise. Assigning players to blocks is optional: a coach whose practice is
-   * "everyone rotates through four stations" names nobody, and flagging their entire roster would
-   * be the product misreading its own data as a coaching failure.
-   */
-  const showCoverage = showPlans && rows.some(r => r.inPlan !== null);
+  const { rows, showGoals, showPlans, uncoveredFocus, practiceRead, practiceCap, tagRead, canWrite } = data;
+  const router = useRouter();
   const shownMetric = focus ? null : metric;
   const cellFor = (r: ReportRow, m: RepTeamMeasurableType) => coverageCell({
     latest: r.latest[m.id] ?? null,
@@ -537,12 +524,17 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
   const recorded = workingByRow ? workingByRow.filter(w => w.length > 0).length
     : shownMetric ? forRows.filter(r => cellFor(r, shownMetric).state === 'recorded').length : 0;
   const isSkill = shownMetric?.kind === 'skill';
-  /** The record, opened where the chosen thing lives — Goals, the metric's Results row, or (a skill) the Notes tab — carrying the way back (F09). */
-  const recordHref = (r: ReportRow) => focus || !shownMetric
-    ? playerDevelopmentHref(base, r.playerId, { view: 'goals', returnTo: here })
-    : isSkill
+  /** The record, opened where the chosen thing lives — Goals, the metric's Results row, or (a skill) the Notes tab — carrying the way back (F09).
+   *  On Current focus a player with ONE working goal lands with that goal open; with two, on the list. */
+  const recordHref = (r: ReportRow) => {
+    if (focus || !shownMetric) {
+      const working = workingGoals(r);
+      return playerDevelopmentHref(base, r.playerId, { view: 'goals', goalId: working.length === 1 ? working[0].id : null, returnTo: here });
+    }
+    return isSkill
       ? playerTabHref(`${base}/roster/${r.playerId}`, 'notes', { returnTo: here })
       : playerDevelopmentHref(base, r.playerId, { view: 'results', metricId: shownMetric.id, returnTo: here });
+  };
 
   return (
     <>
@@ -556,145 +548,118 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
         </p>
       )}
 
-      {/* ⚠ COUNT-ONLY AND NAMELESS, and silent until there is real usage. This is the findings
-          rule applied in place — there is deliberately no seventh Insights tile. */}
-      {planFinding && (
-        <p className={styles.reportFinding}>
-          <Info size={15} aria-hidden />
-          <span>{planFinding}</span>
-        </p>
-      )}
-      {/* F05 — the column and the finding are WITHHELD on a read that did not fully arrive, and
-          the reason is said here rather than left as a column that quietly isn't there. */}
-      {showPlans && practiceRead.state === 'failed' && (
-        <p className={styles.reportFinding}>
-          <Info size={15} aria-hidden />
-          <span>The practice plans couldn&apos;t be loaded, so &ldquo;In a plan&rdquo; isn&apos;t shown — nothing here is a finding about a player.</span>
-        </p>
-      )}
-      {showPlans && practiceRead.state === 'incomplete' && (
-        <p className={styles.reportFinding}>
-          <Info size={15} aria-hidden />
-          <span>This season has more than {practiceCap} practices with a plan or recap. Only the most recent {practiceCap} were read, so &ldquo;In a plan&rdquo; isn&apos;t shown — it can&apos;t be answered from part of the season.</span>
-        </p>
-      )}
-
       {/* .tableAsCards reflows the table into stacked cards @640 (the Roster idiom) — and on a phone
-          (G4) each card is ONE LINE: the name, then the result and its date, a tick for In a plan,
-          the chevron to Progress. The figure cells are hidden there and the lead cell carries the
+          (G4) each card is ONE LINE: the name, then the result and its date,
+          and the corner chevron (on a test view it is the Progress door). The figure cells are hidden there and the lead cell carries the
           line — the shared `.cardPhoneLine` / `.cardDesktopCell` family, with `.cardsOneLine` as its one-line
           variant (folded from this table's own pair by the shared style kit, 2026-09-16). */}
       {/* A metric kept to positions nobody plays, with no record: the count line says it, no empty table. */}
       {(listed.length > 0 || !who) && (
-      <div className={`${styles.tableWrap} ${styles.tableAsCards} ${styles.cardsOneLine} ${styles.cardsFramed}`}>
-        <table className={styles.devBoardTable}>
-          <thead>
-            <tr>
-              {/* ⚠ NO sort affordance on any column, ever. Roster order is the only order. */}
-              <th>Player</th>
-              {focus ? (
-                <>
-                  <th>Current focus</th>
-                  <th>Status</th>
-                  {showLastReviewed && <th>Last reviewed</th>}
-                </>
-              ) : shownMetric ? (
-                <>
-                  {/* The chosen metric, and ITS date — never one "last measurable" for everything (F12). */}
-                  <th>{shownMetric.name}</th>
-                  <th>{isSkill ? 'Observed on' : 'Recorded on'}</th>
-                </>
-              ) : null}
-              {/* ⚠ "In a plan" — never "worked on", "covered" or "did". A recap existing in the
-                  section below does not license this column to claim the plan happened. */}
-              {showCoverage && <th>In a plan</th>}
-              {shownMetric && <th aria-label="Progress" />}
-            </tr>
-          </thead>
-          <tbody>
-            {listed.map((r, i) => {
-              const name = playerName(r);
-              const working = workingByRow?.[i] ?? [];
-              const cell = cells?.[i] ?? null;
-              const on = cell?.on ? formatShortDate(cell.on) : null;
-              const reviewed = showLastReviewed ? lastReviewedWords(r.goals) : null;
-              // The phone's one line: "8.28 seconds · 15 Sept · ✓" · "— · ✓".
-              const phoneLine = [
-                focus ? (working.length > 0 ? working.join(' · ') : COVERAGE_DASH) : cell ? (on ? `${cell.text} · ${on}` : cell.text) : null,
-                showCoverage && r.inPlan ? '✓' : null,
-              ].filter(Boolean).join(' · ');
-              return (
-                <tr key={r.playerId}>
-                  <td className={`${styles.cardStackCell} ${styles.cardsOneLineLead}`}>
-                    {/* On a phone "Last reviewed" is a second line under the name (L4); a player with no working goal has none. */}
-                    <span className={styles.cardsOneLineName}>
-                      <Link href={recordHref(r)} className={styles.devCellLink}>
-                        {r.number ? <span className={styles.devRowNum}>#{r.number} </span> : null}{name}
-                      </Link>
-                      {reviewed && <span className={styles.cardsOneLineSub}>{reviewed}</span>}
-                    </span>
-                    {phoneLine && <span className={styles.cardPhoneLine}>{phoneLine}</span>}
-                  </td>
-                  {focus ? (
-                    <>
-                      <td data-label="Current focus" className={styles.cardDesktopCell}>
-                        {working.length > 0
-                          ? working.join(' · ')
-                          : r.goals.length > 0 ? <Muted>{r.goals.length} achieved/parked</Muted> : <Muted>{COVERAGE_DASH}</Muted>}
-                      </td>
-                      <td data-label="Status" className={styles.cardDesktopCell}>
-                        {working.length > 0 ? `${working.length} active focus area${working.length === 1 ? '' : 's'}` : <Muted>{COVERAGE_DASH}</Muted>}
-                      </td>
-                      {showLastReviewed && (
-                        <td data-label="Last reviewed" className={`${styles.tdDate} ${styles.cardDesktopCell}`}>
-                          {reviewed ?? <Muted>{COVERAGE_DASH}</Muted>}
-                        </td>
-                      )}
-                    </>
-                  ) : shownMetric && cell ? (
-                    <>
-                      <td data-label={shownMetric.name} className={`${styles.devBoardVal} ${styles.cardDesktopCell}`} style={{ whiteSpace: 'normal' }}>
-                        {cell.state === 'recorded' ? cell.text : <Muted>{cell.text}</Muted>}
-                      </td>
-                      {/* A date, in the body face like every other list's (standard §3.4); only the
-                          measurement beside it keeps the data face (K-20). */}
-                      <td data-label={isSkill ? 'Observed on' : 'Recorded on'} className={`${styles.tdDate} ${styles.cardDesktopCell}`}>
-                        {on ?? <Muted>{COVERAGE_DASH}</Muted>}
-                      </td>
-                    </>
-                  ) : null}
-                  {showCoverage && (
-                    <td data-label="In a plan" className={styles.cardDesktopCell}>
-                      {/* ⚠ A FLAG OR A QUIET TICK — never a number. There is no count of plans
-                          here, no percentage, no streak, and no team average on the row,
-                          because any of those could be read against another child's row. */}
-                      {r.inPlan
-                        ? <span className={styles.devBoardMuted} aria-label="In a plan">✓</span>
-                        : <span className={styles.reportFlag}>— not in a plan yet</span>}
-                    </td>
-                  )}
-                  {shownMetric && (
-                    <td className={`${styles.cardActionCell} ${styles.cardActionCorner}`}>
-                      {/* The same player in the progress report, the metric kept — the words on a desktop,
-                          the card's corner chevron on a phone; one link, one door. ⚠ WORDS, not the
-                          standard's bare chevron (register K-19): the name beside it is already a door
-                          (the player's record), and a second chevron on the row would read as the same
-                          door. A row with two doors names the second. */}
-                      <span className={styles.listRowActions}>
-                        <Link href={insightsDevelopmentHref(base, { tag, report: 'progress', playerId: r.playerId, metricId: shownMetric.id })}
-                          className={`${styles.devReportRowLink} ${styles.devReportDoor}`} aria-label={`Open ${possessive(name)} progress`}>
-                          <span className={styles.cardDesktopCell}>Progress →</span>
-                          <ChevronRight size={16} className={`${styles.listRowChevron} ${styles.devReportPhoneOnly}`} aria-hidden />
+        <div className={`${styles.tableWrap} ${styles.tableAsCards} ${styles.cardsOneLine} ${styles.cardsFramed}`}>
+          <table className={styles.devBoardTable}>
+            <thead>
+              <tr>
+                {/* ⚠ NO sort affordance on any column, ever. Roster order is the only order. */}
+                <th>Player</th>
+                {focus ? (
+                  <>
+                    <th>Current focus</th>
+                    {showLastReviewed && <th>Last reviewed</th>}
+                  </>
+                ) : shownMetric ? (
+                  <>
+                    {/* The chosen metric, and ITS date — never one "last measurable" for everything (F12). */}
+                    <th>{shownMetric.name}</th>
+                    <th>{isSkill ? 'Observed on' : 'Recorded on'}</th>
+                  </>
+                ) : null}
+                <th aria-label={shownMetric ? 'Progress' : 'Open'} />
+              </tr>
+            </thead>
+            <tbody>
+              {listed.map((r, i) => {
+                const name = playerName(r);
+                const working = workingByRow?.[i] ?? [];
+                const cell = cells?.[i] ?? null;
+                const on = cell?.on ? formatShortDate(cell.on) : null;
+                const reviewed = showLastReviewed ? lastReviewedWords(r.goals) : null;
+                // One goal per line, never joined by a dot (owner, "no dotted lines in cells") — desktop and phone alike.
+                const goalLines = working.map((goal, k) => <span key={k} className={styles.devBoardGoal}>{goal}</span>);
+                // The phone's right-hand side: the goals · or "8.28 seconds · 15 Sept" · or "—".
+                const phoneLine = focus
+                  ? (working.length > 0 ? goalLines : COVERAGE_DASH)
+                  : cell ? (on ? `${cell.text} · ${on}` : cell.text) : '';
+                return (
+                  // THE ROW OPENS THE PLAYER (standard §3.6): the name is the real link, the row the
+                  // pointer/touch shortcut to the same place. A click ending a text selection is a copy.
+                  <tr key={r.playerId} className={styles.rowTappable}
+                    onClick={() => { if (window.getSelection()?.toString()) return; router.push(recordHref(r)); }}>
+                    <td className={`${styles.cardStackCell} ${styles.cardsOneLineLead}`}>
+                      {/* On a phone "Last reviewed" is a second line under the name (L4); a player with no working goal has none. */}
+                      <span className={styles.cardsOneLineName}>
+                        <Link href={recordHref(r)} className={styles.devCellLink}
+                          onClick={e => { e.stopPropagation(); if (window.getSelection()?.toString()) e.preventDefault(); }}>
+                          {r.number ? <span className={styles.devRowNum}>#{r.number} </span> : null}{name}
                         </Link>
+                        {reviewed && <span className={styles.cardsOneLineSub}>{reviewed}</span>}
                       </span>
+                      {phoneLine && <span className={styles.cardPhoneLine}>{phoneLine}</span>}
                     </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                    {focus ? (
+                      <>
+                        <td data-label="Current focus" className={styles.cardDesktopCell}>
+                          {working.length > 0
+                            ? goalLines
+                            : r.goals.length > 0 ? <Muted>{r.goals.length} achieved/parked</Muted> : <Muted>{COVERAGE_DASH}</Muted>}
+                        </td>
+                        {showLastReviewed && (
+                          <td data-label="Last reviewed" className={`${styles.tdDate} ${styles.cardDesktopCell}`}>
+                            {reviewed ?? <Muted>{COVERAGE_DASH}</Muted>}
+                          </td>
+                        )}
+                      </>
+                    ) : shownMetric && cell ? (
+                      <>
+                        <td data-label={shownMetric.name} className={`${styles.devBoardVal} ${styles.cardDesktopCell}`} style={{ whiteSpace: 'normal' }}>
+                          {cell.state === 'recorded' ? cell.text : <Muted>{cell.text}</Muted>}
+                        </td>
+                        {/* A date, in the body face like every other list's (standard §3.4); only the
+                            measurement beside it keeps the data face (K-20). */}
+                        <td data-label={isSkill ? 'Observed on' : 'Recorded on'} className={`${styles.tdDate} ${styles.cardDesktopCell}`}>
+                          {on ?? <Muted>{COVERAGE_DASH}</Muted>}
+                        </td>
+                      </>
+                    ) : null}
+                    {!shownMetric ? (
+                      // One door on Current focus, so a bare chevron: a mark, never a second control.
+                      <td className={`${styles.cardActionCell} ${styles.cardActionCorner} ${styles.devBoardChevronCell}`}>
+                        <span className={styles.listRowActions}>
+                          <ChevronRight size={16} className={styles.listRowChevron} aria-hidden />
+                        </span>
+                      </td>
+                    ) : (
+                      <td className={`${styles.cardActionCell} ${styles.cardActionCorner}`}>
+                        {/* The same player in the progress report, the metric kept — the words on a desktop,
+                            the card's corner chevron on a phone; one link, one door. ⚠ WORDS, not the
+                            standard's bare chevron (register K-19): the name beside it is already a door
+                            (the player's record), and a second chevron on the row would read as the same
+                            door. A row with two doors names the second. */}
+                        <span className={styles.listRowActions}>
+                          <Link href={insightsDevelopmentHref(base, { tag, report: 'progress', playerId: r.playerId, metricId: shownMetric.id })}
+                            onClick={e => e.stopPropagation()}
+                            className={`${styles.devReportRowLink} ${styles.devReportDoor}`} aria-label={`Open ${possessive(name)} progress`}>
+                            <span className={styles.cardDesktopCell}>Progress →</span>
+                            <ChevronRight size={16} className={`${styles.listRowChevron} ${styles.devReportPhoneOnly}`} aria-hidden />
+                          </Link>
+                        </span>
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
       {/* The door to the room, for the coaches who hold the key: a session is where the roster gets
           recorded, and a door a coach cannot open is not offered (the closed-season rule, one door at
@@ -712,6 +677,20 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
           judgement about a named minor on a report page. An UNTAGGED area is never listed at
           all: the product cannot tell whether tonight covered it, and absence of data must not
           read as absence of need. */}
+      {/* F05 — the list below is WITHHELD on a read that did not fully arrive, and the reason is
+          said here rather than left as a section that quietly isn't there. */}
+      {showPlans && showGoals && practiceRead.state === 'failed' && (
+        <p className={styles.reportFinding}>
+          <Info size={15} aria-hidden />
+          <span>The practice plans couldn&apos;t be loaded, so focus areas can&apos;t be matched against them right now.</span>
+        </p>
+      )}
+      {showPlans && showGoals && practiceRead.state === 'incomplete' && (
+        <p className={styles.reportFinding}>
+          <Info size={15} aria-hidden />
+          <span>This season has more than {practiceCap} practices with a plan or recap. Only the most recent {practiceCap} were read, so focus areas aren&apos;t matched against plans — it can&apos;t be answered from part of the season.</span>
+        </p>
+      )}
       {showPlans && tagRead.state === 'failed' && (
         <p className={styles.reportFinding}>
           <Info size={15} aria-hidden />

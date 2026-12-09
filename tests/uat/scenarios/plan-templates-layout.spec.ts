@@ -288,7 +288,7 @@ test.describe('the Development report — coverage, and the rules that bind hard
    * that read the same rendered table keeps every rule enforced and stops the probe measuring
    * compile latency instead of layout.
    */
-  test('⚠ no sort affordance, no comparable number, and the vocabulary says PLANNED', async ({ page }) => {
+  test('⚠ no sort affordance, no "In a plan" column, and nothing claims a plan happened', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(reportUrl());
     // Generous, and only here: this page fetches before it can render anything, so the first
@@ -309,32 +309,9 @@ test.describe('the Development report — coverage, and the rules that bind hard
     });
     expect(sortable.offenders, 'a sortable column head on the coverage table').toEqual([]);
 
-    /**
-     * ── ⚠ A flag or a tick beside a child's name, NEVER a comparable number ──
-     *
-     * ⚠ `present: false` is a PASS, not a skip. Assigning players to blocks is optional and the
-     * question needs a real habit of planning behind it, so on a team with too few plans — or none
-     * that name anyone — the column is deliberately absent rather than a screen of flags that say
-     * nothing true. An assertion that demanded the column exist would have pushed the product into
-     * exactly the confident lie it refuses. (The seeded UAT fixture is that case: one plan.)
-     */
-    const coverage = await page.evaluate(() => {
-      const table = document.querySelector('[class*="devBoardTable"]');
-      if (!table) return { present: false, cells: [] as string[] };
-      const heads = Array.from(table.querySelectorAll('th')).map(th => (th.textContent ?? '').trim());
-      const col = heads.indexOf('In a plan');
-      if (col < 0) return { present: false, cells: [] as string[] };
-      return {
-        present: true,
-        cells: Array.from(table.querySelectorAll('tbody tr'))
-          .map(tr => (tr.children[col]?.textContent ?? '').trim()),
-      };
-    });
-    for (const text of coverage.cells) {
-      // A count, a percentage or a streak beside a child's name is exactly what §4 forbids: it
-      // could be read against the row above it.
-      expect(text, `"${text}" must be a flag or a tick, never a number`).toMatch(/^(✓|— not in a plan yet)$/);
-    }
+    // The per-player "In a plan" column was removed (owner, 2026-12-08). It stays gone.
+    const heads = await page.locator('[class*="devBoardTable"] th').allTextContents();
+    expect(heads.map(h => h.trim())).not.toContain('In a plan');
 
     /**
      * ── The COVERAGE vocabulary says PLANNED, never done ──
@@ -354,9 +331,6 @@ test.describe('the Development report — coverage, and the rules that bind hard
     for (const banned of ['worked on', 'covered', ' did ', ' ran ', 'completed']) {
       expect(coverageText, `coverage must not claim "${banned}"`).not.toContain(banned);
     }
-    // When the column IS on screen, its head must be the exact agreed words — "In a plan" is the
-    // whole vocabulary ruling in three words, so it is worth pinning rather than assuming.
-    if (coverage.present) expect(coverageText).toContain('in a plan');
   });
 });
 
