@@ -12,6 +12,7 @@ import {
   COVERAGE_DASH, developmentReports, showOptions, teamChangeSummary, teamPlayersCell, teamCountLine, teamLegend, TEAM_COUNT_NOTE,
   type ProgressSeries, type ProgressPoint, type ReportDefinition, type TeamMetricCounts,
 } from '@/lib/development-report';
+import { audienceWords, isForPlayer, type AudienceOption } from '@/lib/test-audience';
 import { playerTabHref } from '@/lib/coach-player-tabs';
 import { headlineLabel, headlineLead } from '@/lib/measurable-series';
 import { aimSentence } from '@/lib/measurable-definition';
@@ -106,6 +107,8 @@ interface ReportRow {
   firstName: string;
   lastName: string | null;
   number: string | null;
+  /** The positions this player counts for ("Who is it for?"). */
+  positions: string[];
   /** `lastReviewedOn` — the goal's latest review date, sent with `?plans=1` (Stage 3, L4); absent = not read. */
   goals: { focusArea: string; status: string; lastReviewedOn?: string | null }[];
   /** The headline of the player's latest SESSION per metric (Phase 2, 2026-09-13) — the value is
@@ -139,6 +142,8 @@ interface ReportData {
   canWrite: boolean;
   types: RepTeamMeasurableType[];
   rows: ReportRow[];
+  /** The sport's positions, for naming a narrowed count. */
+  positionOptions: AudienceOption[];
   /** Team progress — metric id → counts, nameless by construction; a skill only with the notes gate. */
   team: Record<string, TeamMetricCounts>;
   showPlans: boolean;
@@ -250,7 +255,7 @@ function ReportView({ orgSlug, teamId }: { orgSlug: string; teamId: string }) {
       if (res.status === 404) {
         setNoSeason(true);
         setData({
-          showGoals: false, showMeasurables: false, canWrite: false, types: [], rows: [], team: {},
+          showGoals: false, showMeasurables: false, canWrite: false, types: [], rows: [], team: {}, positionOptions: [],
           showPlans: false, planFinding: null, uncoveredFocus: [], practices: [],
           practiceRead: { state: 'empty', truncated: false }, practiceCap: 0,
           tagRead: { state: 'empty', truncated: false },
@@ -512,18 +517,25 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
    */
   const showCoverage = showPlans && rows.some(r => r.inPlan !== null);
   const shownMetric = focus ? null : metric;
-  const cells = shownMetric
-    ? rows.map(r => coverageCell({
-      latest: r.latest[shownMetric.id] ?? null,
-      latestObservation: r.latestObservation?.[shownMetric.id] ?? null,
-    }, shownMetric))
-    : null;
+  const cellFor = (r: ReportRow, m: RepTeamMeasurableType) => coverageCell({
+    latest: r.latest[m.id] ?? null,
+    latestObservation: r.latestObservation?.[m.id] ?? null,
+  }, m);
+  // A metric for certain positions lists those players, plus anyone else who has a record; the count
+  // is about the players it is for. Roster order either way.
+  const forThem = (r: ReportRow) => !shownMetric || isForPlayer(shownMetric.forPositions, r.positions ?? []);
+  const listed = shownMetric ? rows.filter(r => forThem(r) || cellFor(r, shownMetric).state === 'recorded') : rows;
+  const forRows = rows.filter(forThem);
+  const total = forRows.length;
+  const who = shownMetric?.forPositions.length ? audienceWords(shownMetric.forPositions, data.positionOptions, total) : undefined;
+  const cells = shownMetric ? listed.map(r => cellFor(r, shownMetric)) : null;
   /** Current focus: each row's goals being worked on, as words — computed once for the count and the rows. */
   const workingByRow = focus ? rows.map(r => workingGoals(r).map(g => g.focusArea)) : null;
   /** "Last reviewed" (Stage 3, L4) — only when the read carried the dates, so a read without them shows no column
    *  rather than a confident "Not reviewed yet". */
   const showLastReviewed = focus && !!data.showReviewDates;
-  const recorded = workingByRow ? workingByRow.filter(w => w.length > 0).length : cells ? cells.filter(c => c.state === 'recorded').length : 0;
+  const recorded = workingByRow ? workingByRow.filter(w => w.length > 0).length
+    : shownMetric ? forRows.filter(r => cellFor(r, shownMetric).state === 'recorded').length : 0;
   const isSkill = shownMetric?.kind === 'skill';
   /** The record, opened where the chosen thing lives — Goals, the metric's Results row, or (a skill) the Notes tab — carrying the way back (F09). */
   const recordHref = (r: ReportRow) => focus || !shownMetric
@@ -539,7 +551,7 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
           to sit under are in the help. ── */}
       {(focus || (shownMetric && cells)) && (
         <p className={styles.devReportDenominator}>
-          {coverageDenominator(recorded, rows.length, focus ? 'focus' : shownMetric!)}
+          {coverageDenominator(recorded, total, focus ? 'focus' : shownMetric!, who)}
           <span className={styles.devReportOrderNote}> · {COVERAGE_ORDER_NOTE}</span>
         </p>
       )}
@@ -572,6 +584,8 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
           the chevron to Progress. The figure cells are hidden there and the lead cell carries the
           line — the shared `.cardPhoneLine` / `.cardDesktopCell` family, with `.cardsOneLine` as its one-line
           variant (folded from this table's own pair by the shared style kit, 2026-09-16). */}
+      {/* A metric kept to positions nobody plays, with no record: the count line says it, no empty table. */}
+      {(listed.length > 0 || !who) && (
       <div className={`${styles.tableWrap} ${styles.tableAsCards} ${styles.cardsOneLine} ${styles.cardsFramed}`}>
         <table className={styles.devBoardTable}>
           <thead>
@@ -598,7 +612,7 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r, i) => {
+            {listed.map((r, i) => {
               const name = playerName(r);
               const working = workingByRow?.[i] ?? [];
               const cell = cells?.[i] ?? null;
@@ -681,6 +695,7 @@ function CoverageReport({ data, metric, focus, base, here, tag }: {
           </tbody>
         </table>
       </div>
+      )}
       {/* The door to the room, for the coaches who hold the key: a session is where the roster gets
           recorded, and a door a coach cannot open is not offered (the closed-season rule, one door at
           a time). `.insightsOpsLink` — the quiet "go do something about this" link at the foot of a
@@ -1135,7 +1150,9 @@ function TeamReport({ data, metrics, base, tag }: {
 
   const row = (t: RepTeamMeasurableType) => {
     const c = team[t.id];
-    const players = c ? teamPlayersCell(c, total, t) : null;
+    const counted = rows.filter(r => isForPlayer(t.forPositions, r.positions ?? [])).length;
+    const who = t.forPositions.length ? audienceWords(t.forPositions, data.positionOptions, counted) : undefined;
+    const players = c ? teamPlayersCell(c, counted, t, who) : null;
     const change = c ? teamChangeSummary(c, t) : null;
     const href = coverageHref(t);
     const lastRecorded = c?.lastRecordedOn ? formatShortDate(c.lastRecordedOn) : null;

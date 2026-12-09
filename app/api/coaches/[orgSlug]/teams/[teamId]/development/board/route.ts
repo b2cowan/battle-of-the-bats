@@ -30,6 +30,7 @@ import { practiceTruth } from '@/lib/practice-truth';
 import { sectionUsable, toSectionRead } from '@/lib/report-section-state';
 import { groupBySession, latestSessionResult } from '@/lib/measurable-series';
 import { teamMetricCounts, teamSkillCounts, type TeamMetricCounts } from '@/lib/development-report';
+import { audienceOptions, isForPlayer, playerAudienceCodes, typesForSport } from '@/lib/test-audience';
 import type { RepTeamEvent, RepTeamMeasurableType } from '@/lib/types';
 
 /** The practice read's cap. The shared read says whether the season held more (F05). */
@@ -135,7 +136,7 @@ export const GET = withObservability(async (req: Request,
   // otherwise fetches it internally) to avoid a duplicate round trip. No PII on the wire.
   const years = withHistory ? await getRepProgramYears(teamId) : [];
   const withReviewDates = withPlans && showGoals;
-  const [types, measurables, goals, observations, links, priorIdentitiesResult, practiceResult, notAssessedMarks, lastReviewByGoal] = await Promise.all([
+  const [rawTypes, measurables, goals, observations, links, priorIdentitiesResult, practiceResult, notAssessedMarks, lastReviewByGoal] = await Promise.all([
     typesPromise,
     showMeasurables ? getRepTeamMeasurablesForPlayers(playerIds) : Promise.resolve([]),
     showGoals ? getRepTeamDevelopmentGoalsForPlayers(playerIds) : Promise.resolve([]),
@@ -150,6 +151,11 @@ export const GET = withObservability(async (req: Request,
     showMeasurables ? getRepTeamNotAssessedForPlayers(playerIds) : Promise.resolve([]),
     withReviewDates ? getRepTeamLatestGoalReviewDates(teamId, playerIds) : Promise.resolve(new Map<string, string>()),
   ]);
+  // "Who is it for?" — read once in the team's sport, so every screen counts the same players.
+  const sport = seasonCtx.team.sport;
+  const positionOptions = audienceOptions(sport);
+  const types = typesForSport(rawTypes as RepTeamMeasurableType[], sport);
+  const codesByPlayer = new Map(players.map(p => [p.id, playerAudienceCodes(p, sport)]));
   const priorIdentities = priorIdentitiesResult.identities;
   const practices = practiceResult.rows;
   const practiceRead = toSectionRead({ failed: practiceResult.failed, truncated: practiceResult.truncated, count: practices.length });
@@ -183,7 +189,7 @@ export const GET = withObservability(async (req: Request,
    * (`groupBySession`) so the board, the profile and the PDF agree on what "latest" is. A range
    * test's latest is its attempts in range (`inRange` of `attempts`); the screen says so.
    */
-  const typeById = new Map((types as RepTeamMeasurableType[]).map(t => [t.id, t]));
+  const typeById = new Map(types.map(t => [t.id, t]));
   /** The per-(player, metric) map every column below is bucketed into — one get-or-create, four callers. */
   const perPlayer = <V,>(map: Map<string, Map<string, V>>, playerId: string): Map<string, V> => {
     let perType = map.get(playerId);
@@ -242,15 +248,28 @@ export const GET = withObservability(async (req: Request,
    */
   const team: Record<string, TeamMetricCounts> = {};
   // (`showMeasurables` is already true here — the route denied without it above.)
-  for (const def of types as RepTeamMeasurableType[]) {
+  for (const def of types) {
+    // The counts are about the players the metric is for. "Last recorded" is about the records, so
+    // anyone's counts there.
+    if (def.kind === 'skill' && !showGoals) continue;
+    const counted = def.forPositions.length
+      ? players.filter(p => isForPlayer(def.forPositions, codesByPlayer.get(p.id)!))
+      : players;
     if (def.kind === 'skill') {
-      if (!showGoals) continue;
-      const notAssessed = players.filter(p => !latestObservationByPlayer.get(p.id)?.has(def.id) && notAssessedByPlayer.get(p.id)?.has(def.id)).length;
-      team[def.id] = teamSkillCounts(players.map(p => latestObservationByPlayer.get(p.id)?.get(def.id)?.observedOn ?? null), notAssessed);
+      const observedOn = (p: { id: string }) => latestObservationByPlayer.get(p.id)?.get(def.id)?.observedOn ?? null;
+      const notAssessed = counted.filter(p => !latestObservationByPlayer.get(p.id)?.has(def.id) && notAssessedByPlayer.get(p.id)?.has(def.id)).length;
+      team[def.id] = {
+        ...teamSkillCounts(counted.map(observedOn), notAssessed),
+        lastRecordedOn: players.reduce<string | null>((last, p) => { const on = observedOn(p); return on && (!last || on > last) ? on : last; }, null),
+      };
       continue;
     }
-    const notAssessed = players.filter(p => !readingsByPlayer.get(p.id)?.get(def.id)?.length && notAssessedByPlayer.get(p.id)?.has(def.id)).length;
-    team[def.id] = teamMetricCounts(players.map(p => readingsByPlayer.get(p.id)?.get(def.id) ?? []), def, notAssessed);
+    const readings = (p: { id: string }) => readingsByPlayer.get(p.id)?.get(def.id) ?? [];
+    const notAssessed = counted.filter(p => !readingsByPlayer.get(p.id)?.get(def.id)?.length && notAssessedByPlayer.get(p.id)?.has(def.id)).length;
+    team[def.id] = {
+      ...teamMetricCounts(counted.map(readings), def, notAssessed),
+      lastRecordedOn: players.reduce<string | null>((last, p) => readings(p).reduce<string | null>((l, r) => (!l || r.recordedOn > l ? r.recordedOn : l), last), null),
+    };
   }
 
   // `id` + `reviewOn` ride along for the Skills & goals Overview's "review due" line (stage 0,
@@ -294,6 +313,7 @@ export const GET = withObservability(async (req: Request,
      */
     canWrite: canWriteDevelopment(caps),
     types,
+    positionOptions,
     /** Team progress — metric id → counts (above). Nameless by construction; a skill only with the notes gate. */
     team,
     rows: players.map(p => ({
@@ -301,6 +321,8 @@ export const GET = withObservability(async (req: Request,
       firstName: p.playerFirstName,
       lastName: p.playerLastName,
       number: p.playerNumber,
+      /** The positions this player counts for — "Who is it for?" (`lib/test-audience.ts`). */
+      positions: codesByPlayer.get(p.id)!,
       goals: goalsByPlayer.get(p.id) ?? [],
       latest: Object.fromEntries(latestByPlayer.get(p.id) ?? []),
       latestObservation: Object.fromEntries(latestObservationByPlayer.get(p.id) ?? []),
