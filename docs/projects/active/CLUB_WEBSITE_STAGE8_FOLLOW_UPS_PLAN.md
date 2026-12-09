@@ -5,7 +5,7 @@
 > **From:** walk §642 calls 2 and 4 (owner, 2026-12-08). Parent: `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §9 and §7 (T17, T19).
 > **Drawing:** [Trophy Case Follow-ups](https://claude.ai/artifact/S2f5gQJ19ySR6JgK9saXCS), saved as `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_DRAWINGS.html`.
 > **Build prompt:** `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_BUILD_PROMPT.md` (six sessions, order A, D, B, C, set by the owner 2026-12-08).
-> **Next:** Session 1 (champions). **Phase E** (take a sealed record off the site, added 2026-12-09) is planned at the foot of this file; its four asks are open.
+> **Next:** Session 3 (what the club reads during and after a staff take-down); Sessions 1 and 2 are committed (`5bf9a6dcf`, `ee87bad03`, `04a44b5c9`). **Phase E** (take a sealed record off the site, added 2026-12-09) is planned at the foot of this file; its four asks are ruled (2026-12-09, all as recommended) and it is built after Follow-up D.
 > **Evidence:** code read, screens walked on dev and counted (production: counts only), 2026-12-08. PM brief: `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PM_BRIEF.md`.
 
 ## Goal
@@ -266,7 +266,7 @@ the tournament is deleted, and why the record stays. Answered from the code, and
   able to control what its site shows, and the list already shows sealed records on any plan.
 
 **Tasks** (order matters; nothing starts until the owner rules the asks below)
-- [ ] **Asks answered** (below), then this section updated with the rulings, as the nine asks were.
+- [x] **Asks answered** (below; all four as recommended, 2026-12-09), this section updated with the rulings.
 - [x] `/legal` review of the plan, 2026-12-09 (`docs/agents/legal/CLUB_WEBSITE_STAGE8_SEALED_RECORD_TAKE_OFF_REVIEW.md`):
       no gate, no must-fix against the idea; the findings are in "Legal findings" below. **Still to run:** the `/legal` read
       of the BUILT words and screens before hand-off (per CLAUDE.md).
@@ -297,16 +297,22 @@ the tournament is deleted, and why the record stays. Answered from the code, and
 - [ ] Prod order: the migration before the code.
 
 **Asked of the owner (recommendations first; flexible by default)**
-- [ ] **E1 Where it shows when taken off:** does a finished tournament whose record is off come back as an ordinary
+**RULED 2026-12-09: all four as recommended (owner).** E1 yes (an ordinary unsealed past row; the delete window offers both
+at once). E2 the record stays on the site by default, with the checkbox "Also take it off our site". E3 no wipe is built
+(a platform-staff-only, audited erase if `/legal` ever disagrees, never a club control). E4 scheduled in the project after
+Follow-up D, not built now. The first-production-seal sentence for the Privacy, Data Terms and Terms version is still held
+for the owner's go.
+
+- [x] **E1 Where it shows when taken off:** does a finished tournament whose record is off come back as an ordinary
       unsealed past row (it is still the club's finished tournament, and an archived one has no site)? Recommended: yes; the
       club who wants it gone entirely archives or deletes the tournament as well, and the delete window offers both at once.
-- [ ] **E2 Delete window default:** keep the record on the site (today, no surprise) or take it off. Recommended: keep it
+- [x] **E2 Delete window default:** keep the record on the site (today, no surprise) or take it off. Recommended: keep it
       on, and ask in the window, with the sentence saying which.
-- [ ] **E3 Wiping a record altogether (a family or club asks for it gone, the data erased):** not built here. Recommended:
+- [x] **E3 Wiping a record altogether (a family or club asks for it gone, the data erased):** not built here. Recommended:
       do not build it now. After mig 618 a record holds team names and scores and no person's name; older records hold coach
       name and email but none exist on production. If `/legal` disagrees, the answer is a platform-staff-only, audited erase,
       never a club control.
-- [ ] **E4 Build now or in the project?** The owner's order for the follow-ups is A, D, B, C; this is a fifth, small, and
+- [x] **E4 Build now or in the project?** The owner's order for the follow-ups is A, D, B, C; this is a fifth, small, and
       independent of them. Recommended: schedule it in the project after D (it shares D's staff-and-take-down thinking).
 
 **Legal findings (`/legal`, 2026-12-09; not a gate, not a lawyer's opinion)**
