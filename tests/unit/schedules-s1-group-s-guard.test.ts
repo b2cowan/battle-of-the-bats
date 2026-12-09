@@ -72,7 +72,7 @@ describe('Give house league time (S1·3)', () => {
     const permits = readCode('app/[orgSlug]/admin/permits/page.tsx');
     // Only to someone who can save there: a typed `?for=league` never tells a reader to act (/review). Stage 5 (P4): an older
     // bell's `?for=league` now points on to New schedule, where house league's time can be typed.
-    assert.match(permits, /\{search\.get\('for'\) === 'league' && permits\.year\.current && permits\.canSave && \(\s+<Callout role="note"><b>\{CSW\.noPermit\.giveLeague\}<\/b>\{' '\}<Link href=\{timeAskHref\(`\/\$\{slug\}\/admin`, \{ kind: 'new', permitId: null \}\)\}>\{CSW\.noPermit\.newSchedule\} ›<\/Link><\/Callout>/);
+    assert.match(permits, /\{search\.get\('for'\) === 'league' && permits\.year\.current && permits\.canSave && \(\s+<Callout role="note"><b>\{CSW\.noPermit\.giveLeague\}<\/b>\{' '\}\{isPhone \? NEW_SCHEDULE_ON_A_COMPUTER : <Link href=\{timeAskHref\(`\/\$\{slug\}\/admin`, \{ kind: 'new', permitId: null \}\)\}>\{CSW\.noPermit\.newSchedule\} ›<\/Link>\}<\/Callout>/);
   });
   it('the page applies the door once the list is known, and New schedule opens with only House league ticked', () => {
     const page = readCode('app/[orgSlug]/admin/schedules/page.tsx');

@@ -673,6 +673,7 @@ describe('the club landing after an in-place upgrade', () => {
         'next/navigation': { useSearchParams: () => new URLSearchParams(search), useRouter: () => ({ replace: (href: string) => { replaced.push(href); search = ''; } }) },
         '@/lib/org-context': { useOrg: () => ({ currentOrg: organization('club'), userRole: sample.role, canOpen: () => false, loading: false }) },
         '@/lib/usePageTitle': { usePageTitle() {} },
+        '@/lib/hooks/useIsPhone': { useIsPhone: () => false },
         '@/lib/use-plan-gating': { usePlanGating: () => null },
         '../useAdminKitNav': { useAdminKitNav: () => ({ base: '/falcons-club/admin', programs: [], alsoOnPlan: [] }) },
         './ClubBriefProvider': { useClubBrief: () => ({ status: 'ready', brief: null, reload() {} }), briefProgramCount: () => 0 },
