@@ -910,6 +910,10 @@ export interface LedgerSummary {
   balance: number;
 }
 
+/** One champion a sealed record keeps (mig 618's `champions`, one element): the one rule's own row (lib/champions.ts
+ *  TierChampion), kept as it is, so the live Champions cards read it unchanged. Written once at seal by lib/tournament-seal.ts. */
+export type SealedChampion = import('./champions').TierChampion;
+
 export interface TournamentArchive {
   id: string;
   tournamentId: string | null;  // null if source tournament was deleted post-seal
@@ -923,6 +927,8 @@ export interface TournamentArchive {
     teams: Team[];
     games: Game[];
   };
+  /** Every division's and tier's champion (mig 618). null = sealed before it: read winnerTeamName / runnerUpName. */
+  champions: SealedChampion[] | null;
   winnerTeamId?: string;
   winnerTeamName?: string;
   runnerUpName?: string;

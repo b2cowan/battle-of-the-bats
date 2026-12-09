@@ -1943,6 +1943,7 @@ function mapArchive(r: any): TournamentArchive {
     season:          r.season,
     division:        r.division ?? undefined,
     finalSnapshot:   r.final_snapshot,
+    champions:       r.champions ?? null, // mig 618's CHECK keeps it an array or NULL
     winnerTeamId:    r.winner_team_id ?? undefined,
     winnerTeamName:  r.winner_team_name ?? undefined,
     runnerUpName:    r.runner_up_name ?? undefined,

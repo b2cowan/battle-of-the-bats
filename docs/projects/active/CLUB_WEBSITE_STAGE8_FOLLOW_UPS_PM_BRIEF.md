@@ -16,8 +16,12 @@ name it was played under. (D) Our staff can take down a child's name that a club
 **Expected impact:** public results and past records read as they happened; a take-down request about a name has a remedy,
 which the privacy policy can then promise.
 
-**Priority:** the owner sets the order. For information: (A) is a wrong or missing fact on a public page today; (D) concerns
-a child's name on pages already live (News); (B) and (C) need a product choice first.
+**Priority:** order set by the owner 2026-12-08: A, D, B, C. (A) is a wrong or missing fact on a public page today, and the two
+finished tournaments on the live site should not be sealed until it ships; (D) concerns a child's name on pages already
+live (News).
+
+**Drawn 2026-12-08:** [Trophy Case Follow-ups](https://claude.ai/artifact/S2f5gQJ19ySR6JgK9saXCS), nine asks, all ruled
+the same day as recommended. Built in six sessions, champions first.
 
 **Success criteria:** a two-division tournament shows both champions before and after sealing; a tied final names nobody;
 a renamed team's closed season still reads the old name; staff can take down a post or trophy and only staff can restore it.

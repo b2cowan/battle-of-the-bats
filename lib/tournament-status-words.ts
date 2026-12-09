@@ -159,6 +159,27 @@ export function statusSentence(f: StatusFacts): string {
 }
 
 /** The facts a confirm's words depend on — all read before the question is asked. */
+/**
+ * THE SEAL WINDOW'S CHAMPIONS LIST (Club Website Stage 8 follow-ups A; ruling A2: sealing is allowed with a gap, and the
+ * window names it first). The table reads the same rule the seal writes (lib/tournament-seal.ts). A completed
+ * tournament's results are locked (LOCKED_RESULTS), so the unapproved line says to reopen first: "Approve it in Results"
+ * alone, as drawn, would be a dead end. [marketing]
+ */
+export const SEAL_PREVIEW_WORDS = {
+  heads: { division: 'Division', tier: 'Tier', champion: 'Will be recorded as champion' },
+  noTier: '—',
+  noChampion: 'No champion',
+  loading: 'Checking who will be recorded as champion…',
+  failed: 'The champions list didn’t load. Close this and try again before sealing.',
+  gap: {
+    tied: 'The final is tied.',
+    unapproved: 'The final’s score is still waiting for approval. To count it, reopen the tournament and approve it in Results.',
+    unplayed: 'The final hasn’t been played.',
+    withdrawn: 'The final’s winner has withdrawn or been removed.',
+    no_playoffs: 'This division had no playoffs.',
+  },
+} as const;
+
 export type ConfirmFacts = {
   name: string;
   /** YYYY-MM-DD, or null. */

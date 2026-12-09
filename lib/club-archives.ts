@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import type { SealedChampion } from '@/lib/types';
 
 /**
  * lib/club-archives.ts — A CLUB'S SEALED TOURNAMENTS, AS A LIST (Club Tier Stage 4f). The columns a list shows and
@@ -14,6 +15,8 @@ export interface ClubArchiveRow {
   season: string;
   division: string | null;
   winnerTeamName: string | null;
+  /** Every champion the seal recorded (mig 618); null = sealed before it, read `winnerTeamName`. */
+  champions: SealedChampion[] | null;
   totalTeams: number | null;
   totalGames: number | null;
 }
@@ -23,7 +26,7 @@ export interface ClubArchiveRow {
 export async function listClubArchives(orgId: string, options: { strict?: boolean } = {}): Promise<ClubArchiveRow[]> {
   const { data, error } = await supabaseAdmin
     .from('tournament_archives')
-    .select('id, tournament_id, tournament_name, season, division, winner_team_name, total_teams, total_games')
+    .select('id, tournament_id, tournament_name, season, division, winner_team_name, champions, total_teams, total_games')
     .eq('org_id', orgId)
     .order('sealed_at', { ascending: false });
   if (error) {
@@ -38,6 +41,7 @@ export async function listClubArchives(orgId: string, options: { strict?: boolea
     season: r.season,
     division: r.division,
     winnerTeamName: r.winner_team_name,
+    champions: r.champions ?? null, // mig 618's CHECK keeps it an array or NULL
     totalTeams: r.total_teams,
     totalGames: r.total_games,
   }));

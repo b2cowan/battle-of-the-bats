@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<title>Champions Walk 8A</title>
+<meta name="claude:search" content="A checkable QA walk for showing every tournament champion: the club's Past tournaments list naming champions before and after sealing, the seal window listing each division's champion or why there is none, and the sealed record's champion cards. Tick each step, note issues, pick three calls, and copy a summary.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Club Website Stage 8 follow-ups · Session 1 · The right champions · 2026-12-08</span>
+    <h1>Every champion, before and after sealing</h1>
+    <p class="lede">Four short walks, 32 steps, then three calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: walk D needs the seals from walk C. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 32</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). The dev server was restarted after the build.</li>
+      <li><b>Two windows, wide.</b> A private window: a <b>visitor</b>, signed in as nobody. Your normal window, from walk C: <b>UAT Rep Club’s admin</b>, <code>uat-club-admin@uat-rep-club.local</code>, password <code>UATPassword2026!</code>. Club: <b>UAT Rep Club</b>.</li>
+      <li><b>I set the club up for the walk:</b> three made-up finished tournaments. <b>Walk Cup 8A</b> has five divisions, with two tiers in U13, a tied U15 final, a U17 final won in the reset game and a U19 final won by forfeit. <b>Walk Classic 8A</b> has one division with two tiers. <b>Walk Trophy 8A</b> has a U9 final whose score is still waiting for approval. <b>UAT Rep Club Spring Classic 2026</b> is a record sealed before this change.</li>
+      <li><b>Stop check:</b> before A1, open <code>http://localhost:3000/uat-rep-club/tournaments</code> in the private window. The <b>Walk Cup 8A</b> row under Past should read <b>4 divisions</b> and <b>5 champions</b>. If not, stop and say so (I reseed it).</li>
+      <li><b>What the walk saves:</b> two sealed records on this test club. Nothing is emailed. I can remove them and reseed afterwards.</li>
+      <li><b>Not walked, proven by the tests:</b> a sealed record can’t be changed afterwards (the database refuses it); a seal that can’t read the games seals nothing; a new record no longer keeps the coaches’ names and emails.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · The Past list before sealing (visitor, wide) <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In the private window, open <code>http://localhost:3000/uat-rep-club/tournaments</code> and scroll to <b>Past</b>.</span><span class="see">Rows for <b>Walk Cup 8A</b>, <b>Walk Classic 8A</b>, <b>Walk Trophy 8A</b> and <b>UAT Rep Club Spring Classic 2026</b>.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Read the <b>Walk Cup 8A</b> row.</span><span class="see">Division <b>4 divisions</b>, Champion <b>5 champions</b>, Teams <b>20</b>, Games <b>37</b>. Before this change it read a dash.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Read the <b>Walk Classic 8A</b> row.</span><span class="see">Two lines in Division, <b>U13 · Tier 1</b> and <b>U13 · Tier 2</b>, and beside them two lines in Champion, <b>Erin Eagles</b> and <b>Fergus Flames</b>. Teams <b>4</b>, Games <b>8</b>.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Read the <b>Walk Trophy 8A</b> row.</span><span class="see">Dashes. Its U9 final’s score is still waiting for approval, so its Champions page names nobody yet, and the list follows it.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Read the <b>UAT Rep Club Spring Classic 2026</b> row.</span><span class="see">Champion <b>Oakville Royals</b>, as before this change.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press the <b>Walk Cup 8A</b> row.</span><span class="see">Its <b>Champions</b> page, with five cards: <b>Milton Mavericks</b> (U11), <b>Guelph Gators</b> (U13, Tier 1), <b>Mississauga Mustangs</b> (U13, Tier 2), <b>Hamilton Hawks</b> (U17), <b>Stoney Creek Storm</b> (U19). No U15 card: its final was tied.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Read the <b>Hamilton Hawks</b> card.</span><span class="see"><b>Beat Campbellville Cyclones 6–2 in the championship</b>: the reset game’s winner, not the first final’s.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Read the <b>Stoney Creek Storm</b> card.</span><span class="see"><b>Beat Grimsby Grizzlies by forfeit in the championship</b>, with no score. This wording is new on every Champions page.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · The same list on a phone (visitor) <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Make the private window phone-narrow (or the browser’s phone view at 390 wide) and open <code>http://localhost:3000/uat-rep-club/tournaments</code>.</span><span class="see">The page never scrolls sideways.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Read the <b>Walk Cup 8A</b> row under Past.</span><span class="see">Lines of a label and a figure: <b>Champions 5</b>, <b>Teams 20</b>, <b>Games 37</b>. No dotted separators.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Read the <b>Walk Classic 8A</b> row.</span><span class="see"><b>U13 · Tier 1</b> beside <b>Erin Eagles</b>, <b>U13 · Tier 2</b> beside <b>Fergus Flames</b>, then <b>Teams 4</b> and <b>Games 8</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Read the <b>UAT Rep Club Spring Classic 2026</b> row.</span><span class="see"><b>Champion Oakville Royals</b> as its first line. Then make the window wide again.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · The seal window names every champion (the admin, normal window) <span class="cnt">11 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">In your normal window, open <code>http://localhost:3000/login</code> and sign in as <code>uat-club-admin@uat-rep-club.local</code>.</span><span class="see">UAT Rep Club’s admin.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/manage</code>.</span><span class="see">The tournaments list, with <b>Walk Cup 8A</b>, <b>Walk Classic 8A</b> and <b>Walk Trophy 8A</b>.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Press <b>Walk Trophy 8A</b>.</span><span class="see">Its record, with a <b>Permanent record</b> part and <b>Seal</b>.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Press <b>Seal</b>.</span><span class="see">A window <b>Seal Walk Trophy 8A?</b> and, under its text, a table <b>Division · Tier · Will be recorded as champion</b> with one row: <b>U9</b>, a dash, a <b>No champion</b> chip and under it <b>The final’s score is still waiting for approval. To count it, reopen the tournament and approve it in Results.</b> Seal can still be pressed.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Press <b>Cancel</b>.</span><span class="see">The window closes and <b>Seal</b> is still there: nothing was sealed.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Go back to the list, press <b>Walk Cup 8A</b>, then press <b>Seal</b>.</span><span class="see">Six rows: <b>U11</b> Milton Mavericks · <b>U13 Tier 1</b> Guelph Gators · <b>U13 Tier 2</b> Mississauga Mustangs · <b>U15</b> <b>No champion</b>, <b>The final is tied.</b> · <b>U17</b> Hamilton Hawks · <b>U19</b> Stoney Creek Storm.</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">With the window still open, make the browser phone-narrow (390 wide).</span><span class="see">The table fits inside the window with no sideways scroll; <b>Will be recorded as champion</b> wraps onto two lines. Then make it wide again.</span></div>
+    <div class="step" data-id="C8"><input type="checkbox" aria-label="C8 done"><span class="id">C8</span><span class="do">Press <b>Seal</b> in the window.</span><span class="see">The <b>Permanent record</b> part now reads <b>Sealed</b> with today’s date and <b>its public record ↗</b>.</span></div>
+    <div class="step" data-id="C9"><input type="checkbox" aria-label="C9 done"><span class="id">C9</span><span class="do">Go back to the list, press <b>Walk Classic 8A</b>, then press <b>Seal</b>.</span><span class="see">Two rows: <b>U13 Tier 1</b> Erin Eagles and <b>U13 Tier 2</b> Fergus Flames.</span></div>
+    <div class="step" data-id="C10"><input type="checkbox" aria-label="C10 done"><span class="id">C10</span><span class="do">Press <b>Seal</b> in the window.</span><span class="see"><b>Sealed</b> with today’s date.</span></div>
+    <div class="step" data-id="C11"><input type="checkbox" aria-label="C11 done"><span class="id">C11</span><span class="do">Press <b>its public record ↗</b>.</span><span class="see">A new tab with Walk Classic 8A’s sealed record and a <b>Champions</b> section of two cards: <b>Erin Eagles</b> and <b>Fergus Flames</b>.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · After sealing (visitor) <span class="cnt">9 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">In the private window, wide, reload <code>http://localhost:3000/uat-rep-club/tournaments</code>.</span><span class="see">Walk Cup 8A still reads <b>4 divisions</b>, <b>5 champions</b>, <b>20</b>, <b>37</b>, and Walk Classic 8A still has its two lines. They now come from the sealed records.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Press the <b>Walk Cup 8A</b> row.</span><span class="see">Its sealed record this time, not the Champions page.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Read the <b>Champions</b> section.</span><span class="see">Headed <b>Champions</b> with <b>5</b>, and the same five cards as A6, in the same order.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Read the <b>Stoney Creek Storm</b> card.</span><span class="see"><b>Beat Grimsby Grizzlies by forfeit in the championship</b>.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Scroll to <b>Playoff results</b>.</span><span class="see">The U19 final is listed, reading <b>Final</b>, with Stoney Creek Storm in bold. Before this change a final won by forfeit was left out.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Make the window phone-narrow and reload.</span><span class="see">The record never scrolls sideways; the cards stack. Then make it wide again.</span></div>
+    <div class="step" data-id="D7"><input type="checkbox" aria-label="D7 done"><span class="id">D7</span><span class="do">Go back to <code>http://localhost:3000/uat-rep-club/tournaments</code> and press <b>UAT Rep Club Spring Classic 2026</b>.</span><span class="see">Its old record, unchanged: the one champion card naming <b>Oakville Royals</b> and <b>Burlington Bandits</b>.</span></div>
+    <div class="step" data-id="D8"><input type="checkbox" aria-label="D8 done"><span class="id">D8</span><span class="do">Go back and press <b>Walk Trophy 8A</b>.</span><span class="see">Its tournament home, not a record: it isn’t sealed.</span></div>
+    <div class="step" data-id="D9"><input type="checkbox" aria-label="D9 done"><span class="id">D9</span><span class="do">In your normal window, open <code>http://localhost:3000/uat-rep-club/admin/tournaments/manage</code> and press <b>Walk Cup 8A</b>.</span><span class="see"><b>Sealed</b> with today’s date and no <b>Seal</b> button.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Three things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · A seal shows what the club hid</b><p>Sealing records every division. The sealed record then shows every division’s standings and results, and the list its champions, even a division the club never published or a tournament whose Standings page is hidden. Before sealing the list is safe: it names nobody while any division is held back. The record page has shown every division since before this change. /legal: not a privacy breach (teams, not people), but it breaks “you choose what to publish”, and the club can’t undo it. <b>Recommend A:</b> the record follows the tournament’s public settings each time it is read, so the club can still change its mind. B freezes what was public at the moment of sealing. C leaves it and only warns in the seal window. Until you rule, the 2 finished live tournaments stay unsealed.</p><div class="pick"><label><input type="radio" name="c-1" value="A: follow the public settings when read"> A (recommended)</label><label><input type="radio" name="c-1" value="B: freeze what was public at seal"> B</label><label><input type="radio" name="c-1" value="C: warn in the seal window only"> C</label></div><textarea aria-label="Call 1 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="2"><b>2 · “U13 · Tier 1” in the list</b><p>The list labels a tier’s champion <b>U13 · Tier 1</b>, the way the Champions page’s cards already do. Design asked you to glance at it against the “no dotted lines in cells” rule: it is a two-part label, not a run of facts. <b>Recommend:</b> keep it, so the list and the cards say the same thing.</p><div class="pick"><label><input type="radio" name="c-2" value="Keep U13 · Tier 1"> Keep (recommended)</label><label><input type="radio" name="c-2" value="Change to U13 Tier 1"> “U13 Tier 1”</label></div><textarea aria-label="Call 2 note" placeholder="Note"></textarea></div>
+    <div class="call" data-call="3"><b>3 · The policies don’t mention a permanent record</b><p>Neither the Privacy policy nor the Data Terms says a sealed record stays even if the tournament is deleted. Nothing they say is made untrue; /legal asks for one sentence in each. <b>Recommend:</b> with the next dated version (production holds no sealed record yet).</p><div class="pick"><label><input type="radio" name="c-3" value="With the next dated version"> With the next dated version (recommended)</label><label><input type="radio" name="c-3" value="A new version before production"> A new version before production</label></div><textarea aria-label="Call 3 note" placeholder="Note"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s8fa-champions-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Champions walk (Club Website Stage 8 follow-ups, Session 1): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+

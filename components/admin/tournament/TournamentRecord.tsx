@@ -33,6 +33,7 @@ import DateInput from '@/components/shared/DateInput';
 import { RecordDelete, RepChip, SavePill } from '@/components/admin/kit/club/RepKit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import PlanLockLine from '@/components/admin/tournament/PlanLockLine';
+import SealPreview from '@/components/admin/tournament/SealPreview';
 import { RecordSection, screenParts } from '@/components/admin/tournament/ScreenParts';
 import { useSetupWizard } from '@/components/admin/tournament/SetupWizardOpener';
 import { useRecordAutosave } from '@/components/coaches/useRecordAutosave';
@@ -482,6 +483,8 @@ export default function TournamentRecord(props: TournamentRecordProps) {
           )}
         >
           <p>{confirm.body}</p>
+          {/* Who the seal will record as champion, and why a division or tier has none (ruling A2). */}
+          {ask === 'seal' && <SealPreview tournamentId={event.id} orgQuery={orgQuery} />}
           {askError && <p className={screenParts.recordBefore} role="alert">{askError}</p>}
         </KitDialog>
       )}

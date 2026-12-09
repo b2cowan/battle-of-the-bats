@@ -68,7 +68,9 @@ export interface ChampionCardView {
  */
 export function championCards(champions: readonly TierChampion[], multiDivision: boolean): ChampionCardView[] {
   return champions.map((c, i) => {
-    const score = c.championScore != null && c.runnerUpScore != null ? ` ${c.championScore}–${c.runnerUpScore}` : '';
+    // A forfeit's score is the forfeit's, not a game's: the card says how it was won instead (Stage 8 follow-ups A).
+    const score = c.byForfeit ? ' by forfeit'
+      : c.championScore != null && c.runnerUpScore != null ? ` ${c.championScore}–${c.runnerUpScore}` : '';
     return {
       key: `${c.division}-${c.tierLabel ?? 'single'}-${i}`,
       division: multiDivision ? c.division : null,

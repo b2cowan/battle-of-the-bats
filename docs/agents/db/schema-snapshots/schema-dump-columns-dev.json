@@ -6984,6 +6984,15 @@
     "ordinal_position": 11
   },
   {
+    "table_name": "club_schedule_hand_back_slots",
+    "column_name": "cancelled_before",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 12
+  },
+  {
     "table_name": "club_schedule_hand_backs",
     "column_name": "id",
     "data_type": "uuid",
@@ -39490,6 +39499,15 @@
     "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 15
+  },
+  {
+    "table_name": "tournament_archives",
+    "column_name": "champions",
+    "data_type": "jsonb",
+    "udt_name": "jsonb",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 16
   },
   {
     "table_name": "tournament_fee_book_settings",

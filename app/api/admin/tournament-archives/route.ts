@@ -2,46 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAuthContextWithScope, forbidden } from '@/lib/api-auth';
 import { canOpenModule } from '@/lib/member-access';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import type { TournamentArchive } from '@/lib/types';
 import { withObservability } from '@/lib/observability';
-
-type ArchiveRow = {
-  id: string;
-  tournament_id: string | null;
-  org_id: string;
-  tournament_name: string;
-  season: string;
-  division: string | null;
-  final_snapshot: TournamentArchive['finalSnapshot'];
-  winner_team_id: string | null;
-  winner_team_name: string | null;
-  runner_up_name: string | null;
-  total_teams: number | null;
-  total_games: number | null;
-  integrity_hash: string;
-  sealed_at: string;
-  sealed_by: string | null;
-};
-
-function mapArchive(row: ArchiveRow): TournamentArchive {
-  return {
-    id: row.id,
-    tournamentId: row.tournament_id ?? null,
-    orgId: row.org_id,
-    tournamentName: row.tournament_name,
-    season: row.season,
-    division: row.division ?? undefined,
-    finalSnapshot: row.final_snapshot,
-    winnerTeamId: row.winner_team_id ?? undefined,
-    winnerTeamName: row.winner_team_name ?? undefined,
-    runnerUpName: row.runner_up_name ?? undefined,
-    totalTeams: row.total_teams ?? undefined,
-    totalGames: row.total_games ?? undefined,
-    integrityHash: row.integrity_hash,
-    sealedAt: row.sealed_at,
-    sealedBy: row.sealed_by ?? undefined,
-  };
-}
 
 export const GET = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
@@ -53,18 +14,21 @@ export const GET = withObservability(async (req: Request) => {
   }
   if (!canOpenModule(ctx, ctx.org, 'module_tournaments')) return forbidden();
 
+  // The list's four facts only (components/admin/tournament/useTournamentLists.ts): never the snapshot, which on a record
+  // sealed before mig 618 still holds every coach's name and email (Stage 8 follow-ups A, /review 2026-12-08).
   let query = supabaseAdmin
     .from('tournament_archives')
-    .select('*')
+    .select('id, tournament_id, tournament_name, sealed_at')
     .eq('org_id', ctx.org.id);
   if (ctx.assignedTournamentIds !== null) query = query.in('tournament_id', ctx.assignedTournamentIds);
   const { data, error } = await query
-    .order('sealed_at', { ascending: false })
-    .returns<ArchiveRow[]>();
+    .order('sealed_at', { ascending: false });
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json((data ?? []).map(mapArchive));
+  return NextResponse.json((data ?? []).map(r => ({
+    id: r.id, tournamentId: r.tournament_id ?? null, tournamentName: r.tournament_name, sealedAt: r.sealed_at,
+  })));
 }, { route: '/api/admin/tournament-archives' });

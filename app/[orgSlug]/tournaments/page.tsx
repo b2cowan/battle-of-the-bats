@@ -12,7 +12,8 @@ import { isSectionShown } from '@/lib/club-site-sections';
 import { siteSectionCarries } from '@/lib/public-site-editor-facts';
 import { orgLinks } from '@/lib/org-links';
 import { formatEventDateRange, tournamentToday } from '@/lib/timezone';
-import { pluralize } from '@/lib/utils';
+import { finishedTournamentResults, type FinishedResults } from '@/lib/club-past-tournaments';
+import { championCells, type ChampionCells } from '@/lib/past-tournament-champions';
 import kit from '@/components/public/ClubKit.module.css';
 import PublicPage from '@/components/public/PublicPage';
 import styles from './ClubTournaments.module.css';
@@ -63,29 +64,44 @@ export default async function ClubTournamentsPage({ params }: { params: Promise<
   ]);
   const parts = clubTournamentParts(all, archives, today);
   const href = await orgLinks(orgSlug);
+  // The finished tournaments' results and the current rows read side by side.
+  const [results, current] = await Promise.all([
+    pastShown ? finishedTournamentResults(parts.finished) : Promise.resolve(new Map<string, FinishedResults>()),
+    clubTournamentRows(parts.current, today, href),
+  ]);
 
-  // Past tournaments, one shape for both kinds. A finished one not sealed yet opens its own site and has no figures on
-  // file ("—"); its dates always carry the year, because the past is read across years. A sealed one opens its record.
+  // Past tournaments, one shape for both kinds (ruling A1, Stage 8 follow-ups A). A finished one not sealed yet opens its
+  // own site; its Division, Champion, Teams and Games fill only when the Champions page itself crowns it (otherwise
+  // "—"), and with four or more champions it opens that page, which names them all. Its dates always carry the year,
+  // because the past is read across years. A sealed one opens its record, which names every champion it recorded; a
+  // record sealed before every champion was kept (mig 618) reads its one champion as it always did.
   const past: PastRow[] = !pastShown ? [] : [
-    ...parts.finished.map(t => ({
-      key: t.id, href: href(`/${t.slug}`), name: t.name,
-      season: (t.endDate ?? t.startDate)?.slice(0, 4) ?? String(t.year),
-      sub: formatEventDateRange(t.startDate, t.endDate, true),
-      division: null, champion: null, teams: null, games: null, facts: null,
-    })),
-    ...parts.archives.map(a => ({
-      key: a.id, href: href(`/archives/${a.id}`), name: a.tournamentName, season: a.season,
-      sub: [a.season, a.division].filter(Boolean).join(' · ') || null,
-      division: a.division, champion: a.winnerTeamName, teams: a.totalTeams, games: a.totalGames,
-      facts: [
-        a.totalTeams != null ? pluralize(a.totalTeams, 'team') : null,
-        a.totalGames != null ? pluralize(a.totalGames, 'game') : null,
-      ].filter(Boolean).join(' · ') || null,
-    })),
+    ...parts.finished.map(t => {
+      const r = results.get(t.id);
+      const cells = championCells(r?.champions ?? []);
+      return {
+        key: t.id, href: href(cells.kind === 'counted' ? `/${t.slug}/champions` : `/${t.slug}`), name: t.name,
+        season: (t.endDate ?? t.startDate)?.slice(0, 4) ?? String(t.year),
+        sub: formatEventDateRange(t.startDate, t.endDate, true),
+        ...shown(cells, null, r?.teams ?? null, r?.games ?? null),
+      };
+    }),
+    ...parts.archives.map(a => {
+      // A record sealed before mig 618 kept one champion and no division beside it: it reads as it always did.
+      const cells: ChampionCells | null = a.champions ? championCells(a.champions) : null;
+      const named = cells?.kind === 'named' || cells?.kind === 'counted';
+      const row = cells ? shown(cells, a.division, a.totalTeams, a.totalGames)
+        : shownOld(a.winnerTeamName, a.division, a.totalTeams, a.totalGames);
+      return {
+        key: a.id, href: href(`/archives/${a.id}`), name: a.tournamentName, season: a.season,
+        // The phone's line under the name: the season, and the divisions when no champion line names them.
+        sub: (named ? a.season : [a.season, a.division].filter(Boolean).join(' · ')) || null,
+        ...row,
+      };
+    }),
   ];
   const count = parts.current.length + past.length;
   if (count === 0) notFound();
-  const current = await clubTournamentRows(parts.current, today, href);
 
   // The club page column (club round C2 + C5): on the logo edge, 960 at most, 24 between sections.
   return (
@@ -133,19 +149,28 @@ export default async function ClubTournamentsPage({ params }: { params: Promise<
       {past.length > 0 && (
         <section className={kit.section} aria-labelledby="past">
           <PublicSectionHead id="past" title="Past tournaments" count={past.length} />
-          {/* Phone: one recipe — the name, then its dates (not sealed yet) or its season and division, then a sealed
-              record's champion and counts on lines of their own. No chip: the heading says they are finished. */}
+          {/* Phone: one recipe — the name, then its dates (not sealed yet) or its season, then a label and a value per
+              line: each champion beside its division (or the count of them), Teams, Games. No dotted separators (ruling
+              A1). No chip: the heading says they are finished. */}
           <div className={`${kit.list} ${styles.phone}`}>
-            {past.map(r => (
-              <Link key={r.key} href={r.href} className={kit.row}>
-                <span className={kit.rowMain}>
-                  <span className={kit.rowName}>{r.name}</span>
-                  {r.sub && <span className={kit.rowSub}>{r.sub}</span>}
-                  {r.champion && <span className={kit.rowSub}>Champion: <span className={styles.champion}>{r.champion}</span></span>}
-                  {r.facts && <span className={kit.rowSub}>{r.facts}</span>}
-                </span>
-              </Link>
-            ))}
+            {past.map(r => {
+              const facts = r.facts;
+              return (
+                <Link key={r.key} href={r.href} className={kit.row}>
+                  <span className={kit.rowMain}>
+                    <span className={kit.rowName}>{r.name}</span>
+                    {r.sub && <span className={kit.rowSub}>{r.sub}</span>}
+                    {facts.length > 0 && (
+                      <span className={styles.facts}>
+                        {facts.map(([label, value], i) => (
+                          <span key={i} className={styles.fact}><span>{label}</span><b>{value}</b></span>
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
           {/* Desk: the built Past tournaments table; a figure not on file is "—". */}
           <div className={`${kit.list} ${styles.desk}`}>
@@ -162,8 +187,8 @@ export default async function ClubTournamentsPage({ params }: { params: Promise<
                   <tr key={r.key} className={styles.tableRow}>
                     <td>{r.season}</td>
                     <td><Link href={r.href} className={styles.nameLink}>{r.name}</Link></td>
-                    <td>{r.division ?? '—'}</td>
-                    <td>{r.champion ?? '—'}</td>
+                    <td>{lines(r.division)}</td>
+                    <td>{lines(r.champion)}</td>
                     <td className={styles.num}>{r.teams ?? '—'}</td>
                     <td className={styles.num}>{r.games ?? '—'}</td>
                     <td className={styles.chev} aria-hidden="true" />
@@ -179,17 +204,48 @@ export default async function ClubTournamentsPage({ params }: { params: Promise<
 }
 
 /** A Past tournaments row, either kind (a finished tournament not sealed yet, or a sealed record). */
-interface PastRow {
+interface PastRow extends Shown {
   key: string;
   href: string;
   name: string;
   season: string;
-  /** The phone row's line under the name: the dates, or the season and division. */
+  /** The phone row's line under the name: the dates, or the season (and the divisions when no champion names them). */
   sub: string | null;
-  division: string | null;
-  champion: string | null;
+}
+
+/** What a row shows, resolved once: the desk's Division and Champion cells (one line each), Teams, Games, and the
+ *  phone's label-and-value lines. */
+interface Shown {
+  division: string[];
+  champion: string[];
   teams: number | null;
   games: number | null;
-  /** The phone row's counts line ("18 teams · 41 games"). */
-  facts: string | null;
+  facts: Array<[string, string]>;
 }
+
+const counts = (teams: number | null, games: number | null): Array<[string, string]> => [
+  ...(teams != null ? [['Teams', String(teams)] as [string, string]] : []),
+  ...(games != null ? [['Games', String(games)] as [string, string]] : []),
+];
+
+function shown(cells: ChampionCells, division: string | null, teams: number | null, games: number | null): Shown {
+  if (cells.kind === 'named') {
+    return { division: cells.lines.map(l => l.label), champion: cells.lines.map(l => l.champion), teams, games,
+      facts: [...cells.lines.map(l => [l.label, l.champion] as [string, string]), ...counts(teams, games)] };
+  }
+  if (cells.kind === 'counted') {
+    return { division: [cells.divisions], champion: [cells.champions], teams, games,
+      facts: [['Champions', String(cells.count)], ...counts(teams, games)] };
+  }
+  return { division: [division ?? '—'], champion: ['—'], teams, games, facts: counts(teams, games) };
+}
+
+/** A record sealed before mig 618: its one champion, as it always read. */
+function shownOld(champion: string | null, division: string | null, teams: number | null, games: number | null): Shown {
+  return { division: [division ?? '—'], champion: [champion ?? '—'], teams, games,
+    facts: [...(champion ? [['Champion', champion] as [string, string]] : []), ...counts(teams, games)] };
+}
+
+/** One line per item in a desk cell; a single item is plain text. */
+const lines = (items: readonly string[]) => items.length === 1 ? items[0]
+  : items.map((x, i) => <span key={i} className={styles.line}>{x}</span>);

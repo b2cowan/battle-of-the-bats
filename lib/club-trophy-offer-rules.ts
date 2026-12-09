@@ -1,4 +1,4 @@
-import { decidedFinalFor, isTournamentPlayoffsComplete } from './champions';
+import { decidedFinalFor, isTournamentPlayoffsComplete, type ChampionGameInput } from './champions';
 import type { Division, Game } from './types';
 
 /**
@@ -24,8 +24,8 @@ export type Picture = { games: Game[]; divisions: Division[]; published: Readonl
  * A champion is shown only once every playoff game is terminal and NO division is held back (the public champions page's gate,
  * finding 2 / /legal MUST 16; stricter where the two could differ: a held-back division with no playoff games still holds them all).
  */
-export function isCrowned(games: Game[], divisions: Division[], published: ReadonlySet<string>): boolean {
-  return divisions.every(d => published.has(d.id)) && games.every(g => published.has(g.divisionId))
+export function isCrowned(games: ChampionGameInput[], divisions: Array<Pick<Division, 'id'>>, published: ReadonlySet<string>): boolean {
+  return divisions.every(d => published.has(d.id)) && games.every(g => g.divisionId != null && published.has(g.divisionId))
     && isTournamentPlayoffsComplete(games, divisions);
 }
 

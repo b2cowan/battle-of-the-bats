@@ -2983,7 +2983,7 @@ const tournamentsHelp: HelpPageContent = {
                 <li><strong>Completed</strong> &mdash; <strong>Reopen</strong> makes its results, rules, links and files editable again and moves it back to Tournaments. On the Tournament plan it needs a free slot; if another tournament holds it, the record says which before you tap. <strong>Archive</strong> takes its public site offline.</li>
                 <li><strong>Archived</strong> &mdash; <strong>Bring back</strong> returns it as Completed, with its public site online at the same links.</li>
               </ul>
-              <p>On Tournament Plus and above, a finished tournament&rsquo;s <strong>Permanent record</strong> offers <strong>Seal</strong>, which keeps a permanent public record of its results under <strong>Past tournaments</strong> on your club&rsquo;s Tournaments page. Sealing can&rsquo;t be undone, and a sealed tournament can&rsquo;t be reopened.</p>
+              <p>On Tournament Plus and above, a finished tournament&rsquo;s <strong>Permanent record</strong> offers <strong>Seal</strong>, which keeps a permanent public record of its results under <strong>Past tournaments</strong> on your club&rsquo;s Tournaments page. Before you seal, the window lists each division and tier with the team it will record as champion. Where a division has no champion, the window says why: a tied final, a final not played, a winner who has withdrawn, no playoffs, or a score still waiting for approval (reopen the tournament and approve it in <strong>Results</strong> to count it). You can still seal. Sealing can&rsquo;t be undone, and a sealed tournament can&rsquo;t be reopened.</p>
               <p>The record&rsquo;s <strong>Details</strong> &mdash; name, year, public link, and dates &mdash; edit with the pencil and save as you go. Changing the public link asks first, because every link you&rsquo;ve already shared stops working. A tournament that isn&rsquo;t active can be deleted from the end of its record.</p>
             </>
           ),
@@ -3025,11 +3025,11 @@ const tournamentsHelp: HelpPageContent = {
         {
           id: 'faq-completed-archived-sealed',
           question: 'What is the difference between completed, archived, and sealed?',
-          answerText: 'Completed means the event is over: its results are read-only, its public site stays online, and it doesn’t hold a tournament slot. Archived takes its public site offline; you can bring it back from the Tournaments list. Sealed means a permanent public record of its results was kept under Past tournaments on your club’s Tournaments page; sealing can’t be undone, and a sealed tournament can’t be reopened. Until then, a completed tournament is listed there too, opening its own site.',
+          answerText: 'Completed means the event is over: its results are read-only, its public site stays online, and it doesn’t hold a tournament slot. Archived takes its public site offline; you can bring it back from the Tournaments list. Sealed means a permanent public record of its results was kept under Past tournaments on your club’s Tournaments page; sealing can’t be undone, and a sealed tournament can’t be reopened. Until then, a completed tournament is listed there too, opening its own site, with its champions once its Champions page names them.',
           keywords: ['completed', 'archived', 'sealed', 'lifecycle', 'Archives', 'Past tournaments', 'Tournaments page'],
           popular: true,
           answer: (
-            <p><strong>Completed</strong> means the event is over: its results are read-only, its public site stays online, and it doesn&rsquo;t hold a tournament slot. <strong>Archived</strong> takes its public site offline; you can bring it back from the <strong>Tournaments</strong> list. <strong>Sealed</strong> means a permanent public record of its results was kept under <strong>Past tournaments</strong> on your club&rsquo;s Tournaments page; sealing can&rsquo;t be undone, and a sealed tournament can&rsquo;t be reopened. Until then, a completed tournament is listed there too, opening its own site.</p>
+            <p><strong>Completed</strong> means the event is over: its results are read-only, its public site stays online, and it doesn&rsquo;t hold a tournament slot. <strong>Archived</strong> takes its public site offline; you can bring it back from the <strong>Tournaments</strong> list. <strong>Sealed</strong> means a permanent public record of its results was kept under <strong>Past tournaments</strong> on your club&rsquo;s Tournaments page; sealing can&rsquo;t be undone, and a sealed tournament can&rsquo;t be reopened. Until then, a completed tournament is listed there too, opening its own site, with its champions once its Champions page names them.</p>
           ),
         },
         {
@@ -3066,10 +3066,13 @@ const tournamentsHelp: HelpPageContent = {
         {
           id: 'faq-when-seal',
           question: 'When should I seal a tournament?',
-          answerText: 'Seal only when all scores are verified and final, because sealing is permanent and a sealed tournament can’t be reopened. Seal it from its record’s Permanent record, on Tournament Plus and above. Its sealed public record stays even if you later delete the tournament.',
-          keywords: ['seal', 'permanent', 'final results', 'archive', 'permanent record', 'public ledger'],
+          answerText: 'Seal only when all scores are verified and final, because sealing is permanent and a sealed tournament can’t be reopened. Seal it from its record’s Permanent record, on Tournament Plus and above. The record keeps the champion of every division and tier, as the tournament’s Champions page names them; a tied final crowns nobody, and a score still waiting for approval doesn’t count, so reopen the tournament and approve it in Results first. The seal window lists who will be recorded before you seal. Its sealed public record stays even if you later delete the tournament.',
+          keywords: ['seal', 'permanent', 'final results', 'archive', 'permanent record', 'public ledger', 'champions', 'tier', 'tied final'],
           answer: (
-            <p>Seal only after all scores, standings, and final results have been reviewed: sealing is permanent, and a sealed tournament can&rsquo;t be reopened. Seal it from its record&rsquo;s <strong>Permanent record</strong>, on Tournament Plus and above. Its sealed public record stays even if you later delete the tournament.</p>
+            <>
+              <p>Seal only after all scores, standings, and final results have been reviewed: sealing is permanent, and a sealed tournament can&rsquo;t be reopened. Seal it from its record&rsquo;s <strong>Permanent record</strong>, on Tournament Plus and above. Its sealed public record stays even if you later delete the tournament.</p>
+              <p>The record keeps the champion of every division and tier, as the tournament&rsquo;s <strong>Champions</strong> page names them. A tied final crowns nobody, and a score still waiting for approval doesn&rsquo;t count, so reopen the tournament and approve it in <strong>Results</strong> first. The seal window lists who will be recorded before you seal.</p>
+            </>
           ),
         },
         {

@@ -2867,14 +2867,15 @@ the studio and mirrored to the platform audit log.
 ## `tournament_archives`
 <!-- dict:table:tournament_archives -->
 
-**Purpose:** an **immutable, sealed end-of-tournament snapshot** — a self-contained JSONB capture (tournament + divisions/pools + accepted teams + games) at seal time, plus denormalized champion/runner-up/totals and a sha256 integrity hash. Tournament-Plus `sealed_archives`. Written only by the seal route; **clone does NOT use it**.
+**Purpose:** an **immutable, sealed end-of-tournament snapshot** — a self-contained JSONB capture (tournament + divisions/pools + accepted teams + games) at seal time, plus every division's and tier's champion (`champions`, mig 618), totals and a sha256 integrity hash. Tournament-Plus `sealed_archives`. Written only by the seal route through [lib/tournament-seal.ts](../../../lib/tournament-seal.ts); **clone does NOT use it**.
 
 **Gotchas (read first):**
 1. **`tournament_id` is nullable + PARTIAL UNIQUE** (`WHERE tournament_id IS NOT NULL`) — at most one archive per live tournament, but `tournament_id` can null out when the source tournament is deleted (the archive is the durable record; `org_id`, `tournament_name`, `season`, etc. are denormalized for exactly this).
 2. **`cloneTournament` does NOT read this table** — clone reads the *live* tables. `tournament_archives` is written only by `seal-tournament` and read only by the archives list/detail.
-3. **Snapshot is point-in-time + filtered** — `final_snapshot` includes only **accepted** teams; `total_games` counts only completed/submitted; champion/runner-up derive solely from the completed FINAL game (`is_playoff && bracket_code='FIN'`) — null if none, even if standings imply a leader.
-4. **Asymmetry:** there's a `winner_team_id` (FK) **and** name, but only a `runner_up_name` (no `runner_up_team_id`).
+3. **Snapshot is point-in-time + filtered** — `final_snapshot` includes only **accepted** teams; `total_games` counts completed/submitted/forfeit. From mig 618 (2026-12-08) the snapshot's games carry `bracketId`/`bracketLabel` and its teams carry **no** `coach`/`email`; records sealed before still hold both coach fields (no page shows them) and no bracket fields.
+4. **Two generations of "who won" — read `champions` first.** `champions` holding a value (sealed from mig 618): every division's and tier's champion, from `bracketVerdicts` in [lib/champions.ts](../../../lib/champions.ts) (the live Champions page's rule: top tier first, GF2 → GF → FIN, a tie crowns nobody, an unapproved score decides nothing, a forfeit counts) — and `winner_team_id`/`winner_team_name`/`runner_up_name` are NULL. `champions` NULL = sealed before: the three old columns hold ONE winner from the first completed/forfeit `FIN` final in any division, a tie given to home. Readers branch on `champions` (archive page, Past tournaments list via [lib/club-archives.ts](../../../lib/club-archives.ts)).
 5. **Seal gate:** capability `seal_tournaments` + plan feature `sealed_archives` + status `completed|archived`.
+6. **Permanent by trigger** (mig 618, `tournament_archive_stays_as_sealed`): any UPDATE that changes `champions`, `final_snapshot` or `integrity_hash` raises (23514), including giving an old record a `champions` list. Narrow on purpose: the FKs' ON DELETE SET NULL on `tournament_id`/`winner_team_id` still work. It does not stop DELETE; a deliberate correction (e.g. scrubbing an old snapshot's coach contacts on an erasure request) has two paths: (1) while the tournament still exists, DELETE the record and seal again (the seal route refuses only while a record exists); (2) otherwise one script in one transaction that disables the trigger, rewrites the snapshot, recomputes `integrity_hash` and re-enables it. ⚠ The hash is sha256 of the snapshot's JS `JSON.stringify` output (`lib/tournament-seal.ts`), so recompute it in Node, never in SQL (jsonb re-orders keys). Nothing in the app verifies the hash today. None exists yet, and prod held no sealed record at mig 618.
 
 **Fields** (boilerplate `id` omitted):
 
@@ -2892,14 +2893,17 @@ the studio and mirrored to the platform audit log.
 <!-- dict:col:tournament_archives.final_snapshot -->
 **`final_snapshot`** (jsonb, NOT NULL) — the archive payload `{tournament, divisions[], teams[], games[]}`; hashed into `integrity_hash` (gotcha 3).
 
+<!-- dict:col:tournament_archives.champions -->
+**`champions`** (jsonb, nullable; CHECK array; mig 618, 2026-12-08) — every division's and tier's champion, written ONCE at seal: `[{divisionId, division, bracketId|null, tierLabel|null, isTopTier, championTeamId, champion, runnerUp|null, championScore|null, runnerUpScore|null, byForfeit}]`, division order then top tier first (type `SealedChampion`, [lib/types.ts](../../../lib/types.ts)). `[]` = sealed with no champion anywhere; NULL = sealed before mig 618 (gotcha 4). The archive page renders it with the live Champions cards (`championCards`). Trigger-protected (gotcha 6). _Writes:_ [lib/tournament-seal.ts](../../../lib/tournament-seal.ts) `sealRecord`. _Reads:_ `mapArchive` [lib/db.ts](../../../lib/db.ts) (the archive page), [lib/club-archives.ts](../../../lib/club-archives.ts) (Past tournaments). The admin list ([app/api/admin/tournament-archives/route.ts](../../../app/api/admin/tournament-archives/route.ts)) reads only id, tournament_id, tournament_name and sealed_at — never the snapshot.
+
 <!-- dict:col:tournament_archives.winner_team_id -->
 <!-- dict:col:tournament_archives.winner_team_name -->
 <!-- dict:col:tournament_archives.runner_up_name -->
-**`winner_team_id`** (FK → `teams.id`, nullable) / **`winner_team_name`** / **`runner_up_name`** — derived from the FINAL game (gotcha 4).
+**`winner_team_id`** (FK → `teams.id`, nullable) / **`winner_team_name`** / **`runner_up_name`** — a pre-mig-618 record's one winner, from the first FINAL game; NULL on every record sealed since (gotcha 4). No `runner_up_team_id` exists.
 
 <!-- dict:col:tournament_archives.total_teams -->
 <!-- dict:col:tournament_archives.total_games -->
-**`total_teams`** / **`total_games`** (int, nullable) — accepted-team count / completed-or-submitted game count (gotcha 3).
+**`total_teams`** / **`total_games`** (int, nullable) — accepted-team count / completed, submitted or forfeit game count (gotcha 3).
 
 <!-- dict:col:tournament_archives.integrity_hash -->
 **`integrity_hash`** (text, NOT NULL) — sha256 of `final_snapshot` (tamper-evidence).

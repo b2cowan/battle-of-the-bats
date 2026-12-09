@@ -1,0 +1,3 @@
+/* The seal window's long third heading wraps (the kit keeps headings on one line). The confirm window is 26rem wide, and
+   on a 390 phone three unwrapped headings are wider than it (design review, Club Website Stage 8 follow-ups A). */
+table th.wrapHead { white-space: normal; } /* outranks the kit’s `.table th` */

@@ -16,6 +16,9 @@ import { ScheduleMatchup, type MatchupSide } from '@/components/public/PublicGam
 import { sideResult } from '@/lib/public-game-row';
 import { formatShortWeekdayDate } from '@/lib/timezone';
 import { bracketRoundLabel } from '@/lib/playoff-bracket';
+import { championCards } from '@/lib/public-host-card';
+import { isPlayedStatus } from '@/lib/playoff-feeds';
+import PublicChampions from '@/components/public/PublicChampions';
 import type { Game, Team } from '@/lib/types';
 
 // The archive row is large (it carries the whole frozen snapshot), so the title and the page share one read.
@@ -42,7 +45,7 @@ function computeStandings(
   const groupTeams = teams.filter(t => t.divisionId === divisionId);
   const groupGames = games.filter(
     g => g.divisionId === divisionId && !g.isPlayoff &&
-      (g.status === 'completed' || g.status === 'submitted')
+      isPlayedStatus(g.status)
   );
 
   return groupTeams.map(t => {
@@ -104,8 +107,10 @@ export default async function ArchiveDetailPage({
   const { finalSnapshot: snap, tournamentName, season, sealedAt } = archive;
   const { divisions, teams, games } = snap;
 
-  const playoffGames = games.filter(g => g.isPlayoff && g.status === 'completed');
-  const poolGames    = games.filter(g => !g.isPlayoff && (g.status === 'completed' || g.status === 'submitted'));
+  // A game decided by forfeit is a result: it is listed and it counts in the standings (Stage 8 follow-ups A). Its row
+  // reads Final, as a forfeit does on the live pages (lib/public-game-row.ts).
+  const playoffGames = games.filter(g => g.isPlayoff && (g.status === 'completed' || g.status === 'forfeit'));
+  const poolGames    = games.filter(g => !g.isPlayoff && isPlayedStatus(g.status));
 
   function teamName(id: string) {
     return teams.find(t => t.id === id)?.name ?? 'TBD';
@@ -137,8 +142,15 @@ export default async function ArchiveDetailPage({
         <p className={kit.sub}>Results final {sealedDate}</p>
       </div>
 
-      {/* Champion block */}
-      {(archive.winnerTeamName || archive.runnerUpName) && (
+      {/* Every division's and tier's champion, on the live Champions page's own cards (Stage 8 follow-ups A, ruling A1).
+          A record sealed before mig 618 has no list: it keeps its one two-name card below, because its snapshot cannot
+          tell the tiers apart. */}
+      {archive.champions ? (
+        <PublicChampions
+          cards={championCards(archive.champions, divisions.length > 1)}
+          heading={<PublicSectionHead id="overview-champions" title="Champions" count={archive.champions.length} />}
+        />
+      ) : (archive.winnerTeamName || archive.runnerUpName) && (
         <div
           className={kit.card}
           style={{

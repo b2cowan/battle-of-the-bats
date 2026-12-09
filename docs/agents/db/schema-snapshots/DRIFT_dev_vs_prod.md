@@ -2,15 +2,15 @@
 
 **Generated:** 2026-12-08 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 161 divergence(s)** across dev/prod.
+**⚠️ 164 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 3 | 0 | — |
-| Columns | 64 | 0 | 0 |
+| Columns | 66 | 0 | 0 |
 | Indexes | 29 | 0 | 0 |
 | Constraints | 27 | 0 | — |
-| RLS / CHECK | 38 | 0 | 0 (RLS state) |
+| RLS / CHECK | 39 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (3)
@@ -22,8 +22,9 @@
 _none_
 
 ## Columns
-### Only in DEV (64)
+### Only in DEV (66)
 - `club_event_refunds.fee_returned_at`
+- `club_schedule_hand_back_slots.cancelled_before`
 - `club_trophies.age_group`
 - `club_trophies.confirmed_at`
 - `club_trophies.confirmed_by`
@@ -87,6 +88,7 @@ _none_
 - `rep_development_goal_reviews.shown_type_id`
 - `rep_development_goal_reviews.shown_type_name`
 - `rep_player_development_goals.shown_by_type_id`
+- `tournament_archives.champions`
 
 ### Only in PROD (0)
 _none_
@@ -169,7 +171,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (38)
+### CHECK only in DEV (39)
 - `club_trophies.club_trophies_age_group_check`
 - `club_trophies.club_trophies_confirmed_has_when`
 - `club_trophies.club_trophies_edited_has_when`
@@ -208,6 +210,7 @@ _none_
 - `organization_members.organization_members_runs_only_when_limited`
 - `organization_members.organization_members_unscoped_roles_never_limited`
 - `rep_development_goal_reviews.rep_development_goal_reviews_shown_check`
+- `tournament_archives.tournament_archives_champions_is_array`
 
 ### CHECK only in PROD (0)
 _none_

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Trophy } from 'lucide-react';
 import type { ChampionCardView } from '@/lib/public-host-card';
 import kit from './ClubKit.module.css';
@@ -9,11 +10,15 @@ import styles from './PublicParts.module.css';
  * The Champions page itself is Stage 6's; the old home banner is deleted with the old Overview at Stage 8 — this is the
  * frame's one copy of the card, not a third.
  */
-export default function PublicChampions({ cards }: { cards: ChampionCardView[] }) {
+export default function PublicChampions({ cards, heading }: {
+  cards: ChampionCardView[];
+  /** A visible heading the caller draws (a sealed record's "Champions" with its count); otherwise a screen reader's own. */
+  heading?: ReactNode;
+}) {
   if (cards.length === 0) return null;
   return (
-    <section aria-labelledby="overview-champions">
-      <h2 className={kit.srOnly} id="overview-champions">Champions</h2>
+    <section aria-labelledby="overview-champions" className={heading ? kit.section : undefined}>
+      {heading ?? <h2 className={kit.srOnly} id="overview-champions">Champions</h2>}
       <div className={styles.champList}>
         {cards.map(c => (
           <article key={c.key} className={styles.champ}>

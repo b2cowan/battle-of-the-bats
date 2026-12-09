@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-08",
-  "total": 161,
+  "total": 164,
   "counts": {
     "tables": 3,
-    "columns": 64,
+    "columns": 66,
     "indexes": 29,
     "constraints": 27,
-    "rls": 38
+    "rls": 39
   },
   "items": [
     {
@@ -162,7 +162,15 @@
       "sig": ""
     },
     {
+      "key": "check:only-dev:tournament_archives.tournament_archives_champions_is_array",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_refunds.fee_returned_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_schedule_hand_back_slots.cancelled_before",
       "sig": ""
     },
     {
@@ -415,6 +423,10 @@
     },
     {
       "key": "column:only-dev:rep_player_development_goals.shown_by_type_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:tournament_archives.champions",
       "sig": ""
     },
     {
