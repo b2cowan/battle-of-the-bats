@@ -309,8 +309,18 @@ const before = await ownedCounts();
 //    divisions, teams, registrations, games, scores, notices, email rows, coaches, ratings, price changes, slot uses).
 // 0. A test-card checkout in a walk leaves online payment rows whose lines point at the books below with NO ACTION, so they go
 //    first (children before parents). The club's payment ACCOUNT (org_payment_accounts) is kept: it is the owner's Stripe test setup.
+//    A payment a sponsorship deal or a club event holds (club_sponsor_deal_payments, club_event_payments: NO ACTION, and the service role
+//    cannot delete those tables, same known limit as the deals themselves) STAYS with its lines. Without this a walk that paid a
+//    sponsor deal stopped the rebuild at "delete online_payments" (2026-12-05).
+const heldPayments = [];
+for (const t of ['club_sponsor_deal_payments', 'club_event_payments']) {
+  for (const r of await one(`held payments ${t}`, db.from(t).select('online_payment_id').eq('org_id', ORG))) if (r.online_payment_id) heldPayments.push(r.online_payment_id);
+}
+if (heldPayments.length) ok(`${heldPayments.length} online payment(s) held by a sponsor deal or club event stay (the deals stay too)`);
 for (const table of ['online_payment_clear_decisions', 'online_payment_disputes', 'online_payment_refunds', 'online_payment_items', 'online_refunds_unassigned', 'online_payments']) {
-  die(`delete ${table}`, (await db.from(table).delete().eq('org_id', ORG)).error);
+  let del = db.from(table).delete().eq('org_id', ORG);
+  if (heldPayments.length) del = del.not(table === 'online_payments' ? 'id' : 'online_payment_id', 'in', `(${heldPayments.join(',')})`);
+  die(`delete ${table}`, (await del).error);
 }
 die('delete season books', (await db.from('accounting_ledgers').delete().eq('org_id', ORG).eq('entity_type', 'league_season')).error);
 die('delete seasons', (await db.from('league_seasons').delete().eq('org_id', ORG)).error);
