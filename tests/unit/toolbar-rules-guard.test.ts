@@ -154,6 +154,7 @@ const PILL_HOSTS = [
   CHECK_IN, // on a desk, organizer and gate
   'app/[orgSlug]/coaches/teams/[teamId]/accounting/club/panel.tsx', // the state pills (census C5, Stage 3)
   'components/notifications/NotificationFeedBody.tsx', // the zones, coach and admin (census C5, Stage 3)
+  'components/admin/kit/club/trophies/TrophyCase.tsx', // In the trophy case · Skipped (owner 2026-12-07)
 ];
 
 describe('Toolbar Rules · Rules 4 and 6 — the shapes', () => {
