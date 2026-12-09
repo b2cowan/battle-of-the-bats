@@ -92,6 +92,13 @@ with a new "Who can enter" choice, handed to the tournament side. Why it matters
 becomes one list and one bill instead of 26 sign-ups and a spreadsheet. Success: a coach sends the team's list in one
 sitting and the club sees every team's answer, bill and payment on the event's Who's coming. It is built after paid events
 (below). Nothing is built.
+**Redrawn against the shipped product and ruled 2026-12-09 (asks 50–66, all as recommended).** Free team lists ship with
+Events, which is already open; a team's bill waits for paid events. The teams an event is listed on are the teams it is
+offered to (one picker). A team list can go with a club-staff event. A head coach sends; any staff builds; the list saves as
+you tick. The bill is the event's own payment record on the team's Club tab, with the event's tax, receipt and credit notes.
+Team lists sit in Who's coming's one list, with a Teams view of every team's answer. The sponsor stop list becomes one
+"offers and invitations" list, and both honour the product-wide email stop. A link-only event's address can't be guessed.
+The visiting team's tick names parents. Build order: free own-team lists, the priced bill, link-only, invited teams, help.
 
 **Paid club events (drawn and ruled 2026-11-25, all 14 asks as recommended).** Any club event can have a price, one price
 or one per kind of person (Adult $40.00, Child $15.00), and a camp is simply an event with a price, sessions and ages, so

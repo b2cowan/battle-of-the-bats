@@ -2531,6 +2531,34 @@ only; no family email); (3) Session 1's /ux at 390, probe and walk fold into Ses
   that disappears while Settings is open shows its refusal under the club policy box; tabbing out of an empty source box
   drops keyboard focus. Not walked in a browser; no layout check.
 
+**Part 5 (team sign-ups) Session 1 DRAWN 2026-12-09, and ALL 17 ASKS RULED 2026-12-09, every one as recommended (A)** (owner: "all A, as recommended"; 50A · 51A · 52A · 53A · 54A · 55A · 56A · 57A · 58A · 59A · 60A · 61A · 62A · 63A · 64A · 65A · 66A; build prompt
+`BOARD_READY_STAGE5_P5_BUILD_PROMPT.md` Session 1; nothing built, no migration number taken). Drawing:
+https://claude.ai/artifact/JEknQWqHhk9vbYNRLUDfHS, source `BOARD_READY_STAGE5_P5_DRAWINGS.html` (after a code census,
+`/design` + `/ux` on the head coach's phone list, `/marketing`, `/legal` `docs/agents/legal/BOARD_READY_STAGE5_P5_S1_DRAWING_REVIEW.md`,
+`/accounting` `docs/agents/accounting/BOARD_READY_STAGE5_P5_S1_DRAWING_REVIEW.md`, whose MUSTs and SHOULDs are applied on the drawing and bind the build). The rulings, as ruled:
+50 free team lists, Who signs up, the row's answer and link-only ship with Events; anything priced waits for paid events ·
+51 one team picker: the rep teams an event is listed on ("Also on these schedules") are the teams it is offered to ·
+52 Each team works with any Shown to; an invitation to another club's team needs Everyone or link-only · 53 the field stays
+"Shown to" with a third choice "Only people with the link" (ruling 43 said "Who it's for", which is the birth years) ·
+54 any head coach sends; staff build; We've sent it stays with the team's money people; a level-limited member offers only
+to its levels' teams · 55 the bill is Part 4's event payment record shown on the Club tab and in Coming due, not an
+Allocation · 56 Part 4's tools for a team (tab 5) · 57 team lists are rows in Who's coming plus a Teams view · 58 the sponsor
+stop list becomes "offers and invitations" · 59 offers and invitations honour the product-wide email stop · 60 withdraw only
+before the team signs up · 61 a link-only address carries a random code of 8+ characters · 62 any editor can switch it back
+to Everyone · 63 own team lists on the event's 90-day clock, other clubs' names 60 days · 64 an invitation's record kept
+3 years, Invite again once per team · 65 the visiting tick names parents ("The people on this list, and a parent of each child on it, know I am giving their names to {club} for this event."; this AMENDS ruling 44's sentence) · 66 build order:
+2 free own-team lists, 3 the priced bill, 4 link-only, 5 invited teams and the stop list, 6 help and release.
+**Code facts this drawing found (true 2026-12-09):** Events is open on production by its policy date and paid events is
+not, so no price can be saved there; sign-ups are refused on any event not shown to Everyone; Events ignores Team
+Structure's level limits; the team's club-event row reads nothing about sign-ups; a club bill to a team (an Allocation)
+carries no tax, no event and no receipt; We've sent it is open to any staff who can move the team's money; sponsor offer
+emails skip the product-wide "no more email from FieldLogicHQ" stop; an event's public address is its name, with nothing
+random in it; every event sign-up is removed 90 days after the event (30 after a cancel). **Owed before Session 2:** the
+Session 2 prompt, written from these rulings (`BOARD_READY_PROMPTS_INDEX.md`); ruling 59 also sends the sponsor-offer fix
+into the next session that builds. **Running beside
+Stage 3:** ruling 36's "coaching staff" source is the team's staff list; if Stage 3's People becomes that source, it is
+the owner's to rule there, not built by reference here.
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

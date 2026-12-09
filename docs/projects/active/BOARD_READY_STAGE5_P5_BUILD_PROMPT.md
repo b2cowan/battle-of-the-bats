@@ -1,0 +1,220 @@
+# Board Ready · Stage 5 (Club events) · Part 5: team sign-ups
+
+> **Written 2026-12-09** (owner: "give me the prompts to kick off Stage 5 Part 5 and Stage 3"; the plan said no build prompt
+> until the owner said build). Run it in a fresh `/clear` chat:
+> *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 1."*
+> **Session 1 DONE 2026-12-09 (asks 50 to 66 all ruled A). Session 2 is written below:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 2."*
+> Session 1 drew what the 2026-11-25 drawing left open and got it ruled; it built nothing. Later sessions are
+> sketched below and written after the one before lands, from what actually shipped (`BOARD_READY_PROMPTS_INDEX.md`).
+> Plan of record: `BOARD_READY_PLAN.md` §5 Stage 5, "Round 3, TEAM SIGN-UPS". **The plan beats this prompt; the code beats
+> the plan.** Where either happens, say so.
+> Model: Opus (money, a public form, a shipped stop list, migrations, payment code that is live today).
+> **A second chat is running Stage 3's drawing at the same time.** See "Running beside Stage 3" at the end.
+
+## What a club gets
+
+- **An event that teams, not families, sign up for.** A year-end banquet where each team gives the club one list of who is
+  coming and makes one payment for it, or a social event the club hosts and invites three neighbouring teams to.
+- **The club's own teams:** the club offers an event to all or some of its teams; the coach ticks who is coming from the
+  roster; the head coach sends it and the club bills the team once, on the bill path the team's Club tab already has.
+- **Another club's team:** the club invites each team by name (one link per team, like a sponsor's link: opened or not,
+  signed up or not, send again, withdraw), or gives the link out by hand.
+- **"Only people with the link":** an event that is not listed on the public site and works only for those who were sent it.
+
+## Where it sits against the paid-events switch (a first question for Session 1, not an assumption)
+
+Paid events have their own switch (`lib/paid-events-open.ts`, closed on production). A team's bill is event money, so it
+should be behind it; a team list with no price may be able to ride Events' own switch. **Session 1 decides, from the code,
+which doors are free-safe and which wait for paid events, and says so on the drawing.** Whatever the answer, a team bill is
+live payment code on the shipped team Club tab: change it only so the club team pay, house league, sponsorship and
+tournament paths stay untouched and tested (the Part 4 prompt's switch section is the model: read it).
+
+## Start conditions (check again; read 2026-12-09)
+
+1. Read `BOARD_READY_PLAN.md` §5 Stage 5 in this order: round 3 (rulings 34 to 49), round 2 and Part 4's Session 1 rulings,
+   **every Part 4 close** (the refund wording per source, the withdraw request, Move this event, receipt versions, the credit
+   note, the lost-dispute fix, section A's five gaps), the event page's redesign (§613, §614: Who's coming leads, one view
+   pill, search, nobody vanishes from a list), and Part 3's rulings on who it is shown to.
+2. `git status` and `git log`: if screens Part 5 will touch (the event window, Who's coming, the event's public page and
+   sign-up, a team's Club tab and bills, the coaches' roster and schedule row) carry **uncommitted work from another session,
+   stop and ask**. Latest migration number: take the next free one at build time, never in this session.
+3. Production state, counts and schema only: `BOARD_READY_STAGE5_P4_S6_RELEASE_CHECKLIST.md` says which migrations are
+   still pending. Part 5 will sit on top of Part 4's, so list which of its migrations Part 5 reads from.
+
+## The source of truth
+
+- Drawing: https://claude.ai/artifact/PYZ1ewhJmPQNBQ1v18v3oB, source `BOARD_READY_STAGE5_TEAM_SIGNUPS_DRAWINGS.html`.
+- `docs/agents/legal/BOARD_READY_STAGE5_TEAM_SIGNUPS_REVIEW.md` and `docs/agents/accounting/BOARD_READY_STAGE5_TEAM_SIGNUPS_REVIEW.md`.
+- **The drawing is older than the shipped product** (drawn 2026-11-25, before Parts 1 to 4 were built, and before Team
+  Structure, Club website Stage 8 and the event page's redesign). Where it and a shipped screen or a later ruling differ,
+  draw the difference and get it ruled.
+
+## The rulings this part holds (the plan's words win; read 34 to 49 there)
+
+34 who signs up (each family, each team, both) · 35 offered to some or all of the club's own teams with a "Teams pay by" day,
+shown on the team's schedule with its answer, one notice to each head coach · 36 the team's list (roster, family contacts,
+coaching staff, anyone by name; adult or child set by source; the event's per-person questions optional) · 37 any team
+staff can build and save, only the head coach sends and so bills · 38 one "Bill for event tickets" on the team's Club tab,
+paid the shipped way ("We've sent it", the club confirms) · 39 after sending: adding raises the bill at once, taking off asks
+the club under its refund policy and credits the bill · 40 no food-needs question on any team list, `/legal`'s note instead ·
+41 the same name on a team list and a family sign-up is a count warning, never merged · 42 invite another club's team by name
+with a contact and a lawful reason, one link each, send again (the old link stops), withdraw · 43 "Only people with the link"
+is a third "Who it's for", off the site, feed, News, Open now, schedules and search · 44 another club's team lists adults by
+full name and children by first name and last initial, with the required tick and one payment · 45 another club's names are
+deleted 60 days after the event · 46 **one stop list per club for offers and invitations** (a sponsor-offer stop also stops a
+team invitation, and the reverse) · 47 a team pays the event's own tax; "Receipt for event tickets" once confirmed, counts by
+kind, no names; the club's books split Event tickets and GST/HST collected under Club events · 48 **handed to the tournament
+side** (a per-tournament "Who can enter", board id `tournament-settings`, Stage 5 of `TOURNAMENT_PLAN_MISSING_SETTINGS_PLAN.md`):
+**not built here** · 49 the club's own teams first, then invited teams.
+
+Words: "spots", never "places". "Public site", never "club site". Family pages wear the club's colour (the shipped club kit),
+never lime. One spelling everywhere (`npm run check:spelling`).
+
+## `/legal` and `/accounting` must-haves
+
+Run both on every built screen and email, and on every ask below that touches them. Carried from the round 3 reviews and
+the rulings: no food-needs question on a team list; another club's names kept 60 days after the event and the counts,
+payment and paying contact kept with the payment record; children by first name and last initial; the required tick above the
+list; the invitation email only for a stated lawful reason, with a stop that is honoured product-wide; "Only people with the
+link" says what it does and does not do ("anyone who is sent it can pass it on"); no person's name goes to Stripe; the receipt
+carries counts and no names; a taxable credit issues a credit note; a team pays the same tax as families. **Run `/accounting`
+before handing off any session that changes what is charged, invoiced, refunded or recorded.** ⚠ The paid-events Privacy and
+Payments Terms drafts are not frozen: put Part 5's sentences in a draft under `docs/agents/legal/drafts/`, never in a
+published version.
+
+## Not in this part
+
+| Left out | Where it goes |
+|---|---|
+| A tournament's "Who can enter" (ruling 48) | the tournament-settings project |
+| Sessions, ages, a waitlist, the camp form and receipt | Stage 7 (camps) |
+| A person record for adults (People) | Stage 3, drawn beside this one |
+| Donations, raffles, a bar, part payments, a ticket waitlist | not planned |
+| Where an invited event shows on the public site | only what the club website rules already allow |
+
+---
+
+## Session 1: DONE 2026-12-09, and ALL 17 ASKS RULED (50A to 66A, owner: "all A, as recommended")
+
+Drawing https://claude.ai/artifact/JEknQWqHhk9vbYNRLUDfHS (source `BOARD_READY_STAGE5_P5_DRAWINGS.html`). The rulings, the code
+facts it found and the reviews are in `BOARD_READY_PLAN.md` Stage 5, "Part 5 (team sign-ups) Session 1 DRAWN 2026-12-09".
+Reviews: `docs/agents/legal/BOARD_READY_STAGE5_P5_S1_DRAWING_REVIEW.md`, `docs/agents/accounting/BOARD_READY_STAGE5_P5_S1_DRAWING_REVIEW.md`
+(both bind the build: their MUSTs and SHOULDs were applied on the drawing). The list Session 1 was asked is kept in git
+history (this file at commit time).
+
+---
+
+## The sessions, as ruled (ruling 66)
+
+| Session | What | Ships with |
+|---|---|---|
+| **2** | The club's own teams, **free events only**: Who signs up; offering through "Also on these schedules"; the row's answer and the sheet's Our list door; the team's list (saves as you tick, Send, We're not coming as a team); the head coach's notice; Who's coming's team rows and Teams view; the both-lists warning; the export's Team column; level limits on the offer; the sponsor offer honours the product-wide email stop (ruling 59) | Events (open on production) |
+| 3 | The priced team: Bill for event tickets on the Club tab and in Coming due, We've sent it, Confirm received, the team's book line, the receipt; Change our list (adds raise the bill as version 2, take-offs ask the club, credit notes when taxable); move and cancel for teams | the paid-events switch |
+| 4 | Only people with the link everywhere an event shows (drawing tab 8); the 8+ character code in the address | Events |
+| 5 | Invited teams: invite, link, send again, withdraw, Invite again (once per team), the visiting team's page and check step; the 60-day step; the invitation record kept 3 years; the one "offers and invitations" stop list | free invitations with Events; priced ones with paid events |
+| 6 | Help and the release list for `/release` | — |
+
+Each session's Privacy sentences are frozen with its own release, never held for a later one (ruling 66, /legal S11).
+Sessions 3 to 6 are written after the one before lands, from what actually shipped.
+
+---
+
+## Session 2: the club's own teams, for a free event
+
+Model: Opus. **UX summary and task list first** (plain language, `AGENCY_RULES.md`), then build. Migration on dev only at
+the owner's yes; next free number at build time (624 was the last on 2026-12-09).
+
+### Start conditions (check again)
+
+1. `git status` / `git log`: if the event window, Who's coming, the coaches' schedule row and sheet, the coaches' roster or
+   the sponsor offer send path carry another session's uncommitted work, stop and ask.
+2. Stage 3 (people and documents) may be building beside you. Ruling 36's adults come from each player's family contact and
+   the team's staff list (`rep_team_staff_memberships`); if Stage 3 has since made People a source, the owner rules it
+   there; don't build by reference to it.
+3. Production: counts and schema only. Part 4's migration 608 is still pending there; Part 5 reads `club_event_signups` /
+   `club_event_signup_people` (mig 569), the listings (565) and nothing of Part 4's money.
+
+### What Session 2 builds (the rulings' words win; drawing tabs 2, 3, 6, 9 are the pictures)
+
+- **Who signs up (34, 52):** Each family · Each team · Families and teams, inside the window's Sign-up section, saved as you
+  type like the rest of the window (eyebrow "Event", Saved, Done editing). **Each team works with any Shown to**; family
+  sign-ups stay for Everyone (and, from Session 4, link-only). Today the database refuses sign-ups on any event not shown to
+  Everyone (mig 569 constraint and staff guard; the sign-up functions' `shown_to <> 'everyone'` checks): loosen it for team
+  lists only, never for family sign-ups. **In Session 2, Each team and Families and teams are offered on a free event only**;
+  a priced event keeps Each family until Session 3 (say so in the window's hint, words through `/marketing`).
+- **Teams pay by (35):** only while teams can sign up; never past Sign up by. On a free event it reads as "Teams answer by"
+  or is hidden (draw-to-word call for `/marketing`; the drawing shows the priced case).
+- **One picker (51):** the rep teams an event is listed on ("Also on these schedules", `club_event_listings`, Part 2
+  Session 3) ARE the teams it is offered to when teams sign up. House league seasons are listed, never offered. A team
+  removed from the listing later keeps a list it already sent. The line under the picker is the drawing's.
+- **Level limits (54):** a member limited to some levels (Team Structure: `isLimitedToLevels`, `readLevelLimit`,
+  `repGroupScopeGuard`) can list and offer an event only to its levels' teams, in the picker and in the route. Today
+  Events reads no level limit at all; fix it for listings as a whole, not only for team sign-ups.
+- **The head coach's notice (35):** one bell and email per offered team when the club saves (the late-bill kind: bell event
+  plus email to the team's money people, as `club_bill_arrived` does), with /legal S12's "who sent this and why" lines.
+  Again only for a team newly offered, never on every save. Remind the coach re-sends it, at most once a day.
+- **The row and the sheet (35, F4):** the shipped row (`ClubEventChip`, caption "From the club") gains the answer chip:
+  "List not sent" · "List saved, not sent" · "26 coming" · "Not coming as a team". The sheet (`ClubEventSheet.tsx`) gains Our
+  answer and the Our list door above "Only the club can change this event." Only on a team the event is offered to.
+- **The team's list (36, 37, 40):** tab 3's window and phone. Players from the roster (child), each player's family contact
+  and the team's staff (adult), anyone else by name (adult by full name; **a child by first name and last initial**, /legal
+  S9); adult or child set by source. The event's ordinary per-person questions as a chip on each ticked row; **no health
+  question ever** on a team list. Saves as you tick; any staff with the team's roster builds; **any head coach sends**
+  (`coach_role = 'head_coach'`; the nearest shipped gate is the club-schedules route's `not_head_coach`); others read "{head
+  coach} sends the list." (two head coaches: "A head coach sends the list."). "We're not coming as a team" sits in ⋯. Send is
+  asked once ("Send the list to {club}?" on a free event), refused with nothing ticked, past the spots left, after sign-ups
+  close, and while the event has no contact for food needs (/legal M1). The food note is /legal's verbatim, on desktop and
+  phone. Family contacts show only to staff who can already see them on the roster (`rosterPii`, /legal S13). After sending,
+  a free event's list can still be changed until sign-ups close (no bill, so no request to the club); Session 3 adds the
+  priced rules.
+- **Where a list lives:** a team list is a sign-up row of the event (with its team), its people are sign-up people, so spots,
+  search, the sweep and "nobody vanishes" all work as they do for families. A saved, unsent list counts no spots and the club
+  never reads its names. Session 3 hangs the bill on it.
+- **Who's coming (41, 57):** a team list is a row in the one list (team name, head coach as contact); the Coming figure says
+  "86 from families · 46 on team lists" when both exist; a **Teams** view in the pill lists every offered team with its
+  answer; the both-lists warning ("{n} names appear on both a team list and a family sign-up (matched by name only, not
+  merged).", Show them); search's Status column reads "On {team}'s list"; Remove a name on an open list (free: no money);
+  the export's Team column. Phone: rows (drawing tab 6).
+- **Clean-up (63):** own team lists go on the event's 90-day clock (30 after a cancel) with family sign-ups; saved, unsent
+  lists go at the same time (/legal M5). The removal line under Who's coming names what goes.
+- **Ruling 59, shipped path:** the sponsor offer email (`lib/sponsor-offer-email.ts` sends through plain `sendEmail`) must
+  honour the product-wide stop (`email_address_stops`, `isAddressStopped`, fail-closed) at every send, the batch included;
+  the window says "FieldLogicHQ can't email this address. You can still make the link and give it to them yourself." and
+  never says why (/legal S6). Extend the guard test to the sponsor sender.
+- **Policy:** the own-team Privacy sentence from /legal's review file goes in a draft under `docs/agents/legal/drafts/`, to
+  be frozen with this session's release (Session 4's link-only and Session 5's invitation sentences are NOT in it).
+
+### Not in Session 2
+
+Any price on a team list, the bill, We've sent it, Confirm received, receipts and credit notes, move and cancel for a team
+(Session 3); Only people with the link (Session 4); other clubs' teams and the stop list rename (Session 5).
+
+### Standing rules
+
+- Branch `dev`. Explicit paths only; a private index for files other sessions hold. **No commit or push without the owner's
+  yes.**
+- Migrations: dev only at the owner's yes; dictionary and snapshots in the same unit of work; each added to
+  `MANUAL_PROD_STEPS.json` in order.
+- `npm run verify:changed` and `npm run typecheck` (`NODE_OPTIONS=--max-old-space-size=8192`). Restart the dev server before
+  the owner tests.
+- Production: counts and schema only.
+- Record the commit and walk number in the plan, the prompts index row and the board line, in the same commit.
+- A tabbed walk or drawing page carries `section.pane[hidden] { display: none }` and is checked in Playwright (one pane
+  visible per tab) before hand-off.
+
+### Closing Session 2
+
+`/legal` re-check, one `/marketing` pass, `/simplify` then `/review`, `/ux` at 390 on the head coach's list, a probe, then a
+checkable Artifact walk (20–50 boxes, one action each, exact logins with password `UATPassword2026!`: the club owner, a
+level-limited member, a head coach, an assistant on the same team, a second team's head coach, a signed-out family showing a
+family-only event is unchanged). `/accounting` only if something money-shaped changed. Hand back the commit hash, the walk
+number and what `/release` must do, and write Session 3's prompt from what shipped.
+
+## Running beside Stage 3
+
+Stage 3's drawing (the club's people and documents) runs in another chat today. Both are drawing sessions, so neither writes
+code. Shared serial points: (a) edit only your own block in `BOARD_READY_PLAN.md`; (b) stage explicit paths and use a private
+index for shared files (the plan, the prompts index, the board JSON, the ledger); (c) neither takes a migration number until
+its build; (d) the Privacy Policy version is one text for both, so each keeps its sentences in its own draft file and the
+release session merges them; (e) ruling 36 picks adults from "the coaching staff": if Stage 3's drawing gives People a way to
+be that source, say so in the plan and let the owner rule it, do not build either by reference to the other.

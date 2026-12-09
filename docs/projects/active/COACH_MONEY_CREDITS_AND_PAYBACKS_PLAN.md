@@ -358,7 +358,7 @@ asked. §6f is what that cost.
 ## 6e. ✅ BUILT 2026-09-08 — the two modals' shape (design review; owner: "i agree with your mockups, go ahead and build")
 
 Mockup `COACH_MONEY_MODAL_STATED_KIND_MOCKUP.html` (artifact
-https://claude.ai/code/artifact/4fe1a703-5661-4cc8-9111-5b847367bf44). **Add a credit:** the kind is
+https://claude.ai/code/artifact/4fe1a703-5661-4cc8-9111-5b847367bf44; drawing deleted 2026-12-09, the written ruling below is the record). **Add a credit:** the kind is
 the stated band Record money wears under a locked door, at the top of the form with no label; its
 second line is the kind's sentence; the hint that points at the three other doors is one quiet line
 beneath; Notes takes the whole row. **We paid a family back:** the tick-list takes the full row (it

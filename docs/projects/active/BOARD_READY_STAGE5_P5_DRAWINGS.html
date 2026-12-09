@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events Part 5 Drawings</title>
+<meta name="claude:search" content="Product drawings for club events that teams sign up for: a club offers its banquet to its own teams, a head coach sends one list and the team is billed once, other clubs' teams are invited by link, and an event can be shown only to people with the link. Tabbed before-and-after specimens of admin, coaches portal and public screens at true size, desktop and phone, with numbered owner asks and a copyable summary.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* VOICE work: an owner reads a decision page
+   IDEA the house drawing page: numbered tabs, true-size specimens with the reasons beside them, asks last
+   PICTURE the shipped screens redrawn with the new parts outlined in blue
+   COLOUR doc grey-blue ground; warm admin paper inside admin frames; Riverdale blue on public frames
+   TYPE Space Grotesk heads, Inter text, Barlow Condensed for the club's name
+   LAYOUT sticky tabs; pairs of specimens that wrap; a phone column beside a desk frame */
+:root {
+  --doc-bg: #EDEFF1; --doc-panel: #FFFFFF; --doc-ink: #1C2127; --doc-soft: #4C5560; --doc-line: rgba(28,33,39,0.12);
+  --doc-accent: #2F5D8A; --doc-accent-soft: rgba(47,93,138,0.10); --doc-red: #A3261B; --doc-red-bg: rgba(163,38,27,0.10);
+  --tag-new: #2E6B2F; --tag-new-bg: rgba(46,107,47,0.12); --tag-re: #8A5A0B; --tag-re-bg: rgba(138,90,11,0.12); --tag-same: #4C5560; --tag-same-bg: rgba(76,85,96,0.10);
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+  --font-club: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --home-paper: #F8F4ED; --home-card: #FFFFFF; --home-ink: #241E15; --home-ink-soft: #4A4235; --home-dim: #615A54;
+  --home-line: rgba(70,55,30,0.12); --home-line-strong: rgba(70,55,30,0.22); --home-olive: #57651E; --home-olive-soft: rgba(87,101,30,0.10);
+  --lime: #D9F99D; --warn: #8A5A0B; --warn-bg: rgba(138,90,11,0.10); --good: #2E6B2F; --good-bg: rgba(46,107,47,0.10); --err: #B03A22;
+  --c-ground: #F6F5F2; --c-card: #FFFFFF; --c-text: #1F1B16; --c-soft: #4E473D; --c-dim: #6F675B; --c-line: #E4E0D8; --c-field: #948B7D;
+  --c-fill: #1E4E79; --c-accent: #E3A21A; --c-okbg: #E6F0E2; --c-ok: #2C6A2A;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --doc-bg: #14171B; --doc-panel: #1C2026; --doc-ink: #E8ECF0; --doc-soft: #A9B2BC; --doc-line: rgba(232,236,240,0.12);
+  --doc-accent: #8DB6DE; --doc-accent-soft: rgba(141,182,222,0.14); --doc-red: #F19A8F; --doc-red-bg: rgba(241,154,143,0.14);
+  --tag-new: #8FD18F; --tag-new-bg: rgba(143,209,143,0.14); --tag-re: #E3B465; --tag-re-bg: rgba(227,180,101,0.14); --tag-same: #A9B2BC; --tag-same-bg: rgba(169,178,188,0.12);
+  color-scheme: dark }
+:root[data-theme="light"] { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--doc-bg); color: var(--doc-ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; overflow-x: clip; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); }
+header.top { display: grid; gap: 6px; margin-bottom: 14px; }
+h1 { font-family: var(--font-head); font-size: 28px; line-height: 1.15; margin: 0; text-wrap: balance; }
+.lead { margin: 0; color: var(--doc-soft); max-width: 92ch; }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; display: flex; gap: 4px; padding: 5px; overflow-x: auto; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: var(--doc-soft); font: inherit; font-weight: 600; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; min-height: 40px; }
+nav.tabs button[aria-selected="true"] { background: var(--doc-accent-soft); color: var(--doc-accent); }
+button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+section.pane { display: grid; gap: 18px; margin-top: 16px; }
+section.pane[hidden], [hidden] { display: none !important; }
+.pane h2 { font-family: var(--font-head); font-size: 21px; margin: 0; text-wrap: balance; }
+.pane > p { margin: 0; max-width: 92ch; color: var(--doc-soft); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 18px; align-items: start; }
+.spec { display: grid; gap: 8px; }
+.specHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.specHead b { font-size: 13px; }
+.chrome { font-size: 11px; color: var(--doc-soft); }
+.scroll { overflow-x: auto; padding: 14px; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; }
+.explain { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.explain h3 { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.explain p, .explain li { margin: 0; color: var(--doc-soft); }
+.explain ul, .explain ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; }
+.explain b { color: var(--doc-ink); }
+.tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; padding: 7px 8px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); }
+.tag.new { color: var(--tag-new); background: var(--tag-new-bg); }
+.tag.re { color: var(--tag-re); background: var(--tag-re-bg); }
+.tag.same { color: var(--tag-same); background: var(--tag-same-bg); }
+.mark { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 11px; background: #2F5D8A; color: #fff; font-size: 11px; font-weight: 700; border: 0; cursor: pointer; vertical-align: middle; font-family: var(--font-ui); }
+.fl { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 7px 8px; border-radius: 4px; cursor: pointer; border: 0; font-family: var(--font-ui); color: var(--doc-red); background: var(--doc-red-bg); vertical-align: middle; }
+.docTbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.docTbl th { text-align: left; font-size: 12px; font-weight: 700; color: var(--doc-soft); padding: 6px 8px; border-bottom: 1px solid var(--doc-line); }
+.docTbl td { padding: 8px; border-bottom: 1px solid var(--doc-line); vertical-align: top; }
+.docTbl td.s { color: var(--doc-soft); }
+.tblWrap { overflow-x: auto; background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 6px 8px; }
+.nw { box-shadow: inset 0 0 0 2px rgba(47,93,138,0.6); border-radius: 6px; }
+
+/* admin + coaches frames: the warm kit, fixed */
+.frame { background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; border-radius: 8px; }
+.adm { width: 960px; padding: 22px 28px 28px; display: grid; gap: 16px; }
+.phone { width: 390px; border: 1px solid var(--home-line-strong); border-radius: 22px; overflow: hidden; background: var(--home-paper); color: var(--home-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.pbar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--home-line); background: var(--home-card); font-size: 15px; font-weight: 700; min-height: 56px; }
+.pbar .sm { display: block; font-size: 12px; font-weight: 400; color: var(--home-dim); }
+.pbody { padding: 14px 14px 18px; display: grid; gap: 12px; }
+.phead { display: flex; gap: 10px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--home-line); flex-wrap: wrap; }
+.phead .ttl { font-family: var(--font-head); font-size: 20px; font-weight: 700; margin: 0; }
+.phead .sub { font-size: 13px; color: var(--home-dim); }
+.card { background: var(--home-card); border: 1px solid var(--home-line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 12px; }
+.cardH { font-size: 16px; font-weight: 700; margin: 0; }
+.small { font-size: 12px; color: var(--home-dim); margin: 0; }
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; background: #fff; }
+.figs.f4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.figs div { padding: 10px 14px; display: grid; gap: 2px; }
+.figs div + div { border-left: 1px solid var(--home-line); }
+.figs small { font-size: 12px; color: var(--home-dim); }
+.figs b { font-size: 20px; font-family: var(--font-head); font-variant-numeric: tabular-nums; }
+.figs b.red { color: var(--err); } .figs b.warn { color: var(--warn); }
+.atbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.atbl th { text-align: left; font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--home-dim); padding: 7px 10px; border-bottom: 1px solid var(--home-line); }
+.atbl td { padding: 10px; border-bottom: 1px solid var(--home-line); vertical-align: top; }
+.atbl td .s { display: block; font-size: 12px; color: var(--home-dim); }
+.atbl tr:last-child td { border-bottom: 0; }
+.atbl tr.dim td { opacity: 0.45; }
+.money { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.pill.ok { background: var(--good-bg); color: var(--good); }
+.pill.hold { background: var(--warn-bg); color: #6B4105; }
+.pill.mute { background: rgba(70,55,30,0.08); color: var(--home-dim); }
+.pill.bad { background: rgba(176,58,34,0.10); color: var(--err); }
+.chip { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: rgba(70,55,30,0.08); color: var(--home-dim); margin-left: 6px; white-space: nowrap; }
+.dimmer { background: rgba(36,30,21,0.16); padding: 24px; border-radius: 8px; }
+.win { width: 640px; background: var(--home-card); border: 1px solid rgba(87,101,30,0.30); border-radius: 12px; display: flex; flex-direction: column; box-shadow: 0 6px 28px rgba(36,30,21,0.12); }
+.win.ph { width: 390px; border-radius: 22px; }
+.whead { padding: 17px 22px 6px; }
+.wtitle { font-size: 16px; font-weight: 700; margin: 0; }
+.wmeta { font-size: 12px; color: var(--home-dim); margin-top: 3px; }
+.wbody { padding: 8px 22px 16px; display: grid; gap: 14px; }
+.ph .wbody, .ph .whead { padding-left: 16px; padding-right: 16px; }
+.wfoot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 13px 22px; border-top: 1px solid var(--home-line); flex-wrap: wrap; }
+.wfoot .fs { margin-right: auto; font-size: 13px; color: var(--home-dim); }
+.ph .wfoot { padding: 12px 16px; }
+.ph .wfoot > * { flex: 1 1 100%; justify-content: center; }
+.btnLime { font: inherit; font-size: 14px; font-weight: 600; background: var(--lime); color: var(--home-ink); border: 0; border-radius: 8px; padding: 0 14px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+.btnOut { font: inherit; font-size: 14px; font-weight: 600; background: #fff; color: var(--home-ink); border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 0 14px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+.btnGhost { font: inherit; font-size: 14px; font-weight: 600; background: none; color: var(--home-ink-soft); border: 0; padding: 0 6px; min-height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+.ph .btnLime, .ph .btnOut, .ph .btnGhost, .phone .btnLime, .phone .btnOut, .phone .btnGhost, .phone .door { min-height: 44px; }
+.wide { grid-template-columns: minmax(0,1fr); }
+.wEye { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); display: block; }
+.sec { display: grid; gap: 10px; }
+.secH { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--home-dim); margin: 0; }
+.fld { display: grid; gap: 5px; }
+.fld .l { font-size: 13px; font-weight: 600; }
+.inp { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 8px 11px; font-size: 14px; background: #fff; min-height: 40px; color: var(--home-ink); }
+.ph .inp { font-size: 16px; min-height: 44px; }
+.hint { font-size: 12px; color: var(--home-dim); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tick { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.box { width: 18px; height: 18px; border: 1.5px solid var(--home-line-strong); border-radius: 4px; flex: 0 0 auto; background: #fff; display: inline-grid; place-items: center; font-size: 12px; color: #fff; margin-top: 1px; }
+.box.on { background: var(--home-olive); border-color: var(--home-olive); }
+.radioRow { display: grid; grid-template-columns: 20px minmax(0,1fr); gap: 8px; padding: 9px 12px; border: 1px solid var(--home-line-strong); border-radius: 8px; }
+.radioRow.on { border-color: var(--home-olive); background: var(--home-olive-soft); }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--home-line-strong); margin-top: 2px; }
+.radioRow.on .dot { border: 5px solid var(--home-olive); }
+.radioRow .t { font-size: 14px; font-weight: 600; display: block; } .radioRow .h { font-size: 12px; color: var(--home-dim); }
+.notice { font-size: 13px; color: var(--home-ink-soft); background: #fff; border: 1px solid var(--home-line); border-left: 3px solid var(--home-olive); border-radius: 8px; padding: 10px 13px; line-height: 1.5; margin: 0; }
+.amb { font-size: 13px; background: #fff; border: 1px solid var(--home-line); border-left: 3px solid #F59E0B; border-radius: 8px; padding: 9px 12px; margin: 0; }
+.door { font-size: 14px; font-weight: 650; color: var(--home-olive); min-height: 40px; display: inline-flex; align-items: center; }
+.list { background: #fff; border: 1px solid var(--home-line); border-radius: 8px; overflow: hidden; }
+.lrow { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; min-height: 48px; font-size: 14px; }
+.lrow + .lrow { border-top: 1px solid var(--home-line); }
+.lrow .s { display: block; font-size: 12px; color: var(--home-dim); }
+.lrow.ph { min-height: 56px; }
+.lgrp { font-size: 12px; font-weight: 700; color: var(--home-dim); padding: 8px 12px; background: rgba(70,55,30,0.04); border-top: 1px solid var(--home-line); display: flex; justify-content: space-between; }
+.lgrp:first-child { border-top: 0; }
+.sel { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 4px 10px; font-size: 13px; background: #fff; white-space: nowrap; }
+.schedRow { display: grid; grid-template-columns: 110px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; background: #fff; min-height: 56px; }
+.schedRow + .schedRow { border-top: 1px solid var(--home-line); }
+.schedRow.dim { opacity: 0.45; }
+.schedRow .d { font-size: 13px; color: var(--home-dim); } .schedRow .d b { display: block; color: var(--home-ink); font-size: 14px; }
+.schedRow .w b { display: block; font-size: 15px; } .schedRow .w span { font-size: 12px; color: var(--home-dim); }
+.vpill { display: inline-flex; gap: 2px; background: #fff; border: 1px solid var(--home-line-strong); border-radius: 999px; padding: 3px; flex-wrap: wrap; }
+.vpill span { font-size: 13px; padding: 5px 11px; border-radius: 999px; color: var(--home-ink-soft); white-space: nowrap; }
+.vpill span.on { background: rgba(87,101,30,0.14); color: #3E4815; font-weight: 600; }
+.search { border: 1px solid var(--home-line-strong); border-radius: 8px; padding: 7px 11px; font-size: 14px; color: var(--home-dim); background: #fff; min-width: 220px; }
+.sheet { border-top: 1px solid var(--home-line-strong); border-radius: 16px 16px 0 0; background: #fff; padding: 16px; display: grid; gap: 10px; }
+.kv { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 6px 12px; font-size: 14px; margin: 0; }
+.kv dt { color: var(--home-dim); } .kv dd { margin: 0; }
+.billDoc { background: #fff; border: 1px solid #D5D9DE; border-radius: 6px; width: 640px; padding: 26px 30px; color: #1C2127; display: grid; gap: 14px; font-size: 13px; }
+.billDoc h4 { margin: 0; font-size: 18px; }
+.billDoc .row3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.billDoc .lab { font-size: 11px; font-weight: 700; color: #5B6570; text-transform: uppercase; letter-spacing: 0.05em; }
+.billDoc table { width: 100%; border-collapse: collapse; }
+.billDoc td { padding: 6px 0; border-bottom: 1px solid #E2E5E9; }
+.billDoc .tot td { font-weight: 700; border-bottom: 0; }
+.billDoc .foot { font-size: 12px; color: #5B6570; }
+
+/* public frames: Riverdale's own colours, never lime */
+.cf { background: var(--c-ground); color: var(--c-text); font-family: Inter, system-ui, sans-serif; border-radius: 22px; overflow: hidden; border: 1px solid #D6D0C4; width: 390px; }
+.cbar { background: var(--c-fill); color: #fff; border-bottom: 3px solid var(--c-accent); min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.clogo { width: 40px; height: 40px; border-radius: 10px; background: var(--c-accent); color: var(--c-fill); display: grid; place-items: center; font-family: var(--font-club); font-weight: 700; font-size: 17px; }
+.cname { font-family: var(--font-club); font-weight: 700; font-size: 20px; }
+.cmain { padding: 18px 16px 24px; display: grid; gap: 14px; }
+.ch1 { font-family: var(--font-club); font-weight: 700; font-size: 26px; line-height: 1.1; margin: 0; }
+.cmeta { font-size: 14px; color: var(--c-soft); margin: 0; }
+.cbox { background: #fff; border: 1px solid var(--c-line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.csectT { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-soft); }
+.cinp { border: 1px solid var(--c-field); border-radius: 8px; padding: 10px 12px; font-size: 16px; background: #fff; min-height: 44px; }
+.cline { font-size: 14px; color: var(--c-soft); margin: 0; }
+.cfill { font: inherit; font-size: 16px; font-weight: 600; background: var(--c-fill); color: #fff; border: 0; border-radius: 8px; min-height: 48px; padding: 0 20px; width: 100%; }
+.cdoor { font-size: 15px; font-weight: 600; color: var(--c-fill); min-height: 44px; display: inline-flex; align-items: center; }
+.ctick { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.ctick .box { width: 22px; height: 22px; border-color: var(--c-field); }
+.cperson { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 44px; gap: 8px; align-items: center; }
+.cx { width: 44px; height: 44px; display: grid; place-items: center; color: var(--c-dim); font-size: 18px; }
+.mail { width: 600px; background: #fff; border: 1px solid #D5D9DE; border-radius: 8px; color: #1F1B16; font-size: 15px; overflow: hidden; }
+.mail.ph { width: 390px; }
+.mailHead { padding: 10px 16px; background: #F4F5F7; border-bottom: 1px solid #E2E5E9; font-size: 12px; color: #4C5560; display: grid; gap: 2px; }
+.mailBand { background: var(--c-fill); color: #fff; border-bottom: 3px solid var(--c-accent); padding: 14px 22px; font-family: var(--font-club); font-weight: 700; font-size: 20px; }
+.mailBody { padding: 20px 22px; display: grid; gap: 12px; }
+.mailBody p { margin: 0; line-height: 1.5; }
+.mailBtn { justify-self: start; background: var(--c-fill); color: #fff; border-radius: 8px; padding: 10px 18px; font-weight: 600; }
+.mailFoot { padding: 12px 22px; border-top: 1px solid #E2E5E9; font-size: 12px; color: #6F675B; line-height: 1.5; }
+
+/* asks */
+.ask { background: var(--doc-panel); border: 1px solid var(--doc-line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; }
+.ask h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.ask .why { margin: 0; color: var(--doc-soft); max-width: 96ch; }
+.askCh { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.askCh div { font-size: 12px; color: var(--doc-soft); background: var(--doc-bg); border-radius: 8px; padding: 6px 9px; }
+.askCh b { display: block; font-size: 11px; color: var(--doc-ink); }
+@media (max-width: 700px) { .askCh { grid-template-columns: 1fr; } }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--doc-line); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--doc-accent); background: var(--doc-accent-soft); }
+.opt input { margin-top: 3px; accent-color: var(--doc-accent); }
+.rec { font-size: 11px; font-weight: 700; color: var(--doc-accent); margin-left: 6px; }
+.ask textarea { font: inherit; font-size: 16px; border: 1px solid var(--doc-line); border-radius: 8px; padding: 8px; min-height: 48px; background: var(--doc-bg); color: var(--doc-ink); }
+.btnDoc { font: inherit; font-weight: 600; padding: 0 14px; min-height: 44px; border-radius: 8px; border: 1px solid var(--doc-line); background: var(--doc-panel); color: var(--doc-ink); cursor: pointer; }
+.btnDoc.primary { background: var(--doc-accent); border-color: var(--doc-accent); color: #fff; }
+:root[data-theme="dark"] .btnDoc.primary { color: #0B1520; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btnDoc.primary { color: #0B1520; } }
+pre.out { white-space: pre-wrap; background: var(--doc-bg); border: 1px solid var(--doc-line); border-radius: 8px; padding: 12px; font-size: 13px; min-height: 80px; overflow-x: auto; margin: 0; }
+dialog.note { max-width: min(620px, calc(100vw - 32px)); border: 1px solid var(--doc-line); border-radius: 12px; background: var(--doc-panel); color: var(--doc-ink); padding: 18px 20px; }
+dialog.note::backdrop { background: rgba(0,0,0,0.35); }
+dialog.note h3 { margin: 0 0 8px; font-size: 15px; }
+dialog.note p { margin: 0 0 10px; color: var(--doc-soft); }
+@media (max-width: 600px) { h1 { font-size: 23px; } .docTbl { font-size: 13px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Events, Part 5: team sign-ups, drawn against what shipped</h1>
+    <p class="lead">Round 3 (Nov 25) was drawn before Parts 1 to 4, Team Structure and the event page’s redesign were built. This page redraws only what those leave open, on <b>Riverdale Minor Ball</b>: its year-end banquet (Sat, Jun 26, 2027, 6:00 p.m., Riverdale Legion Hall; $40.00 an adult, $15.00 a child, 13% HST inside; 160 spots; sign up by Fri, Jun 11) offered to its five rep teams, and a guest speaker night ($10.00 a person, Fri, May 14) that invites three U13 teams from other clubs. Jordan Lee is U13 Ospreys’ head coach and Sam Ortiz its manager. Riverdale takes no cards yet. The new parts are outlined in blue. Click a number for its ask, a red flag for what the code does today, a tag for what changed. <b>Seventeen asks, 50 to 66, on the last tab.</b> Nothing is built.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-pane="p1" aria-selected="true">1 · What the switch allows</button>
+    <button type="button" role="tab" data-pane="p2" aria-selected="false">2 · The event window</button>
+    <button type="button" role="tab" data-pane="p3" aria-selected="false">3 · The coach’s list</button>
+    <button type="button" role="tab" data-pane="p4" aria-selected="false">4 · The team’s bill</button>
+    <button type="button" role="tab" data-pane="p5" aria-selected="false">5 · After it’s sent</button>
+    <button type="button" role="tab" data-pane="p6" aria-selected="false">6 · Who’s coming</button>
+    <button type="button" role="tab" data-pane="p7" aria-selected="false">7 · Other clubs’ teams</button>
+    <button type="button" role="tab" data-pane="p8" aria-selected="false">8 · Only people with the link</button>
+    <button type="button" role="tab" data-pane="p9" aria-selected="false">9 · How long names are kept</button>
+    <button type="button" role="tab" data-pane="p10" aria-selected="false">10 · Build order</button>
+    <button type="button" role="tab" data-pane="p11" aria-selected="false">11 · Asks</button>
+  </nav>
+
+  <!-- 1 -->
+  <section class="pane" id="p1" role="tabpanel" hidden>
+    <h2>Free team lists can go out with Events, which is open on production; anything with a price waits for paid events</h2>
+    <p>Events opened on production by date (Dec 2). Paid events have their own switch, still off on production. Closed, the event window doesn’t show a price, a save doesn’t store one, and every money door (Mark received, refunds, Move, receipts, the GST/HST card) answers “not found”. A team’s bill is a price, so it can’t open before paid events does <button class="fl" type="button" data-f="F1">F1</button>. A <b>free</b> event’s team list (a free AGM dinner, a coaches’ social) needs none of that: the team sends who is coming and there is nothing to pay. <button class="mark" type="button" data-ask="50">50</button></p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Door</th><th>Free event</th><th>Priced event</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Who signs up (Each family · Each team · Families and teams)</td><td>Goes with Events</td><td>Goes with Events</td><td class="s">A setting, no money.</td></tr>
+        <tr><td>Offer it to our teams, the head coach’s notice, the schedule row’s answer</td><td>Goes with Events</td><td>Goes with Events</td><td class="s">The row says “26 coming”, with no bill on a free event.</td></tr>
+        <tr><td>The team’s list, Save, Send, “We’re not coming as a team”</td><td>Goes with Events</td><td>Send waits</td><td class="s">On a priced event, Send writes the bill.</td></tr>
+        <tr><td>Bill for event tickets, We’ve sent it, Confirm received, the receipt, credit notes</td><td>None</td><td>Waits for paid events</td><td class="s">Every Part 4 money door is behind that switch.</td></tr>
+        <tr><td>Invite another club’s team, its link, its page</td><td>Goes with Events</td><td>Waits for paid events</td><td class="s">A free invitation still needs the stop list (tab 7) and a Privacy sentence (tab 9).</td></tr>
+        <tr><td>Only people with the link</td><td>Goes with Events</td><td>Goes with Events</td><td class="s">A listing rule, no money (tab 8).</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pair">
+      <div class="explain">
+        <h3>What a free team list still needs</h3>
+        <ul>
+          <li><b>A Privacy version.</b> /legal’s team-list sentence (a coach gives the club the names of the people on the team) is new. Your zero-days ruling (Nov 30) publishes it with the release that carries the code. It goes in a draft under the legal drafts folder until then. The paid-events drafts aren’t frozen, so it doesn’t go in those.</li>
+          <li><b>The head coach’s notice</b> is the late-bill kind (bell and email to the team’s money people), not a promotion.</li>
+          <li><b>“One payment”, for a free event:</b> there is none. The list is the answer, and no bill is written.</li>
+        </ul>
+      </div>
+      <div class="explain">
+        <h3>What changes on shipped payment paths, and what stays untouched</h3>
+        <ul>
+          <li><b>Untouched:</b> the club’s Allocations and installments, house league, sponsorship and tournament payments. A team bill doesn’t become an Allocation (ask 55).</li>
+          <li><b>Changed:</b> Part 4’s event payment record learns it can belong to a team list as well as a family sign-up. Its receipt, credit note and refund doors then work for a team. Every changed step names the team branch first and is tested beside the family branch, as Part 4’s card work was.</li>
+          <li><b>Online pay for a team:</b> not built. Ruling 38 says the shipped way, and the shipped team pay link already leaves out a club’s own teams.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="pane" id="p2" role="tabpanel" hidden>
+    <h2>The event window asks who signs up, and “Also on these schedules” already picks the teams</h2>
+    <p>Two things changed since the Nov 25 drawing. <b>The window already has a team picker:</b> “Also on these schedules” (Part 2) lists an event on all or some rep teams’ schedules, and that is the row a team answers on. A second picker for “offer it to” would let the two disagree <button class="mark" type="button" data-ask="51">51</button>. And <b>sign-ups are only for an Everyone event</b> today. A Club staff event can’t take them, and the database refuses it <button class="fl" type="button" data-f="F2">F2</button> <button class="mark" type="button" data-ask="52">52</button>. Ruling 43 called the new third choice a “Who it’s for” answer. In the shipped product “Who it’s for” means birth years, and this field is “Shown to” <button class="mark" type="button" data-ask="53">53</button>.</p>
+    <div class="pair wide">
+      <div class="spec">
+        <div class="specHead"><b>Year-end banquet, editing · after</b><span class="chrome">admin · window · 640</span><button class="tag re" type="button" data-note="RESTYLED. The shipped window (eyebrow Event, the event’s name, Saved and Done editing in the head; it saves as you type) from Shown to down to Also on these schedules. New: a third Shown to choice; Who signs up inside Sign-up; Teams pay by while teams can sign up; one line under Also on these schedules. Unchanged and folded to one line here: the price block (Part 4), the questions note, About it.">RESTYLED</button><button class="mark" type="button" data-ask="51">51</button><button class="mark" type="button" data-ask="53">53</button></div>
+        <div class="scroll"><div class="dimmer"><div class="win">
+          <div class="whead" style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><span class="wEye">Event</span><p class="wtitle">Year-end banquet</p></div><span class="pill ok">Saved</span><span class="btnOut">Done editing</span></div>
+          <div class="wbody">
+            <div class="sec"><p class="secH">Shown to</p>
+              <div class="radioRow on"><span class="dot"></span><span><span class="t">Everyone</span><span class="h">On your public site and your calendar</span></span></div>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">Club staff</span><span class="h">On your calendar and the staff schedules of teams you list it on, not your public site</span></span></div>
+              <div class="radioRow nw"><span class="dot"></span><span><span class="t">Only people with the link</span><span class="h">Not listed on your public site, or in search engines. Anyone who has the link can open it.</span></span></div>
+            </div>
+            <div class="sec"><p class="secH">Sign-up</p>
+              <div class="tick"><span class="box on">✓</span><span><b>Take sign-ups</b><span class="hint" style="display:block">Families sign up on the event’s page, teams from their schedule.</span></span></div>
+              <div class="fld nw" style="padding:8px"><span class="l">Who signs up</span>
+                <div class="radioRow"><span class="dot"></span><span><span class="t">Each family</span><span class="h">On the event’s page, with no account</span></span></div>
+                <div class="radioRow"><span class="dot"></span><span><span class="t">Each team</span><span class="h">A team sends one list and is billed once</span></span></div>
+                <div class="radioRow on"><span class="dot"></span><span><span class="t">Families and teams</span><span class="h">If a name is on both, you’re told. Nothing is merged.</span></span></div>
+              </div>
+              <div class="two"><div class="fld"><span class="l">Spots</span><span class="inp">160</span><span class="hint">Leave blank for no limit. Counts people.</span></div><div class="fld"><span class="l">Sign up by</span><span class="inp">Fri, Jun 11, 2027</span></div></div>
+              <div class="fld nw" style="padding:8px"><span class="l">Teams pay by</span><span class="inp">Fri, Jun 11, 2027</span><span class="hint">Never past the day sign-ups close. The team’s bill is due this day.</span></div>
+              <p class="small">Price: Adult $40.00, Child $15.00 · Taxable. <b>Teams pay the same tax as families.</b></p>
+            </div>
+            <div class="sec"><p class="secH">Also on these schedules</p>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">None</span></span></div>
+              <div class="radioRow on"><span class="dot"></span><span><span class="t">Rep teams</span><span class="h">All 5 · or pick some</span></span></div>
+              <p class="notice nw">Teams sign up from these schedules. Each head coach is told once, when you save. A team you remove from this list later keeps the list it already sent.</p>
+            </div>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Before: shipped today</b><span class="chrome">admin · window · 640</span><button class="tag same" type="button" data-note="UNCHANGED today: Shown to has two choices; Sign-up appears only for Everyone; the tick reads “Take sign-ups on the event’s page”; Also on these schedules lists the event on teams (Part 2 Session 3), and nothing on that row lets a team answer.">SHIPPED</button></div>
+        <div class="scroll"><div class="dimmer"><div class="win" style="width:520px">
+          <div class="wbody" style="padding-top:16px">
+            <div class="sec"><p class="secH">Shown to</p>
+              <div class="radioRow on"><span class="dot"></span><span><span class="t">Everyone</span><span class="h">On your public site and your calendar</span></span></div>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">Club staff</span><span class="h">On your calendar and the staff schedules of teams you list it on, not your public site</span></span></div>
+            </div>
+            <div class="sec"><p class="secH">Sign-up</p><div class="tick"><span class="box on">✓</span><span><b>Take sign-ups on the event’s page</b></span></div><p class="small">Only shown for an Everyone event.</p></div>
+            <div class="sec"><p class="secH">Also on these schedules</p><div class="radioRow on"><span class="dot"></span><span><span class="t">Rep teams</span><span class="h">All 5 · or pick some</span></span></div></div>
+          </div>
+        </div></div></div>
+        <div class="explain">
+          <h3>Why the window looks like this <button class="mark" type="button" data-ask="52">52</button></h3>
+          <ul>
+            <li><b>Each team on a Club staff event.</b> A coaches’ dinner is a Club staff event with a team list. Today sign-ups need Everyone. Ask 52 lets “Each team” go with any Shown to, and keeps family sign-ups for Everyone and link-only events.</li>
+            <li><b>“Each team” on an Everyone event</b> still has a public page, with no sign-up box (ruling 34).</li>
+            <li><b>A member limited to some levels</b> opens the same picker. Today Events ignores level limits, so they could offer the banquet to any team <button class="fl" type="button" data-f="F3">F3</button>. Ask 54 covers it.</li>
+            <li><b>House league:</b> “Also on these schedules” also lists a season. Team sign-ups are for rep teams only (round 3). A house league team has no Club tab to bill.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><b>Phone: the same section</b><span class="chrome">admin · phone · 390</span><button class="tag re" type="button" data-note="The shipped window becomes a full-screen sheet on a phone; the new choices are rows with 44px targets.">RESTYLED</button></div>
+      <div class="scroll"><div class="win ph">
+        <div class="whead" style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><span class="wEye">Event</span><p class="wtitle">Year-end banquet</p></div><span class="pill ok">Saved</span></div>
+        <div class="wbody">
+          <div class="fld nw" style="padding:8px"><span class="l">Who signs up</span>
+            <div class="radioRow"><span class="dot"></span><span><span class="t">Each family</span></span></div>
+            <div class="radioRow"><span class="dot"></span><span><span class="t">Each team</span></span></div>
+            <div class="radioRow on"><span class="dot"></span><span><span class="t">Families and teams</span><span class="h">If a name is on both lists, you’re told. Nothing is merged.</span></span></div>
+          </div>
+          <div class="fld nw" style="padding:8px"><span class="l">Teams pay by</span><span class="inp">Fri, Jun 11, 2027</span></div>
+        </div>
+        <div class="wfoot"><span class="btnOut">Done editing</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="pane" id="p3" role="tabpanel" hidden>
+    <h2>The team answers from its schedule: any staff builds the list, a head coach sends it</h2>
+    <p>The shipped club-event row on a team’s schedule reads “From the club” and opens a sheet with no buttons. The sheet ends “Only the club can change this event.” <button class="fl" type="button" data-f="F4">F4</button> The row gains the team’s answer, and the sheet gains an “Our list” door. Team Structure made “who runs the team” precise. A head coach is a staff member with the head coach role, and if a team has two, either can send. Assistants, managers and treasurers build the list. Nobody at the club sends for a team <button class="mark" type="button" data-ask="54">54</button>. The list saves as you tick, so the only button is Send.</p>
+    <div class="spec">
+      <div class="specHead"><b>U13 Ospreys › Schedule · after</b><span class="chrome">coaches portal · desktop · 960</span><button class="tag re" type="button" data-note="RESTYLED, one row. The shipped row: a grey calendar mark, the name and “From the club” (pass ask 10). Dimmed rows are the shipped schedule. New: the answer chip in the trailing slot: “List not sent” (amber) until a head coach sends; then “26 coming”; or “Not coming as a team”. A team the event isn’t offered to sees no chip.">RESTYLED</button><button class="mark" type="button" data-ask="54">54</button></div>
+      <div class="scroll"><div class="frame adm">
+        <div class="phead"><p class="ttl">Schedule</p><span class="sub">U13 Ospreys, 2027 season</span></div>
+        <div class="list">
+          <div class="schedRow dim"><span class="d"><b>Sat, Jun 19</b>10:00 a.m.</span><span class="w"><b>vs Millbrook Mustangs</b><span>Lions Park Diamond 2</span></span><span></span></div>
+          <div class="schedRow nw"><span class="d"><b>Sat, Jun 26</b>6:00 p.m.</span><span class="w"><b>Year-end banquet</b><span>From the club</span></span><span class="pill hold">List not sent</span></div>
+          <div class="schedRow dim"><span class="d"><b>Sat, Jul 3</b>1:00 p.m.</span><span class="w"><b>at Westbrook Hawks</b><span>Westbrook Field 1</span></span><span></span></div>
+        </div>
+      </div></div>
+    </div>
+    <div class="spec">
+      <div class="specHead"><b>Our list for the year-end banquet · a head coach, desktop</b><span class="chrome">coaches portal · window · 640</span><button class="tag new" type="button" data-note="NEW. Opened from the sheet’s Our list door. Players from the roster; adults from each player’s family contact (one per player: the roster has no second guardian) and the team’s staff; anyone else added by name. Adult or child is set by where the name came from. The event’s ordinary questions (Meal) sit as a chip on each ticked row; no health question ever appears on a team list. It saves as you tick (Saved in the head). We’re not coming as a team is in the ⋯ menu, away from Send. /legal’s words are verbatim.">NEW</button><button class="mark" type="button" data-ask="54">54</button></div>
+      <div class="scroll"><div class="dimmer"><div class="win">
+        <div class="whead" style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><p class="wtitle">Our list for the year-end banquet</p><div class="wmeta">Sat, Jun 26, 2027, 6:00 p.m., Riverdale Legion Hall</div></div><span class="pill ok">Saved</span><span class="btnGhost" aria-label="More">⋯</span></div>
+        <div class="wbody">
+          <p class="notice">Tick the players who are coming. Families tell the team; this list is the team’s answer, not theirs. Then tick or add the adults who are coming.</p>
+          <div class="list">
+            <div class="lgrp"><span>Players, 12 of 14</span><span>Tick all 14 · Clear</span></div>
+            <div class="lrow"><span class="box on">✓</span><span>Ava Chen<span class="s">Child</span></span><span class="sel">Chicken ▾</span></div>
+            <div class="lrow"><span class="box on">✓</span><span>Leo Martin<span class="s">Child</span></span><span class="sel">Pasta ▾</span></div>
+            <div class="lrow"><span class="box"></span><span>Noah Singh<span class="s">Child</span></span><span></span></div>
+            <div class="lgrp"><span>Family contacts, 9 of 14</span><span>Tick all 14 · Clear</span></div>
+            <div class="lrow"><span class="box on">✓</span><span>Mei Chen<span class="s">Ava Chen’s family contact</span></span><span class="sel">Meal ▾</span></div>
+            <div class="lgrp"><span>Team staff, 3 of 3</span><span></span></div>
+            <div class="lrow"><span class="box on">✓</span><span>Jordan Lee<span class="s">Head coach</span></span><span class="sel">Chicken ▾</span></div>
+            <div class="lgrp"><span>Added by name, 2</span><span>+ Add someone</span></div>
+            <div class="lrow"><span class="box on">✓</span><span>Grace Lee<span class="s">Adult</span></span><span class="sel">Pasta ▾</span></div>
+          </div>
+          <p class="notice" style="border-left-color:var(--home-dim)">We don’t ask food allergies on a team list. Each person coming, or a parent for a child, tells Riverdale Minor Ball their own food needs by Fri, Jun 11: events@riverdaleball.ca. Riverdale Minor Ball will not know unless they do.</p>
+        </div>
+        <div class="wfoot"><span class="fs"><b style="color:var(--home-ink)">26 people, $740.00</b><br>14 adults, 12 children. Billed once, on your team’s Club tab.</span><span class="btnLime">Send the list</span></div>
+      </div></div></div>
+      <div class="explain">
+        <h3>Sam Ortiz, the manager, sees the same window with one footer change</h3>
+        <p>No Send. The footer reads <b>“26 people, $740.00. Jordan Lee sends the list.”</b> (with two head coaches: “A head coach sends the list.”). The row on the schedule says “List saved, not sent” once anyone ticks.</p>
+      </div>
+    </div>
+    <h2 style="font-size:18px">On a phone: row, sheet, list, send</h2>
+    <p>Drawn at 390 after /ux. The whole row is the tick. A Meal chip shows only on a ticked row, and only when the event has a Meal question. The foot with the total and Send stays pinned while the list scrolls. Nothing on the list needs a second screen.</p>
+    <div class="scroll" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div class="spec"><div class="specHead"><b>1 · The row</b><button class="tag re" type="button" data-note="RESTYLED: the shipped phone row with the answer chip under the name.">RESTYLED</button></div>
+        <div class="phone">
+          <div class="pbar"><span>Schedule<span class="sm">U13 Ospreys</span></span></div>
+          <div class="list" style="border:0;border-radius:0">
+            <div class="lrow ph dim" style="grid-template-columns:minmax(0,1fr) auto;opacity:.45"><span>vs Millbrook Mustangs<span class="s">Sat, Jun 19, 10:00 a.m.</span></span><span>›</span></div>
+            <div class="lrow ph nw" style="grid-template-columns:minmax(0,1fr) auto"><span>Year-end banquet<span class="s">Sat, Jun 26, 6:00 p.m. From the club</span><span class="pill hold" style="margin-top:4px">List not sent</span></span><span>›</span></div>
+          </div>
+        </div></div>
+      <div class="spec"><div class="specHead"><b>2 · The sheet</b><button class="tag re" type="button" data-note="RESTYLED: the shipped bottom sheet (eyebrow Club event, the title, the amber From Riverdale Minor Ball note, When, Where, Shown to, About it, the closing line). New: Our answer and the Our list door, above the closing line.">RESTYLED</button></div>
+        <div class="phone">
+          <div class="sheet" style="border-top:0">
+            <span class="secH">Club event</span>
+            <p class="wtitle" style="font-size:18px">Year-end banquet</p>
+            <p class="amb">From Riverdale Minor Ball</p>
+            <dl class="kv"><dt>When</dt><dd>Sat, Jun 26, 2027, 6:00 p.m.</dd><dt>Where</dt><dd>Riverdale Legion Hall</dd><dt>Shown to</dt><dd>Everyone<span class="small" style="display:block">Your team’s families see it too.</span></dd></dl>
+            <dl class="kv nw" style="padding:6px"><dt>Our answer</dt><dd><span class="pill hold">Not sent</span><span class="small" style="display:block">Send by Fri, Jun 11</span></dd></dl>
+            <span class="btnLime nw" style="justify-content:center">Our list</span>
+            <p class="small" style="border-top:1px solid var(--home-line);padding-top:10px">Only the club can change this event.</p>
+          </div>
+        </div></div>
+      <div class="spec"><div class="specHead"><b>3 · Our list</b><button class="tag new" type="button" data-note="NEW. ← back to the sheet, Saved in the head, ⋯ holds We’re not coming as a team. 56px rows; the row is the tick; a 44px Meal chip on ticked rows opens a small sheet of the event’s choices. + Add someone is a 44px door in its group. The pinned foot: the total and a full-width Send.">NEW</button></div>
+        <div class="phone" style="display:grid;grid-template-rows:auto 1fr auto">
+          <div class="pbar"><span class="btnGhost" style="padding:0 8px 0 0">←</span><span style="flex:1">Our list<span class="sm">Year-end banquet</span></span><span class="pill ok">Saved</span><span class="btnGhost">⋯</span></div>
+          <div class="pbody">
+            <div class="list">
+              <div class="lgrp"><span>Players, 12 of 14</span><span>Tick all · Clear</span></div>
+              <div class="lrow ph"><span class="box on">✓</span><span>Ava Chen<span class="s">Child</span></span><span class="sel" style="min-height:44px;display:flex;align-items:center">Chicken ▾</span></div>
+              <div class="lrow ph"><span class="box"></span><span>Noah Singh<span class="s">Child</span></span><span></span></div>
+              <div class="lgrp"><span>Family contacts, 9 of 14</span><span>Tick all · Clear</span></div>
+              <div class="lrow ph"><span class="box on">✓</span><span>Mei Chen<span class="s">Ava Chen’s family contact</span></span><span class="sel" style="min-height:44px;display:flex;align-items:center">Meal ▾</span></div>
+              <div class="lgrp"><span>Added by name, 2</span><span></span></div>
+              <div class="lrow ph"><span class="box on">✓</span><span>Grace Lee<span class="s">Adult</span></span><span class="sel" style="min-height:44px;display:flex;align-items:center">Pasta ▾</span></div>
+            </div>
+            <span class="door" style="min-height:44px">+ Add someone</span>
+            <p class="small">We don’t ask food allergies on a team list. Each person coming, or a parent for a child, tells Riverdale Minor Ball their own food needs by Fri, Jun 11: events@riverdaleball.ca. Riverdale Minor Ball will not know unless they do.</p>
+          </div>
+          <div class="wfoot" style="display:grid;gap:8px;background:#fff;justify-content:stretch"><span class="small" style="color:var(--home-ink)"><b>26 people, $740.00</b>, billed once on your team’s Club tab</span><span class="btnLime" style="justify-content:center;min-height:48px">Send the list</span></div>
+        </div></div>
+      <div class="spec"><div class="specHead"><b>4 · Add someone</b><button class="tag new" type="button" data-note="NEW bottom sheet: a name, Adult or Child, Add to list. The new person is ticked. /legal: a child added by name is first name and last initial (the field says so when Child is picked); adults by full name.">NEW</button></div>
+        <div class="phone">
+          <div class="sheet" style="border-top:0">
+            <p class="wtitle">Add someone</p>
+            <div class="fld"><span class="l">Name</span><span class="inp">Grace Lee</span></div>
+            <div class="vpill" style="display:grid;grid-template-columns:1fr 1fr"><span class="on" style="min-height:40px;display:grid;place-items:center">Adult</span><span style="min-height:40px;display:grid;place-items:center">Child</span></div>
+            <span class="btnLime" style="justify-content:center">Add to list</span>
+          </div>
+        </div></div>
+      <div class="spec"><div class="specHead"><b>5 · Send, asked once</b><button class="tag new" type="button" data-note="NEW: the shipped question window. On a free event it reads “Send the list to Riverdale Minor Ball?” with no money line. Desktop is the same window at 416.">NEW</button></div>
+        <div class="phone"><div class="sheet" style="border-top:0">
+          <p class="wtitle">Send the list and bill U13 Ospreys $740.00?</p>
+          <p class="small" style="color:var(--home-ink)">Riverdale Minor Ball bills your team $740.00, due Fri, Jun 11. You can add people until sign-ups close. Taking people off asks the club.</p>
+          <span class="btnLime" style="justify-content:center">Send the list</span><span class="btnOut" style="justify-content:center">Keep editing</span>
+        </div></div></div>
+      <div class="spec"><div class="specHead"><b>6 · After sending</b><button class="tag new" type="button" data-note="NEW: the sheet’s answer once sent; Our list becomes Change our list (tab 5).">NEW</button></div>
+        <div class="phone"><div class="sheet" style="border-top:0">
+          <span class="secH">Club event</span><p class="wtitle" style="font-size:18px">Year-end banquet</p>
+          <dl class="kv"><dt>Our answer</dt><dd><span class="pill ok">Sent Apr 12</span><span class="small" style="display:block">26 coming. Billed $740.00, due Fri, Jun 11.</span></dd></dl>
+          <span class="btnOut" style="justify-content:center">Change our list</span>
+          <p class="small" style="border-top:1px solid var(--home-line);padding-top:10px">Only the club can change this event.</p>
+        </div></div></div>
+    </div>
+    <div class="explain">
+      <h3>When Send can’t go</h3>
+      <ul>
+        <li><b>Nothing ticked:</b> Send is greyed, with “Tick who’s coming, or choose We’re not coming as a team in ⋯.”</li>
+        <li><b>More people than spots left:</b> “Only 20 spots are left. Take 6 people off to send, or ask Riverdale Minor Ball for more.” The club set the limit, so the list can’t pass it.</li>
+        <li><b>No contact for food needs:</b> the club hasn’t given the event a contact, so the food note has nowhere to point. Send waits, and the club is told to add one.</li>
+        <li><b>Sign-ups closed:</b> the list reads as sent or not sent, with no Send: “Sign-ups closed on Fri, Jun 11. Ask Riverdale Minor Ball to add anyone.”</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="pane" id="p4" role="tabpanel" hidden>
+    <h2>Sending writes one Bill for event tickets, which shows on the team’s Club tab like any bill but carries the event’s tax</h2>
+    <p>The shipped Club tab lists the club’s bills (Allocations). Those carry no tax, no event and no receipt, and they file under “From the teams” in the club’s books <button class="fl" type="button" data-f="F5">F5</button>. Part 4 already built the money an event needs: one payment record per sign-up, with counts, prices, tax inside, a receipt, credit notes and refunds. /accounting asked for a new, event-tied bill. So the team’s bill is the event’s own payment record, shown as a row on the Club tab and paid the shipped way <button class="mark" type="button" data-ask="55">55</button>.</p>
+    <div class="spec">
+      <div class="specHead"><b>U13 Ospreys › Money › Club · after</b><span class="chrome">coaches portal · desktop · 960</span><button class="tag re" type="button" data-note="RESTYLED, one new row. The shipped band (Still to pay the club · Waiting on the club · Settled this season), filter pills and columns What · Files under · Amount · Status. The diamond fees row is an ordinary Allocation, shown for context. The banquet row is new; it starts Not filed, as every bill does, until a money person files it under one of the team’s budget words.">RESTYLED</button><button class="mark" type="button" data-ask="55">55</button></div>
+      <div class="scroll"><div class="frame adm">
+        <div class="phead"><p class="ttl">Money</p><span class="sub">U13 Ospreys · Club</span></div>
+        <div class="figs"><div><small>Still to pay the club</small><b class="red">$1,040.00</b><small>2 bills</small></div><div><small>Waiting on the club</small><b class="warn">$0.00</b><small>nothing sent</small></div><div><small>Settled this season</small><b>$600.00</b><small>$600.00 out · $0.00 in</small></div></div>
+        <div class="vpill"><span class="on">All 3</span><span>Needs attention 1</span><span>Not filed 1</span><span>Settled 1</span></div>
+        <div class="card" style="padding:6px 8px"><table class="atbl">
+          <thead><tr><th>What</th><th>Files under</th><th class="money">Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr class="dim"><td>Diamond fees, spring<span class="s">From Riverdale Minor Ball · 2 installments</span></td><td>Field rentals</td><td class="money">$600.00</td><td><span class="pill ok">Paid</span></td><td></td></tr>
+            <tr class="dim"><td>Diamond fees, summer<span class="s">From Riverdale Minor Ball</span></td><td>Field rentals</td><td class="money">$300.00</td><td><span class="pill ok">On track</span></td><td></td></tr>
+            <tr class="nw"><td>Year-end banquet<span class="s">Bill for event tickets</span></td><td><span class="pill hold">Not filed</span></td><td class="money"><b>$740.00</b></td><td><span class="pill hold">Due Jun 11</span></td><td><span class="door">Open</span></td></tr>
+          </tbody>
+        </table></div>
+      </div></div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>The bill’s room · phone</b><span class="chrome">coaches portal · phone · 390</span><button class="tag re" type="button" data-note="RESTYLED. The shipped bill room: Billed · Paid · Left · Next due as rows on a phone; We’ve sent it opens the shipped window (how and when), open to anyone who can move the team’s money, as today. New: the tax line, the event, Change our list (head coach), the bill document link.">RESTYLED</button></div>
+        <div class="scroll"><div class="phone">
+          <div class="pbar"><span>Year-end banquet<span class="sm">Bill for event tickets · EB-0007</span></span></div>
+          <div class="pbody">
+            <div class="list">
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Billed</span><b class="money">$740.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Paid</span><b class="money">$0.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Left</span><b class="money" style="color:var(--warn)">$740.00</b></div>
+              <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Next due</span><b class="money">Fri, Jun 11</b></div>
+            </div>
+            <p class="small nw" style="padding:6px;color:var(--home-ink)">14 adults × $40.00, 12 children × $15.00. Includes $85.13 HST (13%).</p>
+            <span class="btnLime" style="justify-content:center">We’ve sent it</span>
+            <span class="btnOut" style="justify-content:center">Change our list</span>
+            <span class="door">See the bill</span>
+          </div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Bill for event tickets (becomes the receipt once confirmed)</b><span class="chrome">document · 640</span><button class="tag new" type="button" data-note="NEW, /accounting’s words. The bill is the tax invoice: the club’s name, address and GST/HST number, the event, counts and prices, total, the tax inside, billed to the team and the contact who sent it. No guest names. It stays a Bill until nothing is left to pay; each Confirm received adds a dated “Paid by e-transfer” line. Then it reads “Receipt for event tickets”, its contact is whoever paid (Sam Ortiz), and it carries the foot “This is a receipt for tickets you bought. It is not a donation receipt and it is not an income tax receipt.” A credit note prints under it, as Part 4’s receipt does. On an exempt event there is no tax line and no credit note.">NEW</button></div>
+        <div class="scroll"><div class="billDoc">
+          <div style="display:flex;justify-content:space-between;gap:12px"><div><b>Riverdale Minor Ball</b><br>42 Lions Park Rd, Riverdale ON<br>GST/HST 81234 5678 RT0001</div><div style="text-align:right"><h4>Bill for event tickets</h4>EB-0007 · issued Mon, Apr 12, 2027<br>due Fri, Jun 11, 2027</div></div>
+          <div class="row3"><div><div class="lab">Billed to</div>U13 Ospreys<br>Contact: Jordan Lee</div><div><div class="lab">Event</div>Year-end banquet<br>Sat, Jun 26, 2027, 6:00 p.m.<br>Riverdale Legion Hall</div><div><div class="lab">Pay by</div>Fri, Jun 11, 2027<br>on your team’s Club tab</div></div>
+          <table><tr><td>Adult</td><td>14 × $40.00</td><td class="money">$560.00</td></tr><tr><td>Child</td><td>12 × $15.00</td><td class="money">$180.00</td></tr><tr class="tot"><td>Total</td><td></td><td class="money">$740.00</td></tr><tr><td colspan="2">Includes HST (13%)</td><td class="money">$85.13</td></tr></table>
+          <div class="foot">Issued by Riverdale Minor Ball, treasurer: J. Alvarez</div>
+        </div></div>
+      </div>
+    </div>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>When</th><th>Riverdale’s books (Club events)</th><th>U13 Ospreys’ books</th></tr></thead>
+      <tbody>
+        <tr><td>Jordan sends the list</td><td class="s">Nothing. The bill is owed, not money.</td><td class="s">The row on the Club tab, Not filed.</td></tr>
+        <tr><td>Sam presses We’ve sent it (e-transfer, Jun 2)</td><td class="s">Nothing yet. Riverdale’s treasurer is told.</td><td class="s">Waiting on the club $740.00.</td></tr>
+        <tr><td>The club confirms received</td><td>Event tickets $654.87 in · GST/HST collected $85.13, “Year-end banquet · Jun 26 · U13 Ospreys”</td><td>One line out, $740.00, under the budget word it was filed under, no tax split <button class="fl" type="button" data-f="F6">F6</button></td></tr>
+        <tr><td>Later, the club refunds 2 people by hand ($30.00)</td><td class="s">Event tickets $26.55 back · HST back $3.45, with a credit note</td><td class="s">One line in, $30.00, no tax split. A lowered bill that wasn’t paid writes nothing here.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="pane" id="p5" role="tabpanel" hidden>
+    <h2>Part 4’s tools, applied to a team list</h2>
+    <p>Every Part 4 money tool is built around one family sign-up and its one payment. Ask to withdraw takes a family’s people, Mark received re-counts that sign-up, and the move notice goes to the sign-up’s contact. Here is what each does when the list belongs to a team, against ruling 39. A team’s people have no email in the product (/legal: names only), so every notice goes to the team’s head coach and money people, never to the people on the list <button class="mark" type="button" data-ask="56">56</button>.</p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Part 4 tool</th><th>For a family (shipped)</th><th>For a team list (drawn)</th></tr></thead>
+      <tbody>
+        <tr><td colspan="3" class="s">On an exempt event, or at a club not registered for GST/HST, there is no tax line and no credit note anywhere below.</td></tr>
+        <tr><td>Adding people after sending</td><td class="s">A new sign-up, its own payment</td><td>Until sign-ups close, the head coach adds names and the bill goes up at once (ruling 39). The bill is reissued as version 2 with the new total and the HST worked on that total, saying “Replaces version 1 of Apr 12 ($740.00)” and listing what was added. Version 1 stays on file; what was paid carries over.</td></tr>
+        <tr><td>Taking people off (Ask to withdraw)</td><td class="s">The family asks; the club answers under its policy</td><td>The head coach takes names off in Change our list. That becomes one request to the club, which answers yes or no under its refund policy. A yes lowers the bill, with a credit note when the event is taxable. Whatever the team already paid above the lowered bill is a refund by hand.</td></tr>
+        <tr><td>Move this event</td><td class="s">One notice per sign-up; the family may then withdraw and the club can’t say no</td><td>One notice per team that sent a list, to the head coach and money people, with the new day. After a move, a team may take anyone off with no Say no, until the new day, as a family can.</td></tr>
+        <tr><td>Cancel the event</td><td class="s">Every payment refunded; recorded ones listed under Refund by hand</td><td>An unpaid bill is cancelled whole, with a credit note when taxable. Anything paid goes on Refund by hand. The team is told.</td></tr>
+        <tr><td>Mark received / undo</td><td class="s">On the event’s Who’s coming</td><td>“Confirm received” on the team’s row in Who’s coming, and in Allocations’ Coming due (ruling 38). The same press, one record.</td></tr>
+        <tr><td>Receipt and its versions</td><td class="s">One document, current version, every credit note under it</td><td>The same document. Its link is on the team’s Club tab (no 30-day link: the team signs in).</td></tr>
+        <tr><td>Refund wording per source</td><td class="s">Club events’ own words, if set</td><td>The same Club events words. A team is a buyer of event tickets.</td></tr>
+        <tr><td>“We’re not coming as a team” after sending</td><td class="s">n/a</td><td>The same as taking everyone off: one request, as above.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>The club’s answer window, for a team</b><span class="chrome">admin · question window · 416</span><button class="tag re" type="button" data-note="RESTYLED from Part 4’s withdraw answer. The team’s name and its head coach replace the family contact; the money line says what the yes does to an unpaid bill.">RESTYLED</button></div>
+        <div class="scroll"><div class="dimmer"><div class="win" style="width:416px">
+          <div class="whead"><p class="wtitle">U13 Ospreys asked to withdraw 2 people</p><div class="wmeta">Asked by Jordan Lee on Tue, Jun 8</div></div>
+          <div class="wbody">
+            <p class="small" style="color:var(--home-ink)">Leo Martin (child), Noah Singh (child). Their bill isn’t paid yet. A yes lowers the bill by $30.00 (includes $3.45 HST) and gives the team a credit note.</p>
+            <p class="small">Your refund policy: Full refund up to 14 days before an event or a season starts. After that, refunds only if Riverdale Minor Ball cancels.</p>
+          </div>
+          <div class="wfoot"><span class="btnOut">Say no</span><span class="btnLime">Take them off the list</span></div>
+        </div></div></div>
+      </div>
+      <div class="explain">
+        <h3>A moved event and a team that can’t come</h3>
+        <ul>
+          <li>The banquet moves to Sat, Jul 3. U13 Ospreys has a game at Westbrook that day. Jordan opens Change our list and picks <b>We’re not coming as a team</b>. Because the club moved it, there’s no Say no: the unpaid bill is cancelled (with a credit note, the banquet being taxable), or what was paid goes on Refund by hand.</li>
+          <li>The notice names the new day and says the team can take people off until then. It never lists names.</li>
+          <li>A team with no answer yet just sees the new day on its row.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="pane" id="p6" role="tabpanel" hidden>
+    <h2>Who’s coming keeps one list: a team list is a row, and a Teams view shows every team’s answer</h2>
+    <p>The Nov 25 drawing put a Teams band above the families. Since then the event page was rebuilt: Who’s coming leads, one view pill, one search, nobody vanishes (§613, §614). A second band is a second list. So a team list is a row in the same list (the team as its name, the head coach as its contact), and a <b>Teams</b> view lists every team it was offered to, answered or not. Spots count each list’s people, and the figures say so <button class="mark" type="button" data-ask="57">57</button>.</p>
+    <div class="spec">
+      <div class="specHead"><b>Year-end banquet › Who’s coming · Teams view</b><span class="chrome">admin · event page · left column · 960</span><button class="tag re" type="button" data-note="RESTYLED. The shipped figures (Coming · Spots left · Sign-ups close), the view pill “Which sign-ups” and Find a sign-up. New: the Coming figure’s split line; a Teams view with one row per offered team; the both-lists warning (ruling 41). In the Coming view a team’s row reads “U13 Ospreys · team list” with its people count, like any sign-up.">RESTYLED</button><button class="mark" type="button" data-ask="57">57</button></div>
+      <div class="scroll"><div class="frame adm">
+        <div class="phead"><p class="ttl">Who’s coming</p></div>
+        <div class="figs"><div><small>Coming</small><b>132</b><small class="nw">86 from families · 46 on team lists</small></div><div><small>Spots left</small><b>28</b></div><div><small>Sign-ups close</small><b>Fri, Jun 11</b></div></div>
+        <p class="amb nw">3 names appear on both a team list and a family sign-up (matched by name only, not merged). <b>Show them</b></p>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small">Which sign-ups</span><div class="vpill"><span>Coming 41</span><span class="on nw">Teams 5</span><span>Can’t come anymore 2</span></div><span class="search">Find a sign-up</span></div>
+        <div class="card" style="padding:6px 8px"><table class="atbl">
+          <thead><tr><th>Team</th><th>Answer</th><th class="money">People</th><th class="money">Bill</th><th>Paid</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>U13 Ospreys<span class="s">Jordan Lee, Apr 12</span></td><td><span class="pill ok">Sent</span></td><td class="money">26</td><td class="money">$740.00</td><td><span class="pill hold">Team says paid Jun 2, e-transfer</span></td><td><span class="door">Confirm received</span></td></tr>
+            <tr><td>U11 Ospreys<span class="s">Priya Nair, Apr 20</span></td><td><span class="pill ok">Sent</span></td><td class="money">20</td><td class="money">$550.00</td><td><span class="pill ok">Received Apr 28</span></td><td><span class="door">Open</span></td></tr>
+            <tr><td>U15 Ospreys<span class="s">Chris Dube</span></td><td><span class="pill mute">Not coming as a team · Apr 10</span></td><td class="money">0</td><td class="money">—</td><td></td><td></td></tr>
+            <tr><td>U9 Ospreys<span class="s">Dana Fox</span></td><td><span class="pill hold">Not answered</span></td><td class="money">—</td><td class="money">—</td><td></td><td><span class="door">Remind the coach</span></td></tr>
+            <tr><td>U18 Ospreys<span class="s">Mo Haddad, saved, not sent</span></td><td><span class="pill hold">Not answered</span></td><td class="money">—</td><td class="money">—</td><td></td><td><span class="door">Remind the coach</span></td></tr>
+          </tbody>
+        </table></div>
+        <p class="small">A team that hasn’t sent counts no spots. A saved list is the team’s draft: the club reads “saved, not sent” and never its names.</p>
+      </div></div>
+    </div>
+    <div class="pair">
+    <div class="spec">
+      <div class="specHead"><b>Teams view · phone</b><span class="chrome">admin · phone · 390</span><button class="tag re" type="button" data-note="RESTYLED: the shipped phone Who’s coming is rows, not a table. Each team is a row: its name, then its contact and answer; its people and bill on the right. Opening the row gives Open the list, Confirm received, Remind the coach.">RESTYLED</button></div>
+      <div class="scroll"><div class="phone">
+        <div class="pbar"><span>Who’s coming<span class="sm">Year-end banquet</span></span></div>
+        <div class="pbody">
+          <div class="list">
+            <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Coming<span class="s">86 from families, 46 on team lists</span></span><b>132</b></div>
+            <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto"><span>Spots left</span><b>28</b></div>
+          </div>
+          <div class="vpill"><span>Coming 41</span><span class="on">Teams 5</span><span>Can’t come anymore 2</span></div>
+          <div class="list">
+            <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto 14px"><span>U13 Ospreys<span class="s">Team says paid Jun 2</span></span><span class="money">26 people<span class="s">$740.00</span></span><span>›</span></div>
+            <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto 14px"><span>U15 Ospreys<span class="s">Not coming as a team</span></span><span></span><span>›</span></div>
+            <div class="lrow ph" style="grid-template-columns:minmax(0,1fr) auto 14px"><span>U9 Ospreys<span class="s">Not answered</span></span><span></span><span>›</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="explain">
+      <h3>What the club reads for a team, and what it can do</h3>
+      <ul>
+        <li><b>Open</b> shows the team’s list as sent: names, adult or child, Meal. No food needs (ruling 40). Remove a name takes one off and lowers the bill, with a credit note when taxable (the club’s own take-off, Part 4’s door).</li>
+        <li><b>Remind the coach</b> sends the head coach the same notice again, at most once a day.</li>
+        <li><b>Search</b> finds a name on a team list as it does on a family sign-up. The Status column says “On U13 Ospreys’ list”.</li>
+        <li><b>The export</b> gains a Team column. Health answers never come from a team list, because there are none.</li>
+      </ul>
+    </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="pane" id="p7" role="tabpanel" hidden>
+    <h2>Inviting another club’s team works like a sponsor offer: one link each, a reason to email, and one stop list</h2>
+    <p>The sponsor offer is the shipped pattern. Its link can’t be guessed and isn’t stored. “Send the link again” makes the old link stop working. It records when the link was first opened, can be withdrawn, and has a batch “Offer again” window. Its offer email refuses to go without the club’s mailing address and an unsubscribe link. Ruling 46 makes the sponsor stop list the club’s one list for offers and invitations <button class="mark" type="button" data-ask="58">58</button>. The code shows one more gap: sponsor offers skip the product-wide “no more email from FieldLogicHQ” stop <button class="fl" type="button" data-f="F7">F7</button> <button class="mark" type="button" data-ask="59">59</button>.</p>
+    <div class="pair wide">
+      <div class="spec">
+        <div class="specHead"><b>Invite a team</b><span class="chrome">admin · window · 640</span><button class="tag new" type="button" data-note="NEW, from the shipped Offer a deal window: the reason list (/legal’s four), the dated record, Make the link only. Email is refused until the club’s mailing address is set, and for an address on the stop list or the product-wide stop: the window then says “FieldLogicHQ can’t email this address. You can still make the link and give it to them yourself.” and never says why.">NEW</button></div>
+        <div class="scroll"><div class="dimmer"><div class="win">
+          <div class="whead"><p class="wtitle">Invite a team to the guest speaker night</p><div class="wmeta">Fri, May 14, 2027 · 7:00 p.m. · $10.00 a person</div></div>
+          <div class="wbody">
+            <div class="two"><div class="fld"><span class="l">Team</span><span class="inp">U13 Mustangs</span></div><div class="fld"><span class="l">Their club</span><span class="inp">Millbrook Baseball</span></div></div>
+            <div class="two"><div class="fld"><span class="l">Contact name</span><span class="inp">Alex Moreau</span></div><div class="fld"><span class="l">Contact email</span><span class="inp">coach.u13@millbrookball.ca</span></div></div>
+            <div class="sec"><p class="secH">Why you can email them</p>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">They paid us in the last 2 years</span><span class="h">When? A date is asked, as on a sponsor offer.</span></span></div>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">They asked us about events like this (in the last 6 months)</span><span class="h">When? A date is asked.</span></span></div>
+              <div class="radioRow on"><span class="dot"></span><span><span class="t">They gave us this address</span><span class="h">Only for something about their team’s part in this.</span></span></div>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">They publish this address for their team</span></span></div>
+              <div class="radioRow"><span class="dot"></span><span><span class="t">None of these</span><span class="h">We won’t email them. Make the link and give it to them yourself.</span></span></div>
+            </div>
+          </div>
+          <div class="wfoot"><span class="btnGhost">Cancel</span><span class="btnOut">Make the link only</span><span class="btnLime">Email the invitation</span></div>
+        </div></div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>Invited teams, on the event page</b><span class="chrome">admin · event page card · 600</span><button class="tag new" type="button" data-note="NEW card, under Who’s coming. A row per invitation, its state from the sponsor link’s own facts: sent or link only, opened, signed up. Each row’s menu: Send the link again (the old link stops working), Copy the link, Withdraw the invitation. Offer again’s batch window becomes Invite again for teams not answered.">NEW</button><button class="mark" type="button" data-ask="60">60</button></div>
+        <div class="scroll"><div class="frame" style="width:600px;padding:16px;display:grid;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><p class="cardH">Invited teams</p><span class="btnOut">Invite a team</span></div>
+          <div class="list">
+            <div class="lrow" style="grid-template-columns:minmax(0,1fr) auto"><span>U13 Mustangs<span class="s">Millbrook Baseball. Sent Apr 8, opened Apr 9</span></span><span class="pill ok">Signed up, 12 people</span></div>
+            <div class="lrow" style="grid-template-columns:minmax(0,1fr) auto"><span>U13 Hawks<span class="s">Westbrook Minor. Link made Apr 8, not emailed</span></span><span class="pill hold">Not answered</span></div>
+            <div class="lrow" style="grid-template-columns:minmax(0,1fr) auto"><span>U13 Rays<span class="s">Lakeside Ball</span></span><span class="pill mute">Withdrawn Apr 20</span></div>
+          </div>
+          <span class="door">Invite again…</span>
+        </div></div>
+      </div>
+    </div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>The invitation email</b><span class="chrome">email · 600</span><button class="tag new" type="button" data-note="NEW, /legal’s words: the opening, no marketing, a “You get this because…” line for the reason picked, the foot with the club’s mailing address and contact, the stop link and the sender line. The sponsor offer’s foot changes to the same “Don’t want offers or invitations from {club}?”. Its stop link writes to the club’s one stop list (ask 58).">NEW</button></div>
+        <div class="scroll"><div class="mail">
+          <div class="mailHead"><span><b>From:</b> Riverdale Minor Ball via FieldLogicHQ</span><span><b>Subject:</b> Riverdale Minor Ball invites U13 Mustangs to a guest speaker night</span></div>
+          <div class="mailBand">Riverdale Minor Ball</div>
+          <div class="mailBody"><p>Riverdale Minor Ball would like U13 Mustangs to come to its guest speaker night on Fri, May 14, 2027, 7:00 p.m., at Riverdale Legion Hall. Tickets are $10.00 a person.</p><span class="mailBtn">See the invitation</span><p style="font-size:13px;color:#6F675B">This link is for your team. Anyone you send it to can open it.</p><p style="font-size:13px;color:#6F675B">You get this because you gave Riverdale Minor Ball this address.</p></div>
+          <div class="mailFoot">Sent by Riverdale Minor Ball, 42 Lions Park Rd, Riverdale ON, events@riverdaleball.ca. Don’t want offers or invitations from Riverdale Minor Ball? <u>Stop these emails</u>. Sent through FieldLogicHQ, the software Riverdale Minor Ball uses.</div>
+        </div></div>
+      </div>
+      <div class="spec">
+        <div class="specHead"><b>The invited team’s page · phone</b><span class="chrome">public · Riverdale’s colours · 390</span><button class="tag new" type="button" data-note="NEW, from Part 4’s sign-up form and check step: adults by full name, children by first name and last initial, /legal’s notice above, the required tick, then round 2’s Check your sign-up with the seller line. Noindex; no other team’s name; no forward button.">NEW</button></div>
+        <div class="scroll"><div class="cf">
+          <div class="cbar"><span class="clogo">RM</span><span class="cname">Riverdale Minor Ball</span></div>
+          <div class="cmain">
+            <p class="cmeta">This invitation is for U13 Mustangs.</p>
+            <p class="ch1">Guest speaker night</p>
+            <p class="cmeta">Fri, May 14, 2027 · 7:00 p.m. · Riverdale Legion Hall · $10.00 a person</p>
+            <div class="cbox"><p class="cline">Riverdale Minor Ball is collecting these names to plan Guest speaker night and to contact your team about it. Only list people who know they are on this list. Riverdale Minor Ball deletes the names 60 days after the event.</p></div>
+            <div class="cbox"><span class="csectT">Adults</span><div class="cperson"><span class="cinp">Alex</span><span class="cinp">Moreau</span><span class="cx">×</span></div><span class="cdoor">+ Add an adult</span></div>
+            <div class="cbox"><span class="csectT">Children · first name and last initial</span><div class="cperson"><span class="cinp">Sami</span><span class="cinp">K.</span><span class="cx">×</span></div><span class="cdoor">+ Add a child</span></div>
+            <div class="ctick"><span class="box"></span><span>The people on this list, and a parent of each child on it, know I am giving their names to Riverdale Minor Ball for this event. <button class="mark" type="button" data-ask="65">65</button></span></div>
+            <p class="cline" style="font-size:13px">We don’t ask food allergies on a team list. Each person coming, or a parent for a child, tells Riverdale Minor Ball their own food needs by Fri, May 7: events@riverdaleball.ca. Riverdale Minor Ball will not know unless they do.</p>
+            <button class="cfill" type="button">Next: check your sign-up</button>
+            <p class="cline" style="font-size:13px">Anyone who has this link can open this page and change your team’s list until Fri, May 7.</p>
+            <p class="cline" style="font-size:13px"><u>Riverdale Minor Ball’s privacy policy</u></p>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="explain">
+      <h3>The one stop list: what moves (ruling 46)</h3>
+      <ul>
+        <li><b>Today:</b> a sponsor stop is kept per club and per address, and follows a business across every address on record. It covers sponsorship offers only. The unsubscribe page says “Press the button to stop sponsorship offers from {club} to {email}. Invoices and receipts for a sponsorship you have already agreed to still come.”</li>
+        <li><b>Drawn:</b> the same list, renamed “offers and invitations”. Every stop already on it carries over, and now also stops team invitations. The page reads “Press the button to stop sponsorship offers and team invitations from {club} to {email}. Invoices, bills and receipts for anything you have already agreed to still come.” The sponsor email’s stop link and the invitation’s write the same row.</li>
+        <li><b>Policy:</b> the Privacy sections on sponsorship offers and stop lists are rewritten for “offers and invitations” (/legal’s draft), and both emails’ stop lines change with them.</li>
+        <li><b>Per club, per address, everywhere:</b> unchanged. One club’s stop never touches another club.</li>
+        <li><b>A withdrawn invitation</b> (ask 60) shows “This invitation has ended.” A team that already signed up can’t be withdrawn. The club takes its list off under its refund policy instead, as a sponsor deal with a payment can’t be withdrawn.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="pane" id="p8" role="tabpanel" hidden>
+    <h2>“Only people with the link” is kept off every list, and its address can’t be guessed</h2>
+    <p>One rule already decides who an event reaches, and its own comment saves a place for this choice. But more than a dozen other places, in the code and the database, compare “Shown to” directly, so each one must learn the third value. And an event’s public address is its name (“/riverdale/events/guest-speaker-night”), which anyone can guess <button class="fl" type="button" data-f="F8">F8</button> <button class="mark" type="button" data-ask="61">61</button>. Who can change it back to Everyone <button class="mark" type="button" data-ask="62">62</button>.</p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Where an event can show</th><th>Today’s rule</th><th>A link-only event</th></tr></thead>
+      <tbody>
+        <tr><td>Club home, Open now</td><td class="s">Everyone, sign-ups open</td><td>Left out</td></tr>
+        <tr><td>Club home, Coming up and News</td><td class="s">Everyone</td><td>Left out</td></tr>
+        <tr><td>A season’s public schedule (E11)</td><td class="s">Everyone, listed on the season</td><td>Left out</td></tr>
+        <tr><td>A team’s staff schedule (E12) and the coach calendar feeds</td><td class="s">Everyone and Club staff</td><td>Shown, so an own team can answer</td></tr>
+        <tr><td>A family’s team schedule and family calendar</td><td class="s">Everyone</td><td>Left out</td></tr>
+        <tr><td>Sitemap</td><td class="s">Everyone, coming</td><td>Left out</td></tr>
+        <tr><td>The event page itself</td><td class="s">Searchable only while coming; not found for Club staff</td><td>Opens for anyone with the link; never searchable</td></tr>
+        <tr><td>Share card picture</td><td class="s">The event’s name</td><td>The club’s name only, never a team</td></tr>
+        <tr><td>Site search</td><td class="s">None exists</td><td>Nothing to change</td></tr>
+        <tr><td>Sponsor placements on an event</td><td class="s">Everyone only</td><td>Left out</td></tr>
+        <tr><td>The club’s calendar and Events list</td><td class="s">Everything</td><td>Shown, with a “Link only” chip</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pair">
+      <div class="spec">
+        <div class="specHead"><b>The event page’s About card, for a link-only event</b><span class="chrome">admin · event page · 420</span><button class="tag new" type="button" data-note="NEW. Shown to reads Only people with the link; the address with Copy; /legal’s hint under it.">NEW</button></div>
+        <div class="scroll"><div class="frame" style="width:420px;padding:16px;display:grid;gap:10px">
+          <dl class="kv"><dt>Shown to</dt><dd>Only people with the link</dd><dt>Its link</dt><dd>…/riverdale/events/guest-speaker-night-k7q2m8wd <span class="door" style="min-height:0">Copy</span></dd></dl>
+          <p class="small">Send this only to people you want at the event. Anyone who is sent it can pass it on.</p>
+        </div></div>
+      </div>
+      <div class="explain">
+        <h3>Changing it later</h3>
+        <ul>
+          <li><b>Link only → Everyone:</b> anyone who can edit the event, with a line before Done: “It will be listed on your public site and calendar, and search engines may list it.”</li>
+          <li><b>Everyone → Link only:</b> it comes off every list at once. The old address shows the same not-found as a Club staff event, and a new address is made (ask 61). The note says “Search engines may still show the old address for a while.”</li>
+          <li><b>Club staff → Link only</b> and back: allowed while nobody is signed up, as Club staff is today.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="pane" id="p9" role="tabpanel" hidden>
+    <h2>Another club’s names go 60 days after the event; the club’s own team lists keep the event’s 90-day clock</h2>
+    <p>Part 3’s clean-up removes every sign-up of an event 90 days after it (30 after a cancel). It keeps a removed count, keeps the payment, and clears the payer’s contact unless they paid. Ruling 45 gives another club’s names 60 days. Nothing rules the club’s own team lists. Those names are already the club’s, on its own rosters <button class="mark" type="button" data-ask="63">63</button>.</p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>List</th><th>Names removed</th><th>Kept with the payment</th><th>Riverdale reads after</th></tr></thead>
+      <tbody>
+        <tr><td>A family sign-up</td><td class="s">Fri, Sep 24, 2027 (90 days)</td><td class="s">Counts, amount, the contact if paid</td><td class="s">“Names removed 41” on the cancelled card; the counts</td></tr>
+        <tr><td>U13 Ospreys’ list (own team)</td><td>Fri, Sep 24, 2027 (90 days)</td><td>Counts, the bill, the receipt, who sent and paid</td><td>The team’s row: “26 people, names removed Sep 24”</td></tr>
+        <tr><td>U13 Mustangs’ list (another club)</td><td>Tue, Jul 13, 2027 (60 days after May 14)</td><td>Counts, the payment, the contact who paid</td><td>“U13 Mustangs, 12 people, names removed Jul 13”</td></tr>
+        <tr><td>The invitation’s record (Alex Moreau, the reason and its day, who sent it, when it was opened)</td><td>3 years after it was sent <button class="mark" type="button" data-ask="64">64</button></td><td>The stop, if they pressed it, for as long as the club is on FieldLogicHQ</td><td>The Invited teams card, until then</td></tr>
+        <tr><td>A list saved but never sent</td><td>With the event’s list, at 90 days</td><td>Nothing</td><td>Nothing: it was never the club’s</td></tr>
+      </tbody>
+    </table></div>
+    <div class="explain">
+      <h3>Where the clock lives</h3>
+      <ul>
+        <li>The same six-hourly clean-up job, with one more step: a team list from another club is removed by its own date, ahead of the event’s.</li>
+        <li>The names go and the counts stay: the list’s people are deleted, and the list keeps its counts by kind, its team name and its payment.</li>
+        <li>The removal line under Who’s coming names both dates when an event has both kinds: “Sign-ups are removed on Sep 24, 90 days after the event. Invited teams’ names are removed on Jul 13, 60 days after the event. Export them before then if you need them.”</li>
+        <li>/legal: no Privacy sentence for the 60 days until the clean-up that keeps it is built. The sentence ships in the same release as the step.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="pane" id="p10" role="tabpanel" hidden>
+    <h2>Build order: the club’s own teams first, free before priced, then invited teams</h2>
+    <p>The plan sketched four build sessions. The switch split (ask 50) and one list for every kind of sign-up change the order. Every session is Opus, and each one starts with its UX summary and task list, takes a migration on dev only at your yes, and runs /legal, /marketing, /accounting, /simplify and /review before hand-off <button class="mark" type="button" data-ask="66">66</button>.</p>
+    <div class="tblWrap"><table class="docTbl">
+      <thead><tr><th>Session</th><th>What</th><th>Ships with</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>Who signs up; offering through Also on these schedules; the row’s answer; the team’s list (save, send, not coming); the head coach’s notice; Who’s coming’s team rows and Teams view; the both-lists warning; the export’s Team column; the team-list Privacy sentence (draft)</td><td>Events: free team lists work on production</td></tr>
+        <tr><td>3</td><td>The priced team: Bill for event tickets on the Club tab, We’ve sent it, Confirm received in both places, the team’s book line, the receipt; Change our list (adds raise the bill, take-offs ask the club, credit notes); move and cancel for teams</td><td>Paid events’ switch</td></tr>
+        <tr><td>4</td><td>Only people with the link everywhere (tab 8); the guessproof address</td><td>Events</td></tr>
+        <tr><td>5</td><td>Invited teams: invite, link, send again, withdraw, Invite again, the visiting team’s page and check step; the 60-day step; the one stop list (and ask 59)</td><td>Free invitations with Events; priced ones with paid events</td></tr>
+        <tr><td>6</td><td>Help and the release list for /release. Each session’s Privacy sentences are frozen with its own release, never held for this one</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 11 -->
+  <section class="pane" id="p11" role="tabpanel" hidden>
+    <h2>Your asks</h2>
+    <p>Seventeen points the rulings, the reviews and the shipped code leave open, numbered on from round 3’s 49 (64 and 65 came from /legal’s review). The first answer is my recommendation and is selected. Change any you disagree with, add a note, then press Build the summary and paste it into the chat. Your picks are kept in this browser only.</p>
+    <div id="asks" style="display:grid;gap:14px"></div>
+    <div class="ask">
+      <h3>Paste-back</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btnDoc primary" id="build" type="button">Build the summary</button><button class="btnDoc" id="copy" type="button">Copy summary</button></div>
+      <pre class="out" id="out">Press Build the summary.</pre>
+    </div>
+  </section>
+</div>
+
+<dialog class="note" id="note"><h3 id="noteT"></h3><div id="noteB"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btnDoc" id="noteGo" type="button" hidden>Go to the ask</button><button class="btnDoc primary" id="noteX" type="button">Close</button></div></dialog>
+
+<script>
+{
+const LAST = "p11";
+const KEY = "br-stage5-p5-s1-v1";
+const TITLE = "Board Ready Stage 5 Part 5, Session 1 drawings (Dec 9, 2026)";
+const ASKS = [
+  { n:50, t:"What opens with Events, and what waits for paid events",
+    why:"Events is open on production; paid events is not, and with it closed no price can be saved and every money door is closed. Tab 1.",
+    o:["Free team lists (own teams and invited teams), Who signs up, the row’s answer and Only people with the link go with Events, in the release that carries them, with their Privacy sentence. Anything with a price (the team’s bill, an invited team’s payment) waits behind the paid-events switch. A free event writes no bill, and a price added later bills only lists sent after it. Each release carries the Privacy sentences for what it ships, no more",
+       "All of Part 5 waits behind the paid-events switch, free team lists included",
+       "Part 5 gets its own switch"],
+    ch:["Nothing until paid events opens, if B.","Can collect a team’s list for a free event sooner (A).","Sees team lists on a free event as soon as they ship (A)."] },
+  { n:51, t:"Which teams an event is offered to",
+    why:"Ruling 35 says the club picks some or all of its teams. The window already has that picker: Also on these schedules (Part 2), which puts the row a team would answer on. Tab 2.",
+    o:["One picker: the rep teams an event is listed on are the teams it’s offered to, when teams sign up. Each head coach is told once on save. A team taken off later keeps a list it already sent",
+       "A second picker, Offer it to our teams, separate from Also on these schedules (as the Nov 25 drawing had it)"],
+    ch:["Nothing.","Picks teams once (A).","Head coach: the event is on the schedule they answer from, either way."] },
+  { n:52, t:"Team sign-ups on a Club staff event",
+    why:"Today sign-ups are only for an Everyone event, and the database refuses others. A coaches’ dinner is a Club staff event with a team list. Lean flexible. Tab 2.",
+    o:["Each team works with any Shown to. Family sign-ups stay for Everyone and Only people with the link. An invitation to another club’s team needs Everyone or Only people with the link (“Invitations to other clubs’ teams need Everyone or Only people with the link.”)",
+       "Team sign-ups only on Everyone events, as family sign-ups are today"],
+    ch:["Nothing.","Can run a staff-only event with team lists (A).","Can answer a staff-only event."] },
+  { n:53, t:"The name of the third choice’s field",
+    why:"Ruling 43 called it a third Who it’s for answer. Shipped, Who it’s for is the birth years, and this field is Shown to. Tab 2.",
+    o:["Shown to: Everyone · Club staff · Only people with the link. Who it’s for stays the birth years",
+       "Rename the field Who it’s for, as ruling 43 wrote"],
+    ch:["Nothing.","One field name everywhere (A).","Nothing."] },
+  { n:54, t:"Who sends for a team, who pays, and level limits",
+    why:"Ruling 37: any staff builds, the head coach sends. Team Structure: a team can have more than one head coach; We’ve sent it today is open to any staff member who can move the team’s money; a club member limited to some levels can, today, list an event on any team. Tab 3.",
+    o:["Any head coach of the team sends. Staff with the team’s roster build and save. We’ve sent it stays with whoever can move the team’s money, as shipped. Nobody at the club sends for a team. A member limited to some levels can offer an event only to those levels’ teams",
+       "Only one named head coach sends, and only they press We’ve sent it",
+       "As A, but level limits don’t apply to Events"],
+    ch:["Nothing.","Their level leads stay inside their levels (A).","Head coach sends; the manager can pay."] },
+  { n:55, t:"Where the team’s bill lives",
+    why:"Ruling 38: on the Club tab, paid the shipped way. The Club tab’s bills (Allocations) carry no tax, no event and no receipt, and file under From the teams. Part 4’s event payment record carries all of that. Tab 4.",
+    o:["The bill is the event’s own payment record, shown as a row on the team’s Club tab and in Allocations’ Coming due. We’ve sent it and Confirm received work on it as on any bill. It gets Part 4’s receipt, credit notes and refunds, and Allocations are untouched. The team’s book gets one line when the club confirms. No card payment",
+       "Make it an Allocation and teach Allocations tax, a receipt and credit notes"],
+    ch:["Nothing.","Books split Event tickets and GST/HST correctly (A).","Pays it like any club bill, either way."] },
+  { n:56, t:"Part 4’s tools for a team list",
+    why:"Ruling 39 says adds raise the bill and take-offs ask the club. Part 4 added Move, a no-Say-no request after a move, cancel refunds, receipt versions and credit notes, all for one family. Tab 5.",
+    o:["As tab 5: take-offs are one request the club answers (a yes lowers the bill, with a credit note when the event is taxable; anything already paid above the lowered bill is a refund by hand). After a move the team may take anyone off with no Say no. Cancel cancels the bill or puts it on Refund by hand. Every notice goes to the head coach and money people",
+       "A sent list can only be changed by the club; the team asks by email"],
+    ch:["Nothing.","Answers one request per team change (A).","Changes the list in the product (A)."] },
+  { n:57, t:"Team lists on Who’s coming",
+    why:"The redesigned event page has one list, one view pill and one search. Ruling 41 counts each list’s people against spots. Tab 6.",
+    o:["A team list is a row in the same list. A Teams view lists every offered team with its answer (Not answered, Not coming as a team, Sent), its bill and Confirm received. Coming says “86 from families · 46 on team lists”. A saved, unsent list counts no spots and its names aren’t shown",
+       "A separate Teams band above the families, as the Nov 25 drawing had it"],
+    ch:["Nothing.","Sees every team’s answer in one place (A).","Nothing."] },
+  { n:58, t:"The one stop list, as it changes a shipped path",
+    why:"Ruling 46. Today the sponsor stop list (per club and address) covers sponsorship offers only, and its page says so. Tab 7.",
+    o:["Same list, renamed offers and invitations. Existing stops carry over and now also stop team invitations. Both emails’ stop links write the same row. The unsubscribe page says “stop sponsorship offers and team invitations from {club}”",
+       "A second list for team invitations"],
+    ch:["Nothing.","One list to explain (A).","Nothing."] },
+  { n:59, t:"Added: the product-wide email stop",
+    why:"Found in the code: someone who pressed “no more email from FieldLogicHQ” still gets a club’s sponsor offer, because offers skip that check. A team invitation built the same way would too. Tab 7.",
+    o:["Sponsor offers and team invitations both honour it, checked at every send and refusing when the check fails. The sponsor fix ships in the next session that builds, not held for the invitations",
+       "Leave sponsor offers as they are; invitations honour it",
+       "Neither: it covers FieldLogicHQ’s own email only"],
+    ch:["Nothing.","An offer to that address is refused, and the window says why (A).","Nothing."] },
+  { n:60, t:"Withdrawing an invitation",
+    why:"A sponsor deal with a payment can’t be withdrawn. An invited team may have sent a list, or paid. Tab 7.",
+    o:["Withdraw only before the team signs up; its link then says “This invitation has ended.” After it signs up, the club can take the team’s list off (on a priced event, under its refund policy, Part 4’s take off)",
+       "Withdraw at any time, and it removes the team’s list"],
+    ch:["Nothing.","Can’t withdraw a team that has signed up (A).","Nothing."] },
+  { n:61, t:"A link-only event’s address",
+    why:"An event’s public address is its name, so anyone could guess it. /legal’s words promise only “anyone who has the link”. Tab 8.",
+    o:["A link-only event’s address ends in a random code of at least 8 characters. It is never searchable, never in the sitemap, and its page title and share card name no team. Changing an Everyone event to link-only makes a new address, and the old one shows not found",
+       "Keep the name-only address"],
+    ch:["Nothing.","Their link-only event can’t be guessed (A).","Nothing."] },
+  { n:62, t:"Who can change a link-only event to Everyone",
+    why:"Lean flexible; the risk is listing an event someone meant to keep quiet. Tab 8.",
+    o:["Anyone who can edit the event, with a line before Done saying it will be listed and searchable",
+       "Only the owner or an admin"],
+    ch:["Nothing.","Any editor can (A).","Sees the line first."] },
+  { n:63, t:"How long the club’s own team lists are kept",
+    why:"Ruling 45 gives another club’s names 60 days. Own team lists are the club’s own roster names, like a family sign-up. Tab 9.",
+    o:["The event’s 90-day clock (30 after a cancel), as family sign-ups. Another club’s names go at 60 days. Only the names go; the bill, receipt and credit notes stay for the books",
+       "60 days for every team list"],
+    ch:["Nothing.","One clock for its own people (A).","Nothing."] },
+  { n:64, t:"How long an invitation’s record is kept, and Invite again",
+    why:"/legal: the record behind each invitation email (who, the reason and its day, who sent it, when opened) is the club’s proof of why it could email. The stop is kept while the club is on FieldLogicHQ. Tab 9.",
+    o:["Kept 3 years after it was sent; Invite again reminds each team at most once per event",
+       "Kept 60 days after the event, with the names; Invite again as often as the club likes"],
+    ch:["Nothing.","Can show why it emailed, for 3 years (A).","Nothing."] },
+  { n:65, t:"The visiting team’s tick, naming parents",
+    why:"Ruling 44 ruled the tick “The people on this list know I am giving their names to {club} for this event.” /legal suggests naming parents, because a child on the list can’t know for themselves. This changes a ruled sentence. Tab 7.",
+    o:["“The people on this list, and a parent of each child on it, know I am giving their names to Riverdale Minor Ball for this event.”",
+       "Keep the ruled sentence"],
+    ch:["Nothing.","Nothing.","The visiting coach ticks the longer sentence (A)."] },
+  { n:66, t:"Build order",
+    why:"The plan sketched four build sessions; the switch split changes what ships first. Tab 10.",
+    o:["As tab 10: 2 free own-team lists · 3 the priced team bill · 4 link only · 5 invited teams and the stop list · 6 help and the release list. Each session’s policy sentences are frozen at its own release",
+       "The plan’s order: 2 own teams with the bill · 3 changes and books · 4 invited teams and the stop list · 5 link only and help"],
+    ch:["Nothing.","Free team lists sooner (A).","Nothing."] }
+];
+const FINDINGS = {
+  F1:["F1 · No price is saved while paid events is closed","What the code does: the event window shows no price block, a save writes no price, and every money door (Mark received, refunds, Move, receipts, the GST/HST card) answers not found until the paid-events switch is on. Events itself opened on production by date (Dec 2).","What this drawing does: splits Part 5 by that line (ask 50)."],
+  F2:["F2 · Sign-ups only for Everyone","What the code does: the window shows Sign-up only for an Everyone event, and the database refuses sign-ups on any other (and refuses changing a signed-up event to Club staff).","What this drawing does: lets Each team go with any Shown to (ask 52); family sign-ups stay for Everyone and link-only."],
+  F3:["F3 · Events ignores level limits","What the code does: none of the Events routes or the Also on these schedules picker read a member’s level limit (Team Structure). A member limited to U11 who opens Events can list an event on U18’s schedule.","What this drawing does: ask 54 limits the offer to the member’s levels."],
+  F4:["F4 · The team’s club-event row carries no answer","What the code does: the row and its sheet show the name, day, place, Shown to and About; nothing about sign-ups is read, and the sheet has no button.","What this drawing does: adds the answer chip and the Our list door."],
+  F5:["F5 · A club bill to a team has no tax","What the code does: Allocations and their installments hold an amount and credits only; no GST/HST, no event, no tax invoice; they file under From the teams in the club’s books. We’ve sent it is open to any staff who can move the team’s money.","What this drawing does: the bill is the event’s payment record shown on the Club tab (ask 55)."],
+  F6:["F6 · Mark received writes the club’s books only","What the code does: a family’s Mark received writes Event tickets and GST/HST collected in the club’s books. A team has its own books, and Confirm received on an Allocation writes both sides.","What this drawing does: a team bill’s Confirm received also writes the team’s one line, under the budget word the team filed it under."],
+  F7:["F7 · Sponsor offers skip the product-wide stop","What the code does: an address that pressed “no more email from FieldLogicHQ” is checked only by promotional email the platform sends; the sponsor offer email goes by the plain sender and never asks. It does check the club’s own sponsor stop list and the club’s family opt-outs.","What this drawing does: ask 59."],
+  F8:["F8 · An event’s address is its name","What the code does: the public address is made from the event’s name the first time it is Everyone. A Club staff event’s address shows not found. Nothing random is in it.","What this drawing does: a link-only event’s address carries a random code (ask 61)."]
+};
+
+let S = { pick:{}, note:{}, tab:"p1" };
+try { const raw = localStorage.getItem(KEY); if (raw) { const got = JSON.parse(raw); if (got && typeof got === "object") S = Object.assign(S, got); } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const L = i => String.fromCharCode(65 + i);
+const pickOf = a => (S.pick[a.n] != null ? S.pick[a.n] : 0);
+
+const host = document.getElementById("asks");
+ASKS.forEach(a => {
+  const box = document.createElement("div"); box.className = "ask"; box.id = "ask" + a.n;
+  let h = "<h3><span class=\"mark\" aria-hidden=\"true\" style=\"cursor:default\">" + a.n + "</span>" + esc(a.t) + "</h3><p class=\"why\">" + esc(a.why) + "</p>";
+  h += "<div class=\"askCh\"><div><b>A family</b>" + esc(a.ch[0]) + "</div><div><b>The club owner</b>" + esc(a.ch[1]) + "</div><div><b>A coach</b>" + esc(a.ch[2]) + "</div></div>";
+  a.o.forEach((o, i) => {
+    const id = "a" + a.n + "o" + i;
+    h += "<label class=\"opt\" for=\"" + id + "\"><input type=\"radio\" name=\"a" + a.n + "\" id=\"" + id + "\" value=\"" + i + "\"><span><b>" + L(i) + ".</b> " + esc(o) + (i === 0 ? "<span class=\"rec\">RECOMMENDED</span>" : "") + "</span></label>";
+  });
+  h += "<label for=\"n" + a.n + "\" style=\"font-size:12px;color:var(--doc-soft)\">Note</label><textarea id=\"n" + a.n + "\"></textarea>";
+  box.innerHTML = h; host.appendChild(box);
+  const r = document.getElementById("a" + a.n + "o" + pickOf(a)); if (r) r.checked = true;
+  const ta = document.getElementById("n" + a.n); ta.value = S.note[a.n] || "";
+  box.addEventListener("change", ev => { if (ev.target.name === "a" + a.n) { S.pick[a.n] = Number(ev.target.value); save(); } });
+  ta.addEventListener("input", () => { S.note[a.n] = ta.value; save(); });
+});
+
+const out = document.getElementById("out");
+function build(){
+  const lines = [TITLE, ""];
+  ASKS.forEach(a => {
+    const p = pickOf(a);
+    lines.push(a.n + L(p) + " · " + a.t + ": " + a.o[p] + (p === 0 ? " (recommended)" : ""));
+    const n = (S.note[a.n] || "").trim(); if (n) lines.push("   note: " + n);
+  });
+  lines.push(""); lines.push("Short form: " + ASKS.map(a => a.n + L(pickOf(a))).join(" · "));
+  out.textContent = lines.join("\n");
+}
+document.getElementById("build").addEventListener("click", build);
+document.getElementById("copy").addEventListener("click", function(){
+  build(); const btn = this;
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(out); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; };
+  try { navigator.clipboard.writeText(out.textContent).then(() => { btn.textContent = "Copied"; }, sel); } catch (e) { sel(); }
+});
+
+const tabs = Array.from(document.querySelectorAll("nav.tabs button"));
+function show(id){
+  tabs.forEach(b => { const on = b.getAttribute("data-pane") === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("data-pane")).hidden = !on; });
+  S.tab = id; save();
+}
+tabs.forEach(b => b.addEventListener("click", () => show(b.getAttribute("data-pane"))));
+show(S.tab && document.getElementById(S.tab) ? S.tab : "p1");
+
+const dlg = document.getElementById("note"), goBtn = document.getElementById("noteGo");
+let goTo = null;
+function openNote(title, paras, ask){
+  document.getElementById("noteT").textContent = title;
+  const b = document.getElementById("noteB"); b.textContent = "";
+  paras.forEach(t => { const p = document.createElement("p"); p.textContent = t; b.appendChild(p); });
+  goTo = ask || null; goBtn.hidden = !ask;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+const closeNote = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+document.getElementById("noteX").addEventListener("click", closeNote);
+goBtn.addEventListener("click", () => { closeNote(); show(LAST); const el = document.getElementById("ask" + goTo); if (el) el.scrollIntoView({ block: "start" }); });
+document.addEventListener("click", ev => {
+  const m = ev.target.closest(".mark[data-ask]");
+  if (m) { const n = Number(m.getAttribute("data-ask")); const a = ASKS.find(x => x.n === n); if (a) openNote("Ask " + n + " · " + a.t, [a.why, "Recommended: " + a.o[0] + "."], n); return; }
+  const f = ev.target.closest(".fl[data-f]");
+  if (f) { const F = FINDINGS[f.getAttribute("data-f")]; if (F) openNote(F[0], [F[1], F[2]], null); return; }
+  const t = ev.target.closest("[data-note]");
+  if (t) openNote(t.textContent.trim(), [t.getAttribute("data-note")], null);
+});
+}
+</script>
+</body>
+</html>
