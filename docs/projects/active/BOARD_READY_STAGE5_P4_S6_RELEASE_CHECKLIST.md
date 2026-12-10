@@ -1,5 +1,6 @@
 # Board Ready · Stage 5 · Part 4 · Session 6: checklist for the next production promote
 
+> **Status (2026-12-10): done.** The promote this checklist prepared went out 2026-12-09 (master job 302); the switch followed, on production since 2026-12-10 (master job 304, `b52da1fbb`).
 > **REWRITTEN 2026-12-09** (first prepared 2026-12-06). The first version covered 14 commits and three database changes
 > (605, 607, 608). The range is now **107 commits and 20 database changes (605 to 624)**, plus four things that hold the
 > promote up (section 0). Report only: nothing was applied, pushed or promoted to make it. It follows

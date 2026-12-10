@@ -6,7 +6,7 @@
 > **Done since:** the legal pages, published as version 2026-11-17 (GST/HST 6.7); backups written down and a restore
 > rehearsed (2026-11-18). **Not started:** the board pack (0c) and Stages 2–7 (none drawn). Where each step stands: the State column in §7b. Deployment state has one home, the release-history
 > record; this plan cites commits and release tags only.
-> **Production:** Stage 5 club Events (Parts 1 to 3, opening by date; paid events, Part 4, stay off behind their own switch),
+> **Production:** Stage 5 club Events (Parts 1 to 3, opening by date; paid events, Part 4, were off behind their own switch then and are on production since 2026-12-10, master job 304, `b52da1fbb`),
 > refund wording per source and the Stage 6 sponsorships work with migrations 556 to 583 on prod 2026-12-01 (`15eee28dc`,
 > job 298); dated entries below that say "before the promote" or "held" were written before it.
 > **Created:** 2026-11-10

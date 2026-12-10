@@ -1,5 +1,6 @@
 # Board Ready · Stage 5 · Part 4 · Session 4B: moving a paid event, Ask to withdraw, the receipt, Email me my link
 
+> **Status (2026-12-10): built and walked (§618, 46/46, 2026-12-03; §621, 27/27, 2026-12-04); on production since 2026-12-10 (master job 304, `b52da1fbb`).**
 > **Written 2026-12-02** (owner, ruling the 4B drawing: "all as recommended … there are some changes being made to the event
 > page layout right now, so write the build prompt for this but we won't run it until those changes are implemented").
 > **⛔ DO NOT RUN until `EVENT_PAGE_LAYOUT_BUILD_PROMPT.md` Sessions 1 AND 2 are both committed** (check `git log` and the plan's

@@ -1,5 +1,6 @@
 # Board Ready · Stage 5 · Part 4 · Session 6: the steps after the policy round (paid events, switch preparation)
 
+> **Status (2026-12-10): done.** Paid events opened with the switch release, on production since 2026-12-10 (master job 304, `b52da1fbb`).
 > Written 2026-12-06 at the end of Session 5's policy round. Paste this whole file into a NEW chat (the old one is deep).
 > Plan of record: `BOARD_READY_PLAN.md` Stage 5; release list `BOARD_READY_STAGE5_P4_S5_RELEASE_LIST.md`; reviews
 > `docs/agents/legal/BOARD_READY_STAGE5_P4_S5_POLICY_ROUND_REVIEW.md` (§ Third read) and

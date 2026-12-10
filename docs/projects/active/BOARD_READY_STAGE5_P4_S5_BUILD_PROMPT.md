@@ -1,5 +1,6 @@
 # Board Ready · Stage 5 · Part 4 · Session 5: opening paid events
 
+> **Status (2026-12-10): carried out.** The switch is on and paid events are on production since 2026-12-10 (master job 304, `b52da1fbb`); the Payments Terms and the Privacy, Data and Terms versions dated 2026-12-10 are in force. Walk §656 passed 19/19 on staging.
 > **Written 2026-12-03** (owner: "yes, write the prompt to kick that off", after walk §618 passed 46 of 46 and 4B committed `be9ce917e`).
 > **One new `/clear` chat:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P4_S5_BUILD_PROMPT.md`."*
 > Model: Opus (live payment terms, a policy round, migrations that must reach production in order, a switch that turns money on).

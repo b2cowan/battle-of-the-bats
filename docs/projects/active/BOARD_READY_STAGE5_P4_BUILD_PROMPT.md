@@ -1,5 +1,6 @@
 # Board Ready · Stage 5 (Club events) · Part 4: paid events
 
+> **Status (2026-12-10): carried out; paid events are on production since 2026-12-10 (master job 304, `b52da1fbb`).** Walked and passed, all in Stripe test mode: §603 (44/44), §608 (36/36), §610 (40/40), §618 (46/46), §621 (27/27) and, on staging, §656 (19/19). **Never walked:** a club Stripe has not approved for bank debit seeing the card button alone; a priced event refusing sign-up until the refund policy and mailing address are set; a failed or reversed bank debit; a refund made in the club's own Stripe dashboard; the email bodies; anything in Stripe live mode.
 > **Written 2026-11-30** (owner: "yes, write the build prompt with the separate switch"). Run it in a fresh `/clear` chat:
 > *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P4_BUILD_PROMPT.md`, Session 1."*
 > **Five sessions, each a new chat.** Session 1 draws what the round 2 drawing leaves open and gets it ruled; it builds

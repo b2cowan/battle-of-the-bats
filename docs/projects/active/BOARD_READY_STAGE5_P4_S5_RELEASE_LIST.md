@@ -1,5 +1,6 @@
 # Board Ready · Stage 5 · Part 4 · Session 5 §D: the release list for `/release`
 
+> **Status (2026-12-10): both releases done.** The code went out dark on 2026-12-06 (job 300); the switch release is on production since 2026-12-10 (master job 304, `b52da1fbb`). The list below is the 12-04 plan, kept as written.
 > Written 2026-12-04 (build prompt `BOARD_READY_STAGE5_P4_S5_BUILD_PROMPT.md` §D). An exact list, not a summary. Production
 > state is from `supabase/migrations/MANUAL_PROD_STEPS.json` and the release history (prod HEAD `08f3642f5`, job 299,
 > 2026-12-02); **re-read both on the day**: other projects add entries. Production reads are counts and schema only.
