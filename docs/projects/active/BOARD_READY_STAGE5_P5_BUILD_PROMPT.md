@@ -283,11 +283,13 @@ Fixed in the review commit (mig 628 corrected in place, dev only, re-applied; pr
   can never bill a team where nobody can see it.
 
 Left, by design or for the part that owns it (each bites only once the part named has not landed):
-- **Part 2 (show the bill):** never show `held_until` for a team bill (it is 2999-12-31 by the trigger). Mark received must key
+- **Part 2 (show the bill):** the send dialog must show the total and carry `expectTotal`/`expectTax` in `p_bill`: the database
+  check (ES014) exists but nothing in the app sends it yet, so today it protects nothing. Never show `held_until` for a team bill (it is 2999-12-31 by the trigger). Mark received must key
   on the bill, not the sign-up: the 90-day clean-up deletes the sign-up and the bill's `signup_id` goes null, and Mark received
   refuses a null `signup_id` (ES033), so an unpaid team bill that outlives the clean-up could never be marked. The page must also
   carry `expectPolicy`/`expectWhen` as a family's does (the team function has no ES015/ES016 yet). Who's coming reads only rows with
   a contact email, so the team bill shows nowhere until part 2 builds its reader. `readRefundList` prints a blank payer for a team.
+- **Billing happens on the FIRST send only** (re-review 2026-12-10, 6aafa2e2e): a save or a repeated send of a list already sent never bills, so a list sent while the event was free stays free (the coach window hides Send once sent; a direct request was the way round it).
 - **Part 3 (change a billed list):** "Remove a name" (`takeTeamPersonOff`) still works on a billed list and does not touch the
   bill — the club chose it, a person may have asked, so it is not blocked; the credit is part 3's. A list whose first send came to
   $0 (children only at a $0 child price) stays unbilled when adults are added later (ES067 only guards billed lists). A second

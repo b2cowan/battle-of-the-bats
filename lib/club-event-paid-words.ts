@@ -75,6 +75,7 @@ export const PAID_WORDS = {
       policy: 'the club owner writes the refund policy', // (not drawn)
       howToPay: 'you fill in How families pay', // (not drawn)
       howTeamsPay: 'you fill in How teams pay', // (not drawn)
+      howFamiliesAndTeamsPay: 'you fill in How families and teams pay', // (not drawn)
       tax: 'your club’s billing address has a province (it sets the GST/HST rate)', // (not drawn)
       address: 'your public site has a mailing address (the family’s copy names the seller’s address)', // (not drawn) /legal SHOULD 3
     },

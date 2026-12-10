@@ -188,10 +188,10 @@ begin
     end if;
 
     -- ▶ 628: a priced event bills the team once, in the same lock, at the prices and the tax of today (a family's way). Only the
-    -- head coach's SEND bills (/review 2026-12-10): a plain save of a list already sent never makes a bill, so a list sent while the
+    -- head coach's FIRST SEND bills (/review 2026-12-10): a save, or a send repeated, of a list already sent never makes a bill, so a list sent while the
     -- event was free stays free if the club prices the event later (a family who signed up free keeps that too), and a save is
     -- never refused for lacking the rate and the refund words that only a send carries.
-    if p_act = 'send' and v_event.price_kind <> 'free' then
+    if p_act = 'send' and v_s.state <> 'coming' and v_event.price_kind <> 'free' then
       select count(*) filter (where not is_child), count(*) filter (where is_child)
         into v_adults, v_children from club_event_signup_people where signup_id = v_s.id and coming;
       v_ua := case when v_event.price_kind = 'one' then v_event.price_cents else v_event.price_adult_cents end;
@@ -224,7 +224,7 @@ begin
     end if;
     -- What the page showed is checked whatever the total is now (a price that went to Free between the page and the send is
     -- refused too, as a family's is: mig 594 checks it outside the priced branch).
-    if p_act = 'send' and p_bill ? 'expectTotal' and (nullif(p_bill->>'expectTotal', '')::int is distinct from v_total
+    if p_act = 'send' and v_s.state <> 'coming' and p_bill ? 'expectTotal' and (nullif(p_bill->>'expectTotal', '')::int is distinct from v_total
                                                       or coalesce(nullif(p_bill->>'expectTax', '')::int, 0) <> v_tax) then
       raise exception using errcode = 'ES014', message = 'club_event_price_changed';
     end if;

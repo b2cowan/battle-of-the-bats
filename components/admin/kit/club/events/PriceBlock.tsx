@@ -51,7 +51,8 @@ export function paidNotReady(draft: ClubEventDraft, setup: PaidSetup | null): st
   // A team pays the club by hand whatever the club's own way of taking cards (Session 3, mig 628: the team's bill carries it),
   // so a card club that takes team lists still fills the words in.
   const teams = teamsOnEvent(draft);
-  if ((!card || teams) && !draft.howToPay.trim()) missing.push(teams && !familiesOnEvent(draft) ? PW.window.notReady.howTeamsPay : PW.window.notReady.howToPay);
+  if ((!card || teams) && !draft.howToPay.trim()) missing.push(!teams ? PW.window.notReady.howToPay
+    : !familiesOnEvent(draft) || card ? PW.window.notReady.howTeamsPay : PW.window.notReady.howFamiliesAndTeamsPay);
   if (card?.why === 'terms') missing.push(setup.isOwner ? PW.online.window.termsOwner : PW.online.window.termsOther);
   if (card?.why === 'paused') missing.push(PW.online.window.paused);
   if (draft.taxClass !== 'exempt' && setup.tax.registered && !setup.tax.rate) missing.push(PW.window.notReady.tax);
@@ -160,13 +161,15 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
 
           {setup?.way?.kind === 'card' ? (<>
             {/* Session 3 (drawing tab 2, D:496): a club whose payouts are connected — paid at the press, the fee as its Payouts card says. */}
-            <div className={ck.field}>
-              <span className={ck.label}>{PW.window.howToPay}</span>
-              <p className={ck.hint} style={{ marginTop: 0 }}>
-                {setup.way.bank ? PW.online.window.how : PW.online.window.howCardOnly}{' '}
-                {setup.way.feePayer === 'family' ? PW.online.window.feeFamily : PW.online.window.feeClub}
-              </p>
-            </div>
+            {families && (
+              <div className={ck.field}>
+                <span className={ck.label}>{PW.window.howToPay}</span>
+                <p className={ck.hint} style={{ marginTop: 0 }}>
+                  {setup.way.bank ? PW.online.window.how : PW.online.window.howCardOnly}{' '}
+                  {setup.way.feePayer === 'family' ? PW.online.window.feeFamily : PW.online.window.feeClub}
+                </p>
+              </div>
+            )}
             {teams && (
               // Families pay at the press; a team’s bill is paid by hand, so the club still says how (mig 628).
               <div className={ck.field}>

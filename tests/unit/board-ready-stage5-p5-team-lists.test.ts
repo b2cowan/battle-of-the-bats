@@ -184,10 +184,10 @@ describe('Session 3 part 1: a team is billed when its priced list is sent (mig 6
 describe('Session 3 part 1: /review 2026-12-10 fixes', () => {
   const sql = code('supabase/migrations/628_a_team_is_billed_for_a_club_event.sql');
   it('only a SEND bills: a save of an already-sent list never writes or refuses over a bill', () => {
-    assert.match(sql, /if p_act = 'send' and v_event\.price_kind <> 'free' then/);
+    assert.match(sql, /if p_act = 'send' and v_s\.state <> 'coming' and v_event\.price_kind <> 'free' then/);
   });
   it('the total the page showed is checked whatever the total is now (a family\'s way, mig 594)', () => {
-    assert.match(sql, /if p_act = 'send' and p_bill \? 'expectTotal'/);
+    assert.match(sql, /if p_act = 'send' and v_s\.state <> 'coming' and p_bill \? 'expectTotal'/);
   });
   it('cancel refuses plainly while a team bill stands, before the cancel function (which would end a team list) runs', () => {
     const srv = code('lib/club-event-refund-server.ts');
