@@ -23850,6 +23850,15 @@
     "ordinal_position": 15
   },
   {
+    "table_name": "organization_members",
+    "column_name": "limited_to_levels",
+    "data_type": "boolean",
+    "udt_name": "bool",
+    "is_nullable": "NO",
+    "column_default": "false",
+    "ordinal_position": 16
+  },
+  {
     "table_name": "organization_previews",
     "column_name": "org_id",
     "data_type": "uuid",

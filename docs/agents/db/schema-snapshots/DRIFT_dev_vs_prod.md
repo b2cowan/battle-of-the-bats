@@ -2,15 +2,15 @@
 
 **Generated:** 2026-12-10 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 167 divergence(s)** across dev/prod.
+**⚠️ 164 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 6 | 0 | — |
-| Columns | 72 | 0 | 0 |
+| Columns | 71 | 0 | 0 |
 | Indexes | 20 | 0 | 0 |
 | Constraints | 34 | 0 | — |
-| RLS / CHECK | 29 | 0 | 0 (RLS state) |
+| RLS / CHECK | 27 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (6)
@@ -25,7 +25,7 @@
 _none_
 
 ## Columns
-### Only in DEV (72)
+### Only in DEV (71)
 - `club_event_signup_people.list_key`
 - `club_event_signup_people.roster_player_id`
 - `club_event_signup_people.source`
@@ -97,7 +97,6 @@ _none_
 - `club_people_settings.reminders_on`
 - `club_people_settings.updated_at`
 - `club_people_settings.updated_by`
-- `organization_members.limited_to_levels`
 
 ### Only in PROD (0)
 _none_
@@ -178,7 +177,7 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (29)
+### CHECK only in DEV (27)
 - `club_event_signup_people.club_event_signup_people_source_check`
 - `club_event_signup_people.club_event_signup_people_source_shape`
 - `club_event_signup_people.club_event_signup_people_taken_off`
@@ -206,8 +205,6 @@ _none_
 - `club_helpers.club_helpers_not_joined_into_itself`
 - `club_people_settings.club_people_settings_due_soon_days_check`
 - `club_people_settings.club_people_settings_file_clock_check`
-- `organization_members.organization_members_runs_only_when_limited`
-- `organization_members.organization_members_unscoped_roles_never_limited`
 
 ### CHECK only in PROD (0)
 _none_

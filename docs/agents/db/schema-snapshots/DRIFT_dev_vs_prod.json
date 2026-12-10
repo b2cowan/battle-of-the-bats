@@ -1,12 +1,12 @@
 {
   "generated": "2026-12-10",
-  "total": 167,
+  "total": 164,
   "counts": {
     "tables": 6,
-    "columns": 72,
+    "columns": 71,
     "indexes": 20,
     "constraints": 34,
-    "rls": 35
+    "rls": 33
   },
   "items": [
     {
@@ -139,14 +139,6 @@
     },
     {
       "key": "check:only-dev:club_people_settings.club_people_settings_file_clock_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:organization_members.organization_members_runs_only_when_limited",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:organization_members.organization_members_unscoped_roles_never_limited",
       "sig": ""
     },
     {
@@ -431,10 +423,6 @@
     },
     {
       "key": "column:only-dev:club_people_settings.updated_by",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:organization_members.limited_to_levels",
       "sig": ""
     },
     {
