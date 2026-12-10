@@ -48,6 +48,7 @@ import LoadingState from '@/components/shared/LoadingState';
 import { possessive } from '@/lib/utils';
 import { FAMILIES_LIMITED_ROW } from '@/lib/families-words';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
+import { PEOPLE_WORDS } from '@/lib/club-people-words';
 import { PLACE } from '@/lib/club-group-email-words';
 import { CLUB_PHOTO_WORDS } from '@/lib/club-photo-words';
 import { useSitePhotos } from './ClubBriefProvider';
@@ -59,6 +60,7 @@ const BARRED_ROW: Partial<Record<Capability, string>> = {
   module_members: LL.membersLimitedRow,
   module_sponsorships: SPONSORSHIPS_WORDS.limitedRow,
   module_families: FAMILIES_LIMITED_ROW,
+  module_people: PEOPLE_WORDS.member.limitedRow,
 };
 
 /** The tournament fine-grained controls, folded under "Tournaments ›" (specimen 5). */
@@ -604,7 +606,9 @@ export default function ManageMemberDialog({
                     const fold = a.module === 'module_tournaments' && (canChangeAccess || canScopeTournaments) && a.canOpen ? 'tournaments'
                       : a.module === 'module_rep_teams' && canScopeGroups && a.canOpen ? 'rep-teams'
                       : a.module === 'module_members' && canChangeAccess ? 'members'
-                      : a.module === 'module_public_site' && canChangeAccess && photosOn ? 'public-site' : null;
+                      : a.module === 'module_public_site' && canChangeAccess && photosOn ? 'public-site'
+                      // Board Ready Stage 3, ruling 2: "Open saved files" folds under People (drawing tab 1).
+                      : a.module === 'module_people' && canChangeAccess && !barred ? 'people' : null;
                     return (
                       <AccessRow
                         key={a.module}
@@ -716,6 +720,17 @@ export default function ManageMemberDialog({
                                 {capOn('news_photos') !== roleGives('news_photos') && <span className={styles.changedLine}>Changed for {who}</span>}
                               </span>
                               <OnOffSelect className={`${ck.select} ${styles.foldSelect}`} on={capOn('news_photos')} onChange={on => setCap('news_photos', on)} label={CLUB_PHOTO_WORDS.memberRow} />
+                            </label>
+                          </div>
+                        )}
+                        {fold === 'people' && draftOpens('module_people') && (
+                          <div className={styles.foldList}>
+                            <label className={styles.foldRow}>
+                              <span>
+                                {PEOPLE_WORDS.member.filesRow}
+                                {capOn('people_files') !== roleGives('people_files') && <span className={styles.changedLine}>Changed for {who}</span>}
+                              </span>
+                              <OnOffSelect className={`${ck.select} ${styles.foldSelect}`} on={capOn('people_files')} onChange={on => setCap('people_files', on)} label={PEOPLE_WORDS.member.filesRow} />
                             </label>
                           </div>
                         )}

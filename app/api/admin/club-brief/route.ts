@@ -10,6 +10,8 @@ import { withObservability, captureAndJson } from '@/lib/observability';
 import { canOpenFamilies } from '@/lib/families-access';
 import { buildDuplicatePairs } from '@/lib/families-read';
 import { buildChildProposals } from '@/lib/children-duplicates-read';
+import { opensPeople } from '@/lib/club-people-access';
+import { countStoredPeopleDuplicates } from '@/lib/club-people-server';
 import { tournamentToday } from '@/lib/timezone';
 import { canHouseLeague } from '@/lib/house-league-access';
 import { countLeagueRegistrationsWaiting } from '@/lib/league-registrations-waiting';
@@ -76,7 +78,7 @@ const ACTING_ROLES = {
   assistantCoaches: ['owner', 'admin'],
 } as const satisfies Record<string, readonly OrgRole[]>;
 
-type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews', number>>;
+type ClubBriefCounts = Partial<Record<'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews', number>>;
 type ClubBriefDetail = {
   tryoutApplications?: { teams: number; oldest: { teamId: string; programYearId: string } | null };
   /** `holdingPayout`: waiting requests the club's answer is the one thing between a team and its
@@ -224,6 +226,15 @@ export const GET = withObservability(async (req: Request) => {
     // Stage 14 S6 (Ask 11): the Children half of the same tab, counted on its own; the tab's pill and the rail wear the sum.
     reads.push((async () => {
       try { counts.familyChildDuplicates = (await buildChildProposals(org.id, { detail: false })).length; } catch (e) { console.error('[club-brief] the Children count failed:', e); }
+    })());
+  }
+
+  // ── People's Duplicates (Board Ready Stage 3, ruling 3): the questions waiting, for someone who opens People — the rail's
+  // People row and the Duplicates tab wear this one number. Read from what People already holds (no seat sync on every page:
+  // the place's own reads sync, and re-ask the brief when their count differs). A failure leaves it ABSENT (no pill).
+  if (opensPeople({ role: ctx.role, capabilities: ctx.capabilities, limited: !!ctx.repGroupIds }, org)) {
+    reads.push((async () => {
+      try { counts.peopleDuplicates = await countStoredPeopleDuplicates(org.id); } catch (e) { console.error('[club-brief] the People Duplicates count failed:', e); }
     })());
   }
 

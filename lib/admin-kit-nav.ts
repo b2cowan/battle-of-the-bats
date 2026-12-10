@@ -29,7 +29,7 @@
  */
 import {
   Users, DollarSign, Contact, Globe, CalendarDays, CalendarClock, Trophy, Building2, IdCard, CreditCard, Settings,
-  MapPin, FileText, ScrollText, ChartGantt, FileCheck, Shield, Users2, Mail, Handshake, PartyPopper,
+  MapPin, FileText, ScrollText, ChartGantt, FileCheck, Shield, Users2, Mail, Handshake, PartyPopper, UserCheck,
   type LucideIcon,
 } from 'lucide-react';
 import type { Capability } from '@/lib/roles';
@@ -390,6 +390,42 @@ export function kitCommunicationsLink({ base, opens, isCanceled, tournamentTier 
     href: `${base}/${COMMUNICATIONS_SEGMENT}`, icon: Mail };
 }
 
+/** People's address segment (Board Ready Stage 3). */
+export const PEOPLE_SEGMENT = 'people';
+
+/**
+ * ⚖ PEOPLE IS A CLUB PLACE (Board Ready Stage 3, ruling 3, owner 2026-12-09): its own place in the Club group, after Families
+ * (the people who play, then the people who help run the club), tabs People · (Documents · Document types from Session 2)
+ * · Duplicates while a question is open, its amber count. Not a program, so it never joins the bar's and tiles' fill order;
+ * on a phone it is a row in the More sheet's Club group. `opens` is `opensPeople` (lib/club-people-access.ts), the one answer
+ * the layout and the routes ask too. Absent below League Plus (ruling 14). Hidden, never locked.
+ */
+export function kitPeopleLink({ base, opens, isCanceled, tournamentTier }: {
+  base: string; opens: boolean; isCanceled: boolean; tournamentTier: boolean;
+}): KitLink | null {
+  if (!opens || isCanceled || tournamentTier) return null;
+  return { key: PEOPLE_SEGMENT, label: 'People', href: `${base}/${PEOPLE_SEGMENT}`, icon: UserCheck };
+}
+
+export type PeopleTabId = 'people' | 'duplicates';
+/** People's tabs. A person is a RECORD page (`/people/{id}`, "← People │ name", no tab row — `peoplePersonId`). Duplicates is
+ *  listed here always; the place's frame shows it only while a question is open (ruling 3) or while it is the page on screen. */
+export function peopleTabs(base: string): (PlaceTab & { id: PeopleTabId })[] {
+  const p = `${base}/${PEOPLE_SEGMENT}`;
+  return [
+    { id: 'people', label: 'People', href: p },
+    { id: 'duplicates', label: 'Duplicates', href: `${p}/duplicates` },
+  ];
+}
+
+/** One person's address (`/people/{personId}`): their id, or null for any other address (a tab). */
+export function peoplePersonId(pathname: string, base: string): string | null {
+  const p = `${base}/${PEOPLE_SEGMENT}/`;
+  if (!pathname.startsWith(p)) return null;
+  const rest = pathname.slice(p.length);
+  return /^[^/]+$/.test(rest) && rest !== 'duplicates' ? decodeURIComponent(rest) : null;
+}
+
 /** Sponsorships' address segment (Board Ready Stage 6). */
 export const SPONSORSHIPS_SEGMENT = 'sponsorships';
 
@@ -599,7 +635,7 @@ export type ClubPlaceGroup<T> = { key: ClubPlaceGroupKey; heading: string; place
  * under the sidebar's names, in the sidebar's order). Programs, then "Also on your plan" (what the plan carries that the club
  * does not run yet, as today), then Club with Organization last. A group with no place is not returned.
  */
-export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPlan, organization, communications = null, sponsorships = null, events = null }: {
+export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPlan, organization, communications = null, sponsorships = null, events = null, people = null }: {
   programs: readonly T[];
   alsoOnPlan: readonly T[];
   organization: T | null;
@@ -610,6 +646,8 @@ export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPla
   /** Events' row (`kitEventsLink`): in Programs, after House league, else after Rep teams — never "Also on your plan"
    *  (Board Ready Stage 5, Part 1 ask 12). */
   events?: T | null;
+  /** People's row (`kitPeopleLink`): right after Families, else before Communications (Board Ready Stage 3, ruling 3). */
+  people?: T | null;
 }): ClubPlaceGroup<T>[] {
   const of = (group: 'programs' | 'club') => programs.filter(p => PLACE_GROUP[p.key as AdminProgramKey] === group);
   const inPrograms = of('programs');
@@ -627,6 +665,11 @@ export function clubPlaceGroups<T extends { key: string }>({ programs, alsoOnPla
   if (sponsorships) {
     const at = club.findIndex(p => p.key === 'public-site');
     club.splice(at < 0 ? club.length : at, 0, sponsorships);
+  }
+  if (people) {
+    const fam = club.findIndex(p => p.key === 'families');
+    const next = club.findIndex(p => p.key === COMMUNICATIONS_SEGMENT || p.key === SPONSORSHIPS_SEGMENT || p.key === 'public-site');
+    club.splice(fam >= 0 ? fam + 1 : next < 0 ? club.length : next, 0, people);
   }
   const groups: ClubPlaceGroup<T>[] = [
     { key: 'programs', heading: 'Programs', places: inPrograms },
@@ -679,8 +722,10 @@ export function kitOrgPlace({ base, orgLinks, tournamentOnly, showsBoard = false
  * Organization tab (Ask 4 = B): on its page the FOOT row is the lit one, so no place is. Overview, Calendar and Schedules
  * light on their own addresses (`isKitLinkActive`), none of which is under a place.
  */
-export function litClubPlace(pathname: string, base: string, billingLink: KitLink | null): AdminProgramKey | 'org' | typeof COMMUNICATIONS_SEGMENT | typeof SPONSORSHIPS_SEGMENT | typeof EVENTS_SEGMENT | null {
+export function litClubPlace(pathname: string, base: string, billingLink: KitLink | null): AdminProgramKey | 'org' | typeof COMMUNICATIONS_SEGMENT | typeof SPONSORSHIPS_SEGMENT | typeof EVENTS_SEGMENT | typeof PEOPLE_SEGMENT | null {
   if (billingLink && isKitLinkActive(pathname, billingLink)) return null;
+  const pe = `${base}/${PEOPLE_SEGMENT}`;
+  if (pathname === pe || pathname.startsWith(`${pe}/`)) return PEOPLE_SEGMENT;
   const comms = `${base}/${COMMUNICATIONS_SEGMENT}`;
   if (pathname === comms || pathname.startsWith(`${comms}/`)) return COMMUNICATIONS_SEGMENT;
   const sp = `${base}/${SPONSORSHIPS_SEGMENT}`;
@@ -941,6 +986,8 @@ export type ClubPlaceAccess = {
   opensSponsorships?: boolean;
   /** Events' own gate (`kitEventsLink`, Board Ready Stage 5): the bar names it where the sidebar lists it. */
   opensEvents?: boolean;
+  /** People's own gate (`kitPeopleLink`, Board Ready Stage 3): the bar names it where the sidebar lists it. */
+  opensPeople?: boolean;
   /* Phase 3's named screens, each its page's own refusal rule (absent = no, so the screen keeps the club's name): */
   /** Calendar: not a Tournament-tier org, and at least one of its programs is this person's (`calendarPrograms`, the API's). */
   opensCalendar?: boolean;
@@ -974,7 +1021,7 @@ const flatPlace = (key: string, title: string, tabs: readonly PlaceTab[], active
 
 export function clubPlaceAt(pathname: string, base: string, {
   canUse, seasonAccess, orgTabs, runsRepTeams, hasPayouts, opensFamilies, limitedToLevels = false, opensPermits = false, opensCommunications = false, opensSponsorships = false,
-  opensEvents = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensSitePhotos = false, opensTrophyCase = false, opensBilling = false,
+  opensEvents = false, opensPeople = false, opensCalendar = false, opensSchedules = false, opensPublicSite = false, opensSitePhotos = false, opensTrophyCase = false, opensBilling = false,
   tournamentSettingsTabs = null,
 }: ClubPlaceAccess): ClubPlaceAt | null {
   // ⚖ A TOURNAMENT-ONLY ORGANIZATION'S SETTINGS & ACCESS IS A PLACE (navigation Phase 2 Part B, E3 + P1, owner 2026-11-09 /
@@ -1000,6 +1047,16 @@ export function clubPlaceAt(pathname: string, base: string, {
     return opensCommunications
       ? flatPlace(COMMUNICATIONS_SEGMENT, 'Communications', [{ id: COMMUNICATIONS_SEGMENT, label: 'Communications', href: comms }], COMMUNICATIONS_SEGMENT)
       : null;
+  }
+  // People (Board Ready Stage 3, ruling 3). One person is a record page (A8): "← People" from the address; the page hands over
+  // the person's name. Not its place = the club's name.
+  const pe = `${base}/${PEOPLE_SEGMENT}`;
+  if (isAtOrUnder(pathname, pe)) {
+    if (!opensPeople) return null;
+    const personId = peoplePersonId(pathname, base);
+    if (personId) return namedScreen(`person:${personId}`, 'Person', { back: { href: pe, label: 'People' }, facts: ['People'] });
+    const tabs = peopleTabs(base);
+    return flatPlace(PEOPLE_SEGMENT, 'People', tabs, placeTabFor(tabs, pathname));
   }
   // Sponsorships (Board Ready Stage 6, ask 12): five tabs (Report since Club Website Stage 5C). Not its place = the club's name.
   const sp = `${base}/${SPONSORSHIPS_SEGMENT}`;

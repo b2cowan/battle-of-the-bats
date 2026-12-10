@@ -19,6 +19,7 @@ import { withObservability } from '@/lib/observability';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { discardClubWorkUnlessAllowed } from '@/lib/bank-check-work-server';
 import { FAMILIES_GRANT_REFUSAL } from '@/lib/families-words';
+import { PEOPLE_WORDS } from '@/lib/club-people-words';
 import { SPONSORSHIPS_WORDS } from '@/lib/club-sponsorships-words';
 import { requireFreshCode } from '@/lib/two-step-fresh';
 import { roleChangeStartsGrace, startTwoStepGrace } from '@/lib/two-step-grace';
@@ -63,6 +64,9 @@ const LIMIT_REFUSAL = {
   module_sponsorships: { error: SPONSORSHIPS_WORDS.limitedRefusal, code: 'sponsorships_team_limited' },
   module_families: { error: FAMILIES_GRANT_REFUSAL, code: 'families_team_limited' },
   module_members: { error: LEVEL_LEAD_WORDS.membersRefusal, code: 'members_team_limited' },
+  // Board Ready Stage 3, ruling 2: People, and its saved files under it (one refusal).
+  module_people: { error: PEOPLE_WORDS.member.limitedRefusal, code: 'people_team_limited' },
+  people_files: { error: PEOPLE_WORDS.member.limitedRefusal, code: 'people_team_limited' },
   // The Members screen's own power (inviting, roles, access): the same refusal as Members.
   manage_members: { error: LEVEL_LEAD_WORDS.membersRefusal, code: 'members_team_limited' },
 } as const;

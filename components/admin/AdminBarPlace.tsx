@@ -26,7 +26,7 @@ import { canOpenClubSchedules } from '@/lib/club-schedule-gate';
 import { canOpenCalendar, clubPlaceAt, type ClubPlaceAt, type PlaceTab } from '@/lib/admin-kit-nav';
 import { useHouseLeagueAccess } from '@/components/admin/kit/useHouseLeagueSeasons';
 import { useSitePhotos } from '@/components/admin/kit/club/ClubBriefProvider';
-import { useCommunicationsLink, useEventsLink, useSponsorshipsLink, useOrgTabs, usePermitsLink, useTournamentSettingsTabs } from '@/components/admin/kit/useAdminKitNav';
+import { useCommunicationsLink, useEventsLink, usePeopleLink, useSponsorshipsLink, useOrgTabs, usePermitsLink, useTournamentSettingsTabs } from '@/components/admin/kit/useAdminKitNav';
 import { mayKeepTrophyCase } from '@/lib/club-trophies-rules';
 
 /** What the address says (`ClubPlaceAt`: key, title, way up, facts, tabs, lit tab, label) plus the live parts only a frame has.
@@ -52,6 +52,7 @@ export function useClubPlaceAt(): ClubPlaceAt | null {
   const communicationsLink = useCommunicationsLink();
   const sponsorshipsLink = useSponsorshipsLink();
   const eventsLink = useEventsLink();
+  const peopleLink = usePeopleLink();
   // The Public site's Photos tab (Club Website Stage 3, 3E): the brief carries its count exactly where the routes open it.
   const opensSitePhotos = useSitePhotos();
   // A Tournament plan's Settings & access tabs (navigation Phase 2 Part B, E3 + P1): the sidebar's row reads the same list.
@@ -77,6 +78,8 @@ export function useClubPlaceAt(): ClubPlaceAt | null {
     opensSponsorships: !!sponsorshipsLink,
     // Events' row's own gate (Board Ready Stage 5), so the bar names it exactly where the sidebar lists it.
     opensEvents: !!eventsLink,
+    // People's row's own gate (Board Ready Stage 3), so the bar names it exactly where the sidebar lists it.
+    opensPeople: !!peopleLink,
     // Phase 3 (round 5): each named screen's OWN refusal rule, so the header never names a screen over its refusal (Q5).
     // Calendar: the API's `calendarPrograms` (a program the reader opens) on a club-side plan.
     opensCalendar: canOpenCalendar({ canUse: canOpen, tournamentTier: isTournamentTier(currentOrg.planId) }),

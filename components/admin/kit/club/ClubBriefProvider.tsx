@@ -26,7 +26,7 @@ import type { ClubTaken } from '@/lib/permit-dates-off-view';
 import { isAdminProgramKey, repTeamsTabs, type AdminProgramKey, type ClubShape } from '@/lib/admin-kit-nav';
 import type { TimeAsksCard } from '@/lib/league-time-handoff';
 
-export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews';
+export type BriefKey = 'tryoutApplications' | 'paymentRequests' | 'installmentsDue' | 'assistantCoaches' | 'familyDuplicates' | 'familyChildDuplicates' | 'peopleDuplicates' | 'leagueRegistrations' | 'clubPhotos' | 'clubNews';
 
 export type ClubBrief = {
   asOf: string;
@@ -203,9 +203,11 @@ export function briefProgramCount(brief: ClubBrief | null, programKey: AdminProg
 /** Rep teams' tab ids (the address part plays no role in a count). */
 const REP_TEAMS_TAB_IDS = repTeamsTabs('').map(t => t.id);
 
-/** A club place's waiting count — a program's (`briefProgramCount`), or 0 for Organization, whose tabs carry none. The
+/** A club place's waiting count — a program's (`briefProgramCount`), People's Duplicates, or 0 for Organization, whose tabs carry none. The
  *  sidebar's place rows and the phone's tabs, tiles and sheet rows all read this one. */
 export function briefPlaceCount(brief: ClubBrief | null, placeKey: string): number {
+  // People (Board Ready Stage 3, ruling 3): not a program; its row wears its Duplicates tab's count.
+  if (placeKey === 'people') return brief?.counts.peopleDuplicates ?? 0;
   return isAdminProgramKey(placeKey) ? briefProgramCount(brief, placeKey) : 0;
 }
 

@@ -26,6 +26,7 @@ const ORGANIZATION_MODULE_SHUTDOWN_COPY: Partial<Record<Capability, ModuleShutdo
   module_families: { full: 'The Families area — household records, the family worklist, and duplicate review', short: 'Families', shortOrder: 2 },
   module_sponsorships: { full: 'Sponsorships: packages, deals and where each sponsor shows', short: 'Sponsorships', shortOrder: 5 },
   module_events: { full: 'Events: the club’s banquets, AGMs and other events', short: 'Events', shortOrder: 6 },
+  module_people: { full: 'People: everyone who helps run the club, their roles and documents', short: 'People', shortOrder: 7 },
 };
 
 export const PREMIUM_COACH_SHUTDOWN_AREAS = [

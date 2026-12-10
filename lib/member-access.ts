@@ -76,20 +76,22 @@ export function familiesBarredFor(role: OrgRole, limited: boolean): boolean {
  * ⚖ THE PROGRAMS NEVER GIVEN TO A MEMBER LIMITED TO SOME TEAMS — one list: Families (Club Tier Stage 5a, Ask 12),
  * Sponsorships (Board Ready Stage 6), and Accounting and Members (Team Structure Stage 2a, ruling aa, 2026-12-04: the
  * club's books and bank, and every member's address, are the whole club's; a club that wants a level treasurer makes
- * them a treasurer). The member PATCH refuses each in both directions (granting it to a limited member, limiting a member
+ * them a treasurer), and People (Board Ready Stage 3, ruling 2: everyone who helps run the whole club, and their documents).
+ * The member PATCH refuses each in both directions (granting it to a limited member, limiting a member
  * who holds it), and Manage member says why on the row and offers no "On".
  */
 export const LIMIT_BARRED_PROGRAMS: readonly Capability[] = [
-  'module_accounting', 'module_sponsorships', 'module_families', 'module_members',
+  'module_accounting', 'module_sponsorships', 'module_families', 'module_members', 'module_people',
 ];
 
 export function programBarredFor(module: Capability, role: OrgRole, limited: boolean): boolean {
   return LIMIT_BARRED_PROGRAMS.includes(module) && familiesBarredFor(role, limited);
 }
 
-/** Everything a limited member never holds: the four programs, and the Members screen's own power (inviting, changing
- *  roles and access club-wide — /review 2026-12-04: Members off but `manage_members` on still opened the member routes). */
-export const LIMIT_BARRED_CAPS: readonly Capability[] = [...LIMIT_BARRED_PROGRAMS, 'manage_members'];
+/** Everything a limited member never holds: the barred programs, the Members screen's own power (inviting, changing
+ *  roles and access club-wide — /review 2026-12-04: Members off but `manage_members` on still opened the member routes),
+ *  and People's saved files (Board Ready Stage 3, ruling 2). */
+export const LIMIT_BARRED_CAPS: readonly Capability[] = [...LIMIT_BARRED_PROGRAMS, 'manage_members', 'people_files'];
 
 /**
  * A limited member's capabilities AS THE GATES READ THEM (Team Structure Stage 2a, ruling aa, enforced where a program
@@ -148,6 +150,8 @@ export const MEMBER_PROGRAMS: readonly { module: Capability; label: string }[] =
   // Board Ready Stage 6 (round 2 tab 3, owner 2026-11-22): after Accounting, beside the other money program.
   { module: 'module_sponsorships', label: 'Sponsorships' },
   { module: 'module_families', label: 'Families' },
+  // Board Ready Stage 3 (ruling 2, drawing tab 1): after Families. Its fold holds "Open saved files" (ManageMemberDialog).
+  { module: 'module_people', label: 'People' },
   // Club Communications Stage 1 (ruling 11): the place's on/off, and every group email's, from every screen. Listed with the
   // programs (it was folded under Tournaments, where it switched nothing). Not on a tournament-only plan (no club side).
   { module: 'module_communications', label: 'Communications' },

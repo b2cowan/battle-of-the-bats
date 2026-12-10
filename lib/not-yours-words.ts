@@ -39,7 +39,7 @@ export type NotYoursWho =
 export type NotYoursPage =
   | 'families' | 'familiesLimited' | 'accounting' | 'repTeams' | 'publicSite' | 'houseLeague' | 'seasonMoney' | 'seasonEmails'
   | 'pdfSettings' | 'settings' | 'billing' | 'auditLog' | 'members' | 'schedules' | 'calendar' | 'organization'
-  | 'communications' | 'communicationsBoard' | 'sponsorships' | 'sponsorshipsLimited' | 'events';
+  | 'communications' | 'communicationsBoard' | 'sponsorships' | 'sponsorshipsLimited' | 'events' | 'people' | 'peopleLimited';
 
 type PageWords = { title: string; what: string; who: NotYoursWho };
 
@@ -71,6 +71,9 @@ export const NOT_YOURS_PAGES: Record<NotYoursPage, PageWords> = {
   sponsorships: { title: 'Sponsorships', what: 'It’s where the club sells sponsorships: its packages, its deals and where each sponsor shows.', who: 'grant' },
   // A member limited to some teams: never given to them (every sponsor and deal is the club's), so no one is named.
   sponsorshipsLimited: { title: 'Sponsorships', what: 'It’s where the club sells sponsorships: its packages, its deals and where each sponsor shows.', who: 'wholeClub' },
+  // Board Ready Stage 3 (ruling 2). Words settled by the /marketing pass of 2026-12-09.
+  people: { title: 'People', what: 'It lists everyone who helps run the club, with their roles and the documents the club keeps for them.', who: 'grant' },
+  peopleLimited: { title: 'People', what: 'It lists everyone who helps run the club, with their roles and the documents the club keeps for them.', who: 'wholeClub' },
   // Board Ready Stage 5 Part 1: the club's own events, given in Manage member (a team limit doesn't bar it).
   events: { title: 'Events', what: 'It’s where the club keeps its own events: its banquet, its AGM and anything else.', who: 'grant' },
 };

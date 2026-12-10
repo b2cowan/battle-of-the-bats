@@ -1,0 +1,82 @@
+/**
+ * PEOPLE — ADD PEOPLE FROM A FILE, THE CHECK (Board Ready Stage 3, Session 1; drawing tab 2's note: "a spreadsheet with First
+ * name, Last name, Email, Role and Team … check, then add. A row with no email is held at the check with 'Needs an email'").
+ * PURE: the route reads the file (lib/import/*), this says what each row will do, and the add re-checks the same way before
+ * writing. A held row is never added; nothing is guessed.
+ *
+ *   · Email is the fact a row is filed under (ruling 1): an address already in People adds the role to that person's row.
+ *   · Role is the club's own role name; a name the club doesn't have yet is made, as "＋ New role" makes it.
+ *   · Team is optional. It names a rep team, a house-league team, or "House league"; a name that matches none is held.
+ */
+import { getCell } from './import/tabular';
+import type { ParsedImportFile } from './import/types';
+import { looksLikeEmail, normEmail } from './club-people-model';
+
+export const PEOPLE_IMPORT_MAX_ROWS = 500;
+
+export interface ImportInputRow { line: number; first: string; last: string; email: string; role: string; team: string }
+export type ImportProblem = 'no_email' | 'bad_email' | 'no_name' | 'no_role' | 'no_team' | 'twice';
+export interface CheckedImportRow extends ImportInputRow {
+  problem: ImportProblem | null;
+  /** The person whose row the role joins, when the address is already in People. */
+  joins: string | null;
+  /** The role name is new to the club. */
+  newRole: boolean;
+  /** The "Where" choice the team names ('' = no team). */
+  where: string;
+}
+
+const HEADERS = {
+  first: ['first name', 'first', 'given name', 'firstname'],
+  last: ['last name', 'last', 'surname', 'family name', 'lastname'],
+  email: ['email', 'email address', 'e-mail'],
+  role: ['role', 'job', 'position'],
+  team: ['team', 'where'],
+};
+
+export function rowsFromParsed(file: ParsedImportFile): ImportInputRow[] {
+  return file.rows.map(r => ({
+    line: r.rowNumber,
+    first: getCell(r, HEADERS.first).value.trim(),
+    last: getCell(r, HEADERS.last).value.trim(),
+    email: getCell(r, HEADERS.email).value.trim(),
+    role: getCell(r, HEADERS.role).value.trim().replace(/\s+/g, ' '),
+    team: getCell(r, HEADERS.team).value.trim(),
+  })).filter(r => r.first || r.last || r.email || r.role || r.team);
+}
+
+export interface ImportCheckContext {
+  /** Every address already in People → that person's name. */
+  people: ReadonlyMap<string, string>;
+  roleNames: readonly string[];
+  /** The "Where" choices (value, label). */
+  where: readonly { value: string; label: string; kind: string }[];
+}
+
+const fold = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+export function checkImportRows(rows: readonly ImportInputRow[], ctx: ImportCheckContext): CheckedImportRow[] {
+  const roles = new Set(ctx.roleNames.map(fold));
+  const seen = new Set<string>();
+  return rows.map(r => {
+    const email = normEmail(r.email);
+    const joins = email ? ctx.people.get(email) ?? null : null;
+    const teamKey = fold(r.team);
+    // One match or none: a name two places share (a rep and a house-league team, two running seasons) is held, never guessed.
+    const named = ctx.where.filter(w => fold(w.label) === teamKey);
+    const leagues = teamKey === 'house league' && !named.length ? ctx.where.filter(w => w.kind === 'league') : [];
+    const matches = named.length ? named : leagues;
+    const place = teamKey && matches.length === 1 ? matches[0] : undefined;
+    let problem: ImportProblem | null = null;
+    if (!r.email) problem = 'no_email';
+    else if (!email || !looksLikeEmail(email)) problem = 'bad_email';
+    else if (seen.has(email)) problem = 'twice';
+    else if (!joins && (!r.first || !r.last)) problem = 'no_name';
+    else if (!r.role) problem = 'no_role';
+    else if (teamKey && !place) problem = 'no_team';
+    if (email && !problem) seen.add(email);
+    return {
+      ...r, email: email ?? r.email, problem, joins, newRole: !!r.role && !roles.has(fold(r.role)), where: place?.value ?? '',
+    };
+  });
+}

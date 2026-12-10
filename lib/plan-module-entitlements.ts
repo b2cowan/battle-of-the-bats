@@ -57,6 +57,11 @@ export const MODULE_CATALOG: { key: Capability; label: string; description: stri
     label: 'Events',
     description: 'The club’s own events: a banquet, an AGM, anything else. On by default for owners, admins, league admins and registrars; a club can turn it on for anyone.',
   },
+  {
+    key: 'module_people',
+    label: 'People',
+    description: 'Everyone who helps run the club, their roles, and the documents the club keeps for them. On by default for owners, admins, league admins and registrars; saved files open for owners and admins only. A club can give either to anyone.',
+  },
 ];
 
 export type PlanModuleEntitlementMatrix = Record<OrgPlan, Capability[]>;

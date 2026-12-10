@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
+import { chunked } from './supabase-paging';
 import { WAITING_ROLE_CLEARED } from './waiting-board-role';
 import { GROUP_UNSCOPED_ROLES, LEVEL_LIMIT_CLEARED } from './member-access';
 import { getAuthContext, unauthorized, forbidden } from './api-auth';
@@ -400,6 +401,18 @@ export async function listActiveStaffTeamIdsForUser(userId: string): Promise<str
     .eq('status', 'active');
   if (error) throw error;
   return [...new Set((data ?? []).map((r: { team_id: string }) => r.team_id))];
+}
+
+/** When each of these memberships was revoked (People, Board Ready Stage 3: a coach's role there ends on that date). Read
+ *  only; an id missing from the map is unknown or not revoked. */
+export async function revokedAtByMembershipIds(ids: readonly string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const chunk of chunked([...new Set(ids)])) { // a long id list fails on its length
+    const { data, error } = await supabaseAdmin.from('rep_team_staff_memberships').select('id, revoked_at').in('id', chunk);
+    if (error) throw error;
+    for (const r of (data ?? []) as { id: string; revoked_at: string | null }[]) if (r.revoked_at) out.set(String(r.id), String(r.revoked_at));
+  }
+  return out;
 }
 
 /** The ACTIVE staff of many teams at once (one read), head coach first within each team. */

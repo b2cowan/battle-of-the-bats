@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<title>People Walk · The record and the list (Session 1)</title>
+<meta name="claude:search" content="A checkable QA walk for a sports club admin's People place: the list of everyone who helps run the club, adding a person and their roles, ending a role, joining or keeping apart two close names with Undo, adding people from a spreadsheet, and who can open it. Tick steps, pick on three calls, press Build summary and paste it back.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Board Ready Stage 3 · Session 1 · People: the record and the list · 2026-12-09</span>
+    <h1>The club lists the people who help run it</h1>
+    <p class="lede">Eight short walks, 37 steps, then three calls. Tick a step when it does what “You see” says, or type a note in its box when it doesn’t. Walk them in order, because later walks use the people earlier ones add. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 37</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, at <code>http://localhost:3000</code> (dev data). Every password is <code>UATPassword2026!</code>.</li>
+      <li><b>Two windows.</b> Your normal window stays signed in as the club owner, <code>uat-club-owner@uat-rep-club.local</code> (Morgan Ellis). Walk G signs other people in through a private window.</li>
+      <li><b>Already there:</b> People fills itself from UAT Rep Club’s board, staff, volunteers, rep-team coaches and house-league coaches, so about 25 people are already listed. No one has a role the club added yet. One pair of close names is already waiting in Duplicates: <b>UAT Assistant (money)</b> and <b>UAT Assistant (no money)</b>, two test logins.</li>
+      <li><b>The file for walk F</b> is saved at <code>C:\Users\b2cow\Documents\tournament-website\.probe\people-walk-import.csv</code>.</li>
+      <li><b>What the walk changes:</b> it adds Jordan Patel, J. Patel and Alex Rivera with a few roles, and gives Avery Chen (treasurer) People. Nothing is emailed. I take all of it back off afterwards.</li>
+      <li><b>Not walked, proven by the checks and the probe:</b> a role ending by itself when its seat ends (a coach leaves a team, a member is removed) or when a house-league season finishes; another club reading this club’s people; two admins answering the same Duplicates pair at once.</li>
+      <li><b>Not in this session:</b> documents, reminders and Delete come in Sessions 2 and 3. People stays off the live site until Session 4.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · The place (club owner, wide window) <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In your normal window, open <code>http://localhost:3000/login</code> and sign in as <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>.</span><span class="see">UAT Rep Club’s admin. In the sidebar, <b>People</b> sits right after <b>Families</b>, with an amber <b>1</b> beside it.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Press <b>People</b> in the sidebar.</span><span class="see">Two tabs, <b>People</b> and <b>Duplicates</b>. A table with <b>Name</b> and <b>Role</b> columns, one row per person, sorted by last name. Beside the search: <b>Role</b> set to <b>Everyone</b>, a <b>Tools</b> button and <b>Add a person</b>.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Type <b>Patel</b> in <b>Search people</b>, then clear it.</span><span class="see"><b>No one matches.</b> Then the full list again.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Jordan Patel, three roles <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Press <b>Add a person</b>.</span><span class="see">A window, <b>Add a person</b>: <b>Email</b> with <b>Reminders go to this address. For anyone under 18, use a parent’s email.</b> under it, then <b>First name</b>, <b>Last name</b>, <b>Role</b> and <b>Where</b>.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Type <b>jordan.patel.walk@example.com</b>, <b>Jordan</b>, <b>Patel</b>. <b>Role</b> already reads <b>＋ New role</b> (the club has no roles of its own yet): type <b>Bench helper</b> in <b>New role</b> beside it. In <b>Where</b> type <b>13U</b> and pick <b>13U AAA</b>. Press <b>Add the person</b>.</span><span class="see">Jordan Patel’s own page, with <b>Jordan Patel is in People.</b> The Roles card has one row: <b>Bench helper</b>, Team <b>13U AAA</b>, Season <b>Current</b>, Where <b>Added by Morgan Ellis</b>.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Press <b>Add a role</b>. Choose <b>＋ New role</b>, type <b>Fundraising lead</b>, leave <b>Where</b> on <b>Not a team</b>, and press <b>Add the role</b>.</span><span class="see">The window was titled <b>Add a role for Jordan Patel</b>, and <b>Bench helper</b> was already in the Role list. Now <b>Role added to Jordan Patel.</b> and a second row, <b>Fundraising lead</b>, with Team <b>—</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Go back to <b>People</b>, press <b>Add a person</b> and type <b>jordan.patel.walk@example.com</b> in Email.</span><span class="see">The name fields go away. A line says <b>Jordan Patel is already in People</b>, names the roles, and ends <b>The role you pick is added to Jordan’s row.</b> The button reads <b>Add the role to Jordan</b>.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Choose <b>＋ New role</b>, type <b>Snack table</b>. In <b>Where</b> type <b>Reds</b> and pick <b>Reds, 2026 Fall House League</b>.</span><span class="see">An <b>Ends</b> choice appears: <b>With the 2026 Fall House League house-league season</b> (chosen) or <b>When the club ends it</b>. (Call 2 is about these words.)</span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Press <b>Add the role to Jordan</b>.</span><span class="see">Jordan’s page with <b>Role added to Jordan Patel.</b> Three roles. <b>Snack table</b> reads Team <b>Reds</b>, Season <b>2026 Fall House League</b>. This is the drawing’s tab 9 person.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Ending a role <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">On Jordan’s page, press <b>Fundraising lead</b>.</span><span class="see">Its own window: <b>Jordan Patel, added by Morgan Ellis on</b> today’s date, then <b>Role</b> and <b>Where</b> you can change, and <b>End this role</b> at the foot.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press <b>End this role</b>.</span><span class="see">A question: <b>End Fundraising lead?</b> with <b>Jordan Patel stops being listed as Fundraising lead. The role stays on Jordan’s page as ended.</b> Buttons: <b>Cancel</b> and <b>End this role</b>.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Press <b>End this role</b>.</span><span class="see"><b>Fundraising lead ended.</b> The row stays on the page, greyed, with <b>Ended</b> and today’s date. Jordan’s other two roles are unchanged.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Go back to <b>People</b>, open <b>Riley Okonkwo</b>, and press their role row.</span><span class="see">A registrar seat, Where <b>Members</b>. Pressing it opens nothing: a seat is changed where it lives (Members), not here.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · Duplicates, with Undo <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">On <b>People</b>, press <b>Add a person</b>: <b>j.patel.walk@example.com</b>, <b>J.</b>, <b>Patel</b>, Role <b>Bench helper</b> (from the list), Where <b>Not a team</b>. Press <b>Add the person</b>.</span><span class="see">J. Patel’s page, <b>J. Patel is in People.</b> The amber count beside <b>People</b> in the sidebar now reads <b>2</b>.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Open the <b>Duplicates</b> tab.</span><span class="see">Two rows, each ending <b>Same person?</b>: <b>J. Patel and Jordan Patel</b>, and the two UAT Assistant logins.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Press <b>J. Patel and Jordan Patel</b>.</span><span class="see"><b>Are these the same person?</b> with <b>Their names are close. Nothing changes until you answer.</b> Each person’s Email and Role. Buttons: <b>Not the same person</b> and <b>Join as one person</b>.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press <b>Join as one person</b>.</span><span class="see"><b>Joined J. Patel and Jordan Patel.</b> with an <b>Undo</b> button. The row is gone, and the sidebar count reads <b>1</b>. (Call 1 is about which name is kept.)</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Press <b>Undo</b> straight away.</span><span class="see"><b>Undone. They are two people again.</b> The J. Patel and Jordan Patel row is back, and the count reads <b>2</b>.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Press that row again, then <b>Not the same person</b>.</span><span class="see"><b>Kept apart. You won’t be asked about these two again.</b> Only the UAT Assistant row is left, and the count reads <b>1</b>.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · Not helping now <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">On the <b>People</b> tab open <b>J. Patel</b>, press <b>Bench helper</b>, then <b>End this role</b> twice.</span><span class="see"><b>Bench helper ended.</b></span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Read the top of J. Patel’s page.</span><span class="see"><b>Not helping now since</b> today’s date. The table’s last column is headed <b>Ended</b> instead of Where.</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Go back to <b>People</b>. Press <b>▸ Not helping now</b> at the foot of the list.</span><span class="see">J. Patel is no longer in the main list. The fold carries a count of <b>1</b> and opens to show J. Patel, greyed.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · Add people from a file <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Press <b>Tools</b>, then <b>Add people from a file</b>.</span><span class="see"><b>A spreadsheet with the columns First name, Last name, Email, Role and Team. Team can be left empty.</b> and <b>Choose a file</b> (CSV or Excel).</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Choose <code>C:\Users\b2cow\Documents\tournament-website\.probe\people-walk-import.csv</code>, then press <b>Check</b>.</span><span class="see">Four rows, with a Check column: Alex Rivera <b>Ready</b>; Jordan Patel <b>Added to Jordan Patel’s row</b>, with <b>New role</b> by Scorekeeper; Sam Ng <b>Email doesn’t look right</b>; Kim Ortiz <b>No team called Zebras</b>. Above them: <b>2 people are ready to add. 2 rows are held and won’t be added.</b></span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Press <b>Add 2 people</b>.</span><span class="see"><b>2 people added.</b> Alex Rivera is in the list as Bench helper, 13U AAA. Jordan Patel’s page now has <b>Scorekeeper</b> too. Sam Ng and Kim Ortiz are not listed.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · Who opens People <span class="cnt">9 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">In your owner window, open <code>http://localhost:3000/uat-rep-club/admin/org/members</code> and press <b>Manage</b> on <b>Lee Limited</b>.</span><span class="see">Under <b>What Lee can open</b>, the <b>People</b> row reads <b>Off</b> with <b>Can’t be given to a member limited to some teams: People lists everyone who helps run the whole club.</b> Close the window without saving.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Open a <b>private window</b>, sign in as <code>uat-club-registrar@uat-rep-club.local</code> and open <code>http://localhost:3000/uat-rep-club/admin/people</code>.</span><span class="see">Riley Okonkwo (registrar) has <b>People</b> in the sidebar and sees the same list, Jordan Patel included, with <b>Add a person</b>. (A registrar has People but not saved files. Files arrive next session, so nothing here differs yet.)</span></div>
+    <div class="step" data-id="G3"><input type="checkbox" aria-label="G3 done"><span class="id">G3</span><span class="do">In the private window sign out, sign in as <code>uat-club-treasurer@uat-rep-club.local</code>, and open the same People address.</span><span class="see">Not the list. A screen titled <b>People</b> with <b>It lists everyone who helps run the club, with their roles and the documents the club keeps for them.</b> and who can give access. No People row in the sidebar.</span></div>
+    <div class="step" data-id="G4"><input type="checkbox" aria-label="G4 done"><span class="id">G4</span><span class="do">In your owner window, press <b>Manage</b> on <b>Avery Chen</b> and set <b>People</b> to <b>On</b>.</span><span class="see"><b>Changed for Avery</b> under People.</span></div>
+    <div class="step" data-id="G5"><input type="checkbox" aria-label="G5 done"><span class="id">G5</span><span class="do">Press the word <b>People</b> to open its fold. Set <b>Open saved files</b> to <b>On</b>, then press <b>Save</b>.</span><span class="see">The fold held one row, <b>Open saved files</b>, set to Off. After Save the window closes and the page says the change was saved.</span></div>
+    <div class="step" data-id="G6"><input type="checkbox" aria-label="G6 done"><span class="id">G6</span><span class="do">In the private window, reload the page.</span><span class="see">Avery now sees the People list, and <b>People</b> is in the sidebar.</span></div>
+    <div class="step" data-id="G7"><input type="checkbox" aria-label="G7 done"><span class="id">G7</span><span class="do">In your owner window, press <b>Manage</b> on <b>Avery Chen</b> again and open the People fold.</span><span class="see">People <b>On</b> and Open saved files <b>On</b>, both marked <b>Changed for Avery</b>. Close without saving.</span></div>
+    <div class="step" data-id="G8"><input type="checkbox" aria-label="G8 done"><span class="id">G8</span><span class="do">In the private window sign out, sign in as <code>uat-club-coach-15aaa@uat-rep-club.local</code>, and open <code>http://localhost:3000/uat-rep-club/admin/people</code>.</span><span class="see">The same <b>People</b> screen as G3, not the list.</span></div>
+    <div class="step" data-id="G9"><input type="checkbox" aria-label="G9 done"><span class="id">G9</span><span class="do">Sign out, sign in as <code>uat-owner@uat-test-org.local</code>, and open <code>http://localhost:3000/uat-test-org/admin/people</code>.</span><span class="see">You land on <b>Tournaments</b>: UAT Test Org is a tournament-only club, so People isn’t part of its plan. No People row in its sidebar.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="H">
+    <h2>H · A phone-sized window <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="H1"><input type="checkbox" aria-label="H1 done"><span class="id">H1</span><span class="do">Make your owner window phone-narrow (about 390 wide) and open <b>People</b>.</span><span class="see">Rows, not a table: each name with its first role under it and a chevron. <b>Add a person</b> is a <b>＋</b> button, and Tools is a <b>⋯</b>. Nothing runs off the screen sideways.</span></div>
+    <div class="step" data-id="H2"><input type="checkbox" aria-label="H2 done"><span class="id">H2</span><span class="do">Open <b>Jordan Patel</b>.</span><span class="see">Jordan’s roles as rows, each with its team under it. Fundraising lead is greyed and reads <b>Ended</b> with its date.</span></div>
+    <div class="step" data-id="H3"><input type="checkbox" aria-label="H3 done"><span class="id">H3</span><span class="do">Press <b>＋</b> (Add a role), open <b>Where</b>, then close the window without saving.</span><span class="see">The window fits the screen. The Where list opens, can be searched, and puts each house-league season under its own heading, then the rep teams. Nothing runs off sideways.</span></div>
+    <div class="verdict" data-verdict="H"><div class="row"><span class="lab">Walk H</span><label><input type="radio" name="v-H" value="pass"> Pass</label><label><input type="radio" name="v-H" value="issue"> Issue</label><label><input type="radio" name="v-H" value="call"> Needs a call</label></div><textarea aria-label="Walk H note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Three things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · Which name is kept when two people are joined</b><p>When neither row has a login, the row listed first is kept, so joining <b>J. Patel</b> and <b>Jordan Patel</b> keeps <b>J. Patel</b> (step D4). The other row’s roles move onto it either way. <b>Recommend:</b> keep the fuller name, so the joined person reads Jordan Patel.</p><div class="pick"><label><input type="radio" name="c-1" value="Keep the fuller name"> Keep the fuller name (recommended)</label><label><input type="radio" name="c-1" value="Keep the row listed first"> Keep the row listed first, as now</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · “With the 2026 Fall House League house-league season”</b><p>The Ends choice puts “house-league season” after the season’s own name, and most clubs name a season with “House League” in it (step B5). <b>Recommend:</b> <b>With the 2026 Fall House League season</b>.</p><div class="pick"><label><input type="radio" name="c-2" value="With the [season] season"> “With the … season” (recommended)</label><label><input type="radio" name="c-2" value="Keep as is"> Keep as is</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · Limiting a registrar to some teams</b><p>A registrar now has People, and People can’t be given to a member limited to some teams. So limiting a registrar also has to turn People off for them. Your Manage member window does that by itself, but an admin who isn’t the owner is refused when they try, because only the owner changes access. <b>Recommend:</b> any admin who can limit a member may also turn People off for them in the same save (the flexible choice; it only ever takes access away).</p><div class="pick"><label><input type="radio" name="c-3" value="Let any admin who can limit turn People off too"> Let any admin who can limit do it (recommended)</label><label><input type="radio" name="c-3" value="Owner only"> Owner only, as now</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "br3-people-s1-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["People walk (Board Ready Stage 3, Session 1): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

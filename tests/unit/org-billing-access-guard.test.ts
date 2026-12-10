@@ -68,6 +68,7 @@ const ALLOWED_SUSPENDED_ORG_FILES: Record<string, string> = {
   'app/[orgSlug]/admin/families/layout.tsx': 'page layer — its own module gate (canOpenFamilies: the plan half closes on a cancelled org) redirects out (Club Tier Stage 5b)',
   'app/[orgSlug]/admin/club-emails/layout.tsx': 'page layer — its own module gate (hasModuleEntitlement module_communications: the plan half closes on a cancelled org) redirects out (Club Communications Stage 1)',
   'app/[orgSlug]/admin/sponsorships/layout.tsx': 'page layer — its own module gate (hasModuleEntitlement module_sponsorships: the plan half closes on a cancelled org) redirects out (Board Ready Stage 6)',
+  'app/[orgSlug]/admin/people/layout.tsx': 'page layer — its own module gate (hasModuleEntitlement module_people: the plan half closes on a cancelled org) redirects out (Board Ready Stage 3)',
   'app/[orgSlug]/admin/events/layout.tsx': 'page layer — its own module gate (hasModuleEntitlement module_events: the plan half closes on a cancelled org) redirects out (Board Ready Stage 5)',
   'app/[orgSlug]/admin/tournaments/sponsors/layout.tsx': 'page layer — its own gate (opensTournamentSponsorList → canOpenModule module_tournaments: the plan half closes on a cancelled org) redirects out before the page mounts (Public tournament pages Part 3)',
   'app/[orgSlug]/admin/permits/layout.tsx': 'page layer — a cancelled org (isOrgBillingSuspended) and a non-reader of permits redirect out to the admin, whose shell sends a cancelled org to Plan & billing (Club Tier 13c; Board Ready trust close-out 2)',
@@ -242,6 +243,7 @@ describe('billing rail — a cancelled subscription stops working', () => {
       'app/[orgSlug]/admin/families/layout.tsx',   // the same: its module gate redirects out (Club Tier Stage 5b)
       'app/[orgSlug]/admin/club-emails/layout.tsx', // the same: its module gate redirects out (Club Communications Stage 1)
       'app/[orgSlug]/admin/sponsorships/layout.tsx', // the same: its module gate redirects out (Board Ready Stage 6)
+      'app/[orgSlug]/admin/people/layout.tsx', // the same: its module gate redirects out (Board Ready Stage 3)
       'app/[orgSlug]/admin/events/layout.tsx', // the same: its module gate redirects out (Board Ready Stage 5)
       'app/[orgSlug]/admin/tournaments/sponsors/layout.tsx', // the same: its gate redirects out (Public tournament pages Part 3)
     ];

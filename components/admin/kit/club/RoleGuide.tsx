@@ -43,6 +43,8 @@ export default function RoleGuide({
     // Board Ready Stage 5: after House league, as in Programs. Absent while held (lib/events-open.ts) and off its plans.
     ...(carries('module_events') ? [{ key: 'events' as const, label: 'Events' }] : []),
     ...(carries('module_families') ? [{ key: 'families' as const, label: 'Families (household records)' }] : []),
+    // Board Ready Stage 3: after Families, as in the Club group.
+    ...(carries('module_people') ? [{ key: 'people' as const, label: 'People' }] : []),
     { key: 'members', label: 'Members' },
     { key: 'owner-only', label: 'Plan & billing (default access) · Settings · Audit log' },
   ];

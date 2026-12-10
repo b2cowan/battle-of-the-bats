@@ -17,13 +17,14 @@ import { canReadVenueLibrary } from '@/lib/venue-library';
 import { isTournamentTier, orgSettingsOnTournamentSide } from '@/lib/billing-urls';
 import { adminListsOrgPages } from '@/lib/premium-org-pages';
 import { useCurrentOrgCoachAccess, coachDoorFor } from '@/lib/use-current-org-coach-access';
-import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitTournamentSponsorsLink, kitEventsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
+import { kitPrograms, kitOrgLinks, kitBillingLink, adminHelpHref, clubProgramOrder, clubTournamentsDoor, kitPortalDoors, personClubShape, personOnlyProgram, kitCalendarLink, kitSchedulesLink, kitPermitsLink, kitCommunicationsLink, kitSponsorshipsLink, kitPeopleLink, kitTournamentSponsorsLink, kitEventsLink, kitOrgPlace, litClubPlace, clubPlaceGroups, orgTabs, showsOrgBoard, isTournamentEventShell, tournamentSettingsTabs, canOpenPdfSettings, type KitLink, type PlaceTab } from '@/lib/admin-kit-nav';
 import { deskTournamentGroups, kitTournamentGroups } from './kit-tournament-groups';
 import type { TourGroup } from '../admin-nav-config';
 import { useClubBrief, useSitePhotos } from './club/ClubBriefProvider';
 import { opensCommunications } from '@/lib/club-communications-place';
 import { useCommunicationsFacts } from './useCommunicationsFacts';
 import { opensSponsorships, opensTournamentSponsorList } from '@/lib/club-sponsorships-place';
+import { opensPeople } from '@/lib/club-people-access';
 import { opensEvents } from '@/lib/club-events-place';
 
 /**
@@ -114,6 +115,16 @@ export function useSponsorshipsLink() {
   return kitSponsorshipsLink({ base, opens, isCanceled, tournamentTier: isTournamentTier(currentOrg?.planId) });
 }
 
+/** People's row (Board Ready Stage 3) or null — the rail, the More sheet and the bar read this one answer, which is the one
+ *  the place's layout and its routes ask (`opensPeople`). */
+export function usePeopleLink() {
+  const { currentOrg, userRole, userCapabilities, limitedToTeamGroups } = useOrg();
+  const { base, isCanceled } = useOrgLinks();
+  const opens = !!currentOrg && !!userRole
+    && opensPeople({ role: userRole, capabilities: userCapabilities, limited: limitedToTeamGroups }, currentOrg);
+  return kitPeopleLink({ base, opens, isCanceled, tournamentTier: isTournamentTier(currentOrg?.planId) });
+}
+
 /** A tournament-only organization's Sponsors row (Public tournament pages Part 3) or null: the short sidebar, the event's foot,
  *  the More sheet and a tournament's Sponsors section read this one answer, the rule the page's layout and its routes ask
  *  (`opensTournamentSponsorList`), with the server's tournament-ticks fact (`opensEveryTournament`). */
@@ -183,6 +194,7 @@ export function useAdminKitNav() {
   const permitsLink = usePermitsLink();
   const communicationsLink = useCommunicationsLink();
   const sponsorshipsLink = useSponsorshipsLink();
+  const peopleLink = usePeopleLink();
   const eventsLink = useEventsLink();
   const tournamentSponsorsLink = useTournamentSponsorsLink();
   const billingLink = kitBillingLink({ orgSlug, planId: currentOrg?.planId, accountKind: currentOrg?.accountKind, role: userRole, capabilities: userCapabilities });
@@ -210,7 +222,7 @@ export function useAdminKitNav() {
   const orgShowsBoard = !isTournamentTier(currentOrg?.planId) && showsOrgBoard({ role: userRole, orgLinks, isTeamWorkspace });
   const placeGroups = tournamentOnly || isCanceled ? [] : clubPlaceGroups<KitLink>({
     programs: navPrograms, alsoOnPlan, organization: kitOrgPlace({ base, orgLinks, tournamentOnly, showsBoard: orgShowsBoard }), communications: communicationsLink, sponsorships: sponsorshipsLink,
-    events: eventsLink,
+    events: eventsLink, people: peopleLink,
   });
   const litPlace = litClubPlace(pathname, base, billingLink);
   const onTournaments = pathname.startsWith(`${base}/tournaments`);

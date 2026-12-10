@@ -80,6 +80,7 @@ const LOSES: Partial<Record<Capability, (org: string) => string>> = {
   module_communications: () => 'the club’s sent emails, and can’t write a group email from any screen',
   module_sponsorships: org => `the ${possessive(org)} sponsors, packages and deals`,
   module_events: org => `the ${possessive(org)} events`,
+  module_people: org => `everyone who helps run the ${org}, their roles and their email addresses`,
 };
 const GAINS: Partial<Record<Capability, (org: string) => string>> = {
   // Families concentrates every household's personal information (plan §5.3) — say so, every time. Since Club Tier Stage 14
@@ -101,6 +102,8 @@ const GAINS: Partial<Record<Capability, (org: string) => string>> = {
   // Venue library from the event window, so it says so. Part 3 Session 3B (carried from 3A, /legal): an event's sign-ups hold
   // families' names and contact emails, which they now see.
   module_events: org => `the ${possessive(org)} events, and can add, change and delete them, add a venue to the Venue library and see who has signed up`,
+  // Board Ready Stage 3, ruling 2: People is names, roles, dates and statuses; the saved files are their own switch.
+  module_people: org => `everyone who helps run the ${org}, their roles and their email addresses, and can add people and roles`,
 };
 
 /**
@@ -133,6 +136,7 @@ export type RoleGuideRow =
   | 'families'
   | 'sponsorships'
   | 'events'
+  | 'people'
   | 'members'
   | 'owner-only';
 
@@ -175,6 +179,9 @@ export function roleGuideCell(role: OrgRole | 'coach', row: RoleGuideRow): strin
       // Board Ready Stage 5 (round 1 ask 1, Part 1 ask 11): owner, admin, league admin and registrar "yes", the others
       // "if you turn it on".
       return has(role, 'module_events') ? '✓' : 'if you turn it on';
+    case 'people':
+      // Board Ready Stage 3, ruling 2: owner, admin, league admin and registrar "yes", the others "if you turn it on".
+      return has(role, 'module_people') ? '✓' : 'if you turn it on';
     case 'members':
       if (has(role, 'manage_members')) return '✓';
       return has(role, 'module_members') ? 'view' : '—';

@@ -53,7 +53,7 @@ describe('B2 · the one waiting count', () => {
   it('the club brief carries it as counts.leagueRegistrations, only for the desk, absent on a failed read', () => {
     const brief = readCode(BRIEF);
     assert.match(brief, /if \(canHouseLeague\(ctx, org, 'register'\)\) \{\s*reads\.push\(\(async \(\) => \{\s*try \{ counts\.leagueRegistrations = await countLeagueRegistrationsWaiting\(org\.id\); \} catch/);
-    assert.match(brief, /'familyChildDuplicates' \| 'leagueRegistrations' \| 'clubPhotos' \| 'clubNews', number>>/);
+    assert.match(brief, /'familyChildDuplicates' \| 'peopleDuplicates' \| 'leagueRegistrations' \| 'clubPhotos' \| 'clubNews', number>>/);
   });
 
   it('the rail row, the phone tab and the Overview card all read that key through briefProgramCount', () => {
@@ -61,7 +61,7 @@ describe('B2 · the one waiting count', () => {
     assert.match(provider, /'house-league': 'leagueRegistrations',/);
     assert.match(provider, /\| 'leagueRegistrations' \| 'clubPhotos' \| 'clubNews';/);
     // 13i Session B: the rail's place row (one row per place, at every depth) and the phone's doors read one place count.
-    assert.match(provider, /export function briefPlaceCount\(brief: ClubBrief \| null, placeKey: string\): number \{\s*return isAdminProgramKey\(placeKey\) \? briefProgramCount\(brief, placeKey\) : 0;/);
+    assert.match(provider, /export function briefPlaceCount\(brief: ClubBrief \| null, placeKey: string\): number \{\s*if \(placeKey === 'people'\) return brief\?\.counts\.peopleDuplicates \?\? 0;\s*return isAdminProgramKey\(placeKey\) \? briefProgramCount\(brief, placeKey\) : 0;/);
     assert.match(readCode('components/admin/kit/AdminKitRail.tsx'), /const count = briefPlaceCount\(brief, place\.key\);/);
     assert.match(readCode('components/admin/kit/AdminKitBottomNav.tsx'), /const programCount = \(key: string\) => briefPlaceCount\(brief, key\);/);
     const hub = readCode(HUB);

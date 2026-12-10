@@ -162,7 +162,7 @@ describe('what stays the owner’s and an admin’s', () => {
 
 describe('Manage member: the limit, Run or Look only, and the programs a limited member never has', () => {
   it('Accounting and Members join Families and Sponsorships (ruling aa)', () => {
-    assert.deepEqual([...LIMIT_BARRED_PROGRAMS].sort(), ['module_accounting', 'module_families', 'module_members', 'module_sponsorships']);
+    assert.deepEqual([...LIMIT_BARRED_PROGRAMS].sort(), ['module_accounting', 'module_families', 'module_members', 'module_people', 'module_sponsorships']);
     for (const m of LIMIT_BARRED_PROGRAMS) {
       assert.equal(programBarredFor(m, 'staff', true), true, `${m} barred for a limited Staff member`);
       assert.equal(programBarredFor(m, 'staff', false), false, `${m} open to an unlimited one`);

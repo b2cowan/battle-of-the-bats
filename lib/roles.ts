@@ -50,7 +50,17 @@ export type Capability =
   // default for the owner, admins, the league admin and the registrar; off for every other role (the treasurer included); a
   // club may turn it on for anyone, as it can Sponsorships. Paired with the plan's entitlement (League Plus and both Club
   // bands), and held on production by lib/events-open.ts until Part 3.
-  | 'module_events';
+  | 'module_events'
+  // ⚖ Board Ready Stage 3, ruling 2 (owner 2026-12-09): the club's People place (everyone who helps run the club, their roles,
+  // document dates and statuses). ON by default for the owner, admins, the league admin and the registrar (they add
+  // house-league coaches); off for every other role; a club may give it to anyone by name. Barred for a member limited to some
+  // teams (LIMIT_BARRED_PROGRAMS), never a coach. Paired with the plan's entitlement (League Plus and both Club bands).
+  | 'module_people'
+  // ⚖ Board Ready Stage 3, ruling 2: OPEN SAVED FILES, folded under People in Manage member. The sensitive part: a person's
+  // saved document file. ON by default for the owner and admins ONLY; given to anyone else by name; inert without People
+  // (lib/club-people-access.ts asks both). Not a module key: it rides module_people's entitlement, as news_photos rides the
+  // public site's. Every open is written on the owner's Audit log first, or the file does not open (Session 2).
+  | 'people_files';
 
 export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
   owner: new Set<Capability>([
@@ -78,6 +88,8 @@ export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
     // `billing` / `org_settings` (owner-only powers, never a default). tests/unit/role-defaults-guard.test.ts pins all three.
     'module_rep_teams', 'module_accounting', 'module_public_site', 'module_house_league',
     'module_sponsorships', 'module_events',
+    // Board Ready Stage 3, ruling 2: People and its saved files.
+    'module_people', 'people_files',
   ]),
   staff: new Set<Capability>([
     'update_schedule', 'submit_scores', 'check_in_teams', 'post_announcements',
@@ -95,11 +107,15 @@ export const ROLE_DEFAULTS: Record<OrgRole, Set<Capability>> = {
     'module_members',
     'module_communications',
     'module_events',
+    // Board Ready Stage 3, ruling 2: People (not its saved files).
+    'module_people',
   ]),
   league_registrar: new Set<Capability>([
     'module_house_league',
     'module_communications',
     'module_events',
+    // Board Ready Stage 3, ruling 2: People (not its saved files).
+    'module_people',
   ]),
   treasurer: new Set<Capability>([
     'module_accounting',
@@ -126,6 +142,7 @@ export const ALL_CAPABILITY_KEYS: Capability[] = [
   'module_tournaments', 'module_communications', 'module_members',
   'module_public_site', 'module_accounting', 'module_house_league', 'module_rep_teams',
   'module_families', 'module_sponsorships', 'module_events',
+  'module_people', 'people_files',
 ];
 
 /**

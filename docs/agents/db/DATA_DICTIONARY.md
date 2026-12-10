@@ -8626,6 +8626,124 @@ is read as stopped after the grace period (gotcha 4).
 
 **The price (Board Ready Stage 5 Part 4 Session 2, mig 578; Part 4 Session 1 ruling 5, round 2 rulings 20, 28, 29):** **`price_kind`** (`free | one | adult_child`, default `free`) / **`price_cents`** (One price, 0–1,000,000 cents; kept while another kind is chosen) / **`price_adult_cents`** / **`price_child_cents`** (Adult and Child; `$0.00` allowed; CHECK `club_events_prices_whole` requires the kind's prices) / **`tax_class`** (`taxable | exempt`, default `taxable`: Banquet, AGM and Other all default Taxable, ruling 28; applies only while the club is registered for GST/HST, from `club_sponsorship_settings.gst_hst_registered_from`) / **`hold_days`** ("Hold spots for", 1–60, default 7) / **`how_to_pay`** ("How families pay", 1–300, nullable). **Prices include tax** (ruling 29). **Gotchas:** (1) a priced event takes sign-ups ONLY through the seven-argument `club_event_signup_place`, which the code calls while paid events are open (`lib/paid-events-open.ts`); the six-argument form (older code, staging, the code while closed) refuses it as closed (ES001) — never free. (2) A sign-up keeps its own prices, tax class, rate and the club's number (`club_event_payments`); a change here is for new sign-ups only. (3) Trigger `club_events_money_guard`: paid → free refused while anyone with a price is coming (ES020, DETAIL = people); DELETE refused once anyone is held or has paid, even if refunded since (ES021; an organization's own deletion passes); cancel refused while anyone has paid (ES022, until Part 4 Session 4 builds refunds). (4) The code writes these columns only while paid events are open.
 
+## `club_helpers`
+<!-- dict:table:club_helpers -->
+
+**Purpose:** **One row a person on a club's People list** (Board Ready Stage 3, **mig 626**; plan `docs/projects/active/BOARD_READY_PLAN.md` §5 Stage 3, drawing tabs 1–3 and 9). Everyone who helps run the club: members, rep team staff (and open coach invites), house league coaches, and the people the club adds itself. Read and written only by lib/club-people-server.ts behind `requirePeople` (the `module_people` plan module and capability, never a coach, never someone limited to some levels).
+
+**Gotchas (read first):**
+1. **One person on a fact** (ruling 2): the same account, else the same email (lower-cased, trimmed). Rows are made by the **sync** (`syncPeople`, run on each read; the pure plan is `planSync` in lib/club-people-model.ts) and by Add a person and the spreadsheet import, which join an existing row by email.
+2. **Joins are non-destructive** (Duplicates, ruling 5): Join as one person sets `joined_into` on the other row; nothing else moves, so Undo clears it and is exact. A joined row reads as part of the row it points at (`rootOf`). A row never joins itself (CHECK), and a joined row has its `joined_at` (CHECK; not the reverse, so deleting the row it was joined into, which clears `joined_into`, is never blocked). Undo takes back only that join (`joined_into` must still be the kept row), and a join whose kept row was joined meanwhile takes itself back, so two opposite joins never make a cycle.
+3. **A row the sync made with no roles left is hidden**, not deleted (`buildPeople`); a row the club added (`created_by` set) stays as Not helping now. A hidden row is still that person: Add a person with its address adds the role to it (and gives it the typed name when it has none).
+4. **SERVICE ROLE ONLY** (RLS on, no policies, revoked from anon and authenticated).
+5. **Names fill in, never change:** a row with no name yet (an invitation's address) takes the name its accepted seat brings (`setName`); a row that has a name keeps it.
+
+<!-- dict:col:club_helpers.id -->
+<!-- dict:col:club_helpers.org_id -->
+<!-- dict:col:club_helpers.user_id -->
+<!-- dict:col:club_helpers.email -->
+<!-- dict:col:club_helpers.first_name -->
+<!-- dict:col:club_helpers.last_name -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`user_id`** (FK → auth.users SET NULL, nullable: a person the club added who has no account; unique per club where set) / **`email`** (text, lower-cased and trimmed by CHECK, unique per club) / **`first_name`**, **`last_name`** (text, up to 80, may be empty for a seat whose account has no name yet).
+
+<!-- dict:col:club_helpers.joined_into -->
+<!-- dict:col:club_helpers.joined_by -->
+<!-- dict:col:club_helpers.joined_at -->
+**`joined_into`** (self FK SET NULL, nullable) — the row this one was joined into on Duplicates; **`joined_by`** (FK → auth.users SET NULL) / **`joined_at`** — who joined them and when (audited as `people_joined`; Undo as `people_join_undone`).
+
+<!-- dict:col:club_helpers.reminders_on -->
+**`reminders_on`** (boolean, default true) — this person's renewal reminders (Stage 3 Session 3); unused in Session 1.
+
+<!-- dict:col:club_helpers.created_by -->
+<!-- dict:col:club_helpers.added_by_name -->
+<!-- dict:col:club_helpers.created_at -->
+<!-- dict:col:club_helpers.updated_at -->
+**`created_by`** (FK → auth.users SET NULL, nullable: NULL = the sync made the row) / **`added_by_name`** (text, up to 120, the adder's name as shown, kept if their account goes) / **`created_at` / `updated_at`**.
+
+## `club_helper_role_names`
+<!-- dict:table:club_helper_role_names -->
+
+**Purpose:** **The club's own role names for People** (mig 626, ruling 4): "VP of rep", "Bench helper". Picked in Add a person, Add a role and the role window; "＋ New role" adds one. Unique per club, ignoring case. Service role only.
+
+<!-- dict:col:club_helper_role_names.id -->
+<!-- dict:col:club_helper_role_names.org_id -->
+<!-- dict:col:club_helper_role_names.name -->
+<!-- dict:col:club_helper_role_names.created_by -->
+<!-- dict:col:club_helper_role_names.created_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`name`** (text, trimmed, 1–60) / **`created_by`** (FK → auth.users SET NULL) / **`created_at`**. A name a role still uses cannot be deleted (`club_helper_roles.role_name_id` is RESTRICT).
+
+## `club_helper_roles`
+<!-- dict:table:club_helper_roles -->
+
+**Purpose:** **A person's roles on the People list** (mig 626). Two kinds: a **copy of a seat** the club already has (`source` `member`, `rep_seat`, `rep_invite`, `league_coach`, written by the sync and keyed by `source_key`), and a **role the club adds** (`source` `club`, with a `role_name_id`). Copies keep their own end date, so a role's history outlives the seat it came from. Service role only.
+
+**Gotchas (read first):**
+1. **The shape is a CHECK** (`source_shape`): a `club` role has a `role_name_id` and no `source_key` or `seat`; every other source has a `source_key` and a `seat` and no `role_name_id`. Unique on (org_id, source, source_key) where `source_key` is set, so the sync is idempotent.
+2. **The sync ends a copied role** when its seat goes (`revoked_at` on the staff membership, `removed_at` or the season's finish for a house league coach, the member row gone), and **reopens** it if the seat comes back. An open coach invite that closes is **deleted**, not ended (it never was a role).
+3. **A club role on a house league place** may end with its season (`ends_with_season`; only meaningful with `league_season_id`, which a deleted season clears, so no CHECK ties them): the sync ends it at the season's finish and reopens it if the season reopens, unless a person ended it by hand.
+4. **`ended_at` ≥ `started_at`** (CHECK). An ended role stays on the person's page as Ended.
+5. **`ended_by_sync` decides what may come back:** the sync reopens only a role it ended itself; a role a person ended stays ended even after their account (`ended_by`, SET NULL) is gone.
+
+<!-- dict:col:club_helper_roles.id -->
+<!-- dict:col:club_helper_roles.org_id -->
+<!-- dict:col:club_helper_roles.helper_id -->
+<!-- dict:col:club_helper_roles.source -->
+<!-- dict:col:club_helper_roles.source_key -->
+<!-- dict:col:club_helper_roles.seat -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`helper_id`** (FK → `club_helpers` CASCADE) / **`source`** (text: `member` | `rep_seat` | `rep_invite` | `league_coach` | `club`) / **`source_key`** (text, nullable: the seat's own id — `{member id}:{role}`, the staff membership id, the invite token id, the league coach row id) / **`seat`** (text, nullable: the seat's kind as copied, e.g. the org role or the staff kind).
+
+<!-- dict:col:club_helper_roles.role_name_id -->
+<!-- dict:col:club_helper_roles.role_label -->
+<!-- dict:col:club_helper_roles.title -->
+<!-- dict:col:club_helper_roles.team_label -->
+<!-- dict:col:club_helper_roles.season_label -->
+**`role_name_id`** (FK → `club_helper_role_names` RESTRICT, club roles only) / **`role_label`** (text, up to 80: the role as shown — "Registrar", "Assistant coach") / **`title`** (text, nullable: a member's job title) / **`team_label`**, **`season_label`** (text, nullable: the team and season words as they were, kept after the team or season goes).
+
+<!-- dict:col:club_helper_roles.rep_team_id -->
+<!-- dict:col:club_helper_roles.league_team_id -->
+<!-- dict:col:club_helper_roles.league_season_id -->
+<!-- dict:col:club_helper_roles.ends_with_season -->
+**`rep_team_id`** (FK → `rep_teams` SET NULL) / **`league_team_id`** (FK → `league_teams` SET NULL) / **`league_season_id`** (FK → `league_seasons` SET NULL) — the role's place, all nullable / **`ends_with_season`** (boolean, default false; true needs `league_season_id`).
+
+<!-- dict:col:club_helper_roles.started_at -->
+<!-- dict:col:club_helper_roles.ended_at -->
+<!-- dict:col:club_helper_roles.ended_by -->
+<!-- dict:col:club_helper_roles.ended_by_sync -->
+<!-- dict:col:club_helper_roles.created_by -->
+<!-- dict:col:club_helper_roles.added_by_name -->
+<!-- dict:col:club_helper_roles.created_at -->
+<!-- dict:col:club_helper_roles.updated_at -->
+**`started_at`** (timestamptz, default now) / **`ended_at`** (nullable: NULL = live) / **`ended_by`** (FK → auth.users SET NULL: who ended it by hand) / **`ended_by_sync`** (boolean, default false: the sync ended it, so the sync may reopen it) / **`created_by`** (FK → auth.users SET NULL) / **`added_by_name`** (text, up to 120) / **`created_at` / `updated_at`**.
+
+## `club_helper_match_rejections`
+<!-- dict:table:club_helper_match_rejections -->
+
+**Purpose:** **Two People rows the club said are not the same person** (mig 626, Duplicates' "Not the same person"). The pair is never proposed again. `helper_a_id < helper_b_id` (CHECK), one row per pair. Service role only; audited as `people_not_same`.
+
+<!-- dict:col:club_helper_match_rejections.id -->
+<!-- dict:col:club_helper_match_rejections.org_id -->
+<!-- dict:col:club_helper_match_rejections.helper_a_id -->
+<!-- dict:col:club_helper_match_rejections.helper_b_id -->
+<!-- dict:col:club_helper_match_rejections.rejected_by -->
+<!-- dict:col:club_helper_match_rejections.rejected_at -->
+**`id`** (uuid PK) / **`org_id`** (FK → `organizations` CASCADE) / **`helper_a_id`**, **`helper_b_id`** (FK → `club_helpers` CASCADE; a < b) / **`rejected_by`** (FK → auth.users SET NULL) / **`rejected_at`**.
+
+## `club_people_settings`
+<!-- dict:table:club_people_settings -->
+
+**Purpose:** **A club's People settings, one row a club** (mig 626; the Settings card is Stage 3 Session 2). A missing row reads the defaults. Service role only.
+
+<!-- dict:col:club_people_settings.org_id -->
+<!-- dict:col:club_people_settings.due_soon_days -->
+<!-- dict:col:club_people_settings.reminders_on -->
+<!-- dict:col:club_people_settings.file_clock -->
+<!-- dict:col:club_people_settings.updated_by -->
+<!-- dict:col:club_people_settings.updated_at -->
+**`org_id`** (PK, FK → `organizations` CASCADE) / **`due_soon_days`** (integer 30 | 60 | 90, default 60: how early a document reads as due soon) / **`reminders_on`** (boolean, default true: renewal reminders for the whole club) / **`file_clock`** (text `when_stopped` | `12_months` | `36_months` | `until_deleted`, default `12_months`: how long a saved file is kept after the person stops helping) / **`updated_by`** (FK → auth.users SET NULL) / **`updated_at`**.
+
+<!-- dict:col:club_events.who_signs_up -->
+**Who signs up (Board Ready Stage 5 Part 5 Session 2, mig 625; Part 5 Session 1 rulings 34, 52, 66):** **`who_signs_up`** (text, CHECK `family | team | both`, default `family`): `family` = each family on the event's page (Part 3); `team` = each of the club's own rep teams sends ONE list from its schedule (the teams offered are the rep teams on the event's listing, "Also on these schedules"; a house league season is listed, never offered); `both` = both, with a both-lists warning by name only. **Gotchas:** (1) family sign-ups need Everyone, team lists work with any Shown to: `club_events_signups_everyone` became `not signups_on or shown_to = 'everyone' or who_signs_up = 'team'`. (2) **Free only this session:** CHECK `club_events_team_lists_free` (`who_signs_up = 'family' or price_kind = 'free'`; Session 3 drops it with team bills). (3) The guard trigger `club_events_signups_guard` (fires on `shown_to`, `signup_spots`, `who_signs_up`, `signups_on`): a switch to Club staff turns `both` into `team` and `family` into sign-ups off; ES060 refuses families on a Club staff event; **ES065** refuses Each team while families are coming; ES010/ES011 count family people only against the spots. (4) An event's team notices are `club_event_team_notices`.
+
 ## `club_sponsors`
 <!-- dict:table:club_sponsors -->
 
@@ -13191,7 +13309,7 @@ The **platform control plane** — the tables behind `/platform-admin/` that Fie
 **`plan_id`** (text, NOT NULL; part of composite PK `(plan_id, module_key)`; CHECK `tournament|team|tournament_plus|league|club|club_large`) — plan side of the grid; iterated via `PLAN_ORDER`. (`club_large` added in mig 144, Club Repackaging — seeds 7 module rows mirroring `club`.)
 
 <!-- dict:col:platform_plan_module_entitlements.module_key -->
-**`module_key`** (text, NOT NULL; part of composite PK; CHECK `module_tournaments|module_communications|module_members|module_public_site|module_house_league|module_accounting|module_rep_teams|module_families|module_sponsorships|module_events`) — module side of the grid (= `MODULE_CATALOG`). **Mig 525** widened the CHECK: it still held mig 062's seven keys, so a publish already failed on `module_families` (in the catalog since the Families book) and would have on `module_sponsorships` (Board Ready Stage 6). **Mig 556** added `module_events` (Board Ready Stage 5, club events). No rows were seeded; a missing row reads the `PLAN_CONFIG` default.
+**`module_key`** (text, NOT NULL; part of composite PK; CHECK `module_tournaments|module_communications|module_members|module_public_site|module_house_league|module_accounting|module_rep_teams|module_families|module_sponsorships|module_events|module_people`) — module side of the grid (= `MODULE_CATALOG`). **Mig 525** widened the CHECK: it still held mig 062's seven keys, so a publish already failed on `module_families` (in the catalog since the Families book) and would have on `module_sponsorships` (Board Ready Stage 6). **Mig 556** added `module_events` (Board Ready Stage 5, club events). **Mig 626** added `module_people` (Board Ready Stage 3, People). No rows were seeded; a missing row reads the `PLAN_CONFIG` default.
 
 <!-- dict:col:platform_plan_module_entitlements.included -->
 **`included`** (bool, NOT NULL, default false) — whether the plan includes the module in the **published Feature Matrix**; display/publish only — **not enforced** at runtime.
