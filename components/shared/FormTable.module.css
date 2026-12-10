@@ -74,7 +74,7 @@
 .tickOff { cursor: default; }
 .name { font-weight: 650; overflow-wrap: anywhere; }
 /* A quiet fact beside the name (a team's season), read without a column of its own (Ask 11). */
-.nameNote { font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); white-space: nowrap; }
+.nameNote { font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); overflow-wrap: anywhere; }
 /* A second line under the name (`underName`). */
 .nameStack { display: flex; flex-direction: column; min-width: 0; }
 .underName { font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); line-height: 1.4; }

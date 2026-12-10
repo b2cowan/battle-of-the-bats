@@ -308,7 +308,7 @@ function TrophyTable({ rows, onOpen, notice }: { rows: TrophyDeskRow[]; onOpen: 
  *  and a Hidden chip sit at the end, so no line carries more than two facts (/design 2026-12-06). */
 function TrophyRows({ rows, onOpen, everySeason }: { rows: TrophyDeskRow[]; onOpen: (id: string) => void; everySeason: boolean }) {
   return (
-    <ClubRowList inset label={W.tab}>
+    <ClubRowList label={W.tab}>
       {rows.map(r => (
         <ClubRow key={r.id} as="button" aria-haspopup="dialog" onClick={() => onOpen(r.id)} muted={r.state === 'hidden'}
           lead={<Finish r={r} />} leadOwnLine

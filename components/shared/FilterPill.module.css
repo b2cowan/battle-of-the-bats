@@ -185,6 +185,9 @@
 .multiSelectFieldFace { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; list-style: none; text-align: left; }
 .multiSelectFieldFace::-webkit-details-marker { display: none; }
 .multiSelectFieldFace > svg { flex: none; margin-left: auto; color: var(--text-secondary); }
+@media (max-width: 768px) {
+  .multiSelectFieldFace { min-height: var(--tap-min, 44px); }
+}
 .multiSelectFieldValue { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .multiSelectFieldPlaceholder { color: var(--text-tertiary); }
 .multiSelectField[open] > .multiSelectFieldFace,
