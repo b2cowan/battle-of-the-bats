@@ -15,7 +15,7 @@ import { sweepAndTell } from '@/lib/club-schedule-trade-coach';
 //        no ask waiting, no money settled, its practice still there), each with its dates and count; `left` says what of
 //        it can't ("Feb 21 went to another team, so 2 can come back").
 // POST { scope } — lands at once in one step (the schedule locked first): the practices are back as they were, the
-//        builders are told, families see them again without a message. ⚖ Never Changed since sent (Ask 9, both ways).
+//        builders are told, connected families are told they are on again (S8·5). ⚖ Never Changed since sent (Ask 9, both ways).
 //
 // ⚖ WHO: whoever may change the team's schedule (`canManageSchedule` — Hand back's own permission), on its live season.
 // ---------------------------------------------------------------------------

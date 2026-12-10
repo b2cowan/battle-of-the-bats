@@ -132,7 +132,7 @@ describe('Session B: the shared answer, before any surface uses it', () => {
     assert.deepEqual(club.days, [DEC5, DEC12]);
     assert.deepEqual(club.venues, ['Kinsmen Park']);
     assert.deepEqual(club.permitIds, ['p-dec', 'p-twin'], 'two permits: the card opens Permits');
-    assert.equal(outsideCardWords(club.count, club.days, club.venues), 'bookings on Sat, Dec 5 and Sat, Dec 12 · Kinsmen Park');
+    assert.equal(outsideCardWords(club.count, club.days, club.venues), 'bookings on Sat, Dec 5 and Sat, Dec 12 at Kinsmen Park');
   });
 
   it('nothing outside a permit is null: the card and the pill show only while it is true', () => {
@@ -141,8 +141,8 @@ describe('Session B: the shared answer, before any surface uses it', () => {
   });
 
   it('the card\'s words: one booking; three days are counted, not named', () => {
-    assert.equal(outsideCardWords(1, [DEC5], ['Kinsmen Park']), 'booking on Sat, Dec 5 · Kinsmen Park');
-    assert.equal(outsideCardWords(9, [DEC5, DEC12, '2026-12-19'], ['Kinsmen Park', 'Lions Park']), 'bookings on 3 dates off · Kinsmen Park and Lions Park');
+    assert.equal(outsideCardWords(1, [DEC5], ['Kinsmen Park']), 'booking on Sat, Dec 5 at Kinsmen Park');
+    assert.equal(outsideCardWords(9, [DEC5, DEC12, '2026-12-19'], ['Kinsmen Park', 'Lions Park']), 'bookings on 3 dates off at Kinsmen Park and Lions Park');
   });
 
   it('the shared reader is measured: one small read of which permits have a date off ahead, before anything else', () => {

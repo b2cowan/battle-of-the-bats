@@ -122,12 +122,12 @@ describe('the window\'s line: its second half follows "Who sees it"', () => {
     assert.equal(L.rest('U11', 'told'), " Cancelling or deleting it puts U11’s playoff teams in from the standings, and your staff and the teams' followers are told the playoffs are set.");
     assert.equal(L.rest('U11', 'none'), " Cancelling or deleting it puts U11’s playoff teams in from the standings.");
     assert.ok(L.rest('U11', 'toldAfterToss').endsWith('are told the playoffs are set once the coin toss is recorded.'));
-    assert.equal(GAME_WINDOW_WORDS.playoffTeamsPutIn('U11'), "U11’s playoff teams were put in when this game was cancelled. If you reinstate it, they're worked out again once it's scored.");
+    assert.equal(GAME_WINDOW_WORDS.playoffTeamsPutIn('U11'), "U11’s playoff teams were filled in when this game was cancelled. If you put it back, they're worked out again once it's scored.");
     assert.equal(RAIN_DELAY_WORDS.endsRoundRobin('U11'), "This cancels U11’s last round-robin game, so U11’s playoff teams are put in from the standings.");
   });
 });
 
-describe('the line under Reinstate game', () => {
+describe('the line under Put it back', () => {
   const cancelled = { ...last, status: 'cancelled' as const };
   const filled = [...played, cancelled, { ...sf1, homeTeamId: 'sharks', awayTeamId: 'rapids' }, { ...sf2, homeTeamId: 'marauders', awayTeamId: 'cyclones' }, fin];
   test('while a playoff game it filled is still to play', () => {

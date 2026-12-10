@@ -453,11 +453,12 @@ export const PERMIT_WORDS = {
   // the menu's count and the schedule's warnings say "On a date off" — `CLUB_SCREENS_WORDS.dateOffCount`.
 } as const;
 
-/** The card's line: "bookings on Sat, Dec 5 and Sat, Dec 12 · Kinsmen Park". Two days are named; more are counted. */
+/** The card's line: "bookings on Sat, Dec 5 and Sat, Dec 12 at Kinsmen Park". Two days are named; more are counted.
+ *  Scheduling simplicity pass 4a (a stray word stage 5 recorded): "at", never a dotted join. */
 export function outsideCardWords(count: number, days: readonly string[], venues: readonly string[]): string {
   const when = days.length <= 2 ? joinWithAnd(days.map(dayWithWeekday)) : `${days.length} dates off`;
   const where = venues.length <= 2 ? joinWithAnd([...venues]) : `${venues.length} venues`;
-  return [`${count === 1 ? 'booking' : 'bookings'} on ${when}`, where].filter(Boolean).join(' · ');
+  return `${count === 1 ? 'booking' : 'bookings'} on ${when}${where ? ` at ${where}` : ''}`;
 }
 
 /** "Sat, Dec 5" — a club day with its weekday, the house formatter's date (no year: the notice speaks of days ahead). */

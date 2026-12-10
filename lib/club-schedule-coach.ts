@@ -350,14 +350,17 @@ export function handBackChoices(found: PracticeSeries, event: RepTeamEvent) {
   const { series } = found;
   const fromHere = series.filter(p => p.starts_at >= event.startsAt);
   const range = (list: ClubPractice[]) => dayRange(list.map(p => utcToZonedInputs(p.starts_at).date), formatShortWeekdayDate);
+  // Scheduling simplicity pass 4b: how many of a scope's practices its families hear about — one its coach had already
+  // cancelled was told then, never again (C1), so a scope of only those tells no one, and the window says so.
+  const told = (list: ClubPractice[]) => list.filter(p => p.status !== 'cancelled').length;
   return {
     scheduleId: found.scheduleId,
     scheduleName: found.scheduleName,
     /** This practice is already in a waiting ask (Stage 11d): its ask answers for it. */
     asked: !!event.clubScheduleSlotId && found.askedSlots.has(event.clubScheduleSlotId),
-    one: { count: 1, dates: formatShortWeekdayDate(utcToZonedInputs(event.startsAt).date) },
-    remaining: { count: fromHere.length, dates: range(fromHere) },
-    all: { count: series.length, dates: range(series) },
+    one: { count: 1, dates: formatShortWeekdayDate(utcToZonedInputs(event.startsAt).date), told: event.status === 'cancelled' ? 0 : 1 },
+    remaining: { count: fromHere.length, dates: range(fromHere), told: told(fromHere) },
+    all: { count: series.length, dates: range(series), told: told(series) },
   };
 }
 

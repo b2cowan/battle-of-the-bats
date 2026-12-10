@@ -156,15 +156,30 @@ const BTN_DANGER: React.CSSProperties = {
 // The kit's buttons wear these while the Admin Design Continuity switch is on (useKitButtons).
 const LEGACY_BUTTONS = { primary: BTN_PRIMARY, secondary: BTN_SECONDARY, danger: BTN_DANGER };
 
-// ── Cancel practice modal ─────────────────────────────────────────────────────
+// ── Cancel practice / Put practice back modal ─────────────────────────────────
+// ⚠ Drift, recorded (Scheduling simplicity pass stage 4, drawing tab 4 pin 3): this is the older house league modal, not the
+// kit's window, so it has no foot slot — the families sentence sits in the body under the scope list. Migrating it to the kit
+// is out of scope here.
 
-function CancelPracticeModal({
+const PRACTICE_QUESTION = {
+  cancel: {
+    title: 'Cancel practice',
+    one: 'Cancel this practice only', remaining: 'Cancel this and all remaining in the series', all: 'Cancel the entire series',
+    keep: 'Back', button: 'Cancel practice', saving: 'Cancelling…',
+  },
+  putBack: PRACTICE_WINDOW_WORDS.putBackQuestion,
+} as const;
+
+function PracticeScopeModal({
+  mode,
   practice,
   teamName,
   saving,
   onConfirm,
   onClose,
 }: {
+  /** Cancel, or a cancelled practice's Put it back (4c): the same three choices, the same sentence. */
+  mode: 'cancel' | 'putBack';
   practice: LeaguePractice;
   teamName: string;
   saving: boolean;
@@ -176,48 +191,53 @@ function CancelPracticeModal({
   const isRecurring = !!practice.recurrenceGroupId;
   const [scope, setScope] = useState<'one' | 'remaining' | 'all'>('one');
   const dt = practice.scheduledAt ? formatDateTime(practice.scheduledAt) : null;
+  const Q = PRACTICE_QUESTION[mode];
+  const danger = mode === 'cancel';
+  const tint = danger
+    ? { border: 'rgba(var(--danger-rgb),0.35)', background: 'rgba(var(--danger-rgb),0.07)' }
+    : { border: 'var(--white-30)', background: 'var(--white-5)' };
+  const lead: React.CSSProperties = { fontSize: '0.88rem', color: 'var(--white-60)', marginBottom: '1rem' };
 
   return (
     <div className={styles.modalOverlay} onPointerDown={e => e.target === e.currentTarget && !saving && onClose()}>
       <div className={styles.modal} style={{ maxWidth: 420 }}>
         <div className={styles.modalHeader}>
-          <h2 className={styles.modalTitle}>Cancel practice</h2>
+          <h2 className={styles.modalTitle}>{Q.title}</h2>
           <button className={styles.modalCloseBtn} onClick={onClose} disabled={saving}><X size={18} /></button>
         </div>
 
-        <p style={{ fontSize: '0.88rem', color: 'var(--white-60)', marginBottom: '1rem' }}>
+        <p style={lead}>
           {teamName}{dt ? ` · ${dt.date} at ${dt.time}` : ''}
         </p>
 
         {isRecurring && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1rem' }}>
             {(['one', 'remaining', 'all'] as const).map(s => (
               <label
                 key={s}
                 style={kx({
                   display: 'flex', alignItems: 'center', gap: '0.6rem',
                   cursor: 'pointer', padding: '0.5rem 0.75rem', borderRadius: '2px',
-                  border: `1px solid ${scope === s ? 'rgba(var(--danger-rgb),0.35)' : 'var(--white-8)'}`,
-                  background: scope === s ? 'rgba(var(--danger-rgb),0.07)' : 'var(--white-03)',
+                  border: `1px solid ${scope === s ? tint.border : 'var(--white-8)'}`,
+                  background: scope === s ? tint.background : 'var(--white-03)',
                 }, scope === s
-                  ? { borderRadius: '8px', border: '1px solid rgba(var(--danger-rgb),0.35)', background: 'rgba(var(--danger-rgb),0.07)' }
+                  ? { borderRadius: '8px', border: `1px solid ${tint.border}`, background: tint.background }
                   : KIT_SURFACE.option)}
               >
-                <input type="radio" value={s} checked={scope === s} onChange={() => setScope(s)} style={{ accentColor: 'var(--danger-light)' }} />
-                <span style={{ fontSize: '0.85rem', color: 'var(--white-80)' }}>
-                  {s === 'one' && 'Cancel this practice only'}
-                  {s === 'remaining' && 'Cancel this and all remaining in the series'}
-                  {s === 'all' && 'Cancel the entire series'}
-                </span>
+                <input type="radio" value={s} checked={scope === s} onChange={() => setScope(s)} style={danger ? { accentColor: 'var(--danger-light)' } : undefined} />
+                <span style={{ fontSize: '0.85rem', color: 'var(--white-80)' }}>{Q[s]}</span>
               </label>
             ))}
           </div>
         )}
 
+        {/* 4c, ruling 8: who hears, styled as the lead line, under the scope list (no foot slot in this modal). */}
+        <p style={{ ...lead, marginBottom: '1.25rem' }}>{PRACTICE_WINDOW_WORDS.familiesHear}</p>
+
         <div className={styles.modalFooter}>
-          <button style={B.secondary} onClick={onClose} disabled={saving}>Back</button>
-          <button style={B.danger} onClick={() => onConfirm(scope)} disabled={saving}>
-            {saving ? 'Cancelling…' : 'Cancel practice'}
+          <button style={B.secondary} onClick={onClose} disabled={saving}>{Q.keep}</button>
+          <button style={danger ? B.danger : B.primary} onClick={() => onConfirm(scope)} disabled={saving}>
+            {saving ? Q.saving : Q.button}
           </button>
         </div>
       </div>
@@ -346,7 +366,8 @@ export default function SchedulePage() {
 
   const [showPracticeModal, setShowPracticeModal] = useState(false);
   const [activePractice, setActivePractice] = useState<LeaguePractice | null>(null);
-  const [showCancelModal, setShowCancelModal] = useState(false);
+  // Cancel, or a cancelled practice's Put it back (Scheduling simplicity pass 4c): one question, two modes.
+  const [showCancelModal, setShowCancelModal] = useState<false | 'cancel' | 'putBack'>(false);
   // A practice's window, read first (Part 4, h2), and its pencil's form (a hand-booked practice, this one or the rest).
   const [openPracticeId, setOpenPracticeId] = useState<string | null>(null);
   const [editingPractice, setEditingPractice] = useState<PracticeEdit | null>(null);
@@ -776,6 +797,30 @@ export default function SchedulePage() {
     setShowCancelModal(false);
     setActivePractice(null);
     await reload();
+  }
+
+  /** Put it back (4c): asked as a new practice is — a refusal says why and changes nothing; a clash to warn of is said. */
+  async function handlePutPracticeBack(scope: 'one' | 'remaining' | 'all') {
+    if (!activePractice) return;
+    const Q = PRACTICE_WINDOW_WORDS.putBackQuestion;
+    setSaving(true);
+    const res = await fetch(
+      `/api/admin/house-league/seasons/${seasonId}/practices/${activePractice.id}${orgQuery}`,
+      { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'putBack', scope }) },
+    ).catch(() => null);
+    setSaving(false);
+    const body = (await res?.json().catch(() => ({}))) as { error?: string; count?: number; warnings?: string[] } | undefined;
+    if (!res?.ok) {
+      showError(Q.failed, (res ? body?.error : null) ?? PRACTICE_WINDOW_WORDS.dropped);
+      return;
+    }
+    const id = activePractice.id;
+    setShowCancelModal(false);
+    setActivePractice(null);
+    await reload();
+    const warning = body?.warnings?.[0];
+    if (warning) setFeedback({ isOpen: true, title: PRACTICE_WINDOW_WORDS.putBackSaid(body?.count ?? 1), message: `Possible clash: ${warning}` });
+    else setOpenPracticeId(id);
   }
 
   // ── Export ─────────────────────────────────────────────────────────────────
@@ -1404,7 +1449,8 @@ export default function SchedulePage() {
             setOpenPracticeId(null);
             setEditingPractice({ practice: p, scope, reach });
           }}
-          onCancel={() => { setActivePractice(openPractice); setOpenPracticeId(null); setShowCancelModal(true); }}
+          onCancel={() => { setActivePractice(openPractice); setOpenPracticeId(null); setShowCancelModal('cancel'); }}
+          onPutBack={() => { setActivePractice(openPractice); setOpenPracticeId(null); setShowCancelModal('putBack'); }}
           onChangePracticeTime={() => { setOpenPracticeId(null); setPracticeTimeOpen(true); }} />
       )}
 
@@ -1473,11 +1519,12 @@ export default function SchedulePage() {
         />
       )}
       {showCancelModal && activePractice && (
-        <CancelPracticeModal
+        <PracticeScopeModal
+          mode={showCancelModal}
           practice={activePractice}
           teamName={teamMap.get(activePractice.teamId)?.name ?? 'Team'}
           saving={saving}
-          onConfirm={handleCancelPractice}
+          onConfirm={showCancelModal === 'putBack' ? handlePutPracticeBack : handleCancelPractice}
           onClose={() => { setShowCancelModal(false); setActivePractice(null); }}
         />
       )}

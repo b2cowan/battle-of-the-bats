@@ -1,6 +1,6 @@
 'use client';
 import { useState, type ReactNode } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock, RotateCcw } from 'lucide-react';
 import KitDialog from '../../KitDialog';
 import ck from '../../ClubKit.module.css';
 import { RecordAction, RecordDelete } from '../../RepKit';
@@ -20,9 +20,9 @@ import p from './PracticeWindow.module.css';
  * practice time", opens Practice time for whoever runs the season; a registrar reads the same facts without it.
  * ⚖ A practice booked by hand gains a pencil: on a series it asks first, "This practice only" or "This & future" (the rep
  * coach's rows, ruled 2026-10-09: the form must know its dates), then the page opens the form. Cancel keeps today's three
- * choices (the page's own window). A cancelled practice reads, and changes no more.
+ * choices (the page's own window). A cancelled practice reads, and offers only Put it back (Scheduling simplicity pass 4c).
  */
-export default function PracticeWindow({ practice, teamName, divisionName, teamPractices, canRun, onClose, onEdit, onCancel, onChangePracticeTime }: {
+export default function PracticeWindow({ practice, teamName, divisionName, teamPractices, canRun, onClose, onEdit, onCancel, onPutBack, onChangePracticeTime }: {
   practice: LeaguePractice;
   teamName: string;
   divisionName: string;
@@ -33,6 +33,8 @@ export default function PracticeWindow({ practice, teamName, divisionName, teamP
   onClose: () => void;
   onEdit: (scope: 'one' | 'rest') => void;
   onCancel: () => void;
+  /** A cancelled practice's Put it back (4c): the page asks which ones, as Cancel does. */
+  onPutBack: () => void;
   onChangePracticeTime: () => void;
 }) {
   const [asking, setAsking] = useState<'one' | 'rest' | null>(null);
@@ -96,6 +98,13 @@ export default function PracticeWindow({ practice, teamName, divisionName, teamP
       {editable && (
         <div className={p.door}>
           <RecordDelete onClick={onCancel}>{W.cancel}</RecordDelete>
+        </div>
+      )}
+      {/* Scheduling simplicity pass 4c (ruling 7): a cancelled practice placed by hand (or on the season's own time) comes
+          back with Cancel's three choices — the page's own question. The club's time stays the club's: no door. */}
+      {canRun && !live && !fromClub && (
+        <div className={p.door}>
+          <RecordAction icon={<RotateCcw size={13} aria-hidden />} onClick={onPutBack}>{W.putBack}</RecordAction>
         </div>
       )}
     </KitDialog>

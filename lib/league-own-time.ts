@@ -128,7 +128,8 @@ export const OWN_TIME_WORDS = {
   titleGives: 'Give house league time',
   hint: 'For a place the club holds no permit for, such as a school field you book yourselves.',
   hintGives: 'From one of the club’s permits, or at a place the club holds no permit for, such as a school field.',
-  joins: 'They join house league’s time as Not given yet.',
+  // Scheduling simplicity pass 4a: the row's name is "Not used yet" since stage 5 (only the club gives; house league uses).
+  joins: 'They join house league’s time, marked “Not used yet”.',
   checked: (venue: string) => `Checked against every booking at ${venue}.`,
   add: (n: number) => `Add ${pluralize(n, 'slot')}`,
   give: (n: number) => `Give ${pluralize(n, 'slot')}`,
@@ -141,7 +142,7 @@ export const OWN_TIME_WORDS = {
   permitTitle: (venue: string, permit: string, endsOn: string) => `${venue} is on the club’s ${permit} permit until ${formatStoredDate(endsOn)}.`,
   permitSub: 'Time there comes from the club. Ask for it, and an owner or an admin is told.',
   fromPermit: (permit: string) => `From the club’s ${permit} permit.`,
-  fromPermitSub: 'This gives house league that time, as Not given yet.',
+  fromPermitSub: 'This gives house league that time, marked “Not used yet”.',
   /** "Your own time at " + the place's name (a door) + " · Jun 5 to Aug 28" (drawing tab 1, the saved window). */
   sectionLead: 'Your own time at ',
   sectionTag: (n: number) => `Your own time · ${pluralize(n, 'slot')}`,

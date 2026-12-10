@@ -635,6 +635,8 @@ export default function CoachesSchedulePage({
       // future / All edit lists them, checks each for clashes and saves them in one press.
       editing: {
         eventId: event.id, mirrored: isMirroredEvent(event), scope, scopeDates: scope === 'one' ? [] : [...dates],
+        // Scheduling simplicity pass 4b (ruling 5): who a move of the team's OWN event tells (undefined = unread: say nothing).
+        reached: connectedFamilies,
         // The club's practice opens the restricted form, in the club's words (Club Tier 11a).
         // Its part rides along so the read-only Where says "Field 1, side A" (Club schedules Stage 2).
         club: event.clubScheduleSlotId && clubSources[event.clubScheduleSlotId]
@@ -1155,7 +1157,7 @@ export default function CoachesSchedulePage({
           bookEntry={selectedEvent.opponent ? bookByKey.get(normalizeOpponentName(selectedEvent.opponent)) ?? null : null}
           gameDayLive={gameDayHrefById.has(selectedEvent.id)}
           familiesSeeSchedule={familiesSeeSchedule}
-          connectedFamilies={connectedFamilies ?? null}
+          connectedFamilies={connectedFamilies}
           familyAnswersOn={familyHeadcounts !== null}
           seriesReach={selectedReach}
           clubSource={clubSourceOf(selectedEvent)}

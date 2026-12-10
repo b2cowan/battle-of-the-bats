@@ -14,9 +14,11 @@ import { ownTimeSlotIds } from '@/lib/league-time-server';
 import { placePractices, placingDivision } from '@/lib/league-game-place';
 import { practiceMoved } from '@/lib/league-booking-moved';
 import { houseLeagueAccess } from '@/lib/house-league-access';
+import { clashReportForLeagueRows } from '@/lib/venue-clash-lookup';
 
 /**
- * ONE PRACTICE: cancel it (`{ action: 'cancel', scope: one | remaining | all }`), or move a hand-booked one
+ * ONE PRACTICE: cancel it (`{ action: 'cancel', scope: one | remaining | all }`), put a cancelled one back (`{ action:
+ * 'putBack', scope: one | remaining | all }`, Scheduling simplicity pass 4c), or move a hand-booked one
  * (`{ action: 'edit', scope: one | rest, scheduledDate?, startTime, endTime, orgVenueId?, orgVenueFacilityId?, location?,
  * notes? }` — Club Tier Stage 11b Part 4, h2's pencil; "rest" keeps each date and moves this one and the ones after it in
  * its series). ⚖ A practice handed out from the club's time is refused both (9d2·5): only the club's schedule moves or
@@ -59,6 +61,9 @@ export const PATCH = withObservability(async (req: NextRequest,
   if (action === 'edit') {
     return editPractice(ctx.org.id, practice, scope, body, ownSlot, { seasonId, placeAnywhere: houseLeagueAccess(ctx, ctx.org, season).placeAnywhere, sport: season?.sport });
   }
+  if (action === 'putBack') {
+    return putPracticeBack(ctx.org.id, practice, scope, { seasonId, placeAnywhere: houseLeagueAccess(ctx, ctx.org, season).placeAnywhere, season });
+  }
   if (action !== 'cancel')
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   if (!['one', 'remaining', 'all'].includes(scope))
@@ -80,6 +85,104 @@ type Target = {
   id: string; scheduled_at: string | null; ends_at: string | null; notes: string | null;
   org_venue_id: string | null; org_venue_facility_id: string | null; location: string | null; section_mask: number | null;
 };
+
+/**
+ * PUT IT BACK (Scheduling simplicity pass 4c, owner 2026-12-10, ruling 7): a cancelled practice returns, with Cancel's three
+ * scopes. A practice coming back on is asked as a new one is (`gameIsAsked`'s rule, and the coach side's `revives`): where it
+ * may go (`placePractices`), then the one booking pool (`checkLeagueBookings`); a refusal changes nothing. The club's time is
+ * refused before this (the route's `from_club` lock), and a series never reaches a practice on the club's time, nor one that
+ * has already started (a past rainout stays one). Nobody is told at the press: the "Tell the families their practice times"
+ * reminder compares its stored snapshot with the practices now, so the put-back is picked up there (one path, never two).
+ */
+async function putPracticeBack(
+  orgId: string,
+  practice: PracticeRow & { club_schedule_slot_id: string | null },
+  scope: unknown,
+  place: { seasonId: string; placeAnywhere: boolean; season: { name: string; sport?: string | null } },
+) {
+  const W = PRACTICE_WINDOW_WORDS.refusals;
+  if (scope !== 'one' && scope !== 'remaining' && scope !== 'all') return NextResponse.json({ error: 'Invalid scope' }, { status: 400 });
+  if (practice.status !== 'cancelled') return NextResponse.json({ error: W.notCancelled, code: 'not_cancelled' }, { status: 409 });
+
+  let targets: (Target & { club_schedule_slot_id?: string | null })[] = [practice];
+  if (scope !== 'one' && practice.recurrence_group_id) {
+    let q = supabaseAdmin.from('league_practices')
+      .select('id, scheduled_at, ends_at, notes, org_venue_id, org_venue_facility_id, location, section_mask, club_schedule_slot_id')
+      .eq('org_id', orgId).eq('season_id', place.seasonId).eq('recurrence_group_id', practice.recurrence_group_id).eq('status', 'cancelled');
+    if (scope === 'remaining' && practice.scheduled_at) q = q.gte('scheduled_at', practice.scheduled_at);
+    const { data, error } = await q.order('scheduled_at');
+    if (error) throw error;
+    const rows = (data ?? []) as (Target & { club_schedule_slot_id: string | null })[];
+    const slotIds = rows.flatMap(r => (r.club_schedule_slot_id ? [r.club_schedule_slot_id] : []));
+    const own = slotIds.length ? await ownTimeSlotIds(orgId, place.seasonId, slotIds).catch(() => new Set<string>()) : new Set<string>();
+    const nowIso = new Date().toISOString();
+    targets = rows.filter(r => r.id === practice.id
+      || ((!r.club_schedule_slot_id || own.has(r.club_schedule_slot_id)) && (!r.scheduled_at || r.scheduled_at > nowIso)));
+  }
+
+  const { data: team } = await supabaseAdmin.from('league_teams').select('name, division_id').eq('id', practice.team_id).maybeSingle();
+  const division = await placingDivision((team?.division_id as string | null | undefined) ?? practice.division_id ?? null);
+  // Where it may go, asked per place (a series whose dates were moved one at a time can stand at more than one).
+  const byPlace = new Map<string, typeof targets>();
+  for (const t of targets) {
+    if (!t.scheduled_at) continue;
+    const k = `${t.org_venue_id ?? ''}|${t.org_venue_facility_id ?? ''}|${t.org_venue_id ? '' : (t.location ?? '')}`;
+    const group = byPlace.get(k);
+    if (group) group.push(t); else byPlace.set(k, [t]);
+  }
+  for (const group of byPlace.values()) {
+    const g = group[0];
+    const placing = await placePractices({
+      orgId, seasonId: place.seasonId, ...division,
+      occurrences: group.map(t => ({ startsAt: t.scheduled_at!, endsAt: t.ends_at })),
+      orgVenueId: g.org_venue_id, orgVenueFacilityId: g.org_venue_facility_id, location: g.location,
+      placeAnywhere: place.placeAnywhere, sport: place.season.sport,
+    });
+    if (placing) return NextResponse.json({ error: placing.refusal, code: placing.code }, { status: 409 });
+  }
+
+  const check = await checkPracticeBookings(orgId, team?.name, 'back', targets.map(t => ({
+    id: t.id, startsAt: t.scheduled_at, endsAt: t.ends_at, orgVenueId: t.org_venue_id, orgVenueFacilityId: t.org_venue_facility_id,
+    sectionMask: t.section_mask, location: t.location,
+  })));
+  if (check.blocking.length) return NextResponse.json({ error: check.blocking[0].message, conflicts: check.blocking }, { status: 409 });
+
+  const ids = await putPracticesBack(orgId, targets.map(t => t.id));
+  const back = new Set(ids);
+  // Across programs (Club Tier Stage 6a): warns only, as Add practice does.
+  const crossProgram = await clashReportForLeagueRows(orgId, place.season, 'practice', targets.filter(t => back.has(t.id)).map(t => ({
+    id: t.id, scheduledAt: t.scheduled_at, endsAt: t.ends_at, orgVenueId: t.org_venue_id, orgVenueFacilityId: t.org_venue_facility_id, sectionMask: t.section_mask,
+  })));
+  return NextResponse.json({ ok: true, count: ids.length, warnings: check.warnings.map(w => w.message), crossProgram });
+}
+
+/** One booking pool, as Add practice: a picked facility that clashes refuses, named on its date; typed text warns. */
+function checkPracticeBookings(
+  orgId: string,
+  teamName: string | undefined,
+  idPrefix: string,
+  rows: readonly { id: string; startsAt: string | null; endsAt: string | null; orgVenueId: string | null; orgVenueFacilityId: string | null; sectionMask: number | null; location: string | null }[],
+) {
+  return checkLeagueBookings({
+    orgId,
+    excludePracticeIds: rows.map(r => r.id),
+    proposed: rows.map((r, i) => ({
+      id: `${idPrefix}-${i}`, kind: 'practice' as const, startsAt: r.startsAt, endsAt: r.endsAt,
+      orgVenueId: r.orgVenueId, orgVenueFacilityId: r.orgVenueFacilityId, ...maskProp(r.sectionMask), location: r.location,
+      label: `${teamName ?? 'Team'} practice`,
+    })),
+  });
+}
+
+/** The write: only rows still cancelled in this org come back (a second press, or another admin's, changes nothing twice). */
+async function putPracticesBack(orgId: string, ids: readonly string[]): Promise<string[]> {
+  const { data, error } = await supabaseAdmin.from('league_practices')
+    .update({ status: 'scheduled', updated_at: new Date().toISOString() })
+    .eq('org_id', orgId).eq('status', 'cancelled').in('id', [...ids])
+    .select('id');
+  if (error) throw error;
+  return (data ?? []).map(r => r.id as string);
+}
 
 /** The pencil's save: this practice, or this one and the rest of its series (each keeping its own date). */
 async function editPractice(
@@ -158,16 +261,7 @@ async function editPractice(
   }) : null;
   if (placing) return NextResponse.json({ error: placing.refusal, code: placing.code }, { status: 409 });
 
-  // One booking pool, as Add practice: a picked facility that clashes refuses, named on its date; typed text warns.
-  const check = await checkLeagueBookings({
-    orgId,
-    excludePracticeIds: rows.map(r => r.id),
-    proposed: rows.map((r, i) => ({
-      id: `edit-${i}`, kind: 'practice' as const, startsAt: r.scheduledAt, endsAt: r.endsAt,
-      orgVenueId: r.orgVenueId, orgVenueFacilityId: r.orgVenueFacilityId, ...maskProp(r.sectionMask), location: r.location,
-      label: `${team?.name ?? 'Team'} practice`,
-    })),
-  });
+  const check = await checkPracticeBookings(orgId, team?.name, 'edit', rows.map(r => ({ ...r, startsAt: r.scheduledAt })));
   if (check.blocking.length) return NextResponse.json({ error: check.blocking[0].message, conflicts: check.blocking }, { status: 409 });
 
   await updatePractices(rows);

@@ -256,7 +256,7 @@ export function PassOnQuestion({ teamName, when, trade, give, reached, cancelled
 
 type Scope = 'one' | 'remaining' | 'all';
 /** What each of the series question's three rows reaches: its count and its dates. */
-type ScopeReach = Record<Scope, { count: number; dates: string }>;
+type ScopeReach = Record<Scope, { count: number; dates: string; told?: number }>;
 interface Choices extends ScopeReach {
   scheduleName: string;
   /** Stage 11d: each scope's figure for the tick — absent where the tick can't be true (Ask 1). */
@@ -286,10 +286,12 @@ function ScopeRows({ name, label, reach, scope, onScope }: { name: string; label
   );
 }
 
-export function HandBackQuestion({ orgSlug, teamId, eventId, onClose, onDone }: {
+export function HandBackQuestion({ orgSlug, teamId, eventId, reached, onClose, onDone }: {
   orgSlug: string;
   teamId: string;
   eventId: string;
+  /** 4b: the team's connected families (null = its schedule is closed to them; undefined = unread, so nothing is said). */
+  reached?: number | null;
   onClose: () => void;
   /** Handed back (or asked): the sentence the page says once. */
   onDone: (text: string) => void;
@@ -316,6 +318,9 @@ export function HandBackQuestion({ orgSlug, teamId, eventId, onClose, onDone }: 
   const picked = money ? money[scope] : null;
   // The tick's figure follows the choice above it; a choice with nothing to ask (fully asked back already) clears it.
   const asking = askMoney && !!picked && picked.cents > 0;
+  const handBackFoot = choices
+    ? W.handBackFoot({ reached, count: choices[scope].count, told: choices[scope].told ?? choices[scope].count, askMoney: asking })
+    : null;
 
   async function go() {
     if (busy) return;
@@ -333,6 +338,8 @@ export function HandBackQuestion({ orgSlug, teamId, eventId, onClose, onDone }: 
 
   return (
     <QuestionShell open onClose={onClose} ariaLabel={SCHEDULE_WORDS.handBackQuestion} title={SCHEDULE_WORDS.handBackQuestion} busy={busy}
+      // 4b (owner 2026-12-10, ruling 4): who is told, at the foot's left, in the Cancel question's shape.
+      footerStart={choices && handBackFoot ? <span className={styles.formHint}>{handBackFoot}</span> : undefined}
       // The buttons arrive with the question: nothing to answer while it loads, or when it couldn't (the X closes).
       footer={choices ? (
         <>
@@ -399,8 +406,10 @@ export function WithdrawAskQuestion({ orgSlug, teamId, eventId, count, late = fa
 
 /** TAKE BACK WHICH PRACTICES? (part C, C3; Ask 11) — Hand back's three rows, reaching only this hand-back's practices that
  *  can come back now; lands at once (the practices are back as they were; the club's schedulers are told). */
-export function TakeBackQuestion({ orgSlug, teamId, eventId, onClose, onDone }: {
+export function TakeBackQuestion({ orgSlug, teamId, eventId, reached, onClose, onDone }: {
   orgSlug: string; teamId: string; eventId: string; onClose: () => void;
+  /** 4b: the team's connected families (null = its schedule is closed to them; undefined = unread: the lead as shipped). */
+  reached?: number | null;
   /** Taken back: the sentence the page says once. */
   onDone: (text: string) => void;
 }) {
@@ -449,7 +458,8 @@ export function TakeBackQuestion({ orgSlug, teamId, eventId, onClose, onDone }: 
         </>
       ) : undefined}>
       <div className={`${styles.formBody} ${own.questionBody}`}>
-        <p className={own.what}>{H.takeBackLead}</p>
+        {/* 4b (ruling 4): the lead names who is told (drawing tab 3 draws it in the body); the chosen scope's count. */}
+        <p className={own.what}>{W.takeBackLead({ reached, told: choices ? choices[scope].told : 1 })}</p>
         {!choices && !error && <LoadingState inline label={C.loadingPractices} />}
         {choices && <ScopeRows name="take-back-scope" label={H.takeBackQuestion} reach={choices} scope={scope} onScope={setScope} />}
         {choices?.left && <p className={own.left}>{choices.left}</p>}

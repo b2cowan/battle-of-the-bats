@@ -159,7 +159,9 @@ export const GET = withObservability(async (req: Request,
   // Scheduling simplicity pass Session B (ask 8): how many connected families a change on the club's time reaches — every
   // new window's foot says it. Read only when the team holds club time, beside the reads below; null = the schedule is
   // closed to families; undefined = not read (or the read failed: never fatal, the foot then says nothing).
-  const familyCountRead: Promise<number | null | undefined> = events.some(e => e.clubScheduleSlotId)
+  // Scheduling simplicity pass 4b (ruling 5): read too for whoever can change the schedule, so the pencil on the team's OWN
+  // practice or game says who a move tells.
+  const familyCountRead: Promise<number | null | undefined> = events.some(e => e.clubScheduleSlotId) || canManageSchedule(capabilities)
     ? connectedFamilies(teamId, team.scheduleVisibility ?? null).catch(e => { console.error('[events] the family count failed (the schedule went):', e); return undefined; })
     : Promise.resolve(undefined);
   // Club schedules Stage 4 (Session 4C): each club practice's trade state — the door, the open offer, the "Traded with"

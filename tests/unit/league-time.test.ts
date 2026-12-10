@@ -58,8 +58,8 @@ describe('House league’s time — grouped as the window reads it (k2)', () => 
   it('a stretch per block, in the week’s order, titled by the time house league holds in it', () => {
     const titles = sources[0].stretches.map(s => s.title);
     assert.equal(titles.length, 2);
-    assert.equal(titles[0], 'Mon, Tue, Wed and Thu · 6:00–9:00 p.m. · Diamond 1 and Diamond 2');
-    assert.equal(titles[1], 'Sat · 10:00 a.m.–1:00 p.m. · Diamond 1 and Diamond 2');
+    assert.equal(titles[0], 'Mon, Tue, Wed and Thu, 6:00–9:00 p.m. at Diamond 1 and Diamond 2');
+    assert.equal(titles[1], 'Sat, 10:00 a.m.–1:00 p.m. at Diamond 1 and Diamond 2');
   });
 
   it('rows follow the divisions, games before practice time, Not used yet last', () => {

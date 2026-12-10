@@ -128,7 +128,7 @@ export default function GameWindow({
   /** Putting this cancelled game back was refused by the game-order rule: the line beside the button (tab 6). */
   reinstateRefusal?: OrderWords | null;
   /** This game's own cancel ended its round robin and a playoff game it filled is still to play (A2): the quiet line
-   *  under Reinstate game. The page knows which press did it; the window only says it. */
+   *  under Put it back. The page knows which press did it; the window only says it. */
   playoffTeamsPutIn?: boolean;
 }) {
   const creating = game === null;
@@ -507,7 +507,7 @@ export default function GameWindow({
         </p>
       </RecordSection>
 
-      {/* How the game leaves the schedule, one row ending the body: Cancel (or Reinstate) beside Delete — two doors to
+      {/* How the game leaves the schedule, one row ending the body: Cancel (or Put it back) beside Delete — two doors to
           one question never sit in two sections (owner, 2026-10-12, §294; the venue's Archive beside Delete). */}
       {canWrite && (
         <RecordSection>

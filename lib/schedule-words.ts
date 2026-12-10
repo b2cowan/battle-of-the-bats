@@ -556,7 +556,8 @@ export const PLAYOFFS_SET_WORDS = {
 export const SCHEDULE_REFUSAL_TITLE = {
   saveGame: 'Could not save game',
   cancelGame: 'Could not cancel game',
-  reinstateGame: 'Could not reinstate game',
+  /** Scheduling simplicity pass 4a: "Put it back" is the one word to undo a cancel (was "Could not reinstate game"). */
+  reinstateGame: 'Could not put the game back',
   keepGame: 'Could not keep game',
   releaseGame: 'Could not release game',
   unpublish: 'Could not unpublish schedule',
@@ -650,17 +651,26 @@ export const GAME_WINDOW_WORDS = {
     unpublished: (division: string) => `${division} isn't published, so only your staff can see this game. Nobody is told when it moves.`,
     /** A played game is never announced (`lib/schedule-change-classify.ts` drops it). */
     played: (division: string) => `${division} is published: this game and its result show on the public site and in the app. Changing a played game tells nobody.`,
-    /** A cancelled game's move is not announced; putting it back on is (the route records a reinstatement). */
-    cancelledAlerts: (division: string) => `${division} is published. Reinstating this game alerts both teams' followers.`,
+    /** A cancelled game's move is not announced; putting it back is (the route records a reinstatement). */
+    cancelledAlerts: (division: string) => `${division} is published. Putting it back alerts both teams' followers.`,
   },
   editingNote: {
     alerts: (division: string) => `${division} is published. Change when or where, and ✓ asks before it tells both teams.`,
     noAlerts: (division: string) => `${division} is published. Change when or where, and ✓ asks before the public schedule changes.`,
   },
-  cancelGame: 'Cancel game',
-  reinstateGame: 'Reinstate game',
-  deleteGame: 'Delete game',
-  /** Tournament follow-up A2 (owner 2026-12-01, option C): the quiet line under Cancel game / Delete game on the one game
+  /** Scheduling simplicity pass 4a (owner 2026-12-10): one word per act — Cancel this game, Put it back, Delete this
+   *  game (were Cancel game, Reinstate game, Delete game). Cancel and Put it back stay one press with the toast's Undo. */
+  cancelGame: 'Cancel this game',
+  reinstateGame: 'Put it back',
+  deleteGame: 'Delete this game',
+  /** The delete question (4a): door, title and button say one verb. Deleting tells nobody (read 2026-12-10: the
+   *  delete branch of /api/admin/games queues no follower notice), so the window draws no who-is-told sentence. */
+  deleteQuestion: {
+    title: 'Delete this game?',
+    titleWithLinked: 'Delete this game and reset the bracket spots it feeds?',
+    button: 'Delete',
+  },
+  /** Tournament follow-up A2 (owner 2026-12-01, option C): the quiet line under Cancel this game / Delete this game on the one game
    *  whose going ends its division's round robin (`lastPoolGameLine`). The second half is "Who sees it"'s: nobody is
    *  told in an unpublished division or without alerts; a coin toss the cancel leaves owed holds the moment. */
   lastPoolGame: {
@@ -669,9 +679,9 @@ export const GAME_WINDOW_WORDS = {
       ` Cancelling or deleting it puts ${possessive(division)} playoff teams in from the standings${
         tell === 'none' ? '' : `, and your staff and the teams' followers are told the playoffs are set${tell === 'toldAfterToss' ? ' once the coin toss is recorded' : ''}`}.`,
   },
-  /** …and under Reinstate game, while a playoff game that cancel filled is still to play (Ask 3: the teams stay). */
+  /** …and under Put it back, while a playoff game that cancel filled is still to play (Ask 3: the teams stay). */
   playoffTeamsPutIn: (division: string) =>
-    `${possessive(division)} playoff teams were put in when this game was cancelled. If you reinstate it, they're worked out again once it's scored.`,
+    `${possessive(division)} playoff teams were filled in when this game was cancelled. If you put it back, they're worked out again once it's scored.`,
   /** The quiet line under Venue: where a tournament venue came from (specimen 7). */
   venueSource: { library: "From the club's Venue library", tournament: 'Added in this tournament' },
   venueGroup: "This tournament's venues",

@@ -767,6 +767,25 @@ export const PRACTICE_WINDOW_WORDS = {
   changeTime: (division: string) => `Change ${possessive(division)} practice time`,
   edit: 'Edit this practice',
   cancel: 'Cancel this practice',
+  /** Scheduling simplicity pass 4c (owner 2026-12-10, rulings 1, 7 and 8): a cancelled practice comes back with Cancel's
+   *  three scopes, and both questions say when families hear — nobody is told at the press; the "Tell the families their
+   *  practice times" reminder picks the change up. The sentence is the owner's ruled wording (/legal 2026-12-10 recommended
+   *  a longer one, recorded as an owner call). */
+  putBack: 'Put it back',
+  familiesHear: 'Families hear when you tell them their practice times.',
+  /** Said after a put-back that saved with a clash to warn of (/marketing: a result, not a fragment). */
+  putBackSaid: (n: number) => (n === 1 ? 'Back on the schedule.' : `${n} practices back on the schedule.`),
+  /** The older house league question (not the kit's window; drift recorded, plan §5 stage 4). /marketing 2026-12-10. */
+  putBackQuestion: {
+    title: 'Put practice back',
+    one: 'Put this practice back',
+    remaining: 'Put this and all remaining in the series back',
+    all: 'Put the entire series back',
+    keep: 'Keep it cancelled',
+    button: 'Put it back',
+    saving: 'Putting it back…',
+    failed: 'Could not put the practice back',
+  },
   /** The pencil on a series asks first (the rep coach's rows, ruled 2026-10-09). */
   scopeTitle: 'Edit which practices?',
   scopeOne: SERIES_SCOPE_ROWS[0].label('practice'),
@@ -798,6 +817,8 @@ export const PRACTICE_WINDOW_WORDS = {
   dropped: 'The connection dropped. Check it and try again.',
   refusals: {
     cancelled: 'This practice is cancelled, so it can’t move.',
+    /** Put it back on one that isn't cancelled (another admin put it back first). */
+    notCancelled: 'This practice isn’t cancelled, so there’s nothing to put back.',
     badTime: 'Pick a date and a start time.',
     badSeries: 'Pick a first date, a last date, a start time and an end time.',
   },

@@ -19,7 +19,12 @@ const MAKE_GAME = 'Make it a home game';
 // /marketing 2026-12-08: say WHY no one hears, so the line never reads as an error.
 const CLOSED = 'This team’s schedule isn’t open to families, so no one is notified.';
 const NONE_YET = 'No family is connected yet, so no one is notified.';
+// The shared ladder's two quiet rungs: a closed schedule or no connected family says why no one hears.
+const silent = (reached: FamiliesReached): string | null => (reached === null ? CLOSED : reached === 0 ? NONE_YET : null);
 const families = (n: number) => `${n} connected ${n === 1 ? 'family is' : 'families are'}`;
+// 4b: every practice chosen was already off (C1), so no one hears again — the pass-on foot's sentence, said of the set.
+const ALREADY_OFF = (n: number) => (n === 1 ? 'It’s already off, so no family is notified again.' : 'They’re already off, so no family is notified again.');
+const ALREADY_OFF_BACK = 'They stay cancelled, so no family is notified.';
 
 export const CLUB_TIME_WORDS = {
   // ── The sheet's strip and the schedule's rows (pass ask 10) ──
@@ -62,7 +67,38 @@ export const CLUB_TIME_WORDS = {
   passOnFootClosed: CLOSED,
   passOnFootNoneYet: NONE_YET,
   /** /design 2026-12-08 (C1): a cancelled practice passed on tells this team's families nothing again. */
-  passOnFootCancelled: 'It’s already off, so no family is notified again.',
+  passOnFootCancelled: ALREADY_OFF(1),
+
+  // ── Who is told (Scheduling simplicity pass 4b, owner 2026-12-10, rulings 4 and 5; /legal and /marketing 2026-12-10) ──
+  // The Cancel question's own shape and variants. `told` = how many of the chosen practices its families hear about (one its
+  // coach had cancelled before was told then, never again). An unread count says nothing rather than something false.
+  /** Hand back which practices? — the foot's left. With the money tick on, nothing is told at the press: only if the club
+   *  accepts (a late acceptance tells no one), so the sentence promises no acceptance and names no count (/legal). */
+  handBackFoot: (p: { reached: FamiliesReached | undefined; count: number; told: number; askMoney: boolean }) => {
+    const n = p.reached;
+    if (n === undefined) return null;
+    if (n === null || n === 0) return silent(n);
+    if (p.told === 0) return ALREADY_OFF(p.count);
+    return p.askMoney
+      ? 'If the club accepts the practices back, connected families are notified then that those practices are off.'
+      : `${families(n)} notified that those practices are off.`;
+  },
+  /** Take back which practices? — the window's lead, extended (drawing tab 3: the change sits in the body). */
+  takeBackLead: (p: { reached: FamiliesReached | undefined; told: number }) => {
+    const lead = 'They come back to your schedule. The club’s schedulers are told';
+    const n = p.reached;
+    if (n === undefined) return `${lead}.`;
+    if (n === null || n === 0 || p.told === 0) return `${lead}. ${silent(n) ?? ALREADY_OFF_BACK}`;
+    return `${lead}, and ${families(n)} notified that those practices are on again.`;
+  },
+  /** A coach's pencil on its OWN practice or game (not the club's time): said only when the save moves its date, time or
+   *  place — the only edits that tell families (`events/[eventId]` PATCH). A series gets one notice. Adding stays silent. */
+  editFoot: (p: { reached: FamiliesReached | undefined; series: boolean }) => {
+    const n = p.reached;
+    if (n === undefined) return null;
+    if (n === null || n === 0) return silent(n);
+    return `${families(n)} notified that ${p.series ? 'they have' : 'it has'} changed.`;
+  },
 
   // ── The pencil (tab 5, "the pencil, as ruled") ──
   whatsOn: 'What’s on this time',

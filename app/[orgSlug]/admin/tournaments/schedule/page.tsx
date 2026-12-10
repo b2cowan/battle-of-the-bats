@@ -899,13 +899,14 @@ export default function AdminSchedulePage() {
 
     setFeedback({
       isOpen: true,
-      title: dependents.length ? 'Remove game and reset linked slots?' : 'Remove game?',
+      // Scheduling simplicity pass 4a: the door, the question and the button say one verb (were "Remove game?" / "Confirm").
+      title: dependents.length ? GW.deleteQuestion.titleWithLinked : GW.deleteQuestion.title,
       message: dependents.length
-        ? 'This game feeds later bracket games. Removing it resets those slots back to TBD so the bracket stays consistent — you can rewire them afterward.'
-        : 'This will permanently remove the game from the schedule.',
+        ? 'This game feeds later bracket games. Deleting it sets those spots back to TBD so the bracket stays consistent. You can fill them in again afterward.'
+        : 'This permanently deletes the game from the schedule.',
       items: dependents.length ? items : undefined,
       type: 'danger',
-      confirmText: dependents.length ? 'Remove & reset' : undefined,
+      confirmText: dependents.length ? 'Delete and reset' : GW.deleteQuestion.button,
       onConfirm: async () => {
         try {
           for (const d of dependents) {
@@ -920,8 +921,8 @@ export default function AdminSchedulePage() {
         } catch (e) {
           setFeedback({
             isOpen: true,
-            title: 'Could not remove game',
-            message: e instanceof Error ? e.message : 'Removing the game failed. Please try again.',
+            title: 'Could not delete game',
+            message: e instanceof Error ? e.message : 'Deleting the game failed. Please try again.',
             type: 'warning',
           });
         }

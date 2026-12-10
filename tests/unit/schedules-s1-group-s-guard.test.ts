@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SCHEDULE_SCREEN_WORDS as W, SCHEDULE_REFUSALS as R, SCHEDULE_WORDS, teamEmail, changesEmail } from '../../lib/club-schedule-words.ts';
 import { HAND_BACK_WORDS as H } from '../../lib/club-hand-back-words.ts';
+import { CLUB_TIME_WORDS } from '../../lib/club-time-coach-words.ts';
 import * as handoff from '../../lib/league-time-handoff.ts';
 import { NEW_SCHEDULE_ON_A_COMPUTER, timeAskDoor, timeAskHref } from '../../lib/league-time-handoff.ts';
 import { START_FROM_WORDS as SF } from '../../lib/house-league-start-from.ts';
@@ -118,7 +119,7 @@ describe('no sentence says what families see (S1·6)', () => {
   it('the coach’s screens never say a family sees it', () => {
     assert.equal(SCHEDULE_WORDS.handBackWhat, 'The club can give the time to another team. Until the club gives it away, you can take it back.');
     assert.doesNotMatch(SCHEDULE_WORDS.finalStatement(25, 2), /Families see/);
-    assert.equal(H.takeBackLead, 'They come back to your schedule. The club’s schedulers are told.');
+    assert.doesNotMatch(CLUB_TIME_WORDS.takeBackLead({ reached: 12, told: 2 }), /Families see/);
     assert.equal(H.takenBackNotice(1), 'The practice is back on your schedule.');
     assert.equal(H.takenBackNotice(3), '3 practices are back on your schedule.');
   });

@@ -546,7 +546,8 @@ export const GAME_WINDOW_WORDS = {
   teamsFixed: 'Home and away can’t change on a published game. To play a different match-up, cancel this game and add a new one.',
   giveDate: 'Give it a new date',
   cancelled: 'Cancelled',
-  putBack: 'Put it back on',
+  /** Scheduling simplicity pass 4a: one word to undo a cancel, everywhere (was "Put it back on"). */
+  putBack: 'Put it back',
   putBackSaid: 'Put back on the schedule.',
   deleteDoor: 'Delete this game',
   deleteAsk: (game: string) => `Delete ${game}?`,

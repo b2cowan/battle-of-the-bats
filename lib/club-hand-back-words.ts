@@ -345,7 +345,6 @@ export const HAND_BACK_WORDS = {
 
   // Take back which practices? (C3, Ask 11)
   takeBackQuestion: 'Take back which practices?',
-  takeBackLead: 'They come back to your schedule. The club’s schedulers are told.',
   /** "Feb 21 went to another team, so 2 can come back." — said only when some of the hand-back can't. */
   takeBackLeft: (p: { taken: readonly string[]; removed: readonly string[]; can: number }) => {
     const parts = [

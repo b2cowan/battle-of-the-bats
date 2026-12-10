@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One word per act · Stage 4 walk</title>
+<meta name="claude:search" content="A checkable walk for a sports club product: a tournament director reads Cancel this game, Put it back and Delete this game; a house league admin puts a cancelled practice back three ways; a coach reads how many families are notified when handing back, taking back or editing a practice. Each step has a box to tick and a verdict, with a copy-the-summary button.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column; a walk index of cards, one walk open at a time; steps as Do / You should see rows with a tick. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #18211d; --muted: #5b6862; --line: #d5ddd9;
+  --accent: #1f6b4f; --accent-soft: #e2efe9; --warn: #9a5b00; --warn-soft: #fbefd9; --bad: #a3322b; --bad-soft: #f8e3e1;
+  --font-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --surface: #1a211e; --ink: #e5ece8; --muted: #9aa8a1; --line: #2e3833;
+  --accent: #6fcca4; --accent-soft: #1f3a2f; --warn: #f0b75c; --warn-soft: #3a2c14; --bad: #f08a80; --bad-soft: #3d1f1c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; margin: 0; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.signin { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+pre { margin: 6px 0 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.note { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.index { display: grid; gap: 8px; }
+.wcard { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font: inherit; color: inherit; cursor: pointer; }
+.wcard[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.wcard:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wcard .t { font-weight: 600; }
+.wcard .j { grid-column: 1; color: var(--muted); font-size: 14px; }
+.chip { grid-row: 1 / span 2; grid-column: 2; font: 600 12px/1 var(--font-body); padding: 6px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.prog { color: var(--accent); border-color: var(--accent); }
+.chip.pass { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.issue { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.chip.call, .chip.thin { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.walk { display: grid; gap: 14px; }
+.meta { display: grid; gap: 10px; }
+.meta div { display: grid; gap: 2px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.step.done { border-color: var(--accent); background: var(--accent-soft); }
+.step.stop { border-style: dashed; border-color: var(--warn); }
+.step input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.step .body { display: grid; gap: 6px; min-width: 0; }
+.step .who { font: 600 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--warn); }
+.step .lab { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.opts { display: grid; gap: 6px; }
+.opts label { display: flex; gap: 8px; align-items: flex-start; }
+.opts input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opts input[type="text"] { width: 100%; box-sizing: border-box; font: 14px/1.4 var(--font-body); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdict button, .btn { font: 600 14px/1 var(--font-body); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.verdict button.on[data-v="pass"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.verdict button.on[data-v="issue"] { background: var(--bad); color: var(--surface); border-color: var(--bad); }
+.verdict button.on[data-v="call"] { background: var(--warn); color: var(--surface); border-color: var(--warn); }
+textarea { width: 100%; box-sizing: border-box; min-height: 80px; font: 14px/1.5 var(--font-body); padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.out { font: 13px/1.5 var(--font-mono); white-space: pre-wrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progress { font-weight: 600; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } h1 { font-size: 25px; } }
+@media (prefers-reduced-motion: no-preference) { .step { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="card" style="gap:8px">
+    <span class="eyebrow">Walk §657 · Scheduling simplicity pass · Stage 4 (4a to 4c)</span>
+    <h1>One word for each act, and windows that say who is told</h1>
+    <p class="lead">One purpose: check that undoing a cancel reads <b>Put it back</b> everywhere, that a house league practice can now be put back, and that the coach’s Hand back, Take back and pencil windows say how many families are notified. Four walks, 40 steps. Written Dec 10, 2026, on dev data. Walk A cancels and puts back one game (no delete is made); walk B adds a practice series that you remove at the end; walks C and D save nothing. Computer first, then a phone where a step says Phone.</p>
+    <p class="progress" id="progress">Checked 0 of 0</p>
+  </header>
+
+  <section class="card signin" aria-labelledby="signin-h">
+    <h2 id="signin-h">Sign in as</h2>
+    <dl class="kv">
+      <dt>Where</dt><dd><code>http://localhost:3000/auth/login</code> on this computer. <b>Not the staging site.</b></dd>
+      <dt>Tournament director</dt><dd><code>uat-owner@uat-test-org.local</code> · password <code>UATPassword2026!</code>. Walk A (club <b>uat-test-org</b>).</dd>
+      <dt>League admin</dt><dd><code>uat-club-league-admin@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walk B (club <b>UAT Rep Club</b>).</dd>
+      <dt>Coach</dt><dd><code>uat-club-coach-15aaa@uat-rep-club.local</code> · password <code>UATPassword2026!</code>. Walks C and D (team <b>15U AAA</b>).</dd>
+    </dl>
+    <p class="lead">Dev-only sign-in. Keep this page private.</p>
+  </section>
+
+  <section class="card" aria-labelledby="before-h">
+    <h2 id="before-h">Before you start</h2>
+    <p class="note"><b>These are not boxes.</b> If one is not true, stop and tell me.</p>
+    <ul class="plain">
+      <li><b>The dev server is up on <code>http://localhost:3000</code></b>, restarted on Dec 10 after these edits. A server started earlier shows the old words.</li>
+      <li>Computer width means 1440 pixels; a phone means 390 pixels in the browser’s device toolbar. Steps marked <b>P</b> are the phone’s.</li>
+      <li>15U AAA should have <b>3</b> connected families (read from the dev data). If its windows say another number, write it in the notes: the number is read live, so a different count is not by itself an issue.</li>
+      <li>If a page fails with an error, stop and tell me.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="index-h" style="display:grid;gap:10px">
+    <h2 id="index-h">The walks</h2>
+    <div class="index" id="index"></div>
+  </section>
+
+  <section id="walkHost"></section>
+
+  <section class="card" id="notInHost" aria-labelledby="notin-h" hidden>
+    <h2 id="notin-h">Left out</h2>
+    <ul class="plain" id="notInList"></ul>
+  </section>
+
+  <section class="card" id="callsHost" aria-labelledby="calls-h" hidden>
+    <h2 id="calls-h">Owner calls (not counted in the boxes)</h2>
+  </section>
+
+  <section class="card" aria-labelledby="owed-h">
+    <h2 id="owed-h">Browser checks owed (not boxes)</h2>
+    <ul class="plain">
+      <li><b>The layout sweep</b> (<code>check:layout</code> on the tournament schedule, the house league schedule and the coach’s schedule) did not finish: the dev database timed out during the run. I try it again after the restart; say if you would rather I wait until you have walked.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="clean-h">
+    <h2 id="clean-h">When you are done</h2>
+    <p>Walk B adds four <b>Reds</b> Wednesday practices (Dec 16, 2026 to Jan 6, 2027) and its last step cancels them. A cancelled practice can’t be deleted from the screen, so tell me when you are done and I delete those four. Walk A cancels SF1 and puts it back. Nothing else was added.</p>
+  </section>
+
+  <section class="card" aria-labelledby="sum-h">
+    <h2 id="sum-h">Paste-back (all walks)</h2>
+    <div class="row">
+      <button class="btn" type="button" id="copyAll">Copy the summary</button>
+      <button class="btn" type="button" id="reset">Clear my ticks</button>
+      <span class="lead" id="copied" aria-live="polite"></span>
+    </div>
+    <div class="card out" id="out" tabindex="0"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "s4-657-walk-v1";
+  var PAGE = "Stage 4 · one word per act, and who is told";
+  var WALKS = [
+ {
+  "id": "A",
+  "title": "A tournament game: Cancel this game, Put it back, Delete this game",
+  "job": "Tournament director · computer width (1440) · the schedule’s game window",
+  "forText": "The game window says one word for each act, and deleting asks “Delete this game?” with a button Delete (was “Remove game?” and “Confirm”). Cancel and Put it back stay one press with Undo.",
+  "passes": "The window’s row reads Cancel this game and Delete this game, a cancelled game reads Put it back, the published division’s sentence says “Putting it back alerts both teams’ followers.”, and both delete questions say Delete.",
+  "notIn": "A delete sentence about followers: deleting tells nobody (checked in the code), so none is drawn.",
+  "who": "uat-owner@uat-test-org.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-test-org/admin/tournaments, then the tournament’s Schedule, at 1440 px.",
+  "data": "Tournament <b>A2 Walk Classic 2026</b> (Dec 1–2, 2026). <b>U13</b> is published: SF1 Guelph Royals vs Georgetown Jays, Dec 2 at 12:00 p.m., Diamond 2; the final is “Winner SF2 vs Winner SF1”. <b>U9</b> is not published, and its Orangeville Otters vs Bolton Bears (Dec 2, 9:00 a.m., Diamond 3) is cancelled. The dates have passed; the games are not scored, so they still read as to play.",
+  "steps": [
+   { "stop": true, "who": "Director", "d": "Sign in as the tournament director at 1440 px, open <code>http://localhost:3000/uat-test-org/admin/tournaments</code>, open <b>A2 Walk Classic 2026</b> and go to its <b>Schedule</b>.", "s": "The schedule of A2 Walk Classic 2026, with U13, U11, U9 and U8 games." },
+   { "d": "Press the U13 game <b>SF1 · Guelph Royals vs Georgetown Jays</b> (Dec 2, 12:00 p.m., Diamond 2).", "s": "The game window. Its last row has two buttons: <b>Cancel this game</b> and <b>Delete this game</b>. No “Cancel game” or “Delete game”." },
+   { "d": "Read the <b>Who sees it</b> section.", "s": "“U13 is published. Moving this game alerts both teams’ followers, and a team linked to a Coaches Portal sees it on its own schedule.” (unchanged)" },
+   { "d": "Press <b>Cancel this game</b>.", "s": "No question first: a message with <b>Undo</b> says the game is cancelled. If the window closed, press SF1 again. The last row now reads <b>Put it back</b> and <b>Delete this game</b>." },
+   { "d": "Read the <b>Who sees it</b> section of the cancelled SF1.", "s": "“U13 is published. <b>Putting it back alerts both teams’ followers.</b>” Nowhere does the window say “Reinstate”." },
+   { "d": "Press <b>Put it back</b>.", "s": "One press: SF1 is back on the schedule as before, and the last row reads <b>Cancel this game</b> and <b>Delete this game</b> again." },
+   { "d": "Press <b>Delete this game</b> on SF1.", "s": "A question titled <b>Delete this game and reset the bracket spots it feeds?</b>: “This game feeds later bracket games. Deleting it sets those spots back to TBD so the bracket stays consistent. You can fill them in again afterward.”, the final’s line underneath, and buttons <b>Cancel</b> and <b>Delete and reset</b>." },
+   { "d": "Press <b>Cancel</b>. Then press the U9 game <b>Orangeville Otters vs Bolton Bears</b> (Dec 2, 9:00 a.m., Diamond 3, cancelled).", "s": "SF1 is still there. The U9 game’s window shows <b>Put it back</b> and <b>Delete this game</b>; Who sees it says U9 isn’t published, so only your staff can see it." },
+   { "d": "Press <b>Delete this game</b>, read the question, then press <b>Cancel</b>.", "s": "The question is titled <b>Delete this game?</b> with “This permanently deletes the game from the schedule.” and the buttons <b>Cancel</b> and <b>Delete</b> (never “Confirm”). After Cancel the game is still there." }
+  ]
+ },
+ {
+  "id": "B",
+  "title": "A house league practice comes back, three ways",
+  "job": "League admin · computer width, then a phone (390) · the season’s schedule",
+  "forText": "A cancelled house league practice now has Put it back, with the same three choices as Cancel. Both questions say when families hear: “Families hear when you tell them their practice times.” A cancelled game reads Put it back (was “Put it back on”).",
+  "passes": "Each of the three choices brings back exactly the practices it names; both questions carry the sentence under the choices; the reminder to tell the families counts Reds again once its practices are back.",
+  "notIn": "A practice on the club’s time never offers Put it back (no such practice is cancelled on dev; held by the tests). A put-back refused for a clash (held by the tests).",
+  "who": "uat-club-league-admin@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/admin/house-league/seasons/0e94976d-4f01-4f5f-b18c-3c4d8b10bb77/schedule at 1440 px, then 390 px.",
+  "data": "Season <b>2026 Fall House League</b>. Step 3 adds a <b>Reds</b> practice series: Wednesdays Dec 16, 2026 to Jan 6, 2027, 6:00–7:00 p.m., at Kinsmen Park, Diamond B (four practices). The reminder’s starting count comes from the dev data; what matters is that it goes up by one when Reds’ practices come back.",
+  "steps": [
+   { "stop": true, "who": "League admin", "d": "Sign in as the league admin at 1440 px and open the season’s schedule (the Where line above).", "s": "2026 Fall House League’s schedule. Note the amber reminder, if any: “… families haven’t been sent their practice times” and its count." },
+   { "d": "Find the cancelled game <b>Reds vs Blues</b> on Sun, Oct 25 (earlier weeks), and press it.", "s": "The game window. Its door reads <b>Put it back</b>, not “Put it back on”. Close the window without pressing it." },
+   { "d": "Pick Reds’ division, then <b>Add Event</b> › <b>Practice</b>. Team <b>Reds</b>, How often <b>Recurring series</b>, Day of week <b>Wednesday</b>, From <b>Dec 16, 2026</b>, To <b>Jan 6, 2027</b>, 6:00–7:00 p.m., Kinsmen Park, <b>Diamond B</b>. Save. (If the save is refused, stop and tell me.)", "s": "Four Reds practices appear on Wed, Dec 16, Dec 23, Dec 30 and Jan 6. The reminder’s count is now one more than in step 1 (Reds’ families haven’t been told these)." },
+   { "d": "Open the Reds practice on <b>Wed, Dec 16</b> and press <b>Cancel this practice</b>.", "s": "The <b>Cancel practice</b> question: three choices (Cancel this practice only / Cancel this and all remaining in the series / Cancel the entire series), then, under them in the same grey as the line naming the practice: <b>Families hear when you tell them their practice times.</b> Buttons Back and Cancel practice." },
+   { "d": "Choose <b>Cancel the entire series</b> and press <b>Cancel practice</b>.", "s": "All four Wednesdays read Cancelled. The reminder’s count is back to step 1’s (Reds’ upcoming practices match what its families were told again)." },
+   { "d": "Open the cancelled Reds practice on <b>Wed, Dec 30</b>.", "s": "The practice window with no pencil and no Cancel. One door: <b>Put it back</b>." },
+   { "d": "Press <b>Put it back</b>.", "s": "A question titled <b>Put practice back</b>: “Reds · …” then three choices: <b>Put this practice back</b>, <b>Put this and all remaining in the series back</b>, <b>Put the entire series back</b>. Under them: <b>Families hear when you tell them their practice times.</b> Buttons <b>Keep it cancelled</b> and a lime <b>Put it back</b>. The picked choice is not red." },
+   { "d": "Leave <b>Put this practice back</b> picked and press <b>Put it back</b>.", "s": "Only Dec 30 is back on (the practice window opens on it, with Cancel this practice). Dec 16, Dec 23 and Jan 6 still read Cancelled. The reminder’s count is one more again." },
+   { "d": "Open <b>Wed, Dec 23</b>, press <b>Put it back</b>, choose <b>Put this and all remaining in the series back</b>, press <b>Put it back</b>.", "s": "Dec 23 and Jan 6 are back on. Dec 16 still reads Cancelled." },
+   { "d": "Open <b>Wed, Dec 16</b>, press <b>Put it back</b>, choose <b>Put the entire series back</b>, press <b>Put it back</b>.", "s": "All four Wednesdays are on." },
+   { "d": "Press the reminder’s <b>Tell the families</b>.", "s": "The window lists Reds among the teams to tell, with the Wednesday practices. <b>Don’t send:</b> close it with Not yet (or the ×)." },
+   { "n": "P1", "who": "Phone", "d": "Set the browser to <b>390 px</b>, open <b>Wed, Dec 30</b> and press <b>Cancel this practice</b>.", "s": "The Cancel practice question fits the screen: the three choices, then the families sentence under them on its own lines, then Back and Cancel practice side by side. Nothing is cut off." },
+   { "n": "P2", "who": "Phone", "d": "Press <b>Back</b>.", "s": "The question closes and nothing changed: Dec 30 is still on." },
+   { "d": "Clean up: back at 1440 px, open <b>Wed, Dec 16</b>, press <b>Cancel this practice</b>, choose <b>Cancel the entire series</b>, press <b>Cancel practice</b>.", "s": "All four read Cancelled and the reminder’s count is step 1’s again. (I delete the four cancelled rows when you say done.)" }
+  ]
+ },
+ {
+  "id": "C",
+  "title": "A coach hands back and takes back: who is told",
+  "job": "Coach · computer width, then a phone · 15U AAA’s schedule",
+  "forText": "Hand back and Take back now say who is told, in the Cancel question’s words. With the money tick on, Hand back says families hear only if the club accepts.",
+  "passes": "Hand back’s foot reads “3 connected families are notified that those practices are off.”, the tick changes it to the “If the club accepts…” sentence, and Take back’s lead names the schedulers and the 3 families. Nothing is handed back or taken back.",
+  "notIn": "A team whose schedule is closed to families, or with no family connected (no such team has club time on dev; both sentences are held by the tests). A choice made only of practices the coach had cancelled first (held by the tests).",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule at 1440 px, then 390 px.",
+  "data": "15U AAA’s Sunday practices from the club (“Winter dome · Sundays”, Lakeshore Dome) are billed, so the money tick shows ($108.00 a practice). The Tuesday practice on <b>Jan 19, 2027</b> at 6:00 p.m. (Give Walk Park) was handed back and can be taken back.",
+  "steps": [
+   { "stop": true, "who": "Coach", "d": "Sign in as the 15U AAA coach at 1440 px and open the schedule (the Where line above).", "s": "15U AAA’s schedule. The Sunday practices read “From the club”." },
+   { "d": "Open the practice on <b>Sun, Dec 20</b> at 8:00 a.m. (Lakeshore Dome) and press the door that ends <b>…hand back</b> (it reads “Trade, give or hand back”, or fewer of those words).", "s": "A window with rows to choose from. Its foot reads “Connected families are notified once it changes.” (unchanged)" },
+   { "d": "Press <b>Hand it back to the club</b>.", "s": "The <b>Hand back which practices?</b> window: the club sentence, three choices with their dates, and a tick reading <b>Ask the club for $108.00 back</b> (or the total for the choice)." },
+   { "d": "Look at the foot, left of the buttons.", "s": "<b>3 connected families are notified that those practices are off.</b> It sits at the left, never between Keep it and Hand back." },
+   { "d": "Tick <b>Ask the club for … back</b>.", "s": "The foot now reads <b>If the club accepts the practices back, connected families are notified then that those practices are off.</b> (no count). The button reads as the ask." },
+   { "d": "Untick it, pick another of the three choices, then press <b>Keep it</b>.", "s": "With the tick off the foot says the 3-families sentence again for each choice. Keep it closes the window; nothing was handed back." },
+   { "d": "Find the handed-back practice on <b>Tue, Jan 19, 2027</b> (6:00 p.m., Give Walk Park) and open it. Press <b>Take it back</b>.", "s": "The <b>Take back which practices?</b> window." },
+   { "d": "Read its first line.", "s": "<b>They come back to your schedule. The club’s schedulers are told, and 3 connected families are notified that those practices are on again.</b> (If it reads “… The club’s schedulers are told. They stay cancelled, so no family is notified.”, that practice was cancelled by its coach before it was handed back: also right; say so in the notes.)" },
+   { "d": "Press <b>Keep it handed back</b>.", "s": "The window closes; Jan 19 is still handed back." },
+   { "n": "P1", "who": "Phone", "d": "Set the browser to <b>390 px</b>, open <b>Sun, Dec 20</b> again and reach <b>Hand back which practices?</b> the same way.", "s": "The window fills the phone. The families sentence sits above the two buttons or beside them, fully readable, never squeezed between them. Press Keep it." }
+  ]
+ },
+ {
+  "id": "D",
+  "title": "A coach’s own practice: the pencil says who is told; adding stays silent",
+  "job": "Coach · computer width · 15U AAA’s schedule",
+  "forText": "Editing the team’s own practice or game says who is told, but only when the edit moves its date, time or place (the only edits that tell families). Adding says nothing.",
+  "passes": "Moving the start time shows “3 connected families are notified that it has changed.” at the foot’s left; moving it back clears it; Add Event’s form has no families sentence.",
+  "notIn": "A series edit (“3 connected families are notified that they have changed.”): no upcoming own series on dev; held by the tests. A club-time practice’s pencil (its own sentences, unchanged).",
+  "who": "uat-club-coach-15aaa@uat-rep-club.local, password UATPassword2026!.",
+  "where": "http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule at 1440 px.",
+  "data": "15U AAA’s own practice on <b>Sun, Dec 13</b>, 8:00–9:30 a.m., Lakeshore Dome (not from the club). <b>Nothing is saved in this walk.</b>",
+  "steps": [
+   { "stop": true, "who": "Coach", "d": "On 15U AAA’s schedule, open the practice on <b>Sun, Dec 13</b> at 8:00 a.m. (the one without “From the club”) and press its pencil.", "s": "The edit form. Its foot has Cancel and Save changes, and nothing at the left." },
+   { "d": "Change the start time to <b>8:30 a.m.</b> (don’t save).", "s": "The foot’s left reads <b>3 connected families are notified that it has changed.</b>" },
+   { "d": "Change the start time back to <b>8:00 a.m.</b>", "s": "The sentence is gone again." },
+   { "d": "Change only the notes or the uniform (any word).", "s": "Still no sentence: a change that doesn’t move the practice tells nobody." },
+   { "d": "Press <b>Cancel</b> and leave without saving.", "s": "The form closes; Dec 13 is unchanged." },
+   { "d": "Press <b>Add Event</b> › <b>Practice</b>.", "s": "The Add form. Its foot has no families sentence at any point while you fill it in (don’t save)." },
+   { "d": "Close the Add form without saving.", "s": "Back on the schedule; nothing was added." }
+  ]
+ }
+];
+  var CALLS = [
+ {
+  "id": "1",
+  "q": "House league’s Cancel and Put it back sentence: keep your ruled words?",
+  "why": "/legal (Dec 10) recommends, not as a must, saying it longer so no one assumes a notice goes at the press: “Nobody is told when you press this. Families are notified when you use “Tell the families their practice times”.” A = keep your ruled sentence “Families hear when you tell them their practice times.” (built); B = the longer one."
+ },
+ {
+  "id": "2",
+  "q": "A series put back reaches only practices still to come.",
+  "why": "“Put this and all remaining” and “Put the entire series back” skip a practice that has already started, so a past rainout stays a rainout (the practice you opened always comes back). Cancel’s “entire series” reaches past dates too. A = as built; B = reach past dates as Cancel does."
+ },
+ {
+  "id": "3",
+  "q": "Saving an edit to a coach’s own repeating series notifies families even when only the notes or uniform changed.",
+  "why": "Found while building, and not changed: the save always carries the time, so the route sends one “schedule changed” notice per series save. The new sentence says what the code does. A = leave it; B = a later fix so only a real move notifies (changes what families receive: its own ask)."
+ }
+];
+  var NOTIN = [
+ "Families see nothing different: no notice, email or family page changed; the windows now say what already happens.",
+ "The tournament’s Rain delay row keeps its own “Cancel game” button (one game in a list of many; not part of the drawing).",
+ "Stage 4d (practices through Changes to send) has no go and is not built."
+];
+  var state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var got = JSON.parse(raw); state.ticks = got.ticks || {}; state.verdict = got.verdict || {}; state.notes = got.notes || {}; state.choice = got.choice || {}; state.how = got.how || {}; state.open = got.open || "A"; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function plain(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+  function num(w, i) { if (w.steps[i].n) return w.steps[i].n; var k = 0; for (var j = 0; j <= i; j++) if (!w.steps[j].n) k++; return String(k); }
+  function sid(w, i) { return w.id + "." + num(w, i); }
+  function counts(w) { var n = 0; w.steps.forEach(function (s, i) { if (state.ticks[sid(w, i)]) n++; }); return { done: n, all: w.steps.length }; }
+  var VWORD = { pass: "Passed", issue: "Issue", call: "Needs a call" };
+  function chipOf(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    if (v === "pass" && c.done < c.all) return ["thin", "Passed · only " + c.done + " of " + c.all + " ticked"];
+    if (v) return [v, VWORD[v] + " · " + c.done + " of " + c.all];
+    if (c.done) return ["prog", "In progress · " + c.done + " of " + c.all];
+    return ["", "Not started · " + c.all + " steps"];
+  }
+
+  var index = document.getElementById("index"), host = document.getElementById("walkHost");
+  var cards = {};
+  WALKS.forEach(function (w, wi) {
+    var b = el("button", "wcard");
+    b.type = "button"; b.id = "card-" + w.id; b.setAttribute("aria-controls", "walk-" + w.id);
+    b.appendChild(el("span", "t", "Walk " + w.id + " · " + w.title));
+    b.appendChild(el("span", "j", w.job));
+    var chip = el("span", "chip"); b.appendChild(chip);
+    b.addEventListener("click", function () { state.open = w.id; save(); render(); document.getElementById("walk-" + w.id).scrollIntoView({ block: "start" }); });
+    index.appendChild(b);
+    cards[w.id] = { b: b, chip: chip };
+  });
+
+  function render() {
+    host.innerHTML = "";
+    WALKS.forEach(function (w, wi) {
+      var open = state.open === w.id;
+      cards[w.id].b.setAttribute("aria-expanded", open ? "true" : "false");
+      var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1];
+      if (!open) return;
+      var sec = el("section", "card walk"); sec.id = "walk-" + w.id;
+      sec.appendChild(el("span", "eyebrow", "Walk " + w.id + " of " + WALKS.length + " · " + w.job));
+      sec.appendChild(el("h2", null, w.title));
+      var meta = el("div", "meta");
+      [["What this walk is for", w.forText], ["It passes when", w.passes], ["Left out", w.notIn], ["Sign in as", w.who], ["Where", w.where], ["Data on dev", w.data]].forEach(function (m) {
+        var d = el("div"); d.appendChild(el("h3", null, m[0])); d.appendChild(el("p", null, m[1])); meta.appendChild(d);
+      });
+      sec.appendChild(meta);
+      var ol = el("ol", "steps");
+      w.steps.forEach(function (s, i) {
+        var id = sid(w, i);
+        var li = el("li", "step" + (s.stop ? " stop" : "") + (state.ticks[id] ? " done" : ""));
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.checked = !!state.ticks[id];
+        cb.setAttribute("aria-label", "Step " + num(w, i) + " done");
+        cb.addEventListener("change", function () { state.ticks[id] = cb.checked; save(); li.className = "step" + (s.stop ? " stop" : "") + (cb.checked ? " done" : ""); refresh(); });
+        li.appendChild(cb);
+        var body = el("div", "body");
+        if (s.stop || s.who) body.appendChild(el("span", "who", (s.stop ? "Stop check" : "") + (s.stop && s.who ? " · " : "") + (s.who || "")));
+        body.appendChild(el("span", "lab", num(w, i) + " · Do"));
+        body.appendChild(el("p", null, s.d));
+        body.appendChild(el("span", "lab", "You should see"));
+        body.appendChild(el("p", null, s.s));
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      sec.appendChild(ol);
+      sec.appendChild(el("h3", null, "Your verdict on this walk"));
+      var vs = el("div", "verdict");
+      [["pass", "Pass"], ["issue", "Issue"], ["call", "Needs a call"]].forEach(function (v) {
+        var btn = el("button", state.verdict[w.id] === v[0] ? "on" : "", v[1]); btn.type = "button"; btn.setAttribute("data-v", v[0]);
+        btn.setAttribute("aria-pressed", state.verdict[w.id] === v[0] ? "true" : "false");
+        btn.addEventListener("click", function () { state.verdict[w.id] = state.verdict[w.id] === v[0] ? "" : v[0]; save(); render(); });
+        vs.appendChild(btn);
+      });
+      sec.appendChild(vs);
+      var lab = el("label", null, "<h3>Notes</h3>"); lab.setAttribute("for", "notes-" + w.id);
+      sec.appendChild(lab);
+      var ta = el("textarea"); ta.id = "notes-" + w.id; ta.value = state.notes[w.id] || "";
+      ta.placeholder = "What you saw, a word you would change, a question for me";
+      ta.addEventListener("input", function () { state.notes[w.id] = ta.value; save(); refresh(); });
+      sec.appendChild(ta);
+      var row = el("div", "row");
+      var cp = el("button", "btn", "Copy this walk’s summary"); cp.type = "button";
+      var msg = el("span", "lead"); msg.setAttribute("aria-live", "polite");
+      var out = el("div", "card out"); out.tabIndex = 0; out.textContent = walkSummary(w);
+      cp.addEventListener("click", function () { copy(walkSummary(w), out, msg); });
+      row.appendChild(cp);
+      if (wi + 1 < WALKS.length) {
+        var nx = el("button", "btn", "Next: walk " + WALKS[wi + 1].id); nx.type = "button";
+        nx.addEventListener("click", function () { state.open = WALKS[wi + 1].id; save(); render(); document.getElementById("walk-" + WALKS[wi + 1].id).scrollIntoView({ block: "start" }); });
+        row.appendChild(nx);
+      }
+      row.appendChild(msg);
+      sec.appendChild(row);
+      sec.appendChild(out);
+      sec._out = out; sec._w = w;
+      host.appendChild(sec);
+    });
+    refresh();
+  }
+
+  // What is left out of the walk is listed once, outside the step count.
+  function renderNotIn() {
+    if (!NOTIN.length) return;
+    document.getElementById("notInHost").hidden = false;
+    var ul = document.getElementById("notInList");
+    NOTIN.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+  }
+
+  // The owner calls sit in their own section, outside the step count; each has one checkbox per option, only one ticked.
+  var CALL_OPTS = [["A", "As built"], ["B", "Change it (say how in the notes)"]];
+  function renderCalls() {
+    var box = document.getElementById("callsHost");
+    if (!CALLS.length) return;
+    box.hidden = false;
+    CALLS.forEach(function (c) {
+      var card = el("div", "card"); card.appendChild(el("h3", null, "Call " + c.id + " · " + c.q)); card.appendChild(el("p", null, c.why));
+      var o = el("div", "opts");
+      var boxes = {};
+      var how = el("input"); how.type = "text"; how.placeholder = "How would you change it?"; how.value = state.how[c.id] || "";
+      how.setAttribute("aria-label", "How would you change call " + c.id);
+      how.hidden = state.choice[c.id] !== "B";
+      how.addEventListener("input", function () { state.how[c.id] = how.value; save(); refresh(); });
+      CALL_OPTS.forEach(function (op) {
+        var lb = el("label"), r = el("input"); r.type = "checkbox"; r.checked = state.choice[c.id] === op[0];
+        boxes[op[0]] = r;
+        r.addEventListener("change", function () {
+          state.choice[c.id] = r.checked ? op[0] : "";
+          CALL_OPTS.forEach(function (x) { boxes[x[0]].checked = state.choice[c.id] === x[0]; });
+          how.hidden = state.choice[c.id] !== "B";
+          save(); refresh();
+        });
+        lb.appendChild(r); lb.appendChild(el("span", null, op[1])); o.appendChild(lb);
+      });
+      o.appendChild(how);
+      card.appendChild(o); box.appendChild(card);
+    });
+    var lab = el("label", null, "<h3>Notes on the calls</h3>"); lab.setAttribute("for", "notes-calls");
+    box.appendChild(lab);
+    var ta = el("textarea"); ta.id = "notes-calls"; ta.value = state.notes.calls || "";
+    ta.placeholder = "Anything you want to say about a call";
+    ta.addEventListener("input", function () { state.notes.calls = ta.value; save(); refresh(); });
+    box.appendChild(ta);
+  }
+
+  function callsSummary() {
+    if (!CALLS.length) return [];
+    var lines = ["Owner calls (outside the count)"];
+    CALLS.forEach(function (c) {
+      var a = state.choice[c.id], label = "NOT ANSWERED";
+      if (a === "A") label = "As built";
+      if (a === "B") label = "Change it" + ((state.how[c.id] || "").trim() ? ": " + state.how[c.id].trim() : " (no how given)");
+      lines.push("  Call " + c.id + " (" + c.q + "): " + label);
+    });
+    var n = (state.notes.calls || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines;
+  }
+
+  function walkSummary(w) {
+    var c = counts(w), v = state.verdict[w.id];
+    var lines = [w.id + " " + w.title + " · " + (v ? VWORD[v].toUpperCase() : "NO VERDICT") + " · " + c.done + " of " + c.all + " ticked"];
+    w.steps.forEach(function (s, i) { lines.push("  " + (state.ticks[sid(w, i)] ? "[x] " : "[ ] ") + num(w, i) + ". " + plain(s.d)); });
+    var n = (state.notes[w.id] || "").trim();
+    if (n) lines.push("  Notes: " + n.replace(/\n+/g, " / "));
+    return lines.join("\n");
+  }
+  function allSummary() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; });
+    return [PAGE, "Checked " + done + " of " + total, ""].concat(WALKS.map(walkSummary), callsSummary().length ? [""] : [], callsSummary()).join("\n");
+  }
+  function refresh() {
+    var total = 0, done = 0;
+    WALKS.forEach(function (w) { var c = counts(w); total += c.all; done += c.done; var ch = chipOf(w); cards[w.id].chip.className = "chip " + ch[0]; cards[w.id].chip.textContent = ch[1]; });
+    document.getElementById("progress").textContent = "Checked " + done + " of " + total;
+    document.getElementById("out").textContent = allSummary();
+    var sec = host.querySelector(".walk"); if (sec && sec._out) sec._out.textContent = walkSummary(sec._w);
+  }
+  function copy(text, node, msg) {
+    function pick() { try { var r = document.createRange(); r.selectNodeContents(node); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = "Selected: press Ctrl+C to copy."; } catch (e) {} }
+    try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Copied."; }, pick); } catch (e) { pick(); }
+  }
+  document.getElementById("copyAll").addEventListener("click", function () { copy(allSummary(), document.getElementById("out"), document.getElementById("copied")); });
+  var armed = false;
+  document.getElementById("reset").addEventListener("click", function () {
+    var b = document.getElementById("reset");
+    if (!armed) { armed = true; b.textContent = "Press again to clear every tick and note"; return; }
+    armed = false; b.textContent = "Clear my ticks";
+    state = { ticks: {}, verdict: {}, notes: {}, choice: {}, how: {}, open: "A" }; save();
+    document.getElementById("callsHost").querySelectorAll(".card, label, textarea").forEach(function (n) { n.remove(); });
+    renderCalls(); render();
+  });
+  renderNotIn();
+  renderCalls();
+  render();
+})();
+</script>
+
+</body>
+</html>

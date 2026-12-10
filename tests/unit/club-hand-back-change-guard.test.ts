@@ -21,6 +21,7 @@ import { describe, it } from 'node:test';
 import { cssRule, functionBody, readCode, readSource } from './_source-code.ts';
 import { HAND_BACK_WORDS as H, handedBackSentence } from '../../lib/club-hand-back-words.ts';
 import { SCHEDULE_WORDS } from '../../lib/club-schedule-words.ts';
+import { CLUB_TIME_WORDS } from '../../lib/club-time-coach-words.ts';
 import { canManageSchedule, canWriteMoney, resolveCoachCapabilities } from '../../lib/coach-capabilities.ts';
 
 const M330 = 'supabase/migrations/330_a_hand_back_the_coach_can_change.sql';
@@ -71,10 +72,15 @@ describe('2 · take it back (Ask 11): one step, four refusals per practice, neve
     assert.match(step, /update club_schedule_hand_back_slots set handed_back = false/);
     assert.doesNotMatch(step, /changed_since_sent/);
   });
-  it('the builders are told; families are sent nothing', () => {
+  // Scheduling simplicity pass 4b (2026-12-10): this test was titled "families are sent nothing" and passed only because its
+  // pattern banned the OLD notifier's name — take-back tells families through `tellFamiliesOfPractices` (C1, mig 619). It
+  // now says what the code does, and the window says it too (`CLUB_TIME_WORDS.takeBackLead`).
+  it('the builders are told, and connected families are told the practices are on again (never one its coach had cancelled)', () => {
     const lib = readCode('lib/club-hand-back.ts');
-    assert.match(functionBody(lib, 'takeBack'), /eventType: 'club_schedule_taken_back'/);
-    assert.doesNotMatch(lib, /notifyFamilies|family-notify/);
+    const body = functionBody(lib, 'takeBack');
+    assert.match(body, /eventType: 'club_schedule_taken_back'/);
+    assert.match(body, /tellFamiliesOfPractices\(\{[\s\S]{0,300}kind: 'back_on'/);
+    assert.match(body, /back\.filter\(x => !kept\.has\(x\.slotId\)\)/, 'a practice its coach cancelled before handing it back is not told again');
   });
 });
 
@@ -248,7 +254,9 @@ describe('7 · the words, as drawn', () => {
   });
   it('C3: Take back which practices?, Ask the club for money back?, and Hand back\'s two changed lines', () => {
     assert.equal(H.takeBackQuestion, 'Take back which practices?');
-    assert.equal(H.takeBackLead, 'They come back to your schedule. The club’s schedulers are told.');
+    // 4b: the lead says who is told (CLUB_TIME_WORDS.takeBackLead); an unread family count keeps the shipped line.
+    assert.equal(CLUB_TIME_WORDS.takeBackLead({ reached: undefined, told: 1 }), 'They come back to your schedule. The club’s schedulers are told.');
+    assert.equal(CLUB_TIME_WORDS.takeBackLead({ reached: 12, told: 3 }), 'They come back to your schedule. The club’s schedulers are told, and 12 connected families are notified that those practices are on again.');
     assert.equal(H.takeBackLeft({ taken: ['2027-02-21'], removed: [], can: 2 }), 'Feb 21 went to another team, so 2 can come back.');
     assert.equal(H.takeBackKeep, 'Keep it handed back');
     assert.equal(H.lateQuestion, 'Ask the club for money back?');

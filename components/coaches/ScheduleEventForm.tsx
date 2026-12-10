@@ -291,6 +291,8 @@ export interface ScheduleFormInit {
     scope: SeriesScope;
     /** The days (YYYY-MM-DD, in order) a This & future / All edit changes; empty for 'one'. */
     scopeDates: string[];
+    /** 4b: the team's connected families, for the pencil's foot on its OWN event (null = closed to them; undefined = unread). */
+    reached?: number | null;
   } | null;
 }
 
@@ -698,6 +700,17 @@ export default function ScheduleEventForm({
       : editingClub.wasKind === 'league_game' && form.eventType === 'practice' ? 'practice'
       : form.eventType === 'league_game' && (form.opponent.trim() || null) !== (editingClub.wasOpponent ?? null) ? 'opponent' : null,
   }) : null;
+  // Scheduling simplicity pass 4b (owner 2026-12-10, ruling 5): the pencil on the team's OWN practice or game says who a save
+  // tells — only when it tells someone. The route tells families once for a series save (it always carries the time), and
+  // for one date only when its start or place changed (`events/[eventId]` PATCH). Adding stays silent; a mirrored game is
+  // the organizer's.
+  // A save that is refused (no start, a time the club hasn't given) tells no one, so the foot waits for Save to be possible.
+  const saveRefused = !formHasStart || tournamentParentMissing || resourcesInvalid || practiceEndInvalid || timeRefused;
+  const ownEditFoot = editingEventId && !restricted && !saveRefused
+    && (seriesEdit || form.startsAt !== init.form.startsAt || form.location.trim() !== init.form.location.trim())
+    ? CLUB_TIME_WORDS.editFoot({ reached: init.editing?.reached, series: seriesEdit })
+    : null;
+  const footSentence = clubFoot ?? ownEditFoot;
   const legacyAddress = !restricted && !form.placeId && !form.orgVenueId && form.locationAddress.trim() !== '';
   const eventDetailCount = [
     // The facility sits beside Venue now (Ask 13) — More keeps it only on a mirrored game, whose venue is the organizer's.
@@ -1019,13 +1032,13 @@ export default function ScheduleEventForm({
         }
         // ⚰ "Apply your changes to: This event only · This & future · All events" (→ 2026-10-09): the question moved to the
         // pencil, before the form opens, so the form knows the dates it checks. Save saves them in one press.
-        footerStart={clubFoot ? <span className={styles.formHint}>{clubFoot}</span> : undefined}
+        footerStart={footSentence ? <span className={styles.formHint}>{footSentence}</span> : undefined}
         footer={<>
           <QuestionCancel className={styles.btnGhost} />
           <button
             type="button"
             className={styles.btnPrimary}
-            disabled={saving || !formHasStart || tournamentParentMissing || resourcesInvalid || practiceEndInvalid || timeRefused}
+            disabled={saving || saveRefused}
             onClick={handleSave}
           >
             {saving

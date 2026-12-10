@@ -269,8 +269,9 @@ function stretchTitle(parts: readonly LeagueTimePart[]): string {
   const end = Math.max(...parts.map(p => minutesOf(p.end)));
   const places = [...new Set(parts.map(p => p.place))].sort(byName);
   const fieldOf = new Map(parts.flatMap(p => (p.field ? [[p.place, p.field] as const] : [])));
-  // dot-join-ok: the shipped stretch title "days · clock · fields" (House league's time, 11b); 2E changed only the fields' words
-  return `${weekdaysWords(days)} · ${formatTimeRange(clockOf(start), clockOf(end))} · ${foldedWhere(places, fieldOf) ?? facilityListWords(places)}`;
+  // Scheduling simplicity pass 4a (a stray word stage 5 recorded): no dotted join in the heading — "Tue and Thu, 6:00–7:30 p.m.
+  // at Diamond 1" (was "days · clock · fields").
+  return `${weekdaysWords(days)}, ${formatTimeRange(clockOf(start), clockOf(end))} at ${foldedWhere(places, fieldOf) ?? facilityListWords(places)}`;
 }
 
 /**

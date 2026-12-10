@@ -170,7 +170,7 @@ export async function deleteEventRequest(orgSlug: string, teamId: string, eventI
 export default function ScheduleEventSheet({
   orgSlug, teamId, base, event: ev, initialView, isPhone, nowMs, sportPack, capabilities, drawerDoors,
   places, teamTags, tagIds, teamAwards, awardTypes, awardPlayers, awardShareLook = null, moved: selectedMoved, mirroredGameSource,
-  bookEntry, gameDayLive, familiesSeeSchedule, connectedFamilies = null, seriesReach, clubSource = null, familyAnswersOn = false, closureMark = null, clubName = '',
+  bookEntry, gameDayLive, familiesSeeSchedule, connectedFamilies, seriesReach, clubSource = null, familyAnswersOn = false, closureMark = null, clubName = '',
   trophyQuestion = null, onTrophyAnswered,
   onClose, onEdit, onAddGame, onEventChanged, onDeleted, refresh, onBookChanged, onAwardsChanged, onHandedBack,
 }: {
@@ -1364,7 +1364,9 @@ export default function ScheduleEventSheet({
   // B4 (owner 2026-12-08): "Put it back" everywhere in the coach's sheet, the coach's own events too (was "Restore").
   // On the club's time the question counts the connected families it reaches and says the team keeps the time.
   const clubNoun = ev.eventType === 'league_game' ? 'game' as const : 'practice' as const;
-  const reached = familiesSeeSchedule ? connectedFamilies : null;
+  // 4b: the who-is-told sentences tell "unread" (undefined: say nothing) from "closed to families" (null).
+  const reachedRead = familiesSeeSchedule ? connectedFamilies : null;
+  const reached = reachedRead ?? null;
   const toggle = clubSource ? (ev.status === 'cancelled' ? {
     door: CLUB_TIME_WORDS.putBack, title: CLUB_TIME_WORDS.putBackTitle(clubNoun),
     body: <>{CLUB_TIME_WORDS.putBackBody(reached, clubNoun)}</>,
@@ -1662,7 +1664,7 @@ export default function ScheduleEventSheet({
           floor answers its own Escape. Landing closes the sheet: every practice it reached stays, struck through with
           Handed back beside its title (Stage 11d part C, Ask 10 — the untouched ones used to be deleted). */}
       {handingBack && clubSource && (
-        <HandBackQuestion orgSlug={orgSlug} teamId={teamId} eventId={ev.id} onClose={() => setHandingBack(false)}
+        <HandBackQuestion orgSlug={orgSlug} teamId={teamId} eventId={ev.id} reached={reachedRead} onClose={() => setHandingBack(false)}
           onDone={text => { setHandingBack(false); finishClubMove(text); }} />
       )}
       {/* Trade, give or hand back (pass Session B, hub tab 5): each row opens the window already built for it. */}
@@ -1682,7 +1684,7 @@ export default function ScheduleEventSheet({
       {/* Part C (C3): Take back which practices? and Ask the club for money back? — siblings of the sheet's overlay, as
           Hand back's question. Landing closes the sheet and the page says it once. */}
       {takingBack && handBack && (
-        <TakeBackQuestion orgSlug={orgSlug} teamId={teamId} eventId={ev.id} onClose={() => setTakingBack(false)}
+        <TakeBackQuestion orgSlug={orgSlug} teamId={teamId} eventId={ev.id} reached={reachedRead} onClose={() => setTakingBack(false)}
           onDone={text => { setTakingBack(false); finishClubMove(text); }} />
       )}
       {askingLater && handBack && (

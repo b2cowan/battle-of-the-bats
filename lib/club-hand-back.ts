@@ -488,11 +488,15 @@ async function handBackOfPractice(orgId: string, teamId: string, event: RepTeamE
 }
 
 type TakeBackWhy = HandedBackSlot | 'gone';
-interface TakeBackRow { slotId: string; startsAt: string; day: string; why: TakeBackWhy }
+/** `cancelledBefore`: its coach cancelled it before handing it back (mig 619), so it comes back cancelled and no family hears. */
+interface TakeBackRow { slotId: string; startsAt: string; day: string; why: TakeBackWhy; cancelledBefore: boolean }
+
+/** A scope's row; `told` = how many of its practices its families hear are on again (4b: the window says who is told). */
+type TakeBackScopeRow = { count: number; dates: string; told: number };
 
 export interface TakeBackChoices {
   handBackId: string; scheduleId: string; scheduleName: string;
-  one: { count: number; dates: string }; remaining: { count: number; dates: string }; all: { count: number; dates: string };
+  one: TakeBackScopeRow; remaining: TakeBackScopeRow; all: TakeBackScopeRow;
   /** "Feb 21 went to another team, so 2 can come back." — empty when every practice of it can. */
   left: string;
 }
@@ -503,8 +507,8 @@ export async function takeBackPlan(orgId: string, teamId: string, event: RepTeam
   const hb = await handBackOfPractice(orgId, teamId, event);
   if (!hb || !hb.canTakeBack) return fail(409, 'nothing', W.refuse.takeBackNothing);
   const [rows, holds] = await Promise.all([
-    fetchAll<{ slot_id: string | null; starts_at: string; club_schedule_slots: (StandingSlot & { ends_at: string }) | null }>((a, b) => supabaseAdmin
-      .from('club_schedule_hand_back_slots').select('slot_id, starts_at, club_schedule_slots ( starts_at, ends_at, removed_at, club_schedule_slot_teams ( team_id ), club_schedule_slot_programs ( program ), club_schedule_slot_events ( event_id ) )')
+    fetchAll<{ slot_id: string | null; starts_at: string; cancelled_before: boolean | null; club_schedule_slots: (StandingSlot & { ends_at: string }) | null }>((a, b) => supabaseAdmin
+      .from('club_schedule_hand_back_slots').select('slot_id, starts_at, cancelled_before, club_schedule_slots ( starts_at, ends_at, removed_at, club_schedule_slot_teams ( team_id ), club_schedule_slot_programs ( program ), club_schedule_slot_events ( event_id ) )')
       .eq('org_id', orgId).eq('hand_back_id', hb.id).eq('handed_back', true).order('id').range(a, b)),
     // The team's own Sundays on the schedule: it never holds two at once (the schedule's one rule — the step skips one).
     fetchAll<{ starts_at: string; ends_at: string }>((a, b) => supabaseAdmin.from('club_schedule_slots')
@@ -524,13 +528,13 @@ export async function takeBackPlan(orgId: string, teamId: string, event: RepTeam
     // A hand-back made before mig 330 may have deleted its practice, or the team now holds that time elsewhere: it can't
     // come back (the step refuses both, /review 2026-10-16 — the rows never promise more than lands).
     const why: TakeBackWhy = standing === 'open' && (!kept.has(r.slot_id!) || twice(r.club_schedule_slots!)) ? 'gone' : standing;
-    return { slotId: r.slot_id ?? '', startsAt, day: utcToZonedInputs(startsAt).date, why };
+    return { slotId: r.slot_id ?? '', startsAt, day: utcToZonedInputs(startsAt).date, why, cancelledBefore: !!r.cancelled_before };
   }).sort((x, y) => x.startsAt.localeCompare(y.startsAt));
   const can = read.filter(r => r.why === 'open');
   const mine = can.find(r => r.slotId === event.clubScheduleSlotId);
   if (!mine) return fail(409, 'nothing', W.refuse.takeBackNothing);
   const scopes: Record<HandBackScope, TakeBackRow[]> = { one: [mine], remaining: can.filter(r => r.startsAt >= mine.startsAt), all: can };
-  const row = (list: TakeBackRow[]) => ({ count: list.length, dates: dayRange(list.map(r => r.day), formatShortWeekdayDate) });
+  const row = (list: TakeBackRow[]) => ({ count: list.length, dates: dayRange(list.map(r => r.day), formatShortWeekdayDate), told: list.filter(r => !r.cancelledBefore).length });
   // Only what can't come back FROM THE FUTURE is said (a Sunday that has started speaks for itself).
   const future = read.filter(r => r.startsAt > now);
   return {
@@ -544,8 +548,8 @@ export async function takeBackPlan(orgId: string, teamId: string, event: RepTeam
   };
 }
 
-/** TAKE IT BACK (Ask 11) — lands at once; the builders are told; never Changed since sent; a hand-back sends no
- *  message, and neither does this. */
+/** TAKE IT BACK (Ask 11) — lands at once; the builders are told; never Changed since sent. The team's connected families
+ *  are told the practices are on again (Stage 8 S8·5), except one its coach had cancelled; the window says so (4b). */
 export async function takeBack(p: {
   orgId: string; orgSlug: string; teamId: string; teamName: string; actorUserId: string; event: RepTeamEvent; scope: unknown;
 }): Promise<{ ok: true; takenBack: number } | Fail> {

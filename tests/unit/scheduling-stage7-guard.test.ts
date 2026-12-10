@@ -77,9 +77,10 @@ describe('the setup page and “Still to do” carry three more steps', () => {
     assert.match(checklist, /key: 'handout',\s*done: \(sentRes\.count \?\? 0\) > 0/);
   });
   it('the hand-out sentence names only what the club runs', () => {
-    assert.equal(handoutAsk({ repTeams: true, houseLeague: true }), 'A schedule hands that time out to your teams and to house league.');
-    assert.equal(handoutAsk({ repTeams: true, houseLeague: false }), 'A schedule hands that time out to your teams.');
-    assert.equal(handoutAsk({ repTeams: false, houseLeague: true }), 'A schedule hands that time out to house league.');
+    // Scheduling simplicity pass 4a: "give" is the club's word for this act (was "hands that time out").
+    assert.equal(handoutAsk({ repTeams: true, houseLeague: true }), 'A schedule gives that time to your teams and to house league.');
+    assert.equal(handoutAsk({ repTeams: true, houseLeague: false }), 'A schedule gives that time to your teams.');
+    assert.equal(handoutAsk({ repTeams: false, houseLeague: true }), 'A schedule gives that time to house league.');
     assert.doesNotMatch(handoutAsk({ repTeams: false, houseLeague: false }), /teams|house league/);
     assert.match(setup, /handoutAsk\(\{ repTeams: step\.detail\.runsRepTeams === true, houseLeague: step\.detail\.runsHouseLeague === true \}\)/);
   });

@@ -16,7 +16,8 @@ export const STEP_COPY: Record<SetupStepKey, { title: string; ask: string; butto
   // ⚖ Simplicity pass stage 5 (ask 11 = A): worded as a choice — a club with no permit is not one step short (the step is
   // already done once a schedule is sent). The words are CLUB_SCREENS_WORDS.noPermit's.
   permits: { title: CLUB_SCREENS_WORDS.noPermit.setupTitle, ask: CLUB_SCREENS_WORDS.noPermit.setupAsk, button: 'Permits' },
-  handout: { title: 'Hand out the time', ask: 'A schedule hands that time out to your teams and to house league.', button: 'Schedules' },
+  // Scheduling simplicity pass 4a: "give" is the club's word for this act (plan §2); was "Hand out the time".
+  handout: { title: 'Give out the time', ask: 'A schedule gives that time to your teams and to house league.', button: 'Schedules' },
   public: { title: 'Put your club online', ask: 'Add a tagline and a contact email to your public page.', button: 'Public site' },
   budget: { title: 'Plan the club’s budget', ask: 'What the season costs, and what each team contributes.', button: 'Budget' },
 };
@@ -27,5 +28,5 @@ export function handoutAsk(runs: { repTeams: boolean; houseLeague: boolean }): s
     : runs.repTeams ? 'to your teams'
     : runs.houseLeague ? 'to house league'
     : null;
-  return to ? `A schedule hands that time out ${to}.` : 'A schedule hands out the time the club holds.';
+  return to ? `A schedule gives that time ${to}.` : 'A schedule gives out the time the club holds.';
 }
