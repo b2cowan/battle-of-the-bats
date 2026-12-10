@@ -73,6 +73,19 @@ describe('B2 · the Calendar\'s day mark: what the dates off took, as THIS reade
     const out = calendarOutside(taken, [shownOf(g5, DEC5), shownOf(p12, DEC12)], NO_MAP, '/demo/admin/permits')!;
     assert.deepEqual(out.keys, [g5.key, p12.key]);
     assert.deepEqual(out.days, { [DEC5]: '/demo/admin/permits?permit=p-dec', [DEC12]: '/demo/admin/permits?permit=p-dec' });
+    // Each booking's own door opens its permit ON that date off (owner 2026-12-09).
+    assert.deepEqual(out.doors, { [g5.key]: `/demo/admin/permits?permit=p-dec&day=${DEC5}`, [p12.key]: `/demo/admin/permits?permit=p-dec&day=${DEC12}` });
+  });
+  it('another permit pulling a DIFFERENT booking the same day never sends this booking to the list (owner 2026-12-09)', () => {
+    const both = new Map<string, TakenDay[]>([
+      ['p-a', [{ day: DEC12, bookings: [p12] }]],
+      ['p-b', [{ day: DEC12, bookings: [practice('14U AA', DEC12)] }]],
+    ]);
+    const other = [...both.get('p-b')![0].bookings][0];
+    const out = calendarOutside(both, [shownOf(p12, DEC12), shownOf(other, DEC12)], NO_MAP, '/demo/admin/permits')!;
+    assert.equal(out.days[DEC12], '/demo/admin/permits', 'the DAY has two permits (the month flag only)');
+    assert.equal(out.doors[p12.key], `/demo/admin/permits?permit=p-a&day=${DEC12}`);
+    assert.equal(out.doors[other.key], `/demo/admin/permits?permit=p-b&day=${DEC12}`);
   });
   it('a shared slot ("teams at once") is one Calendar booking under its first team\'s key: the slot finds it', () => {
     const merged = shownOf(practice('14U AA', DEC5), DEC5, { key: 'rep_event:other', clubSchedule: { slotId: 'slot-1', scheduleId: 's', scheduleName: 'S' } });
@@ -89,10 +102,14 @@ describe('B2 · the Calendar\'s day mark: what the dates off took, as THIS reade
     assert.equal(calendarOutside(taken, [shownOf(g5, DEC5, { state: 'postponed' })], NO_MAP, null), null);
     assert.equal(calendarOutside(taken, [], NO_MAP, '/demo/admin/permits'), null, 'a staff Calendar showing none of them: no mark, no door');
   });
-  it('a reader who cannot open Permits gets the chip with no door; two permits on a day → Permits', () => {
-    assert.equal(calendarOutside(taken, [shownOf(g5, DEC5)], NO_MAP, null)!.days[DEC5], null);
+  it('a reader who cannot open Permits gets the chip with no door; two permits on one booking → the first, never the list', () => {
+    const noDoor = calendarOutside(taken, [shownOf(g5, DEC5)], NO_MAP, null)!;
+    assert.equal(noDoor.days[DEC5], null);
+    assert.equal(noDoor.doors[g5.key], null);
     const two = new Map([...taken, ['p-twin', [{ day: DEC5, bookings: [g5] }]]]);
-    assert.equal(calendarOutside(two, [shownOf(g5, DEC5)], NO_MAP, '/demo/admin/permits')!.days[DEC5], '/demo/admin/permits');
+    const out = calendarOutside(two, [shownOf(g5, DEC5)], NO_MAP, '/demo/admin/permits')!;
+    assert.equal(out.days[DEC5], '/demo/admin/permits');
+    assert.equal(out.doors[g5.key], `/demo/admin/permits?permit=p-dec&day=${DEC5}`);
   });
   it('the route reads the shared answer bounded to the range on screen, from today on, and never fails the Calendar over it', () => {
     const route = read('app/api/admin/club-calendar/route.ts');

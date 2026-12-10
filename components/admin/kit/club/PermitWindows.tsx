@@ -633,7 +633,7 @@ const blockWhere = (b: PermitView['blocks'][number]) =>
   `${b.venueName} · ${b.facilityNames ? facilityListWords(b.facilityNames.map(f => facilityWords(null, f) || f)) : W.everyFacility.toLowerCase()}`;
 
 export function PermitWindow({
-  q, orgSlug, orgName, permitId, venues: givenVenues, steps, startEditing = false, said, onSaidDone, clubTimePointer, fromLine = false,
+  q, orgSlug, orgName, permitId, venues: givenVenues, steps, startEditing = false, said, onSaidDone, clubTimePointer, focusDay = null, fromLine = false,
   raised = false, onOpenLine, onChanged, onRenewed, onDeleted, onClose,
 }: {
   q: string;
@@ -651,6 +651,9 @@ export function PermitWindow({
   onSaidDone?: () => void;
   /** The club's first permit: the one-time line that coaches can still book on it, with its door to the setting. */
   clubTimePointer?: ClubTimePointer | null;
+  /** The calendar's "See the permit": the booking's date off (a club day) — it reads highlighted in "Dates off" and the
+   *  window scrolls to it, so the coach never hunts for what the link was about. */
+  focusDay?: string | null;
   /** Opened from a budget line's "Pays for": the line is behind it, so the band names it without a door. */
   fromLine?: boolean;
   /** Opened from INSIDE another window (house league's "See the permit", 9d-2a step 7): it stands one layer above it, and
@@ -694,6 +697,18 @@ export function PermitWindow({
   const [seededFrom, setSeededFrom] = useState<PermitWindowRead | null>(null);
   const [refusedOnce, setRefusedOnce] = useState(false);
   const [asking, setAsking] = useState<'delete' | null>(null);
+  // The calendar's "See the permit": the booking's date off is marked in "Dates off" and brought into view. The notice above
+  // loads on its own and pushes the page down when it lands, so the scroll is taken once more then (`noticeTick`) — and
+  // never again: a save re-reads the permit, and the coach working lower in the window must not be pulled back up.
+  const hitRef = useRef<HTMLElement | null>(null);
+  const [noticeTick, setNoticeTick] = useState(0);
+  const scrollStage = useRef(0); // 0: not yet · 1: scrolled once, waiting for the notice · 2: done
+  useEffect(() => {
+    if (!focusDay || !view || scrollStage.current >= 2 || !hitRef.current) return;
+    if (scrollStage.current === 1 && noticeTick === 0) return;
+    scrollStage.current += 1;
+    hitRef.current.scrollIntoView({ block: 'center' });
+  }, [focusDay, view, noticeTick]);
   /** Payees, raised over the form from the issuer list's "Manage payees…" — the form waits underneath. */
   const [managing, setManaging] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -890,7 +905,8 @@ export function PermitWindow({
                   : undefined} />
             )}
             {/* Keyed on the record's last change: a save reads the notice again with the window. */}
-            <DatesOffNoticeBlock key={view.updatedAt} q={q} permitId={view.id} onGo={href => void leave(() => router.push(href))} />
+            <DatesOffNoticeBlock key={view.updatedAt} q={q} permitId={view.id} onGo={href => void leave(() => router.push(href))}
+              onLoaded={focusDay ? () => setNoticeTick(n => n + 1) : undefined} />
             {/* ⚖ Export heads the window (owner 2026-10-11, Ask 1): its workbook summarises the WHOLE permit — reference,
                 place, days, hours, dates, cost, prices, use — and an Export sits above what it exports, on the right
                 (2026-10-09). On a phone the word hides and the 44px icon stays (the mobile admin rule). */}
@@ -934,7 +950,23 @@ export function PermitWindow({
             ) : <p className={vl.quiet}>No time entered yet.</p>}
             <p className={own.under}>
               {view.datesOff.length
-                ? `Dates off: ${view.datesOff.map(o => `${formatStoredDate(o.day, { withYear: false })}${o.note ? ` (${o.note})` : ''}`).join(', ')}.`
+                ? (
+                  <>
+                    Dates off:{' '}
+                    {view.datesOff.map((o, i) => {
+                      const words = `${formatStoredDate(o.day, { withYear: false })}${o.note ? ` (${o.note})` : ''}`;
+                      const tail = i < view.datesOff.length - 1 ? ', ' : '.';
+                      return (
+                        <span key={o.day}>
+                          {o.day === focusDay
+                            ? <mark ref={el => { hitRef.current = el; }} className={own.dateOffHit}>{words}</mark>
+                            : words}
+                          {tail}
+                        </span>
+                      );
+                    })}
+                  </>
+                )
                 : W.noDatesOff}
             </p>
 
@@ -1043,25 +1075,31 @@ export function PermitWindow({
  * can go (absent, never greyed) — the treasurer reads the list alone. Its own read, so a failure is the notice's alone.
  * Phone: the rows fold under "All 8 bookings ▾" (the schedule's Needs attention folds the same way), the doors stay.
  */
-function DatesOffNoticeBlock({ q, permitId, onGo }: {
+function DatesOffNoticeBlock({ q, permitId, onGo, onLoaded }: {
   q: string;
   permitId: string;
   /** Follow a door — the window settles its form first. */
   onGo: (href: string) => void;
+  /** Said once the notice has landed (it moves the page down): the window takes its scroll again. */
+  onLoaded?: () => void;
 }) {
   const isPhone = useIsPhone();
   const [notice, setNotice] = useState<DatesOffNotice | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const beginRead = useLatestRead();
+  // A ref, not a dependency: the host passes a fresh function each render and the read must not run again for it.
+  const loadedRef = useRef(onLoaded);
+  useEffect(() => { loadedRef.current = onLoaded; });
   const load = useCallback(async () => {
     const current = beginRead();
     // org-slug-ok: `q` is the host page's "orgSlug=…" query
     const r = await moneyFetch<{ notice: DatesOffNotice | null }>(`/api/admin/org/permits?${q}&taken=${encodeURIComponent(permitId)}`).catch(() => null);
     if (!current()) return;
-    if (!r?.ok) { setFailed(true); return; }
+    if (!r?.ok) { setFailed(true); loadedRef.current?.(); return; } // the failure banner moves the page too
     setFailed(false);
     setNotice(r.data.notice);
+    loadedRef.current?.();
   }, [q, permitId, beginRead]);
   useDeferredLoad(true, load);
 

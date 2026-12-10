@@ -61,7 +61,7 @@ import LoadingState from '@/components/shared/LoadingState';
 
 /** A window over the page, and the windows opened from it (3d's door rule: each × goes back one level). */
 type Level =
-  | { kind: 'permit'; id: string; edit?: boolean; said?: string | null; clubTimePointer?: ClubTimePointer | null }
+  | { kind: 'permit'; id: string; edit?: boolean; said?: string | null; clubTimePointer?: ClubTimePointer | null; focusDay?: string | null }
   | { kind: 'line'; lineId: string; yearKey: string };
 
 /** "Lions Park · Diamond 2" — where a permit holds time, a line per venue. */
@@ -117,13 +117,15 @@ export default function PermitsPage() {
   useDeferredLoad(!orgLoading && !!slug, loadVenues);
 
   // ?permit=<id> opens that permit once (the Overview's card and the notice's doors land here).
+  // ?day=YYYY-MM-DD (the calendar's "See the permit") opens it on that date off, highlighted.
   const askedFor = search.get('permit');
+  const askedDay = search.get('day');
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current || !askedFor || !isUuid(askedFor)) return;
     opened.current = true;
-    setStack([{ kind: 'permit', id: askedFor }]);
-  }, [askedFor]);
+    setStack([{ kind: 'permit', id: askedFor, focusDay: askedDay && /^\d{4}-\d{2}-\d{2}$/.test(askedDay) ? askedDay : null }]);
+  }, [askedFor, askedDay]);
 
   const today = tournamentToday();
   const permitList = useMemo(() => {
@@ -135,7 +137,7 @@ export default function PermitsPage() {
   const top = stack[stack.length - 1] ?? null;
   const below = stack[stack.length - 2] ?? null;
   // A permit's one-time asks (open in its form, a notice) are spent once it is covered: back on top, it reads (/review 10a).
-  const spent = (l: Level): Level => (l.kind === 'permit' ? { ...l, edit: false, said: null, clubTimePointer: null } : l);
+  const spent = (l: Level): Level => (l.kind === 'permit' ? { ...l, edit: false, said: null, clubTimePointer: null, focusDay: null } : l);
   const push = (l: Level) => { setSaid(null); setStack(s => [...s.map(spent), l]); };
   const pop = () => setStack(s => s.slice(0, -1));
   const swapTop = (l: Level) => setStack(s => [...s.slice(0, -1), l]);
@@ -343,6 +345,7 @@ export default function PermitsPage() {
           startEditing={!!top.edit}
           said={top.said ?? null}
           clubTimePointer={top.clubTimePointer ?? null}
+          focusDay={top.focusDay ?? null}
           onSaidDone={() => setStack(s => s.map((l, i) => (i === s.length - 1 && l.kind === 'permit' ? { ...l, said: null } : l)))}
           fromLine={below?.kind === 'line'}
           onOpenLine={(lineId, yearKey) => push({ kind: 'line', lineId, yearKey })}

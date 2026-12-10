@@ -145,9 +145,9 @@ export interface CalendarRead {
   /** The club's venues by their CURRENT names — the Venue filter's rows (a booking's own words may be older). */
   venues: { id: string; name: string }[];
   /** What the permits' dates off took in this range, as this reader's Calendar shows it (13c Session B, B2): the marked
-   *  bookings' keys and each day's "See the permit ›" door (null: the reader cannot open Permits). Null: nothing taken, or
+   *  bookings' keys, each day (the month's flag) and each BOOKING's "See the permit ›" door `doors` (null: the reader cannot open Permits). Null: nothing taken, or
    *  the permit read failed (no marks, never a failed calendar). Set by the route, not `readClubCalendar`. */
-  outside?: { keys: string[]; days: Record<string, string | null> } | null;
+  outside?: { keys: string[]; days: Record<string, string | null>; doors: Record<string, string | null> } | null;
   /** The Team filter's choices in the club's one order (Team Structure Stage 3b). Set by the route; null when that read
    *  failed (the filter lists by name). */
   teamOrder?: TeamPicks | null;

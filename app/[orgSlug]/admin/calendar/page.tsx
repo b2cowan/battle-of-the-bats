@@ -160,7 +160,7 @@ export default function ClubCalendarPage() {
   // What the permits' dates off took in this range (13c Session B, B2): the day's chip and each booking's mark — the
   // route's answer, in the permit's one rule; nothing when it is absent.
   const outside = useMemo<OutsideMarks | null>(() => (current?.outside
-    ? { keys: new Set(current.outside.keys), days: current.outside.days }
+    ? { keys: new Set(current.outside.keys), days: current.outside.days, doors: current.outside.doors }
     : null), [current]);
 
   // An empty week names the next thing (13c Session B, B4 — F-XR-6): the Overview band's own reader, asked only while the

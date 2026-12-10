@@ -62,7 +62,13 @@ type Open = (b: CalendarBooking) => void;
  * a date off". ⚖ A CONTEXT the club Calendar page provides: the house-league season's schedule page draws these views
  * without it, so that page is unchanged (every view's props are as they were).
  */
-export interface OutsideMarks { keys: ReadonlySet<string>; days: Readonly<Record<string, string | null>> }
+export interface OutsideMarks {
+  keys: ReadonlySet<string>;
+  /** Per day: the month's flag (a day is in here when something on it is marked). */
+  days: Readonly<Record<string, string | null>>;
+  /** Per BOOKING (its Calendar key): the door to the permit that booking's date off is on, opened on that date. */
+  doors: Readonly<Record<string, string | null>>;
+}
 export const OutsideMarksContext = createContext<OutsideMarks | null>(null);
 
 /** Is this booking on a date off? Marked by the permit's read, and never a called-off booking (it carries no mark). */
@@ -299,7 +305,7 @@ export function BookingWindow({ b, onClose }: { b: CalendarBooking; onClose: () 
   const { currentOrg } = useOrg();
   const { tournaments, setCurrentTournament } = useTournament();
   const dateOff = useDateOff(b);
-  const permitHref = useContext(OutsideMarksContext)?.days[b.day] ?? null;
+  const permitHref = useContext(OutsideMarksContext)?.doors?.[b.key] ?? null; // `?.` twice: a server a release behind answers without `doors`
   const when = `${dayWords(b.day)} · ${timeWords(b)}`;
   // A club event's Where is its place alone: its fields are its Field time (Board Ready Stage 5 Part 2, drawing tab 4).
   const where = b.clubEvent ? b.where.venueName ?? b.where.text ?? '' : whereWords(b);

@@ -90,6 +90,14 @@ export const permitDoor = (permitsHref: string, permitIds: readonly string[]) =>
   (permitIds.length === 1 ? `${permitsHref}?permit=${permitIds[0]}` : permitsHref);
 
 /**
+ * "See the permit ›" in a BOOKING's own window: the one permit whose date off took THIS booking, opened on that date off
+ * (`?day=`). Never the Permits list — the booking's permit is known, so the coach is never left to find it (owner,
+ * 2026-12-09). Two permits that both pulled the same booking: the first by id, always the same one.
+ */
+export const bookingPermitDoor = (permitsHref: string, permitIds: readonly string[], day: string) =>
+  `${permitsHref}?permit=${[...permitIds].sort()[0]}&day=${day}`;
+
+/**
  * THE CLUB'S COUNT — "Outside the permit · 8" on the Overview and the Permits row (13c Session B, C3 = A), each booking
  * once (`takenOnce`). Null when nothing is outside a permit: the card and the pill show only while it is true.
  */
@@ -117,7 +125,7 @@ export function clubTaken(taken: ReadonlyMap<string, readonly TakenDay[]>, venue
  * THE CALENDAR'S DAY MARK (13c Session B, B2): of what the dates off took, the bookings THIS reader's Calendar shows, found
  * the way the Calendar's own permit line is (`calendarKeyOf`: a tournament game is its day's booking, or a club team's
  * mirrored copy), and a shared slot's teams through the slot (they are one Calendar booking under its first team's key);
- * then each of their days with the "See the permit ›" door, null for a reader who cannot open Permits. A called-off booking is never marked. Nothing the
+ * then each of their days (the month's flag) and each booking's own "See the permit ›" door (`doors`), null for a reader who cannot open Permits. A called-off booking is never marked. Nothing the
  * reader's Calendar hides is named (Session A review item a: the Calendar shows less than the notice).
  */
 export function calendarOutside(
@@ -135,17 +143,20 @@ export function calendarOutside(
   }
   const keys: string[] = [];
   const permitsOfDay = new Map<string, string[]>();
+  const doors: Record<string, string | null> = {};
   for (const b of shown) {
     if (b.state) continue; // a called-off booking holds no time: never marked (the one place this is said)
     const permits = byKey.get(b.key) ?? (b.clubSchedule ? bySlot.get(b.clubSchedule.slotId) : undefined);
     if (!permits) continue;
     keys.push(b.key);
     add(permitsOfDay, b.day, permits);
+    // The booking's OWN door (not the day's): another permit pulling a different booking that day must not send this one to the list.
+    doors[b.key] = permitsHref && permits.length ? bookingPermitDoor(permitsHref, permits, b.day) : null;
   }
   if (!keys.length) return null;
   const days: Record<string, string | null> = {};
   for (const [day, permits] of permitsOfDay) days[day] = permitsHref ? permitDoor(permitsHref, permits) : null;
-  return { keys, days };
+  return { keys, days, doors };
 }
 
 /** What the reader may open, asked once by the server: a Calendar at all, and the club's schedules. */

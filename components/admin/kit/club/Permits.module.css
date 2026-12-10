@@ -46,6 +46,11 @@
    the club kit's notes stack sits under a table (RepKit `.notes`, §3.5): 0.4rem read as glued to the rows above it
    (owner, walking §296, 2026-10-11: "not enough space between this disclaimer and the table above"). */
 .under { margin: 0.6rem 0.25rem 0; font-size: var(--type-support); color: var(--text-tertiary); line-height: 1.5; }
+/* The date off the calendar's "See the permit" was about: marked in the Dates off line, so nobody hunts for it. */
+.dateOffHit {
+  padding: 0.05rem 0.3rem; border-radius: 4px; font-weight: 700; color: var(--text-primary);
+  background: rgba(var(--warning-rgb), 0.22); box-shadow: inset 0 -2px 0 var(--warning); scroll-margin: 6rem 0;
+}
 
 /* The document read row: its name as the door that opens it, then its size and day, quiet. */
 .docDoor {
