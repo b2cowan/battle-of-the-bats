@@ -22,6 +22,20 @@ Run `npm run typecheck` when the change touches shared contracts or high-risk su
 
 For routine copy, CSS, isolated component, or page-level visual edits, focused lint is usually enough during iteration. Save full TypeScript for handoff only if risk justifies it.
 
+## Layout Check Before A Stage Commits (owner 2026-12-09)
+
+A stage that adds or changes a screen (a page, a window, a `.module.css`, a shared component) runs the layout check on
+the screens it touched **before it commits**, on the local dev server:
+
+```powershell
+npm run check:layout -- --changed            # the screens the working tree touches
+npm run check:layout -- --only=<id>,<id>     # a new screen: add its entry to scripts/layout-screens.mjs first
+```
+
+Fix what it finds, or bring a deliberate exception to the owner (never `--init` to pass one). Why: the 2026-12-09 release
+sweep found 57 new findings, every one on a screen that release added, and fixing them at release cost a rebuild and a
+second 26-minute sweep. A stage that commits clean leaves the release sweep nothing new to find.
+
 ## Handoff Notes
 
 Every handoff should state the verification tier used:
