@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requirePlatformAreaApi } from '@/lib/platform-auth';
+import { requirePlatformPower } from '@/lib/platform-auth';
 import { withObservability } from '@/lib/observability';
 import { exportBlockedBy, feeRecordsCsv, summariseFeeRecords } from '@/lib/our-fee-record';
 import { readFeeYear, readLateRefundsWithoutCredit, readMissingFeeRecords } from '@/lib/our-fee-record-server';
@@ -7,10 +7,10 @@ import { readFeeYear, readLateRefundsWithoutCredit, readMissingFeeRecords } from
 /**
  * The year of our fee record as a spreadsheet (the accountant's file and the six-year export). Read only. Refused while any fee of
  * that year still needs review, and while a live paid fee has no record or a returned fee has no credit: figures that are short must
- * not go out as "the figures for the return" (/accounting M4, F2, F3).
+ * not go out as "the figures for the return" (/accounting M4, F2, F3). The owner's alone, as the page is (owner 2026-12-09).
  */
 export const GET = withObservability(async (req: NextRequest) => {
-  const gate = await requirePlatformAreaApi('online_payments', 'view');
+  const gate = await requirePlatformPower('fee_record');
   if (gate.response) return gate.response;
   const year = Number(req.nextUrl.searchParams.get('year'));
   if (!Number.isInteger(year) || year < 2026 || year > 2100) return NextResponse.json({ error: 'Invalid year' }, { status: 400 });
