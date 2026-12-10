@@ -33,7 +33,7 @@ import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import { filterTrophies, trophySeasons, TROPHY_FINISHES, TROPHY_LEVELS, type TrophyFilter, type TrophyListRow } from '@/lib/club-trophies-rules';
 import {
   TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_NEWS_WORDS, TROPHY_WORDS as W, addedBy, seasonWord,
-  staffToldTrophyBody, staffToldTrophyLead,
+  STAFF_TOLD_OPEN_TROPHY, staffToldTrophyBody, staffToldTrophyLead,
 } from '@/lib/club-trophies-words';
 import type { TrophyApproveItem, TrophyDesk, TrophyDeskRow, TrophyPostSeed } from '@/lib/club-trophies-desk';
 import { nameToTakeOutBy } from '@/lib/club-news-words';
@@ -143,7 +143,9 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
       {/* Our staff told the club a parent asked for a name to come out of a trophy: one notice per trophy still on the site (Phase D,
           Session 3; the drawing's tab 5). Whatever the season picker says: a notice is not a list row. */}
       {desk && desk.rows.filter(r => r.told).map(r => (
-        <Callout key={r.id} tone="warn" role="status">
+        <Callout key={r.id} tone="warn" role="status"
+          action={<button type="button" className="btn btn-outline" aria-haspopup="dialog"
+            onClick={() => setOpen({ kind: 'edit', id: r.id })}>{STAFF_TOLD_OPEN_TROPHY}</button>}>
           <b>{staffToldTrophyLead(r.year, r.event, teamLine(r) || r.teamName)}</b>{' '}
           {staffToldTrophyBody(day(r.told!))}{' '}
           {PW.staffNoticeMistake}

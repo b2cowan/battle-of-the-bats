@@ -368,6 +368,9 @@ export const nameToTakeOutBy = (by: string): string => `A name to take out by ${
  *  the News tab and the post's window. `posted` is the day the post went up. Never why, never who asked. */
 export const staffToldLead = (posted: string): string =>
   `A parent or guardian asked FieldLogicHQ to take a child’s name out of your ${posted} News post.`;
+/** The button on the News tab's notice (a notice, a name, an Instagram link): opens that post's own window so the club does not
+ *  have to find the post in the list. Never in the window itself, which carries its own copy of the notice. */
+export const STAFF_TOLD_OPEN_POST = 'Open the post';
 export const staffToldBody = (by: string): string =>
   `Take the name out, or take the post down. If the name is still on your site after ${by}, FieldLogicHQ will take the whole post off.`;
 

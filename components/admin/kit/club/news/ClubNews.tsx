@@ -85,8 +85,8 @@ export default function ClubNews({ orgSlug, club, onChanged }: { orgSlug: string
         : !desk ? <LoadingState label={W.loading} />
         : (
           <div className={css.stack}>
-            <InstagramToldNotices notices={desk.instagram} />
-            <StaffToldNotices rows={desk.onSite} />
+            <InstagramToldNotices notices={desk.instagram} onOpen={postId => setOpen({ kind: 'post', postId })} />
+            <StaffToldNotices rows={desk.onSite} onOpen={postId => setOpen({ kind: 'post', postId })} />
             <Ready ready={desk.ready} autoOn={desk.settings.winsAutoOn} onOpen={w => setOpen({ kind: 'win', eventId: w.eventId, photoIds: [] })} />
             <ClubSection title={W.onSite}>
               <p className={ck.hint}>{W.onSiteSub}</p>

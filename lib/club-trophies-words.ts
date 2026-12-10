@@ -140,6 +140,8 @@ export const TROPHY_WORDS = {
  *  Trophy case tab and the trophy's window. Never why, never who asked. */
 export const staffToldTrophyLead = (year: number, event: string, team: string): string =>
   `A parent or guardian asked FieldLogicHQ to take a child’s name out of this ${year} trophy: ${event}, ${team}.`;
+/** The button on the Trophy case tab's notice: opens that trophy's own window. Never in the window itself. */
+export const STAFF_TOLD_OPEN_TROPHY = 'Open the trophy';
 export const staffToldTrophyBody = (by: string): string =>
   `Take the name out, or hide the trophy. If the name is still on your site after ${by}, FieldLogicHQ will take the whole trophy off.`;
 /** The window of a trophy our staff took off (the drawing's "A trophy, 390 wide"): edit or remove, never put back by the club. */

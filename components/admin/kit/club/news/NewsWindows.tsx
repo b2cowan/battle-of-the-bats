@@ -26,7 +26,7 @@ import {
   LINK_REFUSED, NAME_ASK_ANON, NAME_ASK_BACK, NAME_ASK_POST, NAME_ASK_TITLE, nameAskAnonPhotos,
   NEWS_CLUB_WORDS as W, NEWS_NAME_HINT, NEWS_WIN_LINE_HINT, OWN_POST_SMALL, addPhotosButton, autoHint, autoTakeDownHint, downSince,
   draftSince, headlineCount, nameAskBody, namesPlayerConfirmed, ownPostTick, photosWaitLine, pickChosen, pickShowMore, pickWaitingFromGame, pickWaits, postedBody,
-  staffToldBody, staffToldLead, upSince,
+  STAFF_TOLD_OPEN_POST, staffToldBody, staffToldLead, upSince,
 } from '@/lib/club-news-words';
 import type { DeskPhoto, DeskPost, DeskRow, NameHit } from '@/lib/club-news-desk';
 import type { LinkedTrophy } from '@/lib/club-trophies-desk';
@@ -80,13 +80,22 @@ function newsTeamOptions(teams: NewsPickPage['teams']) {
   });
 }
 
+const openButton = (label: string, onClick: () => void) => (
+  <button type="button" className="btn btn-outline" aria-haspopup="dialog" onClick={onClick}>{label}</button>
+);
+
 /** Our staff told the club that a parent asked for an Instagram post to stop showing (call 9; the photo notice's shape). Only
  *  told ones the club has not acted on; a switched-off one is said in the post's window (MUST 14). */
-export function InstagramToldNotices({ notices }: { notices: readonly (InstagramStaffNotice & { headline?: string | null })[] }) {
+export function InstagramToldNotices({ notices, onOpen }: {
+  notices: readonly (InstagramStaffNotice & { headline?: string | null })[];
+  /** The News tab passes this so a notice opens its post; a post's own window does not (it is already there). */
+  onOpen?: (postId: string) => void;
+}) {
   return (
     <>
       {notices.filter(n => n.state === 'told').map(n => (
-        <Callout key={n.code} tone="warn" role="status">
+        <Callout key={n.code} tone="warn" role="status"
+          action={onOpen && n.postId ? openButton(STAFF_TOLD_OPEN_POST, () => onOpen(n.postId!)) : undefined}>
           <b>{instagramToldLead(n.headline ?? null)}</b>{' '}
           {instagramToldBody(day(n.deadline))}
           <span className={css.small}>{PW.staffNoticeMistake}</span>
@@ -98,11 +107,16 @@ export function InstagramToldNotices({ notices }: { notices: readonly (Instagram
 
 /** Our staff told the club a parent asked for a child's name to come out of a News post (Phase D, Session 3; the drawing's tab 5):
  *  one notice per post that is still up and told. Nothing is emailed; this is where the club reads it. */
-export function StaffToldNotices({ rows }: { rows: readonly Pick<DeskRow, 'id' | 'day' | 'told'>[] }) {
+export function StaffToldNotices({ rows, onOpen }: {
+  rows: readonly Pick<DeskRow, 'id' | 'day' | 'told'>[];
+  /** The News tab passes this so a notice opens its post; a post's own window does not (it is already there). */
+  onOpen?: (postId: string) => void;
+}) {
   return (
     <>
       {rows.filter(r => r.told).map(r => (
-        <Callout key={r.id} tone="warn" role="status">
+        <Callout key={r.id} tone="warn" role="status"
+          action={onOpen ? openButton(STAFF_TOLD_OPEN_POST, () => onOpen(r.id)) : undefined}>
           <b>{staffToldLead(day(r.day))}</b>{' '}
           {staffToldBody(day(r.told!))}
           <span className={css.small}>{PW.staffNoticeMistake}</span>
