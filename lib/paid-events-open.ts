@@ -3,12 +3,17 @@
  * write the build prompt with the separate switch"). The free events release must be able to go whenever the other unfinished
  * work on `dev` is ready, with paid events OFF on production. Plan of record: docs/projects/active/BOARD_READY_STAGE5_P4_BUILD_PROMPT.md.
  *
- * Paid events open only where Events itself is open, AND one of: the constant below (flipped by ONE reviewed commit in Part 4
- * Session 5, never by itself — there is deliberately NO date clause), or the local dev server on the dev database
+ * Paid events open only where Events itself is open, AND one of: the constant below (flipped ON by ONE reviewed commit, the switch
+ * commit of 2026-12-09, never by itself — there is deliberately NO date clause), or the local dev server on the dev database
  * (`eventsOpenOnThisServer`: `next dev` on a database that is not production), or a unit test's seam. Staging runs a production
- * build on the dev database, so it stays closed.
+ * build, so it opens with the constant (owner 2026-12-09: staging is the owner's test bed).
  *
- * While it is closed: no price, tax or refund-policy control appears and every free sign-up behaves exactly as before Part 4; a
+ * ⚠ NO DATE CLAUSE means it opens the moment the build deploys, while the 2026-12-10 Privacy, Terms and Data Terms that describe
+ *   paid events take effect only on their Toronto day (the Payments Terms are in force the moment they deploy). So the switch never
+ *   deploys, to staging or production, before the day its policy versions are dated; a push that must come earlier renames the
+ *   versions to that day first (allowed until production serves them).
+ *
+ * If it is ever turned off again (the emergency off), it is closed as follows: no price, tax or refund-policy control appears and every free sign-up behaves exactly as before Part 4; a
  * PRICED event refuses sign-up and never falls back to free (held in the database too, by `club_event_signup_place` — staging
  * and older code share the dev database); no paid route answers; no Mark received, pay, refund or withdraw door renders; no paid
  * help shows; the GST/HST settings card doesn't render; and no club is offered the Club events books heading. The Refund policy

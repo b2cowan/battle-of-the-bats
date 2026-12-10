@@ -10,6 +10,9 @@
 | **Notice** | **None owed.** Production count 2026-12-04: 0 Payments Terms agreements, 0 connected clubs, 0 priced events. If any club agrees to 2026-11-28 on production before this version is in force, it gets 30 days' email notice first (ruling 11). `/release` counts again on the day. |
 
 **Change log**
+- 0.6 (2026-12-09, `/review` of the switch commit): §6's "Neither part of the processing fee comes back on a refund" names
+  the late-payment exception, which §4 and the new §6 bullet already make (the code asks Stripe to return our fee,
+  `refund_application_fee`); the frozen 2026-12-10 file was re-frozen before any server served it.
 - 0.5 (2026-12-09, `/legal` third read, each item opened in the code): §6 "Your refund policy" says Settings, or the Payouts
   card on a tournament plan (`lib/refund-words.ts` `refundCardShows`: the Settings card is for a non-tournament plan with
   online payments); §7's base "fails before it clears" bullet says an event's spots are released and nothing is owed
@@ -79,6 +82,10 @@ We do not decide refunds or make them on your behalf, with one exception for eve
 - **Your refund policy.** Your owners write your refund policy in Settings (on a tournament plan, on the Payouts card),
   before online payments start, and payers can read it on the page where they pay, before they pay.
 
+## §6, "Neither part of the processing fee comes back on a refund" (replaces "(§4). When you include")
+
+(§4), except our fee on an event payment that arrived too late (below). When you include
+
 ## §6 (adds four bullets after "Refunding a sponsor" and its bullets)
 
 - **Refunding an event ticket.** Your organization decides each refund of an event payment. It makes the refund in
@@ -133,6 +140,16 @@ registrations, programs, team fees, tournament entries, event tickets and sponso
    (`/legal` writes it: "Event tickets can now be paid online. Section 6 explains event refunds, including the
    refund we make when a payment arrives too late.").
 3. `/release` counts Payments Terms agreements on production that day (0 → no notice).
+4. **For the `/legal` delta read at the switch commit (raised by `/review` 2026-12-09, not changed):**
+   - The owners' notice, the Needs attention item and the email (`TERMS_WORDS` in `lib/online-payment-words.ts`) say the new
+     terms are needed "to set up payouts again, to reconnect, or to change who pays the processing fee", but a connected club
+     not on 2026-12-10 is also refused card-priced event sign-ups (`lib/club-event-card-server.ts` `why: 'terms'`). Those
+     words serve every version, so an event line there would be wrong for the next one; the version's own "What changed"
+     line is the place, or accept it. §13's "keeps taking online payments … accepts that version" sits beside that refusal
+     (the header's "§13's deemed acceptance can't add a new kind of sale").
+   - Low: §4's "Stripe returns or keeps its own fee under its pricing" trails both exceptions while §6 says the late
+     refund's Stripe part "is not returned"; Privacy §9's "the club keeps only the number of people" precedes its paid
+     exception by several lines; Data Terms "What we keep after that" names "our own tax records", not the fee record.
 
 ## For a lawyer's eye
 

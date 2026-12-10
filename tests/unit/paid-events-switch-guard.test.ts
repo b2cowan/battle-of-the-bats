@@ -211,6 +211,8 @@ describe('every paid door asks the one question (source holds)', () => {
     assert.equal(EVENT_TICKETS_TERMS_VERSION, '2026-12-10', 'the Payments Terms version that names event tickets');
     assert.equal(eventTermsAgreed('2026-11-28', false), false, 'an earlier version does not cover them');
     assert.equal(eventTermsAgreed('2026-12-10', false), true, 'the version that names them does');
+    // /review 2026-12-09: the old placeholder sorts after every date as text; it is never an agreement to event tickets.
+    assert.equal(eventTermsAgreed('placeholder-counsel-pending', false), false, 'the placeholder is not a dated agreement');
     assert.equal(eventTermsAgreed(null, false), false);
     assert.equal(eventTermsAgreed(null, true), true, 'the local dev server on the dev database (owner ruling 2026-12-01 ask 1)');
     assert.match(code('lib/club-event-card-server.ts'), /if \(!eventTermsAgreed\(row\.terms_version\)\) return \{ kind: 'card', ready: false, why: 'terms'/);
