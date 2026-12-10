@@ -105,6 +105,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-12-06', sha256: 'eb0cc9f10b0b69e9b2d3bb8f63f02669b01ace6c07c7b16286cf03a082095a8d' },
       // The carrier of the 2026-12-09 Data Terms (a Data Terms version exists only at a Terms date). Its text is the 2026-12-06 text, word for word.
       { version: '2026-12-09', sha256: 'eb0cc9f10b0b69e9b2d3bb8f63f02669b01ace6c07c7b16286cf03a082095a8d' },
+      // UPCOMING — the paid club events version (Board Ready Stage 5 Part 4, the switch): §4 names what a club sells and the one
+      // refund we make. PROVISIONAL date: the switch's promote day; renamed (same text, same sha256) if the promote moves, until
+      // production serves it. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email (owner 2026-12-04).
+      { version: '2026-12-10', sha256: 'ee7fef25737dec8c4e24401a0340c33b73885166e7b40f4a181c1ef824c8bef0' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -123,6 +127,9 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocument> = {
       { version: '2026-12-06', sha256: 'e728674792706e9d2ed454fb5600888c98bca066f88990623045ba00f171fe90' },
       // The 2026-12-09 version (Club Website Stage 8 trophy case and sealed record, Coach Awards and Goals, Team Structure): dated its promote day. MINOR (Terms §18): oldestAccepted stays 2026-11-22; no notice email, none of it is a new use or a new company (/legal 2026-12-09, owner left the call to /legal).
       { version: '2026-12-09', sha256: '4506839cb9703638ec11c7956fe4c3270e9cbba0b50c4be16b715428e5e98398' },
+      // UPCOMING — the paid club events version (the switch; addendum docs/agents/legal/drafts/PRIVACY_POLICY_PAID_EVENTS_ADDENDUM.md
+      // 0.5 on this 2026-12-09 text). PROVISIONAL date, as the Terms'. MINOR: oldestAccepted stays; no notice email (owner 2026-12-04).
+      { version: '2026-12-10', sha256: '67d1ec5a6503d15ad633ecd6194faa348e75113b5bd6d7a96b9d5555a20cdf36' },
     ],
     oldestAccepted: '2026-11-22',
   },
@@ -164,10 +171,15 @@ export const DATA_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-12-02', sha256: '41076288a313b92ff7708c77f9c405cc500a256aff443fd698575413561772b9' }, // the club's own words + event take-offs
   { version: '2026-12-06', sha256: '8adaf2077d362971b8f7507264bac6013faac31b12008576a25d24683f351844' }, // the Instagram post in place version, the Terms' date; on production 2026-12-06 (job 300): frozen
   { version: '2026-12-09', sha256: 'e4a004d816dd42ab1f24e925e366aadacdb960fc415d220573bc3bbbd6a38b53' }, // the trophy case answer's 12 months, a sealed record, and championships in what you may publish; the Terms' date
+  { version: '2026-12-10', sha256: '9815c3614402f1df148da6d65fa6bb04ba90a58c82e3966adab1f1bb5d476b06' }, // UPCOMING: paid club events (a payer's record, the emails, notices, books); the Terms' date, provisional
 ];
 export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-24', sha256: '3fe278cb35e129f806c10a3cfca96fcde3bc87e35612e4cf9f1701cd3d20d951' },
   { version: '2026-11-28', sha256: '6b72288a4147f79214eb34be886fe70a416248a683c4e0e8b1eca36f388bd5b2' },
+  // Event tickets (the paid-events switch; addendum PAYMENTS_TERMS_EVENTS_ADDENDUM.md 0.5). In force once registered (the
+  // Payments Terms carry no upcoming date); `PAYMENTS_TERMS_VERSION` and `EVENT_TICKETS_TERMS_VERSION` name it. Every
+  // connected club is asked to agree again; production had 0 agreements on 2026-12-09 (count again on the promote day).
+  { version: '2026-12-10', sha256: '1ef080419b579500832269c1bfd51c5911895602dcb22ee0477ca828439b5914' },
 ];
 export const SUBPROCESSOR_LIST_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '45de07d8b2a178bbb17bde58bca2235878490b979be74e116233fc04368078e8' },

@@ -14,8 +14,9 @@ import { onlineFee, type OnlineFeePayer } from './online-payment-fee';
 import { taxInside } from './club-event-price';
 import { eventsOpenOnThisServer } from './events-open.ts';
 
-/** The Payments Terms version that names event tickets (Part 4 ruling 11). NULL until Session 5 writes it: no club has agreed. */
-export const EVENT_TICKETS_TERMS_VERSION: string | null = null;
+/** The Payments Terms version that names event tickets (Part 4 ruling 11): 2026-12-10, the paid-events switch. A club that
+ *  agreed only to an earlier version is refused a card-priced sign-up until an owner agrees again on the Payouts card. */
+export const EVENT_TICKETS_TERMS_VERSION: string | null = '2026-12-10';
 
 /** Has a connected club agreed to terms that cover event tickets? `agreed` is the payouts row's `terms_version` (a date). */
 export function eventTermsAgreed(agreed: string | null | undefined, onThisServer: boolean = eventsOpenOnThisServer()): boolean {

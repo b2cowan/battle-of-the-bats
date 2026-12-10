@@ -2,12 +2,13 @@
 
 | | |
 |---|---|
-| **Version** | 0.1 (an addendum to the frozen Terms version 2026-12-02; becomes a whole new frozen text) |
+| **Version** | 0.2 (an addendum to the frozen Terms version 2026-12-09; becomes a whole new frozen text) |
 | **Status** | draft for the owner, 2026-12-04. Not reviewed by a lawyer. |
 | **Effective date** | none yet: the same date as the paid-events Privacy Policy and Data Terms (the Data Terms move with the Terms' date). |
-| **Last reviewed** | 2026-12-04 (`/legal`) |
+| **Last reviewed** | 2026-12-09 (`/legal` third read) |
 
 **Change log**
+- 0.2 (2026-12-09, `/legal` third read): rebased on the 2026-12-09 Terms; the replaced bullet is unchanged there (line 73).
 - 0.1 (2026-12-04): first draft. One sentence (Session 1 asks review, ruling 11's club-as-seller sentence on the Terms side).
   Minor under §18: `oldestAccepted` stays 2026-11-22, nobody accepts again.
 

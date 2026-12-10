@@ -2,13 +2,19 @@
 
 | | |
 |---|---|
-| **Version** | 0.3 (an addendum to the frozen Privacy Policy version 2026-12-02; becomes a whole new frozen text) |
-| **Status** | draft for the owner, 2026-12-04. Not reviewed by a lawyer. The live Privacy page and every version constant are untouched. |
-| **Effective date** | none yet. Owner ruling 2026-12-04: its **own version, dated the day paid events open** (the switch's release), never folded into 2026-12-02, which ships unchanged with the next release. |
-| **Last reviewed** | 2026-12-04 (`/legal` second pass: every sentence checked against the code on `dev`, `BOARD_READY_STAGE5_P4_S5_POLICY_ROUND_REVIEW.md` § Second pass) |
+| **Version** | 0.5 (an addendum to the frozen Privacy Policy version 2026-12-09; becomes a whole new frozen text) |
+| **Status** | draft for the owner, 2026-12-04; third-read fixes applied 2026-12-09. Not reviewed by a lawyer. |
+| **Effective date** | none yet. Owner ruling 2026-12-04: its **own version, dated the day paid events open** (the switch's release), never folded into an earlier version. |
+| **Last reviewed** | 2026-12-09 (`/legal` third read against the code on `dev`; its fixes are 0.5 below) |
 | **Seller** | the owner, trading as FieldLogicHQ, Ontario (`docs/agents/accounting/ACCOUNTING_FACTS.md`) |
 
 **Change log**
+- 0.5 (2026-12-09, `/legal` third read, each item opened in the code): rebased on the 2026-12-09 version (it carries the
+  Instagram, trophy and sealed-record text); §9's 90-day sentence says the contact of a paid sign-up stays (mig 581 sweep
+  1267-1268 keeps a paid payer: the 12-06 must-fix 2); §9 gains two sentences: a bank debit that fails before it clears
+  (581:1151-1152 releases the sign-up; status `returned` is outside mig 606's open/expired set, so the payment keeps the
+  email and last four), and a payment that arrives too late (581:917, 1031-1051: the payment keeps the email, last four,
+  a receipt number and the refund row after the sign-up is gone).
 - 0.4 (2026-12-06, owner: "build the 90-day clean-up first"): the unpaid payment page's email address is "deleted 90 days after
   the page was opened" (mig 606); the "stays" wording is gone. Still owed from the third read: rebase onto the 2026-12-06 base
   and the 90-day sign-up sentence's paid exception (`BOARD_READY_STAGE5_P4_S5_POLICY_ROUND_REVIEW.md` § Third read).
@@ -29,8 +35,8 @@
 - 0.1 (2026-12-04): first draft. Board Ready Stage 5 Part 4 Session 5 §B, and the owner's 2026-12-04 calls: a family on the
   payment page is a Paying row with its names (keep the names, say so here), and no notice email.
 
-**How to read this.** Each block is the text to put in the 2026-12-02 Privacy Policy to make the new version. "Replaces" means
-the quoted part of the 2026-12-02 file is changed; "Adds" is new text. Everything not listed stays word for word.
+**How to read this.** Each block is the text to put in the 2026-12-09 Privacy Policy to make the new version. "Replaces" means
+the quoted part of the 2026-12-09 file is changed; "Adds" is new text. Everything not listed stays word for word.
 
 ---
 
@@ -79,7 +85,11 @@ For a paid club event, we send Stripe the event's name, the number of adults and
 and the sign-up's private link, so Stripe can send the payer back to it; we send no one's name. The payer types their own name and card
 or bank details on Stripe's page, and Stripe keeps its own record of it.
 
-## §9, the bullet "Event sign-ups" (adds four sentences before "A copy the club downloaded is its own.")
+## §9, the bullet "Event sign-ups", first sentence (replaces "(the names, the contact and every answer)")
+
+(the names, every answer, and the contact except the person who paid for a paid sign-up)
+
+## §9, the bullet "Event sign-ups" (adds six sentences before "A copy the club downloaded is its own.")
 
 When a sign-up was paid for, these stay with the club's payment records for as long as the organization exists: the name
 and email address of the person who paid; how many spots were paid for and their prices; the payment (the amount, how
@@ -88,7 +98,11 @@ marked it received, each refund, the receipt and its versions, and any credit no
 who marked, answered, refunded or moved it. The names of the people coming and their answers are deleted on the same
 days as for any other sign-up. When the club agrees to a request to withdraw some of the people on a sign-up, their
 answers are deleted at once and their names stay until those same days; the request itself keeps only how many. An
-event with any spots held or paid for can't be deleted; the club cancels it instead.
+event with any spots held or paid for can't be deleted; the club cancels it instead. If a bank debit fails before it
+clears, the sign-up is released and its names and contact are deleted on those same days, but the club's payment records
+keep the payer's email address and the last four digits of the account. If a payment arrives after the spots it paid for
+were released, or after the event was cancelled, we refund it, and the club's payment records keep the payer's email
+address, the last four digits of the card or account, a receipt number and the refund, after the sign-up is gone.
 
 ## §9 (adds one bullet after "Event sign-ups")
 
@@ -108,16 +122,12 @@ the reference) stays with its accounts.
 
 ## Before this can be published
 
-1. **The unpaid-page promise (§9) needs a clean production run first** (`/legal` Session 3 card review MUST 6). On
-   2026-12-04 production's six-hourly clean-up job reported "retention failed" on every one of its 48 runs since
-   2026-11-23 (counts only). Its audit row keeps only the first error, so a held-spot release failure would be hidden behind
-   it. Fix the retention step (route to `/debug`), then count one run whose error is null, before freezing.
-2. **Owner call from Session 3 (card review item 12, SHOULD 5): RULED 2026-12-06, build the clean-up first.** Built as
-   migration 606 (`club_event_unpaid_email_sweep`, its own step of the six-hourly job); the §9 bullet now says "deleted 90
-   days after the page was opened". **The sentence is true only once 606 is applied to production AND the route that calls it
-   is serving**; freeze it only after both, and after one run of the new route shows `unpaidEmails` and no
-   `unpaid-email-cleanup` in its errors.
-3. Re-read against the code at the switch commit (`/legal` third pass), since paid events keep changing on `dev`.
+1. **The §9 unpaid-page bullet needs one clean production run of the clean-up job on the 2026-12-09 code** (mig 602's fix
+   and mig 606's 90-day step are on production since that promote, job 302). Count one run with no error, `errors` 0 and the
+   unpaid step present (query: `BOARD_READY_STAGE5_P4_S6_RELEASE_CHECKLIST.md` §5 step 3) before the version is promoted.
+   A failure goes to `/debug` and holds the freeze.
+2. *(Done 2026-12-06: the 90-day clean-up of an unpaid page's email was built as mig 606 and applied with the 12-09 release.)*
+3. `/legal` delta read of the frozen text against the code at the switch commit.
 4. Freeze with the Data Terms and Terms addenda as one dated version (the switch's promote day), registered in
    `lib/legal-documents.ts`; `oldestAccepted` stays 2026-11-22 (minor under §13); no notice email (owner 2026-12-04).
 

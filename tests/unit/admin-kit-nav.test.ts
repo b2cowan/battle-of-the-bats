@@ -86,7 +86,8 @@ describe("the admin kit nav — today's gates", () => {
     assert.equal(teamLinks.find(link => link.key === 'org/members')?.href, `${BASE}/org/members`);
     // An admin reaches Settings for its two-step card alone, read-only (Board Ready two-step, Part 3, ruled 2026-11-11).
     assert.deepEqual(labels('admin'), ['Members', 'Settings', 'Venue library', 'PDF settings']);
-    assert.deepEqual(labels('treasurer'), ['Members', 'Venue library']);
+    // Board Ready Stage 5 Part 4 ruling 10: with paid events open (2026-12-09), the treasurer reaches Settings for its GST/HST card.
+    assert.deepEqual(labels('treasurer'), ['Members', 'Settings', 'Venue library']);
     assert.deepEqual(labels('owner', true), [], 'billing is in the foot, never Organization');
   });
 

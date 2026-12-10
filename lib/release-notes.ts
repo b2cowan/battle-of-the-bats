@@ -46,6 +46,30 @@ export const CATEGORY_LABELS: Record<ReleaseCategory, string> = {
  */
 export const RELEASE_ENTRIES: ReleaseEntry[] = [
   {
+    // The paid-events switch (Board Ready Stage 5 Part 4). Dated its promote day; /marketing 2026-12-09. No ANNOUNCEMENTS entry
+    // unless the owner approves one.
+    date: "2026-12-10",
+    title: "Paid club events",
+    highlights: [
+      {
+        category: 'new',
+        text: "On League Plus and Club, a club event can charge for its sign-ups: one price, or an adult and a child price. If your payouts are connected, families pay by card when they sign up, or by bank debit once Stripe has approved it for you. If not, they hold their spots, pay your club directly, and you mark the payment received. A priced event takes sign-ups once your refund policy and your site's mailing address are in place.",
+      },
+      {
+        category: 'new',
+        text: "You can refund a sign-up, cancel a paid event and refund everyone, or move it to a new day, time or venue. A family can ask to withdraw, and you answer. Each family gets one receipt, with any credit notes printed under it.",
+      },
+      {
+        category: 'new',
+        text: "A family that lost its sign-up link can have it emailed again from the event's page, on free and paid events alike.",
+      },
+      {
+        category: 'improved',
+        text: "The Payments Terms have a new version that names event tickets. If your payouts are connected, your club owner agrees to it on the Payouts card before a priced event takes sign-ups.",
+      },
+    ],
+  },
+  {
     date: "2026-12-09",
     title: "A trophy case for your club site, awards and goals for coaches, and one order for team lists",
     highlights: [

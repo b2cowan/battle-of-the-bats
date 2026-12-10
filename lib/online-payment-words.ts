@@ -70,15 +70,18 @@ export function cardLabel(brand: string | null, last4: string | null): string {
 
 /** The version of the Payments Terms an owner agrees to, recorded with the agreement: the newest date in
  *  `PAYMENTS_TERMS_VERSIONS` (`lib/legal-documents.ts`; a test holds the two equal). 2026-11-28 added a sponsor's card
- *  payment. The first published version, 2026-11-24, replaced the
+ *  payment; 2026-12-10 added event tickets (the paid-events switch; `EVENT_TICKETS_TERMS_VERSION` names the same date). The
+ *  first published version, 2026-11-24, replaced the
  *  placeholder `'placeholder-counsel-pending'`; an owner who agreed to the placeholder is asked again (the daily job's notice).
  *  ⚠ Moving it asks EVERY connected club to agree again and emails its owners — minor change or not. */
-export const PAYMENTS_TERMS_VERSION = '2026-11-28';
+export const PAYMENTS_TERMS_VERSION = '2026-12-10';
 
 /** `/legal`'s short "What changed" for the current version (words §5.3 `{counselSummary}`). Empty: the window leaves the
  *  section out. Empty for 2026-11-24, the first published version (no production club had agreed before), and for 2026-11-28
- *  (to be published before any production club agrees; counted on release day). `/legal`'s text; the product never writes it. */
-export const PAYMENTS_TERMS_SUMMARY = '';
+ *  (to be published before any production club agrees; counted on release day). 2026-12-10: `/legal`'s line from the event
+ *  tickets addendum (`docs/agents/legal/drafts/PAYMENTS_TERMS_EVENTS_ADDENDUM.md`, Before item 2). `/legal`'s text; the
+ *  product never writes it. */
+export const PAYMENTS_TERMS_SUMMARY = 'Event tickets can now be paid online. Section 6 explains event refunds, including the refund we make when a payment arrives too late.';
 
 /**
  * 12d-2 Part 4 (words §5; ask 6): a published version IS its date (`YYYY-MM-DD`), so changing the one constant above is
