@@ -169,7 +169,8 @@ describe('A2 · Organization lists the doors the person holds, as its tabs', () 
     assert.deepEqual(tabsFor('admin'), ['Members', 'Settings', 'Venue library', 'PDF settings']);
     assert.deepEqual(tabsFor('league_admin'), ['Members', 'Venue library'], 'F-NAV-7: no Tournaments into a failing tournament admin');
     assert.deepEqual(tabsFor('league_registrar'), ['The board', 'Venue library'], 'F-NAV-8: no Members tab that refuses them; the board in its place (R1)');
-    assert.deepEqual(tabsFor('treasurer'), ['Members', 'Venue library']);
+    // Board Ready Stage 5 Part 4 ruling 10: with paid events open (2026-12-09), Settings for its GST/HST card.
+    assert.deepEqual(tabsFor('treasurer'), ['Members', 'Settings', 'Venue library']);
   });
 
   it('the door reads the shared list, sends the person to their first tab, and never lists a tile by hand', () => {

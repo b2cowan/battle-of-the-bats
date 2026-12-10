@@ -2,14 +2,19 @@
 
 | | |
 |---|---|
-| **Version** | 0.3 (an addendum to the published Payments Terms version 2026-11-28; becomes a whole new frozen text) |
+| **Version** | 0.5 (an addendum to the published Payments Terms version 2026-11-28; becomes a whole new frozen text) |
 | **Status** | draft for the owner, 2026-12-04. Not reviewed by a lawyer. `PAYMENTS_TERMS_VERSION` and `EVENT_TICKETS_TERMS_VERSION` are untouched. |
 | **Effective date** | none yet: the day paid events open (owner 2026-12-04, its own version at the switch), the same date as the paid-events Privacy Policy version. |
-| **Last reviewed** | 2026-12-06 (`/accounting`'s read of the tax and late-refund bullets, no must-fix; `/legal`'s third read, against the code on `dev`) |
+| **Last reviewed** | 2026-12-09 (`/legal`'s third read against the code on `dev`; `/accounting` read the tax and late-refund bullets 2026-12-06, no must-fix) |
 | **Agreement** | Every connected club agrees again: the Payouts card's "Read and agree" asks for it, and a card-priced event is refused until the club has agreed to this version (`EVENT_TICKETS_TERMS_VERSION`). §13's deemed acceptance can't add a new kind of sale. |
 | **Notice** | **None owed.** Production count 2026-12-04: 0 Payments Terms agreements, 0 connected clubs, 0 priced events. If any club agrees to 2026-11-28 on production before this version is in force, it gets 30 days' email notice first (ruling 11). `/release` counts again on the day. |
 
 **Change log**
+- 0.5 (2026-12-09, `/legal` third read, each item opened in the code): §6 "Your refund policy" says Settings, or the Payouts
+  card on a tournament plan (`lib/refund-words.ts` `refundCardShows`: the Settings card is for a non-tournament plan with
+  online payments); §7's base "fails before it clears" bullet says an event's spots are released and nothing is owed
+  (mig 581 `club_event_online_returned` 1151-1152); "Our record of each fee" says "at least six years" (mig 604 deletes
+  none, and the Privacy Policy says at least); the header's version matches the change log; "Before" item 1 is done.
 - 0.4 (2026-12-06, owner ruling "soften it" on `/accounting`'s read, `BOARD_READY_STAGE5_P4_S5_SWITCH_ROUND_REVIEW.md` last
   section): the late-payment refund says "we ask Stripe to return our fee" in §4 and §6, not "we return", because the code
   asks Stripe (`refund_application_fee`) and records only what Stripe shows come back. The owner then said "add both" the same
@@ -55,7 +60,7 @@ automatically; and when we refund an event payment that arrived too late (§6), 
 
 ## §4, after the "Neither part is refunded" bullet (adds one bullet)
 
-- **Our record of each fee.** We keep a record of each fee we take and of any fee we return, for six years, so we can show it
+- **Our record of each fee.** We keep a record of each fee we take and of any fee we return, for at least six years, so we can show it
   on our own tax return. It names your organization and the province or country of its billing address. Deleting your
   organization does not remove it.
 
@@ -71,8 +76,8 @@ We do not decide refunds or make them on your behalf, with one exception for eve
 
 ## §6, "Your refund policy" (replaces the bullet)
 
-- **Your refund policy.** Your owners write your refund policy in Settings, before online payments start, and payers can
-  read it on the page where they pay, before they pay.
+- **Your refund policy.** Your owners write your refund policy in Settings (on a tournament plan, on the Payouts card),
+  before online payments start, and payers can read it on the page where they pay, before they pay.
 
 ## §6 (adds four bullets after "Refunding a sponsor" and its bullets)
 
@@ -99,6 +104,10 @@ We do not decide refunds or make them on your behalf, with one exception for eve
   the payer paid. We ask Stripe to return FieldLogicHQ's part of that fee; Stripe's part is not returned and comes out of
   your organization's balance.
 
+## §7, "If a bank debit fails before it clears" (replaces "it is marked returned and the payer owes the amount again.")
+
+it is marked returned and the payer owes the amount again (for an event, the spots are released and nothing is owed).
+
 ## §7 (adds one bullet after "If the payer's bank takes back a bank debit after it has cleared")
 
 - **An event payment taken back.** An event has no pay link, so a payment the payer's bank takes back after it cleared,
@@ -117,7 +126,8 @@ registrations, programs, team fees, tournament entries, event tickets and sponso
 
 ## Before this can be published
 
-1. `/accounting` reads §4's GST/HST bullet and §6's late-payment refund (its review D1 is open on the fee's tax).
+1. *(Done 2026-12-06: `/accounting` read §4's GST/HST bullet and §6's late-payment refund, no must-fix; its D1 on the fee's
+   tax is an accountant's question, not a gate.)*
 2. Freeze as `lib/legal-documents/payments/<the switch's promote day>.md`; set `PAYMENTS_TERMS_VERSION` and
    `EVENT_TICKETS_TERMS_VERSION` to that date in the same commit, and `PAYMENTS_TERMS_SUMMARY` to a short "What changed"
    (`/legal` writes it: "Event tickets can now be paid online. Section 6 explains event refunds, including the

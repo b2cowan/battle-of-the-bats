@@ -25,7 +25,9 @@
  */
 import { eventsOpen, eventsOpenOnThisServer } from './events-open.ts';
 
-export const PAID_EVENTS_OPEN: boolean = false;
+// ON (owner 2026-12-09, "go, accept all your recommendations"): flipped in the commit that freezes the 2026-12-10 Privacy Policy,
+// Data Terms, Terms and Payments Terms versions that describe paid events. Staging opens with it (owner 2026-12-09).
+export const PAID_EVENTS_OPEN: boolean = true;
 
 /**
  * The question every paid door asks. TEST SEAM: a unit test that exercises paid events sets
