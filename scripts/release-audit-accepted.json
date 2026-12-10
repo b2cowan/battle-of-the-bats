@@ -1,4 +1,11 @@
 {
   "note": "Advisories the owner has accepted for the release gate's dependency audit (npm run release:gate, step audit). Only HIGH and CRITICAL advisories need an entry; the gate fails on any other one. Each entry needs ALL FOUR fields: id (the GHSA number), reason (why it does not apply or why it can wait), date (YYYY-MM-DD), ownerWord (who said yes, and where). An entry missing a field accepts nothing. Added only on the owner's word (ruled 2026-12-01: the Next.js advisories are fixed by upgrading, not accepted).",
-  "accepted": []
+  "accepted": [
+    {
+      "id": "GHSA-2756-j7rr-9464",
+      "reason": "unzipper (zip slip: a crafted archive can write outside its folder when unpacked to disk). It comes in only through exceljs, and the only exceljs code we call that reads a workbook is lib/import/xlsx.ts workbook.xlsx.load(buffer), which opens the file in memory with JSZip. unzipper is used by exceljs's streaming reader (lib/stream/xlsx/workbook-reader.js), which nothing here calls, and nothing in exceljs unpacks an archive to disk. Checked in node_modules/exceljs 2026-12-09. Re-check when exceljs ships a release that updates unzipper.",
+      "date": "2026-12-09",
+      "ownerWord": "Owner, 2026-12-09, release conversation: \"yes to all, hold 616 and 605\" (answering: accept the unzipper advisory, recommended yes)."
+    }
+  ]
 }

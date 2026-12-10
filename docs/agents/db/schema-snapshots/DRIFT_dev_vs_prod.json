@@ -1,212 +1,144 @@
 {
-  "generated": "2026-12-09",
-  "total": 216,
+  "generated": "2026-12-10",
+  "total": 167,
   "counts": {
-    "tables": 4,
-    "columns": 91,
-    "indexes": 36,
-    "constraints": 31,
-    "rls": 54
+    "tables": 6,
+    "columns": 72,
+    "indexes": 20,
+    "constraints": 34,
+    "rls": 35
   },
   "items": [
     {
-      "key": "check:changed:news_posts.news_posts_reason_fits_kind",
-      "sig": "((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'staff'::text])) OR ((kind = 'win'::text) AND (taken_down_reason = ANY (ARRAY['skipped'::text, 'not_a_win'::text, 'not_public'::text])))) :: ((taken_down_reason IS NULL) OR (taken_down_reason = 'club'::text) OR ((kind = 'win'::text) AND (taken_down_reason = ANY (ARRAY['skipped'::text, 'not_a_win'::text, 'not_public'::text]))))"
+      "key": "check:changed:club_event_signup_people.club_event_signup_people_position_check",
+      "sig": "((\"position\" >= 1) AND (\"position\" <= 400)) :: ((\"position\" >= 1) AND (\"position\" <= 50))"
     },
     {
-      "key": "check:changed:news_posts.news_posts_taken_down_reason_check",
-      "sig": "((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'skipped'::text, 'not_a_win'::text, 'not_public'::text, 'staff'::text]))) :: ((taken_down_reason IS NULL) OR (taken_down_reason = ANY (ARRAY['club'::text, 'skipped'::text, 'not_a_win'::text, 'not_public'::text])))"
+      "key": "check:changed:club_event_signups.club_event_signups_contact_kept",
+      "sig": "((kind = 'team'::text) OR (((state = 'taken_off'::text) OR (contact_email IS NOT NULL)) AND ((contact_email IS NULL) = (contact_name IS NULL)))) :: (((state = 'taken_off'::text) OR (contact_email IS NOT NULL)) AND ((contact_email IS NULL) = (contact_name IS NULL)))"
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_identity_is_a_trophys",
+      "key": "check:changed:club_event_signups.club_event_signups_ended",
+      "sig": "((state = ANY (ARRAY['coming'::text, 'saved'::text])) = (ended_at IS NULL)) :: ((state = 'coming'::text) = (ended_at IS NULL))"
+    },
+    {
+      "key": "check:changed:club_event_signups.club_event_signups_state_check",
+      "sig": "(state = ANY (ARRAY['coming'::text, 'not_coming'::text, 'taken_off'::text, 'released'::text, 'ended'::text, 'saved'::text])) :: (state = ANY (ARRAY['coming'::text, 'not_coming'::text, 'taken_off'::text, 'released'::text, 'ended'::text]))"
+    },
+    {
+      "key": "check:changed:club_events.club_events_signups_everyone",
+      "sig": "((NOT signups_on) OR (shown_to = 'everyone'::text) OR (who_signs_up = 'team'::text)) :: ((NOT signups_on) OR (shown_to = 'everyone'::text))"
+    },
+    {
+      "key": "check:changed:platform_plan_module_entitlements.platform_plan_module_entitlements_module_check",
+      "sig": "(module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text, 'module_people'::text])) :: (module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text]))"
+    },
+    {
+      "key": "check:only-dev:club_event_signup_people.club_event_signup_people_source_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_item_kind_check",
+      "key": "check:only-dev:club_event_signup_people.club_event_signup_people_source_shape",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_pointer_fits_kind",
+      "key": "check:only-dev:club_event_signup_people.club_event_signup_people_taken_off",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_put_back_by_email_check",
+      "key": "check:only-dev:club_event_signups.club_event_signups_kind_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_put_back_reason_check",
+      "key": "check:only-dev:club_event_signups.club_event_signups_saved_is_team",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_put_back_shape",
+      "key": "check:only-dev:club_event_signups.club_event_signups_team_shape",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_taken_off_by_email_check",
+      "key": "check:only-dev:club_event_signups.club_event_signups_team_states",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_taken_off_reason_check",
+      "key": "check:only-dev:club_events.club_events_team_lists_free",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_taken_off_shape",
+      "key": "check:only-dev:club_events.club_events_who_signs_up_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_told_by_email_check",
+      "key": "check:only-dev:club_helper_match_rejections.club_helper_match_rejections_ordered",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_site_staff_requests.club_site_staff_requests_told_reason_check",
+      "key": "check:only-dev:club_helper_role_names.club_helper_role_names_name_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_age_group_check",
+      "key": "check:only-dev:club_helper_roles.club_helper_roles_added_by_name_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_confirmed_has_when",
+      "key": "check:only-dev:club_helper_roles.club_helper_roles_ends_after_start",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_edited_has_when",
+      "key": "check:only-dev:club_helper_roles.club_helper_roles_role_label_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_event_level_check",
+      "key": "check:only-dev:club_helper_roles.club_helper_roles_season_label_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_event_name_check",
+      "key": "check:only-dev:club_helper_roles.club_helper_roles_source_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_fact_seen_check",
+      "key": "check:only-dev:club_helper_roles.club_helper_roles_source_shape",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_fact_seen_fits_source",
+      "key": "check:only-dev:club_helper_roles.club_helper_roles_team_label_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_fact_seen_shape",
+      "key": "check:only-dev:club_helper_roles.club_helper_roles_title_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_finish_check",
+      "key": "check:only-dev:club_helpers.club_helpers_added_by_name_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_finish_text_check",
+      "key": "check:only-dev:club_helpers.club_helpers_email_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_finish_text_only_for_other",
+      "key": "check:only-dev:club_helpers.club_helpers_first_name_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_hidden_by_has_when",
+      "key": "check:only-dev:club_helpers.club_helpers_join_shape",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_hidden_has_why_and_when",
+      "key": "check:only-dev:club_helpers.club_helpers_last_name_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_hidden_reason_check",
+      "key": "check:only-dev:club_helpers.club_helpers_not_joined_into_itself",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_source_check",
+      "key": "check:only-dev:club_people_settings.club_people_settings_due_soon_days_check",
       "sig": ""
     },
     {
-      "key": "check:only-dev:club_trophies.club_trophies_source_ids_fit_source",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophies.club_trophies_staff_marker_only_when_hidden",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophies.club_trophies_state_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophies.club_trophies_team_level_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophies.club_trophies_team_name_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophies.club_trophies_where_text_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophies.club_trophies_won_on_near_year",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophies.club_trophies_year_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_ids_fit_source",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_source_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_added_has_a_finish",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_answer_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_answer_has_when",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_answered_by_has_when",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_cleared_is_empty",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_closed_has_when",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_closed_how_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_club_reminded_by_has_when",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_finish_text_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_trophy_reports.club_trophy_reports_finish_text_only_for_other",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:league_divisions.league_divisions_game_minutes_check",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:news_posts.news_posts_staff_down_names_nobody",
+      "key": "check:only-dev:club_people_settings.club_people_settings_file_clock_check",
       "sig": ""
     },
     {
@@ -218,331 +150,287 @@
       "sig": ""
     },
     {
-      "key": "check:only-dev:rep_development_goal_reviews.rep_development_goal_reviews_shown_check",
+      "key": "column:only-dev:club_event_signup_people.list_key",
       "sig": ""
     },
     {
-      "key": "check:only-dev:tournament_archives.tournament_archives_champions_is_array",
+      "key": "column:only-dev:club_event_signup_people.roster_player_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_event_refunds.fee_returned_at",
+      "key": "column:only-dev:club_event_signup_people.source",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_schedule_hand_back_slots.cancelled_before",
+      "key": "column:only-dev:club_event_signup_people.staff_user_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.id",
+      "key": "column:only-dev:club_event_signup_people.taken_off_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.item_kind",
+      "key": "column:only-dev:club_event_signups.kind",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.news_post_id",
+      "key": "column:only-dev:club_event_signups.rep_team_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.org_id",
+      "key": "column:only-dev:club_event_signups.sent_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.parent_wrote_on",
+      "key": "column:only-dev:club_event_signups.sent_by",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.put_back_at",
+      "key": "column:only-dev:club_event_signups.sent_by_name",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.put_back_by_email",
+      "key": "column:only-dev:club_event_signups.team_name",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.put_back_reason",
+      "key": "column:only-dev:club_event_team_notices.event_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.taken_off_at",
+      "key": "column:only-dev:club_event_team_notices.org_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.taken_off_by_email",
+      "key": "column:only-dev:club_event_team_notices.reminded_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.taken_off_reason",
+      "key": "column:only-dev:club_event_team_notices.rep_team_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.told_at",
+      "key": "column:only-dev:club_event_team_notices.told_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.told_by_email",
+      "key": "column:only-dev:club_events.who_signs_up",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.told_reason",
+      "key": "column:only-dev:club_helper_match_rejections.helper_a_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.trophy_id",
+      "key": "column:only-dev:club_helper_match_rejections.helper_b_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.trophy_league_team_id",
+      "key": "column:only-dev:club_helper_match_rejections.id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.trophy_rep_team_id",
+      "key": "column:only-dev:club_helper_match_rejections.org_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.trophy_source_division_id",
+      "key": "column:only-dev:club_helper_match_rejections.rejected_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.trophy_source_event_id",
+      "key": "column:only-dev:club_helper_match_rejections.rejected_by",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.trophy_source_league_division_id",
+      "key": "column:only-dev:club_helper_role_names.created_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_site_staff_requests.urgent",
+      "key": "column:only-dev:club_helper_role_names.created_by",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.age_group",
+      "key": "column:only-dev:club_helper_role_names.id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.confirmed_at",
+      "key": "column:only-dev:club_helper_role_names.name",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.confirmed_by",
+      "key": "column:only-dev:club_helper_role_names.org_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.created_at",
+      "key": "column:only-dev:club_helper_roles.added_by_name",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.created_by",
+      "key": "column:only-dev:club_helper_roles.created_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.edited_at",
+      "key": "column:only-dev:club_helper_roles.created_by",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.edited_by",
+      "key": "column:only-dev:club_helper_roles.ended_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.event_level",
+      "key": "column:only-dev:club_helper_roles.ended_by",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.event_name",
+      "key": "column:only-dev:club_helper_roles.ended_by_sync",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.fact_seen",
+      "key": "column:only-dev:club_helper_roles.ends_with_season",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.finish",
+      "key": "column:only-dev:club_helper_roles.helper_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.finish_text",
+      "key": "column:only-dev:club_helper_roles.id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.hidden_at",
+      "key": "column:only-dev:club_helper_roles.league_season_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.hidden_by",
+      "key": "column:only-dev:club_helper_roles.league_team_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.hidden_by_staff",
+      "key": "column:only-dev:club_helper_roles.org_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.hidden_reason",
+      "key": "column:only-dev:club_helper_roles.rep_team_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.id",
+      "key": "column:only-dev:club_helper_roles.role_label",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.league_team_id",
+      "key": "column:only-dev:club_helper_roles.role_name_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.names_player_confirmed_at",
+      "key": "column:only-dev:club_helper_roles.season_label",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.names_player_confirmed_by",
+      "key": "column:only-dev:club_helper_roles.seat",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.news_post_id",
+      "key": "column:only-dev:club_helper_roles.source",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.org_id",
+      "key": "column:only-dev:club_helper_roles.source_key",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.rep_team_id",
+      "key": "column:only-dev:club_helper_roles.started_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.source",
+      "key": "column:only-dev:club_helper_roles.team_label",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.source_division_id",
+      "key": "column:only-dev:club_helper_roles.title",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.source_event_id",
+      "key": "column:only-dev:club_helper_roles.updated_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.source_league_division_id",
+      "key": "column:only-dev:club_helpers.added_by_name",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.source_tournament_id",
+      "key": "column:only-dev:club_helpers.created_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.state",
+      "key": "column:only-dev:club_helpers.created_by",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.team_level",
+      "key": "column:only-dev:club_helpers.email",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.team_name",
+      "key": "column:only-dev:club_helpers.first_name",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.where_text",
+      "key": "column:only-dev:club_helpers.id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.won_on",
+      "key": "column:only-dev:club_helpers.joined_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophies.year",
+      "key": "column:only-dev:club_helpers.joined_by",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_offer_skips.division_id",
+      "key": "column:only-dev:club_helpers.joined_into",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_offer_skips.id",
+      "key": "column:only-dev:club_helpers.last_name",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_offer_skips.league_division_id",
+      "key": "column:only-dev:club_helpers.org_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_offer_skips.league_team_id",
+      "key": "column:only-dev:club_helpers.reminders_on",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_offer_skips.org_id",
+      "key": "column:only-dev:club_helpers.updated_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_offer_skips.skipped_at",
+      "key": "column:only-dev:club_helpers.user_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_offer_skips.skipped_by",
+      "key": "column:only-dev:club_people_settings.due_soon_days",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_offer_skips.source",
+      "key": "column:only-dev:club_people_settings.file_clock",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_offer_skips.team_id",
+      "key": "column:only-dev:club_people_settings.org_id",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_reports.answer",
+      "key": "column:only-dev:club_people_settings.reminders_on",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_reports.answered_at",
+      "key": "column:only-dev:club_people_settings.updated_at",
       "sig": ""
     },
     {
-      "key": "column:only-dev:club_trophy_reports.answered_by",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.closed_at",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.closed_by",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.closed_how",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.club_reminded_at",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.club_reminded_by",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.created_at",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.event_id",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.finish_text",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.reminded_at",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:club_trophy_reports.reopened_at",
-      "sig": ""
-    },
-    {
-      "key": "column:only-dev:league_divisions.game_minutes",
+      "key": "column:only-dev:club_people_settings.updated_by",
       "sig": ""
     },
     {
@@ -550,327 +438,243 @@
       "sig": ""
     },
     {
-      "key": "column:only-dev:organizations.is_club_time_open",
+      "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_roster_player_id_fkey",
       "sig": ""
     },
     {
-      "key": "column:only-dev:rep_development_goal_reviews.shown_on",
+      "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_staff_user_id_fkey",
       "sig": ""
     },
     {
-      "key": "column:only-dev:rep_development_goal_reviews.shown_result",
+      "key": "constraint:only-dev:club_event_signups.club_event_signups_rep_team_id_fkey",
       "sig": ""
     },
     {
-      "key": "column:only-dev:rep_development_goal_reviews.shown_type_id",
+      "key": "constraint:only-dev:club_event_signups.club_event_signups_sent_by_fkey",
       "sig": ""
     },
     {
-      "key": "column:only-dev:rep_development_goal_reviews.shown_type_name",
+      "key": "constraint:only-dev:club_event_team_notices.club_event_team_notices_event_id_fkey",
       "sig": ""
     },
     {
-      "key": "column:only-dev:rep_player_development_goals.shown_by_type_id",
+      "key": "constraint:only-dev:club_event_team_notices.club_event_team_notices_org_id_fkey",
       "sig": ""
     },
     {
-      "key": "column:only-dev:rep_roster_players.leave_out_of_share_pictures",
+      "key": "constraint:only-dev:club_event_team_notices.club_event_team_notices_pkey",
       "sig": ""
     },
     {
-      "key": "column:only-dev:rep_team_measurable_types.for_positions",
+      "key": "constraint:only-dev:club_event_team_notices.club_event_team_notices_rep_team_id_fkey",
       "sig": ""
     },
     {
-      "key": "column:only-dev:tournament_archives.champions",
+      "key": "constraint:only-dev:club_helper_match_rejections.club_helper_match_rejections_helper_a_id_fkey",
       "sig": ""
     },
     {
-      "key": "column:only-dev:tournament_archives.public_division_ids_at_delete",
+      "key": "constraint:only-dev:club_helper_match_rejections.club_helper_match_rejections_helper_b_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_site_staff_requests.club_site_staff_requests_news_post_id_fkey",
+      "key": "constraint:only-dev:club_helper_match_rejections.club_helper_match_rejections_org_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_site_staff_requests.club_site_staff_requests_org_id_fkey",
+      "key": "constraint:only-dev:club_helper_match_rejections.club_helper_match_rejections_pkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_site_staff_requests.club_site_staff_requests_pkey",
+      "key": "constraint:only-dev:club_helper_match_rejections.club_helper_match_rejections_rejected_by_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_site_staff_requests.club_site_staff_requests_trophy_id_fkey",
+      "key": "constraint:only-dev:club_helper_role_names.club_helper_role_names_created_by_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_confirmed_by_fkey",
+      "key": "constraint:only-dev:club_helper_role_names.club_helper_role_names_org_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_created_by_fkey",
+      "key": "constraint:only-dev:club_helper_role_names.club_helper_role_names_pkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_edited_by_fkey",
+      "key": "constraint:only-dev:club_helper_roles.club_helper_roles_created_by_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_hidden_by_fkey",
+      "key": "constraint:only-dev:club_helper_roles.club_helper_roles_ended_by_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_league_team_id_fkey",
+      "key": "constraint:only-dev:club_helper_roles.club_helper_roles_helper_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_names_player_confirmed_by_fkey",
+      "key": "constraint:only-dev:club_helper_roles.club_helper_roles_league_season_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_news_post_id_fkey",
+      "key": "constraint:only-dev:club_helper_roles.club_helper_roles_league_team_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_org_id_fkey",
+      "key": "constraint:only-dev:club_helper_roles.club_helper_roles_org_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_pkey",
+      "key": "constraint:only-dev:club_helper_roles.club_helper_roles_pkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_rep_team_id_fkey",
+      "key": "constraint:only-dev:club_helper_roles.club_helper_roles_rep_team_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_source_division_id_fkey",
+      "key": "constraint:only-dev:club_helper_roles.club_helper_roles_role_name_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_source_event_id_fkey",
+      "key": "constraint:only-dev:club_helpers.club_helpers_created_by_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_source_league_division_id_fkey",
+      "key": "constraint:only-dev:club_helpers.club_helpers_joined_by_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophies.club_trophies_source_tournament_id_fkey",
+      "key": "constraint:only-dev:club_helpers.club_helpers_joined_into_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_division_id_fkey",
+      "key": "constraint:only-dev:club_helpers.club_helpers_org_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_league_division_id_fkey",
+      "key": "constraint:only-dev:club_helpers.club_helpers_pkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_league_team_id_fkey",
+      "key": "constraint:only-dev:club_helpers.club_helpers_user_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_org_id_fkey",
+      "key": "constraint:only-dev:club_people_settings.club_people_settings_org_id_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_pkey",
+      "key": "constraint:only-dev:club_people_settings.club_people_settings_pkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_skipped_by_fkey",
+      "key": "constraint:only-dev:club_people_settings.club_people_settings_updated_by_fkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_offer_skips.club_trophy_offer_skips_team_id_fkey",
+      "key": "index:only-dev:club_event_signup_people_list_key",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_answered_by_fkey",
+      "key": "index:only-dev:club_event_signups_one_per_team",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_closed_by_fkey",
+      "key": "index:only-dev:club_event_team_notices_org_idx",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_club_reminded_by_fkey",
+      "key": "index:only-dev:club_event_team_notices_pkey",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_event_id_fkey",
+      "key": "index:only-dev:club_helper_match_rejections_b_idx",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:club_trophy_reports.club_trophy_reports_pkey",
+      "key": "index:only-dev:club_helper_match_rejections_pair_key",
       "sig": ""
     },
     {
-      "key": "constraint:only-dev:rep_player_development_goals.rep_player_development_goals_shown_by_type_fkey",
+      "key": "index:only-dev:club_helper_match_rejections_pkey",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_site_staff_requests_one_open_post",
+      "key": "index:only-dev:club_helper_role_names_org_name_key",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_site_staff_requests_one_open_trophy",
+      "key": "index:only-dev:club_helper_role_names_pkey",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_site_staff_requests_open_trophy_org_idx",
+      "key": "index:only-dev:club_helper_roles_helper_idx",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_site_staff_requests_org_idx",
+      "key": "index:only-dev:club_helper_roles_org_id_idx",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_site_staff_requests_pkey",
+      "key": "index:only-dev:club_helper_roles_pkey",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_site_staff_requests_post_idx",
+      "key": "index:only-dev:club_helper_roles_role_name_idx",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_site_staff_requests_trophy_idx",
+      "key": "index:only-dev:club_helper_roles_source_key",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_confirmed_by_idx",
+      "key": "index:only-dev:club_helpers_joined_into_idx",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_created_by_idx",
+      "key": "index:only-dev:club_helpers_org_email_key",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_edited_by_idx",
+      "key": "index:only-dev:club_helpers_org_user_key",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_hidden_by_idx",
+      "key": "index:only-dev:club_helpers_pkey",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_league_team_idx",
+      "key": "index:only-dev:club_helpers_user_idx",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_names_player_confirmed_by_idx",
+      "key": "index:only-dev:club_people_settings_pkey",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_news_post_idx",
+      "key": "table:only-dev:club_event_team_notices",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_one_per_league_team",
+      "key": "table:only-dev:club_helper_match_rejections",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_one_per_team_event",
+      "key": "table:only-dev:club_helper_role_names",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_one_per_tournament_team",
+      "key": "table:only-dev:club_helper_roles",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_org_year_idx",
+      "key": "table:only-dev:club_helpers",
       "sig": ""
     },
     {
-      "key": "index:only-dev:club_trophies_pkey",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophies_rep_team_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophies_source_division_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophies_source_league_division_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophies_source_tournament_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_offer_skips_league_team_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_offer_skips_one_per_league_team",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_offer_skips_one_per_tournament_team",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_offer_skips_org_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_offer_skips_pkey",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_offer_skips_skipped_by_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_offer_skips_team_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_reports_answered_by_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_reports_closed_by_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_reports_club_reminded_by_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:club_trophy_reports_pkey",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:rep_player_development_goals_shown_by_idx",
-      "sig": ""
-    },
-    {
-      "key": "index:only-dev:rep_team_events_outside_tournament_end_idx",
-      "sig": ""
-    },
-    {
-      "key": "table:only-dev:club_site_staff_requests",
-      "sig": ""
-    },
-    {
-      "key": "table:only-dev:club_trophies",
-      "sig": ""
-    },
-    {
-      "key": "table:only-dev:club_trophy_offer_skips",
-      "sig": ""
-    },
-    {
-      "key": "table:only-dev:club_trophy_reports",
+      "key": "table:only-dev:club_people_settings",
       "sig": ""
     }
   ]

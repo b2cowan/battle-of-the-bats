@@ -1565,6 +1565,41 @@
     "indexdef": "CREATE INDEX club_schedules_updated_by_idx ON public.club_schedules USING btree (updated_by) WHERE (updated_by IS NOT NULL)"
   },
   {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_one_open_post",
+    "indexdef": "CREATE UNIQUE INDEX club_site_staff_requests_one_open_post ON public.club_site_staff_requests USING btree (news_post_id) WHERE ((put_back_at IS NULL) AND (news_post_id IS NOT NULL))"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_one_open_trophy",
+    "indexdef": "CREATE UNIQUE INDEX club_site_staff_requests_one_open_trophy ON public.club_site_staff_requests USING btree (trophy_id) WHERE ((put_back_at IS NULL) AND (trophy_id IS NOT NULL))"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_open_trophy_org_idx",
+    "indexdef": "CREATE INDEX club_site_staff_requests_open_trophy_org_idx ON public.club_site_staff_requests USING btree (org_id) WHERE ((put_back_at IS NULL) AND (item_kind = 'trophy'::text))"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_org_idx",
+    "indexdef": "CREATE INDEX club_site_staff_requests_org_idx ON public.club_site_staff_requests USING btree (org_id, told_at)"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_site_staff_requests_pkey ON public.club_site_staff_requests USING btree (id)"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_post_idx",
+    "indexdef": "CREATE INDEX club_site_staff_requests_post_idx ON public.club_site_staff_requests USING btree (news_post_id) WHERE (news_post_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_site_staff_requests",
+    "indexname": "club_site_staff_requests_trophy_idx",
+    "indexdef": "CREATE INDEX club_site_staff_requests_trophy_idx ON public.club_site_staff_requests USING btree (trophy_id) WHERE (trophy_id IS NOT NULL)"
+  },
+  {
     "tablename": "club_sponsor_counting",
     "indexname": "club_sponsor_counting_pkey",
     "indexdef": "CREATE UNIQUE INDEX club_sponsor_counting_pkey ON public.club_sponsor_counting USING btree (org_id)"
@@ -1758,6 +1793,141 @@
     "tablename": "club_sponsorship_settings",
     "indexname": "club_sponsorship_settings_pkey",
     "indexdef": "CREATE UNIQUE INDEX club_sponsorship_settings_pkey ON public.club_sponsorship_settings USING btree (org_id)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_confirmed_by_idx",
+    "indexdef": "CREATE INDEX club_trophies_confirmed_by_idx ON public.club_trophies USING btree (confirmed_by) WHERE (confirmed_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_created_by_idx",
+    "indexdef": "CREATE INDEX club_trophies_created_by_idx ON public.club_trophies USING btree (created_by) WHERE (created_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_edited_by_idx",
+    "indexdef": "CREATE INDEX club_trophies_edited_by_idx ON public.club_trophies USING btree (edited_by) WHERE (edited_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_hidden_by_idx",
+    "indexdef": "CREATE INDEX club_trophies_hidden_by_idx ON public.club_trophies USING btree (hidden_by) WHERE (hidden_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_league_team_idx",
+    "indexdef": "CREATE INDEX club_trophies_league_team_idx ON public.club_trophies USING btree (league_team_id) WHERE (league_team_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_names_player_confirmed_by_idx",
+    "indexdef": "CREATE INDEX club_trophies_names_player_confirmed_by_idx ON public.club_trophies USING btree (names_player_confirmed_by) WHERE (names_player_confirmed_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_news_post_idx",
+    "indexdef": "CREATE INDEX club_trophies_news_post_idx ON public.club_trophies USING btree (news_post_id) WHERE (news_post_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_one_per_league_team",
+    "indexdef": "CREATE UNIQUE INDEX club_trophies_one_per_league_team ON public.club_trophies USING btree (source_league_division_id, league_team_id) WHERE ((source_league_division_id IS NOT NULL) AND (league_team_id IS NOT NULL))"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_one_per_team_event",
+    "indexdef": "CREATE UNIQUE INDEX club_trophies_one_per_team_event ON public.club_trophies USING btree (source_event_id) WHERE (source_event_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_one_per_tournament_team",
+    "indexdef": "CREATE UNIQUE INDEX club_trophies_one_per_tournament_team ON public.club_trophies USING btree (source_division_id, rep_team_id) WHERE ((source_division_id IS NOT NULL) AND (rep_team_id IS NOT NULL))"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_org_year_idx",
+    "indexdef": "CREATE INDEX club_trophies_org_year_idx ON public.club_trophies USING btree (org_id, year DESC)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_trophies_pkey ON public.club_trophies USING btree (id)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_rep_team_idx",
+    "indexdef": "CREATE INDEX club_trophies_rep_team_idx ON public.club_trophies USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_source_division_idx",
+    "indexdef": "CREATE INDEX club_trophies_source_division_idx ON public.club_trophies USING btree (source_division_id) WHERE (source_division_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_source_league_division_idx",
+    "indexdef": "CREATE INDEX club_trophies_source_league_division_idx ON public.club_trophies USING btree (source_league_division_id) WHERE (source_league_division_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophies",
+    "indexname": "club_trophies_source_tournament_idx",
+    "indexdef": "CREATE INDEX club_trophies_source_tournament_idx ON public.club_trophies USING btree (source_tournament_id) WHERE (source_tournament_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophy_offer_skips",
+    "indexname": "club_trophy_offer_skips_league_team_idx",
+    "indexdef": "CREATE INDEX club_trophy_offer_skips_league_team_idx ON public.club_trophy_offer_skips USING btree (league_team_id) WHERE (league_team_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophy_offer_skips",
+    "indexname": "club_trophy_offer_skips_one_per_league_team",
+    "indexdef": "CREATE UNIQUE INDEX club_trophy_offer_skips_one_per_league_team ON public.club_trophy_offer_skips USING btree (league_division_id, league_team_id) WHERE (source = 'house_league'::text)"
+  },
+  {
+    "tablename": "club_trophy_offer_skips",
+    "indexname": "club_trophy_offer_skips_one_per_tournament_team",
+    "indexdef": "CREATE UNIQUE INDEX club_trophy_offer_skips_one_per_tournament_team ON public.club_trophy_offer_skips USING btree (division_id, team_id) WHERE (source = 'our_tournament'::text)"
+  },
+  {
+    "tablename": "club_trophy_offer_skips",
+    "indexname": "club_trophy_offer_skips_org_idx",
+    "indexdef": "CREATE INDEX club_trophy_offer_skips_org_idx ON public.club_trophy_offer_skips USING btree (org_id)"
+  },
+  {
+    "tablename": "club_trophy_offer_skips",
+    "indexname": "club_trophy_offer_skips_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_trophy_offer_skips_pkey ON public.club_trophy_offer_skips USING btree (id)"
+  },
+  {
+    "tablename": "club_trophy_offer_skips",
+    "indexname": "club_trophy_offer_skips_skipped_by_idx",
+    "indexdef": "CREATE INDEX club_trophy_offer_skips_skipped_by_idx ON public.club_trophy_offer_skips USING btree (skipped_by) WHERE (skipped_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophy_offer_skips",
+    "indexname": "club_trophy_offer_skips_team_idx",
+    "indexdef": "CREATE INDEX club_trophy_offer_skips_team_idx ON public.club_trophy_offer_skips USING btree (team_id) WHERE (team_id IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophy_reports",
+    "indexname": "club_trophy_reports_answered_by_idx",
+    "indexdef": "CREATE INDEX club_trophy_reports_answered_by_idx ON public.club_trophy_reports USING btree (answered_by) WHERE (answered_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophy_reports",
+    "indexname": "club_trophy_reports_closed_by_idx",
+    "indexdef": "CREATE INDEX club_trophy_reports_closed_by_idx ON public.club_trophy_reports USING btree (closed_by) WHERE (closed_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophy_reports",
+    "indexname": "club_trophy_reports_club_reminded_by_idx",
+    "indexdef": "CREATE INDEX club_trophy_reports_club_reminded_by_idx ON public.club_trophy_reports USING btree (club_reminded_by) WHERE (club_reminded_by IS NOT NULL)"
+  },
+  {
+    "tablename": "club_trophy_reports",
+    "indexname": "club_trophy_reports_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_trophy_reports_pkey ON public.club_trophy_reports USING btree (event_id)"
   },
   {
     "tablename": "cron_call_receipts",
@@ -5631,6 +5801,11 @@
   },
   {
     "tablename": "rep_player_development_goals",
+    "indexname": "rep_player_development_goals_shown_by_idx",
+    "indexdef": "CREATE INDEX rep_player_development_goals_shown_by_idx ON public.rep_player_development_goals USING btree (shown_by_type_id) WHERE (shown_by_type_id IS NOT NULL)"
+  },
+  {
+    "tablename": "rep_player_development_goals",
     "indexname": "rep_player_development_goals_tag_idx",
     "indexdef": "CREATE INDEX rep_player_development_goals_tag_idx ON public.rep_player_development_goals USING btree (tag_id)"
   },
@@ -6283,6 +6458,11 @@
     "tablename": "rep_team_events",
     "indexname": "rep_team_events_org_venue_idx",
     "indexdef": "CREATE INDEX rep_team_events_org_venue_idx ON public.rep_team_events USING btree (org_venue_id) WHERE (org_venue_id IS NOT NULL)"
+  },
+  {
+    "tablename": "rep_team_events",
+    "indexname": "rep_team_events_outside_tournament_end_idx",
+    "indexdef": "CREATE INDEX rep_team_events_outside_tournament_end_idx ON public.rep_team_events USING btree (org_id, COALESCE(ends_at, starts_at)) WHERE (event_type = 'external_tournament'::text)"
   },
   {
     "tablename": "rep_team_events",
