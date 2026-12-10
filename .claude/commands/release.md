@@ -127,6 +127,8 @@ sweep, or the build and the sweep it reads are of an older commit.
 
 1. **Sync (§1b).** The release is `origin/master..origin/dev`. For `master`, local `dev` must equal `origin/dev` (push first).
 2. **The release note (§1d-3)**, committed and pushed to `dev` first. Then wait for the staging build of that final commit.
+   **Say the release freeze has begun** (AGENCY_RULES: no session pushes to `dev` until the production build succeeds), and say when it ends.
+   **Apply the production migrations BEFORE that final push** (or fold their applied marks into it): a records commit after the sweep is carried by the gate (below), but costs a staging rebuild.
 3. **Deploy-only verification (§1d-2)**, when the release touches build config or a native module. Not in the gate: it needs a person's eye on deployed staging.
 4. **The layout sweep, on staging (§1d-5)**, for that final build. Writes `.probe/release-<date>/warm.json`.
 5. **Stack health (§1c-1)**: a monitor, never a blocker.
@@ -139,7 +141,7 @@ sweep, or the build and the sweep it reads are of an older commit.
    any hard failure. Its ten steps: **scope** (what is promoted; no sweep running) · **staging-build** (Amplify built this exact commit, SUCCEED) ·
    **typecheck** · **tests** (the whole unit suite) · **pdf** (§1d-4) · **migrations** and **manual-steps** (§1d, both unchanged) ·
    **audit** (high and critical advisories fail unless accepted in `scripts/release-audit-accepted.json`, on the owner's word) ·
-   **secrets** (a scan of every line the release adds) · **sweep** (§1d-5's result is complete, read after this commit's staging build, and nothing NEW).
+   **secrets** (a scan of every line the release adds) · **sweep** (§1d-5's result is complete, read after this commit's staging build, and nothing NEW; **or a clean sweep of an EARLIER staging build when every commit since touches only records, docs and the checks' accepted lists** (`NO_SCREEN_PATHS` in `scripts/lib/release-gate-core.mjs`, owner 2026-12-09): the step says "carried from staging job N" and needs no waiver).
    - It runs the type check, the unit tests, the document check and both database checks in a **clean copy of the commit**, not in this
      working tree: other sessions' unfinished files must not fail, or pass, a release they are not in. The copy is removed afterwards.
    - **"Cannot verify" is a failure** (no AWS CLI, no network for the audit, no sweep result), never a pass.

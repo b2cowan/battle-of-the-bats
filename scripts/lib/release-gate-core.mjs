@@ -279,3 +279,47 @@ export function evaluateSweep({ warm, dark = null, baseline, darkBaseline = {}, 
   }
   return { ok: true, detail: `complete: ${warm.pairs} pairs, ${(warm.notServed ?? []).length} not served by design, 0 new` };
 }
+
+/**
+ * Files a commit can change without changing any screen: records, docs and the checks' own accepted lists. A sweep of an
+ * earlier build still describes every screen when EVERY commit since it touches only these (owner 2026-12-09, after the
+ * 12-06 and 12-09 promotes each re-swept, or waived, for a records-only commit: "yes to the process changes").
+ * ⚠ Add a path here only if nothing the browser loads is built from it. A layout baseline is safe: `evaluateSweep` judges
+ * the old run's findings against the CURRENT baseline, so a changed baseline is still read.
+ */
+export const NO_SCREEN_PATHS = [
+  /^docs\//,
+  /^memory\//,
+  /^TODO\.md$/,
+  /^[^/]+\.md$/,
+  /^supabase\/migrations\/MANUAL_PROD_STEPS\.json$/,
+  /^scripts\/\.layout-baseline(-dark)?\.json$/,
+  /^scripts\/\.schema-parity-baseline\.json$/,
+  /^scripts\/release-audit-accepted\.json$/,
+];
+
+/**
+ * Which staging build a finished sweep measured, from the build ids' commits and end times: the newest SUCCEED job that ended
+ * before the sweep began. Null when that cannot be told: no job before it, or a build finished WHILE the sweep ran (it may
+ * have measured two builds).
+ * @param {{ jobs: { jobId: string, commitId: string, status: string, endTime?: number|string }[], sweepEndMs: number,
+ *           wallMs: number }} i
+ */
+export function sweptJob({ jobs, sweepEndMs, wallMs }) {
+  if (!Number.isFinite(sweepEndMs) || !Number.isFinite(wallMs)) return null;
+  const start = sweepEndMs - wallMs;
+  const ended = (j) => (typeof j.endTime === 'number' ? j.endTime * 1000 : Date.parse(j.endTime ?? ''));
+  const done = jobs.filter((j) => j.status === 'SUCCEED' && Number.isFinite(ended(j)));
+  if (done.some((j) => ended(j) > start && ended(j) < sweepEndMs)) return null;
+  return done.filter((j) => ended(j) <= start).sort((a, b) => ended(b) - ended(a))[0] ?? null;
+}
+
+/**
+ * A sweep CARRIES to this commit when every file changed since the commit it measured is a NO_SCREEN path. Returns the
+ * screen-touching files when it does not, so the verdict can name them.
+ * @param {string[]} changedFiles  `git diff --name-only <swept commit>..<this commit>`
+ */
+export function sweepCarries(changedFiles) {
+  const screens = changedFiles.filter((f) => f && !NO_SCREEN_PATHS.some((re) => re.test(f)));
+  return { carries: screens.length === 0, screens };
+}
