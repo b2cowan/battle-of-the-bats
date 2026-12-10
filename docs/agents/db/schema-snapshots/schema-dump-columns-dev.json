@@ -4212,6 +4212,33 @@
     "ordinal_position": 50
   },
   {
+    "table_name": "club_event_payments",
+    "column_name": "rep_team_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 51
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_name",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 52
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "due_on",
+    "data_type": "date",
+    "udt_name": "date",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 53
+  },
+  {
     "table_name": "club_event_receipts",
     "column_name": "id",
     "data_type": "uuid",
@@ -5506,6 +5533,15 @@
     "is_nullable": "NO",
     "column_default": "'family'::text",
     "ordinal_position": 32
+  },
+  {
+    "table_name": "club_events",
+    "column_name": "teams_pay_by",
+    "data_type": "date",
+    "udt_name": "date",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 33
   },
   {
     "table_name": "club_form_answer_clears",

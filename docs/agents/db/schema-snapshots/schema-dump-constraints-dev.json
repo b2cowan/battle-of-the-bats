@@ -1541,6 +1541,16 @@
   },
   {
     "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_rep_team_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "rep_team_id",
+    "foreign_table": "rep_teams",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
     "constraint_name": "club_event_payments_signup_id_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "signup_id",

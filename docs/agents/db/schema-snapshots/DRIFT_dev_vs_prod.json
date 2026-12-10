@@ -1,14 +1,22 @@
 {
   "generated": "2026-12-10",
-  "total": 173,
+  "total": 182,
   "counts": {
     "tables": 7,
-    "columns": 74,
-    "indexes": 22,
-    "constraints": 37,
-    "rls": 33
+    "columns": 78,
+    "indexes": 23,
+    "constraints": 38,
+    "rls": 36
   },
   "items": [
+    {
+      "key": "check:changed:club_event_payments.club_event_payments_adult_count_check",
+      "sig": "((adult_count >= 0) AND (adult_count <= 400)) :: ((adult_count >= 0) AND (adult_count <= 50))"
+    },
+    {
+      "key": "check:changed:club_event_payments.club_event_payments_child_count_check",
+      "sig": "((child_count >= 0) AND (child_count <= 400)) :: ((child_count >= 0) AND (child_count <= 50))"
+    },
     {
       "key": "check:changed:club_event_signup_people.club_event_signup_people_position_check",
       "sig": "((\"position\" >= 1) AND (\"position\" <= 400)) :: ((\"position\" >= 1) AND (\"position\" <= 50))"
@@ -32,6 +40,14 @@
     {
       "key": "check:changed:platform_plan_module_entitlements.platform_plan_module_entitlements_module_check",
       "sig": "(module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text, 'module_people'::text])) :: (module_key = ANY (ARRAY['module_tournaments'::text, 'module_communications'::text, 'module_members'::text, 'module_public_site'::text, 'module_house_league'::text, 'module_accounting'::text, 'module_rep_teams'::text, 'module_families'::text, 'module_sponsorships'::text, 'module_events'::text]))"
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_team_name_check",
+      "sig": ""
+    },
+    {
+      "key": "check:only-dev:club_event_payments.club_event_payments_team_shape",
+      "sig": ""
     },
     {
       "key": "check:only-dev:club_event_signup_people.club_event_signup_people_source_check",
@@ -59,10 +75,6 @@
     },
     {
       "key": "check:only-dev:club_event_signups.club_event_signups_team_states",
-      "sig": ""
-    },
-    {
-      "key": "check:only-dev:club_events.club_events_team_lists_free",
       "sig": ""
     },
     {
@@ -142,6 +154,18 @@
       "sig": ""
     },
     {
+      "key": "column:only-dev:club_event_payments.due_on",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.rep_team_id",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_event_payments.team_name",
+      "sig": ""
+    },
+    {
       "key": "column:only-dev:club_event_signup_people.list_key",
       "sig": ""
     },
@@ -203,6 +227,10 @@
     },
     {
       "key": "column:only-dev:club_event_team_notices.told_at",
+      "sig": ""
+    },
+    {
+      "key": "column:only-dev:club_events.teams_pay_by",
       "sig": ""
     },
     {
@@ -438,6 +466,10 @@
       "sig": ""
     },
     {
+      "key": "constraint:only-dev:club_event_payments.club_event_payments_rep_team_id_fkey",
+      "sig": ""
+    },
+    {
       "key": "constraint:only-dev:club_event_signup_people.club_event_signup_people_roster_player_id_fkey",
       "sig": ""
     },
@@ -583,6 +615,10 @@
     },
     {
       "key": "constraint:only-dev:club_trophy_line_dismissals.club_trophy_line_dismissals_tournament_id_fkey",
+      "sig": ""
+    },
+    {
+      "key": "index:only-dev:club_event_payments_team_idx",
       "sig": ""
     },
     {

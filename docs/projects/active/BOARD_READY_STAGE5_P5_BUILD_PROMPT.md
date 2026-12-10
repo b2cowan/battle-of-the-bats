@@ -222,8 +222,10 @@ number and what `/release` must do, and write Session 3's prompt from what shipp
   ⚠ Stage 3's people session also wrote a file numbered 625 (`625_a_club_lists_the_people_who_help_run_it.sql`) while this
   one was uncommitted; check which number each carries now before taking the next one.
 - Paid events: read `paidEventsOpen()` and the release record. Nothing here ships before that switch.
-- The owner's answers to §654's calls: (1) what a level-limited member reads and removes on team lists; (2) the club's
-  pick-one questions on a team list; (3) the sponsor window's "can't email this address".
+- The owner's answers to §654's calls (walked 38 of 38, answered 2026-12-09, all as recommended): (1) a level-limited member
+  reads and removes names on every team's list; **Session 3 builds the hidden Remind button on a team outside their level**
+  (`remindable` in `components/admin/kit/club/events/TeamLists.tsx` has no level check; the server already refuses it);
+  (2) pick-one questions ride team lists unless marked health, kept; (3) the sponsor window's "can't email this address", kept.
 
 ### What Session 2 left for this session (true 2026-12-09)
 

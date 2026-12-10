@@ -215,8 +215,6 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
   // Part 4 (ruling 5): the price. Checked only while the sign-up is on and priced; a price kept behind Free (or behind the tick)
   // is kept as typed when it reads, dropped when it doesn't. Whether it is SAVED is the server's switch (paidEventsOpen).
   const paid = checkPriceDraft(draft, errors);
-  // Session 2 (ruling 66): a team list is free until the bill arrives (Session 3); mig 625 club_events_team_lists_free holds it.
-  if (signupsOn && who !== 'family' && paid.kind !== 'free') errors.signupWho = W.check.teamsFree;
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {

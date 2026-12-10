@@ -4214,6 +4214,33 @@
         "column_default": null
       },
       {
+        "table_name": "club_event_payments",
+        "pos": 51,
+        "column_name": "rep_team_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 52,
+        "column_name": "team_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "table_name": "club_event_payments",
+        "pos": 53,
+        "column_name": "due_on",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
         "table_name": "club_event_receipts",
         "pos": 1,
         "column_name": "id",
@@ -5508,6 +5535,15 @@
         "udt_name": "text",
         "is_nullable": "NO",
         "column_default": "'family'::text"
+      },
+      {
+        "table_name": "club_events",
+        "pos": 33,
+        "column_name": "teams_pay_by",
+        "data_type": "date",
+        "udt_name": "date",
+        "is_nullable": "YES",
+        "column_default": null
       },
       {
         "table_name": "club_form_answer_clears",
@@ -42737,6 +42773,13 @@
       },
       {
         "table_name": "club_event_payments",
+        "column_name": "rep_team_id",
+        "foreign_table": "rep_teams",
+        "foreign_column": "id",
+        "constraint_name": "club_event_payments_rep_team_id_fkey"
+      },
+      {
+        "table_name": "club_event_payments",
         "column_name": "signup_id",
         "foreign_table": "club_event_signups",
         "foreign_column": "id",
@@ -51087,6 +51130,11 @@
         "indexdef": "CREATE UNIQUE INDEX club_event_payments_signup_id_key ON public.club_event_payments USING btree (signup_id)"
       },
       {
+        "tablename": "club_event_payments",
+        "indexname": "club_event_payments_team_idx",
+        "indexdef": "CREATE INDEX club_event_payments_team_idx ON public.club_event_payments USING btree (rep_team_id) WHERE (rep_team_id IS NOT NULL)"
+      },
+      {
         "tablename": "club_event_receipts",
         "indexname": "club_event_receipts_org_idx",
         "indexdef": "CREATE INDEX club_event_receipts_org_idx ON public.club_event_receipts USING btree (org_id, issued_on)"
@@ -59169,7 +59217,7 @@
         "kind": "CHECK",
         "table_name": "club_event_payments",
         "detail": "club_event_payments_adult_count_check",
-        "check_clause": "((adult_count >= 0) AND (adult_count <= 50))"
+        "check_clause": "((adult_count >= 0) AND (adult_count <= 400))"
       },
       {
         "kind": "CHECK",
@@ -59187,7 +59235,7 @@
         "kind": "CHECK",
         "table_name": "club_event_payments",
         "detail": "club_event_payments_child_count_check",
-        "check_clause": "((child_count >= 0) AND (child_count <= 50))"
+        "check_clause": "((child_count >= 0) AND (child_count <= 400))"
       },
       {
         "kind": "CHECK",
@@ -59320,6 +59368,18 @@
         "table_name": "club_event_payments",
         "detail": "club_event_payments_tax_whole",
         "check_clause": "(((tax_class = 'taxable'::text) = (tax_rate_bp IS NOT NULL)) AND ((tax_rate_bp IS NULL) = (tax_name IS NULL)) AND ((tax_class = 'none'::text) = (tax_number IS NULL)) AND ((tax_class = 'taxable'::text) OR (tax_cents = 0)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_team_name_check",
+        "check_clause": "((team_name IS NULL) OR ((char_length(btrim(team_name)) >= 1) AND (char_length(btrim(team_name)) <= 120)))"
+      },
+      {
+        "kind": "CHECK",
+        "table_name": "club_event_payments",
+        "detail": "club_event_payments_team_shape",
+        "check_clause": "((team_name IS NULL) OR ((rail IS NULL) AND (contact_email IS NULL) AND (due_on IS NOT NULL)))"
       },
       {
         "kind": "CHECK",
@@ -59746,12 +59806,6 @@
         "table_name": "club_events",
         "detail": "club_events_tax_class",
         "check_clause": "(tax_class = ANY (ARRAY['taxable'::text, 'exempt'::text]))"
-      },
-      {
-        "kind": "CHECK",
-        "table_name": "club_events",
-        "detail": "club_events_team_lists_free",
-        "check_clause": "((who_signs_up = 'family'::text) OR (price_kind = 'free'::text))"
       },
       {
         "kind": "CHECK",

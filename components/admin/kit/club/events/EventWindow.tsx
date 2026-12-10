@@ -220,8 +220,8 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   const who: EventWhoSignsUp = (EVENT_WHO_SIGNS_UP as readonly string[]).includes(draft.signupWho ?? '') ? draft.signupWho as EventWhoSignsUp : 'family';
   const staffEvent = draft.shownTo === 'staff';
   const teamsOn = draft.signupsOn && who !== 'family';
-  const pricing = paidOn && draft.shownTo === 'everyone' && draft.signupsOn && who === 'family';
-  const priced = paidOn && draft.priceKind !== 'free';
+  // The price sits on any priced event families or teams sign up for (Session 3: a team list is billed at the same prices).
+  const pricing = paidOn && draft.shownTo === 'everyone' && draft.signupsOn;
   const { setup: paidSetup, reload: reloadPaidSetup } = usePaidSetup(slug, saved?.id ?? null, pricing);
   const notReady = pricing ? paidNotReady(draft, paidSetup) : null;
   const priceLine = signupLine && pricing && draft.priceKind !== 'free'
@@ -437,8 +437,8 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
               <div className={css.choices} role="radiogroup" aria-labelledby="ev-who-label">
                 <span className={css.sectionHead} id="ev-who-label">{T.window.who}</span>
                 {EVENT_WHO_SIGNS_UP.map(w => {
-                  // Families sign up on an Everyone event only; a priced event keeps Each family until team bills (Session 3).
-                  const off = (staffEvent && w !== 'team') || (priced && w !== 'family');
+                  // Families sign up on an Everyone event only. A priced event takes team lists too (Session 3: the team is billed).
+                  const off = staffEvent && w !== 'team';
                   return (
                     <label key={w} className={`${css.choiceRow}${who === w ? ` ${css.choiceRowPicked}` : ''}`}>
                       <input type="radio" name="ev-who" checked={who === w} disabled={off} {...aria('signupWho')}
@@ -451,7 +451,6 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
                   );
                 })}
                 {staffEvent && <p className={ck.hint}>{T.window.staffOnlyTeams}</p>}
-                {!staffEvent && priced && <p className={ck.hint}>{T.window.pricedFamiliesOnly}</p>}
                 {errLine('signupWho')}
               </div>
               <div className={css.twoCol}>
@@ -475,7 +474,6 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
                 <PriceBlock slug={slug} draft={draft} saved={saved?.paid ?? null} setup={paidSetup} onChange={change}
                   errLine={errLine} aria={aria} onPolicySaved={reloadPaidSetup} />
               )}
-              {paidOn && teamsOn && <p className={ck.hint}>{T.window.priceWithTeams}</p>}
               {notReady && <p className={ck.hint} role="status">{notReady}</p>}
               {who !== 'team' && <p className={ck.hint}>{W.window.signupHint}</p>}
             </>

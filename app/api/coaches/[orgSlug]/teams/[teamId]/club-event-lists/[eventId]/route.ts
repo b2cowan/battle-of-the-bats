@@ -52,7 +52,7 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   if (!act) return NextResponse.json({ error: T.list.say.failed }, { status: 400 });
   const me = (await resolveCoachUserIdentities(ctx.org.id, [ctx.user.id])).get(ctx.user.id);
   const out = await saveCoachTeamList({
-    orgId: ctx.org.id, clubName: gate.clubName || ctx.org.name, team: { id: team.id, name: team.name }, eventId,
+    orgId: ctx.org.id, org: ctx.org, clubName: gate.clubName || ctx.org.name, team: { id: team.id, name: team.name }, eventId,
     capabilities, userId: ctx.user.id, userName: me?.displayName ?? null, act, people: body?.people, answers: body?.answers,
   });
   if (!out.ok) return NextResponse.json({ error: out.error, ...(out.spotsLeft != null ? { spotsLeft: out.spotsLeft } : {}) }, { status: out.status });

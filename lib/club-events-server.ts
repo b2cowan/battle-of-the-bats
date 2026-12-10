@@ -81,10 +81,9 @@ async function headingOnFirstPrice(orgId: string, written: Row | null): Promise<
 function signupRefusal(error: { code?: string; details?: string | null }): EventFieldErrors | null {
   if (error.code === 'ES010') return { shownTo: W.check.peopleSignedUp(Number(error.details) || 0) };
   if (error.code === 'ES011') return { signupSpots: W.check.spotsBelow(Number(error.details) || 0) };
-  // Part 5 (mig 625): Each team while families are coming; families on a Club staff event; a price on a team list (Session 2).
+  // Part 5 (mig 625): Each team while families are coming; families on a Club staff event.
   if (error.code === 'ES065') return { signupWho: W.check.familiesTeamOnly(Number(error.details) || 0) };
   if (error.code === 'ES060') return { signupWho: W.check.familiesNeedEveryone };
-  if (error.code === '23514' && /club_events_team_lists_free/.test((error as { message?: string }).message ?? '')) return { signupWho: W.check.teamsFree };
   // Part 4 (ruling 5, mig 578 club_events_money_guard): paid to free while anyone with a price is coming.
   if (error.code === 'ES020') return { priceKind: PW.check.paidToFree(Number(error.details) || 0) };
   // Session 4B Session 2 (mig 592 club_events_move_guard; /legal 4B M5): a new day, start time or venue while anyone is paid or

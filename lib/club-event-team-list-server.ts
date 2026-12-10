@@ -16,13 +16,20 @@ import 'server-only';
  *   · 41, 57 — a team list is a sign-up row; the club reads it once sent (never a saved draft's names); the both-lists warning
  *     matches by name only and never merges.
  *   · 63 — team lists ride the event's 90-day clean-up (mig 569's sweep removes every sign-up of the event, drafts included).
- * Session 2 is free events only: nothing here writes or reads money (the database refuses a priced team list: ES061).
+ * Session 2 was free events only. Session 3 part 1 (mig 628, rulings 38, 47, 55): a PRICED event takes team lists too, and the
+ * head coach's SEND makes the team's bill inside the database call (counts by kind, the event's prices, the tax of that day, the
+ * club's refund words). This file only hands the call what the database cannot know (the tax rate, whether the event's own
+ * refund words apply). Showing and paying the bill is part 2; changing a billed list is part 3 (until then ES067 refuses it).
  */
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { isUuid } from './utils';
 import { teamsSignUp, emailWhen, type ClubEvent } from './club-events';
-import { isPriced } from './club-event-price';
+import { paidPlaceArgs } from './club-event-money-server';
+import { refundSourceShows } from './refund-words';
+import { fixedRefundLine } from './club-event-paid-words';
+import { TEAM_BILL_WORDS as BW } from './club-event-team-bill-words';
+import type { EntitlementOrg } from './module-entitlements';
 import { readClubEvent, readClubEvents, readEventListings } from './club-events-server';
 import { readClubTeams } from './club-schedule-server';
 import { readEventSignupForm } from './club-event-signup-server';
@@ -45,9 +52,8 @@ const sentDayOf = (iso: string): string => formatStoredDate(iso, { withYear: fal
 
 // ── Who is offered ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Does this event take team lists now (ruling 50: free only in Session 2)? */
-export const takesTeamLists = (e: Pick<ClubEvent, 'signup' | 'paid' | 'cancelledAt'>): boolean =>
-  teamsSignUp(e.signup) && !isPriced(e.paid);
+/** Does this event take team lists now? A priced event does too (Session 3, mig 628: sending bills the team). */
+export const takesTeamLists = (e: Pick<ClubEvent, 'signup' | 'cancelledAt'>): boolean => teamsSignUp(e.signup);
 
 export type OfferedTeam = { id: string; name: string; groupId: string | null };
 
@@ -330,7 +336,7 @@ export type SaveListResult =
  * contacts keeps the contacts already on the list as they are (they can't see them to keep them).
  */
 export async function saveCoachTeamList(p: {
-  orgId: string; clubName: string; team: Team; eventId: string; capabilities: CoachCapabilities; userId: string; userName: string | null;
+  orgId: string; org: EntitlementOrg; clubName: string; team: Team; eventId: string; capabilities: CoachCapabilities; userId: string; userName: string | null;
   act: ListAct; people: unknown; answers: unknown;
 }): Promise<SaveListResult> {
   const read = await readList({ orgId: p.orgId, clubName: p.clubName, team: p.team, eventId: p.eventId, capabilities: p.capabilities });
@@ -395,10 +401,16 @@ export async function saveCoachTeamList(p: {
     }
   }
 
+  // Part 1 of Session 3 (mig 628): a SEND on a priced event makes the team's bill inside the database call. What the database
+  // cannot know travels with the send: the club's tax rate today, whether the event's own refund words apply, and the fixed
+  // cancel-or-move line. A free event ignores all of it.
+  const bill = p.act === 'send'
+    ? { ...(await paidPlaceArgs(p.orgId)), useEventWords: refundSourceShows(p.org, 'event'), fixedLine: fixedRefundLine(p.clubName) }
+    : null;
   const { error } = await supabaseAdmin.rpc('club_event_team_list_set', {
     p_org: p.orgId, p_event: p.eventId, p_team: p.team.id, p_team_name: p.team.name.trim().slice(0, 120), p_act: p.act,
     p_people: out, p_answers: answers, p_by: p.userId, p_by_name: (p.userName ?? '').trim().slice(0, 100) || 'A head coach',
-    p_head: p.capabilities.isHeadCoach,
+    p_head: p.capabilities.isHeadCoach, ...(bill ? { p_bill: bill } : {}),
   });
   if (error) {
     if (error.code === 'ES063') {
@@ -410,6 +422,10 @@ export async function saveCoachTeamList(p: {
     if (error.code === 'ES064') return { ok: false, status: 400, error: T.list.say.tooLong };
     // A head coach sent the list (or said "not coming") while this save was on its way.
     if (error.code === 'ES066') return { ok: false, status: 403, error: listSenderWords(view.headCoaches) };
+    // Part 1 of Session 3 (mig 628): the list was already sent and billed; the event isn't ready to bill; the price moved.
+    if (error.code === 'ES067') return { ok: false, status: 409, error: BW.billed(p.clubName) };
+    if (error.code === 'ES013') return { ok: false, status: 409, error: BW.notReady(p.clubName) };
+    if (error.code === 'ES014') return { ok: false, status: 409, error: BW.priceMoved };
     throw error;
   }
   const next = await readCoachTeamList({ orgId: p.orgId, clubName: p.clubName, team: p.team, eventId: p.eventId, capabilities: p.capabilities });

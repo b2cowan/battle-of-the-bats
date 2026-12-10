@@ -2,15 +2,15 @@
 
 **Generated:** 2026-12-10 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 173 divergence(s)** across dev/prod.
+**⚠️ 182 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 7 | 0 | — |
-| Columns | 74 | 0 | 0 |
-| Indexes | 22 | 0 | 0 |
-| Constraints | 37 | 0 | — |
-| RLS / CHECK | 27 | 0 | 0 (RLS state) |
+| Columns | 78 | 0 | 0 |
+| Indexes | 23 | 0 | 0 |
+| Constraints | 38 | 0 | — |
+| RLS / CHECK | 28 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (7)
@@ -26,7 +26,10 @@
 _none_
 
 ## Columns
-### Only in DEV (74)
+### Only in DEV (78)
+- `club_event_payments.due_on`
+- `club_event_payments.rep_team_id`
+- `club_event_payments.team_name`
 - `club_event_signup_people.list_key`
 - `club_event_signup_people.roster_player_id`
 - `club_event_signup_people.source`
@@ -43,6 +46,7 @@ _none_
 - `club_event_team_notices.reminded_at`
 - `club_event_team_notices.rep_team_id`
 - `club_event_team_notices.told_at`
+- `club_events.teams_pay_by`
 - `club_events.who_signs_up`
 - `club_helper_match_rejections.helper_a_id`
 - `club_helper_match_rejections.helper_b_id`
@@ -109,7 +113,8 @@ _none_
 _none_
 
 ## Indexes
-### Only in DEV (22)
+### Only in DEV (23)
+- `club_event_payments_team_idx`
 - `club_event_signup_people_list_key`
 - `club_event_signups_one_per_team`
 - `club_event_team_notices_org_idx`
@@ -140,7 +145,8 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (37)
+### Only in DEV (38)
+- `club_event_payments.club_event_payments_rep_team_id_fkey`
 - `club_event_signup_people.club_event_signup_people_roster_player_id_fkey`
 - `club_event_signup_people.club_event_signup_people_staff_user_id_fkey`
 - `club_event_signups.club_event_signups_rep_team_id_fkey`
@@ -186,7 +192,9 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (27)
+### CHECK only in DEV (28)
+- `club_event_payments.club_event_payments_team_name_check`
+- `club_event_payments.club_event_payments_team_shape`
 - `club_event_signup_people.club_event_signup_people_source_check`
 - `club_event_signup_people.club_event_signup_people_source_shape`
 - `club_event_signup_people.club_event_signup_people_taken_off`
@@ -194,7 +202,6 @@ _none_
 - `club_event_signups.club_event_signups_saved_is_team`
 - `club_event_signups.club_event_signups_team_shape`
 - `club_event_signups.club_event_signups_team_states`
-- `club_events.club_events_team_lists_free`
 - `club_events.club_events_who_signs_up_check`
 - `club_helper_match_rejections.club_helper_match_rejections_ordered`
 - `club_helper_role_names.club_helper_role_names_name_check`

@@ -11,7 +11,6 @@ import { signupBox } from '../../lib/club-event-signup.ts';
 import { FREE_EVENT } from '../../lib/club-event-price.ts';
 import { bothListNames } from '../../lib/club-event-team-match.ts';
 import { TEAM_SIGNUP_WORDS as T } from '../../lib/club-event-team-words.ts';
-import { EVENTS_WORDS } from '../../lib/club-events-words.ts';
 
 const code = (path: string) => readFileSync(path, 'utf8');
 
@@ -36,10 +35,11 @@ describe('who signs up (rulings 34, 52)', () => {
     const fam = checkEventDraft({ ...DRAFT, shownTo: 'staff', signupWho: 'family' });
     assert.ok(fam.ok && !fam.value.signup.on);
   });
-  it('team lists are free events only, this session (ruling 66)', () => {
-    const priced = checkEventDraft({ ...DRAFT, signupWho: 'team', priceKind: 'one', price: '10.00' });
-    assert.ok(!priced.ok && priced.errors.signupWho === EVENTS_WORDS.check.teamsFree);
-    assert.ok(checkEventDraft({ ...DRAFT, signupWho: 'family', priceKind: 'one', price: '10.00' }).ok, 'a priced event keeps Each family');
+  it('a priced event takes team lists (Session 3 part 1): the window refuses nothing for the price', () => {
+    for (const who of ['team', 'both', 'family'] as const) {
+      const priced = checkEventDraft({ ...DRAFT, signupWho: who, priceKind: 'one', price: '10.00' });
+      assert.ok(priced.ok, `a priced event keeps Who signs up = ${who}`);
+    }
   });
   it('the two readers of who: a family box, and the team door', () => {
     assert.equal(teamsSignUp({ on: true, who: 'both' }), true);
@@ -146,5 +146,37 @@ describe('guards: the session\'s calls', () => {
   it('ruling 59: every sponsor offer send reads the product-wide stop, fail-closed', () => {
     assert.match(code('lib/sponsor-offer-email.ts'), /if \(await isAddressStopped\(to\)\) throw new OfferEmailRefused/);
     assert.match(code('lib/club-sponsorship-deals-server.ts'), /from\('email_address_stops'\)/);
+  });
+});
+
+describe('Session 3 part 1: a team is billed when its priced list is sent (mig 628; rulings 38, 47, 55)', () => {
+  const sql = code('supabase/migrations/628_a_team_is_billed_for_a_club_event.sql');
+  it('the free-only rule and the price check in the send function are gone', () => {
+    assert.match(sql, /drop constraint if exists club_events_team_lists_free;/);
+    assert.doesNotMatch(sql.slice(sql.indexOf('create or replace function public.club_event_team_list_set')), /price_kind <> 'free'\s*\n?\s*or now\(\)/);
+    assert.doesNotMatch(code('lib/club-event-team-list-server.ts'), /!isPriced\(/);
+    assert.doesNotMatch(code('lib/club-events.ts'), /teamsFree/);
+  });
+  it('the bill is an event payment record carrying the team, with no contact and no rail (ruling 55)', () => {
+    assert.match(sql, /add column if not exists team_name text/);
+    assert.match(sql, /club_event_payments_team_shape[\s\S]*rail is null and contact_email is null and due_on is not null/);
+    assert.match(sql, /insert into club_event_payments \([\s\S]*rep_team_id, team_name, due_on\)/);
+    // It is NOT an allocation.
+    assert.doesNotMatch(sql, /rep_allocation/);
+  });
+  it('the hold timer never reaches a team bill: held_until is pinned by a trigger (no 581/594 function replaced)', () => {
+    assert.match(sql, /if new\.team_name is not null then new\.held_until := timestamptz '2999-12-31/);
+    assert.match(sql, /create trigger club_event_team_bill_keeps_hold before insert or update on public\.club_event_payments/);
+    assert.doesNotMatch(sql, /create or replace function public\.club_event_(holds_release|move|signup_sweep)/);
+  });
+  it('the tax is worked once on the total, inside it, as a family\'s is; the bill is written once, in the event\'s lock', () => {
+    assert.match(sql, /v_tax := club_event_tax_inside\(v_total, v_bp\)/);
+    assert.match(sql, /select \* into v_event from club_events e where e\.id = p_event and e\.org_id = p_org for update/);
+    assert.match(sql, /exists \(select 1 from club_event_payments m where m\.signup_id = v_s\.id\)[\s\S]*ES067/);
+  });
+  it('the server hands a send the rate and refund words and words the three new refusals', () => {
+    const srv = code('lib/club-event-team-list-server.ts');
+    assert.match(srv, /p\.act === 'send'[\s\S]*paidPlaceArgs\(p\.orgId\)[\s\S]*useEventWords: refundSourceShows\(p\.org, 'event'\)/);
+    for (const c of ['ES067', 'ES013', 'ES014']) assert.match(srv, new RegExp(`error\\.code === '${c}'`));
   });
 });
