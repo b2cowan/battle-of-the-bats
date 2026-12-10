@@ -180,3 +180,22 @@ describe('Session 3 part 1: a team is billed when its priced list is sent (mig 6
     for (const c of ['ES067', 'ES013', 'ES014']) assert.match(srv, new RegExp(`error\\.code === '${c}'`));
   });
 });
+
+describe('Session 3 part 1: /review 2026-12-10 fixes', () => {
+  const sql = code('supabase/migrations/628_a_team_is_billed_for_a_club_event.sql');
+  it('only a SEND bills: a save of an already-sent list never writes or refuses over a bill', () => {
+    assert.match(sql, /if p_act = 'send' and v_event\.price_kind <> 'free' then/);
+  });
+  it('the total the page showed is checked whatever the total is now (a family\'s way, mig 594)', () => {
+    assert.match(sql, /if p_act = 'send' and p_bill \? 'expectTotal'/);
+  });
+  it('cancel refuses plainly while a team bill stands, before the cancel function (which would end a team list) runs', () => {
+    const srv = code('lib/club-event-refund-server.ts');
+    assert.match(srv, /not\('team_name', 'is', null\)[\s\S]*TEAM_BILL_WORDS\.cancelBilled[\s\S]*rpc\('club_event_paid_cancel'/);
+  });
+  it('a card club that takes team lists still asks how teams pay, and a Club staff team event shows its price', () => {
+    const pb = code('components/admin/kit/club/events/PriceBlock.tsx');
+    assert.match(pb, /\(!card \|\| teams\) && !draft\.howToPay\.trim\(\)/);
+    assert.match(code('components/admin/kit/club/events/EventWindow.tsx'), /const pricing = paidOn && \(draft\.shownTo === 'everyone' \|\| staffEvent\) && draft\.signupsOn/);
+  });
+});

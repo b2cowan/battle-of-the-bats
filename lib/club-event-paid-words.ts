@@ -49,6 +49,11 @@ export const PAID_WORDS = {
     howToPay: 'How families pay',
     howToPayPlaceholder: 'E-transfer to treasurer@yourclub.ca. Put your reference in the message.', // (not drawn) the drawing's example, made the club's own
     howToPayHint: 'Families read this after they sign up.',
+    // Session 3 (mig 628): a team pays the club by hand, whatever the club's own way of taking cards. (not drawn) /marketing
+    howTeamsPay: 'How teams pay',
+    howTeamsPayHint: 'Teams read this on their bill.',
+    howFamiliesAndTeamsPay: 'How families and teams pay',
+    howFamiliesAndTeamsPayHint: 'Families read this after they sign up. Teams read it on their bill.',
     policy: 'Refund policy',
     /** Under the words (refund wording per source, 2026-11-30, drawing tab 4): which words these are. */
     policyHint: 'Your club policy. It covers every paid event.',
@@ -69,6 +74,7 @@ export const PAID_WORDS = {
       lead: 'Paid sign-ups open once', // (not drawn)
       policy: 'the club owner writes the refund policy', // (not drawn)
       howToPay: 'you fill in How families pay', // (not drawn)
+      howTeamsPay: 'you fill in How teams pay', // (not drawn)
       tax: 'your club’s billing address has a province (it sets the GST/HST rate)', // (not drawn)
       address: 'your public site has a mailing address (the family’s copy names the seller’s address)', // (not drawn) /legal SHOULD 3
     },

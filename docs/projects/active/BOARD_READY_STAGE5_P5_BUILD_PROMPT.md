@@ -264,6 +264,40 @@ number and what `/release` must do, and write Session 3's prompt from what shipp
 the one-sentence Data Terms line and the dated Terms file are written at freeze (/legal M7). Session 3 adds the priced team's
 sentences (/accounting and /legal on the bill, the receipt, credit notes) to its own draft.
 
+### Session 3 part 1 — `/review` 2026-12-10 (high-risk, four lenses) and what it left for parts 2 to 4
+
+Fixed in the review commit (mig 628 corrected in place, dev only, re-applied; proved by a rolled-back run, `.probe/p628-review-proof.sql`):
+- **Only a SEND bills.** A plain save of an already-sent list on a now-priced event used to enter the bill block with no `p_bill`:
+  a taxable event refused it (ES013 "ask the club to finish it" to a coach who had nothing to finish); a non-taxable one billed
+  the team on a save, with the club's policy instead of the event's own words and no fixed line. A list sent while the event was
+  free now stays free if the club prices the event later (a family who signed up free keeps that too).
+- **`expectTotal`/`expectTax` are checked whatever the total is now** (as mig 594 does), so a price that went to Free between the
+  page and the send is refused (ES014), not sent unbilled.
+- **Cancel refuses plainly while a team bill stands** (`cancelPaidEvent`): the shipped cancel function ends each coming sign-up,
+  which the database forbids for a team list (`club_event_signups_team_states`), so cancelling any event with a team bill was a
+  500 and the event could not be cancelled. Part 4 replaces the refusal with the real cancel.
+- **The event window:** a card club (payouts connected) saw no "How families pay" field and the ready-line never asked for it, but
+  a team's bill needs those words (ES013 `how_to_pay`) — every team send would have refused with no field to fix. Teams on the event
+  now bring "How teams pay" (shown to a card club too; "How families and teams pay" for Families and teams; the hold-days row is
+  hidden on a team-only event). The price section also shows on a Club staff event teams sign up for, so a price kept from before
+  can never bill a team where nobody can see it.
+
+Left, by design or for the part that owns it (each bites only once the part named has not landed):
+- **Part 2 (show the bill):** never show `held_until` for a team bill (it is 2999-12-31 by the trigger). Mark received must key
+  on the bill, not the sign-up: the 90-day clean-up deletes the sign-up and the bill's `signup_id` goes null, and Mark received
+  refuses a null `signup_id` (ES033), so an unpaid team bill that outlives the clean-up could never be marked. The page must also
+  carry `expectPolicy`/`expectWhen` as a family's does (the team function has no ES015/ES016 yet). Who's coming reads only rows with
+  a contact email, so the team bill shows nowhere until part 2 builds its reader. `readRefundList` prints a blank payer for a team.
+- **Part 3 (change a billed list):** "Remove a name" (`takeTeamPersonOff`) still works on a billed list and does not touch the
+  bill — the club chose it, a person may have asked, so it is not blocked; the credit is part 3's. A list whose first send came to
+  $0 (children only at a $0 child price) stays unbilled when adults are added later (ES067 only guards billed lists). A second
+  head coach pressing Send after the first reads ES067's "ask the club" words even though the list stands as sent.
+- **Part 4 (move and cancel):** `club_event_move` counts a billed team as someone to be told, but no one is emailed (no contact);
+  `club_event_refund_ends_signup` and `club_event_signup_off_refunded` would end a team sign-up on a whole refund (the same
+  forbidden state); an event with a held team bill cannot be deleted (ES021, by design: money).
+- **Ref clash:** the bill reuses the team sign-up's ref, unique per club in `club_event_payments`; a family ref on another event is
+  random 8 hex characters with no retry, so a 1-in-4-billion clash would 500 one sign-up. Not fixed; no worse than before.
+
 ### Closing Session 3
 
 `/accounting` and `/legal` before hand-off (money changes), one `/marketing` pass, `/simplify` then `/review`, `/ux` at 390 on

@@ -34,6 +34,12 @@ export function usePaidSetup(slug: string, eventId: string | null, enabled: bool
   return { setup, reload: () => setKey(k => k + 1) };
 }
 
+/** Do teams send lists on this event (and so get a bill)? Club staff events are teams only; Families and teams is both. */
+export const teamsOnEvent = (draft: ClubEventDraft): boolean =>
+  draft.signupsOn && (draft.shownTo === 'staff' || draft.signupWho === 'team' || draft.signupWho === 'both');
+/** Do families sign up too? (Not on a team-only event.) */
+const familiesOnEvent = (draft: ClubEventDraft): boolean => !(draft.shownTo === 'staff' || draft.signupWho === 'team');
+
 /** What a priced event still needs before families can sign up (the foot's line; not drawn). Empty when ready or free. */
 export function paidNotReady(draft: ClubEventDraft, setup: PaidSetup | null): string | null {
   if (!draft.signupsOn || draft.priceKind === 'free' || !setup) return null;
@@ -42,7 +48,10 @@ export function paidNotReady(draft: ClubEventDraft, setup: PaidSetup | null): st
   if (!setup.policy) missing.push(PW.window.notReady.policy);
   // Session 3: a club that takes cards needs no How families pay; one that can't take them now says what it waits for
   // (/legal Session 3 item 7) — it never falls back to Hold my spots.
-  if (!card && !draft.howToPay.trim()) missing.push(PW.window.notReady.howToPay);
+  // A team pays the club by hand whatever the club's own way of taking cards (Session 3, mig 628: the team's bill carries it),
+  // so a card club that takes team lists still fills the words in.
+  const teams = teamsOnEvent(draft);
+  if ((!card || teams) && !draft.howToPay.trim()) missing.push(teams && !familiesOnEvent(draft) ? PW.window.notReady.howTeamsPay : PW.window.notReady.howToPay);
   if (card?.why === 'terms') missing.push(setup.isOwner ? PW.online.window.termsOwner : PW.online.window.termsOther);
   if (card?.why === 'paused') missing.push(PW.online.window.paused);
   if (draft.taxClass !== 'exempt' && setup.tax.registered && !setup.tax.rate) missing.push(PW.window.notReady.tax);
@@ -71,6 +80,10 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
   onPolicySaved: () => void;
 }) {
   const priced = draft.priceKind !== 'free';
+  const teams = teamsOnEvent(draft);
+  const families = familiesOnEvent(draft);
+  const howLabel = !teams ? PW.window.howToPay : families ? PW.window.howFamiliesAndTeamsPay : PW.window.howTeamsPay;
+  const howHint = !teams ? PW.window.howToPayHint : families ? PW.window.howFamiliesAndTeamsPayHint : PW.window.howTeamsPayHint;
   const prices = draftPrices(draft);
   const rate = setup?.tax.registered ? setup.tax.rate : null;
   const one = draft.priceKind === 'one';
@@ -145,8 +158,8 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
             </fieldset>
           )}
 
-          {setup?.way?.kind === 'card' ? (
-            // Session 3 (drawing tab 2, D:496): a club whose payouts are connected — paid at the press, the fee as its Payouts card says.
+          {setup?.way?.kind === 'card' ? (<>
+            {/* Session 3 (drawing tab 2, D:496): a club whose payouts are connected — paid at the press, the fee as its Payouts card says. */}
             <div className={ck.field}>
               <span className={ck.label}>{PW.window.howToPay}</span>
               <p className={ck.hint} style={{ marginTop: 0 }}>
@@ -154,8 +167,20 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
                 {setup.way.feePayer === 'family' ? PW.online.window.feeFamily : PW.online.window.feeClub}
               </p>
             </div>
-          ) : (
+            {teams && (
+              // Families pay at the press; a team’s bill is paid by hand, so the club still says how (mig 628).
+              <div className={ck.field}>
+                <label className={ck.label} htmlFor="ev-how">{PW.window.howTeamsPay}</label>
+                <textarea id="ev-how" className={ck.textarea} rows={2} maxLength={HOW_TO_PAY_MAX} value={draft.howToPay}
+                  placeholder={PW.window.howToPayPlaceholder} aria-describedby="ev-how-hint" {...aria('howToPay')}
+                  onChange={e => onChange({ howToPay: e.target.value })} />
+                <p className={ck.hint} id="ev-how-hint">{PW.window.howTeamsPayHint}</p>
+                {errLine('howToPay')}
+              </div>
+            )}
+          </>) : (
           <div className={css.twoCol}>
+            {families && (
             <div className={ck.field}>
               <label className={ck.label} htmlFor="ev-hold">{PW.window.holdFor}</label>
               <span className={css.holdRow}>
@@ -167,12 +192,13 @@ export default function PriceBlock({ slug, draft, saved, setup, onChange, errLin
               <p className={ck.hint} id="ev-hold-hint">{PW.window.holdHint}</p>
               {errLine('holdDays')}
             </div>
+            )}
             <div className={ck.field}>
-              <label className={ck.label} htmlFor="ev-how">{PW.window.howToPay}</label>
+              <label className={ck.label} htmlFor="ev-how">{howLabel}</label>
               <textarea id="ev-how" className={ck.textarea} rows={2} maxLength={HOW_TO_PAY_MAX} value={draft.howToPay}
                 placeholder={PW.window.howToPayPlaceholder} aria-describedby="ev-how-hint" {...aria('howToPay')}
                 onChange={e => onChange({ howToPay: e.target.value })} />
-              <p className={ck.hint} id="ev-how-hint">{PW.window.howToPayHint}</p>
+              <p className={ck.hint} id="ev-how-hint">{howHint}</p>
               {errLine('howToPay')}
             </div>
           </div>

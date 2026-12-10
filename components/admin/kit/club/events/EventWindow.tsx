@@ -221,7 +221,8 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
   const staffEvent = draft.shownTo === 'staff';
   const teamsOn = draft.signupsOn && who !== 'family';
   // The price sits on any priced event families or teams sign up for (Session 3: a team list is billed at the same prices).
-  const pricing = paidOn && draft.shownTo === 'everyone' && draft.signupsOn;
+  // Also on a Club staff event teams sign up for: a price kept from before would otherwise bill a team where nobody can see it.
+  const pricing = paidOn && (draft.shownTo === 'everyone' || staffEvent) && draft.signupsOn;
   const { setup: paidSetup, reload: reloadPaidSetup } = usePaidSetup(slug, saved?.id ?? null, pricing);
   const notReady = pricing ? paidNotReady(draft, paidSetup) : null;
   const priceLine = signupLine && pricing && draft.priceKind !== 'free'

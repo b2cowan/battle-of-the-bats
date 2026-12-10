@@ -614,8 +614,10 @@ export async function readClubTeamSide(orgId: string, event: ClubEvent): Promise
   };
 }
 
-/** Remove a name (drawing tab 6): the club takes one person off a sent team list. Free (Session 2): no money moves. The name
- *  stays on the team's list, unticked and marked; its answers go. */
+/** Remove a name (drawing tab 6): the club takes one person off a sent team list. The name stays on the team's list, unticked and
+ *  marked; its answers go. ⚠ Session 3 part 1 (mig 628): on a BILLED list the bill is NOT changed by this (part 3 brings the
+ *  credit); the club chose the removal and the bill stays as sent until then. The send's row locks keep a removal crossing a send
+ *  honest: it waits for the send, so the bill and the list can never disagree by a half-made write. */
 export async function takeTeamPersonOff(orgId: string, eventId: string, signupId: string, personId: string): Promise<boolean> {
   if (!isUuid(eventId) || !isUuid(signupId) || !isUuid(personId)) return false;
   const { data: s, error: sErr } = await supabaseAdmin.from('club_event_signups').select('id')

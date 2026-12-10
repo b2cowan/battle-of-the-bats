@@ -9,4 +9,6 @@ export const TEAM_BILL_WORDS = {
   notReady: (club: string) => `${club} hasn’t finished setting up this event’s price, so the list can’t be sent yet. Ask ${club} to finish it.`,
   /** ES014: the price or tax moved between the page and the send. */
   priceMoved: 'The price changed while you were sending. Look the list over and send it again.',
+  /** What the CLUB reads when it cancels an event a team has been billed for (cancel for teams is part 4; until then it says so). */
+  cancelBilled: 'A team has been billed for this event, so it can’t be cancelled here yet. Cancelling an event that teams have paid for is coming.',
 } as const;

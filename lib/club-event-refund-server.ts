@@ -25,6 +25,7 @@ import { readClubEvent } from './club-events-server';
 import { sendEventNotices } from './club-event-signup-server';
 import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, peopleCount, questionsLine, type Rail } from './club-event-refund-words';
 import { MOVE_WORDS as MV } from './club-event-move-words';
+import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
 import { clearSettled } from './needs-attention';
 import type { RefundListRow } from './club-event-refund';
 import {
@@ -516,6 +517,13 @@ export type CancelResult = {
 type Outcome = { signupId: string; paymentId: string; kind: 'online' | 'by_hand' | 'clearing' | 'held' | 'taken_back' | 'refunded_before'; refundId: string | null; amountCents: number };
 
 export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor): Promise<CancelResult | RefundAct> {
+  // Board Ready Stage 5 Part 5 Session 3 part 1 (mig 628; /review 2026-12-10): cancel does not know a team's bill until part 4. The
+  // cancel function would try to end the team's list, which the database refuses (a team list is never "ended"), and the club
+  // would read a failure. Say so in plain words instead, before anything is touched. Part 4 replaces this with the real cancel.
+  const { count: teamBills, error: teamErr } = await supabaseAdmin.from('club_event_payments').select('id', { count: 'exact', head: true })
+    .eq('org_id', org.id).eq('event_id', event.id).not('team_name', 'is', null);
+  if (teamErr) throw teamErr;
+  if ((teamBills ?? 0) > 0) return { ok: false, status: 409, error: TEAM_BILL_WORDS.cancelBilled };
   const { data, error } = await supabaseAdmin.rpc('club_event_paid_cancel', { p_org: org.id, p_event: event.id, p_actor: actor.id, p_actor_name: actor.name });
   if (error) return refusal(error);
   const outcomes = ((data as { signups: Outcome[] }).signups ?? []);
