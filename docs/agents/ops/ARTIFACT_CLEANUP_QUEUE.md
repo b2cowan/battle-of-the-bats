@@ -31,6 +31,8 @@ entry that reads on its own no longer keeps a drawing. The three kept that morni
 - 2026-09-06 [Dues by Family](https://claude.ai/artifact/FKYCysp7T2AkD9q4LaGEfX) — kept 2026-12-09 (owner): the approved drawing for dues-by-player work, of which only step 1 is built.
 - 2026-09-06 [Table & List Standard](https://claude.ai/artifact/2KBfkrv4ujnijkvRMKBtEL) — kept 2026-12-09 (owner, on Claude's recommendation): `TABLE_AND_LIST_STANDARD.md`, `TABLE_EXCEPTION_REGISTER.md`, the App-wide table consistency plan, PM brief and review prompt link it as the approved mockup; not checked whether the written standard reads on its own.
 - 2026-09-07 [The Dues Ladder](https://claude.ai/artifact/CbrnZ3BzgdX7g6aUGAGBgP) — kept 2026-12-09 (owner, on Claude's recommendation): the owner-approved mockup (round 4) cited by the active `COACH_DUES_LADDER_PLAN.md` and its PM brief.
+- 2026-09-09 [The Item Names the Row](https://claude.ai/artifact/3cBWFJ5xdQMbi39DLHeaZv) — kept 2026-12-09 (owner, on Claude's recommendation): round 1 mockups of the unbuilt `COACH_MONEY_IN_ITEM_NAMES_THE_ROW_PLAN.md`.
+- 2026-09-09 [The Collected Tile](https://claude.ai/artifact/PNWXRi6tHCoNZQLRCEts6T) — kept 2026-12-09 (owner, on Claude's recommendation): the decision mockup of the unbuilt `COACH_DUES_ADJUSTMENTS_LOWER_THE_BILL_PLAN.md` and its PM brief.
 
 ## Queue
 
@@ -80,10 +82,8 @@ Money Reports on One Surface, Dues Chase Card Walk §136, Export Registry.)
 (2026-12-09, Board Ready Stage 5 Part 5 drawing: five more deleted on the owner’s yes — Adjustment Band & Payback List,
 Budget Plan Ladder, The Plan Adds Up, Where Fundraising Money Goes, One Question, Not Two. All built and passed; their
 plans, the ledger and the design decisions log carry the rulings in words, and each has a local copy.)
-- 2026-09-09 [The Category Goes Missing](https://claude.ai/artifact/F9SocM6v6zQX56mZDL3twB)
-- 2026-09-09 [Dates and Doors](https://claude.ai/artifact/GBcUq7xrFTKkTQeuKX4oVM)
-- 2026-09-09 [The Item Names the Row](https://claude.ai/artifact/3cBWFJ5xdQMbi39DLHeaZv)
-- 2026-09-09 [The Category Is the Shelf](https://claude.ai/artifact/RkG6eWbH8rjJxXDFMNXj8Y)
-- 2026-09-09 [The Collected Tile](https://claude.ai/artifact/PNWXRi6tHCoNZQLRCEts6T)
+(2026-12-09, Board Ready Stage 5 Part 5 Session 2 walk: three deleted on the owner’s yes — The Category Goes Missing, Dates and
+Doors, The Category Is the Shelf (the §158 walk, passed 69/69, saved copy in the repo); the run-order hub and §158 carry them in
+words. The Item Names the Row and The Collected Tile moved to Kept.)
 - 2026-09-09 [Behind the Figure Walk](https://claude.ai/artifact/REWBVWtAJYc2J86mQ4edcw)
 - 2026-09-09 [The Written-Off Bill](https://claude.ai/artifact/SGNBKQnVvvUEBvZDjqvYFC)

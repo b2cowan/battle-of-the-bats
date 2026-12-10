@@ -30442,7 +30442,7 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 **Owner calls (on the walk's last card):** (1) keep a taken-down post's photos and link out of the club's reach (delete is its way out); (2) the trophy chip's words; (3) leave the "by Dec 19" wording after the date passes.
 <!-- /§652 -->
 
-## §654 · Board Ready · Stage 5 Part 5 · Session 2 · Team lists: a club's own teams send one list for a free event — **A club chooses who signs up (Each family, Each team, Families and teams), offers the event to its rep teams through "Also on these schedules", and each team's head coach is told once and sends one list from the team's schedule; the club reads it in Who's coming, reminds, and removes a name.**
+## §654 · Board Ready · Stage 5 Part 5 · Session 2 · Team lists: a club's own teams send one list for a free event — committed `0cc5c682b` on `dev` 2026-12-09 — **A club chooses who signs up (Each family, Each team, Families and teams), offers the event to its rep teams through "Also on these schedules", and each team's head coach is told once and sends one list from the team's schedule; the club reads it in Who's coming, reminds, and removes a name.**
 <!-- §654 -->
 **Walk published 2026-12-09.** [Interactive walk](https://claude.ai/artifact/GAaizVzbvvKr6nLwDWfCVJ) (38 boxes, walks A–I, three owner calls) · [repository HTML](BOARD_READY_STAGE5_P5_SESSION2_WALK.html). Logins (all `UATPassword2026!`, `http://localhost:3000`, UAT Rep Club): `uat-club-owner@`, `uat-club-coach-15aaa@` (Jordan Reyes), `uat-club-assistant-15aaa@` (Riley Assistant), `uat-club-coach-13aaa@` (Priya Nair), `uat-club-events-limited@` (Lee Limited, limited to 15U AAA's level; made by the probe), all `@uat-rep-club.local`.
 

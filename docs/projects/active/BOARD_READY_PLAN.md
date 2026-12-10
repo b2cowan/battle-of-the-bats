@@ -2630,7 +2630,7 @@ not, so no price can be saved there; sign-ups are refused on any event not shown
 Structure's level limits; the team's club-event row reads nothing about sign-ups; a club bill to a team (an Allocation)
 carries no tax, no event and no receipt; We've sent it is open to any staff who can move the team's money; sponsor offer
 emails skip the product-wide "no more email from FieldLogicHQ" stop; an event's public address is its name, with nothing
-random in it; every event sign-up is removed 90 days after the event (30 after a cancel). **Session 2 BUILT 2026-12-09**
+random in it; every event sign-up is removed 90 days after the event (30 after a cancel). **Session 2 BUILT 2026-12-09, committed `0cc5c682b`**
 (the club's own teams, free events only; mig 625 on dev, `MANUAL_PROD_STEPS.json` before the code; walk §654,
 https://claude.ai/artifact/GAaizVzbvvKr6nLwDWfCVJ): Who signs up, offering through "Also on these schedules", the head
 coach's notice, the row's answer, Our list, Who's coming's Teams view and Remove a name, the 90-day clean-up, and ruling 59's
