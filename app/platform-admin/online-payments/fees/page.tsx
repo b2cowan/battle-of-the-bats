@@ -60,6 +60,7 @@ export default async function OurFeeRecordPage({ searchParams }: { searchParams:
           {W.year}: {Array.from({ length: thisYear - 2026 + 1 }, (_, i) => 2026 + i).map(y => (
             <span key={y}>{y === year ? <strong>{y}</strong> : <Link href={base({ year: String(y) })}>{y}</Link>}{' '}</span>
           ))}
+          {/* dot-join-ok: the year links, then Live and Test: two switches of one view, not facts (the owner's own console) */}
           · {livemode ? <><strong>{W.live}</strong> · <Link href={base({ mode: 'test' })}>{W.test}</Link></> : <><Link href={base({ mode: 'live' })}>{W.live}</Link> · <strong>{W.test}</strong></>}
         </p>
       </section>
@@ -125,6 +126,7 @@ export default async function OurFeeRecordPage({ searchParams }: { searchParams:
 
       <section className={kit.section}>
         <div className={kit.card}>
+          {/* dot-join-ok: a heading and the year it shows, one title */}
           <h2 className={kit.sectionTitle}>{W.fees} · {year}</h2>
           {summary.fees.length === 0 ? <p className={kit.caption}>{W.empty}</p> : (
             <div className={kit.tableWrap}>
@@ -153,6 +155,7 @@ export default async function OurFeeRecordPage({ searchParams }: { searchParams:
 
       <section className={kit.section}>
         <div className={kit.card}>
+          {/* dot-join-ok: a heading and the year it shows, one title */}
           <h2 className={kit.sectionTitle}>{W.credits} · {year}</h2>
           {summary.credits.length === 0 ? <p className={kit.caption}>{W.empty}</p> : (
             <div className={kit.tableWrap}>
@@ -234,6 +237,7 @@ export default async function OurFeeRecordPage({ searchParams }: { searchParams:
           {exportClosed
             ? (blocked > 0 ? W.exportClosed : unread ? W.exportClosedUnread : W.exportClosedMissing)
             : <a href={`/api/platform-admin/online-payments/fees/export?year=${year}${livemode ? '' : '&mode=test'}`}>{W.export}</a>}
+          {/* dot-join-ok: two links in the page's foot, the export and the way back */}
           {' · '}<Link href="/platform-admin/online-payments">Online payments</Link>
         </p>
       </section>

@@ -63,7 +63,7 @@ export default async function ClubEventPage({ params }: Params) {
     // A sponsor read that fails leaves the page without the line, never without the page (as the division line's).
     state === 'coming' ? eventSponsorsFor(org.id, event.id).catch(() => []) : Promise.resolve([]),
   ]);
-  // Session 4B Session 2 (ruling 6): "Already signed up? Email me my link", closed until Session 5's Privacy version covers it.
+  // Session 4B Session 2 (ruling 6): "Already signed up? Email me my link", behind the paid events switch (the 2026-12-10 Privacy version covers it).
   const linkApiUrl = paidEventsOpen() ? `/api/public/events/${encodeURIComponent(orgSlug)}/${encodeURIComponent(eventSlug)}/email-my-link` : null;
   return (
     <ClubEventPageView event={event} state={state} clubName={org.name} contactEmail={site?.contactEmail ?? null}

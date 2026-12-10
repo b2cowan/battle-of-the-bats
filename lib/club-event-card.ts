@@ -7,8 +7,9 @@
  *   · /accounting Q1 — prices include tax; a family-paid fee on a taxable sign-up carries tax INSIDE it: the tax on the whole
  *     charge worked once, less the tickets' tax (never added on top). The database works the same inside its lock (mig 581).
  *   · ruling 11 — a card-priced event takes sign-ups only once the connected club has agreed to the Payments Terms version that
- *     names event tickets. That version is written in Session 5; until then NONE is named, so every connected club is refused —
- *     except on the local dev server on the dev database (owner ruling 2026-12-01, Session 3 ask 1: the switch's own seam).
+ *     names event tickets: 2026-12-10, written with the paid-events switch. A club on an earlier version is refused until an
+ *     owner agrees on the Payouts card — except on the local dev server on the dev database (owner ruling 2026-12-01, Session 3
+ *     ask 1: the switch's own seam).
  */
 import { onlineFee, type OnlineFeePayer } from './online-payment-fee';
 import { taxInside } from './club-event-price';
@@ -21,7 +22,9 @@ export const EVENT_TICKETS_TERMS_VERSION: string | null = '2026-12-10';
 /** Has a connected club agreed to terms that cover event tickets? `agreed` is the payouts row's `terms_version` (a date). */
 export function eventTermsAgreed(agreed: string | null | undefined, onThisServer: boolean = eventsOpenOnThisServer()): boolean {
   if (onThisServer) return true;
-  if (!EVENT_TICKETS_TERMS_VERSION || !agreed) return false;
+  // Only a DATED agreement counts (/review 2026-12-09): the old placeholder version ('placeholder-counsel-pending') sorts after
+  // every date as text, so a bare `>=` would read it as agreed.
+  if (!EVENT_TICKETS_TERMS_VERSION || !agreed || !/^\d{4}-\d{2}-\d{2}$/.test(agreed)) return false;
   return agreed >= EVENT_TICKETS_TERMS_VERSION;
 }
 

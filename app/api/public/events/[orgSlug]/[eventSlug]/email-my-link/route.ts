@@ -19,7 +19,7 @@ type Params = { params: Promise<{ orgSlug: string; eventSlug: string }> };
  * typed is sent its SAME link, to that address only (`sendEventLinks`); nothing about any sign-up is ever in the response. The
  * answer is the same body, status and (by the floor) time whether or not anything matched; only a malformed address and a throttle
  * differ, and neither depends on who is signed up. Throttled three ways: per device, per inbox, and the durable rail. Built for
- * every sign-up, free ones included, and closed behind the paid events switch until Session 5's Privacy version covers it.
+ * every sign-up, free ones included, and behind the paid events switch (the 2026-12-10 Privacy version covers it, §5).
  */
 export const POST = withObservability(async (req: Request, { params }: Params) => {
   if (!paidEventsOpen()) return NextResponse.json({ error: 'Not found' }, { status: 404 });
