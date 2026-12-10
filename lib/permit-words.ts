@@ -340,8 +340,8 @@ export const PERMIT_WORDS = {
   /** The window's sections. */
   sectionPermit: 'The permit',
   sectionTime: 'The time',
-  sectionCost: 'Cost',
-  sectionPrices: (noun: string) => `What each ${noun} costs`,
+  sectionCost: 'Money',
+  sectionPrices: (noun: string) => `How the cost is split by ${noun}`,
   sectionUse: 'Use',
   /** The Use band's three words (specimen 2, less "Outside it" — owner 2026-10-11). */
   held: 'Held',
@@ -349,16 +349,19 @@ export const PERMIT_WORDS = {
   unused: 'Unused',
   /** The cost band. */
   costLabel: 'Cost',
+  /** The form's own labels (the band above keeps the short "Cost"). */
+  totalCostLabel: 'Total cost',
+  lineLabel: 'Paid from',
   anHourHeld: 'An hour held',
   aFullFieldHour: (noun: string) => `A full ${noun}, an hour`,
   /** A field's price, read: "$46.96 an hour" — in the window's rows and beside the form's choice. */
   anHour: (amount: number) => `${permitMoney(amount)} an hour`,
   /** The form's choices for a field's price (Ask 21); "A percent" was "A share" (owner 2026-10-11 — a share of what?). */
-  priceFull: 'Full cost',
-  priceHalf: 'Half cost',
+  priceFull: 'Full share',
+  priceHalf: 'Half share',
   pricePercent: 'A percent',
   /** Under the form's prices until the permit has a cost and its time (then the prices line takes its place). */
-  pricesPending: (noun: string) => `A ${noun} at a percent costs that percent of a full ${noun}. Each ${possessive(noun)} price an hour shows here once the permit has its cost and its time.`,
+  pricesPending: (noun: string) => `A ${noun} set to a percent is charged that percent of a full ${noun}. Each ${possessive(noun)} price an hour shows here once the permit has its total cost and its time.`,
   /** The percent box's name for a screen reader. */
   percentLabel: (label: string, noun: string) => `${label}: the percent of a full ${possessive(noun)} price`,
   onTheBudget: 'On the budget',
@@ -393,7 +396,7 @@ export const PERMIT_WORDS = {
   addDateOff: 'Add a date off',
   issuerHint: 'One of the club’s payees, or a new one',
   issuerTypedHint: 'Who issued it — the town, the dome',
-  lineHint: 'The line on the club’s budget that pays for it',
+  lineHint: 'The club’s budget line that pays for it',
   documentHint: 'The issuer’s copy, kept with the permit',
   uploadDocument: 'Upload the permit (PDF)',
   replaceDocument: 'Replace the document',
@@ -412,7 +415,7 @@ export const PERMIT_WORDS = {
   permitGone: 'That permit has been deleted. Reload the page.',
   costHeld: 'Enter the cost as an amount, like 3200.00.',
   // Instructs, as its siblings do, and says why 100 isn't one (/marketing 2026-10-11).
-  shareHeld: 'Enter each percent above 0 and below 100 (100 is Full cost).',
+  shareHeld: 'Enter each percent above 0 and below 100 (100 is Full share).',
   /** The venue window's section and its contact. */
   venuePermitsHeading: 'Permits',
   bookingsContact: 'Bookings contact',

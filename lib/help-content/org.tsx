@@ -1216,10 +1216,10 @@ const orgHelp: HelpPageContent = {
         },
         {
           id: 'permits-t-field-prices',
-          title: 'What each diamond, court or field costs',
+          title: 'How the cost is split by diamond, court or field',
           content: (
             <>
-              <p>A dome or park often prices its places differently. Give each one in the permit <strong>Full cost</strong>, <strong>Half cost</strong> or <strong>A percent</strong> of a full one&rsquo;s price, and the permit works out an hour of each. The form shows each price an hour as you type, once the permit has its cost and its time. It uses the place&rsquo;s own word: <em>full diamond</em> and <em>half diamond</em> on a diamond permit, <em>full court</em> and <em>half court</em> on a court permit, and <em>facility</em> where one permit mixes kinds.</p>
+              <p>A dome or park often prices its places differently. Give each one in the permit <strong>Full share</strong>, <strong>Half share</strong> or <strong>A percent</strong> of a full one&rsquo;s price, and the permit works out an hour of each. The form shows each price an hour as you type, once the permit has its cost and its time. It uses the place&rsquo;s own word: <em>full diamond</em> and <em>half diamond</em> on a diamond permit, <em>full court</em> and <em>half court</em> on a court permit, and <em>facility</em> where one permit mixes kinds.</p>
               <p>For example: $27,000.00 for four full diamonds and two half diamonds, Sundays 8:00&ndash;11:00 a.m., 25 Sundays, comes to <strong>$72.00 a full diamond</strong> and <strong>$36.00 a half diamond</strong> an hour. The prices belong to the permit, not the venue, so next year&rsquo;s contract can price the same fields differently.</p>
             </>
           ),

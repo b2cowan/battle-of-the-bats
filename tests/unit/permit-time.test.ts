@@ -341,9 +341,9 @@ describe('a permit says the facility’s own word (Scheduling end to end Stage 1
     assert.deepEqual(shareWords(1, 'court'), { size: 'Full court', short: 'Full' });
     assert.deepEqual(shareWords(0.5, 'court'), { size: 'Half court', short: 'Half' });
     assert.equal(shareWords(0.75, 'diamond').size, '75% of a full diamond');
-    assert.equal(W.sectionPrices('diamond'), 'What each diamond costs');
+    assert.equal(W.sectionPrices('diamond'), 'How the cost is split by diamond');
     assert.equal(W.aFullFieldHour('court'), 'A full court, an hour');
-    assert.equal(W.pricesPending('diamond'), 'A diamond at a percent costs that percent of a full diamond. Each diamond’s price an hour shows here once the permit has its cost and its time.');
+    assert.equal(W.pricesPending('diamond'), 'A diamond set to a percent is charged that percent of a full diamond. Each diamond’s price an hour shows here once the permit has its total cost and its time.');
     assert.equal(W.percentLabel('Diamond 2', 'diamond'), 'Diamond 2: the percent of a full diamond’s price');
     assert.equal(W.deleteBody, 'Its blocks, prices, dates off and document go with it. Nothing booked at its venues changes.');
   });

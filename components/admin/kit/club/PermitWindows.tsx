@@ -436,17 +436,17 @@ function PermitFields({ idPrefix, q, permitId = null, draft, onChange, venues, m
           {moneyLocked ? (
             <>
               <dl className={fy.read}>
-                <dt>{W.costLabel}</dt><dd>{draft.cost ? permitMoney(Number(draft.cost)) : W.noCost}</dd>
-                <dt>Budget line</dt><dd>{draft.budgetLineId ? (lines?.lines.find(l => l.id === draft.budgetLineId)?.name ?? 'On the budget') : W.noLine}</dd>
+                <dt>{W.totalCostLabel}</dt><dd>{draft.cost ? permitMoney(Number(draft.cost)) : W.noCost}</dd>
+                <dt>{W.lineLabel}</dt><dd>{draft.budgetLineId ? (lines?.lines.find(l => l.id === draft.budgetLineId)?.name ?? 'On the budget') : W.noLine}</dd>
               </dl>
               <p className={ck.hint}>{moneyLocked}</p>
             </>
           ) : (
           <div className={own.pair}>
-            <TextField id={`${idPrefix}-cost`} label={W.costLabel} value={draft.cost} maxLength={14} placeholder="3,200.00"
+            <TextField id={`${idPrefix}-cost`} label={W.totalCostLabel} value={draft.cost} maxLength={14} placeholder="3,200.00"
               onChange={v => set({ cost: v })} />
             <label className={ck.field} htmlFor={`${idPrefix}-line`}>
-              <span className={ck.label}>Budget line</span>
+              <span className={ck.label}>{W.lineLabel}</span>
               <select id={`${idPrefix}-line`} className={ck.select} value={draft.budgetLineId ?? ''} onChange={e => set({ budgetLineId: e.target.value || null })}
                 disabled={!lines}>
                 <option value="">{lines ? W.noLine : draft.startsOn ? 'Loading…' : 'Set the dates first'}</option>
