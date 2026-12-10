@@ -5001,6 +5001,46 @@
     "admin-trophy-case-add|768|tap-floor|input·<input>": {
       "reason": "Club Website Stage 8 (8C-2, T10): the Add window's \"Also post it in News\" tick. Its checkbox and its sentence are ONE label, and the label is the tap target — at least 44px tall at every width (Trophies.module.css .tickRow, the News window's own tick row composed). The rule measures the input inside it, as with the FORM TABLE ticks and the shared filter pill's option checkbox. 2026-12-08.",
       "detail": "18px tall (floor 44)"
+    },
+    "admin-trophy-case|768|tap-floor|input·<input>": {
+      "reason": "The shared filter pill’s option checkbox (the Level and Finish pills, MultiSelectDropdown) — the whole row is its tap target, as on club-teams. Club Website Stage 8 trophy case, release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-trophy-case-import|768|tap-floor|input·<input>": {
+      "reason": "The shared filter pill’s option checkbox (the Level and Finish pills, MultiSelectDropdown) — the whole row is its tap target, as on club-teams. Club Website Stage 8 trophy case, release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|361|tap-floor|input·Bill every Age not set team in Senior": {
+      "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|361|tap-floor|input·Bill every Age not set team in Junior": {
+      "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|361|tap-floor|input·Bill every team in No level": {
+      "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|361|tap-floor|input·Bill every Age not set team in No level": {
+      "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|768|tap-floor|input·Bill every Age not set team in Senior": {
+      "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|768|tap-floor|input·Bill every Age not set team in Junior": {
+      "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|768|tap-floor|input·Bill every team in No level": {
+      "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-accounting-allocation-new|768|tap-floor|input·Bill every Age not set team in No level": {
+      "reason": "Club Tier Ask 11 (4f942b03), the same decision under the names Team Structure gave the headings (2026-12-07: \"No level\", and the age-group headings inside a level, \"Age not set\"): a group heading of New allocation's FORM TABLE ticks every team in the group. Its checkbox and the group's name are ONE label, and the label is the tap target — 44px tall at touch widths. The rule measures the input inside it, as with the per-team ticks. Release sweep 2026-12-09.",
+      "detail": "16px tall (floor 44)"
     }
   }
 }
