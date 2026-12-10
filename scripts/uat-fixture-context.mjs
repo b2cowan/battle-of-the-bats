@@ -18,6 +18,7 @@
  *
  * DEV ONLY. It reads `.env.local`, which points at the dev project, and refuses prod outright.
  */
+import { execFileSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
 import { config } from 'dotenv';
 import path from 'path';
@@ -456,8 +457,28 @@ export async function resolveUatContext() {
  * PAY_LINK_SECRET. A server with another secret reads the link as "no longer works", and the screen then fails its ready mark.
  * A read that errors is said on the console, so a renamed column never passes as "no event seeded".
  */
+/**
+ * Staging (the Amplify dev branch) signs family links with ITS OWN PAY_LINK_SECRET, not .env.local's, so a link signed here read
+ * "This link no longer works" there and the "Your sign-up" screen never rendered (release sweeps 2026-12-06 and 12-09, fixed by
+ * hand both times). When the sweep targets staging, read the branch's secret from Amplify into this process's memory only:
+ * never printed, never written. An explicit UAT_PAY_LINK_SECRET wins; no AWS CLI leaves the local one (the screen then reports
+ * "did not render", as before).
+ */
+function useStagingLinkSecret() {
+  if (process.env.UAT_PAY_LINK_SECRET) { process.env.PAY_LINK_SECRET = process.env.UAT_PAY_LINK_SECRET; return; }
+  let host = '';
+  try { host = new URL(process.env.UAT_BASE_URL ?? '').host; } catch { return; }
+  if (host !== 'dev.fieldlogichq.ca' && host !== 'dev.d3ld0l2bgmmlga.amplifyapp.com') return;
+  try {
+    const out = execFileSync('aws', ['amplify', 'get-branch', '--app-id', 'd3ld0l2bgmmlga', '--branch-name', 'dev', '--region', 'us-east-2',
+      '--query', 'branch.environmentVariables.PAY_LINK_SECRET', '--output', 'text'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 30_000 }).trim();
+    if (out && out !== 'None') process.env.PAY_LINK_SECRET = out;
+  } catch { console.warn('  (UAT fixture) could not read staging\'s link secret from Amplify; "Your sign-up" may not render on staging'); }
+}
+
 async function resolveClubEvent(db, orgId) {
   const none = { clubEventId: null, clubEventSlug: null, clubEventSignupToken: null };
+  useStagingLinkSecret();
   await import('../tests/ts-resolver.mjs');
   const { eventSignupToken } = await import('../lib/club-event-signup-link.ts');
   const read = async (what, q) => {
