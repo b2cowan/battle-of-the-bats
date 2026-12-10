@@ -236,12 +236,12 @@ describe('step 2 · the small menus', () => {
   it('Print names itself: the menu label, a dialog role, never modal — focus in on open, back to Tools on Escape and on the dim', () => {
     // One body for both shells (step 5): the frame on a phone (its hand-back to Tools), the popover above 900.
     assert.match(builder, /const printBody = \(\s*<>\s*<SheetLabel>Print<\/SheetLabel>/);
-    assert.ok(builder.includes('<LineupDrawer label="Print" ref={printRef} onClose={() => setLineupPdfOpen(false)} opener={toolsTriggerRef}>{printBody}</LineupDrawer>'));
+    assert.ok(builder.includes('<LineupDrawer label="Print" ref={printRef} windowOver={printAsking} onClose={() => setLineupPdfOpen(false)} opener={toolsTriggerRef}>{printBody}</LineupDrawer>'));
     assert.match(builder, /if \(lineupPdfOpen\) printRef\.current\?\.querySelector<HTMLElement>\('button'\)\?\.focus\(\{ preventScroll: true \}\);/, 'a dialog that never takes focus is never announced');
     // Escape went to <body> on every Tools panel (Copy from's was booked for step 5; it is the same line) — the
     // popovers' line above 900; on a phone the frame's.
     assert.match(builder, /function escapeToolPanels\(\) \{ closeToolPanels\(\); rescueFocusTo\(toolsTriggerRef\); \}/);
-    assert.match(builder, /useDismissable\(toolPanelOpen, toolsRef, closeToolPanels, escapeToolPanels\);/);
+    assert.match(builder, /useDismissable\(toolPanelOpen && !printAsking, toolsRef, closeToolPanels, escapeToolPanels\);/);
     // The Tools menu LENDS its button — never a query into its markup (step 2 /simplify).
     assert.match(builder, /triggerRef=\{toolsTriggerRef\}/);
     assert.match(menu, /const triggerRef = triggerRefProp \?\? ownTriggerRef;/);
@@ -458,7 +458,7 @@ describe('step 4 · the record sheets on the frame', () => {
     // dim counted as outside lets a tap fall through. The pointer half of `useDismissable`, one boundary rule.
     // Step 5: for every menu-layer sheet, and the opener is inside the boundary so a trigger stays a toggle.
     assert.ok(frame.includes('const close = () => { if (!busy) onClose(); };'), 'one close, the dim’s and the outside tap’s');
-    assert.ok(frame.includes('usePointerOutside(!form, [panelRef, dimRef, opener], close);'));
+    assert.ok(frame.includes('usePointerOutside(!form && !windowOver, [panelRef, dimRef, opener], close);'));
     const hooks = readCode('lib/overlay-hooks.ts');
     assert.match(hooks, /export function usePointerOutside\(/);
     assert.equal(hooks.split('isOutside(refsRef.current, e.target)').length - 1, 2, 'useDismissable and usePointerOutside share one boundary test');
@@ -474,7 +474,7 @@ describe('step 4 · the record sheets on the frame', () => {
   });
 
   it('the Award sheet: ONE floor in both layers — the form layer while it is edited, the menu layer while it is read', () => {
-    assert.match(award, /<SheetFrame\s+form=\{editing\}\s+busy=\{removing\}\s+onClose=\{requestClose\}\s+opener=\{opener\}/);
+    assert.match(award, /<SheetFrame\s+form=\{editing\}\s+windowOver=\{sharing\}\s+busy=\{removing\}\s+onClose=\{requestClose\}\s+opener=\{opener\}/);
     assert.doesNotMatch(award, /useDialogFloor|useOverlayOpen|aria-modal|sheetAnchor/, 'the frame decides all of it from the layer');
     assert.ok(awards.includes('opener={awardOpenerRef}'));
     // A form owes a 44px way out (D2): the head's ✓ is the portal's 44px `.ppIconBtn`.
@@ -594,7 +594,7 @@ describe('step 5 · the frame answers every sheet, and the lineup builder\'s dra
 
   it('the three forms stand on the frame’s form layer on a phone — over the bar, the keyboard kept inside — each with its 44px ×', () => {
     // Through the builder's one drawer shell, which hands `form`, `busy` and the opener straight to the frame.
-    assert.match(drawer, /<SheetFrame ref=\{ref\} form=\{form\} full=\{full\} busy=\{busy\} id=\{id\} role="dialog" aria-label=\{label\} onClose=\{onClose\} opener=\{opener\}>/);
+    assert.match(drawer, /<SheetFrame ref=\{ref\} form=\{form\} full=\{full\} busy=\{busy\} windowOver=\{windowOver\} id=\{id\} role="dialog" aria-label=\{label\} onClose=\{onClose\} opener=\{opener\}>/);
     assert.ok(editor.includes('<LineupDrawer label="Lineup setup" form id={SETUP_PANEL_ID} ref={setupPanelRef} onClose={closePanelToRow} opener={setupRowRef}'));
     assert.ok(editor.includes('<LineupDrawer label="Call up a player" form busy={callUps.busy} onClose={callUps.onCloseSheet} opener={callUpButtonRef}>'));
     assert.ok(saveTemplate.includes('<LineupDrawer label="Save as template" form busy={busy} onClose={onClose} opener={opener}>'));

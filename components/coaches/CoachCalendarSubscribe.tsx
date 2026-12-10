@@ -33,6 +33,7 @@ export default function CoachCalendarSubscribe({
   const [link, setLink] = useState<LinkState | null>(null);
   const [error, setError] = useState('');
   const [resetting, setResetting] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [newLinkKey, setNewLinkKey] = useState(0);
 
   useEffect(() => {
@@ -49,13 +50,20 @@ export default function CoachCalendarSubscribe({
   }, [endpoint]);
 
   async function reset() {
-    const yes = await confirm({
-      title: W.resetTitle,
-      message: W.resetBody(teamName),
-      confirmText: W.reset,
-      cancelText: W.resetCancel,
-      tone: 'info',
-    });
+    // The question sits beside the phone sheet, not in it: while it is up the sheet must not read a tap on it as a tap away.
+    setAsking(true);
+    let yes: boolean;
+    try {
+      yes = await confirm({
+        title: W.resetTitle,
+        message: W.resetBody(teamName),
+        confirmText: W.reset,
+        cancelText: W.resetCancel,
+        tone: 'info',
+      });
+    } finally {
+      setAsking(false);
+    }
     if (!yes) return;
     setResetting(true);
     setError('');
@@ -100,6 +108,7 @@ export default function CoachCalendarSubscribe({
       }}
       onReset={reset}
       resetting={resetting}
+      asking={asking}
       newLinkKey={newLinkKey}
       onClose={onClose}
     />

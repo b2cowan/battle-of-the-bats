@@ -249,6 +249,7 @@ export default function AwardSheet({
       {/* A form covers the nav; a menu sits on top of it — only while editing does the bar go (the frame). */}
       <SheetFrame
         form={editing}
+        windowOver={sharing}
         busy={removing}
         onClose={requestClose}
         opener={opener}
