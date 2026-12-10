@@ -30490,3 +30490,20 @@ After the walk (owner 2026-11-28): step 2’s **Each team plays** dropdown becam
 
 **Owner calls (on the walk's last card):** (1) a second-tier win offers nothing under To approve although the line says it will (recommend keep); (2) two of the club's own teams winning different divisions: linking one hides the line (recommend keep); (3) FYI, coaches are now also locked on archived tournaments; (4) FYI, bracket-only tournaments never get the line (as the club champions page); (5) the finished coach line does not say whom to ask (recommend keep as drawn); (6) the drawing's arrow on "Open its teams →" was left off (recommend no arrow).
 <!-- /§655 -->
+
+## §656 · Board Ready · Paid events · the switch, on staging · Paid event tickets before they go live — **A club with payouts connected agrees to the December 10 Payments Terms on its Payouts card ("What changed" names event tickets); until then a family reads "Sign-ups are closed." and the club's event window says why. After it agrees, a family signs up two people and pays $55.00 by card on Stripe's page, sees it paid with a receipt, and the club refunds it by taking the sign-up off the list.**
+<!-- §656 -->
+**Walk published 2026-12-10.** [Interactive walk](https://claude.ai/artifact/XDwVad6Lup6Vkv9VE66pTQ) (18 boxes, walks A–D, one call) · [repository HTML](PAID_EVENTS_STAGING_WALK.html). The switch went to `origin/dev` as `bbfe2f4ee`, `c2b0764ec`, `42e8be365`, `b52da1fbb` (cherry-picked from local `1c3bd91b0`, `63919eb51`, `8861f0032` onto `b37354378`, plus the /legal delta read and the "once you agree to these terms" wording); staging build 457 SUCCEED. **Release freeze from that push until the production build succeeds.**
+
+**Where:** staging, `https://dev.fieldlogichq.ca` (dev data, Stripe test mode). **Sign in:** `owner@dev.local` (`devpass123`, Dev Club Org, checked 2026-12-10); a signed-out family in a private window; Stripe's test card `4242 4242 4242 4242`.
+
+**Data:** `node scripts/seed-event-card-walk.mjs` run once 2026-12-10 → "Card walk banquet 3" (Jan 9, 2027, 6:00 p.m., Adult $40.00 / Child $15.00, taxable, 20 spots). Dev Club Org was on Payments Terms 2026-11-24, so walks A and B exercise the re-agree.
+
+**Checked before writing:** the full unit suite (22,505 pass) and typecheck on the clean copy; the walk's words traced to the render branch by a helper and spot-checked; on staging, the event page reads "Sign-ups are closed." and /legal/payments and /legal/privacy read "Effective December 10, 2026".
+
+**Owner call (on the walk):** (1) a family sees only "Sign-ups are closed." while a connected club has not agreed to the new terms (recommend keep).
+
+**PASSED 19 of 19 on 2026-12-10 on staging** (A 3/3, B 4/4, C 8/8, D 4/4; the walk's box count was 19, not 18). **Call ruled as recommended, no notes:** (1) keep it as it is: a family sees only "Sign-ups are closed." until the owner presses Agree. It is rare, it lasts only until the agreement, and the club's event window says why. Walked end to end: the club agrees to the December 10 terms, a family signs up two people and pays $55.00 by test card, sees it paid with a receipt, the club refunds and takes the sign-up off, and the family's page reflects it. Nothing from the walk is open.
+
+**On production 2026-12-10, master job 304 (`b52da1fbb`, four commits since `b37354378`; no migrations; no release freeze left).** Gate green with two owner waivers (migrations drift and manual steps, owner 2026-12-10: "yes, run the sweep, waive both, don't announce"); sweep on staging build 457: 1196 pairs, 0 new. Release note "Paid club events" is in What's new and is NOT announced. Prod after: home, pricing, changelog and the four legal pages 200; all four legal versions read "Effective December 10, 2026"; 0 error log events in 15 minutes. Not checked: a real club connecting payouts and taking a live card payment on production. The policy-change notice email for the 12-10 versions was skipped by the owner. The day's release tag stays on the morning promote (`b37354378`, owner).
+<!-- /§656 -->
