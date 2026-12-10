@@ -163,9 +163,13 @@ export const TEAM_SIGNUP_WORDS = {
     teamRowSub: (n: number, day: string) => `${people(n)}, ${day}`,
     window: {
       eyebrow: 'Team list', // (not drawn)
-      sentBy: 'Sent by', // (not drawn)
-      sentOn: 'Sent', // (not drawn)
-      people: 'People',
+      /** The window's head: how many are coming, then the split and who sent it. */
+      comingLine: (n: number) => `${people(n)} coming`,
+      splitLine: (children: number, adults: number) => `${count(children)} ${children === 1 ? 'child' : 'children'}, ${count(adults)} ${adults === 1 ? 'adult' : 'adults'}`,
+      sentLine: (name: string, day: string | null) => `Sent by ${name}${day ? ` on ${day}` : ''}.`,
+      /** The two groups, each with how many are coming. */
+      groupChildren: (n: number) => `Children, ${count(n)}`,
+      groupAdults: (n: number) => `Adults, ${count(n)}`,
       meal: (q: string) => q,
       removeName: 'Remove a name',
       removeAsk: (name: string) => `Take ${name} off this team’s list?`, // (not drawn)

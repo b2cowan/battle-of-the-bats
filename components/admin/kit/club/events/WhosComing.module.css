@@ -43,7 +43,25 @@
 .endDoor { margin: 0.9rem 0 0; }
 .nameStill { color: var(--text-primary); font-size: var(--type-body); font-weight: 650; }
 
-/* Part 5 Session 2: a person on a team list's window, Remove beside the name. */
-.teamPerson { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+/* A sent team list's window: the head says how many are coming, then Children and Adults as ruled rows, one line each. The team's
+   answers (or why a name is off the list) sit in a quiet column; Remove is a text door at the row's end, not a button on every row. */
+.listHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.75rem; margin: 0 0 0.35rem; color: var(--text-primary); }
+.listHead b { font-size: var(--type-body); font-weight: 650; }
+.listHeadSub { font-size: var(--type-support); color: var(--text-secondary); }
+.listGroup { margin: 1.1rem 0 0; }
+.listGroupTitle { margin: 0 0 0.35rem; font-size: var(--type-support); font-weight: 650; color: var(--text-secondary); text-transform: none; }
+.listRows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-subtle, var(--white-10)); }
+.listRow { display: flex; align-items: center; gap: 0.75rem; min-height: 2.5rem; border-bottom: 1px solid var(--border-subtle, var(--white-10)); }
+.listName { flex: 1 1 auto; min-width: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+.listNote { flex: 0 1 auto; min-width: 0; font-size: var(--type-support); color: var(--text-tertiary); text-align: right; overflow-wrap: anywhere; }
+.listRowOff .listName { color: var(--text-tertiary); }
+.listRemove { flex: none; border: 0; background: none; padding: 0 0.35rem; min-height: 2.5rem; min-width: 2.75rem; color: var(--text-primary); font: inherit; font-size: var(--type-support); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.listRemove:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 640px) {
+  /* The note (an answer, or why a name is off) drops under the name, left-aligned; Remove stays beside the name. */
+  .listRow { flex-wrap: wrap; row-gap: 0; padding: 0.35rem 0; }
+  .listNote { order: 3; flex: 1 1 100%; text-align: left; }
+  .listRemove { min-height: 2.75rem; }
+}
 /* The Coming figure's split under it, "86 from families · 46 on team lists" (drawing tab 6). */
 .split { display: block; margin-top: 2px; font-size: var(--type-support); font-weight: 400; color: var(--text-tertiary); }

@@ -193,41 +193,46 @@ export function TeamListWindow({ slug, event: e, team: t, questions, onClose, on
   }
   const answerLine = (p: ClubTeamList['people'][number]) =>
     questions.map(q => (p.answers[q.id] ? `${q.label}: ${p.answers[q.id]}` : null)).filter((x): x is string => !!x).join(', ');
+  // One group of the list: a heading with who is coming, then a ruled row each. A name taken off, or unticked by the team, stays
+  // in its group after the ones coming, dimmed, saying why where the team's answers would be.
+  const group = (title: (n: number) => string, people: ClubTeamList['people']) => {
+    if (people.length === 0) return null;
+    const rows = [...people.filter(p => p.coming), ...people.filter(p => !p.coming)];
+    return (
+      <section className={wc.listGroup} aria-label={title(people.filter(p => p.coming).length)}>
+        <h3 className={wc.listGroupTitle}>{title(people.filter(p => p.coming).length)}</h3>
+        <ul className={wc.listRows}>
+          {rows.map(p => {
+            const note = p.coming ? answerLine(p) : p.takenOff ? WW.removed : SW.notComing;
+            return (
+              <li key={p.id} className={`${wc.listRow}${p.coming ? '' : ` ${wc.listRowOff}`}`}>
+                <span className={wc.listName}>{p.first} {p.last}</span>
+                {note && <span className={wc.listNote}>{note}</span>}
+                {canRemove && p.coming && (
+                  <button type="button" className={wc.listRemove} aria-label={`${WW.removeName}: ${p.first} ${p.last}`} disabled={busy}
+                    onClick={() => setRemoving(p)}>{TEAM_SIGNUP_WORDS.list.remove}</button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  };
+  const coming = teamComing(t);
+  const comingChildren = coming.filter(p => p.child).length;
   return (
     <KitDialog kind="form" record size="medium" eyebrow={WW.eyebrow} title={t.teamName} onClose={onClose} busy={busy}
       footer={<DialogCancel>{SW.close}</DialogCancel>}>
-      <dl className={css.facts}>
-        <dt>{WW.sentBy}</dt>
-        <dd>{sentBy(t)}</dd>
-        {t.sentAt && (
-          <>
-            <dt>{WW.sentOn}</dt>
-            <dd>{formatShortWeekdayDate(orgDayKey(t.sentAt))}</dd>
-          </>
-        )}
-        <dt>{WW.people}</dt>
-        <dd>{t.people.map(p => {
-          const answers = p.coming ? answerLine(p) : '';
-          return (
-            <span key={p.id} className={`${css.factLine} ${wc.teamPerson}`}>
-              <span>
-                {p.first} {p.last}
-                <span className={css.factSub}>
-                  {p.child ? TEAM_SIGNUP_WORDS.list.child : TEAM_SIGNUP_WORDS.list.adult}
-                  {p.takenOff ? `, ${WW.removed.toLowerCase()}` : !p.coming ? `, ${SW.notComing.toLowerCase()}` : ''}
-                </span>
-                {answers && <span className={css.factSub}>{answers}</span>}
-              </span>
-              {canRemove && p.coming && (
-                <button type="button" className="btn btn-ghost btn-sm" aria-label={`${WW.removeName}: ${p.first} ${p.last}`} disabled={busy}
-                  onClick={() => setRemoving(p)}>{TEAM_SIGNUP_WORDS.list.remove}</button>
-              )}
-            </span>
-          );
-        })}</dd>
-      </dl>
-      <p className={wc.note}>{WW.noFoodNeeds}</p>
+      <p className={wc.listHead}>
+        <b>{WW.comingLine(coming.length)}</b>
+        <span className={wc.listHeadSub}>{WW.splitLine(comingChildren, coming.length - comingChildren)}</span>
+      </p>
+      <p className={wc.note}>{WW.sentLine(sentBy(t), t.sentAt ? formatShortWeekdayDate(orgDayKey(t.sentAt)) : null)}</p>
       <p className={wc.note}>{WW.cleanUp(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt)}</p>
+      {group(WW.groupChildren, t.people.filter(p => p.child))}
+      {group(WW.groupAdults, t.people.filter(p => !p.child))}
+      <p className={wc.note}>{WW.noFoodNeeds}</p>
     </KitDialog>
   );
 }
