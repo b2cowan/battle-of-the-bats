@@ -51,7 +51,7 @@ export const POST = withObservability(async (req: Request) => {
   // The listing BEFORE the field time (/review 2026-11-28): undoing a listing is a plain cascade, while deleting an event
   // that already holds time names its slots "was held by" an event that never was.
   if (isListed(listing)) {
-    const listed = await saveEventListing(gate.ctx.org.id, saved.event, listing)
+    const listed = await saveEventListing(gate.ctx.org.id, saved.event, listing, gate.ctx.repGroupIds ?? null)
       .catch(async e => { await deleteClubEvent(gate.ctx.org.id, saved.event.id).catch(() => false); throw e; });
     if (!listed.ok) {
       await deleteClubEvent(gate.ctx.org.id, saved.event.id);

@@ -80,7 +80,7 @@ export const GET = withObservability(async (req: Request, { params }: Params) =>
     unrecordedCard: deal.state === 'withdrawn' ? null : await unrecordedCardPayment(org.id, dealId).catch(() => null),
     answers,
     address,
-    bar: emailBarFor(address, bars.stops, bars.family),
+    bar: emailBarFor(address, bars.stops, bars.family, bars.everywhere),
     link: deal.state === 'withdrawn' || lapsed ? null : dealLinkUrl(org.slug, deal.id, linkVersion),
     lapsed,
     againEmails,

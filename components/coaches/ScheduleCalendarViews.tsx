@@ -27,7 +27,8 @@ import {
   dayStr, daysBetween, eventOnDay, fmtTime, monthKey, resultColor, sortDayEvents, tournamentSpan,
 } from '@/lib/coach-schedule-view';
 import type { RepTeamEvent, RepTryoutSession } from '@/lib/types';
-import { CLUB_EVENT_ROW_WORDS as CW, type ClubEventDay, type TeamClubEvent } from '@/lib/club-event-team-row';
+import { CLUB_EVENT_ROW_WORDS as CW, type ClubEventDay, type TeamClubEvent, type TeamListAnswer } from '@/lib/club-event-team-row';
+import { TEAM_SIGNUP_WORDS } from '@/lib/club-event-team-words';
 import { homeAwayWord } from '@/lib/game-clock-labels';
 import { MARK_WORDS } from '@/lib/place-closures';
 
@@ -211,7 +212,10 @@ function ClubEventChip({ row, dayKey, listRow, onOpen }: { row: ClubEventDay; da
   const named = <>{e.name}<span className={styles.eventChipOpp}> · {from}</span></>;
   const mark = <Calendar size={12} style={{ color: 'var(--text-secondary)' }} aria-hidden />;
   // dot-join-ok: a tooltip, the row's own words in one line.
-  const label = `${e.name} · ${from}${e.cancelled ? ` · ${CW.cancelled}` : ''}`;
+  // The chip and the tooltip read one answer: neither says anything when the chip has nothing to show.
+  const answerWords = !e.cancelled ? teamListChipShown(e.teamList) : null;
+  const answer = answerWords && e.teamList ? <TeamListChip list={e.teamList} /> : null;
+  const label = `${e.name} · ${from}${e.cancelled ? ` · ${CW.cancelled}` : ''}${answerWords ? ` · ${answerWords}` : ''}`;
   if (listRow) {
     const title = e.cancelled ? (
       <span className={styles.notOnTitle}>
@@ -219,7 +223,7 @@ function ClubEventChip({ row, dayKey, listRow, onOpen }: { row: ClubEventDay; da
         <span className={styles.eventChipCancelled}>{CW.cancelled}</span>
       </span>
     ) : e.name;
-    const face = { className: styles.schedRow, 'data-day': row.day, mark, lead, leadKind: dayKey ? 'time' as const : 'date-time' as const, title, titleWeight: 'plain' as const, caption: from };
+    const face = { className: styles.schedRow, 'data-day': row.day, mark, lead, leadKind: dayKey ? 'time' as const : 'date-time' as const, title, titleWeight: 'plain' as const, caption: from, trail: answer ?? undefined };
     return onOpen
       ? <CoachRow as="button" onClick={() => onOpen(e)} aria-haspopup="dialog" tooltip={label} {...face} />
       : <CoachRow as="static" {...face} />;
@@ -233,10 +237,27 @@ function ClubEventChip({ row, dayKey, listRow, onOpen }: { row: ClubEventDay; da
       variant="scrimmage"
       title={label}
       time={time}
-      states={e.cancelled ? <span className={styles.eventChipCancelled}>{CW.cancelled}</span> : undefined}
+      states={e.cancelled ? <span className={styles.eventChipCancelled}>{CW.cancelled}</span> : answer ?? undefined}
       name={named}
     />
   );
+}
+
+/** Part 5 Session 2 (drawing tab 3, F4): the team's answer to a club event offered to it — amber while the list waits on the
+ *  team ("List not sent", "List saved, not sent"), plain once it is answered ("26 coming", "Not coming as a team"). */
+function teamListChipWords(l: TeamListAnswer): string {
+  const R = TEAM_SIGNUP_WORDS.row;
+  return l.answer === 'sent' ? R.coming(l.people) : l.answer === 'not_coming' ? R.notComing : l.answer === 'saved' ? R.saved : R.notSent;
+}
+/** The chip's words, or null when there is no chip: a list that can no longer change and was never sent says nothing more
+ *  than the event's own row. */
+function teamListChipShown(list?: TeamListAnswer): string | null {
+  if (!list || (!list.open && (list.answer === 'none' || list.answer === 'saved'))) return null;
+  return teamListChipWords(list);
+}
+function TeamListChip({ list }: { list: TeamListAnswer }) {
+  const waits = list.answer === 'none' || list.answer === 'saved';
+  return <span className={`${styles.badge}${waits ? ` ${styles.badgePending}` : ''}`}>{teamListChipWords(list)}</span>;
 }
 
 // WI-2B: a REAL tournament game projected onto the calendar — read-only, gold accent, links to the

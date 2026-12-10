@@ -117,6 +117,6 @@ describe('no money view while paid events are closed, and the cancel’s figures
     const page = readFileSync('components/admin/kit/club/events/EventPage.tsx', 'utf8');
     assert.match(page, /e\.shownTo === 'everyone' && paidEventsOpen\(\) && \(!e\.cancelledAt \|\| cardRefunds\.length > 0\) && \(\s*<RefundByHandCard[^>]*rows=\{cardRefunds\}/);
     // On a cancelled event only the refunds with no sign-up left on the list (none at all while the list is still loading).
-    assert.match(page, /const cardRefunds = !e\.cancelledAt \? who\.refunds : who\.data \? who\.refunds\.filter\(r => !r\.signupId \|\| !listed\.has\(r\.signupId\)\) : \[\];/);
+    assert.match(page, /const cardRefunds = !e\.cancelledAt \? who\.refunds : who\.data \? who\.refunds\.filter\(r => !r\.signupId \|\| !onList\.has\(r\.signupId\)\) : \[\];/);
   });
 });

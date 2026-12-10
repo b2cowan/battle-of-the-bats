@@ -29,9 +29,9 @@ describe('the event page is a grid at a desk and rows below it (ruling 1)', () =
     assert.match(page, /onClick=\{\(\) => setReading\('signup'\)\}/);
     assert.match(page, /edit=\{\{ editing: false, label: W\.page\.edit, onToggle: \(\) => \{ setReading\(null\); setEditing\(true\); \} \}\}>\s*\{aboutFacts\}[\s\S]*?\{doors\(\(\) => setReading\(null\)\)\}/);
   });
-  it('an event with no list is the card alone; a Club staff event has no Sign-up half', () => {
-    assert.match(page, /const hasList = e\.shownTo === 'everyone' && \(e\.signup\.on \|\| anySignups \|\| !!e\.signup\.removedAt\);/);
-    assert.match(page, /const signupHalf = e\.shownTo === 'everyone' && \(e\.signup\.on \|\| questions\.length > 0\)/);
+  it('an event with no list is the card alone; a Club staff event has no Sign-up half unless its teams send lists (Part 5)', () => {
+    assert.match(page, /const hasList = listed && \(e\.signup\.on \|\| anySignups \|\| !!e\.signup\.removedAt \|\| \(who\.teams\?\.teams\.length \?\? 0\) > 0\);/);
+    assert.match(page, /const signupHalf = listed && \(e\.signup\.on \|\| questions\.length > 0\)/);
     assert.match(sheet, /\.solo \.setupCol \{ display: block; \}/);
   });
   it('the Sign-up half reads Taking, Spots and Questions; the phone row says what is open', () => {

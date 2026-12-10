@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<title>Team lists Walk · A club's own teams (Session 2)</title>
+<meta name="claude:search" content="A checkable QA walk for Board Ready Stage 5 Part 5 Session 2: a club's own rep teams send one list each for a free club event. The club turns on Families and teams, the head coaches are told, a head coach builds and sends the list, an assistant reads it, the club reads the Teams view, reminds, removes a name, a second team says not coming, a level-limited member's offer, a signed-out family page unchanged, and the phone view. Tick steps, pick on three calls, press Build summary and paste it back.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Board Ready Stage 5 Part 5 · Session 2 · Team lists · 2026-12-09</span>
+    <h1>A club’s own teams send one list for a free event</h1>
+    <p class="lede">Nine short walks, 38 steps, then three calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: each changes what the next shows. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 38</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data). Two windows: your normal one for the club, and a private one for everyone else (sign out between logins). Every password is <code>UATPassword2026!</code>.</li>
+      <li><b>I set UAT Rep Club up for the walk:</b> <b>Team banquet (walk)</b>, a free Everyone event on Dec 31, 40 spots, <b>Families and teams</b>, on 15U AAA’s and 13U AAA’s schedules. No team has been told yet: step A6 tells them.</li>
+      <li><b>Logins:</b> the club owner <code>uat-club-owner@uat-rep-club.local</code>; Jordan Reyes, 15U AAA’s head coach <code>uat-club-coach-15aaa@uat-rep-club.local</code>; Riley Assistant, 15U AAA’s assistant <code>uat-club-assistant-15aaa@uat-rep-club.local</code>; Priya Nair, 13U AAA’s head coach <code>uat-club-coach-13aaa@uat-rep-club.local</code>; Lee Limited, an events admin limited to 15U AAA’s level <code>uat-club-events-limited@uat-rep-club.local</code>.</li>
+      <li><b>Not walked, proven by the checks:</b> the emails themselves (family and coach emails aren’t logged on dev); a save that crosses the club’s Remove a name, or a head coach’s Send (the database refuses both); the export’s Team column; the sponsor offer that now honours “no more email from FieldLogicHQ” (it has its own checks).</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · The club turns it on (club owner, wide) <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In your normal window, open <code>http://localhost:3000/login</code> and sign in as <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>. Make the window wide.</span><span class="see">UAT Rep Club’s admin.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/events/423ae088-c300-4961-b07f-c852453939e9</code>.</span><span class="see">The <b>Team banquet (walk)</b> page. Its sign-up facts include <b>Who signs up</b>: <b>Families and teams</b>.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press <b>Edit</b> (the pencil) on the event’s details.</span><span class="see">The event’s window. Under <b>Who signs up</b>: <b>Each family</b>, <b>Each team</b>, <b>Families and teams</b>, with <b>Families and teams</b> chosen and <b>If a name is on both, you’re told. Nothing is merged.</b></span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Look at the price part.</span><span class="see"><b>Team lists are free for now.</b> The event is free.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Look at <b>Also on these schedules</b>.</span><span class="see"><b>15U AAA</b> and <b>13U AAA</b> ticked, with <b>Teams sign up from these schedules. Each head coach is told once, when you’re done editing. A team you remove from this list later keeps the list it already sent.</b></span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press <b>Done editing</b>.</span><span class="see">The window closes. (This is the moment both teams’ head coaches are told: a bell and an email each.)</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · The head coach builds and sends (15U AAA) <span class="cnt">10 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Open a private window. Sign in as <code>uat-club-coach-15aaa@uat-rep-club.local</code>, password <code>UATPassword2026!</code>.</span><span class="see">The coaches portal, as Jordan Reyes.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Open the bell.</span><span class="see">A notice: <b>UAT Rep Club invited your team to Team banquet (walk)</b>, with <b>Send 15U AAA’s list from your schedule by</b> a day.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule</code> and find <b>Team banquet (walk)</b> in the list.</span><span class="see">Its row reads <b>From the club</b> and carries an amber chip <b>List not sent</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Press that row.</span><span class="see">The event’s sheet. <b>Our answer</b>: <b>Not sent</b>, with <b>Send by</b> a day. A green <b>Our list</b> button at the foot.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Press <b>Our list</b>.</span><span class="see">The <b>Our list</b> window: <b>Players, 0 of 11</b>, the family contacts, <b>Team staff, 0 of 3</b>, <b>Added by name, 0</b>. Above the lists, the note <b>We don’t ask food allergies on a team list. Each person coming, or a parent for a child, tells UAT Rep Club their own food needs</b>… <b>Send the list</b> is greyed, and the foot beside it reads <b>Tick who’s coming, or choose We’re not coming as a team in ⋯.</b></span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Under Players, press <b>Tick all 11</b>.</span><span class="see"><b>Players, 11 of 11</b>. At the top, <b>Saving…</b> then <b>Saved</b>. <b>Send the list</b> is no longer greyed.</span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">Press <b>+ Add someone</b>, choose <b>Child</b>, type <b>Sami</b> and <b>Kay</b>, and press <b>Add to list</b>.</span><span class="see"><b>Sami K</b> under <b>Added by name, 1</b>, ticked, marked <b>Child</b> (a child keeps only the last initial).</span></div>
+    <div class="step" data-id="B8"><input type="checkbox" aria-label="B8 done"><span class="id">B8</span><span class="do">Under Team staff, tick <b>Jordan Reyes</b>.</span><span class="see"><b>Team staff, 1 of 3</b>. The foot reads <b>13 people</b> and <b>1 adult, 12 children.</b></span></div>
+    <div class="step" data-id="B9"><input type="checkbox" aria-label="B9 done"><span class="id">B9</span><span class="do">Press <b>Send the list</b>, then <b>Send the list</b> again in the question.</span><span class="see">The question read <b>Send the list to UAT Rep Club?</b> and <b>13 people on it. You can change it until sign-ups close.</b> After it, the foot reads <b>Sent. Changes go to the club as you tick, until sign-ups close.</b> and the button is <b>Done</b>.</span></div>
+    <div class="step" data-id="B10"><input type="checkbox" aria-label="B10 done"><span class="id">B10</span><span class="do">Press <b>Done</b>.</span><span class="see">The row now reads <b>13 coming</b>, in plain grey, not amber.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · The assistant on the same team <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">In the private window, sign out, then sign in as <code>uat-club-assistant-15aaa@uat-rep-club.local</code>, password <code>UATPassword2026!</code>. Open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule</code>.</span><span class="see">The same row: <b>13 coming</b>.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press the row, then <b>Change our list</b>.</span><span class="see">The list with every tick in place, but the boxes are greyed. The foot reads <b>Jordan Reyes sent this list on</b> (today’s date)<b>. A head coach changes it.</b> No <b>Send the list</b>, no <b>⋯</b>.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Close the window.</span><span class="see">Back on the schedule. Nothing changed.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · The club reads the teams (club owner, wide) <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">In your normal window, reload <code>http://localhost:3000/uat-rep-club/admin/events/423ae088-c300-4961-b07f-c852453939e9</code>.</span><span class="see"><b>Who’s coming</b>: the <b>Coming</b> figure is <b>13</b>, with <b>0 from families · 13 on team lists</b> under it.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Open the view pill and pick <b>Teams</b>.</span><span class="see">A table: <b>Team</b>, <b>Answer</b>, <b>People</b>. <b>15U AAA</b>: <b>Sent</b>, 13, <b>Jordan Reyes,</b> today’s date. <b>13U AAA</b>: <b>Not answered</b>, <b>Priya Nair</b>, with a <b>Remind the coach</b> button.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Press <b>Remind the coach</b> on 13U AAA.</span><span class="see">It becomes <b>Reminded today</b>, and stays that way if you reload.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Press the <b>15U AAA</b> row.</span><span class="see">15U AAA’s list in a window: the 13 names, with <b>Remove a name</b>. No email addresses, no food question.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Press <b>Remove a name</b> beside <b>Sami K</b>, then <b>Take off the list</b>.</span><span class="see">The question read <b>Take Sami K off this team’s list?</b> and <b>Their spot opens up. The name stays on 15U AAA’s list, unticked, marked “Taken off by the club”. No email is sent.</b> Then <b>Taken off the team’s list.</b> and the Coming figure is <b>12</b>.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Pick <b>Coming</b> in the view pill.</span><span class="see">The 15U AAA list shows as its own row(s) reading <b>On 15U AAA’s list</b>, beside the family sign-ups.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · The head coach sees the take-off (15U AAA) <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">In the private window, sign out, then sign in as <code>uat-club-coach-15aaa@uat-rep-club.local</code> and open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule</code>.</span><span class="see">The row reads <b>12 coming</b>.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Press the row, then <b>Change our list</b>, and try to tick <b>Sami K</b>.</span><span class="see"><b>Sami K</b> is unticked, reads <b>Taken off by UAT Rep Club</b>, and its box can’t be ticked.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · A second team says no (13U AAA head coach) <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">In the private window, sign out, then sign in as <code>uat-club-coach-13aaa@uat-rep-club.local</code>, password <code>UATPassword2026!</code>. Open the bell.</span><span class="see"><b>UAT Rep Club is waiting for your team’s list for Team banquet (walk)</b> (the reminder from D3), and the first notice under it.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/coaches/teams/7474b814-4f13-42b5-bbcf-336edd33d30c/schedule</code>, press <b>Team banquet (walk)</b>, then <b>Our list</b>.</span><span class="see">13U AAA’s own list, nothing ticked, with <b>Send the list</b> greyed.</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">Press <b>⋯</b>, then <b>We’re not coming as a team</b>, then <b>We’re not coming</b>.</span><span class="see">The question read <b>Tell the club your team isn’t coming?</b>. After it the window says <b>You told the club your team isn’t coming, on</b> today’s date.</span></div>
+    <div class="step" data-id="F4"><input type="checkbox" aria-label="F4 done"><span class="id">F4</span><span class="do">In your normal window (club owner), reload the event and pick <b>Teams</b>.</span><span class="see"><b>13U AAA</b>: <b>Not coming as a team · </b>today’s date. No Remind button on it.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · A member limited to one level <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">In the private window, sign out, then sign in as <code>uat-club-events-limited@uat-rep-club.local</code>, password <code>UATPassword2026!</code>. Open <code>http://localhost:3000/uat-rep-club/admin/events/423ae088-c300-4961-b07f-c852453939e9</code>.</span><span class="see">The same event page (Lee Limited opens Events).</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Press <b>Edit</b> and look at <b>Also on these schedules</b>.</span><span class="see">Only 15U AAA’s level: <b>15U AAA</b> (ticked), <b>15U AA</b>, <b>14U AA</b>, <b>16U AA</b>, <b>18U AA</b>. <b>13U AAA</b> is not shown.</span></div>
+    <div class="step" data-id="G3"><input type="checkbox" aria-label="G3 done"><span class="id">G3</span><span class="do">Press <b>Done editing</b>. Then, in your normal window (club owner), press <b>Edit</b> on the event.</span><span class="see">The owner still sees <b>13U AAA</b> ticked: the limited member’s save kept the team outside their level. Press <b>Done editing</b>.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="H">
+    <h2>H · A signed-out family <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="H1"><input type="checkbox" aria-label="H1 done"><span class="id">H1</span><span class="do">Sign out of the private window. Open <code>http://localhost:3000/uat-rep-club/events/year-end-banquet-2027-2</code>.</span><span class="see"><b>Year-End Banquet</b>’s family sign-up page, exactly as before: no word of teams or team lists.</span></div>
+    <div class="step" data-id="H2"><input type="checkbox" aria-label="H2 done"><span class="id">H2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/events/team-banquet-walk-2026-2</code>.</span><span class="see"><b>Team banquet (walk)</b>’s page with the family sign-up as usual. No team’s names and no team list appear.</span></div>
+    <div class="verdict" data-verdict="H"><div class="row"><span class="lab">Walk H</span><label><input type="radio" name="v-H" value="pass"> Pass</label><label><input type="radio" name="v-H" value="issue"> Issue</label><label><input type="radio" name="v-H" value="call"> Needs a call</label></div><textarea aria-label="Walk H note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="I">
+    <h2>I · A phone-sized window (15U AAA head coach) <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="I1"><input type="checkbox" aria-label="I1 done"><span class="id">I1</span><span class="do">Sign in as <code>uat-club-coach-15aaa@uat-rep-club.local</code> again, make the window phone-narrow (about 390 wide), open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/schedule</code> and the list.</span><span class="see">The list fills the screen. Nothing runs off sideways; every tick box and <b>+ Add someone</b> is easy to press.</span></div>
+    <div class="step" data-id="I2"><input type="checkbox" aria-label="I2 done"><span class="id">I2</span><span class="do">Read the top of the list, then scroll to the end.</span><span class="see">The food note reads in full above <b>Players</b>, and the button at the foot stays in place while you scroll.</span></div>
+    <div class="verdict" data-verdict="I"><div class="row"><span class="lab">Walk I</span><label><input type="radio" name="v-I" value="pass"> Pass</label><label><input type="radio" name="v-I" value="issue"> Issue</label><label><input type="radio" name="v-I" value="call"> Needs a call</label></div><textarea aria-label="Walk I note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Three things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · What a member limited to one level reads</b><p>Ruling 54 limits what a level-limited member can <b>offer</b> and <b>remind</b>. They can still read every team’s sent list in Who’s coming and Remove a name from any of them, the same as family sign-ups (which are not limited by level). A Remind on a team outside their level is refused with “Not found”. <b>Recommend:</b> keep reading and Remove a name open (the flexible default), and hide the Remind button on teams outside their level in Session 3.</p><div class="pick"><label><input type="radio" name="c-1" value="Keep open, hide out-of-level Remind"> Keep open, hide the out-of-level Remind (recommended)</label><label><input type="radio" name="c-1" value="Limit reading and Remove a name to their levels too"> Limit reading and Remove a name too</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · The club’s pick-one questions on a team list</b><p>A team list carries the club’s pick-one questions about each person (a meal) unless the club marked the question as health. <b>/legal</b> suggests leaving every such question off team lists, in case a club asks about allergies without marking it health. <b>Recommend:</b> keep them (the meal chip was ruled), and the draft Privacy wording says “no health question”.</p><div class="pick"><label><input type="radio" name="c-2" value="Keep pick-one questions"> Keep them (recommended)</label><label><input type="radio" name="c-2" value="Leave every per-person question off team lists"> Leave them all off</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · A sponsor offer to an address that stopped all our email</b><p>Typing an address that asked FieldLogicHQ for no more email shows <b>FieldLogicHQ can’t email this address. You can still make the link and give it to them yourself.</b> (the /legal wording). That tells a club the address said no to us, though not why. <b>Recommend:</b> keep it, as /legal worded it.</p><div class="pick"><label><input type="radio" name="c-3" value="Keep it"> Keep it (recommended)</label><label><input type="radio" name="c-3" value="Say nothing until they press Send"> Say nothing until Send</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "br5p5-s2-team-lists-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Team lists walk (Board Ready Stage 5 Part 5, Session 2): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

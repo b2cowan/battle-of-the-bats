@@ -134,6 +134,9 @@ const NOT_FAMILY_MAIL = [
   // Email families' copy to each team's head coach (Club Tier Stage 7c): colleague mail to the club's coaches, never a
   // guardian as a guardian — a coach who is also a parent the send reaches gets the family copy only.
   'lib/families-email-coaches.ts',
+  // A club event offered to a team (Board Ready 5 Part 5, ruling 35): the bell and email go to the team's HEAD COACHES only.
+  // It reads guardianFirst/LastName to put a family contact's NAME on the team's list, never to mail a guardian.
+  'lib/club-event-team-list-server.ts',
   // The club's "send us your guardians' emails" ask goes to each team's COACH (Club Tier Stage 7c); its kind key
   // `club_guardian_email_ask` merely contains the word the recipient pattern looks for.
   'lib/families-coach-ask.ts',

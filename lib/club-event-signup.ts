@@ -110,7 +110,9 @@ export type PublicPrice = { adult: number; child: number; one: boolean; taxed: b
 export type BoxPricing = null | 'closed' | PublicPrice;
 
 export function signupBox(e: SignupEvent, peopleComing: number, now: string, everSignedUp = peopleComing > 0, pricing: BoxPricing = null): SignupBox {
-  if (e.shownTo !== 'everyone' || e.cancelledAt) return { kind: 'none' };
+  // Part 5 (ruling 34): "Each team" on an Everyone event still has its page, with no sign-up box.
+  // (The club can't choose Each team while a family is coming: mig 625, ES065.)
+  if (e.shownTo !== 'everyone' || e.cancelledAt || e.signup.who === 'team') return { kind: 'none' };
   if (!e.signup.on) return everSignedUp ? { kind: 'closed', onDay: null } : { kind: 'none' };
   if (now >= signupClosesAt(e)) return { kind: 'closed', onDay: signupByDay(e) };
   if (pricing === 'closed') return { kind: 'closed', onDay: null };

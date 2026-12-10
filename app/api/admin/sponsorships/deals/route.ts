@@ -89,7 +89,7 @@ export const GET = withObservability(async (req: Request) => {
     const last = latestBy.get(c.id);
     return {
       ...c,
-      bar: emailBarFor(c.email, bars.stops, bars.family),
+      bar: emailBarFor(c.email, bars.stops, bars.family, bars.everywhere),
       caption: last ? W.offer.pastDeal(fiscalYearOf(last.offeredOn, setting).name, last.packageName, STATE_WORD[last.state]) : null,
     };
   });

@@ -298,6 +298,10 @@ export const EVENTS_WORDS = {
     // switch (mig 569), so since 2026-11-30 (ruled) the words name only what does.
     peopleSignedUp: (n: number) => `${count(n)} ${n === 1 ? 'person is' : 'people are'} signed up, so this event stays Everyone. Take the sign-ups off the list first.`,
     spotsBelow: (n: number) => `${n.toLocaleString('en-CA')} ${n === 1 ? 'person is' : 'people are'} signed up already. Spots can’t go below ${n.toLocaleString('en-CA')}.`,
+    // Part 5 Session 2 (rulings 34, 52, 66; mig 625). (not drawn) /marketing.
+    teamsFree: 'Team lists are for free events for now. Set the price to Free, or choose Each family.',
+    familiesTeamOnly: (n: number) => `${count(n)} ${n === 1 ? 'person has' : 'people have'} signed up on the event’s page, so this event can’t be Each team. Choose Families and teams, or take their sign-ups off the list first.`,
+    familiesNeedEveryone: 'Families sign up on an Everyone event. On a Club staff event, choose Each team.',
   },
   say: {
     noPlace: 'Events isn’t one of your pages. The club’s owner can give you access.', // (not drawn; the "not yours" screen's words, /marketing)

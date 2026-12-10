@@ -2630,9 +2630,13 @@ not, so no price can be saved there; sign-ups are refused on any event not shown
 Structure's level limits; the team's club-event row reads nothing about sign-ups; a club bill to a team (an Allocation)
 carries no tax, no event and no receipt; We've sent it is open to any staff who can move the team's money; sponsor offer
 emails skip the product-wide "no more email from FieldLogicHQ" stop; an event's public address is its name, with nothing
-random in it; every event sign-up is removed 90 days after the event (30 after a cancel). **Owed before Session 2:** the
-Session 2 prompt, written from these rulings (`BOARD_READY_PROMPTS_INDEX.md`); ruling 59 also sends the sponsor-offer fix
-into the next session that builds. **Running beside
+random in it; every event sign-up is removed 90 days after the event (30 after a cancel). **Session 2 BUILT 2026-12-09**
+(the club's own teams, free events only; mig 625 on dev, `MANUAL_PROD_STEPS.json` before the code; walk §654,
+https://claude.ai/artifact/GAaizVzbvvKr6nLwDWfCVJ): Who signs up, offering through "Also on these schedules", the head
+coach's notice, the row's answer, Our list, Who's coming's Teams view and Remove a name, the 90-day clean-up, and ruling 59's
+sponsor-offer stop. Its walk carries three owner calls (level-limited reading, pick-one questions on a team list, the
+sponsor window's words). **Next:** Session 3, the priced team (`BOARD_READY_STAGE5_P5_BUILD_PROMPT.md` Session 3, written
+from what shipped). **Running beside
 Stage 3:** ruling 36's "coaching staff" source is the team's staff list; if Stage 3's People becomes that source, it is
 the owner's to rule there, not built by reference here.
 

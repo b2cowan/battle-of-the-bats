@@ -67,6 +67,7 @@ export const NOTIFICATION_EVENT_LABELS: Record<NotificationEventType, string> = 
   club_schedule_final:               'The club’s schedule is on your team’s',
   club_schedule_changes:             'The club changed your team’s slots',
   club_bill_arrived:                 'The club billed your team',
+  club_event_team_list:              'The club invited your team to an event',
   // Club Tier Stage 5b — Families' Ask the coaches. Words are /marketing's drafts.
   club_guardians_asked:              'The club needs guardian emails',
   // Club Tier Stage 5c — a payment the club passed to a coach (mig 338). Words are /marketing's drafts.
@@ -180,6 +181,7 @@ export const NOTIFICATION_EVENT_DESCRIPTIONS: Record<NotificationEventType, stri
   club_schedule_final:               'Your club finalized a schedule: its practices are on your team’s schedule.',
   club_schedule_changes:             'Your club sent changes to your team’s slots on one of its schedules.',
   club_bill_arrived:                 'Your club billed your team for the time it got, with its payments on Money › Club.',
+  club_event_team_list:              'Your club offered your team a club event: send who from the team is coming, from your schedule.',
   club_guardians_asked:              'Your club asked you to add guardian emails for some of your players, on your Roster.',
   payouts_need_attention:            'Stripe needs something more from the club, or the club needs a refund policy, to keep online payments on. The owner fixes it in the club’s settings.',
   online_payment_not_recorded:       'A team paid by card, but the payment couldn’t be added to the team’s record. Refund it to the card.',
@@ -384,6 +386,7 @@ export const PUSH_DEFAULT_ON_EVENTS: ReadonlySet<NotificationEventType> = new Se
   'club_schedule_final',
   'club_schedule_changes',
   'club_bill_arrived',
+  'club_event_team_list',
   // Families' Ask the coaches (Stage 5b): rare, and only ever sent because the club pressed Send.
   'club_guardians_asked',
   // A family's payment the club passed to a coach (Stage 5c), and the coach's "never arrived": rare, and each waits on,
@@ -504,6 +507,8 @@ export const NOTIFICATION_CATEGORY = {
   club_schedule_final:                'know',
   club_schedule_changes:              'know',
   club_bill_arrived:                  'know',
+  // Part 5 (ruling 35): the team's list waits on a head coach.
+  club_event_team_list:               'know', // Part 5 Session 2: the schedule row's "List not sent" is the standing reminder (Needs attention would need its own index migration)
   // Families' Ask the coaches (Stage 5b): news, not Needs attention (the build prompt's default — the owner may rule 'act').
   club_guardians_asked:               'know',
   // Families' payment hand-off (Stage 5c, Ask 28): the coach's Record it / Not received waits; the answer is news.

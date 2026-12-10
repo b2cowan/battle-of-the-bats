@@ -1,0 +1,234 @@
+'use client';
+/**
+ * TEAM LISTS ON WHO'S COMING (Board Ready Stage 5 Part 5 Session 2; drawing tab 6, rulings 41 and 57). The club's own rep teams
+ * send one list each for a free event; Who's coming reads them beside the families:
+ *   · the Teams view — every team offered the event and every team with a list: Team (the head coach under it), Answer, People,
+ *     and Remind the coach while it hasn't sent (at most once a club day; the server says so). A saved list is the team's
+ *     draft: the club reads "saved, not sent" and never its names;
+ *   · a sent list's window — who sent it and when, each person (adult or child, the team's pick-one answers), and Remove a name,
+ *     which asks first. Free (Session 2): no money moves, no email goes; the name stays on the team's list, unticked and marked;
+ *   · the both-lists warning — a name on a sent team list and on a family sign-up coming, matched by name only, never merged.
+ * The Coming view, the search and the files read a sent list's people too (WhosComing.tsx).
+ */
+import { useState } from 'react';
+import { AlertTriangle } from 'lucide-react';
+import { TEAM_SIGNUP_WORDS } from '@/lib/club-event-team-words';
+import { EVENTS_WORDS } from '@/lib/club-events-words';
+import { formatShortWeekdayDate, formatStoredDate, orgDayKey, tournamentToday } from '@/lib/timezone';
+import { signupsRemovedOn } from '@/lib/club-event-signup';
+import { signupMatches } from '@/lib/club-event-signup-views';
+import type { ClubEvent } from '@/lib/club-events';
+import type { ClubTeamList, ClubTeamSide } from '@/lib/club-event-team-list-server';
+import KitDialog, { DialogCancel } from '../KitDialog';
+import { Callout, ClubRow, ClubRowList, repKit } from '../RepKit';
+import { sendTeamAct } from './api';
+import css from './Events.module.css';
+import wc from './WhosComing.module.css';
+
+const T = TEAM_SIGNUP_WORDS.whos;
+/** The sign-up window's own Keep, Close and "not coming" (one spelling for both windows). */
+const SW = EVENTS_WORDS.whosComing.window;
+const day = (value: string) => formatStoredDate(value, { withYear: false });
+const count = (n: number) => n.toLocaleString('en-CA');
+
+export type BothName = { name: string; team: string; family: string };
+
+/** The people coming on a team's list (a name the club took off, or the team unticked, is not). */
+export const teamComing = (t: ClubTeamList) => t.people.filter(p => p.coming);
+/** The teams whose list was sent, in the Teams view's order. */
+export const sentTeams = (side: ClubTeamSide | null) => (side?.teams ?? []).filter(t => t.answer === 'sent');
+
+/** Search (drawing tab 6): a name on a sent team list is found as a family's is, case and accents ignored. */
+export const teamMatches = (t: ClubTeamList, query: string): boolean =>
+  signupMatches({ contactName: '', people: teamComing(t).map(p => ({ firstName: p.first, lastName: p.last })) }, query);
+
+/** Who sent a team's list: its sender, else its first head coach, else "No head coach yet". */
+const sentBy = (t: ClubTeamList) => t.sentByName ?? t.headCoaches[0] ?? T.noHeadCoach;
+
+/** "Jordan Lee, Apr 12" (sent) · "Mo Haddad, saved, not sent" · "Dana Fox" — the head coach under the team's name. */
+function coachLine(t: ClubTeamList): string {
+  const head = t.headCoaches[0] ?? null;
+  if (t.answer === 'sent') return t.sentAt ? T.contactSent(sentBy(t), day(t.sentAt)) : sentBy(t);
+  if (t.answer === 'saved') return T.savedNotSent(head);
+  return head ?? T.noHeadCoach;
+}
+
+function answerWords(t: ClubTeamList): string {
+  if (t.answer === 'sent') return T.answer.sent;
+  // dot-join-ok: the drawing's Answer cell, "Not coming as a team · Apr 10" (two items).
+  if (t.answer === 'not_coming') return t.notComingAt ? `${T.answer.notComing} · ${day(t.notComingAt)}` : T.answer.notComing;
+  return T.answer.notAnswered;
+}
+
+/** Remind the coach: an offered team that hasn't sent, with a head coach, on an event still taking lists. */
+const remindable = (t: ClubTeamList, taking: boolean) =>
+  taking && t.offered && !!t.teamId && t.headCoaches.length > 0 && (t.answer === 'none' || t.answer === 'saved');
+const remindedToday = (t: ClubTeamList) => !!t.remindedAt && orgDayKey(t.remindedAt) === tournamentToday();
+
+/** The Teams view (drawing tab 6): a table at a desk, one row each on a phone. */
+export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onReminded }: {
+  slug: string; eventId: string; side: ClubTeamSide; taking: boolean; isPhone: boolean;
+  onOpen: (t: ClubTeamList) => void;
+  onReminded: (text: string) => void;
+}) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  async function remind(t: ClubTeamList) {
+    if (busy || !t.teamId) return;
+    setBusy(t.teamId); setError(null);
+    const failed = await sendTeamAct(slug, eventId, { act: 'remind', teamId: t.teamId });
+    setBusy(null);
+    if (failed) setError(failed); else onReminded(T.reminded(t.teamName));
+  }
+  if (side.teams.length === 0) return <p className={wc.empty}>{T.teamsEmpty}</p>;
+  const doorOf = (t: ClubTeamList) => {
+    if (remindable(t, taking)) {
+      return remindedToday(t)
+        ? <span className={repKit.dim}>{T.remindedToday}</span>
+        : <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={ev => { ev.stopPropagation(); void remind(t); }}>{T.remind}</button>;
+    }
+    return null;
+  };
+  const rowKey = (t: ClubTeamList) => t.teamId ?? t.signupId ?? t.teamName;
+  return (
+    <>
+      {error && <p className={css.fieldError} role="alert">{error}</p>}
+      {isPhone ? (
+        <div className={`${wc.rows} ${wc.ruled}`}>
+          <ClubRowList inset label={T.teamsView}>
+            {side.teams.map(t => {
+              const caption = t.answer === 'sent' ? T.teamRowSub(teamComing(t).length, t.sentAt ? day(t.sentAt) : '') : answerWords(t);
+              const door = doorOf(t);
+              return t.answer === 'sent'
+                ? <ClubRow key={rowKey(t)} as="button" onClick={() => onOpen(t)} aria-haspopup="dialog" title={t.teamName} caption={caption}
+                  trail={<span className={wc.figure}>{count(teamComing(t).length)}</span>} chevron />
+                : <ClubRow key={rowKey(t)} title={t.teamName} caption={t.answer === 'saved' ? coachLine(t) : caption} trail={door ?? undefined} />;
+            })}
+          </ClubRowList>
+        </div>
+      ) : (
+        <div className={repKit.tableFrame}>
+          <table className={repKit.table}>
+            <thead>
+              <tr>
+                <th scope="col">{T.cols.team}</th>
+                <th scope="col" style={{ width: '1%' }}>{T.cols.answer}</th>
+                <th scope="col" className={repKit.num} style={{ width: '1%' }}>{T.cols.people}</th>
+                <th scope="col" style={{ width: '1%' }}><span className={repKit.srOnly}>{T.remind}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {side.teams.map(t => {
+                const sent = t.answer === 'sent';
+                return (
+                  <tr key={rowKey(t)} className={sent ? repKit.rowOpens : undefined} onClick={sent ? () => { if (window.getSelection()?.toString()) return; onOpen(t); } : undefined}>
+                    <td>
+                      {sent
+                        ? <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog" onClick={ev => { ev.stopPropagation(); onOpen(t); }}>{t.teamName}</button>
+                        : <span className={wc.nameStill}>{t.teamName}</span>}
+                      <span className={wc.names}>{coachLine(t)}</span>
+                    </td>
+                    <td className={wc.nowrap}>{answerWords(t)}</td>
+                    <td className={repKit.num}>{sent ? count(teamComing(t).length) : '—'}</td>
+                    <td className={wc.nowrap}>{doorOf(t)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className={wc.note}>{T.teamsNote}</p>
+    </>
+  );
+}
+
+/** The both-lists warning (ruling 41): the count, and Show them for each name, its team and the family's sign-up. */
+export function BothNames({ both }: { both: readonly BothName[] }) {
+  const [showing, setShowing] = useState(false);
+  if (both.length === 0) return null;
+  return (
+    <div className={wc.band}>
+      <Callout tone="warn" role="status" icon={<AlertTriangle size={16} aria-hidden />}
+        action={<button type="button" className="btn btn-outline btn-sm" aria-expanded={showing} onClick={() => setShowing(v => !v)}>{showing ? T.hideThem : T.showThem}</button>}>
+        <b>{T.bothWarning(both.length)}</b>
+        {showing && both.map(b => <span key={`${b.name}|${b.team}|${b.family}`} className={repKit.calloutSub}>{T.bothRow(b.name, b.team, b.family)}</span>)}
+      </Callout>
+    </div>
+  );
+}
+
+/** A sent team list's window (drawing tab 6's Open): who sent it, each person and the team's answers, and Remove a name. */
+export function TeamListWindow({ slug, event: e, team: t, questions, onClose, onDone }: {
+  slug: string; event: ClubEvent; team: ClubTeamList; questions: ClubTeamSide['questions'];
+  onClose: () => void; onDone: (text: string) => void;
+}) {
+  const WW = T.window;
+  const [removing, setRemoving] = useState<ClubTeamList['people'][number] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const canRemove = !e.cancelledAt && !!t.signupId;
+  async function takeOff() {
+    if (busy || !removing || !t.signupId) return;
+    setBusy(true); setError(null);
+    const failed = await sendTeamAct(slug, e.id, { act: 'take_off_person', signupId: t.signupId, personId: removing.id });
+    setBusy(false);
+    if (failed) setError(failed); else onDone(WW.removedToast);
+  }
+  if (removing) {
+    const name = `${removing.first} ${removing.last}`;
+    return (
+      <KitDialog kind="question" busy={busy} onClose={() => { setRemoving(null); setError(null); }} title={WW.removeAsk(name)}
+        footer={(
+          <>
+            <DialogCancel>{SW.keep}</DialogCancel>
+            <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void takeOff()}>{WW.removeGo}</button>
+          </>
+        )}>
+        <p className={css.askMeta}>{t.teamName}</p>
+        <p className={css.askBody}>{WW.removeBody(t.teamName)}</p>
+        {error && <p className={css.fieldError} role="alert">{error}</p>}
+      </KitDialog>
+    );
+  }
+  const answerLine = (p: ClubTeamList['people'][number]) =>
+    questions.map(q => (p.answers[q.id] ? `${q.label}: ${p.answers[q.id]}` : null)).filter((x): x is string => !!x).join(', ');
+  return (
+    <KitDialog kind="form" record size="medium" eyebrow={WW.eyebrow} title={t.teamName} onClose={onClose} busy={busy}
+      footer={<DialogCancel>{SW.close}</DialogCancel>}>
+      <dl className={css.facts}>
+        <dt>{WW.sentBy}</dt>
+        <dd>{sentBy(t)}</dd>
+        {t.sentAt && (
+          <>
+            <dt>{WW.sentOn}</dt>
+            <dd>{formatShortWeekdayDate(orgDayKey(t.sentAt))}</dd>
+          </>
+        )}
+        <dt>{WW.people}</dt>
+        <dd>{t.people.map(p => {
+          const answers = p.coming ? answerLine(p) : '';
+          return (
+            <span key={p.id} className={`${css.factLine} ${wc.teamPerson}`}>
+              <span>
+                {p.first} {p.last}
+                <span className={css.factSub}>
+                  {p.child ? TEAM_SIGNUP_WORDS.list.child : TEAM_SIGNUP_WORDS.list.adult}
+                  {p.takenOff ? `, ${WW.removed.toLowerCase()}` : !p.coming ? `, ${SW.notComing.toLowerCase()}` : ''}
+                </span>
+                {answers && <span className={css.factSub}>{answers}</span>}
+              </span>
+              {canRemove && p.coming && (
+                <button type="button" className="btn btn-ghost btn-sm" aria-label={`${WW.removeName}: ${p.first} ${p.last}`} disabled={busy}
+                  onClick={() => setRemoving(p)}>{TEAM_SIGNUP_WORDS.list.remove}</button>
+              )}
+            </span>
+          );
+        })}</dd>
+      </dl>
+      <p className={wc.note}>{WW.noFoodNeeds}</p>
+      <p className={wc.note}>{WW.cleanUp(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt)}</p>
+    </KitDialog>
+  );
+}
+

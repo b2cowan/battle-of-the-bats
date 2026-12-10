@@ -109,6 +109,8 @@ export const EMAIL_KINDS = {
   practice_plan_staff:                  { klass: 'team', label: 'Practice plan' },
   club_money_reminder_coach:            { klass: 'team', label: 'Club money reminder' },
   club_schedule_coach:                  { klass: 'team', label: 'Club schedule' },
+  // Board Ready Stage 5 Part 5 Session 2: a club event offered to a team, to its head coaches (and Remind the coach).
+  club_event_team_offered:              { klass: 'team', label: 'Club event offered to a team' },
   // 11b Part 5: Send the changes tells a house-league team's coaches when the club moved or cancelled its practices.
   club_schedule_league_coach:           { klass: 'team', label: 'Club schedule, house league' },
   // Club Website Stage 2 (K10, K11): a closed place's rep game, to the team's head coach (or its other coaches); Reopen's line.

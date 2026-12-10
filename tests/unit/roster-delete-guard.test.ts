@@ -115,6 +115,8 @@ describe('undo guard — completeness is acknowledged, not assumed', () => {
     // SET NULL, not CASCADE — the row survives, it just loses a pointer.
     rep_team_game_moments: 'ON DELETE SET NULL by design — a player leaving must not erase the coach\'s memory of the night.',
     rep_team_expenses:     'paid_by_player_id is SET NULL — loses a provenance pointer, not the expense.',
+    club_event_signup_people: 'roster_player_id is SET NULL (mig 625, Board Ready 5 Part 5) — a team list for a club event keeps the '
+      + 'name it copied; removing the player from the roster never takes them off a list the team already sent.',
     family_payment_handoffs: 'roster_player_id is SET NULL (mig 338) — a payment the club passed to the coach keeps player_name, so '
       + 'the club’s record and the family file still name the child; removing the player must never erase what the club handed over.',
     rep_payable_payments:  'paid_by_player_id is SET NULL (mig 267) — the same treatment, one level down: '

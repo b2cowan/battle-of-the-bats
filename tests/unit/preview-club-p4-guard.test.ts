@@ -279,10 +279,12 @@ describe('7. the unsubscribe follows the address', () => {
   it('every file that puts a FieldLogicHQ unsubscribe link in a mail also reads the address stop (the confirm page promises "every promotional email")', () => {
     // /legal P4 build review: the stop page says it stops every promotional email from FieldLogicHQ to the address. That is
     // true only while every sender of our own promotional mail asks isAddressStopped. A new one must ask too, or change the words.
-    const builders = /\bbuild(?:User|Address)?UnsubscribeUrl\(/;
+    // Board Ready 5 P5 (ruling 59): a club's sponsorship offer is one of them (the widened confirm page promises it).
+    const builders = /\bbuild(?:User|Address|Sponsor)?UnsubscribeUrl\(/;
     const senders = ['lib', 'app'].flatMap(dir => ['.ts', '.tsx'].flatMap(ext => filesUnder(dir, ext)))
       .filter(f => f !== 'lib/unsubscribe-token.ts' && builders.test(code(f)));
-    assert.ok(senders.length >= 2, `found ${senders.join(', ')}`);
+    assert.ok(senders.length >= 3, `found ${senders.join(', ')}`);
+    assert.ok(senders.includes('lib/sponsor-offer-email.ts'), 'the sponsor offer sender is held to the stop too');
     for (const f of senders) assert.match(code(f), /isAddressStopped\(/, `${f} builds our unsubscribe link but never reads the address stop`);
   });
 

@@ -14,6 +14,7 @@
  *     leaves the team's staff.
  *   · 11 — a cancelled event's row is struck through with "Cancelled"; the feed writes "Cancelled · …".
  * /legal (Part 2): the coach reads the event's when, where and the club's lines, nothing about who signed up or comes.
+ * Part 5 Session 2 (ruling 35, F4): a rep team offered the event also reads ITS OWN answer (`teamList`), never anyone else's.
  */
 import { addCalendarDays, zonedWallClockToUtc, ORG_TIME_ZONE } from './timezone';
 import { eventTime } from './club-events';
@@ -36,6 +37,18 @@ export type TeamClubEvent = {
   cancelled: boolean;
   /** The club's name: "From Riverdale Minor Ball". */
   clubName: string;
+  /** Part 5 Session 2 (ruling 35, F4): the team's own answer, on a rep team's staff schedule only, and only when the event is
+   *  offered to the team (or the team has a list for it). Absent everywhere else: the row reads as before. */
+  teamList?: TeamListAnswer;
+};
+
+/** The team's answer as its row and sheet read it (the server's `TeamListState`). */
+export type TeamListAnswer = {
+  answer: 'none' | 'saved' | 'sent' | 'not_coming';
+  people: number;
+  sentDay: string | null;
+  sendByDay: string | null;
+  open: boolean;
 };
 
 /** Who reads: a team's staff (coaches, managers), its families, or the public (a season's public schedule and the event's

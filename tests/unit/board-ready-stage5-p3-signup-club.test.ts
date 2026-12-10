@@ -159,8 +159,10 @@ describe('the close\'s fixes: no question or email says what isn\'t so', () => {
   const page = () => strip(code('components/admin/kit/club/events/EventPage.tsx'));
   const card = () => strip(code('components/admin/kit/club/events/WhosComing.tsx'));
   it('before the count is read, the questions never claim nobody is emailed, and Put it back asks first', () => {
-    assert.match(page(), /const uncounted = e\.shownTo === 'everyone' && !who\.data;/);
-    assert.match(page(), /const mayEmail = eventStillEmails\(e, today\) && \(peopleComing > 0 \|\| uncounted\);/);
+    // Part 5 Session 2: an event whose teams send lists (a Club staff one too) is counted as well.
+    assert.match(page(), /const listed = !!e && \(e\.shownTo === 'everyone' \|\| e\.signup\.who !== 'family'\);/);
+    assert.match(page(), /const uncounted = listed && !who\.data;/);
+    assert.match(page(), /const familiesComing = Math\.max\(0, peopleComing - \(who\.teams\?\.onTeamLists \?\? 0\)\);\s+const mayEmail = eventStillEmails\(e, today\) && \(familiesComing > 0 \|\| uncounted\);/);
     assert.match(page(), /mayEmail \|\| removedAfterCancel \? setPutBackAsking\(true\)/);
     assert.match(page(), /W\.page\.cancelBody\(fieldOf, mayEmail\)/);
     assert.match(page(), /void who\.reload\(\); setCancelAsking\(true\);/, 'Cancel counts again as it asks');

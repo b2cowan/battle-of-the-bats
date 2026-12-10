@@ -2314,6 +2314,35 @@ the studio and mirrored to the platform audit log.
 
 **Part 4 Session 4A (mig 584):** a fifth state, **`ended`**: its money went back — on a paid cancel once Stripe accepted the card or bank refund, or once the club pressed Mark refunded; a held sign-up the cancel ended; a whole refund the club made in its own Stripe account (ruling 4A-3). Names, contact and answers stay on the clean-up's clock; **Put it back never reopens it** (ruling 4A-8). A cancel's sign-up that is still owed (Refund by hand, a debit still clearing, a refund Stripe refused) stays `coming` until its money goes back. "Refund and take off the list" ends it `taken_off` once Stripe accepts OR refuses the refund (rulings 4A-6, 4A-12), or at once for a recorded payment — its answers deleted then, its names kept until the clean-up since mig 586 (amending 4A-6/4A-12's "names go").
 
+<!-- dict:col:club_event_signups.kind -->
+<!-- dict:col:club_event_signups.rep_team_id -->
+<!-- dict:col:club_event_signups.team_name -->
+<!-- dict:col:club_event_signups.sent_at -->
+<!-- dict:col:club_event_signups.sent_by -->
+<!-- dict:col:club_event_signups.sent_by_name -->
+**A team's list (Board Ready Stage 5 Part 5 Session 2, mig 625):** **`kind`** (text, CHECK `family | team`, default `family`) / **`rep_team_id`** (FK → `rep_teams.id` SET NULL; the team that sent it — a deleted team's list stays, named by `team_name`) / **`team_name`** (text; the team's name when it last saved) / **`sent_at`** (when a head coach first sent it; kept through later changes) / **`sent_by`** (FK → `auth.users` SET NULL; that head coach) / **`sent_by_name`** (their name, kept). **One list per team per event** (unique partial index on `(event_id, rep_team_id)` where `kind = 'team'`). A team row has **no contact email and no submission** (`club_event_signups_contact_kept` relaxed for `kind = 'team'`; CHECK `team_shape`), so every family reader (`readWhosComing`'s named rows, the sign-up emails, the Your sign-up link) passes it by. **States for a team:** `saved` (the team's draft — counts no spots, the club never reads its names; CHECK `saved_is_team`), `coming` (sent; its people count against the spots like a family's), `not_coming` ("We're not coming as a team": its people are deleted, except a name the club took off). CHECK `team_states`: a team row is only ever `saved`, `coming` or `not_coming` — never taken off, released or ended whole. `ended` now reads `(state in ('coming','saved')) = (ended_at is null)`. **Written ONLY by** `club_event_team_list_set(p_org, p_event, p_team, p_team_name, p_act, p_people, p_answers, p_by, p_by_name, p_head)` (SECURITY DEFINER; locks the event; ES061 closed / not offered / priced / cancelled / past close; ES062 an empty send, or an empty save of a sent list; ES063 over the spots left, `detail` = spots left; ES064 over 150 people; ES066 a send, a "not coming", or a change to a sent or "not coming" list without `p_head`; a name with `taken_off_at` is never ticked back or deleted, "not coming" included) and by the club's Remove a name (`taken_off_at` on a person). A trigger `club_event_signup_kind_guard` (BEFORE INSERT) refuses a family row on an event only teams sign up for (ES001), so `club_event_signup_place` stays untouched. The 90-day / 30-day clean-up (`club_event_signup_sweep`) takes every sign-up of the event, so saved drafts, sent lists and "not coming" answers go on the same dates (/legal M5).
+
+<!-- dict:col:club_event_signup_people.source -->
+<!-- dict:col:club_event_signup_people.roster_player_id -->
+<!-- dict:col:club_event_signup_people.staff_user_id -->
+<!-- dict:col:club_event_signup_people.list_key -->
+<!-- dict:col:club_event_signup_people.taken_off_at -->
+**A person on a team's list (mig 625):** **`source`** (text, CHECK `family | player | contact | staff | added`, default `family`; CHECK `source_shape`: a contact or a staff member is never a child) / **`roster_player_id`** (FK → `rep_roster_players` SET NULL; the roster player a `player` row came from — the list keeps the name) / **`staff_user_id`** (FK → `auth.users` SET NULL; a `staff` row's user) / **`list_key`** (text; the window's own key — `p:<player>`, `c:<first|last>` for a family contact, `s:<user>`, `a:<random>` for a name typed in; unique per sign-up) / **`taken_off_at`** (the club's Remove a name: the person stays on the team's list unticked, marked "Taken off by the club", and the team can't tick them back; CHECK `taken_off` ⇒ not coming; their answers go at once). A family contact row copies the guardian's first and last name only (/legal M7); a child typed in by name keeps only the first letter of the last name (/legal S9). Answers on a team list are `club_form_answers` with `submission_id` null and `subject_table = 'club_event_signup_people'`: only the event's pick-one per-person questions, never a health one. The position cap rose to 400 (a list parks positions at +200 while it reorders).
+
+### The head coach's notice of a club event: `club_event_team_notices`
+<!-- dict:table:club_event_team_notices -->
+
+**Purpose (Board Ready Stage 5 Part 5 Session 2, mig 625; ruling 35):** one row per event and rep team the club has told about the event — the bell and the email to the team's head coaches go ONCE, when the club finishes editing (or adds the event), never on an autosave; Remind the coach sends the same notice again at most once a club day. The insert is the claim: a second press finds the row (23505) and sends nothing.
+
+**Who reads, who writes:** server-only — RLS on, no policies, `service_role` only. Written by `tellOfferedTeams` and `remindTeam` (`lib/club-event-team-list-server.ts`); read by the club's Teams view (Reminded today) and `remindTeam`.
+
+<!-- dict:col:club_event_team_notices.event_id -->
+<!-- dict:col:club_event_team_notices.rep_team_id -->
+<!-- dict:col:club_event_team_notices.org_id -->
+<!-- dict:col:club_event_team_notices.told_at -->
+<!-- dict:col:club_event_team_notices.reminded_at -->
+**`event_id`** (FK → `club_events.id` CASCADE) / **`rep_team_id`** (FK → `rep_teams.id` CASCADE) — together the PK / **`org_id`** (FK → `organizations` CASCADE) / **`told_at`** (the first notice) / **`reminded_at`** (the last Remind the coach; null until one).
+
 ### A paid event sign-up's money: `club_event_payments`
 <!-- dict:table:club_event_payments -->
 

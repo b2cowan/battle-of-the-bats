@@ -54,6 +54,7 @@ import { eventsApi, sendCancel, sendEvent, useClubEvent, withVenue, type CancelM
 import EventWindow from './EventWindow';
 import MoveEventWindow from './MoveEventWindow';
 import { MOVE_WORDS as MV } from '@/lib/club-event-move-words';
+import { TEAM_SIGNUP_WORDS } from '@/lib/club-event-team-words';
 import css from './Events.module.css';
 
 export default function EventPage({ eventId }: { eventId: string }) {
@@ -71,7 +72,9 @@ export default function EventPage({ eventId }: { eventId: string }) {
   const [notice, setNotice] = useNotice();
   const e = data?.event ?? null;
   // Part 3 Session 3B: Who's coming, and its counts for the cancel, put-back and delete questions.
-  const who = useWhosComing(slug, eventId, e?.shownTo === 'everyone');
+  // Part 5 Session 2: a Club staff event whose teams send lists has a Who's coming too (team lists only).
+  const listed = !!e && (e.shownTo === 'everyone' || e.signup.who !== 'family');
+  const who = useWhosComing(slug, eventId, listed);
   const [putBackAsking, setPutBackAsking] = useState(false);
   // Below the grid's width, the half of the event card a row opened to read (the layout of 2026-12-02, drawing tab 4).
   const [reading, setReading] = useState<'about' | 'signup' | null>(null);
@@ -126,11 +129,13 @@ export default function EventPage({ eventId }: { eventId: string }) {
   // whether the clean-up removed the sign-ups after this cancel (Put it back's words, Session 3 call 2).
   const peopleComing = who.data?.coming ?? 0;
   // Not read yet, or the read failed: the questions never claim nobody is emailed, or that no sign-up goes.
-  const uncounted = e.shownTo === 'everyone' && !who.data;
+  const uncounted = listed && !who.data;
   const anySignups = (who.data?.signups.length ?? 0) > 0 || peopleComing > 0 || (uncounted && e.signup.on);
   // The club's day. An event that has ended emails no one (the route's own rule), so no question says it will.
   const today = tournamentToday();
-  const mayEmail = eventStillEmails(e, today) && (peopleComing > 0 || uncounted);
+  // Part 5 Session 2: the emails go to families' sign-ups only; a team list has no family email, so its people aren't counted here.
+  const familiesComing = Math.max(0, peopleComing - (who.teams?.onTeamLists ?? 0));
+  const mayEmail = eventStillEmails(e, today) && (familiesComing > 0 || uncounted);
   const removedAfterCancel = !!(e.cancelledAt && e.signup.removedAt && e.signup.removedAt >= e.cancelledAt);
 
   /** Cancel, or put it back (ruling 11): one press, then the page reads again (its field time went with a cancel). The
@@ -157,17 +162,18 @@ export default function EventPage({ eventId }: { eventId: string }) {
   }
   // Session 4A: the cancel window's rows and figures, over the sign-ups still coming, while paid events are open (read in Who's coming).
   const preview = paidEventsOpen() && who.data ? cancelPreview(who.data.signups.filter(s => !s.paying)) : null; // a family still paying has no sign-up to tell or refund (ruling 2026-12-04)
-  const listed = new Set(who.data?.signups.map(s => s.id));
-  const cardRefunds = !e.cancelledAt ? who.refunds : who.data ? who.refunds.filter(r => !r.signupId || !listed.has(r.signupId)) : [];
+  const onList = new Set(who.data?.signups.map(s => s.id));
+  const cardRefunds = !e.cancelledAt ? who.refunds : who.data ? who.refunds.filter(r => !r.signupId || !onList.has(r.signupId)) : [];
   const moneyCancel = !!preview && preview.online.n + preview.direct.n + preview.clearing.n + preview.held > 0;
   /** Put it back asks first when it emails the people signed up, or when the clean-up already removed them. */
   const putBack = () => (mayEmail || removedAfterCancel ? setPutBackAsking(true) : void setCancelled(false));
 
   // The layout of 2026-12-02 (ruling 1): the page is a grid only while it has a list to lead with.
-  const hasList = e.shownTo === 'everyone' && (e.signup.on || anySignups || !!e.signup.removedAt);
+  const hasList = listed && (e.signup.on || anySignups || !!e.signup.removedAt || (who.teams?.teams.length ?? 0) > 0);
   const questions = data?.signupQuestions ?? [];
-  // Part 3 Session 3 (ruling 5): the Sign-up half, while the event takes sign-ups or has questions; a Club staff event has none.
-  const signupHalf = e.shownTo === 'everyone' && (e.signup.on || questions.length > 0)
+  // Part 3 Session 3 (ruling 5): the Sign-up half, while the event takes sign-ups or has questions; a Club staff event has one
+  // only when its teams send lists (Part 5 Session 2).
+  const signupHalf = listed && (e.signup.on || questions.length > 0)
     ? <SignupFacts slug={slug} eventId={eventId} event={e} questions={questions} now={readAt} />
     : null;
   const signupRowLine = !signupTakesChanges(e, readAt)
@@ -257,7 +263,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
               <RefundByHandCard slug={slug} eventId={eventId} eventName={e.name} rows={cardRefunds}
                 onDone={text => { setNotice({ tone: 'good', text }); void who.reload(); }} />
             )}
-            <WhosComingCard slug={slug} event={e} data={who.data} error={who.error} today={today}
+            <WhosComingCard slug={slug} event={e} data={who.data} teams={who.teams} both={who.both} error={who.error} today={today}
               onChanged={() => void who.reload()} onSaid={text => setNotice({ tone: 'good', text })} />
           </div>
         )}
@@ -346,7 +352,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
           )}>
           <p className={css.askMeta}>{eventDayLine(e)}</p>
           <p className={css.askBody}>{fieldTime.length && !fieldOf ? W.page.cancelBodySeveral(mayEmail) : W.page.cancelBody(fieldOf, mayEmail)}</p>
-          {mayEmail && <p className={css.askBody}>{uncounted ? W.page.cancelSignupsUncounted : W.page.cancelSignups(peopleComing)}</p>}
+          {mayEmail && <p className={css.askBody}>{uncounted ? W.page.cancelSignupsUncounted : W.page.cancelSignups(familiesComing)}</p>}
           {cancelError && <p className={css.fieldError} role="alert">{cancelError}</p>}
         </KitDialog>
       )}
@@ -361,7 +367,7 @@ export default function EventPage({ eventId }: { eventId: string }) {
           <p className={css.askMeta}>{eventDayLine(e)}</p>
           <p className={css.askBody}>{removedAfterCancel && e.signup.removedAt
             ? W.page.putBackRemoved(formatStoredDate(e.signup.removedAt, { withYear: false }))
-            : uncounted ? W.page.putBackUncounted : W.page.putBackBody(peopleComing)}</p>
+            : uncounted ? W.page.putBackUncounted : W.page.putBackBody(familiesComing)}</p>
           {cancelError && <p className={css.fieldError} role="alert">{cancelError}</p>}
         </KitDialog>
       )}
@@ -401,6 +407,8 @@ function SignupFacts({ slug, eventId, event: e, questions, now }: {
       {/* 3B question 2: an all-day event with no "Sign up by" takes sign-ups through its first day. */}
       <dd>{!open ? (e.cancelledAt ? S.takingCancelled : S.takingNo)
         : e.signup.closesOn || e.allDay ? S.takingUntil(eventDayLine({ startsOn: signupByDay(e), endsOn: signupByDay(e) })) : S.takingUntilStart}</dd>
+      <dt>{TEAM_SIGNUP_WORDS.window.who}</dt>
+      <dd>{TEAM_SIGNUP_WORDS.window.whoLabel[e.signup.who]}</dd>
       <dt>{S.spots}</dt>
       <dd>{e.signup.spots == null ? S.noLimit : e.signup.spots.toLocaleString('en-CA')}</dd>
       <dt>{S.questions}</dt>

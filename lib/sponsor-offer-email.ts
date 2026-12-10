@@ -20,6 +20,7 @@ import { WARM_EMAIL_STYLE, escText, warmEmailButton, warmEmailDocument } from '.
 import { buildSponsorUnsubscribeUrl, oneClickUnsubscribeHeaders } from './unsubscribe-token';
 import { DEAL_WORDS } from './club-sponsorship-deal-words';
 import type { OfferReason } from './club-sponsorship-deals';
+import { isAddressStopped } from './email-address-stops';
 
 const M = DEAL_WORDS.email;
 
@@ -77,6 +78,9 @@ export async function sendOfferEmail(input: Omit<OfferEmail, 'club' | 'unsubscri
   if (!input.mailingAddress?.trim()) throw new OfferEmailRefused('no mailing address');
   if (!input.contactEmail?.trim()) throw new OfferEmailRefused('no contact email');
   const to = input.to.trim().toLowerCase();
+  // Ruling 59 (Board Ready 5 P5): the product-wide "no more email from FieldLogicHQ" stop, read here on every send path (the
+  // Offer window, Email the offer, the Offer again batch), fail-closed: a stop that can't be read counts as stopped.
+  if (await isAddressStopped(to)) throw new OfferEmailRefused('the address asked FieldLogicHQ for no more email');
   const unsubscribeUrl = buildSponsorUnsubscribeUrl(input.orgId, to);
   if (!unsubscribeUrl) throw new OfferEmailRefused('no unsubscribe link can be signed (UNSUBSCRIBE_SECRET)');
   const org = await readClubEmailOrg(input.orgId);

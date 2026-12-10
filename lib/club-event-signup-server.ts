@@ -76,7 +76,8 @@ async function anySignup(eventId: string): Promise<boolean> {
 /** The event page's box, counted now (ruling 5: "spots computed live"). An event with no sign-up reads nothing. A priced event
  *  (Part 4) carries its price, or reads closed while paid events are closed or it isn't ready — never free. */
 export async function readSignupBox(event: ClubEvent, orgId: string, now = new Date().toISOString()): Promise<SignupBox> {
-  if (event.shownTo !== 'everyone' || event.cancelledAt) return { kind: 'none' };
+  // Part 5 (ruling 34): an event only teams sign up for has no family box.
+  if (event.shownTo !== 'everyone' || event.cancelledAt || event.signup.who === 'team') return { kind: 'none' };
   // Unticked, the box only says whether anyone ever signed up; ticked, it counts the people.
   if (!event.signup.on) return signupBox(event, 0, now, await anySignup(event.id));
   // Once closed, the count and the price change nothing: the club home asks this for every event on Open now.
@@ -905,8 +906,9 @@ export type ClubSignupAct = { ok: true } | { ok: false; status: number; error: s
  *  the clean-up, with who pressed it (mig 586, ruling 7 of 2026-12-02). The family's page says the club took it off. No email
  *  is sent. */
 export async function takeSignupOff(orgId: string, eventId: string, signupId: string, byName: string): Promise<ClubSignupAct> {
+  // A family's sign-up only: a team's list comes off one name at a time (Part 5, "Remove a name"), never whole.
   const { data, error: readError } = await supabaseAdmin.from('club_event_signups').select('id')
-    .eq('id', signupId).eq('org_id', orgId).eq('event_id', eventId).maybeSingle();
+    .eq('id', signupId).eq('org_id', orgId).eq('event_id', eventId).eq('kind', 'family').maybeSingle();
   if (readError) throw readError;
   if (!data) return { ok: false, status: 404, error: CW.gone };
   const { error } = await supabaseAdmin.rpc('club_event_signup_end', { p_org: orgId, p_signup: signupId, p_version: null, p_by: 'club', p_actor_name: byName });
@@ -921,7 +923,7 @@ export async function takeSignupOff(orgId: string, eventId: string, signupId: st
  *  club's press only, while the link still opens the sign-up. */
 export async function sendLinkAgain(org: Org, event: ClubEvent, signupId: string, today = tournamentToday()): Promise<ClubSignupAct> {
   const { data, error } = await supabaseAdmin.from('club_event_signups').select(SIGNUP_COLUMNS)
-    .eq('id', signupId).eq('org_id', org.id).eq('event_id', event.id).maybeSingle();
+    .eq('id', signupId).eq('org_id', org.id).eq('event_id', event.id).eq('kind', 'family').maybeSingle();
   if (error) throw error;
   const row = data as ClubSignupRow | null;
   // Mig 586: a sign-up the club took off keeps its contact, and is never sent anything.

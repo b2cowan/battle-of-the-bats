@@ -3,7 +3,7 @@ import { withObservability, captureAndJson } from '@/lib/observability';
 import { isUuid } from '@/lib/utils';
 import { isCalendarDate } from '@/lib/timezone';
 import { requireEvents } from '@/lib/club-events-auth';
-import { readClubEvent, readEventListings, readListingOptions } from '@/lib/club-events-server';
+import { listingForLevels, readClubEvent, readEventListings, readListingOptions, teamsOfLevels } from '@/lib/club-events-server';
 import { LISTING_WORDS as L, NO_LISTING } from '@/lib/club-event-listing';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
 import { teamPicksByIds } from '@/lib/team-order-server';
@@ -24,7 +24,9 @@ export const dynamic = 'force-dynamic';
  *  with no level at all: a heading would name other levels, or file their teams under "No level". */
 async function inTeamOrder(ctx: AuthContextWithRole, options: ListingOptions): Promise<ListingOptions> {
   const limited = ctx.repGroupIds != null;
-  const picks = await teamPicksByIds(ctx.org, options.repTeams, ctx.repGroupIds);
+  // Part 5 ruling 54 (F3): a member limited to some levels is offered only their levels' teams (the save keeps every other).
+  const mine = limited ? await teamsOfLevels(ctx.org.id, ctx.repGroupIds!) : null;
+  const picks = await teamPicksByIds(ctx.org, mine ? options.repTeams.filter(t => mine.has(t.id)) : options.repTeams, ctx.repGroupIds);
   return {
     ...options,
     repTeams: picks.teams.map(t => ({
@@ -47,7 +49,8 @@ export const GET = withObservability(async (req: Request) => {
       const event = await readClubEvent(orgId, eventId);
       if (!event) return NextResponse.json({ error: W.say.notFound, code: 'not_found' }, { status: 404 });
       const listing = (await readEventListings(orgId, [eventId])).get(eventId) ?? NO_LISTING;
-      return NextResponse.json({ options: await inTeamOrder(gate.ctx, await readListingOptions(orgId, event.startsOn, listing)), listing });
+      const shown = gate.ctx.repGroupIds ? await listingForLevels(orgId, listing, gate.ctx.repGroupIds) : listing;
+      return NextResponse.json({ options: await inTeamOrder(gate.ctx, await readListingOptions(orgId, event.startsOn, listing)), listing: shown });
     }
     const day = isCalendarDate(dayParam) ? dayParam : null;
     return NextResponse.json({ options: await inTeamOrder(gate.ctx, await readListingOptions(orgId, day)), listing: NO_LISTING });

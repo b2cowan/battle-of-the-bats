@@ -137,18 +137,25 @@ describe('Rulings 4, 5, 11 — the row, the sheet, the feeds', () => {
     assert.match(code('lib/coach-calendar-feed.ts'), /readListedEvents\(org\.id, \{ kind: 'rep', teamId: team\.id \}, 'staff'\)/);
     assert.match(code('lib/league-coach-calendar.ts'), /readListedEvents\(team\.card\.orgId, \{ kind: 'league', seasonId: team\.seasonId, divisionId: team\.divisionId \}, 'staff'\)/);
   });
-  it('the sheet is read-only: no door, no pencil, no "Ask the club"; nothing about who comes', () => {
+  it('the sheet is read-only: no pencil, no "Ask the club"; its one door is the team\'s own list (Part 5); nothing about who else comes', () => {
     const s = code('components/coaches/ClubEventSheet.tsx');
     assert.match(s, /footerStart=\{<p className=\{own\.end\}>\{W\.onlyTheClub\}<\/p>\}/);
-    assert.doesNotMatch(s, /<button|href=|Pencil|Ask the club|onSave|footer=/);
-    assert.doesNotMatch(s, /signed|rsvp|attend|headcount|coming/i);
+    assert.doesNotMatch(s, /href=|Pencil|Ask the club|onSave/);
+    // Board Ready 5 Part 5 Session 2 (ruling 35, F4): an event offered to the team gains "Our answer" and ONE door, Our list.
+    assert.equal([...s.matchAll(/<button/g)].length, 1, 'one door: Our list');
+    assert.match(s, /const door = list && onOpenList && \(list\.open \|\| list\.answer === 'sent'\) \? \(/);
+    assert.match(s, /footer=\{door\}/);
+    // The one count is the team's own list ("26 coming."); never a family's sign-up, an RSVP or a headcount.
+    assert.doesNotMatch(s, /signed|rsvp|attend|headcount/i);
+    assert.deepEqual([...s.matchAll(/coming/gi)].map(m => s.slice(m.index - 4, m.index + 10)).filter(x => !/comingLine|not_coming|notComing/.test(x)), []);
   });
   it('the coach\'s Schedule draws the row in List, Week and Month and opens the sheet', () => {
     const v = code('components/coaches/ScheduleCalendarViews.tsx');
     assert.equal([...v.matchAll(/<ClubEventChip /g)].length, 4, 'the list, the week (its phone stack shares renderDay), the month\'s day rows (the phone), the month cell (desk)');
     const page = code('app/[orgSlug]/coaches/teams/[teamId]/schedule/page.tsx');
     assert.match(page, /clubEvents: clubEventRows, openClubEvent: setOpenClubEvent/);
-    assert.match(page, /\{openClubEvent && <ClubEventSheet event=\{openClubEvent\} onClose=\{\(\) => setOpenClubEvent\(null\)\} \/>\}/);
+    assert.match(page, /<ClubEventSheet event=\{openClubEvent\} onClose=\{\(\) => setOpenClubEvent\(null\)\}\s+onOpenList=\{openClubEvent\.teamList \?/);
+    assert.match(page, /<TeamListWindow orgSlug=\{orgSlug\} teamId=\{teamId\} eventId=\{openTeamList\}/);
     assert.match(code('app/api/coaches/[orgSlug]/teams/[teamId]/events/route.ts'), /readListedEvents\(ctx\.org\.id, \{ kind: 'rep', teamId \}, 'staff',/);
   });
   it('a house league coach\'s team page: the row on its Schedule, a live season only, from today on (F3)', () => {

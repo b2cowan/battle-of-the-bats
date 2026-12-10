@@ -64,7 +64,7 @@ const TARGETS: PlaceTargets = {
 const input = (over: Partial<AgainInput> = {}): AgainInput => ({
   today: TODAY, thisYear: THIS_YEAR, lastYear: LAST_YEAR, clubName: 'Riverdale Minor Ball',
   deals: [deal()], packages: [pkg()], targets: TARGETS, contacts: [{ id: 's1', email: 'frank@harbourdental.ca' }],
-  bars: { stops: new Map(), family: new Set() }, paidOn: new Map([['s1', '2027-04-10']]), registered: true, ...over,
+  bars: { stops: new Map(), family: new Set(), everywhere: new Set() }, paidOn: new Map([['s1', '2027-04-10']]), registered: true, ...over,
 });
 
 describe('the window’s rows (ruling 2A)', () => {
@@ -152,10 +152,10 @@ describe('the reason each email rests on (ruling 8A; /legal must-fix 1)', () => 
   });
   it('an unsubscribed, Do not offer again or family-opted-out address is never ticked', () => {
     const stops = new Map([['frank@harbourdental.ca', { source: 'unsubscribe' as const, on: '2027-11-02' }]]);
-    assert.equal(againRows(input({ bars: { stops, family: new Set() } }))[0].why, W.offer.barUnsubscribed('2027-11-02'));
+    assert.equal(againRows(input({ bars: { stops, family: new Set(), everywhere: new Set() } }))[0].why, W.offer.barUnsubscribed('2027-11-02'));
     const club = new Map([['frank@harbourdental.ca', { source: 'club' as const, on: '2027-11-02' }]]);
-    assert.equal(againRows(input({ bars: { stops: club, family: new Set() } }))[0].group, 'blocked');
-    assert.equal(againRows(input({ bars: { stops: new Map(), family: new Set(['frank@harbourdental.ca']) } }))[0].group, 'blocked');
+    assert.equal(againRows(input({ bars: { stops: club, family: new Set(), everywhere: new Set() } }))[0].group, 'blocked');
+    assert.equal(againRows(input({ bars: { stops: new Map(), family: new Set(['frank@harbourdental.ca']), everywhere: new Set() } }))[0].group, 'blocked');
   });
   it('the payments the date is read from: voided, gone back, withdrawn, open dispute and an ending refund never count', () => {
     const code = read('lib/club-sponsorship-deals-server.ts');
@@ -216,16 +216,16 @@ describe('"Do not offer again" follows the business (/legal 2026-11-25)', () => 
   const club = { source: 'club' as const, on: '2027-11-02' };
   it('a stop the club pressed on one address bars every address the business has on record', () => {
     const stops = stopsFollowingBusiness(new Map([['old@x.ca', club]]), [['new@x.ca', 'Old@X.ca', null], ['other@y.ca']]);
-    assert.deepEqual(emailBarFor('new@x.ca', stops, new Set()), { kind: 'do_not_offer', on: '2027-11-02' });
-    assert.equal(emailBarFor('other@y.ca', stops, new Set()), null);
-    const [row] = againRows(input({ contacts: [{ id: 's1', email: 'new@x.ca' }], bars: { stops, family: new Set() } }));
+    assert.deepEqual(emailBarFor('new@x.ca', stops, new Set(), new Set()), { kind: 'do_not_offer', on: '2027-11-02' });
+    assert.equal(emailBarFor('other@y.ca', stops, new Set(), new Set()), null);
+    const [row] = againRows(input({ contacts: [{ id: 's1', email: 'new@x.ca' }], bars: { stops, family: new Set(), everywhere: new Set() } }));
     assert.equal(row.group, 'blocked');
   });
   it('an unsubscribe follows the business too (owner 2026-11-25); a stop the club pressed speaks first', () => {
     const unsubscribed = new Map([['old@x.ca', { source: 'unsubscribe' as const, on: '2027-01-02' }]]);
-    assert.deepEqual(emailBarFor('new@x.ca', stopsFollowingBusiness(unsubscribed, [['new@x.ca', 'old@x.ca']]), new Set()), { kind: 'unsubscribed', on: '2027-01-02' });
+    assert.deepEqual(emailBarFor('new@x.ca', stopsFollowingBusiness(unsubscribed, [['new@x.ca', 'old@x.ca']]), new Set(), new Set()), { kind: 'unsubscribed', on: '2027-01-02' });
     const both = new Map<string, { source: 'unsubscribe' | 'club'; on: string }>([...unsubscribed, ['b@x.ca', { source: 'club', on: '2027-05-05' }]]);
-    assert.deepEqual(emailBarFor('new@x.ca', stopsFollowingBusiness(both, [['new@x.ca', 'old@x.ca', 'b@x.ca']]), new Set()), { kind: 'do_not_offer', on: '2027-05-05' });
+    assert.deepEqual(emailBarFor('new@x.ca', stopsFollowingBusiness(both, [['new@x.ca', 'old@x.ca', 'b@x.ca']]), new Set(), new Set()), { kind: 'do_not_offer', on: '2027-05-05' });
   });
   it('every send reads its stops through it, a typed address included', () => {
     const server = read('lib/club-sponsorship-deals-server.ts');

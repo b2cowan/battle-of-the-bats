@@ -11,7 +11,7 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { isUuid } from './utils';
-import { checkEventDraft, clockOf, type CheckedEventDraft, type ClubEvent, type ClubEventDraft, type ClubEventKind, type EventFieldErrors } from './club-events';
+import { checkEventDraft, clockOf, type CheckedEventDraft, type ClubEvent, type ClubEventDraft, type ClubEventKind, type EventFieldErrors, type EventWhoSignsUp } from './club-events';
 import { EVENTS_WORDS as W } from './club-events-words';
 import { PAID_WORDS as PW } from './club-event-paid-words';
 import { MOVE_WORDS as MV } from './club-event-move-words';
@@ -33,12 +33,12 @@ type Row = {
   id: string; name: string; kind: ClubEventKind; starts_on: string; ends_on: string; all_day: boolean;
   start_time: string | null; end_time: string | null; org_venue_id: string | null; location: string;
   location_address: string | null; shown_to: 'everyone' | 'staff'; about: string | null; cancelled_at: string | null;
-  signups_on: boolean; signup_spots: number | null; signup_closes_on: string | null;
+  signups_on: boolean; signup_spots: number | null; signup_closes_on: string | null; who_signs_up: EventWhoSignsUp | null;
   signups_removed_count: number | null; signups_removed_at: string | null;
   price_kind: EventPriceKind; price_cents: number | null; price_adult_cents: number | null; price_child_cents: number | null;
   tax_class: EventTaxClass; hold_days: number; how_to_pay: string | null;
 };
-const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, how_to_pay';
+const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, how_to_pay';
 
 const mapRow = (r: Row): ClubEvent => ({
   id: r.id, name: r.name, kind: r.kind, startsOn: r.starts_on, endsOn: r.ends_on, allDay: r.all_day,
@@ -46,6 +46,7 @@ const mapRow = (r: Row): ClubEvent => ({
   locationAddress: r.location_address, shownTo: r.shown_to, about: r.about, cancelledAt: r.cancelled_at ?? null,
   signup: {
     on: r.signups_on === true, spots: r.signup_spots ?? null, closesOn: r.signup_closes_on ?? null,
+    who: r.who_signs_up === 'team' || r.who_signs_up === 'both' ? r.who_signs_up : 'family',
     removedCount: r.signups_removed_count ?? null, removedAt: r.signups_removed_at ?? null,
   },
   paid: {
@@ -55,7 +56,7 @@ const mapRow = (r: Row): ClubEvent => ({
 });
 
 /** The sign-up settings a save writes (Part 3 ruling 5). */
-const signupColumns = (s: CheckedEventDraft['signup']) => ({ signups_on: s.on, signup_spots: s.spots, signup_closes_on: s.closesOn });
+const signupColumns = (s: CheckedEventDraft['signup']) => ({ signups_on: s.on, signup_spots: s.spots, signup_closes_on: s.closesOn, who_signs_up: s.who });
 
 /** The price a save writes (Part 4 ruling 5, mig 578) — ONLY while paid events are open (lib/paid-events-open.ts), and only a
  *  save that carries the price section (/review 2026-11-30: a window opened before the switch, or any caller that doesn't send
@@ -80,6 +81,10 @@ async function headingOnFirstPrice(orgId: string, written: Row | null): Promise<
 function signupRefusal(error: { code?: string; details?: string | null }): EventFieldErrors | null {
   if (error.code === 'ES010') return { shownTo: W.check.peopleSignedUp(Number(error.details) || 0) };
   if (error.code === 'ES011') return { signupSpots: W.check.spotsBelow(Number(error.details) || 0) };
+  // Part 5 (mig 625): Each team while families are coming; families on a Club staff event; a price on a team list (Session 2).
+  if (error.code === 'ES065') return { signupWho: W.check.familiesTeamOnly(Number(error.details) || 0) };
+  if (error.code === 'ES060') return { signupWho: W.check.familiesNeedEveryone };
+  if (error.code === '23514' && /club_events_team_lists_free/.test((error as { message?: string }).message ?? '')) return { signupWho: W.check.teamsFree };
   // Part 4 (ruling 5, mig 578 club_events_money_guard): paid to free while anyone with a price is coming.
   if (error.code === 'ES020') return { priceKind: PW.check.paidToFree(Number(error.details) || 0) };
   // Session 4B Session 2 (mig 592 club_events_move_guard; /legal 4B M5): a new day, start time or venue while anyone is paid or
@@ -456,13 +461,43 @@ export async function setEventListing(orgId: string, eventId: string, listing: E
  * left, a season not running that day and not already listed, drop: `listingWithin`), then written whole. The listing as
  * stored, or the refusal's code.
  */
-export async function saveEventListing(orgId: string, event: Pick<ClubEvent, 'id' | 'startsOn'>, listing: EventListing):
+export async function saveEventListing(orgId: string, event: Pick<ClubEvent, 'id' | 'startsOn'>, listing: EventListing,
+  levels: readonly string[] | null = null):
   Promise<{ ok: true; listing: EventListing; options: ListingOptions } | { ok: false; code: string }> {
   const current = (await readEventListings(orgId, [event.id])).get(event.id) ?? NO_LISTING;
   const options = await readListingOptions(orgId, event.startsOn, current);
-  const kept = listingWithin(listing, options);
+  const kept = listingWithin(levels ? await withinLevels(orgId, current, listing, levels) : listing, options);
   const out = await setEventListing(orgId, event.id, kept);
-  return out.ok ? { ok: true, listing: kept, options } : out;
+  return out.ok ? { ok: true, listing: levels ? await listingForLevels(orgId, kept, levels) : kept, options } : out;
+}
+
+/** The rep teams of these levels (Team Structure level limits; Part 5 ruling 54). */
+export async function teamsOfLevels(orgId: string, levels: readonly string[]): Promise<Set<string>> {
+  const teams = await import('./club-schedule-server').then(m => m.readClubTeams(orgId, { repTeams: true }));
+  return new Set(teams.filter(t => !t.program && t.groupId && levels.includes(t.groupId)).map(t => t.id));
+}
+
+/**
+ * Part 5 ruling 54 (Events read no level limit before, F3): a member limited to some levels lists an event only on their levels'
+ * teams, and their save never takes another level's team off. "All" from them means all of THEIR teams; a stored "All" they
+ * leave as it is stays "All".
+ */
+async function withinLevels(orgId: string, current: EventListing, wanted: EventListing, levels: readonly string[]): Promise<EventListing> {
+  if (current.repTeams === 'all' && wanted.repTeams === 'all') return wanted;
+  const mine = await teamsOfLevels(orgId, levels);
+  const all = (await import('./club-schedule-server').then(m => m.readClubTeams(orgId, { repTeams: true }))).filter(t => !t.program).map(t => t.id);
+  const had = current.repTeams === 'all' ? all : current.repTeams ?? [];
+  const want = wanted.repTeams === 'all' ? [...mine] : wanted.repTeams ?? [];
+  const out = [...new Set([...had.filter(id => !mine.has(id)), ...want.filter(id => mine.has(id))])];
+  return { ...wanted, repTeams: out.length ? out : null };
+}
+
+/** The listing as a level-limited member's window holds it: only their levels' teams ("All" stays "All"). */
+export async function listingForLevels(orgId: string, listing: EventListing, levels: readonly string[]): Promise<EventListing> {
+  if (!Array.isArray(listing.repTeams)) return listing;
+  const mine = await teamsOfLevels(orgId, levels);
+  const kept = listing.repTeams.filter(id => mine.has(id));
+  return { ...listing, repTeams: kept.length ? kept : null };
 }
 
 /** The event page's "Listed on" fact: a line per part, named as the window names them ([] when nothing is listed). */
@@ -474,7 +509,7 @@ export async function eventListedOnLines(orgId: string, event: Pick<ClubEvent, '
 
 /** Does this club's PLAN carry Events (the hold included)? Every team-side read asks it, so a held or unbought Events shows a
  *  team nothing (Part 1 ruling 7: every new door asks the same plan question). Fails closed. */
-async function clubEventsOn(orgId: string): Promise<{ on: boolean; clubName: string }> {
+export async function clubEventsOn(orgId: string): Promise<{ on: boolean; clubName: string }> {
   // The plan right now through the one door (free time included; plan-reader-door-guard), never the stored columns.
   const [facts, named] = await Promise.all([
     effectiveOrgFactsById([orgId]).then(m => m.get(orgId)),

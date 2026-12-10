@@ -3609,6 +3609,8 @@ export type NotificationEventType =
   | 'club_schedule_final'        // the club's schedule is on the team's schedule
   | 'club_schedule_changes'      // the club sent changes to the team's slots
   | 'club_bill_arrived'          // the club billed the team for the time it got (on Money › Club)
+  // Board Ready Stage 5 Part 5 Session 2 — to a team's head coaches. TS-union only (no DB CHECK on event_type).
+  | 'club_event_team_list'       // the club offered a club event to the team: send its list from the schedule (and Remind the coach)
   // Club Tier Stage 5b (Families, Ask 4) — to a team's head coach. TS-union only (no DB CHECK on event_type).
   | 'club_guardians_asked'       // the club asked for the guardians of players with no family on file (on the Roster)
   // Club Tier Stage 5c (Families, Ask 26; mig 338) — a payment the club received for a rep child, handed to the head coach.

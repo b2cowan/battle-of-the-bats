@@ -140,3 +140,22 @@ export async function sendListing(slug: string, eventId: string, listing: EventL
     return { ok: false, error: W.say.failed };
   }
 }
+
+/** Part 5 Session 2 (ruling 35): when the club finishes editing (Done editing, the window's close, Add event), each team newly
+ *  offered is told once. Fire and forget, kept alive through a navigation: a failed tell is tried again at the next finish. */
+export function tellOfferedTeams(slug: string, eventId: string): void {
+  try {
+    void fetch(eventsApi(slug, `/${eventId}/teams`), { ...jsonInit('POST', { act: 'tell' }), keepalive: true }).catch(() => undefined);
+  } catch { /* the next finish tries again */ }
+}
+
+/** Part 5 Session 2: Remind the coach (ruling 35) and Remove a name (drawing tab 6). The refusal's words, or null. */
+export async function sendTeamAct(slug: string, eventId: string, body: { act: 'remind'; teamId: string } | { act: 'take_off_person'; signupId: string; personId: string }):
+  Promise<string | null> {
+  try {
+    const r = await moneyFetch<{ ok?: true; error?: string }>(eventsApi(slug, `/${eventId}/teams`), jsonInit('POST', body));
+    return r.ok ? null : refusalText(r.data, W.say.failed);
+  } catch {
+    return W.say.failed;
+  }
+}

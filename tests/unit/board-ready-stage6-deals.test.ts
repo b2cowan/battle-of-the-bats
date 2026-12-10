@@ -10,7 +10,7 @@ import {
   isDelivered, isOverdue, LOGO_ITEM, parseBusinessInput, parseOfferInput, parseReasonInput, reasonFloor, reasonHolds, takenOf, BUSINESS_FIELDS,
   type ClubDeal,
 } from '../../lib/club-sponsorship-deals.ts';
-import { DEAL_WORDS as W } from '../../lib/club-sponsorship-deal-words.ts';
+import { DEAL_WORDS as W, barSentence } from '../../lib/club-sponsorship-deal-words.ts';
 import { gstHstRateFor } from '../../lib/gst-hst-rates.ts';
 import { gstHstRateFor as consoleRate } from '../../lib/console-money-needs-look.ts';
 import { filesUnder, readSource, stripComments } from './_source-code.ts';
@@ -163,10 +163,15 @@ describe('who may be emailed an offer (ask 13; /legal §1)', () => {
     ['phoned@x.ca', { source: 'club' as const, on: '2027-03-01' }],
   ]);
   it('an unsubscribed, Do-not-offer or family-opted-out address is barred, any casing', () => {
-    assert.deepEqual(emailBarFor('Gone@X.ca', stops, new Set()), { kind: 'unsubscribed', on: '2027-11-02' });
-    assert.deepEqual(emailBarFor('phoned@x.ca', stops, new Set()), { kind: 'do_not_offer', on: '2027-03-01' });
-    assert.deepEqual(emailBarFor('parent@x.ca', stops, new Set(['parent@x.ca'])), { kind: 'family_opt_out' });
-    assert.equal(emailBarFor('frank@harbourdental.ca', stops, new Set()), null);
+    assert.deepEqual(emailBarFor('Gone@X.ca', stops, new Set(), new Set()), { kind: 'unsubscribed', on: '2027-11-02' });
+    assert.deepEqual(emailBarFor('phoned@x.ca', stops, new Set(), new Set()), { kind: 'do_not_offer', on: '2027-03-01' });
+    assert.deepEqual(emailBarFor('parent@x.ca', stops, new Set(['parent@x.ca']), new Set()), { kind: 'family_opt_out' });
+    assert.equal(emailBarFor('frank@harbourdental.ca', stops, new Set(), new Set()), null);
+  });
+  it('an address that asked FieldLogicHQ for no more email is barred in every club, after the club\'s own dated stop (ruling 59)', () => {
+    assert.deepEqual(emailBarFor('Frank@HarbourDental.ca', stops, new Set(), new Set(['frank@harbourdental.ca'])), { kind: 'stopped_everywhere' });
+    assert.deepEqual(emailBarFor('gone@x.ca', stops, new Set(), new Set(['gone@x.ca'])), { kind: 'unsubscribed', on: '2027-11-02' });
+    assert.equal(barSentence({ kind: 'stopped_everywhere' }, 'Riverdale Minor Ball'), 'FieldLogicHQ can’t email this address. You can still make the link and give it to them yourself.');
   });
   const today = '2027-03-09';
   const errors = {
@@ -279,7 +284,7 @@ describe('the reason keeps its own date (owner call (e), approved 3A 2026-11-23)
     assert.ok(email.indexOf('offerSendCheck({') > 0 && email.indexOf('offerSendCheck({') < email.indexOf('sendOffer({'), 'the checks come before the send');
     const step = read('lib/club-sponsorship-offer-send.ts');
     for (const code of ['no_mailing_address', 'no_contact', 'no_secret']) assert.match(step, new RegExp(`'${code}'`));
-    assert.match(step, /emailBarFor\(input\.to, bars\.stops, bars\.family\)/);
+    assert.match(step, /emailBarFor\(input\.to, bars\.stops, bars\.family, bars\.everywhere\)/);
     assert.ok(step.indexOf('recordOfferSafely(') > step.indexOf('await sendOfferEmail({'), 'the record follows the email that went');
   });
 });

@@ -26,7 +26,7 @@ import { clashesForSavedRepEvents, getClubVenuesForTeam } from '@/lib/venue-clas
 import { coachClubTimeRefusal } from '@/lib/club-time-server';
 import { withObservability } from '@/lib/observability';
 import { repMarkWords } from '@/lib/place-closures-server';
-import { denyUnless, canViewSchedule, canManageSchedule, canViewMoney, canWriteMoney } from '@/lib/coach-capabilities';
+import { denyUnless, canViewSchedule, canManageSchedule, canViewMoney, canWriteMoney, hasRecordAccess } from '@/lib/coach-capabilities';
 import { syncTournamentGameMirrorSafely } from '@/lib/rep-tournament-game-mirror';
 import {
   generateWeeklyOccurrences, reviewRecurrenceOccurrences,
@@ -44,6 +44,7 @@ import { CLUB_TIME_WORDS } from '@/lib/club-time-coach-words';
 import { notifyFamiliesOfGameUpdate } from '@/lib/family-notify';
 import { wallClockStringToUtc } from '@/lib/timezone';
 import { readListedEvents } from '@/lib/club-events-server';
+import { readTeamListStates } from '@/lib/club-event-team-list-server';
 import { withoutClubMoney } from '@/lib/club-hand-back-money';
 import { scheduleHeadcounts } from '@/lib/family-availability-coach';
 import { clubSchedulerOn } from '@/lib/club-schedule-gate';
@@ -144,7 +145,16 @@ export const GET = withObservability(async (req: Request,
     repMarkWords(ctx.org.id, events.map(e => e.id)),
     // Board Ready Stage 5 Part 2 Session 3 (E12): the club's events listed on this team — read-only rows at the staff's reach
     // (a Club staff event stays with the team's staff). Empty while the club's plan doesn't carry Events (the hold included).
-    readListedEvents(ctx.org.id, { kind: 'rep', teamId }, 'staff', { fromDay: from?.slice(0, 10), toDay: to?.slice(0, 10) }),
+    // Part 5 Session 2 (ruling 35, F4): each listed event offered to the team carries its answer ("List not sent" · "26 coming").
+    readListedEvents(ctx.org.id, { kind: 'rep', teamId }, 'staff', { fromDay: from?.slice(0, 10), toDay: to?.slice(0, 10) })
+      .then(async listed => {
+        // Only staff who can open the list read its answer (the list route's own gate).
+        if (!hasRecordAccess(capabilities)) return listed;
+        // Never fatal: a failed read leaves the rows as they were, without their answer chip.
+        const states = await readTeamListStates(ctx.org.id, teamId, listed.map(e => e.id))
+          .catch(err => { console.error('[events] the team-list answers failed (the schedule went):', err); return null; });
+        return states ? listed.map(e => (states.has(e.id) ? { ...e, teamList: states.get(e.id)! } : e)) : listed;
+      }),
   ])]);
   // Scheduling simplicity pass Session B (ask 8): how many connected families a change on the club's time reaches — every
   // new window's foot says it. Read only when the team holds club time, beside the reads below; null = the schedule is

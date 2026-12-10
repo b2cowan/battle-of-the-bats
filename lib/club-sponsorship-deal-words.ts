@@ -147,6 +147,8 @@ export const DEAL_WORDS = {
     barUnsubscribed: (on: string) => `Unsubscribed from your sponsorship emails on ${dayYear(on)}. We won’t email them again.`,
     barFamily: (club: string) => `This address has asked ${club} not to email it. Give them the link in person instead.`,
     barDoNotOffer: (on: string) => `You marked them Do not offer again on ${dayYear(on)}.`,
+    // Ruling 59 (Board Ready 5 P5, drawn): the address asked FieldLogicHQ for no more email, every club.
+    barEverywhere: 'FieldLogicHQ can’t email this address. You can still make the link and give it to them yourself.',
     noSecret: 'Links can’t be made right now. Try again later.', // /marketing 2026-11-22
     errBusiness: 'Pick a business, or type a new one.',
     errNewName: 'A business name is up to 80 characters.',
@@ -891,6 +893,7 @@ export function barSentence(bar: EmailBar, club: string): string | null {
   if (!bar) return null;
   if (bar.kind === 'unsubscribed') return DEAL_WORDS.offer.barUnsubscribed(bar.on);
   if (bar.kind === 'do_not_offer') return DEAL_WORDS.offer.barDoNotOffer(bar.on);
+  if (bar.kind === 'stopped_everywhere') return DEAL_WORDS.offer.barEverywhere;
   return DEAL_WORDS.offer.barFamily(club);
 }
 

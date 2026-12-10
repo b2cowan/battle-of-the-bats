@@ -153,7 +153,7 @@ describe('every new door asks the paid events switch', () => {
     assert.match(code('app/api/admin/events/[eventId]/signups/[signupId]/route.ts'), /body\?\.act === 'refund_take_off'/);
     assert.match(code('app/api/admin/events/[eventId]/signups/[signupId]/route.ts'), /if \(money && !paidEventsOpen\(\)\) return /);
     assert.match(code('app/api/admin/events/[eventId]/cancel/route.ts'), /if \(paidEventsOpen\(\)\) \{/);
-    assert.match(code('app/api/admin/events/[eventId]/signups/route.ts'), /const refunds = paidEventsOpen\(\) \? await readRefundList/);
+    assert.match(code('app/api/admin/events/[eventId]/signups/route.ts'), /paidEventsOpen\(\) \? readRefundList\(ctx\.org\.id, event\.id\) : Promise\.resolve\(\[\]\)/);
   });
 });
 

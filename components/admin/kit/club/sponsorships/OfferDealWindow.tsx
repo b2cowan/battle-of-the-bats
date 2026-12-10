@@ -277,7 +277,7 @@ export default function OfferDealWindow({ slug, read, prefill, onSent, onClose }
 
         {/* A business that can't be emailed: no reason to give (Send is absent), and an unsubscribe or a Do not offer
             again says the way forward (the drawing's tab 3). A family opt-out's foot already says it. */}
-        {bar ? (bar.kind !== 'family_opt_out' && (
+        {bar ? (bar.kind !== 'family_opt_out' && bar.kind !== 'stopped_everywhere' && (
           <>
             <h3 className={css.sectionHeading}>{D.offer.theEmail}</h3>
             <p className={ck.hint}>{D.offer.barredEmail}</p>

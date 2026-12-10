@@ -34,7 +34,7 @@ export async function offerSendCheck(input: {
   const { contactEmail } = club;
   if (!input.to) return { ok: false, block: { error: O.errEmail, status: 400, code: 'no_email' } };
   const bars = await readOfferBars(input.orgId, input.sponsorId ? { sponsorId: input.sponsorId, email: input.to } : undefined);
-  const bar = emailBarFor(input.to, bars.stops, bars.family);
+  const bar = emailBarFor(input.to, bars.stops, bars.family, bars.everywhere);
   if (bar) return { ok: false, block: { error: bar.kind === 'do_not_offer' ? O.errBarredStop : O.errBarred, status: 409, code: bar.kind } };
   return { ok: true, to: input.to, contactEmail };
 }

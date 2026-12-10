@@ -15,6 +15,8 @@
  *     first day's month; past months newest first.
  *   · Part 3 ruling 5 (mig 569) — an Everyone event may take free sign-ups: the tick, optional Spots (people) and an optional
  *     Sign up by day (on or before the first day; blank closes when the event starts). Club staff takes none.
+ *   · Part 5 rulings 34, 52 (mig 625) — Who signs up: Each family, Each team, Families and teams. Each team works with any Shown
+ *     to; family sign-ups need Everyone. Session 2: team lists are for a free event only (the bill is Session 3).
  */
 import { formatTime, formatTimeRange } from './utils';
 import { formatEventDateRange, formatMonthYear, formatShortWeekdayDate } from './timezone';
@@ -28,6 +30,13 @@ export const OFFERED_EVENT_KINDS = ['banquet', 'agm', 'other'] as const satisfie
 
 export type ClubEventShownTo = 'everyone' | 'staff';
 export const EVENT_SHOWN_TO = ['everyone', 'staff'] as const satisfies readonly ClubEventShownTo[];
+
+/** Who signs up (Part 5 rulings 34, 52; mig 625): each family on the event's page, each team from its schedule, or both. */
+export type EventWhoSignsUp = 'family' | 'team' | 'both';
+export const EVENT_WHO_SIGNS_UP = ['family', 'team', 'both'] as const satisfies readonly EventWhoSignsUp[];
+/** Do teams send lists for it / do families sign up on its page? (Read only while the sign-up is on.) */
+export const teamsSignUp = (s: { on: boolean; who: EventWhoSignsUp }): boolean => s.on && s.who !== 'family';
+export const familiesSignUp = (s: { on: boolean; who: EventWhoSignsUp }): boolean => s.on && s.who !== 'team';
 
 export const EVENT_NAME_MAX = 100;
 /** The most spots an event offers (mig 569's CHECK). */
@@ -69,12 +78,14 @@ export type EventSignupSettings = {
   spots: number | null;
   /** "Sign up by" (YYYY-MM-DD), or null to close when the event starts. */
   closesOn: string | null;
+  /** Who signs up (Part 5, mig 625). Family unless the club chose teams. */
+  who: EventWhoSignsUp;
   /** People coming when the clean-up removed the sign-ups (ruling 6), and when; null before. */
   removedCount: number | null;
   removedAt: string | null;
 };
 
-export const NO_SIGNUP: EventSignupSettings = { on: false, spots: null, closesOn: null, removedCount: null, removedAt: null };
+export const NO_SIGNUP: EventSignupSettings = { on: false, spots: null, closesOn: null, who: 'family', removedCount: null, removedAt: null };
 
 /** What the window sends: every field as typed. The server proves it (`checkEventDraft`) and fills the venue's words. */
 export type ClubEventDraft = {
@@ -94,6 +105,8 @@ export type ClubEventDraft = {
   signupsOn: boolean;
   signupSpots: string;
   signupClosesOn: string;
+  /** Part 5: Who signs up ('family' | 'team' | 'both'); a missing one is Each family. */
+  signupWho?: string;
   /** Part 4 (ruling 5): the price section, as typed. Saved only while paid events are open (the server's rule); prices are
    *  dollars as typed ("40.00"), hold days digits. */
   priceKind: string;
@@ -106,13 +119,13 @@ export type ClubEventDraft = {
 };
 
 export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about' | 'fieldTime'
-  | 'signupSpots' | 'signupClosesOn' | 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'holdDays' | 'howToPay';
+  | 'signupSpots' | 'signupClosesOn' | 'signupWho' | 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'holdDays' | 'howToPay';
 export type EventFieldErrors = Partial<Record<EventField, string>>;
 
 /** The proved shape, before the server adds the venue's words. */
 export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAddress' | 'venueId' | 'cancelledAt' | 'signup'> & {
   venueId: string;
-  signup: Pick<EventSignupSettings, 'on' | 'spots' | 'closesOn'>;
+  signup: Pick<EventSignupSettings, 'on' | 'spots' | 'closesOn' | 'who'>;
 };
 
 /** The draft's price fields for a stored event's settings (and a new event's: Free, taxable, 7 days). */
@@ -183,8 +196,12 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
   const about = str(draft.about).trim();
   if (about.length > EVENT_ABOUT_MAX) errors.about = W.check.aboutLong;
 
-  // Club staff takes no sign-ups; the database refuses Club staff while anyone is coming (ES010), which the route words.
-  const signupsOn = draft.signupsOn === true && shownTo === 'everyone';
+  // Part 5 (rulings 34, 52): Each team works with any Shown to; family sign-ups need Everyone. On Club staff, "Families and
+  // teams" reads as Each team and Each family closes the sign-up (as the database does: mig 625 club_events_signups_guard,
+  // which also refuses Club staff while a FAMILY is coming, ES010, worded by the route).
+  const asked = (EVENT_WHO_SIGNS_UP as readonly string[]).includes(str(draft.signupWho)) ? draft.signupWho as EventWhoSignsUp : 'family';
+  const who: EventWhoSignsUp = shownTo === 'staff' && asked === 'both' ? 'team' : asked;
+  const signupsOn = draft.signupsOn === true && (shownTo === 'everyone' || who === 'team');
   const spotsText = str(draft.signupSpots).trim();
   const spots = spotsText ? Number(spotsText) : null;
   const spotsOk = spots != null && Number.isInteger(spots) && spots >= 1 && spots <= EVENT_SPOTS_MAX;
@@ -198,6 +215,8 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
   // Part 4 (ruling 5): the price. Checked only while the sign-up is on and priced; a price kept behind Free (or behind the tick)
   // is kept as typed when it reads, dropped when it doesn't. Whether it is SAVED is the server's switch (paidEventsOpen).
   const paid = checkPriceDraft(draft, errors);
+  // Session 2 (ruling 66): a team list is free until the bill arrives (Session 3); mig 625 club_events_team_lists_free holds it.
+  if (signupsOn && who !== 'family' && paid.kind !== 'free') errors.signupWho = W.check.teamsFree;
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
@@ -205,7 +224,7 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
     value: {
       name, kind, startsOn, endsOn, allDay, startTime, endTime, venueId, shownTo, about: about || null,
       // Settings are kept while the tick is off (unticking closes the sign-up; ticking again opens it as it was).
-      signup: { on: signupsOn, spots: spotsOk ? spots : null, closesOn: closesOn && isRealDay(closesOn) && !(isRealDay(startsOn) && closesOn > startsOn) ? closesOn : null },
+      signup: { on: signupsOn, who, spots: spotsOk ? spots : null, closesOn: closesOn && isRealDay(closesOn) && !(isRealDay(startsOn) && closesOn > startsOn) ? closesOn : null },
       paid,
     },
   };
@@ -249,6 +268,7 @@ export function draftOf(e: ClubEvent): ClubEventDraft {
     allDay: e.allDay, startTime: e.startTime ?? '', endTime: e.endTime ?? '', venueId: e.venueId ?? '',
     shownTo: e.shownTo, about: e.about ?? '',
     signupsOn: e.signup.on, signupSpots: e.signup.spots == null ? '' : String(e.signup.spots), signupClosesOn: e.signup.closesOn ?? '',
+    signupWho: e.signup.who,
     ...priceDraftOf(e.paid),
   };
 }

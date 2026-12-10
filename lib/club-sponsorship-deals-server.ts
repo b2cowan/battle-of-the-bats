@@ -355,20 +355,28 @@ export async function readDealOffers(orgId: string, dealId: string): Promise<Dea
 /** The club's stops (address → source and day) and its family opt-outs (every address of an opted-out person). */
 export async function readOfferBars(
   orgId: string, typed?: { sponsorId: string; email: string },
-): Promise<{ stops: Map<string, { source: 'unsubscribe' | 'club'; on: string }>; family: Set<string> }> {
+): Promise<{ stops: Map<string, { source: 'unsubscribe' | 'club'; on: string }>; family: Set<string>; everywhere: Set<string> }> {
   // ⚠ EVERY row, in a fixed order (/legal 2026-11-23): a select stops at 1,000 rows without an error, and a stop that is missed
   // here is an address emailed after it said no. `email` is unique within the club, so the paged order is stable.
-  const [rows, family] = await Promise.all([
+  // Ruling 59 (Board Ready 5 P5): the product-wide "no more email from FieldLogicHQ" stops too, for every address this club has
+  // on record (and the one typed now) — never the whole product's list. A read that fails throws: no window offers to email an
+  // address it couldn't check; the send itself checks again, fail-closed.
+  const [rows, family, book] = await Promise.all([
     fetchAll<{ email: string; source: 'unsubscribe' | 'club'; stopped_at: string }>((from, to) =>
       supabaseAdmin.from('club_sponsor_offer_stops').select('email, source, stopped_at').eq('org_id', orgId).order('email').range(from, to)),
     getFamilySuppressionList(orgId),
+    readBusinessAddresses(orgId),
   ]);
+  if (typed) book.get(typed.sponsorId)?.push(typed.email); // an address typed for them now is theirs too
+  const known = [...book.values()].flat().concat(typed ? [typed.email] : [])
+    .map(e => (e ?? '').trim().toLowerCase()).filter(Boolean);
+  const everywhereRows = await fetchAllIn<{ email: string }>(known, (chunk, from, to) =>
+    supabaseAdmin.from('email_address_stops').select('email').in('email', chunk).order('email').range(from, to));
+  const everywhere = new Set(everywhereRows.map(r => r.email.trim().toLowerCase()));
   const stops = new Map<string, { source: 'unsubscribe' | 'club'; on: string }>();
   for (const r of rows) stops.set(r.email, { source: r.source, on: r.stopped_at });
-  if (rows.length === 0) return { stops, family };
-  const book = await readBusinessAddresses(orgId);
-  if (typed) book.get(typed.sponsorId)?.push(typed.email); // an address typed for them now is theirs too
-  return { stops: stopsFollowingBusiness(stops, book.values()), family };
+  if (rows.length === 0) return { stops, family, everywhere };
+  return { stops: stopsFollowingBusiness(stops, book.values()), family, everywhere };
 }
 
 /** Every address each business has on record: its contact email, each deal's offered and form addresses, each offer sent.

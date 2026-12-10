@@ -277,7 +277,8 @@ test('Item 4: a pick-several team list ticks a whole level from its heading, wit
   for (const [f, re] of Object.entries(several)) assert.match(read(f), re, f);
   // The two server reads that gave names alone now give the one order and the level.
   assert.match(read('lib/club-photos-club.ts'), /teams: teamsInOrder/);
-  assert.match(read('app/api/admin/events/listing/route.ts'), /teamPicksByIds\(ctx\.org, options\.repTeams, ctx\.repGroupIds\)/);
+  // Part 5 ruling 54 (F3): a level-limited member is offered only their levels' teams.
+  assert.match(read('app/api/admin/events/listing/route.ts'), /teamPicksByIds\(ctx\.org, mine \? options\.repTeams\.filter\(t => mine\.has\(t\.id\)\) : options\.repTeams, ctx\.repGroupIds\)/);
   // New schedule: a level's heading in the rules that take levels IS the level (its g: id), never its teams one by one.
   assert.match(read('components/admin/kit/club/schedules/NewScheduleWindow.tsx'), /headId: `g:\$\{level\}`/);
   // Both tick lists draw headings from the one shared piece.

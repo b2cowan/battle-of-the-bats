@@ -38,7 +38,14 @@ describe('a taken-off sign-up keeps its contact, and no reader reaches it by acc
   it('only the one door and the card door read club_event_signups; the card door reads no contact', () => {
     const readers = ['app', 'lib', 'components'].flatMap(d => walk(d))
       .filter(f => /\.(ts|tsx)$/.test(f) && !/\.test\.ts$/.test(f) && /from\('club_event_signups'\)/.test(read(f)));
-    assert.deepEqual(readers.sort(), ['lib/club-event-card-server.ts', DOOR]);
+    // Part 5 Session 2: the team lists' own module reads only team rows (kind 'team', no contact email), never a family's.
+    assert.deepEqual(readers.sort(), ['lib/club-event-card-server.ts', DOOR, 'lib/club-event-team-list-server.ts']);
+    const teams = read('lib/club-event-team-list-server.ts');
+    for (const m of teams.matchAll(/from\('club_event_signups'\)\.select\(([^)]*)\)([^;]*)/g)) {
+      assert.match(m[2], /\.eq\('kind', 'team'\)/, 'every team-list read of club_event_signups is narrowed to team rows');
+      assert.doesNotMatch(m[1], /contact/);
+    }
+    assert.doesNotMatch(teams.match(/const TEAM_COLUMNS = '([^']*)'/)![1], /contact/);
     const card = read('lib/club-event-card-server.ts');
     for (const m of card.matchAll(/from\('club_event_signups'\)\.select\('([^']*)'\)/g)) {
       assert.doesNotMatch(m[1], /contact/, 'the card door never reads a sign-up’s contact');

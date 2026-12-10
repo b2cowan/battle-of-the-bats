@@ -169,7 +169,7 @@ export default function DealScreen({ dealId }: { dealId: string }) {
   // Email the offer: only on a link made only, while the offer is open; absent with its reason where it would be.
   const emailBlock = !linkMade || !linkTakesForm(d) || !data.link || c.change ? null
     : !data.hasMailingAddress ? D.offer.needsAddress : !data.hasContact ? D.offer.needsContact
-      : data.bar?.kind === 'family_opt_out' ? barSentence(data.bar, club) : null;
+      : data.bar?.kind === 'family_opt_out' || data.bar?.kind === 'stopped_everywhere' ? barSentence(data.bar, club) : null;
   // Not while the link is paused (a deleted place): an email would hand the business a page that says so (/review 2026-12-04).
   const canEmail = linkMade && linkTakesForm(d) && !!data.link && !emailBlock && !stopped && !c.change;
 

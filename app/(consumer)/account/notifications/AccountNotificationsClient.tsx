@@ -53,6 +53,8 @@ const CLUB_SCHEDULE_EVENTS: NotificationEventType[] = [
   // Coach trades (Club schedules Stage 4): to whoever can change the team's schedule.
   'club_schedule_trade_offered', 'club_schedule_trade_sent', 'club_schedule_trade_accepted', 'club_schedule_trade_declined',
   'club_schedule_trade_withdrawn', 'club_schedule_trade_ended',
+  // Board Ready Stage 5 Part 5: a club event offered to the team (to its head coaches).
+  'club_event_team_list',
 ];
 const CLUB_BILL_EVENTS: NotificationEventType[] = ['club_bill_arrived'];
 

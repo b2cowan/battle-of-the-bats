@@ -3,7 +3,7 @@
 > **Written 2026-12-09** (owner: "give me the prompts to kick off Stage 5 Part 5 and Stage 3"; the plan said no build prompt
 > until the owner said build). Run it in a fresh `/clear` chat:
 > *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 1."*
-> **Session 1 DONE 2026-12-09 (asks 50 to 66 all ruled A). Session 2 is written below:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 2."*
+> **Session 1 DONE 2026-12-09 (asks 50 to 66 all ruled A). Session 2 BUILT 2026-12-09 (walk §654). Session 3 is written below:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3."*
 > Session 1 drew what the 2026-11-25 drawing left open and got it ruled; it built nothing. Later sessions are
 > sketched below and written after the one before lands, from what actually shipped (`BOARD_READY_PROMPTS_INDEX.md`).
 > Plan of record: `BOARD_READY_PLAN.md` §5 Stage 5, "Round 3, TEAM SIGN-UPS". **The plan beats this prompt; the code beats
@@ -209,6 +209,64 @@ checkable Artifact walk (20–50 boxes, one action each, exact logins with passw
 level-limited member, a head coach, an assistant on the same team, a second team's head coach, a signed-out family showing a
 family-only event is unchanged). `/accounting` only if something money-shaped changed. Hand back the commit hash, the walk
 number and what `/release` must do, and write Session 3's prompt from what shipped.
+
+## Session 3: the priced team (written 2026-12-09 from what Session 2 shipped)
+
+> *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3."* Run it only after the paid-events
+> switch is on its way (ruling 66: the priced team ships with paid events), and after the owner has answered walk §654's three
+> calls.
+
+### Start conditions (check again)
+
+- Session 2 is committed and walked (§654). Mig 625 is on dev; read `MANUAL_PROD_STEPS.json` for whether it is on production.
+  ⚠ Stage 3's people session also wrote a file numbered 625 (`625_a_club_lists_the_people_who_help_run_it.sql`) while this
+  one was uncommitted; check which number each carries now before taking the next one.
+- Paid events: read `paidEventsOpen()` and the release record. Nothing here ships before that switch.
+- The owner's answers to §654's calls: (1) what a level-limited member reads and removes on team lists; (2) the club's
+  pick-one questions on a team list; (3) the sponsor window's "can't email this address".
+
+### What Session 2 left for this session (true 2026-12-09)
+
+- **The one free-only gate:** `takesTeamLists()` in `lib/club-event-team-list-server.ts` (`teamsSignUp && !isPriced`), the
+  database CHECK `club_events_team_lists_free` (mig 625: "Session 3 drops it"), ES061 in `club_event_team_list_set` (refuses
+  any `price_kind <> 'free'`), and the event window's words `pricedFamiliesOnly` / `priceWithTeams`. All four move together.
+- **A team row carries no money.** It has no contact email and no submission (CHECK `team_shape`), a state of only saved,
+  coming or not_coming (CHECK `team_states`), and Part 4's money readers pass it by because it has no contact email. Ruling 55:
+  the bill is Part 4's event payment record shown on the Club tab and in Coming due, never an Allocation.
+- **Move and cancel do not know teams yet.** `club_event_*` move and cancel functions (migs 584, 592, 594) select
+  `state = 'coming'` sign-ups with no kind filter; today a team row is harmless there only because it has no contact email.
+  A cancel does not tell the head coaches. Session 3 builds "move and cancel for teams" (ruling 66) and fixes both.
+- **Change our list after a bill** (ruling 66): today a sent list changes at once at a head coach's hand
+  (`club_event_team_list_set`, `p_head`, ES066); adds that raise the bill become version 2, take-offs ask the club.
+- **The head coach's notice** is a bell (category 'know') plus a direct email (`tellTeam`). A Needs-attention kind would need
+  the two partial indexes rebuilt (the mig 590 pattern); the schedule row's "List not sent" is the standing reminder.
+
+### Carried from Session 2's `/review` and `/simplify` (not built; decide or build here)
+
+- Remind is read-then-write: two admins at once both send, and a failed send still marks the day. Claim with a conditional
+  update and stamp only when something went.
+- `tellOfferedTeams` claims a team before telling it, and `tellTeam` swallows failures, so a failed first notice is never sent
+  again (Remind is the only way back).
+- A head coach who turned on email for every notice gets the bell's email and the notice email.
+- A cancelled event has no Teams view (the Coming option it hangs on isn't in a cancelled event's views).
+- A list past ~50 kept taken-off names can collide on its position renumbering (`unique (signup_id, position)`).
+- The Who's coming card subtracts team people from `whosComing.coming` in two places; the server could return the families'
+  count itself. The team side and the both-lists warning travel beside `whosComing`, not in it.
+- The product-wide email stop is checked in three senders; marking promotional kinds in `lib/email-kinds.ts` and checking once
+  in `sendEmail` is the deeper fix (shared module: its own unit of work).
+- Each autosave reads the whole list twice (before and after the write).
+
+### Privacy and terms (with the release that carries Session 2, not this session)
+
+`docs/agents/legal/drafts/PRIVACY_POLICY_TEAM_LISTS_ADDENDUM.md` (0.2: T1 to T3) merges into the release's one Privacy version;
+the one-sentence Data Terms line and the dated Terms file are written at freeze (/legal M7). Session 3 adds the priced team's
+sentences (/accounting and /legal on the bill, the receipt, credit notes) to its own draft.
+
+### Closing Session 3
+
+`/accounting` and `/legal` before hand-off (money changes), one `/marketing` pass, `/simplify` then `/review`, `/ux` at 390 on
+the head coach's bill, a probe, a checkable Artifact walk (20–50 boxes, exact logins, `UATPassword2026!`). Record the commit
+and walk number in the plan, the prompts index row and the board line in the same commit, and write Session 4's prompt.
 
 ## Running beside Stage 3
 

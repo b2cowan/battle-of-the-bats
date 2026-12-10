@@ -28,7 +28,8 @@ export const PUT = withObservability(async (req: Request, { params }: Params) =>
   const orgId = gate.ctx.org.id;
   const event = await readClubEvent(orgId, eventId);
   if (!event) return NextResponse.json({ error: W.say.notFound, code: 'not_found' }, { status: 404 });
-  const out = await saveEventListing(orgId, event, listing);
+  // Part 5 ruling 54: a member limited to some levels lists only on their levels' teams, and keeps every other team listed.
+  const out = await saveEventListing(orgId, event, listing, gate.ctx.repGroupIds ?? null);
   if (!out.ok) return NextResponse.json({ error: L.failed, code: out.code }, { status: out.code === 'listing_owner' ? 404 : 409 });
   return NextResponse.json({ listing: out.listing, options: out.options });
 }, { route: '/api/admin/events/[eventId]/listing' });

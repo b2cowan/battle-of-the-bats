@@ -56,6 +56,7 @@ import {
 } from '@/components/coaches/ScheduleCalendarViews';
 import ScheduleEventSheet, { deleteEventRequest } from '@/components/coaches/ScheduleEventSheet';
 import ClubEventSheet from '@/components/coaches/ClubEventSheet';
+import TeamListWindow from '@/components/coaches/TeamListWindow';
 import { clubEventDayRows, type TeamClubEvent } from '@/lib/club-event-team-row';
 import { sheetViewFromTab, type SheetView } from '@/lib/coach-schedule-sheet';
 import ScheduleEventForm, {
@@ -220,6 +221,8 @@ export default function CoachesSchedulePage({
    *  the one whose read-only sheet is open. */
   const [clubEvents, setClubEvents] = useState<TeamClubEvent[]>([]);
   const [openClubEvent, setOpenClubEvent] = useState<TeamClubEvent | null>(null);
+  // Part 5 Session 2: the team's list for a club event offered to it, opened from that event's sheet.
+  const [openTeamList, setOpenTeamList] = useState<string | null>(null);
   const clubEventRows = useMemo(() => clubEvents.flatMap(e => clubEventDayRows(e)), [clubEvents]);
   /** The duplicate notice's "Remove my copy" in flight. */
   const [saving, setSaving] = useState(false);
@@ -1103,7 +1106,14 @@ export default function CoachesSchedulePage({
 
       {/* ── Detail slide-over ─────────────────────────────────────────────── */}
       {/* E12: a club event's read-only sheet (no door; only the club changes it). */}
-      {openClubEvent && <ClubEventSheet event={openClubEvent} onClose={() => setOpenClubEvent(null)} />}
+      {openClubEvent && (
+        <ClubEventSheet event={openClubEvent} onClose={() => setOpenClubEvent(null)}
+          onOpenList={openClubEvent.teamList ? () => { setOpenTeamList(openClubEvent.id); setOpenClubEvent(null); } : undefined} />
+      )}
+      {openTeamList && (
+        <TeamListWindow orgSlug={orgSlug} teamId={teamId} eventId={openTeamList}
+          onClose={() => setOpenTeamList(null)} onChanged={() => void fetchEvents()} />
+      )}
       {/* Stage 5 (drawing tab 4): another team's practice offered to this one, opened from its dashed row or the notice. An
           answer reads the season again (the practice is theirs now, or gone from the list) and the page says it once. */}
       {openOffer && (

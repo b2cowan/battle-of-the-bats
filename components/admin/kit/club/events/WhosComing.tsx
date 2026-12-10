@@ -65,8 +65,12 @@ import { eventsApi } from './api';
 import { MarkRefundedWindow, refundWhy } from './RefundByHand';
 import css from './Events.module.css';
 import wc from './WhosComing.module.css';
+import { TEAM_SIGNUP_WORDS } from '@/lib/club-event-team-words';
+import type { ClubTeamList, ClubTeamSide } from '@/lib/club-event-team-list-server';
+import { BothNames, TeamListWindow, TeamsView, sentTeams, teamComing, teamMatches, type BothName } from './TeamLists';
 
 const W = EVENTS_WORDS.whosComing;
+const TW = TEAM_SIGNUP_WORDS.whos;
 /** "Apr 8", of a day or of a moment (read on the club's day). */
 const day = (value: string) => formatStoredDate(value, { withYear: false });
 const count = (n: number) => n.toLocaleString('en-CA');
@@ -80,25 +84,32 @@ export function useWhosComing(slug: string, eventId: string, on: boolean) {
   const [data, setData] = useState<WhosComingData | null>(null);
   // Session 4A (ruling 4A-10): the event's Refund by hand rows, beside the list (none while paid events are closed).
   const [refunds, setRefunds] = useState<RefundListRow[]>([]);
+  // Part 5 Session 2: the teams offered the event and their lists, and the names on both a team list and a family sign-up.
+  const [teams, setTeams] = useState<ClubTeamSide | null>(null);
+  const [both, setBoth] = useState<BothName[]>([]);
   const [error, setError] = useState<string | null>(null);
   const reload = useCallback(async () => {
     if (!slug || !on) return;
     try {
-      const r = await moneyFetch<{ whosComing: WhosComingData; refunds?: RefundListRow[] }>(eventsApi(slug, `/${eventId}/signups`));
+      const r = await moneyFetch<{ whosComing: WhosComingData; refunds?: RefundListRow[]; teams?: ClubTeamSide; both?: BothName[] }>(eventsApi(slug, `/${eventId}/signups`));
       if (!r.ok) { setError(EVENTS_WORDS.list.loadFailed); return; }
       setError(null);
       setData(r.data.whosComing);
       setRefunds(r.data.refunds ?? []);
+      setTeams(r.data.teams ?? null);
+      setBoth(r.data.both ?? []);
     } catch {
       setError(EVENTS_WORDS.list.loadFailed);
     }
   }, [slug, eventId, on]);
   useDeferredLoad(on && !!slug, reload);
-  return { data, refunds, error, reload };
+  return { data, refunds, teams, both, error, reload };
 }
 
-export default function WhosComingCard({ slug, event: e, data, error, today, onChanged, onSaid }: {
+export default function WhosComingCard({ slug, event: e, data, teams, both, error, today, onChanged, onSaid }: {
   slug: string; event: ClubEvent; data: WhosComingData | null; error: string | null;
+  /** Part 5 Session 2: the teams offered and their lists (null: the event takes none), and the both-lists names. */
+  teams: ClubTeamSide | null; both: readonly BothName[];
   /** The club's day, for the clean-up line. */
   today: string;
   onChanged: () => void;
@@ -107,10 +118,11 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
   const isPhone = useIsPhone();
   const { currentOrg } = useOrg();
   const [open, setOpen] = useState<ClubSignup | null>(null);
+  const [openTeam, setOpenTeam] = useState<ClubTeamList | null>(null);
   // The moment the card was read: whether sign-ups stopped early is judged once, not on every render (react purity).
   const [readAt] = useState(() => Date.now());
   // The view pill and the search (owner rulings 2 and 4 of 2026-12-02): null opens on the event's own first view.
-  const [picked, setPicked] = useState<ListView | null>(null);
+  const [picked, setPicked] = useState<ListView | 'teams' | null>(null);
   const [query, setQuery] = useState('');
   const [exportError, setExportError] = useState<string | null>(null);
   if (error && !data) return <ClubSection title={W.title}><p className={css.loadFailed} role="alert">{error}</p></ClubSection>;
@@ -118,6 +130,9 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
 
   const cancelled = !!e.cancelledAt;
   const priced = !!data.money;
+  // Part 5 Session 2: the event offers its teams a list, or a team has one. The Coming figure counts a sent list's people.
+  const hasTeams = (teams?.teams.length ?? 0) > 0;
+  const onTeamLists = teams?.onTeamLists ?? 0;
   const at = { cancelled, priced };
   const coming = data.signups.filter(s => s.state === 'coming');
   const cols = answerColumns(data.questions);
@@ -139,7 +154,7 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
   const removed = data.signups.length === 0 ? data.removed : null;
   // Ruling 5 of 2026-12-02: a cancelled event's figures describe the cancel (the server's, the one source); a free one has no money.
   const removedOnDay = removed ? day(removed.on) : day(signupsRemovedOn(e));
-  const tiles = cancelled ? [
+  const tiles: { key: string; label: string; value: ReactNode; caption?: string; phoneValue?: string }[] = cancelled ? [
     { key: 'signed', label: W.cancelledBand.signedUp, value: W.signedUpPeople(data.cancel?.signedUp ?? 0) },
     ...(priced && data.cancel ? [
       { key: 'refunded', label: W.cancelledBand.refunded, value: money(data.cancel.refundedCents) },
@@ -147,7 +162,9 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
     ] : []),
     { key: 'removed', label: W.cancelledBand.namesRemoved, value: removedOnDay },
   ] : [
-    { key: 'coming', label: W.coming, value: count(data.coming) },
+    // Part 5 (drawing tab 6): with team lists, the figure says how it splits, under it at a desk and as the row's caption on a phone.
+    { key: 'coming', label: W.coming, value: hasTeams ? <>{count(data.coming)}<span className={wc.split}>{TW.split(data.coming - onTeamLists, onTeamLists)}</span></> : count(data.coming),
+      caption: hasTeams ? TW.splitPhone(data.coming - onTeamLists, onTeamLists) : undefined, phoneValue: count(data.coming) },
     ...(e.signup.spots != null ? [{ key: 'left', label: W.spotsLeft, value: count(signupSpotsLeft(e.signup.spots, data.coming)!) }] : []),
     closedEarly ? { key: 'closes', label: W.closedEarlyLabel, value: W.closedEarly }
       : { key: 'closes', label: taking ? W.closes : W.closedFigure, value: day(signupByDay(e)) },
@@ -159,30 +176,41 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
   ];
   const passed = today > e.endsOn;
   // The removal's record only while nothing newer is on the list: sign-ups taken after a put-back have their own date.
+  const anyTeamList = (teams?.teams ?? []).some(t => t.signupId);
   const cleanUp = removed
     ? W.removed(removed.count, day(removed.on))
-    : (passed || e.cancelledAt) && data.signups.length > 0 ? W.removeOn(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt) : null;
+    : (passed || e.cancelledAt) && (data.signups.length > 0 || anyTeamList)
+      ? (anyTeamList ? TW.removeOnTeams : W.removeOn)(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt) : null;
 
   // The list: one view at a time, or every sign-up that matches the search (ruling 2). Placed by the server (`view`, `status`).
-  const { options, opens } = viewsFor(data.signups, at);
-  const view: ListView = picked && options.some(o => o.view === picked) ? picked : opens;
+  const { options: familyOptions, opens } = viewsFor(data.signups, at);
+  // Part 5: the Coming view counts each sent team list as a row, and Teams (every team offered or with a list) follows it.
+  const sent = sentTeams(teams);
+  const options = familyOptions.flatMap<{ view: ListView | 'teams'; count: number }>(o => (o.view === 'coming'
+    ? [{ view: o.view, count: o.count + sent.length }, ...(hasTeams ? [{ view: 'teams' as const, count: teams!.teams.length }] : [])]
+    : [o]));
+  const view: ListView | 'teams' = picked && options.some(o => o.view === picked) ? picked : opens;
   const searching = query.trim().length > 0;
-  const base = searching ? data.signups.filter(s => signupMatches(s, query)) : view === 'everyone' ? data.signups : data.signups.filter(s => s.view === view);
+  const familyView: ListView = view === 'teams' ? 'coming' : view;
+  const base = searching ? data.signups.filter(s => signupMatches(s, query))
+    : view === 'teams' ? [] : view === 'everyone' ? data.signups : data.signups.filter(s => s.view === view);
   // A cancelled event's search and its Everyone read owed first.
   const shown = cancelled && (searching || view === 'everyone') ? [...base].sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status]) : base;
+  // The sent team lists on the view: all of them under Coming, those with a matching name in the search.
+  const teamRows = searching ? sent.filter(t => teamMatches(t, query)) : view === 'coming' && !cancelled ? sent : [];
   const pillOptions = options.map(o => ({
-    id: o.view, label: viewLabel(o.view, cancelled), detail: count(o.count),
+    id: o.view, label: o.view === 'teams' ? TW.teamsView : viewLabel(o.view, cancelled), detail: count(o.count),
     pillMark: <span className={repKit.dim}>&nbsp;{count(o.count)}</span>,
   }));
-  const columns = searching ? searchColumns(at, query) : view === 'coming' ? comingColumns(at, cols) : viewColumns(view, at);
+  const columns = searching ? searchColumns(at, query) : familyView === 'coming' ? comingColumns(at, cols) : viewColumns(familyView, at);
 
   const exportOrg = currentOrg?.slug;
-  const rows = exportPersonRows(data, day);
+  const rows = [...exportPersonRows(data, day), ...teamExportRows(sent)];
   async function exportWithHealth() {
     setExportError(null);
     const r = await fetchHealth(slug, e.id).catch(() => null);
     if (!r?.ok) { const failed = STAFF_FORM_WORDS.healthExportFailed; setExportError(r ? refusalText(r.data, failed) : failed); return; }
-    await exportEventXlsx(e.name, exportOrg, data!, exportPersonRows(data!, day, r.data.health), true, true);
+    await exportEventXlsx(e.name, exportOrg, data!, [...exportPersonRows(data!, day, r.data.health), ...teamExportRows(sent)], true, true, hasTeams);
   }
   const title = cancelled ? W.cancelledTitle : W.title;
 
@@ -191,13 +219,13 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
       actions={(
         <ExportMenu
           formats={['xlsx', 'csv', 'pdf']}
-          onExportXLSX={() => exportEventXlsx(e.name, exportOrg, data, rows, false, false)}
-          onExportCSV={() => exportEventCsv(exportOrg, data, rows)}
-          onExportPDF={() => exportEventPdf(e.name, exportOrg, currentOrg?.name, slug, rows)}
+          onExportXLSX={() => exportEventXlsx(e.name, exportOrg, data, rows, false, false, hasTeams)}
+          onExportCSV={() => exportEventCsv(exportOrg, data, rows, hasTeams)}
+          onExportPDF={() => exportEventPdf(e.name, exportOrg, currentOrg?.name, slug, rows, hasTeams)}
           pdfFeatureKey="league_exports"
           hasSensitiveOption
           sensitiveOptionLabel="Excel with contact details"
-          onExportXLSXWithSensitive={() => exportEventXlsx(e.name, exportOrg, data, rows, true, false)}
+          onExportXLSXWithSensitive={() => exportEventXlsx(e.name, exportOrg, data, rows, true, false, hasTeams)}
           // Only for someone who also opens Registrations, and only when the form asks a health question.
           extraSensitiveOption={data.health.asked && data.health.readable ? {
             label: STAFF_FORM_WORDS.healthExport, hint: STAFF_FORM_WORDS.healthExportHint, onExport: exportWithHealth,
@@ -211,17 +239,18 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
       <div className={`${repKit.deskOnly} ${wc.band}`}><JoinedBand across label={title} tiles={tiles} /></div>
       <div className={`${repKit.phoneOnly} ${wc.band} ${wc.rows}`}>
         <ClubRowList inset label={title}>
-          {tiles.map(t => <ClubRow key={t.key} title={t.label} trail={<span className={wc.figure}>{t.value}</span>} />)}
+          {tiles.map(t => <ClubRow key={t.key} title={t.label} caption={t.caption} trail={<span className={wc.figure}>{t.phoneValue ?? t.value}</span>} />)}
         </ClubRowList>
       </div>
 
-      {data.signups.length > 0 && (searching || options.length > 1 || data.signups.length > 1) && (
+      <BothNames both={both} />
+      {(data.signups.length > 0 || hasTeams) && (searching || options.length > 1 || data.signups.length > 1) && (
         <>
           <div className={wc.tools}>
             {/* While a search has text it looks through every sign-up, so the pill steps aside (inert, not removed). */}
             {options.length > 1 && (
               <div className={searching ? wc.stepAside : undefined} inert={searching}>
-                <SingleSelectDropdown label={W.views.label} options={pillOptions} value={view} onChange={v => setPicked(v as ListView)} lead fill />
+                <SingleSelectDropdown label={W.views.label} options={pillOptions} value={view} onChange={v => setPicked(v as ListView | 'teams')} lead fill />
               </div>
             )}
             <span className={tb.toolbarSpacer} aria-hidden />
@@ -230,11 +259,14 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
           <div className={tb.phoneSearchRow}><SearchField value={query} onChange={setQuery} label={W.search} layout="fill" /></div>
         </>
       )}
-      {searching && <p className={wc.searching} role="status">{W.searchLine(shown.length, data.signups.length, query.trim())}</p>}
+      {searching && <p className={wc.searching} role="status">{W.searchLine(shown.length + teamRows.length, data.signups.length + sent.length, query.trim())}</p>}
 
-      {shown.length === 0 ? (searching || removed ? null : <p className={wc.empty}>{view === 'coming' || view === 'everyone' ? W.empty : W.viewEmpty}</p>) : isPhone ? (
+      {view === 'teams' && !searching ? (
+        <TeamsView slug={slug} eventId={e.id} side={teams!} taking={taking} isPhone={isPhone} onOpen={setOpenTeam}
+          onReminded={text => { onSaid(text); onChanged(); }} />
+      ) : shown.length + teamRows.length === 0 ? (searching || removed ? null : <p className={wc.empty}>{view === 'coming' || view === 'everyone' ? W.empty : W.viewEmpty}</p>) : isPhone ? (
         <div className={`${wc.rows} ${wc.ruled}`}>
-          <ClubRowList inset label={searching ? W.search : viewLabel(view, cancelled)}>
+          <ClubRowList inset label={searching ? W.search : viewLabel(familyView, cancelled)}>
             {shown.map(s => {
               const caption = searching && withdrawnOnly(s, query) ? W.phoneSub(peopleOn(s), WD.club.withdrawnStatus.toLowerCase())
                 : s.status === 'coming' || s.status === 'asked' ? phoneCaption(s) : W.phoneSub(peopleOn(s), statusWords(s).toLowerCase());
@@ -244,6 +276,11 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
                 ? <ClubRow key={s.id} title={s.contactName} caption={caption} trail={trail} />
                 : <ClubRow key={s.id} as="button" onClick={() => setOpen(s)} aria-haspopup="dialog" title={s.contactName} caption={caption} trail={trail} chevron />;
             })}
+            {teamRows.map(t => (
+              <ClubRow key={`team-${t.signupId}`} as="button" onClick={() => setOpenTeam(t)} aria-haspopup="dialog" title={t.teamName}
+                caption={searching ? TW.onList(t.teamName) : TW.teamRowSub(teamComing(t).length, t.sentAt ? day(t.sentAt) : '')}
+                trail={<span className={wc.figure}>{count(teamComing(t).length)}</span>} chevron />
+            ))}
           </ClubRowList>
         </div>
       ) : (
@@ -270,6 +307,17 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
                   <td className={repKit.go}>{!s.paying && <span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span>}</td>
                 </tr>
               ))}
+              {teamRows.map(t => (
+                <tr key={`team-${t.signupId}`} className={repKit.rowOpens} onClick={() => { if (window.getSelection()?.toString()) return; setOpenTeam(t); }}>
+                  <td>
+                    <button type="button" className={`${repKit.nameButton} ${repKit.nameLink}`} aria-haspopup="dialog"
+                      onClick={ev => { ev.stopPropagation(); setOpenTeam(t); }}>{t.teamName}</button>
+                    <span className={wc.names}>{teamComing(t).map(p => `${p.first} ${p.last}`).join(', ')}</span>
+                  </td>
+                  {columns.map(c => <td key={c.key} className={c.num ? repKit.num : wc.nowrap}>{teamCell(t, c.key)}</td>)}
+                  <td className={repKit.go}><span className={repKit.goLink} aria-hidden><ChevronRight size={16} /></span></td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -277,6 +325,10 @@ export default function WhosComingCard({ slug, event: e, data, error, today, onC
       {data.health.asked && <p className={wc.note}>{data.health.readable ? W.healthNote : W.healthNoteClosed}</p>}
       {cleanUp && <p className={wc.note}>{cleanUp}</p>}
 
+      {openTeam && teams && (
+        <TeamListWindow slug={slug} event={e} team={openTeam} questions={teams.questions} onClose={() => setOpenTeam(null)}
+          onDone={text => { setOpenTeam(null); onSaid(text); onChanged(); }} />
+      )}
       {open && (
         <SignupWindow slug={slug} event={e} signup={open} data={data} onClose={() => setOpen(null)}
           onDone={text => { setOpen(null); onSaid(text); onChanged(); }} />
@@ -396,6 +448,27 @@ function comingColumns(at: { priced: boolean }, questions: ReturnType<typeof ans
     { key: 'signedUp', head: W.cols.signedUp, cell: s => (s.paying ? PW.whosComing.noHow : day(s.createdAt)) },
     ...questions.map(q => ({ key: 'q-' + q.id, head: q.label, wide: true, cell: (s: ClubSignup) => (s.paying ? '' : answerCell(q, s)) })),
   ];
+}
+
+/** A sent team list's cell under a family view's column (Part 5): People, the day it was sent, who sent it, and the search's
+ *  "On {team}'s list". A family question's answer is the family's; a team list's own answers are in its window. */
+function teamCell(t: ClubTeamList, key: string): ReactNode {
+  switch (key) {
+    case 'people': return count(teamComing(t).length);
+    case 'signedUp': case 'on': return t.sentAt ? day(t.sentAt) : dash;
+    case 'by': return t.sentByName ?? dash;
+    case 'status': return <span className={repKit.chip}>{TW.onList(t.teamName)}</span>;
+    default: return '';
+  }
+}
+
+/** The files' rows of the sent team lists (drawing tab 6: "The export gains a Team column"): no contact, no reference. */
+function teamExportRows(teams: readonly ClubTeamList[]): Record<string, string>[] {
+  return teams.flatMap(t => teamComing(t).map(p => ({
+    firstName: p.first, lastName: p.last, adultOrChild: p.child ? W.window.child : W.window.adult,
+    signup: t.teamName, team: t.teamName, contactEmail: '', signedUp: t.sentAt ? day(t.sentAt) : '', reference: '',
+    ...Object.fromEntries(Object.entries(p.answers).map(([q, a]) => [`a:${q}`, a])),
+  })));
 }
 
 /** The query matches this sign-up only through people who came off (a person with `withdrawnAt`): its Status reads Withdrawn. */
@@ -694,12 +767,14 @@ function SignupWindow({ slug, event: e, signup: s, data, onClose, onDone }: {
 
 // ─── The files (house league's menu; a health answer only in the logged opt-in file) ──────────────────────────────────────
 
-function fileCols(data: WhosComingData, withHealth: boolean): ExportColumnDef[] {
+function fileCols(data: WhosComingData, withHealth: boolean, withTeam = false): ExportColumnDef[] {
   return [
     { label: 'First Name', key: 'firstName', format: 'text' },
     { label: 'Last Name', key: 'lastName', format: 'text' },
     { label: 'Adult or Child', key: 'adultOrChild', format: 'text' },
     { label: 'Sign-up', key: 'signup', format: 'text' },
+    // Part 5: which team list a person came on (empty for a family's).
+    ...(withTeam ? [{ label: TW.teamCol, key: 'team', format: 'text' as const }] : []),
     { label: 'Contact Email', key: 'contactEmail', format: 'text', sensitive: true },
     { label: 'Signed Up', key: 'signedUp', format: 'text' },
     { label: 'Reference', key: 'reference', format: 'text' },
@@ -709,32 +784,33 @@ function fileCols(data: WhosComingData, withHealth: boolean): ExportColumnDef[] 
   ];
 }
 
-async function exportEventXlsx(eventName: string, org: string | undefined, data: WhosComingData, rows: Record<string, string>[], withContacts: boolean, withHealth: boolean) {
+async function exportEventXlsx(eventName: string, org: string | undefined, data: WhosComingData, rows: Record<string, string>[], withContacts: boolean, withHealth: boolean, withTeam: boolean) {
   if (!rows.length) return;
-  const cols = fileCols(data, withHealth);
+  const cols = fileCols(data, withHealth, withTeam);
   const dataset = withHealth ? 'event-sign-ups-with-health-answers' : withContacts ? 'event-sign-ups-with-contacts' : 'event-sign-ups';
   await downloadXLSX(buildFilename({ org, dataset, scope: eventName }, 'xlsx'),
     serializeHeaders(cols, withContacts), serializeRows(rows, cols, withContacts), 'Sign-ups');
 }
 
-function exportEventCsv(org: string | undefined, data: WhosComingData, rows: Record<string, string>[]) {
-  const cols = fileCols(data, false);
+function exportEventCsv(org: string | undefined, data: WhosComingData, rows: Record<string, string>[], withTeam: boolean) {
+  const cols = fileCols(data, false, withTeam);
   // Every cell formula-safe: the names and answers come from a public form (lib/export/formula-safe.ts).
   downloadCSVBlob(buildFilename({ org, dataset: 'event-sign-ups' }, 'csv'),
     generateCSV(formulaSafeRow(serializeHeaders(cols)), serializeRows(rows, cols).map(formulaSafeRow)));
 }
 
 /** The list on paper: names, Adult or Child, the sign-up and its day. No contact, no answer (it gets left on a table). */
-async function exportEventPdf(eventName: string, org: string | undefined, orgName: string | undefined, slug: string, rows: Record<string, string>[]) {
+async function exportEventPdf(eventName: string, org: string | undefined, orgName: string | undefined, slug: string, rows: Record<string, string>[], withTeam: boolean) {
   if (!rows.length) return;
   const settings = { ...DEFAULT_PDF_SETTINGS, ...((await fetchResolvedPdfSettings(`/api/admin/org/pdf-settings?orgSlug=${encodeURIComponent(slug)}&resolve=1`)) ?? {}) };
   const cols: ExportColumnDef[] = [
     { label: 'Name', key: 'name', format: 'text' },
     { label: 'Adult or Child', key: 'adultOrChild', format: 'text' },
     { label: 'Sign-up', key: 'signup', format: 'text' },
+    ...(withTeam ? [{ label: TW.teamCol, key: 'team', format: 'text' as const }] : []),
     { label: 'Signed Up', key: 'signedUp', format: 'text' },
   ];
-  const pdfRows = rows.map(r => [`${r.firstName} ${r.lastName}`, r.adultOrChild, r.signup, r.signedUp]);
+  const pdfRows = rows.map(r => [`${r.firstName} ${r.lastName}`, r.adultOrChild, r.signup, ...(withTeam ? [r.team ?? ''] : []), r.signedUp]);
   await downloadPDF(buildFilename({ org, dataset: 'event-sign-ups', scope: eventName }, 'pdf'), W.title,
     // dot-join-ok: a PDF's quiet subtitle, two items (the registrations file's own form).
     [eventName, `${count(rows.length)} ${rows.length === 1 ? 'person' : 'people'}`].join('  ·  '),

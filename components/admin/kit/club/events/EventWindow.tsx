@@ -34,14 +34,15 @@ import {
   type ClubEvent, type ClubEventDraft, type EventField, type EventFieldErrors,
 } from '@/lib/club-events';
 import { EVENTS_WORDS as W } from '@/lib/club-events-words';
-import { eventsApi, eventsQuery, sendEvent, sendListing, type EventVenue } from './api';
+import { eventsApi, eventsQuery, sendEvent, sendListing, tellOfferedTeams, type EventVenue } from './api';
 import VenuePicker from './VenuePicker';
 import FieldTimeBlock, { WhosThereLines, useFieldTime, useWhosThere, type FieldTimeAsk } from './FieldTimeBlock';
 import { FIELD_TIME_WORDS as F, type FieldRow } from '@/lib/club-event-field-time';
 import { NO_LISTING, listingFootLine, listingWithin, type EventListing } from '@/lib/club-event-listing';
 import ListingBlock, { useListingOptions } from './ListingBlock';
 import PriceBlock, { draftPrices, paidNotReady, usePaidSetup } from './PriceBlock';
-import { FREE_PRICE_DRAFT, eventDayLine } from '@/lib/club-events';
+import { EVENT_WHO_SIGNS_UP, FREE_PRICE_DRAFT, eventDayLine, teamsSignUp, type EventWhoSignsUp } from '@/lib/club-events';
+import { TEAM_SIGNUP_WORDS as T } from '@/lib/club-event-team-words';
 import { paidEventsOpen } from '@/lib/paid-events-open';
 import { PAID_WORDS as PW } from '@/lib/club-event-paid-words';
 import css from './Events.module.css';
@@ -52,7 +53,7 @@ const BLANK: ClubEventDraft = {
   // default: an unchosen Everyone would publish, a Club staff default would fail quietly).
   venueId: '', shownTo: '', about: '',
   // Part 3 ruling 5: the Sign-up section starts unticked.
-  signupsOn: false, signupSpots: '', signupClosesOn: '',
+  signupsOn: false, signupSpots: '', signupClosesOn: '', signupWho: 'family',
   // Part 4 ruling 5: Free, taxable by kind (Banquet, AGM and Other all default Taxable, ruling 28), 7 days.
   ...FREE_PRICE_DRAFT,
 };
@@ -146,11 +147,20 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
       await Promise.all([lastSaves.current.ticks, lastSaves.current.listing]);
       if (refusals.current !== before) return;
     }
-    if (creating || !dirty || refusedOnce) { settle(); then(); return; }
+    if (creating || !dirty || refusedOnce) { settle(); tellTeams(); then(); return; }
     if (blocked || !(await handleSave())) { setRefusedOnce(true); return; }
     settle();
+    tellTeams();
     then();
   };
+  // Part 5 ruling 35: each team newly offered is told once, when the club finishes editing (never mid-edit: the window saves
+  // as you go, so ticking "All" then narrowing would have told a team that isn't offered). The server tells only new teams.
+  // No who-signs-up check here: the save that just landed may not be in this render's state yet, and the server tells only
+  // when the event takes team lists (/review 2026-12-09).
+  function tellTeams() {
+    const e = saved ?? event;
+    if (!creating && e) tellOfferedTeams(slug, e.id);
+  }
 
   // The section's ask: adding, the draft's place and days as typed; editing, the event as saved.
   const creatingAsk: FieldTimeAsk | null = draft.venueId && isCalendarDate(draft.startsOn)
@@ -206,7 +216,12 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
     ? W.window.taking(/^\d+$/.test(draft.signupSpots) ? Number(draft.signupSpots) : null) : null;
   // Part 4 (drawing tab 2): the price, ONLY while paid events are open; its foot line ("Adult $40.00, Child $15.00") under it.
   const paidOn = paidEventsOpen();
-  const pricing = paidOn && draft.shownTo === 'everyone' && draft.signupsOn;
+  // Part 5 Session 2: who signs up; a team list is free for now (ruling 66), so the price is for Each family only.
+  const who: EventWhoSignsUp = (EVENT_WHO_SIGNS_UP as readonly string[]).includes(draft.signupWho ?? '') ? draft.signupWho as EventWhoSignsUp : 'family';
+  const staffEvent = draft.shownTo === 'staff';
+  const teamsOn = draft.signupsOn && who !== 'family';
+  const pricing = paidOn && draft.shownTo === 'everyone' && draft.signupsOn && who === 'family';
+  const priced = paidOn && draft.priceKind !== 'free';
   const { setup: paidSetup, reload: reloadPaidSetup } = usePaidSetup(slug, saved?.id ?? null, pricing);
   const notReady = pricing ? paidNotReady(draft, paidSetup) : null;
   const priceLine = signupLine && pricing && draft.priceKind !== 'free'
@@ -271,7 +286,10 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
       else if (Object.keys(r.fieldErrors).length === 0) setFormError(r.error);
       return;
     }
-    if (r.event) onAdded?.(r.event);
+    if (r.event) {
+      if (teamsSignUp(r.event.signup)) tellOfferedTeams(slug, r.event.id);
+      onAdded?.(r.event);
+    }
   }
 
   // Back to the Where field once its list or the raised Add venue window is gone (the option it was opened from unmounted).
@@ -379,7 +397,11 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         <legend className={css.sectionHead}>{W.window.shownTo}</legend>
         {EVENT_SHOWN_TO.map(s => (
           <label key={s} className={`${css.choiceRow}${draft.shownTo === s ? ` ${css.choiceRowPicked}` : ''}`}>
-            <input type="radio" name="ev-shown-to" checked={draft.shownTo === s} onChange={() => change({ shownTo: s })} {...aria('shownTo')} />
+            <input type="radio" name="ev-shown-to" checked={draft.shownTo === s} {...aria('shownTo')} onChange={() => change(s === 'staff' && who !== 'team'
+              // Part 5 ruling 52: a Club staff event takes team lists only ("Families and teams" becomes Each team; a family
+              // sign-up closes, as the database does).
+              ? { shownTo: s, signupWho: 'team', signupsOn: draft.signupsOn && who === 'both' }
+              : { shownTo: s })} />
             <span>
               <span className={css.choiceName}>{W.shownTo[s]}</span>
               <span className={ck.hint}>{W.shownToHint[s]}</span>
@@ -389,27 +411,49 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
         {errLine('shownTo')}
       </fieldset>
 
-      {/* Part 3 ruling 5 (drawing tab 7): the free sign-up, after Shown to, only for an Everyone event. */}
-      {draft.shownTo === 'everyone' && (
+      {/* Part 3 ruling 5 (drawing tab 7): the free sign-up, after Shown to. Part 5 (drawing tab 2, ruling 52): a Club staff event
+          takes team lists too, so the section shows for both; on Club staff only Each team is offered. */}
+      {(draft.shownTo === 'everyone' || staffEvent) && (
         <fieldset className={`${css.choices} ${css.signupBlock}`}>
           <legend className={css.sectionHead}>{W.window.signupSection}</legend>
           <label className={`${css.tick} ${css.tickWithHint}`}>
             <input type="checkbox" checked={draft.signupsOn} onChange={e => {
               const kept = event ? draftOf(event) : BLANK;
               // Unticked, every hidden field goes back to what is stored (the price too), so a hidden field never holds a save.
-              change(e.target.checked ? { signupsOn: true } : {
+              change(e.target.checked ? { signupsOn: true, ...(staffEvent ? { signupWho: 'team' } : {}) } : {
                 signupsOn: false, signupSpots: kept.signupSpots, signupClosesOn: kept.signupClosesOn,
                 priceKind: kept.priceKind, price: kept.price, priceAdult: kept.priceAdult, priceChild: kept.priceChild,
                 taxClass: kept.taxClass, holdDays: kept.holdDays, howToPay: kept.howToPay,
               });
             }} />
             <span>
-              <span className={css.choiceName}>{W.window.signupTick}</span>
-              <span className={ck.hint}>{paidOn ? PW.window.signupTickHint : W.window.signupTickHint}</span>
+              <span className={css.choiceName}>{T.window.tick}</span>
+              <span className={ck.hint}>{who === 'family' ? (paidOn ? PW.window.signupTickHint : W.window.signupTickHint) : T.window.tickHint[who]}</span>
             </span>
           </label>
           {draft.signupsOn && (
             <>
+              {/* Part 5 (drawing tab 2, rulings 34 and 52): Who signs up. */}
+              <div className={css.choices} role="radiogroup" aria-labelledby="ev-who-label">
+                <span className={css.sectionHead} id="ev-who-label">{T.window.who}</span>
+                {EVENT_WHO_SIGNS_UP.map(w => {
+                  // Families sign up on an Everyone event only; a priced event keeps Each family until team bills (Session 3).
+                  const off = (staffEvent && w !== 'team') || (priced && w !== 'family');
+                  return (
+                    <label key={w} className={`${css.choiceRow}${who === w ? ` ${css.choiceRowPicked}` : ''}`}>
+                      <input type="radio" name="ev-who" checked={who === w} disabled={off} {...aria('signupWho')}
+                        onChange={() => change({ signupWho: w })} />
+                      <span>
+                        <span className={css.choiceName}>{T.window.whoLabel[w]}</span>
+                        <span className={ck.hint}>{T.window.whoHint[w]}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+                {staffEvent && <p className={ck.hint}>{T.window.staffOnlyTeams}</p>}
+                {!staffEvent && priced && <p className={ck.hint}>{T.window.pricedFamiliesOnly}</p>}
+                {errLine('signupWho')}
+              </div>
               <div className={css.twoCol}>
                 <div className={ck.field}>
                   <label className={ck.label} htmlFor="ev-spots">{W.window.spots}</label>
@@ -431,8 +475,9 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
                 <PriceBlock slug={slug} draft={draft} saved={saved?.paid ?? null} setup={paidSetup} onChange={change}
                   errLine={errLine} aria={aria} onPolicySaved={reloadPaidSetup} />
               )}
+              {paidOn && teamsOn && <p className={ck.hint}>{T.window.priceWithTeams}</p>}
               {notReady && <p className={ck.hint} role="status">{notReady}</p>}
-              <p className={ck.hint}>{W.window.signupHint}</p>
+              {who !== 'team' && <p className={ck.hint}>{W.window.signupHint}</p>}
             </>
           )}
         </fieldset>
@@ -440,6 +485,9 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
 
       <ListingBlock options={listingOptions} listing={listing} failed={listingFailed} error={listingError}
         onChange={changeListing} />
+      {/* Part 5 (drawing tab 2, ruling 51): the rep teams listed here ARE the teams it is offered to. */}
+      {teamsOn && <p className={ck.hint}>{T.window.listingHint}</p>}
+      {teamsOn && listing.seasons.length > 0 && <p className={ck.hint}>{T.window.seasonsNotOffered}</p>}
 
       <div className={ck.field}>
         <label className={ck.label} htmlFor="ev-about">{W.window.about}</label>

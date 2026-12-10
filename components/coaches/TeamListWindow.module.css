@@ -1,0 +1,37 @@
+/* OUR LIST (Board Ready Stage 5 Part 5 Session 2, drawing tab 3 frames 3 to 6). The whole row is the tick; a Meal chip sits on a
+   ticked row only; the foot (the total and Send) stays pinned while the list scrolls (QuestionShell's foot). */
+.bar { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; min-height: 2.75rem; }
+.saveState { font-size: var(--type-support); color: var(--text-tertiary); }
+.lede { margin: 0 0 1rem; color: var(--text-secondary); line-height: 1.45; }
+.notice { margin: 0 0 1rem; padding: 0.6rem 0.75rem; border-radius: 8px; background: var(--home-paper, var(--white-05)); color: var(--text-primary); }
+.error { margin: 0 0 0.75rem; color: var(--danger); font-size: var(--type-support); }
+.quiet { margin: 0.25rem 0 0; color: var(--text-tertiary); font-size: var(--type-support); }
+.section { margin: 0 0 1.25rem; }
+.sectionHead { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin: 0 0 0.35rem; }
+.sectionTitle { flex: 1 1 auto; margin: 0; font-size: var(--type-support); font-weight: 650; color: var(--text-secondary); text-transform: none; }
+.sectionDoors { display: inline-flex; gap: 0.75rem; }
+.textDoor { border: 0; background: none; padding: 0 0.35rem; min-height: 2.75rem; min-width: 2.75rem; color: var(--link, var(--text-primary)); font: inherit; font-size: var(--type-support); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-subtle, var(--white-10)); }
+.row { display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border-subtle, var(--white-10)); }
+.tick { flex: 1 1 auto; display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding: 0.35rem 0; cursor: pointer; min-width: 0; }
+.tick input { width: 1.15rem; height: 1.15rem; flex: none; accent-color: var(--lime, currentColor); }
+.tickOff { cursor: default; }
+.who { display: flex; flex-direction: column; min-width: 0; }
+.name { color: var(--text-primary); overflow-wrap: anywhere; }
+.sub { font-size: var(--type-support); color: var(--text-tertiary); }
+.chip { flex: none; max-width: 9rem; min-height: 2.25rem; padding: 0 0.5rem; border: 1px solid var(--border-subtle, var(--white-10)); border-radius: 999px; background: var(--home-paper, transparent); color: var(--text-primary); font: inherit; font-size: var(--type-support); }
+.food { margin: 1rem 0 0; font-size: var(--type-support); line-height: 1.45; color: var(--text-secondary); }
+.foot { margin: 0; font-size: var(--type-support); color: var(--text-secondary); line-height: 1.35; }
+.foot b { color: var(--text-primary); }
+.addForm { display: grid; gap: 0.85rem; }
+.field { display: grid; gap: 0.3rem; }
+.label { font-size: var(--type-support); font-weight: 600; color: var(--text-secondary); }
+.choice { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; border: 0; margin: 0; padding: 0; }
+.choice label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+
+/* /ux at 390: a chip on a long name drops under it, indented past the tick, and gets the row's width. */
+@media (max-width: 480px) {
+  .row:has(.chip) { flex-wrap: wrap; }
+  .row:has(.chip) .tick { flex: 1 0 100%; }
+  .chip { margin-left: 1.9rem; flex: 1 1 8rem; max-width: none; }
+}

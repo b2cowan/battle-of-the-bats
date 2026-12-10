@@ -126,7 +126,7 @@ describe('every paid door asks the one question (source holds)', () => {
     assert.doesNotMatch(words.replace(/^\s*eventHint:.*$/m, ''), /paid event|club event|ticket/i);
   });
   it('no price or tax control appears, and a save writes no price', () => {
-    assert.match(code('components/admin/kit/club/events/EventWindow.tsx'), /const pricing = paidOn && draft\.shownTo === 'everyone' && draft\.signupsOn;/);
+    assert.match(code('components/admin/kit/club/events/EventWindow.tsx'), /const pricing = paidOn && draft\.shownTo === 'everyone' && draft\.signupsOn && who === 'family';/);
     assert.match(code('components/admin/kit/club/events/EventWindow.tsx'), /const paidOn = paidEventsOpen\(\);/);
     // And only a save that carries the price section writes one (a window opened before the switch never turns a price Free).
     assert.match(code('lib/club-events-server.ts'), /const priceColumns = \(p: CheckedEventDraft\['paid'\], draft: ClubEventDraft\) => \(paidEventsOpen\(\) && typeof draft\.priceKind === 'string' \?/);

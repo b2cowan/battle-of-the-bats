@@ -94,7 +94,7 @@ export interface AgainInput {
   packages: readonly SponsorshipPackage[];
   targets: PlaceTargets;
   contacts: readonly { id: string; email: string | null }[];
-  bars: { stops: ReadonlyMap<string, { source: 'unsubscribe' | 'club'; on: string }>; family: ReadonlySet<string> };
+  bars: { stops: ReadonlyMap<string, { source: 'unsubscribe' | 'club'; on: string }>; family: ReadonlySet<string>; everywhere: ReadonlySet<string> };
   /** sponsorId → the day of its latest payment that still stands (`readStandingPaidOn`). */
   paidOn: ReadonlyMap<string, string>;
   registered: boolean;
@@ -273,7 +273,7 @@ function againRowOf(d: ClubDeal, input: AgainInput): AgainRow | null {
 
   let group: AgainGroup = 'ready';
   let why: string | null = null;
-  const bar = barSentence(emailBarFor(email, input.bars.stops, input.bars.family), input.clubName);
+  const bar = barSentence(emailBarFor(email, input.bars.stops, input.bars.family, input.bars.everywhere), input.clubName);
   if (pkg.archivedAt) { group = 'blocked'; why = A.archived(pkg.name); }
   else if (bar) { group = 'blocked'; why = bar; }
   else if (!email) { group = 'blocked'; why = A.noEmail; }

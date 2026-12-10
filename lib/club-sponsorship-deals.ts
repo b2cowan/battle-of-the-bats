@@ -379,6 +379,8 @@ export type EmailBar =
   | { kind: 'unsubscribed'; on: string }
   | { kind: 'do_not_offer'; on: string }
   | { kind: 'family_opt_out' }
+  // Ruling 59 (Board Ready 5 P5): the address said "no more email from FieldLogicHQ" (email_address_stops). Every club.
+  | { kind: 'stopped_everywhere' }
   | null;
 
 type OfferStop = { source: 'unsubscribe' | 'club'; on: string };
@@ -405,11 +407,13 @@ export function stopsFollowingBusiness(
 /** Why an address can't be emailed an offer, or null. The stop list is read first (it carries a date). */
 export function emailBarFor(
   email: string | null, stops: ReadonlyMap<string, { source: 'unsubscribe' | 'club'; on: string }>, familyOptOuts: ReadonlySet<string>,
+  everywhere: ReadonlySet<string>,
 ): EmailBar {
   if (!email) return null;
   const key = email.trim().toLowerCase();
   const stop = stops.get(key);
   if (stop) return stop.source === 'unsubscribe' ? { kind: 'unsubscribed', on: stop.on } : { kind: 'do_not_offer', on: stop.on };
+  if (everywhere.has(key)) return { kind: 'stopped_everywhere' };
   return familyOptOuts.has(key) ? { kind: 'family_opt_out' } : null;
 }
 
