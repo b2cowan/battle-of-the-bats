@@ -217,19 +217,19 @@ export const NEWS_CLUB_WORDS = {
   stillNotAWin: 'This game still isn’t a win, so the post can’t go back up.',
   // Our staff's hold (Stage 8 follow-ups, Phase D; T17, D1; owner 2026-12-09 Q1: it starts when the club is told). The row's two
   // words are drawing tab 5's (the News list, after); the refusal is new (/marketing) and follows the drawn window's sentence.
-  takenDownByStaff: 'Taken down by FieldLogicHQ, at a parent’s request',
+  takenDownByStaff: 'Taken off by FieldLogicHQ, at a parent’s request',
   byFieldLogicHQ: 'FieldLogicHQ',
   heldRefused: 'Only FieldLogicHQ can put this post back up. Once the name is out, email FieldLogicHQ support to ask for it to go back up.',
   // What the club reads once our staff took the post down (Session 3; the drawing's tab 5, the post still editable): it can edit or
   // delete, and asks us by email; there is no Put it back and no Post.
-  takenDownNotice: 'FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come off. You can edit it, but only FieldLogicHQ can put it back. Once the name is out, email FieldLogicHQ support to ask for it to go back up. You can also delete the post.',
+  takenDownNotice: 'FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come out. You can edit it, but only FieldLogicHQ can put it back. Once the name is out, email FieldLogicHQ support to ask for it to go back up. You can also delete the post.',
   /** A win the site wrote, held: its headline is the site’s, but the club’s own line can be cleared (the drawing’s caption). */
-  heldWinNotice: 'FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come off. The site wrote this win, so it can’t be reworded. Your own line can be cleared while FieldLogicHQ holds it, and only FieldLogicHQ can put the post back.',
+  heldWinNotice: 'FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come out. The site wrote this win, so it can’t be reworded. Your own line can be cleared while FieldLogicHQ holds it, and only FieldLogicHQ can put the post back.',
   /** The same, when the win carries no line of the club's own: nothing to clear, so nothing is promised. */
-  heldWinNoticeNoLine: 'FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come off. The site wrote this win, so it can’t be reworded, and only FieldLogicHQ can put the post back.',
+  heldWinNoticeNoLine: 'FieldLogicHQ took this News post off your website because a parent or guardian asked for a child’s name to come out. The site wrote this win, so it can’t be reworded, and only FieldLogicHQ can put the post back.',
   clearLine: 'Clear the line',
   /** The name question's lead button when the post is one our staff took down (the club saves; nothing goes up). */
-  saveAnyway: 'Save it anyway',
+  saveAnyway: 'Save anyway',
 } as const;
 
 /** "Add 2 photos" (w7's foot follows the selection). */
