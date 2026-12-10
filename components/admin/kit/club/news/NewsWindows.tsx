@@ -495,7 +495,6 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
       </>
     ) : staffDown ? (
       <>
-        <button type="button" className={`btn btn-outline ${css.danger}`} disabled={busy} onClick={() => { setError(null); setAsk('delete'); }}>{W.delete}</button>
         <button type="button" className="btn btn-lime" disabled={busy || !headline.trim()} onClick={() => void send('save')}>{W.saveChanges}</button>
       </>
     ) : isDown && post?.canPutBack ? (
@@ -611,7 +610,7 @@ export function PostWindow({ orgSlug, club, opened, onClose, onChanged, onPosted
             ) : null}
 
             {post && isUp && auto && <p className={ck.hint}>{autoTakeDownHint(post.kind as 'tryouts' | 'spots')}</p>}
-            {post && isDown && post.canDelete && !staffDown && (
+            {post && isDown && post.canDelete && (
               <div className={css.rareDoor}>
                 <RecordDelete onClick={() => setAsk('delete')} disabled={busy}>{W.delete}</RecordDelete>
                 <p className={ck.hint}>{W.deleteHint}</p>

@@ -36,11 +36,12 @@ describe('a held item offers no way back up', () => {
   /** The footer branch our staff's take-down gets, between its own test and the next one. */
   const staffFooter = NEWS_WINDOWS.slice(NEWS_WINDOWS.indexOf('staffDown ? ('), NEWS_WINDOWS.indexOf('isDown && post?.canPutBack ? ('));
 
-  it('the News window\'s staff-down footer has Delete and Save changes only', () => {
+  it('the News window\'s staff-down footer has Save changes only; Delete is the quiet door under the fields', () => {
     assert.ok(staffFooter.length > 40, 'the staff-down footer branch exists');
     assert.doesNotMatch(staffFooter, /put_back|W\.putBack|send\('post'\)|W\.post\b|reopen|W\.editIt/);
-    assert.match(staffFooter, /W\.delete/);
+    assert.doesNotMatch(staffFooter, /W\.delete/);
     assert.match(staffFooter, /send\('save'\)/);
+    assert.match(NEWS_WINDOWS, /isDown && post\.canDelete && \(\s*<div className=\{css\.rareDoor\}>/);
   });
 
   it('a held post is never offered Put it back by the read either', () => {
