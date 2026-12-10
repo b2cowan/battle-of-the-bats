@@ -137,10 +137,15 @@ registrations, programs, team fees, tournament entries, event tickets and sponso
    tax is an accountant's question, not a gate.)*
 2. Freeze as `lib/legal-documents/payments/<the switch's promote day>.md`; set `PAYMENTS_TERMS_VERSION` and
    `EVENT_TICKETS_TERMS_VERSION` to that date in the same commit, and `PAYMENTS_TERMS_SUMMARY` to a short "What changed"
-   (`/legal` writes it: "Event tickets can now be paid online. Section 6 explains event refunds, including the
+   (`/legal` writes it: "Event tickets can now be paid online, once you agree to these terms. Section 6 explains event refunds, including the
    refund we make when a payment arrives too late.").
 3. `/release` counts Payments Terms agreements on production that day (0 → no notice).
-4. **For the `/legal` delta read at the switch commit (raised by `/review` 2026-12-09, not changed):**
+4. *(Done 2026-12-10, `/legal` delta read at the switch commit: **no must-fix, no re-freeze.** The re-agree refusal is not a
+   broken promise: §13 promises nothing about event tickets, a club on 2026-11-28 never had them, and the price box tells the
+   club why ("you agree to the Payments Terms for event tickets on the Payouts card"). The "What changed" line (code, not
+   frozen) now adds "once you agree to these terms" (owner yes 2026-12-10). The three Low items stay as accepted. Production
+   on 2026-12-10: 0 connected clubs, 0 agreements, so no club is affected and the re-agree email reaches no one.)* The
+   questions as raised by `/review` 2026-12-09:
    - The owners' notice, the Needs attention item and the email (`TERMS_WORDS` in `lib/online-payment-words.ts`) say the new
      terms are needed "to set up payouts again, to reconnect, or to change who pays the processing fee", but a connected club
      not on 2026-12-10 is also refused card-priced event sign-ups (`lib/club-event-card-server.ts` `why: 'terms'`). Those

@@ -81,7 +81,7 @@ export const PAYMENTS_TERMS_VERSION = '2026-12-10';
  *  (to be published before any production club agrees; counted on release day). 2026-12-10: `/legal`'s line from the event
  *  tickets addendum (`docs/agents/legal/drafts/PAYMENTS_TERMS_EVENTS_ADDENDUM.md`, Before item 2). `/legal`'s text; the
  *  product never writes it. */
-export const PAYMENTS_TERMS_SUMMARY = 'Event tickets can now be paid online. Section 6 explains event refunds, including the refund we make when a payment arrives too late.';
+export const PAYMENTS_TERMS_SUMMARY = 'Event tickets can now be paid online, once you agree to these terms. Section 6 explains event refunds, including the refund we make when a payment arrives too late.';
 
 /**
  * 12d-2 Part 4 (words §5; ask 6): a published version IS its date (`YYYY-MM-DD`), so changing the one constant above is

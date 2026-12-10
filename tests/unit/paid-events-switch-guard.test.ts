@@ -123,7 +123,7 @@ describe('every paid door asks the one question (source holds)', () => {
   it('the doors the census added: Cancel refunds only while open, a refund\'s own route answers only while open, the list reads refunds only while open, the event page draws its refund lines only while open', () => {
     assert.match(code('app/api/admin/events/[eventId]/cancel/route.ts'), /if \(paidEventsOpen\(\)\) \{/);
     assert.match(code('app/api/admin/events/[eventId]/refunds/[refundId]/route.ts'), /if \(!paidEventsOpen\(\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/);
-    assert.match(code('app/api/admin/events/[eventId]/signups/route.ts'), /paidEventsOpen\(\) \? readRefundList\(ctx\.org\.id, event\.id\) : Promise\.resolve\(\[\]\)/);
+    assert.match(code('app/api/admin/events/[eventId]/signups/route.ts'), /paidEventsOpen\(\) \? (?:await )?readRefundList\(ctx\.org\.id, event\.id\) : (?:Promise\.resolve\(\[\]\)|\[\])/);
     const page = code('components/admin/kit/club/events/EventPage.tsx');
     assert.match(page, /const preview = paidEventsOpen\(\) && who\.data \?/);
     assert.match(page, /e\.shownTo === 'everyone' && paidEventsOpen\(\) && \(!e\.cancelledAt \|\| cardRefunds\.length > 0\)/);
