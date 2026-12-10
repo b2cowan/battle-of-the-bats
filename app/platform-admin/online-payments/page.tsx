@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import { requirePlatformAreaView } from '@/lib/platform-auth';
+import { hasPlatformPower } from '@/lib/platform-areas';
 import { readOnlinePaymentsHealth, type HealthRow } from '@/lib/platform-online-payments';
 import { PA_WORDS } from '@/lib/online-payment-words';
 import { consoleDay } from '@/lib/console-dates';
@@ -32,7 +33,9 @@ function what(r: HealthRow): string {
 }
 
 export default async function OnlinePaymentsHealthPage() {
-  await requirePlatformAreaView('online_payments');
+  const auth = await requirePlatformAreaView('online_payments');
+  // Our fee record is the owner's alone for now (owner 2026-12-09): no link for anyone else.
+  const seesFeeRecord = hasPlatformPower(auth.role, 'fee_record');
   // A list that cannot be read says so; it never reads as "nothing needs a look".
   const rows = await readOnlinePaymentsHealth().catch(() => null);
   return (
@@ -63,9 +66,11 @@ export default async function OnlinePaymentsHealthPage() {
           )}
         </div>
       </section>
-      <section className={kit.section}>
-        <p className={kit.caption}><Link href="/platform-admin/online-payments/fees">{H.feeRecord}</Link></p>
-      </section>
+      {seesFeeRecord && (
+        <section className={kit.section}>
+          <p className={kit.caption}><Link href="/platform-admin/online-payments/fees">{H.feeRecord}</Link></p>
+        </section>
+      )}
     </>
   );
 }

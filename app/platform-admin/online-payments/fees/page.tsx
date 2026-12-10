@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import { requirePlatformAreaView } from '@/lib/platform-auth';
 import { hasPlatformPower } from '@/lib/platform-areas';
@@ -19,9 +20,12 @@ export const dynamic = 'force-dynamic';
  * review (they close the export), and credits the club has not been told about (no line 107 for them). "Compare with Stripe" is a
  * button, never automatic: it reads Stripe's whole application-fee list for the year. The one write is the door on a late refund whose
  * fee return was never recorded: Super admin only (`fee_record`), it records what Stripe shows returned and nothing else.
+ * ⚖ READING it is the owner's alone too, for now (owner 2026-12-09, as Bookkeeping): `fee_record` is asked before anything is
+ * read, and the export route asks the same. Everyone else who opens Online payments is sent back to it, with no link here.
  */
 export default async function OurFeeRecordPage({ searchParams }: { searchParams: Promise<{ year?: string; mode?: string; compare?: string }> }) {
   const auth = await requirePlatformAreaView('online_payments');
+  if (!hasPlatformPower(auth.role, 'fee_record')) redirect('/platform-admin/online-payments');
   const canRecord = hasPlatformPower(auth.role, 'fee_record');
   const q = await searchParams;
   const thisYear = torontoYearOf(new Date().toISOString());
