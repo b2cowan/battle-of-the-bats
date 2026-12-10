@@ -1,12 +1,12 @@
 ---
 name: reference_db_schema
-description: Complete public schema table+column list — auto-generated 2026-12-09 from live fieldlogichq-dev Supabase project.
+description: Complete public schema table+column list — auto-generated 2026-12-10 from live fieldlogichq-dev Supabase project.
 metadata:
   node_type: memory
   type: reference
 ---
 
-# DB Schema Reference — 2026-12-09
+# DB Schema Reference — 2026-12-10
 
 **Auto-generated** from live `fieldlogichq-dev` project (ref `npgnrxaitgbtbtvvykto`) via Management API.
 Run `node scripts/refresh-db-schema.mjs` to refresh after applying migrations.
@@ -886,19 +886,23 @@ id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → cl
 - Indexes: club_event_refunds_club_uniq, club_event_refunds_late_uniq, club_event_refunds_open_idx, club_event_refunds_org_idx, club_event_refunds_payment_idx, club_event_refunds_stripe_uniq, club_event_refunds_withdraw_uniq
 
 ### club_event_signup_people
-id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_event_signups.id NOT NULL, first_name NOT NULL, last_name NOT NULL, is_child (boolean) NOT NULL, coming (boolean), position (integer) NOT NULL, created_at, updated_at, withdraw_request_id (uuid) → club_event_withdraw_requests.id, withdrawn_at
-- Indexes: club_event_signup_people_event_idx, club_event_signup_people_org_idx, club_event_signup_people_position_uniq, club_event_signup_people_withdraw_idx
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, signup_id (uuid) → club_event_signups.id NOT NULL, first_name NOT NULL, last_name NOT NULL, is_child (boolean) NOT NULL, coming (boolean), position (integer) NOT NULL, created_at, updated_at, withdraw_request_id (uuid) → club_event_withdraw_requests.id, withdrawn_at, source, roster_player_id (uuid) → rep_roster_players.id, staff_user_id (uuid), list_key, taken_off_at
+- Indexes: club_event_signup_people_event_idx, club_event_signup_people_list_key, club_event_signup_people_org_idx, club_event_signup_people_position_uniq, club_event_signup_people_withdraw_idx
 
 ### club_event_signups
-id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, submission_id (uuid) → club_form_submissions.id, ref NOT NULL, contact_name, contact_email, link_version (integer), state, ended_at, created_at, updated_at, taken_off_by_name
-- Indexes: club_event_signups_event_idx, club_event_signups_org_idx, club_event_signups_ref_uniq, club_event_signups_submission_idx
+id (uuid), org_id (uuid) → organizations.id NOT NULL, event_id (uuid) → club_events.id NOT NULL, submission_id (uuid) → club_form_submissions.id, ref NOT NULL, contact_name, contact_email, link_version (integer), state, ended_at, created_at, updated_at, taken_off_by_name, kind, rep_team_id (uuid) → rep_teams.id, team_name, sent_at, sent_by (uuid), sent_by_name
+- Indexes: club_event_signups_event_idx, club_event_signups_one_per_team, club_event_signups_org_idx, club_event_signups_ref_uniq, club_event_signups_submission_idx
+
+### club_event_team_notices
+event_id (uuid) → club_events.id NOT NULL, rep_team_id (uuid) → rep_teams.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, told_at, reminded_at
+- Indexes: club_event_team_notices_org_idx
 
 ### club_event_withdraw_requests
 id (uuid), org_id (uuid) → organizations.id NOT NULL, payment_id (uuid) → club_event_payments.id NOT NULL, signup_id (uuid) → club_event_signups.id, kind, state, everyone (boolean) NOT NULL, adult_count (integer) NOT NULL, child_count (integer) NOT NULL, fee_ticked (boolean), refund_id (uuid) → club_event_refunds.id, asked_at, answered_at, answered_by (uuid), answered_by_name, closed_by, created_at, reminded_at
 - Indexes: club_event_withdraw_requests_open_uniq, club_event_withdraw_requests_org_idx, club_event_withdraw_requests_refund_idx, club_event_withdraw_requests_signup_idx
 
 ### club_events
-id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, kind NOT NULL, starts_on NOT NULL, ends_on NOT NULL, all_day (boolean), start_time (time without time zone), end_time (time without time zone), org_venue_id (uuid) → org_venues.id, location NOT NULL, location_address, shown_to, about, created_by (uuid), created_at, updated_at, cancelled_at, signups_on (boolean), signup_spots (integer), signup_closes_on, signups_removed_count (integer), signups_removed_at, price_kind, price_cents (integer), price_adult_cents (integer), price_child_cents (integer), tax_class, hold_days (integer), how_to_pay, end_time_changed_at, who_signs_up
 - Indexes: club_events_org_days_idx, club_events_venue_idx
 
 ### club_form_answer_clears
@@ -952,6 +956,25 @@ id (uuid), send_id (uuid) → club_group_email_sends.id NOT NULL, org_id (uuid) 
 ### club_group_email_sends
 id (uuid), org_id (uuid) → organizations.id NOT NULL, kind NOT NULL, group_kind NOT NULL, group_key NOT NULL, group_label NOT NULL, group_params (jsonb), reaches_rep (boolean), reaches_house_league (boolean), sent_by (uuid), sender_name, sender_role, reply_to NOT NULL, club_copy, sent_at, retried_at, recipient_count (integer), left_out_count (integer), reached_count (integer), failed_count (integer), status, words_cleared_at, names_cleared_at
 - Indexes: club_group_email_sends_group_idx, club_group_email_sends_names_due_idx, club_group_email_sends_org_sent_idx, club_group_email_sends_words_due_idx
+
+### club_helper_match_rejections
+id (uuid), org_id (uuid) → organizations.id NOT NULL, helper_a_id (uuid) → club_helpers.id NOT NULL, helper_b_id (uuid) → club_helpers.id NOT NULL, rejected_by (uuid), rejected_at
+- Indexes: club_helper_match_rejections_b_idx, club_helper_match_rejections_pair_key
+
+### club_helper_role_names
+id (uuid), org_id (uuid) → organizations.id NOT NULL, name NOT NULL, created_by (uuid), created_at
+- Indexes: club_helper_role_names_org_name_key
+
+### club_helper_roles
+id (uuid), org_id (uuid) → organizations.id NOT NULL, helper_id (uuid) → club_helpers.id NOT NULL, source NOT NULL, source_key, seat, role_name_id (uuid) → club_helper_role_names.id, role_label NOT NULL, title, team_label, season_label, rep_team_id (uuid) → rep_teams.id, league_team_id (uuid) → league_teams.id, league_season_id (uuid) → league_seasons.id, ends_with_season (boolean), started_at, ended_at, ended_by (uuid), created_by (uuid), added_by_name, created_at, updated_at, ended_by_sync (boolean)
+- Indexes: club_helper_roles_helper_idx, club_helper_roles_org_id_idx, club_helper_roles_role_name_idx, club_helper_roles_source_key
+
+### club_helpers
+id (uuid), org_id (uuid) → organizations.id NOT NULL, user_id (uuid), email NOT NULL, first_name, last_name, joined_into (uuid) → club_helpers.id, joined_by (uuid), joined_at, reminders_on (boolean), created_by (uuid), added_by_name, created_at, updated_at
+- Indexes: club_helpers_joined_into_idx, club_helpers_org_email_key, club_helpers_org_user_key, club_helpers_user_idx
+
+### club_people_settings
+org_id (uuid) → organizations.id NOT NULL, due_soon_days (integer), reminders_on (boolean), file_clock, updated_by (uuid), updated_at
 
 ### club_refund_policies
 org_id (uuid) → organizations.id NOT NULL, policy NOT NULL, updated_by (uuid), updated_at
@@ -1066,6 +1089,10 @@ org_id (uuid) → organizations.id NOT NULL, gst_hst_registered (boolean), gst_h
 ### club_trophies
 id (uuid), org_id (uuid) → organizations.id NOT NULL, year (integer) NOT NULL, team_name NOT NULL, age_group, team_level, rep_team_id (uuid) → rep_teams.id, league_team_id (uuid) → league_teams.id, event_name NOT NULL, event_level NOT NULL, where_text, finish NOT NULL, finish_text, news_post_id (uuid) → news_posts.id, source NOT NULL, source_event_id (uuid) → rep_team_events.id, source_tournament_id (uuid) → tournaments.id, source_division_id (uuid) → divisions.id, source_league_division_id (uuid) → league_divisions.id, fact_seen (jsonb), state, hidden_reason, hidden_by (uuid), hidden_at, created_by (uuid), created_at, confirmed_by (uuid), confirmed_at, edited_by (uuid), edited_at, names_player_confirmed_by (uuid), names_player_confirmed_at, won_on, hidden_by_staff (boolean)
 - Indexes: club_trophies_confirmed_by_idx, club_trophies_created_by_idx, club_trophies_edited_by_idx, club_trophies_hidden_by_idx, club_trophies_league_team_idx, club_trophies_names_player_confirmed_by_idx, club_trophies_news_post_idx, club_trophies_one_per_league_team, club_trophies_one_per_team_event, club_trophies_one_per_tournament_team, club_trophies_org_year_idx, club_trophies_rep_team_idx, club_trophies_source_division_idx, club_trophies_source_league_division_idx, club_trophies_source_tournament_idx
+
+### club_trophy_line_dismissals
+tournament_id (uuid) → tournaments.id NOT NULL, org_id (uuid) → organizations.id NOT NULL, dismissed_at
+- Indexes: club_trophy_line_dismissals_org_idx
 
 ### club_trophy_offer_skips
 id (uuid), org_id (uuid) → organizations.id NOT NULL, source NOT NULL, division_id (uuid) → divisions.id, team_id (uuid) → teams.id, league_division_id (uuid) → league_divisions.id, league_team_id (uuid) → league_teams.id, skipped_by (uuid), skipped_at
@@ -1437,7 +1464,7 @@ user_id (uuid) NOT NULL, theme, created_at, updated_at, coach_tour_dismissed_at,
 
 ## Tables by count
 
-Total: **356 tables** across 10 modules.
+Total: **363 tables** across 10 modules.
 
 - Tournament: 17 tables
 - League: 26 tables
@@ -1448,4 +1475,4 @@ Total: **356 tables** across 10 modules.
 - Organization / Platform Core: 8 tables
 - Platform Admin: 30 tables
 - CRM / Leads: 7 tables
-- Other: 169 tables
+- Other: 176 tables

@@ -8,7 +8,21 @@
  * Tournament staff (schedule and check-in) read the team list and nothing past it.
  */
 import { hasCapability } from './roles.ts';
-import type { OrgRole } from './types';
+import { hasModuleEntitlement } from './module-entitlements.ts';
+import type { OrgRole, Organization } from './types';
+
+/** Who may link a tournament entry to a rep team: Create tournaments, in a club that runs rep teams (the link route's door).
+ *  The Teams screen reads the same answer before it offers a finished tournament's link-only pencil (follow-ups B1), and the
+ *  trophy case's line about a finished tournament is shown to exactly this seat, so "Open its teams" never leads somewhere
+ *  the member cannot link. */
+export function mayLinkRepTeams(ctx: {
+  role: OrgRole | string | null | undefined;
+  capabilities: Record<string, boolean> | null | undefined;
+  org: Organization | null | undefined;
+}): boolean {
+  if (!ctx.role || !ctx.org) return false;
+  return hasCapability(ctx.role as OrgRole, ctx.capabilities ?? null, 'create_tournaments') && hasModuleEntitlement(ctx.org, 'module_rep_teams');
+}
 
 export function canManageRegistrations(
   role: OrgRole | string | null | undefined,

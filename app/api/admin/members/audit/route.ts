@@ -72,6 +72,8 @@ const ACTION_LABELS: Record<string, string> = {
   club_team_template_added:     'Document template added',
   club_team_template_changed:   'Document template changed',
   club_team_template_removed:   'Document template removed',
+  club_team_tournament_linked:   'Tournament entry linked',
+  club_team_tournament_unlinked: 'Tournament entry unlinked',
 };
 
 function summarizePayload(action: string, payload: Record<string, unknown> | null): string {

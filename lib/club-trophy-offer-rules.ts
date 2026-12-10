@@ -29,15 +29,29 @@ export function isCrowned(games: ChampionGameInput[], divisions: Array<Pick<Divi
     && isTournamentPlayoffsComplete(games, divisions);
 }
 
-/** What the top tier's final says about one team in one division now (finding 3: derived; a tied final crowns no one). */
-export function tournamentStanding(p: Picture, divisionId: string, teamId: string): TournamentStanding {
-  if (!p.crowned || !p.published.has(divisionId)) return 'none';
+/** The top tier's decided final in one division, as winner and loser, once the public sees it (finding 3: derived; a tied final
+ *  crowns no one). Null when there is none to show. */
+function topFinal(p: Picture, divisionId: string): { winner: string | null; loser: string | null } | null {
+  if (!p.crowned || !p.published.has(divisionId)) return null;
   const fin = decidedFinalFor(p.games, divisionId);
-  if (!fin) return 'none';
+  if (!fin) return null;
   const homeWon = (fin.homeScore ?? 0) > (fin.awayScore ?? 0);
-  const winner = homeWon ? fin.homeTeamId : fin.awayTeamId;
-  const loser = homeWon ? fin.awayTeamId : fin.homeTeamId;
-  return winner === teamId ? 'champions' : loser === teamId ? 'second' : 'none';
+  return { winner: (homeWon ? fin.homeTeamId : fin.awayTeamId) ?? null, loser: (homeWon ? fin.awayTeamId : fin.homeTeamId) ?? null };
+}
+
+/** What the top tier's final says about one team in one division now. */
+export function tournamentStanding(p: Picture, divisionId: string, teamId: string): TournamentStanding {
+  const f = topFinal(p, divisionId);
+  return !f ? 'none' : f.winner === teamId ? 'champions' : f.loser === teamId ? 'second' : 'none';
+}
+
+/** Every registration the offers would offer as a champion (each division's top-tier winner, the same rule as
+ *  `tournamentStanding`). The trophy case's line (follow-ups B1) reads it: no champion, no line; a champion linked, no line. */
+export function offeredChampions(p: Picture): string[] {
+  return p.divisions.flatMap(d => {
+    const w = topFinal(p, d.id)?.winner;
+    return w ? [w] : [];
+  });
 }
 
 /** Where one league team stands now, by the standings' own places (finding 4: a shared first is "first_shared"). */

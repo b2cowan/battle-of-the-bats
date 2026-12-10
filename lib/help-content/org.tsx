@@ -3287,6 +3287,7 @@ const orgHelp: HelpPageContent = {
                 <li><strong>Skipped</strong> keeps what you skipped, with who skipped it and when. <strong>Put it back</strong> returns it to To approve; it still needs <strong>Add it</strong> from there.</li>
                 <li>A trophy you added from a coach&rsquo;s answer goes to <strong>Skipped</strong> if you remove it, so you can put it back.</li>
                 <li>A result is offered only for something that ended in the past year. Older years go in by hand or with <strong>Import past years</strong>.</li>
+                <li>A result from your own tournament is offered once the winning registration is linked to one of your rep teams. After a tournament finishes, a quiet line above the list says <em>If one of your rep teams won, link the winning registration to that team.</em> <strong>Open its teams</strong> takes you to that tournament&rsquo;s Teams page, where the pencil on a finished team&rsquo;s record opens only the <strong>Rep team</strong> line. <strong>Dismiss</strong> hides the line for the whole club, for good; it also goes once one of that tournament&rsquo;s champions is linked. Only people who can create tournaments see it, and only in a club with rep teams. Offers cover the top level of each division.</li>
               </ul>
               <p><strong>Old coach answers are removed.</strong> The answer and who sent it go, and nobody is told.</p>
               <ul>

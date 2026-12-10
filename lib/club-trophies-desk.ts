@@ -36,7 +36,9 @@ import {
   closeReport, dismissReport, endedOutsideTournament, readClubReports, readDismissedReports, reopenDismissedReport, reopenReports, skipRemovedAnswer,
   type ReportRead, type WaitingItem,
 } from './club-trophy-reports';
-import { finishFor, offerKey, readChanged, readProductOffers, standingNow, type FactSeen } from './club-trophy-offers';
+import {
+  finishFor, offerKey, readChanged, readProductOffers, readTournamentLines, standingNow, type FactSeen, type TournamentLine,
+} from './club-trophy-offers';
 import { applyFix, isReady, readImport, type ImportFix, type ImportRead } from './club-trophies-import';
 import type { Organization } from './types';
 import { isHoldRefusal, readClubSiteHolds, resultHeld, type ClubSiteHolds } from './club-site-holds';
@@ -116,6 +118,9 @@ export type TrophyDesk = {
   rows: TrophyDeskRow[]; teams: TrophyTeamOption[]; toApprove: TrophyApproveItem[]; waiting: WaitingItem[]; skipped: TrophySkippedItem[];
   /** 8C-2: the club's written posts for the "News post" picker; null for a seat that does not open News (the lines don't show). */
   newsPosts: TrophyNewsPost[] | null;
+  /** Follow-ups B1: one quiet line per finished tournament with public champions (lib/club-trophy-offers.ts readTournamentLines).
+   *  Empty for a seat that cannot link a team, or a club with no rep teams: its "Open its teams" would lead nowhere. */
+  lines: TournamentLine[];
 };
 
 const PAGE = 1000;
@@ -169,13 +174,19 @@ async function teamCopy(org: Organization, repTeamId: unknown): Promise<(TeamCop
   return isUuid(repTeamId) ? (await teamCopies(org, [repTeamId])).get(repTeamId) ?? null : null;
 }
 
-/** `news`: the seat opens News (the News door's own rule, read by the route): only then are the club's posts listed. */
-export async function readTrophyDesk(org: Organization, seesLeague: boolean, news = false): Promise<TrophyDesk> {
+/** `news`: the seat opens News (the News door's own rule, read by the route): only then are the club's posts listed.
+ *  `lines`: the seat can link a team (the route's rule), with the tournaments it may open; null shows no line (ruling B1). */
+export async function readTrophyDesk(
+  org: Organization, seesLeague: boolean, news = false, lines: { inScope: (tournamentId: string) => boolean } | null = null,
+): Promise<TrophyDesk> {
   const today = tournamentToday();
-  const [rows, teams, reports, dismissed, facts, newsPosts, holds] = await Promise.all([
+  const [rows, teams, reports, dismissed, facts, newsPosts, holds, tournamentLines] = await Promise.all([
     trophyRows(org.id), trophyTeamOptions(org), readClubReports(org), readDismissedReports(org), productFacts(org, today, seesLeague),
     news ? clubPostsToLink(org.id) : Promise.resolve(null),
     readClubSiteHolds(org.id),
+    // A failed read costs the club the line, never the tab (the offers' own rule).
+    lines ? readTournamentLines(org.id, today, lines.inScope).catch(e => { console.error('[club-trophies-desk] tournament lines failed:', e); return []; })
+      : Promise.resolve([]),
   ]);
   // To approve and Skipped split ONE read of the product's results and skips, so an item is never in both (review 2026-12-07).
   const approve = approvables(today, rows, reports.toApprove, teams, facts);
@@ -193,6 +204,8 @@ export async function readTrophyDesk(org: Organization, seesLeague: boolean, new
   return {
     teams,
     newsPosts,
+    // Only a club with rep teams: the line asks it to link one of them.
+    lines: teams.length > 0 ? tournamentLines : [],
     toApprove: approve.map(a => toItem(a, person)),
     skipped: skippedItems.map(a => ({ ...toItem(a, person), skipped: { on: orgDayKey(a.skipped!.at), by: person(a.skipped!.by) } })),
     waiting: reports.waiting,
@@ -218,6 +231,30 @@ export async function readTrophyDesk(org: Organization, seesLeague: boolean, new
       };
     }),
   };
+}
+
+// ── The line about a finished tournament (follow-ups B1) ───────────────────────────────────────────────────────
+
+/** The registrations of one tournament whose championship waits under To approve (follow-ups B1: the team record says so once
+ *  linked). The same derivation To approve uses, without the coaches' answers, the names or the News list. */
+export async function waitingRegistrations(org: Organization, tournamentId: string): Promise<string[]> {
+  const today = tournamentToday();
+  const [rows, teams, facts] = await Promise.all([trophyRows(org.id), trophyTeamOptions(org), productFacts(org, today, false)]);
+  return approvables(today, rows, [], teams, facts)
+    .flatMap(a => (a.kind === 'our_tournament' && a.sourceIds.source_tournament_id === tournamentId && a.factSeen ? [a.factSeen.team_id] : []));
+}
+
+/** Dismiss: the line goes for the whole club, for good (mig 627; the line itself is lib/club-trophy-offers.ts
+ *  readTournamentLines). Only a tournament this club hosted (the table's trigger says the same); a second press is a no-op. */
+export async function dismissTournamentLine(orgId: string, tournamentId: unknown): Promise<{ ok: true } | { ok: false; code: 'gone' }> {
+  if (!isUuid(tournamentId)) return { ok: false, code: 'gone' };
+  const { data: t, error: readErr } = await supabaseAdmin.from('tournaments').select('id').eq('org_id', orgId).eq('id', tournamentId).maybeSingle();
+  if (readErr) throw readErr;
+  if (!t) return { ok: false, code: 'gone' };
+  const { error } = await supabaseAdmin.from('club_trophy_line_dismissals')
+    .upsert({ tournament_id: tournamentId, org_id: orgId }, { onConflict: 'tournament_id', ignoreDuplicates: true });
+  if (error) throw error;
+  return { ok: true };
 }
 
 // ── News both ways (8C-2, T10) ─────────────────────────────────────────────────────────────────────────────────

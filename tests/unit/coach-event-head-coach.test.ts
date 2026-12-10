@@ -58,7 +58,8 @@ describe('the page and the route read ONE rule', () => {
   it('the record draws the form only under the same rule, a line otherwise', () => {
     assert.match(record, /resolveEventHeadCoachAccess\(userId, registrationId\)/);
     assert.match(record, /const canEditHeadCoach = canEditEventHeadCoach\(headCoachAccess\)/);
-    assert.match(record, /\{canEditHeadCoach \? \(\s*<HeadCoachEditor/);
+    // Follow-ups B (2026-12-09): and never once the tournament is finished (club-website-followups-b-own-win.test.ts).
+    assert.match(record, /\{canEditHeadCoach && !eventFinished \? \(\s*<HeadCoachEditor/);
     assert.match(record, /Head coach for this event: <strong>/);
   });
 

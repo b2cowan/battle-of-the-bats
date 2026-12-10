@@ -249,6 +249,8 @@ describe('every club-side team change is audited (ruling z)', () => {
       ['app/api/admin/rep-teams/teams/[teamId]/players/[playerId]/documents/[docId]/route.ts', ['club_team_document_removed']],
       ['app/api/admin/rep-teams/document-templates/route.ts', ['club_team_template_added']],
       ['app/api/admin/rep-teams/document-templates/[templateId]/route.ts', ['club_team_template_changed', 'club_team_template_removed']],
+      // Club Website Stage 8 follow-ups B (2026-12-09): a tournament entry linked to the team, or unlinked.
+      ['app/api/admin/teams/rep-team-link/route.ts', ['club_team_tournament_linked', 'club_team_tournament_unlinked']],
     ];
     const seen = new Set<string>();
     for (const [file, actions] of want) {

@@ -3,11 +3,14 @@ import { premiumInForceRefusalFor, requireCoachRegistrationAccess } from '@/lib/
 import { resolveEventHeadCoachAccess } from '@/lib/coach-registration-access';
 import {
   canEditEventHeadCoach,
+  EVENT_FINISHED_REFUSED,
   EVENT_HEAD_COACH_REFUSED,
+  isEventFinished,
   HEAD_COACH_EMAIL_INVALID,
   HEAD_COACH_NAME_REQUIRED,
 } from '@/lib/coach-event-head-coach';
 import { isValidEmail } from '@/lib/auth-errors';
+import { one } from '@/lib/club-own-tournament-team';
 import { isPlatformAdminEmail } from '@/lib/platform-auth';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
@@ -59,6 +62,12 @@ export const PATCH = withObservability(async (req: NextRequest, { params }: Rout
     // the record reads to draw the form or the line — so the page never offers what this refuses.
     if (!canEditEventHeadCoach(await resolveEventHeadCoachAccess(guard.user.id, teamId))) {
       return json({ error: EVENT_HEAD_COACH_REFUSED }, 403);
+    }
+    // Follow-ups B: a finished tournament's head coach stays as it was (the page shows a line, never the form).
+    const { data: reg, error: regErr } = await supabaseAdmin.from('teams').select('tournaments(status)').eq('id', teamId).maybeSingle();
+    if (regErr) throw regErr;
+    if (isEventFinished(one(reg?.tournaments as { status?: string } | Array<{ status?: string }> | null)?.status)) {
+      return json({ error: EVENT_FINISHED_REFUSED }, 409);
     }
 
     const body = (await req.json().catch(() => ({}))) as { coach?: unknown; coachEmail?: unknown };

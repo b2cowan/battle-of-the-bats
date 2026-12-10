@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<title>Own-team win Walk · Session 4 (B)</title>
+<meta name="claude:search" content="A checkable QA walk for a club admin linking a finished tournament's winning registration to a rep team: the trophy case line, the late-link confirm, the waiting note, Dismiss, the change log and the coach's locked head-coach line.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Club Website Stage 8 follow-ups · Session 4 · B · Our own team’s win · 2026-12-10</span>
+    <h1>The club says “that winner was ours”, after the fact</h1>
+    <p class="lede">Eight short walks, 39 steps, then six calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: B and C link two teams, D to G read what that did, and H puts it all back. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 39</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data), Chrome or Edge. Every password is <code>UATPassword2026!</code>.</li>
+      <li><b>Fixture:</b> <b>Walk Classic 8A</b> at UAT Rep Club (finished). Its top-tier winner is <b>Erin Eagles</b> and its second-tier winner is <b>Fergus Flames</b>. Neither is linked to a rep team yet, and no line has been dismissed.</li>
+      <li><b>What the walk changes:</b> two links (Fergus to 13U AAA, Erin to 15U AAA), one dismissed line, two change log rows, and (walk F) Create tournaments off one admin for a few minutes. <b>Put it back afterwards:</b> <code>node --env-file=.env.local .probe/s4-walk/reset.mjs</code> unlinks both teams and clears the dismissals (walk H does it for you). Nothing is emailed.</li>
+      <li><b>Not walked here:</b> the refusal for an entry with a fee recorded (“This entry can’t be linked”, with “Add to the trophy case”). No entry in this tournament has a fee, and posting one needs the accounting books; the checks pin the refusal and the page showing it. Also not walked: that the linked team’s coach sees exactly the coach name, email and roster the confirm lists (these entries have no coach or roster to compare).</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · The trophy case line (club owner, wide) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In your normal window, open <code>http://localhost:3000/login</code> and sign in as <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>.</span><span class="see">You land in UAT Rep Club’s admin.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/public-site/trophy-case</code>.</span><span class="see">The Trophy case tab opens.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Find the line about <b>Walk Classic 8A</b> and read it.</span><span class="see">A quiet line, not a banner: <b>Walk Classic 8A has finished. If one of your rep teams won, link the winning registration to that team. The result then shows under To approve.</b> Two plain links beside it: <b>Open its teams</b> and <b>Dismiss</b>. (Other finished tournaments may have their own line; each is worded the same.)</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Look in every line on the tab for the name of a team or a person.</span><span class="see">There is none. A line names only its tournament.</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Press <b>Open its teams</b> on the Walk Classic 8A line.</span><span class="see">The Teams page opens on Walk Classic 8A.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · A second-place-tier winner: Fergus Flames <span class="cnt">7 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/registrations?tournamentId=50bce352-275e-4d05-ad95-cec0674a76fb&team=f0c09f06-3f8d-423e-896c-fb3ae51e9e7e</code>.</span><span class="see">Fergus Flames’ record opens. It reads as text, with a pencil in its header. Walk Classic 8A is finished.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press the <b>pencil</b>.</span><span class="see">Only the <b>Rep team</b> line opens. Every other field (name, coach, email, fee, seed, notes) stays as text.</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">In <b>Rep team</b>, pick <b>13U AAA</b>.</span><span class="see">A window asks <b>Link to 13U AAA?</b> and says: <b>Link only if this was your own team. The coaching staff of 13U AAA will be able to open this registration, including the coach’s name and email. If a player roster came with it, they’ll see that too, with birth dates and notes.</b> Buttons: <b>Cancel</b> and <b>Link the team</b>.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Press <b>Cancel</b>.</span><span class="see">Nothing is linked. The Rep team line is still empty.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Pick <b>13U AAA</b> again and press <b>Link the team</b>.</span><span class="see">The record now shows 13U AAA as the Rep team. The pencil is back to closed.</span></div>
+    <div class="step" data-id="B6"><input type="checkbox" aria-label="B6 done"><span class="id">B6</span><span class="do">Look at the record for a note about a championship.</span><span class="see">There is none. Fergus won the second tier, and offers cover the top tier only. <b>(Your call 1.)</b></span></div>
+    <div class="step" data-id="B7"><input type="checkbox" aria-label="B7 done"><span class="id">B7</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/public-site/trophy-case</code> again.</span><span class="see">The Walk Classic 8A line is <b>still there</b>, because Fergus is not one of the champions the site offers.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · A top-tier winner: Erin Eagles <span class="cnt">7 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/registrations?tournamentId=50bce352-275e-4d05-ad95-cec0674a76fb&team=5c72fb91-b062-4c82-b63f-1d33532be1fe</code>.</span><span class="see">Erin Eagles’ record opens, with a pencil.</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press the <b>pencil</b>, then pick <b>15U AAA</b> in <b>Rep team</b>.</span><span class="see">The same <b>Link to 15U AAA?</b> window, with 15U AAA in its words.</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Press <b>Link the team</b>.</span><span class="see">Erin Eagles is linked to 15U AAA.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Look under the record’s heading.</span><span class="see">A note: <b>Its championship is waiting in your trophy case, under To approve.</b> with a button <b>Open the trophy case</b>.</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Press <b>Open the trophy case</b>.</span><span class="see">The trophy case opens with <b>To approve</b> above the list, holding Walk Classic 8A’s championship for <b>Erin Eagles</b>, “From your results”.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Look for the Walk Classic 8A line.</span><span class="see">It is <b>gone</b>: one of that tournament’s champions is linked, so the result is under To approve instead.</span></div>
+    <div class="step" data-id="C7"><input type="checkbox" aria-label="C7 done"><span class="id">C7</span><span class="do">Leave To approve alone (do not add it).</span><span class="see">Nothing else on the tab changed.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · The change log (club owner) <span class="cnt">3 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/settings/members/audit</code>.</span><span class="see">The change log opens.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Find the two newest rows about your teams.</span><span class="see">One says <b>Linked the Walk Classic 8A entry Erin Eagles to the team, after the tournament finished</b> (team 15U AAA), the other the same for <b>Fergus Flames</b> (team 13U AAA). The label on each is <b>Tournament entry linked</b>.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Check each row for who did it and when.</span><span class="see">Each shows your name and the time, as every change log row does.</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · The head coach (Jordan Reyes, 15U AAA) <span class="cnt">4 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Sign out. Open <code>http://localhost:3000/login</code> and sign in as <code>uat-club-coach-15aaa@uat-rep-club.local</code>, password <code>UATPassword2026!</code>.</span><span class="see">You land in the coaches portal for 15U AAA.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/coaches/teams/638ac88f-e941-41e7-ad3e-50869b7cb379/tournaments/5c72fb91-b062-4c82-b63f-1d33532be1fe</code>.</span><span class="see">The Walk Classic 8A tournament record for Erin Eagles opens (it is 15U AAA’s entry now that you linked it).</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Find <b>Head coach for this event</b>.</span><span class="see">It reads as a line: <b>Head coach for this event: Not set yet · The tournament is finished.</b> There is no box to type in and no Save.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">Make the window phone-narrow (about 390 wide) and look at the same line.</span><span class="see">It wraps neatly. Nothing runs off the screen sideways.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · Who does not see it <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Sign out and sign in as <code>uat-club-admin-norep@uat-rep-club.local</code> (a club with the rep teams module off), password <code>UATPassword2026!</code>. Open the Trophy case tab.</span><span class="see">No line about any tournament.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/registrations?tournamentId=50bce352-275e-4d05-ad95-cec0674a76fb&team=5c72fb91-b062-4c82-b63f-1d33532be1fe</code>.</span><span class="see">Erin Eagles’ record reads as text with <b>no pencil</b>.</span></div>
+    <div class="step" data-id="F3"><input type="checkbox" aria-label="F3 done"><span class="id">F3</span><span class="do">In a terminal, run <code>node --env-file=.env.local .probe/s4-walk/capoff.mjs off</code>. It takes <b>Create tournaments</b> off <code>uat-club-admin@uat-rep-club.local</code>.</span><span class="see">It prints <b>off ok</b>.</span></div>
+    <div class="step" data-id="F4"><input type="checkbox" aria-label="F4 done"><span class="id">F4</span><span class="do">Sign out and sign in as <code>uat-club-admin@uat-rep-club.local</code>, password <code>UATPassword2026!</code>. Open the Trophy case tab.</span><span class="see">No line about any tournament. (This club has rep teams, so the missing piece is only Create tournaments.)</span></div>
+    <div class="step" data-id="F5"><input type="checkbox" aria-label="F5 done"><span class="id">F5</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/registrations?tournamentId=50bce352-275e-4d05-ad95-cec0674a76fb&team=5c72fb91-b062-4c82-b63f-1d33532be1fe</code>.</span><span class="see">The record reads as text with <b>no pencil</b>, even though 15U AAA is linked.</span></div>
+    <div class="step" data-id="F6"><input type="checkbox" aria-label="F6 done"><span class="id">F6</span><span class="do">In the terminal, run <code>node --env-file=.env.local .probe/s4-walk/capoff.mjs on</code>.</span><span class="see">It prints <b>on ok</b>. The admin has Create tournaments again.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · A phone-sized window (club owner) <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">Sign out, sign in as the club owner again, make the window about 390 wide and open Erin Eagles’ record.</span><span class="see">The waiting note and <b>Open the trophy case</b> fit on the screen. Nothing runs off sideways.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Open the Trophy case tab at the same width.</span><span class="see">To approve and any line fit. Nothing runs off sideways.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="H">
+    <h2>H · Dismiss (put the fixture back first) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="H1"><input type="checkbox" aria-label="H1 done"><span class="id">H1</span><span class="do">In a terminal, run <code>node --env-file=.env.local .probe/s4-walk/reset.mjs</code>. It unlinks both teams and clears dismissals.</span><span class="see">It prints <b>unlinked 2 · dismissals cleared 0</b>.</span></div>
+    <div class="step" data-id="H2"><input type="checkbox" aria-label="H2 done"><span class="id">H2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/public-site/trophy-case</code> and reload.</span><span class="see">The <b>Walk Classic 8A</b> line is <b>back</b>: its champions are no longer linked.</span></div>
+    <div class="step" data-id="H3"><input type="checkbox" aria-label="H3 done"><span class="id">H3</span><span class="do">Press <b>Dismiss</b> on it.</span><span class="see">The line goes at once. Nothing else on the tab moves.</span></div>
+    <div class="step" data-id="H4"><input type="checkbox" aria-label="H4 done"><span class="id">H4</span><span class="do">Reload the page.</span><span class="see">The line stays gone.</span></div>
+    <div class="step" data-id="H5"><input type="checkbox" aria-label="H5 done"><span class="id">H5</span><span class="do">Run the same reset command again.</span><span class="see">It prints <b>dismissals cleared 1</b>. After a reload the line is back, and the fixture is as you found it.</span></div>
+    <div class="verdict" data-verdict="H"><div class="row"><span class="lab">Walk H</span><label><input type="radio" name="v-H" value="pass"> Pass</label><label><input type="radio" name="v-H" value="issue"> Issue</label><label><input type="radio" name="v-H" value="call"> Needs a call</label></div><textarea aria-label="Walk H note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">Six things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · A second-tier win says nothing under To approve</b><p>The line says “the result then shows under To approve”, but offers cover each division’s top tier only. A club whose team won the second tier links it and sees nothing waiting (step B6). <b>Recommend:</b> keep as built (the offers rule is older and ruled); the line is a prompt to link, and the club can still add a second-tier trophy by hand.</p><div class="pick"><label><input type="radio" name="c-1" value="Keep as built (recommended)"> Keep as built (recommended)</label><label><input type="radio" name="c-1" value="Offer second-tier wins too"> Offer second-tier wins too</label><label><input type="radio" name="c-1" value="Change the line’s words"> Change the line’s words</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · Two of the club’s own teams win different divisions</b><p>Linking one of them hides the line, and nothing prompts the second. <b>Recommend:</b> keep as built; the second is still reachable from Teams, and a line per team would name teams, which the ruling forbids.</p><div class="pick"><label><input type="radio" name="c-2" value="Keep as built (recommended)"> Keep as built (recommended)</label><label><input type="radio" name="c-2" value="Keep the line until every champion is linked"> Keep the line until every champion is linked</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · FYI · coaches are now also locked on archived tournaments</b><p>The head coach’s line reads “The tournament is finished.” for a completed <b>or archived</b> tournament, and the server refuses the change. Only the finished-tournament part was drawn.</p><div class="pick"><label><input type="radio" name="c-3" value="Noted"> Noted</label><label><input type="radio" name="c-3" value="Only completed, not archived"> Only completed, not archived</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="4"><b>4 · FYI · bracket-only tournaments never get the line</b><p>Pre-existing: a tournament with a bracket and no standings has no public champions, so no line, matching the club champions page.</p><div class="pick"><label><input type="radio" name="c-4" value="Noted"> Noted</label><label><input type="radio" name="c-4" value="Give them a line too"> Give them a line too</label></div><textarea aria-label="Call 4 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="5"><b>5 · The coach’s line does not say whom to ask</b><p>/legal suggests the finished line say whom to ask for a fix (“Ask the club to fix it.”). Marketing left it as drawn, because the host of a tournament is not always the coach’s club. <b>Recommend:</b> keep as drawn.</p><div class="pick"><label><input type="radio" name="c-5" value="Keep as drawn (recommended)"> Keep as drawn (recommended)</label><label><input type="radio" name="c-5" value="Add “Ask the organizer to fix it.”"> Add “Ask the organizer to fix it.”</label></div><textarea aria-label="Call 5 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="6"><b>6 · The drawing’s arrow on “Open its teams →”</b><p>The drawing shows an arrow; the build left it off, like every other link on this tab. <b>Recommend:</b> no arrow.</p><div class="pick"><label><input type="radio" name="c-6" value="No arrow (recommended)"> No arrow (recommended)</label><label><input type="radio" name="c-6" value="Add the arrow"> Add the arrow</label></div><textarea aria-label="Call 6 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s8fa-b-ownwin-s4-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Own-team win walk (Club Website Stage 8 follow-ups, Session 4 · B): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

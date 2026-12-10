@@ -212,6 +212,7 @@ const STAYS: Record<string, string> = {
   club_trophies: 'a club’s trophy case on its public site (Club Website Stage 8 mig 609); each row is a saved copy of the team’s name, so a move takes nothing; a Coaches Portal has no public site, so it holds none',
   club_site_staff_requests: 'our staff’s request to take a News post or a trophy off a club’s public site (Club Website Stage 8 follow-ups mig 623); it is about the club’s site, never a team’s data, and a Coaches Portal has no public site, so it holds none',
   club_trophy_offer_skips: 'a club’s decision not to be offered one of its own results again (Club Website Stage 8B mig 612); a Coaches Portal has no trophy case, so it holds none',
+  club_trophy_line_dismissals: 'the hosting club dismissed its trophy case’s line about one of its own finished tournaments (Stage 8 follow-ups B1, mig 627); a Coaches Portal has no trophy case, so it holds none',
   news_settings: 'a club’s News switches (Club Website Stage 4 mig 585); a Coaches Portal has no public site, so it holds none',
   // ── Org-level setup a Coaches Portal does not use ────────────────────────────────────────────
   org_budget_lines: 'the club-side org budget (a Coaches Portal has none); moved rows that pointed at one are cleared',

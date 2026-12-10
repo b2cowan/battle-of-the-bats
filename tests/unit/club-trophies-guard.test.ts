@@ -399,7 +399,8 @@ describe('News both ways (8C-2, T10): the draft is fixed words, a draft only, an
     assert.match(readCode('lib/club-photos-route.ts'),
       /export const opensClubNews = \(ctx: Ctx\): boolean => clubPhotosOn\(\) && opensClubPhotos\(ctx, ctx\.org\);[\s\S]*if \(!opensClubNews\(ctx\)\) return notFound;/);
     assert.match(ROUTE, /saveTrophy\(ctx\.org, userId, body, seesLeague, today, opensClubNews\(ctx\)\)/);
-    assert.match(ROUTE, /readTrophyDesk\(door\.ctx\.org, seesLeague, opensClubNews\(door\.ctx\)\)/);
+    // Follow-ups B1 (2026-12-09) added the line's seat as a fourth argument.
+    assert.match(ROUTE, /readTrophyDesk\(door\.ctx\.org, seesLeague, opensClubNews\(door\.ctx\), lines\)/);
     assert.match(ROUTE, /const seed = opensClubNews\(door\.ctx\) \? await trophySeedFromPost\(door\.ctx\.org, post\) : null;/);
   });
   it('a draft whose link did not land is taken back, and only that fresh draft (/review 2026-12-08)', () => {

@@ -18,12 +18,13 @@ import 'server-only';
  */
 import { supabaseAdmin } from './supabase-admin';
 import { ourLinksForClub } from './club-own-tournament-team';
-import { computeStandings, getDivisionsForSeason, getLeagueSeasons } from './db';
+import { computeStandings, getDivisionsForSeason, getLeagueSeasons, getTournamentsByOrg } from './db';
 import { daysBetween } from './coach-schedule-view';
 import { fetchAllIn } from './supabase-paging';
 import { publishedDivisionIds } from './public-games';
+import { isPublicPageEnabled } from './public-pages';
 import {
-  OFFER_WINDOW_DAYS, firstPlaces, isCrowned, leagueStandingOf, tournamentStanding,
+  OFFER_WINDOW_DAYS, firstPlaces, isCrowned, leagueStandingOf, offeredChampions, tournamentStanding,
   type LeagueStanding, type Picture, type TournamentStanding,
 } from './club-trophy-offer-rules';
 import type { Division, Game, GameStatus, LeagueDivision, LeagueSeason } from './types';
@@ -80,12 +81,16 @@ const standingsShown = (d: Pick<LeagueDivision, 'showStandings' | 'schedulePubli
 
 // ── The offers ─────────────────────────────────────────────────────────────────────────────────────────────────
 
+/** A result ended in the offer window: its last day has passed, no more than OFFER_WINDOW_DAYS ago. One rule for the offers and
+ *  the trophy case's line. */
+const inOfferWindow = (day: string | null | undefined, today: string): boolean => !!day && day < today && daysBetween(day, today) <= OFFER_WINDOW_DAYS;
+
 /**
  * Every product result the club could add today, before what it already added or skipped is taken out (the desk does that). Each
  * kind is read on its own: one failing never costs the club the other, or its list.
  */
 export async function readProductOffers(orgId: string, today: string, opts: { league: boolean }): Promise<ProductOffer[]> {
-  const recent = (day: string | null) => !!day && day < today && daysBetween(day, today) <= OFFER_WINDOW_DAYS;
+  const recent = (day: string | null) => inOfferWindow(day, today);
   const [tournaments, league] = await Promise.all([
     tournamentOffers(orgId, recent).catch(e => { console.error('[club-trophy-offers] tournament offers failed:', e); return []; }),
     // House league results only for a seat that opens house league (the route's door; a club without it is offered none).
@@ -120,6 +125,46 @@ async function tournamentOffers(orgId: string, recent: (day: string | null) => b
     }
   });
   return out;
+}
+
+// ── The trophy case's line (Club Website Stage 8 follow-ups, ruling B1; Session 4) ──────────────────────────────────────
+
+/** A finished tournament the club hosted, for the line "{Tournament} has finished. If one of your rep teams won, …". */
+export type TournamentLine = { tournamentId: string; tournamentName: string };
+
+/**
+ * ⚖ The 2026-07-22 ruling keeps linking passive (no match prompts). Ruling B1 (2026-12-08) narrowed it by exactly this one line:
+ *   it names no team and no person, matches nothing, and asks about no team. Do not widen it.
+ *
+ * One line for each tournament the club hosted that:
+ *   · ended in the offer window (the offers' own 365 days: an older one could never be offered, so the line would promise nothing);
+ *   · has champions the public sees: Standings shown, then the offers' own crowned gate (every division published, every playoff
+ *     game final), and at least one champion the offers would offer (each division's top tier);
+ *   · has a Teams page to open (running or completed: a draft has no champions, and the admin keeps no screen for the last
+ *     status) and is in the member's tournaments (`inScope`);
+ *   · was not dismissed (mig 627, for the whole club);
+ *   · has none of those champions linked to one of the club's teams yet (that result is already in To approve, or was skipped or
+ *     added). A linked team that did not win does not clear it: it says nothing about who won.
+ * Each tournament's picture is read side by side. A failure throws; the desk drops the line rather than the tab.
+ */
+export async function readTournamentLines(orgId: string, today: string, inScope: (tournamentId: string) => boolean): Promise<TournamentLine[]> {
+  const [tournaments, links, dismissed] = await Promise.all([
+    getTournamentsByOrg(orgId, { strict: true }), ourLinksForClub(orgId), dismissedLines(orgId),
+  ]);
+  const open = tournaments.filter(t => (t.status === 'active' || t.status === 'completed') && inOfferWindow(t.endDate ?? t.startDate, today)
+    && !dismissed.has(t.id) && inScope(t.id) && isPublicPageEnabled(t, 'standings'));
+  const pictures = await Promise.all(open.map(t => tournamentPicture(t.id)));
+  const linked = new Set(links.map(l => l.registrationId));
+  return open.flatMap((t, i) => {
+    const champions = offeredChampions(pictures[i]);
+    return champions.length > 0 && !champions.some(id => linked.has(id)) ? [{ tournamentId: t.id, tournamentName: t.name }] : [];
+  });
+}
+
+async function dismissedLines(orgId: string): Promise<Set<string>> {
+  const { data, error } = await supabaseAdmin.from('club_trophy_line_dismissals').select('tournament_id').eq('org_id', orgId);
+  if (error) throw error;
+  return new Set((data ?? []).map(r => r.tournament_id as string));
 }
 
 async function leagueOffers(orgId: string, recent: (day: string | null) => boolean): Promise<LeagueOffer[]> {

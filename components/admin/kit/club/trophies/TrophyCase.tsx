@@ -15,6 +15,7 @@
  * in its row at a desk, and in its window on a phone (its choices never open the row).
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import LoadingState from '@/components/shared/LoadingState';
@@ -33,7 +34,7 @@ import tb from '@/components/admin/tournament/AdminToolbar.module.css';
 import { filterTrophies, trophySeasons, TROPHY_FINISHES, TROPHY_LEVELS, type TrophyFilter, type TrophyListRow } from '@/lib/club-trophies-rules';
 import {
   TROPHY_8B_WORDS as W8, TROPHY_FINISH_WORDS, TROPHY_LEVEL_WORDS, TROPHY_NEWS_WORDS, TROPHY_WORDS as W, addedBy, seasonWord,
-  STAFF_TOLD_OPEN_TROPHY, staffToldTrophyBody, staffToldTrophyLead,
+  STAFF_TOLD_OPEN_TROPHY, staffToldTrophyBody, staffToldTrophyLead, TOURNAMENT_LINE_WORDS as TW,
 } from '@/lib/club-trophies-words';
 import type { TrophyApproveItem, TrophyDesk, TrophyDeskRow, TrophyPostSeed } from '@/lib/club-trophies-desk';
 import { nameToTakeOutBy } from '@/lib/club-news-words';
@@ -96,6 +97,23 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
     })();
   }, [query, router, pathname, orgSlug]);
 
+  // Dismiss on a finished tournament's line (follow-ups B1): gone for the whole club. Only the line leaves; nothing else changed.
+  const [dismissing, setDismissing] = useState<string | null>(null);
+  const dismissLine = useCallback(async (tournamentId: string) => {
+    setDismissing(tournamentId);
+    try {
+      const res = await fetch(trophyApi(orgSlug), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'dismiss_line', tournamentId }),
+      });
+      if (!res.ok && res.status !== 409) { setToast(TW.dismissFailed); return; }
+      setDesk(d => (d ? { ...d, lines: d.lines.filter(l => l.tournamentId !== tournamentId) } : d));
+    } catch {
+      setToast(TW.dismissFailed);
+    } finally {
+      setDismissing(null);
+    }
+  }, [orgSlug]);
+
   // A trophy saved into another season moves the list there, so the club sees what it just added (an "every season" list stays).
   const changed = useCallback((message: string, year?: number) => {
     setToast(message);
@@ -149,6 +167,24 @@ export default function TrophyCase({ orgSlug }: { orgSlug: string }) {
           <b>{staffToldTrophyLead(r.year, r.event, teamLine(r) || r.teamName)}</b>{' '}
           {staffToldTrophyBody(day(r.told!))}{' '}
           {PW.staffNoticeMistake}
+        </Callout>
+      ))}
+
+      {/* Follow-ups B1 (the drawing's tab 3): one quiet line per finished tournament with public champions, for a seat that can
+          link a team. Names no team and no person; Dismiss clears it for the whole club. Nothing is sent. */}
+      {desk && desk.lines.map(l => (
+        <Callout key={l.tournamentId} role="note"
+          action={(
+            <>
+              <Link className="btn btn-outline btn-sm" href={`/${orgSlug}/admin/tournaments/registrations?tournamentId=${encodeURIComponent(l.tournamentId)}`}>
+                {TW.openTeams}
+              </Link>
+              <button type="button" className="btn btn-outline btn-sm" disabled={dismissing === l.tournamentId} onClick={() => void dismissLine(l.tournamentId)}>
+                {TW.dismiss}
+              </button>
+            </>
+          )}>
+          {TW.lead(l.tournamentName)}
         </Callout>
       ))}
 

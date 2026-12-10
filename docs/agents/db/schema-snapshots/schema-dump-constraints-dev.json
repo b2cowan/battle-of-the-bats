@@ -4650,6 +4650,36 @@
     "update_rule": "NO ACTION"
   },
   {
+    "table_name": "club_trophy_line_dismissals",
+    "constraint_name": "club_trophy_line_dismissals_org_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "org_id",
+    "foreign_table": "organizations",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_trophy_line_dismissals",
+    "constraint_name": "club_trophy_line_dismissals_pkey",
+    "constraint_type": "PRIMARY KEY",
+    "column_name": "tournament_id",
+    "foreign_table": null,
+    "foreign_column": null,
+    "delete_rule": null,
+    "update_rule": null
+  },
+  {
+    "table_name": "club_trophy_line_dismissals",
+    "constraint_name": "club_trophy_line_dismissals_tournament_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "tournament_id",
+    "foreign_table": "tournaments",
+    "foreign_column": "id",
+    "delete_rule": "CASCADE",
+    "update_rule": "NO ACTION"
+  },
+  {
     "table_name": "club_trophy_offer_skips",
     "constraint_name": "club_trophy_offer_skips_division_id_fkey",
     "constraint_type": "FOREIGN KEY",

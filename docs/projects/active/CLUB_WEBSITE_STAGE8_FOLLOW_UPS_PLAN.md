@@ -5,7 +5,7 @@
 > **From:** walk §642 calls 2 and 4 (owner, 2026-12-08). Parent: `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §9 and §7 (T17, T19).
 > **Drawing:** [Trophy Case Follow-ups](https://claude.ai/artifact/S2f5gQJ19ySR6JgK9saXCS), saved as `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_DRAWINGS.html`.
 > **Build prompt:** `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_BUILD_PROMPT.md` (six sessions, order A, D, B, C, set by the owner 2026-12-08).
-> **Next:** Session 3 (what the club reads during and after a staff take-down) is BUILT on dev 2026-12-09, reviewed, and its walk (ledger §652) PASSED 25 of 25 on 2026-12-09 with the three calls ruled as recommended (keep photos and link out of a taken-down post; keep the chip words "Taken off by FieldLogicHQ"; leave "by Dec 19" after the date); committed `b221fda41`; the design, layout, legal and marketing passes ran 2026-12-09 (ledger §652 lists what they found and the wording calls left to the owner); then Session 4 (B). Sessions 1 and 2 are committed (`5bf9a6dcf`, `ee87bad03`, `04a44b5c9`). **Phase E** (take a sealed record off the site, added 2026-12-09) is planned at the foot of this file; its four asks are ruled (2026-12-09, all as recommended) and it is built after Follow-up D.
+> **Next:** Session 3 (what the club reads during and after a staff take-down) is BUILT on dev 2026-12-09, reviewed, and its walk (ledger §652) PASSED 25 of 25 on 2026-12-09 with the three calls ruled as recommended (keep photos and link out of a taken-down post; keep the chip words "Taken off by FieldLogicHQ"; leave "by Dec 19" after the date); committed `b221fda41`; the design, layout, legal and marketing passes ran 2026-12-09 (ledger §652 lists what they found and the wording calls left to the owner); then Session 4 (B), BUILT on dev 2026-12-10 and reviewed (its walk is ledger §655, owed; migration 627 is on dev only), then Session 5 (C). Sessions 1 and 2 are committed (`5bf9a6dcf`, `ee87bad03`, `04a44b5c9`). **Phase E** (take a sealed record off the site, added 2026-12-09) is planned at the foot of this file; its four asks are ruled (2026-12-09, all as recommended) and it is built after Follow-up D.
 > **Evidence:** code read, screens walked on dev and counted (production: counts only), 2026-12-08. PM brief: `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PM_BRIEF.md`.
 
 ## Goal
@@ -104,8 +104,9 @@ The trophy case table is not on production yet.
 **Tasks**
 - [x] Count on production (counts only): hosted tournament teams whose club has rep teams, linked and not.
 - [x] Drawn; the owner ruled asks B1 and B2 (both A).
-- [ ] Build what is ruled (see Rulings); update the "no proactive match prompts" comment in
-      `app/api/admin/teams/rep-team-link/route.ts` to name the one ruled exception; help.
+- [x] Build what is ruled (see Rulings); update the "no proactive match prompts" comment in
+      `app/api/admin/teams/rep-team-link/route.ts` to name the one ruled exception; help. **Built on dev 2026-12-10 (Session 4):**
+      migration 627 (dev only), reviewed, design/legal/marketing/docs passes run; the walk is ledger §655 (owed).
 
 ## Phase C — A past season keeps the name it was played under (finding 4)
 
@@ -190,6 +191,9 @@ trophy case is not on production yet; C is the largest and no rename has been lo
 
 ## Found writing the build prompt (2026-12-08)
 
+- [x] **Session 4, 2026-12-10: the Dismiss needed its own table, migration 627** (`club_trophy_line_dismissals`: tournament, club, date; no person). The
+      plan and drawing said "no database", but `club_trophy_offer_skips` (mig 612) requires a division AND a team, so a line about a whole
+      tournament could not live there. Applied to dev only; its production step is in `MANUAL_PROD_STEPS.json` (before the code).
 - [ ] **Open, never one of the nine asks:** drawing tab 4's caption would have the public trophy case's "By team" keep a
       renamed team as one team. That reverses the 2026-12-07 ruling (a renamed team reads as two). Recommended: keep the
       ruling, because imported and typed wins are mostly not tied to a team record. Asked before Session 5; the ruling

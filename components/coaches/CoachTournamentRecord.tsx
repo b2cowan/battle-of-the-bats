@@ -6,7 +6,7 @@ import { resolveTournamentContactEmail, getStandings } from '@/lib/db';
 import { findRepTeamAccessForRegistration, resolveEventHeadCoachAccess } from '@/lib/coach-registration-access';
 import { canUserAccessTournamentRegistration } from '@/lib/basic-coach-teams';
 import { formatGameDateLabel, formatGameTimeLabel } from '@/lib/game-clock-labels';
-import { canEditEventHeadCoach } from '@/lib/coach-event-head-coach';
+import { canEditEventHeadCoach, isEventFinished } from '@/lib/coach-event-head-coach';
 import { buildCoachTournamentStatus } from '@/lib/coach-status-model';
 import { tournamentTracksPayments } from '@/lib/tournament-payments-tracked';
 import { isOurTournamentTeam } from '@/lib/club-own-tournament-team';
@@ -205,6 +205,8 @@ export default async function CoachTournamentRecord({
     resolveEventHeadCoachAccess(userId, registrationId),
   ]);
   const canEditHeadCoach = canEditEventHeadCoach(headCoachAccess);
+  // Follow-ups B: a finished tournament's head coach is read only, for everyone (the PATCH route refuses with the same rule).
+  const eventFinished = isEventFinished(tournament?.status);
 
   let org: { slug: string; name: string; logo_url: string | null } | null = null;
   if (tournament?.org_id) {
@@ -715,7 +717,7 @@ export default async function CoachTournamentRecord({
             {!isRejected && (
               <section className={styles.headCoach} aria-labelledby="head-coach-heading">
                 <h2 id="head-coach-heading" className={styles.cardTitle}>Head coach for this event</h2>
-                {canEditHeadCoach ? (
+                {canEditHeadCoach && !eventFinished ? (
                   <HeadCoachEditor
                     teamId={teamId}
                     initialCoach={team.coach ?? ''}
@@ -723,10 +725,11 @@ export default async function CoachTournamentRecord({
                     registrationEmail={team.email ?? null}
                   />
                 ) : (
-                  /* Everyone the rule does not name reads a line (the server refuses their save). */
+                  /* Everyone the rule does not name, and everyone once the tournament is finished, reads a line (the server
+                     refuses their save). */
                   <p className={styles.headCoachLine}>
                     Head coach for this event: <strong>{headCoachName ?? 'Not set yet'}</strong>
-                    <span className={styles.quiet}> · Ask the head coach to change this.</span>
+                    <span className={styles.quiet}> · {eventFinished ? 'The tournament is finished.' : 'Ask the head coach to change this.'}</span>
                   </p>
                 )}
               </section>

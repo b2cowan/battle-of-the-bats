@@ -1,5 +1,6 @@
 import type { CoachCapabilities } from './coach-capabilities';
 import { isValidEmail } from './auth-errors';
+import { isFinished, type EventStatus } from './tournament-lists';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -38,6 +39,16 @@ export function canEditEventHeadCoach(access: EventHeadCoachAccess): boolean {
 
 /** What the server says to a caller the rule refuses (the page shows the same person a line, never a form). */
 export const EVENT_HEAD_COACH_REFUSED = 'Only the head coach can change who coaches at this event.';
+
+/**
+ * ⚖ Once the tournament is finished, nobody changes the entry's head coach (Club Website Stage 8 follow-ups B, /legal's flag of
+ *   2026-12-08: a finished event's record is the record, and a late link opens it to a club's staff). The club side already
+ *   refuses every edit on a completed event (`isTournamentLocked`, app/api/admin/teams/route.ts); this is the coach side's
+ *   half. The page reads it to show a line; the PATCH route refuses with it.
+ */
+export const isEventFinished = (tournamentStatus: string | null | undefined): boolean =>
+  !!tournamentStatus && isFinished(tournamentStatus as EventStatus);
+export const EVENT_FINISHED_REFUSED = 'This tournament is finished, so its head coach can’t be changed.';
 
 /** Roster submission answers to the same rule (walk §361 call c2, owner 2026-10-22, option A): the roster goes to the organizer under the head coach's name. */
 export const EVENT_ROSTER_REFUSED = 'Only the head coach can submit the roster for this event.';

@@ -149,6 +149,18 @@ export const takenOffTrophyNotice = (year: number): string =>
   `FieldLogicHQ took this ${year} trophy off your website because a parent or guardian asked for a child’s name to come out. You can edit it, but only FieldLogicHQ can put it back. Once the name is out, email FieldLogicHQ support to ask for it to go back up. You can also remove the trophy.`;
 
 /**
+ * The line about a finished tournament (follow-ups ruling B1, the drawing's tab 3, words as ruled 2026-12-08). Names no team and
+ * no person. "Open its teams" opens that tournament's Teams page; Dismiss clears the line for the whole club.
+ */
+export const TOURNAMENT_LINE_WORDS = {
+  lead: (tournament: string): string =>
+    `${tournament} has finished. If one of your rep teams won, link the winning registration to that team. The result then shows under To approve.`,
+  openTeams: 'Open its teams',
+  dismiss: 'Dismiss',
+  dismissFailed: 'That didn’t save. Try again.',
+} as const;
+
+/**
  * SESSION 8B's words, the club's side (the drawing's tabs 7, 8 and 9). /marketing's Stage 8 pass held back "your site" until the
  * page shipped; 8C restored the drawn words where the page is meant. Never "automatic" (/strategy).
  */

@@ -30,8 +30,9 @@
  * said once.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import KitDialog from '@/components/admin/kit/club/KitDialog';
-import { RecordDelete, RepChip, RowAction, SavePill } from '@/components/admin/kit/club/RepKit';
+import { Callout, RecordDelete, RepChip, RowAction, SavePill } from '@/components/admin/kit/club/RepKit';
 import ck from '@/components/admin/kit/club/ClubKit.module.css';
 import PlanLockLine from '@/components/admin/tournament/PlanLockLine';
 import { RecordSection, screenParts } from '@/components/admin/tournament/ScreenParts';
@@ -128,6 +129,10 @@ export interface TeamRecordProps {
   /** League/Club organizations: the Team section's "Rep team" line (T7) — the linked team's NAME while
    *  reading, today's rep-team picker (`control`, which saves on its own) while editing. */
   repLink: { name: string | null; control: ReactNode; closePicker: () => void } | null;
+  /** Follow-ups B1: a FINISHED tournament (`canWrite` false) in a club with rep teams — the pencil opens only Rep team (a late
+   *  link). `waitingHref`: once linked, the team's championship is under To approve; the trophy case's address, for a seat that
+   *  opens it, else null. Null on a running tournament. */
+  lateLink?: { waitingHref: string | null } | null;
   prev: TeamRecord | null;
   next: TeamRecord | null;
   position: string;
@@ -230,7 +235,11 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
   //    Actions (Accept, Mark paid, Resend, Delete…) are not edits and work in both. Stepping to another
   //    team opens that one to read (the id no longer matches). ✓ sends what is unsaved first, and stays
   //    in the form — the save word saying why — while a name or an email is held or the save fails. ──
-  const editing = canWrite && editingTeamId === team.id;
+  // ⚖ Follow-ups B1 (the drawing's tab 3): a FINISHED tournament's record still reads only, but its pencil comes back and opens
+  //   the Rep team line alone (a late link). `formEditing` is the whole form; `editing` is the pencil being down.
+  const linkOnly = !canWrite && !!props.repLink && !!props.lateLink;
+  const editing = (canWrite || linkOnly) && editingTeamId === team.id;
+  const formEditing = editing && canWrite;
   // Opening moves focus to the record's first field, the team's name (the portal's rule): a fresh tick per open. Held
   // by its own ref, not found inside a wrapper: the sections must be the window body's own children, so a body that
   // ends with Delete alone lets the save pill ride on that line instead of keeping ~60px empty under it (the kit's
@@ -247,6 +256,8 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
   useEffect(() => { closeRepPickerRef.current = props.repLink?.closePicker; });
   useEffect(() => { if (!editing) closeRepPickerRef.current?.(); }, [editing]);
   const toggleEdit = () => {
+    // The late link has no form to save: the pencil only shows or hides the Rep team control.
+    if (linkOnly) { setEditingTeamId(editing ? null : team.id); return; }
     if (!editing) { setEditingTeamId(team.id); setFocusTick(n => n + 1); return; }
     if (held) return;
     void flushThen(() => {
@@ -440,7 +451,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
         <SavePill inline saving={saving} dirty={dirty} error={leaveError || saveError || null}
           held={held} onRetry={() => void handleSave()} />
       ) : undefined}
-      edit={canWrite ? { editing, onToggle: toggleEdit, label: W.editTeam } : undefined}
+      edit={canWrite || linkOnly ? { editing, onToggle: toggleEdit, label: W.editTeam } : undefined}
       dirty={paymentFormOpen}
       onClose={() => void flushThen(props.onClose)}
       steps={{
@@ -456,7 +467,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
         {paymentBlock}
 
         <RecordSection title={W.team}>
-          {editing ? (
+          {formEditing ? (
             <>
               <div className={`${styles.recordFields} ${styles.recordFieldsLead}`}>
                 <label className={`${ck.field} ${styles.recordFieldWide}`}>
@@ -477,6 +488,13 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
           ) : (
             <dl className={styles.recordFacts}>{teamFacts}{teamFixedFacts}</dl>
           )}
+          {/* Follow-ups B1: once linked, the team's own result waits in the trophy case (only for a seat that opens it). */}
+          {props.lateLink?.waitingHref && (
+            <Callout role="status" flush
+              action={<Link className="btn btn-outline btn-sm" href={props.lateLink.waitingHref}>{W.openTrophyCase}</Link>}>
+              {W.championshipWaiting}
+            </Callout>
+          )}
           {canWrite && t.email?.trim() && (
             <div className={screenParts.recordActions}>
               <button type="button" className={screenParts.plainButton} onClick={() => void flushThen(() => props.onResend(t))} disabled={props.busy}>{props.invite ? INVITE_TEAM_WORDS.resendInvitation : W.resendAccess}</button>
@@ -486,7 +504,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
 
         {(props.showSeed || props.poolChoices) && (
           <RecordSection title={W.placement}>
-            {editing ? (
+            {formEditing ? (
               <div className={`${styles.recordFields} ${styles.recordFieldsLead}`}>
                 {props.showSeed && (
                   <label className={ck.field}>
@@ -516,7 +534,7 @@ export default function TeamRecordWindow(props: TeamRecordProps) {
         )}
 
         {props.showNotes && <RecordSection title={W.notes}>
-          {editing ? (
+          {formEditing ? (
             <textarea className={ck.textarea} aria-label={W.notes} placeholder={W.notesPlaceholder}
               value={form.adminNotes} onChange={e => set({ adminNotes: e.target.value })} />
           ) : (

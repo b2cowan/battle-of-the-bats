@@ -8426,6 +8426,22 @@ is read as stopped after the grace period (gotcha 4).
 <!-- dict:col:club_trophy_offer_skips.skipped_at -->
 **`id`** / **`org_id`** (FK CASCADE) / **`source`** + **`division_id`**, **`team_id`**, **`league_division_id`**, **`league_team_id`** (gotcha 1) / **`skipped_by`** + **`skipped_at`**.
 
+## `club_trophy_line_dismissals`
+<!-- dict:table:club_trophy_line_dismissals -->
+
+**Purpose:** **The club dismissed the trophy case's line about a finished tournament** (Club Website Stage 8 follow-ups, ruling B1, Session 4; **mig 627**). The trophy case shows one quiet line per tournament the club hosted that ended in the offer window (365 days), whose champions the public sees, none of them linked to one of the club's teams yet: "{Tournament} has finished. If one of your rep teams won, link the winning registration…", with "Open its teams" and "Dismiss". The line is worked out ON READ (`lib/club-trophy-offers.ts` `readTournamentLines`); only a dismissal is stored. Written by `lib/club-trophies-desk.ts` `dismissTournamentLine` (the trophy route's `dismiss_line`, for a seat that can link a team).
+
+**Gotchas (read first):**
+1. **One per tournament, for the whole club, for good.** `tournament_id` is the key; a second Dismiss is ignored (upsert, do nothing). Nothing lists dismissals and nothing undoes one.
+2. **Not `club_trophy_offer_skips`:** that table keys on a division and a tournament team and feeds the Skipped view's "Put it back" (/db 2026-12-09).
+3. **Holds no person** (nothing shows who dismissed): nothing to blank when an account is erased. Service role only; RLS on, no policies.
+4. `org_id` must be the tournament's own host: trigger `club_trophy_line_dismissal_host_guard` refuses anything else. Deleting the tournament or the club removes the row (CASCADE).
+
+<!-- dict:col:club_trophy_line_dismissals.tournament_id -->
+<!-- dict:col:club_trophy_line_dismissals.org_id -->
+<!-- dict:col:club_trophy_line_dismissals.dismissed_at -->
+**`tournament_id`** (PK, FK→`tournaments` CASCADE) / **`org_id`** (FK→`organizations` CASCADE; gotcha 4) / **`dismissed_at`**.
+
 ## `news_instagram_staff_requests`
 <!-- dict:table:news_instagram_staff_requests -->
 

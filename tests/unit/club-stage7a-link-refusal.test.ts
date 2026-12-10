@@ -11,12 +11,13 @@ const FILING = readCode('app/api/admin/tournaments/[tournamentId]/fee-filing/rou
 
 describe('Stage 7a · a refused link or unlink says why (owner 2026-10-20)', () => {
   it('both the link and the unlink send the database’s own sentence as a 409', () => {
-    assert.match(ROUTE, /NextResponse\.json\(\{ error: e\.message \}, \{ status: 409 \}\)/);
+    // Follow-ups B1 (2026-12-09): the sentence travels with a code the page reads (never the wording).
+    assert.match(ROUTE, /NextResponse\.json\(\{ error: e!\.message, code: hit\[1\] \}, \{ status: 409 \}\)/);
     assert.equal((ROUTE.match(/refusalOf\(err\)/g) ?? []).length, 2, 'POST and DELETE both translate the refusal');
   });
 
   it('only the deliberate refusals are relayed; any other failure keeps throwing', () => {
-    assert.match(ROUTE, /DELIBERATE_REFUSALS\.some/);
+    assert.match(ROUTE, /DELIBERATE_REFUSALS\.find/);
     assert.equal((ROUTE.match(/throw err;/g) ?? []).length, 2);
   });
 

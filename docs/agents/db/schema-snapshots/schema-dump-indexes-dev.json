@@ -1975,6 +1975,16 @@
     "indexdef": "CREATE INDEX club_trophies_source_tournament_idx ON public.club_trophies USING btree (source_tournament_id) WHERE (source_tournament_id IS NOT NULL)"
   },
   {
+    "tablename": "club_trophy_line_dismissals",
+    "indexname": "club_trophy_line_dismissals_org_idx",
+    "indexdef": "CREATE INDEX club_trophy_line_dismissals_org_idx ON public.club_trophy_line_dismissals USING btree (org_id)"
+  },
+  {
+    "tablename": "club_trophy_line_dismissals",
+    "indexname": "club_trophy_line_dismissals_pkey",
+    "indexdef": "CREATE UNIQUE INDEX club_trophy_line_dismissals_pkey ON public.club_trophy_line_dismissals USING btree (tournament_id)"
+  },
+  {
     "tablename": "club_trophy_offer_skips",
     "indexname": "club_trophy_offer_skips_league_team_idx",
     "indexdef": "CREATE INDEX club_trophy_offer_skips_league_team_idx ON public.club_trophy_offer_skips USING btree (league_team_id) WHERE (league_team_id IS NOT NULL)"

@@ -150,6 +150,20 @@ export const TEAM_RECORD_WORDS = {
   noEmail: 'Email not provided',
   repTeam: 'Rep team',
   linkRepTeam: 'Link to a rep team',
+  // Follow-ups B2 (the drawing's tab 3, ruled 2026-12-08): the confirm before a late link, on a finished tournament.
+  lateLinkTitle: (repTeam: string) => `Link to ${repTeam}?`,
+  lateLinkBody: (repTeam: string) =>
+    `Link only if this was your own team. The coaching staff of ${repTeam} will be able to open this registration, including the coach’s name and email. If a player roster came with it, they’ll see that too, with birth dates and notes.`,
+  lateLinkGo: 'Link the team',
+  // B1: an entry with money recorded is refused, and the refusal points at the way that works (a finished tournament's payments
+  // are locked, so "undo the fee" is not open to the club).
+  cantLinkTitle: 'This entry can’t be linked',
+  cantLinkBody: 'A payment is recorded for this entry, so it can’t be linked as your own team. You can still add the trophy by hand.',
+  addToTrophyCase: 'Add to the trophy case',
+  close: 'Close',
+  // B1: once linked, when that team's result is offered.
+  championshipWaiting: 'Its championship is waiting in your trophy case, under To approve.',
+  openTrophyCase: 'Open the trophy case',
   resendAccess: 'Resend the access link',
   resendTitle: 'Resend the access link?',
   resendBody: (team: string) => `${team} will get an email with a link to its registration dashboard.`,

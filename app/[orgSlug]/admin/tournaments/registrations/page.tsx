@@ -31,7 +31,8 @@
  */
 import React, { Fragment, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { mayKeepTrophyCase } from '@/lib/club-trophies-rules';
 import { AlertCircle, ArrowLeftRight, Check, ChevronDown, ClipboardList, Link2, ListChecks, MoreHorizontal, Plus, RefreshCw, Search, Shuffle, SlidersHorizontal, Star, Upload, X } from 'lucide-react';
 import { formatPoolName } from '@/lib/utils';
 import { ageOrDivision, ageOrDivisionText, pickAges, pickSections, picksFromLevels, placeByName, type PickAge } from '@/lib/team-order';
@@ -78,7 +79,7 @@ import DivisionPicker from '@/components/admin/tournament/DivisionPicker';
 import ImportSheet from '@/components/admin/tournament/ImportSheet';
 import { PlanLockedTool, useTournamentPlusHref } from '@/components/admin/tournament/PlanLockLine';
 import { IMPORT_WORDS } from '@/lib/tournament-import-words';
-import { canManageRegistrations } from '@/lib/registration-access';
+import { canManageRegistrations, mayLinkRepTeams } from '@/lib/registration-access';
 import HealthButton from '@/components/admin/tournament/HealthButton';
 import RegistrationHealthWindow from '@/components/admin/tournament/RegistrationHealthWindow';
 import PaymentsLine, { type PaymentSummary } from './components/PaymentsLine';
@@ -174,6 +175,8 @@ type Ask = {
   message: string;
   items?: Array<{ label: string; note?: string }>;
   confirmText?: string;
+  /** The quiet button beside the confirm (default "Cancel"); a notice with a way forward says "Close". */
+  cancelText?: string;
   type: 'primary' | 'danger' | 'warning' | 'success' | 'info';
   onConfirm?: () => void;
 };
@@ -183,6 +186,7 @@ export default function UnifiedTeamsPage() {
   const { currentOrg, userRole, userCapabilities, canOpen } = useOrg();
   const planHref = useTournamentPlusHref();
   const searchParams = useSearchParams();
+  const router = useRouter();
   usePageTitle('Teams');
   // Import teams from a spreadsheet (Stage 5, E10): Data tools retired; the import lives where the teams are.
   const [importOpen, setImportOpen] = useState(false);
@@ -252,6 +256,9 @@ export default function UnifiedTeamsPage() {
   const repLinkPopRef = useRef<HTMLDivElement>(null);
   useFieldMenu(repLinkPickerId !== null, repLinkWrapRef, repLinkPopRef, () => setRepLinkPickerId(null), { width: 320, align: 'end' });
   const orgHasRepTeams = useMemo(() => (currentOrg ? hasModuleEntitlement(currentOrg, 'module_rep_teams') : false), [currentOrg]);
+  // Follow-ups B1: a finished tournament’s link-only pencil, and its “championship is waiting” note, are for a seat the link route
+  // lets link (Create tournaments, in a club with rep teams) — the server’s own answer, so no pencil opens onto a refusal.
+  const mayLink = mayLinkRepTeams({ role: userRole, capabilities: userCapabilities, org: currentOrg });
   // The club's own team pays no entry fee, on every plan — the one answer, the server's (lib/club-own-tournament-team.ts,
   // owner 2026-10-21). The row says "Our team" and "No fee" and its head coach is read live through the link (S7-01); the
   // money tiles, the attention counts and the payment filter all leave it out by this one answer.
@@ -491,7 +498,25 @@ export default function UnifiedTeamsPage() {
     }
   }, [coachAccount?.email, orgParam]);
 
+  // ⚖ Follow-ups B1: on a FINISHED tournament a linked team's championship may wait in the trophy case's To approve; the record
+  //   says so. The trophy case is asked only for a seat that opens it (`mayKeepTrophyCase`, its route's own door), only once
+  //   something is linked, and again whenever a link changes.
+  const trophyCaseHref = currentOrg?.slug && mayKeepTrophyCase({ role: userRole, opensSite: canOpen('module_public_site') })
+    ? `/${currentOrg.slug}/admin/public-site/trophy-case` : null;
+  const [offerWaiting, setOfferWaiting] = useState<Set<string>>(() => new Set());
+  const loadOfferWaiting = useCallback(async () => {
+    if (!isLocked || !mayLink || !trophyCaseHref || !currentTournament || repLinks.size === 0) { setOfferWaiting(new Set()); return; }
+    try {
+      const res = await fetch(`/api/admin/trophy-case?waitingFor=${encodeURIComponent(currentTournament.id)}${orgParam}`, SAME_ORIGIN_FETCH);
+      const data = res.ok ? await res.json().catch(() => ({})) as { registrations?: string[] } : {};
+      setOfferWaiting(new Set(data.registrations ?? []));
+    } catch {
+      setOfferWaiting(new Set());
+    }
+  }, [isLocked, mayLink, trophyCaseHref, currentTournament?.id, repLinks, orgParam]);
+
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { void loadOfferWaiting(); }, [loadOfferWaiting]);
   useEffect(() => { loadPoolSlots(); }, [loadPoolSlots]);
   useEffect(() => { loadRepLinks(); }, [loadRepLinks]);
   useEffect(() => { loadOwnTeam(); }, [loadOwnTeam]);
@@ -678,7 +703,22 @@ export default function UnifiedTeamsPage() {
 
   // WI-2C.3 — link a registration to one of this org's rep teams (or relink). Optimistic-ish:
   // reflects the new link locally on success. Server asserts rep_teams.org_id === ctx.org.id.
-  async function handleLinkRepTeam(registrationId: string, repTeamId: string) {
+  // ⚖ Follow-ups B1/B2: on a FINISHED tournament (a late link) the club confirms first, in the ruled words, what the link opens
+  //   to that team's staff; a running tournament links as it always has (the drawing shows the confirm for finished ones only).
+  function handleLinkRepTeam(registrationId: string, repTeamId: string) {
+    if (!isLocked) { void linkRepTeam(registrationId, repTeamId); return; }
+    setRepLinkPickerId(null); // the question stands alone over the record; the picker is not left open behind it
+    const name = repTeams.find(t => t.id === repTeamId)?.name ?? TEAM_RECORD_WORDS.repTeam;
+    setFeedback({
+      title: TEAM_RECORD_WORDS.lateLinkTitle(name),
+      message: TEAM_RECORD_WORDS.lateLinkBody(name),
+      type: 'primary',
+      confirmText: TEAM_RECORD_WORDS.lateLinkGo,
+      onConfirm: () => { void linkRepTeam(registrationId, repTeamId); },
+    });
+  }
+
+  async function linkRepTeam(registrationId: string, repTeamId: string) {
     if (!currentTournament) return;
     const repTeam = repTeams.find(t => t.id === repTeamId);
     await withWorking(registrationId, 'Link failed', async () => {
@@ -689,6 +729,20 @@ export default function UnifiedTeamsPage() {
         body: JSON.stringify({ tournamentId: currentTournament.id, registrationId, repTeamId }),
       });
       const data = await res.json().catch(() => ({}));
+      // B1: on a finished tournament its payments are locked, so "undo the recorded fee" is not open to the club: the refusal
+      // points at the way that works instead (adding the trophy by hand), for a seat that opens the trophy case.
+      if (res.status === 409 && isLocked && data.code === 'fee_recorded') {
+        setRepLinkPickerId(null);
+        setFeedback({
+          title: TEAM_RECORD_WORDS.cantLinkTitle,
+          message: TEAM_RECORD_WORDS.cantLinkBody,
+          type: 'primary',
+          ...(trophyCaseHref
+            ? { cancelText: TEAM_RECORD_WORDS.close, confirmText: TEAM_RECORD_WORDS.addToTrophyCase, onConfirm: () => router.push(trophyCaseHref) }
+            : {}),
+        });
+        return;
+      }
       if (!res.ok) throw new Error(data.error ?? 'Could not link the rep team.');
       setRepLinks(prev => {
         const next = new Map(prev);
@@ -2251,6 +2305,9 @@ export default function UnifiedTeamsPage() {
           isOwnTeam={ownTeam?.registrationId === openTeam.id}
           isClubOwnTeam={isClubOwnTeam(openTeam.id)}
           repLink={orgHasRepTeams ? renderRepLinkControl(openTeam, working === openTeam.id) : null}
+          lateLink={isLocked && mayLink
+            ? { waitingHref: offerWaiting.has(openTeam.id) && repLinks.has(openTeam.id) ? trophyCaseHref : null }
+            : null}
           prev={openIndex > 0 ? order[openIndex - 1] : null}
           next={openIndex >= 0 && openIndex < order.length - 1 ? order[openIndex + 1] : null}
           position={openIndex >= 0 ? `${openIndex + 1} of ${order.length}` : ''}
@@ -2449,7 +2506,7 @@ export default function UnifiedTeamsPage() {
           onClose={() => setFeedback(null)}
           footer={feedback.onConfirm ? (
             <>
-              <button type="button" className="btn btn-outline" onClick={() => setFeedback(null)}>Cancel</button>
+              <button type="button" className="btn btn-outline" onClick={() => setFeedback(null)}>{feedback.cancelText ?? 'Cancel'}</button>
               <button
                 type="button"
                 className={`btn ${feedback.type === 'danger' ? 'btn-danger' : 'btn-lime'}`}

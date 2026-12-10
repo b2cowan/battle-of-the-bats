@@ -11439,6 +11439,33 @@
     "ordinal_position": 34
   },
   {
+    "table_name": "club_trophy_line_dismissals",
+    "column_name": "tournament_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 1
+  },
+  {
+    "table_name": "club_trophy_line_dismissals",
+    "column_name": "org_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "NO",
+    "column_default": null,
+    "ordinal_position": 2
+  },
+  {
+    "table_name": "club_trophy_line_dismissals",
+    "column_name": "dismissed_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "NO",
+    "column_default": "now()",
+    "ordinal_position": 3
+  },
+  {
     "table_name": "club_trophy_offer_skips",
     "column_name": "id",
     "data_type": "uuid",

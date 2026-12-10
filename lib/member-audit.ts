@@ -101,6 +101,9 @@ export const CLUB_TEAM_AUDIT_ACTIONS = [
   'club_team_tryout_added', 'club_team_tryout_changed', 'club_team_tryout_contact_changed',
   'club_team_document_added', 'club_team_document_removed',
   'club_team_template_added', 'club_team_template_changed', 'club_team_template_removed',
+  // Club Website Stage 8 follow-ups B (/legal flag, 2026-12-08): a tournament entry linked to the team, or unlinked. A link opens
+  // the entry (its coach's name and email, a roster with birth dates) to the team's staff, so who made it is kept.
+  'club_team_tournament_linked', 'club_team_tournament_unlinked',
 ] as const;
 export type ClubTeamAuditAction = typeof CLUB_TEAM_AUDIT_ACTIONS[number];
 
@@ -200,6 +203,14 @@ function clubTeamSentence(action: string, p: Record<string, unknown>): string | 
     case 'club_team_template_added': return `Added the document template${quoted(asText(p.template))}`;
     case 'club_team_template_changed': return `Changed the document template${quoted(asText(p.template))}`;
     case 'club_team_template_removed': return `Removed the document template${quoted(asText(p.template))}`;
+    case 'club_team_tournament_linked':
+    case 'club_team_tournament_unlinked': {
+      const tournament = asText(p.tournament);
+      const entry = asText(p.entry);
+      const what = `${tournament ? `${tournament} ` : ''}entry${quoted(entry)}`;
+      const done = action === 'club_team_tournament_linked' ? `Linked the ${what} to the team` : `Unlinked the ${what} from the team`;
+      return p.afterFinish === true ? `${done}, after the tournament finished` : done;
+    }
     default: return null;
   }
 }
