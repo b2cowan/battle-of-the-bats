@@ -1,0 +1,543 @@
+# One app: families, fans and staff, in the app stores — Strategy and plan
+
+> **Status:** on the board (`one-app`). **The owner ruled all twelve asks as recommended (option A) on 2026-12-11** (§10);
+> one point on Ask 9 is open with him. The decisions log entry is owed to `/strategy`. Nothing is built and no stage has a go.
+> **Created:** 2026-12-11 · **Branch:** dev
+> **PM brief:** [ONE_APP_PM_BRIEF.md](ONE_APP_PM_BRIEF.md)
+> **Owner page (the app drawn, the ladder, the asks):** source [ONE_APP_STRATEGY_PAGE.html](ONE_APP_STRATEGY_PAGE.html), published as a Claude Artifact (link in the board line's files and in §15).
+> **What this plan is:** a program over existing projects. It decides the shape of the app and the order of work. It does
+> not restate another plan's stage list: where a stage already has a home (signed-in family accounts, online payments,
+> Messages), this plan points there.
+
+## 1. Goal
+
+One FieldLogicHQ app that a parent, a fan, a coach or a club volunteer finds in the App Store or Google Play, opens, and
+gets everything that belongs to them: every child, every team, every club, every tournament, behind one sign-in. The
+plan goes from today's product (a complete staff product on phones, a public tournament site, and a family area that is
+built and switched off) to that app in stages that each ship something whole.
+
+## 2. The argument in one page
+
+1. **A store app is the right call, for a reason that did not exist in July.** The 2026-07-28 entry that set a native app
+   aside rested on "nothing in the brief is currently unreachable on the web app" (`BUSINESS_DECISIONS.md:4385`). That
+   was true for organizers, coaches and fans. It is not true for families: on an iPhone a web app can only buzz a parent
+   after they add it to the home screen by hand, and the family notifier says in its own header that a family "cannot be
+   promised a push notification yet" (`lib/family-notify.ts:14-17`). Parents also look for a team app in the store,
+   which is where TeamSnap and TeamLinkt are. The reason behind the July entry has stopped applying to the audience this
+   plan is about.
+2. **The store app should be the product we have, in a native shell. It should not be a second product.** Every screen
+   stays a web screen in the one codebase. The shell adds only what a browser cannot do: dependable push, links that
+   open the app, the store listing, and later the lock-screen scoreboard. A rewrite of the family screens would give a
+   one-person team two products and two release trains, which is the cost the July entry was right to refuse.
+3. **The container is the small part. What a parent finds inside is the large part.** Wrapped as it stands today, the app
+   would give a parent almost nothing: the family area answers "not found" until a server switch is on
+   (`lib/family-guardian.ts:40`), families get email only, there is no inbox for them to read, chat is paused, and there
+   is no place to see what they owe. A store listing does not fix any of that. TeamSnap's rebuilt app shipped with
+   pieces missing and its reviews show what that costs (§5).
+4. **So: two tracks.** Track A builds the container and gets through the stores' long lead times (a business entity,
+   developer accounts, review). Track B builds what is inside, one release at a time, starting with the part that is
+   finished today (tournament followers and staff) and then families.
+5. **Where we can beat the incumbents is narrow and real** (§7): free to families with no ads; one app for every child,
+   club and tournament; alerts that arrive and are few; two households done properly; money a parent can read; a club
+   that runs the same product on a desk and a phone. Most of these are positions the product already holds on paper
+   (no per-family fee, "the game weekend never sells", families told only for real changes). The app is where a family
+   feels them.
+
+## 3. What exists today (read in the code, 2026-12-11)
+
+| Area | State | Evidence |
+|---|---|---|
+| One installable web app: manifest, service worker, offline copies of public tournament pages, install prompts (Android prompt, iPhone hint, a "Get the app" QR page) | Built | `app/manifest.json/route.ts`, `public/sw.js`, `components/InstallAppPrompt.tsx`, `app/(consumer)/account/get-the-app/page.tsx` |
+| The app's own shell for a visitor: Home (the directory), Scores, Following, Account; the Chat tab is hidden by the pause | Built | `app/(consumer)/layout.tsx`, `components/consumer/ConsumerNav.tsx:45-48` |
+| Web push for staff (registrations, payments, scores, roster, tryouts and more) with per-person bell / push / email settings | Built | `lib/notify.ts`, `lib/notification-labels.ts`, `/account/notifications` |
+| Web push for fans: signed-in followers of an event on Tournament Plus or higher | Built | `lib/fan-notify.ts` |
+| Push for families | None by design, until delivery is proved on real phones | `lib/family-notify.ts:14-17` |
+| Following a team or tournament with no account, kept on the device | Built | `app/api/consumer/follows/route.ts` |
+| Public tournament site: schedule, standings, playoffs, results, teams, news, rules, a live "my team" dock | Built | `app/[orgSlug]/[tournamentSlug]/*`, `components/public/MyTeamDock.tsx` |
+| Registering a team and paying its fee (card or Canadian bank debit, Stripe) | Built | `app/api/register/route.ts`, `app/api/pay/team/[token]` |
+| Score entry from a phone: scorekeeper volunteers, officials, admins, rep coaches (game-day console), house league coaches | Built | `app/api/scorekeeper/…`, `lib/coach-game-day.ts` |
+| Signed-in family area: accept the invitation, a child's team schedule with Up next, In / Late / Maybe / Out, one personal calendar feed, "Your sign-up", the season recap, who is connected to the child; several children across teams and clubs on one account | Built, switched off | `app/(consumer)/family/*`, `lib/family-guardian.ts:40` (`GUARDIAN_TIER_ENABLED`), cap of 2 guardians per child `:43` |
+| A bell or inbox a family can read inside the app | Bell rows are written; no bell is mounted in the family shell | `lib/family-notify.ts`, `app/(consumer)/layout.tsx` |
+| Chat | Paused by one switch. When it ran it was organizers and coaches only; families were never in it | `lib/chat-pause.ts:27` |
+| Coach announcements to families | Email only | `lib/rep-team-announcements.ts` |
+| Family payments: house league fees, club events, tournament team fees, sponsorships, from an emailed or on-page link; no saved cards | Built | `lib/stripe-connect.ts:138-166`, `app/api/pay/{league,team}/[token]` |
+| Rep team dues: installments tracked by the coach, reminders by email | Built, with no online pay path found | `app/api/coaches/…/dues/*` |
+| Calendar feeds: family, coach, house league coach, a team's public feed | Built | `app/api/family/calendar/[token]`, `app/api/calendar/*` |
+| Coaches Portal on a phone: bottom bar, More sheet, one sheet frame; roster, lineups, schedule, practices, attendance, game day, money, tryouts, awards, photos, documents, staff | Built | `components/coaches/CoachesBottomNav.tsx`, `components/coaches/SheetFrame.tsx` |
+| Club and tournament admin on a phone: a phone bar and More; every module opens | Built; some screens are trimmed on a phone and none has been judged as a phone task | `components/admin/kit/AdminKitBottomNav.tsx` |
+| Accounts: email and password, optional two-step sign-in; one person may hold several hats across organizations; a parent is a person, never an organization member | Built | `lib/auth.ts`, `lib/user-contexts.ts:46-53` |
+| A native shell, a store listing, links that open an app, a token sign-in for apps | None | no `android/`, `ios/`, `.well-known/` files; `package.json` |
+| Text messages (SMS) | None, and no ruling either way | — |
+| Player (child or teen) accounts | None; an account holder must be 18 or older | `lib/legal-documents/terms/2026-11-28.md:28` |
+
+"A solid mobile framework for staff" is accurate: the installed app, staff push, the bell, the coach and admin phone
+bars, the sheet frame, and the scorekeeper, official and check-in screens. The family and fan side has the foundations
+(accounts, the family area, follows) and stops there.
+
+## 4. Standing decisions: what this plan keeps, and what it asks to change
+
+Past decisions are read here for their reasons. Where the reason still holds, the plan keeps the decision. Where the
+reason has stopped applying, the plan says so and raises an ask.
+
+**Kept (the reason still holds):**
+
+| Decision | Where | Why it still holds |
+|---|---|---|
+| One app, one listing, one identity; never an app per tournament or per club | `BUSINESS_DECISIONS.md:4660`, `:4696` | Store rules forbid the alternative, and one app for every child and club is the main advantage over the incumbents |
+| Everyone signs in for anything private; public means tournaments and team public pages | `:1865` | A no-login door is a second identity system |
+| A family gets its account when the child is placed on a team; the emailed "Your sign-up" page stays; RSVPs are answered in the app | `:1675` | Sign-up must stay free of friction. Ask 8 adds a voluntary earlier door, which the ruling did not cover |
+| Fans follow and watch with no account; alerts are what signing in gets | `:4649` | One store of alert settings; the reason is about not having two, and a store app does not change that |
+| No per-family fee, no new price | `PLAN_PRICING_FACTS.md:134`, `:236` | Charging parents for basics is the most resented thing in this market (§5) |
+| No adult-to-player private messages; players are never members; two adult staff in a family room; a family's reply reaches staff only | `:2480-2486`, `:4682` | Canadian safeguarding guidance; also what the stores expect of an app with minors' families in it |
+| No child holds a login | consent draft; Terms 18+ | Unchanged. Teen accounts are a separate legal question (§11) |
+| Nothing that names a child leaves the signed-in product | `:4291` | Unchanged |
+| Alerts never carry a sales pitch; the game weekend never sells | `:4460`, `:4481` | This becomes a public promise in Ask 4 |
+
+**Asked to change (the reason has moved):**
+
+| Decision | What changes | Ask |
+|---|---|---|
+| 2026-07-28 "Native mobile app: KILLED… the installed web app is the mobile strategy" (`:4382`) and the 2026-07-11 store-wrap triggers, Android first (`:4696`) | The store app goes ahead now, as the one app in a native shell on both stores. Still no second codebase, which is what the July entry was protecting | 1 |
+| Family notifications are bell and email only (`lib/family-notify.ts`) | Families get push once delivery is proved on real phones in the shell | part of 1 and 3 |
+| Chat is paused; its return for families "needs counsel sign-off and its own new entry" (`:2483`), while 2026-11-04 removed lawyer gates | Messages is scheduled as its own release, with a `/legal` review in place of a counsel gate | 6 |
+| The family layer rides the Premium Coaches Portal and Club (`PLAN_PRICING_FACTS.md:134`); house league families on League Plus reach it through Stage 4a and no pricing line says so | The family app is included wherever the club or coach already pays for the team | 5 |
+| Fan push is a Tournament Plus feature in full (`:4671`); "the phone buzz is the paid part" (`:4460`) | "Your game moved or was cancelled" buzzes for free; scores and bracket moments stay Tournament Plus | 7 |
+
+**Records that disagree with each other (found while reading; none is changed here):**
+
+- Push delivery on production is recorded as confirmed (`BUSINESS_DECISIONS.md:4385`, 2026-07-28), as never confirmed on
+  Android (`:2491`, 2026-10-18), and as unconfirmed (`PUSH_DELIVERY_TEST_PLAN.md:3`). Stage A1 settles it on real phones.
+- "Following is the installed app only" (owner 2026-10-28, `memory/design_decisions.md:718`) is in the design log and
+  not in the business decisions log, which still describes following in a browser (`:4566`).
+- The board's family-accounts line lists "the published privacy page" as owed. A privacy page exists in the product
+  (`app/legal/privacy/page.tsx`). Check which is true before the family switch-on.
+- The archived unified-app plan's family phases (an approval queue, five family accounts per player, an account at
+  registration) are superseded by the coach-only invitation, two per child, and the account at placement.
+
+## 5. The market (researched 2026-12-11; sources in §16)
+
+Confidence marks: **[V]** read on the vendor's or the store's own page; **[S]** a search summary or third party;
+**[?]** unverified or conflicting. No Reddit threads could be read; complaint evidence is store and review-site text.
+Re-verify any price before quoting it outside this plan.
+
+| App | What a family gets | Who pays, and how families are charged | What reviewers resent |
+|---|---|---|---|
+| **TeamSnap** (classic) | Schedule, availability, chat, assignments (snacks, volunteers), photos, payments | Team or club plan; free tier with ads; **each parent** can pay to remove ads (TeamSnap+ in-app purchases from $1.99 to $79.99) [V] | "The ads are so invasive", "a spam machine" [V]; a parent who paid still sees ads for the paid tier [S] |
+| **TeamSnap ONE** (rebuilt, launched 2025-11-18) | One schedule across teams, chat, free live streaming with an $799 camera, calendar sync; replays behind TeamSnap+ [V] | Club pays, quote only; families join **by invitation only** [V] | Features missing at launch (group email, volunteer sign-up, later restored); no computer use; one contact per child, "useless for divorced families"; parents missing chat messages [V/S] |
+| **SportsEngine** (sold to PlayMetrics, closed 2026-05-01) | Schedule, chat, payments; separate tournament app (Tourney) | Organization pays; consumer app free with ads [S] | Chat alerts unreliable; only the registering parent has full access; sign-in again on nearly every open [S] |
+| **GameChanger** | Schedules, messaging, scores free; streaming and stats | Parents pay: Plus $39.99/yr, Premium $99.99/yr, Family $179.99/yr [V] | Ads inside the paid tier; box scores behind a paywall [S] |
+| **Spond** | Schedule, RSVP, chat, payments | Free; earns from payment fees (CAD $1.00 + 3.29%) [V] | Notification floods and late alerts; parent and child profile confusion; everyone in a group can see a member's information [S] |
+| **Heja** | Schedule, chat | Free with ads; parents pay to remove ads and to sync a calendar [V/S] | Ads; calendar sync behind a paywall [S] |
+| **TeamLinkt** (Canadian) | Team app, registration, payments | A $0 core tier; paid bundles for website, installments, scheduling [V] | not researched in depth |
+| **RAMP** (Canadian) | Team app with calendar, attendance, live updates | Organization pays [S] | "glitchy", weak notifications [S] |
+| Tournament apps (Tourney, Exposure, GotSport) | Schedules, brackets, alerts | Free, some with paid ad removal [S] | Alerts late; cannot follow one team across tournaments and seasons; two apps (GotSport) [S] |
+
+**What a family assumes any such app does on day one:** a schedule that keeps itself current and syncs to their
+calendar; one-tap "is my child coming"; messages and alerts that arrive; every child and team in one view; paying a fee
+by card with a receipt; live scores; free for the parent; snack and volunteer duty sign-up.
+
+**Where the incumbents are weak, with what we already hold:**
+
+| Flank | Evidence | Our position today |
+|---|---|---|
+| Ads and per-parent fees while the club already pays | TeamSnap, Heja, SportsEngine, GameChanger | No per-family fee is the standing pricing fact; no ads anywhere in the product |
+| Several apps for one family (team app, tournament app, a second club's app) | TeamSnap Tournaments, SportsEngine Tourney, GotSport's two apps | One app, one identity is ruled; the family area already merges children across teams and clubs |
+| Alerts that fail or flood | SportsEngine, Spond, TeamSnap ONE | "Families are told only for real changes" is built (commit `9e5ecf0b4`); delivery itself is unproved (Stage A1) |
+| Two households | TeamSnap ONE (one contact per child), SportsEngine (shared login) | Two guardians per child, each with their own sign-in, is built |
+| Parents can use it only by invitation | TeamSnap ONE | Tournaments and club pages are open to anyone; Ask 8 extends this to a parent with a sign-up |
+| Money a parent cannot read (fees unclear, slow refunds) | Spond, SportsEngine, TeamSnap ONE (no published rates) | The payments standard under way (`ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md`) rules refunds, fee wording and receipts |
+| Phone-only admin, or web-only admin | TeamSnap ONE removed the web portal | The same product on a desk and a phone |
+| An ownership change (SportsEngine, May 2026) and a forced rebuild (TeamSnap ONE) | §16 | Clubs are shopping. This is a sales point for `/marketing`, held until the app is real |
+
+**Mistakes not to copy:** charging a parent to remove ads; shipping a rebuild with pieces missing; invitation-only
+families; one registering parent "owning" the children; showing every member's contact details to the whole group;
+splitting fans, families and tournaments into separate apps; quote-only pricing.
+
+## 6. The app, as a person meets it
+
+The owner page draws these. This section is the written record.
+
+### 6.1 The shape
+
+- **One app, one sign-in.** What it shows follows what the product already knows about the person: a follow, a child
+  placed on a team, a coaching role, a club role, a volunteer job.
+- **It opens on Today.** One screen that answers "what is next, and what is waiting for me" across every hat: tonight's
+  game for one child, tomorrow's practice for another, a followed tournament that is live, a fee that is due, a coach's
+  lineup to set, a registrar's three sign-ups to review. A person with one hat sees a short, calm screen.
+- **The bar (a proposal; the R1 drawing rules it against the nav standard).** Signed in: Today · Schedule · Inbox ·
+  Account. Not signed in: Home (find a tournament or club) · Scores · Following · Sign in, which is close to today's bar.
+- **A workspace keeps its own bar.** A coach's team and a club's admin keep the phone bars they have today. They open
+  from a Today card or from Account, and there is one clear way back. Nothing about the coach or admin navigation is
+  rebuilt for the app.
+- **One inbox per person** (ruled as E4): alerts, announcements, and later messages, from every team and club, with the
+  sender's name on each.
+- **Alerts are few and each one is for something to act on.** A change of time, place or date; a cancellation; a
+  closure; a request for an answer; money due. One optional summary the evening before a day with events. A final score
+  tells no family (ruled 2026-10-06). Each child and each team can be quietened separately.
+
+### 6.2 Someone who downloads it and has no account
+
+They can find a tournament or a club by name or by scanning the QR code at the field, read the schedule, scores,
+standings and brackets, and follow a team. Following needs no account. Signing in is offered at the moment it earns
+something: alerts for the followed team. A parent who has a sign-up with a club can prove their email and see it
+(Ask 8).
+
+### 6.3 A tournament follower and a team registering
+
+- Follows a team; Today shows that team's next game or its live score; the bracket moves as results arrive.
+- Alerts: "your game moved or was cancelled" for everyone (Ask 7); scores and bracket moments on Tournament Plus events.
+- A coach registering a team does it inside the app (the same pages), pays the fee by card or bank debit, and from then
+  on is a coach in the app.
+- Later (R7): the live score on the lock screen for a game the person chose to watch.
+
+### 6.4 A house league parent
+
+- **Before a team exists:** the emailed "Your sign-up" page, as ruled. With Ask 8, the same page inside the app for a
+  parent who signs in.
+- **Once the child is placed:** the placement email is the invitation. In the app: the team's schedule (practices
+  included), In / Late / Maybe / Out for each event, changes and cancellations as alerts, the coach's announcements,
+  the place with directions, what to bring, the calendar feed, what is owed and a way to pay it, and the season recap
+  at the end.
+- **Two households:** each guardian has their own sign-in, their own alert settings, and sees who else is connected.
+- **Several children, several clubs:** one Today, one Schedule, one Inbox.
+- **Re-registration:** when next season opens, an alert and a sign-up that is already filled in (the family accounts
+  plan's Stage 5).
+
+### 6.5 A rep family
+
+Everything a house league parent has, and what a rep season adds:
+
+- Dues and installments: what is owed, what is paid, the next date, pay online (R4; depends on the payments standard).
+- Tournament weekends: when the tournament is run on FieldLogicHQ, the team's games, results and bracket path appear in
+  the family's schedule with no one typing them (R7).
+- The coach's game-day console already produces a live score; families see it (R2 for the score on Today, R7 for the
+  lock screen).
+- Awards, the season recap and the trophy case (built on the coach and club side; the family view is R6).
+- The child's goals and skills, when the coach chooses to share them; a child is never ranked against another (R6).
+- Tryouts: the sign-up and its result in the same place as a house league sign-up.
+- Volunteer duties, rides and photos (R6).
+
+### 6.6 A coach
+
+The Coaches Portal as built. The app adds: alerts that arrive on an iPhone without the home-screen step; a Today card
+for what needs the coach (who is out tonight, a lineup to set, a payment that came in); and, with R3, messages to
+families under the safeguards. A coach who is also a parent sees both on one Today.
+
+### 6.7 A club owner, admin, registrar or treasurer
+
+Clubs are run by volunteers between other things, so the plan does not aim for "everything on a phone". It aims for the
+moments an admin is on a phone to be excellent, and for the rest to read well and say plainly where editing happens:
+
+- **Phone-first:** review and approve sign-ups, refunds and coach requests, straight from the alert; close a place for
+  weather and tell every affected family at once; send an announcement; see who has paid; today's registrations and
+  money in; a score dispute; tournament day (the phase bar exists).
+- **Phone-OK:** look anything up; small edits.
+- **Desk:** building a schedule, setting up a season, the books. On a phone these read well and name the desk for
+  editing. A door that cannot work on a phone is not shown on one.
+
+Stage R5 starts with an audit that sorts every admin task into those three groups.
+
+### 6.8 Scorekeepers, officials, check-in volunteers
+
+As built, inside the same app, opened from the QR code or link they are given today.
+
+## 7. What we offer that they do not
+
+Each line is marked: **Built**, **Built, off** (switched off), **Partly**, or **New**.
+
+**The promises (positions the product already holds; the app makes them visible):**
+
+1. **Free for families. No ads. Nothing a parent must pay to unlock.** Partly: the pricing fact exists; a public promise
+   is Ask 4.
+2. **One app for every child, every club and every tournament.** Built, off, for children and clubs; Built for
+   tournaments.
+3. **Told only when you must act, and told reliably.** Partly: the rules exist; delivery and the per-child controls are
+   R1 and R2.
+4. **Two households, each with their own sign-in.** Built, off.
+5. **The club owns its families' information; it is not sold, not used for ads, and not given to an AI service.** Built
+   as policy (the Data Terms). This rules out AI features over family data, on purpose.
+6. **Coaches cannot message a child privately; a parent's reply goes to the coaching staff.** Ruled; built with R3.
+
+**Things nobody in §5 was found doing (ideas, each needs its own drawing and ruling):**
+
+| # | Idea | State | Release |
+|---|---|---|---|
+| 1 | **The evening-before brief.** One alert per family the night before: every child, time, place, arrival time, uniform colour | New (the facts exist on the event) | R2 |
+| 2 | **Close a place, and everyone knows in a minute.** The club's closure reaches every affected family and coach as an alert, and their schedules change | Partly (Close a place is built and emails) | R2 / R5 |
+| 3 | **The event card answers "where do I go".** Place, field, directions, arrival time, uniform, what to bring, the family's duty | Partly | R2 |
+| 4 | **"I have sent an e-Transfer."** A parent says so in the app; the club confirms; both see the same state. Canadian clubs live on e-Transfers | Partly (the claim exists for event bills) | R4 |
+| 5 | **A lock-screen scoreboard, free.** The live score a coach or scorekeeper is already entering, on the lock screen of anyone who chose that game | New (needs native work) | R7 |
+| 6 | **Tournament weekends fill themselves in.** A rep team in a FieldLogicHQ tournament gets its games, results and "what we need to advance" in the family schedule | New; only a product that runs both sides can do it | R7 |
+| 7 | **Bring your other teams' calendars.** A parent adds the calendar address of a child's team that uses another app, so our Schedule is the family's whole week | New | R7 |
+| 8 | **Rides.** "Need a ride / can drive" on an event, seen by that team's connected adults only | New; needs a `/legal` read | R6 |
+| 9 | **Duties.** Snack, scorekeeping, field set-up, tournament volunteer hours: a sign-up sheet on the event | New for teams (volunteers exist for tournaments) | R6 |
+| 10 | **Your child's season, kept.** Recap, awards, photos, and the coach's shared goals, for the parent of that child only | Partly (recap built; awards and goals built on the coach side) | R6 |
+| 11 | **The club in your pocket.** News, events with sign-up and pay, sponsors with reach the club can show a sponsor, "registration opens Monday" | Partly (all built on the club site) | R6 |
+| 12 | **Approve from the alert.** A registrar approves a sign-up from the notification itself | New (needs the shell) | R5 |
+| 13 | **Offline at the field.** The next two days of a signed-in person's schedule kept on the phone and wiped at sign-out | New; must be squared with the "no private copies" rule (`INSTALLED_APP_PRIVATE_COPIES_PLAN.md`) | A1 decides |
+
+## 8. How it ships: the container
+
+### 8.1 The options
+
+| | Installed web app only (today) | **The product in a native shell (recommended)** | Rewrite the family screens natively |
+|---|---|---|---|
+| In the stores | No | Yes, one listing each | Yes |
+| Push on an iPhone | Only after a manual add to the home screen | Standard permission, no extra step | Standard |
+| Screens | One codebase | One codebase; the shell adds push, links, sign-in comfort, later lock-screen pieces | Two codebases for every family screen |
+| Feature releases | Web only | Web only; a store release only when the shell itself changes | Two release trains |
+| Size of the work | — | Weeks, plus the stores' lead times | Many months, then permanent double work |
+| Main risk | Parents never install it; alerts unreliable | Apple can reject an app that is "a repackaged website" (guideline 4.2) | Capacity |
+
+### 8.2 Recommendation
+
+A Capacitor-style shell for iPhone and Android together, one listing in each store, the existing web product inside.
+The 2026-07-11 sequence was Android first as a Trusted Web Activity and iPhone later; building the iPhone shell makes the
+same shell serve Android, and iPhone is where the installed web app is weakest, so the plan recommends both together and
+leaves the final choice to the spike (A1).
+
+**The 4.2 risk and how the plan answers it.** Apple's rule asks that an app "elevate" itself beyond a website. Reports of
+rejected wrapped apps exist [S]. The answers, in order: (1) the first things a reviewer meets are native — the bar,
+alerts, the sign-in — with an offline "next up" screen; (2) no browser chrome; (3) the review notes list the native
+features; (4) if a pure shell is refused, the fallback is a small native front (Today, Schedule, Inbox) that reads the
+existing server, with every deeper screen still web; (5) Android ships regardless, and the installed web app stays for
+anyone on a browser. The spike (A1) proves the shell works; it cannot show whether Apple accepts it.
+
+**The size of the risk (checked 2026-12-11; the odds are this plan's judgment, not a statistic).**
+- *A rejection on the first try: likely.* About a quarter of all submissions to Apple are rejected (1.93 million of
+  7.77 million in 2024 [S]) and most are fixed and approved. A new account with a wrapped app should expect one.
+- *A plain wrapper refused for good as "a repackaged website": a real minority, roughly one in four to one in three.*
+  Developers of wrapped apps report reviewers judging push, location and sharing "not a robust enough experience" on
+  their own [S, anecdotal]. Apple publishes no list of what is enough. So the native front (the bar, and Today, Schedule
+  and Inbox as real app screens) is **budgeted as likely**, not held as a remote fallback.
+- *Kept out of Apple's store even with that native front: low.* The app then passes the test being applied, and the
+  category is full of apps that do the same job.
+- **Only a real submission answers the question.** That is a reason for R1 to be small and to go first (Ask 3).
+- *Removed after approval: lower, and mostly in our own hands.* Apple usually acts at the next update's review (the
+  update is refused, the live app stays) or with a notice and a deadline. The ways in: (1) a price, an upgrade button or
+  a link to buy our plans showing inside the app — a routine web release could do this with no store review, hence the
+  guard in A2; (2) messages without report and block (R3); (3) a lapsed yearly membership, which takes the app down until
+  renewed, sometimes for weeks [S]; (4) falling behind the yearly toolkit rule (§8.4); (5) a later reviewer raising 4.2
+  on an update of an approved app, which developers do report [S].
+- *What a refusal or removal costs.* New iPhone installs from the store stop until it is fixed. People who have the app
+  keep it, Android and the web are untouched, and product releases continue because they travel over the web.
+
+**Technical points for the spike to settle** (the plan does not assume the answers):
+- Bundled front with web views of the live product, against loading the live site directly. A server-rendered product
+  cannot be bundled whole.
+- Sign-in: the existing cookie session inside the shell's web view, kept across launches; whether a token sign-in is
+  needed at all.
+- Push: device tokens (APNs, FCM) as a third delivery path beside web push in `lib/notify.ts`; web push stays for
+  browsers and desktop.
+- Links: `apple-app-site-association` and `assetlinks.json`, so an emailed link or a field QR opens the app at the right
+  screen, or the store if the app is absent. Both `/{org}/…` and a club's own web address must work.
+- The Stripe pay page inside the shell, with Apple Pay and Google Pay.
+- The coach and admin phone bars inside the shell (safe areas, the back gesture).
+- What may be kept on the phone for a signed-in person (idea 13).
+
+### 8.3 Store rules that shape the product (research, to be confirmed by `/legal` and `/accounting`; not a legal answer)
+
+| Rule | Consequence |
+|---|---|
+| Fees for real-world services may be taken by card (Apple 3.1.3(e) [V]) | A family paying a club's registration, dues or a tournament fee stays on Stripe, in the app. No store commission |
+| Software subscriptions sold to individuals must use the store's own purchase system (Apple 3.1.1 [V]); outside the US, an app may not link out to another way to buy | **FieldLogicHQ's own plans are not sold inside the app.** No prices, no upgrade buttons, no "buy on our website" links. Plans are bought on the web; the app reflects what a club or coach has. Lock lines and the billing pages need a store-app reading (Stage A2), enforced by a guard test the way the chat pause is |
+| An app that creates accounts must let a person delete theirs in the app (5.1.1(v) [V]) | The deletion request built in Settings (2026-11-20) must be reachable for every kind of account, family and fan included |
+| An app with messages between people needs filtering, reporting, blocking and a published contact (1.2 [V]) | These are build items of R3, beside the safeguards already ruled |
+| Sign in with Apple is required only when another third-party sign-in is offered (4.8 [V]) | Email and password alone needs nothing. Adding one-tap sign-in later brings this with it |
+| Push may not be required to use the app, and no marketing by push without opt-in (4.5.4, 5.1.2 [V]) | Matches "alerts never carry a sales pitch" |
+| Apple's Kids Category bans links out and purchases [V] | Do not join it. The app is for adults (18+ accounts) |
+| US state app-store age laws (Utah, Louisiana, Texas) apply to US users [V/S] | Launch on the Canadian storefront only; the US storefront belongs to the US launch project |
+| Privacy labels (Apple) and the Data safety form (Google) must match what the app collects | A `/legal` item of A2 |
+| French for Quebec | Not researched. A `/legal` and `/strategy` question before any Quebec club (§11) |
+
+### 8.4 What the owner must set up (long lead; nothing else can do these)
+
+- **A legal entity.** The business is a sole proprietorship today (`docs/agents/legal/LEGAL_INDEX.md` L14 lists
+  incorporation as an open legal question). Apple's organization account needs a legal entity and a D-U-N-S number; an
+  individual account lists the developer's **personal legal name** as the seller on the store page. Google's
+  organization account also needs a D-U-N-S number; a new personal account must first run a closed test with 12 testers
+  for 14 days [V]. The seller name on the listing therefore depends on incorporation. The business name registered with
+  ServiceOntario (L13) does not change this: Apple does not accept a trade name for an organization account (§10, Ask 9).
+  Route: `/legal` (L14) and
+  `/accounting` (the incorporation cutover in the revenue backlog).
+- **Developer accounts.** Apple (US$99 a year [V]), Google Play (US$25 once [V]). D-U-N-S requests can take up to
+  30 days [V].
+- **A Mac** or a cloud build service for the iPhone build (not priced; A1 chooses).
+
+**What the stores cost (checked 2026-12-11).** The two account fees above are the only fees the stores charge for a free
+app. No commission is owed on what a family pays a club (a real-world service, 3.1.3(e)), and none on our own plans
+while they are not sold in the app (Ask 11). The larger costs are not store fees: registering the company if Ask 9 is
+ruled A (`/legal`, `/accounting`); the build itself, including the native front; and **yearly upkeep** — both stores
+require a build on a recent toolkit before they accept an update (Apple: the current year's toolkit since 2026-04-28;
+Google: within one year of the latest Android release, or the app stops being offered to newer phones) [V], so the app
+needs at least one store release a year even when the shell has not changed. How the fees are booked is `/accounting`'s
+read in A0.
+
+## 9. The ladder
+
+Order is by dependency and by what avoids rework. Sizes are relative (S, M, L), not dates. The owner sets priority as
+the project goes; R3 to R6 are independent of each other after R2.
+
+### Track A — the container
+
+| Stage | What it delivers | Depends on | Size |
+|---|---|---|---|
+| **A0 · Decide and prepare** | The asks ruled; `/strategy` logs the entry that replaces 2026-07-28 and the triggers; `/legal` reads the store duties (privacy labels, age rating, children, French) and `/accounting` reads our own sales in an app and store fees; the owner starts the entity and the developer accounts | — | S (the owner's steps have the lead time) |
+| **A1 · Prove the shell on two real phones** | One iPhone and one Android, internal testers only: sign-in holds; an alert arrives; a link opens the right screen; an offline start; the pay page with a wallet; the coach and admin bars behave. Output: the build recipe, the answer to the 4.2 question as far as a test build can give it, and the push records put right | A0's ruling on Ask 1 | M |
+| **A2 · Store-ready** | Account deletion for every account; "our plans are not sold here" with its guard; the alert-permission screen; links; store listing words and pictures (`/marketing`, `/design`); privacy labels, data safety, age rating; reviewer accounts; the family tier's `/legal` items that the stores also ask about | A1; the developer accounts | M |
+| **A3 · The release train** | A store release as a step of `/release`: when one is needed (only when the shell changes), how it is tested, what reaches users without one | A2 | S |
+
+### Track B — what is inside
+
+| Release | Name | What a person gets | Built on | Depends on | Plans | Size |
+|---|---|---|---|---|---|---|
+| **R1** | **Game day** (the first store release) | Find a tournament or club, follow a team, alerts that arrive; coaches, admins, scorekeepers and officials in the same app; Today (first version); the Inbox for everyone; the app's own pages (Home, Scores, Following, Account) reviewed on a phone | The consumer shell, follows, fan and staff push, both portals | A2 | Following free everywhere; score alerts Tournament Plus (Ask 7 for the free part) | M |
+| **R2** | **My child's team** | Families switched on for house league and rep: schedule, In / Late / Maybe / Out, alerts, the Inbox, the coach's announcements in the app, the evening-before brief, the event card, several children on one Today, calendar feed, recap; a parent's help pages | `SIGNED_IN_FAMILY_ACCOUNTS_PLAN.md` (Stages 4c and 4d become part of this release), the one attendance record | A1 (push proved); the consent wording approved; the owner's switch-on | Ask 5 | L |
+| **R3** | **Messages** | Announcements with replies; a family's reply reaches the coaching staff; staff rooms return inside the same inbox; report, block and the club's record | `CHAT_EVALUATION.md` (E1–E6 ruled); the paused chat's rooms and tables | R2; a new decision entry; `/legal` | Ask 6 names the plans | L |
+| **R4** | **Money in the app** | "What we owe" for the whole family; pay by card, bank debit or wallet; installments and their reminders; receipts; rep dues online; "I have sent an e-Transfer" | `ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md`, `CLUB_TIER_STAGE12_PAYMENTS_PLAN.md` | R2; the payments standard's stages | No new gate: rides the plan that carries each payment today | M |
+| **R5** | **The club on a phone** | The phone audit; an admin's Today (sign-ups, money in, requests, closures); approve from the alert; close a place and tell everyone; send an announcement; tournament day | The admin phone bar; Close a place; Communications | R1 (the shell, for alert actions). Independent of R2–R4 and can move earlier | Every plan | M |
+| **R6** | **Team life** | Duties and volunteer sign-up; rides; family photos; the child's season kept (recap, awards, shared goals); the club in the app (news, events, sponsors, registration opening, the pre-filled next season) | Coach awards and goals, club photos, club events, sponsors, family accounts Stage 5 | R2; each piece needs its own drawing | The plans that carry each piece today | L, in pieces |
+| **R7** | **Only an app can** | The lock-screen scoreboard; a "next game" widget; tournament weekends that fill themselves in; other teams' calendars | The game-day console, the tournament data | R1; native work in the shell | Lock-screen scores follow the alerts gate | M, in pieces |
+
+**Every release, before it is built:** its own drawing session at true phone size, drawn from the shipped components and
+run through `/design`; its asks ruled; then a build prompt. Each ends with `/simplify`, `/review`, `/docs`, the layout
+check on the screens it touched, and a checkable walk. A release that changes what is collected about people, what they
+are told or what they are emailed runs `/legal` before hand-off; one that changes what we charge or collect runs
+`/accounting`.
+
+**Database work** is named in each release's own build prompt, migration first, with the data dictionary and snapshots
+in the same unit of work. This plan adds no schema.
+
+## 10. Asks (all twelve ruled A, 2026-12-11)
+
+**Ruled by the owner on 2026-12-11, in his words: "I agree with the 12 recommendations."** Every ask in the table is
+ruled as option A. On Ask 9 he added: "our company is already registered in Canada, its a sole proprietership but the
+business name is registered" (the ServiceOntario registration, `docs/agents/legal/LEGAL_INDEX.md` L13).
+
+**Ask 9, checked the same day, and one point left open.** Apple enrols a sole proprietor as an individual, shows that
+person's legal name as the seller, and does not accept a registered business name for an organization account ("we do not
+accept DBAs, fictitious businesses, trade names") [V, Apple's enrolment and D-U-N-S help, §16]. So the App Store listing
+reads FieldLogicHQ only once the business is incorporated, which is what option A says. Put back to the owner on
+2026-12-11 and **open**: incorporate before the first public iPhone release (A, as ruled), or start under his own name
+(B). Two facts shorten the wait either way: an individual Apple account is enough for the two-phone test (A1), where no
+seller name is public; and Apple converts an individual account to an organization account on request, so the account
+can be opened now and converted after incorporation. Google lets a personal account choose a developer name that
+differs from the legal name [V]; whether the legal name also shows on the listing was not settled by that day's reading
+(`/legal`, A0).
+
+**The rulings live in this plan until `/strategy` logs them.** Until then the decisions log still carries the 2026-07-28
+and 2026-07-11 entries as written, and the pricing facts still give the family side to Club and the Premium Coaches
+Portal only. Asks 5 and 7 move gates: `/strategy` reconciles the Facts doc and `/billing` the gates in one unit of work.
+**A ruling is not a go to build:** no stage has started, and the owner sets when A0 begins.
+
+| # | Ask | Options | Recommendation and reason |
+|---|---|---|---|
+| 1 | How the app is built | **A** today's product in a native shell, both stores, one codebase · **B** stay an installed web app, no store · **C** rewrite the family screens natively | **A.** It reaches the stores and fixes iPhone alerts without creating a second product. Replaces the 2026-07-28 entry and the store-wrap triggers |
+| 2 | One app or two | **A** one app for everyone; what it shows follows the person · **B** a family and fan app, and a separate staff app | **A.** A coach is often a parent; two apps is the pattern families resent; store rules favour one listing |
+| 3 | What the first store release holds | **A** Game day: followers and staff, which is finished today; families arrive in the next release · **B** hold the store until families are ready | **A.** It proves the container and the alerts on a finished experience, and tournament weekends are when people install. The listing makes no family promise until R2 |
+| 4 | A public promise to families | **A** "Free for families. No ads. Nothing to unlock." stated publicly · **B** keep it as an internal pricing fact | **A.** It is already the pricing fact and it is the incumbents' sorest point. Logged by `/strategy`, worded by `/marketing` |
+| 5 | Which plans include the family app | **A** every plan under which the club or coach already runs the team: League Plus (house league), Club and Club · Association, the Premium Coaches Portal · **B** Club and the Premium Coaches Portal only, as the pricing facts read today | **A.** The 2026-10-29 direction names the house league parent first, and Stage 4a already connects house league children. `/strategy` and `/billing` reconcile the Facts doc |
+| 6 | Messages | **A** schedule it as release R3 in the ruled shape (announcements with replies, the safeguards), with a `/legal` review in place of the counsel sign-off, on the same plans as Ask 5 · **B** leave messaging paused with no place in the plan | **A.** It is what the 2026-10-29 direction says the account is for, and what families assume. Needs its own decision entry |
+| 7 | Alerts at an event on the free plan | **A** "your game moved or was cancelled" buzzes for every follower; scores and bracket moments stay Tournament Plus · **B** every buzz stays Tournament Plus, as today | **A.** A missed change of time is what a parent blames the app for, and store reviews follow. A pricing change: `/strategy`, then `/billing` |
+| 8 | A parent who downloads the app before their child has a team | **A** they may sign in by proving the email on their sign-up, and see and pay that sign-up in the app · **B** the app tells them the club will invite them; the emailed page stays the only door | **A.** Nobody is forced to make an account at sign-up, which is what the 2026-10-31 ruling protects, and a parent who chose to download the app is not turned away |
+| 9 | The seller's name on the store page | **A** incorporate first, so the listing reads FieldLogicHQ · **B** list under the owner's personal name to start sooner | **A**, through `/legal` and `/accounting`. The owner has asked before that his name not be published |
+| 10 | Which countries' stores | **A** Canada only until the US launch · **B** Canada and the US | **A.** Matches Canada first, and keeps the US state age laws out of scope |
+| 11 | Where the staff's plan is bought | **A** on the web only; the app shows what a club or coach has and sells nothing · **B** also sell the Premium Coaches Portal as a store purchase (the store keeps a share) | **A** for now. `/accounting` reads B before it is ever proposed |
+| 12 | Text messages (SMS) | **A** none; push and email only · **B** add SMS for urgent changes | **A.** Push covers the urgent case once it is proved; SMS adds a cost per message and its own consent rules |
+
+## 11. Open questions, routed
+
+- **`/legal`:** store privacy labels and the Data safety form; the age rating answers; whether Quebec needs French before
+  a Quebec club can use the app; what may be kept on a signed-in person's phone; rides (adults sharing a child's
+  whereabouts); a third and fourth guardian for blended families (the cap is 2); teen player accounts (not in this
+  plan); the guardian consent wording v0.3; whether US children's rules reach us before the US launch.
+- **`/accounting`:** our own plans and an app (Ask 11); store fees if anything is ever sold through a store; whether a
+  store listing changes where we are seen to sell.
+- **`/strategy`:** the entry replacing 2026-07-28; Asks 4, 5, 6, 7; the organization-bought fan pass stays Proposed.
+- **`/marketing`:** nothing may promise an app or a family sign-in until the owner says so (`BUSINESS_DECISIONS.md:1889`,
+  `:4389`). The store listing and the "get the app" words are written at A2.
+- **Payments project:** saved cards are ruled out today; whether installments want an automatic payment is that
+  project's question.
+- **One-tap sign-in (Apple, Google):** less friction at the field; brings Sign in with Apple with it. Not proposed now.
+
+## 12. How this plan sits over the others
+
+| Project (board id) | Relation |
+|---|---|
+| Signed-in family accounts (`family-accounts`) | The home of R2's family work. Its Stage 4c (one Guardians section) and 4d (where a parent lands) are drawn as part of R2; 4d's answer is Today |
+| Online payments, one standard; Families pay online | R4 builds on them and adds no payment rule |
+| Messages (no plan yet; `CHAT_EVALUATION.md`) | R3 is that project. Its plan is written when Ask 6 is ruled |
+| Tournament follow-up fixes (`TOURNAMENT_FOLLOW_UPS_PLAN.md`) | Holds "review the app's own phone pages" and "no top bar on club pages in the installed app"; both fold into R1's drawing |
+| Coaches portal tap targets; Tryouts from a phone | Coach phone work continues there; R1 does not reopen it |
+| `PUSH_DELIVERY_TEST_PLAN.md` | Run as part of A1 |
+| US launch | Owns the US storefront (Ask 10) |
+| Archived: `UNIFIED_APP_CONSUMER_LAYER_PLAN.md` (Phases 0–3 built; 4–5 superseded; 6 was the store wrap), `MOBILE_APP_STRATEGY_PM_BRIEF.md` (the native companion, set aside 2026-07-28) | History. This plan replaces Phase 6 and does not revive the companion app |
+
+## 13. Risks
+
+1. **Apple refuses a wrapped app, or objects on a later update.** Sized in §8.2. A1 proves the shell works; only the
+   first real submission (R1) shows whether Apple accepts it, which is why R1 is small and goes first.
+2. **A thin family experience in the store.** R1's listing makes no family promise; a club's families are switched on
+   only when R2 is whole.
+3. **Alerts fail or flood.** Delivery is proved in A1; the "only what you must act on" rule and the per-child controls
+   are part of R2, not an afterthought.
+4. **Safeguarding in messages.** The ruled safeguards and the stores' rules are R3's first build items; `/legal` reads
+   the release.
+5. **Our own sales inside an app.** Ask 11 and the A2 guard.
+6. **A second release train for one person.** One codebase; a store release only when the shell changes; A3 makes it a
+   checklist.
+7. **The seller's name and the lead time of incorporation.** Ask 9.
+8. **Work in flight elsewhere** (payments, family accounts): R2 and R4 wait on them by design.
+9. **Privacy on the phone.** What the shell keeps is decided in A1 with `/legal`, against the private-copies rule.
+
+## 14. Words for /marketing
+
+> Customer-visible wording written during the build, settled in one `/marketing` pass per stage, before the walk.
+
+- [ ] None yet. Standing restraint: no surface promises an app, a family sign-in or chat until the owner says so.
+
+## 15. Records
+
+- Owner page (Artifact): https://claude.ai/artifact/JEuoLLPty16hTTUzKnWpVJ (first published 2026-12-11; republish the same
+  page from `ONE_APP_STRATEGY_PAGE.html`). Its check script: `.probe/one-app-page-check.cjs`.
+- `/design` pass on the drawn screens, 2026-12-11, applied before the first publish: real switches for the alert
+  settings; an admin's waiting jobs as door rows with the amber count; facts as caption lines, not chips; "In ✓";
+  the calendar as its own card; dates and people made to agree across screens; 44px tap areas on links.
+- Left for the release drawings (from that pass): whether a person whose only hat is staff opens on Today or straight
+  into their workspace as now (R1); Directions as a symbol or a text link in the family pages (R2).
+- Decisions log: the twelve rulings of 2026-12-11 are not yet logged. `/strategy` owes the entry: it supersedes
+  2026-07-28 and the 2026-07-11 store-wrap triggers, records Asks 2, 4, 6, 10, 11 and 12, and moves the gates of Asks 5
+  and 7 (Facts doc and plan configuration in the same unit of work).
+
+## 16. Sources (research of 2026-12-11)
+
+TeamSnap: store listing https://apps.apple.com/ca/app/teamsnap/id393048976 · TeamSnap ONE listing
+https://apps.apple.com/us/app/teamsnap-one/id6670517733 · parents page https://www.teamsnap.com/teams/parents · pricing
+https://www.teamsnap.com/pricing · TeamSnap+ https://helpme.teamsnap.com/article/1847-teamsnap-plus-subscription-overview ·
+launch https://www.prnewswire.com/news-releases/teamsnap-unveils-teamsnap-one-a-next-generation-platform-poised-to-redefine-the-future-of-youth-sports-technology-302617954.html
+SportsEngine sale: https://youthsportsbusinessreport.com/playmetrics-acquires-sportsengine-from-versant-in-youth-sports-software-consolidation/
+GameChanger: https://gc.com/pricing/perfect-plan-finder · Spond fees:
+https://help.spond.com/app/en/articles/118091-payments-costs-in-the-spond-app · Heja: https://help.heja.io/en/articles/9236458-ads-on-heja ·
+TeamLinkt: https://teamlinkt.com/pricing · RAMP: https://apps.apple.com/ca/app/ramp-team-app/id6572310186
+Apple review guidelines: https://developer.apple.com/app-store/review/guidelines/ · Apple enrolment:
+https://developer.apple.com/programs/enroll/ · Apple age-law notes: https://developer.apple.com/news?id=f5zj08ey
+Web push on iPhone: https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/ ·
+https://webkit.org/blog/16535/meet-declarative-web-push/
+Google Play: testing rule https://support.google.com/googleplay/android-developer/answer/14151465 · D-U-N-S
+https://support.google.com/googleplay/android-developer/answer/13628312 · Trusted Web Activity
+https://developer.android.com/develop/ui/views/layout/webapps/guide-trusted-web-activities-version2 · Live Updates
+https://developer.android.com/develop/ui/views/notifications/live-update
+Reports of wrapped apps refused under 4.2 (anecdotal): https://developer.apple.com/forums/thread/812889 ·
+https://developer.apple.com/forums/thread/835422 · a first 4.2 objection after two years of approvals
+https://forum.ionicframework.com/t/app-store-rejection-4-2-design-minimum-functionality-my-first-after-2-years-of-ionic/200908
+Ask 9 (who can be the seller): Apple enrolment help https://developer.apple.com/support/enrollment/ · Apple D-U-N-S help
+https://developer.apple.com/support/d-u-n-s/ · Google account types
+https://support.google.com/googleplay/android-developer/answer/13634885
+Apple's 2024 review figures (as reported): https://www.macrumors.com/2025/05/30/app-store-2024-transparency-report/ ·
+https://9to5mac.com/2025/05/30/apple-shares-full-app-store-transparency-report-for-2024/
+Store upkeep and fees: Apple toolkit rule https://developer.apple.com/support/upcoming-requirements/ · Apple's removal of
+out-of-date apps https://developer.apple.com/support/app-store-improvements · the June 2026 guideline change
+https://techcrunch.com/2026/06/09/apple-says-it-may-remove-apps-from-the-app-store-if-they-dont-attract-users/ · Google
+Play fee https://support.google.com/googleplay/android-developer/answer/6112435 · Google target level
+https://developer.android.com/google/play/requirements/target-sdk · lapsed membership (anecdotal)
+https://developer.apple.com/forums/thread/853288

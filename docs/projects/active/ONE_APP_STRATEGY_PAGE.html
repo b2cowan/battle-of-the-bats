@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One app strategy</title>
+<meta name="claude:search" content="A strategy page for one sports app that families, fans, coaches and club staff download from the app stores. Tabs show where the product stands today, the competing apps, concept phone screens for each kind of person, how the app reaches the stores, the release ladder, and twelve decisions to rule with a copy-summary button. Also called an app roadmap or mobile app plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a cool slate document around warm product specimens, so a drawn screen never reads as part of the page.
+   Sticky numbered tabs, one section at a time, each drawing beside its notes. */
+:root{
+  --bg:#EDF0F3; --panel:#FFFFFF; --ink:#17212B; --ink2:#506070; --line:#D3DAE1;
+  --accent:#0E5F7C; --accent-soft:#E0EEF3;
+  --built:#2C6A36; --built-bg:#E3F0E4; --off:#5B5F6B; --off-bg:#E7E9EE; --part:#855400; --part-bg:#F6EBD3; --new:#5A3FA8; --new-bg:#EAE5F7;
+  --chrome-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --frame-font: "Inter", system-ui, sans-serif; --frame-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F151B; --panel:#18212A; --ink:#E7EDF2; --ink2:#A2B0BD; --line:#2C3945;
+    --accent:#72C6DF; --accent-soft:#16323C;
+    --built:#8FD19A; --built-bg:#1B3222; --off:#B9BECB; --off-bg:#2A2F3A; --part:#E8BE6A; --part-bg:#3A2D12; --new:#BBA8F2; --new-bg:#2B2447;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F151B; --panel:#18212A; --ink:#E7EDF2; --ink2:#A2B0BD; --line:#2C3945;
+  --accent:#72C6DF; --accent-soft:#16323C;
+  --built:#8FD19A; --built-bg:#1B3222; --off:#B9BECB; --off-bg:#2A2F3A; --part:#E8BE6A; --part-bg:#3A2D12; --new:#BBA8F2; --new-bg:#2B2447;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+[hidden], section.pane[hidden], .aud[hidden]{display:none !important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--chrome-font);font-size:15px;line-height:1.55}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none !important;animation:none !important}}
+a{color:var(--accent)}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{padding:20px 0 12px}
+header.top h1{margin:0;font-size:26px;line-height:1.2;font-weight:750;text-wrap:balance}
+header.top p{margin:6px 0 0;color:var(--ink2);max-width:70ch}
+.status{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;background:var(--part-bg);color:var(--part);font-size:13px;font-weight:650}
+
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .tabrow{display:flex;gap:4px;overflow-x:auto;padding:8px 0}
+nav.tabs button{flex:0 0 auto;border:1px solid transparent;background:transparent;color:var(--ink2);padding:8px 12px;border-radius:8px;font-weight:650;font-size:14px;cursor:pointer;min-height:40px}
+nav.tabs button:hover{background:var(--accent-soft);color:var(--ink)}
+nav.tabs button.on{background:var(--panel);border-color:var(--line);color:var(--accent)}
+
+main{padding:20px 0 64px}
+section.pane h2{font-size:21px;margin:0 0 6px;font-weight:750;text-wrap:balance}
+section.pane h3{font-size:16px;margin:22px 0 8px;font-weight:700}
+.lede{color:var(--ink2);max-width:72ch;margin:0 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);font-weight:700;background:var(--bg)}
+td b{font-weight:700}
+ul.plain{margin:0;padding-left:18px}
+ul.plain li{margin:4px 0}
+.tg{display:inline-block;font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.tg.built{background:var(--built-bg);color:var(--built)} .tg.off{background:var(--off-bg);color:var(--off)}
+.tg.part{background:var(--part-bg);color:var(--part)} .tg.new{background:var(--new-bg);color:var(--new)}
+.rel{display:inline-block;font-size:11px;font-weight:750;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--ink2);margin:0 0 14px}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 14px;border-radius:0 10px 10px 0;max-width:80ch}
+.callout p{margin:0}
+.callout p + p{margin-top:8px}
+
+/* audience picker: the house pick-one track */
+.pick{display:flex;flex-wrap:wrap;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;width:fit-content;max-width:100%;margin:0 0 16px}
+.pick button{border:0;background:transparent;color:var(--ink2);padding:7px 13px;border-radius:999px;font-size:13px;font-weight:650;cursor:pointer;min-height:36px}
+.pick button.on{background:var(--accent-soft);color:var(--accent)}
+.stage{display:grid;grid-template-columns:392px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.stage > *{min-width:0}
+.frame-scroll{overflow-x:auto;padding-bottom:6px;max-width:100%}
+.cap{font-size:12px;color:var(--ink2);margin:8px 2px 0}
+.swipe{display:none;font-size:12px;color:var(--ink2);margin:6px 2px 0}
+@media (max-width:430px){.swipe{display:block}}
+@media (max-width:640px){.pick{flex-wrap:nowrap;overflow-x:auto;width:auto;border-radius:14px}.pick button{flex:0 0 auto}}
+ol.notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+ol.notes li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 46px;position:relative;transition:box-shadow .2s,border-color .2s}
+ol.notes li.flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+ol.notes .n{position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;border:0;background:var(--accent);color:var(--panel);font-size:12px;font-weight:800;cursor:pointer;padding:0}
+ol.notes .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+ol.notes p{margin:0}
+.asklink{font-weight:700;white-space:nowrap}
+
+/* ---------- product specimens: FieldLogicHQ warm tokens, fixed 390 wide ---------- */
+.ph{width:390px;flex:0 0 390px;background:#F8F4ED;color:#241E15;font-family:var(--frame-font);font-size:14px;line-height:1.45;border:1px solid rgba(70,55,30,.28);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;color-scheme:light}
+.ph *{box-sizing:border-box}
+.ph-top{height:48px;background:#FFFFFF;border-bottom:1px solid rgba(70,55,30,.12);display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.wm{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.wm i{font-style:normal;color:#57651E}
+.ph-top .r{display:flex;align-items:center;gap:12px;color:#4A4235;font-size:13px;font-weight:600}
+.ph-top .r .olive{color:#57651E}
+.av{width:28px;height:28px;border-radius:50%;background:rgba(70,55,30,.08);display:grid;place-items:center;font-size:11px;font-weight:700;color:#4A4235}
+.ph-back{display:flex;align-items:center;gap:6px;min-width:0}
+.ph-back .tt{font-size:1.05rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-body{padding:16px 14px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.ph h4{margin:0;font-size:1.4rem;font-weight:800;line-height:1.15}
+.ph .sub{color:#615A54;font-size:.8rem;margin-top:2px}
+.eb{font-family:var(--frame-mono);font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#615A54;margin-top:4px}
+.eb.olive{color:#57651E}
+.c{background:#FFFFFF;border:1px solid rgba(70,55,30,.12);border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(70,55,30,.06);display:flex;flex-direction:column;gap:8px;position:relative}
+.c.soft{background:rgba(87,101,30,.10);border-color:transparent;box-shadow:none}
+.c.live{border-left:3px solid #2C6A2A;border-radius:0 8px 8px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:11px}
+.row + .row{border-top:1px solid rgba(70,55,30,.12);padding-top:9px}
+.row .t{font-weight:600}
+.row .s{color:#615A54;font-size:.78rem}
+.row .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl{border-radius:999px;padding:.2rem .65rem;font-size:.75rem;font-weight:700;white-space:nowrap}
+.pl.in{background:rgba(52,102,42,.12);color:#34662A}
+.pl.maybe{border:1px dashed #4A4235;color:#4A4235}
+.pl.ask{background:#241E15;color:#F8F4ED}
+.chip{border-radius:20px;padding:4px 8px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.chip.live{background:#E6F0E2;color:#2C6A2A}
+.chip.amber{background:rgba(131,80,6,.14);color:#835006}
+.chip.neutral{background:rgba(70,55,30,.08);color:#4A4235}
+.upnext{background:rgba(87,101,30,.10);border-radius:9px;padding:.65rem .75rem;display:flex;flex-direction:column;gap:3px}
+.upnext .lb{font-family:var(--frame-mono);font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#57651E}
+.lnk{color:#57651E;font-size:.8rem;font-weight:600;display:flex;align-items:center;min-height:44px;margin:-10px 0;width:fit-content}
+.fact{color:#4A4235;font-size:.78rem}
+.sw{width:46px;height:26px;border-radius:999px;background:#D9F99D;border:1px solid #D9F99D;position:relative;flex:0 0 46px}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#241E15;transform:translateX(20px)}
+.cntp{background:rgba(131,80,6,.14);color:#835006;border-radius:999px;padding:.1rem .55rem;font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums}
+.chev{color:#615A54}
+.mkw{position:relative}
+.mkw > .mk{position:absolute;top:-9px;right:-7px}
+.end{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.btn{min-height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;padding:0 14px}
+.btn.pri{background:#D9F99D;color:#241E15}
+.btn.sec{background:#FFFFFF;border:1px solid rgba(70,55,30,.20);color:#241E15}
+.btn.sm{min-height:44px;font-size:14px;padding:0 14px}
+.search{height:48px;background:#FFFFFF;border:1px solid rgba(70,55,30,.20);border-radius:10px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#615A54;font-size:.86rem}
+.score{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-weight:700}
+.score .n{font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:#57651E;flex:0 0 8px}
+.ph-bar{min-height:72px;background:#FFFFFF;border-top:1px solid rgba(70,55,30,.12);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;padding:6px 4px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;color:#615A54;font-size:.62rem;font-weight:600;position:relative}
+.tab .pill{width:44px;height:32px;border-radius:999px;display:grid;place-items:center}
+.tab.on{color:#57651E}
+.tab.on .pill{background:rgba(87,101,30,.10)}
+.tab .cnt{position:absolute;top:0;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:#B03A22;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.ic.s{width:18px;height:18px}
+.mk{width:22px;height:22px;border-radius:50%;border:2px solid #FFFFFF;background:#0E5F7C;color:#FFFFFF;font:800 11px/1 var(--chrome-font);cursor:pointer;padding:0;flex:0 0 22px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.mk.flash{box-shadow:0 0 0 4px rgba(14,95,124,.35)}
+.c > .mk, .upnext > .mk{position:absolute;top:-9px;right:-7px}
+.upnext{position:relative}
+.lock{width:300px;max-width:100%;background:#1B1F24;color:#F1F5F9;border-radius:18px;padding:10px 14px;font-family:var(--frame-font);font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.lock b{font-variant-numeric:tabular-nums}
+.lock .lv{color:#9FE0A4;font-size:11px;font-weight:700}
+
+/* ladder */
+.lanes{display:flex;flex-direction:column;gap:12px;margin:0 0 18px}
+.lane{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:stretch}
+.lane .nm{font-size:12px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);padding-top:10px}
+.lane .steps{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.step{flex:0 0 150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.step b{display:block;font-size:13px}
+.step span{font-size:12px;color:var(--ink2)}
+.step.first{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+@media (max-width:640px){.lane{grid-template-columns:1fr}.lane .nm{padding-top:0}}
+
+/* asks */
+.askbar{position:sticky;top:57px;z-index:10;background:var(--bg);padding:8px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--line);margin-bottom:14px}
+.askbar .count{font-weight:700}
+.cta{border:0;background:var(--accent);color:var(--panel);padding:9px 14px;border-radius:8px;font-weight:700;cursor:pointer;min-height:40px}
+.cta.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.msg{font-size:13px;color:var(--ink2)}
+fieldset.ask{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;margin:0 0 12px;transition:box-shadow .2s,border-color .2s;min-width:0}
+fieldset.ask.flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+fieldset.ask legend{font-weight:750;padding:0 6px;font-size:15px}
+.ask .why{color:var(--ink2);font-size:14px;margin:2px 0 10px;max-width:80ch}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--accent-soft)}
+.opt input{margin-top:4px;width:16px;height:16px;flex:0 0 16px;accent-color:var(--accent)}
+.opt .rec{font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--built);background:var(--built-bg);padding:1px 6px;border-radius:5px;margin-left:6px;white-space:nowrap}
+.ask textarea, #summary{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;padding:8px 10px;margin-top:8px}
+.ask textarea{min-height:40px;resize:vertical}
+#summary{min-height:180px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <h1>One app: families, fans and staff, in the app stores</h1>
+    <p>What the app is when someone downloads it, how it compares with TeamSnap and the others, and the order to build it in. The phone screens are concept drawings in the product's own look. Each release gets its own true drawing before it is built.</p>
+    <span class="status">Proposed 11 Dec 2026 · nothing is ruled · 12 asks on the last tab</span>
+  </header>
+</div>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap"><div class="tabrow" role="tablist">
+    <button role="tab" data-tab="where" class="on" aria-selected="true">1 · Where we stand</button>
+    <button role="tab" data-tab="market" aria-selected="false">2 · The market</button>
+    <button role="tab" data-tab="app" aria-selected="false">3 · The app, drawn</button>
+    <button role="tab" data-tab="ships" aria-selected="false">4 · How it reaches the stores</button>
+    <button role="tab" data-tab="ladder" aria-selected="false">5 · The ladder</button>
+    <button role="tab" data-tab="asks" aria-selected="false">6 · Asks</button>
+  </div></div>
+</nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section class="pane" id="p-where">
+  <h2>The staff side is finished on a phone. The family side is built and waiting.</h2>
+  <p class="lede">Read from the product on 11 Dec 2026. A store listing would not change any row below; what a parent finds inside the app would.</p>
+  <div class="key"><span class="tg built">Built</span> in the product today <span class="tg off">Built, off</span> built and switched off <span class="tg part">Partly</span> pieces exist <span class="tg new">New</span> to be built</div>
+  <div class="tw"><table>
+    <thead><tr><th style="width:19%">Who</th><th style="width:43%">What they can do today</th><th>What is missing for an app they would keep</th></tr></thead>
+    <tbody>
+      <tr><td><b>A fan or a tournament parent</b></td><td><span class="tg built">Built</span> Find an event, read the schedule, scores, standings and brackets, follow a team with no account, watch a live score. Signed in, get score alerts at events on Tournament Plus.</td><td>On an iPhone, alerts work only after adding the app to the home screen by hand. It cannot be found in a store.</td></tr>
+      <tr><td><b>A team registering for a tournament</b></td><td><span class="tg built">Built</span> Register, pay the fee by card or bank debit, and become a coach in the product.</td><td>Nothing structural.</td></tr>
+      <tr><td><b>A house league parent</b></td><td><span class="tg built">Built</span> Sign up and pay from an emailed page. <span class="tg off">Built, off</span> Once the child is on a team: the schedule, "is my child coming", a calendar feed, the season recap, several children and clubs on one account, two guardians per child.</td><td>The family area is switched off. Families are told things by email only. There is no inbox to read, no announcements in the app, no place to see what is owed, and no messages.</td></tr>
+      <tr><td><b>A rep family</b></td><td>The same as a house league parent. <span class="tg built">Built</span> on the coach's side: dues and installments, awards, goals, photos, game day.</td><td>The same gaps, and dues cannot be paid online.</td></tr>
+      <tr><td><b>A coach</b></td><td><span class="tg built">Built</span> The whole Coaches Portal on a phone: roster, lineups, schedule, practices, attendance, game day, money, tryouts, awards.</td><td>Dependable alerts on an iPhone. A way to reach families other than email.</td></tr>
+      <tr><td><b>A club owner, admin, registrar or treasurer</b></td><td><span class="tg built">Built</span> Every part of club and tournament admin opens on a phone with its own bar.</td><td>Nobody has yet decided which admin jobs must be excellent on a phone and which belong on a desk. No acting on an alert without opening the screen.</td></tr>
+      <tr><td><b>Scorekeepers, officials, check-in</b></td><td><span class="tg built">Built</span> Phone screens for each.</td><td>Nothing structural.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Three things I would push back on before any building</h3>
+  <div class="callout">
+    <p><b>A store app is right, and the July decision against it no longer fits.</b> It rested on "nothing is out of reach on the web app". That was true for coaches and organizers. For a parent with an iPhone, a dependable alert is out of reach on the web.</p>
+    <p><b>The app should be today's product in a store wrapper, not a rebuild.</b> A second version of the family screens would give one person two products to keep in step.</p>
+    <p><b>The wrapper is the small part.</b> Put in a store as it stands, the app would hand a parent very little. The order below starts with what is finished (followers and staff) and switches families on when their experience is whole.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="pane" id="p-market" hidden>
+  <h2>Families resent the incumbents for things we already refuse to do</h2>
+  <p class="lede">Researched 11 Dec 2026 from the vendors' own pages and store listings where possible. Review quotes come from store and review-site text. Prices from third parties conflicted and are left out; re-check any figure before quoting it.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:17%">App</th><th style="width:27%">What a family gets</th><th style="width:27%">Who pays</th><th>What reviewers resent</th></tr></thead>
+    <tbody>
+      <tr><td><b>TeamSnap</b> (classic)</td><td>Schedule, availability, chat, snack and volunteer assignments, photos, payments</td><td>The team or club pays. Ads on the free tier. Each parent can also pay to remove ads.</td><td>"The ads are so invasive." "A spam machine."</td></tr>
+      <tr><td><b>TeamSnap ONE</b> (rebuilt, Nov 2025)</td><td>One schedule across teams, chat, live streaming with a camera the club buys, calendar sync</td><td>The club pays by quote. Families join by invitation only. Replays cost the parent extra.</td><td>Launched with pieces missing. No computer version. One contact per child: "useless for divorced families."</td></tr>
+      <tr><td><b>SportsEngine</b> (sold May 2026)</td><td>Schedule, chat, payments. A separate app for tournaments.</td><td>The organization pays. Ads in the family app.</td><td>Chat alerts that do not arrive. Only the registering parent has full access. Signing in again and again.</td></tr>
+      <tr><td><b>GameChanger</b></td><td>Schedules, messaging and scores. Streaming and stats.</td><td>Parents pay yearly for streams and stats.</td><td>Ads inside the paid tier. Box scores behind a paywall.</td></tr>
+      <tr><td><b>Spond</b></td><td>Schedule, replies, chat, payments</td><td>Free. Earns from payment fees.</td><td>Floods of alerts, and late ones. Every member's details visible to the group.</td></tr>
+      <tr><td><b>Heja</b></td><td>Schedule, chat</td><td>Free with ads. Parents pay to remove ads and to sync a calendar.</td><td>Ads. Calendar sync behind a paywall.</td></tr>
+      <tr><td><b>TeamLinkt, RAMP</b> (Canadian)</td><td>Team app, registration, payments</td><td>A free core tier (TeamLinkt). The organization pays (RAMP).</td><td>RAMP: "glitchy", weak alerts. TeamLinkt not read in depth.</td></tr>
+      <tr><td><b>Tournament apps</b></td><td>Schedules, brackets, alerts</td><td>Free, some with paid ad removal</td><td>Late alerts. Cannot follow one team across events.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3 style="margin-top:0">What any family assumes on day one</h3>
+      <ul class="plain">
+        <li>A schedule that keeps itself current and syncs to their calendar</li>
+        <li>One tap to say whether their child is coming</li>
+        <li>Messages and alerts that arrive</li>
+        <li>Every child and team in one view</li>
+        <li>Paying a fee by card, with a receipt</li>
+        <li>Live scores</li>
+        <li>Free for the parent</li>
+        <li>Snack and volunteer sign-up</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Where we can be plainly better</h3>
+      <ul class="plain">
+        <li><b>Free for families, no ads.</b> Already our pricing fact; not yet a public promise (Ask 4).</li>
+        <li><b>One app</b> for every child, club and tournament. Already ruled.</li>
+        <li><b>Few alerts, and they arrive.</b> The rule exists; delivery is still to be proved on real phones.</li>
+        <li><b>Two households</b>, each with their own sign-in. Built, switched off.</li>
+        <li><b>Open to anyone</b>, not invitation-only (Ask 8).</li>
+        <li><b>Money a parent can read.</b> The payments standard now under way.</li>
+        <li><b>The same product on a desk and a phone</b> for the club.</li>
+        <li><b>The club keeps its families' information.</b> No ads, no selling, never given to an AI service.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Mistakes not to copy</h3>
+  <p class="lede">Charging a parent to remove ads. Shipping a rebuild with pieces missing. Invitation-only families. One parent "owning" the children. Showing every member's contact details to the group. Separate apps for fans, families and tournaments. Prices by quote only.</p>
+</section>
+
+<!-- 3 -->
+<section class="pane" id="p-app" hidden>
+  <h2>One app. It opens on Today, and Today follows who you are.</h2>
+  <p class="lede">Pick a person. Each number on the screen matches a note beside it. The tags say what exists today and which release delivers the rest.</p>
+  <div class="key"><span class="tg built">Built</span> <span class="tg off">Built, off</span> <span class="tg part">Partly</span> <span class="tg new">New</span> <span class="rel">R1</span> Game day <span class="rel">R2</span> My child's team <span class="rel">R3</span> Messages <span class="rel">R4</span> Money <span class="rel">R5</span> Club on a phone <span class="rel">R6</span> Team life <span class="rel">R7</span> Only an app can</div>
+  <div class="pick" role="group" aria-label="Whose phone">
+    <button data-aud="first" class="on">First open</button>
+    <button data-aud="fan">A follower</button>
+    <button data-aud="parent">A parent</button>
+    <button data-aud="team">Their child's team</button>
+    <button data-aud="coach">A coach</button>
+    <button data-aud="admin">A club admin</button>
+    <button data-aud="inbox">The inbox</button>
+  </div>
+
+  <!-- first open -->
+  <div class="aud stage" id="aud-first">
+    <div><div class="frame-scroll">
+      <div class="ph" aria-label="Phone screen: first open, not signed in">
+        <div class="ph-top"><span class="wm">FieldLogic<i>HQ</i></span></div>
+        <div class="ph-body">
+          <h4>Find your team</h4>
+          <div class="mkw"><div class="search"><svg class="ic s"><use href="#i-search"/></svg>Find a Tournament, Team, or Organization</div><button class="mk" data-note="first-1">1</button></div>
+          <div class="mkw"><div class="btn sec sm"><svg class="ic s"><use href="#i-scan"/></svg>Scan the code at the field</div><button class="mk" data-note="first-2">2</button></div>
+          <div class="eb">Live now</div>
+          <div class="c live"><button class="mk" data-note="first-3">3</button>
+            <div class="row"><div><div class="t">Riverdale Classic</div><div class="s">U11 to U15 · 14 games today</div></div><span class="chip live">Live</span></div>
+          </div>
+          <div class="eb">Coming up</div>
+          <div class="c">
+            <div class="row"><div><div class="t">Cedar Valley Spring Invitational</div><div class="s">May 29–30 · Registration open</div></div><svg class="ic s chev"><use href="#i-chev"/></svg></div>
+          </div>
+          <div class="c soft"><button class="mk" data-note="first-4">4</button>
+            <div class="t" style="font-weight:700">Signed up with a club?</div>
+            <div class="s" style="color:#4A4235;font-size:.82rem">See your sign-up and pay what is owed.</div>
+            <div class="btn sec sm">Find my sign-up</div>
+          </div>
+        </div>
+        <div class="ph-bar">
+          <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-home"/></svg></span>Home</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-radio"/></svg></span>Scores</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-star"/></svg></span>Following</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-login"/></svg></span>Sign in</span>
+        </div>
+      </div>
+    </div><p class="swipe">Swipe the screen sideways to see all of it.</p><p class="cap">True width, 390. Someone who has just downloaded the app and has no account.</p></div>
+    <ol class="notes">
+      <li id="note-first-1"><button class="n" data-mk="first-1">1</button><div class="tags"><span class="tg built">Built</span></div><p>The app is useful before any sign-in. Anyone can find an event or a club and read it. TeamSnap's new app shows nothing until a club invites you.</p></li>
+      <li id="note-first-2"><button class="n" data-mk="first-2">2</button><div class="tags"><span class="tg new">New</span><span class="rel">R1</span></div><p>The code on the sign at the field opens the app at that event, or the store page if the app is not on the phone yet. Tournament weekends are when people install.</p></li>
+      <li id="note-first-3"><button class="n" data-mk="first-3">3</button><div class="tags"><span class="tg built">Built</span></div><p>Following a team needs no account. Signing in is offered when it earns something: alerts for that team.</p></li>
+      <li id="note-first-4"><button class="n" data-mk="first-4">4</button><div class="tags"><span class="tg new">New</span><span class="rel">R2</span></div><p>A parent who signed a child up, and has no team yet, proves their email and sees the sign-up here. Nobody is made to create an account when signing up. <a class="asklink" href="#asks" data-ask="8">Ask 8</a></p></li>
+      <li><div class="tags"><span class="tg part">Partly</span><span class="rel">R1</span></div><p>The bar is close to today's (Home, Scores, Account). Following becomes a tab. The exact bar is ruled in R1's own drawing.</p></li>
+    </ol>
+  </div>
+
+  <!-- follower -->
+  <div class="aud stage" id="aud-fan" hidden>
+    <div><div class="frame-scroll">
+      <div class="ph" aria-label="Phone screen: a signed-in follower on a tournament day">
+        <div class="ph-top"><span class="wm">FieldLogic<i>HQ</i></span><span class="r"><svg class="ic s"><use href="#i-search"/></svg><span class="av">RT</span></span></div>
+        <div class="ph-body">
+          <div><h4>Today</h4><div class="sub">Saturday, May 22</div></div>
+          <div class="eb">Following · Riverdale Classic</div>
+          <div class="c live"><button class="mk" data-note="fan-1">1</button>
+            <div class="row"><span class="s">U14 · Field 3</span><span class="chip live">Live</span></div>
+            <div class="score"><span>Pinecrest Hawks</span><span class="n">4</span><span>Lakeside Rangers</span><span class="n">2</span></div>
+          </div>
+          <div class="upnext"><button class="mk" data-note="fan-2">2</button>
+            <span class="lb">Up next</span>
+            <span style="font-weight:600">Semi-final · 3:30&nbsp;p.m. · Field 1</span>
+            <span class="lnk">Directions</span>
+          </div>
+          <div class="c"><button class="mk" data-note="fan-3">3</button>
+            <div class="eb" style="margin:0">Playoff picture</div>
+            <div>A win puts the Hawks in the semi-final.</div>
+          </div>
+          <div class="c"><button class="mk" data-note="fan-4">4</button>
+            <div class="eb" style="margin:0">Alerts for Pinecrest Hawks</div>
+            <div class="row"><span class="t">A game moves or is cancelled</span><span class="sw" role="img" aria-label="On"></span></div>
+            <div class="row"><span class="t">Scores and playoff moments</span><span class="sw" role="img" aria-label="On"></span></div>
+          </div>
+        </div>
+        <div class="ph-bar">
+          <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-home"/></svg></span>Today</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>Schedule</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-inbox"/></svg></span>Inbox</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>Account</span>
+        </div>
+      </div>
+    </div><p class="swipe">Swipe the screen sideways to see all of it.</p><p class="cap">A grandparent, a parent at an away tournament, or anyone following a team.</p></div>
+    <ol class="notes">
+      <li id="note-fan-1"><button class="n" data-mk="fan-1">1</button><div class="tags"><span class="tg built">Built</span><span class="rel">R1</span></div><p>The live score is the one the scorekeeper or coach is already entering. Today puts the followed team first.</p>
+        <div class="lock" aria-label="Lock screen strip"><span>Hawks <b>4</b> · Rangers <b>2</b></span><span class="lv">LIVE · Field 3</span></div>
+        <p style="margin-top:6px"><span class="tg new">New</span> <span class="rel">R7</span> Later, the same score on the lock screen for a game the person chose to watch.</p></li>
+      <li id="note-fan-2"><button class="n" data-mk="fan-2">2</button><div class="tags"><span class="tg built">Built</span></div><p>Up next and Directions exist on the public pages today.</p></li>
+      <li id="note-fan-3"><button class="n" data-mk="fan-3">3</button><div class="tags"><span class="tg new">New</span><span class="rel">R7</span></div><p>"What we need to advance", worked out from the standings. Only a product that runs the tournament can say it.</p></li>
+      <li id="note-fan-4"><button class="n" data-mk="fan-4">4</button><div class="tags"><span class="tg built">Built</span><span class="rel">R1</span></div><p>Today every alert is part of Tournament Plus. The recommendation: a moved or cancelled game alerts every follower for free, and scores stay with Tournament Plus. <a class="asklink" href="#asks" data-ask="7">Ask 7</a></p></li>
+    </ol>
+  </div>
+
+  <!-- parent -->
+  <div class="aud stage" id="aud-parent" hidden>
+    <div><div class="frame-scroll">
+      <div class="ph" aria-label="Phone screen: a parent with two children in two clubs">
+        <div class="ph-top"><span class="wm">FieldLogic<i>HQ</i></span><span class="r"><svg class="ic s"><use href="#i-search"/></svg><span class="av">JP</span></span></div>
+        <div class="ph-body">
+          <div><h4>Today</h4><div class="sub">Thursday, May 20</div></div>
+          <div class="c"><button class="mk" data-note="parent-1">1</button>
+            <div class="eb olive" style="margin:0">Needs you</div>
+            <div class="row"><div><div class="t">Is Sam coming on Saturday?</div><div class="s">Game vs Lakeside Rangers · 9:00&nbsp;a.m.</div></div><span class="pl ask">Answer</span></div>
+          </div>
+          <div class="c"><button class="mk" data-note="parent-2">2</button>
+            <div class="row"><div><div class="t">Sam's Saturday game now starts at 9:00&nbsp;a.m.</div><div class="s">Was 10:30&nbsp;a.m. · Pinecrest Hawks U14</div></div><span class="chip amber">Changed</span></div>
+          </div>
+          <div class="eb">Tonight</div>
+          <div class="c"><button class="mk" data-note="parent-3">3</button>
+            <div class="eb" style="margin:0">Maya · Cedar Valley Storm U11</div>
+            <div class="row"><div><div class="t">Practice</div><div class="s">6:00&nbsp;p.m. · Lions Park, Field 2</div></div><span class="pl in">In ✓</span></div>
+            <div class="fact">Arrive 5:45&nbsp;p.m.</div><div class="fact">Bring water and a glove</div>
+            <span class="lnk">Directions</span>
+          </div>
+          <div class="eb">Tomorrow</div>
+          <div class="c">
+            <div class="eb" style="margin:0">Maya · Cedar Valley Storm U11</div>
+            <div class="row"><div><div class="t">Game vs Lightning</div><div class="s">5:30&nbsp;p.m. · Lions Park, Field 1</div></div><span class="pl maybe">Maybe</span></div>
+          </div>
+          <div class="c"><button class="mk" data-note="parent-4">4</button>
+            <div class="eb" style="margin:0">Owing</div>
+            <div class="row"><div><div class="t">Pinecrest Hawks dues</div><div class="s">Installment 2 of 4 · due Fri, May 28</div></div><span class="v">$140.00</span></div>
+            <div class="btn pri sm">Pay $140.00</div>
+          </div>
+        </div>
+        <div class="ph-bar">
+          <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-home"/></svg></span>Today</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>Schedule</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-inbox"/></svg></span>Inbox<span class="cnt">2</span></span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>Account</span>
+        </div>
+      </div>
+    </div><p class="swipe">Swipe the screen sideways to see all of it.</p><p class="cap">One parent, two children: Maya in a house league, Sam on a rep team at another club.</p></div>
+    <ol class="notes">
+      <li id="note-parent-1"><button class="n" data-mk="parent-1">1</button><div class="tags"><span class="tg off">Built, off</span><span class="rel">R2</span></div><p>The answer control is the one built for families: In, Late, Maybe, Out, shared with the coach's attendance. Today brings an unanswered one to the top.</p></li>
+      <li id="note-parent-2"><button class="n" data-mk="parent-2">2</button><div class="tags"><span class="tg part">Partly</span><span class="rel">R2</span></div><p>Families are already told only for real changes (a new time, place or date, a cancellation). Today that is an email. Here it is an alert on the phone and a line on Today. This is the piece that needs alerts proved on real phones first.</p></li>
+      <li id="note-parent-3"><button class="n" data-mk="parent-3">3</button><div class="tags"><span class="tg part">Partly</span><span class="rel">R2</span></div><p>Both children, both clubs, one screen. The arrival time and what to bring are facts the coach already enters. A parent sees their own child's events and never the roster.</p></li>
+      <li id="note-parent-4"><button class="n" data-mk="parent-4">4</button><div class="tags"><span class="tg new">New</span><span class="rel">R4</span></div><p>What the family owes across every child and club, and a way to pay it. Card fees for a club's registration or dues stay on Stripe; the stores take no share of them. Rep dues paid online depends on the payments work under way.</p></li>
+      <li><div class="tags"><span class="tg new">New</span><span class="rel">R2</span></div><p><b>The evening before</b>, one alert: every child's time, place, arrival and uniform for tomorrow. One per family per day, and it can be turned off. No competitor was found doing this.</p></li>
+      <li><div class="tags"><span class="tg off">Built, off</span></div><p>The family app would be included wherever the club or coach already pays for the team, with no fee to the family. <a class="asklink" href="#asks" data-ask="5">Ask 5</a> · <a class="asklink" href="#asks" data-ask="4">Ask 4</a></p></li>
+    </ol>
+  </div>
+
+  <!-- team -->
+  <div class="aud stage" id="aud-team" hidden>
+    <div><div class="frame-scroll">
+      <div class="ph" aria-label="Phone screen: a child's team, as the parent sees it">
+        <div class="ph-top"><span class="ph-back"><svg class="ic s"><use href="#i-back"/></svg><span class="tt">Cedar Valley Storm U11</span></span><span class="r"><span class="av">JP</span></span></div>
+        <div class="ph-body">
+          <div class="eb" style="margin:0">Cedar Valley Minor Ball · Maya</div>
+          <div class="upnext"><button class="mk" data-note="team-1">1</button>
+            <span class="lb">Up next</span>
+            <div class="row"><div><div class="t">Practice</div><div class="s">Thu · 6:00&nbsp;p.m. · Lions Park, Field 2</div></div><span class="pl in">In ✓</span></div>
+            <span class="lnk">Directions</span>
+          </div>
+          <div class="c"><button class="mk" data-note="team-2">2</button>
+            <div class="eb" style="margin:0">From the coaches</div>
+            <div>Picture day is Saturday. Please come 20 minutes early.</div>
+            <div class="s" style="color:#615A54;font-size:.78rem">Coach Dana · Tue 7:14&nbsp;p.m.</div>
+            <span class="lnk">Reply to the coaches</span>
+          </div>
+          <div class="c">
+            <div class="eb" style="margin:0">Schedule</div>
+            <div class="row"><div><div class="t">Game vs Lightning</div><div class="s">Fri · 5:30&nbsp;p.m. · Field 1</div></div><span class="pl maybe">Maybe</span></div>
+            <div class="row"><div><div class="t">Practice</div><div class="s">Tue · 6:00&nbsp;p.m. · Field 2</div></div><span class="pl ask">Answer</span></div>
+            <div class="row"><div><div class="t">Game vs Thunder</div><div class="s">Sat, May 29 · 10:00&nbsp;a.m. · Field 1</div></div><span class="pl ask">Answer</span></div>
+          </div>
+          <div class="c"><button class="mk" data-note="team-3">3</button>
+            <div class="eb" style="margin:0">Your calendar</div>
+            <div class="row"><div><div class="t">Add your family's schedule</div><div class="s">One calendar for every child</div></div><svg class="ic s chev"><use href="#i-chev"/></svg></div>
+          </div>
+          <div class="c"><button class="mk" data-note="team-4">4</button>
+            <div class="eb" style="margin:0">Your turn</div>
+            <div class="row"><div><div class="t">Snack</div><div class="s">Sat, May 29 · Game vs Thunder</div></div><span class="chip neutral">You</span></div>
+          </div>
+          <div class="c"><button class="mk" data-note="team-5">5</button>
+            <div class="eb" style="margin:0">Connected to Maya</div>
+            <div class="row"><span class="t">Jordan Park</span><span class="s">You</span></div>
+            <div class="row"><span class="t">Alex Park</span><span class="s">Signed in separately</span></div>
+          </div>
+        </div>
+        <div class="ph-bar">
+          <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-home"/></svg></span>Today</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>Schedule</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-inbox"/></svg></span>Inbox<span class="cnt">2</span></span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>Account</span>
+        </div>
+      </div>
+    </div><p class="swipe">Swipe the screen sideways to see all of it.</p><p class="cap">One child's team, opened from Today. House league and rep teams use the same page.</p></div>
+    <ol class="notes">
+      <li id="note-team-1"><button class="n" data-mk="team-1">1</button><div class="tags"><span class="tg off">Built, off</span><span class="rel">R2</span></div><p>The team page built for families: Up next, Directions, the answer for each event.</p></li>
+      <li id="note-team-2"><button class="n" data-mk="team-2">2</button><div class="tags"><span class="tg part">Partly</span><span class="rel">R2</span><span class="rel">R3</span></div><p>Coaches send announcements today by email. R2 delivers them into the app with an alert. R3 adds the reply, under the rules already set: a family's reply goes to the coaching staff, never to one coach alone, and no coach can message a child. <a class="asklink" href="#asks" data-ask="6">Ask 6</a></p></li>
+      <li id="note-team-3"><button class="n" data-mk="team-3">3</button><div class="tags"><span class="tg off">Built, off</span><span class="rel">R2</span></div><p>The calendar feed is made inside the signed-in app, as ruled. No calendar link is ever emailed.</p></li>
+      <li id="note-team-4"><button class="n" data-mk="team-4">4</button><div class="tags"><span class="tg new">New</span><span class="rel">R6</span></div><p>Snack, scorekeeping and field set-up sign-up. Families assume this exists; TeamSnap put it back after complaints. Rides ("need a ride / can drive") would sit here too, after a legal read.</p></li>
+      <li id="note-team-5"><button class="n" data-mk="team-5">5</button><div class="tags"><span class="tg off">Built, off</span><span class="rel">R2</span></div><p>Two guardians per child, each with their own sign-in and their own alert settings. This is where TeamSnap ONE and SportsEngine are weakest.</p></li>
+    </ol>
+  </div>
+
+  <!-- coach -->
+  <div class="aud stage" id="aud-coach" hidden>
+    <div><div class="frame-scroll">
+      <div class="ph" aria-label="Phone screen: a coach who is also a parent">
+        <div class="ph-top"><span class="wm">FieldLogic<i>HQ</i></span><span class="r"><svg class="ic s"><use href="#i-search"/></svg><span class="av">DR</span></span></div>
+        <div class="ph-body">
+          <div><h4>Today</h4><div class="sub">Thursday, May 20</div></div>
+          <div class="eb">Your team · Pinecrest Hawks U14</div>
+          <div class="c"><button class="mk" data-note="coach-1">1</button>
+            <div class="row"><div><div class="t">3 players are out tonight</div><div class="s">At most 11 can play · the lineup needs a look</div></div></div>
+            <span class="lnk">Open the lineup</span>
+          </div>
+          <div class="c"><button class="mk" data-note="coach-2">2</button>
+            <div class="row"><div><div class="t">2 families have not answered</div><div class="s">Practice · 7:30&nbsp;p.m.</div></div><div class="btn sec sm">Remind</div></div>
+          </div>
+          <div class="c"><button class="mk" data-note="coach-3">3</button>
+            <div class="row"><div><div class="t">Dues received</div><div class="s">Installment 2 · today</div></div><span class="v">$140.00</span></div>
+          </div>
+          <div class="c"><button class="mk" data-note="coach-4">4</button>
+            <div class="row"><div><div class="t">Coaches Portal</div><div class="s">Roster, lineups, practices, money</div></div><svg class="ic s chev"><use href="#i-chev"/></svg></div>
+          </div>
+          <div class="eb">Your family</div>
+          <div class="c"><button class="mk" data-note="coach-5">5</button>
+            <div class="eb" style="margin:0">Noah · Cedar Valley Storm U11</div>
+            <div class="row"><div><div class="t">Practice</div><div class="s">6:00&nbsp;p.m. · Lions Park, Field 2</div></div><span class="pl in">In ✓</span></div>
+          </div>
+        </div>
+        <div class="ph-bar">
+          <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-home"/></svg></span>Today</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>Schedule</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-inbox"/></svg></span>Inbox</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>Account</span>
+        </div>
+      </div>
+    </div><p class="swipe">Swipe the screen sideways to see all of it.</p><p class="cap">A rep coach whose younger child plays house league at another club.</p></div>
+    <ol class="notes">
+      <li id="note-coach-1"><button class="n" data-mk="coach-1">1</button><div class="tags"><span class="tg built">Built</span><span class="rel">R1</span></div><p>The count and the "lineup needs a look" flag exist in the Coaches Portal. Today lifts them out so the coach sees them without opening the team.</p></li>
+      <li id="note-coach-2"><button class="n" data-mk="coach-2">2</button><div class="tags"><span class="tg built">Built</span></div><p>Remind exists. It keeps a word on the button because it sends something to families. With families in the app it reaches them as an alert, not only an email.</p></li>
+      <li id="note-coach-3"><button class="n" data-mk="coach-3">3</button><div class="tags"><span class="tg part">Partly</span><span class="rel">R4</span></div><p>The coach records dues today. When families can pay online, the payment arrives by itself.</p></li>
+      <li id="note-coach-4"><button class="n" data-mk="coach-4">4</button><div class="tags"><span class="tg built">Built</span></div><p>The Coaches Portal keeps its own bar and every tool it has now. Nothing about it is rebuilt for the app. There is one clear way back to Today.</p></li>
+      <li id="note-coach-5"><button class="n" data-mk="coach-5">5</button><div class="tags"><span class="tg off">Built, off</span><span class="rel">R2</span></div><p>One person, two hats, one Today. This is the argument for one app and against a separate staff app. <a class="asklink" href="#asks" data-ask="2">Ask 2</a></p></li>
+    </ol>
+  </div>
+
+  <!-- admin -->
+  <div class="aud stage" id="aud-admin" hidden>
+    <div><div class="frame-scroll">
+      <div class="ph" aria-label="Phone screen: a club admin">
+        <div class="ph-top"><span class="wm">FieldLogic<i>HQ</i></span><span class="r"><svg class="ic s"><use href="#i-search"/></svg><span class="av">MC</span></span></div>
+        <div class="ph-body">
+          <div><h4>Today</h4><div class="sub">Cedar Valley Minor Ball</div></div>
+          <div class="eb olive">Waiting for you</div>
+          <div class="c"><button class="mk" data-note="admin-1">1</button>
+            <div class="row"><span class="t">Sign-ups to review</span><span class="end"><span class="cntp">3</span><svg class="ic s chev"><use href="#i-chev"/></svg></span></div>
+            <div class="row"><span class="t">Refund requests</span><span class="end"><span class="cntp">1</span><svg class="ic s chev"><use href="#i-chev"/></svg></span></div>
+            <div class="row"><div><div class="t">Field time request</div><div class="s">Pinecrest Hawks U14 · Tuesday</div></div><span class="end"><span class="cntp">1</span><svg class="ic s chev"><use href="#i-chev"/></svg></span></div>
+          </div>
+          <div class="eb">At a glance</div>
+          <div class="c"><button class="mk" data-note="admin-2">2</button>
+            <div class="row"><span class="t">Sign-ups today</span><span class="end"><span class="v">12</span><svg class="ic s chev"><use href="#i-chev"/></svg></span></div>
+            <div class="row"><span class="t">Collected today</span><span class="end"><span class="v">$2,340.00</span><svg class="ic s chev"><use href="#i-chev"/></svg></span></div>
+            <div class="row"><span class="t">Outstanding</span><span class="end"><span class="v">$6,180.00</span><svg class="ic s chev"><use href="#i-chev"/></svg></span></div>
+          </div>
+          <div class="mkw"><div class="btn pri">Close a place</div><button class="mk" data-note="admin-3">3</button></div>
+          <div class="mkw"><div class="btn sec">Send an announcement</div><button class="mk" data-note="admin-4">4</button></div>
+          <div class="c"><button class="mk" data-note="admin-5">5</button>
+            <div class="row"><div><div class="t">Club admin</div><div class="s">Seasons, schedules, people, the books</div></div><svg class="ic s chev"><use href="#i-chev"/></svg></div>
+          </div>
+        </div>
+        <div class="ph-bar">
+          <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-home"/></svg></span>Today</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>Schedule</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-inbox"/></svg></span>Inbox<span class="cnt">4</span></span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>Account</span>
+        </div>
+      </div>
+    </div><p class="swipe">Swipe the screen sideways to see all of it.</p><p class="cap">A volunteer who runs the club between other things.</p></div>
+    <ol class="notes">
+      <li id="note-admin-1"><button class="n" data-mk="admin-1">1</button><div class="tags"><span class="tg new">New</span><span class="rel">R5</span></div><p>The jobs that reach an admin on a phone, in one list. Each row opens that job. Later, approving a sign-up straight from the alert without opening the app.</p></li>
+      <li id="note-admin-2"><button class="n" data-mk="admin-2">2</button><div class="tags"><span class="tg part">Partly</span><span class="rel">R5</span></div><p>Figures the club's screens already hold, gathered as rows.</p></li>
+      <li id="note-admin-3"><button class="n" data-mk="admin-3">3</button><div class="tags"><span class="tg part">Partly</span><span class="rel">R2</span><span class="rel">R5</span></div><p>Close a place is built and emails today. With the app, every affected family and coach gets an alert within the minute and their schedules change. Weather is the moment a club is judged on.</p></li>
+      <li id="note-admin-4"><button class="n" data-mk="admin-4">4</button><div class="tags"><span class="tg part">Partly</span><span class="rel">R3</span></div><p>The club's email tools exist. Messages makes one send reach the app, with email for anyone without it.</p></li>
+      <li id="note-admin-5"><button class="n" data-mk="admin-5">5</button><div class="tags"><span class="tg built">Built</span></div><p>Club admin keeps its own phone bar once this row is opened. Whether someone whose only hat is staff opens on Today or straight into their workspace, as now, is for R1's drawing. R5 begins by sorting every admin job into three groups: must be excellent on a phone, works on a phone, and desk work that reads well here and says where it is edited. The aim is not everything on a phone.</p></li>
+    </ol>
+  </div>
+
+  <!-- inbox -->
+  <div class="aud stage" id="aud-inbox" hidden>
+    <div><div class="frame-scroll">
+      <div class="ph" aria-label="Phone screen: the inbox">
+        <div class="ph-top"><span class="wm">FieldLogic<i>HQ</i></span><span class="r"><span class="av">JP</span></span></div>
+        <div class="ph-body">
+          <h4>Inbox</h4>
+          <div class="c">
+            <div class="row"><span class="dot"></span><div style="flex:1"><div class="t">Lions Park is closed on Sunday</div><div class="s">Cedar Valley Minor Ball · 4:12&nbsp;p.m.</div></div><span class="end"><svg class="ic s chev"><use href="#i-chev"/></svg><button class="mk" data-note="inbox-1">1</button></span></div>
+            <div class="row"><span class="dot"></span><div style="flex:1"><div class="t">Sam's Saturday game now starts at 9:00&nbsp;a.m.</div><div class="s">Pinecrest Hawks U14 · 2:40&nbsp;p.m.</div></div><span class="end"><svg class="ic s chev"><use href="#i-chev"/></svg><button class="mk" data-note="inbox-2">2</button></span></div>
+            <div class="row"><span class="dot" style="background:transparent"></span><div style="flex:1"><div class="t">Tomorrow: Maya, practice 6:00&nbsp;p.m. at Lions Park, arrive 5:45&nbsp;p.m. Nothing for Sam.</div><div class="s">Your evening summary · Wed 7:00&nbsp;p.m.</div></div><span class="end"><svg class="ic s chev"><use href="#i-chev"/></svg><button class="mk" data-note="inbox-3">3</button></span></div>
+            <div class="row"><span class="dot" style="background:transparent"></span><div style="flex:1"><div class="t">Picture day is Saturday</div><div class="s">Coach Dana · Cedar Valley Storm U11 · Tue</div></div><span class="end"><svg class="ic s chev"><use href="#i-chev"/></svg><button class="mk" data-note="inbox-4">4</button></span></div>
+            <div class="row"><span class="dot" style="background:transparent"></span><div style="flex:1"><div class="t">Receipt · $140.00</div><div class="s">Pinecrest Hawks dues · Mon</div></div><span class="end"><svg class="ic s chev"><use href="#i-chev"/></svg><button class="mk" data-note="inbox-5">5</button></span></div>
+          </div>
+        </div>
+        <div class="ph-bar">
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-home"/></svg></span>Today</span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-cal"/></svg></span>Schedule</span>
+          <span class="tab on"><span class="pill"><svg class="ic"><use href="#i-inbox"/></svg></span>Inbox<span class="cnt">2</span></span>
+          <span class="tab"><span class="pill"><svg class="ic"><use href="#i-user"/></svg></span>Account</span>
+        </div>
+      </div>
+    </div><p class="swipe">Swipe the screen sideways to see all of it.</p><p class="cap">One inbox per person, across every team and club.</p></div>
+    <ol class="notes">
+      <li id="note-inbox-1"><button class="n" data-mk="inbox-1">1</button><div class="tags"><span class="tg part">Partly</span><span class="rel">R2</span></div><p>Every alert is something to act on, and each names who sent it. A final score never alerts a family; that is already the rule.</p></li>
+      <li id="note-inbox-2"><button class="n" data-mk="inbox-2">2</button><div class="tags"><span class="tg new">New</span><span class="rel">R1</span><span class="rel">R2</span></div><p>Staff and followers get the inbox in R1. Today a coach's bell lives under More and a family has no bell at all. Families get theirs in R2.</p></li>
+      <li id="note-inbox-3"><button class="n" data-mk="inbox-3">3</button><div class="tags"><span class="tg new">New</span><span class="rel">R2</span></div><p>The evening summary: one alert the night before, with every child's time, place and arrival. Each child and each team can also be quietened on its own.</p></li>
+      <li id="note-inbox-4"><button class="n" data-mk="inbox-4">4</button><div class="tags"><span class="tg new">New</span><span class="rel">R3</span></div><p>Messages arrive here too, and a reply is written inside the opened message. Chat stays paused until then. <a class="asklink" href="#asks" data-ask="6">Ask 6</a></p></li>
+      <li id="note-inbox-5"><button class="n" data-mk="inbox-5">5</button><div class="tags"><span class="tg new">New</span><span class="rel">R4</span></div><p>Receipts are emailed today. Here they are kept where the family can find them.</p></li>
+      <li><div class="tags"><span class="tg part">Partly</span></div><p>No text messages are proposed. Alerts and email cover it once alerts are proved. <a class="asklink" href="#asks" data-ask="12">Ask 12</a></p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="pane" id="p-ships" hidden>
+  <h2>Today's product in a store wrapper, one listing in each store</h2>
+  <p class="lede">The stores' rules come from their published guidelines, read 11 Dec 2026. They are research, to be confirmed by a legal and an accounting read before anything is built on them.</p>
+  <div class="tw"><table>
+    <thead><tr><th style="width:19%"></th><th style="width:25%">Stay as an installed web app</th><th style="width:29%">Today's product in a store wrapper <span class="tg built">Recommended</span></th><th>Rebuild the family screens as a native app</th></tr></thead>
+    <tbody>
+      <tr><td><b>Found in the stores</b></td><td>No</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td><b>Alerts on an iPhone</b></td><td>Only after adding to the home screen by hand</td><td>The usual "allow notifications" question</td><td>The usual question</td></tr>
+      <tr><td><b>Screens to maintain</b></td><td>One set</td><td>One set. The wrapper adds alerts, links that open the app, and later the lock-screen score.</td><td>Two sets of every family screen, forever</td></tr>
+      <tr><td><b>Releasing a feature</b></td><td>As today</td><td>As today. A store release only when the wrapper itself changes.</td><td>Two releases for everything</td></tr>
+      <tr><td><b>Size of the work</b></td><td>None</td><td>Weeks, plus the stores' waiting times</td><td>Many months, then double work</td></tr>
+      <tr><td><b>Main risk</b></td><td>Parents never install it</td><td>Apple can refuse an app that is only a website in a wrapper</td><td>One person's capacity</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3 style="margin-top:0">The Apple risk, and the answer to it</h3>
+      <ul class="plain">
+        <li><b>Expect a rejection on the first try.</b> About a quarter of everything sent to Apple is rejected, and most of it is fixed and approved.</li>
+        <li><b>A plain wrapper refused for good: roughly one chance in four to one in three</b> (a judgment, not a statistic). So the plan budgets three real app screens (Today, Schedule, Inbox) as likely, with everything deeper unchanged. With those, being kept out is unlikely.</li>
+        <li><b>Only a real submission answers it.</b> The two-phone test proves the app works: sign-in holds, alerts arrive, links open the right screen, the pay page works. It cannot show whether Apple accepts it, which is why the first release is small and goes first.</li>
+        <li><b>Removal after approval is less likely and mostly in our hands:</b> never show a price or a way to buy our plans in the app, keep the yearly membership paid, and send at least one store update a year.</li>
+        <li>A refusal stops new iPhone installs only. Android goes ahead either way, the installed web app stays, and product releases keep travelling over the web.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Only you can start these, and they take the longest</h3>
+      <ul class="plain">
+        <li><b>The seller's name.</b> The business is a sole proprietorship today. Apple lists an individual's personal legal name as the seller. A company name needs a registered company and a business number request that can take up to 30 days. <a class="asklink" href="#asks" data-ask="9">Ask 9</a></li>
+        <li><b>Developer accounts</b> with Apple (US$99 a year) and Google (US$25 once). These are the only fees the stores charge for a free app; neither takes a share of what a family pays a club.</li>
+        <li><b>A Mac</b>, or a paid build service, to build the iPhone version.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Store rules that change the product</h3>
+  <div class="tw"><table>
+    <thead><tr><th style="width:42%">The rule</th><th>What it means for us</th></tr></thead>
+    <tbody>
+      <tr><td>Fees for real-world services may be paid by card inside an app.</td><td>A family paying a club's registration, dues or a tournament fee pays as today. The stores take no share.</td></tr>
+      <tr><td>Software plans sold to individuals must go through the store's own purchase system, and outside the US an app may not point to another place to buy.</td><td><b>Our own plans are not sold inside the app.</b> No prices, no upgrade buttons, no "buy on our website". Plans are bought on the web and the app shows what a club or coach has. <a class="asklink" href="#asks" data-ask="11">Ask 11</a></td></tr>
+      <tr><td>An app that creates accounts must let a person delete theirs inside it.</td><td>The deletion request built in Settings must reach every kind of account, families and fans included.</td></tr>
+      <tr><td>An app with messages needs reporting, blocking, filtering and a published contact.</td><td>These join the safeguards already ruled for Messages.</td></tr>
+      <tr><td>Three US states now have app-store age laws for US users.</td><td>List the app in Canada only until the US launch. <a class="asklink" href="#asks" data-ask="10">Ask 10</a></td></tr>
+      <tr><td>The stores' children's categories forbid links out and purchases.</td><td>Stay out of them. Accounts are for adults.</td></tr>
+      <tr><td>French for Quebec.</td><td>Not researched. A legal question before any Quebec club.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 5 -->
+<section class="pane" id="p-ladder" hidden>
+  <h2>Two tracks: the container, and what is inside it</h2>
+  <p class="lede">Ordered by what depends on what. Sizes are relative, not dates. After R2, the releases do not depend on each other and you set their order as we go.</p>
+  <div class="lanes">
+    <div class="lane"><div class="nm">The container</div><div class="steps">
+      <div class="step first"><b>A0 · Decide</b><span>Rule the asks. Start the company and store accounts.</span></div>
+      <div class="step"><b>A1 · Prove it</b><span>Two real phones, testers only.</span></div>
+      <div class="step"><b>A2 · Store-ready</b><span>Deletion, no plan sales, links, the listing.</span></div>
+      <div class="step"><b>A3 · Routine</b><span>A store release becomes a checklist.</span></div>
+    </div></div>
+    <div class="lane"><div class="nm">What is inside</div><div class="steps">
+      <div class="step first"><b>R1 · Game day</b><span>Followers and staff. The first store release.</span></div>
+      <div class="step"><b>R2 · My child's team</b><span>Families switched on.</span></div>
+      <div class="step"><b>R3 · Messages</b><span>Announcements with replies.</span></div>
+      <div class="step"><b>R4 · Money</b><span>What we owe, and pay.</span></div>
+      <div class="step"><b>R5 · Club on a phone</b><span>Can move earlier.</span></div>
+      <div class="step"><b>R6 · Team life</b><span>Duties, rides, photos, the season kept.</span></div>
+      <div class="step"><b>R7 · Only an app can</b><span>Lock-screen score and more.</span></div>
+    </div></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th style="width:16%">Stage</th><th style="width:38%">What a person gets</th><th style="width:26%">Rests on</th><th style="width:12%">Which plans</th><th>Size</th></tr></thead>
+    <tbody>
+      <tr><td><b>A0 · Decide and prepare</b></td><td>The asks ruled and logged. A legal read of the stores' duties and an accounting read of our own sales in an app. You start the company and the store accounts.</td><td>Nothing</td><td>—</td><td>Small</td></tr>
+      <tr><td><b>A1 · Prove the wrapper</b></td><td>Nothing public. A test build on one iPhone and one Android phone, and the answer on alerts that the records disagree about today.</td><td>Ask 1</td><td>—</td><td>Medium</td></tr>
+      <tr><td><b>A2 · Store-ready</b></td><td>Account deletion for everyone, no plan sales inside the app, links and field codes that open the app, the store pages.</td><td>A1, the store accounts</td><td>—</td><td>Medium</td></tr>
+      <tr><td><b>A3 · The release routine</b></td><td>Store releases become a step of the normal release, needed only when the wrapper changes.</td><td>A2</td><td>—</td><td>Small</td></tr>
+      <tr><td><b>R1 · Game day</b></td><td>Find and follow, alerts that arrive, coaches, admins and scorekeepers in the same app, Today, the inbox for staff and followers.</td><td>What is built today</td><td>Following is free. Score alerts with Tournament Plus (Ask 7).</td><td>Medium</td></tr>
+      <tr><td><b>R2 · My child's team</b></td><td>Families on, house league and rep: schedule, answers, alerts, announcements in the app, the evening summary, several children on one Today, help pages for parents.</td><td>The signed-in family work (its last two drawings become part of this), alerts proved in A1, the consent wording, your switch</td><td>Ask 5</td><td>Large</td></tr>
+      <tr><td><b>R3 · Messages</b></td><td>Announcements with replies, under the safeguards already ruled. Staff rooms return in the same inbox.</td><td>R2, a new decision entry, a legal read</td><td>Ask 6</td><td>Large</td></tr>
+      <tr><td><b>R4 · Money in the app</b></td><td>What the family owes, paying by card, bank debit or phone wallet, installments and reminders, receipts, rep dues online, "I have sent an e-Transfer".</td><td>R2, the payments standard under way</td><td>No new gate</td><td>Medium</td></tr>
+      <tr><td><b>R5 · The club on a phone</b></td><td>The phone audit of admin jobs, an admin's Today, approving from the alert, closing a place and telling everyone, sending an announcement.</td><td>R1. Independent of R2 to R4.</td><td>Every plan</td><td>Medium</td></tr>
+      <tr><td><b>R6 · Team life</b></td><td>Duties and volunteer sign-up, rides, family photos, the child's season kept, the club's news, events and sponsors, "registration opens Monday" with next season filled in.</td><td>R2. Each piece has its own drawing.</td><td>As each piece is today</td><td>Large, in pieces</td></tr>
+      <tr><td><b>R7 · Only an app can</b></td><td>The lock-screen scoreboard, a "next game" widget, tournament weekends that fill themselves in, other teams' calendars brought in.</td><td>R1</td><td>Follows the alerts gate</td><td>Medium, in pieces</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Every release, before it is built</h3>
+  <p class="lede">Its own drawing at true phone size from the shipped screens, through the design check. Its asks ruled. Then the build, the simplify and review passes, the help pages, and a checkable walk. A release that changes what is collected about people or what they are told gets a legal read. One that changes what we charge gets an accounting read.</p>
+</section>
+
+<!-- 6 -->
+<section class="pane" id="p-asks" hidden>
+  <h2>Twelve asks</h2>
+  <p class="lede"><b>Ruled 11 December 2026: all twelve as recommended (option A).</b> One point on Ask 9 is open: Apple does not accept a registered business name, so the store listing reads FieldLogicHQ only after the business is incorporated.</p>
+  <p class="lede">Option A is my recommendation each time. Pick one per ask, add a note where you want something different, then copy the summary and paste it back to me. Your picks are kept in this browser.</p>
+  <div class="askbar"><span class="count" id="count">0 of 12 answered</span><button class="cta" id="copy">Copy summary</button><button class="cta ghost" id="allA">Choose every recommendation</button><span class="msg" id="msg" role="status"></span></div>
+
+  <fieldset class="ask" data-ask="1" data-title="How the app is built"><legend>Ask 1 · How the app is built</legend>
+    <p class="why">This replaces the July decision against a store app. The wrapper reaches the stores and fixes iPhone alerts without creating a second product.</p>
+    <label class="opt"><input type="radio" name="a1" id="a1A" value="A"><span><b>A.</b> Today's product in a store wrapper, both stores, one set of screens <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a1" id="a1B" value="B"><span><b>B.</b> Stay an installed web app, no store listing</span></label>
+    <label class="opt"><input type="radio" name="a1" id="a1C" value="C"><span><b>C.</b> Rebuild the family screens as a native app</span></label>
+    <textarea id="n1" placeholder="Note (optional)" aria-label="Note for ask 1"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="2" data-title="One app or two"><legend>Ask 2 · One app or two</legend>
+    <p class="why">A coach is often a parent. Separate apps is the pattern families resent, and the stores favour one listing.</p>
+    <label class="opt"><input type="radio" name="a2" id="a2A" value="A"><span><b>A.</b> One app for everyone. What it shows follows the person. <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a2" id="a2B" value="B"><span><b>B.</b> One app for families and fans, a separate one for staff</span></label>
+    <textarea id="n2" placeholder="Note (optional)" aria-label="Note for ask 2"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="3" data-title="What the first store release holds"><legend>Ask 3 · What the first store release holds</legend>
+    <p class="why">Followers and staff are finished today, and tournament weekends are when people install. The store page would make no promise to families until their release.</p>
+    <label class="opt"><input type="radio" name="a3" id="a3A" value="A"><span><b>A.</b> Game day: followers and staff first, families in the next release <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a3" id="a3B" value="B"><span><b>B.</b> Hold the store listing until families are ready</span></label>
+    <textarea id="n3" placeholder="Note (optional)" aria-label="Note for ask 3"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="4" data-title="A public promise to families"><legend>Ask 4 · A public promise to families</legend>
+    <p class="why">It is already our pricing fact, and it is the sorest point with every incumbent.</p>
+    <label class="opt"><input type="radio" name="a4" id="a4A" value="A"><span><b>A.</b> Say it publicly: free for families, no ads, nothing to unlock <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a4" id="a4B" value="B"><span><b>B.</b> Keep it as an internal pricing fact</span></label>
+    <textarea id="n4" placeholder="Note (optional)" aria-label="Note for ask 4"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="5" data-title="Which plans include the family app"><legend>Ask 5 · Which plans include the family app</legend>
+    <p class="why">The pricing record ties the family layer to Club and the Premium Coaches Portal. House league families, the first ones you named in October, are on League Plus, and no pricing line covers them.</p>
+    <label class="opt"><input type="radio" name="a5" id="a5A" value="A"><span><b>A.</b> Every plan under which the club or coach already runs the team: League Plus, both Club sizes, the Premium Coaches Portal <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a5" id="a5B" value="B"><span><b>B.</b> Club and the Premium Coaches Portal only</span></label>
+    <textarea id="n5" placeholder="Note (optional)" aria-label="Note for ask 5"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="6" data-title="Messages"><legend>Ask 6 · Messages</legend>
+    <p class="why">Chat is paused and its return was ruled as announcements with replies, for families, with safeguards. The old entry asks for a lawyer's sign-off; you have since removed lawyer gates. This gives it a place in the order and a legal read in place of the gate.</p>
+    <label class="opt"><input type="radio" name="a6" id="a6A" value="A"><span><b>A.</b> Schedule it as release R3 in the ruled shape, with a legal read, on the same plans as Ask 5 <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a6" id="a6B" value="B"><span><b>B.</b> Leave messaging paused, with no place in this plan</span></label>
+    <textarea id="n6" placeholder="Note (optional)" aria-label="Note for ask 6"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="7" data-title="Alerts at an event on the free plan"><legend>Ask 7 · Alerts at an event on the free plan</legend>
+    <p class="why">A missed change of time is what a parent blames the app for, and store reviews follow. This is a pricing change.</p>
+    <label class="opt"><input type="radio" name="a7" id="a7A" value="A"><span><b>A.</b> A moved or cancelled game alerts every follower for free. Scores and playoff moments stay with Tournament Plus. <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a7" id="a7B" value="B"><span><b>B.</b> Every alert stays with Tournament Plus, as today</span></label>
+    <textarea id="n7" placeholder="Note (optional)" aria-label="Note for ask 7"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="8" data-title="A parent who downloads before their child has a team"><legend>Ask 8 · A parent who downloads the app before their child has a team</legend>
+    <p class="why">Your October ruling protects sign-up from needing an account, and this keeps that. It adds a door for the parent who chose to download the app.</p>
+    <label class="opt"><input type="radio" name="a8" id="a8A" value="A"><span><b>A.</b> They may sign in by proving the email on their sign-up, then see it and pay in the app <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a8" id="a8B" value="B"><span><b>B.</b> The app says the club will invite them. The emailed page stays the only door.</span></label>
+    <textarea id="n8" placeholder="Note (optional)" aria-label="Note for ask 8"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="9" data-title="The seller's name on the store page"><legend>Ask 9 · The seller's name on the store page</legend>
+    <p class="why">An individual's account shows a personal legal name as the seller. You have asked before that your name not be published.</p>
+    <label class="opt"><input type="radio" name="a9" id="a9A" value="A"><span><b>A.</b> Register the company first, so the listing reads FieldLogicHQ <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a9" id="a9B" value="B"><span><b>B.</b> List under your own name to start sooner</span></label>
+    <textarea id="n9" placeholder="Note (optional)" aria-label="Note for ask 9"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="10" data-title="Which countries' stores"><legend>Ask 10 · Which countries' stores</legend>
+    <p class="why">It matches Canada first, and keeps the US state age laws out of scope for now.</p>
+    <label class="opt"><input type="radio" name="a10" id="a10A" value="A"><span><b>A.</b> Canada only, until the US launch <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a10" id="a10B" value="B"><span><b>B.</b> Canada and the US from the start</span></label>
+    <textarea id="n10" placeholder="Note (optional)" aria-label="Note for ask 10"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="11" data-title="Where our own plans are bought"><legend>Ask 11 · Where our own plans are bought</legend>
+    <p class="why">Selling through a store means the store keeps a share of each sale.</p>
+    <label class="opt"><input type="radio" name="a11" id="a11A" value="A"><span><b>A.</b> On the web only. The app shows what a club or coach has and sells nothing. <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a11" id="a11B" value="B"><span><b>B.</b> Also sell the Premium Coaches Portal as a store purchase</span></label>
+    <textarea id="n11" placeholder="Note (optional)" aria-label="Note for ask 11"></textarea>
+  </fieldset>
+
+  <fieldset class="ask" data-ask="12" data-title="Text messages"><legend>Ask 12 · Text messages</legend>
+    <p class="why">Texts cost money per message and bring their own consent rules.</p>
+    <label class="opt"><input type="radio" name="a12" id="a12A" value="A"><span><b>A.</b> None. Alerts and email only. <span class="rec">Recommended</span></span></label>
+    <label class="opt"><input type="radio" name="a12" id="a12B" value="B"><span><b>B.</b> Add text messages for urgent changes</span></label>
+    <textarea id="n12" placeholder="Note (optional)" aria-label="Note for ask 12"></textarea>
+  </fieldset>
+
+  <h3>Summary to paste back</h3>
+  <textarea id="summary" readonly aria-label="Summary of your answers"></textarea>
+</section>
+
+</main>
+
+<script>
+/* navigation only: kept apart from the asks script so a fault in one cannot stop the other */
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('nav.tabs button'));
+  var panes = Array.prototype.slice.call(document.querySelectorAll('section.pane'));
+  function show(id){
+    var ok = panes.some(function(p){ return p.id === 'p-' + id; });
+    if(!ok) id = 'where';
+    panes.forEach(function(p){ p.hidden = p.id !== 'p-' + id; });
+    tabs.forEach(function(b){ var on = b.getAttribute('data-tab') === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    return id;
+  }
+  function go(id){
+    id = show(id);
+    try { if(location.hash !== '#' + id) location.hash = id; } catch(e){}
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function(b){ b.addEventListener('click', function(){ go(b.getAttribute('data-tab')); }); });
+  window.addEventListener('hashchange', function(){ show((location.hash || '').replace('#','')); });
+  if(location.hash) show(location.hash.replace('#',''));
+
+  var auds = Array.prototype.slice.call(document.querySelectorAll('.aud'));
+  var picks = Array.prototype.slice.call(document.querySelectorAll('.pick button'));
+  picks.forEach(function(b){ b.addEventListener('click', function(){
+    var a = b.getAttribute('data-aud');
+    auds.forEach(function(x){ x.hidden = x.id !== 'aud-' + a; });
+    picks.forEach(function(x){ x.classList.toggle('on', x === b); });
+  }); });
+
+  function flash(el){ if(!el) return; el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 1600); }
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if(!(t instanceof Element)) return;
+    var mk = t.closest('.mk');
+    if(mk){ var n = document.getElementById('note-' + mk.getAttribute('data-note')); if(n){ n.scrollIntoView({block:'nearest'}); flash(n); } return; }
+    var nb = t.closest('ol.notes .n');
+    if(nb){ var m = document.querySelector('.mk[data-note="' + nb.getAttribute('data-mk') + '"]'); if(m){ m.scrollIntoView({block:'center'}); flash(m); } return; }
+    var al = t.closest('a.asklink');
+    if(al){ ev.preventDefault(); go('asks'); var f = document.querySelector('fieldset.ask[data-ask="' + al.getAttribute('data-ask') + '"]'); if(f){ setTimeout(function(){ f.scrollIntoView({block:'center'}); flash(f); }, 60); } }
+  });
+})();
+</script>
+<script>
+/* asks: remembered in this browser, summarised for pasting back */
+(function(){
+  var KEY = 'one-app-asks-v1';
+  var asks = Array.prototype.slice.call(document.querySelectorAll('fieldset.ask'));
+  var count = document.getElementById('count'), out = document.getElementById('summary'), msg = document.getElementById('msg');
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+  function label(f, v){ var i = f.querySelector('input[value="' + v + '"]'); if(!i) return v; var s = i.parentNode.querySelector('span').cloneNode(true); var r = s.querySelector('.rec'); if(r) r.remove(); return s.textContent.replace(/\s+/g,' ').trim(); }
+  function render(){
+    var done = 0, lines = [], open = [];
+    var d = new Date(), stamp = d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    lines.push('One app strategy: my rulings (' + stamp + ')');
+    asks.forEach(function(f){
+      var k = f.getAttribute('data-ask'), v = state['a' + k], n = (state['n' + k] || '').trim();
+      if(v){ done++; lines.push('Ask ' + k + ' · ' + f.getAttribute('data-title') + ': ' + label(f, v)); }
+      else { open.push(k); }
+      if(n) lines.push('  Note on ask ' + k + ': ' + n);
+    });
+    if(open.length) lines.push('Not answered: ' + open.join(', '));
+    count.textContent = done + ' of ' + asks.length + ' answered';
+    out.value = lines.join('\n');
+  }
+  asks.forEach(function(f){
+    var k = f.getAttribute('data-ask');
+    Array.prototype.slice.call(f.querySelectorAll('input[type=radio]')).forEach(function(i){
+      if(state['a' + k] === i.value) i.checked = true;
+      i.addEventListener('change', function(){ state['a' + k] = i.value; save(); render(); });
+    });
+    var t = f.querySelector('textarea');
+    if(state['n' + k]) t.value = state['n' + k];
+    t.addEventListener('input', function(){ state['n' + k] = t.value; save(); render(); });
+  });
+  document.getElementById('allA').addEventListener('click', function(){
+    asks.forEach(function(f){ var k = f.getAttribute('data-ask'); var i = f.querySelector('input[value="A"]'); if(i){ i.checked = true; state['a' + k] = 'A'; } });
+    save(); render(); msg.textContent = 'Every recommendation chosen. Change any you disagree with.';
+  });
+  document.getElementById('copy').addEventListener('click', function(){
+    render();
+    var done = function(){ msg.textContent = 'Copied. Paste it into the chat.'; };
+    var fail = function(){ out.focus(); out.select(); msg.textContent = 'Select the summary below and copy it.'; };
+    try { navigator.clipboard.writeText(out.value).then(done, fail); } catch(e){ fail(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

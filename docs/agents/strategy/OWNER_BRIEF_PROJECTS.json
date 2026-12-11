@@ -461,6 +461,16 @@
       "stage": "Closed 9 Dec by you. Stages 1–5 built and walked (last: §649, 27 of 27; the Awards shelf on a closed season's page) and committed (Stage 5 7a09c93d6); they go out with the next release.",
       "next": "Closed by you on 9 Dec.",
       "remains": "Nothing to build. Kept as chores: the release (migrations 610, 620 and 622 on production before the code), the award share picture's Privacy words, your browser look at \"Who is it for?\", and a few Lows left as built.",
-      "waitsOn": [], "finishesAfter": [], "youOwe": [] }
+      "waitsOn": [], "finishesAfter": [], "youOwe": [] },
+    { "id": "one-app", "name": "One app: families, fans and staff, in the app stores", "track": "product", "state": "open", "checked": true,
+      "files": ["ONE_APP_PLAN.md","ONE_APP_PM_BRIEF.md","ONE_APP_STRATEGY_PAGE.html"], "ledger": [],
+      "goals": ["after"], "lane": "later", "order": 62, "phase": "Asks ruled",
+      "stage": "Now: you ruled all twelve asks as recommended on 11 Dec: today's product in a store wrapper, one app for everyone, followers and staff first, then families → Next: the rulings go into the decisions log, then the first stage (legal and accounting reads, your store accounts)",
+      "next": "Log the twelve rulings in the decisions log, including the plan changes in Asks 5 and 7.",
+      "remains": "A container track (decide, prove it on two phones, make it store-ready, a release routine) and seven releases: game day, my child's team, messages, money in the app, the club on a phone, team life, and what only an app can do.",
+      "waitsOn": [], "finishesAfter": ["family-accounts"],
+      "youOwe": [
+        "Ask 9: Apple does not accept a registered business name, so say whether to incorporate before the first public iPhone release or start under your own name"
+      ] }
   ]
 }
