@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Plus, Pencil, X, Trophy, MapPin, Globe, Wrench } from 'lucide-react';
-import { nextManualBracketCode } from '@/lib/playoff-bracket';
+import { bracketGameLabel, nextManualBracketCode } from '@/lib/playoff-bracket';
 import {
   orderDragReasonForChange, orderLineForChange, orderLineOfReply, orderReadWords, orderRefusalForChange, orderWordsGameOf, pickOrderProblem,
   type OrderChangeInput, type OrderField,
@@ -116,7 +116,8 @@ export default function AdminSchedulePage() {
   const [cancelEnded, setCancelEnded] = useState<ReadonlySet<string>>(() => new Set());
   const [creatingGame, setCreatingGame] = useState(false);
   // The published-game question (A36), asked over the window; its answer settles the window's ✓.
-  const [moveAsk, setMoveAsk] = useState<{ game: Game; near: boolean; answer: (move: boolean) => void } | null>(null);
+  // `kind`: the same question also guards a cancel that starts within 6 hours (owner 2026-12-11).
+  const [moveAsk, setMoveAsk] = useState<{ game: Game; near: boolean; kind: 'move' | 'cancel'; answer: (move: boolean) => void } | null>(null);
   // Every move ends in a notice with Undo (A36) — the browser session's, like the location resolver's: no new data.
   const [notice, setNotice] = useState<{ key: number; message: string; action?: { label: string; onAction: () => void }; error?: boolean } | null>(null);
   const say = (message: string, action?: { label: string; onAction: () => void }) => setNotice({ key: Date.now(), message, action });
@@ -802,12 +803,19 @@ export default function AdminSchedulePage() {
     }
   };
   const markCancelled = async (id: string) => {
+    const game = games.find(g => g.id === id);
+    // Followers hear of a published game's cancel (Tournament Plus alerts). A game starting within 6 hours is the alerts'
+    // urgent lane — the notice goes out in minutes and Undo may come too late — so that one asks first; every other
+    // cancel is one press, because its notice is held 10 minutes and an Undo inside that tells nobody.
+    const told = !!game && canAlertFollowers && livePublished(game);
+    const soon = told && !!game && !!game.date && !!game.time && startsInUrgentLane(game.date, game.time, Date.now());
+    if (game && soon && !(await askMove(game, true, 'cancel'))) return;
     // This press ends the round robin (read before it), and the server's reply says no standings slot is left waiting.
     const ends = roundRobinEndedBy([id], games).length > 0;
     let filled = false;
     if (await patchGameStatus(id, 'cancel', body => { filled = body.playoffSlotsWaiting === false; })) {
       if (ends && filled) setCancelEnded(prev => new Set(prev).add(id));
-      say(MW.cancelled, { label: MW.undo, onAction: () => { void markScheduled(id); } });
+      say(told ? (soon ? MW.cancelledSoon : MW.cancelledHeld) : MW.cancelled, { label: MW.undo, onAction: () => { void markScheduled(id); } });
     }
   };
 
@@ -892,8 +900,10 @@ export default function AdminSchedulePage() {
       : [];
     const items = dependents.flatMap(d => {
       const out: { label: string }[] = [];
-      if (refsFor(d, 'home')) out.push({ label: `${d.bracketCode || 'Game'} — Home (${d.homePlaceholder}) → TBD` });
-      if (refsFor(d, 'away')) out.push({ label: `${d.bracketCode || 'Game'} — Away (${d.awayPlaceholder}) → TBD` });
+      // The game and the slot in words ("Final — Away (Semifinal 1 winner) → TBD"), never the stored codes (FIN, Winner SF1).
+      const name = d.bracketCode ? bracketGameLabel(d.bracketCode) : 'Game';
+      if (refsFor(d, 'home')) out.push({ label: `${name} — Home (${slotWords(d.homePlaceholder)}) → TBD` });
+      if (refsFor(d, 'away')) out.push({ label: `${name} — Away (${slotWords(d.awayPlaceholder)}) → TBD` });
       return out;
     });
 
@@ -1372,10 +1382,10 @@ export default function AdminSchedulePage() {
     positionWide: GW.positionWide(GW.position(stepAt + 1, stepOrder.length), stepScope),
   } : undefined;
   // One question at a time, and it never hangs: a second question answers the first "no".
-  const moveAskRef = useRef<{ game: Game; near: boolean; answer: (move: boolean) => void } | null>(null);
-  const askMove = useCallback((game: Game, near: boolean) => new Promise<boolean>(answer => {
+  const moveAskRef = useRef<{ game: Game; near: boolean; kind: 'move' | 'cancel'; answer: (move: boolean) => void } | null>(null);
+  const askMove = useCallback((game: Game, near: boolean, kind: 'move' | 'cancel' = 'move') => new Promise<boolean>(answer => {
     moveAskRef.current?.answer(false);
-    const ask = { game, near, answer };
+    const ask = { game, near, kind, answer };
     moveAskRef.current = ask;
     setMoveAsk(ask);
   }), []);
@@ -1812,17 +1822,22 @@ export default function AdminSchedulePage() {
       {moveAsk && (
         <KitDialog
           kind="question"
-          title={GW.move.title}
+          title={moveAsk.kind === 'cancel' ? GW.cancelNear.title : GW.move.title}
           onClose={() => answerMove(false)}
           footer={(
             <>
-              <button type="button" className="btn btn-outline" onClick={() => answerMove(false)}>{GW.move.stay}</button>
-              <button type="button" className="btn btn-lime" onClick={() => answerMove(true)}>{GW.move.go}</button>
+              <button type="button" className="btn btn-outline" onClick={() => answerMove(false)}>{moveAsk.kind === 'cancel' ? GW.cancelNear.stay : GW.move.stay}</button>
+              <button type="button" className="btn btn-lime" onClick={() => answerMove(true)}>{moveAsk.kind === 'cancel' ? GW.cancelNear.go : GW.move.go}</button>
             </>
           )}
         >
           <p>
-            {!canAlertFollowers
+            {moveAsk.kind === 'cancel'
+              ? GW.cancelNear.body(
+                getTeamName(moveAsk.game.awayTeamId ?? '') ?? (slotWords(moveAsk.game.awayPlaceholder) || 'TBD'),
+                getTeamName(moveAsk.game.homeTeamId ?? '') ?? (slotWords(moveAsk.game.homePlaceholder) || 'TBD'),
+              )
+              : !canAlertFollowers
               ? GW.move.noAlertsBody
               : (moveAsk.near ? GW.move.nearBody : GW.move.farBody)(
                 getTeamName(moveAsk.game.awayTeamId ?? '') ?? (slotWords(moveAsk.game.awayPlaceholder) || 'TBD'),

@@ -12,7 +12,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { functionBody, readCode } from './_source-code.ts';
-import { GAME_WINDOW_WORDS as GW, SCHEDULE_REFUSAL_TITLE } from '../../lib/schedule-words.ts';
+import { GAME_WINDOW_WORDS as GW, MOVE_WORDS as MW, SCHEDULE_REFUSAL_TITLE, slotWords } from '../../lib/schedule-words.ts';
+import { bracketGameLabel } from '../../lib/playoff-bracket.ts';
 import { CLUB_TIME_WORDS as W } from '../../lib/club-time-coach-words.ts';
 import { PRACTICE_WINDOW_WORDS as PW } from '../../lib/league-practice-time.ts';
 import { snapshotOf, teamChange, tellStateOf, type ToldPractice } from '../../lib/league-practice-tell.ts';
@@ -50,6 +51,36 @@ describe('4a · one word per act', () => {
       const code = readCode(f);
       assert.doesNotMatch(code, /'Reinstate game'|Reinstating this game|Restore this game|'Put it back on'|term="Put it back on"/, f);
     }
+  });
+});
+
+describe('4a follow-up (owner 2026-12-11) · a tournament cancel asks only when families are told within minutes', () => {
+  it('the question and the two toasts say the truth, and the alerts\' 6 hours is the one number', () => {
+    assert.equal(GW.cancelNear.title, 'Cancel a game that starts soon?');
+    assert.equal(GW.cancelNear.stay, 'Keep the game');
+    assert.equal(GW.cancelNear.go, 'Cancel this game');
+    assert.match(GW.cancelNear.body('Jays', 'Royals'), /starts within 6 hours.*Jays and Royals.*If you undo it first, nobody is told/);
+    assert.match(MW.cancelledHeld, /10 minutes unless you undo/);
+    assert.match(MW.cancelledSoon, /within minutes/);
+  });
+  it('the cancel asks ONLY for a published game starting within 6 hours on a plan that sends alerts; every other cancel is one press', () => {
+    const page = readCode(TOURNAMENT_PAGE);
+    const from = page.indexOf('const markCancelled = async');
+    assert.ok(from > 0, 'markCancelled is found');
+    const body = page.slice(from, page.indexOf('async function toggleGeneratorLock', from));
+    assert.match(body, /const told = !!game && canAlertFollowers && livePublished\(game\);/);
+    assert.match(body, /const soon = told && !!game && !!game\.date && !!game\.time && startsInUrgentLane\(game\.date, game\.time, Date\.now\(\)\);/);
+    assert.match(body, /if \(game && soon && !\(await askMove\(game, true, 'cancel'\)\)\) return;/);
+    // The question comes BEFORE the write: answering "Keep the game" must write nothing.
+    assert.ok(body.indexOf("askMove(game, true, 'cancel')") < body.indexOf("patchGameStatus(id, 'cancel'"));
+  });
+  it('the bracket-reset list names games and slots in words, never the stored codes', () => {
+    const page = readCode(TOURNAMENT_PAGE);
+    assert.match(page, /bracketGameLabel\(d\.bracketCode\)/);
+    assert.match(page, /slotWords\(d\.awayPlaceholder\)/);
+    assert.doesNotMatch(page, /\$\{d\.bracketCode \|\| 'Game'\} — (Home|Away)/);
+    assert.equal(bracketGameLabel('FIN'), 'Final');
+    assert.equal(slotWords('Winner SF1'), 'Semifinal 1 winner');
   });
 });
 

@@ -724,6 +724,17 @@ export const GAME_WINDOW_WORDS = {
     stay: "Don't move",
     go: 'Move it',
   },
+  /**
+   * A published game's cancel asks ONLY when it starts within 6 hours (owner 2026-12-11) — the alerts' urgent lane, where
+   * the notice goes out in minutes and Undo may come too late. Any other cancel stays one press with Undo, because the
+   * notice is held 10 minutes and an Undo inside that leaves nobody told (the toast says so: MOVE_WORDS.cancelledHeld).
+   */
+  cancelNear: {
+    title: 'Cancel a game that starts soon?',
+    body: (away: string, home: string) => `This game starts within 6 hours, so followers of ${away} and ${home} are told it's cancelled in the next few minutes. If you undo it first, nobody is told; if the notice has gone, they're told it's back on.`,
+    stay: 'Keep the game',
+    go: 'Cancel this game',
+  },
 } as const;
 
 // ── MOVING A GAME (Stage 3 build, Part 4 — S4, A36; /marketing 2026-10-09) ────────────────────────────────────
@@ -739,6 +750,10 @@ export const MOVE_WORDS = {
    *  is already back where it was. */
   notMoved: (reason: string) => `Not moved: ${reason}`,
   cancelled: 'Game cancelled',
+  /** A published game's cancel, not starting within 6 hours: the notice is held, so Undo inside the window tells nobody. */
+  cancelledHeld: 'Game cancelled. Followers are told in about 10 minutes unless you undo.',
+  /** The same cancel after the "starts soon" question was answered yes: the notice goes out in minutes. */
+  cancelledSoon: 'Game cancelled. Followers are being told within minutes.',
   backOn: 'Game back on',
   undo: 'Undo',
   /** The timeline's red band under a refused drop: "Diamond 2 has the U11 final until 5:15 p.m. — can't drop here". */
