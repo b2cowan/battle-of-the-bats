@@ -107,6 +107,4 @@ export const TEAM_STRUCTURE_WORDS = {
   addedSeasonFailed: (team: string) => `${team} added, but its season didn’t start. Start it from its page.`,
   playsIn: (ageGroup: string, year: number) => `Plays ${ageGroup} in ${year}.`,
   playsNoAge: (year: number) => `No age group for ${year} yet.`,
-  renameOnPage: 'Rename it',
-  nameStays: 'The team keeps its name.',
 } as const;

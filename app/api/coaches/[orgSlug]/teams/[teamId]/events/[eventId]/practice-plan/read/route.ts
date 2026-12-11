@@ -7,6 +7,7 @@ import {
 } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
 import { resolveCoachHistoryReadFromRequest } from '@/lib/coach-team-read';
+import { seasonTeamName } from '@/lib/season-team-name';
 import { denyUnless, canReadPastPracticePlans, redactRoster } from '@/lib/coach-capabilities';
 
 /**
@@ -71,7 +72,7 @@ export const GET = withObservability(async (req: Request,
   // team's working season, which is how the Development report's own list reaches it.
   const seasonCtx = await resolveCoachHistoryReadFromRequest(req, orgSlug, teamId);
   if ('error' in seasonCtx) return seasonCtx.error;
-  const { ctx, programYear, capabilities, isReadOnly } = seasonCtx;
+  const { ctx, programYear, capabilities, isReadOnly, team } = seasonCtx;
 
   /**
    * ⚠ THE ARCHIVE DOOR IS NOT A HELPER'S DOOR (Phase 4, 2026-08-03).
@@ -164,6 +165,8 @@ export const GET = withObservability(async (req: Request,
     season: {
       programYearId: programYear.id,
       name: programYear.name,
+      /** The name the team played under that season (Stage 8 follow-ups, Session 6): the printed sheet carries it. */
+      teamName: seasonTeamName(programYear, team),
       /** True when the season is a record. The page renders no write control either way. */
       isReadOnly,
     },

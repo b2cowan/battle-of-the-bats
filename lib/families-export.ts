@@ -6,6 +6,8 @@ import { familyFileStatement, type FamilyFile, type FamilyFileChild } from './fa
 import { readHandoffs, handoffNamer } from './families-payment';
 import { NOTE_COLUMNS } from './families-notes';
 import { readTickSummaries } from './club-form-tick-summary-read';
+// The export is the family's record: a closed season reads the name it was played under (Session 6).
+import { rowTeamName } from './season-team-name';
 
 /**
  * THE FAMILY FILE'S ASSEMBLER (Club Tier Stage 5a, E04; Ask 10 A — "the administrative file"). Everything the club's
@@ -49,7 +51,7 @@ export async function buildFamilyFile(orgId: string, orgName: string, personId: 
     // The documents a family ticked at sign-up, from the ticks (not the old waiver date): one bulk read.
     readTickSummaries(orgId, league.map(r => r.id)),
     fetchAll<any>((from, to) => supabaseAdmin.from('rep_tryout_registrations')
-      .select('id, player_first_name, player_last_name, player_date_of_birth, player_notes, admin_notes, status, submitted_at, consent_data_collection, consent_email_comms, consent_eligibility, consent_at, consent_ip, rep_teams(name), rep_program_years(name, year)')
+      .select('id, player_first_name, player_last_name, player_date_of_birth, player_notes, admin_notes, status, submitted_at, consent_data_collection, consent_email_comms, consent_eligibility, consent_at, consent_ip, rep_teams(name), rep_program_years(name, year, team_name)')
       .eq('org_id', orgId).eq('person_id', p.id).order('id').range(from, to)),
     fetchAllIn<any>(rosterIds, (chunk, from, to) => supabaseAdmin.from('rep_player_documents')
       .select('id, player_id, document_type, file_name, template_id, created_at')
@@ -89,7 +91,7 @@ export async function buildFamilyFile(orgId: string, orgName: string, personId: 
   for (const r of roster) {
     const d = detailById.get(r.id) ?? {};
     childFor(r, d).registrations.push({
-      kind: 'rep' as const, where: r.rep_teams?.name ?? 'Rep team', season: seasonOf(r),
+      kind: 'rep' as const, where: rowTeamName(r), season: seasonOf(r),
       status: d.status ?? r.status ?? 'active', since: r.created_at ?? null,
       medicalNotes: d.medical_notes ?? null,
       emergencyContact: [d.emergency_contact_name, d.emergency_contact_phone].filter(Boolean).join(' · ') || null,
@@ -114,7 +116,7 @@ export async function buildFamilyFile(orgId: string, orgName: string, personId: 
     const f = money.figures.get(r.id);
     return f ? {
       child: fullName(r.player_first_name, r.player_last_name), season: seasonOf(r),
-      where: r.rep_teams?.name ?? 'Rep team',
+      where: rowTeamName(r),
       dues: f.ladder.dues, fundraising: f.ladder.fundraising, otherCredits: f.ladder.otherCredits,
       paid: f.ladder.paid, handedBack: f.ladder.handedBack, balance: f.balance,
     } : null;
@@ -150,7 +152,7 @@ export async function buildFamilyFile(orgId: string, orgName: string, personId: 
       children: [...children.values()].sort((a, b) => a.name.localeCompare(b.name)),
       tryouts: tryouts.map(t => ({
         child: fullName(t.player_first_name, t.player_last_name),
-        where: t.rep_teams?.name ?? 'Rep team', season: seasonOf(t),
+        where: rowTeamName(t), season: seasonOf(t),
         submittedAt: t.submitted_at ?? null, status: t.status ?? 'submitted',
         consent: {
           dataCollection: t.consent_data_collection ?? null, emailComms: t.consent_email_comms ?? null,

@@ -9,6 +9,7 @@ import { withObservability } from '@/lib/observability';
 import { tournamentToday, zonedWallClockToUtc } from '@/lib/timezone';
 import { refuseUnlessLiveSeason, refuseUnlessMayChangeTeam } from '@/lib/club-team-route';
 import { auditClubTeam } from '@/lib/club-team-audit';
+import { forgetClubNews } from '@/lib/club-news-server';
 import { loadRosterCounts } from '@/lib/club-team-board';
 
 function gate(ctx: Awaited<ReturnType<typeof getAuthContextWithRole>>) {
@@ -192,6 +193,9 @@ export const PATCH = withObservability(async (req: Request,
     ['birthYears', fields.bornYears !== undefined
       && (fields.bornYears.from !== programYear.bornFromYear || fields.bornYears.to !== programYear.bornToYear)],
   ] as const).filter(([, did]) => did).map(([key]) => key);
+  // The season's team name is on public News (its win headlines, Session 6): a Change, often made to take a name off,
+  // shows there at once rather than when the cached copy runs out.
+  if (changed.includes('teamNameThatSeason')) forgetClubNews(ctx!.org.id);
   if (changed.length) {
     await auditClubTeam(ctx!, team, 'club_team_season_changed', {
       season: updated.name, changed,

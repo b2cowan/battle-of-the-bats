@@ -30,7 +30,6 @@ import CoachPublicPageDoor, { VISIBILITY_LABEL } from '@/components/coaches/Coac
 import type { CoachNamesPolicy } from '@/lib/coach-names-policy';
 import { useOrg } from '@/lib/org-context';
 import RenameTeamWindow from '@/components/admin/kit/club/RenameTeamWindow';
-import type { RenameChoices } from '@/lib/season-team-name';
 import { NAME_MAX } from '@/lib/workspace-identity';
 import WebAddressWindow from '@/app/[orgSlug]/admin/tournaments/settings/WebAddressWindow';
 import BirthdayCutoffWindow from '@/components/coaches/BirthdayCutoffWindow';
@@ -48,8 +47,8 @@ interface SettingsData {
     workspaceName: string;
     webAddress: string;
     birthday: { sport: string; cutoff: Cutoff };
-    /** The team's seasons, names only, for the rename window (Club Website Stage 8 follow-ups, Session 5). */
-    seasons?: { name: string; year: number; status: string; teamName: string | null }[];
+    /** The team has a closed season: the rename window says past seasons keep their names (Club Website Stage 8 follow-ups). */
+    hasPastSeasons?: boolean;
   } | null;
   team: { id: string; name: string; division: string | null; sport: string };
   /** A CLUB team's age group (Team Structure Stage 1, tab 5), read server-side from its birth years; null on a standalone
@@ -512,12 +511,12 @@ export default function TeamSettingsPage({
 
   /** Team name (A5): the team and the workspace are renamed together on the server; the page adopts the new name, and the
    *  sidebar's team list and the organization's name are read again. */
-  async function saveTeamName(name: string, choices: RenameChoices): Promise<string | null> {
+  async function saveTeamName(name: string): Promise<string | null> {
     try {
       const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, runningSeason: choices.runningKeepsOld ? 'old' : 'new', fixPast: choices.fixPast }),
+        body: JSON.stringify({ name }),
       });
       const json = await res.json().catch(() => ({})) as { name?: string; workspaceName?: string | null; error?: string };
       if (!res.ok) return res.status === 400 && json.error ? json.error : OW.nameWindow.failed;
@@ -1255,8 +1254,7 @@ export default function TeamSettingsPage({
           hint={OW.nameWindow.hint}
           current={team.name}
           maxLength={NAME_MAX}
-          seasons={data.organization.seasons ?? []}
-          runningDefault="new"
+          hasPastSeasons={!!data.organization.hasPastSeasons}
           save={saveTeamName}
           onClose={() => setOrgWindow(null)}
         />

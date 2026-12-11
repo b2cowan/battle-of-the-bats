@@ -76,7 +76,9 @@ describe('the team name (A5, C1): one save renames the team and the workspace', 
     assert.match(branch, /mayChangeWorkspaceIdentity\(ctx\.org, member\?\.role\)/);
     assert.match(branch, /status: 403/);
     assert.match(branch, /cleanName\(body\.name\)/);
-    assert.match(branch, /supabaseAdmin\.rpc\('rename_team_workspace', \{\s*p_team: teamId, p_name: cleaned\.name,\s*p_running_keeps_old: body\.runningSeason === 'old', p_fix_past: body\.fixPast === true,\s*\}\)/);
+    // ⚖ Owner 2026-12-11: a rename names this year's team only; the one helper never turns the routine's two options on.
+    assert.match(branch, /renameTeamWorkspace\(teamId, cleaned\.name\)/);
+    assert.match(readCode('lib/db.ts'), /rpc\('rename_team_workspace', \{\s*p_team: teamId, p_name: name, p_running_keeps_old: false, p_fix_past: false,\s*\}\)/);
   });
 });
 

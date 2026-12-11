@@ -14,6 +14,9 @@ import { mayChangeClubTeam, runsSomeLevel } from '@/lib/club-team-access';
 import { withTheClub } from '@/lib/club-money-reads';
 import { parseOptionalId } from '@/lib/team-age-group';
 import { loadAgeSetup, readTeamAge, refuseLabel } from '@/lib/team-age-group-server';
+import { playedAsName } from '@/lib/season-team-name';
+import { cleanClubTeamName } from '@/lib/team-rename-words';
+import { forgetClubNews } from '@/lib/club-news-server';
 
 export const GET = withObservability(async (_req: Request,
   { params }: { params: Promise<{ teamId: string }> },) => {
@@ -87,6 +90,8 @@ export const GET = withObservability(async (_req: Request,
   const seasons = programYears.map(py => ({
     ...seasonShape({ id: py.id, team_id: py.teamId, name: py.name, year: py.year, status: py.status, created_at: py.createdAt }, records.get(py.id)),
     rosterCount: rosterCounts.get(py.id) ?? 0,
+    // The name a season was played under, when it is not today's (Stage 8 follow-ups, Session 6; as Past seasons says it).
+    playedAs: playedAsName(py, team),
     headCoaches: staffRows
       .filter(r => r.program_year_id === py.id && r.coach_role === 'head_coach')
       .map(r => ({ userId: r.user_id, name: identities.get(r.user_id)?.displayName ?? null })),
@@ -111,19 +116,14 @@ export const PATCH = withObservability(async (req: Request,
 
   const body = await req.json();
   const fields: Parameters<typeof updateRepTeam>[1] = {};
-  /* THE TEAM'S NAME (Club Website Stage 8 follow-ups, Session 5; migration 630). A rename is the Rename window's one act: it
-     says what the running season will read and whether a spelling fix reaches the past seasons that show the old name, and
-     it goes through `renameRepTeam`, never `updateRepTeam`. A bare name (no choices) means the ruled defaults: closed seasons
-     keep the old name, the running season takes the new one. */
-  let rename: { name: string; runningKeepsOld: boolean; fixPast: boolean } | null = null;
+  /* THE TEAM'S NAME (Club Website Stage 8 follow-ups, Session 5; migration 630). A rename is the Rename window's one act and
+     goes through `renameRepTeam`, never `updateRepTeam`: closed seasons keep the old name, the running season takes the new
+     one (owner 2026-12-11: a rename names this year's team only; nothing else is asked). */
+  let rename: { name: string } | null = null;
   if (typeof body.name === 'string') {
-    const name = body.name.trim();
-    if (!name || name.length > 100) {
-      return NextResponse.json({ error: 'A team name is required (100 characters or fewer).' }, { status: 400 });
-    }
-    if (name !== team.name) {
-      rename = { name, runningKeepsOld: body.runningSeason === 'old', fixPast: body.fixPast === true };
-    }
+    const cleaned = cleanClubTeamName(body.name);
+    if ('error' in cleaned) return NextResponse.json({ error: cleaned.error }, { status: 400 });
+    if (cleaned.name !== team.name) rename = { name: cleaned.name };
   }
   /**
    * THE TEAM'S GROUP (Club Tier Stage 2, B09) — the hub said "assign from the edit form" and this save
@@ -214,8 +214,10 @@ export const PATCH = withObservability(async (req: Request,
     if (rename) {
       // The routine answers with the name it actually replaced, which is what the change log must say (another rename may
       // have landed since this request read the team).
-      renamedFrom = (await renameRepTeam(teamId, rename.name, rename)) || team.name;
+      renamedFrom = (await renameRepTeam(teamId, rename.name)) || team.name;
       updated = { ...updated, name: rename.name };
+      // Public News names this season's wins by today's name: forget the cached copy so it reads the new one now.
+      forgetClubNews(ctx!.org.id);
     }
   } catch (e) {
     // A level or label deleted or moved since it was checked (the same-club trigger, mig 596, or the label's foreign key).
@@ -236,9 +238,7 @@ export const PATCH = withObservability(async (req: Request,
   ] as const).filter(([, did]) => did).map(([key]) => key);
   if (changed.length) {
     await auditClubTeam(ctx!, updated, 'club_team_details_changed', {
-      changed, ...(changed.includes('name')
-        ? { renamedFrom, runningSeason: rename?.runningKeepsOld ? 'old' : 'new', fixedPast: rename?.fixPast === true }
-        : {}),
+      changed, ...(changed.includes('name') ? { renamedFrom } : {}),
     });
   }
   if (fields.isArchived !== undefined && fields.isArchived !== team.isArchived) {

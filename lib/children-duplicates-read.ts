@@ -20,6 +20,7 @@ import { documentsTickLine } from './club-form-tick-summary';
 import { storeNotSameChild } from './past-players';
 import { GUARDIAN_TIER_ENABLED } from './family-guardian';
 import { personDisplayName } from './families-read';
+import { stampedTeamName } from './season-team-name';
 
 const one = <T>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
 const fullName = (first: string | null | undefined, last: string | null | undefined) => `${first ?? ''} ${last ?? ''}`.trim();
@@ -29,7 +30,7 @@ interface RepRow {
   id: string; child_id: string; team_id: string; program_year_id: string; status: string; created_at: string | null;
   guardian_first_name: string | null; guardian_last_name: string | null; guardian_email: string | null;
   rep_teams: Rel<{ name: string }>;
-  rep_program_years: Rel<{ name: string; year: number }>;
+  rep_program_years: Rel<{ name: string; year: number; team_name?: string | null }>;
 }
 interface LeagueRow {
   id: string; child_id: string; status: string; registered_at: string | null; team_id: string | null;
@@ -57,7 +58,7 @@ export async function buildChildProposals(orgId: string, { detail = true }: { de
     // Call-ups are read too: the one-child-per-season index counts them, so they can block a join (they are never a season).
     fetchAll<RepRow>((from, to) =>
       supabaseAdmin.from('rep_roster_players')
-        .select('id, child_id, team_id, program_year_id, status, created_at, guardian_first_name, guardian_last_name, guardian_email, rep_teams(name), rep_program_years(name, year)')
+        .select('id, child_id, team_id, program_year_id, status, created_at, guardian_first_name, guardian_last_name, guardian_email, rep_teams(name), rep_program_years(name, year, team_name)')
         .eq('org_id', orgId).order('id').range(from, to)),
     fetchAll<LeagueRow>((from, to) =>
       supabaseAdmin.from('league_registrations')
@@ -96,7 +97,7 @@ export async function buildChildProposals(orgId: string, { detail = true }: { de
     const seasonLines: { year: number; text: string }[] = [];
     for (const r of seen) {
       const y = one(r.rep_program_years);
-      seasonLines.push({ year: Number(y?.year ?? 0), text: `${one(r.rep_teams)?.name ?? 'Rep team'}, ${y?.name ?? ''}`.replace(/, $/, '') });
+      seasonLines.push({ year: Number(y?.year ?? 0), text: `${stampedTeamName(y?.team_name, one(r.rep_teams)?.name)}, ${y?.name ?? ''}`.replace(/, $/, '') });
     }
     for (const r of leagues) {
       const s = one(r.league_seasons);
@@ -135,7 +136,7 @@ export async function buildChildProposals(orgId: string, { detail = true }: { de
       seasons: seasonLines.map(s => s.text),
       detailLine: detailLine || null,
       // Every roster entry of the child (call-ups too) — the lock counts them all.
-      teamSeasons: reps.map(r => ({ key: `${r.team_id}|${r.program_year_id}`, label: `${one(r.rep_teams)?.name ?? 'team'} ${one(r.rep_program_years)?.name ?? ''}`.trim() })),
+      teamSeasons: reps.map(r => ({ key: `${r.team_id}|${r.program_year_id}`, label: `${stampedTeamName(one(r.rep_program_years)?.team_name, one(r.rep_teams)?.name, 'team')} ${one(r.rep_program_years)?.name ?? ''}`.trim() })),
       seasonCount: seen.length + leagues.length,
     });
   }

@@ -102,7 +102,7 @@ export function toPastPlayers(p: {
       lastName: e.playerLastName,
       number: e.playerNumber,
       status: e.status as PastPlayer['status'],
-      season: { id: s.id, name: s.name, year: s.year },
+      season: { id: s.id, name: s.name, year: s.year, teamName: s.teamName ?? null },
       callUpGames: e.status === 'callup' ? p.callUpGames.get(e.id) ?? 0 : null,
       dateOfBirth: pii ? e.playerDateOfBirth : null,
       family: pii ? family : null,

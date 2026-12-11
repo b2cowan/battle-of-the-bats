@@ -10,7 +10,7 @@ import type { RepTeam, RepTeamHistoryYear } from '@/lib/types';
 import LoadingState from '@/components/shared/LoadingState';
 
 // A season's facts line, faint — the tertiary ink (the dark ramp's 35% missed AA on the kit's ground).
-const metaInk = { fontSize: '0.78rem', color: 'var(--text-tertiary)' };
+const metaInk = { fontSize: '0.78rem', color: 'var(--text-tertiary)', whiteSpace: 'nowrap' as const };
 
 function acceptanceRate(total: number, accepted: number): string {
   if (!total) return '—';
@@ -89,7 +89,7 @@ export default function TeamHistoryPage({
               <div key={y.id} className={styles.yearCard}>
                 <div className={styles.yearCardLeft}>
                   <span className={styles.yearCardName}>{y.name}</span>
-                  <div className={styles.yearCardMeta}>
+                  <div className={styles.yearCardMeta} style={{ flexWrap: 'wrap', rowGap: '0.25rem' }}>
                     <span
                       className={`${styles.badge} ${y.status === 'archived' ? styles.badgeArchived : styles.badgeCompleted}`}
                     >
@@ -98,6 +98,8 @@ export default function TeamHistoryPage({
                     <span style={metaInk}>
                       {y.year}
                     </span>
+                    {/* The name the team had that season, when it was not today's (Session 6, as the Seasons list says it). */}
+                    {y.playedAs && <span style={metaInk}>Played as <b>{y.playedAs}</b></span>}
                     <span style={metaInk}>
                       {y.rosterCount} player{y.rosterCount !== 1 ? 's' : ''}
                     </span>

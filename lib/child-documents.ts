@@ -186,10 +186,13 @@ export async function readHealthCheck(
  * ⚖ The look-back's three answers: 1. a RECORD read (a line of years) on the working season's player page — it writes
  * nothing; 2. NO SUBTREE — the line opens nothing; 3. it NAMES its seasons (the years themselves).
  */
-export async function readYearsWithTeam(entry: ChildEntry): Promise<number[]> {
-  const { data, error } = await childEntriesOnTeam(entry, 'id, rep_program_years(year)');
+export async function readYearsWithTeam(entry: ChildEntry): Promise<{ year: number; name: string | null }[]> {
+  // Each season's own team name (Stage 8 follow-ups, Session 6): null = the team's name today.
+  const { data, error } = await childEntriesOnTeam(entry, 'id, rep_program_years(year, team_name)');
   if (error) throw error;
-  return ((data ?? []) as unknown as { rep_program_years: { year: number } | { year: number }[] | null }[])
-    .map(r => Number((Array.isArray(r.rep_program_years) ? r.rep_program_years[0] : r.rep_program_years)?.year ?? 0))
-    .filter(y => y > 0);
+  type Y = { year: number; team_name: string | null };
+  return ((data ?? []) as unknown as { rep_program_years: Y | Y[] | null }[])
+    .map(r => (Array.isArray(r.rep_program_years) ? r.rep_program_years[0] : r.rep_program_years))
+    .map(y => ({ year: Number(y?.year ?? 0), name: y?.team_name ?? null }))
+    .filter(y => y.year > 0);
 }

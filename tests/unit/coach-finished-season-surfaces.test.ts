@@ -127,8 +127,10 @@ describe('the keepsakes a finished season is opened for', () => {
       'with ?year= the certificate must read THAT season\'s awards from the season-awards history route.');
     assert.match(certificate, /const seasonName = yearParam \? \(yearSeasonName \?\? ''\) : page\.programYearName;/,
       'with ?year= the printed season name must be the one the history route read.');
-    assert.match(certificate, /\[page\.teamName, seasonName, formatStoredDate/,
-      'and the paper must print that name.');
+    // Stage 8 follow-ups, Session 6: with ?year= the team's name is the one it played under THAT season (the history route's).
+    assert.match(certificate, /\[yearParam \? \(yearTeamName \?\? page\.teamName\) : page\.teamName, seasonName, formatStoredDate/,
+      'and the paper must print that name, and the team name that season was played under.');
+    assert.match(certificate, /setYearTeamName\(data\.season\?\.teamName \?\? null\)/);
   });
 
   /**

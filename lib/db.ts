@@ -2,7 +2,7 @@ import { seasonDuesBand, type DuesCreditKind } from './coach-dues-actual';
 import { goalDatePatchAfterReviewEdit } from './development-goal-review-dates';
 import { LIVE_SEASON_STATUSES, liveSeasonOf, publicTryoutSeasonOf } from './season-live';
 import { countsOnRoster, rosterCountOf, seasonRecordOf } from './team-season-figures';
-import { playedAsName } from './season-team-name';
+import { playedAsName, stampedTeamName } from './season-team-name';
 import { supabase } from './supabase';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
@@ -3391,19 +3391,31 @@ export async function getNonArchivedRepTeamCount(orgId: string): Promise<number>
 
 /**
  * THE ONE WAY A REP TEAM IS RENAMED (migration 630, rename_rep_team). One transaction: the closed seasons that read the old
- * name are stamped with it (or, with `fixPast`, the ones stamped with exactly it are cleared), the running season takes the
- * choice, then the team's name changes. Returns the old name. The caller has already proved the team is the caller's.
+ * name are stamped with it, the running season reads the new one, then the team's name changes. Returns the old name. The
+ * caller has already proved the team is the caller's.
+ * ⚖ Owner 2026-12-11: a rename names THIS year's team only. The routine's two options (the running season keeping the old name,
+ * the spelling box reaching past seasons) are never turned on; `season-team-name-guard` pins that.
  */
-export async function renameRepTeam(
-  teamId: string,
-  name: string,
-  choices: { runningKeepsOld: boolean; fixPast: boolean },
-): Promise<string> {
+export async function renameRepTeam(teamId: string, name: string): Promise<string> {
   const { data, error } = await supabaseAdmin.rpc('rename_rep_team', {
-    p_team: teamId, p_name: name, p_running_keeps_old: choices.runningKeepsOld, p_fix_past: choices.fixPast,
+    p_team: teamId, p_name: name, p_running_keeps_old: false, p_fix_past: false,
   });
   if (error) throw error;
   return String(data ?? '');
+}
+
+/**
+ * A standalone Premium team's rename (migration 517, rename_team_workspace): the team and its workspace ("{name} Coaches
+ * Portal") together, through `rename_rep_team` inside, so the seasons are stamped exactly as a club's rename stamps them. The
+ * caller has already proved the caller is the workspace's owner.
+ */
+export async function renameTeamWorkspace(teamId: string, name: string): Promise<{ teamName: string; workspaceName: string | null }> {
+  const { data, error } = await supabaseAdmin.rpc('rename_team_workspace', {
+    p_team: teamId, p_name: name, p_running_keeps_old: false, p_fix_past: false,
+  });
+  if (error) throw error;
+  const row = (Array.isArray(data) ? data[0] : data) as { team_name: string; workspace_name: string } | null;
+  return { teamName: row?.team_name ?? name, workspaceName: row?.workspace_name ?? null };
 }
 
 // Program Years
@@ -4221,7 +4233,7 @@ export interface CoachAssignmentLookupOpts {
 }
 
 type CoachAssignmentBaseRow = CoachingAssignmentRow & {
-  rep_program_years?: { name?: string | null; status?: RepProgramYearStatus | null; year?: number | null } | null;
+  rep_program_years?: { name?: string | null; status?: RepProgramYearStatus | null; year?: number | null; team_name?: string | null } | null;
 };
 
 /** The crest's shape and version off the joined team (JSON paths into `pdf_settings`: the picture itself never rides along). */
@@ -4266,7 +4278,7 @@ async function loadCoachAssignmentRows(
       coach_role,
       capabilities,
       rep_teams!team_id ( name, slug, color, sport, crest_aspect:pdf_settings->logoAspect, crest_version:pdf_settings->>logoVersion ),
-      rep_program_years!program_year_id ( name, status, year )
+      rep_program_years!program_year_id ( name, status, year, team_name )
     `)
     .eq('org_id', orgId)
     .eq('user_id', userId);
@@ -4341,7 +4353,11 @@ export async function getCoachingAssignmentsForUser(
  */
 export interface ClosedCoachingAssignment {
   teamId: string;
+  /** The team's name TODAY: the team switcher names the team a coach goes to. */
   teamName: string;
+  /** The name the team played under in THIS closed season (Stage 8 follow-ups, Session 6): the closed-season page, its
+   *  certificates and printouts read this one. */
+  seasonTeamName: string;
   teamColor: string | null;
   teamCrestAspect?: number | null;
   teamCrestVersion?: string | null;
@@ -4379,6 +4395,7 @@ export async function getClosedCoachingAssignmentsForUser(
     .map(r => ({
       teamId: r.team_id,
       teamName: r.rep_teams?.name ?? '',
+      seasonTeamName: stampedTeamName(r.rep_program_years?.team_name, r.rep_teams?.name, ''),
       teamColor: r.rep_teams?.color ?? null,
       ...crestOf(r),
       teamSport: r.rep_teams?.sport ?? DEFAULT_SPORT,

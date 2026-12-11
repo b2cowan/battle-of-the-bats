@@ -29,6 +29,7 @@ import { familiesChildHref } from '@/lib/admin-kit-nav';
 import { CHILD_PAGE_WORDS as CW } from '@/lib/child-page-words';
 import { pluralize, possessive } from '@/lib/utils';
 import type { RepProgramYear, RepRosterPlayer, RepRosterStatus, RepTeam } from '@/lib/types';
+import { seasonTeamName } from '@/lib/season-team-name';
 
 const EXPORT_COLS: ExportColumnDef[] = [
   { label: '#', key: 'playerNumber', format: 'text' },
@@ -112,7 +113,9 @@ export default function TeamRosterPage({ params }: { params: Promise<{ orgSlug: 
       .map(s => ({ label: STANDING[s as RepRosterStatus] ?? String(s), rows: players.filter(p => p.status === s).map(pdfRow) }))
       .filter(g => g.rows.length > 0)
       .map(g => ({ ...g, label: `${g.label} · ${g.rows.length}` }));
-    await downloadPDF(file('pdf'), 'Team Roster', [team?.name, season?.name].filter(Boolean).join(' — ') || undefined,
+    // The season's own team name (Stage 8 follow-ups, Session 6): a closed season's roster prints the name it was played under.
+    const printedTeam = team ? (season ? seasonTeamName(season, team) : team.name) : null;
+    await downloadPDF(file('pdf'), 'Team Roster', [printedTeam, season?.name].filter(Boolean).join(' — ') || undefined,
       ['#', 'Player', 'Primary', 'Secondary'], [], settings,
       { groups, identity: currentOrg?.name ?? undefined, shape: { orientation: 'portrait' } });
   }

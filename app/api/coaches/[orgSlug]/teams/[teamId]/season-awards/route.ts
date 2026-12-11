@@ -3,6 +3,7 @@ import { resolveCoachHistoryReadFromRequest } from '@/lib/coach-team-read';
 import { getRepRosterPlayers, getRepTeamPlayerAwardsHydrated, scopeAwardsToSeasonRoster } from '@/lib/db';
 import { canManageAwards, denyUnless } from '@/lib/coach-capabilities';
 import { withObservability } from '@/lib/observability';
+import { seasonTeamName } from '@/lib/season-team-name';
 import type { SeasonAward } from '@/lib/rep-award-occasion';
 
 /**
@@ -39,7 +40,7 @@ export const GET = withObservability(async (req: Request,
 
   const resolved = await resolveCoachHistoryReadFromRequest(req, orgSlug, teamId);
   if ('error' in resolved) return resolved.error;
-  const { programYear, capabilities } = resolved;
+  const { programYear, capabilities, team } = resolved;
 
   const denied = denyUnless(
     canManageAwards(capabilities),
@@ -70,7 +71,8 @@ export const GET = withObservability(async (req: Request,
     }));
 
   return NextResponse.json({
-    season: { programYearId: programYear.id, name: programYear.name },
+    // The name the team played under that season (Stage 8 follow-ups, Session 6): a past year's certificate prints it.
+    season: { programYearId: programYear.id, name: programYear.name, teamName: seasonTeamName(programYear, team) },
     awards,
   });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/season-awards' });

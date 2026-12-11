@@ -30,6 +30,7 @@ import { readChildTeamDocuments, readHealthCheck } from './child-documents';
 import { documentStateRows, healthAskLine, healthAskTitle } from './document-state';
 import { templatesForTeam } from './forms-coverage';
 import { isLiveSeasonStatus } from './season-live';
+import { stampedTeamName } from './season-team-name';
 import { isFinishedLeagueSeason } from './house-league-access';
 import {
   currentChip, documentRows, historyOnlyRows, leagueFeesLine, leagueSeasonStatus, repFeesLine, repSeasonStatus,
@@ -86,7 +87,7 @@ interface RepRow {
   guardian_first_name: string | null; guardian_last_name: string | null; guardian_email: string | null; guardian_phone: string | null;
   created_at: string | null;
   rep_teams: Rel<{ name: string }>;
-  rep_program_years: Rel<{ id: string; name: string; year: number; status: string; credit_application: string | null }>;
+  rep_program_years: Rel<{ id: string; name: string; year: number; status: string; credit_application: string | null; team_name: string | null }>;
 }
 interface LeagueRow {
   id: string; child_id: string; person_id: string | null; status: string; season_id: string; division_id: string | null;
@@ -96,13 +97,14 @@ interface LeagueRow {
   league_divisions: Rel<{ name: string }>;
 }
 const yearOf = (r: Pick<RepRow, 'rep_program_years'>) => one(r.rep_program_years);
-const teamNameOf = (r: RepRow) => one(r.rep_teams)?.name ?? 'Rep team';
+// The name the team played under in THIS row's season (Stage 8 follow-ups, Session 6): a closed season keeps its own.
+const teamNameOf = (r: RepRow) => stampedTeamName(yearOf(r)?.team_name, one(r.rep_teams)?.name);
 const byYearDesc = (a: RepRow, b: RepRow) => Number(yearOf(b)?.year ?? 0) - Number(yearOf(a)?.year ?? 0);
 
 const REP_SELECT = 'id, child_id, person_id, team_id, program_year_id, status, player_number, player_first_name, player_last_name, '
   + 'medical_notes, emergency_contact_name, emergency_contact_phone, health_confirmed_at, '
   + 'guardian_first_name, guardian_last_name, guardian_email, guardian_phone, created_at, '
-  + 'rep_teams(name), rep_program_years(id, name, year, status, credit_application)';
+  + 'rep_teams(name), rep_program_years(id, name, year, status, credit_application, team_name)';
 const LEAGUE_SELECT = 'id, child_id, person_id, status, season_id, division_id, team_id, fee_amount, registration_fee_paid, '
   + 'registered_at, guardian_first_name, guardian_last_name, guardian_email, guardian_phone, '
   + 'league_seasons(name, status, registration_fee, season_start_date), league_divisions(name)';

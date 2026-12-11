@@ -21,6 +21,7 @@ import { teamCrestUrl } from '@/lib/coach-team-tile';
 import { hasPlanFeature } from '@/lib/plan-features';
 import { clubPictureColour, pictureLogoSource } from '@/lib/share-picture-look';
 import type { AwardShareLook } from '@/lib/award-share-picture';
+import { seasonTeamName } from '@/lib/season-team-name';
 
 async function resolveTeamCoachContext(orgSlug: string, teamId: string) {
   const resolved = await resolveLiveCoachTeamContext(orgSlug, teamId);
@@ -91,7 +92,8 @@ export const GET = withObservability(async (_req: Request,
   // Addresses only — the picture is made in the coach's browser, and nothing here makes, stores or sends one.
   const crest = crestBytes(resolved.team.pdfLook?.logoDataUrl);
   const share: AwardShareLook = {
-    teamName: resolved.team.name,
+    // The name the team played under in this season (a team between seasons reads its last one), beside that season.
+    teamName: seasonTeamName(programYear, resolved.team),
     seasonName: programYear.name,
     teamColour: resolved.team.color ?? null,
     clubColour: clubPictureColour(ctx.org),

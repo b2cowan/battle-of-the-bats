@@ -90,10 +90,11 @@ describe('the seasons table', () => {
 
 describe('"With the {team} {years}" (the coach\'s page — own team only)', () => {
   it('only for a returning child', () => {
-    assert.equal(withTeamLine('Lynx', [2027]), null);
-    assert.equal(withTeamLine('Lynx', [2027, 2027]), null);
-    assert.equal(withTeamLine('Lynx', [2027, 2026]), 'With the Lynx 2026 · 2027');
-    assert.equal(withTeamLine('The Hawks', [2026, 2027]), 'With the Hawks 2026 · 2027');
+    const ys = (...years: number[]) => years.map(year => ({ year, name: null }));
+    assert.equal(withTeamLine('Lynx', ys(2027)), null);
+    assert.equal(withTeamLine('Lynx', ys(2027, 2027)), null);
+    assert.equal(withTeamLine('Lynx', ys(2027, 2026)), 'With the Lynx 2026 · 2027');
+    assert.equal(withTeamLine('The Hawks', ys(2026, 2027)), 'With the Hawks 2026 · 2027');
   });
   it('three years in a row read as a run', () => {
     assert.equal(yearsLine([2022, 2023, 2024, 2025, 2027]), '2022–2025 · 2027');

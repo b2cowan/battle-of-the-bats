@@ -143,7 +143,8 @@ export function resolveCoachSeasonPage(
   return {
     season,
     capabilities: season?.capabilities ?? closedSeason?.capabilities,
-    teamName: season?.teamName ?? closedSeason?.teamName ?? '',
+    // A closed season's pages read the name it was played under (Stage 8 follow-ups, Session 6); the team bar keeps today's.
+    teamName: season?.teamName ?? (closedSeason?.seasonTeamName || closedSeason?.teamName) ?? '',
     teamSport: season?.teamSport ?? closedSeason?.teamSport,
     programYearName: season?.programYearName ?? closedSeason?.programYearName ?? '',
     teamBase: `/${orgSlug}/coaches/teams/${teamId}`,

@@ -10,7 +10,10 @@ import {
   getActiveRepProgramYear,
   getLatestClosedRepProgramYear,
   updateRepTeam,
+  renameRepTeam,
+  renameTeamWorkspace,
 } from './db';
+import { START_NAME_WORDS } from './team-rename-words';
 import { addStaffMember, projectMembershipsOntoProgramYear } from './coach-membership';
 import { seasonClosingCashCents } from './coach-register-book';
 import { openingBalanceFor, carriesProvenance, type SeasonCarryChoice } from './season-carry';
@@ -86,6 +89,8 @@ export type RepSeasonRolloverSummary = {
   openingBalance: { carried: boolean; amount: number };
   /** The club schedule's upcoming practices moved into the new season (Ask 15 — the header's one exception). */
   clubPractices: { carried: number };
+  /** The name the team had before Start renamed it (null: not renamed, or the rename failed and a warning says so). */
+  renamedFrom: string | null;
   notes: string[];
   warnings: string[];
 };
@@ -155,6 +160,12 @@ export async function startNextRepSeason(params: {
   division?: string | null;
   /** The team's division as it stands, so an unchanged box writes nothing. */
   currentDivision: string | null;
+  /**
+   * NEXT YEAR'S TEAM NAME (owner 2026-12-11): each season is that year's team. Absent = the team keeps its name. Checked
+   * (and, for a coach, the owner's alone) by the caller before the roll; applied LAST, once the old season is closed, so the
+   * one rename routine stamps it with the old name and the new season reads the new one. Best-effort like the carries.
+   */
+  newTeamName?: string;
 }): Promise<RepSeasonRolloverSummary> {
   const { orgId, teamId, workspaceId, currentSeason, initiatorUserId, newName, newYear, carryBudget, carryFees, managedBy, path } = params;
   const carryCash: SeasonCarryChoice = params.carryCash ?? { mode: 'none' };
@@ -171,6 +182,7 @@ export async function startNextRepSeason(params: {
     fees: { carried: carryFees, playersCopied: 0, failed: 0, dueDatesShifted: false },
     openingBalance: { carried: false, amount: 0 },
     clubPractices: { carried: 0 },
+    renamedFrom: null,
     notes: [],
     warnings: [],
   };
@@ -214,11 +226,15 @@ export async function startNextRepSeason(params: {
     name: playerName(p),
   }));
 
+  // A season the roll meant to close but could not: renaming then would hand it the NEW name (the rename stamps
+  // only closed seasons), so the name it was played under would be lost. The rename stands down instead.
+  let leftOpen = false;
   if (stray.action === 'complete') {
     for (const staleId of stray.seasonIds) {
       try {
         await updateRepProgramYear(staleId, { status: 'completed' });
       } catch (e) {
+        leftOpen = true;
         console.error('[rep-season-rollover] could not auto-complete a stale open season:', e);
       }
     }
@@ -554,6 +570,7 @@ export async function startNextRepSeason(params: {
       await updateRepProgramYear(currentSeason.id, { status: 'completed' });
     }
   } catch (e) {
+    leftOpen = true;
     summary.warnings.push('The previous season could not be marked complete — it may still show as active. Refresh, or contact support if it persists.');
     console.error('[rep-season-rollover] complete previous season failed:', e);
   }
@@ -573,6 +590,19 @@ export async function startNextRepSeason(params: {
     summary.roster.failed === 0 &&
     summary.budget.failed === 0 &&
     summary.fees.failed === 0;
+
+  // Next year's name, last: the old season is closed now (see `newTeamName`). A failure warns; the season has started.
+  if (params.newTeamName && leftOpen) {
+    summary.warnings.push(START_NAME_WORDS.notRenamed(managedBy === 'club' ? 'Team details' : 'Team settings'));
+  } else if (params.newTeamName) {
+    try {
+      if (managedBy === 'club') summary.renamedFrom = await renameRepTeam(teamId, params.newTeamName);
+      else { await renameTeamWorkspace(teamId, params.newTeamName); summary.renamedFrom = params.teamName ?? null; }
+    } catch (e) {
+      console.error('[rep-season-rollover] the team rename after the roll failed:', e);
+      summary.warnings.push(START_NAME_WORDS.notRenamed(managedBy === 'club' ? 'Team details' : 'Team settings'));
+    }
+  }
 
   return summary;
 }

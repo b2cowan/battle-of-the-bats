@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAuthContext, unauthorized, forbidden } from '@/lib/api-auth';
+import { getAuthContext, getAcceptedMember, unauthorized, forbidden } from '@/lib/api-auth';
 import { getRepTeam, getActiveRepProgramYear } from '@/lib/db';
 import {
   getEntitledTeamMembership,
@@ -17,6 +17,7 @@ import {
 import { parseRollChoice } from '@/lib/season-roll-path';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
+import { cleanName, mayChangeWorkspaceIdentity } from '@/lib/workspace-identity';
 
 async function resolveCoachContext(orgSlug: string, teamId: string) {
   const ctx = await getAuthContext({ orgSlug, requireOrgSlug: true });
@@ -107,6 +108,8 @@ export const GET = withObservability(async (_req: Request,
      Started now, awaited after the money read: the two are independent, so they run side by side. */
   const rollRead = seasonWindowFacts({ season: programYear, team, cutoffs: ctx.org.birthdayCutoffs })
     .catch(e => { console.error('[seasons GET] season window facts failed:', e); return null; });
+  // Who may name next year's team (below): started now too, beside the money read.
+  const memberRead = getAcceptedMember(ctx.org.id, ctx.user.id);
 
   let money: { familiesOwing: number; duesOutstanding: number; waitingToReturn: number } | null = null;
   if (isLive && canViewMoney(capabilities)) {
@@ -126,9 +129,12 @@ export const GET = withObservability(async (_req: Request,
     }
   }
 
-  const roll = await rollRead;
+  const [roll, member] = await Promise.all([rollRead, memberRead]);
 
   return NextResponse.json({
+    /* Next year's team name (owner 2026-12-11): offered in the Start window only to the person who may rename the team (the
+       workspace owner, as Team settings asks). */
+    team: { name: team.name, mayRename: mayChangeWorkspaceIdentity(ctx.org, member?.role) },
     season: {
       id: programYear.id,
       name: programYear.name,
@@ -256,6 +262,29 @@ export const POST = withObservability(async (req: Request,
   if (name.length > 100) {
     return NextResponse.json({ error: 'Season name must be 100 characters or fewer.' }, { status: 400 });
   }
+  /* NEXT YEAR'S TEAM NAME (owner 2026-12-11). Absent or unchanged = the team keeps its name. Checked here, before anything
+     starts, with Team settings' own rule (the workspace owner); saved after the season has started, when last season is
+     closed and so keeps the name it was played under. */
+  // The workspace row (read below for the roll) is asked now, so the owner check beside it costs no extra wait. A query
+  // only goes out when something awaits it, so Promise.resolve sends it now rather than at the await below.
+  const workspaceRead = Promise.resolve(supabaseAdmin
+    .from('team_workspaces')
+    .select('id')
+    .eq('rep_team_id', teamId)
+    .eq('workspace_org_id', ctx.org.id)
+    .maybeSingle());
+  let newTeamName: string | undefined;
+  if (body.teamName !== undefined) {
+    const cleaned = cleanName(body.teamName);
+    if ('error' in cleaned) return NextResponse.json({ error: cleaned.error }, { status: 400 });
+    if (cleaned.name !== resolved.team.name) {
+      const member = await getAcceptedMember(ctx.org.id, ctx.user.id);
+      if (!mayChangeWorkspaceIdentity(ctx.org, member?.role)) {
+        return NextResponse.json({ error: 'Only the owner can rename the team.' }, { status: 403 });
+      }
+      newTeamName = cleaned.name;
+    }
+  }
   const carryBudget = body.carryBudget !== false; // default on
   const carryFees = body.carryFees !== false; // default on
   // ⚖ What is the team doing next season? (Stage 14a) — asked, never assumed: no path, no roll.
@@ -288,12 +317,7 @@ export const POST = withObservability(async (req: Request,
   }
 
   // Resolve the workspace row so we can re-point its active-season pointer (hygiene).
-  const { data: workspace } = await supabaseAdmin
-    .from('team_workspaces')
-    .select('id')
-    .eq('rep_team_id', teamId)
-    .eq('workspace_org_id', ctx.org.id)
-    .maybeSingle();
+  const { data: workspace } = await workspaceRead;
 
   try {
     const summary = await startNextRepSeason({
@@ -314,6 +338,7 @@ export const POST = withObservability(async (req: Request,
       // The division box is path (a)'s; a standalone head coach is the person Team settings lets edit it.
       division: choice.division, // the roll writes it on path (a) only
       currentDivision: resolved.team.division ?? null,
+      newTeamName,
     });
     return NextResponse.json({ summary }, { status: 201 });
   } catch (e) {

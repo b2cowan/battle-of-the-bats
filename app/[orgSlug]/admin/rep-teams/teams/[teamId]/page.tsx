@@ -52,8 +52,7 @@ import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import ts from '@/components/admin/kit/club/team-structure/TeamStructure.module.css';
 import { liveSeasonOf } from '@/lib/season-live';
 import { seasonPhrase } from '@/lib/season-phrase';
-import { RENAME_WORDS } from '@/lib/team-rename-words';
-import type { RenameChoices } from '@/lib/season-team-name';
+import { CLUB_TEAM_NAME_MAX, RENAME_WORDS } from '@/lib/team-rename-words';
 import { pluralize, possessive } from '@/lib/utils';
 import { OFFERED_SPORT_OPTIONS } from '@/lib/sports';
 import type { ClubBoardRow } from '@/lib/club-team-board';
@@ -71,6 +70,8 @@ const FirstSeasonDialog = dynamic(() => import('@/components/admin/kit/club/Seas
 interface TeamSeason {
   id: string; name: string; year: number; status: string; isLive: boolean;
   recordText: string | null; rosterCount: number;
+  /** The name the season was played under, when it is not today's (Session 6). */
+  playedAs: string | null;
   headCoaches: { userId: string; name: string | null }[];
 }
 interface TeamRead {
@@ -139,9 +140,9 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
   const [loadError, setLoadError] = useState<TeamLoadError | null>(null);
   const [notice, setNotice] = useNotice();
   const [windowOpen, setWindowOpen] = useState<'start' | 'close' | 'first' | 'archive' | null>(null);
-  // The rename window (Club Website Stage 8 follow-ups, Session 5): opened from Team details, or from Start next season,
-  // which comes back when the window closes. The door sets what the running season's choice starts as.
-  const [renameFrom, setRenameFrom] = useState<'page' | 'start' | null>(null);
+  // The rename window (Club Website Stage 8 follow-ups), opened from Team details. It names this year's team; Start next season
+  // names next year's in its own field.
+  const [renaming, setRenaming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [capRefusal, setCapRefusal] = useState<TeamCapRefusal | null>(null);
 
@@ -226,23 +227,17 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
   const birthSeason = liveSeasonOf(read.programYears);
   const headCoachName = board.headCoach.people[0]?.name ?? null;
 
-  function closeRename() {
-    const from = renameFrom;
-    setRenameFrom(null);
-    if (from === 'start') setWindowOpen('start');
-  }
-
-  /** The rename window's save: one PATCH carrying the new name and what the running season and the past will read. */
-  async function saveRename(name: string, choices: RenameChoices): Promise<string | null> {
+  /** The rename window's save: one PATCH carrying the new name (this year's team; closed seasons keep theirs). */
+  async function saveRename(name: string): Promise<string | null> {
     try {
       const res = await fetch(`/api/admin/rep-teams/teams/${teamId}?${q}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, runningSeason: choices.runningKeepsOld ? 'old' : 'new', fixPast: choices.fixPast }),
+        body: JSON.stringify({ name }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return typeof data.error === 'string' ? data.error : RENAME_WORDS.failed;
       await load();
-      closeRename();
+      setRenaming(false);
       setNotice({ tone: 'good', text: `The team is now ${name}.` });
       return null;
     } catch {
@@ -403,19 +398,18 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
           isOwner={userRole === 'owner'}
           onSaved={updated => setRead(r => (r ? { ...r, team: { ...r.team, ...updated } } : r))}
           onArchive={() => setWindowOpen('archive')}
-          onRename={() => setRenameFrom('page')}
+          onRename={() => setRenaming(true)}
         />
       )}
-      {renameFrom && (
+      {renaming && (
         <RenameTeamWindow
           identity={team.name}
           hint={RENAME_WORDS.clubHint}
           current={team.name}
-          maxLength={100}
-          seasons={read.programYears}
-          runningDefault={renameFrom === 'start' ? 'old' : 'new'}
+          maxLength={CLUB_TEAM_NAME_MAX}
+          hasPastSeasons={seasons.some(s => !s.isLive)}
           save={saveRename}
-          onClose={closeRename}
+          onClose={() => setRenaming(false)}
         />
       )}
       <SeasonsSection seasons={seasons} liveId={live?.id ?? null} teamBase={teamBase} />
@@ -428,12 +422,11 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
           preflight={preflight}
           headCoachName={headCoachName}
           onClose={() => setWindowOpen(null)}
-          onRename={() => { setWindowOpen(null); setRenameFrom('start'); }}
-          onStarted={async (name, warnings) => {
+          onStarted={async (name, warnings, teamNameNow) => {
             // Reload FIRST, the window still busy, so the banner never stands over last season (Stage 13 fix-now 7, F-O4-3).
             await load();
             setWindowOpen(null);
-            const started = `The ${name} has started. ${possessive(team.name)} coaches have been told.`;
+            const started = `The ${name} has started. ${possessive(teamNameNow)} coaches have been told.`;
             // A warning keeps the notice up (a "good" one fades) so a player or a label that did not carry is read, not missed.
             setNotice(warnings.length > 0
               ? { tone: 'bad', text: `${started} ${warnings.join(' ')}` }
@@ -897,7 +890,9 @@ function SeasonsSection({ seasons, liveId, teamBase }: { seasons: TeamSeason[]; 
             // A second open season (the old Add Program Year could make one): no record page to open.
             <ClubRow key={s.id} title={<>{s.name} {chip}</>} caption={caption} />
           ) : (
-            <ClubRow key={s.id} as="link" href={`${teamBase}/history/${s.id}`} title={<>{s.name} {chip}</>} caption={caption} chevron />
+            // "Played as" is a line of its own under the caption (as on Past seasons), not a trail: a trail crowded the row on a phone.
+            <ClubRow key={s.id} as="link" href={`${teamBase}/history/${s.id}`} title={<>{s.name} {chip}</>} chevron
+              caption={s.playedAs ? <>{caption}<span style={{ display: 'block' }}>Played as <b>{s.playedAs}</b></span></> : caption} />
           );
         })}
       </ClubRowList>

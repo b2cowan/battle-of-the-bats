@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getRepProgramYears, updateRepTeam } from '@/lib/db';
+import { cleanClubTeamName } from '@/lib/team-rename-words';
 import { rollBornYears } from '@/lib/born-years';
 import { parseOptionalId } from '@/lib/team-age-group';
 import { loadAgeSetup, refuseLabel } from '@/lib/team-age-group-server';
@@ -16,6 +17,7 @@ import { tellClubTeamStaff } from '@/lib/club-season-notify';
 import { auditClubTeam } from '@/lib/club-team-audit';
 import { seasonOwedToClub } from '@/lib/club-money-reads';
 import { withObservability } from '@/lib/observability';
+import { forgetClubNews } from '@/lib/club-news-server';
 import type { RepProgramYear } from '@/lib/types';
 
 /**
@@ -158,6 +160,14 @@ export const POST = withObservability(async (req: Request,
   if (name.length > 100) {
     return NextResponse.json({ error: 'Season name must be 100 characters or fewer.' }, { status: 400 });
   }
+  /* NEXT YEAR'S TEAM NAME (owner 2026-12-11). Absent or unchanged = the team keeps its name. Checked here, before anything
+     starts; saved after the season has started, when last season is closed and so keeps the name it was played under. */
+  let newTeamName: string | undefined;
+  if (body.teamName !== undefined) {
+    const cleaned = cleanClubTeamName(body.teamName);
+    if ('error' in cleaned) return NextResponse.json({ error: cleaned.error }, { status: 400 });
+    if (cleaned.name !== team.name) newTeamName = cleaned.name;
+  }
   const carryBudget = body.carryBudget !== false; // default on
   const carryFees = body.carryFees !== false; // default on
   // ⚖ What is the team doing next season? (Stage 14a) — asked, never assumed: no path, no roll.
@@ -202,6 +212,7 @@ export const POST = withObservability(async (req: Request,
       carryPlayerIds: choice.carryPlayerIds,
       // ⚖ No division for a club team (Team Structure Stage 1): its age group is read from its birth years.
       currentDivision: null,
+      newTeamName,
     });
     // The label, after the season has started: best-effort like the roll's own carries, so a failure warns.
     if (labelId !== undefined && labelId !== team.labelId) {
@@ -212,18 +223,29 @@ export const POST = withObservability(async (req: Request,
         summary.warnings.push('The new season started, but the team’s label wasn’t changed. Change it in Team details.');
       }
     }
+    // The rename (if any) happened inside the roll, last; staff are told under the team's name now.
+    // A rename that changed nothing (the same name, or another rename got there first) is not logged as one.
+    const teamNow = summary.renamedFrom !== null && newTeamName && summary.renamedFrom !== newTeamName
+      ? { ...team, name: newTeamName } : team;
+    if (teamNow !== team) forgetClubNews(ctx.org.id); // public News names this season's wins by today's name
+    // The change log reads in order: the start, then the rename.
     await auditClubTeam(ctx, team, 'club_team_season_started', { season: summary.newSeason.name, next: true });
-    await tellClubTeamStaff({
-      org: ctx.org, team, actorUserId: ctx.user.id, action: 'started', seasonName: summary.newSeason.name,
-      previousSeasonName: summary.previousSeason.name,
-      carried: {
-        players: summary.roster.copied,
-        budgetPlan: summary.budget.carried && summary.budget.linesCopied > 0,
-        feePlan: summary.fees.carried && summary.fees.playersCopied > 0,
-        openingBalance: summary.openingBalance.carried,
-      },
-    });
-    return NextResponse.json({ summary }, { status: 201 });
+    await Promise.all([
+      teamNow !== team
+        ? auditClubTeam(ctx, teamNow, 'club_team_details_changed', { changed: ['name'], renamedFrom: summary.renamedFrom || team.name })
+        : null,
+      tellClubTeamStaff({
+        org: ctx.org, team: teamNow, actorUserId: ctx.user.id, action: 'started', seasonName: summary.newSeason.name,
+        previousSeasonName: summary.previousSeason.name,
+        carried: {
+          players: summary.roster.copied,
+          budgetPlan: summary.budget.carried && summary.budget.linesCopied > 0,
+          feePlan: summary.fees.carried && summary.fees.playersCopied > 0,
+          openingBalance: summary.openingBalance.carried,
+        },
+      }),
+    ]);
+    return NextResponse.json({ summary, teamName: teamNow.name }, { status: 201 });
   } catch (e) {
     if (e instanceof SeasonRolloverError) {
       return NextResponse.json({ error: e.message, code: e.code, ...(e.details ?? {}) }, { status: e.status });

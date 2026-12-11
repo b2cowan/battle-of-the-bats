@@ -17,6 +17,7 @@ import { formatStoredDate } from './timezone';
 import { fmt } from './coach-money-summary';
 import { theSeason } from './season-roll-path';
 import { pluralize, possessive } from './utils';
+import { stampedTeamName } from './season-team-name';
 
 /** One past player as the picker lists them: the child, and their LATEST entry on this team. */
 export interface PastPlayer {
@@ -28,7 +29,8 @@ export interface PastPlayer {
   number: string | null;
   /** That entry's status. A call-up appears only when they once played for THIS team. */
   status: 'active' | 'inactive' | 'callup';
-  season: { id: string; name: string; year: number };
+  /** `teamName`: the name the team played under that season, when it differs from today's (Session 6); null = today's. */
+  season: { id: string; name: string; year: number; teamName?: string | null };
   /** Games called up, for a call-up's row ("Called up for 3 games in the 2026 Season"). */
   callUpGames: number | null;
   /** ⚠ Null for staff without the roster-details grant (`rosterPii`), as on the roster. */
@@ -140,9 +142,9 @@ export const SEASON_CLOSED_GENERIC = 'This season is closed, so no one can be ad
 
 // ── "Same child?" (tab 4) ───────────────────────────────────────────────────────────────────────────────────────────
 
-/** The bold first line: "Jonah Ruiz played for the Hawks in the 2026 Season." */
+/** The bold first line: "Jonah Ruiz played for the Hawks in the 2026 Season." — under the name the team had that season. */
 export function sameChildHead(p: PastPlayer, team: string): string {
-  return `${pastPlayerName(p)} played for ${team} in ${theSeason(p.season.name)}.`;
+  return `${pastPlayerName(p)} played for ${stampedTeamName(p.season.teamName, team)} in ${theSeason(p.season.name)}.`;
 }
 /** The detail line. Desk: "#9 · born Jan 14, 2015 · Marisol Ruiz. Is this the same child?"; phone: "… Same child?". */
 export function sameChildDetail(p: PastPlayer, short = false): string {

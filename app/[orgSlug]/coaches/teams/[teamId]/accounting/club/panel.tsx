@@ -1482,7 +1482,7 @@ export function ClubPanel({
     return <CoachNotOnTeam />;
   }
 
-  const teamName = assignment?.teamName ?? closed?.teamName ?? '';
+  const teamName = assignment?.teamName ?? (closed?.seasonTeamName || closed?.teamName) ?? '';
 
   /**
    * WHAT SAVING THIS REQUEST WILL DO, in dollars — the consequence line every money form in this

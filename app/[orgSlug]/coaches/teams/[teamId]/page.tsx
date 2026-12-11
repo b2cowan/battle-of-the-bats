@@ -184,7 +184,7 @@ export default function TeamOverviewPage({
 }) {
   const { orgSlug, teamId } = use(params);
   const { assignments, closedAssignments, loading, refresh: refreshAssignments, onboardingPrefs, setOnboardingPrefs } = useCoaches();
-  const { currentOrg } = useOrg();
+  const { currentOrg, refresh: refreshOrg } = useOrg();
   const { openHelp } = useHelpDrawer();
   const router = useRouter();
   const base = `/${orgSlug}/coaches/teams/${teamId}`;
@@ -2452,6 +2452,8 @@ export default function TeamOverviewPage({
             // and re-fires its effect with a FRESH closure — calling loadSetup here too
             // would run a second, stale-closured copy in parallel (adversarial review).
             await refreshAssignments();
+            // The window may have renamed the team (its owner can name next year's team), which renames the workspace too.
+            void refreshOrg();
           }}
         />
       )}

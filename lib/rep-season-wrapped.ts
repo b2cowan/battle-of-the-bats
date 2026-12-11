@@ -17,6 +17,7 @@ import { computeSeasonLineupAnalytics } from './lineup-season-analytics';
 import { computeSeasonWrapped, type SeasonWrappedStats } from './season-wrapped';
 import { deriveWrappedMomentSlot, type WrappedMomentSlot } from './coach-game-moments';
 import { normalizeHexColor, entriesLeftOutOfPictures } from './share-picture-look';
+import { seasonTeamName } from './season-team-name';
 
 export interface SeasonWrappedPayload extends SeasonWrappedStats {
   seasonId: string;
@@ -182,7 +183,8 @@ export async function assembleSeasonWrapped(
     seasonName: programYear.name,
     seasonYear: programYear.year,
     seasonStatus: programYear.status,
-    teamName: team.name,
+    // The name the team played under that season (Stage 8 follow-ups, Session 6): a renamed team's closed season keeps its own.
+    teamName: seasonTeamName(programYear, team),
     // A free-text colour that is not a colour falls to the club's (D1, lib/share-picture-look.ts).
     teamColor: normalizeHexColor(team.color) ?? opts?.fallbackColor ?? null,
     teamSport: team.sport ?? DEFAULT_SPORT,

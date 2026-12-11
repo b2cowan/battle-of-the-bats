@@ -21,6 +21,7 @@ import {
   winHeadline, winPlaceLine,
 } from './club-news-words';
 import { isUuid } from './utils';
+import { stampedTeamName } from './season-team-name';
 import type { Organization } from './types';
 
 /**
@@ -145,8 +146,15 @@ export type NewsGameRow = {
   id: string; team_id: string; event_type: string; starts_at: string; opponent: string | null; location: string | null;
   team_score: number | null; opponent_score: number | null; result: string | null; status: string | null;
   is_scrimmage: boolean | null; source_tournament_game_id: string | null;
+  /** The game's season, for the name the team played under it (Club Website Stage 8 follow-ups, Session 6). */
+  rep_program_years: { team_name: string | null } | null;
 };
-const GAME_COLUMNS = 'id, team_id, event_type, starts_at, opponent, location, team_score, opponent_score, result, status, is_scrimmage, source_tournament_game_id';
+const GAME_COLUMNS = 'id, team_id, event_type, starts_at, opponent, location, team_score, opponent_score, result, status, is_scrimmage, source_tournament_game_id, rep_program_years(team_name)';
+
+/** Our own team's name as a win was won under it (Session 6): the game's season's stamp, else the team's name today. A renamed
+ *  team's past wins keep the name they were won under; this season's read today's. Never an opponent's (MUST 16). */
+const winTeamName = (g: NewsGameRow, teamName: ReadonlyMap<string, string>): string =>
+  stampedTeamName(g.rep_program_years?.team_name, teamName.get(g.team_id), 'Our team');
 
 const gameFacts = (g: NewsGameRow): NewsGameFacts => ({
   eventType: g.event_type, result: g.result, status: g.status, isScrimmage: g.is_scrimmage,
@@ -175,6 +183,8 @@ export interface NewsCore {
   /** Each row's headline and line as composed now (any state); a row missing here can't be named (its fact is gone). */
   titles: Record<string, { headline: string; line: string | null }>;
   games: NewsGameRow[]; teamNames: Record<string, string>;
+  /** A win post's own team, when it was won under another name than today's (post id → name): its "Filed under" reads it. */
+  filedAs: Record<string, string>;
 }
 
 /**
@@ -227,7 +237,7 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
     if (settings.winsAutoOn && winPostsItself(day, settings.winsAutoOnDay)) {
       autoWins.push({ org_id: org.id, kind: 'win', state: 'on_site', source_event_id: g.id, posted_at: new Date().toISOString() });
     } else if (inReadyWindow(day, today)) {
-      ready.push({ eventId: g.id, teamId: g.team_id, day, ...winWords(g, teamName) });
+      ready.push({ eventId: g.id, teamId: g.team_id, day, ...winWords(g, winTeamName(g, teamName)) });
     }
   }
 
@@ -257,6 +267,9 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
   // posted. Only the site's own words are checked (`sayable`, a win's coach-typed opponent and place).
   // Every row's words the club's side names it by (a draft, a taken-down post): composed from the same facts.
   const titles: Record<string, { headline: string; line: string | null }> = {};
+  // A win post's own team, when it was won under another name than today's: its "Filed under" says what its headline says
+  // (Session 6). Only those rows are kept; every other post's team reads `teamNames`.
+  const filedAs: Record<string, string> = {};
   const keep = (r: NewsPostRow, p: NewsCorePost, shows = true) => {
     titles[r.id] = { headline: p.headline, line: p.line };
     if (shows && r.state === 'on_site') draft.push(p);
@@ -273,7 +286,9 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
       const g = games.get(r.source_event_id);
       if (!g || !g.opponent?.trim()) continue;
       // A game that is no longer a win is named without its score on the club's side ("… beat Cedar Bluff"; the row says why).
-      const words = winWords(g, teamName, newsWinFails(gameFacts(g), true) !== 'not_a_win');
+      const wonAs = winTeamName(g, teamName);
+      if (wonAs !== teamName.get(g.team_id)) filedAs[r.id] = wonAs;
+      const words = winWords(g, wonAs, newsWinFails(gameFacts(g), true) !== 'not_a_win');
       keep(r, {
         key: r.id, id: r.id, kind: 'win', day: orgDayKey(g.starts_at), teamIds: [g.team_id], ...words,
         details: null, ownLine: r.own_line, link: null, door: null,
@@ -297,7 +312,7 @@ export async function readNewsCore(org: Organization, today: string): Promise<Ne
       });
     }
   }
-  return { settings, posts: draft, comingUp, ready, rows: allRows, titles, games: [...games.values()], teamNames: Object.fromEntries(teamName) };
+  return { settings, posts: draft, comingUp, ready, rows: allRows, titles, games: [...games.values()], teamNames: Object.fromEntries(teamName), filedAs };
 }
 
 // ── The cache (Session 4B carry-in 8: before any public page reads News) ──────────────────────────────────────────────
@@ -376,7 +391,9 @@ export async function readClubNewsPost(org: Organization, today: string, href: (
   const teamIds = [...new Set([...up.teamIds, ...shown.map(ph => ph.teamId).filter((t): t is string => !!t)])];
   return {
     post: { ...up, teamIds, photos: shown, door: up.door ? { href: href(up.door.path), text: up.door.text } : null },
-    teams: teamIds.map(id => core.teamNames[id]).filter((n): n is string => !!n),
+    // A win's own team reads the name it was won under; a team a photo is tagged with reads today's (Session 6).
+    teams: teamIds.map(id => (up.kind === 'win' && id === up.teamIds[0] ? core.filedAs?.[up.id] : undefined) ?? core.teamNames[id])
+      .filter((n): n is string => !!n),
   };
 }
 
@@ -404,7 +421,7 @@ export async function newsPostTitles(orgId: string, postIds: readonly string[]):
   for (const p of posts) {
     const g = p.source_event_id ? gameOf.get(p.source_event_id) : undefined;
     const title = p.kind === 'club' ? p.headline
-      : g?.opponent?.trim() ? winWords(g, teams, newsWinFails(gameFacts(g), true) !== 'not_a_win').headline : null;
+      : g?.opponent?.trim() ? winWords(g, winTeamName(g, teams), newsWinFails(gameFacts(g), true) !== 'not_a_win').headline : null;
     if (title) out.set(p.id, { title, up: p.state === 'on_site' });
   }
   return out;
@@ -422,10 +439,11 @@ export async function readyWinCount(org: Organization, today: string): Promise<n
   return (await cachedNewsCore(org, today)).ready.length;
 }
 
-function winWords(g: NewsGameRow, teamName: ReadonlyMap<string, string>, withScore = true): { headline: string; line: string | null } {
+/** A win's words. `team` is our own team's name as the win was won under it (`winTeamName`). */
+function winWords(g: NewsGameRow, team: string, withScore = true): { headline: string; line: string | null } {
   return {
     headline: winHeadline({
-      team: teamName.get(g.team_id) ?? 'Our team', opponent: g.opponent!.trim(),
+      team, opponent: g.opponent!.trim(),
       teamScore: withScore ? g.team_score : null, opponentScore: withScore ? g.opponent_score : null,
     }),
     line: g.location?.trim() ? winPlaceLine(g.location.trim()) : null,

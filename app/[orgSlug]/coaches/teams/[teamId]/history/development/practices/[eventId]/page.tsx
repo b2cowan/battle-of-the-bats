@@ -71,7 +71,7 @@ type LoadState = {
   staffTags: { id: string; name: string }[];
   equipmentTags: { id: string; name: string }[];
   roster: { id: string; playerFirstName: string; playerLastName: string; playerNumber: string | null }[];
-  season: { programYearId: string; name: string; isReadOnly: boolean };
+  season: { programYearId: string; name: string; isReadOnly: boolean; teamName?: string };
 };
 
 /** Nothing on this page changes the plan; the editor's `onChange` is required and never called. */
@@ -176,7 +176,8 @@ export default function CoachPastPracticePlanPage({
   // record with no plan, exactly as the plan page reads it.
   const hasBlocks = practiceHasPlan({ practicePlan: data?.plan ?? null });
   const assignment = assignments.find(a => a.teamId === teamId);
-  const teamName = assignment?.teamName ?? teamId;
+  // The name the team played under in the plan's season (Session 6), then today's.
+  const teamName = data?.season.teamName ?? assignment?.teamName ?? teamId;
 
   /** "Print the sheet" — the record on paper, through the ONE builder the plan page prints through. */
   async function handlePrint() {
@@ -184,6 +185,8 @@ export default function CoachPastPracticePlanPage({
     const settings: OrgPdfSettings = {
       ...DEFAULT_PDF_SETTINGS,
       ...(pdfSettings && Object.keys(pdfSettings).length > 0 ? pdfSettings : {}),
+      // Team paper's top line is today's team name; a past season's sheet carries the name it was played under.
+      ...(data.season.teamName ? { headerLine1: data.season.teamName } : {}),
     };
     await downloadPracticeSheet(
       buildFilename({ org: currentOrg?.slug ?? orgSlug, dataset: 'practice-plan', scope: data.event.name || 'practice' }, 'pdf'),

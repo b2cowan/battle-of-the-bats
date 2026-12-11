@@ -35,7 +35,7 @@ import {
 import { rollBornYears, type Cutoff } from '@/lib/born-years';
 import { agesOf, suggestLabel, teamAgeGroup, type AgeGroup } from '@/lib/team-age-group';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
-import { RENAME_WORDS } from '@/lib/team-rename-words';
+import { CLUB_TEAM_NAME_MAX, START_NAME_WORDS as SN } from '@/lib/team-rename-words';
 
 export interface SeasonRef { id: string; name: string; year: number; status: string; isLive: boolean }
 /** What `GET …/teams/[teamId]/seasons` answers (it never refuses). */
@@ -78,7 +78,7 @@ function UnsettledWarning({ heading, children }: { heading: string; children: Re
 }
 
 export function StartSeasonDialog({
-  orgSlug, teamId, teamName, preflight, headCoachName, onClose, onStarted, onRename,
+  orgSlug, teamId, teamName, preflight, headCoachName, onClose, onStarted,
 }: {
   orgSlug: string;
   teamId: string;
@@ -87,15 +87,16 @@ export function StartSeasonDialog({
   headCoachName: string | null;
   onClose: () => void;
   /** Awaited while the window stays busy: the page reloads before the window closes (Stage 13 fix-now 7, F-O4-3). */
-  onStarted: (seasonName: string, warnings: string[]) => void | Promise<void>;
-  /** "Rename it" (Club Website Stage 8 follow-ups, C2): the team page closes this window and opens the rename window with the
-   *  old name ticked for the season closing, then brings this window back. A page without that window (Tryouts) omits it and
-   *  the words link to the team page's Team details instead. */
-  onRename?: () => void;
+  /** `teamNameNow` is the team's name once started: the one typed here when it was changed (owner 2026-12-11). */
+  onStarted: (seasonName: string, warnings: string[], teamNameNow: string) => void | Promise<void>;
 }) {
   const from = preflight.rollsFrom!;
   const [name, setName] = useState(preflight.suggested?.name ?? `${from.year + 1} Season`);
   const [year, setYear] = useState(String(preflight.suggested?.year ?? from.year + 1));
+  // Next year's team name (owner 2026-12-11): saved only when Start is confirmed, after last season has closed.
+  // The name as the window opened: a reload of the page behind it must not make the untouched field read as an edit.
+  const [teamNameWas] = useState(teamName);
+  const [teamNameNext, setTeamNameNext] = useState(teamName);
   const [carryBudget, setCarryBudget] = useState(true);
   const [carryFees, setCarryFees] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -108,7 +109,10 @@ export function StartSeasonDialog({
   const [labelPick, setLabelPick] = useState<string | null>(null);
   const [bringAnyway, setBringAnyway] = useState(false);
   const yearNum = Number(year);
-  const ready = name.trim().length > 0 && Number.isInteger(yearNum) && yearNum > from.year;
+  const nextTeamName = teamNameNext.trim();
+  const renames = nextTeamName !== teamNameWas.trim();
+  const ready = name.trim().length > 0 && Number.isInteger(yearNum) && yearNum > from.year
+    && nextTeamName.length > 0 && nextTeamName.length <= CLUB_TEAM_NAME_MAX;
   const waitReason = rollWaitReason(path, roll, !roll);
   const papersLine = documentsWindowLine(roll?.documents, name.trim() || `${from.year + 1} Season`);
   const hasActive = !!roll?.players.some(p => p.status === 'active');
@@ -136,6 +140,7 @@ export function StartSeasonDialog({
     setError('');
     const out = await send(`/api/admin/rep-teams/teams/${teamId}/seasons?orgSlug=${encodeURIComponent(orgSlug)}`, 'POST', {
       year: yearNum, name: name.trim(), carryBudget, carryFees,
+      ...(renames ? { teamName: nextTeamName } : {}),
       ...rollRequestFields({ path, ticked, bringAnyway, facts: roll, division: '' }),
       ...(landing && landing.labels.length > 0 && labelId !== landing.labelId ? { labelId } : {}),
     });
@@ -143,7 +148,8 @@ export function StartSeasonDialog({
     // The season has started; what the roll could not do (a player or the label that did not carry) rides along. The
     // window stays on "Starting…" until the page holds the new season (Stage 13 fix-now 7).
     const w = (out.data.summary as { warnings?: unknown } | undefined)?.warnings;
-    await onStarted(name.trim(), Array.isArray(w) ? w.filter((x): x is string => typeof x === 'string') : []);
+    const renamedTo = typeof out.data.teamName === 'string' ? out.data.teamName : teamName;
+    await onStarted(name.trim(), Array.isArray(w) ? w.filter((x): x is string => typeof x === 'string') : [], renamedTo);
     setBusy(false);
   }
 
@@ -213,11 +219,12 @@ export function StartSeasonDialog({
         </>
       )}
 
-      {/* Team Structure Stage 1 (Stage 0 tab 4, ruling t): where the team lands, its label suggested from there, and its
-          name — the club's words, never changed by a roll — read-only with the door to rename it. */}
-      {path && landing && (
-        <div className={repKit.fieldGrid}>
-          {landing.labels.length > 0 && (
+      {/* Team Structure Stage 1 (Stage 0 tab 4, ruling t): where the team lands and its label, suggested from there. The
+          team's name is next year's team's (owner 2026-12-11): filled in with today's, saved only when Start is confirmed,
+          after last season has closed, so last season keeps the name it was played under. */}
+      {path && (
+        <div className={repKit.fieldGrid} style={{ marginTop: '0.9rem' }}>
+          {landing && landing.labels.length > 0 && (
             <label className={ck.field}>
               <span className={ck.label}>{TW.label}</span>
               <select className={ck.select} value={labelId ?? ''} onChange={e => setLabelPick(e.target.value)}>
@@ -227,18 +234,14 @@ export function StartSeasonDialog({
               {lands && <span className={repKit.carryNote}>{lands.group ? TW.playsIn(lands.group.name, yearNum) : TW.playsNoAge(yearNum)}</span>}
             </label>
           )}
-          <div className={ck.field}>
-            <span className={ck.label}>Team name</span>
-            <span className={repKit.readonlyValue}>{teamName}</span>
+          <label className={ck.field}>
+            <span className={ck.label}>{SN.label(Number.isInteger(yearNum) && yearNum > 0 ? yearNum : null)}<span className={repKit.req} aria-hidden>*</span></span>
+            <input className={ck.input} value={teamNameNext} maxLength={CLUB_TEAM_NAME_MAX} onChange={e => setTeamNameNext(e.target.value)} />
             <span className={repKit.carryNote}>
-              {landing.labels.length === 0 && lands ? `${lands.group ? TW.playsIn(lands.group.name, yearNum) : TW.playsNoAge(yearNum)} ` : ''}
-              {TW.nameStays}{' '}
-              {onRename
-                ? <button type="button" className={repKit.inlineLink} onClick={() => { if (!busy) onRename(); }}>{TW.renameOnPage}</button>
-                : <a href={`/${orgSlug}/admin/rep-teams/teams/${teamId}#details`} className={repKit.inlineLink} onClick={e => { if (busy) e.preventDefault(); }}>{TW.renameOnPage}</a>}.{' '}
-              {RENAME_WORDS.startStays(from.name, teamName)}
+              {landing && landing.labels.length === 0 && lands ? `${lands.group ? TW.playsIn(lands.group.name, yearNum) : TW.playsNoAge(yearNum)} ` : ''}
+              {nextTeamName && renames ? SN.keeps(from.name, teamNameWas) : SN.same}
             </span>
-          </div>
+          </label>
         </div>
       )}
 

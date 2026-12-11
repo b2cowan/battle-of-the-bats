@@ -18,6 +18,7 @@ import { computeSeasonLineupAnalytics } from './lineup-season-analytics';
 import { computeSeasonWrapped } from './season-wrapped';
 import { computePlayerSeasonRecap, isRecapEmpty, type PlayerSeasonRecapStats } from './player-season-recap';
 import { normalizeHexColor } from './share-picture-look';
+import { seasonTeamName } from './season-team-name';
 
 /**
  * lib/rep-player-season-recap.ts — assemble ONE player's season recap (Chunk D 3.2).
@@ -207,7 +208,8 @@ export async function assemblePlayerSeasonRecap(
     seasonName: programYear.name,
     seasonYear: programYear.year,
     seasonStatus: programYear.status,
-    teamName: team.name,
+    // The name the team played under that season (Stage 8 follow-ups, Session 6): a renamed team's closed season keeps its own.
+    teamName: seasonTeamName(programYear, team),
     // A free-text colour that is not a colour falls to the club's (D1, lib/share-picture-look.ts).
     teamColor: normalizeHexColor(team.color) ?? context.fallbackColor ?? null,
     pictureLogoSrc: context.pictureLogoSrc ?? null,

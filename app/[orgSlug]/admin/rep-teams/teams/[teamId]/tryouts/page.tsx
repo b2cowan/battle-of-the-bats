@@ -544,11 +544,15 @@ export default function TeamTryoutsPage({ params }: { params: Promise<{ orgSlug:
           preflight={preflight}
           headCoachName={headName}
           onClose={() => setStarting(false)}
-          onStarted={async name => {
+          onStarted={async (name, warnings) => {
             // Reload first, the window still busy (Stage 13 fix-now 7).
             await load();
             setStarting(false);
-            setNotice({ tone: 'good', text: `The ${name} has started. Open sign-ups when you’re ready.` });
+            const started = `The ${name} has started. Open sign-ups when you’re ready.`;
+            // A warning (a player, a label or next year's name that did not carry) keeps the notice up, as on the team page.
+            setNotice(warnings.length > 0
+              ? { tone: 'bad', text: `${started} ${warnings.join(' ')}` }
+              : { tone: 'good', text: started });
           }}
         />
       )}

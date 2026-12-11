@@ -23,6 +23,8 @@ import { familiesChildHref } from './admin-kit-nav';
 import { orderTeams, placeOr } from './team-order';
 import { readTeamPlacesByIds } from './team-order-server';
 import type { AgeOrg } from './team-age-group-server';
+// A row's team by the name it played under in that row's season (Session 6): the world's roster select carries `team_name`.
+import { rowTeamName } from './season-team-name';
 
 /**
  * lib/families-read.ts — server-side assembly for the Families area (P2 chunks C–E; Club Tier Stage 5a).
@@ -291,7 +293,7 @@ async function loadOrgFamilyWorld(orgId: string, opts: { attach?: boolean; forDu
      * `person_id`, the database forbids giving them a guardian email, and the player page 404s on one.
      */
     orgRows<any>('rep_roster_players',
-      'id, child_id, person_id, player_first_name, player_last_name, player_date_of_birth, guardian_email, status, team_id, program_year_id, tryout_registration_id, created_at, rep_teams(name, slug), rep_program_years(year, status, name, credit_application)',
+      'id, child_id, person_id, player_first_name, player_last_name, player_date_of_birth, guardian_email, status, team_id, program_year_id, tryout_registration_id, created_at, rep_teams(name, slug), rep_program_years(year, status, name, credit_application, team_name)',
       orgId, q => q.neq('status', 'callup')),
     orgRows<any>('league_registrations',
       'id, child_id, person_id, player_first_name, player_last_name, player_date_of_birth, guardian_email, guardian_email_2, guardian_last_name, status, registration_fee_paid, fee_amount, waiver_accepted_at, registered_at, season_id, division_id, team_id, pay_link_sent_at, league_seasons(name, slug, status, registration_fee), league_divisions(name)',
@@ -356,7 +358,8 @@ function childRowFromRoster(r: any): FamilyChildRow {
   return {
     source: 'rep_roster', sourceRowId: r.id, childKey: childKeyOfRow(r),
     childName: fullName(r.player_first_name, r.player_last_name),
-    where: r.rep_teams?.name ?? 'Rep team',
+    // The name the team played under that season (Stage 8 follow-ups, Session 6): a closed season keeps its own.
+    where: rowTeamName(r),
     year: r.rep_program_years?.year ?? null,
     current: isCurrentRepYear(r),
     feeUnpaid: false,
@@ -538,7 +541,7 @@ function childMoney(rows: readonly any[], figures: Map<string, PlayerDuesFigures
     // season's book — two live seasons never sum into one line (/review 2026-10-17).
     const key = `${childKeyOfRow(r)}|${r.program_year_id}`;
     const m = out.get(key) ?? {
-      childKey: key, childName: fullName(r.player_first_name, r.player_last_name), where: r.rep_teams?.name ?? 'Rep team',
+      childKey: key, childName: fullName(r.player_first_name, r.player_last_name), where: rowTeamName(r),
       year: r.rep_program_years?.year ?? null,
       rosterRowId: r.id, teamId: r.team_id, programYearId: r.program_year_id,
       duesCents: 0, fundraisingCents: 0, otherCreditsCents: 0, paidCents: 0, handedBackCents: 0, balanceCents: 0,
@@ -853,7 +856,8 @@ export async function buildFamilyPage(orgId: string, personId: string): Promise<
   // History: what is actually RECORDED — registrations, payment rows (the money module's own, with the dollar sign),
   // address changes, consents. Reminders and messages are not history lines (the message window says the last send).
   const history: FamilyPagePayload['history'] = [];
-  for (const r of myRoster) history.push({ at: r.created_at, what: `Rostered ${r.player_first_name} · ${r.rep_teams?.name ?? 'rep team'} ${r.rep_program_years?.year ?? ''}`.trim() });
+  // dot-join-ok: one history sentence (who · which team and year), not a row of separate facts
+  for (const r of myRoster) history.push({ at: r.created_at, what: `Rostered ${r.player_first_name} · ${rowTeamName(r, 'rep team')} ${r.rep_program_years?.year ?? ''}`.trim() });
   for (const r of myLeague) history.push({ at: r.registered_at, what: `Registered ${r.player_first_name} · ${r.league_seasons?.name ?? 'house league'}` });
   for (const pay of money.payments) {
     const child = currentRoster.find(r => r.id === pay.playerId);
@@ -1004,7 +1008,8 @@ export async function buildDuplicatePairs(orgId: string, preloaded?: World): Pro
     add(r.person_id, {
       name: fullName(r.player_first_name, r.player_last_name), birthDate: r.player_date_of_birth ?? null,
       context: `rep:${r.team_id}:${r.program_year_id}`,
-      where: `${r.rep_teams?.name ?? 'Rep team'}${year ? ` · ${year}` : ''}`,
+      // dot-join-ok: a one-line caption naming where the child was seen, read as a phrase
+      where: `${rowTeamName(r)}${year ? ` · ${year}` : ''}`,
     });
   }
   for (const r of leagueRegs) {

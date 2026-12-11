@@ -9,6 +9,7 @@ import {
   updateRepProgramYear,
   getRepProgramYears,
   setRepTeamShareClubBook,
+  renameTeamWorkspace,
 } from '@/lib/db';
 import { getEntitledTeamMembership, resolveMembershipCapabilities, setOwnShowNamePublic } from '@/lib/coach-membership';
 import { mayManageSeasons, orgManagesOwnSeasons } from '@/lib/season-doors';
@@ -17,6 +18,7 @@ import { normalizeArrivalDefault } from '@/lib/coach-arrival';
 import type { Organization } from '@/lib/types';
 import { withObservability, captureAndJson } from '@/lib/observability';
 import { cleanName, mayChangeWorkspaceIdentity } from '@/lib/workspace-identity';
+import { isLiveSeasonStatus } from '@/lib/season-live';
 import { bornLine, cutoffFor } from '@/lib/born-years';
 import { isAgeListChecked, readTeamAge } from '@/lib/team-age-group-server';
 import { normalizeSportId } from '@/lib/sports';
@@ -137,8 +139,8 @@ export const GET = withObservability(async (_req: Request,
       console.error('[coaches team GET] age group unavailable:', err);
       return null;
     }),
-    // The rename window says what each season will read (Club Website Stage 8 follow-ups, Session 5): a standalone
-    // workspace's own seasons, names only. Quiet on failure: the window then asks only for the name.
+    // The rename window's one quiet line, "Past seasons keep the names they were played under", shows when the team has a
+    // closed season (Club Website Stage 8 follow-ups). Quiet on failure: the window then asks only for the name.
     scope.isStandalone ? getRepProgramYears(team.id).catch(() => null) : null,
   ]);
   const ageGroup = !clubAge ? null : {
@@ -171,7 +173,7 @@ export const GET = withObservability(async (_req: Request,
           webAddress: ctx.org.slug,
           birthday: { sport: normalizeSportId(team.sport), cutoff: cutoffFor(ctx.org.birthdayCutoffs, team.sport) },
           // Only the workspace owner can rename, so only the owner is sent the seasons the rename window reads.
-          seasons: !mayChangeWorkspaceIdentity(ctx.org, orgMember?.role) ? [] : (renameSeasons ?? []).map(s => ({ name: s.name, year: s.year, status: s.status, teamName: s.teamName })),
+          hasPastSeasons: (renameSeasons ?? []).some(s => !isLiveSeasonStatus(s.status)),
         }
       : null,
     /**
@@ -327,13 +329,13 @@ export const PATCH = withObservability(async (req: Request,
     }
     const cleaned = cleanName(body.name);
     if ('error' in cleaned) return NextResponse.json({ error: cleaned.error }, { status: 400 });
-    const { data, error } = await supabaseAdmin.rpc('rename_team_workspace', {
-      p_team: teamId, p_name: cleaned.name,
-      p_running_keeps_old: body.runningSeason === 'old', p_fix_past: body.fixPast === true,
-    });
-    if (error) return captureAndJson(error, { error: "Couldn't rename the team. Nothing was changed." }, 500);
-    const row = (Array.isArray(data) ? data[0] : data) as { team_name: string; workspace_name: string } | null;
-    return NextResponse.json({ ok: true, name: row?.team_name ?? cleaned.name, workspaceName: row?.workspace_name ?? null });
+    // ⚖ Owner 2026-12-11: a rename names this year's team only; closed seasons keep their names (the one routine, lib/db).
+    try {
+      const renamed = await renameTeamWorkspace(teamId, cleaned.name);
+      return NextResponse.json({ ok: true, name: renamed.teamName, workspaceName: renamed.workspaceName });
+    } catch (error) {
+      return captureAndJson(error, { error: "Couldn't rename the team. Nothing was changed." }, 500);
+    }
   }
 
   /**

@@ -89,6 +89,8 @@ export default function AwardCertificatePage({
   const [awards, setAwards] = useState<PrintableAward[]>([]);
   /** The printed season's name, from the history route, when a year was named. */
   const [yearSeasonName, setYearSeasonName] = useState<string | null>(null);
+  // The name the team played under in a past year (Session 6): a certificate for that year prints it.
+  const [yearTeamName, setYearTeamName] = useState<string | null>(null);
   /** The history route refused this season's awards (403) — answered as "No access", not an error. */
   const [refused, setRefused] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -102,9 +104,10 @@ export default function AwardCertificatePage({
         const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/season-awards?year=${encodeURIComponent(yearParam)}`, { cache: 'no-store' });
         if (res.status === 403) { setRefused(true); return; }
         if (!res.ok) throw new Error();
-        const data = await res.json() as { season?: { name?: string }; awards?: SeasonAward[] };
+        const data = await res.json() as { season?: { name?: string; teamName?: string }; awards?: SeasonAward[] };
         setAwards(data.awards ?? []);
         setYearSeasonName(data.season?.name ?? null);
+        setYearTeamName(data.season?.teamName ?? null);
         return;
       }
       const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/awards`, { cache: 'no-store' });
@@ -175,7 +178,7 @@ export default function AwardCertificatePage({
           ⚠ The date is the house formatter's, month in full ("May 14"): the old browser-locale
           one printed "14 May" for one coach and "May 14" for the next (2026-09-25). */}
       <span className={cert.meta}>
-        {[page.teamName, seasonName, formatStoredDate(a.awardedAt, { withYear: false, longMonth: true })]
+        {[yearParam ? (yearTeamName ?? page.teamName) : page.teamName, seasonName, formatStoredDate(a.awardedAt, { withYear: false, longMonth: true })]
           .filter(Boolean).join(' · ')}
       </span>
       {/* The coach's own words about this award, when they wrote any. Absent otherwise —

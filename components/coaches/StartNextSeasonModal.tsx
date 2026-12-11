@@ -5,6 +5,8 @@ import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import QuestionShell, { QuestionCancel, QuestionReason } from '@/components/coaches/QuestionShell';
 import { useCoaches } from '@/lib/coaches-context';
 import { possessive } from '@/lib/utils';
+import { START_NAME_WORDS as SN } from '@/lib/team-rename-words';
+import { NAME_MAX } from '@/lib/workspace-identity';
 import { useSeasonBankWarning } from '@/components/coaches/bank/coachBank';
 import {
   BRING_ANYWAY_LABEL, DEVELOPMENT_HISTORY_BULLET, documentsWindowLine, ROLL_CHOICE_TITLE, ROLL_LIST_EMPTY, ROLL_LIST_HINT,
@@ -89,6 +91,10 @@ export default function StartNextSeasonModal({
   const [path, setPath] = useState<SeasonRollPath | null>(null);
   const [facts, setFacts] = useState<SeasonWindowFacts | null>(null);
   const [factsFailed, setFactsFailed] = useState(false);
+  /* Next year's team name (owner 2026-12-11): only the person who may rename the team sees it (the workspace owner, as Team
+     settings asks). Filled in with today's name; saved when Start is confirmed, after last season has closed. */
+  const [teamNameWas, setTeamNameWas] = useState<string | null>(null);
+  const [teamNameNext, setTeamNameNext] = useState('');
   const [ticked, setTicked] = useState<string[]>([]);
   const [division, setDivision] = useState('');
   const [bringAnyway, setBringAnyway] = useState(false);
@@ -168,6 +174,10 @@ export default function StartNextSeasonModal({
         const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/seasons`);
         const data = res.ok ? await res.json() : null;
         if (!alive) return;
+        if (data?.team?.mayRename && typeof data.team.name === 'string') {
+          setTeamNameWas(data.team.name);
+          setTeamNameNext(data.team.name);
+        }
         if (data?.roll) {
           const roll = data.roll as SeasonWindowFacts;
           setFacts(roll);
@@ -185,10 +195,12 @@ export default function StartNextSeasonModal({
   const bornMoved = facts ? bornMovedLine(facts.born, facts.cutoff) : null;
   const choiceFacts = { portal: 'coach' as const, division: facts?.division ?? null, born: facts?.born ?? { from: null, to: null }, cutoff: facts?.cutoff ?? { m: 1, d: 1 } };
   const waitReason = rollWaitReason(path, facts, factsFailed);
+  const nextTeamName = teamNameNext.trim();
+  const renames = teamNameWas !== null && nextTeamName !== teamNameWas.trim();
 
   // Anything changed from where the form opened would be lost on close.
   const dirty = !summary && (name !== `${defaultNextYear} Season` || year !== String(defaultNextYear) || !carryBudget || !carryFees
-    || carryCash !== 'all' || carryAmount !== '' || path !== null);
+    || carryCash !== 'all' || carryAmount !== '' || path !== null || renames);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -205,6 +217,7 @@ export default function StartNextSeasonModal({
             ? { mode: 'amount', amount: Number(carryAmount.trim().replace(/[$,]/g, '')) }
             : { mode: carryCash },
           ...rollRequestFields({ path, ticked, bringAnyway, facts, division }),
+          ...(renames ? { teamName: nextTeamName } : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -448,6 +461,17 @@ export default function StartNextSeasonModal({
           )}
 
           <div className={styles.formGrid}>
+            {/* Next year's team name first, where the club's Start window asks it (design review 2026-12-11). */}
+            {teamNameWas !== null && (
+              <div className={`${styles.field} ${styles.formGridFull}`}>
+                <label className={styles.label} htmlFor="snsTeamName">{SN.label(Number(year) || null)}</label>
+                <input id="snsTeamName" className={styles.input} value={teamNameNext} maxLength={NAME_MAX}
+                  onChange={e => setTeamNameNext(e.target.value)} required />
+                <span style={{ fontSize: 'var(--type-support)', color: 'var(--text-tertiary)' }}>
+                  {renames && nextTeamName ? SN.keeps(currentSeasonName, teamNameWas) : SN.same}
+                </span>
+              </div>
+            )}
             <div className={`${styles.field} ${styles.formGridFull}`}>
               <label className={styles.label} htmlFor="snsName">Season name</label>
               <input id="snsName" className={styles.input} value={name} maxLength={100}

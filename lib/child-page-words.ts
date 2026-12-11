@@ -20,6 +20,7 @@ import type { DocumentStateRow, SeasonDocument } from './document-state';
 import { DOCUMENT_TYPE_LABEL, VALIDITY_LABEL } from './document-state';
 import type { RepDocumentType } from './types';
 import { formatStoredDate } from './timezone';
+import { stampedTeamName } from './season-team-name';
 
 // ── The seasons table ──────────────────────────────────────────────────────────────────────────
 
@@ -133,11 +134,20 @@ export function yearsLine(years: readonly number[]): string {
   return parts.join(' · ');
 }
 
-/** Shown only for a child with two or more seasons on this team — on a first season it would repeat the page's team. */
-export function withTeamLine(teamName: string, years: readonly number[]): string | null {
-  if (new Set(years).size < 2) return null;
-  const name = teamName.trim().replace(/^the\s+/i, '');
-  return `With the ${name} ${yearsLine(years)}`;
+/** Shown only for a child with two or more seasons on this team — on a first season it would repeat the page's team.
+ *  A season may carry the name the team played under that year (Stage 8 follow-ups, Session 6; owner 2026-12-11: last year's
+ *  U13 Senior is not this year's U15 Junior), so the years are named by the name each was played under:
+ *  "With the U13 Senior 2025, U15 Junior 2026". One name throughout reads as it always did. */
+export function withTeamLine(teamName: string, seasons: readonly { year: number; name: string | null }[]): string | null {
+  if (new Set(seasons.map(x => x.year)).size < 2) return null;
+  const groups: { name: string; years: number[] }[] = [];
+  for (const x of [...seasons].sort((a, b) => a.year - b.year)) {
+    const name = stampedTeamName(x.name, teamName).trim().replace(/^the\s+/i, '');
+    const last = groups[groups.length - 1];
+    if (last && last.name === name) last.years.push(x.year);
+    else groups.push({ name, years: [x.year] });
+  }
+  return `With the ${groups.map(g => `${g.name} ${yearsLine(g.years)}`).join(', ')}`;
 }
 
 // ── The household's one line per child (tab 8) ──────────────────────────────────────────────────
