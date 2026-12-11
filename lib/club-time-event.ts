@@ -14,8 +14,9 @@
  *     back what the team knows about them.
  *   · Cancel and Put it back (ruling 11, pass ask 6): `status`, the team keeping the time.
  *   · The name is the product's: "vs X" on a game, "Practice" on a practice (`deriveGameName`, `EVENT_NAME_PREFIX`).
- *   · Families (ruling 6, 16): the change to a game, the way back, and a new opponent are told — but nothing about a date
- *     already past (ruling 16). A cancel and a put-back are the route's own notices (`cancelled`, `reinstated`).
+ *   · Families (ruling 6, 16): the change to a game and the way back are told — but nothing about a date already past
+ *     (ruling 16). A new opponent alone is not (§6b, owner 2026-12-11). A cancel and a put-back are the route's own notices
+ *     (`cancelled`, `reinstated`).
  */
 import { deriveGameName, EVENT_NAME_PREFIX } from './coach-schedule-vocab.ts';
 import { CLUB_TIME_WORDS } from './club-time-coach-words.ts';
@@ -47,8 +48,8 @@ export interface ClubTimeEventBody {
   result?: unknown;
 }
 
-/** What the family notice says (`lib/family-notify.ts`): now a home game, a practice again, a new opponent. */
-export type ClubTimeNotice = 'now_game' | 'now_practice' | 'opponent_change';
+/** What the family notice says (`lib/family-notify.ts`): now a home game, or a practice again. */
+export type ClubTimeNotice = 'now_game' | 'now_practice';
 
 export type ClubTimeChange =
   | { ok: true;
@@ -146,15 +147,15 @@ export function clubEventChange(event: ClubTimeEventNow, body: ClubTimeEventBody
   }
 
   const past = Date.parse(event.startsAt) < nowMs;
-  // A cleared opponent is no news to a family ("is now Game"); a new one is.
-  const opponentChanged = kind === 'league_game' && !becomesGame && !!fields.opponent && fields.opponent !== (event.opponent ?? null);
+  // ⚖ §6b (owner 2026-12-11): a new opponent alone tells no one ("never for … opponent"); it told families until then.
   // /review 2026-12-08: nothing is said about an event that is off, or is put back or cancelled in the same save (that save's
   // own notice says it).
+  // The events PATCH decides who is told from `realChange` (lib/coach-event-real-change.ts), the same rule, on the event
+  // before and after; this notice stays for the Add route's "Make it a home game" over the team's own time.
   const off = (fields.status ?? event.status) === 'cancelled' || (fields.status !== undefined && fields.status !== event.status);
   const notice: ClubTimeNotice | null = past || off ? null
     : becomesGame ? 'now_game'
     : turnsBack ? 'now_practice'
-    : opponentChanged ? 'opponent_change'
     : null;
   return { ok: true, fields, becomesGame, turnsBack, notice };
 }

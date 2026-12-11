@@ -32,6 +32,7 @@ import { CLUB_TIME_EVENT_REFUSALS, clubEventChange, type ClubTimeChange } from '
 import { endWaitingOnEvent, teamHoldsSlot, turnBackGuarded, waitingForGame, type WaitingOnEvent } from '@/lib/club-time-event-server';
 import { CLUB_TIME_WORDS } from '@/lib/club-time-coach-words';
 import { notifyFamiliesOfGameUpdate } from '@/lib/family-notify';
+import { realChange, shouldTellFamilies } from '@/lib/coach-event-real-change';
 import { deriveGameResult, toGameDayEventShape, validateQuietScoreWrite } from '@/lib/coach-game-day';
 
 async function resolveCoachContext(orgSlug: string, teamId: string) {
@@ -181,7 +182,7 @@ export const PATCH = withObservability(async (req: Request,
     }
     // ⚠ S6-05: the place link and the club-venue links ride with the words (`where.fields`) — the words used to
     // reach every date while each date kept its old place link.
-    const written = await updateRepTeamEventSeries(anchorId, scope, scope === 'remaining' ? event.startsAt : null, {
+    const { before, written } = await updateRepTeamEventSeries(anchorId, scope, scope === 'remaining' ? event.startsAt : null, {
       name: body.name !== undefined ? (body.name?.trim() || undefined) : undefined,
       description: body.description !== undefined ? (body.description?.trim() || null) : undefined,
       ...where.fields,
@@ -207,21 +208,23 @@ export const PATCH = withObservability(async (req: Request,
       await setRepTeamEventTagsOfKind(eventId, 'game', tagIds);
     }
 
-    // Tell families ONCE for the whole series (Chunk D 1.11). This path used to return
-    // before the notify block below ever ran, so moving a recurring practice from Tuesdays
-    // to Wednesdays — the single most disruptive edit a coach can make — reached nobody.
-    //
-    // One notification, not one per occurrence: a coach shifting a season of practices
-    // must not fire twenty emails at every family. It describes THIS event, which is the
-    // occurrence the coach was looking at and the one that makes the change concrete.
-    const seriesMoved =
-      (typeof body.startsAt === 'string' && body.startsAt)
-      || (typeof body.endsAt === 'string' && body.endsAt)
-      || body.location !== undefined;
-    if (seriesMoved) {
+    // Tell families ONCE for the whole series (Chunk D 1.11). One notification, not one per occurrence: a coach shifting
+    // a season of practices must not fire twenty emails at every family. It describes THIS event, the occurrence the
+    // coach was looking at.
+    // ⚖ Scheduling simplicity pass §6b (owner 2026-12-11, reversing walk §657 call 3 "as built"): only when a date's time
+    // or place REALLY moved — each date compared before and after the write, the one rule the form shows its tick from —
+    // and only when the coach left "Tell connected families" on. It used to tell families whenever the body carried a time
+    // or place, which the form always does, so a notes-only series save told everyone.
+    const writtenById = new Map(written.map(w => [w.id, w]));
+    const nowMs = Date.now();
+    const seriesChange = before.some(b => {
+      const after = writtenById.get(b.id);
+      return !!after && realChange(b, after, nowMs) === 'schedule_change';
+    }) ? 'schedule_change' as const : null;
+    if (shouldTellFamilies(seriesChange, body)) {
       await notifyFamiliesOfGameUpdate({
         eventId,
-        kind: 'schedule_change',
+        kind: seriesChange,
         actorUserId: ctx.user.id,
       });
     }
@@ -397,10 +400,13 @@ export const PATCH = withObservability(async (req: Request,
     await setRepTeamEventTagsOfKind(eventId, 'game', tagIds);
   }
 
-  // ── Tell connected families (Chunk D 1.11) ──
-  // Only the changes a family has to ACT on: it moved, it's off, or it's back on. Field number,
-  // uniform, notes and tags are coach-side detail and stay silent — a family layer that pings on
-  // every keystroke is one families mute in a week.
+  // ── Tell connected families (Chunk D 1.11; Scheduling simplicity pass §6b, owner 2026-12-11) ──
+  // Only the changes a family has to ACT on: it's off, it's back on, its date, start or end time or place moved, or what is
+  // on the club's time changed (a practice made a home game, or a practice again). Notes, uniform, tags, arrival time,
+  // opponent, attendance and a score stay silent — a family layer that pings on every keystroke is one families mute in a
+  // week. Decided by the ONE rule the form shows its tick from (`realChange`), on the event before and after the save, never
+  // on what the form sent (it re-sends every field; a date can come back in another text form). And only when the coach
+  // left "Tell connected families" on: `notifyFamilies: false` saves the change and tells no one (absent = on).
   //
   // ⚠ A SCORE IS NOT ONE OF THEM (owner, 2026-10-06). A final score used to notify here — from End
   // game AND from a score typed on the Schedule — and it went: a result is something a family
@@ -411,21 +417,10 @@ export const PATCH = withObservability(async (req: Request,
   // AWAITED deliberately, not fired into `after()`: Amplify has no waitUntil bridge, so
   // post-response work can silently never run (memory: reference_next_after_amplify). The
   // dispatcher never throws, so awaiting it cannot fail the coach's save.
-  // `changed(key)` means "this save actually moved the field", so a no-op re-save stays silent.
-  const changed = <K extends keyof typeof fields & keyof typeof event>(key: K) =>
-    fields[key] !== undefined && (fields[key] as unknown) !== (event[key] as unknown);
+  // A save that moves nothing (a re-save, a notes-only edit) compares equal, so it stays silent.
+  const familyUpdateKind = realChange(event, updated, Date.now());
 
-  const familyUpdateKind =
-    changed('status') && fields.status === 'cancelled' ? 'cancelled' as const
-    // The reverse transition matters just as much: a family told the game was off needs to
-    // hear it is back on.
-    : changed('status') && fields.status === 'scheduled' ? 'reinstated' as const
-    : changed('startsAt') || changed('location')
-      ? 'schedule_change' as const
-    // Session B (ruling 6, 16): what is on the club's time changed — never told for a date already past.
-    : clubChange?.notice ?? null;
-
-  if (familyUpdateKind) {
+  if (shouldTellFamilies(familyUpdateKind, body)) {
     await notifyFamiliesOfGameUpdate({
       eventId,
       kind: familyUpdateKind,

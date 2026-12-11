@@ -7,6 +7,7 @@ import { EVENT_ICONS, EVENT_COLORS } from '@/components/coaches/eventTypeMark';
 import UnsavedChangesGuard from '@/components/coaches/UnsavedChangesGuard';
 import { MARK_WORDS, type MarkWords } from '@/lib/place-closures';
 import { CLUB_TIME_WORDS } from '@/lib/club-time-coach-words';
+import TellFamiliesTick from './TellFamiliesTick';
 import { scoreSaved, type ClubTimeKind } from '@/lib/club-time-event';
 import { eventWhenWords } from '@/lib/calendar-recipe';
 import { useConfirm } from '@/components/coaches/ConfirmProvider';
@@ -275,6 +276,8 @@ export default function ScheduleEventSheet({
   const [saveError, setSaveError] = useState('');
   /** Cancel / Restore's one question, docked in the foot in place of its controls (it tells families). */
   const [cancelAsk, setCancelAsk] = useState(false);
+  /** §6b: "Tell connected families" in the Cancel / Put it back question — on by default, reset each time it opens. */
+  const [tellFamilies, setTellFamilies] = useState(true);
   /** The club's time: Trade, give or hand back (pass Session B, hub tab 5). */
   const [passingOn, setPassingOn] = useState(false);
   /** A failed cancel, restore or delete — said in the foot, where it was pressed. */
@@ -607,7 +610,8 @@ export default function ScheduleEventSheet({
       const res = await fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events/${ev.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: nextStatus }),
+        // §6b: the coach's choice rides with the change (absent = on, as an older tab sent it).
+        body: JSON.stringify({ status: nextStatus, notifyFamilies: tellFamilies }),
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? 'Update failed');
       const { event: updated } = await res.json();
@@ -624,6 +628,8 @@ export default function ScheduleEventSheet({
   /** The Cancel / Put it back door, every kind of event: it asks first where families see the schedule (it tells them). */
   function askToggle() {
     setFootError('');
+    // §6b call 2: the tick does not remember — on every time the question opens.
+    setTellFamilies(true);
     if (familiesSeeSchedule) setCancelAsk(true);
     else void handleToggleCancel();
   }
@@ -1366,22 +1372,30 @@ export default function ScheduleEventSheet({
   const clubNoun = ev.eventType === 'league_game' ? 'game' as const : 'practice' as const;
   // 4b: the who-is-told sentences tell "unread" (undefined: say nothing) from "closed to families" (null).
   const reachedRead = familiesSeeSchedule ? connectedFamilies : null;
-  const reached = reachedRead ?? null;
+  // /review 2026-12-11: an unread count stays `undefined` for the sentences (they drop the notice rather than call the
+  // schedule closed while the request still tells); the pass-on window below reads it as before (`?? null`).
+  const reached = reachedRead;
+  // §6b (owner 2026-12-11, drawing tab 5): the tick sits in the card's body between the sentence and the buttons, only where
+  // someone can be told (a closed schedule or no connected family keeps its shipped line and no tick); unticked, the sentence
+  // says no one is notified. Call 5: the team's own practice or game says it in the club-given shape, with the count. Call
+  // 6: Cancel is red on both kinds (the card keeps its calm shape: it is not a delete).
+  const canTell = typeof reached === 'number' && reached > 0;
+  const tell = canTell && tellFamilies;
   const toggle = clubSource ? (ev.status === 'cancelled' ? {
     door: CLUB_TIME_WORDS.putBack, title: CLUB_TIME_WORDS.putBackTitle(clubNoun),
-    body: <>{CLUB_TIME_WORDS.putBackBody(reached, clubNoun)}</>,
+    body: <>{CLUB_TIME_WORDS.putBackBody(reached, clubNoun, tell)}</>,
     keep: CLUB_TIME_WORDS.keepCancelled, go: CLUB_TIME_WORDS.putBack, goClass: styles.btnSecondary,
   } : {
     door: CLUB_TIME_WORDS.cancel(clubNoun), title: CLUB_TIME_WORDS.cancelTitle(clubNoun),
-    body: <>{CLUB_TIME_WORDS.cancelBody(reached, clubSource.teamName ?? '')}</>,
-    keep: CLUB_TIME_WORDS.keepIt, go: CLUB_TIME_WORDS.cancelGo(clubNoun), goClass: styles.btnSecondary,
+    body: <>{CLUB_TIME_WORDS.cancelBody(reached, clubSource.teamName ?? '', tell)}</>,
+    keep: CLUB_TIME_WORDS.keepIt, go: CLUB_TIME_WORDS.cancelGo(clubNoun), goClass: styles.btnDanger,
   }) : ev.status === 'cancelled' ? {
     door: CLUB_TIME_WORDS.putBack, title: `Put this ${word} back?`,
-    body: <>It comes off Cancelled, and families who follow the team are told it&rsquo;s back on.</>,
+    body: <>{CLUB_TIME_WORDS.putBackBody(reached, word, tell)}</>,
     keep: CLUB_TIME_WORDS.keepCancelled, go: CLUB_TIME_WORDS.putBack, goClass: styles.btnSecondary,
   } : {
     door: `Cancel this ${word}`, title: `Cancel this ${word}?`,
-    body: <>It stays on the schedule, marked Cancelled, and families who follow the team are told it&rsquo;s off.</>,
+    body: <>{CLUB_TIME_WORDS.ownCancelBody(reached, tell)}</>,
     keep: 'Keep it', go: `Cancel ${word}`, goClass: styles.btnDanger,
   };
   const addGameButton = ev.eventType === 'external_tournament' ? (
@@ -1417,6 +1431,7 @@ export default function ScheduleEventSheet({
         <div className={`${styles.dangerConfirm} ${styles.sheetAskCalm}`} role="alertdialog" aria-label={toggle.title}>
           <p className={styles.dangerConfirmTitle}>{toggle.title}</p>
           <div className={styles.dangerConfirmBody}>{toggle.body}</div>
+          {canTell && <TellFamiliesTick count={reached ?? 0} checked={tellFamilies} onChange={setTellFamilies} disabled={saving} />}
           <div className={styles.dangerConfirmActions}>
             <button type="button" className={styles.btnGhost} disabled={saving} onClick={() => { setCancelAsk(false); setFootError(''); }}>{toggle.keep}</button>
             <button type="button" className={toggle.goClass} disabled={saving} onClick={() => { void handleToggleCancel(); }}>{toggle.go}</button>
@@ -1672,7 +1687,7 @@ export default function ScheduleEventSheet({
         <PassOnQuestion teamName={clubSource.teamName ?? ''}
           when={ev.startsAt ? eventWhenWords(ev.startsAt, ev.endsAt) : ''}
           trade={clubSource.trade?.door ?? null} give={!!clubSource.trade?.give}
-          reached={reached} cancelled={ev.status === 'cancelled'}
+          reached={reached ?? null} cancelled={ev.status === 'cancelled'}
           onPick={way => { setPassingOn(false); if (way === 'handBack') setHandingBack(true); else setTradeWindow(way === 'trade' ? 'offer' : 'give'); }}
           onClose={() => setPassingOn(false)} />
       )}

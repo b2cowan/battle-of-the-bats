@@ -6311,14 +6311,17 @@ export async function updateRepTeamEventSeries(
     startTime?: string | null; // 'HH:mm' — applied to each occurrence's own date
     endTime?: string | null;   // 'HH:mm' — applied only when provided (empty leaves ends untouched)
   },
-): Promise<RepTeamEvent[]> {
+): Promise<{ before: RepTeamEvent[]; written: RepTeamEvent[] }> {
+  // Every date as it stood before the write, whole: the route compares each with what was written to decide whether
+  // families are told (Scheduling simplicity pass §6b, `lib/coach-event-real-change.ts`).
   let q = supabaseAdmin
     .from('rep_team_events')
-    .select('id, starts_at')
+    .select(REP_EVENT_SELECT)
     .or(`id.eq.${anchorId},recurrence_parent_id.eq.${anchorId}`);
   if (scope === 'remaining' && fromStartsAt) q = q.gte('starts_at', fromStartsAt);
   const { data: rows, error } = await q;
   if (error) throw error;
+  const before = (rows ?? []).map(mapRepTeamEvent);
 
   const base: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (fields.name !== undefined)            base.name = fields.name;
@@ -6339,12 +6342,12 @@ export async function updateRepTeamEventSeries(
   if (fields.arrivalTime !== undefined)     base.arrival_time = fields.arrivalTime;
 
   const written: RepTeamEvent[] = [];
-  for (const row of rows ?? []) {
+  for (const row of before) {
     const patch: Record<string, unknown> = { ...base };
     // The occurrence's own calendar day IN THE ORG'S ZONE — never `starts_at.slice(0, 10)`, which
     // reads the UTC day and so lands a day late for any evening event once the stored value is a
     // true instant (a 9 PM Toronto game is 01:00Z the NEXT date).
-    const date = orgDayKey(row.starts_at as string);
+    const date = orgDayKey(row.startsAt);
     // Only assign a resolved instant. `starts_at` is NOT NULL, so a malformed time must leave the
     // occurrence's existing value alone rather than null it out.
     const nextStart = fields.startTime ? zonedWallClockToUtc(date, fields.startTime) : null;
@@ -6355,7 +6358,7 @@ export async function updateRepTeamEventSeries(
     if (uErr) throw uErr;
     written.push(mapRepTeamEvent(updated));
   }
-  return written;
+  return { before, written };
 }
 
 export async function deleteRepTeamEvent(eventId: string): Promise<void> {

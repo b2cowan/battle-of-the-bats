@@ -25,6 +25,31 @@ const families = (n: number) => `${n} connected ${n === 1 ? 'family is' : 'famil
 // 4b: every practice chosen was already off (C1), so no one hears again — the pass-on foot's sentence, said of the set.
 const ALREADY_OFF = (n: number) => (n === 1 ? 'It’s already off, so no family is notified again.' : 'They’re already off, so no family is notified again.');
 const ALREADY_OFF_BACK = 'They stay cancelled, so no family is notified.';
+// §6b (owner 2026-12-11; drawing tab 5; /legal 2026-12-11, `REP_FAMILIES_TOLD_ONLY_REAL_CHANGES_REVIEW.md`): the coach chose
+// not to tell, or the save changes nothing families are told about. True on every channel: the one sender on these saves
+// sends the bell and the email to families and the team's other coaches, and nothing else is told.
+const NO_ONE = 'No one is notified.';
+// The one exception /legal found: a practice made a home game ends a trade, give or hand-back request waiting on it, and that
+// ending tells the other team or the club, whatever the tick says. Never "no one" there.
+const NO_FAMILY = 'No family is notified.';
+/** The pencil's unticked line: the change saves, and the schedule shows it. */
+const NO_ONE_SHOWN = `${NO_ONE} The change shows on the schedule.`;
+// §6b: the one ladder every "who is told" line climbs. Closed, or no one connected, says why; otherwise the tick decides: on
+// tells the count what happened (`what` finishes the sentence), off says `off`. Cancel, Put it back, both pencils use it.
+// An UNREAD count (`undefined`: the family count failed to load) says nothing, never "closed" (/review 2026-12-11: the
+// request still tells, so a closed-schedule line would be false); the caller drops the sentence.
+function told(reached: FamiliesReached, tell: boolean, what: string, off?: string): string;
+function told(reached: FamiliesReached | undefined, tell: boolean, what: string, off?: string): string | null;
+function told(reached: FamiliesReached | undefined, tell: boolean, what: string, off: string = NO_ONE): string | null {
+  if (reached === undefined) return null;
+  return silent(reached) ?? (tell ? `${families(reached!)} notified that ${what}` : off);
+}
+/** Joins the sentences that are there (an unread count leaves its notice out). */
+const sentences = (...parts: (string | null)[]) => parts.filter(Boolean).join(' ');
+// /legal: where the save ends a request waiting on the practice, the other team or the club is told whatever the families'
+// state, so the two quiet reasons say "no family", never "no one".
+const CLOSED_WAITING = 'This team’s schedule isn’t open to families, so no family is notified.';
+const NONE_YET_WAITING = 'No family is connected yet, so no family is notified.';
 
 export const CLUB_TIME_WORDS = {
   // ── The sheet's strip and the schedule's rows (pass ask 10) ──
@@ -48,12 +73,18 @@ export const CLUB_TIME_WORDS = {
 
   // ── Cancel and Put it back (ask 7, B4: "Put it back" everywhere in the coach's sheet) ──
   cancelTitle: (noun: ClubTimeNoun) => `Cancel this ${noun}?`,
-  cancelBody: (reached: FamiliesReached, teamName: string) =>
-    `${reached === null ? CLOSED : reached === 0 ? NONE_YET : `${families(reached)} notified that it’s off.`} ${teamName} keeps the time.`,
+  /** §6b: `tell` is the "Tell connected families" tick (shown only where someone can be told). */
+  cancelBody: (reached: FamiliesReached | undefined, teamName: string, tell = true) =>
+    sentences(told(reached, tell, 'it’s off.'), `${teamName} keeps the time.`),
+  /** §6b call 5: the team's OWN practice or game says it in the club-given shape, with the count. */
+  ownCancelBody: (reached: FamiliesReached | undefined, tell = true) =>
+    sentences('It stays on the schedule, marked Cancelled.', told(reached, tell, 'it’s off.')),
   cancelGo: (noun: ClubTimeNoun) => `Cancel ${noun}`,
   putBackTitle: (noun: ClubTimeNoun) => `Put this ${noun} back?`,
-  putBackBody: (reached: FamiliesReached, noun: ClubTimeNoun) =>
-    reached === null ? CLOSED : reached === 0 ? NONE_YET : `${families(reached)} notified that the ${noun} is on again.`,
+  putBackBody: (reached: FamiliesReached | undefined, noun: string, tell = true) =>
+    told(reached, tell, `the ${noun} is on again.`) ?? 'It comes off Cancelled.',
+  /** §6b call 1: the one tick, on by default, in the Cancel and Put it back questions and the pencil's foot. */
+  tellTick: (n: number) => `Tell connected families (${n})`,
   keepCancelled: 'Keep it cancelled',
   keepIt: 'Keep it',
 
@@ -91,13 +122,14 @@ export const CLUB_TIME_WORDS = {
     if (n === null || n === 0 || p.told === 0) return `${lead}. ${silent(n) ?? ALREADY_OFF_BACK}`;
     return `${lead}, and ${families(n)} notified that those practices are on again.`;
   },
-  /** A coach's pencil on its OWN practice or game (not the club's time): said only when the save moves its date, time or
-   *  place — the only edits that tell families (`events/[eventId]` PATCH). A series gets one notice. Adding stays silent. */
-  editFoot: (p: { reached: FamiliesReached | undefined; series: boolean }) => {
+  /** A coach's pencil on its OWN practice or game (not the club's time). §6b (owner 2026-12-11, call 4): a save with no real
+   *  change says no one is told (it never tells anyone); a real change (date, start or end time, place: `realChange`) says
+   *  who the tick tells, or that no one is. A series gets one notice. Adding stays silent (no line). */
+  editFoot: (p: { reached: FamiliesReached | undefined; series: boolean; real: boolean; tell: boolean }) => {
+    if (!p.real) return NO_ONE;
     const n = p.reached;
     if (n === undefined) return null;
-    if (n === null || n === 0) return silent(n);
-    return `${families(n)} notified that ${p.series ? 'they have' : 'it has'} changed.`;
+    return told(n, p.tell, `${p.series ? 'they have' : 'it has'} changed.`, NO_ONE_SHOWN);
   },
 
   // ── The pencil (tab 5, "the pencil, as ruled") ──
@@ -107,15 +139,15 @@ export const CLUB_TIME_WORDS = {
   homeOnly: 'Home',
   /** Ruling 13: the Practice row, disabled once a score is saved. */
   practiceAfterScore: 'A score is saved, so this stays a game. Clear the score to make it a practice.',
-  /** The form's foot, left of the buttons (ask 8): who this save tells. */
-  formFoot: (p: { reached: FamiliesReached; becomes: 'game' | 'practice' | 'opponent' | null; past: boolean }) => {
-    if (!p.becomes) return null;
+  /** The form's foot, left of the buttons (ask 8): who this save tells. §6b (owner 2026-12-11): a new opponent alone is no
+   *  longer told, so it is a save with no real change; the tick (`tell`) turns the telling off; `endsWaiting` = the change
+   *  ends a request waiting on the practice, whose own notice tells the other team or the club (/legal: "No family", never
+   *  "No one"). */
+  formFoot: (p: { reached: FamiliesReached; becomes: 'game' | 'practice' | null; past: boolean; tell: boolean; endsWaiting: boolean }) => {
+    if (!p.becomes) return NO_ONE;
     if (p.past) return 'No family is notified about a date that has passed.';
-    if (p.reached === null) return CLOSED;
-    if (p.reached === 0) return NONE_YET;
-    return p.becomes === 'game' ? `${families(p.reached)} notified that it’s now a home game.`
-      : p.becomes === 'practice' ? `${families(p.reached)} notified that it’s a practice again.`
-      : `${families(p.reached)} notified of the new opponent.`;
+    if (p.endsWaiting && (p.reached === null || p.reached === 0)) return p.reached === null ? CLOSED_WAITING : NONE_YET_WAITING;
+    return told(p.reached, p.tell, p.becomes === 'game' ? 'it’s now a home game.' : 'it’s a practice again.', p.endsWaiting ? NO_FAMILY : NO_ONE);
   },
 
   // ── Ruling 10: a shared slot can become a game, with a warning ──

@@ -42,6 +42,14 @@
   min-height: var(--tap-min, 44px); margin-top: 0.75rem; padding-top: 0.75rem;
   border-top: 1px solid var(--home-line); cursor: pointer;
 }
+/* Scheduling simplicity pass §6b (drawing call 8): "Tell connected families (n)" is this same tick, in a question card's body
+   or a form's foot, so it drops the hairline and the space above it that separate it from the choices here. 44 px stays. */
+.money.tell { margin-top: 0; padding-top: 0; border-top: 0; align-items: center; }
+.money.tell input { margin-top: 0; }
+/* The pencil's foot, left of the buttons: the tick over its sentence (a phone stacks tick, sentence, then the buttons). */
+.tellFoot { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; min-width: 0; }
+/* /design 2026-12-11: the whole row is the tap target, not only its words. */
+.tellFoot > .money { align-self: stretch; }
 .money input { margin-top: 0.2rem; accent-color: var(--home-olive); }
 .money b { display: block; font-size: var(--type-body); font-weight: 650; color: var(--text-primary); }
 .money small { display: block; margin-top: 0.15rem; font-size: var(--type-support); line-height: 1.45; color: var(--text-secondary); }

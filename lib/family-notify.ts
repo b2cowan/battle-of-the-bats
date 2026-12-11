@@ -32,8 +32,9 @@ import { isVisibleToFamilies, verifiedLinksReachingRepTeam } from './family-acce
  */
 export type FamilyGameUpdateKind = 'schedule_change' | 'cancelled' | 'reinstated' | 'added'
   // Scheduling simplicity pass Session B (rep home games ruling 6): what is ON the club's time changed — a practice became the
-  // team's home game, a home game became a practice again (it names no opponent), or the home game's opponent changed.
-  | 'now_game' | 'now_practice' | 'opponent_change';
+  // team's home game, or a home game became a practice again (it names no opponent). ⚖ A new opponent alone is no longer
+  // told (§6b, owner 2026-12-11: "never for … opponent"); its kind went with it.
+  | 'now_game' | 'now_practice';
 
 export interface EventFacts {
   id: string;
@@ -85,12 +86,6 @@ function describe(event: EventFacts, teamName: string, kind: FamilyGameUpdateKin
     return {
       title: `${teamName} — ${day} is a practice again`,
       body: endSentence(`The ${day} home game at ${time} is a practice again${at}`),
-    };
-  }
-  if (kind === 'opponent_change') {
-    return {
-      title: `${teamName} — new opponent for the ${day} game`,
-      body: endSentence(`The ${day} home game at ${time} is now against ${event.opponent ?? event.name}${at}`),
     };
   }
   // A family told a game was off must be told when it is back on — otherwise the last thing

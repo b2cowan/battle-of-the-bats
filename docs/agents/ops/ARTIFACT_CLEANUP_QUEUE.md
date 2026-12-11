@@ -42,6 +42,8 @@ Score Breakdown, The Schedule on the Fence, Where the Tag Total Sits, Posters, C
 Form Should Ask, Budget vs. Actual Header Slimdown, The Lone Bill.)
 (2026-12-07, Team structure 3b S2: five more deleted on the owner's yes — The Page Edits Itself, The Way Back
 Walkthrough, The 641–768 Band, A Payment Learns Who Paid It, The Demo's Word Problem. Refill below.)
+(2026-12-11, Scheduling stage 4 follow-up drawing: two more deleted on the owner’s yes — The Schedule's Own Total, Log an Observation. Offered and not answered, so still queued: Project Hub Template, Coaching Staff Redesign, The Staff List · §169.)
+(2026-12-11, Scheduling stage 4b walk §660: three deleted on the owner’s yes — Project Hub Template (the template lives in the repo), Budget Tab Statement Shape, Adjustment Ceiling, Hand-Back Exception. Recommended keep, not answered, so still queued: Coaching Staff Redesign (four live staff-access docs call it the binding mockup), The Staff List · §169 (no passed line for §169 in the ledger).)
 (2026-12-07, refilled: 20 oldest remaining, 2026-08-28 onward, from a full walk of the account listing.)
 (2026-12-07, Club Website 8B: five more deleted on the owner's yes — Installment Row Redesign, Seven Steps Not
 Sixty-One, New Money or Money Back, What Happens Above 24px, The Forms Left Behind.)

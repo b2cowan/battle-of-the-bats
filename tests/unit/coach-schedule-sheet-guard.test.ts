@@ -216,8 +216,11 @@ describe('the event window wears the portal record standard — pencil in the he
     const foot = sheet.slice(sheet.indexOf('const actionsBlock = handedBackBlock ?? (canAddEvents ? ('), sheet.indexOf('const summary ='));
     // Scheduling simplicity pass Session B: the button and the club time's Cancel door share one handler, `askToggle`.
     assert.match(foot, /<button className=\{styles\.btnSecondary\} disabled=\{saving\}\s+onClick=\{askToggle\}>/);
-    assert.match(sheet, /function askToggle\(\) \{\s+setFootError\(''\);\s+if \(familiesSeeSchedule\) setCancelAsk\(true\);\s+else void handleToggleCancel\(\);\s+\}/);
-    assert.match(sheet, /families who follow the team are told it&rsquo;s off\./);
+    // §6b (owner 2026-12-11): the question opens with "Tell connected families" on, every time (call 2).
+    assert.match(sheet, /function askToggle\(\) \{\s+setFootError\(''\);[\s\S]*?setTellFamilies\(true\);\s+if \(familiesSeeSchedule\) setCancelAsk\(true\);\s+else void handleToggleCancel\(\);\s+\}/);
+    // ⚖ Changed 2026-12-11 (§6b call 5): the own practice's Cancel sentence takes the club-given shape, with the count (it read
+    // "families who follow the team are told it's off", no count).
+    assert.match(sheet, /body: <>\{CLUB_TIME_WORDS\.ownCancelBody\(reached, tell\)\}<\/>/);
     assert.match(readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/route.ts'), /familiesSeeSchedule: isVisibleToFamilies\(team\.scheduleVisibility\)/,
       'the same gate the notice itself checks (notifyFamiliesOfGameUpdate)');
   });

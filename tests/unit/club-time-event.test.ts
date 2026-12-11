@@ -42,9 +42,11 @@ describe('a save on the club’s time (clubEventChange)', () => {
     assert.equal(scored.ok, false);
     assert.ok(!scored.ok && scored.code === 'has_score' && scored.status === 409);
   });
-  it('a new opponent on a game is told; the same one is not', () => {
+  // ⚖ Changed 2026-12-11 (owner, Scheduling simplicity pass §6b: "never for … opponent"): a new opponent alone is no longer
+  // told. Until then this read "a new opponent on a game is told".
+  it('a new opponent on a game is written and tells no one; the same one is not either', () => {
     const c = clubEventChange(game, { eventType: 'league_game', opponent: 'Guelph Royals 15U' }, NOW);
-    assert.ok(c.ok && c.notice === 'opponent_change' && c.fields.name === 'vs Guelph Royals 15U');
+    assert.ok(c.ok && c.notice === null && c.fields.name === 'vs Guelph Royals 15U');
     const same = clubEventChange(game, { eventType: 'league_game', opponent: 'Oakville Owls 15U' }, NOW);
     assert.ok(same.ok && same.notice === null);
   });
@@ -93,19 +95,22 @@ describe('Add Game on the team’s own club time (ruling 14) — from the slots,
 });
 
 describe('who is told, and what a series sweeps (rulings 6, 7, 12, 16)', () => {
-  it('the three new family notices exist; the way back names no opponent', () => {
+  // ⚖ Changed 2026-12-11 (owner, §6b): the new-opponent notice is gone ("never for … opponent"); two notices remain.
+  it('the two club-time family notices exist; the way back names no opponent; no new-opponent notice', () => {
     const notify = readCode('lib/family-notify.ts');
-    for (const k of ['now_game', 'now_practice', 'opponent_change']) assert.match(notify, new RegExp(`if \\(kind === '${k}'\\)`), k);
-    // /marketing 2026-12-08: a day, then "at" a time; the new opponent named once (never "is now vs X").
-    assert.match(notify, /The \$\{day\} home game at \$\{time\} is now against \$\{event\.opponent \?\? event\.name\}/);
+    for (const k of ['now_game', 'now_practice']) assert.match(notify, new RegExp(`if \\(kind === '${k}'\\)`), k);
+    assert.doesNotMatch(notify, /opponent_change/, 'a new opponent alone tells no one');
     assert.doesNotMatch(notify, /is now \$\{opponent\}/);
-    const back = notify.slice(notify.indexOf("if (kind === 'now_practice')"), notify.indexOf("if (kind === 'opponent_change')"));
+    const back = notify.slice(notify.indexOf("if (kind === 'now_practice')"), notify.indexOf("if (kind === 'reinstated')"));
     assert.doesNotMatch(back, /opponent/, 'a practice again names no opponent');
   });
-  it('the PATCH tells families through the one notice (its own visibility gate), and only what clubEventChange says', () => {
+  // ⚖ Changed 2026-12-11 (owner, §6b): the PATCH decides from the one "real change" rule on the event before and after
+  // (`realChange`, which also reads what is on the club's time), and only when the coach left the tick on. It used to take
+  // `clubChange.notice` as the last rung.
+  it('the PATCH tells families through the one notice (its own visibility gate), and only what realChange says', () => {
     const patch = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/events/[eventId]/route.ts');
-    assert.match(patch, /: clubChange\?\.notice \?\? null;/);
-    assert.match(patch, /await notifyFamiliesOfGameUpdate\(\{\s*eventId,\s*kind: familyUpdateKind,/);
+    assert.match(patch, /const familyUpdateKind = realChange\(event, updated, Date\.now\(\)\);/);
+    assert.match(patch, /if \(shouldTellFamilies\(familyUpdateKind, body\)\) \{\s*await notifyFamiliesOfGameUpdate\(\{\s*eventId,\s*kind: familyUpdateKind,/);
   });
   it('a series hand-back from a practice never sweeps a game along; from a game, only that game', () => {
     const coach = readCode('lib/club-schedule-coach.ts');
@@ -133,13 +138,25 @@ describe('the words (hub tab 5; B2, B4, B5; ask 8)', () => {
     assert.equal(W.passOn({ trade: false, give: false }), 'Hand back this practice');
   });
   it('ask 8: every foot counts connected families and never promises delivery', () => {
-    assert.equal(W.formFoot({ reached: 14, becomes: 'game', past: false }), '14 connected families are notified that it’s now a home game.');
-    assert.equal(W.formFoot({ reached: 1, becomes: 'practice', past: false }), '1 connected family is notified that it’s a practice again.');
-    assert.equal(W.formFoot({ reached: null, becomes: 'game', past: false }), 'This team’s schedule isn’t open to families, so no one is notified.');
-    assert.equal(W.formFoot({ reached: 14, becomes: 'game', past: true }), 'No family is notified about a date that has passed.');
-    assert.equal(W.formFoot({ reached: 14, becomes: null, past: false }), null);
+    const f = (o: Partial<Parameters<typeof W.formFoot>[0]>) => W.formFoot({ reached: 14, becomes: 'game', past: false, tell: true, endsWaiting: false, ...o });
+    assert.equal(f({}), '14 connected families are notified that it’s now a home game.');
+    assert.equal(f({ reached: 1, becomes: 'practice' }), '1 connected family is notified that it’s a practice again.');
+    assert.equal(f({ reached: null }), 'This team’s schedule isn’t open to families, so no one is notified.');
+    assert.equal(f({ past: true }), 'No family is notified about a date that has passed.');
+    // ⚖ Changed 2026-12-11 (owner, §6b call 4): a save with no real change says no one is told (it used to say nothing).
+    assert.equal(f({ becomes: null }), 'No one is notified.');
+    // §6b: the tick off says so; /legal 2026-12-11: never "no one" where an ending request tells the other team or the club.
+    assert.equal(f({ tell: false }), 'No one is notified.');
+    assert.equal(f({ tell: false, endsWaiting: true }), 'No family is notified.');
+    // /review 2026-12-11: a closed schedule or no connected family still says "no family" where an ending request tells the
+    // other team or the club; and an UNREAD count (the family count failed to load) drops the notice, never "closed".
+    assert.equal(f({ reached: null, endsWaiting: true }), 'This team’s schedule isn’t open to families, so no family is notified.');
+    assert.equal(f({ reached: 0, endsWaiting: true }), 'No family is connected yet, so no family is notified.');
+    assert.equal(W.ownCancelBody(undefined), 'It stays on the schedule, marked Cancelled.');
+    assert.equal(W.cancelBody(undefined, 'Lions 13U'), 'Lions 13U keeps the time.');
+    assert.equal(W.putBackBody(undefined, 'practice'), 'It comes off Cancelled.');
     assert.equal(W.cancelBody(14, '15U AAA'), '14 connected families are notified that it’s off. 15U AAA keeps the time.');
-    for (const s of [W.formFoot({ reached: 3, becomes: 'opponent', past: false }) ?? '', W.cancelBody(3, 'X'), W.putBackBody(3, 'game')]) {
+    for (const s of [f({ reached: 3 }) ?? '', W.cancelBody(3, 'X'), W.putBackBody(3, 'game')]) {
       assert.doesNotMatch(s, /will (receive|get)|delivered/);
     }
   });
@@ -164,11 +181,12 @@ describe('/review 2026-12-08: what is told about a club time that is off, and a 
     const r = clubEventChange({ ...base, eventType: 'practice', opponent: null, homeAway: null, status: 'cancelled' }, { eventType: 'league_game', opponent: 'Owls' }, NOW);
     assert.ok(r.ok && r.notice === null);
   });
-  it('a cleared opponent tells nobody; a new one does', () => {
+  // ⚖ Changed 2026-12-11 (owner, §6b "never for … opponent"): a new opponent tells nobody either (it used to be told).
+  it('a cleared opponent tells nobody; nor does a new one', () => {
     const cleared = clubEventChange(base, { opponent: '' }, NOW);
     assert.ok(cleared.ok && cleared.notice === null);
     const changed = clubEventChange(base, { opponent: 'Milton Bats' }, NOW);
-    assert.ok(changed.ok && changed.notice === 'opponent_change');
+    assert.ok(changed.ok && changed.notice === null);
   });
   it('a practice has no side', () => {
     const r = clubEventChange({ ...base, eventType: 'practice', opponent: null, homeAway: null }, { homeAway: 'away' }, NOW);

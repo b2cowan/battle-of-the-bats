@@ -28,6 +28,8 @@ import { refusesSave } from '@/lib/club-time';
 import { CLUB_TIME_WORDS } from '@/lib/club-time-coach-words';
 import { toClubKind, type ClubTimeKind } from '@/lib/club-time-event';
 import own from './ClubSlot.module.css';
+import TellFamiliesTick from './TellFamiliesTick';
+import { realChange } from '@/lib/coach-event-real-change';
 import { ClubTimeLine } from '@/components/venue/ClubTimeLine';
 import type { SeriesScope } from '@/lib/coach-series-scope';
 import { sessionTitle } from '@/lib/development-session-view';
@@ -694,23 +696,46 @@ export default function ScheduleEventForm({
   // The legacy Address box (D8): only on an older event that holds an address and neither a place nor a club venue.
   // Session B: the pencil on the club's time — what waits and ends (B5), and who this save tells (ask 8), left of the buttons.
   const clubEndsOnChange = editingClub ? CLUB_TIME_WORDS.endsOnChange(editingClub.waiting) : null;
+  // ⚖ Scheduling simplicity pass §6b (owner 2026-12-11): families are told only of a REAL change — the one rule the route
+  // decides from (`realChange`), asked here of the event as the form opened and as it would save. On the team's own event:
+  // its date, start or end time, or place (the form re-sends every field; equal instants and the same place compare equal).
+  // On the club's time: what is on it (a practice made a home game, or back), never a new opponent alone.
+  const editingStatus = editingEventId ? events.find(e => e.id === editingEventId)?.status ?? null : null;
+  // "Now" as the form opened (a date already past says nothing of what is on the club's time; the window's own `past`).
+  const [openedAt] = useState(() => Date.now());
+  const formChange = !editingEventId || editingMirrored ? null
+    : editingClub ? realChange(
+      { status: editingStatus, startsAt: init.form.startsAt, eventType: editingClub.wasKind },
+      { status: editingStatus, startsAt: init.form.startsAt, eventType: form.eventType }, openedAt)
+    : realChange(
+      { status: editingStatus, startsAt: init.form.startsAt, endsAt: init.form.endsAt, ...whereBody(loadedWhere) },
+      { status: editingStatus, startsAt: form.startsAt, endsAt: form.endsAt, ...whereBody(where) }, openedAt);
+  // The tick (calls 1, 2, 8): on by default, held by this window, so it is on every time the form opens.
+  const [tellFamilies, setTellFamilies] = useState(true);
   const clubFoot = editingClub ? CLUB_TIME_WORDS.formFoot({
-    reached: editingClub.reached, past: editingClub.past,
-    becomes: editingClub.wasKind === 'practice' && form.eventType === 'league_game' ? 'game'
-      : editingClub.wasKind === 'league_game' && form.eventType === 'practice' ? 'practice'
-      : form.eventType === 'league_game' && (form.opponent.trim() || null) !== (editingClub.wasOpponent ?? null) ? 'opponent' : null,
+    reached: editingClub.reached, past: editingClub.past, tell: tellFamilies, endsWaiting: !!clubEndsOnChange,
+    // A past date still names its change (its own line says no family hears); otherwise the rule's answer.
+    becomes: editingClub.past
+      ? (editingClub.wasKind === 'practice' && form.eventType === 'league_game' ? 'game'
+        : editingClub.wasKind === 'league_game' && form.eventType === 'practice' ? 'practice' : null)
+      : formChange === 'now_game' ? 'game' : formChange === 'now_practice' ? 'practice' : null,
   }) : null;
-  // Scheduling simplicity pass 4b (owner 2026-12-10, ruling 5): the pencil on the team's OWN practice or game says who a save
-  // tells — only when it tells someone. The route tells families once for a series save (it always carries the time), and
-  // for one date only when its start or place changed (`events/[eventId]` PATCH). Adding stays silent; a mirrored game is
-  // the organizer's.
+  // Scheduling simplicity pass 4b (owner 2026-12-10, ruling 5) and §6b call 4: the pencil on the team's OWN practice or game
+  // says who a save tells, and "No one is notified." when the save changes nothing families are told about. Adding stays
+  // silent (no line); a mirrored game is the organizer's.
   // A save that is refused (no start, a time the club hasn't given) tells no one, so the foot waits for Save to be possible.
   const saveRefused = !formHasStart || tournamentParentMissing || resourcesInvalid || practiceEndInvalid || timeRefused;
   const ownEditFoot = editingEventId && !restricted && !saveRefused
-    && (seriesEdit || form.startsAt !== init.form.startsAt || form.location.trim() !== init.form.location.trim())
-    ? CLUB_TIME_WORDS.editFoot({ reached: init.editing?.reached, series: seriesEdit })
+    ? CLUB_TIME_WORDS.editFoot({ reached: init.editing?.reached, series: seriesEdit, real: formChange !== null, tell: tellFamilies })
     : null;
   const footSentence = clubFoot ?? ownEditFoot;
+  // The tick shows only where someone can be told and the save really changes something they are told about.
+  const tickReach = editingClub ? editingClub.reached : init.editing?.reached;
+  const showTick = formChange !== null && !saveRefused && typeof tickReach === 'number' && tickReach > 0;
+  // What the request says: the tick where it shows; off where the form found no real change, so the foot's "No one is
+  // notified." holds even if a date the form can't see (another date of a series) differs; on otherwise (the server tells
+  // no one where the schedule is closed or no family is connected).
+  const notifyFamilies = formChange !== null && tellFamilies;
   const legacyAddress = !restricted && !form.placeId && !form.orgVenueId && form.locationAddress.trim() !== '';
   const eventDetailCount = [
     // The facility sits beside Venue now (Ask 13) — More keeps it only on a mirrored game, whose venue is the organizer's.
@@ -763,7 +788,8 @@ export default function ScheduleEventForm({
       const send = (extra: Record<string, unknown> = {}) => fetch(`/api/coaches/${orgSlug}/teams/${teamId}/events/${editingEventId}?scope=${scope}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, ...extra }),
+        // §6b: the coach's choice (absent = on, as an older tab sent it).
+        body: JSON.stringify({ ...payload, notifyFamilies, ...extra }),
       });
       let res = await send();
       if (res.status === 409) {
@@ -1032,7 +1058,15 @@ export default function ScheduleEventForm({
         }
         // ⚰ "Apply your changes to: This event only · This & future · All events" (→ 2026-10-09): the question moved to the
         // pencil, before the form opens, so the form knows the dates it checks. Save saves them in one press.
-        footerStart={footSentence ? <span className={styles.formHint}>{footSentence}</span> : undefined}
+        // §6b: the tick over the sentence, at the foot's left, never among the buttons (drawing tab 6, the foot rule).
+        footerStart={footSentence ? (
+          showTick ? (
+            <div className={own.tellFoot}>
+              <TellFamiliesTick count={tickReach ?? 0} checked={tellFamilies} onChange={setTellFamilies} disabled={saving} />
+              <span className={styles.formHint}>{footSentence}</span>
+            </div>
+          ) : <span className={styles.formHint}>{footSentence}</span>
+        ) : undefined}
         footer={<>
           <QuestionCancel className={styles.btnGhost} />
           <button

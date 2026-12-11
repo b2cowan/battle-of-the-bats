@@ -98,15 +98,28 @@ describe('4b · who is told, coach side (the Cancel question\'s shape and varian
     assert.equal(W.takeBackLead({ reached: 1, told: 1 }), 'They come back to your schedule. The club’s schedulers are told, and 1 connected family is notified that those practices are on again.');
     assert.equal(W.takeBackLead({ reached: 12, told: 0 }), 'They come back to your schedule. The club’s schedulers are told. They stay cancelled, so no family is notified.');
   });
-  it('the pencil on a coach\'s own event: one sentence, "they" for a series', () => {
-    assert.equal(W.editFoot({ reached: 12, series: false }), '12 connected families are notified that it has changed.');
-    assert.equal(W.editFoot({ reached: 12, series: true }), '12 connected families are notified that they have changed.');
-    assert.equal(W.editFoot({ reached: undefined, series: false }), null);
+  // ⚖ Changed 2026-12-11 (owner, Scheduling simplicity pass §6b, calls 3 and 4): the pencil says who is told only for a REAL
+  // change (`real`), and the tick (`tell`) can turn it off; a save with no real change says "No one is notified." (it used to
+  // say nothing, and a series said "they have changed" on every save, walk §657 call 3, reversed).
+  it('the pencil on a coach\'s own event: one sentence, "they" for a series; no one when unticked or nothing real changed', () => {
+    const f = (o: Partial<Parameters<typeof W.editFoot>[0]>) => W.editFoot({ reached: 12, series: false, real: true, tell: true, ...o });
+    assert.equal(f({}), '12 connected families are notified that it has changed.');
+    assert.equal(f({ series: true }), '12 connected families are notified that they have changed.');
+    assert.equal(f({ reached: undefined }), null);
+    assert.equal(f({ tell: false }), 'No one is notified. The change shows on the schedule.');
+    assert.equal(f({ tell: false, series: true }), 'No one is notified. The change shows on the schedule.');
+    assert.equal(f({ real: false }), 'No one is notified.');
+    assert.equal(f({ real: false, series: true }), 'No one is notified.');
+    assert.equal(f({ real: false, reached: null }), 'No one is notified.');
+    assert.equal(f({ reached: null }), 'This team’s schedule isn’t open to families, so no one is notified.');
+    assert.equal(f({ reached: 0 }), 'No family is connected yet, so no one is notified.');
   });
   it('no sentence says will, delivered, sent or everyone (/legal 2026-12-04)', () => {
     const all = [
       W.handBackFoot({ reached: 12, count: 3, told: 3, askMoney: false }), W.handBackFoot({ reached: 12, count: 3, told: 3, askMoney: true }),
-      W.takeBackLead({ reached: 12, told: 3 }), W.editFoot({ reached: 12, series: true }), PW.familiesHear,
+      W.takeBackLead({ reached: 12, told: 3 }), W.editFoot({ reached: 12, series: true, real: true, tell: true }), PW.familiesHear,
+      W.cancelBody(12, '15U AAA', false), W.ownCancelBody(12), W.ownCancelBody(12, false), W.putBackBody(12, 'practice', false),
+      W.tellTick(12),
     ].join(' ');
     assert.doesNotMatch(all, /\bwill\b|delivered|\bsent\b|everyone/i);
   });
@@ -114,7 +127,9 @@ describe('4b · who is told, coach side (the Cancel question\'s shape and varian
     const parts = readCode('components/coaches/ClubSlotParts.tsx');
     assert.match(functionBody(parts, 'HandBackQuestion'), /footerStart=\{choices && handBackFoot \? <span className=\{styles\.formHint\}>\{handBackFoot\}<\/span> : undefined\}/);
     assert.match(functionBody(parts, 'TakeBackQuestion'), /<p className=\{own\.what\}>\{W\.takeBackLead\(\{ reached, told:/);
-    assert.match(readCode('components/coaches/ScheduleEventForm.tsx'), /footerStart=\{footSentence \? <span className=\{styles\.formHint\}>\{footSentence\}<\/span> : undefined\}/);
+    // §6b (2026-12-11): the pencil's foot holds the tick over its sentence, still at the foot's left.
+    const form = readCode('components/coaches/ScheduleEventForm.tsx');
+    assert.match(form, /footerStart=\{footSentence \? \(\s*showTick \? \(\s*<div className=\{own\.tellFoot\}>\s*<TellFamiliesTick [^>]*\/>\s*<span className=\{styles\.formHint\}>\{footSentence\}<\/span>/);
     // An unread count (undefined) reaches the windows as itself, never turned into "closed to families".
     const sheet = readCode('components/coaches/ScheduleEventSheet.tsx');
     assert.match(sheet, /const reachedRead = familiesSeeSchedule \? connectedFamilies : null;/);
