@@ -52,6 +52,8 @@ import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
 import ts from '@/components/admin/kit/club/team-structure/TeamStructure.module.css';
 import { liveSeasonOf } from '@/lib/season-live';
 import { seasonPhrase } from '@/lib/season-phrase';
+import { RENAME_WORDS } from '@/lib/team-rename-words';
+import type { RenameChoices } from '@/lib/season-team-name';
 import { pluralize, possessive } from '@/lib/utils';
 import { OFFERED_SPORT_OPTIONS } from '@/lib/sports';
 import type { ClubBoardRow } from '@/lib/club-team-board';
@@ -62,6 +64,7 @@ import { LEVEL_LEAD_WORDS as LL } from '@/lib/level-lead-words';
 
 const TeamCapDialog = dynamic(() => import('@/components/admin/kit/club/TeamCapDialog'));
 const StartSeasonDialog = dynamic(() => import('@/components/admin/kit/club/SeasonDialogs').then(m => m.StartSeasonDialog));
+const RenameTeamWindow = dynamic(() => import('@/components/admin/kit/club/RenameTeamWindow'));
 const CloseSeasonDialog = dynamic(() => import('@/components/admin/kit/club/SeasonDialogs').then(m => m.CloseSeasonDialog));
 const FirstSeasonDialog = dynamic(() => import('@/components/admin/kit/club/SeasonDialogs').then(m => m.FirstSeasonDialog));
 
@@ -111,7 +114,7 @@ function detailsOf(team: RepTeam, season: RepProgramYear | null): Details {
 }
 /** The team's own fields — what the team PATCH carries. The birth years go to the SEASON's PATCH. */
 const teamPartSig = (d: Details) => JSON.stringify({
-  name: d.name.trim(), groupId: d.groupId, labelId: d.labelId, color: d.color.trim(), sport: d.sport,
+  groupId: d.groupId, labelId: d.labelId, color: d.color.trim(), sport: d.sport,
   description: d.description.trim(),
 });
 const bornPartSig = (d: Details) => JSON.stringify({ from: d.bornFrom.trim(), to: d.bornTo.trim() });
@@ -136,6 +139,9 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
   const [loadError, setLoadError] = useState<TeamLoadError | null>(null);
   const [notice, setNotice] = useNotice();
   const [windowOpen, setWindowOpen] = useState<'start' | 'close' | 'first' | 'archive' | null>(null);
+  // The rename window (Club Website Stage 8 follow-ups, Session 5): opened from Team details, or from Start next season,
+  // which comes back when the window closes. The door sets what the running season's choice starts as.
+  const [renameFrom, setRenameFrom] = useState<'page' | 'start' | null>(null);
   const [busy, setBusy] = useState(false);
   const [capRefusal, setCapRefusal] = useState<TeamCapRefusal | null>(null);
 
@@ -219,6 +225,30 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
   // The season whose birth years Team details edits: the team's live season — the newest one if two are open.
   const birthSeason = liveSeasonOf(read.programYears);
   const headCoachName = board.headCoach.people[0]?.name ?? null;
+
+  function closeRename() {
+    const from = renameFrom;
+    setRenameFrom(null);
+    if (from === 'start') setWindowOpen('start');
+  }
+
+  /** The rename window's save: one PATCH carrying the new name and what the running season and the past will read. */
+  async function saveRename(name: string, choices: RenameChoices): Promise<string | null> {
+    try {
+      const res = await fetch(`/api/admin/rep-teams/teams/${teamId}?${q}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, runningSeason: choices.runningKeepsOld ? 'old' : 'new', fixPast: choices.fixPast }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return typeof data.error === 'string' ? data.error : RENAME_WORDS.failed;
+      await load();
+      closeRename();
+      setNotice({ tone: 'good', text: `The team is now ${name}.` });
+      return null;
+    } catch {
+      return RENAME_WORDS.failed;
+    }
+  }
 
   async function reopen() {
     if (busy) return;
@@ -373,6 +403,19 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
           isOwner={userRole === 'owner'}
           onSaved={updated => setRead(r => (r ? { ...r, team: { ...r.team, ...updated } } : r))}
           onArchive={() => setWindowOpen('archive')}
+          onRename={() => setRenameFrom('page')}
+        />
+      )}
+      {renameFrom && (
+        <RenameTeamWindow
+          identity={team.name}
+          hint={RENAME_WORDS.clubHint}
+          current={team.name}
+          maxLength={100}
+          seasons={read.programYears}
+          runningDefault={renameFrom === 'start' ? 'old' : 'new'}
+          save={saveRename}
+          onClose={closeRename}
         />
       )}
       <SeasonsSection seasons={seasons} liveId={live?.id ?? null} teamBase={teamBase} />
@@ -385,6 +428,7 @@ export default function TeamPage({ params }: { params: Promise<{ orgSlug: string
           preflight={preflight}
           headCoachName={headCoachName}
           onClose={() => setWindowOpen(null)}
+          onRename={() => { setWindowOpen(null); setRenameFrom('start'); }}
           onStarted={async (name, warnings) => {
             // Reload FIRST, the window still busy, so the banner never stands over last season (Stage 13 fix-now 7, F-O4-3).
             await load();
@@ -599,7 +643,7 @@ function WhatTheClubSees({ movesMoney }: { movesMoney: boolean }) {
  * is the real home of the coach's "Division is managed by your club admin"; archive lives here,
  * never as a row action.
  */
-function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrite, canArchive, isOwner, onSaved, onArchive }: {
+function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrite, canArchive, isOwner, onSaved, onArchive, onRename }: {
   team: RepTeam;
   /** The club's age list and labels (Team Structure Stage 1); null when the read had none. */
   ageSetup: TeamAgeSetup | null;
@@ -615,6 +659,8 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
   isOwner: boolean;
   onSaved: (team: Partial<RepTeam>) => void;
   onArchive: () => void;
+  /** The Rename button: the name is changed in its own window now, never as you type. */
+  onRename: () => void;
 }) {
   const [form, setForm] = useState<Details>(() => detailsOf(team, season));
   const [saved, setSaved] = useState<Details>(() => detailsOf(team, season));
@@ -634,8 +680,7 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
     ? bornEdited ? (bornCheck.ok ? null : bornCheck.held)
       : bornShowable(savedPair, cutoff) ? null : unshowableHeld(cutoff, 'team')
     : null;
-  const blocked = !form.name.trim() ? 'Give the team a name to save it.'
-    : form.color.trim() && !HEX.test(form.color.trim()) ? `Use a colour code like ${TEAM_COLOUR_EXAMPLE} to save it.`
+  const blocked = form.color.trim() && !HEX.test(form.color.trim()) ? `Use a colour code like ${TEAM_COLOUR_EXAMPLE} to save it.`
     : season && bornEdited && !bornCheck.ok ? bornCheck.held
     : null;
 
@@ -657,7 +702,7 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
     const teamPart = teamPartSig(form) !== teamPartSig(saved);
     if (teamPart) {
       const body: Record<string, unknown> = {
-        name: form.name.trim(), color: form.color.trim(), sport: form.sport,
+        color: form.color.trim(), sport: form.sport,
         description: form.description.trim(),
       };
       // The label likewise: the server refuses one already used in this level and age group, by name.
@@ -671,9 +716,9 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
       if (!res.ok) throw new Error(data.error ?? 'Couldn’t save');
       // The SAVED record moves; the form is never reset, so keystrokes typed during the save stay.
       const next = { ...form };
-      setSaved(s => ({ ...s, name: next.name, groupId: next.groupId, labelId: next.labelId, color: next.color, sport: next.sport, description: next.description }));
+      setSaved(s => ({ ...s, groupId: next.groupId, labelId: next.labelId, color: next.color, sport: next.sport, description: next.description }));
       onSaved({
-        name: next.name.trim(), color: next.color.trim() || null, sport: next.sport,
+        color: next.color.trim() || null, sport: next.sport,
         description: next.description.trim() || null, groupId: next.groupId || null, labelId: next.labelId || null,
         groupName: groups.find(g => g.id === next.groupId)?.name ?? null,
       });
@@ -727,10 +772,13 @@ function TeamDetails({ team, season, cutoffs, ageSetup, groups, orgSlug, canWrit
     <ClubSection id="details" title="Team details">
       <fieldset className={repKit.fieldset} disabled={!canWrite}>
         <div className={repKit.fieldGrid}>
-          <label className={ck.field}>
-            <span className={ck.label}>Name<span className={repKit.req} aria-hidden>*</span></span>
-            <input className={ck.input} value={form.name} maxLength={100} onChange={e => set({ name: e.target.value })} />
-          </label>
+          <div className={ck.field}>
+            <span className={ck.label}>Name</span>
+            <div className={repKit.fieldRow}>
+              <span className={repKit.readonlyValue} style={{ flex: 1, minWidth: 0 }}>{team.name}</span>
+              <button type="button" className="btn btn-outline" onClick={onRename}>Rename</button>
+            </div>
+          </div>
           <label className={ck.field}>
             <span className={ck.label}>{TW.level}</span>
             <select className={ck.select} value={form.groupId} onChange={e => set({ groupId: e.target.value })}>

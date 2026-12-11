@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import {
-  updateRepTeam, getRepProgramYears, getNonArchivedRepTeamCount, resolveCoachUserIdentities,
+  updateRepTeam, renameRepTeam, getRepProgramYears, getNonArchivedRepTeamCount, resolveCoachUserIdentities,
 } from '@/lib/db';
 import { withObservability } from '@/lib/observability';
 import { teamLimitRefusal } from '@/lib/team-cap';
@@ -111,12 +111,19 @@ export const PATCH = withObservability(async (req: Request,
 
   const body = await req.json();
   const fields: Parameters<typeof updateRepTeam>[1] = {};
+  /* THE TEAM'S NAME (Club Website Stage 8 follow-ups, Session 5; migration 630). A rename is the Rename window's one act: it
+     says what the running season will read and whether a spelling fix reaches the past seasons that show the old name, and
+     it goes through `renameRepTeam`, never `updateRepTeam`. A bare name (no choices) means the ruled defaults: closed seasons
+     keep the old name, the running season takes the new one. */
+  let rename: { name: string; runningKeepsOld: boolean; fixPast: boolean } | null = null;
   if (typeof body.name === 'string') {
     const name = body.name.trim();
     if (!name || name.length > 100) {
       return NextResponse.json({ error: 'A team name is required (100 characters or fewer).' }, { status: 400 });
     }
-    fields.name = name;
+    if (name !== team.name) {
+      rename = { name, runningKeepsOld: body.runningSeason === 'old', fixPast: body.fixPast === true };
+    }
   }
   /**
    * THE TEAM'S GROUP (Club Tier Stage 2, B09) — the hub said "assign from the edit form" and this save
@@ -198,8 +205,18 @@ export const PATCH = withObservability(async (req: Request,
   }
 
   let updated: Awaited<ReturnType<typeof updateRepTeam>>;
+  let renamedFrom = team.name;
   try {
+    // The other fields first: they are the ones a level or label deleted since it was checked can refuse. The rename is
+    // its own transaction (stamping the seasons), so it goes LAST, once nothing else can fail it half way, and the audit
+    // below then always follows it.
     updated = await updateRepTeam(teamId, fields);
+    if (rename) {
+      // The routine answers with the name it actually replaced, which is what the change log must say (another rename may
+      // have landed since this request read the team).
+      renamedFrom = (await renameRepTeam(teamId, rename.name, rename)) || team.name;
+      updated = { ...updated, name: rename.name };
+    }
   } catch (e) {
     // A level or label deleted or moved since it was checked (the same-club trigger, mig 596, or the label's foreign key).
     const code = (e as { code?: string } | null)?.code;
@@ -210,7 +227,7 @@ export const PATCH = withObservability(async (req: Request,
   }
   // ⚖ Ruling z: recorded, by whoever made it. Archive is its own row; the details are named by what changed.
   const changed = ([
-    ['name', fields.name !== undefined && fields.name !== team.name],
+    ['name', rename !== null],
     ['level', fields.groupId !== undefined && fields.groupId !== team.groupId],
     ['label', fields.labelId !== undefined && fields.labelId !== team.labelId],
     ['sport', fields.sport !== undefined && fields.sport !== team.sport],
@@ -219,7 +236,9 @@ export const PATCH = withObservability(async (req: Request,
   ] as const).filter(([, did]) => did).map(([key]) => key);
   if (changed.length) {
     await auditClubTeam(ctx!, updated, 'club_team_details_changed', {
-      changed, ...(changed.includes('name') ? { renamedFrom: team.name } : {}),
+      changed, ...(changed.includes('name')
+        ? { renamedFrom, runningSeason: rename?.runningKeepsOld ? 'old' : 'new', fixedPast: rename?.fixPast === true }
+        : {}),
     });
   }
   if (fields.isArchived !== undefined && fields.isArchived !== team.isArchived) {

@@ -7,6 +7,7 @@ import {
   getSeasonName,
   updateRepTeam,
   updateRepProgramYear,
+  getRepProgramYears,
   setRepTeamShareClubBook,
 } from '@/lib/db';
 import { getEntitledTeamMembership, resolveMembershipCapabilities, setOwnShowNamePublic } from '@/lib/coach-membership';
@@ -122,7 +123,7 @@ export const GET = withObservability(async (_req: Request,
   // A CLUB team whose club has checked its age list shows the age group; until the check, today's Division (ruling r).
   const clubAge = !scope.isStandalone && isAgeListChecked(ctx.org);
   const familyAnswersRow = familyLayer && GUARDIAN_TIER_ENABLED && programYear.status === 'active';
-  const [planCoverage, familyCounts, orgMember, ageRead] = await Promise.all([
+  const [planCoverage, familyCounts, orgMember, ageRead, renameSeasons] = await Promise.all([
     getCoachTeamPlanCoverage(ctx.org, teamId, ctx.user.id).catch((err) => {
       console.error('[coaches team GET] plan coverage unavailable:', err);
       return null;
@@ -136,6 +137,9 @@ export const GET = withObservability(async (_req: Request,
       console.error('[coaches team GET] age group unavailable:', err);
       return null;
     }),
+    // The rename window says what each season will read (Club Website Stage 8 follow-ups, Session 5): a standalone
+    // workspace's own seasons, names only. Quiet on failure: the window then asks only for the name.
+    scope.isStandalone ? getRepProgramYears(team.id).catch(() => null) : null,
   ]);
   const ageGroup = !clubAge ? null : {
     name: ageRead?.age.group?.name ?? null,
@@ -166,6 +170,8 @@ export const GET = withObservability(async (_req: Request,
           workspaceName: ctx.org.name,
           webAddress: ctx.org.slug,
           birthday: { sport: normalizeSportId(team.sport), cutoff: cutoffFor(ctx.org.birthdayCutoffs, team.sport) },
+          // Only the workspace owner can rename, so only the owner is sent the seasons the rename window reads.
+          seasons: !mayChangeWorkspaceIdentity(ctx.org, orgMember?.role) ? [] : (renameSeasons ?? []).map(s => ({ name: s.name, year: s.year, status: s.status, teamName: s.teamName })),
         }
       : null,
     /**
@@ -321,7 +327,10 @@ export const PATCH = withObservability(async (req: Request,
     }
     const cleaned = cleanName(body.name);
     if ('error' in cleaned) return NextResponse.json({ error: cleaned.error }, { status: 400 });
-    const { data, error } = await supabaseAdmin.rpc('rename_team_workspace', { p_team: teamId, p_name: cleaned.name });
+    const { data, error } = await supabaseAdmin.rpc('rename_team_workspace', {
+      p_team: teamId, p_name: cleaned.name,
+      p_running_keeps_old: body.runningSeason === 'old', p_fix_past: body.fixPast === true,
+    });
     if (error) return captureAndJson(error, { error: "Couldn't rename the team. Nothing was changed." }, 500);
     const row = (Array.isArray(data) ? data[0] : data) as { team_name: string; workspace_name: string } | null;
     return NextResponse.json({ ok: true, name: row?.team_name ?? cleaned.name, workspaceName: row?.workspace_name ?? null });

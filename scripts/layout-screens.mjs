@@ -1731,6 +1731,10 @@ export const SCREENS = [
   // Club Tier Stage 14a: the same window with "the same players" picked — the division box and the inline tick list.
   { id: 'admin-rep-team-start-season-players', area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}`,
     interact: (page) => openSeasonWindowMovingUp(page, page.locator('button[aria-label="Start next season"]:visible')), scope: '[data-kit-dialog]' },
+  // Club Website Stage 8 follow-ups · Session 5: the Rename window (drawing tab 4) — a name, the running season's two choices, what
+  // closed seasons keep, and the spelling box.
+  { id: 'admin-rep-team-rename',       area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}`,
+    interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Rename', exact: true })), scope: '[data-kit-dialog]' },
   { id: 'admin-rep-team-closed',       area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubClosedTeamId}` },
   { id: 'admin-rep-team-coaches',      area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/coaches` },
   { id: 'admin-rep-team-coach-invite', area: 'rep-teams', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/coaches`,
@@ -1747,6 +1751,9 @@ export const SCREENS = [
     interact: (page) => openKitDialogBy(page, page.locator('button[aria-label="Upload template"]:visible')), scope: '[data-kit-dialog]' },
   { id: 'admin-rep-team-history',      area: 'rep-teams', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/history` },
   { id: 'admin-rep-team-history-year', area: 'rep-teams', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/history/${c.clubPastYearId}` },
+  // Session 5: "Team name that season" with Change, and its small window.
+  { id: 'admin-rep-team-history-year-name', area: 'rep-teams', session: 'repClubOwner', ready: 'h1', path: (c) => `/${c.clubSlug}/admin/rep-teams/teams/${c.clubTeamId}/history/${c.clubPastYearId}`,
+    interact: (page) => openKitDialogBy(page, page.getByRole('button', { name: 'Change', exact: true })), scope: '[data-kit-dialog]' },
 
   // ── Accounting (the heaviest hand-set colour debt — slice 3) ──
   { id: 'admin-accounting',            area: 'accounting', session: 'repClubOwner', ready: '[data-place-frame]', path: (c) => `/${c.clubSlug}/admin/accounting` },

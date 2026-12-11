@@ -34,7 +34,7 @@ describe('the team name (A5, C1): one save renames the team and the workspace', 
   it('the workspace follows as "{team} Coaches Portal"', () => {
     assert.equal(workspaceNameFor('Riverdale Ridge 14U'), 'Riverdale Ridge 14U Coaches Portal');
   });
-  it('the database function renames both, and the copies C1 ruled follow, in one transaction', () => {
+  it('the database function renames both, and the copies C1 ruled follow, in one transaction (as mig 517 made it)', () => {
     const sql = readSource('supabase/migrations/517_a_team_rename_carries_its_workspace.sql');
     assert.match(sql, /CREATE OR REPLACE FUNCTION public\.rename_team_workspace\(p_team uuid, p_name text\)/);
     assert.match(sql, /char_length\(v_name\) > 40/);
@@ -49,6 +49,24 @@ describe('the team name (A5, C1): one save renames the team and the workspace', 
     assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.rename_team_workspace\(uuid, text\) TO service_role/);
     assert.match(sql, /REVOKE ALL ON FUNCTION public\.rename_team_workspace\(uuid, text\) FROM PUBLIC, anon, authenticated/);
   });
+  it('mig 630 keeps all of that and adds the two choices: the name goes through rename_rep_team, closed seasons are never relabelled', () => {
+    const sql = readSource('supabase/migrations/630_a_season_keeps_the_team_name_it_was_played_under.sql');
+    assert.match(sql, /DROP FUNCTION IF EXISTS public\.rename_team_workspace\(uuid, text\)/, 'no second signature next to the old one');
+    assert.match(sql, /CREATE OR REPLACE FUNCTION public\.rename_team_workspace\(\s*p_team uuid,\s*p_name text,\s*p_running_keeps_old boolean DEFAULT false,\s*p_fix_past boolean DEFAULT false\s*\)/);
+    assert.match(sql, /char_length\(v_name\) > 40/);
+    assert.match(sql, /PERFORM rename_rep_team\(p_team, v_name, p_running_keeps_old, p_fix_past\)/);
+    assert.match(sql, /UPDATE organizations SET name = v_name \|\| ' Coaches Portal'/);
+    assert.match(sql, /UPDATE basic_coach_teams/);
+    assert.match(sql, /name = v_old \|\| ' staff'/);
+    assert.match(sql, /status IN \('pending', 'pending_approval'\)/);
+    assert.match(sql, /status NOT IN \('completed', 'archived'\) AND name = v_old \|\| ' ' \|\| year/, 'a live, untouched season label only');
+    assert.match(sql, /IF NOT p_running_keeps_old THEN/, 'a season that keeps the old name keeps its label too');
+    assert.match(sql, /NOT IN \('org_owned', 'archived'\)/);
+    assert.doesNotMatch(sql, /SET slug|slug =/, 'neither web address changes');
+    assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.rename_team_workspace\(uuid, text, boolean, boolean\) TO service_role/);
+    assert.match(sql, /REVOKE ALL ON FUNCTION public\.rename_team_workspace\(uuid, text, boolean, boolean\) FROM PUBLIC, anon, authenticated/);
+    assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.rename_rep_team\(uuid, text, boolean, boolean\) TO service_role/);
+  });
   it('the route renames for the workspace owner only, through the one function', () => {
     const route = readCode('app/api/coaches/[orgSlug]/teams/[teamId]/route.ts');
     const start = route.indexOf("'name' in body)");
@@ -58,7 +76,7 @@ describe('the team name (A5, C1): one save renames the team and the workspace', 
     assert.match(branch, /mayChangeWorkspaceIdentity\(ctx\.org, member\?\.role\)/);
     assert.match(branch, /status: 403/);
     assert.match(branch, /cleanName\(body\.name\)/);
-    assert.match(branch, /supabaseAdmin\.rpc\('rename_team_workspace', \{ p_team: teamId, p_name: cleaned\.name \}\)/);
+    assert.match(branch, /supabaseAdmin\.rpc\('rename_team_workspace', \{\s*p_team: teamId, p_name: cleaned\.name,\s*p_running_keeps_old: body\.runningSeason === 'old', p_fix_past: body\.fixPast === true,\s*\}\)/);
   });
 });
 

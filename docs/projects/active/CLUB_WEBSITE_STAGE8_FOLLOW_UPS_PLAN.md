@@ -5,7 +5,7 @@
 > **From:** walk §642 calls 2 and 4 (owner, 2026-12-08). Parent: `CLUB_WEBSITE_ENHANCEMENTS_PLAN.md` §9 and §7 (T17, T19).
 > **Drawing:** [Trophy Case Follow-ups](https://claude.ai/artifact/S2f5gQJ19ySR6JgK9saXCS), saved as `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_DRAWINGS.html`.
 > **Build prompt:** `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_BUILD_PROMPT.md` (six sessions, order A, D, B, C, set by the owner 2026-12-08).
-> **Next:** Session 3 (what the club reads during and after a staff take-down) is BUILT on dev 2026-12-09, reviewed, and its walk (ledger §652) PASSED 25 of 25 on 2026-12-09 with the three calls ruled as recommended (keep photos and link out of a taken-down post; keep the chip words "Taken off by FieldLogicHQ"; leave "by Dec 19" after the date); committed `b221fda41`; the design, layout, legal and marketing passes ran 2026-12-09 (ledger §652 lists what they found and the wording calls left to the owner); then Session 4 (B), BUILT on dev 2026-12-10 and reviewed (its walk, ledger §655, PASSED 39 of 39 on 2026-12-11 with all six calls kept as recommended and nothing to change; migration 627 is on dev only), then Session 5 (C). Sessions 1 and 2 are committed (`5bf9a6dcf`, `ee87bad03`, `04a44b5c9`). **Phase E** (take a sealed record off the site, added 2026-12-09) is planned at the foot of this file; its four asks are ruled (2026-12-09, all as recommended) and it is built after Follow-up D.
+> **Next:** Session 3 (what the club reads during and after a staff take-down) is BUILT on dev 2026-12-09, reviewed, and its walk (ledger §652) PASSED 25 of 25 on 2026-12-09 with the three calls ruled as recommended (keep photos and link out of a taken-down post; keep the chip words "Taken off by FieldLogicHQ"; leave "by Dec 19" after the date); committed `b221fda41`; the design, layout, legal and marketing passes ran 2026-12-09 (ledger §652 lists what they found and the wording calls left to the owner); then Session 4 (B), BUILT on dev 2026-12-10 and reviewed (its walk, ledger §655, PASSED 39 of 39 on 2026-12-11 with all six calls kept as recommended and nothing to change; migration 627 is on dev only), then Session 5 (C), BUILT on dev 2026-12-11, its walk (ledger §658) PASSED 34 of 34 on 2026-12-11 with calls 1 and 3 kept as built and 2 and 4 noted. Sessions 1 and 2 are committed (`5bf9a6dcf`, `ee87bad03`, `04a44b5c9`). **Phase E** (take a sealed record off the site, added 2026-12-09) is planned at the foot of this file; its four asks are ruled (2026-12-09, all as recommended) and it is built after Follow-up D.
 > **Evidence:** code read, screens walked on dev and counted (production: counts only), 2026-12-08. PM brief: `CLUB_WEBSITE_STAGE8_FOLLOW_UPS_PM_BRIEF.md`.
 
 ## Goal
@@ -120,10 +120,16 @@ The trophy case table is not on production yet.
 
 **Tasks**
 - [x] Drawn, with where an old name shows; the owner ruled asks C1 to C3 (all A).
-- [ ] `/db`: the per-season name (migration first; `DATA_DICTIONARY.md` + `npm run refresh:snapshots` in the same unit).
-      Backfill can only use the club change log's `renamedFrom`; renames it did not record cannot be recovered.
-- [ ] Both rename paths write it; past-season readers read it (club Past seasons, coach history, child and family records,
-      the family export, News). Guard `tests/unit/settings-names-and-addresses.test.ts`.
+- [x] `/db`: the per-season name (migration 630 written 2026-12-11, shape reviewed; **not yet applied to dev**, waits for the owner's word;
+      dictionary written, `npm run refresh:snapshots` after the apply). **No backfill:** the change log holds 0 renames on dev and prod.
+      One routine, `rename_rep_team`, is the only way a team is renamed (guard `tests/unit/season-team-name-guard.test.ts`).
+- [x] **Session 5 built 2026-12-11 (code; untested on dev until 630 is applied):** both rename paths write it; the rename window (team page,
+      Start next season's "Rename it", the coach's Team settings); Past seasons "Played as"; the season page's "Team name that season" with Change.
+      Decisions said out loud: "Played as" only when it differs from today's name; the Change window was not drawn (built like the Name
+      window, with "Use today's name"); the box hides when no closed season reads the name being replaced; the Tryouts page's Start window links to
+      the team page instead. The public trophy case's "By team" keeps the 2026-12-07 ruling (a renamed team reads as two), as the owner ruled.
+- [ ] **Session 6:** the other past-season readers (child and family records and export, recap, keepsake card, Season Wrapped, certificates,
+      printouts, News headlines, coach history). Sessions 5 and 6 go to production together.
 - [ ] Help.
 
 ## Phase D — Our staff can take down a child's name in a club's own words (T17, ruled A 2026-12-06)

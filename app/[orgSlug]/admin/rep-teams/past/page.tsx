@@ -102,6 +102,7 @@ export default function PastProgramYearsPage() {
                     <div key={y.id} className={styles.yearCard}>
                       <div className={styles.yearCardLeft}>
                         <span className={styles.yearCardName}>{y.name}</span>
+                        {y.playedAs && <span style={seasonMeta}>Played as <b>{y.playedAs}</b></span>}
                         <div className={styles.yearCardMeta}>
                           <span className={`${styles.badge} ${y.status === 'archived' ? styles.badgeArchived : styles.badgeCompleted}`}>
                             {y.status === 'archived' ? 'Archived' : 'Completed'}

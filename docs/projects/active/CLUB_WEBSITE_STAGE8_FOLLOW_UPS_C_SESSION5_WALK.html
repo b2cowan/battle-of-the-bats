@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<title>Past team names Walk · Session 5</title>
+<meta name="claude:search" content="A checkable QA walk for a club admin renaming a rep team: the Team name window, the running season’s choice, past seasons keeping their names, Played as, the spelling box, a past season’s own name, and a Premium coach’s rename.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Layout: the house QA walk sheet. One column of checkable steps grouped by walk, setup first, a paste-back at the foot.
+   Cool slate chrome (the drawings' tokens). The earlier scheduling walks’ sheet, reused; each walk also ends in a verdict and a note. */
+:root {
+  --bg: #E7EAEE; --surface: #FFFFFF; --fg: #1A1F25; --muted: #56606B; --rule: #D0D6DC;
+  --accent: #2D5B86; --accent-soft: rgba(45, 91, 134, 0.10); --ok: #2F6B3A; --no: #9B2C2C;
+  --doc-font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --doc-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+    --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #14171A; --surface: #1D2126; --fg: #E6E9EC; --muted: #9AA4AE; --rule: #2F353C;
+  --accent: #8EB9E2; --accent-soft: rgba(142, 185, 226, 0.14); --ok: #8FD19B; --no: #F2A0A0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--doc-font); }
+.doc { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; display: grid; gap: 14px; }
+.eyebrow { font: 600 11px/1.3 var(--doc-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: 23px; line-height: 1.25; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 16.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.card h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); margin-left: auto; }
+.card p { margin: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font: 13px/1.4 var(--doc-mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.step:first-of-type { border-top: 0; }
+.step input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); grid-row: span 3; }
+.step .id { font: 700 12px/1.4 var(--doc-mono); color: var(--accent); }
+.step .do b, .step .see b { font-weight: 600; }
+.step .see { color: var(--muted); }
+.step .see::before { content: "You see: "; font-weight: 600; color: var(--fg); }
+.step textarea { width: 100%; min-height: 34px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.step.done .do { text-decoration: line-through; text-decoration-color: var(--muted); }
+.verdict { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.verdict .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.verdict .lab { font: 600 12px/1.4 var(--doc-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.verdict label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.verdict input[type=radio] { width: 18px; height: 18px; accent-color: var(--accent); }
+.verdict textarea { width: 100%; min-height: 44px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+.call { border-top: 1px solid var(--rule); padding-top: 8px; }
+.call:first-of-type { border-top: 0; padding-top: 0; }
+.call b { font-weight: 600; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.bar .n { font: 700 14px/1 var(--doc-mono); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.copy { border: 0; border-radius: 8px; background: var(--accent); color: var(--bg); font: 600 14px/1 var(--doc-font); padding: 11px 16px; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#out { width: 100%; min-height: 140px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--fg); font: 13px/1.5 var(--doc-mono); padding: 10px; }
+.muted { color: var(--muted); }
+h2 .cnt { font: 600 12px/1 var(--doc-mono); color: var(--muted); }
+.call .pick { display: flex; gap: 16px; flex-wrap: wrap; padding-top: 6px; }
+.call .pick label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.call .pick input { width: 18px; height: 18px; accent-color: var(--accent); }
+.call textarea { width: 100%; min-height: 34px; margin-top: 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--bg); color: var(--fg); font: 13px/1.4 var(--doc-font); padding: 5px 8px; resize: vertical; }
+</style>
+<div class="doc">
+  <header>
+    <span class="eyebrow">Owner QA walk · Club Website Stage 8 follow-ups · Session 5 · Past names, part 1 · 2026-12-11</span>
+    <h1>A season keeps the team name it was played under</h1>
+    <p class="lede">Seven short walks, 34 steps, then 4 calls. Tick a step when it does what “You see” says; type a note in its box when it doesn’t. Walk them in order: A and B rename a team, C fixes a spelling mistake, D changes one past season, E is the Premium coach’s window, F is a phone-sized window, and G puts everything back. Then press <b>Build summary</b> and paste it into the chat.</p>
+  </header>
+  <div class="bar"><span class="n" id="count">0 of 34</span><button type="button" class="copy" id="copy">Build summary</button><span id="copied" class="muted"></span></div>
+  <section class="card">
+    <h2>Before you start</h2>
+    <ul>
+      <li><b>Where:</b> this computer, <code>http://localhost:3000</code> (dev data), Chrome or Edge. Every password is <code>UATPassword2026!</code>.</li>
+      <li><b>Fixture (dev only):</b> UAT Rep Club’s <b>15U AA</b> (2026 running, 2025 closed) and <b>12U AA</b>, renamed <b>12U AA Strom</b> for walk C; and the Premium coach team <b>UAT Standalone Team</b> (2026 running, 2025 closed). Every season reads its team’s name to start with.</li>
+      <li><b>What the walk changes:</b> three team names, a few seasons’ names, and change log rows. <b>Put it back afterwards:</b> walk G (or tell Claude “reset the Session 5 walk”). Nothing is emailed.</li>
+      <li><b>Not walked here:</b> the public trophy case (a trophy keeps the name it was saved with, and a renamed team still reads as two in “By team”: pinned by the checks, since the fixture has no trophy for these teams). Not changed in this session, on purpose: families’ records, exports, the recap, the keepsake card, Season Wrapped, certificates, printouts, News headlines and the coach’s history. They show today’s name until Session 6.</li>
+    </ul>
+  </section>
+
+  <section class="card" data-walk="A">
+    <h2>A · Rename from the team page (club owner, wide) <span class="cnt">8 steps</span></h2>
+    <div class="step" data-id="A1"><input type="checkbox" aria-label="A1 done"><span class="id">A1</span><span class="do">In your normal window, open <code>http://localhost:3000/login</code> and sign in as <code>uat-club-owner@uat-rep-club.local</code>, password <code>UATPassword2026!</code>.</span><span class="see">You land in UAT Rep Club’s admin.</span></div>
+    <div class="step" data-id="A2"><input type="checkbox" aria-label="A2 done"><span class="id">A2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/teams/4f3fa6c1-caba-48ea-b664-4f7b9e0a1e49</code>. Find <b>Team details</b>.</span><span class="see">The team’s <b>Name</b> reads <b>15U AA</b> as plain text with a <b>Rename</b> button. It is not a box you type in.</span></div>
+    <div class="step" data-id="A3"><input type="checkbox" aria-label="A3 done"><span class="id">A3</span><span class="do">Press <b>Rename</b>.</span><span class="see">A window titled <b>Team name</b> opens: a Team name field holding <b>15U AA</b> (with “Shows across the club and on the team’s public page. The web address stays the same.”), then <b>Name for the 2026 Season</b> with two choices, <b>15U AA, the new name</b> ticked and <b>15U AA, the old name</b>. Buttons: <b>Cancel</b> and <b>Save name</b>.</span></div>
+    <div class="step" data-id="A4"><input type="checkbox" aria-label="A4 done"><span class="id">A4</span><span class="do">Change the field to <b>15U AA Storm</b> (don’t save).</span><span class="see">The first choice now reads <b>15U AA Storm, the new name</b> and the second <b>15U AA, the old name</b>. Below them: <b>The 2025 Season keeps 15U AA.</b> And an unticked box <b>Also change past seasons that show 15U AA</b> with “For fixing a spelling mistake. Trophies and tournament entries keep the name they were entered with.”</span></div>
+    <div class="step" data-id="A5"><input type="checkbox" aria-label="A5 done"><span class="id">A5</span><span class="do">Press <b>Cancel</b>.</span><span class="see">The window closes. The Name still reads <b>15U AA</b>.</span></div>
+    <div class="step" data-id="A6"><input type="checkbox" aria-label="A6 done"><span class="id">A6</span><span class="do">Press <b>Rename</b> again, type <b>15U AA Storm</b>, leave everything else as it is, and press <b>Save name</b>.</span><span class="see">The window closes with “The team is now 15U AA Storm.” and Team details reads <b>15U AA Storm</b>.</span></div>
+    <div class="step" data-id="A7"><input type="checkbox" aria-label="A7 done"><span class="id">A7</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/past</code> (Past seasons) and find <b>15U AA Storm</b>’s <b>2025 Season</b>.</span><span class="see">Under its title it reads <b>Played as 15U AA</b>. The team was called 15U AA that year, so the old season kept its name.</span></div>
+    <div class="step" data-id="A8"><input type="checkbox" aria-label="A8 done"><span class="id">A8</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/settings/members/audit</code>.</span><span class="see">The newest row reads <b>Renamed the team 15U AA → 15U AA Storm</b>.</span></div>
+    <div class="verdict" data-verdict="A"><div class="row"><span class="lab">Walk A</span><label><input type="radio" name="v-A" value="pass"> Pass</label><label><input type="radio" name="v-A" value="issue"> Issue</label><label><input type="radio" name="v-A" value="call"> Needs a call</label></div><textarea aria-label="Walk A note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="B">
+    <h2>B · Start next season: the name stays unless you choose (club owner) <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="B1"><input type="checkbox" aria-label="B1 done"><span class="id">B1</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/teams/4f3fa6c1-caba-48ea-b664-4f7b9e0a1e49</code> and press <b>Start next season</b>.</span><span class="see">In the window, <b>Team name</b> is plain text (<b>15U AA Storm</b>) with: <b>The team keeps its name. Rename it.</b> and <b>The 2026 Season stays 15U AA Storm unless you choose otherwise.</b> “Rename it” is a link-style button.</span></div>
+    <div class="step" data-id="B2"><input type="checkbox" aria-label="B2 done"><span class="id">B2</span><span class="do">Press <b>Rename it</b>.</span><span class="see">The Start window closes and the <b>Team name</b> window opens. For the 2026 Season the <b>old name</b> choice is the one ticked this time (it is the new name from the team page).</span></div>
+    <div class="step" data-id="B3"><input type="checkbox" aria-label="B3 done"><span class="id">B3</span><span class="do">Change the field to <b>15U AA Thunder</b>.</span><span class="see">The first choice reads <b>15U AA Thunder, the new name</b>; the old-name choice stays ticked.</span></div>
+    <div class="step" data-id="B4"><input type="checkbox" aria-label="B4 done"><span class="id">B4</span><span class="do">Press <b>Save name</b>.</span><span class="see">The window closes with “The team is now 15U AA Thunder.” and Team details reads <b>15U AA Thunder</b>.</span></div>
+    <div class="step" data-id="B5"><input type="checkbox" aria-label="B5 done"><span class="id">B5</span><span class="do">Press <b>Rename</b>, type <b>15U AA Gale</b> (don’t save).</span><span class="see">Still <b>The 2025 Season keeps 15U AA.</b> There is no spelling box, because no closed season shows 15U AA Thunder. Press <b>Cancel</b>.</span></div>
+    <div class="verdict" data-verdict="B"><div class="row"><span class="lab">Walk B</span><label><input type="radio" name="v-B" value="pass"> Pass</label><label><input type="radio" name="v-B" value="issue"> Issue</label><label><input type="radio" name="v-B" value="call"> Needs a call</label></div><textarea aria-label="Walk B note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="C">
+    <h2>C · Fixing a spelling mistake (the box) <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="C1"><input type="checkbox" aria-label="C1 done"><span class="id">C1</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/teams/ad0ecbac-e072-4a19-8cc6-edd232cff535</code>.</span><span class="see">The team is called <b>12U AA Strom</b> (a typo set up for this walk).</span></div>
+    <div class="step" data-id="C2"><input type="checkbox" aria-label="C2 done"><span class="id">C2</span><span class="do">Press <b>Rename</b> and change the field to <b>12U AA Storm</b>.</span><span class="see">The 2026 Season choice is there (<b>12U AA Storm, the new name</b> ticked).</span></div>
+    <div class="step" data-id="C3"><input type="checkbox" aria-label="C3 done"><span class="id">C3</span><span class="do">Look under the choices.</span><span class="see"><b>The 2025 Season keeps 12U AA Strom.</b> and an unticked box <b>Also change past seasons that show 12U AA Strom</b> with the same “For fixing a spelling mistake…” note.</span></div>
+    <div class="step" data-id="C4"><input type="checkbox" aria-label="C4 done"><span class="id">C4</span><span class="do">Tick the box and press <b>Save name</b>.</span><span class="see">The window closes with “The team is now 12U AA Storm.”</span></div>
+    <div class="step" data-id="C5"><input type="checkbox" aria-label="C5 done"><span class="id">C5</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/past</code> and find <b>12U AA Storm</b>’s <b>2025 Season</b>.</span><span class="see">It has <b>no “Played as” line</b>: the season now reads today’s name.</span></div>
+    <div class="step" data-id="C6"><input type="checkbox" aria-label="C6 done"><span class="id">C6</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/tournaments/settings/members/audit</code>.</span><span class="see">The newest row reads <b>Renamed the team 12U AA Strom → 12U AA Storm, and the past seasons that showed 12U AA Strom</b>.</span></div>
+    <div class="verdict" data-verdict="C"><div class="row"><span class="lab">Walk C</span><label><input type="radio" name="v-C" value="pass"> Pass</label><label><input type="radio" name="v-C" value="issue"> Issue</label><label><input type="radio" name="v-C" value="call"> Needs a call</label></div><textarea aria-label="Walk C note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="D">
+    <h2>D · A past season’s own page (club owner) <span class="cnt">6 steps</span></h2>
+    <div class="step" data-id="D1"><input type="checkbox" aria-label="D1 done"><span class="id">D1</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/teams/4f3fa6c1-caba-48ea-b664-4f7b9e0a1e49/history/4b59b694-aec4-403b-898f-13f2e53b1830</code> (15U AA Thunder’s 2025 Season).</span><span class="see">The page shows <b>Team name that season: 15U AA</b> with a <b>Change</b> button.</span></div>
+    <div class="step" data-id="D2"><input type="checkbox" aria-label="D2 done"><span class="id">D2</span><span class="do">Press <b>Change</b>.</span><span class="see">A small window titled <b>Team name that season</b>: one field holding <b>15U AA</b>, the line “What the team was called that season. Today it is 15U AA Thunder.”, and the buttons <b>Cancel</b>, <b>Use today’s name</b> and <b>Save name</b>.</span></div>
+    <div class="step" data-id="D3"><input type="checkbox" aria-label="D3 done"><span class="id">D3</span><span class="do">Change the field to <b>15U AA Old Guard</b> and press <b>Save name</b>.</span><span class="see">The window closes and the line reads <b>15U AA Old Guard</b>.</span></div>
+    <div class="step" data-id="D4"><input type="checkbox" aria-label="D4 done"><span class="id">D4</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/past</code>.</span><span class="see">That season’s row reads <b>Played as 15U AA Old Guard</b>.</span></div>
+    <div class="step" data-id="D5"><input type="checkbox" aria-label="D5 done"><span class="id">D5</span><span class="do">Go back to <code>http://localhost:3000/uat-rep-club/admin/rep-teams/teams/4f3fa6c1-caba-48ea-b664-4f7b9e0a1e49/history/4b59b694-aec4-403b-898f-13f2e53b1830</code>, press <b>Change</b>, then <b>Use today’s name</b>.</span><span class="see">The line now reads today’s name, <b>15U AA Thunder</b>.</span></div>
+    <div class="step" data-id="D6"><input type="checkbox" aria-label="D6 done"><span class="id">D6</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/past</code> again.</span><span class="see">That row has no <b>Played as</b> line. Then open the change log: it has a row <b>Changed the 2025 Season: team name that season</b> (one per save).</span></div>
+    <div class="verdict" data-verdict="D"><div class="row"><span class="lab">Walk D</span><label><input type="radio" name="v-D" value="pass"> Pass</label><label><input type="radio" name="v-D" value="issue"> Issue</label><label><input type="radio" name="v-D" value="call"> Needs a call</label></div><textarea aria-label="Walk D note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="E">
+    <h2>E · A Premium coach running their own team <span class="cnt">5 steps</span></h2>
+    <div class="step" data-id="E1"><input type="checkbox" aria-label="E1 done"><span class="id">E1</span><span class="do">Sign out, then sign in at <code>http://localhost:3000/login</code> as <code>uat-coach@uat-test-org.local</code>, password <code>UATPassword2026!</code>.</span><span class="see">You land in a coach’s portal.</span></div>
+    <div class="step" data-id="E2"><input type="checkbox" aria-label="E2 done"><span class="id">E2</span><span class="do">Open <code>http://localhost:3000/uat-standalone/coaches/teams/b2df96c6-1de9-4f1d-aa62-26dd9d4ba4e1/settings</code>. Find <b>Organization</b>, then the <b>Team name</b> row.</span><span class="see">The row reads the team name <b>UAT Standalone Team</b> with a <b>Rename</b> button (the workspace owner sees it).</span></div>
+    <div class="step" data-id="E3"><input type="checkbox" aria-label="E3 done"><span class="id">E3</span><span class="do">Press <b>Rename</b>.</span><span class="see">The same <b>Team name</b> window as the club’s: a field, <b>Name for the 2026 Season</b> with <b>the new name</b> ticked and <b>the old name</b>, <b>The 2025 Season keeps UAT Standalone Team.</b>, Cancel and Save name. Its identity line says “only the owner can change it”.</span></div>
+    <div class="step" data-id="E4"><input type="checkbox" aria-label="E4 done"><span class="id">E4</span><span class="do">Change the field to <b>UAT Standalone Storm</b> and press <b>Save name</b>.</span><span class="see">The window closes and the Team name row reads <b>UAT Standalone Storm</b>.</span></div>
+    <div class="step" data-id="E5"><input type="checkbox" aria-label="E5 done"><span class="id">E5</span><span class="do">Press <b>Rename</b> again and type <b>UAT Standalone Team</b> (don’t save).</span><span class="see">No spelling box (no closed season shows Storm), and still <b>The 2025 Season keeps UAT Standalone Team.</b> Press <b>Cancel</b>.</span></div>
+    <div class="verdict" data-verdict="E"><div class="row"><span class="lab">Walk E</span><label><input type="radio" name="v-E" value="pass"> Pass</label><label><input type="radio" name="v-E" value="issue"> Issue</label><label><input type="radio" name="v-E" value="call"> Needs a call</label></div><textarea aria-label="Walk E note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="F">
+    <h2>F · A phone-sized window (club owner) <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="F1"><input type="checkbox" aria-label="F1 done"><span class="id">F1</span><span class="do">Sign out, sign in as <code>uat-club-owner@uat-rep-club.local</code> again, make the window about 390 wide and open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/teams/4f3fa6c1-caba-48ea-b664-4f7b9e0a1e49</code>. Press <b>Rename</b>.</span><span class="see">The window fits the screen. The field, the two choices, the “keeps” line and the box (if shown) wrap; nothing runs off sideways.</span></div>
+    <div class="step" data-id="F2"><input type="checkbox" aria-label="F2 done"><span class="id">F2</span><span class="do">Scroll to the end of the window.</span><span class="see"><b>Cancel</b> and <b>Save name</b> are both reachable and easy to tap. Press <b>Cancel</b>.</span></div>
+    <div class="verdict" data-verdict="F"><div class="row"><span class="lab">Walk F</span><label><input type="radio" name="v-F" value="pass"> Pass</label><label><input type="radio" name="v-F" value="issue"> Issue</label><label><input type="radio" name="v-F" value="call"> Needs a call</label></div><textarea aria-label="Walk F note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card" data-walk="G">
+    <h2>G · Put it back <span class="cnt">2 steps</span></h2>
+    <div class="step" data-id="G1"><input type="checkbox" aria-label="G1 done"><span class="id">G1</span><span class="do">Ask Claude “reset the Session 5 walk”, or run <code>node scripts/db-query.mjs --dev -f .probe/s5-names/walk-reset.sql</code>.</span><span class="see">The three teams read 15U AA, 12U AA and UAT Standalone Team again, and every season reads its team’s name.</span></div>
+    <div class="step" data-id="G2"><input type="checkbox" aria-label="G2 done"><span class="id">G2</span><span class="do">Open <code>http://localhost:3000/uat-rep-club/admin/rep-teams/past</code>.</span><span class="see">No season on 15U AA, 12U AA or UAT Standalone Team shows a “Played as” line.</span></div>
+    <div class="verdict" data-verdict="G"><div class="row"><span class="lab">Walk G</span><label><input type="radio" name="v-G" value="pass"> Pass</label><label><input type="radio" name="v-G" value="issue"> Issue</label><label><input type="radio" name="v-G" value="call"> Needs a call</label></div><textarea aria-label="Walk G note" placeholder="Anything about this walk"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Your calls</h2>
+    <p class="muted">4 things for you to decide. Pick one on each; they go into the summary.</p>
+    <div class="call" data-call="1"><b>1 · Rename it from Start next season loses what you typed in Start</b><p>Rename it closes the Start window and opens the Team name window. After you save, Start is closed and you press Start next season again; anything you had picked in it is gone. <b>Recommend:</b> keep as built. The rename is rare and quick, and holding half a season setup open under another window is fragile.</p><div class="pick"><label><input type="radio" name="c-1" value="Keep as built (recommended)"> Keep as built (recommended)</label><label><input type="radio" name="c-1" value="Come back to Start after the rename, with its choices kept"> Come back to Start after the rename, with its choices kept</label></div><textarea aria-label="Call 1 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="2"><b>2 · FYI · only the screens in this walk show the old name yet</b><p>Session 5 changes club-side screens only. Families’ records, exports, the recap, the keepsake card, Season Wrapped, certificates, printouts, News headlines and the coach’s history still show today’s name until Session 6. The plan ships Sessions 5 and 6 to production together, with migration 630 first.</p><div class="pick"><label><input type="radio" name="c-2" value="Noted"> Noted</label><label><input type="radio" name="c-2" value="Ship Session 5 alone"> Ship Session 5 alone</label></div><textarea aria-label="Call 2 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="3"><b>3 · The past season’s Change window was not drawn</b><p>The drawing showed the line and its Change button, not the window. It is built like the Team name window, with one field, Save name, Cancel, and <b>Use today’s name</b> as the way back. <b>Recommend:</b> keep.</p><div class="pick"><label><input type="radio" name="c-3" value="Keep as built (recommended)"> Keep as built (recommended)</label><label><input type="radio" name="c-3" value="Change the window"> Change the window</label></div><textarea aria-label="Call 3 note" placeholder="Note, if any"></textarea></div>
+    <div class="call" data-call="4"><b>4 · FYI · a running season that keeps the old name stays that way</b><p>Choosing the old name for the running season (the choice ticked from Start next season) stamps it, and the stamp stays even if you then cancel Start. It reads normally and a rename later (new name ticked) clears it. There is no screen to change a running season’s name on its own; the closed-season Change (walk D) is the only one.</p><div class="pick"><label><input type="radio" name="c-4" value="Noted"> Noted</label><label><input type="radio" name="c-4" value="Give a running season its own Change too"> Give a running season its own Change too</label></div><textarea aria-label="Call 4 note" placeholder="Note, if any"></textarea></div>
+  </section>
+
+  <section class="card">
+    <h2>Anything else</h2>
+    <textarea id="other" aria-label="Anything else" style="width:100%;min-height:60px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:14px/1.5 var(--doc-font);padding:8px 10px"></textarea>
+    <textarea id="out" hidden readonly aria-label="Your summary"></textarea>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "s8fa-c-pastnames-s5-walk-";
+  function get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var count = document.getElementById("count");
+  steps.forEach(function (s) {
+    var id = s.dataset.id;
+    var cb = s.querySelector("input"); cb.id = "cb-" + id;
+    var ta = document.createElement("textarea"); ta.id = "note-" + id; ta.placeholder = "Note, if it didn’t"; ta.setAttribute("aria-label", id + " note");
+    s.appendChild(document.createElement("span")); s.appendChild(ta);
+    cb.checked = get("cb-" + id) === "1"; ta.value = get("note-" + id) || "";
+    s.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", function () { put("cb-" + id, cb.checked ? "1" : "0"); s.classList.toggle("done", cb.checked); tally(); });
+    ta.addEventListener("input", function () { put("note-" + id, ta.value); });
+  });
+  var verdicts = Array.prototype.slice.call(document.querySelectorAll("[data-verdict]"));
+  verdicts.forEach(function (v) {
+    var w = v.dataset.verdict;
+    var radios = Array.prototype.slice.call(v.querySelectorAll("input[type=radio]"));
+    var saved = get("verdict-" + w);
+    radios.forEach(function (r) {
+      r.checked = saved === r.value;
+      r.addEventListener("change", function () { if (r.checked) put("verdict-" + w, r.value); });
+    });
+    var note = v.querySelector("textarea");
+    note.value = get("vnote-" + w) || "";
+    note.addEventListener("input", function () { put("vnote-" + w, note.value); });
+  });
+  var calls = Array.prototype.slice.call(document.querySelectorAll("[data-call]"));
+  calls.forEach(function (c) {
+    var n = c.dataset.call;
+    var radios = Array.prototype.slice.call(c.querySelectorAll("input[type=radio]"));
+    var saved = get("call-" + n);
+    radios.forEach(function (r) { r.checked = saved === r.value; r.addEventListener("change", function () { if (r.checked) put("call-" + n, r.value); }); });
+    var note = c.querySelector("textarea");
+    note.value = get("cnote-" + n) || "";
+    note.addEventListener("input", function () { put("cnote-" + n, note.value); });
+  });
+  var other = document.getElementById("other"); other.value = get("other") || "";
+  other.addEventListener("input", function () { put("other", other.value); });
+  function tally() { count.textContent = steps.filter(function (s) { return s.querySelector("input").checked; }).length + " of " + steps.length; }
+  tally();
+  var WORDS = { pass: "pass", issue: "issue", call: "needs a call" };
+  document.getElementById("copy").addEventListener("click", function () {
+    var lines = ["Past names walk (Club Website Stage 8 follow-ups, Session 5 · C): " + count.textContent, ""];
+    document.querySelectorAll("[data-walk]").forEach(function (w) {
+      var ss = Array.prototype.slice.call(w.querySelectorAll(".step"));
+      var done = ss.filter(function (s) { return s.querySelector("input").checked; }).length;
+      var vb = w.querySelector("[data-verdict]");
+      var picked = vb ? vb.querySelector("input[type=radio]:checked") : null;
+      lines.push(w.dataset.walk + " " + done + "/" + ss.length + " · " + (picked ? WORDS[picked.value] : "no verdict"));
+      ss.forEach(function (s) {
+        var n = s.querySelector("textarea").value.trim();
+        if (!s.querySelector("input").checked || n) lines.push("  " + s.dataset.id + (s.querySelector("input").checked ? " ✓ " : " ✗ ") + (n || "(not ticked)"));
+      });
+      var vn = vb ? vb.querySelector("textarea").value.trim() : "";
+      if (vn) lines.push("  Walk note: " + vn);
+    });
+    lines.push(""); lines.push("Calls:");
+    calls.forEach(function (c) {
+      var picked = c.querySelector("input[type=radio]:checked");
+      var note = c.querySelector("textarea").value.trim();
+      lines.push("  " + c.dataset.call + " " + c.querySelector("b").textContent.replace(/^\d+ · /, "") + ": " + (picked ? picked.value : "not picked") + (note ? " (" + note + ")" : ""));
+    });
+    if (other.value.trim()) { lines.push(""); lines.push("Notes: " + other.value.trim()); }
+    var text = lines.join("\n");
+    var out = document.getElementById("out"); out.value = text; out.hidden = false;
+    var said = document.getElementById("copied");
+    function fallback() { out.focus(); out.select(); said.textContent = "Select the text below and copy it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { said.textContent = "Copied. Paste it into the chat."; }, fallback);
+    } else { fallback(); }
+  });
+})();
+</script>

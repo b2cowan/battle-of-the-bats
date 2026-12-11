@@ -155,6 +155,7 @@ function mapProgramYear(row: RepProgramYearRow): RepProgramYear {
     name: row.name,
     year: row.year,
     status: row.status,
+    teamName: null,
     tryoutOpen: row.tryout_open,
     tryoutDescription: row.tryout_description,
     // A standalone team's first season: no birth years yet (mig 349).

@@ -4638,6 +4638,14 @@
       "reason": "ACCEPTED, not deferred (Club Tier Stage 14a, the same decision as admin-rep-team-start-season). The TARGET is the label row, not this box: each choice, carry and player in the Start next season window is a <label> with a 44px min-height at touch widths, and a tap anywhere in it toggles the box. A 44px native checkbox is the wrong fix.",
       "detail": "16px tall (floor 44)"
     },
+    "admin-rep-team-rename|361|tap-floor|input·<input>": {
+      "reason": "ACCEPTED, not deferred (Club Website Stage 8 follow-ups · Session 5, the same decision as admin-rep-team-start-season). The TARGET is the label row, not this box: the Rename window's two choices for the running season and its spelling box are the same <label> rows (the shared carry row, 44px min-height at touch widths), and a tap anywhere in one toggles the box. A 44px native radio or checkbox is the wrong fix.",
+      "detail": "16px tall (floor 44)"
+    },
+    "admin-rep-team-rename|768|tap-floor|input·<input>": {
+      "reason": "ACCEPTED, not deferred (Club Website Stage 8 follow-ups · Session 5, the same decision as admin-rep-team-start-season). The TARGET is the label row, not this box: the Rename window's two choices for the running season and its spelling box are the same <label> rows (the shared carry row, 44px min-height at touch widths), and a tap anywhere in one toggles the box. A 44px native radio or checkbox is the wrong fix.",
+      "detail": "16px tall (floor 44)"
+    },
     "coach-help-drawer|361|tap-floor|a·Families say if they’re coming": {
       "reason": "Accepted for the 2026-11-27 release (owner 2026-11-27: \"yes to all three\"). SMALL TAP TARGET, fix after the release: a link inside a help sentence that also reads as plain text; the same on the live site.",
       "detail": "17px tall (floor 44)"

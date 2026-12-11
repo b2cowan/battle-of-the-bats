@@ -149,7 +149,7 @@ const listText = joinWithAnd;
 
 /** A season's own changes (program-years PATCH), in words. */
 const SEASON_CHANGE_WORDS: Record<string, string> = {
-  name: 'name', birthYears: 'birth years', tryoutsOpen: 'tryouts open or closed', tryoutBlurb: 'tryout description',
+  name: 'name', teamNameThatSeason: 'team name that season', birthYears: 'birth years', tryoutsOpen: 'tryouts open or closed', tryoutBlurb: 'tryout description',
 };
 
 /** A tryout sign-up's new status, as Tryouts shows it. */
@@ -167,7 +167,8 @@ function clubTeamSentence(action: string, p: Record<string, unknown>): string | 
       const from = asText(p.renamedFrom);
       const to = asText(p.team);
       const others = changed.filter(c => c !== 'name').map(c => TEAM_DETAIL_WORDS[c] ?? c);
-      const renamed = from && to && from !== to ? `Renamed the team ${from} → ${to}` : null;
+      const renamed = from && to && from !== to
+        ? `Renamed the team ${from} → ${to}${p.fixedPast === true ? `, and the past seasons that showed ${from}` : ''}` : null;
       if (renamed && others.length) return `${renamed}; changed its ${listText(others)}`;
       if (renamed) return renamed;
       return others.length ? `Changed the team’s ${listText(others)}` : 'Changed the team’s details';

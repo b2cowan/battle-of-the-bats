@@ -188,7 +188,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'A team’s page',
       summary: 'A team’s first tab: its record and doors, its coaches, what the club sees, its details and its seasons.',
       keywords: ['team page', 'team details', 'what the club sees', 'with the club', 'record card', 'archive team', 'bring back', 'birth years', 'close the season', 'start next season', 'reopen', 'seasons list'],
-      searchText: 'a team’s page team page tab record card roster next event tryouts door cards coaches what the club sees with the club the team’s money its account in accounting reopen team details name level label age group that’s U11 colour sport description birth years saves as you go archive team bring back seasons list closed season opens its record live season close the season start next season owner admin no live season',
+      searchText: 'a team’s page team page tab record card roster next event tryouts door cards coaches what the club sees with the club the team’s money its account in accounting reopen team details name rename the team team name rename button level label age group that’s U11 colour sport description birth years saves as you go archive team bring back seasons list closed season opens its record live season close the season start next season owner admin no live season',
       content: (
         <>
           <p>Open a team from <strong>Rep teams</strong> and its first tab, <strong>Team page</strong>, reads top to bottom:</p>
@@ -197,8 +197,8 @@ const repTeamsHelp: HelpPageContent = {
             <li><strong>Coaches</strong> &mdash; who coaches the team; a row opens the person on the Coaches tab.</li>
             <li><strong>What the club sees</strong> &mdash; what the club reads from the coach&apos;s team, and what stays the coach&apos;s. It leaves out the money lines for anyone who can&apos;t move money.</li>
             <li><strong>With the club</strong> &mdash; the team&apos;s money with the club. For someone who can open Accounting it opens the team&apos;s account there; for a member limited to some levels it is read-only, with no link.</li>
-            <li><strong>Team details</strong> &mdash; name, level, label, colour, sport, description and birth years (someone who runs the level changes them too). Under the birth years it says which age group they make, like <strong>That&rsquo;s U11.</strong>, once your age groups are checked (or why they make none). Each change saves as you go. <strong>Archive team</strong> is here, for the owner and admins only; an archived team shows <strong>Bring back</strong>.</li>
-            <li><strong>Seasons</strong> &mdash; every season of the team. A closed one opens its record.</li>
+            <li><strong>Team details</strong> &mdash; the name (read-only, with a <strong>Rename</strong> button), level, label, colour, sport, description and birth years (someone who runs the level changes them too). Under the birth years it says which age group they make, like <strong>That&rsquo;s U11.</strong>, once your age groups are checked (or why they make none). Everything except the name saves as you go. <strong>Archive team</strong> is here, for the owner and admins only; an archived team shows <strong>Bring back</strong>.</li>
+            <li><strong>Seasons</strong> &mdash; every season of the team. A closed one opens its record, which says what the team was called that season.</li>
           </ul>
           <p>While a season runs, the owner, the club&apos;s admins and whoever runs the team&apos;s level see <strong>Close the season</strong> and <strong>Start next season</strong> at the top right. With none running, the last season&apos;s card holds <strong>Start next season</strong> and a link to reopen it (see <a href="#recipe-seasons">How to start the next season</a>).</p>
         </>
@@ -223,8 +223,8 @@ const repTeamsHelp: HelpPageContent = {
       group: 'How-to recipes',
       heading: 'How to add a team and start its first season',
       summary: 'Add the team once, start its first season, then invite its head coach.',
-      keywords: ['create rep team', 'add team', 'first season', 'program year', 'season', 'team setup', 'team details', 'archive team', 'bring back', 'birth years', 'birth year', 'born', 'age group', 'age', 'who can play', 'cut-off', 'birthday', 'level', 'label', 'purple', 'white'],
-      searchText: 'create rep team add team level label purple white first season year birth years that’s U13 team added with its season added but its season didn’t start already has a purple team start the first season program year season name year public address slug sport colour description team details autosave saved archive team bring back team places plan limit birth years for the season born year boxes empty box no limit on that side families see born 2012–2013 born 2012 or later born 2008 or earlier birthdays count from change in settings use a four-digit year a birth year can’t be after put the earlier year first families see no birth years yet age birth year range',
+      keywords: ['create rep team', 'add team', 'first season', 'program year', 'season', 'team setup', 'team details', 'rename a team', 'rename team', 'team name', 'archive team', 'bring back', 'birth years', 'birth year', 'born', 'age group', 'age', 'who can play', 'cut-off', 'birthday', 'level', 'label', 'purple', 'white'],
+      searchText: 'create rep team add team level label purple white first season year birth years that’s U13 team added with its season added but its season didn’t start already has a purple team start the first season program year season name year public address slug sport colour description team details autosave saved rename a team rename the team team name new name old name spelling mistake past seasons keep played as archive team bring back team places plan limit birth years for the season born year boxes empty box no limit on that side families see born 2012–2013 born 2012 or later born 2008 or earlier birthdays count from change in settings use a four-digit year a birth year can’t be after put the earlier year first families see no birth years yet age birth year range',
       content: (
         <p>Add the team once, start its first season, then invite its head coach. Everything about the team itself, including its birth years, is changed on its own page.</p>
       ),
@@ -241,10 +241,27 @@ const repTeamsHelp: HelpPageContent = {
           ),
         },
         {
+          id: 'recipe-rename-team',
+          title: 'Rename a team',
+          content: (
+            <>
+              <ol>
+                <li>Open the team and, in <strong>Team details</strong>, press <strong>Rename</strong>.</li>
+                <li>Type the new name.</li>
+                <li>Under <strong>Name for the</strong> and the running season, choose <strong>the new name</strong> or <strong>the old name</strong>. Both are always shown. From the team page the new name is ticked; from <strong>Start next season</strong> the old name is, so the season you are closing stays as it was played.</li>
+                <li>Read what the closed seasons keep. A rename never changes a closed season on its own.</li>
+                <li>To fix a spelling mistake in past seasons, tick <strong>Also change past seasons that show</strong> the old name. It reaches only the seasons that still show that name. The box appears only when a closed season does.</li>
+                <li>Press <strong>Save name</strong>.</li>
+              </ol>
+              <p>Trophies and tournament entries keep the name they were entered with, so a renamed team still shows as two teams under <strong>By team</strong> in the trophy case. The web address stays the same. A name a past season was played under can also be changed later, from that season&apos;s own page (see <strong>A team&rsquo;s history and its past seasons</strong>).</p>
+            </>
+          ),
+        },
+        {
           id: 'recipe-create-team-details',
           title: 'Change a team’s details, or archive it',
           content: (
-            <p>Change a team&apos;s name, level, label, colour, sport or description in <strong>Team details</strong> on its page — it saves as you type. Description lives only there, not in Add team. A label another team in the same level and age group already uses is refused by name, like &ldquo;U13 Rep already has a Purple team&rdquo;. A coach sees the team&apos;s age group, read-only, in their Team settings; only the club changes the birth years it comes from. <strong>Archive team</strong> sits there too: it hides the team from your lists and frees its place on your plan, keeps its seasons and history, and <strong>Bring back</strong> undoes it.</p>
+            <p>Change a team&apos;s level, label, colour, sport or description in <strong>Team details</strong> on its page — it saves as you type. The name is changed with its <strong>Rename</strong> button (see How to rename a team). Description lives only there, not in Add team. A label another team in the same level and age group already uses is refused by name, like &ldquo;U13 Rep already has a Purple team&rdquo;. A coach sees the team&apos;s age group, read-only, in their Team settings; only the club changes the birth years it comes from. <strong>Archive team</strong> sits there too: it hides the team from your lists and frees its place on your plan, keeps its seasons and history, and <strong>Bring back</strong> undoes it.</p>
           ),
         },
         {
@@ -274,7 +291,7 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'How to start the next season, close one, or reopen it',
       summary: 'Start next season asks what the team is doing — the same players moving up, or a new group — and carries the team forward; Close the season ends it for a team that isn’t coming back; Reopen undoes a close.',
       keywords: ['start next season', 'close the season', 'reopen', 'season end', 'rollover', 'what carries over', 'unsettled money', 'two seasons open', 'birth years move', 'birth year', 'age group', 'plays U13', 'label', 'rename a team'],
-      searchText: 'start next season close the season reopen closed this by mistake season end rollover roll forward what carries over roster budget plan fee plan opening balance returning players history staff stays schedule tryouts documents start fresh unsettled money families owe dues money waiting to go back warns never blocks coaches are told notification two seasons open birth years moved one year later when the season started new group of players same players moving up an age group what is the team doing next season choose what the team is doing tick list players coming all none inactive call-ups not listed bring last season’s players anyway plays U13 in 2028 age group moves up label suggested team name stays rename it on the team page birth years stay who stayed on last season born',
+      searchText: 'start next season close the season reopen closed this by mistake season end rollover roll forward what carries over roster budget plan fee plan opening balance returning players history staff stays schedule tryouts documents start fresh unsettled money families owe dues money waiting to go back warns never blocks coaches are told notification two seasons open birth years moved one year later when the season started new group of players same players moving up an age group what is the team doing next season choose what the team is doing tick list players coming all none inactive call-ups not listed bring last season’s players anyway plays U13 in 2028 age group moves up label suggested team name stays rename it rename window old name ticked birth years stay who stayed on last season born',
       content: (
         <>
           <p>A club team&apos;s seasons are the club&apos;s to change. The team page carries the doors, and the team&apos;s coaches are told each time.</p>
@@ -284,7 +301,7 @@ const repTeamsHelp: HelpPageContent = {
                 <li><strong>The same players, moving up an age group.</strong> You tick which of last season&apos;s players come (the active ones start ticked, inactive players sit at the bottom unticked, and call-ups aren&apos;t listed). The <strong>birth years</strong> stay as they are, so the team&apos;s age group moves up on its own. The window says where it lands, like <strong>Plays U13 in 2028.</strong></li>
                 <li><strong>A new group of players, same age group.</strong> Nobody comes unless you tick <strong>Bring last season&apos;s players anyway</strong>, which brings the active players. The team&apos;s <strong>birth years</strong> move one year later, so it stays in the same age group (the window says so, like <strong>Plays U13 in 2028.</strong>), with a note on the team page you can undo by editing the years.</li>
               </ul>
-              Either way the window suggests the team&apos;s <strong>label</strong> (if your club uses them) and shows its name read-only; to rename it, use <strong>Rename it on the team page</strong>. The budget and the fee plan (both optional), the opening balance and each returning player&apos;s history come along, and the coaching staff stays. The schedule, tryouts and player documents start fresh. When it&apos;s done, the window names anyone who stayed on last season.</li>
+              Either way the window suggests the team&apos;s <strong>label</strong> (if your club uses them) and shows its name read-only; to rename it, use <strong>Rename it</strong>, which opens the Rename window with the old name ticked for the season you are closing, then brings you back here (see How to rename a team). The budget and the fee plan (both optional), the opening balance and each returning player&apos;s history come along, and the coaching staff stays. The schedule, tryouts and player documents start fresh. When it&apos;s done, the window names anyone who stayed on last season.</li>
             <li><strong>Close the season</strong> ends it and starts nothing — for a team that isn&apos;t coming back. Nothing is deleted; the season becomes a record.</li>
             <li><strong>Reopen</strong> — on a closed team&apos;s page, &ldquo;Closed this by mistake?&rdquo; brings the season back. It&apos;s offered only while no season is live.</li>
           </ul>
@@ -763,11 +780,11 @@ const repTeamsHelp: HelpPageContent = {
       group: 'Org-level tools',
       heading: 'A team’s history and its past seasons',
       summary: 'A team’s History lists its closed seasons; each opens as a read-only record of that year.',
-      keywords: ['team history', 'past season', 'closed season', 'season record', 'last year'],
-      searchText: 'a team’s history closed seasons completed archived past season record read only roster schedule coaches documents record figures reopen start next season on the team page',
+      keywords: ['team history', 'past season', 'closed season', 'season record', 'last year', 'team name that season', 'played as'],
+      searchText: 'a team’s history closed seasons completed archived past season record read only team name that season change played as renamed roster schedule coaches documents record figures reopen start next season on the team page',
       content: (
         <>
-          <p>A team&apos;s <strong>History</strong> lists its closed seasons; reach it from <strong>Past seasons</strong> (<strong>Full history</strong> beside a team). A closed season in the <strong>Seasons</strong> list on the team&apos;s page opens that season&apos;s record directly. Open one to read that year as a record: its roster, schedule and results, coaches and documents, with the season&apos;s record and figures. Nothing on it can be changed. Starting the next season, or reopening one, is done from the team&apos;s page (<a href="#recipe-seasons">How to start the next season</a>).</p>
+          <p>A team&apos;s <strong>History</strong> lists its closed seasons; reach it from <strong>Past seasons</strong> (<strong>Full history</strong> beside a team). A closed season in the <strong>Seasons</strong> list on the team&apos;s page opens that season&apos;s record directly. Open one to read that year as a record: its roster, schedule and results, coaches and documents, with the season&apos;s record and figures. The one thing you can change there is <strong>Team name that season</strong>, with its <strong>Change</strong> button (the name the team played under, for fixing a wrong or unwanted past name; <strong>Use today&apos;s name</strong> undoes it). Nothing else on it can be changed. Starting the next season, or reopening one, is done from the team&apos;s page (<a href="#recipe-seasons">How to start the next season</a>).</p>
         </>
       ),
     },
@@ -777,10 +794,10 @@ const repTeamsHelp: HelpPageContent = {
       heading: 'Past seasons',
       summary: 'Review archived program years from past seasons.',
       keywords: ['past teams', 'archived', 'history'],
-      searchText: 'past teams archived program years past seasons tab history previous seasons',
+      searchText: 'past teams archived program years past seasons tab history previous seasons played as renamed team name that season',
       content: (
         <>
-          <p><strong>Past seasons</strong> is a tab of Rep teams — review closed seasons. Completed and archived seasons keep their rosters, schedules, and finances as history. The newest year is first, and teams within a year follow the club&rsquo;s usual team order. On a past season&rsquo;s roster, a player&rsquo;s name opens the child&rsquo;s page for anyone who can open Families.</p>
+          <p><strong>Past seasons</strong> is a tab of Rep teams — review closed seasons. Completed and archived seasons keep their rosters, schedules, and finances as history. The newest year is first, and teams within a year follow the club&rsquo;s usual team order. A season the team played under another name reads <strong>Played as</strong> and that name under its title. On a past season&rsquo;s roster, a player&rsquo;s name opens the child&rsquo;s page for anyone who can open Families.</p>
         </>
       ),
     },

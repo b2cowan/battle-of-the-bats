@@ -1339,6 +1339,9 @@ export interface RepProgramYear {
   name: string;
   year: number;
   status: RepProgramYearStatus;
+  /** The team name this season was PLAYED UNDER (mig 630). NULL = read the team's current name. Read it through
+   *  lib/season-team-name.ts, never directly. */
+  teamName: string | null;
   tryoutOpen: boolean;
   tryoutDescription: string | null;
   /** The season's birth years (mig 349, Stage 4c-2): read through lib/born-years.ts with the club's cut-off for the
@@ -3112,6 +3115,8 @@ export interface RepPastProgramYear {
   name: string;
   year: number;
   status: 'completed' | 'archived';
+  /** The name the season was played under when it is NOT today's name (mig 630), else null. */
+  playedAs: string | null;
   rosterCount: number;
   createdAt: string;
   updatedAt: string;

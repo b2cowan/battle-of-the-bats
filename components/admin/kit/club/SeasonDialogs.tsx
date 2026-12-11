@@ -35,6 +35,7 @@ import {
 import { rollBornYears, type Cutoff } from '@/lib/born-years';
 import { agesOf, suggestLabel, teamAgeGroup, type AgeGroup } from '@/lib/team-age-group';
 import { TEAM_STRUCTURE_WORDS as TW } from '@/lib/team-structure-words';
+import { RENAME_WORDS } from '@/lib/team-rename-words';
 
 export interface SeasonRef { id: string; name: string; year: number; status: string; isLive: boolean }
 /** What `GET …/teams/[teamId]/seasons` answers (it never refuses). */
@@ -77,7 +78,7 @@ function UnsettledWarning({ heading, children }: { heading: string; children: Re
 }
 
 export function StartSeasonDialog({
-  orgSlug, teamId, teamName, preflight, headCoachName, onClose, onStarted,
+  orgSlug, teamId, teamName, preflight, headCoachName, onClose, onStarted, onRename,
 }: {
   orgSlug: string;
   teamId: string;
@@ -87,6 +88,10 @@ export function StartSeasonDialog({
   onClose: () => void;
   /** Awaited while the window stays busy: the page reloads before the window closes (Stage 13 fix-now 7, F-O4-3). */
   onStarted: (seasonName: string, warnings: string[]) => void | Promise<void>;
+  /** "Rename it" (Club Website Stage 8 follow-ups, C2): the team page closes this window and opens the rename window with the
+   *  old name ticked for the season closing, then brings this window back. A page without that window (Tryouts) omits it and
+   *  the words link to the team page's Team details instead. */
+  onRename?: () => void;
 }) {
   const from = preflight.rollsFrom!;
   const [name, setName] = useState(preflight.suggested?.name ?? `${from.year + 1} Season`);
@@ -228,7 +233,10 @@ export function StartSeasonDialog({
             <span className={repKit.carryNote}>
               {landing.labels.length === 0 && lands ? `${lands.group ? TW.playsIn(lands.group.name, yearNum) : TW.playsNoAge(yearNum)} ` : ''}
               {TW.nameStays}{' '}
-              <a href="#details" className={repKit.inlineLink} onClick={() => { if (!busy) onClose(); }}>{TW.renameOnPage}</a>
+              {onRename
+                ? <button type="button" className={repKit.inlineLink} onClick={() => { if (!busy) onRename(); }}>{TW.renameOnPage}</button>
+                : <a href={`/${orgSlug}/admin/rep-teams/teams/${teamId}#details`} className={repKit.inlineLink} onClick={e => { if (busy) e.preventDefault(); }}>{TW.renameOnPage}</a>}.{' '}
+              {RENAME_WORDS.startStays(from.name, teamName)}
             </span>
           </div>
         </div>

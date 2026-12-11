@@ -13,6 +13,12 @@ import LoadingState from '@/components/shared/LoadingState';
 import { repKit } from '@/components/admin/kit/club/RepKit';
 import { familiesChildHref } from '@/lib/admin-kit-nav';
 import { CHILD_PAGE_WORDS as CW } from '@/lib/child-page-words';
+import dynamic from 'next/dynamic';
+import { SEASON_NAME_WORDS as SNW } from '@/lib/team-rename-words';
+import { seasonTeamName } from '@/lib/season-team-name';
+import { useClubTeamAccess } from '@/lib/use-club-team-access';
+
+const SeasonTeamNameWindow = dynamic(() => import('@/components/admin/kit/club/SeasonTeamNameWindow'));
 
 interface EnrichedCoach {
   id: string;
@@ -79,6 +85,8 @@ export default function PastYearDetailPage({
   const [coaches, setCoaches] = useState<EnrichedCoach[]>([]);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState('');
+  const [nameWindow, setNameWindow] = useState(false);
+  const { mayChange } = useClubTeamAccess();
 
   const load = useCallback(async () => {
     setFetching(true);
@@ -151,6 +159,23 @@ export default function PastYearDetailPage({
   const { w: wins, l: losses, t: ties } = seasonRecordOf(events);
   const hasRecord = hasDecidedGames({ w: wins, l: losses, t: ties });
 
+  // C3 (Club Website Stage 8 follow-ups, Session 5): the name the team played under, with Change. Quiet: one line under the header.
+  const playedUnder = seasonTeamName(programYear, team);
+  async function saveSeasonName(name: string | null): Promise<string | null> {
+    try {
+      const res = await fetch(`/api/admin/rep-teams/teams/${params.teamId}/program-years/${params.yearId}${orgQuery}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ teamName: name }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return typeof data.error === 'string' ? data.error : SNW.failed;
+      if (data.programYear) setProgramYear(data.programYear);
+      setNameWindow(false);
+      return null;
+    } catch {
+      return SNW.failed;
+    }
+  }
+
   const readOnlyNote = (
         <span style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', alignSelf: 'center' }}>
           Read-only archive
@@ -172,6 +197,22 @@ export default function PastYearDetailPage({
       />
 
       {error && <p style={{ color: 'var(--danger-light)', marginBottom: '1rem' }}>{error}</p>}
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '1.1rem' }}>
+        <span style={statLabel}>{SNW.label}</span>
+        <b>{playedUnder}</b>
+        {mayChange(team.groupId) && (
+          <button type="button" className="btn btn-ghost" style={{ fontSize: '0.78rem', padding: '0.3rem 0.65rem' }} onClick={() => setNameWindow(true)}>
+            {SNW.change}
+          </button>
+        )}
+      </div>
+      {nameWindow && (
+        <SeasonTeamNameWindow
+          season={programYear.name} shown={playedUnder} today={team.name}
+          onClose={() => setNameWindow(false)} save={saveSeasonName}
+        />
+      )}
 
       {/* Quick stats */}
       <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>

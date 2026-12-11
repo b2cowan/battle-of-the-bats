@@ -2,6 +2,7 @@ import { seasonDuesBand, type DuesCreditKind } from './coach-dues-actual';
 import { goalDatePatchAfterReviewEdit } from './development-goal-review-dates';
 import { LIVE_SEASON_STATUSES, liveSeasonOf, publicTryoutSeasonOf } from './season-live';
 import { countsOnRoster, rosterCountOf, seasonRecordOf } from './team-season-figures';
+import { playedAsName } from './season-team-name';
 import { supabase } from './supabase';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
@@ -3334,8 +3335,12 @@ export async function createRepTeam(orgId: string, fields: {
   return mapRepTeam(data);
 }
 
+/**
+ * ⚠ THE TEAM'S NAME IS NOT WRITTEN HERE (Club Website Stage 8 follow-ups, Session 5). A rename must also decide what every
+ * season reads, so it goes through `renameRepTeam` (migration 630) and nowhere else. `tests/unit/season-team-name-guard.test.ts`
+ * fails the build when another writer of `rep_teams.name` appears.
+ */
 export async function updateRepTeam(teamId: string, fields: {
-  name?: string;
   sport?: string;
   division?: string | null;
   description?: string | null;
@@ -3350,7 +3355,6 @@ export async function updateRepTeam(teamId: string, fields: {
   arrivalBeforePracticeMin?: number | null;
 }): Promise<RepTeam> {
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  if (fields.name !== undefined) patch.name = fields.name;
   if (fields.arrivalBeforeGameMin !== undefined) patch.arrival_before_game_min = fields.arrivalBeforeGameMin;
   if (fields.arrivalBeforePracticeMin !== undefined) patch.arrival_before_practice_min = fields.arrivalBeforePracticeMin;
   if (fields.sport !== undefined) patch.sport = fields.sport;
@@ -3385,6 +3389,23 @@ export async function getNonArchivedRepTeamCount(orgId: string): Promise<number>
   return count ?? 0;
 }
 
+/**
+ * THE ONE WAY A REP TEAM IS RENAMED (migration 630, rename_rep_team). One transaction: the closed seasons that read the old
+ * name are stamped with it (or, with `fixPast`, the ones stamped with exactly it are cleared), the running season takes the
+ * choice, then the team's name changes. Returns the old name. The caller has already proved the team is the caller's.
+ */
+export async function renameRepTeam(
+  teamId: string,
+  name: string,
+  choices: { runningKeepsOld: boolean; fixPast: boolean },
+): Promise<string> {
+  const { data, error } = await supabaseAdmin.rpc('rename_rep_team', {
+    p_team: teamId, p_name: name, p_running_keeps_old: choices.runningKeepsOld, p_fix_past: choices.fixPast,
+  });
+  if (error) throw error;
+  return String(data ?? '');
+}
+
 // Program Years
 
 function mapRepProgramYear(r: any): RepProgramYear {
@@ -3395,6 +3416,7 @@ function mapRepProgramYear(r: any): RepProgramYear {
     name: r.name,
     year: r.year,
     status: r.status,
+    teamName: (r.team_name ?? null) as string | null,
     tryoutOpen: r.tryout_open,
     tryoutDescription: r.tryout_description,
     bornFromYear: r.born_from_year ?? null,
@@ -3477,6 +3499,8 @@ export async function createRepProgramYear(teamId: string, orgId: string, fields
 
 export async function updateRepProgramYear(yearId: string, fields: {
   name?: string;
+  /** The team name this season was played under (mig 630); null = read the team's current name. */
+  teamName?: string | null;
   status?: RepProgramYearStatus;
   tryoutOpen?: boolean;
   tryoutDescription?: string | null;
@@ -3487,6 +3511,7 @@ export async function updateRepProgramYear(yearId: string, fields: {
 }): Promise<RepProgramYear> {
   const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (fields.name !== undefined) patch.name = fields.name;
+  if (fields.teamName !== undefined) patch.team_name = fields.teamName;
   if (fields.status !== undefined) patch.status = fields.status;
   if (fields.tryoutOpen !== undefined) patch.tryout_open = fields.tryoutOpen;
   if (fields.tryoutDescription !== undefined) patch.tryout_description = fields.tryoutDescription;
@@ -14719,6 +14744,7 @@ export async function getRepPastProgramYears(orgId: string, scopeTeamIds?: strin
       name: y.name,
       year: y.year,
       status: y.status,
+      playedAs: playedAsName({ teamName: y.team_name }, { name: t?.name ?? '' }),
       rosterCount: countMap[y.id] ?? 0,
       createdAt: y.created_at,
       updatedAt: y.updated_at,
@@ -14813,6 +14839,7 @@ export async function getRepTeamHistory(teamId: string): Promise<RepTeamHistoryY
     name: y.name,
     year: y.year,
     status: y.status,
+    playedAs: playedAsName({ teamName: y.team_name }, team),
     rosterCount: rosterCount[y.id] ?? 0,
     wins: wins[y.id] ?? 0,
     losses: losses[y.id] ?? 0,

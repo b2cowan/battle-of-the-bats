@@ -132,6 +132,16 @@ export const PATCH = withObservability(async (req: Request,
   const liveSeason = () => (livePromise ??= getActiveRepProgramYear(team.id));
 
   if (typeof body.name === 'string') fields.name = body.name.trim();
+  /* The name this season was PLAYED UNDER (migration 630; the club's "Team name that season" Change). A season's page can
+     fix it whether or not the season is live; an empty answer clears it, so the season reads today's name again. */
+  if ('teamName' in body) {
+    if (body.teamName !== null && typeof body.teamName !== 'string') {
+      return NextResponse.json({ error: 'Type the team name, or leave it empty to use the team’s current name.' }, { status: 400 });
+    }
+    const typed = typeof body.teamName === 'string' ? body.teamName.trim() : '';
+    if (typed.length > 100) return NextResponse.json({ error: 'A team name is 100 characters or fewer.' }, { status: 400 });
+    fields.teamName = typed && typed !== team.name ? typed : null;
+  }
   if (typeof body.tryoutOpen === 'boolean') {
     // The tryouts-open switch belongs to the team's LIVE season (Club Tier B07) — it used to open
     // sign-ups on a finished season, which the public form then accepted.
@@ -176,12 +186,19 @@ export const PATCH = withObservability(async (req: Request,
   // ⚖ Ruling z: recorded, by whoever made it.
   const changed = ([
     ['name', fields.name !== undefined && fields.name !== programYear.name],
+    ['teamNameThatSeason', fields.teamName !== undefined && (fields.teamName ?? null) !== (programYear.teamName ?? null)],
     ['tryoutsOpen', fields.tryoutOpen !== undefined && fields.tryoutOpen !== programYear.tryoutOpen],
     ['tryoutBlurb', fields.tryoutDescription !== undefined && (fields.tryoutDescription ?? null) !== (programYear.tryoutDescription ?? null)],
     ['birthYears', fields.bornYears !== undefined
       && (fields.bornYears.from !== programYear.bornFromYear || fields.bornYears.to !== programYear.bornToYear)],
   ] as const).filter(([, did]) => did).map(([key]) => key);
-  if (changed.length) await auditClubTeam(ctx!, team, 'club_team_season_changed', { season: updated.name, changed });
+  if (changed.length) {
+    await auditClubTeam(ctx!, team, 'club_team_season_changed', {
+      season: updated.name, changed,
+      // What the season now reads, so the log says what a Change made it (null = today's name).
+      ...(changed.includes('teamNameThatSeason') ? { teamNameThatSeason: fields.teamName ?? null } : {}),
+    });
+  }
 
   // Club Repackaging (2026-06-22): the per-team "$19/team beyond 3" meter is retired,
   // so program-year status changes no longer trigger a per-team billing sync. A Club
