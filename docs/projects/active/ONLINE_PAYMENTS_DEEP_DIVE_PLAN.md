@@ -1,0 +1,541 @@
+# Online payments, one standard on every path — Implementation Plan
+
+> **Status:** on the board (project `payments-one-standard`). This file holds the rulings, the findings and the stage list.
+> **Branch:** dev
+> **Origin:** the owner's request of 2026-12-11 for a deep dive into how the product takes money for clubs, from set-up to
+> payment to the club's books to a refund and back to the books.
+> **Findings page (what the owner ruled on):** https://claude.ai/artifact/Dv2AwKvD25pTpsJjxCo5fj, saved copy
+> [ONLINE_PAYMENTS_DEEP_DIVE.html](ONLINE_PAYMENTS_DEEP_DIVE.html). This plan carries every finding and every ruling in
+> words, so it reads on its own without the page.
+> **PM brief:** [ONLINE_PAYMENTS_DEEP_DIVE_PM_BRIEF.md](ONLINE_PAYMENTS_DEEP_DIVE_PM_BRIEF.md)
+> **Stage 0 build prompt:** [ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md)
+
+## 0. What was looked at
+
+The request named three paths: tournament registrations, house league registrations and event registrations. The code has
+**four** online paths on the same rails (`online_payments.flow`): `tournament_team`, `league_signup`, `event` and
+`sponsorship`. Coach dues, and a team's bill for event tickets, are recorded by hand and never touch Stripe.
+
+The short version, as the owner read it:
+
+- The main road is sound on every path. Amounts are worked out on our side and re-checked against what Stripe took, a
+  payment cannot land twice, Stripe's messages are verified, and nothing a browser sends is trusted for an amount. No way
+  was found for an ordinary payment to go wrong.
+- The weak spots are the edges, where something changes while a payment is in flight: a price is lowered, a team is
+  rejected or deleted, a bank debit is still clearing, a connection drops mid-refund.
+- Tournaments and house league are twins. Events were built later as their own stack, and almost every difference in
+  words, alerts and safety nets is events against the other two.
+- Events are still being built by other sessions. Four gaps there were already on that build's list (§3.3).
+- The club's books receive every online payment automatically on all three paths. Refunds come back too, but they move
+  different figures depending on the path.
+
+**How the findings were made.** Seven read-only helper sessions each walked one area on a common lifecycle template. Every
+item in §3.1 (B1 to B18) was then opened in the code by the audit session on 2026-12-11; the `file:line` evidence beside
+each is what was read. Items in §3.2 (L1 to L8) are **leads**: a helper reported them and nobody re-checked. Other
+sessions commit on `dev` every day, so every line number here is a lead to re-open, not a fact to build on.
+
+## 1. Rulings (owner, 2026-12-11) — RULED
+
+The owner answered the findings page's ten calls and six stages in one reply. Every answer is the option that was
+recommended. The words below are the page's question and the chosen option, copied as written.
+
+| Ask | Question | Ruled | The option not taken |
+|---|---|---|---|
+| A1 | Who is told about event money? | **Whoever runs Events, plus owners** | Owners only, as now |
+| A2 | When a payment could not be recorded, does the family get its processing fee back? | **Always. The family got nothing for the fee** | Only when the club declined, as now |
+| A3 | With the emergency switch off, do refunds still run? | **Refunds stop on every path, as the switch's rule says** | Refunds keep running on every path |
+| A4 | What does a refund do to the club's figures? | **Every refund lowers Collected, as you ruled for house league** | Leave tournaments and events in Spent |
+| A5 | Do events get a "Payment received" notice? | **Yes, the same quiet notice** | No, events would send too many |
+| A6 | Can a team with money on it be deleted? | **No. Refuse, and point to Reject and Refund** | Yes, after a typed confirmation |
+| A7 | How long does a tournament or house league pay page stay open? | **2 hours, and closed on any change to what is owed** | 24 hours, closed on any change to what is owed |
+| A8 | What do we tell a payer about when a card refund shows? | **"Your card company decides when it shows", on every path** | "5 to 10 business days", on every path |
+| A9 | Should a club be able to choose who pays the fee per tournament, season or event? | **Later, as its own drawing round** | Not wanted · Include it in this work |
+| A10 | What happens with this audit next? | **Write it up as a plan of record with a board line, Stage 0 first** | Hand each fix to the project that owns that area · Stage 0 only for now, the rest waits |
+
+**Stages:** S0 Money safety, S1 One set of alerts, S2 One vocabulary and format, S3 Set-up you can find, S4 The
+treasurer's view, S5 Shared pieces and the parity test: each ruled **Go**.
+
+**"Leave as they are": none ticked.** The page let the owner tick a difference to keep it as it is. None was ticked, so
+every row of §3.5 marked "make the same" stands.
+
+### 1.1 What the rulings did not say
+
+These are open points the audit session noticed while writing the rulings down. They are **not ruled**. Each goes to the
+owner from the stage that reaches it, with a recommendation (the flexible option unless a reason is stated).
+
+1. **A2 and the other paths.** The evidence for A2 is house league (B15). The ruling's words are general. The stage reads
+   what a tournament refund of a not-recorded payment does with the fee and reports it; events already refund in full by
+   themselves (D29).
+2. **A3 and refunds nobody presses.** The ruling is about refund doors. Events also refund by themselves (a payment that
+   could not be recorded, a payment that arrived late). Whether those stop with the switch is not ruled. The switch's own
+   written rule speaks of routes: "every connect, pay and refund route refuses" (`lib/online-payments-switch.ts` 14–16).
+3. **A7 and a payment already in flight.** Closing the page on a change stops a later payment. A payment finished in the
+   minutes before a team is rejected still lands, because the tournament landing reads no status (B3). What the landing
+   should do with it is not ruled.
+4. **A6 and "money on it".** The ask's finding (B1) reads "recorded or in-flight money": a hand payment, an online
+   payment, or a bank debit still clearing. A team whose payments were all refunded or removed is the edge to bring back.
+5. **Where the leads and the unplaced gaps go** (§3.2 and §3.4): the placements shown there are the audit session's
+   proposal.
+
+Found after the ruling, by the census in §4. The owner had not seen these when ruling:
+
+6. **A1 moves three published documents.** The Privacy Policy, the Data Terms and the Payments Terms each say event
+   money notices go to the club's owners (§4, fact 5). `/legal` had already written that widening it is a product
+   decision and "then the policy moves". The findings page called B12 a bug; it is more exactly a gap between the build
+   rule and what was built, which the published policies then described. The ruling stands. Its cost is new versions
+   of those documents, drafted by `/legal` at the start of Stage 1.
+7. **A2, and who carries the fee.** On the events path, when a payment could not be recorded, FieldLogicHQ gives back
+   its part of the fee and the club carries Stripe's part. On the other two paths the published terms put the whole fee
+   on the club's balance (§4, fact 7). Whether FieldLogicHQ gives back its part there too is not ruled, and it changes
+   what we keep. Recommended by the audit session: yes, the events rule on every path. It goes through `/accounting`
+   and `/strategy`, and a Payments Terms sentence if the answer is yes.
+8. **A4 changes the figures, not the book lines** (§4, fact 3). Whether the tournament's own book page, which today
+   reads "revenue less refunds less payment processing", changes with it is for Stage 4's drawing round.
+9. **A8 and sponsorships.** Sponsorship words and one published Payments Terms sentence also say "5 to 10 business
+   days" (§4, fact 2). Whether "every path" includes them goes to the owner in Stage 2; `/legal`'s open call O-S7 is
+   the same question.
+
+## 2. Stages
+
+Status of each stage is on the board. A stage's box is ticked here when its work is committed, with the commit.
+
+Every stage keeps to: one shared `dev` working copy and explicit staging; no production rows, counts and schema only; a
+commit only on the owner's word; the rulings in §1 are settled, and a ruling the code makes impossible is an owner
+question. Events files are being edited by the paid-events build (Board Ready stage 5): a stage that touches them checks
+the working tree first, and stages only its own hunks.
+
+### Stage 0 — Money safety
+
+Server work, no drawing. Each fix arrives with a test, then `/review`. Build prompt:
+[ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md).
+
+- [ ] B1 with A6: a team with recorded or in-flight money cannot be deleted; the refusal points to Reject and Refund.
+- [ ] B2: the "a bank debit is still clearing" check moves into the one place that writes a hand payment, on both paths.
+- [ ] B3 with A7: a tournament or house league pay page lives 2 hours, and is closed on any change to what is owed, as
+      one shared step.
+- [ ] B4: the daily sweep settles a stuck card refund on every path.
+- [ ] B5: the daily job re-checks an overdue bank debit on every path.
+- [ ] B6: house league uses the tournament's test for a payment that never landed, so the family cannot pay twice and
+      staff get the refund door.
+- [ ] B7: an event refund is held back while the bank disputes the payment.
+- [ ] B8 with A3: with the switch off, refund doors stop on every path.
+- [ ] B9: the bank check matches every line of an event refund, and an event's taken-back lines, to its payout.
+- [ ] B11: a team's and a family's own page show a part refund, with the refund's own date. (D21 in Stage 2 is then the
+      wording pass only.)
+- [ ] B15 with A2: the family's processing fee goes back whenever the payment could not be recorded. `/accounting`
+      reviews this before hand-off.
+- [ ] B17: coming back from Stripe, the event page checks the payment belongs to the family's own link.
+- [ ] Shared pieces built with the fixes, not after them: one sweep for stuck refunds and overdue debits (C2, C8), and
+      the hand-payment guards inside the writers with one "what is owed changed" step (C3).
+
+B8 was not in the page's Stage 0 list by number; the page put its ask (A3) under Stage 0's needs, so it is built here.
+
+### Stage 1 — One set of alerts
+
+Words through `/marketing`, emails through `/legal`. No drawing.
+
+- [ ] **First:** `/legal` drafts new versions of the Privacy Policy, the Data Terms and the Payments Terms sentence that
+      say who is told about event money (§1.1 point 6; §4, fact 5). The wider recipients ship with those versions.
+- [ ] B12 with A1 and D6: event money notices go to whoever runs Events, plus owners.
+- [ ] B13 with D2: an event's bounced bank debit pins an item for staff.
+- [ ] B14 with D4: an event dispute gets the email, the 3-day reminder and the desk copy, in event words.
+- [ ] B16: a tournament team's contacts get the Payment recorded notice for an online payment too.
+- [ ] D1 with A5: events get the quiet "Payment received" notice.
+- [ ] D3: a refund that does not reach the card is pinned on every path.
+- [ ] D5: an alert opens the row it is about.
+- [ ] One notice helper with one rule for who is told (C6).
+
+### Stage 2 — One vocabulary and format
+
+`/marketing` first, then the mechanical changes, then `/docs`.
+
+- [ ] D7 to D19 as listed in §3.5, each to the kept form.
+- [ ] D12 with A8: "Your card company decides when it shows" on every path. `/legal` set the events wording; it confirms
+      the sentence for tournaments and house league.
+- [ ] D21: the part-refund sentence on the two payer pages, after B11.
+- [ ] Help brought to the tournament standard on house league and events (U9), and the three stale help claims fixed
+      (§3.4).
+- [ ] Unused words removed from the events word file (§3.4).
+
+### Stage 3 — Set-up you can find
+
+Visible changes, so `/design` draws them first and the owner rules the drawing.
+
+- [ ] U1 to U8 as listed in §3.7.
+- [ ] D28: a pointer to Payouts on the Events screens.
+
+### Stage 4 — The treasurer's view
+
+Books and one new screen. A drawing round first.
+
+- [ ] B10 with A4 and D25: every refund lowers Collected.
+- [ ] B18: the Overview's "owed by teams" and Coming due agree. Hand to the session building team bills if it is still
+      open.
+- [ ] D26: in the ledger's Type filter a refund sits with its receipt, and events get their own type.
+- [ ] D27: one behaviour for a hand refund dated in a closed year, and it says what it did.
+- [ ] The missing list of online payments across the paths, with the payer, what it was for, the fee, and any refund or
+      dispute; totals of fees and refunds; an export.
+
+### Stage 5 — Shared pieces and the parity test
+
+Internal. No change a customer sees. Starts after the paid-events build has finished.
+
+- [ ] C1: one "can this club take payments right now" gate.
+- [ ] C4: one "open Stripe's page" step.
+- [ ] C5: one "coming back from Stripe" check.
+- [ ] C7: events re-check for a refund made in Stripe after a payment lands.
+- [ ] C9: one word file for the states staff read.
+- [ ] C10: the guard tests read the current landing functions and include the events' functions; tests for Stripe's
+      message door, the gate on each path, and a stuck refund.
+- [ ] One parity test that lists every path against every row of §3.5 and fails when a path is missing.
+
+### Ruled for later
+
+- **A9:** a club choosing who pays the fee per tournament, season or event. Its own drawing round, later. Nothing in
+  Stages 0 to 5 builds toward it or against it.
+
+## 3. Findings
+
+Paths: **T** tournaments, **H** house league, **E** events.
+
+### 3.1 Bugs (each opened in the code on 2026-12-11)
+
+| # | Path | What is wrong | Fix | Evidence |
+|---|---|---|---|---|
+| B1 | T | **Deleting a team that has paid wipes its payment record.** Delete asks only about games. A team that has paid, by hand or online, can be deleted with no warning. Its payment rows go with it, and an online payment is left attached to no team. *Reported by a helper, not re-checked:* the income line stays in the tournament's book, a later refund has nothing to book against, and a bank debit still clearing can no longer land. | Refuse; point to Reject and to the refund door. A6. | `app/api/admin/teams/route.ts` DELETE (769–852) guards games only. Mig 345:59 `tournament_team_payments … ON DELETE CASCADE`. Mig 358:120 `online_payments.team_id … ON DELETE SET NULL`. No `BEFORE DELETE` trigger on `teams`. |
+| B2 | T, H | **Four "record a payment" doors ignore a bank debit that is still clearing.** Record a payment on a team, and Mark received on a child, both refuse. Check-in, bulk Mark paid and Shared payment (T), and Record a payment on the family record (H), do not. The debit then clears and lands as paid twice. | Put the check in the one place that writes a hand payment. | `lib/families-payment.ts` 242–267 has no clearing check; `house-league/seasons/[seasonId]/registrations/[regId]/route.ts:408` has it. `app/api/admin/check-in/route.ts`, `registrations/bulk/route.ts` and `registrations/shared-payment/route.ts` never read a clearing debit; `registrations/payments/route.ts:168` and `app/api/admin/teams/route.ts:559` do. |
+| B3 | T, H | **A pay page stays open for 24 hours after what it was for has changed.** It is closed only when staff record a payment by hand. It stays open when a price is corrected down, a child is withdrawn or declined, a team is rejected, or a fee is lowered. H: the family pays the old amount, the whole payment is refused as over or ended, the registration still shows owing, and the club refunds and asks again. T: the landing never looks at the team's status, so a rejected team's payment is booked as received. | Close open pay pages on every act that changes what is owed, as one shared step; shorten the page's life. A7. | `closeChildPayPages` and `closeTeamPayPages` (`lib/online-pay-pages.ts`) are called from hand-record doors only. `club_league_money` refuses the whole share as ended (mig 387:95) or over (387:100). `online_payment_land` locks the team row and reads no status (mig 390:141). `createCheckout` sets `expires_at` only when passed (`lib/stripe-connect.ts:186`); events pass 32 minutes (`lib/club-event-card-server.ts:148`). |
+| B4 | T, H | **A card refund that never reached Stripe stays on its way for good.** A dropped connection saves the refund as on its way. If Stripe never received it, nothing confirms it, and a second try is refused as already being refunded. Events and sponsorships have a daily sweep that settles these. | The same daily sweep on every path. | `lib/online-payment-landing.ts` 1586–1591 and 1620–1624 return pending on a connection error, as does the league runner. `app/api/platform-admin/stripe-fees-daily/route.ts` runs `sponsor_refunds` (92) and `event_refunds` (99) only. |
+| B5 | T, H | **A bank debit with a missed result is re-checked only if someone opens that pay page.** While a debit reads Clearing, new payments and hand records for that team or child are blocked. | The daily job checks every path. | `lib/bank-debit-overdue.ts`; the daily job calls `settleOverdueDebits({ eventId: null })` only (`stripe-fees-daily/route.ts:96`). |
+| B6 | H | **A whole payment that fails to record leaves a family able to pay again.** A tournament team is blocked from paying again until staff sort it out. House league's block and its refund door both look for a mark on each child's share, and this case never writes one. The family's page shows the fee owing again, and the staff notice opens the list with no refund door. | Use the tournament's test: a paid payment that never landed. | `landLeague` calls `online_payment_land_failed` on a mismatch (`lib/online-payment-landing.ts` 1349–1362); that function updates `online_payments` only (mig 382:748–764). `hasUnrecorded` reads `online_payment_items.land_error` (`lib/league-pay-facts.ts` 335–348). The team test is status paid with `landed_at` null (`lib/team-pay-facts.ts:90`). |
+| B7 | E | **An event refund is not held back while the bank disputes the payment.** Stripe refuses it, and it drops onto the Refund by hand list. If staff then send the money another way and press Mark refunded, and the bank also takes the payment back, the family is paid twice. | The same check for events, with words that say to answer the dispute first. | `refuseWhileDisputed` is called only inside `lib/online-payment-landing.ts` (1567, 1606, 1683, 2099). `lib/club-event-refund-server.ts` never calls it. |
+| B8 | all | **The emergency off switch stops refunds on two paths and not the third.** | One rule. A3. | T: `registrations/online-payments/route.ts:49`. H: `registrations/[regId]/route.ts:343`. Nothing under `app/api/admin/events` reads `onlinePaymentsOn()`; the events refunds route checks only `paidEventsOpen()` (line 23). |
+| B9 | books | **The bank check never matches an event refund to the payout it left in.** It reads one of the four lines a refund writes. The ticket, fee and tax lines stay on their way after Stripe has paid out, so the Difference is off by the refund. A lost event dispute's lines are not matched either. | Read every line of an event refund, and an event's taken-back lines. | `lib/online-payouts.ts` 185–187 selects `cost_entry_id` only and 204 maps it; reversals at 205–207 cover team and league lines. `club_event_refunds` also carries `tickets_entry_id`, `fee_entry_id`, `tax_entry_id` (mig 589:326). |
+| B10 | books | **The same refund moves different figures depending on the path.** A house league or sponsorship refund lowers Collected. A tournament or event refund leaves Collected at the full amount and raises Spent and Off-plan. | One rule. A4. | `isFeeRefund` in `lib/club-money-figures.ts` 650–655 covers `league_registration` and sponsorship lines only. |
+| B11 | T, H | **The payer's own page hides a part refund.** It still reads "Paid, thank you" at the full amount. Events show "Refunded $X on {day}. Still paid after this refund: $Y." On the tournament page the date beside a full refund is the row's last-changed time. | Show part refunds on both pages with the events wording, and use the refund's own date. | `lib/team-pay-view.ts` 155–156: refunded only when status is `refunded`, and `refundedAt` is `updated_at`. `lib/league-pay-view.ts:119`. |
+| B12 | E | **Event money notices reach owners only.** A request to withdraw, the 7-day reminder that a refund is still owed, a refund that did not reach the card, a late payment refunded. Admins, league admins and registrars open Events by default and make the refunds. | Whoever runs Events, plus owners. A1. | `eventOwnerIds` filters `role = 'owner'` (`lib/club-event-card-server.ts` 209–214); `notifyEventPeople` uses it (`lib/club-event-refund-server.ts` 314–323). The build rule reads "event money follows Events" (`BOARD_READY_STAGE5_P4_BUILD_PROMPT.md:225`). **The published policies say "owners"; see §1.1 point 6.** |
+| B13 | E | **An event's bounced bank debit tells nobody at the club.** The family is emailed and the spots are released. | Raise the same pinned item as the other paths. | `markReturned` returns before `afterDebitBack` for an event payment (`lib/online-payment-landing.ts` 388–396). |
+| B14 | E | **An event dispute gets no email, no reminder, and one person is told.** The bell item opens the general Events page. A missed deadline loses the ticket money and the dispute fee. | The same email and reminder with event words, and a link to the sign-up. | `afterEventDispute` sends no email (`lib/online-payment-landing.ts` 2242–2267); `sendDisputeReminders` skips flow `event` (line 810). |
+| B15 | H | **A family keeps paying the fee on a payment the club could not accept.** The refund returns the processing fee only if the child was declined. In the usual causes the child is still active. | Return the fee whenever the payment could not be recorded. A2. | `house-league … registrations/[regId]/route.ts:349`: `feeIncluded` is `reg.status === 'declined'`. |
+| B16 | T | **A team hears about a hand-recorded payment and not an online one.** | The same notice for an online payment. | `announceTeamPaid` is called from the hand-record routes only (teams, payments, import commit), never from the landing. |
+| B17 | E | **Coming back from Stripe, the event page checks the event and not the family's own link.** Someone holding another family's Stripe session id for the same event could read that payment's refund state. The id is long and cannot be guessed. | Add the check the other pages have. | `app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx` 36–57; compare `app/api/pay/league/[token]/status/route.ts:32`. |
+| B18 | books | **The Overview's "owed by teams" leaves out event-ticket bills that Coming due lists.** | Hand to the session building team bills. | `lib/club-budget-report.ts` 952–954 reads installments only; `app/api/admin/accounting/coming-due/route.ts` adds team bills. |
+
+### 3.2 Leads (reported by a helper, not re-checked)
+
+The stage shown is the audit session's proposal for who checks it. A lead that turns out true is reported to the owner
+as a finding before anything is built for it.
+
+| # | Path | Lead | Checked by |
+|---|---|---|---|
+| L1 | T | A part refund's email says refunded when Stripe accepts it. If the refund then fails, the team has already been told. | Stage 0 |
+| L2 | H | A price correction can refund to the newest card payment only. A child paid for in two card payments needs the rest done by hand. | Stage 0 |
+| L3 | all | A Stripe page created just before a crash can be paid with no record on our side. Stripe's message is answered as unknown and nobody is alerted. | Stage 5 (C4) |
+| L4 | T, H | A payment with no receipt address is marked as receipt sent and never retried. | Stage 1 |
+| L5 | books | A club that adds Accounting later can get Stripe cost lines for payments whose income was never booked. | Stage 4 |
+| L6 | books | A treasurer can type income by hand into a tournament or season book beside the automatic line. Nothing cross-checks the two. | Stage 4 |
+| L7 | E | A refund made in Stripe before the payment lands is never booked. The other paths re-check for this after landing. | Stage 5 (C7) |
+| L8 | T | A refund to a bank account is labelled "Refunded to card" on the payer's page. | Stage 2 |
+
+### 3.3 Already on the paid-events build's list (not this project's work)
+
+- Removing a name from a billed team list leaves the bill unchanged.
+- An event with a team bill can be neither cancelled nor deleted.
+- Moving an event does not tell the teams that were billed.
+- The coach's side does not show the team's event bill yet, and has no "We've sent it".
+
+### 3.4 Gaps
+
+**Missing.** The stage shown is where the page's stage list put it; "not placed" means no ruled stage names it, and the
+note beside it is the audit session's proposal.
+
+| Gap | Where it goes |
+|---|---|
+| No single list of online payments across the paths, with the payer, what it was for, the fee, and any refund or dispute. The Payouts tab reads Stripe one payout at a time. | Stage 4 |
+| No total of processing fees paid or refunds given, and no export of either. | Stage 4 |
+| Book lines carry no receipt number, and a payout line does not open its book line. The tie exists only inside the bank check. | Not placed. Proposal: Stage 4's drawing round. |
+| Events: no "Payment received" notice for staff. | Stage 1 (A5) |
+| Tournaments: no scheduled balance reminder. Staff press the reminder each time. | Not placed. Proposal: an idea for the backlog, not this project. |
+| Tournaments: no way to record a refund of a hand-recorded payment, only Remove. House league and events both have one. | Not placed. Proposal: Stage 4's drawing round, beside D27. |
+| A payment that could not be recorded has one exit, refund and pay again. Staff cannot record it once the cause is fixed. | Not placed. Proposal: leave; the exit works and A2 makes it fair. |
+| Who pays the fee, and bank debit, are one club-wide choice. | A9: later, its own drawing round |
+| The refund policy is words only. Nothing enforces a deadline or a non-refundable deposit, and no screen says so. | Stage 3 (U5 says so on the card) |
+| The Payments Terms promise an email 30 days before a rate goes up. Nothing sends it or reminds us to. | Not placed. Proposal: `/legal` and `/strategy` add it to the pricing-change checklist. |
+| Every payment day is worked in Eastern time, a known first-version rule. A club further west gets evening payments dated the next day. | Not placed. Known rule; no proposal. |
+| House league help has no article on turning card payments on. Events help is thin on payouts and the books. | Stage 2 (U9) |
+
+**There and should not be.**
+
+| Item | Where it goes |
+|---|---|
+| Unused words in the events word file: a second "dispute lost" title and a "Reversed" pill marked as not drawn (`club-event-paid-words.ts:343`, `:187`). | Stage 2 |
+| "Your spots are held for 30 minutes" while the hold is 36 minutes and the page closes at 32 (`club-event-paid-words.ts:233`, mig 594:181). | Harmless; the page said fine to leave. |
+| Three help claims the product no longer matches: online payments "switched on for your organization", the refund policy article leaving out club events, and the treasurer being unable to open Payouts. | Stage 2 |
+| Code comments that describe behaviour the code no longer has, in two places found. | Stage 5 |
+| *Reported, not re-checked:* branches for a withdrawn team status that nothing sets, and an old fee-collection path kept for dev accounts. | Stage 5 checks first |
+
+### 3.5 Differences between the paths
+
+"Kept" is the form every path moves to. Rows marked *fine* stay different on purpose.
+
+**Alerts to staff**
+
+| # | What | Tournaments | House league | Events | Kept |
+|---|---|---|---|---|---|
+| D1 | A payment arrives | "Payment received: {team}" to tournament staff | "Payment received: house league" to the registration desk | Nothing | Events get the same quiet notice (A5) |
+| D2 | A bank debit bounces | Pinned item to act on | Pinned item to act on | Nothing for staff | Pin it for events too |
+| D3 | A refund does not reach the card | Pinned, act on it | Pinned, act on it | For-your-information notice, owners only | Pinned on every path |
+| D4 | A dispute opens | Item, email, 3-day reminder, desk copy | The same | Item to one person | Email and reminder for events |
+| D5 | Where an alert opens | The whole teams list | The child's registration | The general Events page | Open the row it is about |
+| D6 | Who is told | People who run tournaments | The registration desk | Owners only | Whoever runs that part of the club (A1) |
+
+**Words**
+
+| # | What | Tournaments | House league | Events | Kept |
+|---|---|---|---|---|---|
+| D7 | A refund in progress | "Refunding to card…" | "Pending" | "Refund on its way" | "Refund on its way" |
+| D8 | The bank took the money back | "Returned by the bank", "Taken back by the bank" | "Returned by the bank" | "Reversed" and "Taken back" | "Returned by the bank" for a debit, "Taken back by the bank" for a lost dispute |
+| D9 | Recording a hand payment | "Record", "Paid on", "How it arrived" | "Mark received", "Date received", "How" | "Mark received", "Date received", "How" | "Mark received", "Date received", "How" |
+| D10 | Money still owed | "Still due" | "Still owing" | "Outstanding" on a team bill | One word. "Held, unpaid" stays for held spots |
+| D11 | An online payment on a staff row | "Online, card" | "Online, card" | "Card" | "Online, card" and "Online, bank debit" |
+| D12 | How long a card refund takes | "It can take 5 to 10 business days to appear" | The same | "Your card company decides when it shows." | "Your card company decides when it shows" (A8) |
+| D13 | The questions line | "Questions about this payment or a refund go to {club}" | "Questions go to {club}" | "Questions? Write to {contact}." | The events form, the shortest |
+| D14 | A dead link | "This payment link doesn't work." | Both forms | "This link no longer works." | "This link no longer works." |
+| D15 | The umbrella word | "card payments" and "online payments" | Both | Neither | "online payments", since bank debit exists |
+| D16 | The fee setting's label | "Who pays it" in the set-up window, "Who pays the processing fee" on the card | The same card | The same card | "Who pays the processing fee" in both places |
+| D17 | The button in a pay-link email | "Pay now" | "Your sign-up" | No pay link | "Pay now" for the first two |
+
+D10's one word was not chosen on the page. Stage 2 brings the choice to the owner through `/marketing`.
+
+**Formats**
+
+| # | What | Tournaments | House league | Events | Kept |
+|---|---|---|---|---|---|
+| D18 | Money | "$450" on the team record, "$450.00" on pay pages | "$150" for staff, "$150.00" for families | Always with cents | Cents wherever the amount is a record of money |
+| D19 | Paid and refund days | "Oct 24, 2026" | "Oct 24, 2026" | "Fri, Jun 12", no year | A record carries the year |
+
+**Behaviour**
+
+| # | What | Tournaments | House league | Events | Kept |
+|---|---|---|---|---|---|
+| D20 | How long Stripe's page stays open | 24 hours | 24 hours | 32 minutes | *Fine* for events, where spots are held. The other two: 2 hours (A7) |
+| D21 | The payer sees a part refund | No | No | Yes | Yes on every path (B11) |
+| D22 | A refund is held back during a dispute | Yes | Yes | No | Yes on every path (B7) |
+| D23 | A refund while the switch is off | Refused | Refused | Allowed | Refused on every path (A3) |
+| D24 | When a refund reaches the books | Part refund when Stripe accepts it, full refund when it succeeds | When Stripe accepts it | When it succeeds | *Fine.* Ruled per path. Leave, unless failed refunds become common |
+| D25 | What a refund does to the figures | Raises Spent | Lowers Collected | Raises Spent | Lowers Collected (A4) |
+| D26 | The Type filter in the ledger | Receipt under Tournament fees, refund under Expenses | Both under House league fees | Both under plain Income and Expenses | A refund sits with its receipt, and events get their own type |
+| D27 | A hand refund dated in a closed year | No hand refund exists | Refused | Moved to today without saying | One behaviour, and it says what it did |
+| D28 | A pointer to Payouts on the working screen | On the Teams page | On the Money page | None | On the Events screens too |
+| D29 | After a payment fails to record | The team cannot pay again | The family can, in the whole-payment case | Refunded in full automatically | House league matches tournaments (B6). Events stay as they are |
+
+**Different on purpose (leave):**
+
+- The events button reads "Sign up and pay", because the same press signs the family up.
+- Events have no pay link and no part payment. A family pays at sign-up, and the spots are released if the payment fails.
+- Event emails avoid the words "receipt" and "Stripe". Those are `/legal`'s rules for ticket sales.
+- Tournaments say "organizer" and the others say "club". A tournament host is not always a club.
+- Three separate books: the tournament's, the season's, and the general ledger for events.
+- Events show GST/HST and book a family-paid fee both ways when the sign-up is taxable. Ticket sales carry tax.
+- Who can refund differs: tournament staff, the registration desk, Events staff, and never the treasurer. An owner
+  ruling; it follows the module.
+- A payout line names the team or the children, and never a person for an event. `/legal`'s rule.
+- Whether the family's fee goes back with a refund differs by path and by who ended it. Each was ruled. One help line per
+  path saying what to expect would help staff (Stage 2).
+
+### 3.6 Is the code in one place where it should be?
+
+**Shared, and right to be:** one door to Stripe and one builder for the pay page, used by all four paths
+(`lib/stripe-connect.ts`); one place receives Stripe's messages and hands each to its path
+(`app/api/payments/connect-webhook/route.ts`, `lib/online-payment-landing.ts`); one fee formula
+(`lib/online-payment-fee.ts`); one source for the refund-policy words (`lib/refund-words.ts`); one module that closes open
+pay pages (`lib/online-pay-pages.ts`); one core for disputes; guard tests that fail the build when a new door skips the
+main rules.
+
+**Separate, and right to be:** how a payment lands in each path's own record and book; the family emails for events,
+which follow `/legal`'s ticket rules; who may refund, which follows each module.
+
+**Separate, and drifting:**
+
+| # | What | How it drifted | Bugs it caused |
+|---|---|---|---|
+| C1 | "Can this club take payments right now" | Assembled separately per path. Events skip the cancelled-club check (`readEventCardClub`, `lib/club-event-card-server.ts` 62–78), sponsorships skip the plan check (`sponsorCardFacts`, `lib/sponsor-card-server.ts` 41–50), and events add a terms check the others lack. | |
+| C2 | Running a refund | Five separate runners, two different ideas of which Stripe errors mean refused, and a clean-up sweep that covers two paths of four. | B4, B7, B8 |
+| C3 | Guards on a hand payment | The clearing check and the closing of the pay page sit at each door, so some doors lack them. | B2, B3 |
+| C4 | Opening Stripe's page | "Open, save, undo on conflict" is copied four times, and "reuse an open page" three times with different answers when the page was paid meanwhile. | L3 |
+| C5 | Coming back from Stripe | Three versions. The events one lacks a check the others have. | B17 |
+| C6 | Who gets told | Five separate lists of people. Events send through a different notice path, which is why theirs are not pinned. | B12, B13, B14 |
+| C7 | After a payment lands | Three paths re-check for refunds made in Stripe. Events do not. | L7 |
+| C8 | The safety sweeps | The daily job checks overdue debits and stuck refunds for some paths only. | B4, B5 |
+| C9 | State words staff read | Tournaments and house league share a word file. Events have their own. | D7 to D11 |
+| C10 | Tests | The guards check the first version of the landing functions, and they were rewritten since. The events' functions are missing from the "only the landing may call these" list. Nothing tests Stripe's message door, the gate on each path, or a stuck refund. | |
+
+**The shape of the fix (no rewrite):** four small shared pieces: one gate; one refund runner with one sweep; one "what is
+owed changed" step with the guards inside the writers; one notice helper with one rule for who is told. Then one parity
+test that lists every path against every row of §3.5 and fails when a path is missing, which is what stops the next path
+(camps, clinics) drifting the same way. The refund sweep and the hand-payment guards are built in Stage 0, and the notice
+helper in Stage 1, where the fix and the shared piece are the same work. The rest waits for the paid-events build.
+
+### 3.7 Can the people using it follow it?
+
+| # | What | Fix |
+|---|---|---|
+| U1 | **Payouts has three homes and no door from Events.** A League or Club plan finds it under Organization, Settings. A Tournament Plus plan finds it under Settings and access. Accounting has a third, read-only list. The Teams page and the house league Money page carry a quiet line that points the owner to it (`PayoutsStatusLine`). No Events screen does, and an event's price section never says cards are possible (`components/admin/kit/club/events/PriceBlock.tsx` 162–208). | One name and one path wording, and the same quiet line on Events. |
+| U2 | **Connecting payouts quietly changes every priced event.** Once a club connects, families pay at sign-up, and Hold my spots and pay-the-club-directly disappear from priced events (an owner ruling, `lib/club-event-card.ts`). Nothing says so when the owner connects, or in the event window. | Say it in the set-up window and in the event's price section. |
+| U3 | **The people doing the work cannot see why cards are off.** The quiet line shows for the owner, and a status line for the treasurer. A registrar, a tournament director or an event organizer sees nothing. | A read-only one-line state for anyone who can take fees or refund. |
+| U4 | **The terms notice says payments stay on while event sign-ups are closed.** When the Payments Terms change, the notice, the email and the reminder say "Online payments stay on." (`lib/online-payment-words.ts` 120, 122, 129). Priced event sign-ups close until an owner agrees to the 10 December terms. | Name events in the notice and in the event window. Wording through `/legal`. |
+| U5 | **The refund policy is clear to the payer and unclear to the club.** One club policy, with optional words per path; only the owner writes it; required before payments start; the payer sees it before paying; the receipt keeps the words they saw. But nothing tells the club the product will not enforce it, and the treasurer is sent "Write a refund policy" for a card they cannot open. | One line on the card: you decide each refund. Send that notice to the owner only. |
+| U6 | **The tournament's Fees and payments card never mentions cards.** | One hint under the fee model that points to Payouts. |
+| U7 | **Who can do what is hard to predict.** Each rule has a reason, and nobody is shown the whole picture. | A short "who does what" block in the Payouts help and on the card. |
+| U8 | **Words a volunteer will not know:** Payouts. Held by Stripe. Bank asking. Refund by hand, beside Mark refunded. Entry lowered. Not tracked here. Not filed on their Club tab. | A plain second line where each first appears, written with `/marketing`. |
+| U9 | **Help covers tournaments fully and the others in part.** Tournaments have seventeen topics on online payments. House league has nothing on turning cards on. Events have little on payouts and the books. | Bring all three to the tournament standard, through `/docs` (Stage 2). |
+
+**Who can do what today** (the picture U7 asks for):
+
+| Role | Set up payouts | See payout status | Refund | Gets the alerts |
+|---|---|---|---|---|
+| Owner | Yes | Yes | Yes, on every path | Everything |
+| Admin | No | Yes on League and Club plans | Yes | Tournament and house league alerts. No event money alerts |
+| Treasurer | No | Yes | No, by owner ruling | Stripe needs something, and refund policy missing |
+| Registrar | No | No | House league only | House league alerts |
+| Tournament staff | No | No | Tournaments only | Tournament alerts |
+| Events staff | No | No | Events | None |
+
+Stage 1 changes the last column for events (A1).
+
+## 4. Records that state the old rule
+
+A ruling that changes a fact changes every record that states the old one. The stage that builds a ruling updates these
+in the same unit of work. List made 2026-12-11; re-run the search at build time.
+
+Lines marked **(opened)** were read by the audit session; the rest are a helper's census and are leads. The helper
+searched words files, email builders, help content, the legal documents, components, the active plans, `docs/agents/`,
+`memory/`, `TODO.md` and the rule files, and skipped the archive and the migrations. About 70 further internal lines
+(walks, drawings, copy decks of finished stages) repeat these facts and are history: leave them.
+
+### Fact 1 — a pay page stays open 24 hours (A7)
+
+Nothing a customer reads states it. No help article, words file, email or legal document changes.
+
+- Code comments: `lib/stripe-connect.ts:156`, `app/api/pay/team/[token]/route.ts:22`,
+  `app/api/pay/league/[token]/route.ts:23`, `lib/online-pay-pages.ts:155`.
+- Plan: `CLUB_TIER_STAGE12_PAYMENTS_PLAN.md` 428 and 459 (builder's facts; add a pointer to this plan, do not rewrite).
+- Not ruled: a sponsor's pay page has the same 24 hours (`lib/sponsor-card-server.ts:29`). A7 names tournaments and
+  house league.
+
+### Fact 2 — "5 to 10 business days" (A8)
+
+- Tournaments: `lib/online-payment-words.ts` 273, 356, 1000; help `lib/help-content/tournaments.tsx:1304`.
+- House league: `lib/league-pay-words.ts:64`; `lib/house-league-money-words.ts` 485, 562, 760; help
+  `lib/help-content/house-league.tsx` 1841, 1887 (search text), 2067.
+- Sponsorships, the fourth path: `lib/club-sponsorship-deal-words.ts` 725, 748, 755. The page compared three paths, so
+  whether "every path" takes sponsorships with it goes to the owner in Stage 2 (recommended: yes, one sentence).
+- **The published Payments Terms say it** for a sponsor refund: `lib/legal-documents/payments/2026-12-10.md:128`, "It can
+  take 5 to 10 business days to appear, depending on the card company; we cannot say exactly when." **(opened)** A
+  published version is never edited; changing the sentence is a new version, and `/legal` decides whether it must change.
+- `/legal` already holds an open owner call on this: **O-S7, "sweep the remaining flat '5 to 10 business days' lines"**
+  (`docs/agents/legal/LEGAL_INDEX.md:98`, **opened**). A8 answers it. Stage 2 tells `/legal` so the call is closed there.
+- Not this ruling: the platform admin's own lines about refunds of **our** plan fees (`MoneyTab.tsx:904`,
+  `lib/help-content/platform-admin.tsx` 255, 323).
+
+### Fact 3 — a tournament or event refund counts as spending (A4)
+
+- **The book lines do not change.** `/accounting`'s standing position is that a refund is "visible expense lines under
+  the landing's own items (never contra-income or a void …)" (`docs/agents/accounting/ACCOUNTING_INDEX.md:49`,
+  **opened**), and house league follows it too: its refund is an expense line that the **figures** net against the fees
+  row (`isFeeRefund`). A4 is therefore a change to the figures, on the house league pattern. `/accounting` confirms this
+  reading before Stage 4 builds.
+- Help that states the old figure: `lib/help-content/tournaments.tsx` 1161 ("The tournament's net is its revenue less
+  refunds less payment processing") and 1319; `lib/help-content/accounting.tsx:112`. Help that names house league only
+  and stays true: `accounting.tsx:819`, `house-league.tsx:2340`.
+- Code comments that state "a house-league refund" as the one case: `lib/club-money-figures.ts` 645, 652, 822, 835, 845,
+  857; `lib/club-budget-report.ts:678`.
+- Dictionary: `docs/agents/db/DATA_DICTIONARY.md` 2504, 10721, 11287, 11542, 11574.
+- Decisions: `memory/design_decisions.md:1138`; `CLUB_TIER_STAGE12_PAYMENTS_PLAN.md:548`.
+
+### Fact 4 — refunds and the switch (A3)
+
+- The rule: `lib/online-payments-switch.ts` 14–16 **(opened)**. Its line 15 also says a test "proves production is
+  off", which stopped being true on 2026-11-23: fix the comment in the same change.
+- Refusal sentences in use, three different ones: house league `registrations/[regId]/route.ts` 185 ("Refund another
+  way.") and 343 ("Refund it in Stripe."); `card-refunds/whose/[unassignedId]/route.ts:108` ("Try again later."),
+  **(opened)**; sponsorships `lib/club-sponsorship-deal-words.ts:745`.
+- Events: `lib/paid-events-open.ts:16` describes its own off switch; the event refund doors read that one only.
+- Stale, found on the way, not this project's rulings: `docs/agents/strategy/PLAN_PRICING_FACTS.md:12` still says the
+  switch "keeps live payments off until counsel signs off" **(opened)**; the same stale claim sits in
+  `GST_HST_STAGE6_TERMS_PLAN.md:239` and `docs/agents/legal/MILTON_PRESENTATION_SECURITY_BRIEF_REVIEW.md:33`. The Facts
+  doc line is drift for `/strategy`.
+
+### Fact 5 — event money notices go to owners (A1)
+
+**This one moves published policy.** Three published documents state that owners are told:
+
+- Privacy Policy `lib/legal-documents/privacy/2026-12-10.md` 190–192: "A family's request to withdraw shows on that
+  list, and the club's owners are told in their Needs attention, naming only the contact". **(opened)**
+- Data Terms `lib/legal-documents/data-terms/2026-12-10.md` 195–197: "A notice about a payment, a refund or a request to
+  withdraw goes to your owners". **(opened)**
+- Payments Terms `lib/legal-documents/payments/2026-12-10.md:149`: "tell your owners in FieldLogicHQ". **(opened)**
+
+`/legal` saw the same gap between the comment and the query and wrote: "Policy and Data Terms are right … (Product
+decision for /plan if the owner wants staff who open Events to see them: then the policy moves, not the other way
+round.)" (`docs/agents/legal/BOARD_READY_STAGE5_P4_S5_VOICE_REVIEW_HANDOFF.md` 76–78, **opened**; also
+`BOARD_READY_STAGE5_P4_S5_POLICY_ROUND_REVIEW.md` 81–83). A1 is that product decision. So Stage 1 starts with `/legal`
+drafting new versions of the three documents, and the wider recipients ship with them, not before.
+
+- Help: `lib/help-content/org.tsx` 3632 and 3676 ("The owner is told …"); 3708 and 3749 name no recipient.
+- Code comments: `lib/club-event-card-server.ts` 15, 209, 455; `lib/club-event-refund-server.ts` 203, 314, 638;
+  `lib/club-event-money-server.ts:5`; `lib/club-event-paid-words.ts` 326, 339; `lib/club-event-refund-words.ts:261`;
+  `lib/online-payment-landing.ts:2201`.
+- Plans and reviews that record "owners": `BOARD_READY_PLAN.md:2135`, `BOARD_READY_STAGE5_P4_BUILD_PROMPT.md:225`, the
+  `/legal` reviews named above and `BOARD_READY_STAGE5_P4_SESSION3_CARD_REVIEW.md:53`,
+  `…_SESSION4B_REVIEW.md:81`.
+
+### Fact 6 — when a tournament team can be deleted (A6)
+
+- Help: `lib/help-content/tournaments.tsx` 984–989 ("Can I delete a team that already has games?"), 367, 828 (search
+  text), 868.
+- Words: `lib/registration-words.ts` 195–197; the games warning in `app/api/admin/teams/route.ts:832`; the dialog in
+  `app/[orgSlug]/admin/tournaments/registrations/page.tsx:640`.
+- Dictionary: `docs/agents/db/DATA_DICTIONARY.md:1359`.
+- **An earlier review already asked for this.** "Team and tournament deletes of paid online payments should be refused
+  in the delete routes, `app/api/admin/teams/route.ts` … and `lib/db.ts` ~343, until refunded."
+  (`CLUB_TIER_STAGE12A_SCHEMA_REVIEW.md` 135–137, **opened**.) It names deleting a whole tournament too, and "until
+  refunded" is that review's answer to §1.1 point 4.
+
+### Fact 7 — when the family's processing fee goes back (A2)
+
+- The code and its words: `registrations/[regId]/route.ts` 340 and 349; `lib/house-league-money-words.ts` 303–304
+  ("The processing fee goes back too, because the club declined this registration."), 744;
+  `components/admin/kit/club/league/registrations/RegistrationsScreen.tsx:1223`.
+- Help: `lib/help-content/house-league.tsx:1988`.
+- A different case, an earlier ruling that stands: when a registration **ends**, the fee follows who ended it, and the
+  convenor can change it each time (`CLUB_TIER_STAGE12_PAYMENTS_PLAN.md` 492–493, **opened**; help `house-league.tsx`
+  2062, 2148; words `house-league-money-words.ts:516`, `online-payment-words.ts:951`). A2 is about a payment that could
+  not be recorded, and does not touch it.
+- **Who carries the fee, per the published Payments Terms** (`lib/legal-documents/payments/2026-12-10.md`, **opened**):
+  115–117, "Neither part of the processing fee comes back on a refund (§4), except our fee on an event payment that
+  arrived too late … When you include the processing fee in a refund, the whole of it comes out of your organization's
+  balance." And for events, 149–151: "A payment we can't record is refunded the same way. The refund includes the
+  processing fee the payer paid. We ask Stripe to return FieldLogicHQ's part of that fee; Stripe's part is not returned
+  and comes out of your organization's balance." So events already return our part when a payment could not be recorded,
+  and the other two paths do not. See §1.1 point 7.
+
+## 5. Routes each stage takes
+
+| Stage | `/accounting` | `/legal` | `/marketing` | `/design` | `/docs` |
+|---|---|---|---|---|---|
+| 0 | Yes, for A2 (who carries the returned fee, and what stays with us) and B9 | Yes: A2 against the published Payments Terms; the refusal words and the two payer-page sentences | | | |
+| 1 | | Yes, first: new versions of three published documents (A1); then every new email and notice | Yes: the notice words | | Offer |
+| 2 | | Yes: the A8 sentence on two more paths | Yes: first | | Yes |
+| 3 | | Yes: U4's notice | Yes: U8 | Yes: first | Offer |
+| 4 | Yes: A4 changes what the club's figures say | | | Yes: first | Yes |
+| 5 | | | | | |
+
+- **Database.** Stage 0 expects none or little. A stage that needs a migration updates the data dictionary and the
+  snapshots in the same unit of work.
+- **The daily job.** B4 and B5 change what a job does when it runs by itself
+  (`app/api/platform-admin/stripe-fees-daily/route.ts`, scheduled by migration 395). Read 2026-12-11: the route is not on
+  the watched list (`WATCHED_PATHS` in `scripts/check-agent-automation.mjs`), so it is product code; the schedule is not
+  touched, and the commit message says what the job now does.
+- **Business decisions.** A2 (when a family's processing fee goes back) and A9 (a per-tournament, per-season or
+  per-event fee payer, deferred) are offered to `/strategy` for the Business Decisions Log.

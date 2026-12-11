@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online payments deep dive</title>
+<meta name="claude:search" content="An audit report of how a sports-club platform takes online payments for tournament registrations, house league registrations and event sign-ups, from set-up to the club's books to refunds. It lists defects, gaps, differences between the paths, code structure notes and a staged fix plan. The reader ticks answers to open questions and copies a summary. A long single page with tables, finding cards and a sticky section bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: an audit ledger. One column of findings, a sticky section bar, state carried by pills. */
+:root{
+  --paper:#f4f6f3; --card:#ffffff; --ink:#17201c; --muted:#5a665f; --line:#d6dcd6;
+  --accent:#0f5c4d; --accent-soft:#e2efeb;
+  --risk:#b3261e; --risk-soft:#fbe9e7; --warn:#8a5a00; --warn-soft:#fbf1dc; --ok:#1a6b43; --ok-soft:#e3f2e8; --info:#3b5266; --info-soft:#e7edf2;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#111614; --card:#19201d; --ink:#e8ede9; --muted:#9aa7a0; --line:#2c3632;
+    --accent:#5fc7b0; --accent-soft:#17302a;
+    --risk:#ff8a80; --risk-soft:#3a1c1a; --warn:#f0c060; --warn-soft:#362b12; --ok:#7fd3a2; --ok-soft:#15301f; --info:#9fbad0; --info-soft:#1b2832;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111614; --card:#19201d; --ink:#e8ede9; --muted:#9aa7a0; --line:#2c3632;
+  --accent:#5fc7b0; --accent-soft:#17302a;
+  --risk:#ff8a80; --risk-soft:#3a1c1a; --warn:#f0c060; --warn-soft:#362b12; --ok:#7fd3a2; --ok-soft:#15301f; --info:#9fbad0; --info-soft:#1b2832;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{padding:36px 0 18px}
+.eyebrow{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-family:var(--display);font-size:38px;line-height:1.1;margin:6px 0 10px;text-wrap:balance}
+h2{font-family:var(--display);font-size:26px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;margin:0;font-weight:600;text-wrap:balance}
+p{margin:0 0 10px;max-width:70ch}
+.lede{font-size:17px;color:var(--muted);max-width:68ch}
+nav.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.bar .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.bar a{flex:none;text-decoration:none;color:var(--ink);font-weight:500;font-size:14px;padding:6px 10px;border-radius:6px}
+nav.bar a:hover,nav.bar a:focus-visible{background:var(--accent-soft);color:var(--accent);outline:none}
+section{padding:34px 0 8px;border-top:1px solid var(--line);margin-top:26px}
+section:first-of-type{border-top:0;margin-top:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0 6px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tile b{display:block;font-family:var(--display);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+ul.short{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+ul.short li{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;max-width:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 0;font-size:13.5px;color:var(--muted);align-items:center}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.pill.path{background:var(--info-soft);color:var(--info)}
+.pill.sev-risk{background:var(--risk-soft);color:var(--risk)}
+.pill.sev-warn{background:var(--warn-soft);color:var(--warn)}
+.pill.sev-low{background:var(--info-soft);color:var(--info)}
+.pill.checked{background:var(--ok-soft);color:var(--ok)}
+.pill.lead{border-color:var(--line);color:var(--muted)}
+.pill.same{background:var(--warn-soft);color:var(--warn)}
+.pill.fine{background:var(--ok-soft);color:var(--ok)}
+.cards{display:grid;gap:12px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card .head{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px}
+.card .id{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:30px}
+.card .head h3{flex:1 1 320px}
+.card .row{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin-top:6px}
+.card .row dt{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding-top:2px}
+.card .row dd{margin:0;max-width:74ch}
+@media (max-width:560px){.card .row{grid-template-columns:1fr}}
+details{margin-top:8px}
+details summary{cursor:pointer;font-size:13px;color:var(--muted)}
+details p{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:6px 0 0;max-width:none;overflow-wrap:anywhere}
+label.leave{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-top:10px;cursor:pointer}
+.scroll{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+thead th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--paper);position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+tr.group td{background:var(--accent-soft);color:var(--accent);font-weight:700;font-family:var(--display);letter-spacing:.04em}
+td.what{font-weight:600;min-width:150px}
+td.verdict{min-width:200px}
+td .keep{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.box h3{margin-bottom:8px}
+.box ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.ask fieldset{border:0;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.ask legend{padding:0;font-weight:600}
+.ask .why{color:var(--muted);font-size:14px;margin:4px 0 0}
+.ask label{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.ask label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.ask input{margin-top:4px;accent-color:var(--accent)}
+.rec{font-size:12px;font-weight:700;color:var(--accent);margin-left:6px;white-space:nowrap}
+textarea{width:100%;min-height:70px;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+textarea:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stagepick{display:flex;gap:10px;flex-wrap:wrap}
+.stagepick label{display:inline-flex;gap:5px;align-items:center;font-size:13.5px;cursor:pointer}
+.copybar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
+button.copy{font:inherit;font-weight:600;background:var(--accent);color:var(--card);border:0;border-radius:6px;padding:10px 16px;cursor:pointer}
+#copied{font-size:14px;color:var(--ok)}
+#out{display:none;font-family:var(--mono);font-size:12.5px;min-height:220px}
+.note{font-size:14px;color:var(--muted)}
+footer{padding:30px 0 60px;color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Sections"><div class="wrap">
+  <a href="#short">Short version</a><a href="#bugs">Bugs</a><a href="#gaps">Gaps</a><a href="#same">Differences</a><a href="#code">Code</a><a href="#clarity">Clarity</a><a href="#asks">Your calls</a><a href="#plan">Fix plan</a><a href="#summary">Copy summary</a>
+</div></nav>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Deep dive, 11 December 2026</div>
+  <h1>Online payments, end to end</h1>
+  <p class="lede">Tournament registrations, house league registrations and event sign-ups, followed from set-up to the payment, into the club’s books, out again as a refund, and back to the books. Read from the code on the dev branch as it stands today.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="legend">
+    <span><span class="pill checked">Checked</span> I opened the code myself</span>
+    <span><span class="pill lead">Reported</span> a helper found it, I have not re-checked it</span>
+    <span><span class="pill same">Make the same</span> a difference with no reason behind it</span>
+    <span><span class="pill fine">Fine as it is</span> the use case really differs</span>
+  </div>
+</header>
+
+<section id="short">
+  <h2>The short version</h2>
+  <ul class="short" id="shortlist"></ul>
+</section>
+
+<section id="bugs">
+  <h2>1. Bugs</h2>
+  <p>Ranked by what is at stake. Each one names the paths it touches, what a person would see, and the fix I would make. Tick “Leave this one” on any you disagree with.</p>
+  <div class="cards" id="buglist"></div>
+  <h3 style="margin-top:26px">Leads I have not re-checked</h3>
+  <p class="note">Found by a helper reading the code. Each is checked properly before anything is built on it.</p>
+  <div class="scroll"><table style="min-width:640px"><thead><tr><th>Id</th><th>Path</th><th>What was reported</th></tr></thead><tbody id="leadlist"></tbody></table></div>
+  <h3 style="margin-top:26px">Already on the events build’s list</h3>
+  <p class="note">Recorded as later steps in the events build prompt, as a helper read it. Listed so they are not counted twice.</p>
+  <div class="box"><ul id="plannedlist"></ul></div>
+  <textarea id="n-bugs" aria-label="Notes on bugs" placeholder="Notes on the bugs"></textarea>
+</section>
+
+<section id="gaps">
+  <h2>2. Gaps</h2>
+  <p>What a treasurer, registrar or organizer would expect and not find, and what is there that should not be.</p>
+  <div class="two">
+    <div class="box"><h3>Missing</h3><ul id="gapmissing"></ul></div>
+    <div class="box"><h3>There, and should not be</h3><ul id="gapextra"></ul></div>
+  </div>
+  <textarea id="n-gaps" aria-label="Notes on gaps" placeholder="Notes on the gaps"></textarea>
+</section>
+
+<section id="same">
+  <h2>3. Differences between the paths</h2>
+  <p>The same moment on each path, side by side. Tournaments and house league mostly agree, because they share one pay screen and one word file. Nearly every real difference is events against the other two. The quoted words came from a helper reading the word files, and I spot-checked about a third of them.</p>
+  <div class="scroll"><table><thead><tr><th>Id</th><th>What</th><th>Tournaments</th><th>House league</th><th>Events</th><th>Verdict</th></tr></thead><tbody id="difflist"></tbody></table></div>
+  <div class="box" style="margin-top:14px"><h3>Different on purpose, and right to be</h3><ul id="finelist"></ul></div>
+  <textarea id="n-same" aria-label="Notes on differences" placeholder="Notes on the differences"></textarea>
+</section>
+
+<section id="code">
+  <h2>4. Is the code in one place where it should be?</h2>
+  <p>Mostly yes at the core, and no around it. The copied parts are the parts that drifted, and the drift is where the bugs came from.</p>
+  <div class="two">
+    <div class="box"><h3>Shared, and working</h3><ul id="codegood"></ul></div>
+    <div class="box"><h3>Separate, and right to be</h3><ul id="codesep"></ul></div>
+  </div>
+  <div class="scroll"><table style="min-width:700px"><thead><tr><th>Id</th><th>Copied per path, and drifted</th><th>What has drifted</th><th>Bugs it caused</th></tr></thead><tbody id="codedrift"></tbody></table></div>
+  <div class="box" style="margin-top:14px"><h3>What I would do</h3><ul id="codeplan"></ul></div>
+  <textarea id="n-code" aria-label="Notes on code" placeholder="Notes on the code"></textarea>
+</section>
+
+<section id="clarity">
+  <h2>5. Can the people involved follow it?</h2>
+  <p>The payer’s side is clear on all three paths: the amount, the fee, the refund policy and the ways to pay are shown before the press, and the policy the payer saw is kept on the receipt. The club’s side is where people get lost.</p>
+  <div class="cards" id="uxlist"></div>
+  <h3 style="margin-top:26px">Who can do what today</h3>
+  <p class="note">Built by a helper from the permission checks. The owner-only set-up, the treasurer not refunding and the owner-only event notices are confirmed.</p>
+  <div class="scroll"><table style="min-width:720px"><thead><tr><th>Role</th><th>Set up payouts</th><th>See payout status</th><th>Refund</th><th>Gets the alerts</th></tr></thead><tbody id="roles"></tbody></table></div>
+  <textarea id="n-clarity" aria-label="Notes on clarity" placeholder="Notes on clarity, set-up and help"></textarea>
+</section>
+
+<section id="asks">
+  <h2>Your calls</h2>
+  <p>Ten decisions the fixes turn on. My recommendation is first in each.</p>
+  <div class="cards" id="asklist"></div>
+</section>
+
+<section id="plan">
+  <h2>How I would tackle it</h2>
+  <p>Six stages, smallest and most urgent first. Stage 0 needs no drawing and should land before the first real club’s first family payment. Anything that touches event files waits for, or goes to, the sessions already building paid events, so two sessions do not edit the same files.</p>
+  <div class="scroll"><table><thead><tr><th>Stage</th><th>Covers</th><th>Needs from you</th><th>Kind of work</th><th>Your word</th></tr></thead><tbody id="stagelist"></tbody></table></div>
+  <textarea id="n-plan" aria-label="Notes on the plan" placeholder="Notes on the plan"></textarea>
+</section>
+
+<section id="summary">
+  <h2>Copy summary</h2>
+  <p>Your answers are kept in this browser as you tick them. Copy the summary and paste it back into the chat.</p>
+  <div class="copybar"><button class="copy" id="copybtn" type="button">Copy summary</button><span id="copied" role="status"></span></div>
+  <textarea id="out" aria-label="Summary text" readonly></textarea>
+</section>
+
+<footer>Read from the working tree, so it includes other sessions’ uncommitted work on paid events. Nothing was changed, run or queried to make this page.</footer>
+</div>
+
+<script type="application/json" id="data">
+{
+"short":[
+"The main road is sound on every path. Amounts are worked out on our side and re-checked against what Stripe took, a payment cannot land twice, Stripe’s messages are verified, and nothing a browser sends is trusted for an amount. I found no way for an ordinary payment to go wrong.",
+"The weak spots are the edges: something changes while a payment is in flight. A price is lowered, a team is rejected or deleted, a bank debit is still clearing, a connection drops mid-refund.",
+"Tournaments and house league are twins. Events were built later as their own stack, and almost every difference in words, alerts and safety nets is events against the other two.",
+"There are four online paths, not three. Sponsorships run on the same rails. Coach dues and a team’s bill for event tickets are recorded by hand and never touch Stripe.",
+"Events are still being built by other sessions. Four gaps there are already on that build’s list and are shown separately.",
+"The club’s books receive every online payment automatically on all three paths. Refunds come back too, but they move different figures depending on the path."
+],
+"bugs":[
+{"id":"B1","t":"Deleting a team that has paid wipes its payment record","p":["Tournaments"],"sev":"risk","sevt":"Money record lost","what":"Delete asks only about games. A team that has paid, by hand or online, can be deleted with no warning. Its payment rows are erased with it, and an online payment is left attached to no team. Reported by a helper and not re-checked: the income line stays in the tournament’s book, a later refund has nothing to book against so the book overstates income, and a bank debit still clearing can no longer land.","fix":"Refuse to delete a team that has recorded or in-flight money. Point to Reject, which keeps the record, and to the refund door. Ask 6.","code":"app/api/admin/teams/route.ts DELETE (769 to 852) guards games only. Migration 345 line 59: tournament_team_payments ON DELETE CASCADE. Migration 358 line 120: online_payments.team_id ON DELETE SET NULL. No BEFORE DELETE trigger on teams."},
+{"id":"B2","t":"Four “record a payment” doors ignore a bank debit that is still clearing","p":["Tournaments","House league"],"sev":"risk","sevt":"Paid twice","what":"A bank debit takes up to 5 business days to clear. Record a payment on a team and Mark received on a child both refuse while one is clearing. Four other doors do not: check-in, bulk Mark paid and Shared payment for tournaments, and Record a payment on the family record for house league. The debit then clears, lands as paid twice, and someone has to refund it.","fix":"Move the check into the one place that writes a hand payment, so no door can skip it.","code":"lib/families-payment.ts 242 to 267 has no clearing check; house-league registrations/[regId]/route.ts 408 has it. app/api/admin/check-in/route.ts, registrations/bulk/route.ts and registrations/shared-payment/route.ts never read a clearing debit; registrations/payments/route.ts 168 and app/api/admin/teams/route.ts 559 do."},
+{"id":"B3","t":"A pay page stays open for 24 hours after what it was for has changed","p":["Tournaments","House league"],"sev":"risk","sevt":"Money taken that cannot be recorded","what":"Stripe’s pay page for a team or a family stays open for up to 24 hours. It is closed only when staff record a payment by hand. It stays open when a price is corrected down, a child is withdrawn or declined, a team is rejected, or a fee is lowered. House league: the family pays the old amount, the whole payment is refused as over or ended, the registration still shows owing, and the club has to refund and ask them to pay again. Tournaments: the landing never looks at the team’s status, so a rejected team’s payment is booked as received.","fix":"Close open pay pages on every act that changes what is owed, as one shared step. Shorten the page’s life (ask 7). Events already close theirs at 32 minutes.","code":"closeChildPayPages and closeTeamPayPages are called from hand-record doors only (lib/online-pay-pages.ts). club_league_money refuses the whole share as ended (migration 387 line 95) or over (line 100). online_payment_land locks the team row and reads no status (migration 390 line 141). createCheckout sets expires_at only when passed (lib/stripe-connect.ts 186); events pass 32 minutes (lib/club-event-card-server.ts 148)."},
+{"id":"B4","t":"A card refund that never reached Stripe stays on its way for good","p":["Tournaments","House league"],"sev":"risk","sevt":"Stuck, blocks a retry","what":"If the connection to Stripe drops while a refund is being sent, the refund is saved as on its way and waits for Stripe to confirm. If Stripe never received it, nothing ever confirms it, and a second try is refused as already being refunded. Events and sponsorships have a daily sweep that asks Stripe and settles these. Tournaments and house league have none.","fix":"Run the same daily sweep for every path.","code":"lib/online-payment-landing.ts 1586 to 1591 and 1620 to 1624 return pending on a connection error, as does the league runner. app/api/platform-admin/stripe-fees-daily/route.ts runs sponsor_refunds (92) and event_refunds (99) only."},
+{"id":"B5","t":"A bank debit with a missed result is re-checked only if someone opens that pay page","p":["Tournaments","House league"],"sev":"warn","sevt":"Stuck state","what":"While a debit reads Clearing, new payments and hand records for that team or child are blocked. If Stripe’s message about the result is missed, an event’s debit is re-checked by the daily job. A team’s or a child’s is re-checked only when somebody happens to open that pay page.","fix":"The daily job checks every path.","code":"lib/bank-debit-overdue.ts; the daily job calls settleOverdueDebits({ eventId: null }) only (stripe-fees-daily/route.ts 96)."},
+{"id":"B6","t":"A whole payment that fails to record leaves a family able to pay again","p":["House league"],"sev":"warn","sevt":"Paid twice, rare","what":"When Stripe’s amount does not match what the page asked for, the payment is kept as not recorded. A tournament team is then blocked from paying again until staff sort it out. House league’s block and its refund door both look for a mark on each child’s share, and this case never writes one. The family’s page shows the fee owing again, and the staff notice opens the list with no refund door.","fix":"Use the tournament’s test for house league too: a paid payment that never landed.","code":"landLeague calls online_payment_land_failed on a mismatch (lib/online-payment-landing.ts 1349 to 1362); that function updates online_payments only (migration 382 lines 748 to 764). hasUnrecorded reads online_payment_items.land_error (lib/league-pay-facts.ts 335 to 348). The team test is status paid with landed_at null (lib/team-pay-facts.ts 90)."},
+{"id":"B7","t":"An event refund is not held back while the bank disputes the payment","p":["Events"],"sev":"warn","sevt":"Paid twice risk","what":"Tournaments and house league refuse a refund while the bank is disputing the payment. Events try it. Stripe refuses, and the refund drops onto the Refund by hand list. If staff then send the money another way and press Mark refunded, and the bank also takes the payment back, the family is paid twice.","fix":"The same check for events, with words that say to answer the dispute first.","code":"refuseWhileDisputed is called only inside lib/online-payment-landing.ts (1567, 1606, 1683, 2099). lib/club-event-refund-server.ts never calls it."},
+{"id":"B8","t":"The emergency off switch stops refunds on two paths and not the third","p":["All paths"],"sev":"warn","sevt":"Rule differs","what":"With online payments switched off, the tournament and house league refund doors answer that online payments are not available and to refund in Stripe. The event refund doors carry on and call Stripe.","fix":"One rule for every path. Ask 3.","code":"Tournaments: registrations/online-payments/route.ts 49. House league: registrations/[regId]/route.ts 343. Nothing under app/api/admin/events reads onlinePaymentsOn()."},
+{"id":"B9","t":"The bank check never matches an event refund to the payout it left in","p":["Books"],"sev":"warn","sevt":"Wrong figure","what":"The bank check ties each Stripe payout to the book lines inside it, and that feeds On its way. For an event refund it reads one of the four lines a refund writes. The ticket, fee and tax lines stay on their way after Stripe has paid out, so the Difference is off by the refund. The lines a lost event dispute writes are not matched either.","fix":"Read every line of an event refund, and an event’s taken-back lines.","code":"lib/online-payouts.ts 185 to 187 selects cost_entry_id only and 204 maps it; reversals at 205 to 207 cover team and league lines. club_event_refunds also carries tickets_entry_id, fee_entry_id and tax_entry_id (migration 589 line 326)."},
+{"id":"B10","t":"The same refund moves different figures depending on the path","p":["Books"],"sev":"warn","sevt":"Figures disagree","what":"A house league refund lowers Collected, by your ruling that Actual is net of the refund. A sponsorship refund does the same. A tournament or event refund leaves Collected at the full amount and raises Spent and Off-plan instead. The same act reads differently on the Overview and on Budget vs. Actual.","fix":"One rule. Ask 4.","code":"isFeeRefund in lib/club-money-figures.ts 650 to 655 covers league_registration and sponsorship lines only."},
+{"id":"B11","t":"The payer’s own page hides a part refund","p":["Tournaments","House league"],"sev":"warn","sevt":"Payer misled","what":"After a part refund, the team’s or family’s page still reads “Paid, thank you” at the full amount. Events show “Refunded $X on {day}. Still paid after this refund: $Y.” On the tournament page the date beside a full refund is the row’s last-changed time, which is not always the refund day.","fix":"Show part refunds on both pages with the events wording, and use the refund’s own date.","code":"lib/team-pay-view.ts 155 to 156: refunded only when status is refunded, and refundedAt is updated_at. lib/league-pay-view.ts 119."},
+{"id":"B12","t":"Event money notices reach owners only","p":["Events"],"sev":"warn","sevt":"Missed work","what":"A request to withdraw, the 7-day reminder that a refund is still owed, a refund that did not reach the card, a late payment refunded: all go to the club’s owners only. Admins, league admins and registrars open Events by default and make the refunds, and they are never told. The build rule reads “event money follows Events”. The code’s own comment reads “the owners and whoever opens Events”. The code sends to owners.","fix":"Send to whoever runs Events, plus owners. Ask 1.","code":"eventOwnerIds filters role = owner (lib/club-event-card-server.ts 209 to 214); notifyEventPeople uses it (lib/club-event-refund-server.ts 314 to 323). Rule: docs/projects/active/BOARD_READY_STAGE5_P4_BUILD_PROMPT.md line 225."},
+{"id":"B13","t":"An event’s bounced bank debit tells nobody at the club","p":["Events"],"sev":"warn","sevt":"Missed alert","what":"When an event’s bank debit bounces, the family is emailed and the spots are released. Nobody at the club is told. Tournaments and house league pin a “bank debit was returned” item for staff.","fix":"Raise the same item for events.","code":"markReturned returns before afterDebitBack for an event payment (lib/online-payment-landing.ts 388 to 396)."},
+{"id":"B14","t":"An event dispute gets no email, no reminder, and one person is told","p":["Events"],"sev":"warn","sevt":"Missed deadline","what":"For a tournament or house league dispute, the person who answers it gets an email and a reminder 3 days before the bank’s deadline, and the desk gets a copy. For an event, one bell item goes to that one person, and it opens the general Events page. A missed deadline loses the ticket money and the dispute fee.","fix":"The same email and reminder with event words, and a link to the sign-up.","code":"afterEventDispute sends no email (lib/online-payment-landing.ts 2242 to 2267); sendDisputeReminders skips flow event (line 810)."},
+{"id":"B15","t":"A family keeps paying the fee on a payment the club could not accept","p":["House league"],"sev":"warn","sevt":"Fairness","what":"When a card payment could not go on a registration, the refund returns the family’s processing fee only if the child was declined. In the usual causes the child is still active: the fee was already marked received by hand, or the price was lowered while the page was open. The family then pays a fee for a payment the club could not take.","fix":"Return the fee whenever the payment could not be recorded. Ask 2.","code":"house-league registrations/[regId]/route.ts 349: feeIncluded is reg.status === 'declined'."},
+{"id":"B16","t":"A team hears about a hand-recorded payment and not an online one","p":["Tournaments"],"sev":"low","sevt":"Missed notice","what":"Recording a team’s payment by hand sends the team its Payment recorded notice. An online payment sends the payer a receipt and nothing to the team’s other contacts.","fix":"Send the same notice for an online payment, in the alerts stage.","code":"announceTeamPaid is called from the hand-record routes only (teams, payments, import commit), never from the landing."},
+{"id":"B17","t":"Coming back from Stripe, the event page checks the event and not the family’s own link","p":["Events"],"sev":"low","sevt":"Low risk","what":"The tournament and house league pages check that the payment belongs to the link being opened. The event page checks only that it belongs to that event. Someone holding another family’s Stripe session id for the same event could read that payment’s refund state. The id is long and cannot be guessed.","fix":"Add the same check.","code":"app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx 36 to 57; compare app/api/pay/league/[token]/status/route.ts 32."},
+{"id":"B18","t":"The Overview’s “owed by teams” leaves out event-ticket bills that Coming due lists","p":["Books"],"sev":"low","sevt":"Figures disagree","what":"The Overview’s figure for what teams owe counts allocation installments only. Coming due also lists a team’s bill for event tickets. The two screens give different totals.","fix":"Hand to the session building team bills, which is still open.","code":"lib/club-budget-report.ts 952 to 954 reads installments only; app/api/admin/accounting/coming-due/route.ts adds team bills."}
+],
+"leads":[
+{"id":"L1","p":"Tournaments","what":"A part refund’s email says refunded when Stripe accepts it. If the refund then fails, the team has already been told."},
+{"id":"L2","p":"House league","what":"A price correction can refund to the newest card payment only. A child paid for in two card payments needs the rest done by hand."},
+{"id":"L3","p":"All paths","what":"A Stripe page created just before a crash can be paid with no record on our side. Stripe’s message is answered as unknown and nobody is alerted."},
+{"id":"L4","p":"Tournaments, house league","what":"A payment with no receipt address is marked as receipt sent and never retried."},
+{"id":"L5","p":"Books","what":"A club that adds Accounting later can get Stripe cost lines for payments whose income was never booked."},
+{"id":"L6","p":"Books","what":"A treasurer can type income by hand into a tournament or season book beside the automatic line. Nothing cross-checks the two."},
+{"id":"L7","p":"Events","what":"A refund made in Stripe before the payment lands is never booked. The other paths re-check for this after landing."},
+{"id":"L8","p":"Tournaments","what":"A refund to a bank account is labelled “Refunded to card” on the payer’s page."}
+],
+"planned":[
+"Removing a name from a billed team list leaves the bill unchanged.",
+"An event with a team bill can be neither cancelled nor deleted.",
+"Moving an event does not tell the teams that were billed.",
+"The coach’s side does not show the team’s event bill yet, and has no “We’ve sent it”."
+],
+"gapmissing":[
+"No single list of online payments across the paths, with the payer, what it was for, the fee, and any refund or dispute. The Payouts tab reads Stripe one payout at a time.",
+"No total of processing fees paid or refunds given, and no export of either. They exist only as scattered book lines.",
+"Book lines carry no receipt number, and a payout line does not open its book line. The tie exists only inside the bank check.",
+"Events: no “Payment received” notice for staff. Tournaments and house league have one.",
+"Tournaments: no scheduled balance reminder. Staff press the reminder each time.",
+"Tournaments: no way to record a refund of a hand-recorded payment, only Remove. House league and events both have one.",
+"A payment that could not be recorded has one exit, refund and pay again. Staff cannot record it once the cause is fixed.",
+"Who pays the fee, and bank debit, are one club-wide choice. A club cannot absorb the fee on a fundraiser and pass it on for registration.",
+"The refund policy is words only. Nothing enforces a deadline or a non-refundable deposit, and no screen says so.",
+"The Payments Terms promise an email 30 days before a rate goes up. Nothing sends it or reminds us to.",
+"Every payment day is worked in Eastern time, a known first-version rule. A club further west gets evening payments dated the next day.",
+"House league help has no article on turning card payments on. Events help is thin on payouts and the books."
+],
+"gapextra":[
+"Unused words in the events word file: a second “dispute lost” title and a “Reversed” pill marked as not drawn.",
+"“Your spots are held for 30 minutes” while the hold is 36 minutes and the page closes at 32. Harmless, and fine to leave.",
+"Three help claims the product no longer matches: online payments “switched on for your organization”, the refund policy article leaving out club events, and the treasurer being unable to open Payouts.",
+"Code comments that describe behaviour the code no longer has, in two places found.",
+"Reported, not re-checked: branches for a withdrawn team status that nothing sets, and an old fee-collection path kept for dev accounts."
+],
+"diffs":[
+{"g":"Alerts to staff"},
+{"id":"D1","what":"A payment arrives","T":"“Payment received: {team}” to tournament staff","H":"“Payment received: house league” to the registration desk","E":"Nothing","v":"same","keep":"Events get the same quiet notice. Ask 5."},
+{"id":"D2","what":"A bank debit bounces","T":"Pinned item to act on","H":"Pinned item to act on","E":"Nothing for staff","v":"same","keep":"Pin it for events too."},
+{"id":"D3","what":"A refund does not reach the card","T":"Pinned, act on it","H":"Pinned, act on it","E":"For-your-information notice, owners only","v":"same","keep":"Pinned on every path."},
+{"id":"D4","what":"A dispute opens","T":"Item, email, 3-day reminder, desk copy","H":"Item, email, 3-day reminder, desk copy","E":"Item to one person","v":"same","keep":"Email and reminder for events."},
+{"id":"D5","what":"Where an alert opens","T":"The whole teams list","H":"The child’s registration","E":"The general Events page","v":"same","keep":"Open the row it is about."},
+{"id":"D6","what":"Who is told","T":"People who run tournaments","H":"The registration desk","E":"Owners only","v":"same","keep":"Whoever runs that part of the club. Ask 1."},
+{"g":"Words"},
+{"id":"D7","what":"A refund in progress","T":"“Refunding to card…”","H":"“Pending”","E":"“Refund on its way”","v":"same","keep":"“Refund on its way”."},
+{"id":"D8","what":"The bank took the money back","T":"“Returned by the bank”, “Taken back by the bank”","H":"“Returned by the bank”","E":"“Reversed” and “Taken back”","v":"same","keep":"“Returned by the bank” for a debit, “Taken back by the bank” for a lost dispute."},
+{"id":"D9","what":"Recording a hand payment","T":"“Record”, “Paid on”, “How it arrived”","H":"“Mark received”, “Date received”, “How”","E":"“Mark received”, “Date received”, “How”","v":"same","keep":"“Mark received”, “Date received”, “How”."},
+{"id":"D10","what":"Money still owed","T":"“Still due”","H":"“Still owing”","E":"“Outstanding” on a team bill","v":"same","keep":"One word. “Held, unpaid” stays for held spots."},
+{"id":"D11","what":"An online payment on a staff row","T":"“Online, card”","H":"“Online, card”","E":"“Card”","v":"same","keep":"“Online, card” and “Online, bank debit”."},
+{"id":"D12","what":"How long a card refund takes","T":"“It can take 5 to 10 business days to appear”","H":"The same","E":"“Your card company decides when it shows.”","v":"same","keep":"One promise. Ask 8."},
+{"id":"D13","what":"The questions line","T":"“Questions about this payment or a refund go to {club}”","H":"“Questions go to {club}”","E":"“Questions? Write to {contact}.”","v":"same","keep":"The events form, the shortest."},
+{"id":"D14","what":"A dead link","T":"“This payment link doesn’t work.”","H":"Both forms","E":"“This link no longer works.”","v":"same","keep":"“This link no longer works.”"},
+{"id":"D15","what":"The umbrella word","T":"“card payments” and “online payments”","H":"Both","E":"Neither","v":"same","keep":"“online payments”, since bank debit exists."},
+{"id":"D16","what":"The fee setting’s label","T":"“Who pays it” in the set-up window, “Who pays the processing fee” on the card","H":"The same card","E":"The same card","v":"same","keep":"“Who pays the processing fee” in both places."},
+{"id":"D17","what":"The button in a pay-link email","T":"“Pay now”","H":"“Your sign-up”","E":"No pay link","v":"same","keep":"“Pay now” for the first two."},
+{"g":"Formats"},
+{"id":"D18","what":"Money","T":"“$450” on the team record, “$450.00” on pay pages","H":"“$150” for staff, “$150.00” for families","E":"Always with cents","v":"same","keep":"Cents wherever the amount is a record of money."},
+{"id":"D19","what":"Paid and refund days","T":"“Oct 24, 2026”","H":"“Oct 24, 2026”","E":"“Fri, Jun 12”, no year","v":"same","keep":"A record carries the year."},
+{"g":"Behaviour"},
+{"id":"D20","what":"How long Stripe’s page stays open","T":"24 hours","H":"24 hours","E":"32 minutes","v":"fine","keep":"Right for events, where spots are held. Shorten the other two. Ask 7."},
+{"id":"D21","what":"The payer sees a part refund","T":"No","H":"No","E":"Yes","v":"same","keep":"Yes on every path."},
+{"id":"D22","what":"A refund is held back during a dispute","T":"Yes","H":"Yes","E":"No","v":"same","keep":"Yes on every path."},
+{"id":"D23","what":"A refund while the off switch is off","T":"Refused","H":"Refused","E":"Allowed","v":"same","keep":"One rule. Ask 3."},
+{"id":"D24","what":"When a refund reaches the books","T":"Part refund when Stripe accepts it, full refund when it succeeds","H":"When Stripe accepts it","E":"When it succeeds","v":"fine","keep":"Ruled per path. Leave, unless failed refunds become common."},
+{"id":"D25","what":"What a refund does to the figures","T":"Raises Spent","H":"Lowers Collected","E":"Raises Spent","v":"same","keep":"Lowers Collected. Ask 4."},
+{"id":"D26","what":"The Type filter in the ledger","T":"Receipt under Tournament fees, refund under Expenses","H":"Both under House league fees","E":"Both under plain Income and Expenses","v":"same","keep":"A refund sits with its receipt, and events get their own type."},
+{"id":"D27","what":"A hand refund dated in a closed year","T":"No hand refund exists","H":"Refused","E":"Moved to today without saying","v":"same","keep":"One behaviour, and it says what it did."},
+{"id":"D28","what":"A pointer to Payouts on the working screen","T":"On the Teams page","H":"On the Money page","E":"None","v":"same","keep":"On the Events screens too."},
+{"id":"D29","what":"After a payment fails to record","T":"The team cannot pay again","H":"The family can, in the whole-payment case","E":"Refunded in full automatically","v":"same","keep":"House league matches tournaments. Events stay as they are."}
+],
+"fine":[
+"The events button reads “Sign up and pay”, because the same press signs the family up.",
+"Events have no pay link and no part payment. A family pays at sign-up, and the spots are released if the payment fails.",
+"Event emails avoid the words “receipt” and “Stripe”. Those are /legal’s rules for ticket sales.",
+"Tournaments say “organizer” and the others say “club”. A tournament host is not always a club.",
+"Three separate books: the tournament’s, the season’s, and the general ledger for events. Each keeps its own cash story.",
+"Events show GST/HST and book a family-paid fee both ways when the sign-up is taxable. Ticket sales carry tax.",
+"Who can refund differs: tournament staff, the registration desk, Events staff, and never the treasurer. That is your ruling, and it follows the module.",
+"A payout line names the team or the children, and never a person for an event. That is /legal’s rule.",
+"Whether the family’s fee goes back with a refund differs by path and by who ended it. Each was ruled. Staff would be helped by one help line per path saying what to expect."
+],
+"codegood":[
+"One door to Stripe, and one builder for the pay page, used by all four paths.",
+"One place receives Stripe’s messages and hands each to its path.",
+"One fee formula. No amount is worked out in two places.",
+"One source for the refund-policy words on every path.",
+"One module that closes open pay pages.",
+"One core for disputes.",
+"Guard tests that fail the build when a new door skips the main rules."
+],
+"codesep":[
+"How a payment lands in each path’s own record and book. A team’s entry fee, a child’s registration and an event ticket are different records.",
+"The family emails for events, which follow /legal’s ticket rules.",
+"Who may refund, which follows each module."
+],
+"codedrift":[
+{"id":"C1","t":"“Can this club take payments right now”","what":"Assembled separately per path. Events skip the cancelled-club check, sponsorships skip the plan check, and events add a terms check the others lack.","b":""},
+{"id":"C2","t":"Running a refund","what":"Five separate runners, two different ideas of which Stripe errors mean refused, and a clean-up sweep that covers two paths of four.","b":"B4, B7, B8"},
+{"id":"C3","t":"Guards on a hand payment","what":"The clearing check and the closing of the pay page sit at each door, so some doors lack them.","b":"B2, B3"},
+{"id":"C4","t":"Opening Stripe’s page","what":"“Open, save, undo on conflict” is copied four times, and “reuse an open page” three times with different answers when the page was paid meanwhile.","b":"L3"},
+{"id":"C5","t":"Coming back from Stripe","what":"Three versions. The events one lacks a check the others have.","b":"B17"},
+{"id":"C6","t":"Who gets told","what":"Five separate lists of people. Events send through a different notice path, which is why theirs are not pinned.","b":"B12, B13, B14"},
+{"id":"C7","t":"After a payment lands","what":"Three paths re-check for refunds made in Stripe. Events do not.","b":"L7"},
+{"id":"C8","t":"The safety sweeps","what":"The daily job checks overdue debits and stuck refunds for some paths only.","b":"B4, B5"},
+{"id":"C9","t":"State words staff read","what":"Tournaments and house league share a word file. Events have their own, so the same state has different names.","b":"D7 to D11"},
+{"id":"C10","t":"Tests","what":"The guards check the first version of the landing functions, and they were rewritten since. The events’ functions are missing from the “only the landing may call these” list. Nothing tests Stripe’s message door, the gate on each path, or a stuck refund.","b":""}
+],
+"codeplan":[
+"No rewrite. Four small shared pieces: one gate, one refund runner with one sweep, one “what is owed changed” step with the guards inside the writers, and one notice helper with one rule for who is told.",
+"One parity test that lists every path against every row of the comparison, and fails when a path is missing. That is what stops the next path, camps or clinics, from drifting the same way.",
+"Do the first two pieces as part of Stage 0 and Stage 1, where the fix and the shared piece are the same work. Leave the rest until the paid-events build has finished."
+],
+"ux":[
+{"id":"U1","t":"Payouts has three homes and no door from Events","what":"A League or Club plan finds it under Organization, Settings. A Tournament Plus plan finds it under Settings and access. Accounting has a third, read-only list. The Teams page and the house league Money page carry a quiet line that points the owner to it. No Events screen does, and an event’s price section never says cards are possible.","fix":"One name and one path wording, and the same quiet line on Events."},
+{"id":"U2","t":"Connecting payouts quietly changes every priced event","what":"Once a club connects, families pay at sign-up, and Hold my spots and pay-the-club-directly disappear from priced events. That is your ruling. Nothing says so when the owner connects, or in the event window.","fix":"Say it in the set-up window and in the event’s price section."},
+{"id":"U3","t":"The people doing the work cannot see why cards are off","what":"The quiet line shows for the owner, and a status line for the treasurer. A registrar, a tournament director or an event organizer sees nothing, so “why can’t this family pay by card?” has no answer on their screen.","fix":"A read-only one-line state for anyone who can take fees or refund."},
+{"id":"U4","t":"The terms notice says payments stay on while event sign-ups are closed","what":"When the Payments Terms change, the notice, the email and the reminder say “Online payments stay on.” Priced event sign-ups close until an owner agrees to the 10 December terms. /legal accepted the rule. The words still contradict it.","fix":"Name events in the notice and in the event window. Route the wording through /legal."},
+{"id":"U5","t":"The refund policy is clear to the payer and unclear to the club","what":"One club policy, with optional words for tournaments, house league, sponsorships and events. Only the owner writes it, it is required before payments start, the payer sees it before paying, and the receipt keeps the words they saw. All good. But nothing tells the club the product will not enforce it, and the treasurer is sent “Write a refund policy” for a card they cannot open.","fix":"One line on the card: you decide each refund. Send that notice to the owner only."},
+{"id":"U6","t":"The tournament’s Fees and payments card never mentions cards","what":"A director chooses a fee model with no hint that teams can pay online, or that the owner turns it on elsewhere.","fix":"One hint under the fee model that points to Payouts."},
+{"id":"U7","t":"Who can do what is hard to predict","what":"The owner sets up. The treasurer sees payouts and cannot refund. A registrar refunds and cannot see payout status or the policy. Events staff refund and get no alerts. Each rule has a reason, and nobody is shown the whole picture. The table below is that picture.","fix":"Put a short “who does what” block in the Payouts help and on the card."},
+{"id":"U8","t":"Words a volunteer will not know","what":"Payouts. Held by Stripe. Bank asking. Refund by hand, beside Mark refunded. Entry lowered. Not tracked here. Not filed on their Club tab.","fix":"A plain second line where each first appears, written with /marketing."},
+{"id":"U9","t":"Help covers tournaments fully and the others in part","what":"Tournaments have seventeen topics on online payments. House league covers the payer, hand payments, refunds and disputes, and has nothing on turning cards on. Events cover set-up through disputes, and little on payouts and the books.","fix":"Bring all three to the tournament standard in the same stage as the wording, through /docs."}
+],
+"roles":[
+["Owner","Yes","Yes","Yes, on every path","Everything"],
+["Admin","No","Yes on League and Club plans","Yes","Tournament and house league alerts. No event money alerts."],
+["Treasurer","No","Yes","No, by your ruling","Stripe needs something, and refund policy missing"],
+["Registrar","No","No","House league only","House league alerts"],
+["Tournament staff","No","No","Tournaments only","Tournament alerts"],
+["Events staff","No","No","Events","None"]
+],
+"asks":[
+{"id":"A1","q":"Who is told about event money?","why":"Withdraw requests and failed refunds reach owners only today (B12).","o":["Whoever runs Events, plus owners","Owners only, as now"]},
+{"id":"A2","q":"When a payment could not be recorded, does the family get its processing fee back?","why":"Today only if the child was declined (B15).","o":["Always. The family got nothing for the fee","Only when the club declined, as now"]},
+{"id":"A3","q":"With the emergency switch off, do refunds still run?","why":"Tournaments and house league refuse and say to refund in Stripe. Events carry on (B8). The switch’s own rule says every refund door stops, and the club can still refund in Stripe.","o":["Refunds stop on every path, as the switch’s rule says","Refunds keep running on every path"]},
+{"id":"A4","q":"What does a refund do to the club’s figures?","why":"House league and sponsorship refunds lower Collected. Tournament and event refunds raise Spent (B10).","o":["Every refund lowers Collected, as you ruled for house league","Leave tournaments and events in Spent"]},
+{"id":"A5","q":"Do events get a “Payment received” notice?","why":"Tournaments and house league have one. Events have none (D1).","o":["Yes, the same quiet notice","No, events would send too many"]},
+{"id":"A6","q":"Can a team with money on it be deleted?","why":"Today yes, with no warning, and its payment record goes with it (B1).","o":["No. Refuse, and point to Reject and Refund","Yes, after a typed confirmation"]},
+{"id":"A7","q":"How long does a tournament or house league pay page stay open?","why":"Today 24 hours, which is the window B3 lives in.","o":["2 hours, and closed on any change to what is owed","24 hours, closed on any change to what is owed"]},
+{"id":"A8","q":"What do we tell a payer about when a card refund shows?","why":"Two different promises today (D12). The events wording was set by /legal.","o":["“Your card company decides when it shows”, on every path","“5 to 10 business days”, on every path"]},
+{"id":"A9","q":"Should a club be able to choose who pays the fee per tournament, season or event?","why":"Today it is one club-wide choice. A club may want to absorb the fee on a fundraiser.","o":["Later, as its own drawing round","Not wanted","Include it in this work"]},
+{"id":"A10","q":"What happens with this audit next?","why":"Nothing here is built or planned yet.","o":["Write it up as a plan of record with a board line, Stage 0 first","Hand each fix to the project that owns that area","Stage 0 only for now, the rest waits"]}
+],
+"stages":[
+{"id":"S0","n":"Money safety","c":"B1 to B7, B9, B11, B15, B17. The daily sweep and the hand-payment guards are built as shared pieces.","need":"Asks 2, 3, 6, 7","k":"Server only, no drawing. Each fix with a test, then /review."},
+{"id":"S1","n":"One set of alerts","c":"B12, B13, B14, B16 and differences D1 to D6.","need":"Asks 1, 5","k":"Words through /marketing, emails through /legal. No drawing."},
+{"id":"S2","n":"One vocabulary and format","c":"Differences D7 to D19 and D21. Help brought level on all three paths.","need":"Ask 8","k":"/marketing, then mechanical changes, then /docs."},
+{"id":"S3","n":"Set-up you can find","c":"U1 to U8 and D28.","need":"A drawing round","k":"Visible changes, so /design draws them first."},
+{"id":"S4","n":"The treasurer’s view","c":"B10, B18, D26, D27, and the missing list of online payments with fees, refunds and an export.","need":"Ask 4 and a drawing round","k":"Books and one new screen."},
+{"id":"S5","n":"Shared pieces and the parity test","c":"C1, C4, C5, C7, C9, C10, after the paid-events build has finished.","need":"Nothing","k":"Internal. No change a customer sees."}
+]
+}
+</script>
+
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var KEY = "opdd-v1", S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function h(tag, attrs){
+    var el = document.createElement(tag), i, k;
+    if (attrs) for (k in attrs) { if (k === "text") el.textContent = attrs[k]; else el.setAttribute(k, attrs[k]); }
+    for (i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+    return el;
+  }
+  function $(id){ return document.getElementById(id); }
+  function list(id, items){ items.forEach(function(t){ $(id).appendChild(h("li", { text: t })); }); }
+  function leaveBox(id){
+    var cb = h("input", { type: "checkbox", id: "leave-" + id });
+    cb.checked = !!(S.leave && S.leave[id]);
+    cb.addEventListener("change", function(){ S.leave = S.leave || {}; S.leave[id] = cb.checked; save(); });
+    return h("label", { "class": "leave", "for": "leave-" + id }, cb, "Leave this one");
+  }
+
+  // tiles
+  var same = D.diffs.filter(function(d){ return d.v === "same"; }).length;
+  [[D.bugs.length, "bugs checked in the code"], [D.leads.length, "leads still to check"], [D.gapmissing.length + D.gapextra.length, "gaps"],
+   [same, "differences to make the same"], [D.codedrift.length, "places the code drifted"], [D.asks.length, "calls for you"]]
+    .forEach(function(t){ $("tiles").appendChild(h("div", { "class": "tile" }, h("b", { text: String(t[0]) }), h("span", { text: t[1] }))); });
+
+  list("shortlist", D.short);
+
+  // bugs
+  D.bugs.forEach(function(b){
+    var head = h("div", { "class": "head" }, h("span", { "class": "id", text: b.id }), h("h3", { text: b.t }));
+    b.p.forEach(function(p){ head.appendChild(h("span", { "class": "pill path", text: p })); });
+    head.appendChild(h("span", { "class": "pill sev-" + b.sev, text: b.sevt }));
+    head.appendChild(h("span", { "class": "pill checked", text: "Checked" }));
+    var dl = h("dl", { "class": "row" }, h("dt", { text: "What happens" }), h("dd", { text: b.what }), h("dt", { text: "Fix" }), h("dd", { text: b.fix }));
+    var det = h("details", null, h("summary", { text: "For the build session" }), h("p", { text: b.code }));
+    $("buglist").appendChild(h("article", { "class": "card", id: b.id }, head, dl, det, leaveBox(b.id)));
+  });
+  D.leads.forEach(function(l){ $("leadlist").appendChild(h("tr", null, h("td", { text: l.id }), h("td", { text: l.p }), h("td", { text: l.what }))); });
+  list("plannedlist", D.planned);
+  list("gapmissing", D.gapmissing);
+  list("gapextra", D.gapextra);
+
+  // differences
+  D.diffs.forEach(function(d){
+    if (d.g) { $("difflist").appendChild(h("tr", { "class": "group" }, h("td", { colspan: "6", text: d.g }))); return; }
+    var verdict = h("td", { "class": "verdict" }, h("span", { "class": "pill " + d.v, text: d.v === "same" ? "Make the same" : "Fine as it is" }), h("span", { "class": "keep", text: d.keep }));
+    if (d.v === "same") verdict.appendChild(leaveBox(d.id));
+    $("difflist").appendChild(h("tr", { id: d.id }, h("td", { text: d.id }), h("td", { "class": "what", text: d.what }), h("td", { text: d.T }), h("td", { text: d.H }), h("td", { text: d.E }), verdict));
+  });
+  list("finelist", D.fine);
+
+  // code
+  list("codegood", D.codegood); list("codesep", D.codesep); list("codeplan", D.codeplan);
+  D.codedrift.forEach(function(c){ $("codedrift").appendChild(h("tr", null, h("td", { text: c.id }), h("td", { "class": "what", text: c.t }), h("td", { text: c.what }), h("td", { text: c.b || "None yet" }))); });
+
+  // clarity
+  D.ux.forEach(function(u){
+    var head = h("div", { "class": "head" }, h("span", { "class": "id", text: u.id }), h("h3", { text: u.t }));
+    var dl = h("dl", { "class": "row" }, h("dt", { text: "Today" }), h("dd", { text: u.what }), h("dt", { text: "Change" }), h("dd", { text: u.fix }));
+    $("uxlist").appendChild(h("article", { "class": "card", id: u.id }, head, dl, leaveBox(u.id)));
+  });
+  D.roles.forEach(function(r){ var tr = h("tr"); r.forEach(function(c, i){ tr.appendChild(h("td", i === 0 ? { "class": "what", text: c } : { text: c })); }); $("roles").appendChild(tr); });
+
+  // asks
+  D.asks.forEach(function(a){
+    var fs = h("fieldset", null, h("legend", { text: a.id + ". " + a.q }));
+    fs.appendChild(h("p", { "class": "why", text: a.why }));
+    a.o.forEach(function(o, i){
+      var id = a.id + "-" + i, r = h("input", { type: "radio", name: a.id, id: id, value: String(i) });
+      if (S.asks && S.asks[a.id] === i) r.checked = true;
+      r.addEventListener("change", function(){ S.asks = S.asks || {}; S.asks[a.id] = i; save(); });
+      var txt = h("span", null, o);
+      if (i === 0) txt.appendChild(h("span", { "class": "rec", text: "Recommended" }));
+      fs.appendChild(h("label", { "for": id }, r, txt));
+    });
+    $("asklist").appendChild(h("div", { "class": "ask" }, fs));
+  });
+
+  // stages
+  var CH = ["Go", "Not now", "Change it"];
+  D.stages.forEach(function(s){
+    var pick = h("div", { "class": "stagepick" });
+    CH.forEach(function(c, i){
+      var id = s.id + "-" + i, r = h("input", { type: "radio", name: s.id, id: id });
+      if (S.stages && S.stages[s.id] === i) r.checked = true;
+      r.addEventListener("change", function(){ S.stages = S.stages || {}; S.stages[s.id] = i; save(); });
+      pick.appendChild(h("label", { "for": id }, r, c));
+    });
+    $("stagelist").appendChild(h("tr", null, h("td", { "class": "what", text: s.id.replace("S", "Stage ") + ". " + s.n }), h("td", { text: s.c }), h("td", { text: s.need }), h("td", { text: s.k }), h("td", null, pick)));
+  });
+
+  // notes
+  ["bugs", "gaps", "same", "code", "clarity", "plan"].forEach(function(n){
+    var t = $("n-" + n); t.value = (S.notes && S.notes[n]) || "";
+    t.addEventListener("input", function(){ S.notes = S.notes || {}; S.notes[n] = t.value; save(); });
+  });
+
+  // summary
+  function summary(){
+    var L = ["ONLINE PAYMENTS DEEP DIVE: my answers", "", "Calls"];
+    D.asks.forEach(function(a){ var v = S.asks && S.asks[a.id]; L.push(a.id + " " + a.q + " -> " + (v == null ? "not answered" : a.o[v])); });
+    L.push("", "Stages");
+    D.stages.forEach(function(s){ var v = S.stages && S.stages[s.id]; L.push(s.id + " " + s.n + " -> " + (v == null ? "not answered" : CH[v])); });
+    var left = Object.keys(S.leave || {}).filter(function(k){ return S.leave[k]; });
+    L.push("", "Leave as they are: " + (left.length ? left.join(", ") : "none ticked"));
+    var notes = S.notes || {}, any = false;
+    Object.keys(notes).forEach(function(k){ if (notes[k] && notes[k].trim()) { if (!any) { L.push("", "Notes"); any = true; } L.push(k + ": " + notes[k].trim()); } });
+    return L.join("\n");
+  }
+  $("copybtn").addEventListener("click", function(){
+    var text = summary(), out = $("out");
+    out.value = text; out.style.display = "block";
+    function done(ok){ $("copied").textContent = ok ? "Copied. Paste it into the chat." : "Select the text below and copy it."; if (!ok) out.select(); }
+    try { navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); }); } catch (e) { done(false); }
+  });
+})();
+</script>
+</body>
+</html>
