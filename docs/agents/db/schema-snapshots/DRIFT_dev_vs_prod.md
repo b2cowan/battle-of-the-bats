@@ -1,16 +1,16 @@
 # Dev vs Prod — structural drift
 
-**Generated:** 2026-12-10 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
+**Generated:** 2026-12-11 by `scripts/refresh-db-snapshots.mjs` (structure only — no business data).
 
-**⚠️ 182 divergence(s)** across dev/prod.
+**⚠️ 196 divergence(s)** across dev/prod.
 
 | Dimension | Only in DEV | Only in PROD | Changed |
 |---|---|---|---|
 | Tables | 7 | 0 | — |
-| Columns | 78 | 0 | 0 |
+| Columns | 87 | 0 | 0 |
 | Indexes | 23 | 0 | 0 |
-| Constraints | 38 | 0 | — |
-| RLS / CHECK | 28 | 0 | 0 (RLS state) |
+| Constraints | 40 | 0 | — |
+| RLS / CHECK | 31 | 0 | 0 (RLS state) |
 
 ## Tables
 ### Only in DEV (7)
@@ -26,10 +26,18 @@
 _none_
 
 ## Columns
-### Only in DEV (78)
+### Only in DEV (87)
+- `club_event_payment_marks.team_entry_id`
 - `club_event_payments.due_on`
 - `club_event_payments.rep_team_id`
+- `club_event_payments.team_billed_by_name`
 - `club_event_payments.team_name`
+- `club_event_payments.team_sent_at`
+- `club_event_payments.team_sent_by`
+- `club_event_payments.team_sent_by_name`
+- `club_event_payments.team_sent_method`
+- `club_event_payments.team_sent_on`
+- `club_event_payments.team_sent_reference`
 - `club_event_signup_people.list_key`
 - `club_event_signup_people.roster_player_id`
 - `club_event_signup_people.source`
@@ -105,6 +113,7 @@ _none_
 - `club_trophy_line_dismissals.dismissed_at`
 - `club_trophy_line_dismissals.org_id`
 - `club_trophy_line_dismissals.tournament_id`
+- `rep_program_years.team_name`
 
 ### Only in PROD (0)
 _none_
@@ -145,8 +154,10 @@ _none_
 _none_
 
 ## Constraints (PK / UNIQUE / FK)
-### Only in DEV (38)
+### Only in DEV (40)
+- `club_event_payment_marks.club_event_payment_marks_team_entry_id_fkey`
 - `club_event_payments.club_event_payments_rep_team_id_fkey`
+- `club_event_payments.club_event_payments_team_sent_by_fkey`
 - `club_event_signup_people.club_event_signup_people_roster_player_id_fkey`
 - `club_event_signup_people.club_event_signup_people_staff_user_id_fkey`
 - `club_event_signups.club_event_signups_rep_team_id_fkey`
@@ -192,8 +203,10 @@ _none_
 ### RLS state differs (0)
 _none_
 
-### CHECK only in DEV (28)
+### CHECK only in DEV (31)
+- `club_event_payments.club_event_payments_team_billed_by_name_check`
 - `club_event_payments.club_event_payments_team_name_check`
+- `club_event_payments.club_event_payments_team_sent_shape`
 - `club_event_payments.club_event_payments_team_shape`
 - `club_event_signup_people.club_event_signup_people_source_check`
 - `club_event_signup_people.club_event_signup_people_source_shape`
@@ -221,6 +234,7 @@ _none_
 - `club_helpers.club_helpers_not_joined_into_itself`
 - `club_people_settings.club_people_settings_due_soon_days_check`
 - `club_people_settings.club_people_settings_file_clock_check`
+- `rep_program_years.rep_program_years_team_name_len`
 
 ### CHECK only in PROD (0)
 _none_

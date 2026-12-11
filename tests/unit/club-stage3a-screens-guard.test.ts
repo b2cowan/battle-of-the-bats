@@ -276,10 +276,13 @@ describe('Coming due, round 2 (walk S3W3, owner 2026-10-05: CD1–CD4)', () => {
   });
   it('CD3 — the head coach sits under the team; the sent note does not repeat the head coach', () => {
     assert.match(allocs, /\{r\.teamCaption && <span className=\{repKit\.cellSub\}>\{r\.teamCaption\}<\/span>\}/);
-    assert.match(allocs, /t\.sentBy && \(named \|\| t\.sentBy !== t\.headCoach\) \? `\$\{t\.sentBy\} sent it/);
-    // The phone's one-line caption has no head-coach line to lean on, so its note always names the sender.
-    assert.match(allocs, /phoneNote: band === 'sent' \? sentNote\(t, true\) : null/);
-    assert.match(allocs, /const after = r\.phoneNote \?\? r\.teamCaption;/);
+    assert.match(allocs, /t\.sentBy && t\.sentBy !== t\.headCoach \? `\$\{t\.sentBy\} sent it/);
+    // The phone's one caption has no head-coach line to lean on, so in the Sent band it always names the sender. Since ask 74
+    // (Board Ready Stage 5 Part 5 Session 3 part 2, ruled 2026-12-11) it reads "{what}, {sender} sent it {day}" and the
+    // amount sits on the right of every phone row.
+    assert.match(allocs, /phoneCaption: band === 'sent' \? `\$\{inst\(g\)\}, \$\{phoneSent\(t\)\}`/);
+    assert.match(allocs, /return t\.sentBy \? `\$\{t\.sentBy\} sent it \$\{when\}` : `sent \$\{when\}`;/);
+    assert.match(allocs, /caption=\{r\.phoneCaption\} trail=\{money\(r\.amount\)\}/);
   });
   it('CD4 — By allocation carries no note explaining how its rows open', () => {
     assert.doesNotMatch(allocs, />A row opens its allocation from anywhere on it/);

@@ -24,7 +24,7 @@ import { contactOf, sendEventMail, type MailOrg } from './club-event-card-server
 import { resolveOrgPdfSettings } from './export/resolve-pdf-settings';
 import { buildEventReceiptDoc } from './export/pdf';
 import {
-  buildReceipt, receiptTextBlocks, RECEIPT_WORDS as W, type ReceiptBody, type ReceiptLayout, type ReceiptNote,
+  buildReceipt, buildTeamBill, receiptTextBlocks, RECEIPT_WORDS as W, type ReceiptBody, type ReceiptLayout, type ReceiptNote,
 } from './club-event-receipt-words';
 import type { Organization } from './types';
 
@@ -47,8 +47,17 @@ type PaymentRow = {
   fee_cents: number; fee_tax_cents: number; reversed_at: string | null; received_again_at: string | null;
   created_at: string;
   paid_at: string | null;
+  /** A team's bill (migs 628, 629): the team, who sent the list, who said it was paid, when it is due and how. */
+  team_name: string | null; team_billed_by_name: string | null; team_sent_by_name: string | null; due_on: string | null; how_to_pay: string | null;
 };
-const PAYMENT_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_class, tax_name, tax_rate_bp, tax_cents, tax_number, seller_name, paid_on, paid_method, rail, fee_payer, fee_cents, fee_tax_cents, reversed_at, received_again_at, created_at, paid_at';
+const PAYMENT_COLUMNS = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, price_kind, adult_count, child_count, adult_cents, child_cents, total_cents, tax_class, tax_name, tax_rate_bp, tax_cents, tax_number, seller_name, paid_on, paid_method, rail, fee_payer, fee_cents, fee_tax_cents, reversed_at, received_again_at, created_at, paid_at, '
+  + 'team_name, team_billed_by_name, team_sent_by_name, due_on, how_to_pay';
+
+/** Who a record is for, on its documents: a family's contact; a team, with the person the club deals with under it (whoever said it
+ *  was paid, else whoever sent the list: the Dec 9 drawing, /accounting's words). */
+const payerOf = (m: PaymentRow): { payerName: string | null; payerContact: string | null } => (m.team_name
+  ? { payerName: m.team_name, payerContact: (m.paid_on ? m.team_sent_by_name : null) ?? m.team_billed_by_name }
+  : { payerName: m.contact_name, payerContact: null });
 
 async function paymentOf(orgId: string, paymentId: string): Promise<PaymentRow | null> {
   const { data, error } = await supabaseAdmin.from('club_event_payments').select(PAYMENT_COLUMNS).eq('id', paymentId).eq('org_id', orgId).maybeSingle();
@@ -170,7 +179,7 @@ export async function readEventReceipt(orgId: string, paymentId: string, version
     contactOf(orgId),
   ]);
   const layout = buildReceipt({
-    ref: m.ref, version: want, issuedOn, replacesIssuedOn, payerName: m.contact_name,
+    ref: m.ref, version: want, issuedOn, replacesIssuedOn, ...payerOf(m),
     eventName: m.event_name, eventDay: event?.day ?? m.event_starts_on, eventMovedFrom: event?.movedFrom ?? null,
     eventTime: event && !event.allDay && event.startTime ? formatTime(event.startTime) : null,
     venue: event?.venue?.trim() || null,
@@ -184,10 +193,8 @@ export async function readEventReceipt(orgId: string, paymentId: string, version
   return { paymentId: m.id, ref: m.ref, version: want, issuedOn, eventName: m.event_name, contactEmail: m.contact_email, layout, noteRows };
 }
 
-/** The receipt as a PDF in the club's own look (its colour, crest and footer), or null when there is none. */
-export async function eventReceiptPdf(org: PdfOrg, paymentId: string, version?: number): Promise<{ bytes: ArrayBuffer; filename: string } | null> {
-  const receipt = await readEventReceipt(org.id, paymentId, version);
-  if (!receipt) return null;
+/** A receipt-shaped layout (the receipt, or a team's bill) as a PDF in the club's own look: its colour, crest and footer. */
+async function layoutPdf(org: PdfOrg, layout: ReceiptLayout, filename: string): Promise<{ bytes: ArrayBuffer; filename: string }> {
   const { data, error } = await supabaseAdmin.from('organizations').select('pdf_settings').eq('id', org.id).maybeSingle();
   if (error) throw error;
   const settings = await resolveOrgPdfSettings({
@@ -195,8 +202,39 @@ export async function eventReceiptPdf(org: PdfOrg, paymentId: string, version?: 
     pdfSettings: (data as { pdf_settings: Record<string, unknown> | null } | null)?.pdf_settings ?? null,
   });
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
-  const doc = buildEventReceiptDoc(jsPDF, autoTable, { clubName: org.name, layout: receipt.layout, settings });
-  return { bytes: doc.output('arraybuffer') as ArrayBuffer, filename: W.filename(receipt.ref, receipt.version) };
+  const doc = buildEventReceiptDoc(jsPDF, autoTable, { clubName: org.name, layout, settings });
+  return { bytes: doc.output('arraybuffer') as ArrayBuffer, filename };
+}
+
+/** The receipt as a PDF in the club's own look, or null when there is none. */
+export async function eventReceiptPdf(org: PdfOrg, paymentId: string, version?: number): Promise<{ bytes: ArrayBuffer; filename: string } | null> {
+  const receipt = await readEventReceipt(org.id, paymentId, version);
+  return receipt ? layoutPdf(org, receipt.layout, W.filename(receipt.ref, receipt.version)) : null;
+}
+
+/**
+ * A TEAM'S BILL AS A DOCUMENT (part 2a): the receipt once the club has confirmed it (the record is paid), the "Bill for event
+ * tickets" before. Null for a family's record, another club's, or no such id.
+ */
+export async function teamBillPdf(org: PdfOrg, paymentId: string): Promise<{ bytes: ArrayBuffer; filename: string } | null> {
+  const m = await paymentOf(org.id, paymentId);
+  if (!m?.team_name) return null;
+  if (m.paid_on) return eventReceiptPdf(org, paymentId);
+  const [event, address, contact] = await Promise.all([
+    m.event_id ? readClubEvent(m.org_id, m.event_id).catch(() => null) : Promise.resolve(null),
+    readClubMailingAddress(org.id).catch(() => null),
+    contactOf(org.id),
+  ]);
+  const layout = buildTeamBill({
+    ref: m.ref, issuedOn: orgDayKey(m.created_at), ...payerOf(m),
+    eventName: m.event_name, eventDay: event?.startsOn ?? m.event_starts_on,
+    eventTime: event && !event.allDay && event.startTime ? formatTime(event.startTime) : null,
+    venue: event?.location?.trim() || null,
+    taxClass: m.tax_class, taxName: m.tax_name, taxRateBp: m.tax_rate_bp,
+    seller: { name: m.seller_name, address, taxNumber: m.tax_number ? formatGstNumber(m.tax_number) : null },
+    contact, body: firstBody(m), dueOn: m.due_on ?? m.event_starts_on, howToPay: m.how_to_pay,
+  }, receiptDay);
+  return layoutPdf(org, layout, W.bill.filename(m.ref));
 }
 
 export type ResendResult = { ok: true } | { ok: false; status: number; error: string };

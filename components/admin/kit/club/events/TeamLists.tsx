@@ -22,10 +22,14 @@ import type { ClubTeamList, ClubTeamSide } from '@/lib/club-event-team-list-serv
 import KitDialog, { DialogCancel } from '../KitDialog';
 import { Callout, ClubRow, ClubRowList, repKit } from '../RepKit';
 import { sendTeamAct } from './api';
+import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
+import { money } from '@/lib/club-event-price';
 import css from './Events.module.css';
 import wc from './WhosComing.module.css';
 
 const T = TEAM_SIGNUP_WORDS.whos;
+/** Part 2a: a team's bill, the club's words. */
+const BW = TEAM_BILL_WORDS.club;
 /** The sign-up window's own Keep, Close and "not coming" (one spelling for both windows). */
 const SW = EVENTS_WORDS.whosComing.window;
 const day = (value: string) => formatStoredDate(value, { withYear: false });
@@ -66,9 +70,11 @@ const remindable = (t: ClubTeamList, taking: boolean) =>
 const remindedToday = (t: ClubTeamList) => !!t.remindedAt && orgDayKey(t.remindedAt) === tournamentToday();
 
 /** The Teams view (drawing tab 6): a table at a desk, one row each on a phone. */
-export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onReminded }: {
+export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onBill, onReminded }: {
   slug: string; eventId: string; side: ClubTeamSide; taking: boolean; isPhone: boolean;
   onOpen: (t: ClubTeamList) => void;
+  /** Part 2a: Confirm (or Record) received on the team's bill (asks 68, 69). */
+  onBill?: (t: ClubTeamList) => void;
   onReminded: (text: string) => void;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -82,6 +88,14 @@ export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onRemi
   }
   if (side.teams.length === 0) return <p className={wc.empty}>{T.teamsEmpty}</p>;
   const doorOf = (t: ClubTeamList) => {
+    // Part 2a (drawing S3P2 tab 5): ONE worded action. A bill the team says it paid: Confirm received; one it hasn't said:
+    // Record received; once received, the day, and no action.
+    if (t.bill) {
+      if (t.bill.receivedOn) return <span className={repKit.dim}>{BW.teams.paid(day(t.bill.receivedOn))}</span>;
+      return onBill
+        ? <button type="button" className="btn btn-outline btn-sm" onClick={ev => { ev.stopPropagation(); onBill(t); }}>{t.bill.sent ? BW.confirm : BW.record}</button>
+        : null;
+    }
     if (remindable(t, taking)) {
       return remindedToday(t)
         ? <span className={repKit.dim}>{T.remindedToday}</span>
@@ -98,9 +112,11 @@ export function TeamsView({ slug, eventId, side, taking, isPhone, onOpen, onRemi
           <ClubRowList inset label={T.teamsView}>
             {side.teams.map(t => {
               const caption = t.answer === 'sent' ? T.teamRowSub(teamComing(t).length, t.sentAt ? day(t.sentAt) : '') : answerWords(t);
+              // A phone row opens the list, whose foot holds the bill's action; the caption says where the bill stands.
+              const billWords = t.bill ? (t.bill.receivedOn ? BW.teams.paid(day(t.bill.receivedOn)) : BW.teams.bill(money(t.bill.totalCents))) : null;
               const door = doorOf(t);
               return t.answer === 'sent'
-                ? <ClubRow key={rowKey(t)} as="button" onClick={() => onOpen(t)} aria-haspopup="dialog" title={t.teamName} caption={caption}
+                ? <ClubRow key={rowKey(t)} as="button" onClick={() => onOpen(t)} aria-haspopup="dialog" title={t.teamName} caption={billWords ? `${caption}. ${billWords}` : caption}
                   trail={<span className={wc.figure}>{count(teamComing(t).length)}</span>} chevron />
                 : <ClubRow key={rowKey(t)} title={t.teamName} caption={t.answer === 'saved' ? coachLine(t) : caption} trail={door ?? undefined} />;
             })}
@@ -159,8 +175,10 @@ export function BothNames({ both }: { both: readonly BothName[] }) {
 }
 
 /** A sent team list's window (drawing tab 6's Open): who sent it, each person and the team's answers, and Remove a name. */
-export function TeamListWindow({ slug, event: e, team: t, questions, onClose, onDone }: {
+export function TeamListWindow({ slug, event: e, team: t, questions, onBill, onClose, onDone }: {
   slug: string; event: ClubEvent; team: ClubTeamList; questions: ClubTeamSide['questions'];
+  /** Part 2a: the team's bill's Confirm (or Record) received, in the foot while it is owed. */
+  onBill?: () => void;
   onClose: () => void; onDone: (text: string) => void;
 }) {
   const WW = T.window;
@@ -223,12 +241,22 @@ export function TeamListWindow({ slug, event: e, team: t, questions, onClose, on
   const comingChildren = coming.filter(p => p.child).length;
   return (
     <KitDialog kind="form" record size="medium" eyebrow={WW.eyebrow} title={t.teamName} onClose={onClose} busy={busy}
-      footer={<DialogCancel>{SW.close}</DialogCancel>}>
+      footer={(
+        <>
+          <DialogCancel>{SW.close}</DialogCancel>
+          {t.bill && !t.bill.receivedOn && onBill && (
+            <button type="button" className="btn btn-lime" onClick={onBill}>{t.bill.sent ? BW.confirm : BW.record}</button>
+          )}
+        </>
+      )}>
       <p className={wc.listHead}>
         <b>{WW.comingLine(coming.length)}</b>
         <span className={wc.listHeadSub}>{WW.splitLine(comingChildren, coming.length - comingChildren)}</span>
       </p>
       <p className={wc.note}>{WW.sentLine(sentBy(t), t.sentAt ? formatShortWeekdayDate(orgDayKey(t.sentAt)) : null)}</p>
+      {t.bill && (
+        <p className={wc.note}>{t.bill.receivedOn ? BW.teams.paid(day(t.bill.receivedOn)) : BW.teams.owed(money(t.bill.totalCents), formatShortWeekdayDate(t.bill.dueOn))}</p>
+      )}
       <p className={wc.note}>{WW.cleanUp(formatShortWeekdayDate(signupsRemovedOn(e)), !!e.cancelledAt)}</p>
       {group(WW.groupChildren, t.people.filter(p => p.child))}
       {group(WW.groupAdults, t.people.filter(p => !p.child))}

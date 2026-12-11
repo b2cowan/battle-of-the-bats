@@ -36,9 +36,9 @@ type Row = {
   signups_on: boolean; signup_spots: number | null; signup_closes_on: string | null; who_signs_up: EventWhoSignsUp | null;
   signups_removed_count: number | null; signups_removed_at: string | null;
   price_kind: EventPriceKind; price_cents: number | null; price_adult_cents: number | null; price_child_cents: number | null;
-  tax_class: EventTaxClass; hold_days: number; how_to_pay: string | null;
+  tax_class: EventTaxClass; hold_days: number; how_to_pay: string | null; teams_pay_by: string | null;
 };
-const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, how_to_pay';
+const COLUMNS = 'id, name, kind, starts_on, ends_on, all_day, start_time, end_time, org_venue_id, location, location_address, shown_to, about, cancelled_at, signups_on, signup_spots, signup_closes_on, who_signs_up, signups_removed_count, signups_removed_at, price_kind, price_cents, price_adult_cents, price_child_cents, tax_class, hold_days, how_to_pay, teams_pay_by';
 
 const mapRow = (r: Row): ClubEvent => ({
   id: r.id, name: r.name, kind: r.kind, startsOn: r.starts_on, endsOn: r.ends_on, allDay: r.all_day,
@@ -52,6 +52,7 @@ const mapRow = (r: Row): ClubEvent => ({
   paid: {
     kind: r.price_kind ?? 'free', cents: r.price_cents ?? null, adultCents: r.price_adult_cents ?? null, childCents: r.price_child_cents ?? null,
     taxClass: r.tax_class === 'exempt' ? 'exempt' : 'taxable', holdDays: r.hold_days ?? 7, howToPay: r.how_to_pay ?? null,
+    teamsPayBy: r.teams_pay_by ?? null,
   },
 });
 
@@ -63,7 +64,7 @@ const signupColumns = (s: CheckedEventDraft['signup']) => ({ signups_on: s.on, s
  *  it, never turns a priced event Free). Closed, a save writes none of them, so the window behaves exactly as before Part 4. */
 const priceColumns = (p: CheckedEventDraft['paid'], draft: ClubEventDraft) => (paidEventsOpen() && typeof draft.priceKind === 'string' ? {
   price_kind: p.kind, price_cents: p.cents, price_adult_cents: p.adultCents, price_child_cents: p.childCents,
-  tax_class: p.taxClass, hold_days: p.holdDays, how_to_pay: p.howToPay,
+  tax_class: p.taxClass, hold_days: p.holdDays, how_to_pay: p.howToPay, teams_pay_by: p.teamsPayBy,
 } : {});
 
 /**

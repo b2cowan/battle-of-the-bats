@@ -1471,6 +1471,16 @@
   },
   {
     "table_name": "club_event_payment_marks",
+    "constraint_name": "club_event_payment_marks_team_entry_id_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_entry_id",
+    "foreign_table": "accounting_entries",
+    "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payment_marks",
     "constraint_name": "club_event_payment_marks_undoes_mark_id_fkey",
     "constraint_type": "FOREIGN KEY",
     "column_name": "undoes_mark_id",
@@ -1576,6 +1586,16 @@
     "column_name": "tax_entry_id",
     "foreign_table": "accounting_entries",
     "foreign_column": "id",
+    "delete_rule": "SET NULL",
+    "update_rule": "NO ACTION"
+  },
+  {
+    "table_name": "club_event_payments",
+    "constraint_name": "club_event_payments_team_sent_by_fkey",
+    "constraint_type": "FOREIGN KEY",
+    "column_name": "team_sent_by",
+    "foreign_table": null,
+    "foreign_column": null,
     "delete_rule": "SET NULL",
     "update_rule": "NO ACTION"
   },

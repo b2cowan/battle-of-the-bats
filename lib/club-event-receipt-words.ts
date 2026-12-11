@@ -10,7 +10,7 @@
  * Pure: no server imports. Days arrive already formatted ("Mon, Apr 12, 2027") through `day`, so the words and the layout are
  * testable without a clock or a database.
  */
-import { money } from './club-event-price';
+import { money, ratePct } from './club-event-price';
 import { REFUND_WORDS as RW, questionsOnPage, type Rail } from './club-event-refund-words';
 
 /** What `club_event_receipt_body` (mig 589) gives, and what a stored version holds. Counts only. */
@@ -46,6 +46,8 @@ export type ReceiptInput = {
   /** The issue day of the version this one replaces (version 2 and later). */
   replacesIssuedOn: string | null;
   payerName: string | null;
+  /** A team's bill (mig 629): the person on the team the club deals with, under the team's name ("Contact"). */
+  payerContact?: string | null;
   eventName: string; eventDay: string; eventTime: string | null; venue: string | null;
   /** The day paid for, when a move changed the day before this version (mig 592). */
   eventMovedFrom?: string | null;
@@ -81,7 +83,6 @@ export type ReceiptLayout = {
   foot: string[];
 };
 
-const ratePct = (bp: number) => (bp / 100).toFixed(bp % 100 ? 2 : 0);
 const methodPhrase = (m: ReceiptInput['paidMethod']) =>
   (m === 'etransfer' ? 'by e-transfer' : m === 'cash' ? 'by cash' : m === 'cheque' ? 'by cheque' : 'another way');
 const MINUS = '−';
@@ -93,7 +94,14 @@ export const RECEIPT_WORDS = {
   issued: (day: string) => `Issued ${day}`,
   reissued: (day: string) => `Reissued ${day}`,
   version: (n: number) => `Version ${n}`,
-  keys: { paidBy: 'Paid by', event: 'Event', paid: 'Paid' },
+  keys: { paidBy: 'Paid by', event: 'Event', paid: 'Paid', contact: 'Contact', billedTo: 'Billed to', payBy: 'Pay by', howToPay: 'How to pay' },
+  /** A team's bill before the club confirms it (Board Ready Stage 5 Part 5, part 2a; Dec 9 drawing tab 5). Paid, it is the receipt. */
+  bill: {
+    title: 'Bill for event tickets',
+    total: 'Total due',
+    notReceipt: 'This is a bill for event tickets. It becomes the receipt once the club confirms it is paid.',
+    filename: (ref: string) => `bill-${ref}.pdf`,
+  },
   head: ['Tickets', 'Price', 'Amount'] as [string, string, string],
   /** The Paid line. Version 1: "By card, Mon, Apr 12, 2027. Paid in full." A reissue that took money back: "Paid by card, Mon, Apr 12, 2027: $130.88. Refunded Wed, Apr 21, 2027: $15.00." */
   paid: {
@@ -220,6 +228,7 @@ export function buildReceipt(i: ReceiptInput, day: (iso: string) => string): Rec
     title: W.title, subtitle, stamp: i.version > 1 ? W.version(i.version) : null,
     keys: [
       ...(i.payerName ? [{ label: W.keys.paidBy, value: i.payerName }] : []),
+      ...(i.payerContact ? [{ label: W.keys.contact, value: i.payerContact }] : []),
       { label: W.keys.event, value: when },
       { label: W.keys.paid, value: paidLine },
     ],
@@ -227,6 +236,34 @@ export function buildReceipt(i: ReceiptInput, day: (iso: string) => string): Rec
     total: { label: took ? W.total.afterRefunds : W.total.paid, amount: money(b.totalCents) },
     taxRows, reversed,
     notesHeading: notes.length ? W.notesHeading : null, notes, foot,
+  };
+}
+
+/**
+ * A TEAM'S BILL, before the club confirms it (Board Ready Stage 5 Part 5, part 2a; Dec 9 drawing's bill document): the receipt's
+ * own rows and tax lines, headed "Bill for event tickets", billed to the team with its contact, the day it is due and how to pay.
+ * Counts only, never a name on the list. Once the club confirms it, the record is paid and `buildReceipt` draws the receipt.
+ */
+export function buildTeamBill(i: Omit<ReceiptInput, 'version' | 'replacesIssuedOn' | 'rail' | 'paidMethod' | 'paidOn' | 'reversedOn' | 'notes'> & {
+  dueOn: string; howToPay: string | null;
+}, day: (iso: string) => string): ReceiptLayout {
+  const W = RECEIPT_WORDS;
+  const shell = buildReceipt({ ...i, version: 1, replacesIssuedOn: null, rail: null, paidMethod: null, paidOn: i.dueOn, reversedOn: null, notes: [] }, day);
+  const event = shell.keys.find(k => k.label === W.keys.event);
+  return {
+    ...shell,
+    title: W.bill.title,
+    subtitle: [W.reference(i.ref), W.issued(day(i.issuedOn))],
+    keys: [
+      ...(i.payerName ? [{ label: W.keys.billedTo, value: i.payerName }] : []),
+      ...(i.payerContact ? [{ label: W.keys.contact, value: i.payerContact }] : []),
+      ...(event ? [event] : []),
+      { label: W.keys.payBy, value: day(i.dueOn) },
+      ...(i.howToPay?.trim() ? [{ label: W.keys.howToPay, value: i.howToPay.trim() }] : []),
+    ],
+    total: { label: W.bill.total, amount: money(i.body.totalCents) },
+    reversed: null, notesHeading: null, notes: [],
+    foot: [W.foot.currency, W.bill.notReceipt, W.foot.issuedBy(i.seller.name), ...(i.contact ? [questionsOnPage(i.contact)] : [])],
   };
 }
 

@@ -1,0 +1,37 @@
+/* The head coach's priced send question (part 2a, drawing tab 3): the lines, the total and the tax inside it, the pay-by line,
+   the refund policy card, and the one sentence about changes. On a phone the money reads as rows ("14 adults × $40.00 | $560.00"). */
+.body { display: grid; gap: 0.65rem; }
+.warn {
+  margin: 0;
+  padding: 0.45rem 0.65rem;
+  border-left: 3px solid var(--warning);
+  border-radius: 0 6px 6px 0;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: var(--type-support);
+  line-height: 1.4;
+}
+.lines { width: 100%; border-collapse: collapse; font-size: var(--type-body); }
+.lines td { padding: 0.35rem 0; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+.lines td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.each { color: var(--text-secondary); padding: 0.35rem 0.75rem !important; white-space: nowrap; }
+.eachInline { display: none; color: var(--text-secondary); }
+.lines .total td { font-weight: 650; border-bottom: none; padding-top: 0.5rem; }
+.lines .tax td { color: var(--text-secondary); border-bottom: none; padding-top: 0; font-size: var(--type-support); }
+.small { margin: 0; color: var(--text-secondary); font-size: var(--type-support); line-height: 1.4; }
+.policy {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--card-bg);
+  font-size: var(--type-support);
+  line-height: 1.4;
+}
+.policy b { display: block; margin: 0 0 0.25rem; color: var(--text-primary); }
+.policy p { margin: 0 0 0.35rem; color: var(--text-secondary); white-space: pre-wrap; }
+.policy p:last-child { margin: 0; }
+
+@media (max-width: 560px) {
+  .each { display: none; }
+  .eachInline { display: inline; }
+}

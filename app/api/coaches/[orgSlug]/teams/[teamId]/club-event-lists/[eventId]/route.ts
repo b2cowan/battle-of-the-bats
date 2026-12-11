@@ -13,7 +13,8 @@ import { TEAM_SIGNUP_WORDS as T } from '@/lib/club-event-team-words';
 //
 // GET  — the list window: the roster's players, the family contacts (only for staff who see them on the roster, /legal S13),
 //        the team's staff, anyone added by name, the ticks, the spots this list may hold, who sends.
-// POST { act: 'save' | 'send' | 'not_coming', people: [{ key, first?, last?, child? }], answers: { key: { questionId: choiceId } } }
+// POST { act: 'save' | 'send' | 'not_coming', people: [{ key, first?, last?, child? }], answers: { key: { questionId: choiceId } },
+//        expect?: { total, tax, policy, when } } (a send: what its question showed; part 2a)
 //        — saves as you tick ('save'); a head coach sends or answers not coming, and only a head coach changes a sent list.
 //
 // ⚖ WHO: any staff of the team with the schedule and the roster builds; a HEAD COACH sends (any head coach, if two). The club's
@@ -32,7 +33,7 @@ export const GET = withObservability(async (_req: Request, { params }: Params) =
   if (denied) return denied;
   const gate = await clubEventsOn(ctx.org.id);
   if (isReadOnly || !gate.on) return NextResponse.json({ error: T.list.say.gone }, { status: 404 });
-  const view = await readCoachTeamList({ orgId: ctx.org.id, clubName: gate.clubName || ctx.org.name, team: { id: team.id, name: team.name }, eventId, capabilities });
+  const view = await readCoachTeamList({ orgId: ctx.org.id, org: ctx.org, clubName: gate.clubName || ctx.org.name, team: { id: team.id, name: team.name }, eventId, capabilities, withSendBill: true });
   if (!view) return NextResponse.json({ error: T.list.say.gone }, { status: 404 });
   return NextResponse.json({ list: view });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/club-event-lists/[eventId]' });
@@ -47,14 +48,15 @@ export const POST = withObservability(async (req: Request, { params }: Params) =
   if (denied) return denied;
   const gate = await clubEventsOn(ctx.org.id);
   if (!gate.on) return NextResponse.json({ error: T.list.say.gone }, { status: 404 });
-  const body = (await req.json().catch(() => null)) as { act?: unknown; people?: unknown; answers?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { act?: unknown; people?: unknown; answers?: unknown; expect?: unknown } | null;
   const act = ACTS.find(a => a === body?.act);
   if (!act) return NextResponse.json({ error: T.list.say.failed }, { status: 400 });
   const me = (await resolveCoachUserIdentities(ctx.org.id, [ctx.user.id])).get(ctx.user.id);
   const out = await saveCoachTeamList({
     orgId: ctx.org.id, org: ctx.org, clubName: gate.clubName || ctx.org.name, team: { id: team.id, name: team.name }, eventId,
-    capabilities, userId: ctx.user.id, userName: me?.displayName ?? null, act, people: body?.people, answers: body?.answers,
+    capabilities, userId: ctx.user.id, userName: me?.displayName ?? null, act, people: body?.people, answers: body?.answers, expect: body?.expect,
   });
-  if (!out.ok) return NextResponse.json({ error: out.error, ...(out.spotsLeft != null ? { spotsLeft: out.spotsLeft } : {}) }, { status: out.status });
+  // A send refused because something moved carries the fresh list, so the question redraws with the new figures (part 2a).
+  if (!out.ok) return NextResponse.json({ error: out.error, ...(out.spotsLeft != null ? { spotsLeft: out.spotsLeft } : {}), ...(out.view ? { list: out.view } : {}) }, { status: out.status });
   return NextResponse.json({ list: out.view });
 }, { route: '/api/coaches/[orgSlug]/teams/[teamId]/club-event-lists/[eventId]' });

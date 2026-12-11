@@ -210,17 +210,19 @@ export function BillChip({ chip, overdueCount, sentCount, nextDue, daysLate, fir
 }
 
 /** How the money came: the product's one method list (one spelling — "E-transfer"), as a dropdown. */
-export function MethodField({ id, label, value, onChange, required = true, emptyLabel = 'Choose…' }: {
+export function MethodField({ id, label, value, onChange, required = true, emptyLabel = 'Choose…', methods = DUES_PAYMENT_METHODS }: {
   id: string; label: string; value: DuesPaymentMethod | ''; onChange: (v: DuesPaymentMethod | '') => void; required?: boolean;
   /** The empty choice's words: "Choose…" where a method is required, "Not recorded" where it is not (house-league fees). */
   emptyLabel?: string;
+  /** The ways it may have come (a team's event bill: never by card, which is Stripe's). Every way by default. */
+  methods?: readonly DuesPaymentMethod[];
 }) {
   return (
     <label className={ck.field} htmlFor={id}>
       <span className={ck.label}>{label}{required && <span className={repKit.req} aria-hidden>*</span>}</span>
       <select id={id} className={ck.select} value={value} onChange={e => onChange(e.target.value as DuesPaymentMethod | '')}>
         <option value="">{emptyLabel}</option>
-        {DUES_PAYMENT_METHODS.map(m => <option key={m} value={m}>{DUES_PAYMENT_METHOD_LABEL[m]}</option>)}
+        {methods.map(m => <option key={m} value={m}>{DUES_PAYMENT_METHOD_LABEL[m]}</option>)}
       </select>
     </label>
   );

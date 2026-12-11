@@ -2640,6 +2640,48 @@ from what shipped). **Running beside
 Stage 3:** ruling 36's "coaching staff" source is the team's staff list; if Stage 3's People becomes that source, it is
 the owner's to rule there, not built by reference here.
 
+**Part 5 Session 3 part 2 (show the team's bill) DRAWN 2026-12-10, and ALL 9 ASKS RULED 2026-12-11, every one as
+recommended (A)** (owner: "all 9 asks as recommended"; 67A · 68A · 69A · 70A · 71A · 72A · 73A · 74A · 75A). Drawing:
+https://claude.ai/artifact/7cfg4nmtDC6MvZtfNvoEDC, source `BOARD_READY_STAGE5_P5_S3P2_DRAWINGS.html` (the three money
+surfaces the build prompt stopped on: the team's bill in Coming due, the club's Confirm received for it, the head coach's
+send question; plus Teams pay by). The rulings, as ruled:
+67 Allocations › Coming due's second column is renamed **What** for every row; an event bill reads "Year-end banquet
+tickets", a club bill keeps "Diamond fees, summer, 2 of 2" · 68 a team's event-bill row in Coming due opens a **bill window**
+for it (Billed, Collected, Outstanding and one line; what it is for and the tax inside; Confirm or Record received; See the
+bill; Open the event); the Teams view's row action on Who's coming opens the same Confirm received · 69 Confirm received
+records **the whole bill only**, as a family's Mark received ("Part payments can't be recorded"); a team that pays part is
+sorted out by the club outside the product until the rest comes · 70 the club may confirm a bill the team **hasn't filed**
+under a budget word: the team's one line is written and shows Not filed until a money person files it, as a club bill does
+today · 71 until parts 3 and 4 the send question says "Once it's sent, the list and its bill stay as they are. Ask {club}
+about any change." and the policy card's fixed line is "If {club} cancels this event, it refunds what you paid." (no "or
+moves"); parts 3 and 4 bring back the Dec 9 words as they make them true · 72 a blank **Teams pay by** means the Sign up by
+day, or the event's own day when there is no Sign up by; the database's blank changes to match (part 2's migration) ·
+73 a bill already sent **keeps its due day**; a new Teams pay by is for lists sent after, and the field's hint says so
+("A bill already sent keeps the day it was sent with."); moving a sent bill's day is a reissue, part 3's version 2 ·
+74 **every** Coming due phone row takes the event row's shape: what and when in the caption, the amount on the right, the
+sender on the opened bill (the shipped four-dot caption breaks the Nov 26 list rule) · 75 **no new notices** in part 2:
+Coming due's Sent band tells the club and the Club tab tells the team; notices for team bills come with the team-emails part.
+
+**Part 5 Session 3 part 2 SPLIT in two (2026-12-11), and part 2a BUILT 2026-12-11** (in the commit that carries this
+paragraph; mig 629 applied to dev 2026-12-11, proved by a rolled-back SQL run). Why split: a coach's Club tab figures
+(Budget vs. Actual, cash on hand, the register, the season's settlement) are rebuilt from the club's allocation splits by
+`getSeasonClubBills` and checked to the cent by `check:register`, so an event bill on the Club tab is a reader change across
+every team figure, not a row; it is part **2b**. Part 2a built: **mig 629** (Teams pay by never after Sign up by; the bill's
+due day `coalesce(teams_pay_by, signup_closes_on, starts_on)`; the send refuses ES015 policy changed and ES016 event moved;
+the bill names the head coach in `team_billed_by_name`, never a contact; the team's We've-sent-it columns, written in 2b;
+Confirm received writes the club's two lines named "{event}, {team}" and ONE expense line, Event tickets, in the team's own
+book, kept on the mark and voided by Undo) · the event window's **Teams pay by** (priced events teams sign up for) ·
+**Coming due** shows owed team bills in the club bills' bands, column **What** (67), every phone row with the amount on the
+right (74) · the club's **bill window** and **Confirm/Record received** and **Undo** (68–70; `/api/admin/accounting/event-bills`,
+Events or the money loop, limited to a member's team groups) · **Who's coming**'s Teams view and team window carry the bill
+and its Confirm · the **Bill for event tickets** PDF (Billed to the team, Contact the head coach, Pay by, How to pay), which
+becomes the Receipt once confirmed · the refund list names the team · the **head coach's send question** shows the lines, the
+total, the tax inside it, the due day and how to pay, the refund policy and the cancels-only fixed line (71), and carries
+what it showed; a price, policy or day that moved is refused and the question redraws with one amber line · the list's foot
+reads "26 people, $740.00." and a billed list is no longer offered for change (ES067 until part 3). No notices (75). Left for
+**2b**: the coach's Club tab row and bill room, filing under a budget word, We've sent it, and every team figure counting
+event bills (prompt: `BOARD_READY_STAGE5_P5_BUILD_PROMPT.md` "Session 3 part 2b").
+
 ### Stage 6 — Sponsorships (item 7)
 
 **Drawn 2026-11-22 (round 1, after /design, /legal, /accounting) and ALL 15 ASKS RULED 2026-11-22** — 1A · 2A · 3C · 4A ·

@@ -28,9 +28,12 @@ export type EventPaidSettings = {
   holdDays: number;
   /** "How families pay": what a family reads after it signs up. */
   howToPay: string | null;
+  /** "Teams pay by" (mig 628/629, ask 72): the day a team's bill is due, never after Sign up by; null = the Sign up by day, else
+   *  the event's first day. A bill already sent keeps the day it was sent with (ask 73). */
+  teamsPayBy: string | null;
 };
 
-export const FREE_EVENT: EventPaidSettings = { kind: 'free', cents: null, adultCents: null, childCents: null, taxClass: 'taxable', holdDays: 7, howToPay: null };
+export const FREE_EVENT: EventPaidSettings = { kind: 'free', cents: null, adultCents: null, childCents: null, taxClass: 'taxable', holdDays: 7, howToPay: null, teamsPayBy: null };
 
 /** The limits mig 578 checks. */
 export const PRICE_MAX_CENTS = 1_000_000;
@@ -63,6 +66,15 @@ export function taxInside(totalCents: number, bp: number | null): number {
   const d = 10000 + bp;
   return Math.floor((2 * totalCents * bp + d) / (2 * d));
 }
+
+/** What a list of adults and children comes to at these prices, and the tax inside it (a team's bill, mig 629's sum). */
+export function listTotal(price: { adultCents: number; childCents: number }, adults: number, children: number, bp: number | null): { total: number; tax: number } {
+  const total = adults * price.adultCents + children * price.childCents;
+  return { total, tax: taxInside(total, bp) };
+}
+
+/** "13" or "13.50": a tax rate in hundredths of a percent, as every receipt, bill and question prints it. */
+export const ratePct = (bp: number): string => (bp / 100).toFixed(bp % 100 ? 2 : 0);
 
 /** "$40.00" — always with its cents (the drawing's prices). */
 export const money = (cents: number): string =>

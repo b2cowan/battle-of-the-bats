@@ -116,10 +116,12 @@ export type ClubEventDraft = {
   taxClass: string;
   holdDays: string;
   howToPay: string;
+  /** Part 5 part 2a (ask 72): "Teams pay by" as typed (YYYY-MM-DD); blank = the Sign up by day. A missing one is blank. */
+  teamsPayBy?: string;
 };
 
 export type EventField = 'name' | 'kind' | 'startsOn' | 'endsOn' | 'startTime' | 'endTime' | 'venueId' | 'shownTo' | 'about' | 'fieldTime'
-  | 'signupSpots' | 'signupClosesOn' | 'signupWho' | 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'holdDays' | 'howToPay';
+  | 'signupSpots' | 'signupClosesOn' | 'signupWho' | 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'holdDays' | 'howToPay' | 'teamsPayBy';
 export type EventFieldErrors = Partial<Record<EventField, string>>;
 
 /** The proved shape, before the server adds the venue's words. */
@@ -129,10 +131,10 @@ export type CheckedEventDraft = Omit<ClubEvent, 'id' | 'location' | 'locationAdd
 };
 
 /** The draft's price fields for a stored event's settings (and a new event's: Free, taxable, 7 days). */
-export function priceDraftOf(p: EventPaidSettings): Pick<ClubEventDraft, 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'taxClass' | 'holdDays' | 'howToPay'> {
+export function priceDraftOf(p: EventPaidSettings): Pick<ClubEventDraft, 'priceKind' | 'price' | 'priceAdult' | 'priceChild' | 'taxClass' | 'holdDays' | 'howToPay' | 'teamsPayBy'> {
   return {
     priceKind: p.kind, price: moneyField(p.cents), priceAdult: moneyField(p.adultCents), priceChild: moneyField(p.childCents),
-    taxClass: p.taxClass, holdDays: String(p.holdDays), howToPay: p.howToPay ?? '',
+    taxClass: p.taxClass, holdDays: String(p.holdDays), howToPay: p.howToPay ?? '', teamsPayBy: p.teamsPayBy ?? '',
   };
 }
 export const FREE_PRICE_DRAFT = priceDraftOf(FREE_EVENT);
@@ -215,6 +217,15 @@ export function checkEventDraft(draft: ClubEventDraft, opts: { allowKind?: ClubE
   // Part 4 (ruling 5): the price. Checked only while the sign-up is on and priced; a price kept behind Free (or behind the tick)
   // is kept as typed when it reads, dropped when it doesn't. Whether it is SAVED is the server's switch (paidEventsOpen).
   const paid = checkPriceDraft(draft, errors);
+  // Part 5 part 2a (ask 72): Teams pay by, never after Sign up by (or the event's first day with none). Checked where the window
+  // shows it (teams sign up, the event is priced); a day kept behind it that no longer fits is dropped, never saved (mig 629's CHECK).
+  const payBy = str(draft.teamsPayBy).trim() || null;
+  const lastPayDay = (closesOn && isRealDay(closesOn) ? closesOn : null) ?? (isRealDay(startsOn) ? startsOn : null);
+  const payByFits = !!payBy && isRealDay(payBy) && (!lastPayDay || payBy <= lastPayDay);
+  if (payBy && !payByFits && signupsOn && who !== 'family' && paid.kind !== 'free') {
+    errors.teamsPayBy = !isRealDay(payBy) ? W.check.closesOn : closesOn ? PW.check.teamsPayByAfter(formatShortWeekdayDate(closesOn)) : PW.check.teamsPayByAfterEvent;
+  }
+  paid.teamsPayBy = payByFits ? payBy : null;
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
@@ -256,6 +267,8 @@ function checkPriceDraft(draft: ClubEventDraft, errors: EventFieldErrors): Event
     taxClass: draft.taxClass === 'exempt' ? 'exempt' : 'taxable',
     holdDays: holdOk ? hold : FREE_EVENT.holdDays,
     howToPay: howToPay ? howToPay.slice(0, HOW_TO_PAY_MAX) : null,
+    // Checked against Sign up by by the caller (checkEventDraft), which has the days.
+    teamsPayBy: null,
   };
 }
 

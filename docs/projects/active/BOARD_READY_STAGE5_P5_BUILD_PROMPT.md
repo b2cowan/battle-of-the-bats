@@ -300,6 +300,91 @@ Left, by design or for the part that owns it (each bites only once the part name
 - **Ref clash:** the bill reuses the team sign-up's ref, unique per club in `club_event_payments`; a family ref on another event is
   random 8 hex characters with no retry, so a 1-in-4-billion clash would 500 one sign-up. Not fixed; no worse than before.
 
+### Session 3 part 2 — drawn 2026-12-10, asks 67 to 75 RULED 2026-12-11 (all A, as recommended)
+
+The three money surfaces part 2 needed were not drawn, so part 2 stopped and drew them first: drawing
+https://claude.ai/artifact/7cfg4nmtDC6MvZtfNvoEDC (source `BOARD_READY_STAGE5_P5_S3P2_DRAWINGS.html`). Tab 1 Coming due and
+the club's bill window, tab 2 Confirm received (incl. Not filed, Record received, after the 90-day clean-up, Undo), tab 3 the
+head coach's send question and its refusals, tab 4 Teams pay by, tab 5 what part 2 changes on the Dec 9 frames. The rulings,
+in words, are in `BOARD_READY_PLAN.md` Stage 5 Part 5 ("Session 3 part 2 ... ALL 9 ASKS RULED"). The ones that change what
+part 1 shipped: **72** a blank Teams pay by is the Sign up by day (else the event's day), so the bill's due-day coalesce
+changes in a new migration; **74** every Coming due phone row, the club's own installments too, moves to the event row's shape;
+**71** the send question promises nothing parts 3 and 4 have not built.
+
+**Part 2 was split (2026-12-11).** Part 2a (the database, the club's side, the send question) is built: see the plan's
+"Part 5 Session 3 part 2 SPLIT in two" paragraph for what shipped. Part 2b is below.
+
+### Session 3 part 2b — the team's side of the bill (written 2026-12-11 from what 2a shipped)
+
+Paste into a fresh chat. Before any code: the product-manager UX summary (AGENCY_RULES), then build to drawing
+https://claude.ai/artifact/7cfg4nmtDC6MvZtfNvoEDC tab 5 (the Dec 9 Club tab frames as part 2 changes them) and the Dec 9
+drawing's Club tab row and phone bill room; asks 67 to 75 are ruled (plan, Stage 5 Part 5). Database: dev only; production
+is counts and schema only.
+
+**What 2a left (true 2026-12-11):**
+- `club_event_payments` already has `team_sent_at/_on/_method/_reference/_by/_by_name` (mig 629, CHECK
+  `club_event_payments_team_sent_shape`: all empty or all set on a team bill). Nothing writes them yet. Coming due's Sent band
+  and the club's bill window already read them (`lib/club-event-team-bill-server.ts` `shape()` → `sent`).
+- Confirm received already writes the team's one line in `club_team_ledger` (expense, `event_tickets`, source_module
+  `club_event_team_bill`, kept on `club_event_payment_marks.team_entry_id`). It is **Not filed**: no budget word.
+- The coach's figures do NOT see event bills: `getSeasonClubBills` / `getEarlierSeasonOwedBills` (`lib/coach-club-bills.ts`)
+  read allocation splits and installments only, and Budget vs. Actual, cash on hand, the register and the season settlement
+  are built from them (`check:register` holds them to the cent).
+
+**What 2b builds:**
+1. **A season for the bill.** A team bill needs the season it belongs to, as an allocation split has (mig 318's
+   `carried_by_program_year_id` and its trigger; `rep_program_years_carry_waiting`). New migration (next free number): stamp
+   it at the bill's insert inside `club_event_team_list_set` (the team's live season) and carry it the same way.
+2. **Filing.** `team_budget_category_id` / `team_budget_item_id` on the bill (as a split has), added to
+   `BUDGET_ITEM_REFERENCES`; the coach's File it (money people only, `canWriteMoney`). A filed bill's received line takes the
+   word (ask 70: confirming never waits for it).
+3. **The reader.** Event bills join `getSeasonClubBills` (and the earlier-season owed read) as one bill of one installment,
+   with a kind marker, so every team figure counts them through the one definition. Run `check:register` and the dues and
+   money-definition guards; a figure that moves is a finding to explain, not a test to loosen.
+4. **The Club tab row and the bill room** (Dec 9 frames): "Year-end banquet | Bill for event tickets | Not filed | $740.00 |
+   Due Jun 11"; the phone room shows Billed, Paid, Left, Next due as rows, We've sent it and See the bill; **no Change our
+   list** (part 3).
+5. **We've sent it**: a coach route (head coach or money people, live season only) writing the six `team_sent_*` columns
+   once; the club sees it in the Sent band at once (ask 75: no notice).
+
+**Not in 2b:** part 3 (a billed list changes; ES067 keeps refusing), part 4 (move and cancel for teams; `cancelPaidEvent`
+keeps refusing), team emails (75).
+
+**⚠ 2a and 2b go to production TOGETHER (/legal 2a MUST-FIX 1).** 2a's words tell the team "Due {day}, on your team's Club
+tab" and the club "See it received on their Club tab"; only 2b builds that tab's row, so 2a alone would bill a team with no
+place to read the bill. Mig 629's prod step waits for 2b.
+
+**Privacy and terms (/legal 2a MUST-FIX 2, with the release that carries 2a + 2b):** the published Privacy (2026-12-10 §9)
+keeps a payer's name and the staff who marked it, not a team head coach's. A team's bill keeps `team_billed_by_name`,
+`team_sent_by_name` and the team's typed reference after the 90-day clean-up. One sentence in the release's dated Privacy
+version and its Data Terms §11 match, e.g. "When a team was billed, the bill stays with the club's payment records while the
+organization exists: the team's name, the counts and prices, the payment, any reference typed, and the names of the head
+coach who sent the list and of whoever said it was sent." Owner calls /legal raised: keep the coach's name for the life of
+the organization (recommended) or clear it at the clean-up; should the send question name that the team's money people see
+the bill (recommended once 2b exists); the Send button reads "Send the list" as drawn, /legal suggests "Send and bill
+{amount}".
+
+**/accounting 2a carry-overs:** the coach's figures must count the bill ONCE: from the bill itself through the reader, never
+also from its `club_event_team_bill` ledger line (until 2b the team's book on the club's Ledger shows a negative the coach's
+figures don't). Prove that a club refund or take-off refuses a team bill until part 3 writes the team's give-back line.
+
+**From 2a's `/review` (2026-12-11; the Highs were fixed in 2a: undo kept mig 589's refund reasons, Teams pay by became a
+clamp trigger so a Move never fails, two bills due the same day keep their own rows):** (a) the club hub's and the fiscal year's
+Coming due cards still read `comingDue()` alone, so the tab can show more overdue / due soon than the card that links to it:
+put team bills into the one definition with 2b's reader; (b) a team bill's lines carry `source_module` `club_event_team_bill`,
+which `lib/club-ledger-read.ts` doesn't link to its payment (it is locked as a sourced line): link it; (c) a bill a cancel ended
+would still offer Confirm (not reachable: cancel refuses while a team bill stands): carry its state when part 4 builds cancel;
+(d) a member who opens Events can confirm any team's bill, as a family's Mark received (accepted, not limited to their groups).
+
+**Open from 2a's reviews (decide or carry):** the unpaid bill document prints the sign-up reference, not a numbered bill
+(`/accounting` to say whether that holds); the club-side refusal words read "sign-up" (`moneyRefusal`, e.g. "This sign-up is
+already marked received.") and want a team wording (`/marketing`); the Teams view's fourth column's screen-reader label still
+says "Remind".
+
+**Closing 2b:** `/accounting` and `/legal` before hand-off, `/simplify` then `/review` (high-risk), `check:register`,
+`check:layout --changed`, a checkable Artifact walk (20–50 boxes, exact logins, `UATPassword2026!`, Copy-summary), the plan's
+notes and the board line in the same commit, and Session 3 part 3's prompt.
+
 ### Closing Session 3
 
 `/accounting` and `/legal` before hand-off (money changes), one `/marketing` pass, `/simplify` then `/review`, `/ux` at 390 on

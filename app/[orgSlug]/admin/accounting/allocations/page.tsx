@@ -50,6 +50,7 @@ import { BillChip, LateChip, day, installmentsWord, money, moneyFetch, moneyKit 
 import RemindersWindow from '@/components/admin/kit/club/money/RemindersWindow';
 import AllocationWindow from '@/components/admin/kit/club/money/AllocationWindow';
 import AllocationRecordWindow from '@/components/admin/kit/club/money/AllocationRecordWindow';
+import { TeamBillFlow } from '@/components/admin/kit/club/events/TeamBillWindows';
 import { downloadCSVBlob, downloadXLSX, generateCSV, buildFilename } from '@/lib/export';
 import {
   COMING_DUE_MONTH_DAYS, comingDueLater, comingDueWindowEnd,
@@ -71,6 +72,8 @@ interface DueTeam {
 interface DueGroup {
   band: 'overdue' | 'sent' | 'due_soon' | 'later'; allocationId: string; allocationDescription: string;
   installmentNumber: number; installmentCount: number; dueDate: string; daysLate: number; teams: DueTeam[]; amount: number;
+  /** A team's bill for event tickets (Board Ready Stage 5 Part 5, part 2a; ask 68): one team, opens its own bill window. */
+  eventBill?: { id: string };
 }
 type DueBand = { count: number; amount: number; groups: DueGroup[] };
 interface ComingDueRead {
@@ -81,6 +84,8 @@ interface ComingDueRead {
 
 /** An allocation's window: the allocation, and the team's bill open inside it (null = the allocation itself). */
 type OpenAllocation = { id: string; bill: string | null };
+/** Where a Coming due row opens: an allocation's window, or a team's bill for event tickets (ask 68). */
+type DueDoor = OpenAllocation | { eventBill: string };
 
 const VIEWS = [
   { id: 'allocation', label: 'By allocation' },
@@ -141,6 +146,9 @@ export default function AllocationsTab() {
   /** The allocation's window — opened from a row, or by its address (a notice, an old page's link, a copied link). */
   const [win, setWin] = useState<OpenAllocation | null>(null);
   const openWin = setWin;
+  /** A team's bill for event tickets, open over Coming due (ask 68). */
+  const [eventBill, setEventBill] = useState<string | null>(null);
+  const openDoor = (d: DueDoor) => ('eventBill' in d ? setEventBill(d.eventBill) : openWin(d));
   // An arriving address opens the window — whenever it changes, so a notice clicked while already here opens it too.
   const askedId = search.get('allocation');
   const askedBill = search.get('bill');
@@ -318,7 +326,7 @@ export default function AllocationsTab() {
           </>
         )
       ) : (
-        <ComingDue due={due} dueWindow={dueWindow} onOpen={openWin} />
+        <ComingDue due={due} dueWindow={dueWindow} onOpen={openDoor} />
       )}
 
       {win && !arriving && (
@@ -334,6 +342,10 @@ export default function AllocationsTab() {
           onChanged={() => void load()}
           onClose={() => openWin(null)}
         />
+      )}
+      {eventBill && currentOrg && (
+        <TeamBillFlow slug={slug} clubName={currentOrg.name} paymentId={eventBill}
+          onClose={() => setEventBill(null)} onChanged={() => void load()} />
       )}
       {creating && canMove && (
         <AllocationWindow
@@ -375,24 +387,33 @@ function groupTeamsWord(g: DueGroup, activeTeams: number): string {
  * A Coming due row. `teamCaption` is the team's head coach, under the team (CD3); `note` is what a coach said
  * when they sent it, under the installment, because it is about the payment. `late` is the one chip left: how
  * many days late, which nothing else on the row says (CD2 — the band already says Sent or Due soon).
- * `phoneNote` is the same note for the phone's one-line caption, which has no head-coach line to lean on, so it
- * always names who sent it (/review 2026-10-05: "Sent Sep 29" alone lost the sender on a phone).
+ * `phoneCaption` is the phone's one caption, which has no head-coach line to lean on, so in the Sent band it always names
+ * who sent it (/review 2026-10-05: "Sent Sep 29" alone lost the sender on a phone).
  */
 type DueRow = {
   key: string; title: string; teamCaption: string | null; installment: string; note: string | null;
-  phoneNote: string | null; due: string; amount: number; late: number | null;
-  /** Where the row opens: that team's bill in its allocation's window, or the allocation (a row several teams share). */
-  door: OpenAllocation;
+  /** ⚖ Ask 74 (owner 2026-12-11): the phone row's one caption, what and when ("Year-end banquet tickets, due Jun 11"; in the
+   *  Sent band "…, Sam Ortiz sent it Jun 2"), the amount on the right and the method inside the opened bill. No dotted string. */
+  phoneCaption: string; due: string; amount: number; late: number | null;
+  /** Where the row opens: that team's bill in its allocation's window, the allocation (a row several teams share), or a team's
+   *  bill for event tickets. */
+  door: DueDoor;
 };
 
 const headCoachLine = (headCoach: string | null) => (headCoach ? `${headCoach}, head coach` : 'No head coach yet');
 
 /** "Sent Sep 29 · E-transfer 88213" when the head coach sent it (their name is already under the team);
- *  "Jordan Lee sent it Sep 29 · …" when someone else on the team did. `named` always names the sender. */
-function sentNote(t: DueTeam, named = false): string {
+ *  "Jordan Lee sent it Sep 29 · …" when someone else on the team did. */
+function sentNote(t: DueTeam): string {
   const when = t.sentOn ? day(t.sentOn) : 'recently';
   const how = t.sentHow ? ` · ${t.sentHow}` : '';
-  return t.sentBy && (named || t.sentBy !== t.headCoach) ? `${t.sentBy} sent it ${when}${how}` : `Sent ${when}${how}`;
+  return t.sentBy && t.sentBy !== t.headCoach ? `${t.sentBy} sent it ${when}${how}` : `Sent ${when}${how}`;
+}
+
+/** The phone's "who sent it": always the sender, never the method (/review 2026-10-05: "Sent Sep 29" alone lost the sender). */
+function phoneSent(t: DueTeam): string {
+  const when = t.sentOn ? day(t.sentOn) : 'recently';
+  return t.sentBy ? `${t.sentBy} sent it ${when}` : `sent ${when}`;
 }
 
 type DueBandKey = 'overdue' | 'sent' | 'due_soon' | 'later';
@@ -407,25 +428,26 @@ function dueRows(band: DueBandKey, b: DueBand, asOf: string, activeTeams: number
       teamCaption: headCoachLine(t.headCoach),
       installment: inst(g),
       note: band === 'sent' ? sentNote(t) : null,
-      phoneNote: band === 'sent' ? sentNote(t, true) : null,
+      phoneCaption: band === 'sent' ? `${inst(g)}, ${phoneSent(t)}` : `${inst(g)}, due ${day(g.dueDate)}`,
       due: day(g.dueDate),
       amount: t.amount,
       late: band === 'overdue' ? g.daysLate : null,
-      door: { id: g.allocationId, bill: t.splitId },
+      door: g.eventBill ? { eventBill: g.eventBill.id } : { id: g.allocationId, bill: t.splitId },
     })));
   }
   return b.groups.map(g => ({
-    key: `${band}-${g.allocationId}-${g.installmentNumber}-${g.dueDate}`,
+    // An event bill has no allocation: its own id keeps two bills due the same day apart (/review 2a).
+    key: g.eventBill ? `${band}-bill-${g.eventBill.id}` : `${band}-${g.allocationId}-${g.installmentNumber}-${g.dueDate}`,
     title: groupTeamsWord(g, activeTeams),
     // A row that is one team still names its head coach; a row shared by several has nobody to name.
     teamCaption: g.teams.length === 1 ? headCoachLine(g.teams[0].headCoach) : null,
     installment: inst(g),
     note: null,
-    phoneNote: null,
+    phoneCaption: `${inst(g)}, due ${g.dueDate === addCalendarDays(asOf, 1) ? 'tomorrow' : day(g.dueDate)}`,
     due: g.dueDate === addCalendarDays(asOf, 1) ? `${day(g.dueDate)} · tomorrow` : day(g.dueDate),
     amount: g.amount,
     late: null,
-    door: { id: g.allocationId, bill: g.teams.length === 1 ? g.teams[0].splitId : null },
+    door: g.eventBill ? { eventBill: g.eventBill.id } : { id: g.allocationId, bill: g.teams.length === 1 ? g.teams[0].splitId : null },
   }));
 }
 
@@ -452,7 +474,7 @@ function nothingDueWords(due: ComingDueRead, window: ComingDueWindow): string {
 }
 
 /** Coming due: overdue (with a total), sent and waiting on you, due in the next 14 days, and what the Due window adds. */
-function ComingDue({ due, dueWindow, onOpen }: { due: ComingDueRead; dueWindow: ComingDueWindow; onOpen: (door: OpenAllocation) => void }) {
+function ComingDue({ due, dueWindow, onOpen }: { due: ComingDueRead; dueWindow: ComingDueWindow; onOpen: (door: DueDoor) => void }) {
   const shown = comingDueBands(due, dueWindow).filter(x => x.b.groups.length > 0)
     .map(x => ({ ...x, rows: dueRows(x.key, x.b, due.asOf, due.activeTeams) }));
 
@@ -467,7 +489,8 @@ function ComingDue({ due, dueWindow, onOpen }: { due: ComingDueRead; dueWindow: 
               <thead>
                 <tr>
                   <th scope="col">Team</th>
-                  <th scope="col">Installment</th>
+                  {/* Ask 67: "What" for every row: a club bill's installment, or a team's event tickets. */}
+                  <th scope="col">What</th>
                   <th scope="col">Due</th>
                   <th scope="col" className={repKit.num}>Amount</th>
                   <th scope="col" className={repKit.go}><span className={repKit.srOnly}>Open</span></th>
@@ -495,7 +518,7 @@ function ComingDue({ due, dueWindow, onOpen }: { due: ComingDueRead; dueWindow: 
   );
 }
 
-function BandRows({ label, rows, onOpen }: { label: string; rows: DueRow[]; onOpen: (door: OpenAllocation) => void }) {
+function BandRows({ label, rows, onOpen }: { label: string; rows: DueRow[]; onOpen: (door: DueDoor) => void }) {
   return (
     <>
       <tr className={repKit.band}><td colSpan={5}>{label}</td></tr>
@@ -515,17 +538,14 @@ function BandRows({ label, rows, onOpen }: { label: string; rows: DueRow[]; onOp
   );
 }
 
-function PhoneBand({ label, rows, onOpen }: { label: string; rows: DueRow[]; onOpen: (door: OpenAllocation) => void }) {
+function PhoneBand({ label, rows, onOpen }: { label: string; rows: DueRow[]; onOpen: (door: DueDoor) => void }) {
   return (
     <>
       <ClubRowBand>{label}</ClubRowBand>
-      {rows.map(r => {
-        const after = r.phoneNote ?? r.teamCaption;
-        return (
-          <ClubRow key={r.key} as="button" aria-haspopup="dialog" onClick={() => onOpen(r.door)} title={r.late != null ? <>{r.title} <LateChip days={r.late} /></> : r.title}
-            caption={`${r.installment} · ${r.due} · ${money(r.amount)}${after ? ` · ${after}` : ''}`} chevron />
-        );
-      })}
+      {rows.map(r => (
+        <ClubRow key={r.key} as="button" aria-haspopup="dialog" onClick={() => onOpen(r.door)} title={r.late != null ? <>{r.title} <LateChip days={r.late} /></> : r.title}
+          caption={r.phoneCaption} trail={money(r.amount)} chevron />
+      ))}
     </>
   );
 }
@@ -540,9 +560,9 @@ function AllocationsExport({ view, rows, due, dueWindow, orgSlug }: {
 }) {
   const build = (): { headers: string[]; body: (string | number)[][] } => {
     if (view === 'coming-due') {
-      const headers = ['Band', 'Team', 'Allocation', 'Installment', 'Due', 'Amount', 'Days late', 'Sent on'];
+      const headers = ['Band', 'Team', 'What', 'Installment', 'Due', 'Amount', 'Days late', 'Sent on'];
       const band = (key: DueBandKey, word: string, b: DueBand) => b.groups.flatMap(g => g.teams.map(t => [
-        word, t.teamName, g.allocationDescription, `${g.installmentNumber} of ${g.installmentCount}`, g.dueDate, t.amount,
+        word, t.teamName, g.allocationDescription, g.eventBill ? '' : `${g.installmentNumber} of ${g.installmentCount}`, g.dueDate, t.amount,
         key === 'overdue' ? g.daysLate : '', t.sentOn ?? '',
       ]));
       return { headers, body: comingDueBands(due, dueWindow).flatMap(x => band(x.key, x.word, x.b)) };

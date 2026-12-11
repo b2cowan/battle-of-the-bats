@@ -21,11 +21,19 @@ import { useRecordAutosave } from './useRecordAutosave';
 import styles from '@/app/[orgSlug]/coaches/coaches.module.css';
 import own from './TeamListWindow.module.css';
 import { TEAM_SIGNUP_WORDS, listSenderWords, listShutWords } from '@/lib/club-event-team-words';
+import { TEAM_BILL_WORDS } from '@/lib/club-event-team-bill-words';
+import { listTotal, money } from '@/lib/club-event-price';
 import type { CoachTeamListView, ListAct, ListPerson } from '@/lib/club-event-team-list-server';
+import TeamSendBillAsk from './TeamSendBillAsk';
 
 const L = TEAM_SIGNUP_WORDS.list;
 type Answers = Record<string, Record<string, string>>;
 type Draft = { ticked: Set<string>; answers: Answers; added: ListPerson[] };
+const SB = TEAM_BILL_WORDS.send;
+/** What a priced send question showed (part 2a): checked in the lock, so a price, policy or day that moved is refused. */
+type Expect = { total: number; tax: number; policy: string | null; when: string };
+/** A refused write; a send refused because something moved carries the fresh list (the question redraws with it). */
+class ListError extends Error { constructor(message: string, readonly list: CoachTeamListView | null) { super(message); } }
 
 /** The list's people in its own order: players, family contacts, staff, then the names added. */
 const everyone = (v: CoachTeamListView, added: readonly ListPerson[]) => [...v.players, ...(v.contacts ?? []), ...v.staff, ...added];
@@ -47,6 +55,8 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
   const [savedOnce, setSavedOnce] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState<'send' | 'not_coming' | null>(null);
+  /** The amber line: what moved while the send question was open (nothing was sent). */
+  const [changedLine, setChangedLine] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const changed = useRef(false);
@@ -77,12 +87,12 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
   }, [url, adopt]);
 
   /** One write of the list; the server's list back, or a sentence the coach can act on. */
-  const request = useCallback(async (act: ListAct, next: Draft, signal?: AbortSignal): Promise<CoachTeamListView> => {
+  const request = useCallback(async (act: ListAct, next: Draft, signal?: AbortSignal, expect?: Expect): Promise<CoachTeamListView> => {
     if (!view) throw new Error(L.say.failed);
     const people = everyone(view, next.added).filter(p => next.ticked.has(p.key)).map(p => ({ key: p.key, first: p.first, last: p.last, child: p.child }));
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ act, people, answers: next.answers }), signal });
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ act, people, answers: next.answers, ...(expect ? { expect } : {}) }), signal });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error ?? L.say.failed);
+    if (!r.ok) throw new ListError(data.error ?? L.say.failed, data.list ?? null);
     changed.current = true;
     return data.list as CoachTeamListView;
   }, [url, view]);
@@ -97,7 +107,8 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
     // A save keeps the window's own ticks (more may be waiting); it takes the server's answer and the rest of its view.
     write: async signal => {
       const next = await request('save', latest.current, signal);
-      setView(next);
+      // A save's answer doesn't carry the send question's bill (part 2a: it isn't rebuilt every tick); keep the one we have.
+      setView(prev => ({ ...next, sendBill: next.sendBill ?? (next.billed ? null : prev?.sendBill ?? null) }));
       // A name the club took off meanwhile comes off this window's ticks too (it can't be unticked by hand: it's disabled).
       const off = everyone(next, next.added).filter(p => p.takenOff).map(p => p.key);
       if (off.length) setTicked(t => (off.some(k => t.has(k)) ? new Set([...t].filter(k => !off.includes(k))) : t));
@@ -129,6 +140,8 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
   const total = onList.length + hiddenContacts;
   const children = onList.filter(p => p.child).length;
   const overBy = v.spotsForList != null ? total - v.spotsForList : 0;
+  // Part 2a: a priced event's figures, worked from the ticks as the database works them (checked again in its lock).
+  const figures = v.price ? listTotal(v.price, total - children, children, v.sendBill?.tax?.bp ?? null) : null;
   const sendWaits = !v.foodContact ? L.noContact(v.club)
     : total === 0 ? L.nothingTicked
       : overBy > 0 ? L.overSpots(v.spotsForList!, overBy, v.club) : null;
@@ -166,10 +179,15 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
     try {
       // A save in flight lands first, so an older draft never lands after the send.
       if ((autosave.dirty || autosave.saving) && !(await autosave.handleSave())) return;
-      adopt(await request(what, latest.current));
-      setAsking(null);
+      // Part 2a (asks 70, 71): a priced send carries what its question showed.
+      const expect = what === 'send' && v.sendBill && figures
+        ? { total: figures.total, tax: figures.tax, policy: v.sendBill.policy, when: v.sendBill.whenStamp } : undefined;
+      adopt(await request(what, latest.current, undefined, expect));
+      setAsking(null); setChangedLine(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : L.say.failed);
+      // Something moved while the question was open: nothing was sent, and it redraws with the new figures and one amber line.
+      if (e instanceof ListError && e.list) { setView(e.list); setChangedLine(e.message); }
+      else setError(e instanceof Error ? e.message : L.say.failed);
     } finally {
       setBusy(false);
     }
@@ -225,26 +243,39 @@ export default function TeamListWindow({ orgSlug, teamId, eventId, onClose, onCh
   const contactsOn = v.contacts ? v.contacts.filter(p => ticked.has(p.key)).length : v.contactsTicked;
   const shutLine = listShutWords(v.shut, v.closesDay, v.club);
   const sendsLine = listSenderWords(v.headCoaches);
+  // Part 2a (drawing tab 3): a priced list's foot reads "26 people, $740.00." then the split and when it's billed.
+  const billedTotal = v.billed?.totalCents ?? figures?.total ?? null;
   const footLine = (
     <p className={own.foot}>
-      <b>{L.foot(total)}:</b> {L.footSplit(total - children, children)}{' '}
-      {shutLine ? null : sent ? (v.canEdit ? L.sentChanges : L.sentReadOnly(v.sentByName, v.sentDay ?? '')) : !v.canSend ? sendsLine : editable ? sendWaits : null}
+      {billedTotal != null ? <b>{SB.footTotal(L.foot(total), money(billedTotal))}</b> : <b>{L.foot(total)}:</b>} {L.footSplit(total - children, children)}{' '}
+      {[
+        v.billed ? SB.footBilled(v.billed.dueDay) : figures && !shutLine ? SB.footOnce : null,
+        // A billed list stays as it is until part 3: who sent it, never "a head coach changes it".
+        shutLine ? null : v.billed ? SB.sentBy(v.sentByName, v.sentDay ?? '') : sent ? (v.canEdit ? L.sentChanges : L.sentReadOnly(v.sentByName, v.sentDay ?? '')) : !v.canSend ? sendsLine : editable ? sendWaits : null,
+      ].filter(Boolean).join(' ')}
     </p>
   );
 
   if (asking) {
-    const ask = asking === 'send'
-      ? { title: L.sendAsk(v.club), body: L.sendBody(total), go: L.send, tone: 'btn-lime' }
-      : { title: L.notComingAsk, body: L.notComingBody(v.club), go: L.notComingGo, tone: 'btn-danger' };
+    // Part 2a (asks 70, 71): a priced send shows the bill before it bills; a free one stays the shipped question.
+    const bill = asking === 'send' && v.sendBill && v.price && figures && figures.total > 0 ? { ...v.sendBill, price: v.price, figures } : null;
+    const ask = bill
+      ? { title: SB.ask(bill.team, money(bill.figures.total)), body: null, go: SB.go, tone: 'btn-lime' }
+      : asking === 'send'
+        ? { title: L.sendAsk(v.club), body: L.sendBody(total), go: L.send, tone: 'btn-lime' }
+        : { title: L.notComingAsk, body: L.notComingBody(v.club), go: L.notComingGo, tone: 'btn-danger' };
+    const closeAsk = () => { setAsking(null); setChangedLine(null); };
     return (
-      <QuestionShell kind="question" open busy={busy} raised onClose={() => setAsking(null)} ariaLabel={ask.title} title={ask.title}
+      <QuestionShell kind="question" open busy={busy} raised onClose={closeAsk} ariaLabel={ask.title} title={ask.title}
         footer={(
           <>
             <QuestionCancel>{L.keepEditing}</QuestionCancel>
             <button type="button" className={`btn ${ask.tone}`} disabled={busy} onClick={() => void act(asking)}>{ask.go}</button>
           </>
         )}>
-        <p>{ask.body}</p>
+        {bill
+          ? <TeamSendBillAsk bill={bill} price={bill.price} figures={bill.figures} adults={total - children} kids={children} club={v.club} changed={changedLine} />
+          : <>{changedLine && <p className={own.notice} role="alert">{changedLine}</p>}<p>{ask.body}</p></>}
         {error && <p className={own.error} role="alert">{error}</p>}
       </QuestionShell>
     );

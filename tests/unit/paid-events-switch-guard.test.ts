@@ -95,6 +95,8 @@ describe('every paid door asks the one question (source holds)', () => {
     assert.deepEqual(askers, [
       'app/[orgSlug]/events/[eventSlug]/page.tsx',
       'app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx',
+      'app/api/admin/accounting/coming-due/route.ts',
+      'app/api/admin/accounting/event-bills/[paymentId]/route.ts',
       'app/api/admin/events/[eventId]/cancel/route.ts',
       'app/api/admin/events/[eventId]/move/route.ts',
       'app/api/admin/events/[eventId]/refunds/[refundId]/route.ts',
@@ -115,15 +117,21 @@ describe('every paid door asks the one question (source holds)', () => {
       'lib/admin-kit-nav.ts',
       'lib/club-event-money-server.ts',
       'lib/club-event-signup-server.ts',
+      'lib/club-event-team-list-server.ts',
       'lib/club-events-server.ts',
       'lib/help-content/held.ts',
       'lib/refund-words.ts',
     ].sort());
   });
+  it('part 5 session 3 part 2a: a team bill shows in Coming due, opens, and is previewed to a head coach only while open', () => {
+    assert.match(code('app/api/admin/accounting/coming-due/route.ts'), /paidEventsOpen\(\) \? readTeamBills\(ctx\.org\.id, \{ owed: true \}\) : Promise\.resolve\(\[\]\)/);
+    assert.equal((code('app/api/admin/accounting/event-bills/[paymentId]/route.ts').match(/if \(!paidEventsOpen\(\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/g) ?? []).length, 2);
+    assert.match(code('lib/club-event-team-list-server.ts'), /const units = paidEventsOpen\(\) && isPriced\(event\.paid\) \? unitPrices\(event\.paid\) : null;/);
+  });
   it('the doors the census added: Cancel refunds only while open, a refund\'s own route answers only while open, the list reads refunds only while open, the event page draws its refund lines only while open', () => {
     assert.match(code('app/api/admin/events/[eventId]/cancel/route.ts'), /if \(paidEventsOpen\(\)\) \{/);
     assert.match(code('app/api/admin/events/[eventId]/refunds/[refundId]/route.ts'), /if \(!paidEventsOpen\(\)\) return NextResponse\.json\(\{ error: 'Not found' \}, \{ status: 404 \}\);/);
-    assert.match(code('app/api/admin/events/[eventId]/signups/route.ts'), /paidEventsOpen\(\) \? readRefundList\(ctx\.org\.id, event\.id\) : Promise\.resolve\(\[\]\)/);
+    assert.match(code('app/api/admin/events/[eventId]/signups/route.ts'), /paidEventsOpen\(\) \? (?:await )?readRefundList\(ctx\.org\.id, event\.id\) : (?:Promise\.resolve\(\[\]\)|\[\])/);
     const page = code('components/admin/kit/club/events/EventPage.tsx');
     assert.match(page, /const preview = paidEventsOpen\(\) && who\.data \?/);
     assert.match(page, /e\.shownTo === 'everyone' && paidEventsOpen\(\) && \(!e\.cancelledAt \|\| cardRefunds\.length > 0\)/);

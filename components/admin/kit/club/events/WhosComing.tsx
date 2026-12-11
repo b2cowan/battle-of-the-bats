@@ -67,6 +67,7 @@ import css from './Events.module.css';
 import wc from './WhosComing.module.css';
 import { TEAM_SIGNUP_WORDS } from '@/lib/club-event-team-words';
 import type { ClubTeamList, ClubTeamSide } from '@/lib/club-event-team-list-server';
+import { TeamBillFlow } from './TeamBillWindows';
 import { BothNames, TeamListWindow, TeamsView, sentTeams, teamComing, teamMatches, type BothName } from './TeamLists';
 
 const W = EVENTS_WORDS.whosComing;
@@ -119,6 +120,8 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
   const { currentOrg } = useOrg();
   const [open, setOpen] = useState<ClubSignup | null>(null);
   const [openTeam, setOpenTeam] = useState<ClubTeamList | null>(null);
+  /** Part 2a: a team's bill, its Confirm received open straight from the Teams view or the team's list (asks 68, 69). */
+  const [teamBill, setTeamBill] = useState<string | null>(null);
   // The moment the card was read: whether sign-ups stopped early is judged once, not on every render (react purity).
   const [readAt] = useState(() => Date.now());
   // The view pill and the search (owner rulings 2 and 4 of 2026-12-02): null opens on the event's own first view.
@@ -262,7 +265,7 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
       {searching && <p className={wc.searching} role="status">{W.searchLine(shown.length + teamRows.length, data.signups.length + sent.length, query.trim())}</p>}
 
       {view === 'teams' && !searching ? (
-        <TeamsView slug={slug} eventId={e.id} side={teams!} taking={taking} isPhone={isPhone} onOpen={setOpenTeam}
+        <TeamsView slug={slug} eventId={e.id} side={teams!} taking={taking} isPhone={isPhone} onOpen={setOpenTeam} onBill={t => t.bill && setTeamBill(t.bill.id)}
           onReminded={text => { onSaid(text); onChanged(); }} />
       ) : shown.length + teamRows.length === 0 ? (searching || removed ? null : <p className={wc.empty}>{view === 'coming' || view === 'everyone' ? W.empty : W.viewEmpty}</p>) : isPhone ? (
         <div className={`${wc.rows} ${wc.ruled}`}>
@@ -327,7 +330,12 @@ export default function WhosComingCard({ slug, event: e, data, teams, both, erro
 
       {openTeam && teams && (
         <TeamListWindow slug={slug} event={e} team={openTeam} questions={teams.questions} onClose={() => setOpenTeam(null)}
+          onBill={openTeam.bill ? () => { setTeamBill(openTeam.bill!.id); setOpenTeam(null); } : undefined}
           onDone={text => { setOpenTeam(null); onSaid(text); onChanged(); }} />
+      )}
+      {teamBill && currentOrg && (
+        <TeamBillFlow slug={slug} clubName={currentOrg.name} paymentId={teamBill} start="receive"
+          onClose={() => setTeamBill(null)} onChanged={onChanged} />
       )}
       {open && (
         <SignupWindow slug={slug} event={e} signup={open} data={data} onClose={() => setOpen(null)}

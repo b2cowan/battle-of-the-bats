@@ -471,6 +471,21 @@ export default function EventWindow({ slug, event, venues, standing = 0, onMove,
                   {errLine('signupClosesOn')}
                 </div>
               </div>
+              {/* Part 5 part 2a (drawing S3P2 tab 4; asks 72, 73): the day a team's bill is due, only while teams sign up for a
+                  priced event. Blank is the Sign up by day (or the event's day with none); never after it. */}
+              {pricing && teamsOn && draft.priceKind !== 'free' && (
+                <div className={css.twoCol}>
+                  <div className={ck.field}>
+                    <label className={ck.label} htmlFor="ev-teams-pay-by">{PW.window.teamsPayBy}</label>
+                    <DateInput id="ev-teams-pay-by" className={ck.input} value={draft.teamsPayBy ?? ''}
+                      max={draft.signupClosesOn || draft.startsOn || undefined}
+                      placeholder={draft.signupClosesOn ? PW.window.teamsPayByBlank : PW.window.teamsPayByBlankEvent}
+                      {...aria('teamsPayBy')} onChange={v => change({ teamsPayBy: v })} />
+                    <p className={ck.hint}>{PW.window.teamsPayByHint}</p>
+                    {errLine('teamsPayBy')}
+                  </div>
+                </div>
+              )}
               {pricing && (
                 <PriceBlock slug={slug} draft={draft} saved={saved?.paid ?? null} setup={paidSetup} onChange={change}
                   errLine={errLine} aria={aria} onPolicySaved={reloadPaidSetup} />

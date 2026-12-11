@@ -1,0 +1,12 @@
+/* A TEAM'S BILL FOR EVENT TICKETS, the club's windows (Board Ready Stage 5 Part 5, part 2a; drawing S3P2 tabs 1 and 2).
+   The bill's lines read as a three-column table (what · how many at what price · amount), never a dotted string (Nov 26 list rule);
+   the figures under them right-aligned like every money column. On a phone the lines stay rows (the phone rule for figures). */
+.sub { margin: -0.35rem 0 0.85rem; color: var(--text-secondary); font-size: 0.85rem; }
+.lines { width: 100%; border-collapse: collapse; margin: 0 0 0.85rem; font-size: 0.92rem; }
+.lines td { padding: 0.4rem 0; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+.lines td:nth-child(2) { color: var(--text-secondary); padding: 0.4rem 0.75rem; }
+.lines td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lines .total td { font-weight: 600; border-bottom: none; padding-top: 0.55rem; }
+.lines .tax td { color: var(--text-secondary); border-bottom: none; padding-top: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0 0; }
+.whole { margin: 0.25rem 0 0.75rem; color: var(--text-secondary); font-size: 0.88rem; }

@@ -3762,6 +3762,15 @@
     "ordinal_position": 14
   },
   {
+    "table_name": "club_event_payment_marks",
+    "column_name": "team_entry_id",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 15
+  },
+  {
     "table_name": "club_event_payments",
     "column_name": "id",
     "data_type": "uuid",
@@ -4237,6 +4246,69 @@
     "is_nullable": "YES",
     "column_default": null,
     "ordinal_position": 53
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_sent_at",
+    "data_type": "timestamp with time zone",
+    "udt_name": "timestamptz",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 54
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_sent_on",
+    "data_type": "date",
+    "udt_name": "date",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 55
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_sent_method",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 56
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_sent_reference",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 57
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_sent_by",
+    "data_type": "uuid",
+    "udt_name": "uuid",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 58
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_sent_by_name",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 59
+  },
+  {
+    "table_name": "club_event_payments",
+    "column_name": "team_billed_by_name",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 60
   },
   {
     "table_name": "club_event_receipts",
@@ -33361,6 +33433,15 @@
     "is_nullable": "NO",
     "column_default": "false",
     "ordinal_position": 20
+  },
+  {
+    "table_name": "rep_program_years",
+    "column_name": "team_name",
+    "data_type": "text",
+    "udt_name": "text",
+    "is_nullable": "YES",
+    "column_default": null,
+    "ordinal_position": 21
   },
   {
     "table_name": "rep_roster_players",

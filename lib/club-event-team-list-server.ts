@@ -24,10 +24,14 @@ import 'server-only';
 import { supabaseAdmin } from './supabase-admin';
 import { fetchAll, fetchAllIn } from './supabase-paging';
 import { isUuid } from './utils';
-import { teamsSignUp, emailWhen, type ClubEvent } from './club-events';
-import { paidPlaceArgs } from './club-event-money-server';
+import { teamsSignUp, emailWhen, eventWhenStamp, type ClubEvent } from './club-events';
+import { paidPlaceArgs, readClubPaidFacts } from './club-event-money-server';
+import { isPriced, listTotal, money, unitPrices } from './club-event-price';
+import { readRefundWords } from './refund-words-server';
+import { tournamentToday } from './timezone';
+import { readTeamBills } from './club-event-team-bill-server';
+import { paidEventsOpen } from './paid-events-open';
 import { refundSourceShows } from './refund-words';
-import { fixedRefundLine } from './club-event-paid-words';
 import { TEAM_BILL_WORDS as BW } from './club-event-team-bill-words';
 import type { EntitlementOrg } from './module-entitlements';
 import { readClubEvent, readClubEvents, readEventListings } from './club-events-server';
@@ -198,6 +202,28 @@ export type CoachTeamListView = {
   staff: ListPerson[];
   added: ListPerson[];
   questions: { id: string; label: string; choices: { id: string; label: string }[] }[];
+  /** Part 2a: a priced event's prices, so the foot and the send question can show what the list comes to. Null: free, or paid
+   *  events are off. */
+  price: { adultCents: number; childCents: number; one: boolean } | null;
+  /** Part 2a: this team's bill, once its first send made one. A billed list doesn't change until part 3 (ES067). */
+  billed: { totalCents: number; dueDay: string } | null;
+  /** Part 2a (asks 70, 71): what a head coach's Send shows before it bills, and the stamps it sends back so a price, a policy
+   *  or a day that moved meanwhile is refused (ES014, ES015, ES016), never billed. Only for a head coach, before the bill. */
+  sendBill: TeamSendBill | null;
+};
+
+/** The send question's bill (drawing tab 3). The figures are worked on the page from the ticks and checked again in the lock. */
+export type TeamSendBill = {
+  team: string;
+  /** The tax inside the total, when the club is registered today and the event is taxable. */
+  tax: { name: 'GST' | 'HST'; bp: number } | null;
+  /** The refund words the bill will keep (the event's own where the club shows them); null = the club has none (ES013). */
+  policy: string | null;
+  fixedLine: string;
+  /** "Fri, Jun 11": Teams pay by, else Sign up by, else the event's first day (ask 72). */
+  dueDay: string;
+  howToPay: string;
+  whenStamp: string;
 };
 
 const splitName = (full: string): { first: string; last: string } => {
@@ -218,7 +244,25 @@ export async function readCoachTeamList(p: ListInput): Promise<CoachTeamListView
   return (await readList(p))?.view ?? null;
 }
 
-type ListInput = { orgId: string; clubName: string; team: Team; eventId: string; capabilities: CoachCapabilities; now?: string };
+type ListInput = {
+  orgId: string; org: EntitlementOrg; clubName: string; team: Team; eventId: string; capabilities: CoachCapabilities; now?: string;
+  /** Build the head coach's send question's bill (several reads): the GET, a send, and a send refused. Never on a save tick. */
+  withSendBill?: boolean;
+};
+
+/** The head coach's send question's bill (asks 70 to 72), read as mig 629 will work it: the club's refund policy (the event's own
+ *  words where the club shows them), the tax of today, the bill's due day. */
+async function readSendBill(p: ListInput, event: ClubEvent): Promise<TeamSendBill> {
+  // The family's check step reads the same facts (lib/club-event-money-server.ts readPublicPaidTerms).
+  const club = await readClubPaidFacts(p.orgId, tournamentToday());
+  const policy = await readRefundWords({ ...p.org, id: p.orgId }, 'event', club.policy);
+  const rate = event.paid.taxClass === 'taxable' ? club.rate : null;
+  const due = event.paid.teamsPayBy ?? event.signup.closesOn ?? event.startsOn;
+  return {
+    team: p.team.name, tax: rate, policy, fixedLine: BW.send.fixedLine(p.clubName), dueDay: formatShortWeekdayDate(due),
+    howToPay: (event.paid.howToPay ?? '').trim(), whenStamp: eventWhenStamp(event),
+  };
+}
 /** The view, plus what a save checks against: every family contact (even for a member the view hides them from) and the
  *  stored rows by key. */
 type ListRead = { view: CoachTeamListView; contacts: ListPerson[]; stored: Map<string, TeamPersonRow> };
@@ -228,13 +272,16 @@ async function readList(p: ListInput): Promise<ListRead | null> {
   const [event, year] = await Promise.all([readClubEvent(p.orgId, p.eventId), getActiveRepProgramYear(p.team.id)]);
   if (!event || !year) return null;
 
-  const [rowRes, listings, roster, staffRows, form, contact, coming] = await Promise.all([
+  const units = paidEventsOpen() && isPriced(event.paid) ? unitPrices(event.paid) : null;
+  const [rowRes, listings, roster, staffRows, form, bills, contact, coming] = await Promise.all([
     supabaseAdmin.from('club_event_signups').select(TEAM_COLUMNS).eq('org_id', p.orgId).eq('event_id', event.id)
       .eq('kind', 'team').eq('rep_team_id', p.team.id).maybeSingle(),
     readEventListings(p.orgId, [event.id]),
     getRepRosterPlayers(year.id),
     listActiveStaffForTeams([p.team.id]),
     readEventSignupForm(event.id),
+    // Part 2a: this team's bill, once its first send made one (a priced event, while paid events are open).
+    units ? readTeamBills(p.orgId, { eventId: event.id, teamId: p.team.id }) : Promise.resolve([]),
     clubPublicContact(p.orgId),
     supabaseAdmin.rpc('club_event_people_coming', { p_event: event.id }),
   ]);
@@ -294,6 +341,7 @@ async function readList(p: ListInput): Promise<ListRead | null> {
     .map(m => ids.get(m.userId)?.displayName ?? null).filter((n): n is string => !!n);
 
   const sent = state.answer === 'sent';
+  const bill = bills[0] ?? null;
   const shut: CoachTeamListView['shut'] = event.cancelledAt ? 'cancelled' : !takesTeamLists(event) || !state.open && now < signupClosesAt(event) ? 'not_offered' : !state.open ? 'closed' : null;
   const canSend = p.capabilities.isHeadCoach;
   const mine = people.filter(x => x.coming).length;
@@ -306,7 +354,8 @@ async function readList(p: ListInput): Promise<ListRead | null> {
     answer: state.answer, sentDay: state.sentDay, sentByName: row?.sent_by_name ?? null,
     shut,
     // Ruling 37: a sent list, and a "not coming" answer, change only at a head coach's hand.
-    canEdit: !shut && ((!sent && state.answer !== 'not_coming') || canSend),
+    // Part 2a: a billed list stays as it is until part 3 (ES067 refuses a change; the window says so instead of failing a save).
+    canEdit: !shut && !bill && ((!sent && state.answer !== 'not_coming') || canSend),
     canSend,
     headCoaches,
     spotsForList: event.signup.spots == null ? null : Math.max(0, event.signup.spots - others),
@@ -315,6 +364,9 @@ async function readList(p: ListInput): Promise<ListRead | null> {
     contactsTicked: contacts.filter(c => c.ticked).length,
     staff, added,
     questions: questions.map(q => ({ id: q.id, label: q.label, choices: q.choices })),
+    price: units ? { adultCents: units.adult, childCents: units.child, one: event.paid.kind === 'one' } : null,
+    billed: bill ? { totalCents: bill.totalCents, dueDay: formatShortWeekdayDate(bill.dueOn) } : null,
+    sendBill: units && canSend && !bill && !shut && p.withSendBill ? await readSendBill(p, event) : null,
   };
   return { view, contacts, stored: byKey };
 }
@@ -328,7 +380,7 @@ const NAME_MAX = 60;
 
 export type SaveListResult =
   | { ok: true; view: CoachTeamListView }
-  | { ok: false; status: number; error: string; spotsLeft?: number };
+  | { ok: false; status: number; error: string; spotsLeft?: number; view?: CoachTeamListView };
 
 /**
  * Write the team's list: `people` are the TICKED keys in list order (names for an added person); `answers` key → question id →
@@ -338,8 +390,10 @@ export type SaveListResult =
 export async function saveCoachTeamList(p: {
   orgId: string; org: EntitlementOrg; clubName: string; team: Team; eventId: string; capabilities: CoachCapabilities; userId: string; userName: string | null;
   act: ListAct; people: unknown; answers: unknown;
+  /** Part 2a: what the send question showed (total, tax, policy, the event's stamp); checked in the lock. */
+  expect?: unknown;
 }): Promise<SaveListResult> {
-  const read = await readList({ orgId: p.orgId, clubName: p.clubName, team: p.team, eventId: p.eventId, capabilities: p.capabilities });
+  const read = await readList({ orgId: p.orgId, org: p.org, clubName: p.clubName, team: p.team, eventId: p.eventId, capabilities: p.capabilities, withSendBill: p.act === 'send' });
   if (!read) return { ok: false, status: 404, error: T.list.say.gone };
   const { view } = read;
   const shut = listShutWords(view.shut, view.closesDay, p.clubName);
@@ -404,8 +458,17 @@ export async function saveCoachTeamList(p: {
   // Part 1 of Session 3 (mig 628): a SEND on a priced event makes the team's bill inside the database call. What the database
   // cannot know travels with the send: the club's tax rate today, whether the event's own refund words apply, and the fixed
   // cancel-or-move line. A free event ignores all of it.
+  // Part 2a (asks 70, 71): what the question showed travels too, so a price, tax, policy or day that moved is refused, not billed.
+  const stamps = sendExpect(p.expect);
+  // /accounting 2a: a priced send always carries what its question showed; one without (an old page, a direct call) is refused
+  // as a price that moved, and the question redraws with the bill.
+  if (p.act === 'send' && view.sendBill && !('expectTotal' in stamps && 'expectWhen' in stamps)) {
+    return { ok: false, status: 409, error: changedWords('ES014', view, p.clubName, out), view };
+  }
+  // The send's tax rate is the one its question showed (read once); a free event carries none and the database ignores it.
+  const taxArgs = view.sendBill ? (view.sendBill.tax ? { taxRateBp: view.sendBill.tax.bp, taxName: view.sendBill.tax.name } : {}) : await paidPlaceArgs(p.orgId);
   const bill = p.act === 'send'
-    ? { ...(await paidPlaceArgs(p.orgId)), useEventWords: refundSourceShows(p.org, 'event'), fixedLine: fixedRefundLine(p.clubName) }
+    ? { ...taxArgs, useEventWords: refundSourceShows(p.org, 'event'), fixedLine: BW.send.fixedLine(p.clubName), ...stamps }
     : null;
   const { error } = await supabaseAdmin.rpc('club_event_team_list_set', {
     p_org: p.orgId, p_event: p.eventId, p_team: p.team.id, p_team_name: p.team.name.trim().slice(0, 120), p_act: p.act,
@@ -425,11 +488,41 @@ export async function saveCoachTeamList(p: {
     // Part 1 of Session 3 (mig 628): the list was already sent and billed; the event isn't ready to bill; the price moved.
     if (error.code === 'ES067') return { ok: false, status: 409, error: BW.billed(p.clubName) };
     if (error.code === 'ES013') return { ok: false, status: 409, error: BW.notReady(p.clubName) };
-    if (error.code === 'ES014') return { ok: false, status: 409, error: BW.priceMoved };
+    // Part 2a: something the question showed moved meanwhile. Nothing was sent; the question redraws with the new view.
+    if (error.code === 'ES014' || error.code === 'ES015' || error.code === 'ES016') {
+      const fresh = await readCoachTeamList({ orgId: p.orgId, org: p.org, clubName: p.clubName, team: p.team, eventId: p.eventId, capabilities: p.capabilities, withSendBill: true });
+      return { ok: false, status: 409, error: changedWords(error.code, fresh, p.clubName, out), ...(fresh ? { view: fresh } : {}) };
+    }
     throw error;
   }
-  const next = await readCoachTeamList({ orgId: p.orgId, clubName: p.clubName, team: p.team, eventId: p.eventId, capabilities: p.capabilities });
+  // A save tick doesn't rebuild the send question's bill (the window keeps the one it has); a send or "not coming" does.
+  const next = await readCoachTeamList({ orgId: p.orgId, org: p.org, clubName: p.clubName, team: p.team, eventId: p.eventId, capabilities: p.capabilities, withSendBill: p.act !== 'save' });
   return next ? { ok: true, view: next } : { ok: false, status: 404, error: T.list.say.gone };
+}
+
+/** The send question's stamps, as mig 629 reads them: only well-formed ones travel (a missing one is simply not checked). */
+function sendExpect(raw: unknown): Record<string, number | string> {
+  if (!raw || typeof raw !== 'object') return {};
+  const e = raw as Record<string, unknown>;
+  const cents = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 1_000_000_000 ? v : null); // 150 people at the $10,000 price cap is 150,000,000
+  const total = cents(e.total); const tax = cents(e.tax);
+  return {
+    ...(total != null && tax != null ? { expectTotal: total, expectTax: tax } : {}),
+    ...(typeof e.policy === 'string' ? { expectPolicy: e.policy.slice(0, 10_000) } : {}),
+    ...(typeof e.when === 'string' ? { expectWhen: e.when.slice(0, 200) } : {}),
+  };
+}
+
+/** The amber line for a send refused because something moved (drawing tab 3's four cases). */
+function changedWords(code: string, fresh: CoachTeamListView | null, club: string, people: readonly { child: boolean }[]): string {
+  const C = BW.send.changed;
+  if (code === 'ES015') return C.policy(club);
+  if (code === 'ES016') return C.moved(club, fresh?.event.when ?? '');
+  if (!fresh?.price) return C.free;
+  const children = people.filter(x => x.child).length;
+  const rate = fresh.sendBill?.tax ?? null;
+  const { total, tax } = listTotal(fresh.price, people.length - children, children, rate?.bp ?? null);
+  return C.price(money(total), rate && tax > 0 ? `${money(tax)} ${rate.name}` : null);
 }
 
 // ── The head coach's notice (ruling 35; /legal S12) ───────────────────────────────────────────────────────────────────
@@ -556,6 +649,8 @@ export type ClubTeamList = {
   remindedAt: string | null;
   /** The people of a SENT list (a saved draft's names never reach the club). Answers are choice words by question id. */
   people: ClubTeamPerson[];
+  /** Part 2a (mig 629): the team's bill for this event, when a priced send made one and paid events are open. Never a hold day. */
+  bill: { id: string; totalCents: number; dueOn: string; sent: boolean; receivedOn: string | null } | null;
 };
 export type ClubTeamSide = {
   /** Every offered team, and every team with a list (answered or not). Empty when the event takes no team lists and has none. */
@@ -578,11 +673,17 @@ export async function readClubTeamSide(orgId: string, event: ClubEvent): Promise
   const teamIds = [...new Set([...offered.map(t => t.id), ...rows.map(r => r.rep_team_id).filter((x): x is string => !!x)])];
   const sentIds = rows.filter(r => r.state === 'coming').map(r => r.id);
   const questions = teamListQuestions(form.questions);
-  const [heads, people, notices] = await Promise.all([
+  const [heads, people, notices, bills] = await Promise.all([
     headCoachesOf(orgId, teamIds),
     readTeamPeople(sentIds),
     supabaseAdmin.from('club_event_team_notices').select('rep_team_id, reminded_at').eq('event_id', event.id),
+    paidEventsOpen() ? readTeamBills(orgId, { eventId: event.id }) : Promise.resolve([]),
   ]);
+  // A team's bill belongs to its team (the list may change hands, never the bill): by team, else by the name it was sent under.
+  const billOf = (teamId: string | null, name: string) => {
+    const b = bills.find(x => (teamId ? x.teamId === teamId : x.teamId === null && x.teamName === name));
+    return b ? { id: b.id, totalCents: b.totalCents, dueOn: b.dueOn, sent: !!b.sent, receivedOn: b.received?.on ?? null } : null;
+  };
   if (notices.error) throw notices.error;
   const answers = await readTeamAnswers(people.map(x => x.id), questions.map(q => q.id));
   const choiceLabel = new Map(questions.flatMap(q => q.choices.map(c => [`${q.id}:${c.id}`, c.label] as const)));
@@ -601,6 +702,7 @@ export async function readClubTeamSide(orgId: string, event: ClubEvent): Promise
       id: x.id, first: x.first_name, last: x.last_name, child: x.is_child, coming: x.coming, takenOff: !!x.taken_off_at,
       answers: Object.fromEntries(Object.entries(answers.get(x.id) ?? {}).map(([q, c]) => [q, choiceLabel.get(`${q}:${c}`) ?? ''])),
     })) : [],
+    bill: billOf(teamId, (teamId && nameOf.get(teamId)) || r?.team_name || ''),
   });
   const teams: ClubTeamList[] = [
     ...offered.map(t => listOf(rows.find(r => r.rep_team_id === t.id), t.id)),

@@ -52,8 +52,10 @@ type PaymentRecord = {
   contact_name: string | null; contact_email: string | null; total_cents: number; tax_class: string; paid_on: string | null;
   rail: Rail | null; fee_payer: string | null; fee_cents: number; seller_name: string; paid_method: string | null;
   adult_count: number; child_count: number;
+  /** A team's bill (mig 628): the team pays, so the team is the payer's name. */
+  team_name: string | null;
 };
-const RECORD = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, total_cents, tax_class, paid_on, rail, fee_payer, fee_cents, seller_name, paid_method, adult_count, child_count';
+const RECORD = 'id, org_id, event_id, signup_id, ref, event_name, event_starts_on, contact_name, contact_email, total_cents, tax_class, paid_on, rail, fee_payer, fee_cents, seller_name, paid_method, adult_count, child_count, team_name';
 
 async function refundOf(id: string): Promise<RefundRow | null> {
   const { data, error } = await supabaseAdmin.from('club_event_refunds').select('*').eq('id', id).maybeSingle();
@@ -95,7 +97,7 @@ export async function readRefundList(orgId: string, eventId: string): Promise<Re
   return data.map(r => {
     const m = byId.get(r.payment_id)!;
     return {
-      refundId: r.id, signupId: m.signup_id, ref: m.ref, name: m.contact_name ?? '', amountCents: r.amount_cents,
+      refundId: r.id, signupId: m.signup_id, ref: m.ref, name: m.team_name ?? m.contact_name ?? '', amountCents: r.amount_cents,
       status: r.status as 'by_hand' | 'pending', rail: r.rail, paidMethod: m.paid_method, failureReason: r.failure_reason, paidOn: m.paid_on,
       taxable: m.tax_class === 'taxable', part: !r.whole,
     };

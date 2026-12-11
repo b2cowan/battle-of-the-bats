@@ -54,6 +54,11 @@ export const PAID_WORDS = {
     howTeamsPayHint: 'Teams read this on their bill.',
     howFamiliesAndTeamsPay: 'How families and teams pay',
     howFamiliesAndTeamsPayHint: 'Families read this after they sign up. Teams read it on their bill.',
+    // Part 5 part 2a (drawing S3P2 tab 4; asks 72, 73): the day a team's bill is due, under Sign up by.
+    teamsPayBy: 'Teams pay by',
+    teamsPayByBlank: 'Same as Sign up by',
+    teamsPayByBlankEvent: 'The event’s day',
+    teamsPayByHint: 'The day a team’s bill is due. Never after sign-ups close. A bill already sent keeps the day it was sent with.',
     policy: 'Refund policy',
     /** Under the words (refund wording per source, 2026-11-30, drawing tab 4): which words these are. */
     policyHint: 'Your club policy. It covers every paid event.',
@@ -84,6 +89,8 @@ export const PAID_WORDS = {
     price: 'Enter a price from $0.00 to $10,000.00.', // (not drawn)
     holdDays: 'Enter a number of days from 1 to 60.', // (not drawn)
     howToPayLong: 'Keep this to 300 characters.', // (not drawn)
+    teamsPayByAfter: (day: string) => `Teams pay by can’t be after Sign up by (${day}).`,
+    teamsPayByAfterEvent: 'Teams pay by can’t be after the event’s first day.', // (not drawn) no Sign up by
     paidToFree: (n: number) => `${people(n)} signed up at a price, so this event can’t go back to Free.`,
     policyBlank: 'Write the refund policy first.', // (not drawn)
   },

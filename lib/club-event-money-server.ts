@@ -133,7 +133,7 @@ export async function readPublicPaidTerms(orgId: string, event: ClubEvent, way: 
 }
 
 /** The club's paid facts on a day, read ONCE per request (the club home asks every priced event's box). */
-const readClubPaidFacts = cache(async (orgId: string, today: string) => {
+export const readClubPaidFacts = cache(async (orgId: string, today: string) => {
   const [policy, gst, address] = await Promise.all([readClubRefundPolicy(orgId), readClubGstHst(orgId), readClubMailingAddress(orgId)]);
   const registered = gstRegisteredOn(gst, today);
   return { policy, address, registered, rate: registered ? await readClubTaxRate(orgId, today) : null };
@@ -408,6 +408,13 @@ export async function markReceived(orgId: string, eventId: string, signupId: str
   body: { on?: unknown; method?: unknown; reference?: unknown }, actor: { id: string | null; name: string }): Promise<MoneyAct> {
   const paymentId = await paymentOf(orgId, eventId, signupId);
   if (!paymentId) return { ok: false, status: 404, error: RW.ended };
+  return markPaymentReceived(orgId, paymentId, body, actor);
+}
+
+/** Mark received ON THE RECORD (a team's bill: its list may be gone with the clean-up, the bill stays; mig 629). The caller
+ *  has proved the record is this club's and the kind it means. */
+export async function markPaymentReceived(orgId: string, paymentId: string,
+  body: { on?: unknown; method?: unknown; reference?: unknown }, actor: { id: string | null; name: string }): Promise<MoneyAct> {
   const on = typeof body.on === 'string' && isRealDay(body.on) ? body.on : null;
   const method = typeof body.method === 'string' && (['etransfer', 'cash', 'cheque', 'other'] as string[]).includes(body.method) ? body.method : null;
   const reference = typeof body.reference === 'string' ? body.reference.trim().slice(0, 60) : '';
@@ -423,6 +430,11 @@ export async function markReceived(orgId: string, eventId: string, signupId: str
 export async function undoReceived(orgId: string, eventId: string, signupId: string, actor: { id: string | null; name: string }): Promise<MoneyAct> {
   const paymentId = await paymentOf(orgId, eventId, signupId);
   if (!paymentId) return { ok: false, status: 404, error: RW.notReceived };
+  return undoPaymentReceived(orgId, paymentId, actor);
+}
+
+/** Undo ON THE RECORD (a team's bill; mig 629 voids the team's line with the club's two). */
+export async function undoPaymentReceived(orgId: string, paymentId: string, actor: { id: string | null; name: string }): Promise<MoneyAct> {
   const { error } = await supabaseAdmin.rpc('club_event_payment_undo', { p_org: orgId, p_payment: paymentId, p_actor: actor.id, p_actor_name: actor.name });
   return error ? moneyRefusal(error) : { ok: true };
 }
