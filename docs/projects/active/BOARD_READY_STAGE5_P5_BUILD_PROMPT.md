@@ -4,6 +4,7 @@
 > until the owner said build). Run it in a fresh `/clear` chat:
 > *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 1."*
 > **Session 1 DONE 2026-12-09 (asks 50 to 66 all ruled A). Session 2 BUILT 2026-12-09 (walk §654). Session 3 is written below:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3."*
+> **Session 3 part 2a BUILT and committed 2026-12-11 (`7808712a5`, walk §659). Part 2b is next:** *"Read and follow `docs/projects/active/BOARD_READY_STAGE5_P5_BUILD_PROMPT.md`, Session 3 part 2b."*
 > Session 1 drew what the 2026-11-25 drawing left open and got it ruled; it built nothing. Later sessions are
 > sketched below and written after the one before lands, from what actually shipped (`BOARD_READY_PROMPTS_INDEX.md`).
 > Plan of record: `BOARD_READY_PLAN.md` §5 Stage 5, "Round 3, TEAM SIGN-UPS". **The plan beats this prompt; the code beats
@@ -359,10 +360,16 @@ keeps a payer's name and the staff who marked it, not a team head coach's. A tea
 `team_sent_by_name` and the team's typed reference after the 90-day clean-up. One sentence in the release's dated Privacy
 version and its Data Terms §11 match, e.g. "When a team was billed, the bill stays with the club's payment records while the
 organization exists: the team's name, the counts and prices, the payment, any reference typed, and the names of the head
-coach who sent the list and of whoever said it was sent." Owner calls /legal raised: keep the coach's name for the life of
-the organization (recommended) or clear it at the clean-up; should the send question name that the team's money people see
-the bill (recommended once 2b exists); the Send button reads "Send the list" as drawn, /legal suggests "Send and bill
-{amount}".
+coach who sent the list and of whoever said it was sent." **Ruled 2026-12-11 (walk 659 call 1, as recommended): keep the
+names for the life of the organization**, the head coach's AND whoever says We've sent it (2b's `team_sent_by_name`); the
+sentence above ships in that release, never cleared at the 90-day clean-up. Still open from /legal: should the send question
+name that the team's money people see the bill (recommended once 2b exists; ask it in 2b's UX summary); the Send button
+reads "Send the list" as drawn or "Send and bill {amount}" (walk 659 call 2, not yet ruled).
+
+**Walk 659 (2a) is published and NOT yet walked**, on the same dev copy 2b edits. The owner walks it while 2b is still on its
+UX summary and reading (say so when you reach the summary: "a good moment to walk 659"), or after 2b, together with 2b's own
+walk. Don't reset, re-seed or change the walk's "Team banquet (walk)" event or 15U AAA's banquet bill; make 2b's own fixture.
+A fix the walk finds in 2a lands in this session, named as a 2a fix in the commit.
 
 **/accounting 2a carry-overs:** the coach's figures must count the bill ONCE: from the bill itself through the reader, never
 also from its `club_event_team_bill` ledger line (until 2b the team's book on the club's Ledger shows a negative the coach's
