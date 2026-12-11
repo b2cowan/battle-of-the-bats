@@ -19,10 +19,11 @@ describe('the event page is a grid at a desk and rows below it (ruling 1)', () =
     assert.match(sheet, /\.pageGrid:not\(\.solo\) \.setupRows \{ display: none; \}/);
     assert.doesNotMatch(sheet, /container-type|@container/, 'a container would contain the windows, which are fixed where mounted');
   });
-  it('the one card holds both halves, each with its pencil, and the rare doors at its foot', () => {
+  it('the one card holds both halves under ONE pencil (both open the same window), and the rare doors at its foot', () => {
     const card = page.slice(page.indexOf('<div className={css.setupCol}>'), page.indexOf('{/* Below the grid'));
     assert.match(card, /<ClubSection title=\{W\.cardTitle\[e\.kind\]\} actions=\{pencil\(W\.page\.edit\)\}>/);
-    assert.match(card, /\{aboutFacts\}[\s\S]*\{signupHalf && \([\s\S]*pencil\(W\.signupCard\.editSignup\)[\s\S]*\{doors\(/);
+    assert.match(card, /\{aboutFacts\}[\s\S]*\{signupHalf && \([\s\S]*\{doors\(/);
+    assert.equal(card.match(/pencil\(/g)?.length, 1, 'one pencil on the card; a second opened the same window');
   });
   it('below the grid, the rows open read windows with the shipped pencil; Cancel and Delete end the About window', () => {
     assert.match(page, /onClick=\{\(\) => setReading\('about'\)\}/);

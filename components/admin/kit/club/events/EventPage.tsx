@@ -267,7 +267,8 @@ export default function EventPage({ eventId }: { eventId: string }) {
               onChanged={() => void who.reload()} onSaid={text => setNotice({ tone: 'good', text })} />
           </div>
         )}
-        {/* The one event card (ruling 1): About and Sign-up, a pencil on each half, Cancel and Delete at its foot. */}
+        {/* The one event card (ruling 1): About and Sign-up, ONE pencil on the card (both halves live in the one event window, so a
+            second pencil on Sign-up opened the same window; owner 2026-12-11), Cancel and Delete at its foot. */}
         <div className={css.setupCol}>
           <ClubSection title={W.cardTitle[e.kind]} actions={pencil(W.page.edit)}>
             {aboutFacts}
@@ -275,7 +276,6 @@ export default function EventPage({ eventId }: { eventId: string }) {
               <div className={css.half}>
                 <div className={css.halfHead}>
                   <h2 className={repKit.sectionTitle}>{W.signupCard.title}</h2>
-                  {pencil(W.signupCard.editSignup)}
                 </div>
                 {signupHalf}
               </div>

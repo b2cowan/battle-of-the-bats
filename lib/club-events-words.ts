@@ -169,7 +169,6 @@ export const EVENTS_WORDS = {
     health: 'health',
     edit: 'Edit',
     /** The half's pencil, named apart from the About half's "Edit" for a screen reader. (not drawn) */
-    editSignup: 'Edit sign-up',
     editQuestions: 'Edit questions',
     /** The phone's Sign-up row, under its name (drawing tab 4). */
     rowTaking: (spotsLeft: number | null) =>
