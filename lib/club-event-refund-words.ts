@@ -255,6 +255,12 @@ export const REFUND_WORDS = {
       already: 'This event is already cancelled.',
       notCancelled: 'This event isn’t cancelled.',
       begun: 'A refund of this payment has begun, so it can’t be undone.',
+      // Online payments, one standard, Stage 0 (B8): the switch's refusal, house league's sentence; unifying the three is Stage 2.
+      switchOff: 'Online payments aren’t available right now. Refund it in Stripe.',
+      switchOffCancel: 'Online payments aren’t available right now, so this event’s card and bank refunds can’t be sent. Try again later.',
+      // Stage 0 (B7): the shared dispute sentence (DISPUTE_WORDS.noRefund), with what is disputed said first.
+      disputed: 'The bank is disputing this payment. No refund while the dispute is open: Stripe has already taken the money back, and a refund on top would pay the family twice.',
+      disputedCancel: 'The bank is disputing a payment for this event. No refund while the dispute is open: Stripe has already taken the money back, and a refund on top would pay the family twice. Cancel the event once the dispute is closed.',
     },
   },
 

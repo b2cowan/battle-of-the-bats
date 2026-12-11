@@ -45,6 +45,24 @@ export function readEventSignupToken(token: string, secret: string): { signupId:
   return given.length === want.length && timingSafeEqual(given, want) ? { signupId: id, version } : null;
 }
 
+/**
+ * Whose link two tokens are: true only when both are signed and name the same sign-up (any version). For one question only, the
+ * your-sign-up page's return from Stripe (Online payments, one standard, Stage 0 B17): a payment is said only on the link it was
+ * paid from. Whether a link still OPENS stays the one door's question (`openEventSignup`).
+ */
+export function sameSignupLink(a: string, b: string): boolean {
+  const secret = payLinkSecret();
+  const x = secret ? readEventSignupToken(a, secret) : null;
+  const y = secret ? readEventSignupToken(b, secret) : null;
+  return !!x && !!y && x.signupId.toLowerCase() === y.signupId.toLowerCase();
+}
+
+/** The sign-up a token names, for the same one question as `sameSignupLink`; null for anything unsigned. */
+export function signupOfLink(token: string): string | null {
+  const secret = payLinkSecret();
+  return (secret ? readEventSignupToken(token, secret)?.signupId.toLowerCase() : null) ?? null;
+}
+
 /** The family's Your sign-up path, without the origin. */
 export function eventSignupPath(orgSlug: string, eventSlug: string, token: string): string {
   return `/${encodeURIComponent(orgSlug)}/events/${encodeURIComponent(eventSlug)}/your-sign-up/${token}`;

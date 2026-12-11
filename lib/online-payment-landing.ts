@@ -9,6 +9,7 @@ import { getOrganizationBySlugForServer } from './server-organizations';
 import { canConnectPayouts, canRefundLeagueOnline, canRefundOnline, isPayoutsTreasurer } from './online-payment-access';
 import { factsFromStripe, factsFromRow, payoutsPath, payoutsState, pausedForRefundPolicy, PAYOUTS_ACCOUNT_COLUMNS, type PayoutsAccountRow } from './online-payment-account';
 import { sponsorshipsOpen } from './sponsorships-open';
+import { onlinePaymentsOn } from './online-payments-switch';
 import { refundCardShows } from './refund-words';
 import { listDisputes, listRefunds, listStripeFeeLines, requestBankDebit, retrieveAccount, retrieveChargeWithFee, retrieveCheckout, retrieveDispute, retrievePaymentIntentMetadata, retrieveRefund, refundToCard } from './stripe-connect';
 import { chargeBalanceTransaction, disputeFeeCents, standaloneFeeOf, stripeFeeCents } from './online-payment-stripe-fees';
@@ -18,6 +19,7 @@ import { sendEmail } from './email';
 import { sendOnlineReceiptOnce, sendRefundEmail } from './online-payment-receipt';
 import { claimRefundEmail, sendLeagueRefundEmail } from './online-refund-email';
 import { childList } from './league-pay-words';
+import { TEAM_NOT_ACCEPTED_WHY } from './registration-words';
 import { pinLeagueRefund, pinTeamRefund } from './online-refund-pinning';
 import { bankReturnReason } from './bank-debit';
 import { sendDebitReturnedEmail, sendDebitReversedEmail, sendDebitStartedEmail } from './bank-debit-email';
@@ -39,6 +41,7 @@ import { eventPageExpired, refundLatePayment, sendEventClearedOnce, sendEventCop
 import { PAID_WORDS as EVENT_PAID_WORDS } from './club-event-paid-words';
 import { REFUND_WORDS } from './club-event-refund-words';
 import { applyClubRefundEvent, startWaitingRefund, tellTakenBack } from './club-event-refund-server';
+import { DisputeOpenError, disputedPayments, refuseWhileDisputed } from './refund-guard';
 
 /**
  * THE LANDING (Club Tier Stage 12a). The one module through which an online payment reaches a team's record and a
@@ -830,21 +833,9 @@ export async function sendDisputeReminders(now: Date = new Date()): Promise<numb
 const disputeHeld = (d: Pick<DisputeRow, 'held' | 'amount' | 'status'>) =>
   (Number(d.held) > 0 || isInquiry(d.status) ? Number(d.held) : Number(d.amount));
 
-/**
- * Refunds wait while a dispute is open (words §1.2 `dispute.noRefund`): Stripe already took the money back, and a refund
- * on top would pay the family or team twice. Asked by every refund to the card before it opens.
- */
-export class DisputeOpenError extends Error {}
-async function refuseWhileDisputed(onlinePaymentId: string): Promise<void> {
-  const { data, error } = await supabaseAdmin.from('online_payment_disputes').select('status, online_payments!inner(flow)').eq('online_payment_id', onlinePaymentId);
-  // Closed, never open (/review 2026-10-27): a failed read must not let a second payment out on a disputed one.
-  if (error) throw new Error(error.message);
-  const rows = (data ?? []) as unknown as Array<{ status: string; online_payments: { flow: string } | { flow: string }[] }>;
-  if (!refundBlockedByDispute(rows)) return;
-  const pay = rows[0]?.online_payments;
-  const flow = Array.isArray(pay) ? pay[0]?.flow : pay?.flow;
-  throw new DisputeOpenError(DISPUTE_WORDS.noRefund(flow === 'tournament_team'));
-}
+/** Refunds wait while a dispute is open: the shared guard (lib/refund-guard.ts), asked by every refund to the card before it
+ *  opens. Its error is re-exported for the routes that already read it from here. */
+export { DisputeOpenError };
 
 /** A send-back that couldn't go: the refund-didn't-reach item, for the bank account, to whoever may refund. It was never
  *  sent (Stripe refused it, or no refund could be opened), so it says "couldn’t be sent", never "came back".
@@ -923,6 +914,9 @@ async function carryOutDecisions(onlinePaymentId: string): Promise<void> {
         continue;
       }
     }
+    // Online payments Stage 0 (owner ruling S0-4): with the switch off a refund nobody presses waits, unclaimed; the daily job
+    // carries it out once the switch is on again (`carryOutWaitingDecisions`).
+    if (!onlinePaymentsOn()) continue;
     const { data: claimed } = await supabaseAdmin.from('online_payment_clear_decisions').update({ outcome: 'sent_back', outcome_at: now })
       .eq('id', d.id).is('outcome', null).select('id').maybeSingle();
     if (!claimed) continue;
@@ -964,6 +958,22 @@ async function carryOutDecisions(onlinePaymentId: string): Promise<void> {
 
 
 /**
+ * Online payments Stage 0 (owner ruling S0-4): a "send it back" answer that waited while the switch was off (or whose
+ * carry-out a crash cut short) is carried out by the daily job — for every landed payment still holding an answer with no
+ * outcome. Each answer is claimed before Stripe is asked, so this never sends one twice. Nothing while the switch is off.
+ */
+export async function carryOutWaitingDecisions(): Promise<{ payments: number }> {
+  if (!onlinePaymentsOn()) return { payments: 0 };
+  const { data, error } = await supabaseAdmin.from('online_payment_clear_decisions')
+    .select('online_payment_id, online_payments!inner(landed_at)').is('outcome', null).neq('choice', 'keep')
+    .not('online_payments.landed_at', 'is', null).order('online_payment_id').limit(1000);
+  if (error) throw error;
+  const ids = [...new Set(((data ?? []) as Array<{ online_payment_id: string }>).map(d => d.online_payment_id))];
+  for (const id of ids) await carryOutDecisions(id);
+  return { payments: ids.length };
+}
+
+/**
  * A desk's answer saved while a debit was clearing may land AFTER the debit did (the desk checked "clearing", then the
  * webhook landed it, then the answer was written): the landing's own carry-out then found nothing, and the UI stops
  * showing an answer once the debit is not clearing, so it would wait forever (review 2026-10-26). Called right after the
@@ -998,6 +1008,22 @@ export async function landCheckoutSession(stripeAccountId: string, sessionId: st
   const outcome = await landCheckoutSessionInner(stripeAccountId, sessionId);
   if (outcome === 'landed' || outcome === 'not_recorded') await checkFeeRecordAfterLanding(stripeAccountId, sessionId);
   return outcome;
+}
+
+/**
+ * Stage 0, S0-3: the reason a tournament payment is not recorded because its team is no longer accepted (rejected,
+ * waitlisted, back to review), or null. A payment the desk already answered for while it cleared (keep it or send it back,
+ * 12c Part 6) is null: it lands and the answer is carried out. A team that is gone is left to the database's own refusal.
+ */
+async function teamNoLongerAccepted(onlinePaymentId: string, teamId: string | null): Promise<string | null> {
+  if (!teamId) return null;
+  const [{ data: team, error }, { count: answered }] = await Promise.all([
+    supabaseAdmin.from('teams').select('status').eq('id', teamId).maybeSingle(),
+    supabaseAdmin.from('online_payment_clear_decisions').select('id', { count: 'exact', head: true }).eq('online_payment_id', onlinePaymentId),
+  ]);
+  if (error) throw new Error(`Team payment landing will retry: ${error.message}`);
+  if (!team || team.status === 'accepted' || (answered ?? 0) > 0) return null;
+  return TEAM_NOT_ACCEPTED_WHY;
 }
 
 async function landCheckoutSessionInner(stripeAccountId: string, sessionId: string): Promise<LandOutcome> {
@@ -1062,8 +1088,12 @@ async function landCheckoutSessionInner(stripeAccountId: string, sessionId: stri
     return result;
   }
 
-  const { data: landed, error: landError } = mismatch
-    ? { data: null, error: { message: mismatch } }
+  // Online payments Stage 0 (owner ruling S0-3, 2026-12-11): a payment that arrives for a team no longer accepted could not be
+  // recorded, as house league does for an ended child — the team cannot pay again, the desk gets the refund door, and the
+  // fee goes back (A2). Unless the desk already answered for it while it was a clearing debit: that answer is carried out.
+  const refused = mismatch ?? await teamNoLongerAccepted(op.id, op.team_id);
+  const { data: landed, error: landError } = refused
+    ? { data: null, error: { message: refused } }
     : await supabaseAdmin.rpc('online_payment_land', {
       p_online_payment: op.id, p_paid_at: paidAt, p_payment_intent: card.intent, p_charge: card.charge, p_brand: card.brand, p_last4: card.last4,
     });
@@ -1362,12 +1392,16 @@ async function landLeague(
     });
     const org = await orgById(op.org_id);
     if (org) {
+      // Online payments Stage 0, B6: the notice opens a child's registration at its refund door (it opened the list, where
+      // no door is). The door now opens for every share of a payment that never landed (`unrecordedCardShares`).
+      const { data: first } = await supabaseAdmin.from('online_payment_items').select('registration_id')
+        .eq('online_payment_id', op.id).not('registration_id', 'is', null).order('created_at').limit(1).maybeSingle();
       await raiseOnce({
         org, userIds: await leagueRefundPeople(org), eventType: 'online_payment_not_recorded',
         subjectKey: 'onlinePaymentId', subjectId: op.id,
         title: op.rail === 'bank_debit' ? LW.unrecordedSignupTitleBank : LW.unrecordedSignupTitle,
         ...notRecordedNotice({ amount: formatMoney(Number(op.total_amount)), bank: op.rail === 'bank_debit', day: null, payer: null, forWhat: op.description, reason: error.message, team: false }),
-        link: recordHref(org, op),
+        link: recordHref(org, op, { regId: (first?.registration_id as string | undefined) ?? null, at: 'card' }),
       });
     }
     await sendOnlineReceiptOnce(op.id);
@@ -2708,6 +2742,85 @@ async function afterSponsorDispute(org: Organization, op: DisputedPay, d: Disput
     });
   }
   await clearSettled({ orgIds: [op.org_id], kinds: ['card_disputed', 'card_dispute_lost'] });
+}
+
+/**
+ * Online payments, one standard — Stage 0, B4 (plan §3.6 C2/C8): the same retry sweep for a TOURNAMENT or HOUSE LEAGUE card
+ * refund stuck "on its way". All three runners (a whole payment, a team's part refund, one child's share) open the refund in
+ * the database first and save it pending on a lost connection, and until now nothing but Stripe's own event ever settled
+ * one — so a refund Stripe never received stayed on its way for good, and a second try was refused as "already being
+ * refunded". Each of the app's own refunds older than 15 minutes with no Stripe id is looked for in Stripe by the id in its
+ * metadata; found, it is settled as Stripe says (the webhook's own `applyStripeRefund`); not found, it is asked again with
+ * the same idempotency key and the same amount (never doubled). Stripe's refusal fails it the way its runner would. While
+ * the switch is off (owner ruling S0-4) nothing is asked: a found refund is still settled, an unsent one waits for the next
+ * run with the switch on. Also, a refund Stripe accepted and left pending more than a day is read again (a missed
+ * `refund.updated`). Run by the daily online-payments job; safe to run any time.
+ */
+export async function sweepStuckCardRefunds(now: Date = new Date()): Promise<{ looked: number; settled: number; stillStuck: number; waiting: number; reread: number }> {
+  const before = new Date(now.getTime() - 15 * 60_000).toISOString();
+  const { data, error } = await supabaseAdmin.from('online_payment_refunds')
+    .select('id, amount, part_refund, online_payments!inner(id, flow, stripe_account_id, stripe_payment_intent_id)')
+    // Only the app's own (a dashboard refund already exists at Stripe, and always carries its id).
+    .eq('origin', 'app').eq('status', 'pending').is('stripe_refund_id', null).lt('created_at', before)
+    .in('online_payments.flow', ['tournament_team', 'league_signup']).order('created_at').limit(50);
+  if (error) throw error;
+  type OpRef = { id: string; flow: string; stripe_account_id: string; stripe_payment_intent_id: string | null };
+  type Row = { id: string; amount: number | string; part_refund: boolean | null; online_payments: OpRef | OpRef[] | null };
+  const asking = onlinePaymentsOn();
+  let settled = 0, stillStuck = 0, waiting = 0;
+  const listed = new Map<string, Promise<Stripe.Refund[]>>();
+  const rows = (data ?? []) as unknown as Row[];
+  for (const row of rows) {
+    const op = Array.isArray(row.online_payments) ? row.online_payments[0] : row.online_payments;
+    if (!op?.stripe_payment_intent_id) { stillStuck++; continue; }
+    try {
+      const key = op.stripe_payment_intent_id;
+      if (!listed.has(key)) listed.set(key, listRefunds(op.stripe_account_id, key));
+      let refund = (await listed.get(key)!).find(x => x.metadata?.refund_id === row.id);
+      if (!refund) {
+        // Not re-sent while the switch is off (S0-4) or a dispute is open on the payment (B7): it waits for a later day.
+        if (!asking || (await disputedPayments([op.id])).size) { waiting++; continue; }
+        try {
+          refund = await refundToCard({
+            accountId: op.stripe_account_id, paymentIntentId: key, amountCents: Math.round(Number(row.amount) * 100), refundId: row.id,
+            metadata: { online_payment_id: op.id, refund_id: row.id },
+          });
+        } catch (e) {
+          if (!stripeRefused(e)) { stillStuck++; continue; }
+          const message = e instanceof Error ? e.message : 'Stripe refused the refund';
+          if (op.flow === 'league_signup') await leagueRefundFailed(row.id, null, message);
+          else if (row.part_refund) await teamPartRefundFailed(row.id, null, message, op.id);
+          else await refundFailed(row.id, null, message, op.id);
+          settled++;
+          continue;
+        }
+      }
+      await supabaseAdmin.from('online_payment_refunds').update({ stripe_refund_id: refund.id, stripe_created_at: stripeMoment(refund), updated_at: new Date().toISOString() })
+        .eq('id', row.id).is('stripe_refund_id', null);
+      await applyStripeRefund(refund, row.id, op.id);
+      settled++;
+    } catch {
+      stillStuck++; // a list that failed, or a settle that did not finish: the next run looks again
+    }
+  }
+  // Accepted by Stripe and still pending a day on: read again and settled as Stripe now says (each settle is once-only).
+  let reread = 0;
+  const dayAgo = new Date(now.getTime() - 24 * 60 * 60_000).toISOString();
+  const { data: slow } = await supabaseAdmin.from('online_payment_refunds')
+    .select('id, stripe_refund_id, online_payments!inner(id, flow, stripe_account_id)')
+    .eq('status', 'pending').not('stripe_refund_id', 'is', null).lt('created_at', dayAgo)
+    .in('online_payments.flow', ['tournament_team', 'league_signup']).order('created_at').limit(50);
+  for (const s of (slow ?? []) as unknown as Array<{ id: string; stripe_refund_id: string; online_payments: OpRef | OpRef[] | null }>) {
+    const op = Array.isArray(s.online_payments) ? s.online_payments[0] : s.online_payments;
+    if (!op) continue;
+    try {
+      const refund = await retrieveRefund(op.stripe_account_id, s.stripe_refund_id);
+      if (refund.status !== 'pending') { await applyStripeRefund(refund, s.id, op.id); reread++; }
+    } catch {
+      // read again tomorrow
+    }
+  }
+  return { looked: rows.length, settled, stillStuck, waiting, reread };
 }
 
 /**

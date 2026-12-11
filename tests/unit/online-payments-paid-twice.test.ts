@@ -130,7 +130,9 @@ describe('the race: the page completes before the desk closes it', () => {
   });
 
   it('closing never fails the hand payment that was already recorded', () => {
-    for (const fn of ['closeTeamPayPages', 'closeChildPayPages']) assert.match(functionBody(PAGES, fn), /catch \(e\)[\s\S]*return 0;/);
+    // Both go through the one "what is owed changed" step (Online payments Stage 0, B3), which never throws.
+    for (const fn of ['closeTeamPayPages', 'closeChildPayPages']) assert.match(functionBody(PAGES, fn), /return owedChanged\(/);
+    assert.match(functionBody(PAGES, 'owedChanged'), /catch \(e\)[\s\S]*return 0;/);
     // Pages close together under one deadline: a slow Stripe never makes a recorded payment look failed (a retry would
     // record it twice).
     const rows = functionBody(PAGES, 'closeRows');
@@ -148,7 +150,7 @@ describe('the race: the page completes before the desk closes it', () => {
       ['app/api/admin/check-in/route.ts', /payTeamDue\([\s\S]*?if \(paid\.outcome\.recorded\) await closeTeamPayPages\(\[teamId\], 'check-in'\)/],
       ['app/api/admin/tournaments/[tournamentId]/registrations/bulk/route.ts', /if \(paid\.outcome\.recorded\) await closeTeamPayPages\(\[team\.id\], 'the bulk Mark paid'\)/],
       ['app/api/admin/tournaments/[tournamentId]/registrations/import/commit/route.ts', /if \(!noFee\) await closeTeamPayPages\(\[teamId\], 'import'\)/],
-      ['app/api/admin/tournaments/[tournamentId]/registrations/shared-payment/route.ts', /club_tournament_shared_payment[\s\S]*closeTeamPayPages\(/],
+      ['app/api/admin/tournaments/[tournamentId]/registrations/shared-payment/route.ts', /recordSharedPayment\([\s\S]*closeTeamPayPages\(/],
       ['app/api/admin/house-league/seasons/[seasonId]/registrations/[regId]/route.ts', /move\.kind === 'receive' \? await closeChildPayPages\(\[regId\], 'Mark received'\)/],
       ['lib/families-payment.ts', /writeLeagueMoney\([\s\S]*closeChildPayPages\(\[reg\.id\], 'the family record'\)/],
     ];

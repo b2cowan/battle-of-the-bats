@@ -24,7 +24,7 @@ import { paymentErrorResponse, payTeamDue, removeTeamPayment } from '@/lib/team-
 import { isOurTournamentTeam, ourTournamentTeamIds } from '@/lib/club-own-tournament-team';
 import { tournamentTracksPayments } from '@/lib/tournament-payments-tracked';
 import { LOCKED_RESULTS } from '@/lib/tournament-status-words';
-import { closeTeamPayPages } from '@/lib/online-pay-pages';
+import { closeTeamPayPages, owedChanged } from '@/lib/online-pay-pages';
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -274,6 +274,8 @@ export const POST = withObservability(async (req: Request) => {
           const removed = await removeTeamPayment({ paymentId: row.id as string, actorId: ctx.user.id });
           if ('error' in removed) return paymentErrorResponse(removed.error, ctx.org.id);
         }
+        // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
+        await owedChanged({ teamIds: [teamId] }, 'a check-in payment undone');
       } else {
         // Nothing of this person's to undo. A team with no payments and a paid STATUS (a team with no fee, marked paid at the
         // gate) goes back to unpaid; the status is never set to paid from here, and no time comes from the browser.

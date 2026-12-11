@@ -46,9 +46,10 @@ describe('Stage 7a · review fixes (2026-10-20)', () => {
 
   it('a shared payment is bounded, rounded to cents, and a closed fiscal year gets the Reopen words', () => {
     assert.match(SHARED, /MOST_PER_TEAM/);
-    assert.match(SHARED, /Math\.round\(Number\(a\.amount\) \* 100\) \/ 100/);
+    // Rounded inside the one writer since Online payments Stage 0 (B2: the shared transfer asks the clearing check there).
+    assert.match(readCode('lib/team-payments-server.ts'), /p_amounts: a\.allocations\.map\(x => Math\.round\(Number\(x\.amount\) \* 100\) \/ 100\)/);
     // The refusal words come from the one payment error response, which maps the closed fiscal year (mig 345).
-    assert.match(SHARED, /paymentErrorResponse\(error, ctx\.org\.id, \[p_day\]\)/);
+    assert.match(SHARED, /paymentErrorResponse\(shared\.error, ctx\.org\.id, \[p_day\]\)/);
     assert.match(readCode('lib/team-payments-server.ts'), /isClosedYearError\(error\)/);
     assert.match(SHARED, /'completed'/, 'a finished event takes no new transfer');
   });

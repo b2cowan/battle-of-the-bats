@@ -13,6 +13,9 @@ import { hasPlanFeature } from '@/lib/plan-features';
 import { runsInviteOnlyEvents } from '@/lib/invite-only-event';
 import { INVITE_REFUSALS } from '@/lib/invite-only-words';
 import { tournamentLengthOrderRefusal } from '@/lib/tournament-overlap-guard';
+import { teamsWithMoney } from '@/lib/team-money-guard';
+import { feeFieldsMoved, owedChanged } from '@/lib/online-pay-pages';
+import { TEAM_RECORD_WORDS } from '@/lib/registration-words';
 
 function tournamentLockedResponse() {
   return Response.json(
@@ -263,7 +266,7 @@ export const POST = withObservability(async (req: Request) => {
     else if (action === 'update' && id) {
       const { data: ag } = await supabaseAdmin
         .from('divisions')
-        .select('tournament_id, playoff_config, settings')
+        .select('tournament_id, playoff_config, settings, deposit_amount, deposit_due_date, total_fee_amount, total_fee_due_date')
         .eq('id', id)
         .single();
 
@@ -317,6 +320,11 @@ export const POST = withObservability(async (req: Request) => {
         settings:                data.settings ?? {},
       }).eq('id', id);
       if (agError) throw agError;
+      // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close — only when a fee really moved.
+      if (writesFees && feeFieldsMoved(ag, {
+        deposit_amount: data.depositAmount ?? null, deposit_due_date: data.depositDueDate ?? null,
+        total_fee_amount: data.totalFeeAmount ?? null, total_fee_due_date: data.totalFeeDueDate ?? null,
+      }, ['deposit_amount', 'deposit_due_date', 'total_fee_amount', 'total_fee_due_date'])) await owedChanged({ divisionId: id }, 'a division fee change');
 
       const newPoolCount = data.poolCount || 0;
       const newNames = (data.poolNames || '').split(',').map((n: string) => n.trim());
@@ -505,6 +513,14 @@ export const POST = withObservability(async (req: Request) => {
         if (await isTournamentLocked(ag.tournament_id)) return tournamentLockedResponse();
       }
 
+      // Money first, and `force` never skips it (Online payments Stage 0, B1; owner ruling S0-2): the cascade below would
+      // take every team's payment record with it. Asked on every try, so a team that paid since the question was asked
+      // is caught too.
+      const withMoney = await teamsWithMoney({ divisionId: id });
+      if (withMoney.length) {
+        return Response.json({ error: TEAM_RECORD_WORDS.divisionHasMoney(withMoney), code: 'DIVISION_HAS_MONEY' }, { status: 409 });
+      }
+
       // Deleting a division is destructive well beyond the division row: games.division_id and
       // teams.division_id both CASCADE, so this removes the division's ENTIRE SCHEDULE — scores
       // included — and every team registered into it. That happened silently until now; prod had
@@ -568,6 +584,9 @@ export const POST = withObservability(async (req: Request) => {
         }
       }
 
+      // At the moment of the delete: close the teams' open pay pages, and ask once more (a page paid a moment ago is money).
+      const late = await teamsWithMoney({ divisionId: id }, 'a division delete');
+      if (late.length) return Response.json({ error: TEAM_RECORD_WORDS.divisionHasMoney(late), code: 'DIVISION_HAS_MONEY' }, { status: 409 });
       const { error } = await supabaseAdmin.from('divisions').delete().eq('id', id);
       if (error) throw error;
     }

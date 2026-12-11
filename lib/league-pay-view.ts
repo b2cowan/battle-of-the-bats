@@ -6,6 +6,7 @@ import { leaguePayToken, leaguePayUrl, payLinkSecret } from './league-pay-link';
 import type { LeagueMailPay } from './email';
 import { LEAGUE_PAY_WORDS as LW } from './league-pay-words';
 import { toCents } from './online-payment-fee';
+import { receiptRefunds, type ReceiptRefund } from './pay-receipt-refunds';
 import { maskEmail } from './utils';
 
 /**
@@ -30,6 +31,9 @@ export interface LeaguePayReceipt {
   last4: string | null;
   paidAt: string | null;
   refunded: boolean;
+  /** Stage 0, B11: the day of the refund that finished it, and every refund Stripe finished on it, oldest first. */
+  refundedAt: string | null;
+  refunds: ReceiptRefund[];
   test: boolean;
   /** 12c: a bank debit's receipt reads the account and the two dates. */
   bank: boolean;
@@ -100,6 +104,7 @@ async function receiptsFor(children: Array<{ registrationId: string; firstName: 
       .in('id', ids).in('status', ['paid', 'partly_refunded', 'refunded', 'reversed']).order('paid_at', { ascending: false }),
     supabaseAdmin.from('online_payment_items').select('online_payment_id, registration_id, description, amount').in('online_payment_id', ids).order('created_at'),
   ]);
+  const refunds = await receiptRefunds(((pays ?? []) as Array<{ id: string }>).map(p => p.id));
   const byPay = new Map<string, { label: string; cents: number }[]>();
   for (const l of (lines ?? []) as Array<{ online_payment_id: string; registration_id: string | null; description: string; amount: number }>) {
     const list = byPay.get(l.online_payment_id) ?? [];
@@ -117,6 +122,8 @@ async function receiptsFor(children: Array<{ registrationId: string; firstName: 
     last4: (p.card_last4 as string | null) ?? null,
     paidAt: (p.paid_at as string | null) ?? null,
     refunded: p.status === 'refunded',
+    refundedAt: p.status === 'refunded' ? refunds.get(p.id as string)?.at(-1)?.at ?? null : null,
+    refunds: refunds.get(p.id as string) ?? [],
     test: !p.livemode,
     bank: p.rail === 'bank_debit',
     bankLast4: (p.bank_last4 as string | null) ?? null,

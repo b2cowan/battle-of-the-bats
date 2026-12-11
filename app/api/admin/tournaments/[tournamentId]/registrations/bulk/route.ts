@@ -1,4 +1,4 @@
-import { closeTeamPayPages } from '@/lib/online-pay-pages';
+import { closeTeamPayPages, owedChanged } from '@/lib/online-pay-pages';
 import { stampTeamPayLinkSent, teamPayNowLink } from '@/lib/online-payment-receipt';
 import { NextRequest, NextResponse } from 'next/server';
 import {
@@ -17,7 +17,7 @@ import { supabaseAdmin, getOrgOwnerEmail } from '@/lib/supabase-admin';
 import { resolveTournamentContactEmail } from '@/lib/db';
 import { notify } from '@/lib/notify';
 import { withObservability } from '@/lib/observability';
-import { paymentErrorResponse, payTeamDue } from '@/lib/team-payments-server';
+import { clearingRefusal, paymentErrorResponse, payTeamDue } from '@/lib/team-payments-server';
 import { LOCKED_RESULTS } from '@/lib/tournament-status-words';
 import { ourTournamentTeamIds } from '@/lib/club-own-tournament-team';
 import { tournamentTracksPayments } from '@/lib/tournament-payments-tracked';
@@ -323,6 +323,17 @@ export const POST = withObservability(async (req: NextRequest, { params }: Route
     const { error } = await supabaseAdmin.from('teams').update(update.patch).eq('id', update.id);
     if (error) return json({ error: error.message }, 500);
   }
+
+  // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
+  const statusMovedIds = updates
+    .filter(u => 'status' in u.patch && selectedTeams.find(t => t.id === u.id)?.status !== u.patch.status)
+    .map(u => u.id);
+  if (statusMovedIds.length) await owedChanged({ teamIds: statusMovedIds }, 'a bulk status change');
+
+  // Online payments Stage 0, B2: a bank debit clearing for any team refuses the whole press before anything is written
+  // (the writer asks each team again), naming the team — Mark paid on the team record's rule, never half a batch.
+  const clearing = await clearingRefusal(dueTeams.map(t => t.id));
+  if (clearing) return paymentErrorResponse(clearing, ctx.org.id);
 
   // The paid totals the coach's bell names, by team.
   const paidTotals = new Map<string, number>();

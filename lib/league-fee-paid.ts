@@ -5,6 +5,7 @@ import { closedYearFromError, isClosedYearError, loadFiscalSetting, refuseIfClos
 import { canHouseLeague } from './house-league-access';
 import { supabaseAdmin } from './supabase-admin';
 import { DUES_PAYMENT_METHODS } from './types';
+import { isRegClearing } from './league-pay-facts';
 import type { AuthContextWithRole } from './api-auth';
 
 /**
@@ -57,7 +58,9 @@ export type LeagueMoneyRefusal =
   | 'ended' | 'not_accepted' | 'already_received' | 'amount' | 'over' | 'nothing_received' | 'refunded'
   | 'same' | 'reason' | 'money' | 'date' | 'future' | 'method' | 'before_payment' | 'changed'
   /** Undo on a card payment (mig 374): it really arrived, so it comes off only by a refund. */
-  | 'card';
+  | 'card'
+  /** Online payments Stage 0, B2: a bank debit for the child is clearing; it is the payment, and lands when it clears. */
+  | 'clearing';
 
 export type LeagueMoneyResult =
   | { entryId: string | null }
@@ -93,6 +96,9 @@ export async function writeLeagueMoney(
   const method = move.kind === 'undo' ? null : move.method ?? null;
   const bad = move.kind === 'undo' ? null : moveInputRefusal(day, method, move.kind !== 'price');
   if (bad) return { refusal: bad };
+  // Online payments Stage 0, B2: asked HERE, in the one hand writer every door uses (the registration, the family record),
+  // so no door can skip it. The card landing writes through its own database function and is never refused by this.
+  if (move.kind === 'receive' && await isRegClearing(target.regId)) return { refusal: 'clearing' };
 
   const [setting, recorded] = await Promise.all([
     loadFiscalSetting(orgId),

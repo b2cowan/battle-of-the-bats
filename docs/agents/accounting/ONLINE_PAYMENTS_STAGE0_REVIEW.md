@@ -1,0 +1,39 @@
+# Online payments, one standard, Stage 0: our fee kept on every refund, and the club's bank check (accounting review)
+**Last verified:** 2026-12-11 (code and migration 631 read on dev, uncommitted; nothing run by this agent; report only)
+**Re-verify by:** the Stage 0 commit; the Payments Terms version that replaces 2026-12-10; the first live not-recorded refund; any edit to `online_payment_refund_land` (mig 382) or `club_event_late_refund_settle` (mig 631)
+**Depends on facts:** GST/HST registered, regular method; R1 (our fee tax-inside, tax point when the fee is taken, per-fee record is the return's only source); `OUR_FEE_RECORD_PLAN_REVIEW.md`; `BOARD_READY_STAGE5_P4_S6_FEE_BY_HAND_REVIEW.md`
+
+## Question(s) this answers
+- Is our fee record, GST/HST on our fee, and the club's book right when our fee is never returned (S0-5, S0-6, plan A2/B15)?
+- Does the bank check (B9) now match every line of a club-event refund and an event's taken-back lines?
+
+## Verdict
+Our side is right: nothing is returned, so no credit record and no credit note is owed (the fee record is written when the money lands, and the tax on it stays collected). Migration 631 is arithmetically right (cost line = Stripe's kept part + the part of ours not returned; the 5-argument fixtures still resolve to the 6-argument form by its default). **One MUST on the club's book (tournaments), several SHOULDs on words and on the fee page.**
+
+## MUST
+- **M1. A not-recorded TOURNAMENT payment now always carries the fee, but the book gets no line for it.** `online_payment_refund_land` (mig 382, lines 476-483, never redefined) posts the "Payment processing" line only inside `IF v_receipt IS NOT NULL`, and a payment that never landed has no posted team-payment row, so no receipt. House league posts the line whenever the season exists (mig 382 lines 1042-1044), so it is fine. After S0-5 the club's Stripe balance pays the whole fee (Stripe's part and ours) on every not-recorded tournament refund, the refund row says `fee_refunded > 0`, and the tournament book shows nothing. The bank check Difference is then off by exactly that fee. Fix: post the processing line whenever `fee_refunded > 0` and the tournament has a book, whether or not a receipt exists (the refund line itself still waits for a receipt). Needs a migration (owner's yes). Add a fixture: unlanded team payment, fee included, expect one cost line.
+
+## SHOULD
+- **S1. The owners' late-payment notice is now incomplete.** `club-event-paid-words.ts` `lateNotice.body` / `cancelledBody` say only "Stripe's own fee on the payment is not returned and comes out of {club}'s balance." Ours is no longer returned either, and the club's one cost line is both. Say "Neither part of the processing fee is returned; it comes out of {club}'s balance." The `feeBack` sentence now only fires for a refund asked before the change.
+- **S2. A late refund whose fee read fails stays a "gap" and closes the return export.** `readLateRefundsWithoutCredit` lists every succeeded late refund with `fee_returned_cents` null. The new code writes 0 only for "none returned" or "no fee on charge"; `unreadable` and `no_charge` leave null, so the owner's page shows a "credit with no record" row and `exportClosed` is true, with a door that tells him to return the fee in Stripe first (`FEE_HAND.nothing_returned`, comment at `our-fee-record.ts:277` "A late refund returns our fee with it"). Since we no longer ask for it back, write 0 for any post-change refund whatever the read says (keep the note), and reword the door and comment. Otherwise an expected non-event blocks the GST/HST return export.
+- **S3. In-flight refunds at the deploy.** A refund asked before the change that settles after it and shows its fee return late would now write 0 (the second look waits 4 seconds), and the by-hand door only fills an empty figure, so the credit could be lost for good. Rare; either run the migration and code in one release with no pending late refunds, or leave "none returned" null for a refund row created before the deploy.
+- **S4. B9 after a WON event dispute.** `club_event_dispute_won` (mig 581:484-501) writes "Dispute won" income lines but stores no ids anywhere, and sets `reversal_entry_ids` to null. So the later payout's "dispute won" line has no booked lines, and the earlier "dispute" line loses its tax line (only the tickets line is still on the dispute). Fix: keep the ids (a `won_entry_ids` array, or put them in `won_back`) and keep `reversal_entry_ids` after a win. Lost disputes and bank returns are matched and not double-matched (the `Set` dedupes tickets, and a payout line is read by kind, never both).
+- **S5. By-hand return of our fee on a team or league payment has no credit record.** The credit trigger (mig 604) is wired to `club_event_refunds.fee_returned_cents` only. S0-6 says a failure that was our own fault is made right by hand. If the owner ever does return our fee by hand on a tournament or house-league payment, the tax on it stays on the return and line 107 gets nothing. Not built, not urgent; keep the by-hand returns to events (the door exists) or add the record first.
+
+## Checks asked for
+1. **A2 / B15 / S0-5:** code right (`notRecorded = status 'paid' && !landed_at` forces `feeIncluded`; house league `feeIncluded: true`). The database adds the fee only when the family paid it. M1 is the only books problem. Our fee record is written at `status` -> paid, not at landing, so it exists for these payments and nothing credits it.
+2. **S0-6 on events:** no `refund_application_fee` anywhere; the club's balance carries all of it; the cost line = Stripe's kept part (balance transaction `stripe_fee` + `tax` details only, never the combined `fee`, so ours is not counted twice) + ours not returned. `fee_returned_cents` written 0 writes no credit (the trigger needs > 0). No credit note is owed on our fee when nothing came back; the tax inside it stays collected, as on every other path. The club's book for a late payment has no ticket, fee or tax lines (nothing was recorded), so the single cost line is the whole loss and the club's own tax is untouched.
+3. **B9:** every line of a club-event refund (tickets, fee, tax, cost) and an event's bank-return or lost-dispute lines are now read; nothing double-matched. Open items: S4, and M1 for the tournament side.
+
+## For /legal (Payments Terms 2026-12-10, not yet on production)
+- §6, "Neither part of the processing fee comes back on a refund (§4), **except our fee on an event payment that arrived too late (below)**": the exception is now untrue. Delete it.
+- §6, last bullet: "**We ask Stripe to return FieldLogicHQ's part of that fee; Stripe's part is not returned and comes out of your organization's balance**": untrue. Say neither part is returned and both come out of the organization's balance. The refund still includes the processing fee the payer paid.
+- §4 "How it is paid" and the club-side help already say our fee is never returned; check that none of the event help or the receipt wording says our part comes back on a late payment. Words in code: the owners' notice (S1 above), `our-fee-record.ts:277`.
+- Because 2026-12-10 is not on production, correct it before it is published rather than adding a new version.
+
+## Owner questions
+1. For a not-recorded payment caused by our own fault, do you want a stated rule or case by case (the plan says case by case)? If a rule, it needs the credit-record path in S5.
+2. Is keeping our fee (and the tax inside it) acceptable when the payer is refunded in full and nothing was recorded? The fee is our charge to the club for the pay page and processing, so I think yes; an accountant may want to confirm the tax point for a fee on a payment later refunded in full.
+
+## Professional sign-off needed?
+No for the code items. An accountant could confirm point 2 of the owner questions when the first return is prepared.

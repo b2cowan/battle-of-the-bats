@@ -179,7 +179,7 @@ export const PAYMENTS_TERMS_VERSIONS: PublishedVersion[] = [
   // Event tickets (the paid-events switch; addendum PAYMENTS_TERMS_EVENTS_ADDENDUM.md 0.5). In force once registered (the
   // Payments Terms carry no upcoming date); `PAYMENTS_TERMS_VERSION` and `EVENT_TICKETS_TERMS_VERSION` name it. Every
   // connected club is asked to agree again; production had 0 agreements on 2026-12-09 (count again on the promote day).
-  { version: '2026-12-10', sha256: '802dc4f1835cba303de341d53b2c621914a621d533fb946747d03342b26fc3fc' },
+  { version: '2026-12-10', sha256: '5e885507af9ee9a2dd60a0df527dfb63e4f2f7c1a757ff2d1da27cd8de2f7c09' },
 ];
 export const SUBPROCESSOR_LIST_VERSIONS: PublishedVersion[] = [
   { version: '2026-11-23', sha256: '45de07d8b2a178bbb17bde58bca2235878490b979be74e116233fc04368078e8' },

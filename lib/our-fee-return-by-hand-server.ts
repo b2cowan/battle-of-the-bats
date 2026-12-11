@@ -3,7 +3,9 @@ import 'server-only';
  * RECORD A FEE RETURNED BY HAND (Board Ready Stage 5 Part 4 Session 6; owner 2026-12-06; /accounting 2026-12-06,
  * docs/agents/accounting/BOARD_READY_STAGE5_P4_S6_FEE_BY_HAND_REVIEW.md).
  *
- * A late event payment is refunded in full and we ask Stripe to return our own fee with it. When Stripe showed none at the time,
+ * ⚠ Since Online payments Stage 0 (owner ruling S0-6, 2026-12-11) we no longer ask Stripe to return our fee on a late event
+ * refund, so no new refund needs this door; it stays for refunds settled before then. Was: a late event payment is refunded
+ * in full and we ask Stripe to return our own fee with it. When Stripe showed none at the time,
  * the refund keeps `fee_returned_cents` empty (and a note), no credit record is written, and the owner returns the fee from Stripe's
  * dashboard. This is the one door that then records it, in TWO steps: `lookAtFeeReturn` reads what STRIPE says came back and shows it
  * (nothing is written), then `recordFeeReturnedByHand` reads again, refuses if the figure moved, and sets `fee_returned_cents` and

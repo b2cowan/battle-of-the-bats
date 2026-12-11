@@ -16,6 +16,17 @@ import { expireCheckoutSession } from './online-payment-landing';
  * expires by itself or the landing catches.
  */
 
+/**
+ * Online payments Stage 0, owner ruling A7 (2026-12-11): a tournament or house league pay page lives 2 HOURS (Stripe's
+ * default was 24), and is closed sooner by `owedChanged` whenever what the team or family owes changes. Events keep their
+ * own 32 minutes (their spots are held 36).
+ */
+export const PAY_PAGE_LIFE_MS = 2 * 60 * 60 * 1000;
+/** An open page is offered again only while it has at least half an hour left. */
+export const PAY_PAGE_REUSE_MS = PAY_PAGE_LIFE_MS - 30 * 60 * 1000;
+/** Stripe's `expires_at` for a page opened now (Unix seconds). */
+export const payPageExpiresAt = (now = Date.now()): number => Math.floor((now + PAY_PAGE_LIFE_MS) / 1000);
+
 export type OpenPayPage = {
   id: string;
   amountCents: number;
@@ -117,18 +128,65 @@ async function closeRows(rows: OpenRow[], where: string): Promise<number> {
 
 /** After a team's payment was recorded by hand (any path): close its open pay pages. Never throws. */
 export async function closeTeamPayPages(teamIds: readonly string[], where: string): Promise<number> {
-  try {
-    return await closeRows(await teamRows(teamIds), where);
-  } catch (e) {
-    console.error(`[online-pay-pages] couldn’t read the open pay pages after ${where}:`, e instanceof Error ? e.message : String(e));
-    return 0;
-  }
+  return owedChanged({ teamIds }, where);
 }
 
 /** After a child's fee was marked received by hand (any path): close the family's open pay pages. Never throws. */
 export async function closeChildPayPages(registrationIds: readonly string[], where: string): Promise<number> {
+  return owedChanged({ registrationIds }, where);
+}
+
+// ── What is owed changed (Online payments Stage 0, B3; owner ruling A7) ───────────────────────────────────────────
+
+/** Whose open pages a change reaches: one or more teams or children, or everything under a division, tournament or season. */
+export type OwedScope =
+  | { teamIds: readonly string[] }
+  | { divisionId: string }
+  | { tournamentId: string }
+  | { registrationIds: readonly string[] }
+  | { seasonId: string };
+
+async function owedRows(scope: OwedScope): Promise<OpenRow[]> {
+  if ('teamIds' in scope) return teamRows(scope.teamIds);
+  if ('registrationIds' in scope) return childRows(scope.registrationIds);
+  if ('divisionId' in scope) {
+    const { data, error } = await supabaseAdmin.from('teams').select('id').eq('division_id', scope.divisionId);
+    if (error) throw error;
+    return teamRows((data ?? []).map(t => t.id as string));
+  }
+  const q = supabaseAdmin.from('online_payments').select(OPEN_COLS).eq('status', 'open');
+  const { data, error } = 'tournamentId' in scope
+    ? await q.eq('flow', 'tournament_team').eq('tournament_id', scope.tournamentId)
+    : await q.eq('flow', 'league_signup').eq('season_id', scope.seasonId);
+  if (error) throw error;
+  return (data ?? []) as OpenRow[];
+}
+
+/** A stored fee value and a saved one, read alike: empty is null, a figure is a number ("120.00" = 120), a day is its text. */
+const feeValue = (v: unknown): string | null => {
+  if (v == null || v === '') return null;
+  const n = typeof v === 'number' ? v : typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : null;
+  return n != null ? String(n) : String(v);
+};
+
+/** Did any of these fee fields really move? Only the fields the save carries are compared (a form re-sends them every save,
+ *  and a re-save of the same fees must not close a page a payer is on, /review 2026-12-11). No stored row: moved. */
+export function feeFieldsMoved(before: Record<string, unknown> | null | undefined, after: Record<string, unknown>, fields: readonly string[]): boolean {
+  return fields.some(f => f in after && (!before || feeValue(before[f]) !== feeValue(after[f])));
+}
+
+/**
+ * WHAT IS OWED CHANGED — the one step every writer calls after it changes what a tournament team or a house league family
+ * owes: a price or a fee corrected (for one, or for a whole division, tournament or season), a team rejected, waitlisted
+ * or sent back, a child declined, withdrawn, moved or put back, a hand payment changed, removed or undone. It closes the
+ * open pay pages under the change, so nobody pays an amount that is no longer right; the family or team opens a fresh
+ * page at the new figure. A page paid a moment before the close lands through the landing, which refuses what no longer
+ * fits (house league's `ended` / `over`; a team no longer accepted, S0-3). Never throws: the change itself is saved.
+ * Recording a hand payment closes pages through `closeTeamPayPages` / `closeChildPayPages`, which are this same step.
+ */
+export async function owedChanged(scope: OwedScope, where: string): Promise<number> {
   try {
-    return await closeRows(await childRows(registrationIds), where);
+    return await closeRows(await owedRows(scope), where);
   } catch (e) {
     console.error(`[online-pay-pages] couldn’t read the open pay pages after ${where}:`, e instanceof Error ? e.message : String(e));
     return 0;
@@ -152,7 +210,7 @@ export async function countClubPayPages(orgId: string): Promise<number> {
 
 /** An ending (Disconnect, a downgrade on its date, a cancel, a deletion) closes every open pay page of the club. A bank
  *  debit already submitted is no open page (its session completed), so it clears or returns as it would have. Never
- *  throws: a page that could not be closed expires at Stripe within a day, and the landing catches one paid meanwhile. */
+ *  throws: a page that could not be closed expires at Stripe within 2 hours (Stage 0, A7), and the landing catches one paid meanwhile. */
 export async function closeClubPayPages(orgId: string, where: string): Promise<number> {
   try {
     return await closeRows(await clubRows(orgId), where);

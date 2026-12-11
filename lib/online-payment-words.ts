@@ -814,7 +814,8 @@ export const PAY_WORDS = {
   receiptLine: { deposit: 'Deposit', balance: 'Balance', full: 'Entry fee' } as Record<'deposit' | 'balance' | 'full', string>,
   receiptFee: 'Processing fee',
   receiptTotal: 'Paid',
-  refundedTag: (date: string) => `Refunded to card, ${date}`,
+  // Online payments Stage 0, lead L8: a bank debit is refunded to the bank account, and the payer's receipt says so.
+  refundedTag: (date: string, bank = false) => `Refunded to ${bank ? 'the bank account' : 'card'}, ${date}`,
   receiptsHeading: 'Receipts',
   revisit: 'This page shows your receipt any time you open your pay link.',
   nothingTitle: 'Nothing to pay',

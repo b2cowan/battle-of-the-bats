@@ -5,8 +5,8 @@
  *      province (QC is left out of the database on purpose: a Québec fee is written needs_review, never at a guessed 5%).
  *   2. THE TAX ARITHMETIC — the database's half-up integer formula gives what the TypeScript twin gives on the cases the fixture holds.
  *   3. EVERY SOURCE — the record's `source` CHECK admits every `online_payments.flow` (and the reserved `camp`).
- *   4. OUR FEE COMES BACK IN ONE PLACE — only the late club-event payment's refund passes `refundApplicationFee` (/accounting 4A §8):
- *      every other refund keeps our fee and its tax in place, so a second caller would put a fee back with no credit record.
+ *   4. OUR FEE NEVER COMES BACK — no refund passes `refundApplicationFee` (Stage 0 S0-6, owner 2026-12-11, replacing ruling 13's one
+ *      exception): a caller would put a fee back with no credit record.
  *   5. THE FIGURES — the month and province summary, the credit's own month, the export closed while a fee needs review.
  */
 import { describe, it } from 'node:test';
@@ -84,8 +84,8 @@ describe('every source of an online payment has a record', () => {
   });
 });
 
-describe('our fee comes back in one place only', () => {
-  it('passes refundApplicationFee from the late club-event refund and nowhere else', () => {
+describe('our fee never comes back with a refund', () => {
+  it('no file passes refundApplicationFee (the late club-event refund stopped, Stage 0 S0-6)', () => {
     const hits: string[] = [];
     for (const dir of ['lib', 'app', 'components']) {
       for (const file of walk(path.join(ROOT, dir))) {
@@ -93,7 +93,7 @@ describe('our fee comes back in one place only', () => {
         for (const m of src.matchAll(/refundApplicationFee\s*:\s*(true|\w+)/g)) hits.push(`${path.relative(ROOT, file).replace(/\\/g, '/')}:${m[1]}`);
       }
     }
-    assert.deepEqual(hits.sort(), ['lib/club-event-card-server.ts:true'], 'a second caller returns a fee with no credit record');
+    assert.deepEqual(hits.sort(), [], 'a caller returns a fee with no credit record');
   });
 
   it('reads what Stripe returned before it records a credit, and records its fee-refund id', () => {

@@ -153,8 +153,9 @@ export async function createCheckout(args: {
   description: string;
   metadata: Record<string, string>;
   idempotencyKey: string;
-  /** When the page closes (Unix seconds; Stripe takes 30 minutes to 24 hours). Absent: Stripe's own 24 hours, as every flow
-   *  before paid club events (whose page holds its spots 30 minutes, Part 4 ruling 7). */
+  /** When the page closes (Unix seconds; Stripe takes 30 minutes to 24 hours). Absent: Stripe's own 24 hours — a sponsor's
+   *  page only, since tournaments and house league pass 2 hours (Online payments Stage 0, owner ruling A7,
+   *  `payPageExpiresAt`) and paid club events 32 minutes (their spots are held 36, Part 4 ruling 7). */
   expiresAt?: number;
 }): Promise<Stripe.Checkout.Session> {
   return getStripe().checkout.sessions.create(
@@ -252,13 +253,11 @@ export async function refundToCard(args: {
   amountCents: number;
   refundId: string;
   metadata: Record<string, string>;
-  /** Return FieldLogicHQ's application fee with this refund. ONLY a paid club event's late-payment refund sets it (Part 4
-   *  ruling 13: the failure is our hold's); every club refund keeps it off (/accounting 2026-12-01 Q3). */
-  refundApplicationFee?: boolean;
+  // FieldLogicHQ's application fee is never returned with a refund, on any path (Online payments, one standard, Stage 0 S0-6,
+  // owner 2026-12-11: the late club-event refund's opt-in, ruling 13, was the last and is gone). The club's balance carries it.
 }): Promise<Stripe.Refund> {
   return getStripe().refunds.create(
-    { payment_intent: args.paymentIntentId, amount: args.amountCents, metadata: args.metadata,
-      ...(args.refundApplicationFee ? { refund_application_fee: true } : {}) },
+    { payment_intent: args.paymentIntentId, amount: args.amountCents, metadata: args.metadata },
     { ...on(args.accountId), idempotencyKey: `refund:${args.refundId}` },
   );
 }

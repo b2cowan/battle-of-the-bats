@@ -20,6 +20,7 @@ import { CreditCard, Landmark } from 'lucide-react';
 import { BANK_DEBIT_WORDS as B, DEBIT_NOTICE_WORDS as DW, PAY_WORDS as W, cardLabel, money, paidAtLabel, reasonFull, receiptLabel } from '@/lib/online-payment-words';
 import { formatStoredDate, orgDayKey } from '@/lib/timezone';
 import { REFUND_PAY_WORDS as R } from '@/lib/refund-words';
+import { WITHDRAW_WORDS } from '@/lib/club-event-refund-words';
 import styles from './PayBlock.module.css';
 
 const SLOW_AFTER_MS = 20_000;
@@ -90,19 +91,38 @@ export function TestLine({ text }: { text: string }) {
 
 /** A receipt card: the title, "{total} to {club}", the card (or 12c: bank debit) line, then the lines, the fee (only when
  *  the payer paid it) and the total. */
-export function ReceiptCard({ title, test, totalCents, clubName, brand, last4, paidAt, receiptNo, lines, feeCents, bank, reversedAt = null }: {
+/** The receipt's title: reversed, refunded in full (to the card or the bank account that paid, on the refund's own day — Stage 0,
+ *  B11 and lead L8), or paid. */
+export function receiptTitle(r: { reversedAt: string | null; refunded: boolean; refundedAt: string | null; bank: boolean }): string {
+  if (r.reversedAt) return B.receiptReversedTitle;
+  if (r.refunded) return W.refundedTag(clubDay(r.refundedAt), r.bank);
+  return W.paidTitle;
+}
+
+export function ReceiptCard({ title, test, totalCents, clubName, brand, last4, paidAt, receiptNo, lines, feeCents, bank, reversedAt = null, refunds = [], refundedWhole = false }: {
   title: string; test: boolean; totalCents: number; clubName: string; brand: string | null; last4: string | null;
   paidAt: string | null; receiptNo: number | null; lines: { label: string; cents: number }[]; feeCents: number | null;
   bank?: { last4: string | null; startedAt: string | null } | null;
   /** 12c Part 6: the bank took it back after it cleared — "Reversed {day}. This receipt no longer counts." */
   reversedAt?: string | null;
+  /** Online payments Stage 0, B11: the refunds Stripe finished on it, oldest first. While some of it still stands, each is
+   *  said in the events' own sentence: "Refunded $X on {day}. Still paid after this refund: $Y." */
+  refunds?: { cents: number; at: string }[];
+  /** Refunded in full: the title says so, and no "still paid" line is drawn. */
+  refundedWhole?: boolean;
 }) {
+  let back = 0;
+  const refundLines = refundedWhole || reversedAt ? [] : refunds.map(r => {
+    back += r.cents;
+    return WITHDRAW_WORDS.mine.refunded(r.cents, clubDay(r.at), Math.max(totalCents - back, 0));
+  });
   return (
     <div className={styles.receipt}>
       {test && <p className={styles.test}>{W.testReceipt}</p>}
       <h2>{title}</h2>
       {reversedAt && <p className={styles.note}>{B.receiptReversedLine(clubDay(reversedAt))}</p>}
       <p className={styles.receiptTo}>{W.paidTo(payDollars(totalCents), clubName)}</p>
+      {refundLines.map((line, i) => <p key={i} className={styles.note}>{line}</p>)}
       <p className={styles.note}>
         {bank
           ? (bank.last4

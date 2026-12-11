@@ -1,4 +1,4 @@
-import { closeChildPayPages, openChildPayPages } from '@/lib/online-pay-pages';
+import { closeChildPayPages, openChildPayPages, owedChanged } from '@/lib/online-pay-pages';
 import { NextResponse } from 'next/server';
 import { getAuthContextWithRole, forbidden } from '@/lib/api-auth';
 import { houseLeagueRefusal } from '@/lib/house-league-gate';
@@ -35,7 +35,7 @@ import { replaceSignupLink } from '@/lib/league-signup-link-mail';
 import { answerStillEnrolled, leagueEndingRefundHtml, leagueRefundMail, sendLeagueRefundEmail, stampRefundEmailed, stillEnrolledRefund } from '@/lib/online-refund-email';
 import type { EmailKind } from '@/lib/email-kinds';
 import { leagueCardShares, refundLeagueToCard, resolveLeagueRefundAnotherWay } from '@/lib/online-payment-landing';
-import { clubPayoutsConnected, loadRegistrationDebits, returnedCardRefunds, unrecordedCardShares, isRegClearing } from '@/lib/league-pay-facts';
+import { clubPayoutsConnected, loadRegistrationDebits, returnedCardRefunds, unrecordedCardShares } from '@/lib/league-pay-facts';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { writeOrgAudit } from '@/lib/org-audit';
 import { readSecondParentEmail, secondParentRefusalWords, SECOND_PARENT_WORDS } from '@/lib/league-second-parent';
@@ -238,6 +238,7 @@ function moneyRefusal(
     future: [400, ending ? MONEY_REFUSAL.futureRefund : MONEY_REFUSAL.futurePayment],
     method: [400, MONEY_REFUSAL.method],
     before_payment: [400, MONEY_REFUSAL.beforePayment],
+    clearing: [409, REGS_WORDS.payLink.clearingReceive(name)],
   };
   const [status, error] = words[refusal];
   return NextResponse.json({ error, code: refusal }, { status });
@@ -337,7 +338,8 @@ export const PATCH = withObservability(async (req: Request,
   }
 
   // ── a card payment that couldn't go on this registration (12b copy §7) ──────────
-  // The Needs-attention item's door: back to the card in full, the processing fee with it when the club declined (A2).
+  // The Needs-attention item's door: back to the card in full, the processing fee ALWAYS with it (Online payments Stage 0,
+  // owner rulings A2 and S0-5: the family got nothing for the fee; it went back only when the club declined, before).
   if (typeof body.refundCard === 'string') {
     if (!canMarkLeagueFeePaid(ctx!)) return forbidden();
     if (!onlinePaymentsOn()) return NextResponse.json({ error: 'Online payments aren’t available right now. Refund it in Stripe.', code: 'card_refund' }, { status: 409 });
@@ -346,7 +348,7 @@ export const PATCH = withObservability(async (req: Request,
     if (!share) return NextResponse.json({ error: 'That card payment is already refunded or recorded.', code: 'card_refund' }, { status: 409 });
     try {
       const r = await refundLeagueToCard({
-        itemId: share.itemId, amount: null, feeIncluded: reg.status === 'declined',
+        itemId: share.itemId, amount: null, feeIncluded: true,
         reason: reg.status === 'declined' ? 'club_ended' : 'family_left', partialReason: null, note: null, actorId: ctx!.user.id,
       });
       if (r.state === 'failed') return NextResponse.json({ error: r.message ?? 'The refund didn’t go through. Try again.', code: 'card_refund' }, { status: 409 });
@@ -404,10 +406,8 @@ export const PATCH = withObservability(async (req: Request,
     if (!canMarkLeagueFeePaid(ctx!)) return forbidden();
     const move: LeagueMoneyMove | null = readMoneyMove(body.money);
     if (!move) return NextResponse.json({ error: MONEY_REFUSAL.changed, code: 'bad_money' }, { status: 400 });
-    // 12c Part 6 (words §3.2): a bank debit on its way is the payment; a stale window or a batch is told so.
-    if (move.kind === 'receive' && await isRegClearing(regId)) {
-      return NextResponse.json({ error: REGS_WORDS.payLink.clearingReceive(`${reg.playerFirstName} ${reg.playerLastName}`), code: 'clearing' }, { status: 409 });
-    }
+    // 12c Part 6 (words §3.2): a bank debit on its way is the payment — refused inside `writeLeagueMoney` since Online
+    // payments Stage 0, B2 (its refusal 'clearing'), so no door can skip it.
     // 12b (drawn b6): a lower price on a card-paid child refunds the difference to the card FIRST (so the correction
     // then finds nothing over the new price to refund by hand); a higher one emails the family a pay link for the rest.
     const cardPrice = move.kind === 'price' && (body.money as Record<string, unknown>).card === true;
@@ -439,7 +439,9 @@ export const PATCH = withObservability(async (req: Request,
     if ('refusal' in wrote) return moneyRefusal(wrote.refusal, reg, season);
     priceRefundNotice?.();
     // 12d-1 (ask 12): marked received by hand, so the family's open pay pages close (they can't pay twice).
-    const pagesClosed = move.kind === 'receive' ? await closeChildPayPages([regId], 'Mark received') : 0;
+    // Any other money press (a corrected price, an undone or refunded line) changes what is owed, so it closes them too.
+    // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
+    const pagesClosed = move.kind === 'receive' ? await closeChildPayPages([regId], 'Mark received') : await owedChanged({ registrationIds: [regId] }, 'a money change');
     // A raised price while the club takes card payments: the family is emailed a pay link for the difference (b6).
     if (cardPrice && move.kind === 'price' && before != null && move.price > before) {
       await sendLeaguePayLink(regId, {
@@ -558,6 +560,8 @@ export const PATCH = withObservability(async (req: Request,
       }
       promotedId = moved.promotedId;
       keptPrice = moved.keptPrice;
+      // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
+      await owedChanged({ registrationIds: [regId] }, 'a division change');
     }
     if ('teamId' in body) {
       // 9c: a team changes only through the one placement function (mig 377/459). After publishing the move lands at once
@@ -638,6 +642,8 @@ export const PATCH = withObservability(async (req: Request,
     }
     // One email per real change, decided under the lock (a double-click on Accept sends one).
     const changed = result.moved.changed;
+    // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
+    if (changed) await owedChanged({ registrationIds: [regId] }, 'a status change');
     if (result.moved.promotedId) emailPromoted(ctx!.org, season, seasonId, result.moved.promotedId);
 
     if (changed && newStatus === 'active') {
@@ -772,6 +778,8 @@ export const PATCH = withObservability(async (req: Request,
     }
     if ('refused' in ended) return moveRefused(ended.refused);
     if ('refusal' in ended) return moneyRefusal(ended.refusal, reg, season, true);
+    // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
+    await owedChanged({ registrationIds: [regId] }, 'a child ended');
     // A family's ask to withdraw this child is answered: its Needs-attention notice clears now (it also clears on read).
     await clearSettled({ orgIds: [ctx!.org.id], kinds: ['house_league_withdraw_request'] });
 

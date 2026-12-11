@@ -12,6 +12,7 @@ import { DISPUTE_EMAIL_WORDS as M, DISPUTE_WORDS as D, disputeWhyFull, disputeWh
  * is read from Stripe, which event goes where, who hears, and that nothing refunds while a dispute is open.
  */
 const LANDING = readCode('lib/online-payment-landing.ts');
+const GUARD = readCode('lib/refund-guard.ts');
 const HOOK = readCode('app/api/payments/connect-webhook/route.ts');
 const TEAM_REFUND_ROUTE = readCode('app/api/admin/tournaments/[tournamentId]/registrations/online-payments/route.ts');
 const body = (code: string, name: string) => {
@@ -199,7 +200,10 @@ describe('who hears (ask 3, words §1.4) and no family email (ask 2)', () => {
 
 describe('no refund while a dispute is open (words §1.2), at the one place every refund goes through', () => {
   it('the check fails closed: a failed read refuses, never lets a second payment out', () => {
-    assert.match(body(LANDING, 'refuseWhileDisputed'), /if \(error\) throw new Error\(error\.message\);/);
+    // One guard for every path (Online payments, one standard, Stage 0 B7): lib/refund-guard.ts, which the landing imports.
+    assert.match(body(GUARD, 'disputedPayments'), /if \(error\) throw new Error\(error\.message\);/);
+    assert.match(LANDING, /import \{ DisputeOpenError, disputedPayments, refuseWhileDisputed \} from '\.\/refund-guard';/);
+    assert.doesNotMatch(LANDING, /function refuseWhileDisputed\(/, 'no second copy of the guard');
   });
 
   it('all three refunds to the card ask first', () => {

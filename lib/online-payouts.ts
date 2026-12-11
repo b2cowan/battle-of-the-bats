@@ -130,10 +130,10 @@ async function entryIndex(orgId: string, payments: readonly PaymentRowForEntries
       supabaseAdmin.from('online_payment_items').select('online_payment_id, entry_id, registration_id').in('online_payment_id', c).order('id').range(a, b)),
     fetchAllIn<{ stripe_refund_id: string; refund_entry_id: string | null; processing_cost_entry_id: string | null }>(refundIds, (c, a, b) =>
       supabaseAdmin.from('online_payment_refunds').select('stripe_refund_id, refund_entry_id, processing_cost_entry_id').eq('org_id', orgId).in('stripe_refund_id', c).order('stripe_refund_id').range(a, b)),
-    fetchAllIn<{ stripe_dispute_id: string; amount: number | string; stripe_fee: number | string | null;
+    fetchAllIn<{ stripe_dispute_id: string; online_payment_id: string; amount: number | string; stripe_fee: number | string | null;
       taken_back: { entryId?: string | null; children?: { entryId?: string | null }[] } | null;
       won_back: { back?: { entryId?: string | null }[] } | null }>(disputeIds, (c, a, b) =>
-      supabaseAdmin.from('online_payment_disputes').select('stripe_dispute_id, amount, stripe_fee, taken_back, won_back').eq('org_id', orgId).in('stripe_dispute_id', c).order('stripe_dispute_id').range(a, b)),
+      supabaseAdmin.from('online_payment_disputes').select('stripe_dispute_id, online_payment_id, amount, stripe_fee, taken_back, won_back').eq('org_id', orgId).in('stripe_dispute_id', c).order('stripe_dispute_id').range(a, b)),
     // A team's debit reversed after it landed: its "Returned by the bank · …" line (the writer does not keep the id). The
     // text is fixed inside the database function that books it (migrations 387/388), not in app wording; scripts/online-payments-12c-check.sql matches it the same way.
     fetchAllIn<{ id: string; source_entity_id: string }>(reversedTeams, (c, a, b) =>
@@ -177,13 +177,15 @@ async function entryIndex(orgId: string, payments: readonly PaymentRowForEntries
   }
   // Part 4 Session 3 (mig 581): a club event's payment keeps its lines on its record (the tickets, a passed-on fee, the tax),
   // and our own late-payment refund its one cost line — read here, never through the team or league tables.
+  // Online payments, one standard, Stage 0 (B9): a club's own event refund writes its tickets, fee and tax lines too (mig 589), and a
+  // payment taken back (a bank return, a lost dispute) keeps its lines in `reversal_entry_ids` (mig 584/597): every one is read.
   const eventIds = payments.filter(p => p.flow === 'event').map(p => p.id);
   const [eventRows, eventRefundRows] = await Promise.all([
-    fetchAllIn<{ online_payment_id: string; tickets_entry_id: string | null; fee_entry_id: string | null; tax_entry_id: string | null }>(eventIds, (c, a, b) =>
-      supabaseAdmin.from('club_event_payments').select('online_payment_id, tickets_entry_id, fee_entry_id, tax_entry_id')
+    fetchAllIn<{ online_payment_id: string; tickets_entry_id: string | null; fee_entry_id: string | null; tax_entry_id: string | null; reversal_entry_ids: string[] | null }>(eventIds, (c, a, b) =>
+      supabaseAdmin.from('club_event_payments').select('online_payment_id, tickets_entry_id, fee_entry_id, tax_entry_id, reversal_entry_ids')
         .eq('org_id', orgId).in('online_payment_id', c).order('id').range(a, b)),
-    fetchAllIn<{ stripe_refund_id: string; cost_entry_id: string | null }>(refundIds, (c, a, b) =>
-      supabaseAdmin.from('club_event_refunds').select('stripe_refund_id, cost_entry_id')
+    fetchAllIn<{ stripe_refund_id: string; cost_entry_id: string | null; tickets_entry_id: string | null; fee_entry_id: string | null; tax_entry_id: string | null }>(refundIds, (c, a, b) =>
+      supabaseAdmin.from('club_event_refunds').select('stripe_refund_id, cost_entry_id, tickets_entry_id, fee_entry_id, tax_entry_id')
         .eq('org_id', orgId).in('stripe_refund_id', c).order('stripe_refund_id').range(a, b)),
   ]);
   for (const r of eventRows) for (const id of [r.tickets_entry_id, r.fee_entry_id, r.tax_entry_id]) push(pay, r.online_payment_id, id);
@@ -201,13 +203,17 @@ async function entryIndex(orgId: string, payments: readonly PaymentRowForEntries
   const refunds: Record<string, string[]> = {};
   for (const r of refundRows) { push(refunds, r.stripe_refund_id, r.refund_entry_id); push(refunds, r.stripe_refund_id, r.processing_cost_entry_id); }
   for (const r of sponsorRefundRows) { push(refunds, r.stripe_refund_id, r.income_entry_id); push(refunds, r.stripe_refund_id, r.tax_entry_id); push(refunds, r.stripe_refund_id, r.fee_refund_entry_id); }
-  for (const r of eventRefundRows) push(refunds, r.stripe_refund_id, r.cost_entry_id);
+  for (const r of eventRefundRows) for (const id of [r.tickets_entry_id, r.fee_entry_id, r.tax_entry_id, r.cost_entry_id]) push(refunds, r.stripe_refund_id, id);
   const reversals: Record<string, string[]> = {};
   for (const e of teamReturned) push(reversals, e.source_entity_id, e.id);
   for (const e of leagueReturned) { const op = regOf.get(e.source_entity_id); if (op) push(reversals, op, e.id); }
+  const eventTaken = new Map(eventRows.filter(r => r.reversal_entry_ids?.length).map(r => [r.online_payment_id, r.reversal_entry_ids as string[]] as const));
+  for (const [op, ids] of eventTaken) for (const id of ids) push(reversals, op, id);
   const disputes: Record<string, DisputeFacts> = {};
   for (const d of disputeRows) {
-    const lost = [d.taken_back?.entryId, ...(d.taken_back?.children ?? []).map(c => c.entryId)].filter((x): x is string => !!x);
+    // An event's lost dispute names only its tickets line on the dispute; its tax line is on the payment (B9).
+    const lost = [...new Set([d.taken_back?.entryId, ...(d.taken_back?.children ?? []).map(c => c.entryId), ...(eventTaken.get(d.online_payment_id) ?? [])]
+      .filter((x): x is string => !!x))];
     const won = (d.won_back?.back ?? []).map(b => b.entryId).filter((x): x is string => !!x);
     disputes[d.stripe_dispute_id] = { amountCents: toCents(d.amount), feeCents: toCents(d.stripe_fee), lostEntryIds: lost, wonEntryIds: won };
   }

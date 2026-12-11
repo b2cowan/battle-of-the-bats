@@ -209,7 +209,7 @@ describe('every paid door asks the one question (source holds)', () => {
   });
   it('Session 3: every card and bank door asks the one question', () => {
     const page = code('app/[orgSlug]/events/[eventSlug]/your-sign-up/[token]/page.tsx');
-    assert.match(page, /const back = paidEventsOpen\(\) && onlinePaymentsOn\(\) \? await readEventReturn\(sp, orgSlug, eventSlug\) : null;/);
+    assert.match(page, /const back = paidEventsOpen\(\) && onlinePaymentsOn\(\) \? await readEventReturn\(sp, orgSlug, eventSlug, token\) : null;/);
     assert.match(page, /if \(sp\.left === '1' && paidEventsOpen\(\)\)/);
     assert.match(code('app/api/public/events/[orgSlug]/[eventSlug]/your-sign-up/[token]/route.ts'), /if \(body\?\.action === 'left'\) \{\s+if \(!paidEventsOpen\(\)\) return /);
     // A payment page opens only on a record the press held, and that press reads a card club only while open (above).

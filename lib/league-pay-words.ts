@@ -32,8 +32,6 @@ export const LEAGUE_PAY_WORDS = {
   receiptLineChild: (child: string, division: string) => `${child} · ${division} · Registration fee`,
   receiptWaitlisted: (child: string) => `${child} is on the waitlist. If a spot opens, we’ll email you a link to pay.`,
   revisit: 'Your status page shows this receipt any time you open your pay link.',
-  // Derived: 12a's "Refunded to card, {date}" without the date the status page does not carry (12b refunds bring it).
-  receiptRefunded: 'Refunded to card',
   receiptEmailLine: (child: string, season: string, division: string, base: string) => `${child} · ${season} · ${division} · ${base}`,
   // §11 · the pay route's refusals
   error: {

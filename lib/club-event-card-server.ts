@@ -27,6 +27,7 @@ import { factsFromRow, takesBankDebit, takesPayments, PAYOUTS_ACCOUNT_COLUMNS, t
 import { canOpen, toDollars, type OnlineFeePayer } from './online-payment-fee';
 import { createCheckout, expireCheckout, listRefunds, readApplicationFeeReturn, refundToCard, retrieveChargeWithFee } from './stripe-connect';
 import { stripeFeeCents } from './online-payment-stripe-fees';
+import { disputedPayments } from './refund-guard';
 import { eventCharge, eventTermsAgreed, lateBecauseCancelled, stripeLine, type PayRail } from './club-event-card';
 import { eventSignupPath, eventSignupToken } from './club-event-signup-link';
 import { PAID_WORDS as PW, fixedRefundLine } from './club-event-paid-words';
@@ -438,7 +439,7 @@ const reasonWords = (r: string | null): string | null =>
     : r === 'invalid_account' ? 'the bank couldn’t find the account'
     : r === 'not_authorized' ? 'the account holder didn’t authorize it' : null);
 
-// ─── The late payment: refunded in full by FieldLogicHQ (ruling 7, ruling 13) ───────────────────────────────────────
+// ─── The late payment: refunded in full by FieldLogicHQ (ruling 7; our fee kept since Stage 0 S0-6) ─────────────────
 
 type RefundRow = {
   id: string; org_id: string; payment_id: string; online_payment_id: string; amount_cents: number; status: string;
@@ -453,6 +454,10 @@ export const stripeRefused = (e: unknown): boolean =>
  * Make the late payment's refund (idempotent on its row: Stripe's idempotency key is the row's id). Throws on a passing
  * failure so Stripe's event is redelivered and this runs again (/legal MUST 5: "retry"); a refusal Stripe gave is recorded
  * failed and the owners told to refund it by hand. `payerEmail` is Stripe's page's address (the record forgot its contact).
+ *
+ * Online payments, one standard, Stage 0: while the switch is off (S0-4) or a dispute is open on the payment (B7) it waits,
+ * still pending and unasked, and the daily sweep asks once both clear. Our application fee is no longer returned (S0-6, owner
+ * 2026-12-11): the club's balance carries the whole fee, as on every other path, and its one cost line says so (mig 631).
  */
 export async function refundLatePayment(refundId: string, payerEmail: string | null): Promise<void> {
   const { data } = await supabaseAdmin.from('club_event_refunds').select('*').eq('id', refundId).maybeSingle();
@@ -464,6 +469,7 @@ export async function refundLatePayment(refundId: string, payerEmail: string | n
   if (!op?.stripe_payment_intent_id) return;
   const to = payerEmail ?? (op.payer_email as string | null);
   if (r.status === 'pending' && !r.stripe_refund_id) {
+    if (!onlinePaymentsOn() || (await disputedPayments([r.online_payment_id])).size) return;
     let refund: Stripe.Refund;
     // A refund already made for this row (a crash after Stripe's answer, retried past its 24-hour idempotency key) is adopted,
     // never refused as "already refunded" (/review 2026-12-01 finding 6).
@@ -472,7 +478,7 @@ export async function refundLatePayment(refundId: string, payerEmail: string | n
     try {
       refund = made ?? await refundToCard({
         accountId: op.stripe_account_id as string, paymentIntentId: op.stripe_payment_intent_id as string,
-        amountCents: r.amount_cents, refundId: r.id, refundApplicationFee: true,
+        amountCents: r.amount_cents, refundId: r.id,
         metadata: { club_event_refund_id: r.id, online_payment_id: r.online_payment_id, reason: 'late_payment' },
       });
     } catch (e) {
@@ -532,10 +538,17 @@ async function settleFromStripe(refundId: string, refund: Stripe.Refund,
   // Our fee's return is read from Stripe BEFORE the refund is marked done (/review: after the mark nothing ever looks at a succeeded
   // row again, so a process that stopped in this window lost the credit for good; before it, the row is still pending and the sweep
   // retries). Only what STRIPE says came back is recorded, never the stored figure (/accounting M7).
+  // Stage 0 S0-6: the refund no longer asks for our fee back, so "none returned" (or a charge carrying no fee) is the expected answer:
+  // 0, no note. The second look stays (/review): a refund asked before the change, settling later, may show its return a few seconds on.
   const feeReturn = status === 'succeeded' ? await readFeeReturn(op) : null;
-  await settle(refundId, refund.id, status, status === 'failed' ? 'Stripe could not complete the refund' : null, kept);
-  // Only the late-payment refund returns our fee (ruling 13), and only a refund Stripe made returned it. The credit record (mig 604)
-  // is written by the database when fee_returned_cents is first set, with Stripe's fee-refund id copied from the same update.
+  if (feeReturn?.why === 'none_returned' || feeReturn?.why === 'no_fee_on_charge') { feeReturn.cents = 0; feeReturn.note = null; }
+  // What of our fee the club's balance carried: all of it unless Stripe says some came back. An unreadable answer books it all (we
+  // no longer ask for it back), and its note stays on the owner's fee-record page.
+  const ours = Math.round(Number(op.application_fee_amount ?? 0) * 100);
+  const ourKept = status === 'succeeded' ? Math.max(0, ours - (feeReturn?.cents ?? 0)) : 0;
+  await settle(refundId, refund.id, status, status === 'failed' ? 'Stripe could not complete the refund' : null, kept, ourKept);
+  // The credit record (mig 604) is written by the database when fee_returned_cents is first set above 0, with Stripe's fee-refund id
+  // copied from the same update; 0 writes none.
   if (feeReturn) {
     await supabaseAdmin.from('club_event_refunds')
       .update(feeReturn.cents != null
@@ -574,9 +587,10 @@ async function tellRefundFailedOnce(refundId: string, to: string | null): Promis
   }
 }
 
-async function settle(refundId: string, stripeRefundId: string | null, status: 'pending' | 'succeeded' | 'failed', reason: string | null, kept: number | null): Promise<void> {
+async function settle(refundId: string, stripeRefundId: string | null, status: 'pending' | 'succeeded' | 'failed', reason: string | null,
+  kept: number | null, ourKept = 0): Promise<void> {
   const { error } = await supabaseAdmin.rpc('club_event_late_refund_settle', {
-    p_refund: refundId, p_stripe_refund: stripeRefundId, p_status: status, p_reason: reason, p_stripe_kept_cents: kept,
+    p_refund: refundId, p_stripe_refund: stripeRefundId, p_status: status, p_reason: reason, p_stripe_kept_cents: kept, p_our_kept_cents: ourKept,
   });
   if (error) throw error;
 }

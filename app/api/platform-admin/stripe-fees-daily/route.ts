@@ -3,7 +3,7 @@ import { requirePlatformPower } from '@/lib/platform-auth';
 import { writePlatformAuditLog } from '@/lib/platform-audit';
 import { withObservability } from '@/lib/observability';
 import { scheduledCall } from '@/lib/cron-auth';
-import { bookLostDisputesSweep, catchUpStripeFees, sendDisputeReminders, sweepStuckSponsorRefunds, takeStandaloneStripeFees } from '@/lib/online-payment-landing';
+import { bookLostDisputesSweep, carryOutWaitingDecisions, catchUpStripeFees, sendDisputeReminders, sweepStuckCardRefunds, sweepStuckSponsorRefunds, takeStandaloneStripeFees } from '@/lib/online-payment-landing';
 import { sendEndingWarnings, sendTermsNotices } from '@/lib/online-payment-owner-notices';
 import { countOverdueEndings, sendEndingEmails } from '@/lib/plan-ending-server';
 import { closeAgainEndedFreeTime } from '@/lib/free-time-reclose-server';
@@ -49,6 +49,9 @@ import { remindMovedRequests } from '@/lib/club-event-move-server';
  *      wrote, 120 a run until none is missing.
  *   9. (Board Ready Stage 5 Part 4 Session 4A) a paid club event's copy to the family still owed (15 days), and its bank debits
  *      still clearing past Stripe's window asked about (house league's overdue rule).
+ *  10. (Online payments, one standard — Stage 0, B4 and B5) the safety sweeps cover EVERY path: a tournament or house league
+ *      card refund stuck "on its way" is settled or asked again (as sponsorships and events already were), and a bank debit
+ *      still clearing past Stripe's window is asked about for tournament teams and house league families too, not events only.
  * One step's failure never stops the next.
  *
  * Callers: the pg_cron scheduler (daily, via x-cron-secret) or a person with `run_jobs`, by hand.
@@ -90,10 +93,15 @@ export const POST = withObservability(async (req: Request) => {
   await run('tax_records_backfill', () => backfillChargeTaxRecords(now));
   // Board Ready Stage 6 Part 3b (walk §564 owner call (h)): a sponsor's card refund stuck 'on its way' after a crash is settled or retried.
   await run('sponsor_refunds', () => sweepStuckSponsorRefunds(now));
+  // Online payments Stage 0, B4: a tournament or house league card refund stuck "on its way" (nothing settled one before).
+  await run('card_refunds', () => sweepStuckCardRefunds(now));
+  // Stage 0 (owner ruling S0-4): a "send it back" answered while a debit cleared, that waited while the switch was off.
+  await run('waiting_send_backs', () => carryOutWaitingDecisions());
   // Board Ready Stage 5 Part 4 Session 4A (Session 3's leftovers): a paid event's copy to the family that didn't send is offered
   // again for 15 days, and a bank debit still clearing past Stripe's window is asked about, freeing or keeping its spots.
   await run('event_copies', () => retryEventCopies(now));
-  await run('event_overdue_debits', () => settleOverdueDebits({ eventId: null }));
+  // Online payments Stage 0, B5: every path's overdue debits (events only, before).
+  await run('overdue_debits', () => settleOverdueDebits({ all: true }));
   // Session 4A: club event refunds Stripe was never asked are asked; ones it hasn't finished a day on are read (and the club told
   // once); FieldLogicHQ's late refund still unfinished a day on tells the owners to look (/legal h).
   await run('event_refunds', () => sweepClubRefunds(now));

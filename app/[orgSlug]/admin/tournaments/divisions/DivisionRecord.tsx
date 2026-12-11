@@ -362,6 +362,8 @@ export default function DivisionRecord({
         setAskError('It changed since you opened it. This is what it holds now.');
         return;
       }
+      // Online payments Stage 0, B1: a team in it has money on its record. Said as written (a team name may be in capitals).
+      if (r.status === 409 && (r.json as { code?: string } | null)?.code === 'DIVISION_HAS_MONEY' && r.json?.error) throw new Error(r.json.error);
       if (!r.ok) throw new Error(r.json?.error && !/[_A-Z]{6,}/.test(r.json.error) ? r.json.error : 'Couldn’t delete it. Nothing was changed.');
       setAsking(false);
       await onChanged();

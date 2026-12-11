@@ -17,7 +17,7 @@ import { possessive } from '@/lib/utils';
 import { LEAGUE_PAY_WORDS as LW, childList } from '@/lib/league-pay-words';
 import type { LeaguePayDebit, LeaguePayView } from '@/lib/league-pay-view';
 import {
-  ClearingState, ConfirmingState, NotFinishedState, OtherWays, PayButtons, PayError, PayFrame, PayerEmailField, ReceiptCard,
+  ClearingState, ConfirmingState, NotFinishedState, OtherWays, PayButtons, PayError, PayFrame, PayerEmailField, ReceiptCard, receiptTitle,
   Receipts, RefundWords, ReturnedNotice, ReversedNotice, TestLine, openCheckout, payBlockStyles as pb, payDollars as dollars, usePaymentConfirming, useShownRefundWords,
   type PayRail,
 } from './PayBlock';
@@ -67,7 +67,8 @@ function LeagueReceipts({ pay }: { pay: LeaguePayView }) {
       {pay.receipts.map(r => (
         <ReceiptCard
           key={r.id}
-          title={r.reversedAt ? B.receiptReversedTitle : r.refunded ? LW.receiptRefunded : W.paidTitle}
+          title={receiptTitle(r)}
+          refunds={r.refunds} refundedWhole={r.refunded}
           reversedAt={r.reversedAt}
           test={r.test} totalCents={r.totalCents} clubName={pay.clubName} brand={r.brand} last4={r.last4}
           paidAt={r.paidAt} receiptNo={r.receiptNo} lines={r.lines} feeCents={r.feePaidByPayer ? r.feeCents : null}

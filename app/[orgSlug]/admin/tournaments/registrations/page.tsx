@@ -640,6 +640,11 @@ export default function UnifiedTeamsPage() {
             setFeedback({ title: 'This team has games', message: info.message, type: 'danger', confirmText: TEAM_RECORD_WORDS.deleteConfirm, onConfirm: () => doDelete(true) });
             return;
           }
+          // Online payments Stage 0, B1: money is never confirmed past. The refusal says what to do instead.
+          if (info?.error === 'TEAM_HAS_MONEY') {
+            setFeedback({ title: TEAM_RECORD_WORDS.moneyTitle, message: info.message, type: 'danger' });
+            return;
+          }
           throw new Error(info?.message || info?.error || 'Delete failed');
         }
         if (!res.ok) throw new Error('Delete failed');

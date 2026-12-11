@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import { PAY_PAGE_REUSE_MS, payPageExpiresAt } from '@/lib/online-pay-pages';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withObservability } from '@/lib/observability';
@@ -20,8 +21,9 @@ import { readRefundWords, refundWordsChanged } from '@/lib/refund-words-server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** A Checkout Session lives 24 hours; an open one younger than this is offered again rather than a second one opened. */
-const REUSE_MS = 23 * 60 * 60 * 1000;
+/** A pay page lives 2 hours (Online payments Stage 0, owner ruling A7); an open one younger than this — so with at least half
+ *  an hour left — is offered again rather than a second one opened. */
+const REUSE_MS = PAY_PAGE_REUSE_MS;
 
 /**
  * The sign-up's open payment page, answered as the route's response: the same page again when it is still open, young, for
@@ -144,6 +146,8 @@ export const POST = withObservability(async (req: Request, { params }: { params:
       description,
       metadata: { online_payment_id: id, season_id: facts.season.id, org_id: facts.org.id, signup_key: facts.signupKey },
       idempotencyKey: `checkout:${id}`,
+      // 2 hours (owner ruling A7), and closed sooner when what is owed changes (`owedChanged`).
+      expiresAt: payPageExpiresAt(),
     });
   } catch {
     return NextResponse.json({ error: W.error.couldntOpen }, { status: 502 });

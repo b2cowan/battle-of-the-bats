@@ -57,11 +57,10 @@ describe('what Stripe is told (/legal must-have 5)', () => {
     assert.match(code('lib/club-event-card-server.ts'), /expiresAt: Math\.floor\(Date\.now\(\) \/ 1000\) \+ 32 \* 60,/);
     assert.match(read('supabase/migrations/581_a_club_event_is_paid_by_card_or_bank.sql'), /case when v_rail is not null then now\(\) \+ interval '36 minutes'/);
   });
-  it('only the late-payment refund returns our application fee (ruling 13); every other refund keeps it', () => {
-    const files = ['lib/online-payment-landing.ts', 'lib/club-event-card-server.ts', 'lib/stripe-connect.ts'];
-    const setters = files.filter(f => /refundApplicationFee: true/.test(code(f)));
-    assert.deepEqual(setters, ['lib/club-event-card-server.ts']);
-    assert.match(code('lib/stripe-connect.ts'), /\.\.\.\(args\.refundApplicationFee \? \{ refund_application_fee: true \} : \{\}\)/);
+  it('no refund returns our application fee, the late-payment one included (Stage 0 S0-6, replacing ruling 13)', () => {
+    for (const f of ['lib/online-payment-landing.ts', 'lib/club-event-card-server.ts', 'lib/stripe-connect.ts']) {
+      assert.doesNotMatch(code(f), /refundApplicationFee|refund_application_fee/, `${f} returns our fee`);
+    }
   });
 });
 
@@ -115,6 +114,8 @@ describe('the words (/legal Session 3 final words; one spelling)', () => {
   });
   it('the owners hear our fee came back only when it did', () => {
     assert.match(PW.online.lateNotice.body(13088, 5, 'Riverdale', 'card', true), /FieldLogicHQ’s fee was returned\./);
-    assert.doesNotMatch(PW.online.lateNotice.body(13088, 5, 'Riverdale', 'card', false), /FieldLogicHQ’s fee/);
+    // Stage 0 S0-6 (/legal S1): our fee is kept, and the owners are told so, never left to guess.
+    assert.match(PW.online.lateNotice.body(13088, 5, 'Riverdale', 'card', false), /FieldLogicHQ’s fee isn’t returned either\./);
+    assert.doesNotMatch(PW.online.lateNotice.body(13088, 5, 'Riverdale', 'card', false), /fee was returned/);
   });
 });

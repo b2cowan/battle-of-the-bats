@@ -43,7 +43,7 @@ import {
 import { teamRecordAnswers } from '@/lib/registration-answers';
 import { hasPlanFeature, requiresTournamentPlusCopy } from '@/lib/plan-features';
 import { writePlatformEvent } from '@/lib/platform-events';
-import { paymentErrorResponse, payTeamDue } from '@/lib/team-payments-server';
+import { clearingRefusal, paymentErrorResponse, payTeamDue } from '@/lib/team-payments-server';
 import { announceTeamPaid } from '@/lib/team-payment-notices';
 import { tournamentMailFaceFor } from '@/lib/club-email-context';
 import { notify } from '@/lib/notify';
@@ -52,7 +52,8 @@ import {
   findDuplicateTournamentTeam,
 } from '@/lib/team-registration-duplicates';
 import { claimNextOpenSlot } from '@/lib/slot-claim';
-import { closeTeamPayPages } from '@/lib/online-pay-pages';
+import { closeTeamPayPages, owedChanged } from '@/lib/online-pay-pages';
+import { teamsWithMoney } from '@/lib/team-money-guard';
 import { ourTeamIdsAmong } from '@/lib/club-own-tournament-team';
 import { runsInviteOnlyEvents, teamUpdateAllowed } from '@/lib/invite-only-event';
 import { INVITATION_EMAIL_WORDS, INVITE_REFUSALS } from '@/lib/invite-only-words';
@@ -555,13 +556,9 @@ export const POST = withObservability(async (req: Request) => {
     // 12c Part 6 (words §3.2): a bank debit on its way is the payment; it goes in the record when it clears. Checked for
     // the whole batch FIRST, so a refusal never leaves the teams before it already paid (review 2026-10-26).
     const toMark = items.filter(i => i.updates.payment_status === 'paid').map(i => i.id);
-    if (toMark.length) {
-      const { data: clearingRows } = await supabaseAdmin.from('online_payments').select('team_id').in('team_id', toMark).eq('status', 'clearing');
-      const clearingTeam = (clearingRows ?? [])[0]?.team_id as string | undefined;
-      if (clearingTeam) {
-        return Response.json({ error: TEAM_RECORD_WORDS.clearingMarkPaid(String(currentById.get(clearingTeam)?.name ?? 'this team')) }, { status: 409 });
-      }
-    }
+    // The writer asks again for each team (Online payments Stage 0, B2); this is the same one check, asked of the batch.
+    const clearing = await clearingRefusal(toMark);
+    if (clearing) return paymentErrorResponse(clearing, ctx.org.id);
     for (const item of items) {
       const current = currentById.get(item.id);
       if (item.updates.payment_status === 'paid') {
@@ -598,6 +595,13 @@ export const POST = withObservability(async (req: Request) => {
         .eq('id', item.id);
       if (updateErr) throw updateErr;
     }
+
+    // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
+    // Only a team whose status really moved (a team sent back, waitlisted or rejected no longer owes what its page says).
+    const statusMovedIds = updateData
+      .filter(u => 'status' in u.updates && currentById.get(u.id)?.status !== u.updates.status)
+      .map(u => u.id);
+    if (statusMovedIds.length) await owedChanged({ teamIds: statusMovedIds }, 'a team status change');
 
     // F6 (owner-ratified 2026-07-29) — this loop is where a team changes status, which changes who
     // belongs in that event's chat rooms (a division change did too; this route no longer makes one).
@@ -766,6 +770,14 @@ export const POST = withObservability(async (req: Request) => {
   }
 }, { route: '/api/admin/teams' });
 
+/** Online payments Stage 0, B1: the refusal for a delete that would take money with it (no confirmation passes it). */
+function moneyRefusal(teams: string[], asked: number): Response {
+  return new Response(JSON.stringify({
+    error: 'TEAM_HAS_MONEY',
+    message: teams.length === 1 && asked === 1 ? TEAM_RECORD_WORDS.hasMoney(teams[0]) : TEAM_RECORD_WORDS.teamsHaveMoney(teams),
+  }), { status: 409, headers: { 'Content-Type': 'application/json' } });
+}
+
 export const DELETE = withObservability(async (req: Request) => {
   const orgSlug = new URL(req.url).searchParams.get('orgSlug') ?? undefined;
   const ctx = await getAuthContextWithScope({ orgSlug, requireOrgSlug: true });
@@ -814,6 +826,10 @@ export const DELETE = withObservability(async (req: Request) => {
       if (safeIds.length !== ids.length) {
         return new Response(JSON.stringify({ error: 'Invalid team id' }), { status: 400 });
       }
+      // Money first, and no confirmation skips it (Online payments Stage 0, B1; owner rulings A6, S0-1): a team with any
+      // record of money keeps it. Reject takes the team out; the refusal names the teams and points there.
+      const withMoney = await teamsWithMoney({ teamIds: safeIds });
+      if (withMoney.length) return moneyRefusal(withMoney, safeIds.length);
       const idList = safeIds.join(',');
       const { data: linkedGames } = await supabaseAdmin
         .from('games')
@@ -841,6 +857,11 @@ export const DELETE = withObservability(async (req: Request) => {
       }
     }
 
+    // Asked again at the moment of the delete, closing any open pay page first: a page paid a moment ago is money.
+    if (ids?.length) {
+      const late = await teamsWithMoney({ teamIds: ids as string[] }, 'a team delete');
+      if (late.length) return moneyRefusal(late, ids.length);
+    }
     const { error } = await supabaseAdmin.from('teams').delete().in('id', ids);
     if (error) throw error;
 

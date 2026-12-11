@@ -75,8 +75,8 @@ describe('absent while it clears (words §3.2)', () => {
     assert.deepEqual(whyOf({ code: 'clearing', status: 409, error: 'x' } as never, { division: null, free: false }), { key: 'clearing' });
   });
   it('the routes refuse a stale window: Mark received and the pay link', () => {
-    const route = readCode('app/api/admin/house-league/seasons/[seasonId]/registrations/[regId]/route.ts');
-    assert.match(route, /move\.kind === 'receive' && await isRegClearing\(regId\)/);
+    // Inside the one writer since Online payments Stage 0 (B2), so every path that marks a fee received waits.
+    assert.match(readCode('lib/league-fee-paid.ts'), /move\.kind === 'receive' && await isRegClearing\(target\.regId\)/);
     assert.match(readCode('lib/online-payment-receipt.ts'), /facts\.refusal === 'clearing'[\s\S]*?clearingLink/);
   });
 });
@@ -144,8 +144,9 @@ describe('a tournament team while its bank debit clears (words §3.7)', () => {
     assert.match(readCode('app/[orgSlug]/admin/tournaments/registrations/components/TeamRecord.tsx'), /recordsPayments && !clearingNow &&/);
     // Checked for the whole batch before any team pays (review of the whole); Record refuses too.
     const teams = readCode('app/api/admin/teams/route.ts');
-    assert.ok(teams.indexOf("in('team_id', toMark).eq('status', 'clearing')") < teams.indexOf('for (const item of items) {', teams.indexOf('const toMark')));
-    assert.match(readCode('app/api/admin/tournaments/[tournamentId]/registrations/payments/route.ts'), /\.eq\('team_id', teamId\)\.eq\('status', 'clearing'\);\s*if \(\(clearing \?\? 0\) > 0\)/);
+    assert.ok(teams.indexOf('await clearingRefusal(toMark)') > 0 && teams.indexOf('await clearingRefusal(toMark)') < teams.indexOf('for (const item of items) {', teams.indexOf('const toMark')));
+    // Record waits inside the writer (Online payments Stage 0, B2).
+    assert.match(readCode('lib/team-payments-server.ts'), /export async function recordTeamPayment\([\s\S]*?const clearing = await clearingRefusal\(\[a\.teamId\]\);/);
     assert.match(readCode('app/api/admin/tournaments/[tournamentId]/registrations/payment-reminders/route.ts'), /&& !clearingTeams\.has\(team\.id\)/);
     assert.match(readCode('app/[orgSlug]/admin/tournaments/registrations/components/TeamPayments.tsx'), /canRecord && !clearing && \(/);
   });

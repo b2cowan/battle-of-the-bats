@@ -737,10 +737,6 @@ export async function getTeams(tournamentId?: string, options: ReadOptions & { s
   }));
 }
 
-export async function deleteTeam(id: string): Promise<void> {
-  await authClient().from('teams').delete().eq('id', id);
-}
-
 // --- Tournament Registration Fields ---
 export type TournamentRegistrationFieldInput = {
   label: string;

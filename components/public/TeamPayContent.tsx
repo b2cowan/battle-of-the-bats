@@ -30,7 +30,7 @@ import type { PayPageView, PayPageReceipt } from '@/lib/team-pay-view';
 import type { PayScope } from '@/lib/team-pay-options';
 import reg from '@/app/[orgSlug]/register/register.module.css';
 import {
-  ClearingState, ConfirmingState, NotFinishedState, OtherWays, PayButtons, PayError, PayFrame, PayerEmailField, ReceiptCard, RefundWords,
+  ClearingState, ConfirmingState, NotFinishedState, OtherWays, PayButtons, PayError, PayFrame, PayerEmailField, ReceiptCard, RefundWords, receiptTitle,
   Receipts as ReceiptList, ReturnedNotice, ReversedNotice, TestLine, openCheckout, payBlockStyles as pb, payDollars as dollars, usePaymentConfirming, useShownRefundWords,
   type PayRail,
 } from './PayBlock';
@@ -131,7 +131,8 @@ function Receipts({ view }: { view: PayPageView }) {
 function Receipt({ r, view }: { r: PayPageReceipt; view: PayPageView }) {
   return (
     <ReceiptCard
-      title={r.reversedAt ? B.receiptReversedTitle : r.refunded && r.refundedAt ? W.refundedTag(day(r.refundedAt) ?? '') : W.paidTitle}
+      title={receiptTitle(r)}
+      refunds={r.refunds} refundedWhole={r.refunded}
       reversedAt={r.reversedAt}
       test={r.test} totalCents={r.totalCents} clubName={view.clubName} brand={r.brand} last4={r.last4}
       paidAt={r.paidAt} receiptNo={r.receiptNo}

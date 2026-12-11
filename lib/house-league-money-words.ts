@@ -301,7 +301,8 @@ export const REGS_WORDS = {
   refundCard: {
     title: (name: string) => `Refund the card payment for ${name}?`,
     body: (amount: string) => `${amount} was paid by card but couldn’t go on this registration. It goes back to the card; nothing changes in the season’s book.`,
-    fee: 'The processing fee goes back too, because the club declined this registration.',
+    // Online payments Stage 0 (owner rulings A2, S0-5): always, so it says why in words true whoever paid the fee.
+    fee: 'Any processing fee the family paid goes back too, because this payment couldn’t be recorded.',
     submit: (amount: string) => `Refund ${amount} to the card`,
     working: 'Refunding…',
     done: (amount: string) => `Refunded ${amount} to the card.`,

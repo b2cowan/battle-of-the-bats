@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { loadRegistrationDebits } from '@/lib/league-pay-facts';
+import { owedChanged } from '@/lib/online-pay-pages';
 import { getAuthContextWithRole } from '@/lib/api-auth';
 import { houseLeagueRefusal } from '@/lib/house-league-gate';
 import {
@@ -335,6 +336,11 @@ export const PATCH = withObservability(async (req: Request,
   const ownTimeNotEnded = season.status === 'active' && patch.status === 'completed'
     ? await endOwnTimeForFinish(ctx!, season) : [];
   await updateLeagueSeason(seasonId, ctx!.org.id, patch);
+  // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
+  // Only when the fee or the early-bird day really moved (the form re-sends both on every save).
+  const feeMoved = ('registrationFee' in patch && (patch.registrationFee ?? null) !== (season.registrationFee ?? null))
+    || ('earlyBirdUntil' in patch && (patch.earlyBirdUntil ?? null) !== (season.earlyBirdUntil ?? null));
+  if (feeMoved) await owedChanged({ seasonId }, 'a season fee change');
   // Registration opened: the season's starting budget on the club's plan (Club Tier 9b-2, 9b·11 — each division's size ×
   // its price, in the fiscal year sign-ups open; mig 371). Once, never over the treasurer's own line; a closed year or a
   // season with no sized division plans nothing. Never fails the open itself.

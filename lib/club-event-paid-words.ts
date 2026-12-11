@@ -327,11 +327,11 @@ export const PAID_WORDS = {
     lateNotice: {
       title: (event: string) => `A late payment for ${event} was refunded`,
       body: (charge: number, n: number, club: string, rail: 'card' | 'bank_debit', feeBack: boolean) =>
-        `A payment of ${money(charge)} for ${spots(n)} arrived after the spots were released, so we refunded it in full to the ${rail === 'card' ? 'card' : 'bank account'} it came from. No sign-up was made. Stripe’s own fee on the payment is not returned and comes out of ${possessive(club)} balance.${feeBack ? ' FieldLogicHQ’s fee was returned.' : ''} Nothing for you to do.`,
+        `A payment of ${money(charge)} for ${spots(n)} arrived after the spots were released, so we refunded it in full to the ${rail === 'card' ? 'card' : 'bank account'} it came from. No sign-up was made. Stripe’s own fee on the payment is not returned and comes out of ${possessive(club)} balance.${feeBack ? ' FieldLogicHQ’s fee was returned.' : ' FieldLogicHQ’s fee isn’t returned either.'} Nothing for you to do.`,
       /** The event was cancelled while the family was paying (Session 4A review i). */
       cancelledTitle: (event: string) => `A payment for cancelled ${event} was refunded`,
       cancelledBody: (charge: number, n: number, club: string, event: string, rail: 'card' | 'bank_debit', feeBack: boolean) =>
-        `A payment of ${money(charge)} for ${spots(n)} arrived after you cancelled ${event}, so we refunded it in full to the ${rail === 'card' ? 'card' : 'bank account'} it came from. No sign-up was made. Stripe’s own fee on the payment is not returned and comes out of ${possessive(club)} balance.${feeBack ? ' FieldLogicHQ’s fee was returned.' : ''} Nothing for you to do.`,
+        `A payment of ${money(charge)} for ${spots(n)} arrived after you cancelled ${event}, so we refunded it in full to the ${rail === 'card' ? 'card' : 'bank account'} it came from. No sign-up was made. Stripe’s own fee on the payment is not returned and comes out of ${possessive(club)} balance.${feeBack ? ' FieldLogicHQ’s fee was returned.' : ' FieldLogicHQ’s fee isn’t returned either.'} Nothing for you to do.`,
       failedTitle: (event: string) => `Refund a late payment for ${event}`, // (not drawn) /legal MUST 5
       failedBody: (charge: number, n: number, reason: string) =>
         `A payment of ${money(charge)} for ${spots(n)} arrived after the spots were released. We couldn’t refund it (${reason}). Refund it in full from your Stripe dashboard. No sign-up was made.`, // (not drawn)

@@ -1,4 +1,4 @@
-import { closeTeamPayPages } from '@/lib/online-pay-pages';
+import { closeTeamPayPages, owedChanged } from '@/lib/online-pay-pages';
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import {
@@ -332,6 +332,7 @@ async function applyRows(input: {
   }
 
   const ourTeams = input.updateRows.length > 0 ? await ourTournamentTeamIds(input.tournamentId) : new Set<string>();
+  const owedMovedIds: string[] = [];
   for (const row of input.updateRows) {
     const current = row.targetId ? input.currentTeams.get(row.targetId) : null;
     // What the team has recorded today (a READ of the cache), so the update never lowers a paid team's status.
@@ -343,7 +344,10 @@ async function applyRows(input: {
       .eq('id', row.targetId)
       .eq('tournament_id', input.tournamentId);
     if (error) throw new Error(error.message);
+    if (row.targetId && current && (current.status !== columns.status || current.division_id !== columns.division_id)) owedMovedIds.push(row.targetId);
   }
+  // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close.
+  if (owedMovedIds.length) await owedChanged({ teamIds: owedMovedIds }, 'a team import');
 
   for (const row of input.createRows) {
     const { error } = await supabaseAdmin

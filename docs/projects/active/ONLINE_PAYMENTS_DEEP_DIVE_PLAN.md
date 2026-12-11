@@ -58,6 +58,19 @@ treasurer's view, S5 Shared pieces and the parity test: each ruled **Go**.
 **"Leave as they are": none ticked.** The page let the owner tick a difference to keep it as it is. None was ticked, so
 every row of §3.5 marked "make the same" stands.
 
+### 1.0 Stage 0's six owner calls (owner, 2026-12-11) — RULED
+
+Asked by the Stage 0 session after reading the code; the first five as recommended, the sixth as the owner proposed.
+
+| # | Call | Ruled |
+|---|---|---|
+| S0-1 | A6: what counts as "money on it" | **Any record of money, past or present**: any hand payment row (posted, removed or refunded) and any online payment that took money. A page opened and never paid does not count; an open page is closed first, and refused if the close finds it paid. No "confirm anyway" for money. Not "until refunded": a refunded team's book lines would point at nothing. |
+| S0-2 | A6, wider than teams | **The division delete and the tournament delete refuse the same way**, naming the teams with money (the tournament points to archiving). House league has no such hole (no registration or child delete; a season only as an empty draft). Found on the way and recorded, not closed here: the tournament delete has no games guard and no completed lock at all. |
+| S0-3 | A7: a tournament payment that lands for a team no longer accepted | **It "could not be recorded"**, as house league does for an ended child: the team cannot pay again, staff get the alert and the refund door, and the fee goes back (A2). |
+| S0-4 | A3: refunds nobody presses, with the switch off | **They wait**, and go out by themselves when the switch is back on, through the daily check. Covers the event not-recorded and late-payment refunds and the tournament and house league refunds staff chose while a debit was clearing. |
+| S0-5 | A2 on tournaments | **No tick box for a not-recorded payment**: the fee always goes back and the window says so. House league's reason reads "because this payment couldn't be recorded". |
+| S0-6 | A2: who carries the returned fee | **The club's balance carries all of it, and FieldLogicHQ keeps its part, on every path — events changed to match tournaments and house league, including the late event payment.** The family is made whole either way (A2). A failure that was FieldLogicHQ's own fault is made right by hand, case by case, not by a rule. Our part is about a quarter to a third of a card fee and more than half of a bank-debit fee. Consequences: the Payments Terms 2026-12-10 events sentence (§6, and the §4 exception "except our fee on an event payment that arrived too late") changes — that version had not reached production on 2026-12-11, so `/legal` decides whether it is corrected before publishing or needs a new version; events stop asking Stripe to return the application fee (Part B); `/accounting` reads the books side; `/strategy` logs it. This reverses §1.1 point 7's recommendation. |
+
 ### 1.1 What the rulings did not say
 
 These are open points the audit session noticed while writing the rulings down. They are **not ruled**. Each goes to the
@@ -109,26 +122,68 @@ the working tree first, and stages only its own hunks.
 Server work, no drawing. Each fix arrives with a test, then `/review`. Build prompt:
 [ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md](ONLINE_PAYMENTS_DEEP_DIVE_STAGE0_BUILD_PROMPT.md).
 
-- [ ] B1 with A6: a team with recorded or in-flight money cannot be deleted; the refusal points to Reject and Refund.
-- [ ] B2: the "a bank debit is still clearing" check moves into the one place that writes a hand payment, on both paths.
-- [ ] B3 with A7: a tournament or house league pay page lives 2 hours, and is closed on any change to what is owed, as
+- [x] B1 with A6: a team with recorded or in-flight money cannot be deleted; the refusal points to Reject and Refund.
+- [x] B2: the "a bank debit is still clearing" check moves into the one place that writes a hand payment, on both paths.
+- [x] B3 with A7: a tournament or house league pay page lives 2 hours, and is closed on any change to what is owed, as
       one shared step.
-- [ ] B4: the daily sweep settles a stuck card refund on every path.
-- [ ] B5: the daily job re-checks an overdue bank debit on every path.
-- [ ] B6: house league uses the tournament's test for a payment that never landed, so the family cannot pay twice and
+- [x] B4: the daily sweep settles a stuck card refund on every path.
+- [x] B5: the daily job re-checks an overdue bank debit on every path.
+- [x] B6: house league uses the tournament's test for a payment that never landed, so the family cannot pay twice and
       staff get the refund door.
-- [ ] B7: an event refund is held back while the bank disputes the payment.
-- [ ] B8 with A3: with the switch off, refund doors stop on every path.
-- [ ] B9: the bank check matches every line of an event refund, and an event's taken-back lines, to its payout.
-- [ ] B11: a team's and a family's own page show a part refund, with the refund's own date. (D21 in Stage 2 is then the
+- [x] B7: an event refund is held back while the bank disputes the payment.
+- [x] B8 with A3: with the switch off, refund doors stop on every path.
+- [x] B9: the bank check matches every line of an event refund, and an event's taken-back lines, to its payout.
+- [x] B11: a team's and a family's own page show a part refund, with the refund's own date. (D21 in Stage 2 is then the
       wording pass only.)
-- [ ] B15 with A2: the family's processing fee goes back whenever the payment could not be recorded. `/accounting`
+- [x] B15 with A2: the family's processing fee goes back whenever the payment could not be recorded. `/accounting`
       reviews this before hand-off.
-- [ ] B17: coming back from Stripe, the event page checks the payment belongs to the family's own link.
-- [ ] Shared pieces built with the fixes, not after them: one sweep for stuck refunds and overdue debits (C2, C8), and
+- [x] B17: coming back from Stripe, the event page checks the payment belongs to the family's own link.
+- [x] Shared pieces built with the fixes, not after them: one sweep for stuck refunds and overdue debits (C2, C8), and
       the hand-payment guards inside the writers with one "what is owed changed" step (C3).
 
 B8 was not in the page's Stage 0 list by number; the page put its ask (A3) under Stage 0's needs, so it is built here.
+
+**Built 2026-12-11.** Everything above, plus S0-3
+(a team payment landing after the team stopped being accepted is not recorded), S0-4 (automatic refunds wait while the
+switch is off; the daily job sends them), S0-6 on events (the late event refund keeps our fee; migration 631, applied to
+dev, ORDER: before the code) and L8 (a refund to a bank account says so). One shared dispute check
+(`lib/refund-guard.ts`) now serves every path. `/review` (4 lenses), `/accounting` and `/legal` ran; their files are
+`docs/agents/accounting/ONLINE_PAYMENTS_STAGE0_REVIEW.md` and `docs/agents/legal/ONLINE_PAYMENTS_STAGE0_REVIEW.md`.
+
+**Owner calls Stage 0 raised — RULED 2026-12-11, all four as recommended:**
+- **O0-1. One open dispute refuses Cancel for the whole event.** **Ruled: keep.** Stage 1 builds "cancel, hold that
+  family's refund until the dispute closes", which needs a database fix first: a lost dispute does not void a pending
+  event refund, so Stripe refuses it and it lands on Refund by hand (a second payment by the club).
+- **O0-2. Payments Terms 2026-12-10 promised our fee back on a late event payment (`/legal` M1).** **Ruled: corrected in
+  place, built.** §4 now has one exception (a failed bank debit) and says the late event refund returns neither part; §6
+  loses "except our fee…" and its last bullet says both parts come out of the club's balance. The hash and the addendum
+  draft were updated with it. The version is not on production; count Payments Terms agreements on promote day (0
+  expected) before it ships.
+- **O0-3. A not-recorded tournament refund carried the fee, but the club's book got no processing line
+  (`/accounting` MUST 1).** **Ruled: build now, built.** Migration 632 re-creates `online_payment_refund_land`: the
+  "Payment processing" line books whenever the refund carries a fee, recorded or not; the "Refunds" line still waits for a
+  recorded payment. Applied to dev; `scripts/online-payments-stage0-check.sql` passes there (and failed before 632).
+  Production ORDER: 631, then 632, then the Stage 0 code.
+- **O0-4.** A tournament payment that could not be recorded has no refund door on the team's record (the staff notice
+  says to refund it there; only Stripe works today). S0-3 makes it more common. **Ruled: Stage 1, with a drawing.**
+
+**Recorded, not fixed (from the reviews):**
+- A payment that lands in the instant between the money check and a delete still slips through (only a database guard
+  closes it); a page created at Stripe before its row is written is not seen by the check either.
+- The hand-payment clearing check is in the server's writers, not the database (the old code had the same window).
+- The delete refusal says "has payments" when Stripe was too slow to close an open page.
+- Back from a late event payment while Stripe does not answer, the family sees its sign-up page, not the late message.
+- A late event refund whose fee read fails leaves an empty figure: a false gap on the owner's fee record that closes the
+  GST/HST export, and the fee-return door still tells the owner to return our fee (`/accounting` SHOULD; reword with
+  Stage 2). A refund asked before the change and settling after it is read twice (4 seconds apart) to catch its return.
+- A WON event dispute keeps no ids for its "Dispute won" lines, so the bank check cannot match them (`/accounting`).
+- A by-hand return of our fee on a team or house league payment writes no credit record (only events have one).
+- `/legal` SHOULD: a sentence in Payments Terms §6 that a refund waits while payments are switched off; the payer's
+  "still being recorded" line for a team payment that will never be recorded (S0-3); a staff way to clear a contact on a
+  team that can no longer be deleted.
+- Leads checked: **L1** (a team's part refund emails "refunded" when Stripe accepts it) and **L2** (a house league price
+  correction refunds against the newest card payment only, capped at it) are both real; left for Stage 2.
+- The daily event sweep counts a late refund that waited as "asked" (counts only).
 
 ### Stage 1 — One set of alerts
 
@@ -144,6 +199,13 @@ Words through `/marketing`, emails through `/legal`. No drawing.
 - [ ] D3: a refund that does not reach the card is pinned on every path.
 - [ ] D5: an alert opens the row it is about.
 - [ ] One notice helper with one rule for who is told (C6).
+- [ ] **O0-1 (ruled 2026-12-11):** an event Cancel while one payment is disputed cancels the event and holds that one
+      family's refund until the dispute closes. Database fix first: a lost dispute voids a pending event refund.
+- [ ] **O0-4 (ruled 2026-12-11), drawn first:** a refund door on the team's record for a tournament payment that could
+      not be recorded (the staff notice already says to refund it there).
+- [ ] From Stage 0's `/legal` review (SHOULD): Payments Terms §6 says a refund waits while payments are switched off;
+      the payer's "still being recorded" line for a team payment that will never be recorded (S0-3); a staff way to clear a
+      contact on a team that can no longer be deleted.
 
 ### Stage 2 — One vocabulary and format
 
@@ -407,6 +469,11 @@ Stage 1 changes the last column for events (A1).
 
 A ruling that changes a fact changes every record that states the old one. The stage that builds a ruling updates these
 in the same unit of work. List made 2026-12-11; re-run the search at build time.
+
+**Stage 0 (2026-12-11) updated** the code comments and words of facts 1, 4, 6 and 7, the dictionary line, and the two
+`CLUB_TIER_STAGE12_PAYMENTS_PLAN.md` pointers, and corrected the unpublished Payments Terms 2026-12-10 (O0-2), so the
+fact 7 quotation below is the old text. **Owed to `/docs`:** the help lines of fact 6 (`tournaments.tsx` 984–989, 367,
+828, 868) and fact 7 (`house-league.tsx:1988`).
 
 Lines marked **(opened)** were read by the audit session; the rest are a helper's census and are leads. The helper
 searched words files, email builders, help content, the legal documents, components, the active plans, `docs/agents/`,

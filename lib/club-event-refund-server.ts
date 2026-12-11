@@ -5,8 +5,11 @@ import 'server-only';
  * the daily sweep), a refund the club made in its own Stripe account, and a payment taken back. Every word is
  * lib/club-event-refund-words.ts.
  *
- *   · Our fee is never returned on a club refund (/accounting 4A §8): `refundToCard` is called without `refundApplicationFee`
- *     here, ever (the guard test holds it); only the late-payment refund in lib/club-event-card-server.ts returns it (ruling 13).
+ *   · Our fee is never returned on a club refund (/accounting 4A §8), nor since Stage 0 S0-6 on the late-payment one: the guard
+ *     test holds it.
+ *   · Stage 0 (B7, B8, S0-4): a press that would send money to a card or bank account is refused while the switch is off or the
+ *     bank disputes the payment (`onlineRefundRefusal`); the runner itself (`makeClubRefund`) leaves a refund pending and unasked
+ *     in either case, and the daily sweep asks once both clear.
  *   · Nothing about a person reaches Stripe (/legal MUST 12): a refund's metadata is our ids only.
  *   · A family's email is picked by what the refund DID, after it was tried (/legal MUST 1).
  */
@@ -27,6 +30,8 @@ import { REFUND_WORDS as RW, WITHDRAW_WORDS as WD, peopleCount, questionsLine, t
 import { MOVE_WORDS as MV } from './club-event-move-words';
 import { TEAM_BILL_WORDS } from './club-event-team-bill-words';
 import { clearSettled } from './needs-attention';
+import { onlinePaymentsOn } from './online-payments-switch';
+import { disputedPayments } from './refund-guard';
 import type { RefundListRow } from './club-event-refund';
 import {
   chargeOf, contactOf, eventOwnerIds, orgOf, refundLatePayment, sendEventMail, settleEventRefundEvent, signupHref, stripeRefused,
@@ -128,10 +133,14 @@ const stripeDay = (r: Stripe.Refund) => orgDayKey(new Date((r.created ?? Date.no
  * Ask Stripe for a club refund that is pending with no Stripe id yet (idempotent on the row: the key is the row's id; one
  * already made for it is adopted). Our fee is never returned. A refusal Stripe gives moves it to Refund by hand. Throws on a
  * passing failure so the sweep tries again. Answers what Stripe said.
+ *
+ * While the switch is off (S0-4) or a dispute is open on the payment (B7), nothing is asked: the refund stays pending, and the
+ * daily sweep asks once both clear (null, as for any refund this does not ask).
  */
 export async function makeClubRefund(refundId: string): Promise<Answer | null> {
   const r = await refundOf(refundId);
   if (!r || r.status !== 'pending' || r.stripe_refund_id || !r.online_payment_id || r.reason === 'late_payment' || r.reason === 'stripe_dashboard') return null;
+  if (!onlinePaymentsOn() || (await disputedPayments([r.online_payment_id])).size) return null;
   const { data: op } = await supabaseAdmin.from('online_payments').select('stripe_account_id, stripe_payment_intent_id')
     .eq('id', r.online_payment_id).maybeSingle();
   if (!op?.stripe_payment_intent_id) return null;
@@ -153,6 +162,29 @@ export async function makeClubRefund(refundId: string): Promise<Answer | null> {
     return answer(r.id, null, 'failed', refusalCode(e));
   }
   return answer(r.id, refund.id, stripeStatus(refund), refund.failure_reason ?? null, stripeDay(refund));
+}
+
+/**
+ * Before a press that may send money to a card or bank account (take off, a withdrawal's yes, cancel): the refusal, or null.
+ * Asked of the records' online payments that a press would refund now (paid or part refunded): the switch must be on (B8), and no
+ * dispute may be open on any of them (B7). A debit still clearing is refunded only when it clears, through the runner, which waits
+ * on the switch itself (/review). A record paid to the club directly asks nothing. A failed read throws (closed).
+ */
+async function onlineRefundRefusal(scope: { paymentIds: string[] } | { orgId: string; eventId: string }, cancel = false):
+  Promise<{ ok: false; status: number; error: string } | null> {
+  let q = supabaseAdmin.from('club_event_payments').select('online_payment_id').not('online_payment_id', 'is', null);
+  q = 'paymentIds' in scope ? q.in('id', scope.paymentIds) : q.eq('org_id', scope.orgId).eq('event_id', scope.eventId);
+  const { data, error } = await q;
+  if (error) throw error;
+  const ids = [...new Set(((data ?? []) as { online_payment_id: string }[]).map(x => x.online_payment_id))];
+  if (!ids.length) return null;
+  const { data: holding, error: hErr } = await supabaseAdmin.from('online_payments').select('id').in('id', ids)
+    .in('status', ['paid', 'partly_refunded']);
+  if (hErr) throw hErr;
+  if (!(holding ?? []).length) return null;
+  if (!onlinePaymentsOn()) return { ok: false, status: 409, error: cancel ? S.switchOffCancel : S.switchOff };
+  if ((await disputedPayments(ids)).size) return { ok: false, status: 409, error: cancel ? S.disputedCancel : S.disputed };
+  return null;
 }
 
 /** A bank debit the club's cancel was waiting on has cleared (the landing opened its refund): ask Stripe now (ruling 4A-4). */
@@ -406,6 +438,8 @@ async function tellTakenOff(org: Org, r: RefundRow, m: PaymentRecord): Promise<v
 export async function refundAndTakeOff(org: Org, eventId: string, signupId: string, actor: Actor): Promise<RefundAct> {
   const { data: rec } = await supabaseAdmin.from('club_event_payments').select('id').eq('org_id', org.id).eq('event_id', eventId).eq('signup_id', signupId).maybeSingle();
   if (!rec) return { ok: false, status: 404, error: S.nothing };
+  const held = await onlineRefundRefusal({ paymentIds: [rec.id as string] });
+  if (held) return held;
   const { data, error } = await supabaseAdmin.rpc('club_event_refund_take_off', { p_org: org.id, p_signup: signupId, p_actor: actor.id, p_actor_name: actor.name });
   if (error) return refusal(error);
   const opened = data as { refundId: string | null; status: string };
@@ -526,6 +560,8 @@ export async function cancelPaidEvent(org: Org, event: ClubEvent, actor: Actor):
     .eq('org_id', org.id).eq('event_id', event.id).not('team_name', 'is', null);
   if (teamErr) throw teamErr;
   if ((teamBills ?? 0) > 0) return { ok: false, status: 409, error: TEAM_BILL_WORDS.cancelBilled };
+  const held = await onlineRefundRefusal({ orgId: org.id, eventId: event.id }, true);
+  if (held) return held;
   const { data, error } = await supabaseAdmin.rpc('club_event_paid_cancel', { p_org: org.id, p_event: event.id, p_actor: actor.id, p_actor_name: actor.name });
   if (error) return refusal(error);
   const outcomes = ((data as { signups: Outcome[] }).signups ?? []);
@@ -640,7 +676,7 @@ export async function tellTakenBack(onlinePaymentId: string): Promise<void> {
 export async function sweepClubRefunds(now = new Date()): Promise<{ asked: number; read: number; nudged: number }> {
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
   const tenMin = new Date(now.getTime() - 10 * 60 * 1000).toISOString();
-  const { data, error } = await supabaseAdmin.from('club_event_refunds').select('*').eq('status', 'pending').lt('created_at', tenMin).limit(100);
+  const { data, error } = await supabaseAdmin.from('club_event_refunds').select('*').eq('status', 'pending').lt('created_at', tenMin).order('created_at').limit(100);
   if (error) throw error;
   let asked = 0, read = 0, nudged = 0;
   for (const r of (data ?? []) as (RefundRow & { slow_told_at: string | null })[]) {
@@ -813,6 +849,8 @@ export async function answerWithdraw(org: Org, eventId: string, requestId: strin
     if (qe) throw qe;
     const now = (Array.isArray(qd) ? qd[0] : qd) as { tickets: number; fee: number } | null;
     if (!now || now.tickets + now.fee !== body.expectCents) return { ok: false, status: 409, error: WD.club.say.figuresChanged };
+    const held = await onlineRefundRefusal({ paymentIds: [q.payment_id] });
+    if (held) return held;
   }
   const { data, error } = await supabaseAdmin.rpc('club_event_withdraw_answer', {
     p_org: org.id, p_request: requestId, p_yes: yes, p_fee: body.fee === true, p_actor: actor.id, p_actor_name: actor.name,

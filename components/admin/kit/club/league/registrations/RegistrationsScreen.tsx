@@ -1220,7 +1220,7 @@ export default function RegistrationsScreen() {
           )}
         >
           <p>{cardAct.op === 'refundCard' ? REGS_WORDS.refundCard.body(formatLeagueMoney(cardAct.amount)) : REGS_WORDS.refundAnotherWay.body(formatLeagueMoney(cardAct.amount))}</p>
-          {cardAct.op === 'refundCard' && cardAct.reg.status === 'declined' && <p>{REGS_WORDS.refundCard.fee}</p>}
+          {cardAct.op === 'refundCard' && <p>{REGS_WORDS.refundCard.fee}</p>}
           {cardError && <p role="alert">{cardError}</p>}
         </KitDialog>
       )}

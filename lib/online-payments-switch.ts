@@ -12,8 +12,10 @@
  *     shuts every live payment door whatever the env var says.
  *
  * With the switch off, no Payouts card, no Pay button and no pay link renders anywhere, and every connect, pay and refund
- * route refuses. `tests/unit/online-payments-switch.test.ts` proves production is off; the guard test proves every door
- * reads `onlinePaymentsOn()`.
+ * route refuses. `tests/unit/online-payments-foundation.test.ts` and `stripe-mode.test.ts` hold what each setting answers;
+ * `online-payments-guard.test.ts` holds that every route reaching Stripe or the landing reads `onlinePaymentsOn()`, and
+ * `online-payments-stage0.test.ts` the club event refund doors, which read it inside lib/club-event-refund-server.ts.
+ * Refunds that run by themselves wait while it is off and are sent by the daily check once it is back on (Stage 0 S0-4).
  */
 
 import { stripeKeyIsTest } from './stripe-mode';

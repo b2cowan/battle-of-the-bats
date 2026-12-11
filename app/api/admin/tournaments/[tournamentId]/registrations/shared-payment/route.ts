@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAuthContextWithScope, scopeGuard, unauthorized, forbidden } from '@/lib/api-auth';
 import { canMoveClubMoney } from '@/lib/member-access';
-import { paymentErrorResponse } from '@/lib/team-payments-server';
+import { paymentErrorResponse, recordSharedPayment } from '@/lib/team-payments-server';
 import { LOCKED_RESULTS } from '@/lib/tournament-status-words';
 import { tournamentInOrg } from '@/lib/org-references';
 import { supabaseAdmin } from '@/lib/supabase-admin';
@@ -38,13 +38,12 @@ export const POST = withObservability(async (req: Request, { params }: { params:
   const p_day = tournamentToday();
   const method = ['etransfer','cash','cheque','card','other'].includes(body.method) ? body.method : null;
   const reference = typeof body.reference === 'string' ? body.reference.trim().slice(0,500) : null;
-  const { data, error } = await supabaseAdmin.rpc('club_tournament_shared_payment', {
-    p_tournament: tournamentId,
-    p_team_ids: allocations.map((a: { teamId: string }) => a.teamId),
-    p_amounts: allocations.map((a: { amount: number }) => Math.round(Number(a.amount) * 100) / 100),
-    p_actor: ctx.user.id, p_day, p_method: method, p_reference: reference,
+  // Online payments Stage 0, B2: through the writer, which refuses the whole transfer while a team's bank debit clears.
+  const shared = await recordSharedPayment({
+    tournamentId, allocations: allocations as Array<{ teamId: string; amount: number }>, actorId: ctx.user.id, day: p_day, method, reference,
   });
-  if (error) return paymentErrorResponse(error, ctx.org.id, [p_day]);
+  if ('error' in shared) return paymentErrorResponse(shared.error, ctx.org.id, [p_day]);
+  const data = shared.receiptId;
   // 12d-1 (ask 12): every team on the shared transfer was recorded by hand, so their open pay pages close.
   await closeTeamPayPages(allocations.map((a: { teamId: string }) => a.teamId), 'a shared payment');
   return NextResponse.json({ receiptId: data });

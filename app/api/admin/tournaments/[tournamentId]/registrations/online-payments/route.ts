@@ -129,7 +129,7 @@ export const POST = withObservability(async (req: Request, { params }: { params:
 
   if (body.action === 'refund' || body.action === 'refund_another_way') {
     if (typeof body.onlinePaymentId !== 'string' || !UUID.test(body.onlinePaymentId)) return json({ error: 'That payment couldn’t be found.' }, 404);
-    const { data: op } = await supabaseAdmin.from('online_payments').select('org_id, tournament_id, status').eq('id', body.onlinePaymentId).maybeSingle();
+    const { data: op } = await supabaseAdmin.from('online_payments').select('org_id, tournament_id, status, landed_at').eq('id', body.onlinePaymentId).maybeSingle();
     if (!op || op.org_id !== ctx.org.id || op.tournament_id !== tournamentId) return json({ error: 'That payment couldn’t be found.' }, 404);
     if (op.status === 'refunded') return json({ error: 'This payment was already refunded.' }, 409);
     const { data: acct } = await supabaseAdmin.from('org_payment_accounts').select('disconnected_at').eq('org_id', ctx.org.id).maybeSingle();
@@ -150,7 +150,10 @@ export const POST = withObservability(async (req: Request, { params }: { params:
     }
     const reason = body.reason === 'organizer_ended' || body.reason === 'team_left' ? body.reason : null;
     const note = typeof body.note === 'string' ? body.note.trim().slice(0, 1000) || null : null;
-    const args = { onlinePaymentId: body.onlinePaymentId, feeIncluded: body.feeIncluded === true, reason, note, actorId: ctx.user.id } as const;
+    // Online payments Stage 0 (owner rulings A2, S0-5): a payment that could not be recorded gets its processing fee back
+    // ALWAYS — the team got nothing for it. No box decides it (the database adds the fee only when the team paid it).
+    const notRecorded = op.status === 'paid' && !op.landed_at;
+    const args = { onlinePaymentId: body.onlinePaymentId, feeIncluded: notRecorded || body.feeIncluded === true, reason, note, actorId: ctx.user.id } as const;
     // 12c: part of it — an amount and a reason; the database caps it at what is left and never adds the fee.
     const amount = typeof body.amount === 'number' && Number.isFinite(body.amount) ? Math.round(body.amount * 100) / 100 : null;
     const partialReason = typeof body.partialReason === 'string' ? body.partialReason.trim().slice(0, 500) : '';

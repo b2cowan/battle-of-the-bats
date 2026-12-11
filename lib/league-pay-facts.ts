@@ -117,12 +117,32 @@ async function signupRows(anchor: RegRow): Promise<RegRow[]> {
   return (data ?? []) as RegRow[];
 }
 
+/**
+ * The card shares, of these registrations, that are not in the book though the money was taken: a child's share the landing
+ * refused (its `land_error`), or — Online payments Stage 0, B6 — any share of a payment Stripe took that never landed at all
+ * (the whole landing failed: `online_payment_land_failed` marks the payment, never its shares). The latter is the
+ * tournament's own test (`team-pay-facts`: paid, `landed_at` null). Both the family's block and the desk's refund door read
+ * this one list, so a family that paid can neither pay again nor wait on a door that never opens.
+ */
+async function stuckShares(regIds: string[]): Promise<Array<{ id: string; registration_id: string; amount: number }>> {
+  if (!regIds.length) return [];
+  const { data, error } = await supabaseAdmin.from('online_payment_items')
+    .select('id, registration_id, amount, land_error, online_payments!inner(status, landed_at)')
+    .in('registration_id', regIds).is('entry_id', null);
+  if (error) throw error;
+  type Op = { status: string; landed_at: string | null };
+  return ((data ?? []) as unknown as Array<{ id: string; registration_id: string; amount: number; land_error: string | null; online_payments: Op | Op[] | null }>)
+    .filter(i => {
+      const op = Array.isArray(i.online_payments) ? i.online_payments[0] : i.online_payments;
+      return i.land_error != null || (!!op && (op.status === 'paid' || op.status === 'partly_refunded') && op.landed_at == null);
+    })
+    .map(i => ({ id: i.id, registration_id: i.registration_id, amount: i.amount }));
+}
+
 /** Each registration's card shares that couldn't land and aren't refunded yet (12b: the desk's refund door). */
 export async function unrecordedCardShares(regIds: string[]): Promise<Record<string, { itemId: string; amount: number }[]>> {
   if (!regIds.length) return {};
-  const { data: items } = await supabaseAdmin.from('online_payment_items').select('id, registration_id, amount')
-    .in('registration_id', regIds).is('entry_id', null).not('land_error', 'is', null);
-  const stuck = (items ?? []) as Array<{ id: string; registration_id: string; amount: number }>;
+  const stuck = await stuckShares(regIds);
   if (!stuck.length) return {};
   const { data: refunds } = await supabaseAdmin.from('online_payment_refunds').select('online_payment_item_id, amount, fee_refunded, status, booked_at')
     .in('online_payment_item_id', stuck.map(i => i.id));
@@ -245,8 +265,10 @@ export async function signupsOwingNow(orgId: string, seasonId: string, anchorIds
 
 /** 12c Part 6: is a bank debit for this child clearing now? (Mark received and the pay link refuse while it is, §3.2.) */
 export async function isRegClearing(regId: string): Promise<boolean> {
-  const { count } = await supabaseAdmin.from('online_payment_items').select('id, online_payments!inner(status)', { count: 'exact', head: true })
+  const { count, error } = await supabaseAdmin.from('online_payment_items').select('id, online_payments!inner(status)', { count: 'exact', head: true })
     .eq('registration_id', regId).eq('online_payments.status', 'clearing');
+  // Closed, never open (Online payments Stage 0 B2, /review): a failed read must not let a hand record count the money twice.
+  if (error) throw error;
   return (count ?? 0) > 0;
 }
 
@@ -334,9 +356,7 @@ export async function loadUnassignedRefunds(orgId: string, seasonId: string): Pr
 /** A child's share that couldn't land and is not refunded in full: the books say owing while the money is taken. */
 async function hasUnrecorded(regIds: string[]): Promise<boolean> {
   if (!regIds.length) return false;
-  const { data: items } = await supabaseAdmin.from('online_payment_items').select('id, amount')
-    .in('registration_id', regIds).is('entry_id', null).not('land_error', 'is', null);
-  const stuck = (items ?? []) as Array<{ id: string; amount: number }>;
+  const stuck = await stuckShares(regIds);
   if (!stuck.length) return false;
   const { data: refunds } = await supabaseAdmin.from('online_payment_refunds').select('online_payment_item_id, amount, fee_refunded')
     .eq('status', 'succeeded').in('online_payment_item_id', stuck.map(i => i.id));

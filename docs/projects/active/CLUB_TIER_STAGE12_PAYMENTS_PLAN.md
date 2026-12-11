@@ -425,7 +425,7 @@ What moved here, with its decision IDs:
   stores none), so its warning goes **the day the subscription first goes past due**, without a date: an item, the card's
   notice and one email (derived words, owed to `/marketing`). A comp ending keeps the drawn "seven days before" (free
   time's `expires_at`; the Founding comp's `FOUNDING_SEASON_END` for a club that chose no plan).
-  **Builder's facts:** a Checkout page expires at Stripe 24 hours after it opens (we set no `expires_at`). A downgrade
+  **Builder's facts:** a Checkout page expires at Stripe 24 hours after it opens (we set no `expires_at`). _Superseded for tournaments and house league: 2 hours since Online payments Stage 0 (ruling A7, [ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md](ONLINE_PAYMENTS_DEEP_DIVE_PLAN.md))._ A downgrade
   reaches its date through the billing webhook's plan write, which closes the club's open pages there; an ending with no
   event (free time running out) is swept by the daily job (ruling 4). Deleting a club with invoiced fees is safe on dev:
   `online_payments` cascades first (constraint order), taking its fees before `platform_fee_invoices` meets its
@@ -456,7 +456,7 @@ What moved here, with its decision IDs:
   no-match notes; the wind-down card; the failed-payment warning (title, sentence, subject); the operator's line and the
   Delete refusal; the ending item's settled lines; the Story titles; the failed-fee Health row; the tab's read failure.
   **Recorded, not fixed (Low, from the two /reviews):** a pay page whose session is created between an ending's read and
-  its row stays payable until Stripe expires it (a day; the landing records it); closing many pages has no cap beyond its
+  its row stays payable until Stripe expires it (a day; 2 hours since Online payments Stage 0; the landing records it); closing many pages has no cap beyond its
   8-second deadline; the owner's deletion window names disputes and debits (as the words do) though the operator's Delete
   also waits for Stripe fees; a league sign-up with one child owing and a sibling clearing shows no pay block after a
   downgrade (as before); the console's "Read the terms" shows the current text (one version exists until counsel ships);

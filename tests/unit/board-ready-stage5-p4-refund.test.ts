@@ -134,8 +134,8 @@ describe('our fee stays ours on a club refund, and nothing about a person reache
   it('the club refund never asks Stripe to return our application fee (/accounting 4A §8 MUST 5)', () => {
     assert.match(src, /refundToCard\(\{/);
     assert.doesNotMatch(src, /refundApplicationFee/);
-    // Only the late-payment refund does (ruling 13).
-    assert.match(code('lib/club-event-card-server.ts'), /refundApplicationFee: true/);
+    // Nor does the late-payment refund, since Stage 0 S0-6 (owner 2026-12-11).
+    assert.doesNotMatch(code('lib/club-event-card-server.ts'), /refundApplicationFee/);
   });
   it('a refund’s metadata is ids only (/legal MUST 12)', () => {
     const meta = src.slice(src.indexOf('metadata: { club_event_refund_id'), src.indexOf('}', src.indexOf('metadata: { club_event_refund_id')));

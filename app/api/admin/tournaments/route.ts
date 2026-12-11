@@ -30,6 +30,9 @@ import { TEAM_COACH_WORDS } from '@/lib/team-coach-notice-plan';
 import { tournamentLengthOrderRefusal } from '@/lib/tournament-overlap-guard';
 import { isClubSectionWord } from '@/lib/consumer-routes';
 import { SECTION_WORD_REFUSAL } from '@/lib/tournament-name';
+import { teamsWithMoney } from '@/lib/team-money-guard';
+import { feeFieldsMoved, owedChanged } from '@/lib/online-pay-pages';
+import { TEAM_RECORD_WORDS } from '@/lib/registration-words';
 
 function isDateValue(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -677,13 +680,24 @@ export const POST = withObservability(async (req: Request) => {
         if (data.endDate !== undefined) updates.end_date = nextEndDate;
       }
 
-      const { error } = await supabase
+      const feeFields = ['fee_schedule_mode', 'deposit_amount', 'deposit_due_date', 'total_fee_amount', 'total_fee_due_date'];
+      const { data: feesBefore } = feeFields.some(f => f in updates)
+        ? await supabase.from('tournaments').select(feeFields.join(', ')).eq('id', id).eq('org_id', ctx.org.id).maybeSingle()
+        : { data: null };
+      const { data: changed, error } = await supabase
         .from('tournaments')
         .update(updates)
         .eq('id', id)
-        .eq('org_id', ctx.org.id);
+        .eq('org_id', ctx.org.id)
+        .select('id');
 
       if (error) throw error;
+      // Online payments Stage 0, B3 (owner ruling A7): what is owed changed, so open pay pages close — only on a tournament
+      // this club's update actually changed (/review: another club's id matched nothing and must close nothing), and only when a fee
+      // really moved (a re-save of the same fees closes nothing).
+      if ((changed ?? []).length && feeFieldsMoved(feesBefore as Record<string, unknown> | null, updates, feeFields)) {
+        await owedChanged({ tournamentId: id }, 'a tournament fee change');
+      }
     }
 
     // ── patch-settings ────────────────────────────────────────────────────────
@@ -879,6 +893,10 @@ export const POST = withObservability(async (req: Request) => {
         .eq('id', id)
         .eq('org_id', ctx.org.id);
       if (error) throw error;
+      // Online payments Stage 0, B3 (owner ruling A7): the fee scope (per team or per division) changes what is owed.
+      if ('fee_scope' in sanitized && sanitized.fee_scope !== (existing?.settings as Record<string, unknown> | null)?.fee_scope) {
+        await owedChanged({ tournamentId: id }, 'a tournament fee scope change');
+      }
     }
 
     // ── set-contact-email ─────────────────────────────────────────────────────
@@ -897,6 +915,16 @@ export const POST = withObservability(async (req: Request) => {
     else if (action === 'delete' && id) {
       const denied = scopeGuard(ctx, id);
       if (denied) return denied;
+
+      // Online payments Stage 0, B1 (owner ruling S0-2): the cascade would take every team's payment record with it. Asked
+      // for this club's tournament only (the delete below matches the org too); the teams' open pay pages close first.
+      const { data: own } = await supabase.from('tournaments').select('id, status').eq('id', id).eq('org_id', ctx.org.id).maybeSingle();
+      if (own) {
+        const withMoney = await teamsWithMoney({ tournamentId: id }, 'a tournament delete');
+        if (withMoney.length) {
+          return new Response(JSON.stringify({ error: TEAM_RECORD_WORDS.tournamentHasMoney(withMoney, own.status === 'archived'), code: 'TOURNAMENT_HAS_MONEY' }), { status: 409 });
+        }
+      }
 
       const { error } = await supabase
         .from('tournaments')

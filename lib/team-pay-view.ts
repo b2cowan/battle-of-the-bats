@@ -8,6 +8,7 @@ export { refusalMessage };
 import { payLinkSecret, readTeamPayToken, signTeamPayToken, teamPayPath } from './team-pay-link';
 import { PAY_WORDS as W } from './online-payment-words';
 import { toCents } from './online-payment-fee';
+import { receiptRefunds, type ReceiptRefund } from './pay-receipt-refunds';
 import { tournamentTracksPayments } from './tournament-payments-tracked';
 import type { PayScope } from './team-pay-options';
 import { clubPublicContact } from './club-email-context';
@@ -33,7 +34,10 @@ export interface PayPageReceipt {
   last4: string | null;
   paidAt: string | null;
   refunded: boolean;
+  /** The day of the refund that finished it (Stage 0, B11: the refund's own day, never the row's last change). */
   refundedAt: string | null;
+  /** Stage 0, B11: every refund Stripe finished on it, oldest first — a part refund is said on the receipt. */
+  refunds: ReceiptRefund[];
   test: boolean;
   /** 12c: a bank debit's receipt reads the account and the two dates. */
   bank: boolean;
@@ -141,6 +145,7 @@ async function receiptsFor(teamId: string): Promise<PayPageReceipt[]> {
     .eq('team_id', teamId)
     .in('status', ['paid', 'partly_refunded', 'refunded', 'reversed'])
     .order('paid_at', { ascending: false });
+  const refunds = await receiptRefunds((data ?? []).map(r => r.id as string));
   return (data ?? []).map(r => ({
     id: r.id as string,
     receiptNo: (r.receipt_no as number | null) ?? null,
@@ -153,7 +158,8 @@ async function receiptsFor(teamId: string): Promise<PayPageReceipt[]> {
     last4: (r.card_last4 as string | null) ?? null,
     paidAt: (r.paid_at as string | null) ?? null,
     refunded: r.status === 'refunded',
-    refundedAt: r.status === 'refunded' ? (r.updated_at as string) : null,
+    refundedAt: r.status === 'refunded' ? (refunds.get(r.id as string)?.at(-1)?.at ?? (r.updated_at as string)) : null,
+    refunds: refunds.get(r.id as string) ?? [],
     test: !r.livemode,
     bank: r.rail === 'bank_debit',
     bankLast4: (r.bank_last4 as string | null) ?? null,

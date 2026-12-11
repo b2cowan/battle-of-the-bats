@@ -6,6 +6,7 @@ import { supabaseAdmin } from './supabase-admin';
 import type { EntryAdjustment, PaymentLabel, PaymentMethod, TeamOnlinePayment, TeamPayment, TeamRefund } from './team-payments';
 import { resolvePersonNamer } from './db';
 import { overLeft } from './online-payment-landing';
+import { TEAM_RECORD_WORDS } from './registration-words';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -68,8 +69,30 @@ function outcomeOf(data: unknown): PaymentOutcome {
   };
 }
 
+/** A refusal written here, not by the database: its sentence is said as written (it names the team). */
+export interface PaymentRefusal { message: string; refusal: true }
+
+/**
+ * Online payments Stage 0, B2: a hand payment is refused while one of these teams has a bank debit clearing — the debit
+ * lands by itself when it clears, so a hand record now would count the money twice. Asked INSIDE every hand writer here
+ * (record, Mark paid, a shared transfer), so no door can skip it; the database's own writer is not asked, because the
+ * clearing debit's own landing goes through it. The first such team's refusal, or null. `tournamentId` scopes the read when
+ * the ids came from the request unchecked (a shared transfer), so a refusal never names another club's team (/review).
+ */
+export async function clearingRefusal(teamIds: readonly string[], tournamentId?: string): Promise<PaymentRefusal | null> {
+  if (!teamIds.length) return null;
+  let q = supabaseAdmin.from('online_payments').select('team_id, teams(name)').in('team_id', [...teamIds]).eq('status', 'clearing');
+  if (tournamentId) q = q.eq('tournament_id', tournamentId);
+  const { data, error } = await q.limit(1).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const name = (data as { teams?: { name?: string } | null }).teams?.name ?? 'this team';
+  return { message: TEAM_RECORD_WORDS.clearingMarkPaid(name), refusal: true };
+}
+
 /** A database error → the response a route sends: the fiscal year's words, a known sentence, or a plain failure. */
-export async function paymentErrorResponse(error: { message?: string } | null | undefined, orgId: string, days: Array<string | null> = []): Promise<Response> {
+export async function paymentErrorResponse(error: { message?: string; refusal?: true } | null | undefined, orgId: string, days: Array<string | null> = []): Promise<Response> {
+  if (error?.refusal && error.message) return NextResponse.json({ error: error.message, code: 'clearing' }, { status: 409 });
   if (error && isClosedYearError(error)) return moveRefused(await closedYearFromError(orgId, days));
   const message = error?.message ?? '';
   if (KNOWN_REFUSALS.some(k => message.includes(k))) {
@@ -80,7 +103,9 @@ export async function paymentErrorResponse(error: { message?: string } | null | 
 
 export async function recordTeamPayment(a: {
   teamId: string; amount: number; paidOn: string; label?: PaymentLabel | null; method?: PaymentMethod | null; actorId: string | null;
-}): Promise<{ outcome: PaymentOutcome } | { error: { message: string } }> {
+}): Promise<{ outcome: PaymentOutcome } | { error: { message: string } | PaymentRefusal }> {
+  const clearing = await clearingRefusal([a.teamId]);
+  if (clearing) return { error: clearing };
   const { data, error } = await supabaseAdmin.rpc('tournament_team_payment_record', {
     p_team: a.teamId, p_amount: Math.round(a.amount * 100) / 100, p_paid_on: a.paidOn,
     p_label: a.label ?? 'Payment', p_method: a.method ?? null, p_actor: a.actorId,
@@ -92,12 +117,32 @@ export async function recordTeamPayment(a: {
 /** Mark paid (scope 'all', the rest of the fee) or Deposit paid (scope 'deposit'): what is still due, dated today, one step. */
 export async function payTeamDue(a: {
   teamId: string; actorId: string | null; scope: 'all' | 'deposit'; label?: PaymentLabel | null;
-}): Promise<{ outcome: PaymentOutcome } | { error: { message: string } }> {
+}): Promise<{ outcome: PaymentOutcome } | { error: { message: string } | PaymentRefusal }> {
+  const clearing = await clearingRefusal([a.teamId]);
+  if (clearing) return { error: clearing };
   const { data, error } = await supabaseAdmin.rpc('tournament_team_payment_pay_due', {
     p_team: a.teamId, p_actor: a.actorId, p_scope: a.scope, p_label: a.label ?? null,
   });
   if (error) return { error };
   return { outcome: outcomeOf(data) };
+}
+
+/** One transfer shared by several teams (mig 345's `club_tournament_shared_payment`): all or nothing, refused whole while
+ *  any of the teams has a bank debit clearing (B2), naming that team. */
+export async function recordSharedPayment(a: {
+  tournamentId: string; allocations: Array<{ teamId: string; amount: number }>; actorId: string; day: string;
+  method: string | null; reference: string | null;
+}): Promise<{ receiptId: unknown } | { error: { message: string } | PaymentRefusal }> {
+  const clearing = await clearingRefusal(a.allocations.map(x => x.teamId), a.tournamentId);
+  if (clearing) return { error: clearing };
+  const { data, error } = await supabaseAdmin.rpc('club_tournament_shared_payment', {
+    p_tournament: a.tournamentId,
+    p_team_ids: a.allocations.map(x => x.teamId),
+    p_amounts: a.allocations.map(x => Math.round(Number(x.amount) * 100) / 100),
+    p_actor: a.actorId, p_day: a.day, p_method: a.method, p_reference: a.reference,
+  });
+  if (error) return { error };
+  return { receiptId: data };
 }
 
 export async function changeTeamPayment(a: {

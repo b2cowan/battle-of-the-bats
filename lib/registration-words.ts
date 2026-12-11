@@ -8,6 +8,14 @@
  * and the chip "Pending". "Pending review" is the GAME state's name (lib/game-day-words.ts, §245).
  */
 
+/** "A", "A and B", "A, B, and C"; past five names, "A, B, C, D, E, and 3 more" (a refusal names the teams, never a wall). */
+function namesList(names: readonly string[]): string {
+  const quoted = names.map(n => `“${n}”`);
+  if (quoted.length > 5) return `${quoted.slice(0, 5).join(', ')}, and ${quoted.length - 5} more`;
+  if (quoted.length <= 2) return quoted.join(' and ');
+  return `${quoted.slice(0, -1).join(', ')}, and ${quoted[quoted.length - 1]}`;
+}
+
 /** The plan a Teams lock names (the Facts doc's spelling). */
 export const TEAMS_LOCK_PLAN = 'Tournament Plus';
 
@@ -196,6 +204,17 @@ export const TEAM_RECORD_WORDS = {
   deleteTitle: 'Delete this team?',
   deleteBody: (team: string) => `Permanently delete “${team}”? This can’t be undone.`,
   deleteConfirm: 'Delete',
+  /** Online payments Stage 0, B1 (owner rulings A6, S0-1, S0-2, 2026-12-11): a team with money on its record is never
+   *  deleted, and neither is the division or tournament holding it. Reject keeps the record and takes the team out. */
+  moneyTitle: 'This team has payments',
+  hasMoney: (team: string) =>
+    `“${team}” has payments on its record, so it can’t be deleted. To take it out of the tournament, Reject it. To give money back, refund it from the team’s payments.`,
+  teamsHaveMoney: (teams: readonly string[]) =>
+    `These teams have payments on their record, so they can’t be deleted: ${namesList(teams)}. To take a team out of the tournament, Reject it. To give money back, refund it from the team’s payments.`,
+  divisionHasMoney: (teams: readonly string[]) =>
+    `This division can’t be deleted because ${namesList(teams)} ${teams.length === 1 ? 'has payments on its' : 'have payments on their'} record. To take a team out of the tournament, Reject it. Its payments stay on the record.`,
+  tournamentHasMoney: (teams: readonly string[], archived: boolean) =>
+    `This tournament can’t be deleted because ${namesList(teams)} ${teams.length === 1 ? 'has payments on its' : 'have payments on their'} record. ${archived ? 'It stays archived, off your list.' : 'Archive it instead to take it off your list.'}`,
   yourTeam: 'Your team',
   noun: 'team',
   positionWide: (position: string, division: string) => `${position} in ${division}`,
@@ -207,6 +226,10 @@ export const TEAM_RECORD_WORDS = {
  * A team's payments, in the record's Payment section (mig 345; drawn and ruled 2026-10-21 — TEAM_PAYMENTS_LIST_PLAN.md).
  * Sentence-case headings, plain asterisks on what is required, no "optional" tags. New words, owed to /marketing.
  */
+/** Online payments Stage 0 (owner ruling S0-3): why a payment for a team no longer accepted was not recorded (the desk's
+ *  notice; house league's "the registration isn’t accepted", `leagueUnrecordedWhy`). */
+export const TEAM_NOT_ACCEPTED_WHY = 'the team isn’t accepted';
+
 export const TEAM_PAYMENT_WORDS = {
   received: 'Received',
   stillDue: 'Still due',

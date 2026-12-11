@@ -20,6 +20,8 @@ import { tournamentToday } from '@/lib/timezone';
 import { onlinePaymentsOn } from '@/lib/online-payments-switch';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { landCheckoutSession } from '@/lib/online-payment-landing';
+import { retrieveCheckout } from '@/lib/stripe-connect';
+import { sameSignupLink, signupOfLink } from '@/lib/club-event-signup-link';
 
 type EventReturn =
   | { kind: 'mine'; signupId: string; email: string; copySent: boolean }
@@ -31,9 +33,14 @@ type EventReturn =
     /** The event was cancelled while the family paid (the landing's reason): its own words (Session 4A review i). */
     cancelled: boolean };
 
+/** The token at the end of a return address's path; '' for anything that isn't one. */
+const linkOfReturnAddress = (url: string): string => {
+  try { return decodeURIComponent(new URL(url).pathname.split('/').pop() ?? ''); } catch { return ''; }
+};
+
 /** `?paid={session}`: the session must be a club event's; it is landed now (idempotent) and read back. Never trusted alone:
  *  the record's own state decides every word the page says. */
-async function readEventReturn(sp: Record<string, string | string[] | undefined>, orgSlug: string, eventSlug: string): Promise<EventReturn | null> {
+async function readEventReturn(sp: Record<string, string | string[] | undefined>, orgSlug: string, eventSlug: string, token: string): Promise<EventReturn | null> {
   const session = typeof sp.paid === 'string' && /^cs_[A-Za-z0-9_]{6,200}$/.test(sp.paid) ? sp.paid : null;
   if (!session) return null;
   const { data: op } = await supabaseAdmin.from('online_payments').select('id, stripe_account_id, club_event_payment_id, flow, total_amount, rail, land_error')
@@ -42,8 +49,18 @@ async function readEventReturn(sp: Record<string, string | string[] | undefined>
   // Only a payment for THIS event's page is landed or said here (/review 2026-12-01 finding 7): a session id from another event
   // or club reads nothing.
   const page = await readClubEventPage(orgSlug, eventSlug);
-  const { data: rec } = await supabaseAdmin.from('club_event_payments').select('event_id, org_id').eq('id', op.club_event_payment_id as string).maybeSingle();
+  const { data: rec } = await supabaseAdmin.from('club_event_payments').select('event_id, org_id, signup_id').eq('id', op.club_event_payment_id as string).maybeSingle();
   if (!page || !rec || rec.event_id !== page.event.id || rec.org_id !== page.org.id) return null;
+  // Only the link the payment was made from reads it (Online payments, one standard, Stage 0 B17), as the house league's return
+  // does: the record's sign-up while it has one. A late payment's sign-up was cleaned up (its id is emptied), so the address
+  // Stripe was told to come back to, built from the family's own link at the press, names it.
+  if (rec.signup_id) {
+    if (signupOfLink(token) !== String(rec.signup_id).toLowerCase()) return null;
+  } else {
+    const s = await retrieveCheckout(op.stripe_account_id as string, session).catch(() => null);
+    const theirs = s?.success_url ? linkOfReturnAddress(s.success_url) : '';
+    if (!theirs || !sameSignupLink(theirs, token)) return null;
+  }
   await landCheckoutSession(op.stripe_account_id as string, session).catch(e =>
     console.error('[your-sign-up] the return could not land the payment (the webhook will):', e instanceof Error ? e.message : String(e)));
   const [{ data: m }, { data: late }] = await Promise.all([
@@ -79,7 +96,7 @@ export default async function YourEventSignupPage({ params, searchParams }: Para
   await forwardToOwnAddress(orgSlug, `/events/${eventSlug}/your-sign-up/${token}`);
   // Part 4 Session 3: back from Stripe's page. Paid: it is landed now if the webhook hasn't yet (the same idempotent landing),
   // so the page says what is true. Left: the page closes and no sign-up is made (`LeftPage`, which asks the server).
-  const back = paidEventsOpen() && onlinePaymentsOn() ? await readEventReturn(sp, orgSlug, eventSlug) : null;
+  const back = paidEventsOpen() && onlinePaymentsOn() ? await readEventReturn(sp, orgSlug, eventSlug, token) : null;
   const found = await readEventSignupMine(orgSlug, eventSlug, token);
   if (back?.kind === 'late') {
     return (

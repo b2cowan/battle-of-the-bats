@@ -58,8 +58,11 @@ for registrations, team fees, tournament entries and event tickets
 
 ## §4, "Neither part is refunded" (replaces "The one exception: when a bank debit fails before it clears, our fee on that payment comes back to your organization automatically.")
 
-Two exceptions: when a bank debit fails before it clears, our fee on that payment comes back to your organization
-automatically; and when we refund an event payment that arrived too late (§6), we ask Stripe to return our fee on it.
+One exception: when a bank debit fails before it clears, our fee on that payment comes back to your organization
+automatically. Stripe returns or keeps its own fee under its pricing, and may charge a separate fee for the failed debit
+(§5). This includes the refund we make for an event payment that arrived too late (§6): neither part of the processing
+fee comes back to your organization. *(Corrected in place 2026-12-11, before any club agreed: owner ruling S0-6 keeps our
+fee on the late event refund too; /legal Stage 0 review M1.)*
 
 ## §4, after the "Neither part is refunded" bullet (adds one bullet)
 
@@ -84,7 +87,8 @@ We do not decide refunds or make them on your behalf, with one exception for eve
 
 ## §6, "Neither part of the processing fee comes back on a refund" (replaces "(§4). When you include")
 
-(§4), except our fee on an event payment that arrived too late (below). When you include
+(§4). When you include
+*(Corrected in place 2026-12-11: the late-payment exception is gone, owner ruling S0-6.)*
 
 ## §6 (adds four bullets after "Refunding a sponsor" and its bullets)
 
@@ -108,8 +112,8 @@ We do not decide refunds or make them on your behalf, with one exception for eve
   for were released, or after the event was cancelled, we refund it in full to the card or bank account that paid, from
   your organization's Stripe balance; we email the payer once Stripe accepts it and tell your owners in FieldLogicHQ. A
   payment we can't record is refunded the same way. The refund includes the processing fee
-  the payer paid. We ask Stripe to return FieldLogicHQ's part of that fee; Stripe's part is not returned and comes out of
-  your organization's balance.
+  the payer paid. Neither part of that fee comes back to your organization (§4): Stripe's part and FieldLogicHQ's
+  part both come out of your organization's balance.
 
 ## §7, "If a bank debit fails before it clears" (replaces "it is marked returned and the payer owes the amount again.")
 

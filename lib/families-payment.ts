@@ -26,6 +26,7 @@ import {
   type PaymentLine, type PaymentPlan, type RepPaymentLine,
 } from './families-payment-plan';
 import { FAMILY_COACH_ASK_WORDS, FAMILY_HANDOFF_COACH_WORDS as CW, FAMILY_PAYMENT_WORDS as W } from './families-words';
+import { REGS_WORDS } from './house-league-money-words';
 
 /**
  * ══════════════════════════════════════════════════════════════════════════════════════════════
@@ -258,7 +259,9 @@ export async function recordFamilyPayment(ctx: AuthContextWithRole, page: Family
     });
     if ('refused' in wrote || 'refusal' in wrote) {
       const refusedBody = 'refused' in wrote ? wrote.refused : null;
-      const words = refusedBody ? (refusedBody.body as { error?: string }).error ?? W.failed : W.changed;
+      // Online payments Stage 0, B2: a child's bank debit clearing is said in the registration's own words, naming the child.
+      const words = refusedBody ? (refusedBody.body as { error?: string }).error ?? W.failed
+        : 'refusal' in wrote && wrote.refusal === 'clearing' ? REGS_WORDS.payLink.clearingReceive(line.childName) : W.changed;
       return refuse(refusedBody ? refusedBody.status : 409, 'fee_refused', sofar ? `${W.partly(sofar)} ${words}` : words, sofar);
     }
     fees.push(line.childName);
