@@ -102,6 +102,11 @@ block) when someone joins a team without what their role needs.
 5. The Documents tab (ruling 8) with Export (logged), the phone rows (ruling 13), the Settings card (ruling 7).
 6. Delete a person (ruling 9: refusal while a role is live; removes every file through the removal queue; a failed removal
    is shown, never swallowed) and "What the club holds about {name}".
+7. **Carried from the Session 1 walk (§653 call 3, ruled 2026-12-12, owner: fold it into Session 2):** an admin who limits
+   a member to some teams may turn People and its saved files off for them in the same save. Today the members route
+   keeps every access change with the owner and the Members dialog says "ask the owner" (`limitNeedsOwner`). Widen it for
+   People and its saved files only; an admin still changes nothing else about access. Guard it, and re-walk the
+   registrar-limit steps (walks G and H).
 
 ## Session 3 — reminders, the bulk email, the warning, your own view
 

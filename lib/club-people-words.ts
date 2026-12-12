@@ -67,7 +67,7 @@ export const PEOPLE_WORDS = {
     where: 'Where',
     nowhere: 'Not a team',
     ends: 'Ends',
-    endsWithSeason: (season: string) => `With the ${season} house-league season`,
+    endsWithSeason: (season: string) => `With the ${season} season`,
     endsWhenEnded: 'When the club ends it',
     newRole: '＋ New role',
     newRoleName: 'New role',
